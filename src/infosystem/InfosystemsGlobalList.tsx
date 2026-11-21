@@ -19,9 +19,9 @@ import { useUser } from '@/workspace/hooks';
 
 import { InfosystemsTable } from './InfosystemsTable';
 
-const InfosystemFormDialog = lazyComponent(() =>
-  import('./InfosystemFormDialog').then((module) => ({
-    default: module.InfosystemFormDialog,
+const InfosystemCreateWizard = lazyComponent(() =>
+  import('./discover/InfosystemCreateWizard').then((module) => ({
+    default: module.InfosystemCreateWizard,
   })),
 );
 
@@ -52,7 +52,8 @@ export const InfosystemsGlobalList: FC = () => {
       tableActions={
         canCreate ? (
           <CreateModalButton
-            dialog={InfosystemFormDialog}
+            dialog={InfosystemCreateWizard}
+            size="xl"
             resolve={{ refetch: tableProps.fetch }}
             title={translate('Add infosystem')}
           />

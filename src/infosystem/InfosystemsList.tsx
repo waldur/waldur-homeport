@@ -11,9 +11,9 @@ import { useCustomer } from '@/workspace/hooks';
 import { useCanManageInfosystems } from './hooks';
 import { InfosystemsTable } from './InfosystemsTable';
 
-const InfosystemFormDialog = lazyComponent(() =>
-  import('./InfosystemFormDialog').then((module) => ({
-    default: module.InfosystemFormDialog,
+const InfosystemCreateWizard = lazyComponent(() =>
+  import('./discover/InfosystemCreateWizard').then((module) => ({
+    default: module.InfosystemCreateWizard,
   })),
 );
 
@@ -38,7 +38,8 @@ export const InfosystemsList: FC = () => {
       tableActions={
         canManage ? (
           <CreateModalButton
-            dialog={InfosystemFormDialog}
+            dialog={InfosystemCreateWizard}
+            size="xl"
             resolve={{ customer, refetch: tableProps.fetch }}
             title={translate('Add infosystem')}
           />

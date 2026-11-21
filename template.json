@@ -2653,6 +2653,11 @@
       "feature_area": "tos"
     }
   },
+  "Add as a component": {
+    "context": {
+      "feature_area": "discover"
+    }
+  },
   "Add at least one worker group to configure this datacenter": {
     "context": {
       "feature_area": "common"
@@ -3111,6 +3116,11 @@
       "feature_area": "common"
     }
   },
+  "Add selected": {
+    "context": {
+      "feature_area": "discover"
+    }
+  },
   "Add slide": {
     "context": {
       "feature_area": "settings"
@@ -3379,6 +3389,11 @@
   "Adding comments is not available": {
     "context": {
       "feature_area": "comments"
+    }
+  },
+  "Adding components...": {
+    "context": {
+      "feature_area": "discover"
     }
   },
   "Adding role...": {
@@ -4937,6 +4952,11 @@
   "Already imported licenses": {
     "context": {
       "feature_area": "import"
+    }
+  },
+  "Already in other infosystems": {
+    "context": {
+      "feature_area": "discover"
     }
   },
   "Already in the pool": {
@@ -9613,7 +9633,11 @@
       "primary_ui_type": "label"
     }
   },
-  "Basics": {},
+  "Basics": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Batch expired": {
     "context": {
       "feature_area": "assignments"
@@ -10231,6 +10255,15 @@
     }
   },
   "Bound by hand": {},
+  "Bound by hand: {names}": {
+    "context": {
+      "variables": {
+        "names": {
+          "type": "string"
+        }
+      }
+    }
+  },
   "Bound offerings: {n}": {
     "context": {
       "variables": {
@@ -12736,6 +12769,11 @@
   "Choose at least one model, or All models.": {},
   "Choose at least one part.": {},
   "Choose at least one period customers can set a limit for.": {},
+  "Choose at least one suggestion.": {
+    "context": {
+      "feature_area": "discover"
+    }
+  },
   "Choose at least {min} stars.": {
     "context": {
       "variables": {
@@ -14154,7 +14192,7 @@
   "Component name": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "plan"
+      "feature_area": "discover"
     }
   },
   "Component policies": {
@@ -14215,6 +14253,12 @@
   "Components entered by the customer or calculated by other options.": {
     "context": {
       "feature_area": "options"
+    }
+  },
+  "Components have been added.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "discover"
     }
   },
   "Components to add up": {
@@ -20845,12 +20889,18 @@
   },
   "Discover": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "openstack"
     }
   },
   "Discover and configure OpenStack infrastructure for the offering": {
     "context": {
       "feature_area": "openstack-discovery"
+    }
+  },
+  "Discover components": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Discovered Endpoints": {
@@ -24917,6 +24967,20 @@
       "feature_area": "policy-watch"
     }
   },
+  "Every resource here is already part of an infosystem, or there are none yet. Components can be added later.": {
+    "context": {
+      "feature_area": "discover"
+    }
+  },
+  "Every resource of {offering}": {
+    "context": {
+      "variables": {
+        "offering": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "Every review of the call, with reviewer, score and public comment.": {
     "context": {
       "feature_area": "manage"
@@ -25210,6 +25274,16 @@
         }
       },
       "feature_area": "details"
+    }
+  },
+  "Expected count: {range}": {
+    "context": {
+      "variables": {
+        "range": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "discover"
     }
   },
   "Expected for {period}: {amount}": {
@@ -31706,7 +31780,7 @@
   "Infosystem": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "infosystem"
+      "feature_area": "discover"
     }
   },
   "Infosystem has been created.": {
@@ -39459,6 +39533,18 @@
     }
   },
   "Name is too short, names should be at least two alphanumeric characters.": {},
+  "Name matches {glob} on {offering}": {
+    "context": {
+      "variables": {
+        "glob": {
+          "type": "unknown"
+        },
+        "offering": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "Name must consist of lower case alphanumeric characters or '-', and must start and end with an alphanumeric character (e.g. 'my-name', or '123-abc')": {},
   "Name must consist of lower case alphanumeric characters.": {},
   "Name of project template": {
@@ -40168,7 +40254,7 @@
   "Next": {
     "context": {
       "primary_ui_type": "submit_button",
-      "feature_area": "wizard",
+      "feature_area": "discover",
       "action_type": "create"
     }
   },
@@ -42796,6 +42882,11 @@
       "feature_area": "accounts"
     }
   },
+  "None for now: components can be added later.": {
+    "context": {
+      "feature_area": "discover"
+    }
+  },
   "None known": {
     "context": {
       "feature_area": "reviewer-suggestions"
@@ -42995,6 +43086,15 @@
   "Not awarded (tentative)": {
     "context": {
       "feature_area": "proposals"
+    }
+  },
+  "Not bound: {names}": {
+    "context": {
+      "variables": {
+        "names": {
+          "type": "string"
+        }
+      }
     }
   },
   "Not carried out": {
@@ -43631,6 +43731,11 @@
   "Nothing to show here": {
     "context": {
       "feature_area": "list"
+    }
+  },
+  "Nothing to suggest": {
+    "context": {
+      "feature_area": "discover"
     }
   },
   "Nothing to undo yet: make a decision first.": {
@@ -45708,6 +45813,11 @@
       "feature_area": "matrix"
     }
   },
+  "Open infosystem": {
+    "context": {
+      "feature_area": "discover"
+    }
+  },
   "Open issues": {
     "context": {
       "primary_ui_type": "label",
@@ -45826,6 +45936,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "proposal"
+    }
+  },
+  "Open the infosystem to add them by hand or discover components again.": {
+    "context": {
+      "feature_area": "discover"
     }
   },
   "Open the mail": {
@@ -58825,6 +58940,11 @@
       "feature_area": "reporting"
     }
   },
+  "Resources of the organization that no infosystem holds yet, grouped by offering and name. Choose the ones that make up this infosystem.": {
+    "context": {
+      "feature_area": "discover"
+    }
+  },
   "Resources of the organization.": {
     "context": {
       "feature_area": "infosystem"
@@ -59482,6 +59602,11 @@
     }
   },
   "Review & confirm": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
+  "Review & create": {
     "context": {
       "primary_ui_type": "label"
     }
@@ -66027,6 +66152,11 @@
       "feature_area": "import"
     }
   },
+  "Skip — add components later": {
+    "context": {
+      "feature_area": "discover"
+    }
+  },
   "Skipped": {
     "context": {
       "feature_area": "views"
@@ -70263,6 +70393,11 @@
       "feature_area": "configuration"
     }
   },
+  "The component could not be created.": {
+    "context": {
+      "feature_area": "discover"
+    }
+  },
   "The component is bound to objects inside a resource, whose number is not reported.": {},
   "The component rule has been removed.": {
     "context": {
@@ -71142,6 +71277,11 @@
   "The imported file is empty.": {
     "context": {
       "feature_area": "import"
+    }
+  },
+  "The infosystem was created, but some components were not added.": {
+    "context": {
+      "feature_area": "discover"
     }
   },
   "The instance is not running.": {},
@@ -78615,6 +78755,11 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "reviewer"
+    }
+  },
+  "Unable to discover resources.": {
+    "context": {
+      "feature_area": "discover"
     }
   },
   "Unable to download the file.": {

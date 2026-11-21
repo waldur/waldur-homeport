@@ -1,4 +1,4 @@
-import { LinkIcon } from '@phosphor-icons/react';
+import { LinkIcon, MagnifyingGlassIcon } from '@phosphor-icons/react';
 import { FC, useCallback, useMemo, useState } from 'react';
 import {
   Component,
@@ -32,6 +32,12 @@ import { SelectorSummary } from './SelectorSummary';
 const ComponentFormDialog = lazyComponent(() =>
   import('./ComponentFormDialog').then((module) => ({
     default: module.ComponentFormDialog,
+  })),
+);
+
+const DiscoverComponentsDialog = lazyComponent(() =>
+  import('../discover/DiscoverComponentsDialog').then((module) => ({
+    default: module.DiscoverComponentsDialog,
   })),
 );
 
@@ -199,6 +205,16 @@ export const ComponentsTab: FC<{
             checked={showHistory}
             onCheckedChange={setShowHistory}
           />
+          {canManage && (
+            <CreateModalButton
+              dialog={DiscoverComponentsDialog}
+              resolve={{ infosystem, refetch }}
+              size="xl"
+              title={translate('Discover components')}
+              iconNode={<MagnifyingGlassIcon weight="bold" />}
+              variant="secondary"
+            />
+          )}
           {canManage && (
             <CreateModalButton
               dialog={ComponentFormDialog}
