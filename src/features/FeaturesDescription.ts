@@ -96,7 +96,7 @@ export const FeaturesDescription: FeatureSection[] = [
   },
   {
     key: 'infosystem',
-    description: translate('Infosystems: systems made of resources, priced and analysed together'),
+    description: translate('Infosystems: systems made of resources, priced and analyzed together'),
     items: [
       {
         key: 'enabled',

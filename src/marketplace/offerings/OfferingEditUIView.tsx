@@ -126,6 +126,12 @@ const RolesSection = lazyComponent(() =>
   })),
 );
 
+const OfferingDataQualitySection = lazyComponent(() =>
+  import('./data-quality/OfferingDataQualitySection').then((module) => ({
+    default: module.OfferingDataQualitySection,
+  })),
+);
+
 const buildIntegrationTab = (offering: Offering): PageBarTab => {
   const CredentialsSection = getCredentialsSection(offering.type);
   const UserManagementSection = getUserManagementSection(offering.type);
@@ -268,6 +274,11 @@ const getTabs = (offering: Offering): PageBarTab[] =>
       title: translate('ToS management'),
     },
     offeringOwnsPricing(offering) && buildAccountingTab(),
+    {
+      key: 'data_quality',
+      component: OfferingDataQualitySection,
+      title: translate('Data quality'),
+    },
   ].filter(Boolean) as PageBarTab[];
 
 export const OfferingEditUIView = ({
