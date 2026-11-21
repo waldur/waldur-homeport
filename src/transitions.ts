@@ -300,7 +300,11 @@ export function attachTransitions() {
     // may depend on data produced by async resolvers. Awaiting those tokens
     // here ensures a fresh deep-link doesn't evaluate permissions against
     // undefined state.
-    const awaitedTokens = ['fetchCustomer', 'project'].filter((token) =>
+    const awaitedTokens = [
+      'fetchCustomer',
+      'project',
+      'infosystemLoaded',
+    ].filter((token) =>
       nodes.some((node) =>
         node.resolvables?.some((resolvable) => resolvable.token === token),
       ),

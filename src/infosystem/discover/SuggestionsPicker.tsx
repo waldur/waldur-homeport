@@ -112,17 +112,21 @@ const HeldList: FC<{ held: HeldResource[] }> = ({ held }) => {
       },
       {
         title: translate('Infosystem'),
-        render: ({ row }) => (
-          <Link
-            state="infosystem.components"
-            params={{ infosystem_uuid: row.infosystem_uuid }}
-            label={row.infosystem_name}
-          />
-        ),
+        // Null when the holder is an infosystem the caller cannot see.
+        render: ({ row }) =>
+          row.infosystem_uuid ? (
+            <Link
+              state="infosystem.components"
+              params={{ infosystem_uuid: row.infosystem_uuid }}
+              label={row.infosystem_name}
+            />
+          ) : (
+            translate('Another infosystem')
+          ),
       },
       {
         title: translate('Component'),
-        render: ({ row }) => row.component_name,
+        render: ({ row }) => renderFieldOrDash(row.component_name),
       },
     ],
     [],

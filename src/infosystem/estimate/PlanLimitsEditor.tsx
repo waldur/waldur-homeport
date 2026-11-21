@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { FC, ReactNode, useMemo, useState } from 'react';
-import { Form, FormSpy } from 'react-final-form';
+import { FC, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { Form } from 'react-final-form';
 import {
   marketplacePublicOfferingsRetrieve,
   Offering,
@@ -85,11 +85,10 @@ export const PlanLimitsEditor: FC<PlanLimitsEditorProps> = ({
     <Form onSubmit={NOOP_SUBMIT} initialValues={initialValues}>
       {({ values }) => (
         <>
-          <FormSpy
-            subscription={{ values: true }}
-            onChange={({ values: current }) => {
-              onChange(serialize(current.limits || {}) || {});
-            }}
+          <LimitsReporter
+            limits={values.limits}
+            serialize={serialize}
+            onChange={onChange}
           />
           {/* The estimate below prices the scenario as the invoice does;
               the editor's own sums would disagree with it. */}
@@ -104,4 +103,22 @@ export const PlanLimitsEditor: FC<PlanLimitsEditorProps> = ({
       )}
     </Form>
   );
+};
+
+// FormSpy's onChange fires while the form renders, so updating the parent
+// from it warns; report the limits after the render instead.
+const LimitsReporter: FC<{
+  limits: Record<string, any> | undefined;
+  serialize: (limits: Record<string, any>) => Record<string, any> | undefined;
+  onChange: (limits: Record<string, any>) => void;
+}> = ({ limits, serialize, onChange }) => {
+  const serialized = JSON.stringify(serialize(limits || {}) || {});
+  // A parent's inline callback is a new function on every render; reporting
+  // only when the limits change keeps that from looping.
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  useEffect(() => {
+    onChangeRef.current(JSON.parse(serialized));
+  }, [serialized]);
+  return null;
 };
