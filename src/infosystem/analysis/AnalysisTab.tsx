@@ -29,7 +29,7 @@ import { SimpleTable } from '@/table/SimpleTable';
 import { Column } from '@/table/types';
 import { renderFieldOrDash } from '@/table/utils';
 
-import { getScopeLabel } from '../bindings/labels';
+import { getScopeLabel } from '../components/bindingLabels';
 import {
   ANALYSIS_QUERY_KEY,
   BOUND_RESOURCES_QUERY_KEY,

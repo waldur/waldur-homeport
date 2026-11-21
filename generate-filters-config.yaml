@@ -107,6 +107,20 @@ overrides:
       extraQuery:
         customer: 'props.organizationUuid'
 
+  infosystems:
+    filters:
+      - customer_uuid
+      - state
+    customer_uuid:
+      label: Organization
+      name: customer_uuid
+    state:
+      label: State
+      enumOverrides:
+        draft: Draft
+        active: Active
+        retired: Retired
+
   admin_arrow_consumption_records:
     filters:
       - customer_uuid

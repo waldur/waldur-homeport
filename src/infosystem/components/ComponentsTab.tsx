@@ -1,5 +1,5 @@
 import { LinkIcon } from '@phosphor-icons/react';
-import { FC, useCallback, useMemo } from 'react';
+import { FC, useCallback, useMemo, useState } from 'react';
 import {
   Component,
   Infosystem,
@@ -7,7 +7,7 @@ import {
   infosystemComponentsList,
 } from 'waldur-js-client';
 
-import { Badge } from 'waldur-ui';
+import { Badge, Switch } from 'waldur-ui';
 
 import { CreateModalButton } from '@/core/buttons';
 import { lazyComponent } from '@/core/lazyComponent';
@@ -121,6 +121,7 @@ export const ComponentsTab: FC<{
     filter,
   });
   const { fetch } = tableProps;
+  const [showHistory, setShowHistory] = useState(false);
   // Adding or removing a component changes the infosystem's count too.
   const refetch = useCallback(() => {
     fetch();
@@ -171,6 +172,7 @@ export const ComponentsTab: FC<{
         <ComponentBindingsList
           component={row}
           canManage={canManage}
+          showHistory={showHistory}
           onChange={refetch}
         />
       )}
@@ -191,13 +193,20 @@ export const ComponentsTab: FC<{
           : undefined
       }
       tableActions={
-        canManage ? (
-          <CreateModalButton
-            dialog={ComponentFormDialog}
-            resolve={{ infosystem, refetch }}
-            title={translate('Add component')}
+        <div className="flex items-center gap-4">
+          <Switch
+            label={translate('Show ended bindings')}
+            checked={showHistory}
+            onCheckedChange={setShowHistory}
           />
-        ) : null
+          {canManage && (
+            <CreateModalButton
+              dialog={ComponentFormDialog}
+              resolve={{ infosystem, refetch }}
+              title={translate('Add component')}
+            />
+          )}
+        </div>
       }
     />
   );

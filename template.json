@@ -249,7 +249,7 @@
   },
   "(deleted)": {
     "context": {
-      "feature_area": "personal-access-tokens"
+      "feature_area": "infosystem"
     }
   },
   "(edited)": {
@@ -5223,12 +5223,6 @@
       "feature_area": "cost-policies"
     }
   },
-  "Analysis": {
-    "context": {
-      "primary_ui_type": "title",
-      "feature_area": "infosystem"
-    }
-  },
   "Analytics": {
     "context": {
       "primary_ui_type": "title",
@@ -9998,12 +9992,6 @@
       "feature_area": "infosystem"
     }
   },
-  "Bindings": {
-    "context": {
-      "primary_ui_type": "title",
-      "feature_area": "infosystem"
-    }
-  },
   "Bindings re-evaluated: {bound} bound, {ended} ended.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -10239,7 +10227,7 @@
   "Bound at": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "bindings"
+      "feature_area": "infosystem"
     }
   },
   "Bound by hand": {},
@@ -10608,7 +10596,7 @@
   },
   "By hand": {
     "context": {
-      "feature_area": "bindings"
+      "feature_area": "infosystem"
     }
   },
   "By hand: bind each resource": {
@@ -17593,6 +17581,12 @@
       "feature_area": "aggregate-limits"
     }
   },
+  "Current monthly cost": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "workspace"
+    }
+  },
   "Current month’s cost": {
     "context": {
       "feature_area": "dashboard"
@@ -20015,6 +20009,11 @@
       "feature_area": "reviewer-discovery"
     }
   },
+  "Deletes the infosystem with its components and bindings. The resources themselves are not changed.": {
+    "context": {
+      "feature_area": "workspace"
+    }
+  },
   "Deleting": {
     "context": {
       "primary_ui_type": "label",
@@ -20025,7 +20024,7 @@
   "Deleting an OpenStack tenant also deletes all resources created within it.": {},
   "Deleting...": {
     "context": {
-      "feature_area": "reviewer-discovery"
+      "feature_area": "workspace"
     }
   },
   "Deletion": {},
@@ -24418,8 +24417,7 @@
   },
   "Estimate": {
     "context": {
-      "primary_ui_type": "title",
-      "feature_area": "infosystem"
+      "feature_area": "estimate"
     }
   },
   "Estimate usage of {component}": {
@@ -25729,6 +25727,16 @@
   "External reference (Optional)": {
     "context": {
       "feature_area": "create"
+    }
+  },
+  "External reference: {ref}": {
+    "context": {
+      "variables": {
+        "ref": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "workspace"
     }
   },
   "External user emails": {
@@ -29643,6 +29651,11 @@
       "feature_area": "ai-assistant"
     }
   },
+  "Hidden": {
+    "context": {
+      "feature_area": "workspace"
+    }
+  },
   "Hidden answers aren't saved.": {
     "context": {
       "feature_area": "options"
@@ -31692,7 +31705,7 @@
   "Informational - client's request to get or provide additional information related to a service.": {},
   "Infosystem": {
     "context": {
-      "primary_ui_type": "label",
+      "primary_ui_type": "title",
       "feature_area": "infosystem"
     }
   },
@@ -31704,8 +31717,7 @@
   },
   "Infosystem has been deleted.": {
     "context": {
-      "primary_ui_type": "success_message",
-      "feature_area": "infosystem"
+      "primary_ui_type": "success_message"
     }
   },
   "Infosystem has been updated.": {
@@ -31722,6 +31734,7 @@
   },
   "Infosystems": {
     "context": {
+      "primary_ui_type": "text_content",
       "feature_area": "infosystem"
     }
   },
@@ -33596,6 +33609,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "credits"
+    }
+  },
+  "Known costs only: usage-based components are not included.": {
+    "context": {
+      "feature_area": "workspace"
     }
   },
   "Known monthly costs": {},
@@ -36190,7 +36208,7 @@
   "Manage": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "offerings"
+      "feature_area": "infosystem"
     }
   },
   "Manage API keys of resources used by the project or organization": {
@@ -44111,7 +44129,7 @@
   "Object inside": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "bindings"
+      "feature_area": "infosystem"
     }
   },
   "Object kind": {
@@ -48897,6 +48915,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Per month, for the resources bound now.": {
+    "context": {
+      "feature_area": "workspace"
+    }
+  },
   "Per offering": {
     "context": {
       "primary_ui_type": "label",
@@ -49663,6 +49686,12 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "data-quality"
+    }
+  },
+  "Plan a change": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "workspace"
     }
   },
   "Plan capacity": {
@@ -57946,6 +57975,11 @@
       "feature_area": "demo-presets"
     }
   },
+  "Resilience": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Resize": {
     "context": {
       "feature_area": "infosystem"
@@ -58663,6 +58697,11 @@
       "feature_area": "usage-by-customer"
     }
   },
+  "Resources and objects bound now.": {
+    "context": {
+      "feature_area": "workspace"
+    }
+  },
   "Resources and orders": {
     "context": {
       "primary_ui_type": "title"
@@ -59319,6 +59358,7 @@
   },
   "Retired": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "infosystem"
     }
   },
@@ -61635,7 +61675,7 @@
   "Save changes": {
     "context": {
       "primary_ui_type": "submit_button",
-      "feature_area": "actions",
+      "feature_area": "workspace",
       "action_type": "create"
     }
   },
@@ -62854,6 +62894,11 @@
       "feature_area": "marketplace-popup"
     }
   },
+  "Select an organization first": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Select an organization to join and request access.": {
     "context": {
       "feature_area": "join-organization"
@@ -63749,7 +63794,7 @@
   "Selector": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "bindings"
+      "feature_area": "infosystem"
     }
   },
   "Self": {
@@ -65274,7 +65319,7 @@
   },
   "Show ended bindings": {
     "context": {
-      "feature_area": "bindings"
+      "feature_area": "infosystem"
     }
   },
   "Show error": {
@@ -67201,7 +67246,7 @@
   },
   "Still bound": {
     "context": {
-      "feature_area": "bindings"
+      "feature_area": "infosystem"
     }
   },
   "Still thinking…": {
@@ -78121,8 +78166,7 @@
   },
   "Unable to delete infosystem.": {
     "context": {
-      "primary_ui_type": "error_message",
-      "feature_area": "infosystem"
+      "primary_ui_type": "error_message"
     }
   },
   "Unable to delete instance.": {
@@ -82346,7 +82390,7 @@
   "Unbind reason": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "bindings"
+      "feature_area": "infosystem"
     }
   },
   "Unbind resource": {
@@ -82358,7 +82402,7 @@
   "Unbound at": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "bindings"
+      "feature_area": "infosystem"
     }
   },
   "Unchanged": {
@@ -90134,7 +90178,7 @@
   },
   "bindings": {
     "context": {
-      "feature_area": "bindings"
+      "feature_area": "infosystem"
     }
   },
   "blocks public ACLs": {
@@ -95728,6 +95772,19 @@
         }
       },
       "feature_area": "chat"
+    }
+  },
+  "{count} {kind}": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        },
+        "kind": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "workspace"
     }
   },
   "{count} {namespace} are allocated from this pool; the next new one is {next}. The range may shrink, but every allocated value must stay inside it.": {

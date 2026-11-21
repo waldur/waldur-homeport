@@ -1,9 +1,135 @@
+import { UIView } from '@uirouter/react';
+
 import { lazyComponent } from '@/core/lazyComponent';
 import { StateDeclaration } from '@/core/types';
+import { userHasCustomerPermission } from '@/customer/utils';
 import { InfosystemFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
+import { PermissionEnum } from '@/permissions/enums';
+
+import { loadInfosystem } from './resolve';
+
+/**
+ * Where a link to the old details page (`?tab=…`) lands in the workspace:
+ * its Bindings tab is part of Components now, Analysis is Resilience and
+ * Estimate is Plan.
+ */
+export const LEGACY_TAB_STATES: Record<string, string> = {
+  components: 'infosystem.components',
+  bindings: 'infosystem.components',
+  analysis: 'infosystem.resilience',
+  estimate: 'infosystem.plan',
+};
 
 export const states: StateDeclaration[] = [
+  {
+    name: 'infosystems',
+    url: '/infosystems/',
+    parent: 'layout',
+    component: lazyComponent(() =>
+      import('./InfosystemsGlobalList').then((module) => ({
+        default: module.InfosystemsGlobalList,
+      })),
+    ),
+    data: {
+      auth: true,
+      feature: InfosystemFeatures.enabled,
+    },
+  },
+
+  {
+    name: 'infosystem',
+    url: '/infosystems/:infosystem_uuid/',
+    abstract: true,
+    parent: 'layout',
+    component: lazyComponent(() =>
+      import('./workspace/InfosystemContainer').then((module) => ({
+        default: module.InfosystemContainer,
+      })),
+    ),
+    data: {
+      auth: true,
+      feature: InfosystemFeatures.enabled,
+      title: () => translate('Infosystem'),
+    },
+    resolve: [
+      {
+        token: 'infosystem',
+        deps: ['$transition$'],
+        resolveFn: loadInfosystem,
+      },
+    ],
+  },
+  {
+    name: 'infosystem.dashboard',
+    url: '',
+    component: lazyComponent(() =>
+      import('./workspace/InfosystemDashboard').then((module) => ({
+        default: module.InfosystemDashboard,
+      })),
+    ),
+    data: {
+      breadcrumb: () => translate('Dashboard'),
+      priority: 100,
+    },
+  },
+  {
+    name: 'infosystem.components',
+    url: 'components/',
+    component: lazyComponent(() =>
+      import('./components/ComponentsPage').then((module) => ({
+        default: module.ComponentsPage,
+      })),
+    ),
+    data: {
+      breadcrumb: () => translate('Components'),
+      priority: 110,
+    },
+  },
+  {
+    name: 'infosystem.resilience',
+    url: 'resilience/',
+    component: lazyComponent(() =>
+      import('./analysis/ResiliencePage').then((module) => ({
+        default: module.ResiliencePage,
+      })),
+    ),
+    data: {
+      breadcrumb: () => translate('Resilience'),
+      priority: 120,
+    },
+  },
+  {
+    name: 'infosystem.plan',
+    url: 'plan/',
+    component: lazyComponent(() =>
+      import('./estimate/PlanPage').then((module) => ({
+        default: module.PlanPage,
+      })),
+    ),
+    data: {
+      breadcrumb: () => translate('Plan'),
+      priority: 130,
+    },
+  },
+  {
+    name: 'infosystem.manage',
+    url: 'manage/',
+    component: lazyComponent(() =>
+      import('./workspace/InfosystemManage').then((module) => ({
+        default: module.InfosystemManage,
+      })),
+    ),
+    data: {
+      breadcrumb: () => translate('Manage'),
+      priority: 140,
+      // The organization is made current by the workspace's resolve.
+      permissions: [
+        userHasCustomerPermission(PermissionEnum.UPDATE_INFOSYSTEM),
+      ],
+    },
+  },
+
   {
     name: 'organization-infosystems',
     url: 'infosystems/',
@@ -20,21 +146,24 @@ export const states: StateDeclaration[] = [
     },
   },
   {
+    // The details page used to live under the organization; its links lead
+    // to the matching page of the workspace.
     name: 'organization-infosystem-details',
     url: 'infosystems/:infosystem_uuid/?tab',
+    params: { tab: { dynamic: true } },
     parent: 'organization',
-    params: {
-      tab: { dynamic: true },
+    // Never drawn: the redirect leaves before the state is entered.
+    component: UIView,
+    redirectTo: (transition) => {
+      const params = transition.params();
+      return {
+        state: LEGACY_TAB_STATES[params.tab] || 'infosystem.dashboard',
+        params: { infosystem_uuid: params.infosystem_uuid },
+      };
     },
-    component: lazyComponent(() =>
-      import('./InfosystemDetails').then((module) => ({
-        default: module.InfosystemDetails,
-      })),
-    ),
     data: {
       feature: InfosystemFeatures.enabled,
       breadcrumb: () => translate('Infosystem'),
-      // A detail page needs an infosystem, so it is never a tab.
       skipBreadcrumb: true,
     },
   },

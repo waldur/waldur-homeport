@@ -5,38 +5,27 @@ import { Form } from 'react-final-form';
 import {
   Customer,
   Infosystem,
-  InfosystemStateEnum,
   infosystemsCreate,
   infosystemsPartialUpdate,
 } from 'waldur-js-client';
 
-import { required } from '@/core/validators';
-import {
-  AsyncSelectGroup,
-  SelectGroup,
-  StringGroup,
-  SubmitButton,
-  TextGroup,
-} from '@/form';
+import { SubmitButton } from '@/form';
 import { translate } from '@/i18n';
-import { projectAutocomplete } from '@/marketplace/common/autocompletes';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 
-import { getStateOptions } from './utils';
-
-interface FormValues {
-  name: string;
-  description?: string;
-  project?: { uuid: string; name?: string } | null;
-  external_ref?: string;
-  state?: InfosystemStateEnum;
-}
+import {
+  InfosystemFormFields,
+  InfosystemFormValues,
+  toInfosystemBody,
+  toInfosystemFormValues,
+} from './InfosystemFormFields';
 
 interface OwnProps {
   resolve: {
-    customer: Pick<Customer, 'uuid'>;
+    /** Left out on the global list: the form then asks for one. */
+    customer?: Pick<Customer, 'uuid'>;
     row?: Infosystem;
     refetch?(): void;
   };
@@ -47,39 +36,25 @@ export const InfosystemFormDialog: FC<OwnProps> = ({
 }) => {
   const router = useRouter();
   const isEdit = Boolean(row?.uuid);
-  const initialValues = useMemo<FormValues>(
-    () =>
-      row
-        ? {
-            name: row.name,
-            description: row.description,
-            project: row.project
-              ? { uuid: row.project, name: row.project_name }
-              : null,
-            external_ref: row.external_ref,
-            state: row.state,
-          }
-        : { name: '', state: 'draft' },
-    [row],
-  );
-  const loadProjects = useMemo(
-    () => projectAutocomplete(customer.uuid),
-    [customer.uuid],
-  );
+  const customerUuid = row?.customer || customer?.uuid;
+  const initialValues = useMemo(() => toInfosystemFormValues(row), [row]);
 
-  const mutation = useManagedMutation<Infosystem, unknown, FormValues>({
+  const mutation = useManagedMutation<
+    Infosystem,
+    unknown,
+    InfosystemFormValues
+  >({
     mutationFn: (values) => {
-      const body = {
-        name: values.name,
-        description: values.description || '',
-        project: values.project?.uuid || null,
-        external_ref: values.external_ref || '',
-        state: values.state,
-      };
+      const body = toInfosystemBody(values);
       return (
         isEdit
           ? infosystemsPartialUpdate({ path: { uuid: row.uuid }, body })
-          : infosystemsCreate({ body: { ...body, customer: customer.uuid } })
+          : infosystemsCreate({
+              body: {
+                ...body,
+                customer: customerUuid || values.customer?.uuid,
+              },
+            })
       ).then((response) => response.data);
     },
     successMessage: isEdit
@@ -91,7 +66,7 @@ export const InfosystemFormDialog: FC<OwnProps> = ({
     refetch,
     onSuccess: (created) => {
       if (!isEdit && created?.uuid) {
-        router.stateService.go('organization-infosystem-details', {
+        router.stateService.go('infosystem.dashboard', {
           infosystem_uuid: created.uuid,
         });
       }
@@ -99,7 +74,7 @@ export const InfosystemFormDialog: FC<OwnProps> = ({
   });
 
   return (
-    <Form<FormValues>
+    <Form<InfosystemFormValues>
       onSubmit={async (values) => {
         try {
           await mutation.mutateAsync(values);
@@ -136,50 +111,10 @@ export const InfosystemFormDialog: FC<OwnProps> = ({
               </>
             }
           >
-            <StringGroup
-              name="name"
-              label={translate('Name')}
-              required
-              validate={required}
+            <InfosystemFormFields
+              customerUuid={customerUuid}
+              disabled={submitting}
               autoFocus
-              disabled={submitting}
-            />
-            <TextGroup
-              name="description"
-              label={translate('Description')}
-              disabled={submitting}
-            />
-            <AsyncSelectGroup
-              name="project"
-              label={translate('Project')}
-              description={translate(
-                'Limit the infosystem to one project, or leave empty for the whole organization.',
-              )}
-              placeholder={translate('Whole organization')}
-              loadOptions={loadProjects}
-              defaultOptions
-              getOptionValue={(option) => option.uuid}
-              getOptionLabel={(option) => option.name || option.uuid}
-              noOptionsMessage={() => translate('No projects found')}
-              isClearable
-              isDisabled={submitting}
-            />
-            <StringGroup
-              name="external_ref"
-              label={translate('External reference')}
-              description={translate(
-                'Identifier of the system in an external register.',
-              )}
-              disabled={submitting}
-            />
-            <SelectGroup
-              name="state"
-              label={translate('State')}
-              options={getStateOptions()}
-              simpleValue
-              isClearable={false}
-              isDisabled={submitting}
-              spaceless
             />
           </ModalDialog>
         </form>

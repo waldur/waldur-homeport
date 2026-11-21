@@ -48,6 +48,9 @@ vi.mock('./OrganizationsListMenu', () => ({
   OrganizationsListMenu: () => null,
 }));
 vi.mock('./ProjectsListMenu', () => ({ ProjectsListMenu: () => null }));
+vi.mock('./InfosystemsListMenu', () => ({
+  InfosystemsListMenu: () => null,
+}));
 vi.mock('./ResourcesMenu', () => ({
   ResourcesMenu: ({ open }: { open?: boolean }) => (
     <div data-testid="resources-menu" data-open={String(Boolean(open))} />

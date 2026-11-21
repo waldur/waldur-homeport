@@ -1,0 +1,146 @@
+import { UIView, useRouter } from '@uirouter/react';
+import classNames from 'classnames';
+import { FC, useCallback, useMemo } from 'react';
+import { Infosystem } from 'waldur-js-client';
+
+import { IBreadcrumbItem, useBreadcrumbs } from 'waldur-ui';
+
+import { Link } from '@/core/Link';
+import { translate } from '@/i18n';
+import { usePresetBreadcrumbItems } from '@/navigation/header/breadcrumb/utils';
+import { PAGE_CONTAINER_CLASSNAME } from '@/navigation/pageContainer';
+import { LayoutSlot } from '@/navigation/slots';
+import { useTitle } from '@/navigation/title';
+import { ActionsDropdown } from '@/table/ActionsDropdown';
+import { useCustomer } from '@/workspace/hooks';
+
+import { useCanManageInfosystems } from '../hooks';
+import {
+  InfosystemDeleteAction,
+  InfosystemEditAction,
+} from '../InfosystemActions';
+import { InfosystemStateBadge } from '../InfosystemsTable';
+
+import { useCurrentInfosystem } from './useCurrentInfosystem';
+
+const InfosystemHero: FC<{ infosystem: Infosystem; refetch(): void }> = ({
+  infosystem,
+  refetch,
+}) => {
+  const router = useRouter();
+  const canManage = useCanManageInfosystems(infosystem.customer);
+  const backToList = useCallback(
+    () => router.stateService.go('infosystems'),
+    [router],
+  );
+  return (
+    <div className={classNames(PAGE_CONTAINER_CLASSNAME, 'my-5')}>
+      <div className="flex justify-between items-start gap-3">
+        <div>
+          <h3 className="mb-1 flex items-center gap-2 flex-wrap">
+            <span>{infosystem.name}</span>
+            <InfosystemStateBadge state={infosystem.state} />
+          </h3>
+          <div className="text-sm text-tertiary flex flex-wrap gap-x-1.5">
+            <Link
+              state="organization-infosystems"
+              params={{ uuid: infosystem.customer }}
+              label={infosystem.customer_name}
+            />
+            {infosystem.project && (
+              <>
+                <span aria-hidden>›</span>
+                <Link
+                  state="project.dashboard"
+                  params={{ uuid: infosystem.project }}
+                  label={infosystem.project_name}
+                />
+              </>
+            )}
+            {infosystem.external_ref && (
+              <span>
+                {'· '}
+                {translate('External reference: {ref}', {
+                  ref: infosystem.external_ref,
+                })}
+              </span>
+            )}
+          </div>
+          {infosystem.description && (
+            <p className="text-sm mt-2 mb-0">{infosystem.description}</p>
+          )}
+        </div>
+        {canManage && (
+          <ActionsDropdown
+            row={infosystem}
+            refetch={refetch}
+            data={{ onDeleted: backToList }}
+            actions={[InfosystemEditAction, InfosystemDeleteAction]}
+          />
+        )}
+      </div>
+    </div>
+  );
+};
+
+const InfosystemWorkspace = ({ infosystem, refetch, ...props }) => {
+  const customer = useCustomer();
+  const { getOrganizationsBreadcrumbItem, getOrganizationBreadcrumbItem } =
+    usePresetBreadcrumbItems();
+
+  useTitle(infosystem.name, '', 'browser');
+
+  const breadcrumbItems = useMemo<IBreadcrumbItem[]>(() => {
+    // Without the organization read, its crumbs stay text.
+    const unread = customer
+      ? {}
+      : { to: undefined, params: undefined, onClick: undefined };
+    return [
+      getOrganizationsBreadcrumbItem(unread),
+      getOrganizationBreadcrumbItem(
+        { uuid: infosystem.customer, name: infosystem.customer_name },
+        unread,
+      ),
+      {
+        key: 'organization-infosystems',
+        text: translate('Infosystems'),
+        ...(customer
+          ? {
+              to: 'organization-infosystems',
+              params: { uuid: infosystem.customer },
+            }
+          : {}),
+      },
+      {
+        key: 'infosystem',
+        text: infosystem.name,
+        truncate: true,
+        active: true,
+      },
+    ];
+  }, [infosystem, customer]);
+  useBreadcrumbs(breadcrumbItems);
+
+  return (
+    <>
+      <LayoutSlot name="hero">
+        <InfosystemHero infosystem={infosystem} refetch={refetch} />
+      </LayoutSlot>
+      <UIView {...props} />
+    </>
+  );
+};
+
+/**
+ * The workspace of one infosystem: its header, and the tabs the layout draws
+ * from the child states (Dashboard, Components, Resilience, Plan, Manage).
+ */
+export const InfosystemContainer = (props) => {
+  const { data: infosystem, refetch } = useCurrentInfosystem();
+  if (!infosystem) {
+    return null;
+  }
+  return (
+    <InfosystemWorkspace infosystem={infosystem} refetch={refetch} {...props} />
+  );
+};

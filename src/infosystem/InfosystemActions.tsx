@@ -7,7 +7,6 @@ import { formatJsxTemplate, translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { RemovalActionItem } from '@/resource/actions/RemovalActionItem';
-import { useCustomer } from '@/workspace/hooks';
 
 const InfosystemFormDialog = lazyComponent(() =>
   import('./InfosystemFormDialog').then((module) => ({
@@ -22,26 +21,27 @@ interface ActionProps {
 
 export const InfosystemEditAction: FC<ActionProps> = ({ row, refetch }) => {
   const { openDialog } = useModal();
-  const customer = useCustomer();
   return (
     <EditAction
       action={() =>
         openDialog(InfosystemFormDialog, {
-          resolve: { customer, row, refetch },
+          resolve: { row, refetch },
         })
       }
     />
   );
 };
 
-export const InfosystemDeleteAction: FC<
-  ActionProps & { onDeleted?(): void }
-> = ({ row, refetch, onDeleted }) => {
-  const mutation = useManagedMutation<unknown, unknown, void>({
+/** Deletes an infosystem after a confirmation naming what goes with it. */
+export const useInfosystemDelete = (
+  row: Infosystem,
+  { refetch, onDeleted }: { refetch?(): void; onDeleted?(): void },
+) =>
+  useManagedMutation<unknown, unknown, void>({
     mutationFn: () => infosystemsDestroy({ path: { uuid: row.uuid } }),
     successMessage: translate('Infosystem has been deleted.'),
     errorMessage: translate('Unable to delete infosystem.'),
-    // Gone after a delete: the details page leaves instead of refetching it.
+    // Gone after a delete: a page about it leaves instead of refetching it.
     refetch: onDeleted ? undefined : refetch,
     onSuccess: () => onDeleted?.(),
     confirmation: {
@@ -54,6 +54,11 @@ export const InfosystemDeleteAction: FC<
       options: { forDeletion: true },
     },
   });
+
+export const InfosystemDeleteAction: FC<
+  ActionProps & { onDeleted?(): void }
+> = ({ row, refetch, onDeleted }) => {
+  const mutation = useInfosystemDelete(row, { refetch, onDeleted });
   return (
     <RemovalActionItem
       title={translate('Delete')}
