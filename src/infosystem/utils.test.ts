@@ -6,6 +6,7 @@ import {
   formatExpectedRange,
   getChangeRowProblem,
   getEstimateErrorMessages,
+  getTotalLabels,
   toComponentFormValues,
   toComponentPayload,
   toEstimateChange,
@@ -268,5 +269,16 @@ describe('getEstimateErrorMessages', () => {
         changes: [{ plan: ['Invalid pk.'] }, {}],
       }),
     ).toEqual(['Invalid pk.']);
+  });
+});
+
+describe('getTotalLabels', () => {
+  it('calls totals partial when something was not estimated', () => {
+    expect(getTotalLabels(true).monthly).toBe('Known monthly costs');
+    expect(getTotalLabels(true).yearly).toBe('Known yearly costs');
+  });
+
+  it('keeps plain titles when everything was priced', () => {
+    expect(getTotalLabels(false).monthly).toBe('Monthly');
   });
 });

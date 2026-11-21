@@ -23,6 +23,8 @@ import {
 
 import { getErrorBody } from '@/core/ErrorMessageFormatter';
 import { defaultCurrency } from '@/core/formatCurrency';
+import { isFeatureVisible } from '@/features/connect';
+import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 import { SimpleTable } from '@/table/SimpleTable';
 import { Column } from '@/table/types';
@@ -32,6 +34,7 @@ import {
   ChangeRow,
   getChangeRowProblem,
   getEstimateErrorMessages,
+  getTotalLabels,
   toEstimateChange,
 } from '../utils';
 
@@ -88,7 +91,9 @@ const EstimateResult: FC<{ estimate: Estimate }> = ({ estimate }) => {
     ],
     [],
   );
-  const notEstimatedColumns = useMemo<Column<EstimateNotEstimated>[]>(
+  const notEstimatedColumns = useMemo<
+    Array<Column<EstimateNotEstimated> & { isPrice?: boolean }>
+  >(
     () => [
       { title: translate('Resource'), render: ({ row }) => row.resource_name },
       {
@@ -98,6 +103,7 @@ const EstimateResult: FC<{ estimate: Estimate }> = ({ estimate }) => {
       {
         title: translate('Unit price'),
         render: ({ row }) => defaultCurrency(row.unit_price),
+        isPrice: true,
       },
       { title: translate('Reason'), render: ({ row }) => row.reason },
     ],
@@ -106,13 +112,50 @@ const EstimateResult: FC<{ estimate: Estimate }> = ({ estimate }) => {
   const changedLines = estimate.lines.filter(
     (line) => Number(line.difference) !== 0,
   );
+  const concealed = isFeatureVisible(MarketplaceFeatures.conceal_prices);
+  const hasUnknown = estimate.not_estimated.length > 0;
+  const labels = getTotalLabels(hasUnknown);
+
+  const notEstimated = hasUnknown && (
+    <Card className="mb-4">
+      <CardHeader>
+        <CardTitle as="div" className="mb-0">
+          {translate('Not estimated')}
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <SimpleTable<EstimateNotEstimated>
+          columns={
+            concealed
+              ? notEstimatedColumns.filter((column) => !column.isPrice)
+              : notEstimatedColumns
+          }
+          rows={estimate.not_estimated}
+        />
+      </CardContent>
+    </Card>
+  );
+
+  if (concealed) {
+    return (
+      <>
+        <AlertItem
+          variant="info"
+          type="floating"
+          className="mb-4"
+          title={translate('Prices are hidden on this portal.')}
+        />
+        {notEstimated}
+      </>
+    );
+  }
 
   return (
     <>
       <StatCardGrid
         stats={[
           {
-            label: translate('Monthly'),
+            label: labels.monthly,
             value: signed(estimate.monthly.difference),
             tone: differenceTone(estimate.monthly.difference),
             footer: translate('{current} now, {changed} after the change', {
@@ -121,7 +164,7 @@ const EstimateResult: FC<{ estimate: Estimate }> = ({ estimate }) => {
             }),
           },
           {
-            label: translate('Yearly'),
+            label: labels.yearly,
             value: signed(estimate.yearly.difference),
             tone: differenceTone(estimate.yearly.difference),
             footer: translate('{current} now, {changed} after the change', {
@@ -130,7 +173,7 @@ const EstimateResult: FC<{ estimate: Estimate }> = ({ estimate }) => {
             }),
           },
           {
-            label: translate('One-off'),
+            label: labels.oneOff,
             value: defaultCurrency(estimate.one_off),
             footer: translate('Charged once, on ordering or switching.'),
           },
@@ -143,6 +186,13 @@ const EstimateResult: FC<{ estimate: Estimate }> = ({ estimate }) => {
           },
         ]}
       />
+      {hasUnknown && (
+        <p className="text-sm text-warning mb-1">
+          {translate(
+            'Usage-based components are not included: their cost is unknown until they are used.',
+          )}
+        </p>
+      )}
       <p className="text-sm text-tertiary mb-4">
         {translate(
           'Priced for {month}/{year}. Totals cover the whole organization, since volume discounts are shared across it.',
@@ -177,21 +227,7 @@ const EstimateResult: FC<{ estimate: Estimate }> = ({ estimate }) => {
           </CardContent>
         </Card>
       )}
-      {estimate.not_estimated.length > 0 && (
-        <Card className="mb-4">
-          <CardHeader>
-            <CardTitle as="div" className="mb-0">
-              {translate('Not estimated')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <SimpleTable<EstimateNotEstimated>
-              columns={notEstimatedColumns}
-              rows={estimate.not_estimated}
-            />
-          </CardContent>
-        </Card>
-      )}
+      {notEstimated}
     </>
   );
 };

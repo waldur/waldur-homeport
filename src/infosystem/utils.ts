@@ -401,3 +401,20 @@ export const getEstimateErrorMessages = (
   else collect(body);
   return messages;
 };
+
+/**
+ * Titles of the estimate totals. An amount that could not be estimated is
+ * unknown, not free, so totals that leave one out say they are partial.
+ */
+export const getTotalLabels = (hasUnknown: boolean) =>
+  hasUnknown
+    ? {
+        monthly: translate('Known monthly costs'),
+        yearly: translate('Known yearly costs'),
+        oneOff: translate('Known one-off costs'),
+      }
+    : {
+        monthly: translate('Monthly'),
+        yearly: translate('Yearly'),
+        oneOff: translate('One-off'),
+      };

@@ -26,6 +26,8 @@ import {
 } from '../hooks';
 import { ChangeRow, getActionLabel, getChangeRowProblem } from '../utils';
 
+import { PlanLimitsEditor } from './PlanLimitsEditor';
+
 interface EditorProps {
   row: ChangeRow;
   index: number;
@@ -134,11 +136,23 @@ const ResizeFields: FC<EditorProps> = ({ row, onChange, boundResources }) => {
           {translate('This resource has no limits to change.')}
         </FormText>
       )}
-      <LimitInputs
-        types={types}
-        limits={row.limits}
-        onChange={(limits) => onChange({ ...row, limits })}
-      />
+      {resource && types.length > 0 && (
+        <PlanLimitsEditor
+          // A new resource starts from its own limits.
+          key={resource.uuid}
+          offeringUuid={resource.offering_uuid}
+          planUuid={resource.plan_uuid}
+          initialLimits={resource.limits as Record<string, number>}
+          onChange={(limits) => onChange({ ...row, limits })}
+          fallback={
+            <LimitInputs
+              types={types}
+              limits={row.limits}
+              onChange={(limits) => onChange({ ...row, limits })}
+            />
+          }
+        />
+      )}
     </>
   );
 };
@@ -252,10 +266,18 @@ const AddFromPlanFields: FC<EditorProps> = ({ row, onChange, infosystem }) => {
           </NativeSelect>
         </Field>
       </div>
-      <LimitInputs
-        types={limitTypes}
-        limits={row.limits}
+      <PlanLimitsEditor
+        key={`${row.offering?.uuid}-${row.plan}`}
+        offeringUuid={row.offering?.uuid}
+        planUuid={row.plan}
         onChange={(limits) => onChange({ ...row, limits })}
+        fallback={
+          <LimitInputs
+            types={limitTypes}
+            limits={row.limits}
+            onChange={(limits) => onChange({ ...row, limits })}
+          />
+        }
       />
     </>
   );
@@ -305,10 +327,18 @@ const AddFromComponentFields: FC<EditorProps> = ({
           ))}
         </NativeSelect>
       </Field>
-      <LimitInputs
-        types={limitTypes}
-        limits={row.limits}
+      <PlanLimitsEditor
+        key={`${planInfo?.offering_uuid}-${component?.intended_plan}`}
+        offeringUuid={planInfo?.offering_uuid}
+        planUuid={component?.intended_plan}
         onChange={(limits) => onChange({ ...row, limits })}
+        fallback={
+          <LimitInputs
+            types={limitTypes}
+            limits={row.limits}
+            onChange={(limits) => onChange({ ...row, limits })}
+          />
+        }
       />
     </>
   );

@@ -33598,6 +33598,9 @@
       "feature_area": "credits"
     }
   },
+  "Known monthly costs": {},
+  "Known one-off costs": {},
+  "Known yearly costs": {},
   "Kubernetes & Nodes": {
     "context": {
       "feature_area": "create"
@@ -45191,12 +45194,7 @@
       "feature_area": "plan"
     }
   },
-  "One-off": {
-    "context": {
-      "primary_ui_type": "label",
-      "feature_area": "estimate"
-    }
-  },
+  "One-off": {},
   "One-off charges": {
     "context": {
       "feature_area": "estimate"
@@ -51412,6 +51410,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "reporting"
+    }
+  },
+  "Prices are hidden on this portal.": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "Prices have been updated successfully.": {
@@ -84036,6 +84039,11 @@
       "feature_area": "type-based"
     }
   },
+  "Usage-based components are not included: their cost is unknown until they are used.": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "Usage-based · {price} per {unit}": {
     "context": {
       "variables": {
@@ -88458,7 +88466,7 @@
   "Yearly": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "estimate"
+      "feature_area": "common"
     }
   },
   "Yearly estimate": {
