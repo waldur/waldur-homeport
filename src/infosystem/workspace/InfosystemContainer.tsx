@@ -17,12 +17,10 @@ import { useTitle } from '@/navigation/title';
 import { ActionsDropdown } from '@/table/ActionsDropdown';
 import { useCustomer } from '@/workspace/hooks';
 
-import { useCanManageInfosystems } from '../hooks';
 import {
-  InfosystemDeleteAction,
-  InfosystemEditAction,
-} from '../InfosystemActions';
-import { InfosystemStateBadge } from '../InfosystemsTable';
+  InfosystemStateBadge,
+  useInfosystemActions,
+} from '../InfosystemsTable';
 
 import { useCurrentInfosystem } from './useCurrentInfosystem';
 
@@ -31,7 +29,7 @@ const InfosystemHero: FC<{ infosystem: Infosystem; refetch(): void }> = ({
   refetch,
 }) => {
   const router = useRouter();
-  const canManage = useCanManageInfosystems(infosystem.customer);
+  const actions = useInfosystemActions(infosystem.customer);
   const backToList = useCallback(
     () => router.stateService.go('infosystems'),
     [router],
@@ -73,12 +71,12 @@ const InfosystemHero: FC<{ infosystem: Infosystem; refetch(): void }> = ({
             <p className="text-sm mt-2 mb-0">{infosystem.description}</p>
           )}
         </div>
-        {canManage && (
+        {actions.length > 0 && (
           <ActionsDropdown
             row={infosystem}
             refetch={refetch}
             data={{ onDeleted: backToList }}
-            actions={[InfosystemEditAction, InfosystemDeleteAction]}
+            actions={actions}
           />
         )}
       </div>

@@ -8,7 +8,7 @@ import { createFetcher } from '@/table/api';
 import { useTable } from '@/table/useTable';
 import { useCustomer } from '@/workspace/hooks';
 
-import { useCanManageInfosystems } from './hooks';
+import { useCanCreateInfosystems } from './hooks';
 import { InfosystemsTable } from './InfosystemsTable';
 
 const InfosystemCreateWizard = lazyComponent(() =>
@@ -20,7 +20,7 @@ const InfosystemCreateWizard = lazyComponent(() =>
 /** The infosystems of the organization in the workspace. */
 export const InfosystemsList: FC = () => {
   const customer = useCustomer();
-  const canManage = useCanManageInfosystems(customer?.uuid);
+  const canCreate = useCanCreateInfosystems(customer?.uuid);
   const filter = useMemo(
     () => ({ customer_uuid: customer?.uuid }),
     [customer?.uuid],
@@ -36,7 +36,7 @@ export const InfosystemsList: FC = () => {
     <InfosystemsTable
       {...tableProps}
       tableActions={
-        canManage ? (
+        canCreate ? (
           <CreateModalButton
             dialog={InfosystemCreateWizard}
             size="xl"

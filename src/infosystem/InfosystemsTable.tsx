@@ -9,10 +9,10 @@ import { translate } from '@/i18n';
 import { ProjectLink } from '@/project/ProjectLink';
 import { ActionsDropdown } from '@/table/ActionsDropdown';
 import Table from '@/table/Table';
-import { Column, TableProps } from '@/table/types';
+import { Column, DropdownActionItemType, TableProps } from '@/table/types';
 import { renderFieldOrDash } from '@/table/utils';
 
-import { useCanManageInfosystems } from './hooks';
+import { useCanDeleteInfosystems, useCanManageInfosystems } from './hooks';
 import {
   InfosystemDeleteAction,
   InfosystemEditAction,
@@ -32,18 +32,29 @@ export const InfosystemStateBadge: FC<{ state?: string }> = ({ state }) =>
     </Badge>
   ) : null;
 
+/** The actions on an infosystem of the organization the user may take. */
+export const useInfosystemActions = (customerUuid: string) => {
+  const canUpdate = useCanManageInfosystems(customerUuid);
+  const canDelete = useCanDeleteInfosystems(customerUuid);
+  return useMemo(
+    () =>
+      [
+        canUpdate && InfosystemEditAction,
+        canDelete && InfosystemDeleteAction,
+      ].filter(Boolean) as DropdownActionItemType<Infosystem>[],
+    [canUpdate, canDelete],
+  );
+};
+
 const RowActions: FC<{ row: Infosystem; refetch(): void }> = ({
   row,
   refetch,
 }) => {
-  // Each row may belong to another organization, with other roles on it.
-  const canManage = useCanManageInfosystems(row.customer);
-  return canManage ? (
-    <ActionsDropdown
-      row={row}
-      refetch={refetch}
-      actions={[InfosystemEditAction, InfosystemDeleteAction]}
-    />
+  // Each row may belong to another organization, with other roles on it,
+  // and a project member sees infosystems they may not change.
+  const actions = useInfosystemActions(row.customer);
+  return actions.length ? (
+    <ActionsDropdown row={row} refetch={refetch} actions={actions} />
   ) : null;
 };
 

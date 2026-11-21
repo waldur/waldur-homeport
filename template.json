@@ -5340,6 +5340,11 @@
       "feature_area": "chat"
     }
   },
+  "Another infosystem": {
+    "context": {
+      "feature_area": "discover"
+    }
+  },
   "Another policy": {
     "context": {
       "feature_area": "cost-policies"
@@ -16003,6 +16008,7 @@
       "feature_area": "offerings"
     }
   },
+  "Costs of this infosystem are not shown to you.": {},
   "Could not access the clipboard.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -29725,11 +29731,7 @@
       "feature_area": "ai-assistant"
     }
   },
-  "Hidden": {
-    "context": {
-      "feature_area": "workspace"
-    }
-  },
+  "Hidden": {},
   "Hidden answers aren't saved.": {
     "context": {
       "feature_area": "options"
@@ -33685,11 +33687,7 @@
       "feature_area": "credits"
     }
   },
-  "Known costs only: usage-based components are not included.": {
-    "context": {
-      "feature_area": "workspace"
-    }
-  },
+  "Known costs only: usage-based components are not included.": {},
   "Known monthly costs": {},
   "Known one-off costs": {},
   "Known yearly costs": {},
@@ -48203,6 +48201,19 @@
       "feature_area": "summary"
     }
   },
+  "Part of infosystem: {infosystem} ({components})": {
+    "context": {
+      "variables": {
+        "infosystem": {
+          "type": "unknown"
+        },
+        "components": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "infosystem"
+    }
+  },
   "Part of the call-wide pool": {
     "context": {
       "feature_area": "reports"
@@ -49030,11 +49041,7 @@
       "primary_ui_type": "label"
     }
   },
-  "Per month, for the resources bound now.": {
-    "context": {
-      "feature_area": "workspace"
-    }
-  },
+  "Per month, for the resources bound now.": {},
   "Per offering": {
     "context": {
       "primary_ui_type": "label",
@@ -51535,6 +51542,19 @@
   "Priced bands": {
     "context": {
       "feature_area": "data-quality"
+    }
+  },
+  "Priced for {month}/{year}. Totals cover only the resources in your projects.": {
+    "context": {
+      "variables": {
+        "month": {
+          "type": "unknown"
+        },
+        "year": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "estimate"
     }
   },
   "Priced for {month}/{year}. Totals cover the whole organization, since volume discounts are shared across it.": {
@@ -66389,6 +66409,7 @@
       "feature_area": "change-limits"
     }
   },
+  "Some of its resources are in projects you have no role in.": {},
   "Some of the resources' termination dates are beyond the project end date. Resource termination will begin on the project's end date.": {
     "context": {
       "feature_area": "project"
@@ -93584,6 +93605,16 @@
       }
     }
   },
+  "{bound}. The others are resources in projects you have no role in.": {
+    "context": {
+      "variables": {
+        "bound": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "infosystem"
+    }
+  },
   "{busy} busy, {down} unavailable, load {load}": {
     "context": {
       "variables": {
@@ -93945,6 +93976,18 @@
         }
       },
       "feature_area": "reports"
+    }
+  },
+  "{count} bound, {visible} visible to you": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        },
+        "visible": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "{count} canceled before an answer": {
@@ -98727,6 +98770,16 @@
           "type": "string"
         }
       }
+    }
+  },
+  "{resource} is bound to another infosystem": {
+    "context": {
+      "variables": {
+        "resource": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "analysis"
     }
   },
   "{resource} is bound to {component} of {infosystem}": {

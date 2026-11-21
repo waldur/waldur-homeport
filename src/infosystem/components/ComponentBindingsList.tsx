@@ -18,6 +18,8 @@ import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
+import { formatBoundCount } from '../utils';
+
 import { getOriginLabel, getScopeLabel } from './bindingLabels';
 import { BoundResourceField, BoundResourceName } from './boundResource';
 
@@ -162,27 +164,45 @@ export const ComponentBindingsList: FC<{
       ].filter(Boolean) as Column<Binding>[],
     [showHistory],
   );
+  // A project member is listed the resources of their projects only, while
+  // the component counts every live binding.
+  const visible = tableProps.pagination.resultCount;
+  const hidden =
+    !showHistory &&
+    !tableProps.loading &&
+    Number.isFinite(visible) &&
+    visible < component.live_bindings_count;
   return (
-    <Table<Binding>
-      {...tableProps}
-      columns={columns}
-      verboseName={translate('bindings')}
-      hideTitle
-      hasActionBar={false}
-      placeholderHasRetry={false}
-      rowActions={
-        canManage
-          ? ({ row }) =>
-              row.is_live ? (
-                <ActionsDropdown
-                  row={row}
-                  refetch={tableProps.fetch}
-                  data={{ onChange }}
-                  actions={[UnbindAction]}
-                />
-              ) : null
-          : undefined
-      }
-    />
+    <>
+      {hidden && (
+        <p className="text-sm text-tertiary mb-2">
+          {translate(
+            '{bound}. The others are resources in projects you have no role in.',
+            { bound: formatBoundCount(component.live_bindings_count, visible) },
+          )}
+        </p>
+      )}
+      <Table<Binding>
+        {...tableProps}
+        columns={columns}
+        verboseName={translate('bindings')}
+        hideTitle
+        hasActionBar={false}
+        placeholderHasRetry={false}
+        rowActions={
+          canManage
+            ? ({ row }) =>
+                row.is_live ? (
+                  <ActionsDropdown
+                    row={row}
+                    refetch={tableProps.fetch}
+                    data={{ onChange }}
+                    actions={[UnbindAction]}
+                  />
+                ) : null
+            : undefined
+        }
+      />
+    </>
   );
 };

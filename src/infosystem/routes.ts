@@ -2,11 +2,10 @@ import { UIView } from '@uirouter/react';
 
 import { lazyComponent } from '@/core/lazyComponent';
 import { StateDeclaration } from '@/core/types';
-import { userHasCustomerPermission } from '@/customer/utils';
 import { InfosystemFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
-import { PermissionEnum } from '@/permissions/enums';
 
+import { canUpdateCurrentInfosystems } from './permissions';
 import { loadInfosystem } from './resolve';
 
 /**
@@ -125,10 +124,10 @@ export const states: StateDeclaration[] = [
     data: {
       breadcrumb: () => translate('Manage'),
       priority: 140,
-      // The organization is made current by the workspace's resolve.
-      permissions: [
-        userHasCustomerPermission(PermissionEnum.UPDATE_INFOSYSTEM),
-      ],
+      // The organization is made current by the workspace's resolve. Only
+      // a role on it counts: a project member sees the infosystem, but may
+      // not change it.
+      permissions: [canUpdateCurrentInfosystems],
     },
   },
 

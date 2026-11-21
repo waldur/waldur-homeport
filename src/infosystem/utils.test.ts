@@ -3,9 +3,11 @@ import type { Component } from 'waldur-js-client';
 
 import {
   describeSelector,
+  formatBoundCount,
   formatExpectedRange,
   getChangeRowProblem,
   getEstimateErrorMessages,
+  getEstimateRefusal,
   getTotalLabels,
   toComponentFormValues,
   toComponentPayload,
@@ -280,5 +282,31 @@ describe('getTotalLabels', () => {
 
   it('keeps plain titles when everything was priced', () => {
     expect(getTotalLabels(false).monthly).toBe('Monthly');
+  });
+});
+
+describe('formatBoundCount', () => {
+  it('is the count when the user sees every binding', () => {
+    expect(formatBoundCount(3, 3)).toBe('3');
+  });
+
+  it('says how many of them a project member sees', () => {
+    expect(formatBoundCount(3, 1)).toBe('3 bound, 1 visible to you');
+  });
+});
+
+describe('getEstimateRefusal', () => {
+  it('reads the reason of a 403', () => {
+    expect(
+      getEstimateRefusal({
+        status: 403,
+        detail: 'Prices are not shown in this portal.',
+      }),
+    ).toBe('Prices are not shown in this portal.');
+  });
+
+  it('is null for any other error', () => {
+    expect(getEstimateRefusal({ status: 400, changes: ['x'] })).toBeNull();
+    expect(getEstimateRefusal(null)).toBeNull();
   });
 });

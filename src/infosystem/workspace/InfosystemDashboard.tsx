@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { FC } from 'react';
 import {
+  Estimate,
   Infosystem,
   infosystemsAnalysisRetrieve,
-  infosystemsEstimate,
 } from 'waldur-js-client';
 
 import { StatCardGrid } from 'waldur-ui';
@@ -13,12 +13,10 @@ import { isFeatureVisible } from '@/features/connect';
 import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 
-import { ANALYSIS_QUERY_KEY } from '../hooks';
+import { ANALYSIS_QUERY_KEY, useCurrentCost } from '../hooks';
 import { getKindLabel } from '../utils';
 
 import { useCurrentInfosystem } from './useCurrentInfosystem';
-
-export const CURRENT_COST_QUERY_KEY = 'InfosystemCurrentCost';
 
 /** "2 bound, 1 planned", for the components card. */
 export const formatKindCounts = (kinds: string[]) => {
@@ -35,6 +33,35 @@ export const formatKindCounts = (kinds: string[]) => {
     .join(', ');
 };
 
+const getCostValue = (
+  cost: ReturnType<typeof useCurrentCost>,
+  concealed: boolean,
+) => {
+  if (concealed) return translate('Hidden');
+  if (cost.isLoading) return translate('Loading...');
+  if (!cost.data) return translate('Unknown');
+  // Null for a project member while some of the bound resources are in
+  // projects they have no role in.
+  return cost.data.infosystem_current_monthly === null
+    ? translate('Not shown')
+    : defaultCurrency(cost.data.infosystem_current_monthly);
+};
+
+const getCostFooter = (data: Estimate | undefined, concealed: boolean) => {
+  if (concealed) return translate('Prices are hidden on this portal.');
+  if (data && data.infosystem_current_monthly === null) {
+    return translate(
+      'Some of its resources are in projects you have no role in.',
+    );
+  }
+  if (data?.not_estimated.length) {
+    return translate(
+      'Known costs only: usage-based components are not included.',
+    );
+  }
+  return translate('Per month, for the resources bound now.');
+};
+
 const DashboardCards: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
   const params = { infosystem_uuid: infosystem.uuid };
   const concealed = isFeatureVisible(MarketplaceFeatures.conceal_prices);
@@ -45,16 +72,7 @@ const DashboardCards: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
         (response) => response.data,
       ),
   });
-  // An estimate with no changes prices the infosystem as it stands.
-  const cost = useQuery({
-    queryKey: [CURRENT_COST_QUERY_KEY, infosystem.uuid],
-    queryFn: () =>
-      infosystemsEstimate({
-        path: { uuid: infosystem.uuid },
-        body: { changes: [] },
-      }).then((response) => response.data),
-    enabled: !concealed,
-  });
+  const cost = useCurrentCost(infosystem.uuid);
 
   const loading = translate('Loading...');
   const unknown = translate('Unknown');
@@ -62,32 +80,24 @@ const DashboardCards: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
   const fromAnalysis = (value: () => string | number) =>
     analysis.isLoading ? loading : data ? value() : unknown;
 
-  const costValue = concealed
-    ? translate('Hidden')
-    : cost.isLoading
-      ? loading
-      : cost.data
-        ? defaultCurrency(cost.data.infosystem_current_monthly)
-        : unknown;
-  const costFooter = concealed
-    ? translate('Prices are hidden on this portal.')
-    : cost.data?.not_estimated.length
-      ? translate('Known costs only: usage-based components are not included.')
-      : translate('Per month, for the resources bound now.');
+  // Refused (403): the user is shown no costs of this infosystem.
+  const costCard = cost.refusal
+    ? null
+    : {
+        label: translate('Current monthly cost'),
+        value: getCostValue(cost, concealed),
+        footer: getCostFooter(cost.data, concealed),
+        link: {
+          to: 'infosystem.plan',
+          params,
+          label: translate('Plan a change'),
+        },
+      };
 
   return (
     <StatCardGrid
       stats={[
-        {
-          label: translate('Current monthly cost'),
-          value: costValue,
-          footer: costFooter,
-          link: {
-            to: 'infosystem.plan',
-            params,
-            label: translate('Plan a change'),
-          },
-        },
+        ...(costCard ? [costCard] : []),
         {
           label: translate('Components'),
           value: fromAnalysis(() => data.components.length),

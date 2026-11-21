@@ -1,9 +1,12 @@
 import { screen } from '@testing-library/react';
 import { useCurrentStateAndParams } from '@uirouter/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { infosystemsRetrieve } from 'waldur-js-client';
 
+import { ENV } from '@/core/config';
+import { PermissionEnum } from '@/permissions/enums';
 import { renderWithProviders } from '@/test/harness';
+import { useUser } from '@/workspace/hooks';
 
 import { InfosystemContainer } from './InfosystemContainer';
 
@@ -76,5 +79,63 @@ describe('InfosystemContainer', () => {
     expect(
       await screen.findByRole('button', { name: /reload|retry/i }),
     ).toBeInTheDocument();
+  });
+
+  describe('write controls', () => {
+    let roles;
+    beforeEach(() => {
+      roles = ENV.roles;
+      ENV.roles = [
+        {
+          name: 'CUSTOMER.OWNER',
+          permissions: [
+            PermissionEnum.UPDATE_INFOSYSTEM,
+            PermissionEnum.DELETE_INFOSYSTEM,
+          ],
+        },
+        { name: 'PROJECT.ADMIN', permissions: [] },
+      ] as any;
+      vi.mocked(infosystemsRetrieve).mockResolvedValue({
+        data: INFOSYSTEM,
+      } as any);
+    });
+    afterEach(() => {
+      ENV.roles = roles;
+      vi.mocked(useUser).mockReturnValue({} as any);
+    });
+
+    it('shows a project member the infosystem without its actions', async () => {
+      vi.mocked(useUser).mockReturnValue({
+        is_staff: false,
+        permissions: [
+          {
+            role_name: 'PROJECT.ADMIN',
+            scope_type: 'project',
+            scope_uuid: 'prj-1',
+            customer_uuid: 'org-1',
+          },
+        ],
+      } as any);
+      renderWithProviders(<InfosystemContainer infosystemLoaded={undefined} />);
+      expect(await screen.findByText('e-Tax')).toBeInTheDocument();
+      expect(screen.queryByTestId('actions-toggle')).not.toBeInTheDocument();
+    });
+
+    it('gives an owner of the organization its actions', async () => {
+      vi.mocked(useUser).mockReturnValue({
+        is_staff: false,
+        permissions: [
+          {
+            role_name: 'CUSTOMER.OWNER',
+            scope_type: 'customer',
+            scope_uuid: 'org-1',
+            customer_uuid: 'org-1',
+          },
+        ],
+      } as any);
+      renderWithProviders(<InfosystemContainer infosystemLoaded={undefined} />);
+      expect(await screen.findByText('e-Tax')).toBeInTheDocument();
+      expect(screen.getByTestId('actions-toggle')).toBeInTheDocument();
+    });
   });
 });

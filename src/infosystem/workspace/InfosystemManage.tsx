@@ -16,7 +16,7 @@ import { SubmitButton } from '@/form';
 import { translate } from '@/i18n';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 
-import { INFOSYSTEM_QUERY_KEY } from '../hooks';
+import { INFOSYSTEM_QUERY_KEY, useCanDeleteInfosystems } from '../hooks';
 import { useInfosystemDelete } from '../InfosystemActions';
 import {
   InfosystemFormFields,
@@ -29,6 +29,9 @@ import { useCurrentInfosystem } from './useCurrentInfosystem';
 
 const ManageForm: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
   const router = useRouter();
+  // Deleting takes its own permission, which a role may lack while it may
+  // change the infosystem.
+  const canDelete = useCanDeleteInfosystems(infosystem.customer);
   const initialValues = useMemo(
     () => toInfosystemFormValues(infosystem),
     [infosystem],
@@ -85,30 +88,32 @@ const ManageForm: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
           />
         </CardContent>
       </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle as="div" className="mb-0">
-            {translate('Delete infosystem')}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-tertiary">
-            {translate(
-              'Deletes the infosystem with its components and bindings. The resources themselves are not changed.',
-            )}
-          </p>
-          <BaseButton
-            variant="danger"
-            label={translate('Delete')}
-            iconNode={<TrashIcon weight="bold" />}
-            onClick={() => remove.mutate()}
-            disabled={remove.isPending}
-            disabledReason={
-              remove.isPending ? translate('Deleting...') : undefined
-            }
-          />
-        </CardContent>
-      </Card>
+      {canDelete && (
+        <Card>
+          <CardHeader>
+            <CardTitle as="div" className="mb-0">
+              {translate('Delete infosystem')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-tertiary">
+              {translate(
+                'Deletes the infosystem with its components and bindings. The resources themselves are not changed.',
+              )}
+            </p>
+            <BaseButton
+              variant="danger"
+              label={translate('Delete')}
+              iconNode={<TrashIcon weight="bold" />}
+              onClick={() => remove.mutate()}
+              disabled={remove.isPending}
+              disabledReason={
+                remove.isPending ? translate('Deleting...') : undefined
+              }
+            />
+          </CardContent>
+        </Card>
+      )}
     </>
   );
 };

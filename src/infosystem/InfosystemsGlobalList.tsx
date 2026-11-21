@@ -5,8 +5,6 @@ import { CreateModalButton } from '@/core/buttons';
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
 import { useTitle } from '@/navigation/title';
-import { PermissionEnum } from '@/permissions/enums';
-import { hasPermissionOnAnyScope } from '@/permissions/hasPermission';
 import { createFetcher } from '@/table/api';
 import {
   InfosystemsFilter,
@@ -18,6 +16,7 @@ import { useTable } from '@/table/useTable';
 import { useUser } from '@/workspace/hooks';
 
 import { InfosystemsTable } from './InfosystemsTable';
+import { canCreateInfosystemsSomewhere } from './permissions';
 
 const InfosystemCreateWizard = lazyComponent(() =>
   import('./discover/InfosystemCreateWizard').then((module) => ({
@@ -38,11 +37,9 @@ export const InfosystemsGlobalList: FC = () => {
     queryField: 'name',
     syncFiltersToURL: true,
   });
-  // The dialog asks for the organization, where the role is checked again.
-  const canCreate = hasPermissionOnAnyScope(
-    user,
-    PermissionEnum.CREATE_INFOSYSTEM,
-  );
+  // Only a role on an organization counts: a project role shows its
+  // organization's infosystems, never adds one.
+  const canCreate = canCreateInfosystemsSomewhere(user);
 
   return (
     <InfosystemsTable

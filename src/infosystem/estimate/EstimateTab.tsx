@@ -23,17 +23,24 @@ import {
 
 import { getErrorBody } from '@/core/ErrorMessageFormatter';
 import { defaultCurrency } from '@/core/formatCurrency';
+import { LoadingErred } from '@/core/LoadingErred';
+import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { isFeatureVisible } from '@/features/connect';
 import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 import { SimpleTable } from '@/table/SimpleTable';
 import { Column } from '@/table/types';
 
-import { useBoundResources, usePlannedComponents } from '../hooks';
+import {
+  useBoundResources,
+  useCurrentCost,
+  usePlannedComponents,
+} from '../hooks';
 import {
   ChangeRow,
   getChangeRowProblem,
   getEstimateErrorMessages,
+  getEstimateRefusal,
   getTotalLabels,
   toEstimateChange,
 } from '../utils';
@@ -150,42 +157,46 @@ const EstimateResult: FC<{ estimate: Estimate }> = ({ estimate }) => {
     );
   }
 
+  // A project member is shown the lines of their projects only, without the
+  // organization's totals, and the infosystem's cost only when all of its
+  // resources are in their projects.
+  const totals = [
+    estimate.monthly && {
+      label: labels.monthly,
+      value: signed(estimate.monthly.difference),
+      tone: differenceTone(estimate.monthly.difference),
+      footer: translate('{current} now, {changed} after the change', {
+        current: defaultCurrency(estimate.monthly.current),
+        changed: defaultCurrency(estimate.monthly.changed),
+      }),
+    },
+    estimate.yearly && {
+      label: labels.yearly,
+      value: signed(estimate.yearly.difference),
+      tone: differenceTone(estimate.yearly.difference),
+      footer: translate('{current} now, {changed} after the change', {
+        current: defaultCurrency(estimate.yearly.current),
+        changed: defaultCurrency(estimate.yearly.changed),
+      }),
+    },
+    {
+      label: labels.oneOff,
+      value: defaultCurrency(estimate.one_off),
+      footer: translate('Charged once, on ordering or switching.'),
+    },
+    estimate.infosystem_current_monthly !== null && {
+      label: translate('Infosystem now'),
+      value: defaultCurrency(estimate.infosystem_current_monthly),
+      footer: translate(
+        'Monthly cost of the resources bound to this infosystem.',
+      ),
+    },
+  ].filter(Boolean);
+  const partial = !estimate.monthly || !estimate.yearly;
+
   return (
     <>
-      <StatCardGrid
-        stats={[
-          {
-            label: labels.monthly,
-            value: signed(estimate.monthly.difference),
-            tone: differenceTone(estimate.monthly.difference),
-            footer: translate('{current} now, {changed} after the change', {
-              current: defaultCurrency(estimate.monthly.current),
-              changed: defaultCurrency(estimate.monthly.changed),
-            }),
-          },
-          {
-            label: labels.yearly,
-            value: signed(estimate.yearly.difference),
-            tone: differenceTone(estimate.yearly.difference),
-            footer: translate('{current} now, {changed} after the change', {
-              current: defaultCurrency(estimate.yearly.current),
-              changed: defaultCurrency(estimate.yearly.changed),
-            }),
-          },
-          {
-            label: labels.oneOff,
-            value: defaultCurrency(estimate.one_off),
-            footer: translate('Charged once, on ordering or switching.'),
-          },
-          {
-            label: translate('Infosystem now'),
-            value: defaultCurrency(estimate.infosystem_current_monthly),
-            footer: translate(
-              'Monthly cost of the resources bound to this infosystem.',
-            ),
-          },
-        ]}
-      />
+      <StatCardGrid stats={totals} />
       {hasUnknown && (
         <p className="text-sm text-warning mb-1">
           {translate(
@@ -194,10 +205,15 @@ const EstimateResult: FC<{ estimate: Estimate }> = ({ estimate }) => {
         </p>
       )}
       <p className="text-sm text-tertiary mb-4">
-        {translate(
-          'Priced for {month}/{year}. Totals cover the whole organization, since volume discounts are shared across it.',
-          { month: estimate.month, year: estimate.year },
-        )}
+        {partial
+          ? translate(
+              'Priced for {month}/{year}. Totals cover only the resources in your projects.',
+              { month: estimate.month, year: estimate.year },
+            )
+          : translate(
+              'Priced for {month}/{year}. Totals cover the whole organization, since volume discounts are shared across it.',
+              { month: estimate.month, year: estimate.year },
+            )}
       </p>
       <Card className="mb-4">
         <CardHeader>
@@ -232,8 +248,11 @@ const EstimateResult: FC<{ estimate: Estimate }> = ({ estimate }) => {
   );
 };
 
-/** A what-if: changes to the bound resources, priced and never saved. */
-export const EstimateTab: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
+const CostsRefused: FC<{ reason: string }> = ({ reason }) => (
+  <AlertItem variant="info" type="floating" title={reason} />
+);
+
+const Scenario: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
   const nextKey = useRef(1);
   const [rows, setRows] = useState<ChangeRow[]>([]);
   const { resources } = useBoundResources(infosystem.uuid);
@@ -282,9 +301,11 @@ export const EstimateTab: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
   );
 
   const incomplete = rows.some((row) => getChangeRowProblem(row));
-  const errors = mutation.isError
-    ? getEstimateErrorMessages(getErrorBody(mutation.error))
-    : [];
+  const refusal = getEstimateRefusal(mutation.error);
+  const errors =
+    mutation.isError && !refusal
+      ? getEstimateErrorMessages(getErrorBody(mutation.error))
+      : [];
 
   return (
     <>
@@ -320,7 +341,8 @@ export const EstimateTab: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
               onRemove={() => removeRow(row.key)}
             />
           ))}
-          {mutation.isError && (
+          {refusal && <CostsRefused reason={refusal} />}
+          {mutation.isError && !refusal && (
             <AlertItem
               variant="error"
               title={translate('Unable to estimate the scenario.')}
@@ -348,4 +370,14 @@ export const EstimateTab: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
       {mutation.data && <EstimateResult estimate={mutation.data} />}
     </>
   );
+};
+
+/** A what-if: changes to the bound resources, priced and never saved. */
+export const EstimateTab: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
+  // Whether the user is shown costs at all: the current cost answers it.
+  const current = useCurrentCost(infosystem.uuid);
+  if (current.isLoading) return <LoadingSpinner />;
+  if (current.refusal) return <CostsRefused reason={current.refusal} />;
+  if (current.isError) return <LoadingErred loadData={current.refetch} />;
+  return <Scenario infosystem={infosystem} />;
 };

@@ -8,6 +8,8 @@ import type {
   PatchedComponentRequest,
 } from 'waldur-js-client';
 
+import { getErrorBody } from '@/core/ErrorMessageFormatter';
+import { getErrorStatus } from '@/error/utils';
 import { translate } from '@/i18n';
 
 export const getStateLabel = (state: InfosystemStateEnum | string) =>
@@ -418,3 +420,26 @@ export const getTotalLabels = (hasUnknown: boolean) =>
         yearly: translate('Yearly'),
         oneOff: translate('One-off'),
       };
+
+/**
+ * Why the estimate endpoint will not show the user prices, or null when it
+ * did not refuse. It answers 403 with the reason while the portal conceals
+ * prices, or while the organization keeps billing from its project members.
+ */
+export const getEstimateRefusal = (error: unknown): string | null => {
+  if (getErrorStatus(error) !== 403) return null;
+  const detail = getErrorBody(error)?.detail;
+  return typeof detail === 'string' && detail
+    ? detail
+    : translate('Costs of this infosystem are not shown to you.');
+};
+
+/**
+ * A component's live bindings, saying how many of them the user sees: a
+ * project member sees only the resources of their projects, "3 bound, 1
+ * visible to you".
+ */
+export const formatBoundCount = (count: number, visible: number) =>
+  visible < count
+    ? translate('{count} bound, {visible} visible to you', { count, visible })
+    : String(count);

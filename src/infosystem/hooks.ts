@@ -4,6 +4,7 @@ import {
   Binding,
   infosystemBindingsList,
   infosystemComponentsList,
+  infosystemsEstimate,
   infosystemsRetrieve,
   marketplacePlanComponentsList,
   marketplacePublicOfferingsRetrieve,
@@ -13,12 +14,15 @@ import {
 
 import { STALE_TIME } from '@/core/constants';
 import { PermissionEnum } from '@/permissions/enums';
-import { hasPermission } from '@/permissions/hasPermission';
 import { useUser } from '@/workspace/hooks';
+
+import { canWriteInfosystems } from './permissions';
+import { getEstimateRefusal } from './utils';
 
 export const INFOSYSTEM_QUERY_KEY = 'Infosystem';
 export const ANALYSIS_QUERY_KEY = 'InfosystemAnalysis';
 export const BOUND_RESOURCES_QUERY_KEY = 'InfosystemBoundResources';
+const CURRENT_COST_QUERY_KEY = 'InfosystemCurrentCost';
 
 export const useInfosystem = (uuid: string) =>
   useQuery({
@@ -28,13 +32,29 @@ export const useInfosystem = (uuid: string) =>
     enabled: Boolean(uuid),
   });
 
-export const useCanManageInfosystems = (customerUuid: string) => {
-  const user = useUser();
-  return hasPermission(user, {
-    permission: PermissionEnum.UPDATE_INFOSYSTEM,
-    customerId: customerUuid,
-  });
-};
+/**
+ * May the user change the organization's infosystems: their details, their
+ * components and bindings? Seeing an infosystem does not imply it: a project
+ * member sees the infosystems of the project's organization.
+ */
+export const useCanManageInfosystems = (customerUuid: string | undefined) =>
+  canWriteInfosystems(useUser(), customerUuid);
+
+/** May the user delete the organization's infosystems? */
+export const useCanDeleteInfosystems = (customerUuid: string | undefined) =>
+  canWriteInfosystems(
+    useUser(),
+    customerUuid,
+    PermissionEnum.DELETE_INFOSYSTEM,
+  );
+
+/** May the user create infosystems in the organization? */
+export const useCanCreateInfosystems = (customerUuid: string | undefined) =>
+  canWriteInfosystems(
+    useUser(),
+    customerUuid,
+    PermissionEnum.CREATE_INFOSYSTEM,
+  );
 
 /** An offering's name and plans, as a consumer sees them. */
 export const useOfferingPlans = (offeringUuid: string | undefined) =>
@@ -157,3 +177,23 @@ export const usePlannedComponents = (infosystemUuid: string) =>
         },
       }).then((response) => response.data),
   });
+
+/**
+ * The infosystem priced as it stands: an estimate with no changes. The
+ * dashboard and the Plan tab share it; a refusal (403, with its reason)
+ * means the user is shown no costs of this infosystem at all.
+ */
+export const useCurrentCost = (infosystemUuid: string) => {
+  const query = useQuery({
+    queryKey: [CURRENT_COST_QUERY_KEY, infosystemUuid],
+    queryFn: () =>
+      infosystemsEstimate({
+        path: { uuid: infosystemUuid },
+        body: { changes: [] },
+      }).then((response) => response.data),
+    // A refusal does not change on retry.
+    retry: (failureCount, error) =>
+      !getEstimateRefusal(error) && failureCount < 3,
+  });
+  return { ...query, refusal: getEstimateRefusal(query.error) };
+};

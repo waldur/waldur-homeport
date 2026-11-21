@@ -36,6 +36,7 @@ import {
   INFOSYSTEM_QUERY_KEY,
 } from '../hooks';
 import {
+  formatBoundCount,
   formatExpectedRange,
   getDriftDescription,
   getDriftLabel,
@@ -113,13 +114,12 @@ export const AnalysisTab: FC<{
       {
         title: translate('Bound'),
         render: ({ row }) => {
+          // A project member is listed the resources of their projects only.
+          const count = formatBoundCount(row.count, row.live_bindings.length);
           const range = formatExpectedRange(row.expected_min, row.expected_max);
           return range
-            ? translate('{count} (expected {range})', {
-                count: row.count,
-                range,
-              })
-            : row.count;
+            ? translate('{count} (expected {range})', { count, range })
+            : count;
         },
       },
       {
@@ -155,14 +155,19 @@ export const AnalysisTab: FC<{
             <ul className="mb-0 ps-4 list-disc">
               {row.held_elsewhere.map((item) => (
                 <li key={item.resource_uuid}>
-                  {translate(
-                    '{resource} is bound to {component} of {infosystem}',
-                    {
-                      resource: item.resource_name,
-                      component: item.component_name,
-                      infosystem: item.infosystem_name,
-                    },
-                  )}
+                  {/* Null for an infosystem the user may not see. */}
+                  {item.component_name && item.infosystem_name
+                    ? translate(
+                        '{resource} is bound to {component} of {infosystem}',
+                        {
+                          resource: item.resource_name,
+                          component: item.component_name,
+                          infosystem: item.infosystem_name,
+                        },
+                      )
+                    : translate('{resource} is bound to another infosystem', {
+                        resource: item.resource_name,
+                      })}
                 </li>
               ))}
             </ul>
