@@ -95,6 +95,16 @@ export const FeaturesDescription: FeatureSection[] = [
     ],
   },
   {
+    key: 'infosystem',
+    description: translate('Infosystems: systems made of resources, priced and analysed together'),
+    items: [
+      {
+        key: 'enabled',
+        description: translate('Enable the infosystem API: infosystems, their components and the resources bound to them. Experimental.'),
+      },
+    ],
+  },
+  {
     key: 'invitations',
     description: translate('Invitations management'),
     items: [

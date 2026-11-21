@@ -171,6 +171,23 @@ export const PermissionOptions = [
     ],
   },
   {
+    label: translate('Infosystem'),
+    options: [
+      {
+        label: translate('Create infosystem'),
+        value: 'INFOSYSTEM.CREATE',
+      },
+      {
+        label: translate('Delete infosystem'),
+        value: 'INFOSYSTEM.DELETE',
+      },
+      {
+        label: translate('Update infosystem'),
+        value: 'INFOSYSTEM.UPDATE',
+      },
+    ],
+  },
+  {
     label: translate('Invoice'),
     options: [
       {

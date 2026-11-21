@@ -1077,6 +1077,16 @@
       "feature_area": "offering-users"
     }
   },
+  "A plan": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
+  "A planned component": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "A potential conflict of interest was detected for this proposal. It may be blocked from assignment.": {
     "context": {
       "feature_area": "review"
@@ -1472,6 +1482,11 @@
         }
       },
       "feature_area": "access"
+    }
+  },
+  "Above maximum": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Absolute latest date allowed for resource termination regardless of offset settings": {
@@ -2683,6 +2698,11 @@
       "feature_area": "canned-responses"
     }
   },
+  "Add change": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "Add claim": {
     "context": {
       "feature_area": "auto-provisioning-rules"
@@ -2700,7 +2720,7 @@
   },
   "Add component": {
     "context": {
-      "feature_area": "update"
+      "feature_area": "infosystem"
     }
   },
   "Add condition": {
@@ -2795,6 +2815,11 @@
       "feature_area": "openstack-tenant"
     }
   },
+  "Add from": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "Add guidance": {
     "context": {
       "feature_area": "questions"
@@ -2828,6 +2853,11 @@
   "Add individual redirect URIs that are allowed for this provider. Must be origin-only (HTTPS unless localhost, no paths/query/fragments, no trailing slashes). Leave empty to fall back to the HOMEPORT_URL branding setting (Administration → Branding) — verify that value is correct, otherwise SSO logins will redirect to the wrong host.": {
     "context": {
       "feature_area": "providers"
+    }
+  },
+  "Add infosystem": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Add it to your AI client. The client opens Waldur and asks you to approve it. Approved clients appear below.": {
@@ -5051,6 +5081,11 @@
   },
   "An IPv4/IPv6 subnet with its own CIDR, gateway, and DHCP range.": {},
   "An IPv6 default subnet uses SLAAC, which needs a /64 prefix, because instances build their address from it.": {},
+  "An addition needs a project to be priced in.": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "An address pair cannot cover {description}.": {
     "context": {
       "variables": {
@@ -5186,6 +5221,12 @@
   "An update is in progress.": {
     "context": {
       "feature_area": "cost-policies"
+    }
+  },
+  "Analysis": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "infosystem"
     }
   },
   "Analytics": {
@@ -5432,6 +5473,12 @@
       "feature_area": "credits"
     }
   },
+  "Any project of the organization": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
+  "Any resource": {},
   "Any role": {
     "context": {
       "feature_area": "pubsub"
@@ -5594,7 +5641,7 @@
   "Application": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "oauth"
+      "feature_area": "infosystem"
     }
   },
   "Application Credential": {
@@ -6325,6 +6372,16 @@
       "feature_area": "component-policies"
     }
   },
+  "Are you sure you want to delete the component {name}? Its bindings are deleted with it.": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "infosystem"
+    }
+  },
   "Are you sure you want to delete the cost policy for organization {name}?": {
     "context": {
       "variables": {
@@ -6406,6 +6463,16 @@
   "Are you sure you want to delete the image?": {
     "context": {
       "feature_area": "images"
+    }
+  },
+  "Are you sure you want to delete the infosystem {name}? Its components and bindings are deleted with it; the resources stay.": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "infosystem"
     }
   },
   "Are you sure you want to delete the issue template?": {
@@ -7739,6 +7806,7 @@
       "feature_area": "configuration"
     }
   },
+  "As expected": {},
   "As it would be sent on an example proposal of this call. Nothing is sent, and no real person is named.": {
     "context": {
       "feature_area": "mail"
@@ -8802,6 +8870,16 @@
       "feature_area": "details"
     }
   },
+  "Availability: {value}%": {
+    "context": {
+      "variables": {
+        "value": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "infosystem"
+    }
+  },
   "Available": {
     "context": {
       "feature_area": "projects"
@@ -9295,6 +9373,11 @@
       "feature_area": "metrics"
     }
   },
+  "Backed by resources of this portal.": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Backend": {
     "context": {
       "primary_ui_type": "title",
@@ -9613,6 +9696,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Below minimum": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Below this average score the step can only decline. A step without contributors that reads input steps takes the score of the latest of them that has one: its reviews' average, else its rating answers (a consensus grading).": {
     "context": {
       "feature_area": "workflow-steps"
@@ -9862,6 +9950,18 @@
       "primary_ui_type": "label"
     }
   },
+  "Bind": {
+    "context": {
+      "primary_ui_type": "submit_button",
+      "feature_area": "infosystem",
+      "action_type": "create"
+    }
+  },
+  "Bind resource": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Bind this offering to a profile to use its centrally-managed role catalog. Setting to \"None\" lets you manage roles per-offering.": {
     "context": {
       "feature_area": "overview"
@@ -9870,6 +9970,32 @@
   "Bind to a profile to use a centrally-managed role catalog (staff-only).": {
     "context": {
       "feature_area": "overview"
+    }
+  },
+  "Binding has been ended.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "infosystem"
+    }
+  },
+  "Bindings": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "infosystem"
+    }
+  },
+  "Bindings re-evaluated: {bound} bound, {ended} ended.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "variables": {
+        "bound": {
+          "type": "unknown"
+        },
+        "ended": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "analysis"
     }
   },
   "Biography": {
@@ -10084,6 +10210,19 @@
       "primary_ui_type": "label"
     }
   },
+  "Bound": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "analysis"
+    }
+  },
+  "Bound at": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "bindings"
+    }
+  },
+  "Bound by hand": {},
   "Bound offerings: {n}": {
     "context": {
       "variables": {
@@ -10092,6 +10231,11 @@
         }
       },
       "feature_area": "profiles"
+    }
+  },
+  "Bound resource": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "Bound to": {
@@ -10442,6 +10586,17 @@
       "feature_area": "affiliated-organizations"
     }
   },
+  "By hand": {
+    "context": {
+      "feature_area": "bindings"
+    }
+  },
+  "By hand: bind each resource": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "infosystem"
+    }
+  },
   "By industry": {
     "context": {
       "primary_ui_type": "label",
@@ -10476,6 +10631,12 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "requests"
+    }
+  },
+  "By selector: resources matching the filters": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "infosystem"
     }
   },
   "By setting token lifetime to indefinite you are allowing anyone who has the token to impersonate your actions till the token has been changed.": {
@@ -10701,6 +10862,11 @@
   "CSV, every page.": {
     "context": {
       "feature_area": "table"
+    }
+  },
+  "Cache": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Cache control": {
@@ -11963,9 +12129,20 @@
   "Change vs the previous 30 days": {},
   "Change vs the same days of the previous month": {},
   "Change vs the same days of the previous quarter": {},
+  "Change {number}": {
+    "context": {
+      "variables": {
+        "number": {
+          "type": "number"
+        }
+      },
+      "feature_area": "estimate"
+    }
+  },
   "Changed": {
     "context": {
-      "feature_area": "proposal"
+      "primary_ui_type": "title",
+      "feature_area": "estimate"
     }
   },
   "Changed by administrators": {
@@ -12119,6 +12296,11 @@
   "Charged on the limit the customer requests, every billing period.": {},
   "Charged on the plan's own amount, every billing period.": {},
   "Charged on the usage the provider reports for each billing period.": {},
+  "Charged once, on ordering or switching.": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "Charged once, when the resource is activated.": {},
   "Chart is empty": {
     "context": {
@@ -12415,6 +12597,16 @@
       "feature_area": "layouts"
     }
   },
+  "Choose a plan.": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
+  "Choose a planned component.": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Choose a project from the dropdown above to view resource usage details.": {
     "context": {
       "feature_area": "project-detail"
@@ -12465,6 +12657,7 @@
       "feature_area": "project-detail"
     }
   },
+  "Choose a resource.": {},
   "Choose a role…": {
     "context": {
       "feature_area": "preview"
@@ -13672,6 +13865,11 @@
       "feature_area": "lifecycle"
     }
   },
+  "Complete every change first.": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "Complete existing mappings first": {
     "context": {
       "feature_area": "remote-offering-sync"
@@ -13885,10 +14083,28 @@
       "feature_area": "options"
     }
   },
+  "Component has been added and its bindings evaluated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "infosystem"
+    }
+  },
+  "Component has been deleted.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "infosystem"
+    }
+  },
   "Component has been removed.": {
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "update"
+    }
+  },
+  "Component has been updated and its bindings re-evaluated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "infosystem"
     }
   },
   "Component limits": {
@@ -13959,7 +14175,7 @@
   "Components": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "details"
+      "feature_area": "infosystem"
     }
   },
   "Components awarded": {
@@ -16326,6 +16542,12 @@
       "feature_area": "hpas"
     }
   },
+  "Create infosystem": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
   "Create issue status": {
     "context": {
       "feature_area": "issue-statuses"
@@ -18601,6 +18823,11 @@
       "feature_area": "configuration"
     }
   },
+  "Declared availability (%)": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Decline": {
     "context": {
       "primary_ui_type": "submit_button",
@@ -19289,6 +19516,12 @@
       "feature_area": "s3-browser"
     }
   },
+  "Delete infosystem": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
   "Delete invitation": {
     "context": {
       "primary_ui_type": "title",
@@ -19891,6 +20124,11 @@
     }
   },
   "Derived from the Storage quota; not separately settable.": {},
+  "Describe changes to this infosystem and price them. Nothing is ordered or saved. With no changes, the estimate shows what the infosystem costs now.": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "Describe how this conflict of interest will be managed...": {
     "context": {
       "feature_area": "coi-review"
@@ -20249,7 +20487,7 @@
   "Difference": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "type-based"
+      "feature_area": "estimate"
     }
   },
   "Difference between actual end and scheduled end": {
@@ -21128,7 +21366,7 @@
   "Draft": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "maintenance"
+      "feature_area": "infosystem"
     }
   },
   "Draft a support ticket from the conversation; send it as a reply or in a thread": {},
@@ -21178,6 +21416,12 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "policy-watch"
+    }
+  },
+  "Drift": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "analysis"
     }
   },
   "Drill down into data to understand root causes and contributing factors": {},
@@ -21822,7 +22066,7 @@
   },
   "Edit component": {
     "context": {
-      "feature_area": "update"
+      "feature_area": "infosystem"
     }
   },
   "Edit component usage policy": {
@@ -21908,6 +22152,11 @@
   "Edit in SCIM settings": {
     "context": {
       "feature_area": "sram"
+    }
+  },
+  "Edit infosystem": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Edit issue status": {
@@ -22988,6 +23237,11 @@
   "Enable table growth monitoring to detect potential data leaks from bugs.": {},
   "Enable the Identity Bridge API for push-based ISD user attribute synchronization.": {},
   "Enable the affiliate program: staff-configured affiliate links, fee accrual from finalized invoices, and the customer-affiliates API.": {},
+  "Enable the infosystem API: infosystems, their components and the resources bound to them. Experimental.": {
+    "context": {
+      "feature_area": "features"
+    }
+  },
   "Enable unused allocation carryover to next period": {
     "context": {
       "feature_area": "policies"
@@ -23270,6 +23524,16 @@
   "End of the date range to sync": {
     "context": {
       "feature_area": "resources"
+    }
+  },
+  "End the binding of {name} to this component? The resource itself is not changed.": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "infosystem"
     }
   },
   "End time": {
@@ -23633,6 +23897,7 @@
     }
   },
   "Enter at least one group.": {},
+  "Enter at least one limit.": {},
   "Enter claim name (e.g., preferred_username)": {
     "context": {
       "feature_area": "steps"
@@ -24084,6 +24349,12 @@
       "feature_area": "cookies"
     }
   },
+  "Estimate": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "infosystem"
+    }
+  },
   "Estimate usage of {component}": {
     "context": {
       "variables": {
@@ -24193,6 +24464,11 @@
   "Estimated volume discounts": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "Estimating...": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "Estonia": {},
@@ -24839,6 +25115,12 @@
       "feature_area": "ai-assistant"
     }
   },
+  "Expected": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "infosystem"
+    }
+  },
   "Expected completion": {
     "context": {
       "feature_area": "actions"
@@ -24876,6 +25158,16 @@
         }
       },
       "feature_area": "affiliate-earnings"
+    }
+  },
+  "Expected maximum": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
+  "Expected minimum": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Expected resource growth pattern": {},
@@ -25277,7 +25569,7 @@
   "External": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "actions"
+      "feature_area": "infosystem"
     }
   },
   "External Email": {
@@ -25363,7 +25655,8 @@
   },
   "External reference": {
     "context": {
-      "feature_area": "create"
+      "primary_ui_type": "title",
+      "feature_area": "infosystem"
     }
   },
   "External reference (Optional)": {
@@ -26342,6 +26635,7 @@
       "feature_area": "hpc"
     }
   },
+  "Fewer resources are bound than the expected minimum.": {},
   "Field": {
     "context": {
       "primary_ui_type": "title",
@@ -29143,6 +29437,12 @@
       "feature_area": "rounds"
     }
   },
+  "Held elsewhere": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "analysis"
+    }
+  },
   "Held until the round publishes results": {
     "context": {
       "feature_area": "proposal"
@@ -29812,6 +30112,11 @@
       "feature_area": "mappings"
     }
   },
+  "How resources are found": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "How reviewers answer their invitations and how fast they review.": {},
   "How the Reviewer Pool Works": {
     "context": {
@@ -30139,6 +30444,11 @@
       "feature_area": "offering-users"
     }
   },
+  "Identifier of the system in an external register.": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Identifier of this user in the helpdesk. Changing it re-links the record to a different helpdesk user.": {
     "context": {
       "feature_area": "support-users"
@@ -30410,8 +30720,8 @@
   "If true, project end date field becomes mandatory when creating or updating projects.": {},
   "If true, service provider owners and managers can manage offering lifecycle (activate, pause, unpause, archive, draft, delete) without staff approval.": {},
   "If true, the affiliation field is required when creating or updating projects.": {},
+  "If true, the email of the user accepting an invitation must match the invitation's (ignoring case), with no exceptions: staff accepting for a named user cannot bypass it with allow_email_mismatch. If false, users may accept with another address of their own, and staff accepting for a named user with a different address must pass allow_email_mismatch.": {},
   "If true, the version endpoint queries GitHub for the latest released Waldur version. Disable in deployments without outbound internet access to avoid failed requests to api.github.com.": {},
-  "If true, user email in Waldur database and in invitatation must strictly match.": {},
   "If true, users with staff role are notified when request for order approval is generated": {},
   "If true, when OIDC login fails to find a user by the primary lookup field, attempt a secondary lookup by email before creating a new user. On successful email match, the user's primary lookup field is updated to the OIDC claim value. An email the user set themselves (a self-service email change) is not matched; a login that finds only such an account is refused, and staff setting the email makes it matchable.": {},
   "If you already know who you want to invite, use the \"Invite by email\" button to send invitations directly, with an optional message and a maximum number of assignments. The reviewer will receive an email with a link to accept or decline.": {
@@ -31302,6 +31612,42 @@
     }
   },
   "Informational - client's request to get or provide additional information related to a service.": {},
+  "Infosystem": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "infosystem"
+    }
+  },
+  "Infosystem has been created.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "infosystem"
+    }
+  },
+  "Infosystem has been deleted.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "infosystem"
+    }
+  },
+  "Infosystem has been updated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "infosystem"
+    }
+  },
+  "Infosystem now": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "estimate"
+    }
+  },
+  "Infosystems": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
+  "Infosystems: systems made of resources, priced and analysed together": {},
   "Infrastructure": {
     "context": {
       "primary_ui_type": "label"
@@ -31537,6 +31883,11 @@
         }
       },
       "feature_area": "service-providers"
+    }
+  },
+  "Intended plan": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Intent": {
@@ -32896,6 +33247,21 @@
       "feature_area": "reviewer"
     }
   },
+  "Jurisdiction": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
+  "Jurisdiction: {value}": {
+    "context": {
+      "variables": {
+        "value": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "infosystem"
+    }
+  },
   "Justification details": {
     "context": {
       "feature_area": "issues"
@@ -34075,6 +34441,11 @@
       "feature_area": "cost-policies"
     }
   },
+  "Limit the infosystem to one project, or leave empty for the whole organization.": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Limit to resource (optional)": {
     "context": {
       "feature_area": "cost-policies"
@@ -34393,6 +34764,11 @@
     }
   },
   "Lines already written on invoices. They are not moved: they are rewritten in place, as far as the invoice policy allows.": {},
+  "Lines that change": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "Link": {
     "context": {
       "primary_ui_type": "title",
@@ -34694,6 +35070,12 @@
   },
   "Lists only rounds whose submission window overlaps these days.": {},
   "Lithuania": {},
+  "Live bindings": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "infosystem"
+    }
+  },
   "Live node state and upcoming reservations, as the cluster reports them.": {
     "context": {
       "feature_area": "hpc"
@@ -34746,7 +35128,7 @@
   "Load balancer": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "openstack-tenant"
+      "feature_area": "infosystem"
     }
   },
   "Load balancer \"{name}\" created.": {
@@ -37138,6 +37520,11 @@
       "feature_area": "details"
     }
   },
+  "Measured over": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Measured unit": {
     "context": {
       "primary_ui_type": "title",
@@ -38101,6 +38488,11 @@
       "feature_area": "plan"
     }
   },
+  "Mixed plans": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Mobile phone number": {
     "context": {
       "feature_area": "valimo"
@@ -38202,6 +38594,11 @@
       "feature_area": "reviewer-pool"
     }
   },
+  "Monitoring": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Monitoring disabled": {
     "context": {
       "feature_area": "table-growth"
@@ -38265,6 +38662,11 @@
         }
       },
       "feature_area": "manage"
+    }
+  },
+  "Monthly cost of the resources bound to this infosystem.": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "Monthly invoices": {
@@ -38376,6 +38778,7 @@
       "feature_area": "chat"
     }
   },
+  "More resources are bound than the expected maximum.": {},
   "More suggestions": {
     "context": {
       "feature_area": "ai-assistant"
@@ -38726,6 +39129,11 @@
       }
     }
   },
+  "Must not be lower than the expected minimum.": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Must not be negative.": {},
   "Must not exceed the all-time amount ({amount}).": {
     "context": {
@@ -39002,6 +39410,16 @@
   "Name:": {
     "context": {
       "feature_area": "single-import"
+    }
+  },
+  "Name: {glob}": {
+    "context": {
+      "variables": {
+        "glob": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "infosystem"
     }
   },
   "Named contact": {
@@ -39483,7 +39901,7 @@
   },
   "New plan": {
     "context": {
-      "feature_area": "plan"
+      "feature_area": "estimate"
     }
   },
   "New policy": {
@@ -41281,7 +41699,7 @@
   },
   "No projects found": {
     "context": {
-      "feature_area": "details"
+      "feature_area": "infosystem"
     }
   },
   "No projects found for this user": {
@@ -41312,6 +41730,16 @@
   "No projects.": {
     "context": {
       "feature_area": "demo-presets"
+    }
+  },
+  "No promise from: {offerings}": {
+    "context": {
+      "variables": {
+        "offerings": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "analysis"
     }
   },
   "No proposal has been made to these calls yet.": {},
@@ -41447,6 +41875,12 @@
   "No resource available for renewal.": {
     "context": {
       "feature_area": "renew-allocation"
+    }
+  },
+  "No resource is bound to this component.": {},
+  "No resource is bound to this infosystem yet.": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "No resource is recorded for this request, and the reason is not available to you.": {
@@ -41733,6 +42167,11 @@
   "No security rules configured": {
     "context": {
       "feature_area": "common"
+    }
+  },
+  "No selector": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "No server group": {
@@ -42458,6 +42897,11 @@
       "feature_area": "pubsub"
     }
   },
+  "Not deployed yet: priced on its plan.": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Not encrypted": {
     "context": {
       "feature_area": "livekit"
@@ -42471,6 +42915,11 @@
   "Not equal to": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Not estimated": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "Not every suggested reviewer was invited.": {
@@ -42565,6 +43014,11 @@
   "Not needed": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "Not observed": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Not offered": {
@@ -42886,9 +43340,19 @@
       "feature_area": "offering-merges"
     }
   },
+  "Nothing bound": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Nothing changes: the offering sets these values itself or they stay the same.": {
     "context": {
       "feature_area": "accounts"
+    }
+  },
+  "Nothing declared": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Nothing has changed.": {
@@ -43254,6 +43718,19 @@
       "primary_ui_type": "title"
     }
   },
+  "Now on {plan} of {offering}.": {
+    "context": {
+      "variables": {
+        "plan": {
+          "type": "unknown"
+        },
+        "offering": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "estimate"
+    }
+  },
   "Now {value}.": {
     "context": {
       "variables": {
@@ -43262,6 +43739,16 @@
         }
       },
       "feature_area": "cost-policies"
+    }
+  },
+  "Now: {value}": {
+    "context": {
+      "variables": {
+        "value": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "estimate"
     }
   },
   "Number": {
@@ -43500,9 +43987,25 @@
       "feature_area": "offering-merges"
     }
   },
+  "Object inside": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "bindings"
+    }
+  },
+  "Object kind": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Object lock": {
     "context": {
       "feature_area": "s3-browser"
+    }
+  },
+  "Object name": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Object totals": {
@@ -44001,7 +44504,7 @@
   "Offering type": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "offering-merges"
+      "feature_area": "infosystem"
     }
   },
   "Offering type has been updated.": {
@@ -44076,6 +44579,16 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "credits"
+    }
+  },
+  "Offering: {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "infosystem"
     }
   },
   "Offerings": {
@@ -44553,6 +45066,17 @@
   "One time cost": {
     "context": {
       "feature_area": "plan"
+    }
+  },
+  "One-off": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "estimate"
+    }
+  },
+  "One-off charges": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "One-time": {
@@ -45830,6 +46354,11 @@
       "feature_area": "workflow"
     }
   },
+  "Optional: bind an object inside the resource rather than the whole resource.": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Optional: specify a different category for the imported offering. If not set, uses the category from the export data.": {
     "context": {
       "feature_area": "single-import"
@@ -46051,6 +46580,19 @@
   "Order with script over API": {
     "context": {
       "feature_area": "deploy"
+    }
+  },
+  "Ordered on {plan} of {offering}.": {
+    "context": {
+      "variables": {
+        "plan": {
+          "type": "unknown"
+        },
+        "offering": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "estimate"
     }
   },
   "Orders": {
@@ -49083,14 +49625,30 @@
       "feature_area": "plan"
     }
   },
+  "Plan: {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "infosystem"
+    }
+  },
   "Planned": {
     "context": {
-      "primary_ui_type": "title"
+      "primary_ui_type": "title",
+      "feature_area": "infosystem"
     }
   },
   "Planned and actual": {
     "context": {
       "feature_area": "diagram"
+    }
+  },
+  "Planned component": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "Planned days": {
@@ -50577,7 +51135,7 @@
   "Price": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "details"
+      "feature_area": "estimate"
     }
   },
   "Price after merge": {
@@ -50686,6 +51244,19 @@
   "Price update next month": {
     "context": {
       "primary_ui_type": "title"
+    }
+  },
+  "Priced for {month}/{year}. Totals cover the projects of the changed resources.": {
+    "context": {
+      "variables": {
+        "month": {
+          "type": "unknown"
+        },
+        "year": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "estimate"
     }
   },
   "Pricelist": {
@@ -51898,6 +52469,16 @@
       },
       "feature_area": "reports",
       "action_type": "read"
+    }
+  },
+  "Project: {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "infosystem"
     }
   },
   "Projected": {
@@ -54025,6 +54606,16 @@
       "feature_area": "project"
     }
   },
+  "Re-evaluate bindings": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
+  "Re-evaluation is running.": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "Re-invite team members ({count} users)": {
     "context": {
       "primary_ui_type": "label",
@@ -55452,6 +56043,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "proposal"
+    }
+  },
+  "Remove change": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "Remove component": {
@@ -57187,6 +57783,11 @@
       "feature_area": "demo-presets"
     }
   },
+  "Resize": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Resize panel": {
     "context": {
       "feature_area": "drawer"
@@ -57452,6 +58053,12 @@
     }
   },
   "Resource field name.": {},
+  "Resource has been bound.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "infosystem"
+    }
+  },
   "Resource has been marked as ERRED.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -57565,7 +58172,7 @@
   },
   "Resource name pattern": {
     "context": {
-      "feature_area": "integration"
+      "feature_area": "infosystem"
     }
   },
   "Resource name will be auto-generated on resource creation.": {
@@ -57967,6 +58574,12 @@
       "feature_area": "usage-by-customer"
     }
   },
+  "Resources from": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "infosystem"
+    }
+  },
   "Resources have been set to erred.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -58008,6 +58621,21 @@
   "Resources of the organization by project, with limits and usage": {
     "context": {
       "feature_area": "reporting"
+    }
+  },
+  "Resources of the organization.": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
+  "Resources of the project {project}.": {
+    "context": {
+      "variables": {
+        "project": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "infosystem"
     }
   },
   "Resources of your offerings being requested, changed or terminated, for service providers.": {},
@@ -58489,6 +59117,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "metrics"
+    }
+  },
+  "Retired": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Retry": {
@@ -60200,6 +60833,11 @@
       "feature_area": "diagram"
     }
   },
+  "Run outside this portal: described by what it promises.": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Run preview": {
     "context": {
       "feature_area": "wizard"
@@ -60947,7 +61585,7 @@
   "Scenario": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "diagram"
+      "feature_area": "estimate"
     }
   },
   "Scenario copied.": {
@@ -62913,7 +63551,7 @@
   "Selector": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "cluster"
+      "feature_area": "bindings"
     }
   },
   "Self": {
@@ -64230,6 +64868,11 @@
       "feature_area": "policies"
     }
   },
+  "Shell-style pattern: * matches any text, ? one character.": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Shift of users to federated authentication": {},
   "Short name": {
     "context": {
@@ -64429,6 +65072,11 @@
   "Show end date field in project create dialog.": {
     "context": {
       "feature_area": "features"
+    }
+  },
+  "Show ended bindings": {
+    "context": {
+      "feature_area": "bindings"
     }
   },
   "Show error": {
@@ -64969,6 +65617,18 @@
       "feature_area": "course-accounts"
     }
   },
+  "Single point of failure": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "analysis"
+    }
+  },
+  "Single points of failure": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "analysis"
+    }
+  },
   "Single select": {
     "context": {
       "primary_ui_type": "label",
@@ -65049,6 +65709,12 @@
   },
   "Site-wide burst cap across all assistant traffic.": {},
   "Site-wide daily token cap across all assistant traffic (auth + anonymous). -1 means unlimited.": {},
+  "Sites spanned": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "analysis"
+    }
+  },
   "Size": {
     "context": {
       "primary_ui_type": "title",
@@ -66334,6 +67000,11 @@
       "feature_area": "discussions"
     }
   },
+  "Still bound": {
+    "context": {
+      "feature_area": "bindings"
+    }
+  },
   "Still thinking…": {
     "context": {
       "feature_area": "shared"
@@ -67334,6 +68005,11 @@
   "Switch modes": {
     "context": {
       "feature_area": "update"
+    }
+  },
+  "Switch plan": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Switch resource plan": {
@@ -69003,6 +69679,7 @@
     }
   },
   "The billing sync record exists, but its lines are not processed yet": {},
+  "The bound resources are on different plans.": {},
   "The broadcast {subject} is scheduled. Are you sure you want to force send it?": {
     "context": {
       "variables": {
@@ -69317,6 +69994,7 @@
       "feature_area": "configuration"
     }
   },
+  "The component is bound to objects inside a resource, whose number is not reported.": {},
   "The component rule has been removed.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -71735,6 +72413,11 @@
       "feature_area": "actions"
     }
   },
+  "The selector bound this resource. Change the selector to leave it out.": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "The service was active for the last 10 minutes": {},
   "The service wasn't active for the last 10 minutes": {},
   "The service's default goal. Click to set this project's own.": {
@@ -73126,6 +73809,11 @@
       "feature_area": "steps"
     }
   },
+  "This infosystem has no planned component.": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "This instance is connected only to IPv6 subnets. Floating IPs are IPv4 only, so there is nothing to attach — an IPv6 instance is reachable on its own address instead.": {
     "context": {
       "feature_area": "update-floating-ips"
@@ -73674,6 +74362,11 @@
   "This resource has no buckets yet.": {
     "context": {
       "feature_area": "s3-browser"
+    }
+  },
+  "This resource has no limits to change.": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "This resource is paused, so none of its keys is served.": {
@@ -75666,7 +76359,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "public"
+      "feature_area": "infosystem"
     }
   },
   "Types allowing management plan": {
@@ -75913,6 +76606,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "checklists"
+    }
+  },
+  "Unable to add component.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "infosystem"
     }
   },
   "Unable to add endpoint.": {
@@ -76231,6 +76930,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "valimo"
+    }
+  },
+  "Unable to bind resource.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "infosystem"
     }
   },
   "Unable to cancel booking.": {
@@ -76679,6 +77384,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "hpas"
+    }
+  },
+  "Unable to create infosystem.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "infosystem"
     }
   },
   "Unable to create issue status.": {
@@ -77132,6 +77843,12 @@
       "feature_area": "component-policies"
     }
   },
+  "Unable to delete component.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "infosystem"
+    }
+  },
   "Unable to delete cost policy.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -77171,6 +77888,12 @@
   "Unable to delete helpdesk.": {
     "context": {
       "primary_ui_type": "error_message"
+    }
+  },
+  "Unable to delete infosystem.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "infosystem"
     }
   },
   "Unable to delete instance.": {
@@ -77679,6 +78402,11 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "issues"
+    }
+  },
+  "Unable to estimate the scenario.": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "Unable to execute action.": {
@@ -78779,6 +79507,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "matrix"
+    }
+  },
+  "Unable to re-evaluate bindings.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "analysis"
     }
   },
   "Unable to read the bucket configuration": {
@@ -80283,6 +81017,12 @@
       "feature_area": "credits"
     }
   },
+  "Unable to unbind resource.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "infosystem"
+    }
+  },
   "Unable to undo the merge.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -80551,6 +81291,12 @@
       "feature_area": "checklists"
     }
   },
+  "Unable to update component.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "infosystem"
+    }
+  },
   "Unable to update configuration.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -80643,6 +81389,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "actions"
+    }
+  },
+  "Unable to update infosystem.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "infosystem"
     }
   },
   "Unable to update internal IPs of OpenStack instance.": {
@@ -81357,6 +82109,29 @@
       "feature_area": "form"
     }
   },
+  "Unbind": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
+  "Unbind reason": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "bindings"
+    }
+  },
+  "Unbind resource": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "infosystem"
+    }
+  },
+  "Unbound at": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "bindings"
+    }
+  },
   "Unchanged": {
     "context": {
       "feature_area": "demo-presets"
@@ -81580,7 +82355,7 @@
   "Unknown": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "create",
+      "feature_area": "analysis",
       "action_type": "read"
     }
   },
@@ -82095,6 +82870,12 @@
   "Update image": {
     "context": {
       "feature_area": "actions"
+    }
+  },
+  "Update infosystem": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
     }
   },
   "Update integration": {
@@ -86870,6 +87651,12 @@
       "feature_area": "details"
     }
   },
+  "Whole organization": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
+  "Whole resource": {},
   "Whom the evaluators suggested, and why. The same person may be listed once by account and once by an address typed for them. The applicant does not see them.": {
     "context": {
       "feature_area": "reviewer-suggestions"
@@ -87003,6 +87790,16 @@
         }
       },
       "feature_area": "public"
+    }
+  },
+  "Window: {window}": {
+    "context": {
+      "variables": {
+        "window": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "infosystem"
     }
   },
   "WirtschaftsCompass API server URL": {},
@@ -87435,7 +88232,7 @@
   "Yearly": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "common"
+      "feature_area": "estimate"
     }
   },
   "Yearly estimate": {
@@ -89096,6 +89893,11 @@
       "feature_area": "billing"
     }
   },
+  "bindings": {
+    "context": {
+      "feature_area": "bindings"
+    }
+  },
   "blocks public ACLs": {
     "context": {
       "feature_area": "s3-browser"
@@ -89295,7 +90097,7 @@
   },
   "components": {
     "context": {
-      "feature_area": "offerings"
+      "feature_area": "infosystem"
     }
   },
   "conflict of interest recorded": {},
@@ -89516,6 +90318,11 @@
       "feature_area": "update-internal-ips"
     }
   },
+  "e.g. 99.5": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "e.g. CI/CD pipeline token": {
     "context": {
       "feature_area": "personal-access-tokens"
@@ -89549,6 +90356,16 @@
   "e.g. Default users": {
     "context": {
       "feature_area": "auto-provisioning-rules"
+    }
+  },
+  "e.g. Deployment": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
+  "e.g. EE": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "e.g. EE123456789": {
@@ -89596,6 +90413,11 @@
       "feature_area": "table"
     }
   },
+  "e.g. OpenStack.Instance": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "e.g. PO-4711": {
     "context": {
       "feature_area": "proposals"
@@ -89621,6 +90443,11 @@
       "feature_area": "service-accounts"
     }
   },
+  "e.g. api": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "e.g. backup": {
     "context": {
       "feature_area": "service-accounts"
@@ -89629,6 +90456,11 @@
   "e.g. compute-*": {
     "context": {
       "feature_area": "sram"
+    }
+  },
+  "e.g. db-*": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "e.g. https://": {
@@ -90152,6 +90984,11 @@
         }
       },
       "feature_area": "users"
+    }
+  },
+  "infosystems": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "ingresses": {
@@ -92465,6 +93302,16 @@
       "feature_area": "offering-merges"
     }
   },
+  "{component} (discount)": {
+    "context": {
+      "variables": {
+        "component": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "estimate"
+    }
+  },
   "{component} (hours)": {
     "context": {
       "variables": {
@@ -92506,6 +93353,19 @@
         }
       },
       "feature_area": "details"
+    }
+  },
+  "{count} (expected {range})": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        },
+        "range": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "analysis"
     }
   },
   "{count} More resources": {
@@ -94684,6 +95544,20 @@
         }
       },
       "feature_area": "reports"
+    }
+  },
+  "{current} now, {changed} after the change": {
+    "context": {
+      "variables": {
+        "current": {
+          "type": "unknown"
+        },
+        "changed": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "estimate",
+      "action_type": "update"
     }
   },
   "{date} balance": {
@@ -97403,6 +98277,22 @@
       }
     }
   },
+  "{resource} is bound to {component} of {infosystem}": {
+    "context": {
+      "variables": {
+        "resource": {
+          "type": "unknown"
+        },
+        "component": {
+          "type": "unknown"
+        },
+        "infosystem": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "analysis"
+    }
+  },
   "{resource}: end date moved {change}": {
     "context": {
       "variables": {
@@ -97700,6 +98590,19 @@
         }
       },
       "feature_area": "reports"
+    }
+  },
+  "{sites}. Without a known site: {components}": {
+    "context": {
+      "variables": {
+        "sites": {
+          "type": "unknown"
+        },
+        "components": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "analysis"
     }
   },
   "{site}, service desk {project}": {

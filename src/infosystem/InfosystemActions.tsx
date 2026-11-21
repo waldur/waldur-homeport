@@ -1,0 +1,64 @@
+import { FC } from 'react';
+import { Infosystem, infosystemsDestroy } from 'waldur-js-client';
+
+import { lazyComponent } from '@/core/lazyComponent';
+import { EditAction } from '@/form/EditAction';
+import { formatJsxTemplate, translate } from '@/i18n';
+import { useModal } from '@/modal/actions';
+import { useManagedMutation } from '@/modal/useManagedMutation';
+import { RemovalActionItem } from '@/resource/actions/RemovalActionItem';
+import { useCustomer } from '@/workspace/hooks';
+
+const InfosystemFormDialog = lazyComponent(() =>
+  import('./InfosystemFormDialog').then((module) => ({
+    default: module.InfosystemFormDialog,
+  })),
+);
+
+interface ActionProps {
+  row: Infosystem;
+  refetch(): void;
+}
+
+export const InfosystemEditAction: FC<ActionProps> = ({ row, refetch }) => {
+  const { openDialog } = useModal();
+  const customer = useCustomer();
+  return (
+    <EditAction
+      action={() =>
+        openDialog(InfosystemFormDialog, {
+          resolve: { customer, row, refetch },
+        })
+      }
+    />
+  );
+};
+
+export const InfosystemDeleteAction: FC<
+  ActionProps & { onDeleted?(): void }
+> = ({ row, refetch, onDeleted }) => {
+  const mutation = useManagedMutation<unknown, unknown, void>({
+    mutationFn: () => infosystemsDestroy({ path: { uuid: row.uuid } }),
+    successMessage: translate('Infosystem has been deleted.'),
+    errorMessage: translate('Unable to delete infosystem.'),
+    // Gone after a delete: the details page leaves instead of refetching it.
+    refetch: onDeleted ? undefined : refetch,
+    onSuccess: () => onDeleted?.(),
+    confirmation: {
+      title: translate('Confirmation'),
+      body: translate(
+        'Are you sure you want to delete the infosystem {name}? Its components and bindings are deleted with it; the resources stay.',
+        { name: <strong>{row.name}</strong> },
+        formatJsxTemplate,
+      ),
+      options: { forDeletion: true },
+    },
+  });
+  return (
+    <RemovalActionItem
+      title={translate('Delete')}
+      action={() => mutation.mutate()}
+      disabled={mutation.isPending}
+    />
+  );
+};

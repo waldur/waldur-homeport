@@ -1,0 +1,84 @@
+import { FC } from 'react';
+import { Component } from 'waldur-js-client';
+
+import { translate } from '@/i18n';
+
+import { useOfferingPlans, usePlanInfo, useProjectName } from '../hooks';
+import { describeSelector } from '../utils';
+
+const PlannedSummary: FC<{ planUuid: string }> = ({ planUuid }) => {
+  const { data } = usePlanInfo(planUuid);
+  return (
+    <>
+      {translate('Plan: {name}', {
+        name: data ? `${data.offering_name} / ${data.plan_name}` : planUuid,
+      })}
+    </>
+  );
+};
+
+const DeclaredSummary: FC<{ declared: Record<string, unknown> }> = ({
+  declared,
+}) => {
+  const parts: string[] = [];
+  if (declared.availability !== undefined && declared.availability !== null) {
+    parts.push(
+      translate('Availability: {value}%', {
+        value: Math.round(Number(declared.availability) * 100000) / 1000,
+      }),
+    );
+  }
+  if (declared.window) {
+    parts.push(
+      translate('Window: {window}', { window: String(declared.window) }),
+    );
+  }
+  if (declared.jurisdiction) {
+    parts.push(
+      translate('Jurisdiction: {value}', {
+        value: String(declared.jurisdiction),
+      }),
+    );
+  }
+  return <>{parts.length ? parts.join(', ') : translate('Nothing declared')}</>;
+};
+
+const ResourceSelectorSummary: FC<{ selector: Record<string, unknown> }> = ({
+  selector,
+}) => {
+  const offering = useOfferingPlans(selector.offering_uuid as string);
+  const plan = (offering.data?.plans || []).find(
+    (item) => item.uuid === selector.plan_uuid,
+  );
+  const project = useProjectName(selector.project_uuid as string);
+  return (
+    <>
+      {describeSelector(selector, {
+        offering: offering.data?.name,
+        plan: plan?.name,
+        project: project.data,
+      }).join(', ')}
+    </>
+  );
+};
+
+/** What decides the resources of a component, in one line. */
+export const SelectorSummary: FC<{ component: Component }> = ({
+  component,
+}) => {
+  if (component.kind === 'planned') {
+    return component.intended_plan ? (
+      <PlannedSummary planUuid={component.intended_plan} />
+    ) : null;
+  }
+  if (component.kind === 'external') {
+    return <DeclaredSummary declared={component.declared || {}} />;
+  }
+  const selector = component.selector || {};
+  if (selector.type === 'resource') {
+    return <ResourceSelectorSummary selector={selector} />;
+  }
+  return (
+    <>{describeSelector(selector).join(', ') || translate('No selector')}</>
+  );
+};

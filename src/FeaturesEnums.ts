@@ -28,6 +28,10 @@ export enum DeploymentFeatures {
   send_metrics = 'deployment.send_metrics',
 }
 
+export enum InfosystemFeatures {
+  enabled = 'infosystem.enabled',
+}
+
 export enum InvitationsFeatures {
   civil_number_required = 'invitations.civil_number_required',
   conceal_civil_number = 'invitations.conceal_civil_number',
@@ -127,6 +131,7 @@ export type FeaturesEnum =
   | CustomerFeatures
   | DashboardFeatures
   | DeploymentFeatures
+  | InfosystemFeatures
   | InvitationsFeatures
   | MarketplaceFeatures
   | OpenstackFeatures
