@@ -12,6 +12,7 @@ import { renderFieldOrDash } from '@/table/utils';
 import { useCustomer } from '@/workspace/hooks';
 
 import { ComponentCost } from './ComponentCost';
+import { usePlanTotalsVisible } from './planTotalsVisibility';
 import { Component, PlanPeriod } from './types';
 
 interface ComponentRowProps {
@@ -63,6 +64,7 @@ export const ComponentRow: React.FC<PropsWithChildren<ComponentRowProps>> = (
 export const ComponentRow2: React.FC<PropsWithChildren<ComponentRowProps>> = (
   props,
 ) => {
+  const showsTotals = usePlanTotalsVisible();
   const componentTotalPrice =
     props.offeringComponent.prices[props.activePriceIndex];
 
@@ -92,6 +94,7 @@ export const ComponentRow2: React.FC<PropsWithChildren<ComponentRowProps>> = (
       value={props.children}
       actions={
         !props.hidePrices &&
+        showsTotals &&
         (props.hideTotal ? (
           <span className="block">{DASH_ESCAPE_CODE}</span>
         ) : (

@@ -9,6 +9,7 @@ import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 
+import { usePlanTotalsVisible } from './planTotalsVisibility';
 import { Component, PlanPeriod } from './types';
 
 const EstimateUsageComponentDialog = lazyComponent(() =>
@@ -25,6 +26,7 @@ interface UsageComponentRowProps {
 
 export const UsageComponentRow: FC<UsageComponentRowProps> = (props) => {
   const { openDialog } = useModal();
+  const showsTotals = usePlanTotalsVisible();
   const onClick = useCallback(
     () =>
       openDialog(EstimateUsageComponentDialog, {
@@ -91,7 +93,8 @@ export const UsageComponentRow: FC<UsageComponentRowProps> = (props) => {
       }
       value={translate('Usage based')}
       actions={
-        !props.hidePrices && (
+        !props.hidePrices &&
+        showsTotals && (
           <>
             <div>
               {translate('Total: {currency} {period}', {

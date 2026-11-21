@@ -65,6 +65,23 @@ describe('PlanLimitsEditor', () => {
     );
   });
 
+  // The estimate prices the scenario as the invoice does; the editor's own
+  // 30-day sums would disagree with it, so only the unit price shows.
+  it('shows the unit price but none of its own totals', async () => {
+    renderWithProviders(
+      <PlanLimitsEditor
+        offeringUuid="offering-1"
+        planUuid="plan-1"
+        initialLimits={{ cores: 4 }}
+        onChange={vi.fn()}
+        fallback={<span>fallback</span>}
+      />,
+    );
+    await screen.findByRole('spinbutton');
+    expect(screen.getByText(/Cost: .* per cores/)).toBeInTheDocument();
+    expect(screen.queryByText(/Total/)).not.toBeInTheDocument();
+  });
+
   it('starts an addition from the plan defaults', async () => {
     renderWithProviders(
       <PlanLimitsEditor

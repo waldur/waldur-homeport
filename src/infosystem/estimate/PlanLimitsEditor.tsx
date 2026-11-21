@@ -13,6 +13,7 @@ import {
   getFormLimitParser,
   getFormLimitSerializer,
 } from '@/marketplace/common/registry';
+import { PlanTotalsVisibilityProvider } from '@/marketplace/details/plan/planTotalsVisibility';
 import { TabbedPlanComponents } from '@/marketplace/details/plan/TabbedPlanComponents';
 import { getDefaultLimits } from '@/marketplace/offerings/utils';
 
@@ -90,11 +91,15 @@ export const PlanLimitsEditor: FC<PlanLimitsEditorProps> = ({
               onChange(serialize(current.limits || {}) || {});
             }}
           />
-          <TabbedPlanComponents
-            offering={offering as PublicOfferingDetails}
-            plan={plan}
-            limits={values.limits}
-          />
+          {/* The estimate below prices the scenario as the invoice does;
+              the editor's own sums would disagree with it. */}
+          <PlanTotalsVisibilityProvider value={false}>
+            <TabbedPlanComponents
+              offering={offering as PublicOfferingDetails}
+              plan={plan}
+              limits={values.limits}
+            />
+          </PlanTotalsVisibilityProvider>
         </>
       )}
     </Form>
