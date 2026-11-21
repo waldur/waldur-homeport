@@ -1,11 +1,14 @@
 import { UIView, useRouter } from '@uirouter/react';
 import classNames from 'classnames';
-import { FC, useCallback, useMemo } from 'react';
+import { FC, useCallback, useEffect, useMemo } from 'react';
 import { Infosystem } from 'waldur-js-client';
 
 import { IBreadcrumbItem, useBreadcrumbs } from 'waldur-ui';
 
 import { Link } from '@/core/Link';
+import { LoadingErred } from '@/core/LoadingErred';
+import { LoadingSpinner } from '@/core/LoadingSpinner';
+import { getErrorStatus, goToNotFound } from '@/error/utils';
 import { translate } from '@/i18n';
 import { usePresetBreadcrumbItems } from '@/navigation/header/breadcrumb/utils';
 import { PAGE_CONTAINER_CLASSNAME } from '@/navigation/pageContainer';
@@ -136,11 +139,25 @@ const InfosystemWorkspace = ({ infosystem, refetch, ...props }) => {
  * from the child states (Dashboard, Components, Resilience, Plan, Manage).
  */
 export const InfosystemContainer = (props) => {
-  const { data: infosystem, refetch } = useCurrentInfosystem();
+  const {
+    data: infosystem,
+    refetch,
+    isLoading,
+    error,
+  } = useCurrentInfosystem();
+  useEffect(() => {
+    if (getErrorStatus(error) === 404) {
+      goToNotFound();
+    }
+  }, [error]);
+  if (isLoading) {
+    return <LoadingSpinner />;
+  }
   if (!infosystem) {
-    return null;
+    return error ? <LoadingErred loadData={refetch} /> : null;
   }
   return (
-    <InfosystemWorkspace infosystem={infosystem} refetch={refetch} {...props} />
+    // Last, so no prop UIView passes (a resolve of the same name) replaces it.
+    <InfosystemWorkspace {...props} infosystem={infosystem} refetch={refetch} />
   );
 };

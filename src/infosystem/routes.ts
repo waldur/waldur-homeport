@@ -54,7 +54,9 @@ export const states: StateDeclaration[] = [
     },
     resolve: [
       {
-        token: 'infosystem',
+        // Not "infosystem": UIView hands every resolve to the component as a
+        // prop of the same name, and this one resolves to nothing.
+        token: 'infosystemLoaded',
         deps: ['$transition$'],
         resolveFn: loadInfosystem,
       },
