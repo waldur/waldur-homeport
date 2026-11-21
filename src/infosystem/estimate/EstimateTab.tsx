@@ -145,7 +145,7 @@ const EstimateResult: FC<{ estimate: Estimate }> = ({ estimate }) => {
       />
       <p className="text-sm text-tertiary mb-4">
         {translate(
-          'Priced for {month}/{year}. Totals cover the projects of the changed resources.',
+          'Priced for {month}/{year}. Totals cover the whole organization, since volume discounts are shared across it.',
           { month: estimate.month, year: estimate.year },
         )}
       </p>

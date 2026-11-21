@@ -51246,7 +51246,7 @@
       "primary_ui_type": "title"
     }
   },
-  "Priced for {month}/{year}. Totals cover the projects of the changed resources.": {
+  "Priced for {month}/{year}. Totals cover the whole organization, since volume discounts are shared across it.": {
     "context": {
       "variables": {
         "month": {

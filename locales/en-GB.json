@@ -463,6 +463,7 @@
   "Please select organization first": "Please select organisation first",
   "Press {shortcut} to add the highlighted item to favorites or remove it.": "Press {shortcut} to add the highlighted item to favourites or remove it.",
   "Previously saved credit value for this organization: {credits}": "Previously saved credit value for this organisation: {credits}",
+  "Priced for {month}/{year}. Totals cover the whole organization, since volume discounts are shared across it.": "Priced for {month}/{year}. Totals cover the whole organisation, since volume discounts are shared across it.",
   "Process of importing Arrow licenses as Waldur marketplace resources. Select a customer mapping, choose a vendor offering, pick a project, then select licenses to import.": "Process of importing Arrow licences as Waldur marketplace resources. Select a customer mapping, choose a vendor offering, pick a project, then select licences to import.",
   "Processes modeled on the calls of a named programme.": "Processes modelled on the calls of a named programme.",
   "Profile fields (organization, name, email) are managed by the identity provider and cannot be edited in Waldur.": "Profile fields (organisation, name, email) are managed by the identity provider and cannot be edited in Waldur.",
