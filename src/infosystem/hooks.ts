@@ -175,7 +175,10 @@ export const usePlannedComponents = (infosystemUuid: string) =>
           kind: ['planned'],
           page_size: 200,
         },
-      }).then((response) => response.data),
+        // The estimate refuses a component whose details the user may not see.
+      }).then((response) =>
+        response.data.filter((component) => !component.details_hidden),
+      ),
   });
 
 /**

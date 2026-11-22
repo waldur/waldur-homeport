@@ -90,6 +90,31 @@ describe('InfosystemDashboard cost card', () => {
     ).toBeInTheDocument();
   });
 
+  it('counts only what the narrowed analysis shows', async () => {
+    vi.mocked(infosystemsEstimate).mockResolvedValue({
+      data: ESTIMATE,
+    } as any);
+    vi.mocked(infosystemsAnalysisRetrieve).mockResolvedValue({
+      data: {
+        ...ANALYSIS,
+        components: [
+          { name: 'web', kind: 'bound', details_hidden: false, count: 2 },
+          { name: 'db', kind: 'bound', details_hidden: true, count: null },
+        ],
+        sites: ['EE02'],
+        single_points_of_failure: [],
+      },
+    } as any);
+    renderWithProviders(<InfosystemDashboard />);
+    expect(await screen.findByText(/^Live bindings: 2 /)).toBeInTheDocument();
+    expect(screen.getByText(/^Sites spanned: 1 — EE02$/)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /^Components: 2 — 2 bound Components connected to resources outside your projects are not counted\.$/,
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('hides the cost card when the estimate is refused', async () => {
     vi.mocked(infosystemsEstimate).mockRejectedValue({
       status: 403,

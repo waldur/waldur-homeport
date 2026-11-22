@@ -14,7 +14,11 @@ import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 
 import { ANALYSIS_QUERY_KEY, useCurrentCost } from '../hooks';
-import { getKindLabel } from '../utils';
+import {
+  countVisibleBindings,
+  getHiddenComponentsNote,
+  getKindLabel,
+} from '../utils';
 
 import { useCurrentInfosystem } from './useCurrentInfosystem';
 
@@ -79,6 +83,16 @@ const DashboardCards: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
   const data = analysis.data;
   const fromAnalysis = (value: () => string | number) =>
     analysis.isLoading ? loading : data ? value() : unknown;
+  // The analysis is narrowed for a project member: components reaching
+  // outside their projects are named only, and the bindings, sites, single
+  // points of failure and availability below leave them out.
+  const hiddenNote = data
+    ? getHiddenComponentsNote(
+        data.components.filter((c) => c.details_hidden).length,
+      )
+    : null;
+  const withNote = (footer: string | undefined) =>
+    [footer, hiddenNote].filter(Boolean).join(' ');
 
   // Refused (403): the user is shown no costs of this infosystem.
   const costCard = cost.refusal
@@ -102,15 +116,13 @@ const DashboardCards: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
           label: translate('Components'),
           value: fromAnalysis(() => data.components.length),
           footer: data
-            ? formatKindCounts(data.components.map((c) => c.kind))
+            ? withNote(formatKindCounts(data.components.map((c) => c.kind)))
             : '',
           link: { to: 'infosystem.components', params },
         },
         {
           label: translate('Live bindings'),
-          value: fromAnalysis(() =>
-            data.components.reduce((sum, c) => sum + c.count, 0),
-          ),
+          value: fromAnalysis(() => countVisibleBindings(data.components)),
           footer: translate('Resources and objects bound now.'),
           link: { to: 'infosystem.components', params },
         },

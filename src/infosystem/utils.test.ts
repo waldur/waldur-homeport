@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { Component } from 'waldur-js-client';
 
 import {
+  countVisibleBindings,
   describeSelector,
-  formatBoundCount,
   formatExpectedRange,
   getChangeRowProblem,
   getEstimateErrorMessages,
@@ -285,13 +285,15 @@ describe('getTotalLabels', () => {
   });
 });
 
-describe('formatBoundCount', () => {
-  it('is the count when the user sees every binding', () => {
-    expect(formatBoundCount(3, 3)).toBe('3');
-  });
-
-  it('says how many of them a project member sees', () => {
-    expect(formatBoundCount(3, 1)).toBe('3 bound, 1 visible to you');
+describe('countVisibleBindings', () => {
+  it('counts the bindings of the components the user sees', () => {
+    expect(
+      countVisibleBindings([
+        { details_hidden: false, count: 2 },
+        { details_hidden: true, count: null },
+        { details_hidden: false, count: 0 },
+      ]),
+    ).toBe(2);
   });
 });
 

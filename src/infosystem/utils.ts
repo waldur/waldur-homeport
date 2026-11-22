@@ -435,11 +435,27 @@ export const getEstimateRefusal = (error: unknown): string | null => {
 };
 
 /**
- * A component's live bindings, saying how many of them the user sees: a
- * project member sees only the resources of their projects, "3 bound, 1
- * visible to you".
+ * The marker of a component whose connections the user may not see: a
+ * project member is told only the name, kind and role of a component that
+ * reaches resources outside their projects.
  */
-export const formatBoundCount = (count: number, visible: number) =>
-  visible < count
-    ? translate('{count} bound, {visible} visible to you', { count, visible })
-    : String(count);
+export const getDetailsHiddenLabel = () =>
+  translate('Connected to resources outside your projects');
+
+/** Says what the infosystem-wide findings leave out for a project member. */
+export const getHiddenComponentsNote = (hidden: number) =>
+  hidden
+    ? translate(
+        'Components connected to resources outside your projects are not counted.',
+      )
+    : null;
+
+/** The live bindings of the components whose details the user sees. */
+export const countVisibleBindings = (
+  components: { details_hidden: boolean; count: number | null }[],
+) =>
+  components.reduce(
+    (sum, component) =>
+      component.details_hidden ? sum : sum + (component.count ?? 0),
+    0,
+  );

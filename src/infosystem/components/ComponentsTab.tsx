@@ -162,7 +162,8 @@ export const ComponentsTab: FC<{
       },
       {
         title: translate('Live bindings'),
-        render: ({ row }) => row.live_bindings_count,
+        // Null when the component reaches outside the user's projects.
+        render: ({ row }) => renderFieldOrDash(row.live_bindings_count),
       },
     ],
     [],

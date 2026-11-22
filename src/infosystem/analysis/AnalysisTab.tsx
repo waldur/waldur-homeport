@@ -30,16 +30,17 @@ import { Column } from '@/table/types';
 import { renderFieldOrDash } from '@/table/utils';
 
 import { getScopeLabel } from '../components/bindingLabels';
+import { DetailsHiddenNote } from '../components/DetailsHiddenNote';
 import {
   ANALYSIS_QUERY_KEY,
   BOUND_RESOURCES_QUERY_KEY,
   INFOSYSTEM_QUERY_KEY,
 } from '../hooks';
 import {
-  formatBoundCount,
   formatExpectedRange,
   getDriftDescription,
   getDriftLabel,
+  getHiddenComponentsNote,
   getKindLabel,
   getRoleLabel,
 } from '../utils';
@@ -108,14 +109,15 @@ export const AnalysisTab: FC<{
             <div className="text-sm text-tertiary">
               {getRoleLabel(row.role)} · {getKindLabel(row.kind)}
             </div>
+            {row.details_hidden && <DetailsHiddenNote />}
           </div>
         ),
       },
       {
         title: translate('Bound'),
         render: ({ row }) => {
-          // A project member is listed the resources of their projects only.
-          const count = formatBoundCount(row.count, row.live_bindings.length);
+          if (row.details_hidden) return renderFieldOrDash(null);
+          const count = String(row.count);
           const range = formatExpectedRange(row.expected_min, row.expected_max);
           return range
             ? translate('{count} (expected {range})', { count, range })
@@ -126,7 +128,7 @@ export const AnalysisTab: FC<{
         title: translate('Resources'),
         render: ({ row }) =>
           renderFieldOrDash(
-            row.live_bindings
+            (row.live_bindings ?? [])
               .map((binding) =>
                 binding.scope_kind || binding.scope_name
                   ? `${binding.resource_name} (${getScopeLabel(binding)})`
@@ -137,12 +139,19 @@ export const AnalysisTab: FC<{
       },
       {
         title: translate('Drift'),
-        render: ({ row }) => <DriftBadges drift={row.drift} />,
+        render: ({ row }) =>
+          row.details_hidden ? (
+            renderFieldOrDash(null)
+          ) : (
+            <DriftBadges drift={row.drift ?? []} />
+          ),
       },
       {
         title: translate('Single point of failure'),
         render: ({ row }) =>
-          row.single_point_of_failure ? (
+          row.details_hidden ? (
+            renderFieldOrDash(null)
+          ) : row.single_point_of_failure ? (
             <Badge variant="danger">{translate('Yes')}</Badge>
           ) : (
             translate('No')
@@ -151,7 +160,7 @@ export const AnalysisTab: FC<{
       {
         title: translate('Held elsewhere'),
         render: ({ row }) =>
-          row.held_elsewhere.length ? (
+          row.held_elsewhere?.length ? (
             <ul className="mb-0 ps-4 list-disc">
               {row.held_elsewhere.map((item) => (
                 <li key={item.resource_uuid}>
@@ -181,6 +190,11 @@ export const AnalysisTab: FC<{
 
   if (isLoading) return <LoadingSpinner />;
   if (isError || !data) return <LoadingErred loadData={refetch} />;
+
+  // A project member's analysis leaves these components out of its findings.
+  const hiddenNote = getHiddenComponentsNote(
+    data.components.filter((component) => component.details_hidden).length,
+  );
 
   return (
     <>
@@ -244,6 +258,9 @@ export const AnalysisTab: FC<{
             rows={data.components}
             rowKey="uuid"
           />
+          {hiddenNote && (
+            <p className="text-sm text-tertiary mt-3 mb-0">{hiddenNote}</p>
+          )}
           {data.availability.reason && (
             <p className="text-sm text-tertiary mt-3 mb-0">
               {data.availability.reason}

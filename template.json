@@ -14255,6 +14255,7 @@
       "feature_area": "reports"
     }
   },
+  "Components connected to resources outside your projects are not counted.": {},
   "Components entered by the customer or calculated by other options.": {
     "context": {
       "feature_area": "options"
@@ -15038,6 +15039,7 @@
       "feature_area": "steps"
     }
   },
+  "Connected to resources outside your projects": {},
   "Connected users and their keys": {
     "context": {
       "feature_area": "robot-accounts"
@@ -93605,16 +93607,6 @@
       }
     }
   },
-  "{bound}. The others are resources in projects you have no role in.": {
-    "context": {
-      "variables": {
-        "bound": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "infosystem"
-    }
-  },
   "{busy} busy, {down} unavailable, load {load}": {
     "context": {
       "variables": {
@@ -93976,18 +93968,6 @@
         }
       },
       "feature_area": "reports"
-    }
-  },
-  "{count} bound, {visible} visible to you": {
-    "context": {
-      "variables": {
-        "count": {
-          "type": "number"
-        },
-        "visible": {
-          "type": "unknown"
-        }
-      }
     }
   },
   "{count} canceled before an answer": {

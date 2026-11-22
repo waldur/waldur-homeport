@@ -6,6 +6,8 @@ import { translate } from '@/i18n';
 import { useOfferingPlans, usePlanInfo, useProjectName } from '../hooks';
 import { describeSelector } from '../utils';
 
+import { DetailsHiddenNote } from './DetailsHiddenNote';
+
 const PlannedSummary: FC<{ planUuid: string }> = ({ planUuid }) => {
   const { data } = usePlanInfo(planUuid);
   return (
@@ -66,6 +68,9 @@ const ResourceSelectorSummary: FC<{ selector: Record<string, unknown> }> = ({
 export const SelectorSummary: FC<{ component: Component }> = ({
   component,
 }) => {
+  // A project member is not told what a component reaching outside their
+  // projects connects to.
+  if (component.details_hidden) return <DetailsHiddenNote />;
   if (component.kind === 'planned') {
     return component.intended_plan ? (
       <PlannedSummary planUuid={component.intended_plan} />
