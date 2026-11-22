@@ -1,14 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
 import {
-  Binding,
-  infosystemBindingsList,
-  infosystemComponentsList,
   infosystemsEstimate,
   infosystemsRetrieve,
   marketplacePlanComponentsList,
   marketplacePublicOfferingsRetrieve,
-  marketplaceResourcesRetrieve,
   projectsRetrieve,
 } from 'waldur-js-client';
 
@@ -103,82 +98,6 @@ export const useProjectName = (projectUuid: string | undefined | null) =>
       }).then((response) => response.data.name),
     enabled: Boolean(projectUuid),
     staleTime: STALE_TIME,
-  });
-
-export const useResource = (resourceUuid: string | undefined) =>
-  useQuery({
-    queryKey: ['InfosystemResource', resourceUuid],
-    queryFn: () =>
-      marketplaceResourcesRetrieve({
-        path: { uuid: resourceUuid },
-        query: {
-          field: [
-            'uuid',
-            'name',
-            'limits',
-            'offering_uuid',
-            'offering_name',
-            'plan_uuid',
-            'plan_name',
-          ],
-        },
-      }).then((response) => response.data),
-    enabled: Boolean(resourceUuid),
-    staleTime: STALE_TIME,
-  });
-
-export interface BoundResource {
-  uuid: string;
-  name: string;
-  components: string[];
-}
-
-/** The resources live-bound to the infosystem, one entry per resource. */
-export const useBoundResources = (infosystemUuid: string) => {
-  const query = useQuery({
-    queryKey: [BOUND_RESOURCES_QUERY_KEY, infosystemUuid],
-    queryFn: () =>
-      infosystemBindingsList({
-        query: {
-          infosystem_uuid: infosystemUuid,
-          is_live: true,
-          page_size: 200,
-        },
-      }).then((response) => response.data),
-  });
-  const resources = useMemo(() => {
-    const byUuid = new Map<string, BoundResource>();
-    (query.data || []).forEach((binding: Binding) => {
-      if (!binding.resource_uuid) return;
-      const entry = byUuid.get(binding.resource_uuid) || {
-        uuid: binding.resource_uuid,
-        name: binding.resource_name,
-        components: [],
-      };
-      if (!entry.components.includes(binding.component_name)) {
-        entry.components.push(binding.component_name);
-      }
-      byUuid.set(binding.resource_uuid, entry);
-    });
-    return [...byUuid.values()].sort((a, b) => a.name.localeCompare(b.name));
-  }, [query.data]);
-  return { ...query, resources };
-};
-
-export const usePlannedComponents = (infosystemUuid: string) =>
-  useQuery({
-    queryKey: ['InfosystemPlannedComponents', infosystemUuid],
-    queryFn: () =>
-      infosystemComponentsList({
-        query: {
-          infosystem_uuid: infosystemUuid,
-          kind: ['planned'],
-          page_size: 200,
-        },
-        // The estimate refuses a component whose details the user may not see.
-      }).then((response) =>
-        response.data.filter((component) => !component.details_hidden),
-      ),
   });
 
 /**

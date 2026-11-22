@@ -5,13 +5,10 @@ import {
   countVisibleBindings,
   describeSelector,
   formatExpectedRange,
-  getChangeRowProblem,
   getEstimateErrorMessages,
   getEstimateRefusal,
-  getTotalLabels,
   toComponentFormValues,
   toComponentPayload,
-  toEstimateChange,
 } from './utils';
 
 describe('describeSelector', () => {
@@ -167,95 +164,6 @@ describe('toComponentFormValues', () => {
   });
 });
 
-describe('toEstimateChange', () => {
-  it('sends only typed limits of a resize', () => {
-    expect(
-      toEstimateChange({
-        key: '1',
-        action: 'resize',
-        resource: 'r1',
-        limits: { cores: '4', ram: '' },
-      }),
-    ).toEqual({ action: 'resize', resource: 'r1', limits: { cores: 4 } });
-  });
-
-  it('maps a switch to resource and plan', () => {
-    expect(
-      toEstimateChange({
-        key: '1',
-        action: 'switch',
-        resource: 'r1',
-        plan: 'p2',
-        limits: {},
-      }),
-    ).toEqual({ action: 'switch', resource: 'r1', plan: 'p2' });
-  });
-
-  it('adds a planned component without its plan', () => {
-    expect(
-      toEstimateChange({
-        key: '1',
-        action: 'add',
-        addFrom: 'component',
-        component: 'c1',
-        plan: 'ignored',
-        project: 'pr1',
-        name: '',
-        limits: {},
-      }),
-    ).toEqual({ action: 'add', component: 'c1', project: 'pr1' });
-  });
-
-  it('adds from a plan with limits and a name', () => {
-    expect(
-      toEstimateChange({
-        key: '1',
-        action: 'add',
-        addFrom: 'plan',
-        plan: 'p1',
-        name: 'extra',
-        limits: { cores: 2 },
-      }),
-    ).toEqual({
-      action: 'add',
-      plan: 'p1',
-      name: 'extra',
-      limits: { cores: 2 },
-    });
-  });
-
-  it('maps a removal to its resource', () => {
-    expect(
-      toEstimateChange({ key: '1', action: 'remove', resource: 'r1' }),
-    ).toEqual({ action: 'remove', resource: 'r1' });
-  });
-});
-
-describe('getChangeRowProblem', () => {
-  it('asks for a resource first', () => {
-    expect(getChangeRowProblem({ key: '1', action: 'remove' })).toBe(
-      'Choose a resource.',
-    );
-  });
-
-  it('asks for a limit on a resize', () => {
-    expect(
-      getChangeRowProblem({ key: '1', action: 'resize', resource: 'r1' }),
-    ).toBe('Enter at least one limit.');
-  });
-
-  it('accepts a complete addition', () => {
-    expect(
-      getChangeRowProblem({
-        key: '1',
-        action: 'add',
-        addFrom: 'component',
-        component: 'c1',
-      }),
-    ).toBeNull();
-  });
-});
-
 describe('getEstimateErrorMessages', () => {
   it('reads the changes messages of a 400', () => {
     expect(
@@ -271,17 +179,6 @@ describe('getEstimateErrorMessages', () => {
         changes: [{ plan: ['Invalid pk.'] }, {}],
       }),
     ).toEqual(['Invalid pk.']);
-  });
-});
-
-describe('getTotalLabels', () => {
-  it('calls totals partial when something was not estimated', () => {
-    expect(getTotalLabels(true).monthly).toBe('Known monthly costs');
-    expect(getTotalLabels(true).yearly).toBe('Known yearly costs');
-  });
-
-  it('keeps plain titles when everything was priced', () => {
-    expect(getTotalLabels(false).monthly).toBe('Monthly');
   });
 });
 

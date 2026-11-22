@@ -17,7 +17,6 @@ import { getOfferingComponentValidator } from '@/marketplace/offerings/store/lim
 
 import { ComponentCost } from './ComponentCost';
 import { MeasuredUnitInput } from './MeasuredUnitInput';
-import { usePlanTotalsVisible } from './planTotalsVisibility';
 import { Component } from './types';
 import { getPrepaidCostParts } from './utils';
 
@@ -35,7 +34,6 @@ const PrepaidRow = ({
   const endDate = formData?.attributes?.end_date;
   const startDate = formData?.start_date;
   const cost = getPrepaidCostParts(component, endDate, startDate);
-  const showsTotals = usePlanTotalsVisible();
   const validate = useMemo(
     () => getOfferingComponentValidator(component),
     [component.min_value, component.max_value],
@@ -92,18 +90,16 @@ const PrepaidRow = ({
           )
         }
         actions={
-          showsTotals && (
-            <>
-              <span className="block">
-                {translate('Total')}: {cost.total}
+          <>
+            <span className="block">
+              {translate('Total')}: {cost.total}
+            </span>
+            {cost.details && (
+              <span className="font-normal text-quaternary">
+                {cost.details}
               </span>
-              {cost.details && (
-                <span className="font-normal text-quaternary">
-                  {cost.details}
-                </span>
-              )}
-            </>
-          )
+            )}
+          </>
         }
       />
       {overageComponent && (

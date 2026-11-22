@@ -4,7 +4,6 @@ import { defaultCurrency } from '@/core/formatCurrency';
 import { translate } from '@/i18n';
 import { DASH_ESCAPE_CODE } from '@/table/constants';
 
-import { usePlanTotalsVisible } from './planTotalsVisibility';
 import { PlanPeriod } from './types';
 
 export const ComponentRowTotal = (props: {
@@ -22,10 +21,6 @@ export const ComponentRowTotal = (props: {
    */
   hasUsage?: boolean;
 }) => {
-  const showsTotals = usePlanTotalsVisible();
-  if (!showsTotals) {
-    return null;
-  }
   const amount =
     defaultCurrency(props.amount ?? 0) +
     (props.period ? (props.period === 'annual' ? ' /year' : ' /month') : '');

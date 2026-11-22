@@ -1,137 +1,440 @@
-import { screen } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  infosystemBindingsList,
   infosystemComponentsList,
   infosystemsEstimate,
+  marketplacePlanComponentsList,
 } from 'waldur-js-client';
 
 import { renderWithProviders } from '@/test/harness';
 
 import { EstimateTab } from './EstimateTab';
+import { RECALCULATE_DELAY } from './useScenarioEstimate';
 
 const INFOSYSTEM = {
   uuid: 'is-1',
   name: 'e-Tax',
   customer: 'org-1',
   customer_name: 'Tax Board',
+  project: 'p-1',
 } as any;
+
+const COMPONENTS = [
+  {
+    uuid: 'c-db',
+    name: 'database',
+    role: 'database',
+    kind: 'bound',
+    details_hidden: false,
+  },
+  {
+    uuid: 'c-lb',
+    name: 'balancer',
+    role: 'load-balancer',
+    kind: 'planned',
+    intended_plan: 'plan-lb',
+    details_hidden: false,
+  },
+  {
+    uuid: 'c-far',
+    name: 'far away',
+    role: 'other',
+    kind: 'bound',
+    details_hidden: true,
+  },
+];
+
+const price = (type: string, name: string, unit: string, extra = {}) => ({
+  type,
+  name,
+  measured_unit: unit,
+  billing_type: 'limit',
+  unit_price: '0.1000000000',
+  current: '0.00',
+  changed: '0.00',
+  difference: '0.00',
+  ...extra,
+});
+
+const DB = {
+  uuid: 'r-db',
+  change_index: null,
+  name: 'etax-db',
+  project_uuid: 'p-1',
+  project_name: 'Tax',
+  component_uuid: 'c-db',
+  component_name: 'database',
+  components: [{ uuid: 'c-db', name: 'database' }],
+  offering_uuid: 'o-1',
+  offering_name: 'Cloud',
+  offering_type: 'Marketplace.Basic',
+  plan_uuid: 'plan-s',
+  plan_name: 'Small',
+  plan_unit: 'day',
+  changed_plan_uuid: 'plan-s',
+  changed_plan_name: 'Small',
+  changed_plan_unit: 'day',
+  limits: { cores: 16, ram: 64 },
+  changed_limits: { cores: 16, ram: 64 },
+  current: '248.00',
+  changed: '248.00',
+  difference: '0.00',
+  status: 'unchanged',
+  unpriced: false,
+  usage_components: [],
+  prices: [
+    price('cores', 'Cores', 'cores', { current: '49.60', changed: '49.60' }),
+    price('ram', 'RAM', 'GB', { current: '198.40', changed: '198.40' }),
+  ],
+};
 
 const total = (current: string, changed: string) => ({
   current,
   changed,
-  difference: String(Number(changed) - Number(current)),
+  difference: (Number(changed) - Number(current)).toFixed(2),
 });
 
-const LINE = {
-  resource_uuid: 'r1',
-  resource_name: 'etax-db',
-  component_type: 'ram',
-  billing_type: 'limit',
-  unit: 'GB',
-  is_discount: false,
-  current: '10.00',
-  changed: '20.00',
-  difference: '10.00',
-};
-
-const ORGANIZATION_ESTIMATE = {
+const estimate = (overrides = {}) => ({
   year: 2026,
-  month: 11,
-  monthly: total('100.00', '110.00'),
-  yearly: total('1200.00', '1320.00'),
+  month: 12,
+  monthly: total('1000.00', '1000.00'),
+  yearly: total('12000.00', '12000.00'),
   one_off: '0.00',
-  infosystem_current_monthly: '40.00',
-  lines: [LINE],
+  infosystem_current_monthly: '248.00',
+  infosystem_monthly: total('248.00', '248.00'),
+  infosystem_yearly: total('2920.00', '2920.00'),
+  other_resources_monthly_difference: '0.00',
+  resources: [DB],
+  lines: [],
   one_off_lines: [],
   not_estimated: [],
-};
+  ...overrides,
+});
 
-// A project member: no organization totals, and the infosystem's cost is
-// unknown to them while some of its resources are in other projects.
-const PROJECT_ESTIMATE = {
-  ...ORGANIZATION_ESTIMATE,
-  monthly: null,
-  yearly: null,
-  infosystem_current_monthly: null,
-};
+const RESIZED = estimate({
+  infosystem_monthly: total('248.00', '297.60'),
+  resources: [
+    {
+      ...DB,
+      changed_limits: { cores: 32, ram: 64 },
+      changed: '297.60',
+      difference: '49.60',
+      status: 'resized',
+      prices: [
+        price('cores', 'Cores', 'cores', {
+          current: '49.60',
+          changed: '99.20',
+          difference: '49.60',
+        }),
+        price('ram', 'RAM', 'GB', { current: '198.40', changed: '198.40' }),
+      ],
+    },
+  ],
+});
 
-const refuse = (detail: string) => ({ status: 403, detail });
+const sentChanges = () =>
+  vi
+    .mocked(infosystemsEstimate)
+    .mock.calls.map(([options]) => (options as any).body.changes);
+
+const lastChanges = () => sentChanges().at(-1);
+
+const answer = (data: unknown) =>
+  vi.mocked(infosystemsEstimate).mockResolvedValue({ data } as any);
+
+const render = () =>
+  renderWithProviders(<EstimateTab infosystem={INFOSYSTEM} />);
+
+const settle = () =>
+  act(() => vi.advanceTimersByTimeAsync(RECALCULATE_DELAY + 50));
 
 describe('EstimateTab', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(infosystemBindingsList).mockResolvedValue({ data: [] } as any);
-    vi.mocked(infosystemComponentsList).mockResolvedValue({ data: [] } as any);
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.mocked(infosystemComponentsList).mockResolvedValue({
+      data: COMPONENTS,
+    } as any);
+    vi.mocked(marketplacePlanComponentsList).mockResolvedValue({
+      data: [
+        {
+          plan_name: 'LB plan',
+          offering_uuid: 'o-2',
+          offering_name: 'Balancers',
+        },
+      ],
+    } as any);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const user = () => userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+  it('lists every component with its resources and their cost', async () => {
+    answer(estimate());
+    render();
+    const table = await screen.findByTestId('bill-of-materials');
+    expect(within(table).getByText('database')).toBeInTheDocument();
+    expect(within(table).getByText('Database')).toBeInTheDocument();
+    expect(
+      within(table).getByRole('link', { name: 'etax-db' }),
+    ).toBeInTheDocument();
+    expect(within(table).getByText('Cloud · Small')).toBeInTheDocument();
+    expect(within(table).getByText('16 cores')).toBeInTheDocument();
+    expect(within(table).getByText('64 GB RAM')).toBeInTheDocument();
+    // A component whose connections are hidden shows its name only.
+    expect(within(table).getByText('far away')).toBeInTheDocument();
+    expect(
+      within(table).getByText('Connected to resources outside your projects'),
+    ).toBeInTheDocument();
+    const summary = screen.getByTestId('estimate-summary');
+    expect(
+      within(summary).getByText('Monthly cost of this infosystem'),
+    ).toBeInTheDocument();
+    expect(within(summary).getByText('0 changes')).toBeInTheDocument();
+    // Nothing is priced until something changes, and no Estimate button.
+    expect(
+      screen.queryByRole('button', { name: /^estimate$/i }),
+    ).not.toBeInTheDocument();
+    expect(sentChanges()).toEqual([[]]);
+  });
+
+  it('resizes a resource from now to the new value and shows the difference', async () => {
+    answer(estimate());
+    render();
+    const u = user();
+    await u.click(await screen.findByRole('button', { name: 'Resize' }));
+    const panel = screen.getByTestId('resize-panel');
+    expect(within(panel).getByText('16 cores')).toBeInTheDocument();
+    expect(
+      within(panel).getAllByText('€0.10 per core per day').length,
+    ).toBeGreaterThan(0);
+    answer(RESIZED);
+    const cores = within(panel).getByRole('spinbutton', {
+      name: 'New Cores',
+    });
+    await u.clear(cores);
+    await u.type(cores, '32');
+    await settle();
+    expect(lastChanges()).toEqual([
+      { action: 'resize', resource: 'r-db', limits: { cores: 32 } },
+    ]);
+    expect(await within(panel).findByText('+€49.60')).toBeInTheDocument();
+    const row = screen.getByTestId('estimate-resource-row');
+    expect(within(row).getByText('Resized')).toBeInTheDocument();
+    expect(within(row).getByText('16 → 32 cores')).toBeInTheDocument();
+    expect(screen.getByText('1 change')).toBeInTheDocument();
+  });
+
+  it('prices a burst of edits once, after the user stops typing', async () => {
+    answer(estimate());
+    render();
+    const u = user();
+    await u.click(await screen.findByRole('button', { name: 'Resize' }));
+    const cores = screen.getByRole('spinbutton', { name: 'New Cores' });
+    const before = sentChanges().length;
+    await u.clear(cores);
+    await u.type(cores, '2');
+    await u.type(cores, '4');
+    // Still within the delay: nothing new sent, the old figures stay.
+    expect(sentChanges()).toHaveLength(before);
+    expect(screen.getByText('Recalculating...')).toBeInTheDocument();
+    expect(screen.getAllByText('€248.00').length).toBeGreaterThan(0);
+    await settle();
+    expect(sentChanges()).toHaveLength(before + 1);
+    expect(lastChanges()).toEqual([
+      { action: 'resize', resource: 'r-db', limits: { cores: 24 } },
+    ]);
+  });
+
+  it('toggles a removal and strikes the resource out', async () => {
+    answer(estimate());
+    render();
+    const u = user();
+    const row = await screen.findByTestId('estimate-resource-row');
+    answer(
+      estimate({
+        infosystem_monthly: total('248.00', '0.00'),
+        resources: [
+          {
+            ...DB,
+            changed: '0.00',
+            difference: '-248.00',
+            status: 'removed',
+          },
+        ],
+      }),
+    );
+    await u.click(within(row).getByRole('button', { name: 'Actions' }));
+    await u.click(await screen.findByRole('menuitem', { name: 'Remove' }));
+    await settle();
+    expect(lastChanges()).toEqual([{ action: 'remove', resource: 'r-db' }]);
+    expect(within(row).getByText('Removed')).toBeInTheDocument();
+    expect(await within(row).findByText('-€248.00')).toBeInTheDocument();
+    // And back.
+    await u.click(within(row).getByRole('button', { name: 'Actions' }));
+    await u.click(await screen.findByRole('menuitem', { name: 'Keep' }));
+    await settle();
+    // Back to the unchanged scenario, whose answer is already known.
+    expect(within(row).queryByText('Removed')).not.toBeInTheDocument();
+    expect(screen.getByText('0 changes')).toBeInTheDocument();
+    expect(within(row).queryByText('-€248.00')).not.toBeInTheDocument();
+  });
+
+  it('marks a resource whose plan has no price', async () => {
+    answer(
+      estimate({
+        resources: [
+          {
+            ...DB,
+            unpriced: true,
+            prices: [],
+            current: '0.00',
+            changed: '0.00',
+          },
+        ],
+      }),
+    );
+    render();
+    expect(
+      await screen.findByText('No price on this plan'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'One resource is on a plan with no price, so these figures count it as free.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('shows usage-based components as chips', async () => {
+    answer(
+      estimate({
+        resources: [
+          {
+            ...DB,
+            usage_components: [
+              {
+                type: 'traffic',
+                name: 'Traffic',
+                measured_unit: 'GB',
+                unit_price: '0.05',
+              },
+            ],
+          },
+        ],
+      }),
+    );
+    render();
+    expect(await screen.findByText('Usage-based: Traffic')).toBeInTheDocument();
+    expect(screen.getByText('plus usage')).toBeInTheDocument();
   });
 
   it.each([
     'Prices are not shown in this portal.',
     'The organization does not show billing in its projects.',
-  ])('shows the refusal "%s" instead of the scenario', async (reason) => {
-    vi.mocked(infosystemsEstimate).mockRejectedValue(refuse(reason));
-    renderWithProviders(<EstimateTab infosystem={INFOSYSTEM} />);
+  ])('shows the refusal "%s" instead of the plan', async (reason) => {
+    vi.mocked(infosystemsEstimate).mockRejectedValue({
+      status: 403,
+      detail: reason,
+    });
+    render();
     expect(await screen.findByText(reason)).toBeInTheDocument();
-    expect(screen.queryByText('Scenario')).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: /estimate/i }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByTestId('bill-of-materials')).not.toBeInTheDocument();
     expect(screen.queryByText(/unable to/i)).not.toBeInTheDocument();
   });
 
-  it('prices the scenario with the organization totals', async () => {
-    vi.mocked(infosystemsEstimate).mockResolvedValue({
-      data: ORGANIZATION_ESTIMATE,
-    } as any);
-    renderWithProviders(<EstimateTab infosystem={INFOSYSTEM} />);
-    await userEvent.click(
-      await screen.findByRole('button', { name: /estimate/i }),
+  it('shows a project member their part, without the organization totals', async () => {
+    answer(
+      estimate({
+        monthly: null,
+        yearly: null,
+        infosystem_current_monthly: null,
+        infosystem_monthly: null,
+        infosystem_yearly: null,
+        other_resources_monthly_difference: null,
+      }),
     );
-    expect(await screen.findByText('Monthly')).toBeInTheDocument();
-    expect(screen.getByText('Yearly')).toBeInTheDocument();
-    expect(screen.getByText('Infosystem now')).toBeInTheDocument();
-    expect(
-      screen.getByText(/Totals cover the whole organization/),
-    ).toBeInTheDocument();
-  });
-
-  it('leaves the totals out for a project member, saying what the lines cover', async () => {
-    vi.mocked(infosystemsEstimate).mockResolvedValue({
-      data: PROJECT_ESTIMATE,
-    } as any);
-    renderWithProviders(<EstimateTab infosystem={INFOSYSTEM} />);
-    await userEvent.click(
-      await screen.findByRole('button', { name: /estimate/i }),
-    );
+    render();
     expect(
       await screen.findByText(
-        /Totals cover only the resources in your projects/,
+        'Monthly cost of this infosystem in your projects',
       ),
     ).toBeInTheDocument();
-    expect(screen.queryByText('Monthly')).not.toBeInTheDocument();
     expect(screen.queryByText('Yearly')).not.toBeInTheDocument();
-    expect(screen.queryByText('Infosystem now')).not.toBeInTheDocument();
-    expect(screen.getByText('One-off')).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Effect on other resources/),
+    ).not.toBeInTheDocument();
     expect(screen.getByText('etax-db')).toBeInTheDocument();
   });
 
-  it('reports a change outside the user projects next to the changes', async () => {
-    vi.mocked(infosystemsEstimate)
-      .mockResolvedValueOnce({ data: PROJECT_ESTIMATE } as any)
-      .mockRejectedValueOnce({
-        status: 400,
-        changes: ['The resource is not in one of your projects.'],
-      });
-    renderWithProviders(<EstimateTab infosystem={INFOSYSTEM} />);
-    await userEvent.click(
-      await screen.findByRole('button', { name: /estimate/i }),
+  it('says how the change moves the rest of the organization', async () => {
+    answer(estimate({ other_resources_monthly_difference: '-12.50' }));
+    render();
+    expect(
+      await screen.findByText(
+        /Effect on other resources of the organization \(shared volume discounts\): -€12.50/,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('includes a planned component in the scenario', async () => {
+    answer(estimate());
+    render();
+    const u = user();
+    const row = await screen.findByTestId('estimate-planned-row');
+    expect(
+      await within(row).findByText('Not ordered yet: Balancers · LB plan'),
+    ).toBeInTheDocument();
+    answer(
+      estimate({
+        infosystem_monthly: total('248.00', '348.00'),
+        resources: [
+          DB,
+          {
+            ...DB,
+            uuid: null,
+            change_index: 0,
+            name: 'balancer',
+            components: [{ uuid: 'c-lb', name: 'balancer' }],
+            plan_uuid: null,
+            changed_plan_name: 'LB plan',
+            current: '0.00',
+            changed: '100.00',
+            difference: '100.00',
+            status: 'added',
+          },
+        ],
+      }),
     );
+    await u.click(within(row).getByRole('checkbox', { name: 'Include' }));
+    await settle();
+    expect(lastChanges()).toEqual([
+      { action: 'add', component: 'c-lb', project: 'p-1' },
+    ]);
+    expect(await within(row).findByText('+€100.00')).toBeInTheDocument();
+    expect(within(row).getByText('New')).toBeInTheDocument();
+  });
+
+  it('puts a refused change next to its resource', async () => {
+    answer(estimate());
+    render();
+    const u = user();
+    const row = await screen.findByTestId('estimate-resource-row');
+    vi.mocked(infosystemsEstimate).mockRejectedValue({
+      status: 400,
+      changes: ['The resource is already being removed.'],
+      change_index: '0',
+    });
+    await u.click(within(row).getByRole('button', { name: 'Actions' }));
+    await u.click(await screen.findByRole('menuitem', { name: 'Remove' }));
+    await settle();
     expect(
-      await screen.findByText('Unable to estimate the scenario.'),
+      await within(row).findByText('The resource is already being removed.'),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText('The resource is not in one of your projects.'),
-    ).toBeInTheDocument();
+    // The last figures stay on screen.
+    expect(screen.getAllByText('€248.00').length).toBeGreaterThan(0);
   });
 });

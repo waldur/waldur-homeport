@@ -2,8 +2,6 @@ import type {
   Component,
   ComponentKindEnum,
   ComponentRoleEnum,
-  EstimateChangeActionEnum,
-  EstimateChangeRequest,
   InfosystemStateEnum,
   PatchedComponentRequest,
 } from 'waldur-js-client';
@@ -88,14 +86,6 @@ export const getWindowOptions = () => [
   { value: 'month', label: translate('Month') },
   { value: 'year', label: translate('Year') },
 ];
-
-export const getActionLabel = (action: EstimateChangeActionEnum | string) =>
-  ({
-    resize: translate('Resize'),
-    switch: translate('Switch plan'),
-    add: translate('Add'),
-    remove: translate('Remove'),
-  })[action] ?? action;
 
 export const formatExpectedRange = (
   min: number | null | undefined,
@@ -302,90 +292,6 @@ export const toComponentFormValues = (
   };
 };
 
-export interface ChangeRow {
-  key: string;
-  action: EstimateChangeActionEnum;
-  /** Bound resource, for resize, switch and remove. */
-  resource?: string;
-  /** Target plan, for switch and add from a plan. */
-  plan?: string;
-  /** Offering the plan of an addition is picked from. */
-  offering?: NamedRef | null;
-  /** Planned component, for add from a component. */
-  component?: string;
-  addFrom?: 'plan' | 'component';
-  project?: string;
-  name?: string;
-  /** Typed limit values, keyed by component type. */
-  limits?: Record<string, string | number>;
-}
-
-const toLimits = (limits: ChangeRow['limits']) => {
-  const result: Record<string, number> = {};
-  Object.entries(limits || {}).forEach(([key, value]) => {
-    const number = toNumberOrNull(value);
-    if (number !== null) result[key] = number;
-  });
-  return Object.keys(result).length ? result : undefined;
-};
-
-/** One scenario row as the estimate endpoint takes it. */
-export const toEstimateChange = (row: ChangeRow): EstimateChangeRequest => {
-  switch (row.action) {
-    case 'resize':
-      return compact({
-        action: row.action,
-        resource: row.resource,
-        limits: toLimits(row.limits),
-      }) as EstimateChangeRequest;
-    case 'switch':
-      return compact({
-        action: row.action,
-        resource: row.resource,
-        plan: row.plan,
-      }) as EstimateChangeRequest;
-    case 'remove':
-      return compact({
-        action: row.action,
-        resource: row.resource,
-      }) as EstimateChangeRequest;
-    case 'add':
-      return compact({
-        action: row.action,
-        ...(row.addFrom === 'component'
-          ? { component: row.component }
-          : { plan: row.plan }),
-        project: row.project,
-        name: row.name,
-        limits: toLimits(row.limits),
-      }) as EstimateChangeRequest;
-    default:
-      return { action: row.action };
-  }
-};
-
-/** Why a row cannot be sent yet, or null when it is complete. */
-export const getChangeRowProblem = (row: ChangeRow): string | null => {
-  if (row.action !== 'add' && !row.resource) {
-    return translate('Choose a resource.');
-  }
-  if (row.action === 'switch' && !row.plan) {
-    return translate('Choose a plan.');
-  }
-  if (row.action === 'resize' && !toLimits(row.limits)) {
-    return translate('Enter at least one limit.');
-  }
-  if (row.action === 'add') {
-    if (row.addFrom === 'component' && !row.component) {
-      return translate('Choose a planned component.');
-    }
-    if (row.addFrom !== 'component' && !row.plan) {
-      return translate('Choose a plan.');
-    }
-  }
-  return null;
-};
-
 /** The messages of a 400 from the estimate endpoint: {"changes": ["…"]}. */
 export const getEstimateErrorMessages = (
   body: Record<string, unknown> | undefined,
@@ -403,23 +309,6 @@ export const getEstimateErrorMessages = (
   else collect(body);
   return messages;
 };
-
-/**
- * Titles of the estimate totals. An amount that could not be estimated is
- * unknown, not free, so totals that leave one out say they are partial.
- */
-export const getTotalLabels = (hasUnknown: boolean) =>
-  hasUnknown
-    ? {
-        monthly: translate('Known monthly costs'),
-        yearly: translate('Known yearly costs'),
-        oneOff: translate('Known one-off costs'),
-      }
-    : {
-        monthly: translate('Monthly'),
-        yearly: translate('Yearly'),
-        oneOff: translate('One-off'),
-      };
 
 /**
  * Why the estimate endpoint will not show the user prices, or null when it
