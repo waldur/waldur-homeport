@@ -192,7 +192,7 @@ describe('EstimateTab', () => {
     ).toBeInTheDocument();
     const summary = screen.getByTestId('estimate-summary');
     expect(
-      within(summary).getByText('Monthly cost of this infosystem'),
+      within(summary).getByText(/^Cost of this infosystem in /),
     ).toBeInTheDocument();
     expect(within(summary).getByText('0 changes')).toBeInTheDocument();
     // Nothing is priced until something changes, and no Estimate button.
@@ -359,9 +359,7 @@ describe('EstimateTab', () => {
     );
     render();
     expect(
-      await screen.findByText(
-        'Monthly cost of this infosystem in your projects',
-      ),
+      await screen.findByText(/^Cost of this infosystem in your projects in /),
     ).toBeInTheDocument();
     expect(screen.queryByText('Yearly')).not.toBeInTheDocument();
     expect(

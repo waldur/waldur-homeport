@@ -22,11 +22,17 @@ import {
   CardContent,
   EmptyState,
   FormLabel,
-  MonthPicker,
+  HelpIcon,
+  NativeSelect,
   StatCardGrid,
 } from 'waldur-ui';
 
 import { STALE_TIME } from '@/core/constants';
+import {
+  formatLongDate,
+  formatMonth,
+  parseCalendarDate,
+} from '@/core/dateUtils';
 import { defaultCurrency } from '@/core/formatCurrency';
 import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
@@ -122,9 +128,6 @@ const sumOf = (estimate: Estimate): Figures => {
   };
 };
 
-const toMonthValue = (date: Date) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-01`;
-
 interface SummaryBarProps {
   estimate: Estimate;
   months: string[];
@@ -156,8 +159,12 @@ const SummaryBar: FC<SummaryBarProps> = ({
     : [
         figureTile(
           own
-            ? translate('Monthly cost of this infosystem')
-            : translate('Monthly cost of this infosystem in your projects'),
+            ? translate('Cost of this infosystem in {month}', {
+                month: formatMonthOf(month),
+              })
+            : translate('Cost of this infosystem in your projects in {month}', {
+                month: formatMonthOf(month),
+              }),
           own || sumOf(estimate),
         ),
         estimate.infosystem_yearly &&
@@ -185,19 +192,27 @@ const SummaryBar: FC<SummaryBarProps> = ({
       )}
       <div className="flex flex-wrap items-center gap-3">
         <FormLabel htmlFor="estimate-month" className="mb-0">
-          {translate('Priced for')}
+          {translate('Changes take effect on')}
         </FormLabel>
-        <div className="w-48">
-          <MonthPicker
-            id="estimate-month"
-            size="sm"
-            value={new Date(`${month}T00:00:00`)}
-            minDate={months[0]}
-            maxDate={months[months.length - 1]}
-            clearable={false}
-            onChange={(date) => date && setMonth(toMonthValue(date))}
-          />
-        </div>
+        <NativeSelect
+          id="estimate-month"
+          size="sm"
+          fit
+          value={month}
+          onChange={(event) => setMonth(event.target.value)}
+        >
+          {months.map((value) => (
+            <option key={value} value={value}>
+              {formatStartDate(value)}
+            </option>
+          ))}
+        </NativeSelect>
+        <HelpIcon
+          aria-label={translate('About this date')}
+          label={translate(
+            'The scenario is priced as the bill of that month, as if every change took effect on its first day. The month matters because prices per day depend on its number of days, prices a provider has scheduled for that month apply, and quarterly or yearly charges fall in particular months. The current month is already billed, so the earliest date is the first of next month.',
+          )}
+        />
         <span className="text-sm" data-testid="estimate-changes-count">
           {changes === 1
             ? translate('1 change')
@@ -231,6 +246,13 @@ const SummaryBar: FC<SummaryBarProps> = ({
     </div>
   );
 };
+
+// The value is a calendar date, the first of a month: read it without a
+// time zone, so it never shifts to the last day of the month before.
+const formatStartDate = (value: string) =>
+  formatLongDate(parseCalendarDate(value));
+
+const formatMonthOf = (value: string) => formatMonth(parseCalendarDate(value));
 
 /** What the figures leave out or move beyond this infosystem. */
 const SummaryNotes: FC<{ estimate: Estimate; concealed: boolean }> = ({

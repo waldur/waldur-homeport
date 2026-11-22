@@ -1458,6 +1458,11 @@
       "feature_area": "reports"
     }
   },
+  "About this date": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "About us": {
     "context": {
       "feature_area": "footer"
@@ -12289,6 +12294,11 @@
       "feature_area": "create"
     }
   },
+  "Changes take effect on": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "Changing flavor": {},
   "Changing its billing type or limit period, or lowering its maximum below what they allow, may be refused.": {
     "context": {
@@ -15828,6 +15838,26 @@
   "Cost of closed months that credit did not cover. Credit added now pays only the current month, so a cost policy for the total period that takes credit into account keeps counting this cost until it is paid.": {
     "context": {
       "feature_area": "manage"
+    }
+  },
+  "Cost of this infosystem in your projects in {month}": {
+    "context": {
+      "variables": {
+        "month": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "estimate"
+    }
+  },
+  "Cost of this infosystem in {month}": {
+    "context": {
+      "variables": {
+        "month": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "estimate"
     }
   },
   "Cost policies": {
@@ -38800,16 +38830,6 @@
       "feature_area": "manage"
     }
   },
-  "Monthly cost of this infosystem": {
-    "context": {
-      "feature_area": "estimate"
-    }
-  },
-  "Monthly cost of this infosystem in your projects": {
-    "context": {
-      "feature_area": "estimate"
-    }
-  },
   "Monthly invoices": {
     "context": {
       "primary_ui_type": "label"
@@ -51542,11 +51562,6 @@
   "Priced bands": {
     "context": {
       "feature_area": "data-quality"
-    }
-  },
-  "Priced for": {
-    "context": {
-      "feature_area": "estimate"
     }
   },
   "Pricelist": {
@@ -72762,6 +72777,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "proposal"
+    }
+  },
+  "The scenario is priced as the bill of that month, as if every change took effect on its first day. The month matters because prices per day depend on its number of days, prices a provider has scheduled for that month apply, and quarterly or yearly charges fall in particular months. The current month is already billed, so the earliest date is the first of next month.": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "The scenario was added to the template.": {
