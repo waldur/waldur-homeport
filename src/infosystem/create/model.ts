@@ -46,6 +46,11 @@ export interface DraftComponent {
   uuid?: string;
   /** Resources a saved manual component is bound to already. */
   bound?: string[];
+  /**
+   * For the volumes that came with the machines of another component: that
+   * component's key. The topology graph shows them on its card.
+   */
+  volumesOf?: string;
 }
 
 export type ConnectionStatus = 'pending' | 'confirmed' | 'dismissed';
@@ -287,6 +292,7 @@ export const buildComponents = (
         role: 'other',
         selector: { type: 'manual' },
         resources: [],
+        ...(owner ? { volumesOf: owner.key } : {}),
       };
       volumesOf.set(ownerKey, group);
       components.push(group);
@@ -326,6 +332,8 @@ export const mergeComponents = (
   const [first] = chosen;
   const merged: DraftComponent = {
     ...first,
+    // Volumes no longer, once something else joins them.
+    volumesOf: undefined,
     selector: { type: 'manual' },
     resources: chosen.flatMap((component) => component.resources),
   };
@@ -459,46 +467,6 @@ export const findCycle = (connections: DraftConnection[]): string[] | null => {
     }
   }
   return null;
-};
-
-/**
- * Layers for drawing: what nothing depends on comes first, the components
- * the others need last. Depth counts the depends-on connections not
- * dismissed, so the picture follows the suggestions too.
- */
-export const getLayers = (
-  components: DraftComponent[],
-  connections: DraftConnection[],
-): DraftComponent[][] => {
-  const next = new Map<string, string[]>();
-  for (const connection of connections) {
-    if (connection.type !== 'depends_on' || connection.status === 'dismissed')
-      continue;
-    next.set(connection.from, [
-      ...(next.get(connection.from) || []),
-      connection.to,
-    ]);
-  }
-  const height = new Map<string, number>();
-  const measure = (key: string, seen: Set<string>): number => {
-    if (height.has(key)) return height.get(key);
-    if (seen.has(key)) return 0;
-    seen.add(key);
-    const value = Math.max(
-      0,
-      ...(next.get(key) || []).map((target) => measure(target, seen) + 1),
-    );
-    seen.delete(key);
-    height.set(key, value);
-    return value;
-  };
-  components.forEach((component) => measure(component.key, new Set()));
-  const top = Math.max(0, ...height.values());
-  const layers: DraftComponent[][] = Array.from({ length: top + 1 }, () => []);
-  for (const component of components) {
-    layers[top - (height.get(component.key) || 0)].push(component);
-  }
-  return layers.filter((layer) => layer.length);
 };
 
 export const countConnections = (connections: DraftConnection[]) => ({

@@ -4,7 +4,7 @@ import {
   PlusIcon,
   XIcon,
 } from '@phosphor-icons/react';
-import { FC, useState } from 'react';
+import { FC, useMemo, useState } from 'react';
 
 import {
   AlertItem,
@@ -27,7 +27,9 @@ import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 
-import { getRoleLabel } from '../utils';
+import { foldVolumes, TopologyEdge } from '../topology/graph';
+import { getCriticalityOptions, getTypeOptions } from '../topology/labels';
+import { TopologyGraph } from '../topology/TopologyGraph';
 
 import {
   ConnectionStatus,
@@ -37,37 +39,8 @@ import {
   DraftConnection,
   findCycle,
   getConnectionKey,
-  getLayers,
   WizardDraft,
 } from './model';
-
-const getTypeOptions = () => [
-  {
-    value: 'depends_on' as DependencyType,
-    label: translate('Depends on'),
-    description: translate(
-      'Blocks startup: it does not start without the other.',
-    ),
-  },
-  {
-    value: 'connects_to' as DependencyType,
-    label: translate('Connects to'),
-    description: translate('Informational: traffic only.'),
-  },
-];
-
-const getCriticalityOptions = () => [
-  {
-    value: 'hard' as Criticality,
-    label: translate('Hard'),
-    description: translate('It fails when the other fails.'),
-  },
-  {
-    value: 'soft' as Criticality,
-    label: translate('Soft'),
-    description: translate('It degrades but keeps working.'),
-  },
-];
 
 const SourceBadge: FC<{ connection: DraftConnection }> = ({ connection }) => {
   if (connection.status === 'confirmed')
@@ -181,6 +154,27 @@ export const TopologyStep: FC<{
 }> = ({ draft, onChange, loading, erred, reload }) => {
   const [selectedKey, setSelectedKey] = useState<string>();
   const [cycleError, setCycleError] = useState<string>();
+  const graph = useMemo(() => {
+    const edges: TopologyEdge[] = draft.connections.map((connection) => ({
+      key: connection.key,
+      from: connection.from,
+      to: connection.to,
+      port: connection.port,
+      status: connection.status,
+      type: connection.type,
+    }));
+    const { nodes } = foldVolumes(
+      draft.components.map((component) => ({
+        key: component.key,
+        name: component.name,
+        role: component.role,
+        count: component.resources.length,
+        volumesOf: component.volumesOf,
+      })),
+      edges,
+    );
+    return { nodes, edges };
+  }, [draft.components, draft.connections]);
   if (loading) return <LoadingSpinner />;
   if (erred)
     return (
@@ -223,44 +217,34 @@ export const TopologyStep: FC<{
     <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
       <div className="md:col-span-8 flex flex-col gap-5">
         <p className="mb-0" data-testid="topology-summary">
-          {counts.total
+          {counts.total === 1
             ? translate(
-                'We detected {total} possible connections from security group rules. Confirm which are real dependencies — {confirmed} of {total} confirmed.',
+                'We detected 1 possible connection from security group rules. Confirm whether it is a real dependency — {confirmed} of 1 confirmed.',
                 counts,
               )
-            : translate(
-                'No connections were found in security group rules. Add the dependencies you know of by hand.',
-              )}
+            : counts.total
+              ? translate(
+                  'We detected {total} possible connections from security group rules. Confirm which are real dependencies — {confirmed} of {total} confirmed.',
+                  counts,
+                )
+              : translate(
+                  'No connections were found in security group rules. Add the dependencies you know of by hand.',
+                )}
         </p>
         {cycleError && (
           <AlertItem variant="error" iconSize="sm" title={cycleError} />
         )}
 
-        <section aria-label={translate('Components by dependency depth')}>
-          <div className="flex flex-col gap-3">
-            {getLayers(draft.components, draft.connections).map(
-              (layer, index) => (
-                <div
-                  key={index}
-                  className="flex flex-wrap justify-center gap-3"
-                  data-testid="topology-layer"
-                >
-                  {layer.map((component) => (
-                    <div
-                      key={component.key}
-                      className="border border-secondary rounded-lg bg-secondary px-3 py-2 text-center min-w-40"
-                    >
-                      <div className="font-medium">{component.name}</div>
-                      <div className="text-xs text-tertiary">
-                        {getRoleLabel(component.role)}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ),
-            )}
-          </div>
-        </section>
+        <TopologyGraph
+          nodes={graph.nodes}
+          edges={graph.edges}
+          dismissed="faint"
+          selectedEdge={selectedKey}
+          onSelectEdge={setSelectedKey}
+          describeEdge={(edge) =>
+            describe(draft.connections.find((c) => c.key === edge.key))
+          }
+        />
 
         {draft.connections.length ? (
           <ul className="mb-0 flex flex-col gap-2" data-testid="connections">

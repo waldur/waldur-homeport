@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  buildComponents,
   DraftComponent,
   DraftConnection,
   findCycle,
-  getLayers,
   mergeComponents,
   mergeDetected,
   splitComponent,
@@ -53,16 +53,41 @@ describe('infosystem create model', () => {
     ).toBeNull();
   });
 
-  it('lays out what nothing depends on first', () => {
-    const layers = getLayers(
-      [component('db'), component('api'), component('lb')],
-      [edge('lb', 'api', { status: 'pending' }), edge('api', 'db')],
+  it('marks the volumes that came with a machine as that component’s', () => {
+    const machine = {
+      uuid: 'r-db',
+      name: 'db-1',
+      resource_uuid: 'aaaa-0002',
+    } as any;
+    const volume = {
+      uuid: 'r-vol',
+      name: 'db-1-data',
+      backend_metadata: { instance_uuid: 'aaaa0002' },
+    } as any;
+    const components = buildComponents(
+      {
+        suggestions: [
+          {
+            name: 'db',
+            role: 'database',
+            selector: { type: 'resource' },
+            resources: [{ uuid: 'r-db', name: 'db-1' }],
+          },
+        ],
+      } as any,
+      [volume],
+      [machine, volume],
     );
-    expect(layers.map((layer) => layer.map((c) => c.key))).toEqual([
-      ['lb'],
-      ['api'],
-      ['db'],
+    expect(components.map((c) => [c.name, c.volumesOf])).toEqual([
+      ['db', undefined],
+      ['db volumes', 's0'],
     ]);
+    // Once something else joins them, they are volumes no longer.
+    const merged = mergeComponents(
+      [components[1], component('x')],
+      [components[1].key, 'x'],
+    );
+    expect(merged[0].volumesOf).toBeUndefined();
   });
 
   it('merges into a manual component and splits per resource', () => {
