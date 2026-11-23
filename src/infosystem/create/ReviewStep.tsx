@@ -1,0 +1,164 @@
+import {
+  CheckCircleIcon,
+  MinusCircleIcon,
+  WarningCircleIcon,
+} from '@phosphor-icons/react';
+import { FC } from 'react';
+
+import {
+  AlertItem,
+  BaseButton,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from 'waldur-ui';
+
+import { CodeBlock } from '@/core/CodeBlock';
+import { formatErrorObject, getErrorBody } from '@/core/ErrorMessageFormatter';
+import { translate } from '@/i18n';
+
+import { countConnections, toManifestYaml, WizardDraft } from './model';
+import { SaveResult } from './persist';
+
+const describeFailure = (result: SaveResult) => {
+  if (result.status === 'skipped')
+    return translate('Not saved: one of its components is missing.');
+  if (result.unbound?.length)
+    return translate('Not bound: {names}', {
+      names: result.unbound.join(', '),
+    });
+  const body = result.error ? getErrorBody(result.error) : undefined;
+  return body ? formatErrorObject(body) : translate('Could not be saved.');
+};
+
+const PART_LABELS = () => ({
+  infosystem: translate('Infosystem'),
+  component: translate('Component'),
+  dependency: translate('Dependency'),
+});
+
+const SaveResults: FC<{ results: SaveResult[] }> = ({ results }) => {
+  const labels = PART_LABELS();
+  return (
+    <ul className="mb-0 flex flex-col gap-2" data-testid="save-results">
+      {results.map((result) => (
+        <li key={result.key} className="flex items-start gap-2">
+          {result.status === 'done' ? (
+            <CheckCircleIcon weight="fill" className="text-success mt-0.5" />
+          ) : result.status === 'skipped' ? (
+            <MinusCircleIcon weight="fill" className="text-tertiary mt-0.5" />
+          ) : (
+            <WarningCircleIcon weight="fill" className="text-danger mt-0.5" />
+          )}
+          <div>
+            <span>
+              {labels[result.part]}: {result.label}
+            </span>
+            {result.status !== 'done' && (
+              <span className="block text-sm text-danger">
+                {describeFailure(result)}
+              </span>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+};
+
+export const ReviewStep: FC<{
+  draft: WizardDraft;
+  chosenCount: number;
+  autoCount: number;
+  results?: SaveResult[];
+  onEdit(step: number): void;
+}> = ({ draft, chosenCount, autoCount, results, onEdit }) => {
+  const counts = countConnections(draft.connections);
+  const lines = [
+    {
+      step: 0,
+      title: translate('Scope'),
+      text: translate(
+        '{name} in {project}: {count} resources, {auto} of them added automatically',
+        {
+          name: draft.name,
+          project: draft.projectName,
+          count: chosenCount,
+          auto: autoCount,
+        },
+      ),
+    },
+    {
+      step: 1,
+      title: translate('Components and roles'),
+      text: draft.components.length
+        ? translate('{count} components: {names}', {
+            count: draft.components.length,
+            names: draft.components.map((c) => c.name).join(', '),
+          })
+        : translate('None: they can be added later'),
+    },
+    {
+      step: 2,
+      title: translate('Topology'),
+      text: translate(
+        '{confirmed} confirmed dependencies, {dismissed} dismissed, {pending} not reviewed',
+        counts,
+      ),
+    },
+  ];
+  const failed = results?.some((result) => result.status !== 'done');
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+      <div className="md:col-span-5 flex flex-col gap-4">
+        <ul className="mb-0 flex flex-col gap-3" data-testid="review-summary">
+          {lines.map((line) => (
+            <li
+              key={line.step}
+              className="border border-secondary rounded-lg p-3 flex items-start justify-between gap-3"
+            >
+              <div>
+                <div className="font-semibold">{line.title}</div>
+                <div className="text-sm text-tertiary">{line.text}</div>
+              </div>
+              <BaseButton
+                variant="text-primary"
+                size="sm"
+                label={translate('Edit')}
+                aria-label={translate('Edit {section}', {
+                  section: line.title,
+                })}
+                onClick={() => onEdit(line.step)}
+              />
+            </li>
+          ))}
+        </ul>
+        {results && (
+          <Card bordered>
+            <CardHeader>
+              <CardTitle>{translate('Saved so far')}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {failed && (
+                <AlertItem
+                  variant="warning"
+                  iconSize="sm"
+                  className="mb-3"
+                  title={translate(
+                    'Some parts were not saved. The infosystem is kept as a draft: fix what failed and try again.',
+                  )}
+                />
+              )}
+              <SaveResults results={results} />
+            </CardContent>
+          </Card>
+        )}
+      </div>
+      <div className="md:col-span-7" data-testid="manifest">
+        <h5 className="mb-2">{translate('What will be created')}</h5>
+        <CodeBlock copyable>{toManifestYaml(draft).trimEnd()}</CodeBlock>
+      </div>
+    </div>
+  );
+};

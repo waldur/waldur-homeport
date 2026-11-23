@@ -5,7 +5,10 @@ import { StateDeclaration } from '@/core/types';
 import { InfosystemFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 
-import { canUpdateCurrentInfosystems } from './permissions';
+import {
+  canCreateCurrentInfosystems,
+  canUpdateCurrentInfosystems,
+} from './permissions';
 import { loadInfosystem } from './resolve';
 
 /**
@@ -33,6 +36,24 @@ export const states: StateDeclaration[] = [
     data: {
       auth: true,
       feature: InfosystemFeatures.enabled,
+    },
+  },
+
+  {
+    // Before the infosystem's own pages, whose URL would take "create" for
+    // an infosystem's uuid.
+    name: 'infosystems-create',
+    url: '/infosystems/create/?customer',
+    parent: 'layout',
+    component: lazyComponent(() =>
+      import('./create/InfosystemCreatePage').then((module) => ({
+        default: module.InfosystemCreatePage,
+      })),
+    ),
+    data: {
+      auth: true,
+      feature: InfosystemFeatures.enabled,
+      title: () => translate('Create infosystem'),
     },
   },
 
@@ -159,6 +180,21 @@ export const states: StateDeclaration[] = [
       feature: InfosystemFeatures.enabled,
       breadcrumb: () => translate('Infosystems'),
       priority: 115,
+    },
+  },
+  {
+    name: 'organization-infosystem-create',
+    url: 'infosystems/create/',
+    parent: 'organization',
+    component: lazyComponent(() =>
+      import('./create/InfosystemCreatePage').then((module) => ({
+        default: module.InfosystemCreatePage,
+      })),
+    ),
+    data: {
+      feature: InfosystemFeatures.enabled,
+      breadcrumb: () => translate('Create infosystem'),
+      permissions: [canCreateCurrentInfosystems],
     },
   },
   {

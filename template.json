@@ -924,6 +924,11 @@
       "feature_area": "openstack"
     }
   },
+  "A component cannot depend on itself.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "A config drive is a small read-only disk attached to the instance at boot, used by cloud-init to deliver metadata, SSH keys and user data without going through the network metadata service (http://169.254.169.254). Enable this when guests cannot reach the metadata service — for example, when the tenant network has no DHCP or sits on an isolated segment. Leave it off when the metadata service is reachable, which is the usual case. Users can override per-instance at order time.": {
     "context": {
       "feature_area": "openstack"
@@ -3004,6 +3009,11 @@
       "feature_area": "partitions"
     }
   },
+  "Add one below when a component needs another.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Add option": {
     "context": {
       "feature_area": "options"
@@ -3351,6 +3361,11 @@
   "Added by an administrator": {
     "context": {
       "feature_area": "connected-apps"
+    }
+  },
+  "Added by hand": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Added by staff. It cannot be changed here.": {
@@ -5002,6 +5017,11 @@
       "feature_area": "setup"
     }
   },
+  "Already part of another infosystem.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Already requested in this proposal": {
     "context": {
       "feature_area": "resource-requests-step"
@@ -5363,6 +5383,11 @@
     }
   },
   "Anonymous users can list invitation links. Only available for staff users.": {},
+  "Another component has this name.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Another conversation is open": {
     "context": {
       "feature_area": "chat"
@@ -8689,7 +8714,7 @@
   "Authorize application": {},
   "Auto": {
     "context": {
-      "feature_area": "openstack-tenant"
+      "feature_area": "create"
     }
   },
   "Auto apply": {
@@ -9024,6 +9049,11 @@
           "type": "unknown"
         }
       }
+    }
+  },
+  "Available resources": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Available roles": {
@@ -9671,11 +9701,7 @@
       "primary_ui_type": "label"
     }
   },
-  "Basics": {
-    "context": {
-      "primary_ui_type": "label"
-    }
-  },
+  "Basics": {},
   "Batch expired": {
     "context": {
       "feature_area": "assignments"
@@ -10182,6 +10208,7 @@
     }
   },
   "Blockers and warnings": {},
+  "Blocks startup: it does not start without the other.": {},
   "Body": {
     "context": {
       "feature_area": "broadcasts"
@@ -12691,6 +12718,11 @@
       "feature_area": "estimate"
     }
   },
+  "Choose a project": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Choose a project from the dropdown above to view resource usage details.": {
     "context": {
       "feature_area": "project-detail"
@@ -12704,6 +12736,11 @@
         }
       },
       "feature_area": "managed-projects"
+    }
+  },
+  "Choose a project.": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Choose a provider from the dropdown above to view customer statistics.": {
@@ -12783,6 +12820,11 @@
     }
   },
   "Choose an organization role, a project role, or both.": {},
+  "Choose an organization.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Choose an outcome of this step.": {
     "context": {
       "feature_area": "manage"
@@ -12804,6 +12846,11 @@
         }
       },
       "feature_area": "feedback"
+    }
+  },
+  "Choose both components.": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Choose date": {
@@ -13384,6 +13431,11 @@
   "Cluster topology": {
     "context": {
       "feature_area": "common"
+    }
+  },
+  "Clusters as a whole: their namespaces and workloads are not listed here.": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Co-authorship (Old)": {
@@ -14209,7 +14261,7 @@
   "Component name": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "discover"
+      "feature_area": "create"
     }
   },
   "Component policies": {
@@ -14261,10 +14313,21 @@
       "feature_area": "infosystem"
     }
   },
+  "Components and roles": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "create"
+    }
+  },
   "Components awarded": {
     "context": {
       "primary_ui_type": "label",
       "feature_area": "reports"
+    }
+  },
+  "Components by dependency depth": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Components connected to resources outside your projects are not counted.": {},
@@ -14801,6 +14864,11 @@
       "feature_area": "proposal-roles"
     }
   },
+  "Confirmed dependency": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Confirmed suggestion for {name}.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -15115,6 +15183,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "database-stats"
+    }
+  },
+  "Connects to": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Consent given": {
@@ -16065,6 +16138,7 @@
       "feature_area": "chat"
     }
   },
+  "Could not be saved.": {},
   "Could not connect to the call.": {
     "context": {
       "feature_area": "call"
@@ -16661,7 +16735,7 @@
   },
   "Create infosystem": {
     "context": {
-      "primary_ui_type": "label",
+      "primary_ui_type": "title",
       "feature_area": "roles"
     }
   },
@@ -17389,6 +17463,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "pubsub"
+    }
+  },
+  "Criticality": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Croatia": {},
@@ -20214,8 +20293,15 @@
       "feature_area": "site-agents"
     }
   },
+  "Dependency": {},
+  "Dependency type": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Depends on": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "options"
     }
   },
@@ -20553,6 +20639,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "coi-review"
+    }
+  },
+  "Detected from security groups": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Detected or declared conflicts of these types are recorded as real and cannot be waived with a management plan: a call manager dismisses one as a false positive or recuses the reviewer.": {
@@ -20929,7 +21020,6 @@
   },
   "Discover": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "openstack"
     }
   },
@@ -21522,7 +21612,7 @@
   "Draft": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "infosystem"
+      "feature_area": "create"
     }
   },
   "Draft a support ticket from the conversation; send it as a reply or in a thread": {},
@@ -22791,6 +22881,16 @@
         }
       },
       "feature_area": "affiliated-organizations"
+    }
+  },
+  "Edit {section}": {
+    "context": {
+      "variables": {
+        "section": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "create"
     }
   },
   "Edit {title}": {
@@ -24913,6 +25013,11 @@
   "Every component has the resources it expects, no cheaper plan prices the same components, and no price change is scheduled. You can still plan a change of your own.": {
     "context": {
       "feature_area": "estimate"
+    }
+  },
+  "Every component needs a name of its own.": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Every conflict, detected or declared, starts as Pending. A call manager then dismisses it, waives it with a management plan, or recuses the reviewer.": {
@@ -28067,6 +28172,11 @@
       "feature_area": "policies"
     }
   },
+  "Found in:": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Found organizations where you are the owner in the remote waldur instance": {
     "context": {
       "feature_area": "import"
@@ -28709,6 +28819,16 @@
   "Give every project with a resource on your offerings one POSIX group, with a GID from the service provider’s POSIX ID pool. Turning it on also creates the groups of projects already using your offerings.": {
     "context": {
       "feature_area": "accounts"
+    }
+  },
+  "Give the component a name.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
+  "Give the infosystem a name.": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Give this passkey a name you will recognize later, then follow your device prompt. Nothing secret leaves your device.": {
@@ -29491,6 +29611,7 @@
   },
   "Hard": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "common"
     }
   },
@@ -31365,6 +31486,7 @@
       "feature_area": "workflow-steps"
     }
   },
+  "In another infosystem": {},
   "In draft": {
     "context": {
       "primary_ui_type": "label",
@@ -31456,6 +31578,15 @@
     }
   },
   "In your Matrix client, enter the homeserver and sign in with single sign-on.": {},
+  "In {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
   "In-depth analysis of organization quota limits and usage projections": {
     "context": {
       "feature_area": "reporting"
@@ -31853,6 +31984,7 @@
     }
   },
   "Informational - client's request to get or provide additional information related to a service.": {},
+  "Informational: traffic only.": {},
   "Infosystem": {
     "context": {
       "primary_ui_type": "title",
@@ -31874,6 +32006,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "infosystem"
+    }
+  },
+  "Infosystem name": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Infosystems": {
@@ -33105,11 +33242,13 @@
       "feature_area": "oauth"
     }
   },
+  "It degrades but keeps working.": {},
   "It did not get access to your account.": {
     "context": {
       "feature_area": "oauth"
     }
   },
+  "It fails when the other fails.": {},
   "It fits.": {
     "context": {
       "feature_area": "diagram"
@@ -33118,6 +33257,11 @@
   "It grants nothing until it is activated.": {
     "context": {
       "feature_area": "sram"
+    }
+  },
+  "It has one resource: nothing to split.": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "It is in {count} of your open access requests. Check them under My access requests before asking again.": {
@@ -33284,6 +33428,11 @@
   "Its proposals are being evaluated.": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "Its resources are listed here, to pick the ones that make up the infosystem.": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Its results are published.": {
@@ -33776,6 +33925,7 @@
       "feature_area": "options"
     }
   },
+  "Kubernetes clusters": {},
   "Kubernetes configuration": {
     "context": {
       "feature_area": "common"
@@ -36740,6 +36890,15 @@
       "primary_ui_type": "label"
     }
   },
+  "Manual: {names}": {
+    "context": {
+      "variables": {
+        "names": {
+          "type": "string"
+        }
+      }
+    }
+  },
   "Manually assign proposals to a reviewer. A draft batch will be created which can then be sent.": {
     "context": {
       "feature_area": "assignments"
@@ -38070,6 +38229,16 @@
   "Merge not found": {
     "context": {
       "feature_area": "offering-merges"
+    }
+  },
+  "Merge selected ({count})": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "create"
     }
   },
   "Merged per person. Invite them to the call’s reviewer pool; once they accept, assign them to review this proposal. The applicant does not see them.": {
@@ -40349,7 +40518,7 @@
   "Next": {
     "context": {
       "primary_ui_type": "submit_button",
-      "feature_area": "discover",
+      "feature_area": "wizard",
       "action_type": "create"
     }
   },
@@ -40964,6 +41133,11 @@
       "feature_area": "proposals"
     }
   },
+  "No components": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "No components to pool": {
     "context": {
       "feature_area": "resource-pools"
@@ -40998,6 +41172,16 @@
   "No connected offerings with Terms of Service found.": {
     "context": {
       "feature_area": "UserTosManagement"
+    }
+  },
+  "No connections": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
+  "No connections were found in security group rules. Add the dependencies you know of by hand.": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "No consumption data found for the selected period range.": {
@@ -42996,11 +43180,6 @@
       "feature_area": "accounts"
     }
   },
-  "None for now: components can be added later.": {
-    "context": {
-      "feature_area": "discover"
-    }
-  },
   "None known": {
     "context": {
       "feature_area": "reviewer-suggestions"
@@ -43089,6 +43268,12 @@
   "None.": {
     "context": {
       "feature_area": "reports"
+    }
+  },
+  "None: they can be added later": {
+    "context": {
+      "primary_ui_type": "text_content",
+      "feature_area": "create"
     }
   },
   "Normal": {
@@ -43539,6 +43724,7 @@
       "primary_ui_type": "label"
     }
   },
+  "Not saved: one of its components is missing.": {},
   "Not sent for 1 proposal": {
     "context": {
       "feature_area": "manage"
@@ -43773,6 +43959,11 @@
       "feature_area": "policy-watch"
     }
   },
+  "Nothing is selected, so there is nothing to group. Go back to pick resources, or create the infosystem and add components later.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Nothing is sent or kept.": {
     "context": {
       "feature_area": "workflow-description"
@@ -43811,6 +44002,11 @@
   "Nothing open on this step.": {
     "context": {
       "feature_area": "provider-calls"
+    }
+  },
+  "Nothing selected yet.": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Nothing stops the call from being activated: {summary}, which do not block.": {
@@ -45945,11 +46141,6 @@
       "feature_area": "matrix"
     }
   },
-  "Open infosystem": {
-    "context": {
-      "feature_area": "discover"
-    }
-  },
   "Open issues": {
     "context": {
       "primary_ui_type": "label",
@@ -46068,11 +46259,6 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "proposal"
-    }
-  },
-  "Open the infosystem to add them by hand or discover components again.": {
-    "context": {
-      "feature_area": "discover"
     }
   },
   "Open the mail": {
@@ -49828,9 +50014,24 @@
       "feature_area": "views"
     }
   },
+  "Pick two or more components to merge.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Pick two versions to see what changed between them, step by step.": {
     "context": {
       "feature_area": "workflow-check"
+    }
+  },
+  "Pick {name} to merge": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "create"
     }
   },
   "Picked up column {title}. Use arrow keys to reorder, space to drop.": {
@@ -56527,7 +56728,7 @@
   },
   "Remove component": {
     "context": {
-      "feature_area": "options"
+      "feature_area": "create"
     }
   },
   "Remove documents": {
@@ -56795,6 +56996,16 @@
       "variables": {
         "file": {
           "type": "unknown"
+        }
+      },
+      "feature_area": "create"
+    }
+  },
+  "Remove {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
         }
       },
       "feature_area": "create"
@@ -59124,11 +59335,6 @@
       "feature_area": "reporting"
     }
   },
-  "Resources of the organization that no infosystem holds yet, grouped by offering and name. Choose the ones that make up this infosystem.": {
-    "context": {
-      "feature_area": "discover"
-    }
-  },
   "Resources of the organization.": {
     "context": {
       "feature_area": "infosystem"
@@ -59796,11 +60002,6 @@
     }
   },
   "Review & confirm": {
-    "context": {
-      "primary_ui_type": "label"
-    }
-  },
-  "Review & create": {
     "context": {
       "primary_ui_type": "label"
     }
@@ -62082,6 +62283,7 @@
       "feature_area": "table"
     }
   },
+  "Saved in the draft already: change its resources on the infosystem’s Components page.": {},
   "Saved on every paused offering and shown in the marketplace.": {
     "context": {
       "feature_area": "bulk"
@@ -62090,6 +62292,11 @@
   "Saved paths the workflow must keep passing.": {
     "context": {
       "feature_area": "workflow-description"
+    }
+  },
+  "Saved so far": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Saving a scenario with the key of an existing one replaces it.": {
@@ -62982,6 +63189,16 @@
       "feature_area": "blocks"
     }
   },
+  "Select a component": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
+  "Select a connection to set its type and criticality.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Select a conversation": {
     "context": {
       "feature_area": "chat"
@@ -63054,7 +63271,7 @@
   },
   "Select a project": {
     "context": {
-      "feature_area": "import"
+      "feature_area": "create"
     }
   },
   "Select a project first.": {
@@ -63220,7 +63437,7 @@
   },
   "Select an organization": {
     "context": {
-      "feature_area": "import"
+      "feature_area": "create"
     }
   },
   "Select an organization and project to proceed.": {
@@ -64057,7 +64274,7 @@
   "Selected": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "manage"
+      "feature_area": "create"
     }
   },
   "Selected Arrow Customer": {
@@ -64091,6 +64308,16 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "reviewer"
+    }
+  },
+  "Selected for {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "create"
     }
   },
   "Selected mappings": {
@@ -66366,11 +66593,6 @@
       "feature_area": "import"
     }
   },
-  "Skip — add components later": {
-    "context": {
-      "feature_area": "discover"
-    }
-  },
   "Skipped": {
     "context": {
       "feature_area": "views"
@@ -66488,6 +66710,7 @@
   },
   "Soft": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "common"
     }
   },
@@ -66637,6 +66860,11 @@
   "Some parts were left out of the export": {
     "context": {
       "feature_area": "transfer"
+    }
+  },
+  "Some parts were not saved. The infosystem is kept as a draft: fix what failed and try again.": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Some periods had errors:": {
@@ -66900,6 +67128,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "change-limits"
+    }
+  },
+  "Split": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Split Screen": {
@@ -67552,6 +67785,22 @@
         }
       },
       "feature_area": "invitations"
+    }
+  },
+  "Step {n} of {m} — {label}": {
+    "context": {
+      "variables": {
+        "n": {
+          "type": "unknown"
+        },
+        "m": {
+          "type": "unknown"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "feature_area": "create"
     }
   },
   "Step {step}: ": {
@@ -71140,6 +71389,12 @@
       "feature_area": "chat"
     }
   },
+  "The draft has been saved.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "create"
+    }
+  },
   "The draft is being canceled.": {
     "context": {
       "feature_area": "ticketDraft"
@@ -71521,9 +71776,9 @@
       "feature_area": "import"
     }
   },
-  "The infosystem was created, but some components were not added.": {
+  "The infosystem is limited to this project.": {
     "context": {
-      "feature_area": "discover"
+      "feature_area": "create"
     }
   },
   "The instance is not running.": {},
@@ -72470,6 +72725,11 @@
       "feature_area": "posix-id-pools"
     }
   },
+  "The port is a number from 1 to 65535.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "The portal's wording is sent again.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -72549,6 +72809,11 @@
   "The project has ended or the offering no longer allows a termination date for this resource. The date can only be cleared.": {
     "context": {
       "feature_area": "actions"
+    }
+  },
+  "The project has no resources yet.": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "The project is expected to run for at least {duration}.": {
@@ -73097,6 +73362,11 @@
         }
       },
       "feature_area": "actions"
+    }
+  },
+  "The selection, grouped into components by offering and name. Rename them, change their role, merge or split them.": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "The selector bound this resource. Change the selector to leave it out.": {
@@ -74305,6 +74575,11 @@
       "feature_area": "site-agent"
     }
   },
+  "This connection is listed already.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "This consumer receives events about every user in the system, including names and email addresses. Narrow it down with object types and filters, and only point it at a system you trust.": {
     "context": {
       "feature_area": "pubsub"
@@ -74574,7 +74849,7 @@
   },
   "This is the first step.": {
     "context": {
-      "feature_area": "wizard"
+      "feature_area": "create"
     }
   },
   "This is the last step.": {
@@ -75407,6 +75682,17 @@
       "feature_area": "actions"
     }
   },
+  "This would close a cycle: {cycle}.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "variables": {
+        "cycle": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "create"
+    }
+  },
   "Thought briefly": {
     "context": {
       "feature_area": "blocks"
@@ -76227,7 +76513,7 @@
   "Topology": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "TenantTopology"
+      "feature_area": "create"
     }
   },
   "Total": {
@@ -78999,6 +79285,11 @@
       "feature_area": "managed-projects"
     }
   },
+  "Unable to detect connections.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Unable to disable chat room.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -79851,6 +80142,11 @@
   "Unable to load the reports.": {
     "context": {
       "feature_area": "reports"
+    }
+  },
+  "Unable to load the resources.": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Unable to load the review details.": {
@@ -81561,6 +81857,11 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "feedback"
+    }
+  },
+  "Unable to suggest components.": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Unable to suggest mappings.": {
@@ -87375,6 +87676,20 @@
       "feature_area": "organization-create"
     }
   },
+  "We detected {total} possible connections from security group rules. Confirm which are real dependencies — {confirmed} of {total} confirmed.": {
+    "context": {
+      "variables": {
+        "total": {
+          "type": "number"
+        },
+        "confirmed": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "create",
+      "action_type": "confirm"
+    }
+  },
   "We didn't get any results.": {
     "context": {
       "feature_area": "NoResult"
@@ -87831,6 +88146,11 @@
   "What went wrong?": {
     "context": {
       "feature_area": "shared"
+    }
+  },
+  "What will be created": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "What would stop the workflow working, worst first.": {
@@ -90558,6 +90878,16 @@
       "feature_area": "lifecycle"
     }
   },
+  "attached to {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "create"
+    }
+  },
   "attachments": {
     "context": {
       "feature_area": "support-users"
@@ -91148,6 +91478,11 @@
       "feature_area": "proposals"
     }
   },
+  "e.g. Population register": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "e.g. Rancher cluster, SLURM allocation": {
     "context": {
       "feature_area": "profiles"
@@ -91543,9 +91878,29 @@
       "feature_area": "openstack-floating-ips"
     }
   },
+  "from group {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "create"
+    }
+  },
   "from the round's cut-off to its allocation date": {
     "context": {
       "feature_area": "diagram"
+    }
+  },
+  "from {cidr}": {
+    "context": {
+      "variables": {
+        "cidr": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "create"
     }
   },
   "from {previous} to {end_date}": {
@@ -93522,7 +93877,7 @@
   },
   "volumes": {
     "context": {
-      "feature_area": "openstack-volume"
+      "feature_area": "create"
     }
   },
   "waiting for a lead": {
@@ -94097,6 +94452,24 @@
       "feature_area": "details"
     }
   },
+  "{confirmed} confirmed dependencies, {dismissed} dismissed, {pending} not reviewed": {
+    "context": {
+      "primary_ui_type": "text_content",
+      "variables": {
+        "confirmed": {
+          "type": "unknown"
+        },
+        "dismissed": {
+          "type": "unknown"
+        },
+        "pending": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "create",
+      "action_type": "confirm"
+    }
+  },
   "{count} (expected {range})": {
     "context": {
       "variables": {
@@ -94308,6 +94681,20 @@
         }
       },
       "feature_area": "pubsub"
+    }
+  },
+  "{count} components: {names}": {
+    "context": {
+      "primary_ui_type": "text_content",
+      "variables": {
+        "count": {
+          "type": "number"
+        },
+        "names": {
+          "type": "string"
+        }
+      },
+      "feature_area": "create"
     }
   },
   "{count} conditionally accepted": {
@@ -96147,6 +96534,16 @@
       "feature_area": "roles"
     }
   },
+  "{count} vCPU": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "create"
+    }
+  },
   "{count} versions behind": {
     "context": {
       "variables": {
@@ -96154,6 +96551,16 @@
           "type": "number"
         }
       }
+    }
+  },
+  "{count} volumes attached to selected VMs were added automatically.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "create"
     }
   },
   "{count} waiting": {
@@ -96622,6 +97029,20 @@
         }
       },
       "feature_area": "setup"
+    }
+  },
+  "{from} → {to}": {
+    "context": {
+      "primary_ui_type": "label",
+      "variables": {
+        "from": {
+          "type": "unknown"
+        },
+        "to": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "create"
     }
   },
   "{from}-{to} of {all} items": {
@@ -97227,6 +97648,26 @@
       "action_type": "export"
     }
   },
+  "{name} in {project}: {count} resources, {auto} of them added automatically": {
+    "context": {
+      "primary_ui_type": "text_content",
+      "variables": {
+        "name": {
+          "type": "string"
+        },
+        "project": {
+          "type": "unknown"
+        },
+        "count": {
+          "type": "number"
+        },
+        "auto": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "create"
+    }
+  },
   "{name} is already referred by {affiliate}. Deactivate that link first, or create this one inactive.": {
     "context": {
       "variables": {
@@ -97337,6 +97778,16 @@
         }
       },
       "feature_area": "hpc"
+    }
+  },
+  "{name} volumes": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "create"
     }
   },
   "{name} was created as a draft. Some parts could not be matched on this portal and were skipped:": {
@@ -99500,6 +99951,24 @@
         }
       },
       "feature_area": "service-desk"
+    }
+  },
+  "{size} GB": {
+    "context": {
+      "variables": {
+        "size": {
+          "type": "number"
+        }
+      }
+    }
+  },
+  "{size} MB": {
+    "context": {
+      "variables": {
+        "size": {
+          "type": "number"
+        }
+      }
     }
   },
   "{size} of {limit}": {
