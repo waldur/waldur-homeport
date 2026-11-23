@@ -602,6 +602,11 @@
   "1 change": {},
   "1 component": {},
   "1 component has no site mapping": {},
+  "1 component shared from another infosystem": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "1 confirmed connection": {
     "context": {
       "feature_area": "topology"
@@ -687,6 +692,7 @@
       "feature_area": "roles"
     }
   },
+  "1 other infosystem": {},
   "1 package": {
     "context": {
       "feature_area": "software-catalogs"
@@ -976,6 +982,11 @@
   "A component cannot depend on itself.": {
     "context": {
       "feature_area": "create"
+    }
+  },
+  "A component shared between infosystems is priced in the infosystem that owns it only.": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "A config drive is a small read-only disk attached to the instance at boot, used by cloud-init to deliver metadata, SSH keys and user data without going through the network metadata service (http://169.254.169.254). Enable this when guests cannot reach the metadata service — for example, when the tenant network has no DHCP or sits on an isolated segment. Leave it off when the metadata service is reachable, which is the usual case. Users can override per-instance at order time.": {
@@ -5126,6 +5137,15 @@
     }
   },
   "Also governed by the marketplace plan limits. Changing it here overrides the plan and may cause drift with billing — use \"Change limits\" to adjust the plan.": {},
+  "Also used by {names}": {
+    "context": {
+      "variables": {
+        "names": {
+          "type": "string"
+        }
+      }
+    }
+  },
   "Alternative names": {
     "context": {
       "feature_area": "reviewer"
@@ -10522,6 +10542,27 @@
       "feature_area": "broadcasts"
     }
   },
+  "Broken reference": {},
+  "Broken reference: {names}": {
+    "context": {
+      "variables": {
+        "names": {
+          "type": "string"
+        }
+      },
+      "feature_area": "analysis"
+    }
+  },
+  "Broken references: {names}": {
+    "context": {
+      "variables": {
+        "names": {
+          "type": "string"
+        }
+      },
+      "feature_area": "analysis"
+    }
+  },
   "Broker": {
     "context": {
       "feature_area": "celery"
@@ -11590,6 +11631,15 @@
         }
       },
       "feature_area": "proposal"
+    }
+  },
+  "Can be used from {infosystem}": {
+    "context": {
+      "variables": {
+        "infosystem": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "Can't sign in through the browser?": {
@@ -31966,6 +32016,12 @@
       "feature_area": "single-import"
     }
   },
+  "Included in": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "estimate"
+    }
+  },
   "Includes the usage of keys deleted this month, which the list leaves out.": {
     "context": {
       "feature_area": "api-keys"
@@ -32133,7 +32189,8 @@
   },
   "Infosystem has been deleted.": {
     "context": {
-      "primary_ui_type": "success_message"
+      "primary_ui_type": "success_message",
+      "feature_area": "infosystem"
     }
   },
   "Infosystem has been updated.": {
@@ -33480,6 +33537,11 @@
       "feature_area": "api-keys"
     }
   },
+  "It uses a component of another infosystem of the organization, which stays its owner and pays for it: it counts the resources and sites of that component, costs nothing here, and binds no resources of its own.": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "It was accepted for {email}. If it does not arrive, the problem is past the relay — check its own logs and the recipient spam folder.": {
     "context": {
       "variables": {
@@ -33567,6 +33629,11 @@
   "Its proposals are being evaluated.": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "Its resources stay with the infosystem that owns it: nothing is bound here, and it costs nothing here.": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Its results are published.": {
@@ -39240,6 +39307,12 @@
       "feature_area": "estimate"
     }
   },
+  "Monthly cost here": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "estimate"
+    }
+  },
   "Monthly cost in your projects": {
     "context": {
       "primary_ui_type": "label",
@@ -42185,6 +42258,11 @@
       "feature_area": "demo-presets"
     }
   },
+  "No other infosystem in this organization": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "No other offering of this service provider yet": {
     "context": {
       "feature_area": "integration"
@@ -43461,6 +43539,11 @@
   "None.": {
     "context": {
       "feature_area": "reports"
+    }
+  },
+  "None: paid by its owner": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "None: they can be added later": {
@@ -48354,6 +48437,11 @@
   "Own account": {
     "context": {
       "feature_area": "accounts"
+    }
+  },
+  "Owned by another infosystem of the organization.": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Owner": {
@@ -63647,6 +63735,11 @@
       "feature_area": "blocks"
     }
   },
+  "Select an infosystem first": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Select an offering first": {
     "context": {
       "feature_area": "vendorOfferings"
@@ -65837,7 +65930,7 @@
   "Shared": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "category"
+      "feature_area": "create"
     }
   },
   "Shared buffers": {
@@ -65855,6 +65948,53 @@
       "feature_area": "checklists"
     }
   },
+  "Shared components ({count})": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "estimate"
+    }
+  },
+  "Shared from another infosystem": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "infosystem"
+    }
+  },
+  "Shared from another infosystem: {component}": {
+    "context": {
+      "variables": {
+        "component": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "Shared from {infosystem}": {
+    "context": {
+      "variables": {
+        "infosystem": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "infosystem"
+    }
+  },
+  "Shared from {infosystem}: {component}": {
+    "context": {
+      "variables": {
+        "infosystem": {
+          "type": "unknown"
+        },
+        "component": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "Shared secret expected in the X-Webhook-Secret header of inbound JIRA webhook deliveries. If empty, authentication is not enforced and the receiver accepts unauthenticated requests (legacy behavior). Configure your JIRA automation/webhook to send the same value to enable authentication.": {},
   "Shared secret expected in the X-Webhook-Secret header of inbound SMAX webhook deliveries. If empty, authentication is not enforced and the receiver accepts unauthenticated requests (legacy behavior).": {},
   "Shared secret expected in the X-Webhook-Secret header of inbound Zammad webhook deliveries. If empty, authentication is not enforced and the receiver accepts unauthenticated requests (legacy behavior).": {},
@@ -65866,7 +66006,7 @@
   "Shared with": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "integration"
+      "feature_area": "estimate"
     }
   },
   "Shared with the provider’s other offerings. The username and POSIX attributes are managed on the provider account {username}.": {
@@ -65882,6 +66022,18 @@
   "Shared/Billing enabled": {
     "context": {
       "feature_area": "offerings"
+    }
+  },
+  "Shared: {component} from {infosystem}": {
+    "context": {
+      "variables": {
+        "component": {
+          "type": "unknown"
+        },
+        "infosystem": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "Shares of what each pool offers. Pools are offered in different units, so only shares compare.": {
@@ -67016,7 +67168,7 @@
       "feature_area": "details"
     }
   },
-  "Solid arrows are confirmed dependencies; dashed ones are suggestions detected from security group rules; dotted ones are weak suggestions, from a rule that admits a whole range. Volumes are shown on the card of the machines they belong to.": {},
+  "Solid arrows are confirmed dependencies; dashed ones are suggestions detected from security group rules; dotted ones are weak suggestions, from a rule that admits a whole range. Volumes are shown on the card of the machines they belong to; a card with a dashed border is a component shared from another infosystem.": {},
   "Solution / Guidance": {
     "context": {
       "feature_area": "questions"
@@ -71101,7 +71253,13 @@
       "feature_area": "configuration"
     }
   },
+  "The component a shared component used was deleted from the infosystem that owned it, so it has no resources now. Delete it, or add that part as a component of this infosystem.": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "The component is bound to objects inside a resource, whose number is not reported.": {},
+  "The component it referred to was deleted.": {},
   "The component rule has been removed.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -72003,6 +72161,16 @@
   "The infosystem has a component with this name already.": {
     "context": {
       "feature_area": "create"
+    }
+  },
+  "The infosystem has no component to share": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
+  "The infosystem that owns it is not shown to you.": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "The instance is not running.": {},
@@ -79136,7 +79304,8 @@
   },
   "Unable to delete infosystem.": {
     "context": {
-      "primary_ui_type": "error_message"
+      "primary_ui_type": "error_message",
+      "feature_area": "infosystem"
     }
   },
   "Unable to delete instance.": {
@@ -85348,6 +85517,15 @@
         }
       },
       "feature_area": "plans"
+    }
+  },
+  "Used by {names}": {
+    "context": {
+      "variables": {
+        "names": {
+          "type": "string"
+        }
+      }
     }
   },
   "Used in invoice item descriptions": {},
@@ -92235,9 +92413,19 @@
       "feature_area": "openstack-floating-ips"
     }
   },
+  "from another infosystem": {},
   "from the round's cut-off to its allocation date": {
     "context": {
       "feature_area": "diagram"
+    }
+  },
+  "from {infosystem}": {
+    "context": {
+      "variables": {
+        "infosystem": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "from {previous} to {end_date}": {
@@ -94936,6 +95124,19 @@
       }
     }
   },
+  "{component} in {infosystem}": {
+    "context": {
+      "variables": {
+        "component": {
+          "type": "unknown"
+        },
+        "infosystem": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "infosystem"
+    }
+  },
   "{component} usage": {
     "context": {
       "variables": {
@@ -94968,6 +95169,36 @@
         }
       },
       "feature_area": "details"
+    }
+  },
+  "{component}, a broken reference": {
+    "context": {
+      "variables": {
+        "component": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "{component}, shared from another infosystem": {
+    "context": {
+      "variables": {
+        "component": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "{component}, shared from {infosystem}": {
+    "context": {
+      "variables": {
+        "component": {
+          "type": "unknown"
+        },
+        "infosystem": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "{component}, with 1 volume": {
@@ -95240,6 +95471,16 @@
           "type": "number"
         }
       }
+    }
+  },
+  "{count} components shared from other infosystems": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "create"
     }
   },
   "{count} conditionally accepted": {
@@ -95776,6 +96017,15 @@
       }
     }
   },
+  "{count} more": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
+    }
+  },
   "{count} need vacuum": {
     "context": {
       "variables": {
@@ -96214,6 +96464,15 @@
         }
       },
       "feature_area": "roles"
+    }
+  },
+  "{count} other infosystems": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
     }
   },
   "{count} overdue": {
@@ -98255,6 +98514,44 @@
       "feature_area": "mass-actions"
     }
   },
+  "{names} use components of it; those references will be broken.": {
+    "context": {
+      "variables": {
+        "names": {
+          "type": "string"
+        }
+      },
+      "feature_area": "infosystem"
+    }
+  },
+  "{names} use it; their references will be broken.": {
+    "context": {
+      "variables": {
+        "names": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "{names} uses components of it; those references will be broken.": {
+    "context": {
+      "variables": {
+        "names": {
+          "type": "string"
+        }
+      },
+      "feature_area": "infosystem"
+    }
+  },
+  "{names} uses it; its reference will be broken.": {
+    "context": {
+      "variables": {
+        "names": {
+          "type": "string"
+        }
+      }
+    }
+  },
   "{name}\n{value} min": {
     "context": {
       "variables": {
@@ -98320,6 +98617,16 @@
         }
       },
       "feature_area": "estimate"
+    }
+  },
+  "{name} (shared)": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "create"
     }
   },
   "{name} (the referred organization)": {

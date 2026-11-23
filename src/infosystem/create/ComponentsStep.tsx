@@ -13,6 +13,7 @@ import type {
 
 import {
   AlertItem,
+  Badge,
   BaseButton,
   Checkbox,
   FormField,
@@ -32,6 +33,7 @@ import { getRoleOptions } from '../utils';
 
 import {
   describeContainer,
+  describeReference,
   describeSelector,
   DraftComponent,
   getComponentNameErrors,
@@ -77,35 +79,54 @@ const ComponentCard: FC<{
       data-testid="draft-component"
     >
       <div className="flex items-start justify-between gap-3">
-        <Checkbox
-          checked={picked}
-          disabled={saved}
-          onCheckedChange={onPick}
-          aria-label={translate('Pick {name} to merge', {
-            name: component.name,
-          })}
-          label={describeSelector(component)}
-          description={[
-            formatResourceCount(component.resources.length),
-            context,
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-        />
-        <div className="flex gap-1">
-          <BaseButton
-            variant="tertiary"
-            size="sm"
-            iconNode={<ArrowsSplitIcon weight="bold" />}
-            label={translate('Split')}
-            disabled={saved || component.resources.length < 2}
-            disabledReason={
-              saved
-                ? SAVED_REASON()
-                : translate('It has one resource: nothing to split.')
-            }
-            onClick={onSplit}
+        {component.reference ? (
+          // Owned by another infosystem: it is neither merged nor split.
+          <div className="flex flex-col gap-1" data-testid="draft-reference">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="info">{translate('Shared')}</Badge>
+              <span className="font-medium">
+                {describeReference(component.reference)}
+              </span>
+            </div>
+            <span className="text-sm text-tertiary">
+              {translate(
+                'Its resources stay with the infosystem that owns it: nothing is bound here, and it costs nothing here.',
+              )}
+            </span>
+          </div>
+        ) : (
+          <Checkbox
+            checked={picked}
+            disabled={saved}
+            onCheckedChange={onPick}
+            aria-label={translate('Pick {name} to merge', {
+              name: component.name,
+            })}
+            label={describeSelector(component)}
+            description={[
+              formatResourceCount(component.resources.length),
+              context,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           />
+        )}
+        <div className="flex gap-1">
+          {!component.reference && (
+            <BaseButton
+              variant="tertiary"
+              size="sm"
+              iconNode={<ArrowsSplitIcon weight="bold" />}
+              label={translate('Split')}
+              disabled={saved || component.resources.length < 2}
+              disabledReason={
+                saved
+                  ? SAVED_REASON()
+                  : translate('It has one resource: nothing to split.')
+              }
+              onClick={onSplit}
+            />
+          )}
           <BaseButton
             variant="text-danger"
             size="sm"
@@ -287,9 +308,20 @@ export const ComponentsStep: FC<{
                 setComponents(splitComponent(draft.components, component.key))
               }
               onRemove={() =>
-                setComponents(
-                  draft.components.filter((item) => item.key !== component.key),
-                )
+                onChange({
+                  ...draft,
+                  components: draft.components.filter(
+                    (item) => item.key !== component.key,
+                  ),
+                  // A shared one is no longer chosen on the first step either.
+                  references: component.reference
+                    ? (draft.references || []).filter(
+                        (uuid) =>
+                          normalizeUuid(uuid) !==
+                          normalizeUuid(component.reference.componentUuid),
+                      )
+                    : draft.references,
+                })
               }
             />
           ))}

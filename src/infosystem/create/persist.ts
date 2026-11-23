@@ -46,6 +46,19 @@ const saveComponent = async (
       path: { uuid: component.uuid },
       body: { name: component.name.trim(), role: component.role },
     });
+  } else if (component.reference) {
+    // Shared from another infosystem: it uses that component's resources
+    // and binds none of its own.
+    const { data } = await infosystemComponentsCreate({
+      body: {
+        infosystem: infosystemUuid,
+        name: component.name.trim(),
+        role: component.role,
+        kind: 'reference',
+        referenced: component.reference.componentUuid,
+      },
+    });
+    saved = { ...component, uuid: data.uuid };
   } else {
     const manual = isManualSelector(component);
     const { data } = await infosystemComponentsCreate({

@@ -148,4 +148,41 @@ describe('AnalysisTab', () => {
     expect(screen.getByText('db volumes')).toBeInTheDocument();
     expect(screen.getByText(/db-1-data, db-1-system/)).toBeInTheDocument();
   });
+
+  it('shows the owner of a shared component and warns of broken ones', async () => {
+    const reference = {
+      ...SHOWN,
+      uuid: 'c-3',
+      name: 'shared lb',
+      role: 'load-balancer',
+      kind: 'reference',
+      drift: [],
+      referenced: {
+        component_uuid: 'owner-lb',
+        component_name: 'registry-lb',
+        infosystem_uuid: 'is-7',
+        infosystem_name: 'Population registry',
+      },
+      broken: false,
+    };
+    vi.mocked(infosystemsAnalysisRetrieve).mockResolvedValue({
+      data: {
+        ...ANALYSIS,
+        components: [SHOWN, reference],
+        broken_references: ['old queue'],
+      },
+    } as any);
+    renderWithProviders(
+      <AnalysisTab infosystem={INFOSYSTEM} canManage={false} />,
+    );
+    expect(
+      await screen.findByText('Load balancer · Shared'),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('shared-from')).toHaveTextContent(
+      'registry-lb in Population registry',
+    );
+    expect(screen.getByTestId('broken-references')).toHaveTextContent(
+      'Broken reference: old queue',
+    );
+  });
 });

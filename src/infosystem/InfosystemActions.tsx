@@ -10,6 +10,8 @@ import { useManagedMutation } from '@/modal/useManagedMutation';
 import { ActionItem } from '@/resource/actions/ActionItem';
 import { RemovalActionItem } from '@/resource/actions/RemovalActionItem';
 
+import { getBrokenReferencesWarning } from './references';
+
 const InfosystemDiscoverDialog = lazyComponent(() =>
   import('./create/InfosystemDiscoverDialog').then((module) => ({
     default: module.InfosystemDiscoverDialog,
@@ -70,8 +72,14 @@ export const InfosystemDiscoverAction: FC<ActionProps> = ({ row, refetch }) => {
 export const useInfosystemDelete = (
   row: Infosystem,
   { refetch, onDeleted }: { refetch?(): void; onDeleted?(): void },
-) =>
-  useManagedMutation<unknown, unknown, void>({
+) => {
+  // Other infosystems lose the components they share from this one.
+  const warning = getBrokenReferencesWarning(
+    row.referenced_by,
+    row.referenced_by_hidden_count,
+    'infosystem',
+  );
+  return useManagedMutation<unknown, unknown, void>({
     mutationFn: () => infosystemsDestroy({ path: { uuid: row.uuid } }),
     successMessage: translate('Infosystem has been deleted.'),
     errorMessage: translate('Unable to delete infosystem.'),
@@ -80,14 +88,27 @@ export const useInfosystemDelete = (
     onSuccess: () => onDeleted?.(),
     confirmation: {
       title: translate('Confirmation'),
-      body: translate(
-        'Are you sure you want to delete the infosystem {name}? Its components and bindings are deleted with it; the resources stay.',
-        { name: <strong>{row.name}</strong> },
-        formatJsxTemplate,
+      body: (
+        <>
+          {translate(
+            'Are you sure you want to delete the infosystem {name}? Its components and bindings are deleted with it; the resources stay.',
+            { name: <strong>{row.name}</strong> },
+            formatJsxTemplate,
+          )}
+          {warning && (
+            <p
+              className="mt-3 mb-0 text-danger"
+              data-testid="broken-references-warning"
+            >
+              {warning}
+            </p>
+          )}
+        </>
       ),
       options: { forDeletion: true },
     },
   });
+};
 
 export const InfosystemDeleteAction: FC<
   ActionProps & { onDeleted?(): void }

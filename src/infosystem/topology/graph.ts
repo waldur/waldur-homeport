@@ -1,5 +1,23 @@
 import { translate } from '@/i18n';
 
+/** A component shared from another infosystem, as its card tells it. */
+export interface NodeReference {
+  /** The owner infosystem; null when the user may not see it. */
+  infosystemName: string | null;
+  /** The component it used was deleted. */
+  broken: boolean;
+}
+
+/** "from Population registry", or that it is broken, for a reference's card. */
+export const formatNodeReference = (reference: NodeReference) =>
+  reference.broken
+    ? translate('Broken reference')
+    : reference.infosystemName
+      ? translate('from {infosystem}', {
+          infosystem: reference.infosystemName,
+        })
+      : translate('from another infosystem');
+
 /** A component as the topology graph draws it. */
 export interface TopologyNode {
   key: string;
@@ -7,6 +25,8 @@ export interface TopologyNode {
   role?: string;
   /** Volumes folded into the card, from "<name> volumes" components. */
   volumes?: number | null;
+  /** Set for a reference to a component of another infosystem. */
+  reference?: NodeReference;
 }
 
 export type EdgeStatus = 'confirmed' | 'pending' | 'dismissed';
@@ -49,6 +69,8 @@ export interface VolumeCandidate {
   role?: string;
   /** The component whose machines' volumes it holds, when known. */
   volumesOf?: string;
+  /** A reference is a card of its own, never anyone's volumes. */
+  reference?: NodeReference;
 }
 
 /** A component before folding. */
@@ -75,7 +97,7 @@ export const findVolumeOwners = (
   const byName = new Map(components.map((c) => [getVolumesName(c.name), c]));
   const owners = new Map<string, string>();
   for (const component of components) {
-    if (keep.has(component.key)) continue;
+    if (keep.has(component.key) || component.reference) continue;
     const owner = component.volumesOf
       ? byKey.get(component.volumesOf)
       : component.role === 'other'
@@ -116,10 +138,11 @@ export const foldVolumes = (
   return {
     nodes: components
       .filter((component) => !folded.has(component.key))
-      .map(({ key, name, role }) => ({
+      .map(({ key, name, role, reference }) => ({
         key,
         name,
         role,
+        ...(reference ? { reference } : {}),
         ...(volumes.has(key) ? { volumes: volumes.get(key) } : {}),
       })),
     folded,

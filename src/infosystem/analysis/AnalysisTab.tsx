@@ -13,6 +13,7 @@ import {
 } from 'waldur-js-client';
 
 import {
+  AlertItem,
   Badge,
   BaseButton,
   Card,
@@ -40,6 +41,7 @@ import {
   BOUND_RESOURCES_QUERY_KEY,
   INFOSYSTEM_QUERY_KEY,
 } from '../hooks';
+import { SharedFrom } from '../references';
 import { formatVolumeChip } from '../topology/graph';
 import {
   formatExpectedRange,
@@ -218,6 +220,19 @@ export const AnalysisTab: FC<{
             <div className="text-sm text-tertiary">
               {getRoleLabel(row.role)} · {getKindLabel(row.kind)}
             </div>
+            {row.kind === 'reference' && (
+              // Its resources, sites and single point of failure are those
+              // of the component it uses.
+              <div className="mt-1 text-sm">
+                <SharedFrom
+                  infosystemUuid={row.referenced?.infosystem_uuid}
+                  infosystemName={row.referenced?.infosystem_name}
+                  componentName={row.referenced?.component_name}
+                  broken={row.broken}
+                  showComponent
+                />
+              </div>
+            )}
             {row.details_hidden && <DetailsHiddenNote />}
           </div>
         ),
@@ -327,6 +342,26 @@ export const AnalysisTab: FC<{
           )}
         </CardHeader>
         <CardContent>
+          {data.broken_references?.length > 0 && (
+            <AlertItem
+              variant="warning"
+              type="floating"
+              className="mb-4"
+              title={
+                data.broken_references.length === 1
+                  ? translate('Broken reference: {names}', {
+                      names: data.broken_references[0],
+                    })
+                  : translate('Broken references: {names}', {
+                      names: data.broken_references.join(', '),
+                    })
+              }
+              body={translate(
+                'The component a shared component used was deleted from the infosystem that owned it, so it has no resources now. Delete it, or add that part as a component of this infosystem.',
+              )}
+              data-testid="broken-references"
+            />
+          )}
           <SimpleTable<FoldedAnalysisComponent>
             columns={columns}
             rows={rows}

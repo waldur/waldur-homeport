@@ -30,6 +30,7 @@ import {
 import {
   EDGE_LOOKS,
   EdgeLook,
+  formatNodeReference,
   formatVolumeChip,
   getEdgeLook,
   layoutGraph,
@@ -226,7 +227,15 @@ export const TopologyGraph: FC<TopologyGraphProps> = ({
           {layout.nodes.map(({ node, x, y }) => (
             <div
               key={node.key}
-              className="absolute left-[var(--x)] top-[var(--y)] flex flex-col justify-center gap-1 rounded-lg border border-secondary bg-card px-3 shadow-xs w-[var(--node-w)] h-[var(--node-h)]"
+              className={cn(
+                'absolute left-[var(--x)] top-[var(--y)] flex flex-col justify-center gap-1 rounded-lg border bg-card px-3 shadow-xs w-[var(--node-w)] h-[var(--node-h)]',
+                // A shared component: drawn dashed, as it is owned elsewhere.
+                node.reference
+                  ? node.reference.broken
+                    ? 'border-dashed border-danger'
+                    : 'border-dashed border-brand'
+                  : 'border-secondary',
+              )}
               style={
                 {
                   '--x': `${x}px`,
@@ -236,6 +245,13 @@ export const TopologyGraph: FC<TopologyGraphProps> = ({
                 } as CSSProperties
               }
               data-testid="topology-node"
+              data-state={
+                node.reference
+                  ? node.reference.broken
+                    ? 'broken-reference'
+                    : 'reference'
+                  : undefined
+              }
             >
               <div
                 className="truncate font-medium text-primary"
@@ -245,8 +261,27 @@ export const TopologyGraph: FC<TopologyGraphProps> = ({
               </div>
               <div className="flex items-center gap-2 text-xs text-tertiary">
                 {node.role && (
-                  <span className="truncate">{getRoleLabel(node.role)}</span>
+                  <span className="shrink-0">{getRoleLabel(node.role)}</span>
                 )}
+                {node.reference &&
+                  (node.reference.broken ? (
+                    <Badge
+                      variant="danger"
+                      size="sm"
+                      className="shrink-0"
+                      data-testid="reference-chip"
+                    >
+                      {formatNodeReference(node.reference)}
+                    </Badge>
+                  ) : (
+                    <span
+                      className="truncate text-brand"
+                      title={formatNodeReference(node.reference)}
+                      data-testid="reference-chip"
+                    >
+                      {formatNodeReference(node.reference)}
+                    </span>
+                  ))}
                 {node.volumes !== undefined && (
                   <Badge
                     variant="neutral"

@@ -212,3 +212,53 @@ describe('weak edges', () => {
     expect(source).toContain('class="tg-edge tg-edge-confirmed"');
   });
 });
+
+describe('shared components in the topology', () => {
+  const SHARED: TopologyNode[] = [
+    { key: 'web', name: 'web', role: 'application' },
+    {
+      key: 'lb',
+      name: 'shared lb',
+      role: 'load-balancer',
+      reference: { infosystemName: 'Population registry', broken: false },
+    },
+    {
+      key: 'mq',
+      name: 'old queue',
+      role: 'queue',
+      reference: { infosystemName: null, broken: true },
+    },
+  ];
+  const LINKS = [edge('lb', 'web', { port: 8080 })];
+
+  it('says where a shared card comes from, and which is broken', () => {
+    const { layers } = describeTopology(SHARED, LINKS);
+    expect(layers).toEqual([
+      'Layer 1: shared lb (Load balancer), shared from Population registry.',
+      'Layer 2: web (Application); old queue (Queue), a broken reference.',
+    ]);
+  });
+
+  it('draws shared cards dashed, with their owner or the break', () => {
+    renderWithProviders(<TopologyGraph nodes={SHARED} edges={LINKS} />);
+    const nodes = screen.getAllByTestId('topology-node');
+    const byName = (name: string) =>
+      nodes.find((node) => node.textContent.startsWith(name));
+    expect(byName('shared lb')).toHaveAttribute('data-state', 'reference');
+    expect(byName('shared lb')).toHaveTextContent('from Population registry');
+    expect(byName('old queue')).toHaveAttribute(
+      'data-state',
+      'broken-reference',
+    );
+    expect(byName('old queue')).toHaveTextContent('Broken reference');
+    expect(byName('web')).not.toHaveAttribute('data-state');
+  });
+
+  it('marks them in the export too', () => {
+    const source = buildTopologySvg(SHARED, LINKS, 'Topology').outerHTML;
+    expect(source).toContain('class="tg-card tg-card-reference"');
+    expect(source).toContain('class="tg-card tg-card-broken"');
+    // Cut to the card's width.
+    expect(source).toContain('>Load balancer · from Populati…</text>');
+  });
+});

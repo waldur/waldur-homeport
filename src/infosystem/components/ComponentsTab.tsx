@@ -24,6 +24,12 @@ import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
+import {
+  formatUsedBy,
+  getBrokenReferenceDescription,
+  getBrokenReferencesWarning,
+  SharedFrom,
+} from '../references';
 import { formatExpectedRange, getKindLabel, getRoleLabel } from '../utils';
 
 import { ComponentBindingsList } from './ComponentBindingsList';
@@ -88,6 +94,10 @@ const BindAction: FC<RowActionProps> = ({ row, refetch, infosystem }) => {
 };
 
 const DeleteComponentAction: FC<RowActionProps> = ({ row, refetch }) => {
+  const warning = getBrokenReferencesWarning(
+    row.referenced_by,
+    row.referenced_by_hidden_count,
+  );
   const mutation = useManagedMutation<unknown, unknown, void>({
     mutationFn: () => infosystemComponentsDestroy({ path: { uuid: row.uuid } }),
     successMessage: translate('Component has been deleted.'),
@@ -95,10 +105,22 @@ const DeleteComponentAction: FC<RowActionProps> = ({ row, refetch }) => {
     refetch,
     confirmation: {
       title: translate('Confirmation'),
-      body: translate(
-        'Are you sure you want to delete the component {name}? Its bindings are deleted with it.',
-        { name: <strong>{row.name}</strong> },
-        formatJsxTemplate,
+      body: (
+        <>
+          {translate(
+            'Are you sure you want to delete the component {name}? Its bindings are deleted with it.',
+            { name: <strong>{row.name}</strong> },
+            formatJsxTemplate,
+          )}
+          {warning && (
+            <p
+              className="mt-3 mb-0 text-danger"
+              data-testid="broken-references-warning"
+            >
+              {warning}
+            </p>
+          )}
+        </>
       ),
       options: { forDeletion: true },
     },
@@ -136,7 +158,29 @@ export const ComponentsTab: FC<{
 
   const columns = useMemo<Column<Component>[]>(
     () => [
-      { title: translate('Name'), render: ({ row }) => row.name },
+      {
+        title: translate('Name'),
+        render: ({ row }) => {
+          // Other infosystems with a reference to it.
+          const usedBy = formatUsedBy(
+            row.referenced_by,
+            row.referenced_by_hidden_count,
+          );
+          return (
+            <div>
+              <div>{row.name}</div>
+              {usedBy && (
+                <div
+                  className="text-sm text-tertiary"
+                  data-testid="component-used-by"
+                >
+                  {usedBy}
+                </div>
+              )}
+            </div>
+          );
+        },
+      },
       {
         title: translate('Role'),
         render: ({ row }) => getRoleLabel(row.role),
@@ -144,14 +188,33 @@ export const ComponentsTab: FC<{
       {
         title: translate('Kind'),
         render: ({ row }) => (
-          <Badge variant={row.kind === 'bound' ? 'primary' : 'neutral'}>
+          <Badge
+            variant={
+              row.kind === 'bound'
+                ? 'primary'
+                : row.kind === 'reference'
+                  ? 'info'
+                  : 'neutral'
+            }
+          >
             {getKindLabel(row.kind)}
           </Badge>
         ),
       },
       {
         title: translate('Resources from'),
-        render: ({ row }) => <SelectorSummary component={row} />,
+        render: ({ row }) =>
+          row.kind === 'reference' ? (
+            <SharedFrom
+              infosystemUuid={row.referenced_infosystem_uuid}
+              infosystemName={row.referenced_infosystem_name}
+              componentName={row.referenced_component_name}
+              broken={row.broken}
+              showComponent
+            />
+          ) : (
+            <SelectorSummary component={row} />
+          ),
       },
       {
         title: translate('Expected'),
@@ -162,8 +225,12 @@ export const ComponentsTab: FC<{
       },
       {
         title: translate('Live bindings'),
-        // Null when the component reaches outside the user's projects.
-        render: ({ row }) => renderFieldOrDash(row.live_bindings_count),
+        // Null when the component reaches outside the user's projects. A
+        // reference binds nothing itself: its row lists its owner's.
+        render: ({ row }) =>
+          renderFieldOrDash(
+            row.kind === 'reference' ? null : row.live_bindings_count,
+          ),
       },
     ],
     [],
@@ -175,14 +242,32 @@ export const ComponentsTab: FC<{
       columns={columns}
       title={translate('Components')}
       verboseName={translate('components')}
-      expandableRow={({ row }) => (
-        <ComponentBindingsList
-          component={row}
-          canManage={canManage}
-          showHistory={showHistory}
-          onChange={refetch}
-        />
-      )}
+      expandableRow={({ row }) =>
+        row.kind === 'reference' ? (
+          // A reference binds nothing: its resources are those its
+          // component holds, shown but managed in the owner infosystem.
+          row.referenced && !row.broken ? (
+            <ComponentBindingsList
+              component={{ ...row, uuid: row.referenced }}
+              canManage={false}
+              showHistory={showHistory}
+            />
+          ) : (
+            <p className="mb-0 text-sm text-tertiary">
+              {row.broken
+                ? getBrokenReferenceDescription()
+                : translate('The infosystem that owns it is not shown to you.')}
+            </p>
+          )
+        ) : (
+          <ComponentBindingsList
+            component={row}
+            canManage={canManage}
+            showHistory={showHistory}
+            onChange={refetch}
+          />
+        )
+      }
       rowActions={
         canManage
           ? ({ row }) => (

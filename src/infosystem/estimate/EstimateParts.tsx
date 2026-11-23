@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
 import {
   Estimate,
+  EstimateIncluded,
+  EstimateShared,
   EstimateNotEstimated,
   EstimateOneOffLine,
   EstimateResource,
@@ -32,6 +34,8 @@ import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 import { SimpleTable } from '@/table/SimpleTable';
 import { Column } from '@/table/types';
+
+import { formatAlsoUsedBy, SharedFrom } from '../references';
 
 import { formatMonthlyEffect, signed } from './ResourcePanels';
 import { describeUsagePrices, getUsageAdded } from './scenario';
@@ -325,6 +329,86 @@ export const NotIncluded: FC<{ estimate: Estimate; concealed: boolean }> = ({
           <SimpleTable<EstimateOneOffLine>
             columns={oneOffColumns}
             rows={estimate.one_off_lines}
+          />
+        )}
+      </div>
+    </AccordionCard>
+  );
+};
+
+/**
+ * The components shared between infosystems: those this one uses from
+ * another, which cost nothing here as their owner pays for them, and its own
+ * that others use, whose cost is counted here only.
+ */
+export const SharedComponents: FC<{ estimate: Estimate }> = ({ estimate }) => {
+  const included = estimate.included ?? [];
+  const shared = estimate.shared ?? [];
+  const includedColumns = useMemo<Column<EstimateIncluded>[]>(
+    () => [
+      {
+        title: translate('Component'),
+        render: ({ row }) => row.component_name,
+      },
+      {
+        title: translate('Included in'),
+        render: ({ row }) => (
+          <SharedFrom
+            infosystemUuid={row.owner_infosystem_uuid}
+            infosystemName={row.owner_infosystem_name}
+            componentName={row.owner_component_name}
+            broken={row.broken}
+            showComponent
+          />
+        ),
+      },
+      {
+        title: translate('Monthly cost here'),
+        render: () => translate('None: paid by its owner'),
+      },
+    ],
+    [],
+  );
+  const sharedColumns = useMemo<Column<EstimateShared>[]>(
+    () => [
+      {
+        title: translate('Component'),
+        render: ({ row }) => row.component_name,
+      },
+      {
+        title: translate('Shared with'),
+        render: ({ row }) =>
+          formatAlsoUsedBy(
+            row.used_by,
+            Math.max(0, row.used_by_count - row.used_by.length),
+          ),
+      },
+    ],
+    [],
+  );
+  const count = included.length + shared.length;
+  if (!count) return null;
+  return (
+    <AccordionCard
+      title={translate('Shared components ({count})', { count })}
+      subtitle={translate(
+        'A component shared between infosystems is priced in the infosystem that owns it only.',
+      )}
+      data-testid="shared-components"
+    >
+      <div className="flex flex-col gap-4">
+        {included.length > 0 && (
+          <SimpleTable<EstimateIncluded>
+            columns={includedColumns}
+            rows={included}
+            rowKey="component_uuid"
+          />
+        )}
+        {shared.length > 0 && (
+          <SimpleTable<EstimateShared>
+            columns={sharedColumns}
+            rows={shared}
+            rowKey="component_uuid"
           />
         )}
       </div>

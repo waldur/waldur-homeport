@@ -684,4 +684,93 @@ describe('InfosystemDiscoverDialog', () => {
     expect(screen.getByDisplayValue('registry-prod')).toBeInTheDocument();
     expect(screen.queryByTestId('container-message')).not.toBeInTheDocument();
   });
+
+  it('uses a component of another infosystem through a resource it holds', async () => {
+    const lb = vm('r-lb', 'registry-lb-1', 'aaaa-0009', '10.0.0.2');
+    vi.mocked(marketplaceResourcesList).mockResolvedValue({
+      data: [...resources, lb],
+    } as any);
+    const shareable = {
+      uuid: 'r-lb',
+      name: 'registry-lb-1',
+      state: 'OK',
+      project_name: 'e-services',
+      plan_name: '',
+      component_name: 'registry-lb',
+      infosystem_name: 'Population registry',
+      infosystem_uuid: 'is-7',
+      component_uuid: 'owner-lb',
+      can_reference: true,
+    };
+    vi.mocked(infosystemsDiscover).mockImplementation(({ body }) =>
+      Promise.resolve({
+        data: body.resources
+          ? discovery
+          : { suggestions: [], held: [...held, shareable] },
+      } as any),
+    );
+    renderPage();
+    await fillScope();
+
+    // Listed without asking for held resources, and marked as shareable.
+    await tick('registry-lb-1');
+    expect(
+      within(rowOf('registry-lb-1')).getByTestId('shareable-badge'),
+    ).toHaveTextContent('Shared: registry-lb from Population registry');
+    expect(screen.getByTestId('scope-shared')).toHaveTextContent(
+      '1 component shared from another infosystem',
+    );
+    // A held resource whose component cannot be shared stays hidden.
+    expect(rowOf('legacy-1')).toBeUndefined();
+    await userEvent.click(continueButton());
+
+    const reference = await screen.findByTestId('draft-reference');
+    expect(reference).toHaveTextContent(
+      'Shared from Population registry: registry-lb',
+    );
+    expect(screen.getByDisplayValue('registry-lb')).toBeInTheDocument();
+    // Not suggested as a component of its own: the resource is not chosen.
+    expect(infosystemsDiscover).toHaveBeenCalledWith({
+      body: {
+        customer: 'org-1',
+        project: 'p-1',
+        resources: ['r-api', 'r-db', 'r-vol'],
+      },
+    });
+    await userEvent.click(continueButton());
+
+    // Detection sees the owner's resource as the reference's.
+    await screen.findByTestId('topology-summary');
+    expect(infosystemsDetectProposedDependencies).toHaveBeenCalledWith({
+      body: expect.objectContaining({
+        components: expect.arrayContaining([
+          { name: 'registry-lb', resources: ['r-lb'] },
+        ]),
+      }),
+    });
+    const node = screen
+      .getAllByTestId('topology-node')
+      .find((item) => item.textContent.includes('registry-lb'));
+    expect(node).toHaveAttribute('data-state', 'reference');
+    expect(node).toHaveTextContent('from Population registry');
+    await userEvent.click(continueButton());
+
+    expect(screen.getByTestId('manifest')).toHaveTextContent('kind: reference');
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Add components' }),
+    );
+    await waitFor(() => expect(refetch).toHaveBeenCalled());
+    expect(infosystemComponentsCreate).toHaveBeenCalledWith({
+      body: {
+        infosystem: 'is-1',
+        name: 'registry-lb',
+        role: 'other',
+        kind: 'reference',
+        referenced: 'owner-lb',
+      },
+    });
+    expect(infosystemComponentsBind).not.toHaveBeenCalledWith(
+      expect.objectContaining({ body: { resource: 'r-lb' } }),
+    );
+  });
 });

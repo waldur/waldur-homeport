@@ -36,6 +36,7 @@ import {
   isPriceConcealed,
   Recalculating,
   ScenarioEffect,
+  SharedComponents,
   sumOf,
 } from './EstimateParts';
 import { countChanges } from './scenario';
@@ -237,6 +238,7 @@ export const SuggestionsView: FC<{ infosystem: Infosystem }> = ({
         concealed={concealed}
         onPlan={() => goWizard()}
       />
+      <SharedComponents estimate={estimate} />
       {suggestions.isLoading ? (
         <LoadingSpinner />
       ) : suggestionsRefusal ? (

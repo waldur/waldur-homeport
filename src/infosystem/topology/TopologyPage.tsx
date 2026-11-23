@@ -400,6 +400,14 @@ export const TopologyView: FC<{
         name: component.name,
         role: component.role,
         count: component.live_bindings_count,
+        ...(component.kind === 'reference'
+          ? {
+              reference: {
+                infosystemName: component.referenced_infosystem_name,
+                broken: component.broken,
+              },
+            }
+          : {}),
       })),
       edges,
     );

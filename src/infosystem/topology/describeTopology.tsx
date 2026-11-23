@@ -31,14 +31,28 @@ export const getEdgeLabel = (edge: TopologyEdge) =>
 const getCriticalityWord = (criticality: string | undefined) =>
   criticality === 'soft' ? translate('soft') : translate('hard');
 
+/** "lb (Load balancer), shared from registry", for a reference. */
+const describeReference = (name: string, node: TopologyNode) =>
+  node.reference.broken
+    ? translate('{component}, a broken reference', { component: name })
+    : node.reference.infosystemName
+      ? translate('{component}, shared from {infosystem}', {
+          component: name,
+          infosystem: node.reference.infosystemName,
+        })
+      : translate('{component}, shared from another infosystem', {
+          component: name,
+        });
+
 /** "api (Application), with 4 volumes". */
 const describeComponent = (node: TopologyNode) => {
-  const name = node.role
+  const role = node.role
     ? translate('{name} ({role})', {
         name: node.name,
         role: getRoleLabel(node.role),
       })
     : node.name;
+  const name = node.reference ? describeReference(role, node) : role;
   if (node.volumes === undefined) return name;
   if (node.volumes === null)
     return translate('{component}, with its volumes', { component: name });
@@ -137,5 +151,5 @@ export const TopologyTextList: FC<{
 /** What the line styles of the graph mean, shown under it. */
 export const getGraphLegend = () =>
   translate(
-    'Solid arrows are confirmed dependencies; dashed ones are suggestions detected from security group rules; dotted ones are weak suggestions, from a rule that admits a whole range. Volumes are shown on the card of the machines they belong to.',
+    'Solid arrows are confirmed dependencies; dashed ones are suggestions detected from security group rules; dotted ones are weak suggestions, from a rule that admits a whole range. Volumes are shown on the card of the machines they belong to; a card with a dashed border is a component shared from another infosystem.',
   );

@@ -52,12 +52,24 @@ export const getKindLabel = (kind: ComponentKindEnum | string) =>
     bound: translate('Bound'),
     planned: translate('Planned'),
     external: translate('External'),
+    reference: translate('Shared'),
   })[kind] ?? kind;
 
-export const getKindOptions = () =>
-  (['bound', 'planned', 'external'] as ComponentKindEnum[]).map((value) => ({
+/**
+ * The kinds a component may take. A reference is chosen only when the
+ * component is added: an existing one never turns into one or out of one.
+ */
+export const getKindOptions = (withReference = false) =>
+  (
+    (withReference
+      ? ['bound', 'planned', 'external', 'reference']
+      : ['bound', 'planned', 'external']) as ComponentKindEnum[]
+  ).map((value) => ({
     value,
-    label: getKindLabel(value),
+    label:
+      value === 'reference'
+        ? translate('Shared from another infosystem')
+        : getKindLabel(value),
   }));
 
 export const getDriftLabel = (code: string) =>
@@ -172,6 +184,10 @@ export interface ComponentFormValues {
   availability?: number | string | null;
   window?: string | null;
   jurisdiction?: string;
+  /** For a reference: the infosystem that owns the component it uses. */
+  owner_infosystem?: NamedRef | null;
+  /** For a reference: the component it uses, by uuid. */
+  referenced?: string | null;
 }
 
 const toNumberOrNull = (value: unknown): number | null => {
@@ -199,13 +215,20 @@ const compact = (object: Record<string, unknown>) =>
  */
 export const toComponentPayload = (
   values: ComponentFormValues,
-): PatchedComponentRequest => {
+): PatchedComponentRequest & { referenced?: string } => {
   const base: PatchedComponentRequest = {
     name: values.name,
     description: values.description || '',
     role: values.role,
     kind: values.kind,
   };
+  if (values.kind === 'reference') {
+    // A reference has no selector, counts, plan or declared values; the
+    // component it uses is given once, when it is added.
+    return values.referenced
+      ? { ...base, referenced: values.referenced }
+      : { name: base.name, description: base.description, role: base.role };
+  }
   if (values.kind === 'external') {
     const availability = toNumberOrNull(values.availability);
     return {

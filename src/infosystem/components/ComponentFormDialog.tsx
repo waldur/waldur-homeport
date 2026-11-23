@@ -1,12 +1,17 @@
 import { PencilSimpleIcon, PlusCircleIcon } from '@phosphor-icons/react';
+import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
 import { Form, useForm, useFormState } from 'react-final-form';
 import {
   Component,
   infosystemComponentsCreate,
+  infosystemComponentsList,
   infosystemComponentsPartialUpdate,
   Infosystem,
+  infosystemsList,
 } from 'waldur-js-client';
+
+import { FormText } from 'waldur-ui';
 
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { required } from '@/core/validators';
@@ -18,6 +23,7 @@ import {
   SubmitButton,
   TextGroup,
 } from '@/form';
+import { createLoadOptions } from '@/form/select/createLoadOptions';
 import { translate } from '@/i18n';
 import {
   projectAutocomplete,
@@ -28,6 +34,7 @@ import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 
 import { useOfferingPlans, usePlanInfo, useProjectName } from '../hooks';
+import { SharedFrom } from '../references';
 import {
   ComponentFormValues,
   getKindOptions,
@@ -207,6 +214,111 @@ const ExternalFields: FC = () => (
   </>
 );
 
+/**
+ * The other infosystems of the organization, for a component shared from
+ * one of them.
+ */
+const otherInfosystemsAutocomplete = (customerUuid: string, own: string) => {
+  const load = createLoadOptions(infosystemsList, 'name', {
+    customer_uuid: customerUuid,
+    o: ['name'],
+  });
+  return async (...args: Parameters<typeof load>) => {
+    const result = await load(...args);
+    return {
+      ...result,
+      options: result.options.filter((option) => option.uuid !== own),
+    };
+  };
+};
+
+/** Components a reference may use: any of the infosystem but its references. */
+const useReferenceableComponents = (infosystemUuid: string | undefined) =>
+  useQuery({
+    queryKey: ['InfosystemReferenceableComponents', infosystemUuid],
+    queryFn: () =>
+      infosystemComponentsList({
+        query: {
+          infosystem_uuid: infosystemUuid,
+          kind: ['bound', 'planned', 'external'],
+          page_size: 200,
+        },
+      }).then((response) => response.data),
+    enabled: Boolean(infosystemUuid),
+  });
+
+/**
+ * A component shared from another infosystem of the organization: pick that
+ * infosystem, then its component. The name and role follow the component
+ * until they are changed.
+ */
+const ReferenceFields: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
+  const form = useForm<ComponentFormValues>();
+  const { values } = useFormState<ComponentFormValues>();
+  const loadInfosystems = useMemo(
+    () => otherInfosystemsAutocomplete(infosystem.customer, infosystem.uuid),
+    [infosystem.customer, infosystem.uuid],
+  );
+  const owner = values.owner_infosystem?.uuid;
+  const { data, isLoading } = useReferenceableComponents(owner);
+  const options = useMemo(
+    () =>
+      (data || []).map((component) => ({
+        value: component.uuid,
+        label: component.name,
+        role: component.role,
+      })),
+    [data],
+  );
+  return (
+    <>
+      <FormText className="mb-4">
+        {translate(
+          'It uses a component of another infosystem of the organization, which stays its owner and pays for it: it counts the resources and sites of that component, costs nothing here, and binds no resources of its own.',
+        )}
+      </FormText>
+      <AsyncSelectGroup
+        name="owner_infosystem"
+        label={translate('Infosystem')}
+        loadOptions={loadInfosystems}
+        defaultOptions
+        getOptionValue={(option) => option.uuid}
+        getOptionLabel={(option) => option.name || option.uuid}
+        noOptionsMessage={() =>
+          translate('No other infosystem in this organization')
+        }
+        required
+        validate={required}
+        onChange={() => form.change('referenced', null)}
+      />
+      <SelectGroup
+        name="referenced"
+        label={translate('Component')}
+        options={options}
+        simpleValue
+        isLoading={isLoading}
+        isClearable={false}
+        isDisabled={!owner}
+        placeholder={
+          owner
+            ? translate('Select component...')
+            : translate('Select an infosystem first')
+        }
+        noOptionsMessage={() =>
+          translate('The infosystem has no component to share')
+        }
+        required
+        validate={required}
+        onChange={(chosen: (typeof options)[number] | null) => {
+          if (!chosen) return;
+          if (!values.name?.trim()) form.change('name', chosen.label);
+          form.change('role', chosen.role);
+        }}
+      />
+    </>
+  );
+};
+
 const validateRange = (values: ComponentFormValues) => {
   const min = values.expected_min;
   const max = values.expected_max;
@@ -230,6 +342,7 @@ export const ComponentFormDialog: FC<OwnProps> = ({
   resolve: { infosystem, component, refetch },
 }) => {
   const isEdit = Boolean(component?.uuid);
+  const isReference = component?.kind === 'reference';
   const selector = (component?.selector || {}) as Record<string, string>;
   const planInfo = usePlanInfo(
     component?.kind === 'planned' ? component.intended_plan : null,
@@ -349,22 +462,42 @@ export const ComponentFormDialog: FC<OwnProps> = ({
                     simpleValue
                     isClearable={false}
                   />
-                  <SelectGroup
-                    name="kind"
-                    label={translate('Kind')}
-                    options={getKindOptions()}
-                    simpleValue
-                    isClearable={false}
-                    description={
-                      values.kind === 'planned'
-                        ? translate('Not deployed yet: priced on its plan.')
-                        : values.kind === 'external'
-                          ? translate(
-                              'Run outside this portal: described by what it promises.',
-                            )
-                          : translate('Backed by resources of this portal.')
-                    }
-                  />
+                  {isReference ? (
+                    // A reference stays one: what it uses is shown, not edited.
+                    <div className="mb-4 flex flex-col gap-2">
+                      <span className="text-sm font-medium text-secondary">
+                        {translate('Kind')}
+                      </span>
+                      <SharedFrom
+                        infosystemUuid={component.referenced_infosystem_uuid}
+                        infosystemName={component.referenced_infosystem_name}
+                        componentName={component.referenced_component_name}
+                        broken={component.broken}
+                        showComponent
+                      />
+                    </div>
+                  ) : (
+                    <SelectGroup
+                      name="kind"
+                      label={translate('Kind')}
+                      options={getKindOptions(!isEdit)}
+                      simpleValue
+                      isClearable={false}
+                      description={
+                        values.kind === 'planned'
+                          ? translate('Not deployed yet: priced on its plan.')
+                          : values.kind === 'external'
+                            ? translate(
+                                'Run outside this portal: described by what it promises.',
+                              )
+                            : values.kind === 'reference'
+                              ? translate(
+                                  'Owned by another infosystem of the organization.',
+                                )
+                              : translate('Backed by resources of this portal.')
+                      }
+                    />
+                  )}
                 </div>
                 {values.kind === 'bound' && (
                   <BoundFields infosystem={infosystem} />
@@ -373,6 +506,9 @@ export const ComponentFormDialog: FC<OwnProps> = ({
                   <PlannedFields infosystem={infosystem} />
                 )}
                 {values.kind === 'external' && <ExternalFields />}
+                {values.kind === 'reference' && !isEdit && (
+                  <ReferenceFields infosystem={infosystem} />
+                )}
               </>
             )}
           </ModalDialog>

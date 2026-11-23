@@ -21,6 +21,7 @@ import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
 import {
+  canShareHere,
   describeContainer,
   getContainerKind,
   getKindTitle,
@@ -34,6 +35,17 @@ const heldLabel = (row: HeldResource) =>
   row.infosystem_name
     ? translate('In {name}', { name: row.infosystem_name })
     : translate('In another infosystem');
+
+/** The badge of a resource whose component can be shared here. */
+const sharedLabel = (row: HeldResource, used: boolean) =>
+  used
+    ? translate('Shared: {component} from {infosystem}', {
+        component: row.component_name,
+        infosystem: row.infosystem_name,
+      })
+    : translate('Can be used from {infosystem}', {
+        infosystem: row.infosystem_name,
+      });
 
 /** A resource as a row: what the search looks through, and its details. */
 interface PickerRow extends Resource {
@@ -50,8 +62,17 @@ export interface ResourcePickerProps {
   showProject: boolean;
   held: Map<string, HeldResource>;
   containers?: ContainerResource[];
+  /** The infosystem discovered for: its own components are not shared. */
+  infosystemUuid?: string;
   isChecked(uuid: string): boolean;
   isAuto(uuid: string): boolean;
+  /** Whether the component holding the resource is used here already. */
+  isReferenced(row: HeldResource): boolean;
+  /**
+   * Uses, or stops using, the component of another infosystem that holds
+   * the resource, as a shared component of this one.
+   */
+  onToggleReference(row: HeldResource, on: boolean): void;
   onToggle(resource: Resource, checked: boolean): void;
   /** Chooses, or leaves out, every one of the resources at once. */
   onToggleMany(resources: Resource[], checked: boolean): void;
@@ -61,7 +82,9 @@ export interface ResourcePickerProps {
  * The resources to discover components from, as a table: searched by name
  * or address, filtered by project and category, a page at a time. The rows
  * are held in memory, so that those another component holds can be left
- * out until asked for; they cannot be chosen.
+ * out until asked for; they cannot be chosen. Those another infosystem of
+ * the organization holds, where the user may change it, are always listed:
+ * choosing one uses its component here, shared, rather than the resource.
  */
 export const ResourcePicker: FC<ResourcePickerProps> = ({
   tableId,
@@ -70,14 +93,24 @@ export const ResourcePicker: FC<ResourcePickerProps> = ({
   showProject,
   held,
   containers,
+  infosystemUuid,
   isChecked,
   isAuto,
+  isReferenced,
+  onToggleReference,
   onToggle,
   onToggleMany,
 }) => {
   const [showHeld, setShowHeld] = useState(false);
   const isHeld = (resource: Resource) => held.has(normalizeUuid(resource.uuid));
-  const heldCount = resources.filter(isHeld).length;
+  const shareable = (resource: Resource) => {
+    const holder = held.get(normalizeUuid(resource.uuid));
+    return canShareHere(holder, infosystemUuid) ? holder : undefined;
+  };
+  // Hidden until asked for: held resources whose component cannot be shared.
+  const heldCount = resources.filter(
+    (resource) => isHeld(resource) && !shareable(resource),
+  ).length;
 
   const values = useFilterValues(InfosystemDiscoverResourcesFilterFormId);
   const filter = useMemo(
@@ -90,7 +123,12 @@ export const ResourcePicker: FC<ResourcePickerProps> = ({
       resources
         .filter(
           (resource) =>
-            (showHeld || !held.has(normalizeUuid(resource.uuid))) &&
+            (showHeld ||
+              !held.has(normalizeUuid(resource.uuid)) ||
+              canShareHere(
+                held.get(normalizeUuid(resource.uuid)),
+                infosystemUuid,
+              )) &&
             (!filter.project_uuid ||
               normalizeUuid(resource.project_uuid) ===
                 normalizeUuid(filter.project_uuid)) &&
@@ -131,11 +169,20 @@ export const ResourcePicker: FC<ResourcePickerProps> = ({
           render: ({ row }) => {
             const holder = held.get(normalizeUuid(row.uuid));
             const containerKind = getContainerKind(row.offering_type);
+            const shared = canShareHere(holder, infosystemUuid);
+            const used = shared && isReferenced(holder);
             return (
               <div data-testid="scope-resource">
                 <div className="flex flex-wrap items-center gap-2">
                   <span>{row.name}</span>
-                  {holder ? (
+                  {shared ? (
+                    <Badge
+                      variant={used ? 'info' : 'neutral'}
+                      data-testid="shareable-badge"
+                    >
+                      {sharedLabel(holder, used)}
+                    </Badge>
+                  ) : holder ? (
                     <Badge variant="neutral">{heldLabel(holder)}</Badge>
                   ) : isAuto(row.uuid) ? (
                     <Badge variant="info">{translate('Auto')}</Badge>
@@ -170,7 +217,7 @@ export const ResourcePicker: FC<ResourcePickerProps> = ({
           render: ({ row }) => renderFieldOrDash(row.state),
         },
       ].filter(Boolean) as Column<PickerRow>[],
-    [held, showProject, isAuto, isChecked],
+    [held, showProject, isAuto, isChecked, isReferenced, infosystemUuid],
   );
 
   const free = (list: Resource[]) => list.filter((row) => !isHeld(row));
@@ -208,9 +255,14 @@ export const ResourcePicker: FC<ResourcePickerProps> = ({
       enableMultiSelect
       // The wizard keeps the choice, with the resources that come with a
       // chosen one, so the table shows it rather than storing its own.
-      selectedRows={rows.filter((row) => isChecked(row.uuid))}
+      selectedRows={rows.filter((row) => {
+        const holder = shareable(row);
+        return holder ? isReferenced(holder) : isChecked(row.uuid);
+      })}
       selectRow={(row: PickerRow) => {
-        if (!isHeld(row)) onToggle(row, !isChecked(row.uuid));
+        const holder = shareable(row);
+        if (holder) onToggleReference(holder, !isReferenced(holder));
+        else if (!isHeld(row)) onToggle(row, !isChecked(row.uuid));
       }}
       selectAllRows={(pageRows: PickerRow[]) => {
         const choosable = free(pageRows);

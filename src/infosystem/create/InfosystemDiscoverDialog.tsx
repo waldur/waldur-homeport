@@ -153,7 +153,8 @@ export const InfosystemDiscoverDialog: FC<{
     if (!chosenUuids.length) {
       setDraft({
         ...draft,
-        components: [],
+        // Shared ones are chosen apart from the resources.
+        components: draft.components.filter((component) => component.reference),
         containers: [],
         componentsFor: chosenKey,
       });
@@ -163,14 +164,17 @@ export const InfosystemDiscoverDialog: FC<{
       setDraft({
         ...draft,
         components: [
-          // Saved in the draft already: kept as they are.
-          ...draft.components.filter((component) => component.uuid),
-          ...buildComponents(
-            suggestions.data,
-            auto,
-            resources.data || [],
-            draft.takenNames,
+          // Saved in the draft already, or shared from another
+          // infosystem: kept as they are.
+          ...draft.components.filter(
+            (component) => component.uuid || component.reference,
           ),
+          ...buildComponents(suggestions.data, auto, resources.data || [], [
+            ...(draft.takenNames || []),
+            ...draft.components
+              .filter((component) => component.reference)
+              .map((component) => component.name),
+          ]),
         ],
         containers: suggestions.data.containers || [],
         componentsFor: chosenKey,

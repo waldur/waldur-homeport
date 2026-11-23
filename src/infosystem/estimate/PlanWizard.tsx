@@ -41,6 +41,7 @@ import {
   isPriceConcealed,
   MonthSelect,
   NotIncluded,
+  SharedComponents,
   Recalculating,
   ScenarioEffect,
   sumOf,
@@ -381,6 +382,7 @@ const ReviewStep: FC<StepProps> = ({
         />
       )}
       <NotIncluded estimate={estimate} concealed={concealed} />
+      <SharedComponents estimate={estimate} />
       <AlertItem
         variant="info"
         type="floating"

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  infosystemComponentsBind,
   infosystemComponentsCreate,
   infosystemDependenciesCreate,
   infosystemDependenciesList,
@@ -162,5 +163,55 @@ describe('saveDiscoveredComponents connections', () => {
 
     expect(infosystemDependenciesCreate).toHaveBeenCalledTimes(1);
     expect(outcome.ok).toBe(true);
+  });
+});
+
+describe('saveDiscoveredComponents shared components', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(infosystemComponentsCreate).mockImplementation(({ body }) =>
+      Promise.resolve({ data: { uuid: `c-${body.name}` } } as any),
+    );
+    vi.mocked(infosystemDependenciesList).mockResolvedValue({
+      data: [],
+    } as any);
+  });
+
+  it('creates a reference to the owner component and binds nothing', async () => {
+    const outcome = await saveDiscoveredComponents({
+      ...emptyDraft('customer-1', 'Agency'),
+      name: 'Analytics',
+      infosystemUuid: 'is-2',
+      references: ['owner-lb'],
+      components: [
+        {
+          key: 'r-ownerlb',
+          name: 'shared lb',
+          role: 'load-balancer',
+          selector: { type: 'manual' },
+          resources: [{ uuid: 'r-lb', name: 'registry-lb-1' }],
+          reference: {
+            componentUuid: 'owner-lb',
+            componentName: 'registry-lb',
+            infosystemUuid: 'is-1',
+            infosystemName: 'Population registry',
+          },
+        },
+      ],
+      connections: [],
+    });
+
+    expect(infosystemComponentsCreate).toHaveBeenCalledWith({
+      body: {
+        infosystem: 'is-2',
+        name: 'shared lb',
+        role: 'load-balancer',
+        kind: 'reference',
+        referenced: 'owner-lb',
+      },
+    });
+    expect(infosystemComponentsBind).not.toHaveBeenCalled();
+    expect(outcome.ok).toBe(true);
+    expect(outcome.draft.components[0].uuid).toBe('c-shared lb');
   });
 });

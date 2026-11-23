@@ -223,6 +223,14 @@ export const TopologyStep: FC<{
         role: component.role,
         count: component.resources.length,
         volumesOf: component.volumesOf,
+        ...(component.reference
+          ? {
+              reference: {
+                infosystemName: component.reference.infosystemName,
+                broken: false,
+              },
+            }
+          : {}),
       })),
       edges,
     );

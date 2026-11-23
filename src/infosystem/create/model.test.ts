@@ -1,13 +1,19 @@
 import { describe, expect, it } from 'vitest';
+import type { HeldResource } from 'waldur-js-client';
 
 import {
   buildComponents,
+  canShareHere,
   DraftComponent,
   DraftConnection,
+  emptyDraft,
   findCycle,
+  getHeldMap,
   mergeComponents,
   mergeDetected,
   splitComponent,
+  syncReferences,
+  toManifestYaml,
 } from './model';
 
 const component = (key: string, resources = [key]): DraftComponent => ({
@@ -140,5 +146,103 @@ describe('infosystem create model', () => {
       ['api>db:5432', 'dismissed'],
       ['lb>api:', 'confirmed'],
     ]);
+  });
+});
+
+const heldRow = (
+  uuid: string,
+  name: string,
+  change: Partial<HeldResource> = {},
+): HeldResource => ({
+  uuid,
+  name,
+  state: 'OK',
+  project_name: 'Registry',
+  plan_name: '',
+  component_name: 'registry-lb',
+  infosystem_name: 'Population registry',
+  infosystem_uuid: 'is-1',
+  component_uuid: 'owner-lb',
+  can_reference: true,
+  ...change,
+});
+
+describe('shared components in the wizard', () => {
+  const held = getHeldMap([
+    heldRow('lb-1', 'registry-lb-1'),
+    heldRow('lb-2', 'registry-lb-2'),
+    heldRow('db-1', 'registry-db-1', {
+      component_name: 'registry-db',
+      component_uuid: 'owner-db',
+      can_reference: false,
+    }),
+    heldRow('own-1', 'analytics-1', {
+      component_name: 'analytics',
+      component_uuid: 'own',
+      infosystem_uuid: 'is-2',
+    }),
+  ]);
+
+  it('shares only the components of another infosystem the user may change', () => {
+    expect(canShareHere(held.get('lb1'), 'is-2')).toBe(true);
+    expect(canShareHere(held.get('db1'), 'is-2')).toBe(false);
+    // Discovery does not know which infosystem it runs for.
+    expect(canShareHere(held.get('own1'), 'is-2')).toBe(false);
+  });
+
+  it('adds one reference per chosen component, with all its resources and a free name', () => {
+    const components = syncReferences(
+      [component('registry-lb')],
+      ['owner-lb'],
+      held,
+      [],
+      'is-2',
+    );
+    const reference = components[1];
+    expect(reference.name).toBe('registry-lb 2');
+    expect(reference.resources.map((resource) => resource.uuid)).toEqual([
+      'lb-1',
+      'lb-2',
+    ]);
+    expect(reference.reference).toEqual({
+      componentUuid: 'owner-lb',
+      componentName: 'registry-lb',
+      infosystemUuid: 'is-1',
+      infosystemName: 'Population registry',
+    });
+  });
+
+  it('keeps an edited reference and drops one no longer chosen', () => {
+    const [added] = syncReferences([], ['owner-lb'], held, [], 'is-2');
+    const renamed: DraftComponent = {
+      ...added,
+      name: 'shared lb',
+      role: 'load-balancer',
+    };
+    expect(syncReferences([renamed], ['owner-lb'], held, [], 'is-2')).toEqual([
+      renamed,
+    ]);
+    expect(syncReferences([renamed], [], held, [], 'is-2')).toEqual([]);
+  });
+
+  it('neither merges nor splits a reference', () => {
+    const [reference] = syncReferences([], ['owner-lb'], held, [], 'is-2');
+    const components = [component('api'), reference];
+    expect(mergeComponents(components, ['api', reference.key])).toBe(
+      components,
+    );
+    expect(splitComponent(components, reference.key)).toEqual(components);
+  });
+
+  it('lists a reference in the manifest with its owner and no resources', () => {
+    const [reference] = syncReferences([], ['owner-lb'], held, [], 'is-2');
+    const yaml = toManifestYaml({
+      ...emptyDraft('c-1', 'Agency'),
+      name: 'Analytics',
+      components: [reference],
+    });
+    expect(yaml).toContain('kind: reference');
+    expect(yaml).toContain('infosystem: Population registry');
+    expect(yaml).not.toContain('registry-lb-1');
   });
 });

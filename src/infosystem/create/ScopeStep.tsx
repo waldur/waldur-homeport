@@ -18,6 +18,7 @@ import {
   getResourceKind,
   normalizeUuid,
   RESOURCE_KINDS,
+  syncReferences,
   WizardDraft,
 } from './model';
 import { ResourcePicker } from './ResourcePicker';
@@ -79,6 +80,31 @@ export const ScopeStep: FC<ScopeStepProps> = ({
     onChange({ ...draft, selected: toggle(draft.selected, uuid, checked) });
   };
 
+  // A resource another infosystem of the organization holds: choosing it
+  // uses that infosystem's component here, rather than the resource.
+  const references = draft.references || [];
+  const chosenReferences = new Set(references.map(normalizeUuid));
+  const isReferenced = (row: HeldResource) =>
+    Boolean(row.component_uuid) &&
+    chosenReferences.has(normalizeUuid(row.component_uuid));
+  const setReferenced = (row: HeldResource, on: boolean) => {
+    const uuid = normalizeUuid(row.component_uuid);
+    const next = on
+      ? [...references.filter((item) => normalizeUuid(item) !== uuid), uuid]
+      : references.filter((item) => normalizeUuid(item) !== uuid);
+    onChange({
+      ...draft,
+      references: next,
+      components: syncReferences(
+        draft.components,
+        next,
+        held,
+        draft.takenNames,
+        draft.infosystemUuid,
+      ),
+    });
+  };
+
   const setGroup = (members: Resource[], checked: boolean) => {
     const free = members
       .filter((resource) => !held.has(normalizeUuid(resource.uuid)))
@@ -127,13 +153,15 @@ export const ScopeStep: FC<ScopeStepProps> = ({
         className="flex flex-wrap items-center gap-x-3 gap-y-1"
         data-testid="scope-selected"
       >
-        <span className="font-semibold">
-          {chosen.length
-            ? translate('{count} selected', {
-                count: formatResourceCount(chosen.length),
-              })
-            : translate('Nothing selected yet.')}
-        </span>
+        {(chosen.length > 0 || !references.length) && (
+          <span className="font-semibold">
+            {chosen.length
+              ? translate('{count} selected', {
+                  count: formatResourceCount(chosen.length),
+                })
+              : translate('Nothing selected yet.')}
+          </span>
+        )}
         {counts.length > 0 && (
           <span className="text-sm text-tertiary">
             {counts
@@ -141,7 +169,21 @@ export const ScopeStep: FC<ScopeStepProps> = ({
               .join(' · ')}
           </span>
         )}
-        {chosen.length > 0 && (
+        {references.length > 0 && (
+          <span
+            className={
+              chosen.length ? 'text-sm text-tertiary' : 'font-semibold'
+            }
+            data-testid="scope-shared"
+          >
+            {references.length === 1
+              ? translate('1 component shared from another infosystem')
+              : translate('{count} components shared from other infosystems', {
+                  count: references.length,
+                })}
+          </span>
+        )}
+        {(chosen.length > 0 || references.length > 0) && (
           <BaseButton
             variant="text-primary"
             size="sm"
@@ -151,6 +193,14 @@ export const ScopeStep: FC<ScopeStepProps> = ({
                 ...draft,
                 selected: [],
                 excluded: [],
+                references: [],
+                components: syncReferences(
+                  draft.components,
+                  [],
+                  held,
+                  draft.takenNames,
+                  draft.infosystemUuid,
+                ),
               })
             }
           />
@@ -181,6 +231,9 @@ export const ScopeStep: FC<ScopeStepProps> = ({
         containers={containers}
         isChecked={isChecked}
         isAuto={(uuid) => autoUuids.has(normalizeUuid(uuid))}
+        infosystemUuid={draft.infosystemUuid}
+        isReferenced={isReferenced}
+        onToggleReference={setReferenced}
         onToggle={setChecked}
         onToggleMany={setGroup}
       />

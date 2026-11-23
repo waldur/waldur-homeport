@@ -8,6 +8,7 @@ import { getEdgeLabel } from './describeTopology';
 import {
   EDGE_LOOKS,
   EdgeLook,
+  formatNodeReference,
   formatVolumeChip,
   getEdgeLook,
   layoutGraph,
@@ -67,6 +68,8 @@ export const EDGE_WIDTH: Record<EdgeLook, number> = {
 const exportStyle = (p: DiagramPalette) => `
 .tg-bg { fill: ${p.backgroundAlt}; }
 .tg-card { fill: ${p.boxFill}; stroke: ${p.boxStroke}; stroke-width: 1; }
+.tg-card-reference { stroke: ${p.accent}; stroke-dasharray: 5 3; }
+.tg-card-broken { stroke: ${p.warning}; stroke-dasharray: 5 3; }
 .tg-name { fill: ${p.text}; font: 600 13px sans-serif; }
 .tg-role { fill: ${p.body}; font: 11px sans-serif; }
 .tg-chip { fill: ${p.backgroundAlt}; stroke: ${p.line}; }
@@ -194,7 +197,9 @@ export const buildTopologySvg = (
     const group = element('g', { transform: `translate(${x} ${y})` });
     group.appendChild(
       element('rect', {
-        class: 'tg-card',
+        class: node.reference
+          ? `tg-card ${node.reference.broken ? 'tg-card-broken' : 'tg-card-reference'}`
+          : 'tg-card',
         width: NODE_WIDTH,
         height: NODE_HEIGHT,
         rx: 8,
@@ -206,17 +211,22 @@ export const buildTopologySvg = (
         {
           class: 'tg-name',
           x: 12,
-          y: node.role || node.volumes !== undefined ? 27 : 37,
+          y:
+            node.role || node.volumes !== undefined || node.reference ? 27 : 37,
         },
         truncate(node.name, 26),
       ),
     );
-    if (node.role) {
+    const second = [
+      node.role ? getRoleLabel(node.role) : '',
+      node.reference ? formatNodeReference(node.reference) : '',
+    ].filter(Boolean);
+    if (second.length) {
       group.appendChild(
         element(
           'text',
           { class: 'tg-role', x: 12, y: 47 },
-          truncate(getRoleLabel(node.role), 16),
+          truncate(second.join(' · '), node.reference ? 30 : 16),
         ),
       );
     }

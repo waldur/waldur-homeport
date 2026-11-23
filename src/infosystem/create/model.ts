@@ -37,6 +37,14 @@ interface DraftResource {
   name: string;
 }
 
+/** The component of another infosystem a shared component uses. */
+export interface DraftReference {
+  componentUuid: string;
+  componentName: string;
+  infosystemUuid: string | null;
+  infosystemName: string | null;
+}
+
 export interface DraftComponent {
   key: string;
   name: string;
@@ -54,6 +62,11 @@ export interface DraftComponent {
    * component's key. The topology graph shows them on its card.
    */
   volumesOf?: string;
+  /**
+   * For a component shared from another infosystem: the component it uses.
+   * Its resources are that component's, for detection only; it binds none.
+   */
+  reference?: DraftReference;
 }
 
 export type ConnectionStatus = 'pending' | 'confirmed' | 'dismissed';
@@ -88,6 +101,11 @@ export interface WizardDraft {
   selected: string[];
   /** Resources added with a chosen one, then taken out by hand. */
   excluded: string[];
+  /**
+   * Components of other infosystems of the organization to use here, by
+   * uuid: chosen through a resource they hold.
+   */
+  references?: string[];
   components: DraftComponent[];
   /** The resources the components were suggested for. */
   componentsFor?: string;
@@ -116,6 +134,7 @@ export const emptyDraft = (
   customerName,
   selected: [],
   excluded: [],
+  references: [],
   components: [],
   connections: [],
 });
@@ -317,10 +336,100 @@ export const buildComponents = (
   return components;
 };
 
+const getReferenceKey = (componentUuid: string) =>
+  `r-${normalizeUuid(componentUuid)}`;
+
+/**
+ * Whether the component holding a resource can be used here, shared:
+ * discovery says so of any infosystem the user may change, so this one's own
+ * components are told apart here.
+ */
+export const canShareHere = (
+  row: HeldResource | undefined,
+  infosystemUuid: string | undefined,
+) =>
+  Boolean(
+    row?.can_reference &&
+    row.component_uuid &&
+    normalizeUuid(row.infosystem_uuid) !== normalizeUuid(infosystemUuid),
+  );
+
+/** The held rows of a component of another infosystem, by its uuid. */
+const getHeldOfComponent = (
+  held: Map<string, HeldResource>,
+  componentUuid: string,
+  infosystemUuid: string | undefined,
+) =>
+  [...held.values()].filter(
+    (row) =>
+      normalizeUuid(row.component_uuid) === normalizeUuid(componentUuid) &&
+      canShareHere(row, infosystemUuid),
+  );
+
+/**
+ * The shared components brought in line with the chosen ones: a new choice
+ * becomes a component named after the one it uses, unique among the names
+ * taken; one no longer chosen goes; the rest keep their names and roles.
+ */
+export const syncReferences = (
+  components: DraftComponent[],
+  references: string[],
+  held: Map<string, HeldResource>,
+  takenNames: string[] = [],
+  infosystemUuid?: string,
+): DraftComponent[] => {
+  const chosen = new Set(references.map(getReferenceKey));
+  const kept = components.filter(
+    (component) =>
+      !component.reference || component.uuid || chosen.has(component.key),
+  );
+  const present = new Set(kept.map((component) => component.key));
+  const used = new Set([
+    ...takenNames,
+    ...kept.map((component) => component.name),
+  ]);
+  const added: DraftComponent[] = [];
+  for (const componentUuid of references) {
+    const key = getReferenceKey(componentUuid);
+    if (present.has(key)) continue;
+    const rows = getHeldOfComponent(held, componentUuid, infosystemUuid);
+    if (!rows.length) continue;
+    const [first] = rows;
+    const componentName = first.component_name || first.name;
+    added.push({
+      key,
+      name: uniqueName(componentName, used),
+      role: 'other',
+      selector: { type: 'manual' },
+      resources: rows.map(({ uuid, name }) => ({ uuid, name })),
+      reference: {
+        componentUuid: first.component_uuid,
+        componentName,
+        infosystemUuid: first.infosystem_uuid,
+        infosystemName: first.infosystem_name,
+      },
+    });
+    present.add(key);
+  }
+  return [...kept, ...added];
+};
+
 export const isManualSelector = (component: DraftComponent) =>
   component.selector?.type !== 'resource';
 
+/** "Shared from Population registry: registry-lb". */
+export const describeReference = (reference: DraftReference) =>
+  reference.infosystemName
+    ? translate('Shared from {infosystem}: {component}', {
+        infosystem: reference.infosystemName,
+        component: reference.componentName,
+      })
+    : translate('Shared from another infosystem: {component}', {
+        component: reference.componentName,
+      });
+
 export const describeSelector = (component: DraftComponent) => {
+  if (component.reference) return describeReference(component.reference);
   if (isManualSelector(component)) {
     return translate('Manual: {names}', {
       names: component.resources.map((resource) => resource.name).join(', '),
@@ -342,7 +451,10 @@ export const mergeComponents = (
   components: DraftComponent[],
   keys: string[],
 ): DraftComponent[] => {
-  const chosen = components.filter((component) => keys.includes(component.key));
+  // A shared component is one of its owner's: it merges with nothing.
+  const chosen = components.filter(
+    (component) => keys.includes(component.key) && !component.reference,
+  );
   if (chosen.length < 2) return components;
   const [first] = chosen;
   const merged: DraftComponent = {
@@ -363,7 +475,9 @@ export const splitComponent = (
   key: string,
 ): DraftComponent[] =>
   components.flatMap((component) =>
-    component.key === key && component.resources.length > 1
+    component.key === key &&
+    component.resources.length > 1 &&
+    !component.reference
       ? component.resources.map((resource, index) => ({
           ...component,
           key: `${component.key}.${index}`,
@@ -643,14 +757,28 @@ const toManifest = (draft: WizardDraft) => {
       organization: draft.customerName || draft.customerUuid,
       ...(draft.projectName ? { project: draft.projectName } : {}),
     },
-    components: draft.components.map((component) => ({
-      name: component.name,
-      role: component.role,
-      selector: isManualSelector(component)
-        ? { type: 'manual' }
-        : component.selector,
-      resources: component.resources.map((resource) => resource.name),
-    })),
+    components: draft.components.map((component) =>
+      component.reference
+        ? {
+            name: component.name,
+            role: component.role,
+            kind: 'reference',
+            shared_from: {
+              infosystem:
+                component.reference.infosystemName ||
+                component.reference.infosystemUuid,
+              component: component.reference.componentName,
+            },
+          }
+        : {
+            name: component.name,
+            role: component.role,
+            selector: isManualSelector(component)
+              ? { type: 'manual' }
+              : component.selector,
+            resources: component.resources.map((resource) => resource.name),
+          },
+    ),
     dependencies: draft.connections
       .filter((connection) => connection.status === 'confirmed')
       .map((connection) => ({

@@ -76,6 +76,9 @@ export const ReviewStep: FC<{
   onEdit(step: number): void;
 }> = ({ draft, chosenCount, autoCount, results, onEdit }) => {
   const counts = countConnections(draft.connections);
+  const shared = draft.components.filter(
+    (component) => component.reference,
+  ).length;
   const lines = [
     {
       step: 0,
@@ -93,6 +96,13 @@ export const ReviewStep: FC<{
                 count: autoCount,
               })
             : '',
+        shared === 1
+          ? translate('1 component shared from another infosystem')
+          : shared
+            ? translate('{count} components shared from other infosystems', {
+                count: shared,
+              })
+            : '',
       ]
         .filter(Boolean)
         .join(', '),
@@ -103,7 +113,13 @@ export const ReviewStep: FC<{
       text: draft.components.length
         ? translate('{components}: {names}', {
             components: formatComponentCount(draft.components.length),
-            names: draft.components.map((c) => c.name).join(', '),
+            names: draft.components
+              .map((c) =>
+                c.reference
+                  ? translate('{name} (shared)', { name: c.name })
+                  : c.name,
+              )
+              .join(', '),
           })
         : translate('None: they can be added later'),
     },
