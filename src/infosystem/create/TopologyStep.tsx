@@ -1,6 +1,7 @@
 import {
   ArrowRightIcon,
   CheckIcon,
+  FileSvgIcon,
   PlusIcon,
   XIcon,
 } from '@phosphor-icons/react';
@@ -27,6 +28,7 @@ import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 
+import { downloadTopologySvg } from '../topology/exportTopology';
 import { foldVolumes, TopologyEdge } from '../topology/graph';
 import { getCriticalityOptions, getTypeOptions } from '../topology/labels';
 import { TopologyGraph } from '../topology/TopologyGraph';
@@ -162,6 +164,7 @@ export const TopologyStep: FC<{
       port: connection.port,
       status: connection.status,
       type: connection.type,
+      criticality: connection.criticality,
     }));
     const { nodes } = foldVolumes(
       draft.components.map((component) => ({
@@ -235,6 +238,23 @@ export const TopologyStep: FC<{
           <AlertItem variant="error" iconSize="sm" title={cycleError} />
         )}
 
+        {graph.nodes.length > 0 && (
+          <div className="hidden justify-end sm:flex">
+            <BaseButton
+              variant="tertiary"
+              size="sm"
+              iconNode={<FileSvgIcon weight="bold" />}
+              label={translate('Download SVG')}
+              onClick={() =>
+                downloadTopologySvg(
+                  draft.name || translate('infosystem'),
+                  graph.nodes,
+                  graph.edges,
+                )
+              }
+            />
+          </div>
+        )}
         <TopologyGraph
           nodes={graph.nodes}
           edges={graph.edges}

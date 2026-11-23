@@ -1,0 +1,240 @@
+import { downloadSvg } from '@/core/diagram/exportSvg';
+import { DiagramPalette, lightDiagramPalette } from '@/core/diagram/palette';
+import { translate } from '@/i18n';
+
+import { getRoleLabel } from '../utils';
+
+import { getStatusLabel } from './describeTopology';
+import {
+  EdgeStatus,
+  formatVolumeChip,
+  layoutGraph,
+  NODE_HEIGHT,
+  NODE_WIDTH,
+  TopologyEdge,
+  TopologyNode,
+} from './graph';
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/** A file is not bound to a screen: up to this many cards side by side. */
+const EXPORT_PER_ROW = 6;
+
+const EDGE_STATUSES: EdgeStatus[] = ['confirmed', 'pending', 'dismissed'];
+
+/** The role that paints each kind of edge, as on screen. */
+export const edgeColorRole = (
+  status: EdgeStatus,
+): keyof Pick<DiagramPalette, 'accent' | 'warning' | 'muted'> =>
+  (
+    ({
+      confirmed: 'accent',
+      pending: 'warning',
+      dismissed: 'muted',
+    }) as const
+  )[status];
+
+export const EDGE_DASH: Record<EdgeStatus, string | undefined> = {
+  confirmed: undefined,
+  pending: '6 4',
+  dismissed: '2 4',
+};
+
+// The file carries its own colours, resolved here and only here, so it
+// looks the same wherever it is opened.
+const exportStyle = (p: DiagramPalette) => `
+.tg-bg { fill: ${p.backgroundAlt}; }
+.tg-card { fill: ${p.boxFill}; stroke: ${p.boxStroke}; stroke-width: 1; }
+.tg-name { fill: ${p.text}; font: 600 13px sans-serif; }
+.tg-role { fill: ${p.body}; font: 11px sans-serif; }
+.tg-chip { fill: ${p.backgroundAlt}; stroke: ${p.line}; }
+.tg-chip-text { fill: ${p.body}; font: 600 10px sans-serif; }
+.tg-port { fill: ${p.boxFill}; stroke: ${p.line}; }
+.tg-port-text { fill: ${p.body}; font: 11px sans-serif; }
+.tg-edge { fill: none; stroke-width: 1.75; }
+${EDGE_STATUSES.map(
+  (status) =>
+    `.tg-edge-${status} { stroke: ${p[edgeColorRole(status)]}; }\n` +
+    `.tg-arrow-${status} { fill: ${p[edgeColorRole(status)]}; }`,
+).join('\n')}
+.tg-edge-dismissed, .tg-port-dismissed { opacity: 0.5; }
+`;
+
+const truncate = (text: string, length: number) =>
+  text.length > length ? `${text.slice(0, length - 1)}…` : text;
+
+const element = (
+  name: string,
+  attributes: Record<string, string | number | undefined>,
+  text?: string,
+) => {
+  const node = document.createElementNS(SVG_NS, name);
+  Object.entries(attributes).forEach(([key, value]) => {
+    if (value !== undefined) node.setAttribute(key, String(value));
+  });
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+
+/**
+ * The topology as a standalone drawing, in the light theme: the cards, the
+ * edges and their ports, laid out as on screen but not wrapped to a
+ * screen's width.
+ */
+export const buildTopologySvg = (
+  nodes: TopologyNode[],
+  edges: TopologyEdge[],
+  title: string,
+  palette: DiagramPalette = lightDiagramPalette(),
+): SVGSVGElement => {
+  const layout = layoutGraph(nodes, edges, 0, EXPORT_PER_ROW);
+  const svg = element('svg', {
+    viewBox: `0 0 ${layout.width} ${layout.height}`,
+    role: 'img',
+    'aria-label': title,
+  }) as SVGSVGElement;
+  svg.appendChild(element('title', {}, title));
+  svg.appendChild(element('style', {}, exportStyle(palette)));
+  const defs = element('defs', {});
+  for (const status of EDGE_STATUSES) {
+    const marker = element('marker', {
+      id: `tg-arrow-${status}`,
+      viewBox: '0 0 10 10',
+      refX: 9,
+      refY: 5,
+      markerUnits: 'userSpaceOnUse',
+      markerWidth: 11,
+      markerHeight: 11,
+      orient: 'auto-start-reverse',
+    });
+    marker.appendChild(
+      element('path', {
+        d: 'M 0 0 L 10 5 L 0 10 z',
+        class: `tg-arrow-${status}`,
+      }),
+    );
+    defs.appendChild(marker);
+  }
+  svg.appendChild(defs);
+  svg.appendChild(
+    element('rect', {
+      class: 'tg-bg',
+      width: layout.width,
+      height: layout.height,
+    }),
+  );
+  for (const { edge, path } of layout.edges) {
+    svg.appendChild(
+      element('path', {
+        d: path,
+        class: `tg-edge tg-edge-${edge.status}`,
+        'stroke-dasharray': EDGE_DASH[edge.status],
+        'marker-end': `url(#tg-arrow-${edge.status})`,
+      }),
+    );
+  }
+  for (const { edge, label } of layout.edges) {
+    if (!edge.port) continue;
+    const text = `:${edge.port}`;
+    const width = text.length * 6.5 + 8;
+    const group = element('g', {
+      class: edge.status === 'dismissed' ? 'tg-port-dismissed' : undefined,
+    });
+    group.appendChild(
+      element('rect', {
+        class: 'tg-port',
+        x: label.x - width / 2,
+        y: label.y - 8,
+        width,
+        height: 16,
+        rx: 8,
+      }),
+    );
+    group.appendChild(
+      element(
+        'text',
+        {
+          class: 'tg-port-text',
+          x: label.x,
+          y: label.y + 4,
+          'text-anchor': 'middle',
+        },
+        text,
+      ),
+    );
+    group.appendChild(
+      element('title', {}, `${text} (${getStatusLabel(edge.status)})`),
+    );
+    svg.appendChild(group);
+  }
+  for (const { node, x, y } of layout.nodes) {
+    const group = element('g', { transform: `translate(${x} ${y})` });
+    group.appendChild(
+      element('rect', {
+        class: 'tg-card',
+        width: NODE_WIDTH,
+        height: NODE_HEIGHT,
+        rx: 8,
+      }),
+    );
+    group.appendChild(
+      element(
+        'text',
+        {
+          class: 'tg-name',
+          x: 12,
+          y: node.role || node.volumes !== undefined ? 27 : 37,
+        },
+        truncate(node.name, 26),
+      ),
+    );
+    if (node.role) {
+      group.appendChild(
+        element(
+          'text',
+          { class: 'tg-role', x: 12, y: 47 },
+          truncate(getRoleLabel(node.role), 16),
+        ),
+      );
+    }
+    if (node.volumes !== undefined) {
+      const chip = formatVolumeChip(node.volumes);
+      const width = chip.length * 6 + 12;
+      group.appendChild(
+        element('rect', {
+          class: 'tg-chip',
+          x: NODE_WIDTH - 12 - width,
+          y: 36,
+          width,
+          height: 16,
+          rx: 8,
+        }),
+      );
+      group.appendChild(
+        element(
+          'text',
+          {
+            class: 'tg-chip-text',
+            x: NODE_WIDTH - 12 - width / 2,
+            y: 47.5,
+            'text-anchor': 'middle',
+          },
+          chip,
+        ),
+      );
+    }
+    svg.appendChild(group);
+  }
+  return svg;
+};
+
+/** Saves the topology as `<name>-topology.svg`. */
+export const downloadTopologySvg = (
+  name: string,
+  nodes: TopologyNode[],
+  edges: TopologyEdge[],
+) =>
+  downloadSvg(
+    buildTopologySvg(nodes, edges, translate('Topology of {name}', { name })),
+    `${name}-topology`,
+  );

@@ -138,6 +138,13 @@ describe('topology graph', () => {
       expect(narrow.width).toBeLessThanOrEqual(3 * NODE_WIDTH + 2 * 40 + 32);
     });
 
+    it('keeps a minimum of cards to a row and lets the drawing scroll', () => {
+      const nodes = 'abcdef'.split('').map(node);
+      const layout = layoutGraph(nodes, [], 2 * NODE_WIDTH, 4);
+      expect(layout.nodes.map((item) => item.row)).toEqual([0, 0, 0, 0, 1, 1]);
+      expect(layout.width).toBeGreaterThan(2 * NODE_WIDTH);
+    });
+
     it('routes an edge down from its source to its target', () => {
       const layout = layoutGraph(
         [node('lb'), node('api')],

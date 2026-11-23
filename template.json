@@ -14372,6 +14372,7 @@
       "feature_area": "reports"
     }
   },
+  "Components by layer": {},
   "Components connected to resources outside your projects are not counted.": {},
   "Components entered by the customer or calculated by other options.": {
     "context": {
@@ -21573,7 +21574,7 @@
   },
   "Download SVG": {
     "context": {
-      "feature_area": "TenantTopology"
+      "feature_area": "create"
     }
   },
   "Download YAML": {
@@ -34514,6 +34515,19 @@
   "Law": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Layer {number}: {components}.": {
+    "context": {
+      "variables": {
+        "number": {
+          "type": "number"
+        },
+        "components": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "topology"
     }
   },
   "Lead": {
@@ -76683,6 +76697,15 @@
       "feature_area": "topology"
     }
   },
+  "Topology of {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
   "Total": {
     "context": {
       "primary_ui_type": "title",
@@ -92163,6 +92186,7 @@
       "feature_area": "dry-run"
     }
   },
+  "hard": {},
   "has active resources": {},
   "health monitors": {
     "context": {
@@ -92268,6 +92292,11 @@
         }
       },
       "feature_area": "users"
+    }
+  },
+  "infosystem": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "infosystems": {
@@ -93538,6 +93567,7 @@
       "feature_area": "openstack-snapshot"
     }
   },
+  "soft": {},
   "software catalogs": {
     "context": {
       "feature_area": "marketplace"
@@ -94678,6 +94708,36 @@
         }
       },
       "feature_area": "details"
+    }
+  },
+  "{component}, with 1 volume": {
+    "context": {
+      "variables": {
+        "component": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "{component}, with its volumes": {
+    "context": {
+      "variables": {
+        "component": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "{component}, with {count} volumes": {
+    "context": {
+      "variables": {
+        "component": {
+          "type": "unknown"
+        },
+        "count": {
+          "type": "number"
+        }
+      }
     }
   },
   "{component}: {price}": {
@@ -97336,6 +97396,64 @@
       "feature_area": "setup"
     }
   },
+  "{from} connects to {to}": {
+    "context": {
+      "variables": {
+        "from": {
+          "type": "unknown"
+        },
+        "to": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "topology"
+    }
+  },
+  "{from} connects to {to} on port {port}": {
+    "context": {
+      "variables": {
+        "from": {
+          "type": "unknown"
+        },
+        "to": {
+          "type": "unknown"
+        },
+        "port": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "topology"
+    }
+  },
+  "{from} depends on {to}": {
+    "context": {
+      "variables": {
+        "from": {
+          "type": "unknown"
+        },
+        "to": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "topology"
+    }
+  },
+  "{from} depends on {to} on port {port}": {
+    "context": {
+      "variables": {
+        "from": {
+          "type": "unknown"
+        },
+        "to": {
+          "type": "unknown"
+        },
+        "port": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "topology"
+    }
+  },
   "{from} → {to}": {
     "context": {
       "primary_ui_type": "label",
@@ -97906,6 +98024,19 @@
           "type": "number"
         }
       }
+    }
+  },
+  "{name} ({role})": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "topology"
     }
   },
   "{name} ({share}%)": {

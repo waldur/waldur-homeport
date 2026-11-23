@@ -1,6 +1,7 @@
 import {
   CSSProperties,
   FC,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -9,10 +10,18 @@ import {
 
 import { Badge, cn } from 'waldur-ui';
 
+import { useDiagramTokens } from '@/core/diagram/palette';
+import { ScrollRegion } from '@/core/diagram/ScrollRegion';
 import { translate } from '@/i18n';
 
 import { getRoleLabel } from '../utils';
 
+import {
+  describeTopology,
+  getStatusLabel,
+  TopologyTextList,
+} from './describeTopology';
+import { EDGE_DASH, edgeColorRole } from './exportTopology';
 import {
   EdgeStatus,
   formatVolumeChip,
@@ -23,19 +32,10 @@ import {
   TopologyNode,
 } from './graph';
 
-/** Stroke of each kind of edge, and the class its arrowhead takes. */
-const EDGE_STYLES: Record<EdgeStatus, { className: string; dash?: string }> = {
-  confirmed: { className: 'text-brand' },
-  pending: { className: 'text-warning', dash: '6 4' },
-  dismissed: { className: 'text-quaternary opacity-50', dash: '2 4' },
-};
+const EDGE_STATUSES: EdgeStatus[] = ['confirmed', 'pending', 'dismissed'];
 
-const getStatusLabel = (status: EdgeStatus) =>
-  ({
-    confirmed: translate('confirmed'),
-    pending: translate('suggested'),
-    dismissed: translate('dismissed'),
-  })[status];
+/** Narrower than this many cards a layer scrolls instead of wrapping. */
+const MIN_PER_ROW = 4;
 
 /** The width of the box the graph is drawn in, as it changes. */
 const useWidth = () => {
@@ -82,6 +82,11 @@ export const TopologyGraph: FC<TopologyGraphProps> = ({
   describeEdge,
 }) => {
   const [ref, width] = useWidth();
+  const tokens = useDiagramTokens();
+  const textId = useId();
+  // The drawing paints with the tokens themselves, so it follows the theme;
+  // an export resolves them.
+  const color = (status: EdgeStatus) => `var(${tokens[edgeColorRole(status)]})`;
   const shown = useMemo(
     () =>
       dismissed === 'hidden'
@@ -90,9 +95,10 @@ export const TopologyGraph: FC<TopologyGraphProps> = ({
     [edges, dismissed],
   );
   const layout = useMemo(
-    () => layoutGraph(nodes, shown, width),
+    () => layoutGraph(nodes, shown, width, MIN_PER_ROW),
     [nodes, shown, width],
   );
+  const text = useMemo(() => describeTopology(nodes, shown), [nodes, shown]);
   const names = useMemo(
     () => new Map(nodes.map((node) => [node.key, node.name])),
     [nodes],
@@ -105,143 +111,154 @@ export const TopologyGraph: FC<TopologyGraphProps> = ({
       }`);
 
   return (
-    <div
-      ref={ref}
-      className="hidden sm:block overflow-x-auto rounded-lg border border-secondary bg-secondary"
-      data-testid="topology-graph"
-      role="group"
-      aria-label={translate('Topology graph')}
-    >
-      <div
-        className="relative mx-auto w-[var(--graph-w)] h-[var(--graph-h)]"
-        style={
-          {
-            '--graph-w': `${layout.width}px`,
-            '--graph-h': `${layout.height}px`,
-          } as CSSProperties
-        }
+    // Measured outside the scrolling box, whose content may be wider.
+    <div ref={ref} className="hidden sm:block">
+      <ScrollRegion
+        className="overflow-x-auto rounded-lg border border-secondary bg-secondary"
+        label={translate('Topology graph')}
       >
-        <svg
-          className="absolute inset-0 overflow-visible"
-          width={layout.width}
-          height={layout.height}
-          aria-hidden
+        <div
+          className="relative mx-auto w-[var(--graph-w)] h-[var(--graph-h)]"
+          data-testid="topology-graph"
+          // A picture, unless its edges can be picked; its text version is
+          // given as lists.
+          role={onSelectEdge ? 'group' : 'img'}
+          aria-label={translate('Topology graph')}
+          aria-describedby={textId}
+          style={
+            {
+              '--graph-w': `${layout.width}px`,
+              '--graph-h': `${layout.height}px`,
+            } as CSSProperties
+          }
         >
-          <defs>
-            {(Object.keys(EDGE_STYLES) as EdgeStatus[]).map((status) => (
-              <marker
-                key={status}
-                id={`topology-arrow-${status}`}
-                className={EDGE_STYLES[status].className}
-                viewBox="0 0 10 10"
-                refX="9"
-                refY="5"
-                // A fixed size: a selected edge is drawn thicker, its arrow
-                // is not.
-                markerUnits="userSpaceOnUse"
-                markerWidth="11"
-                markerHeight="11"
-                orient="auto-start-reverse"
-              >
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
-              </marker>
-            ))}
-          </defs>
-          {layout.edges.map(({ edge, path }) => {
-            const style = EDGE_STYLES[edge.status];
-            const selected = edge.key === selectedEdge;
-            return (
-              <g
-                key={edge.key}
-                className={cn(
-                  selected ? 'text-brand' : style.className,
-                  onSelectEdge && 'cursor-pointer',
-                )}
-                data-testid="topology-edge"
-                data-state={edge.status}
-                onClick={
-                  onSelectEdge ? () => onSelectEdge(edge.key) : undefined
-                }
-              >
-                <title>{`${describe(edge)} (${getStatusLabel(edge.status)})`}</title>
-                {onSelectEdge && (
+          <svg
+            className="absolute inset-0 overflow-visible"
+            width={layout.width}
+            height={layout.height}
+            aria-hidden
+          >
+            <defs>
+              {EDGE_STATUSES.map((status) => (
+                <marker
+                  key={status}
+                  id={`topology-arrow-${status}`}
+                  color={color(status)}
+                  viewBox="0 0 10 10"
+                  refX="9"
+                  refY="5"
+                  // A fixed size: a selected edge is drawn thicker, its arrow
+                  // is not.
+                  markerUnits="userSpaceOnUse"
+                  markerWidth="11"
+                  markerHeight="11"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
+                </marker>
+              ))}
+            </defs>
+            {layout.edges.map(({ edge, path }) => {
+              const selected = edge.key === selectedEdge;
+              return (
+                <g
+                  key={edge.key}
+                  className={cn(
+                    edge.status === 'dismissed' && !selected && 'opacity-50',
+                    onSelectEdge && 'cursor-pointer',
+                  )}
+                  color={
+                    selected
+                      ? `var(${tokens.accentStrong})`
+                      : color(edge.status)
+                  }
+                  data-testid="topology-edge"
+                  data-state={edge.status}
+                  onClick={
+                    onSelectEdge ? () => onSelectEdge(edge.key) : undefined
+                  }
+                >
+                  <title>{`${describe(edge)} (${getStatusLabel(edge.status)})`}</title>
+                  {onSelectEdge && (
+                    <path
+                      d={path}
+                      fill="none"
+                      stroke="transparent"
+                      strokeWidth={12}
+                    />
+                  )}
                   <path
                     d={path}
                     fill="none"
-                    stroke="transparent"
-                    strokeWidth={12}
+                    stroke="currentColor"
+                    strokeWidth={selected ? 3 : 1.75}
+                    strokeDasharray={EDGE_DASH[edge.status]}
+                    markerEnd={`url(#topology-arrow-${edge.status})`}
                   />
+                </g>
+              );
+            })}
+          </svg>
+          {layout.edges
+            .filter(({ edge }) => edge.port)
+            .map(({ edge, label }) => (
+              <span
+                key={edge.key}
+                className={cn(
+                  'pointer-events-none absolute left-[var(--x)] top-[var(--y)] -translate-x-1/2 -translate-y-1/2 rounded-lg border border-secondary bg-card px-1 text-xs leading-4 text-secondary',
+                  edge.status === 'dismissed' && 'opacity-50',
                 )}
-                <path
-                  d={path}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={selected ? 3 : 1.75}
-                  strokeDasharray={style.dash}
-                  markerEnd={`url(#topology-arrow-${edge.status})`}
-                />
-              </g>
-            );
-          })}
-        </svg>
-        {layout.edges
-          .filter(({ edge }) => edge.port)
-          .map(({ edge, label }) => (
-            <span
-              key={edge.key}
-              className={cn(
-                'pointer-events-none absolute left-[var(--x)] top-[var(--y)] -translate-x-1/2 -translate-y-1/2 rounded-lg border border-secondary bg-card px-1 text-xs leading-4 text-secondary',
-                edge.status === 'dismissed' && 'opacity-50',
-              )}
+                style={
+                  {
+                    '--x': `${label.x}px`,
+                    '--y': `${label.y}px`,
+                  } as CSSProperties
+                }
+                data-testid="topology-edge-label"
+              >
+                {`:${edge.port}`}
+              </span>
+            ))}
+          {layout.nodes.map(({ node, x, y }) => (
+            <div
+              key={node.key}
+              className="absolute left-[var(--x)] top-[var(--y)] flex flex-col justify-center gap-1 rounded-lg border border-secondary bg-card px-3 shadow-xs w-[var(--node-w)] h-[var(--node-h)]"
               style={
                 {
-                  '--x': `${label.x}px`,
-                  '--y': `${label.y}px`,
+                  '--x': `${x}px`,
+                  '--y': `${y}px`,
+                  '--node-w': `${NODE_WIDTH}px`,
+                  '--node-h': `${NODE_HEIGHT}px`,
                 } as CSSProperties
               }
-              data-testid="topology-edge-label"
+              data-testid="topology-node"
             >
-              {`:${edge.port}`}
-            </span>
+              <div
+                className="truncate font-medium text-primary"
+                title={node.name}
+              >
+                {node.name}
+              </div>
+              <div className="flex items-center gap-2 text-xs text-tertiary">
+                {node.role && (
+                  <span className="truncate">{getRoleLabel(node.role)}</span>
+                )}
+                {node.volumes !== undefined && (
+                  <Badge
+                    variant="neutral"
+                    size="sm"
+                    className="shrink-0"
+                    data-testid="volume-chip"
+                  >
+                    {formatVolumeChip(node.volumes)}
+                  </Badge>
+                )}
+              </div>
+            </div>
           ))}
-        {layout.nodes.map(({ node, x, y }) => (
-          <div
-            key={node.key}
-            className="absolute left-[var(--x)] top-[var(--y)] flex flex-col justify-center gap-1 rounded-lg border border-secondary bg-card px-3 shadow-xs w-[var(--node-w)] h-[var(--node-h)]"
-            style={
-              {
-                '--x': `${x}px`,
-                '--y': `${y}px`,
-                '--node-w': `${NODE_WIDTH}px`,
-                '--node-h': `${NODE_HEIGHT}px`,
-              } as CSSProperties
-            }
-            data-testid="topology-node"
-          >
-            <div
-              className="truncate font-medium text-primary"
-              title={node.name}
-            >
-              {node.name}
-            </div>
-            <div className="flex items-center gap-2 text-xs text-tertiary">
-              {node.role && (
-                <span className="truncate">{getRoleLabel(node.role)}</span>
-              )}
-              {node.volumes !== undefined && (
-                <Badge
-                  variant="neutral"
-                  size="sm"
-                  className="shrink-0"
-                  data-testid="volume-chip"
-                >
-                  {formatVolumeChip(node.volumes)}
-                </Badge>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
+        </div>
+      </ScrollRegion>
+      <TopologyTextList id={textId} text={text} className="sr-only" />
     </div>
   );
 };

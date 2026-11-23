@@ -65,9 +65,10 @@ const RADIX_MENU_IMPORTS = [
 // for a new hook; remove an entry here only together with its selector there.
 const UNKNOWN_CLASS_HOOKS = [
   // The call workflow's SVG diagrams (proposals/workflow-description/diagram)
-  // style these through the <style> element each one renders, which no
-  // stylesheet the rule reads can see.
-  '^(?:wd|wg|pg)-[\\w-]+$',
+  // and the infosystem topology's SVG export (tg-) style these through the
+  // <style> element each one renders, which no stylesheet the rule reads can
+  // see.
+  '^(?:wd|wg|pg|tg)-[\\w-]+$',
   // Marks a disabled step's row for the role and notification matrices'
   // tests; its badge, not a style, tells the user.
   '^step-row--disabled$',

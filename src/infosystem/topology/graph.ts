@@ -19,6 +19,8 @@ export interface TopologyEdge {
   port?: number | null;
   status: EdgeStatus;
   type?: string;
+  /** "hard" or "soft". */
+  criticality?: string;
 }
 
 /** What tells a component holding a machine's volumes apart. */
@@ -150,6 +152,17 @@ export const getLayers = <T extends { key: string }>(
   return layers.filter((layer) => layer.length);
 };
 
+/** The edges that can be drawn: both ends are cards, and they differ. */
+export const getDrawnEdges = (
+  nodes: { key: string }[],
+  edges: TopologyEdge[],
+) => {
+  const keys = new Set(nodes.map((node) => node.key));
+  return edges.filter(
+    (edge) => keys.has(edge.from) && keys.has(edge.to) && edge.from !== edge.to,
+  );
+};
+
 export const NODE_WIDTH = 216;
 export const NODE_HEIGHT = 64;
 const GAP_X = 40;
@@ -194,7 +207,8 @@ const curve = (a: Point, b: Point, c: Point, d: Point) => ({
 
 /**
  * Places the cards in layers, a layer wrapped into rows of what fits the
- * width, each row centred; then routes every edge from the side of one card
+ * width, but never fewer than `minPerRow` to a row (wider than the width,
+ * the drawing scrolls), each row centred; then routes every edge from the side of one card
  * that faces the other. Edges that leave or reach the same side of a card
  * are spread along it, so that two connections on different ports do not
  * draw over each other.
@@ -203,15 +217,14 @@ export const layoutGraph = <T extends { key: string }>(
   nodes: T[],
   edges: TopologyEdge[],
   availableWidth: number,
+  minPerRow = 1,
 ): GraphLayout<T> => {
   const perRow = Math.max(
     1,
+    minPerRow,
     Math.floor((availableWidth - 2 * PADDING + GAP_X) / (NODE_WIDTH + GAP_X)),
   );
-  const keys = new Set(nodes.map((node) => node.key));
-  const visible = edges.filter(
-    (edge) => keys.has(edge.from) && keys.has(edge.to) && edge.from !== edge.to,
-  );
+  const visible = getDrawnEdges(nodes, edges);
   const neighbours = new Map<string, string[]>();
   for (const edge of visible) {
     neighbours.set(edge.from, [...(neighbours.get(edge.from) || []), edge.to]);

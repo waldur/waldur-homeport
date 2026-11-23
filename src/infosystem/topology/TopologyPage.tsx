@@ -1,4 +1,9 @@
-import { CheckIcon, MagnifyingGlassIcon, XIcon } from '@phosphor-icons/react';
+import {
+  CheckIcon,
+  FileSvgIcon,
+  MagnifyingGlassIcon,
+  XIcon,
+} from '@phosphor-icons/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { FC, useCallback, useEffect, useMemo } from 'react';
 import {
@@ -33,6 +38,7 @@ import { useAllComponents } from '../estimate/EstimateParts';
 import { useCanManageInfosystems } from '../hooks';
 import { useCurrentInfosystem } from '../workspace/useCurrentInfosystem';
 
+import { downloadTopologySvg } from './exportTopology';
 import { foldVolumes } from './graph';
 import { getCriticalityLabel, getTypeLabel } from './labels';
 import {
@@ -370,8 +376,20 @@ export const TopologyView: FC<{
                   )}
             </p>
           </div>
-          {canManage && rows.length > 0 && (
-            <DetectButton infosystem={infosystem} refetch={refetch} />
+          {rows.length > 0 && (
+            <span className="inline-flex flex-wrap gap-2">
+              <BaseButton
+                variant="tertiary"
+                iconNode={<FileSvgIcon weight="bold" />}
+                label={translate('Download SVG')}
+                onClick={() =>
+                  downloadTopologySvg(infosystem.name, graph.nodes, graph.edges)
+                }
+              />
+              {canManage && (
+                <DetectButton infosystem={infosystem} refetch={refetch} />
+              )}
+            </span>
           )}
         </CardContent>
       </Card>

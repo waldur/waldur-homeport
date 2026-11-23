@@ -35,6 +35,7 @@ export const toEdge = (dependency: Dependency): TopologyEdge => ({
   to: dependency.to_component,
   port: dependency.port,
   type: dependency.type,
+  criticality: dependency.criticality,
   status: getDependencyStatus(dependency),
 });
 
