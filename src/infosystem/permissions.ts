@@ -48,3 +48,11 @@ export const canCreateInfosystemsSomewhere = (
  */
 export const canUpdateCurrentInfosystems = (state: RootState) =>
   canWriteInfosystems(getUser(state), getCustomer(state)?.uuid);
+
+/** Route guard of the organization's "Create infosystem" page. */
+export const canCreateCurrentInfosystems = (state: RootState) =>
+  canWriteInfosystems(
+    getUser(state),
+    getCustomer(state)?.uuid,
+    PermissionEnum.CREATE_INFOSYSTEM,
+  );
