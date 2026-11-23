@@ -1,5 +1,6 @@
 import {
   ArrowRightIcon,
+  ChecksIcon,
   CheckIcon,
   FileSvgIcon,
   PlusIcon,
@@ -28,6 +29,14 @@ import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 
+import { formatLikelyConnectionCount, formatWeakOnesCount } from '../plural';
+import { getGraphLegend } from '../topology/describeTopology';
+import {
+  ConnectionEvidence,
+  DetectionNotices,
+  formatVia,
+  WeakBadge,
+} from '../topology/detection';
 import { downloadTopologySvg } from '../topology/exportTopology';
 import { foldVolumes, TopologyEdge } from '../topology/graph';
 import { getCriticalityOptions, getTypeOptions } from '../topology/labels';
@@ -41,8 +50,48 @@ import {
   DraftConnection,
   findCycle,
   getConnectionKey,
+  getOpenHints,
+  hintToConnection,
+  isWeakConnection,
   WizardDraft,
 } from './model';
+
+/** The headline over the graph: what was detected, and how sure it is. */
+const getSummary = (counts: ReturnType<typeof countConnections>) => {
+  if (!counts.total)
+    return translate(
+      'No connections were found in security group rules. Add the dependencies you know of by hand.',
+    );
+  if (!counts.weak)
+    return counts.total === 1
+      ? translate(
+          'We detected 1 possible connection from security group rules. Confirm whether it is a real dependency — {confirmed} of 1 confirmed.',
+          counts,
+        )
+      : translate(
+          'We detected {total} possible connections from security group rules. Confirm which are real dependencies — {confirmed} of {total} confirmed.',
+          counts,
+        );
+  if (!counts.likely)
+    return counts.total === 1
+      ? translate(
+          'We detected 1 weak connection from security group rules: the rule does not tell for sure. Confirm it only if it is real — {confirmed} of 1 confirmed.',
+          counts,
+        )
+      : translate(
+          'We detected {total} weak connections from security group rules: the rules do not tell for sure. Confirm only the real ones — {confirmed} of {total} confirmed.',
+          counts,
+        );
+  return translate(
+    'From security group rules: {likely}, {weak}. Weak ones stay unconfirmed until you confirm them — {confirmed} of {total} confirmed.',
+    {
+      likely: formatLikelyConnectionCount(counts.likely),
+      weak: formatWeakOnesCount(counts.weak),
+      confirmed: counts.confirmed,
+      total: counts.total,
+    },
+  );
+};
 
 const SourceBadge: FC<{ connection: DraftConnection }> = ({ connection }) => {
   if (connection.status === 'confirmed')
@@ -165,6 +214,7 @@ export const TopologyStep: FC<{
       status: connection.status,
       type: connection.type,
       criticality: connection.criticality,
+      confidence: connection.confidence,
     }));
     const { nodes } = foldVolumes(
       draft.components.map((component) => ({
@@ -196,11 +246,25 @@ export const TopologyStep: FC<{
   const detected = draft.connections.filter((c) => c.origin === 'detected');
   const counts = countConnections(detected);
   const selected = draft.connections.find((c) => c.key === selectedKey);
+  const keyOfName = new Map(
+    draft.components.map((component) => [component.name.trim(), component.key]),
+  );
+  const report = draft.detection
+    ? {
+        ...draft.detection,
+        hints: getOpenHints(
+          draft.detection.hints,
+          draft.connections,
+          keyOfName,
+        ),
+      }
+    : undefined;
+  const likelyPending = draft.connections.filter(
+    (c) =>
+      c.origin === 'detected' && c.status === 'pending' && !isWeakConnection(c),
+  );
 
-  const update = (key: string, change: Partial<DraftConnection>) => {
-    const connections = draft.connections.map((connection) =>
-      connection.key === key ? { ...connection, ...change } : connection,
-    );
+  const apply = (connections: DraftConnection[]) => {
     const cycle = findCycle(connections);
     if (cycle) {
       setCycleError(
@@ -208,32 +272,49 @@ export const TopologyStep: FC<{
           cycle: cycle.map((item) => nameOf.get(item)).join(' → '),
         }),
       );
-      return;
+      return false;
     }
     setCycleError(undefined);
     onChange({ ...draft, connections });
+    return true;
   };
+  const update = (key: string, change: Partial<DraftConnection>) =>
+    apply(
+      draft.connections.map((connection) =>
+        connection.key === key ? { ...connection, ...change } : connection,
+      ),
+    );
   const setStatus = (key: string, status: ConnectionStatus) =>
     update(key, { status });
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
       <div className="md:col-span-8 flex flex-col gap-5">
-        <p className="mb-0" data-testid="topology-summary">
-          {counts.total === 1
-            ? translate(
-                'We detected 1 possible connection from security group rules. Confirm whether it is a real dependency — {confirmed} of 1 confirmed.',
-                counts,
-              )
-            : counts.total
-              ? translate(
-                  'We detected {total} possible connections from security group rules. Confirm which are real dependencies — {confirmed} of {total} confirmed.',
-                  counts,
-                )
-              : translate(
-                  'No connections were found in security group rules. Add the dependencies you know of by hand.',
-                )}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="mb-0" data-testid="topology-summary">
+            {getSummary(counts)}
+          </p>
+          {likelyPending.length > 0 && counts.weak > 0 && (
+            <BaseButton
+              variant="secondary"
+              size="sm"
+              iconNode={<ChecksIcon weight="bold" />}
+              label={translate('Confirm the likely ones ({count})', {
+                count: likelyPending.length,
+              })}
+              onClick={() => {
+                const keys = new Set(likelyPending.map((c) => c.key));
+                apply(
+                  draft.connections.map((connection) =>
+                    keys.has(connection.key)
+                      ? { ...connection, status: 'confirmed' }
+                      : connection,
+                  ),
+                );
+              }}
+            />
+          )}
+        </div>
         {cycleError && (
           <AlertItem variant="error" iconSize="sm" title={cycleError} />
         )}
@@ -265,50 +346,86 @@ export const TopologyStep: FC<{
             describe(draft.connections.find((c) => c.key === edge.key))
           }
         />
+        {graph.nodes.length > 0 && (
+          <p className="-mt-3 mb-0 hidden text-xs text-tertiary sm:block">
+            {getGraphLegend()}
+          </p>
+        )}
+
+        {report && (
+          <DetectionNotices
+            report={report}
+            onAddHint={(hint, port) => {
+              const connection = hintToConnection(hint, keyOfName, port);
+              if (!connection) return;
+              if (draft.connections.some((c) => c.key === connection.key)) {
+                setSelectedKey(connection.key);
+                return;
+              }
+              if (apply([...draft.connections, connection]))
+                setSelectedKey(connection.key);
+            }}
+          />
+        )}
 
         {draft.connections.length ? (
           <ul className="mb-0 flex flex-col gap-2" data-testid="connections">
-            {draft.connections.map((connection) => (
-              <li
-                key={connection.key}
-                className={cn(
-                  'border rounded-lg p-3 flex flex-wrap items-center gap-3',
-                  connection.key === selectedKey
-                    ? 'border-brand'
-                    : 'border-secondary',
-                  connection.status === 'dismissed' && 'opacity-60',
-                )}
-                data-testid="connection"
-              >
-                <BaseButton
-                  variant="text-primary"
-                  className="me-auto"
-                  iconNode={<ArrowRightIcon weight="bold" />}
-                  label={describe(connection)}
-                  aria-pressed={connection.key === selectedKey}
-                  onClick={() => setSelectedKey(connection.key)}
-                />
-                <SourceBadge connection={connection} />
-                {connection.status !== 'confirmed' && (
-                  <BaseButton
-                    variant="success"
-                    size="sm"
-                    iconNode={<CheckIcon weight="bold" />}
-                    label={translate('Confirm')}
-                    onClick={() => setStatus(connection.key, 'confirmed')}
-                  />
-                )}
-                {connection.status !== 'dismissed' && (
-                  <BaseButton
-                    variant="tertiary"
-                    size="sm"
-                    iconNode={<XIcon weight="bold" />}
-                    label={translate('Dismiss')}
-                    onClick={() => setStatus(connection.key, 'dismissed')}
-                  />
-                )}
-              </li>
-            ))}
+            {draft.connections.map((connection) => {
+              const via = formatVia(connection.detail?.via);
+              return (
+                <li
+                  key={connection.key}
+                  className={cn(
+                    'border rounded-lg p-3 flex flex-wrap items-center gap-3',
+                    connection.key === selectedKey
+                      ? 'border-brand'
+                      : 'border-secondary',
+                    connection.status === 'dismissed' && 'opacity-60',
+                  )}
+                  data-testid="connection"
+                >
+                  <div className="me-auto flex flex-col items-start">
+                    <BaseButton
+                      variant="text-primary"
+                      iconNode={<ArrowRightIcon weight="bold" />}
+                      label={describe(connection)}
+                      aria-pressed={connection.key === selectedKey}
+                      onClick={() => setSelectedKey(connection.key)}
+                    />
+                    {via && (
+                      <span
+                        className="text-xs text-tertiary"
+                        data-testid="connection-via"
+                      >
+                        {via}
+                      </span>
+                    )}
+                  </div>
+                  {isWeakConnection(connection) && (
+                    <WeakBadge reason={connection.detail?.reason} />
+                  )}
+                  <SourceBadge connection={connection} />
+                  {connection.status !== 'confirmed' && (
+                    <BaseButton
+                      variant="success"
+                      size="sm"
+                      iconNode={<CheckIcon weight="bold" />}
+                      label={translate('Confirm')}
+                      onClick={() => setStatus(connection.key, 'confirmed')}
+                    />
+                  )}
+                  {connection.status !== 'dismissed' && (
+                    <BaseButton
+                      variant="tertiary"
+                      size="sm"
+                      iconNode={<XIcon weight="bold" />}
+                      label={translate('Dismiss')}
+                      onClick={() => setStatus(connection.key, 'dismissed')}
+                    />
+                  )}
+                </li>
+              );
+            })}
           </ul>
         ) : (
           <NoResult
@@ -321,19 +438,8 @@ export const TopologyStep: FC<{
         <AddConnection
           draft={draft}
           onAdd={(connection) => {
-            const connections = [...draft.connections, connection];
-            const cycle = findCycle(connections);
-            if (cycle) {
-              setCycleError(
-                translate('This would close a cycle: {cycle}.', {
-                  cycle: cycle.map((item) => nameOf.get(item)).join(' → '),
-                }),
-              );
-              return;
-            }
-            setCycleError(undefined);
-            onChange({ ...draft, connections });
-            setSelectedKey(connection.key);
+            if (apply([...draft.connections, connection]))
+              setSelectedKey(connection.key);
           }}
         />
       </div>
@@ -347,7 +453,13 @@ export const TopologyStep: FC<{
         <CardContent data-testid="connection-panel">
           {selected ? (
             <div className="flex flex-col gap-4">
-              <SourceBadge connection={selected} />
+              <span className="inline-flex flex-wrap gap-2">
+                <SourceBadge connection={selected} />
+                {isWeakConnection(selected) && (
+                  <WeakBadge reason={selected.detail?.reason} />
+                )}
+              </span>
+              <ConnectionEvidence detail={selected.detail} />
               <RadioGroup<DependencyType>
                 label={translate('Dependency type')}
                 options={getTypeOptions()}
@@ -362,25 +474,6 @@ export const TopologyStep: FC<{
                   update(selected.key, { criticality })
                 }
               />
-              {Array.isArray(selected.detail?.rules) && (
-                <div className="text-sm text-tertiary">
-                  {translate('Found in:')}{' '}
-                  {(selected.detail.rules as Record<string, unknown>[])
-                    .map((rule) =>
-                      [
-                        rule.security_group,
-                        rule.remote_group
-                          ? translate('from group {name}', {
-                              name: String(rule.remote_group),
-                            })
-                          : translate('from {cidr}', {
-                              cidr: String(rule.cidr),
-                            }),
-                      ].join(' '),
-                    )
-                    .join('; ')}
-                </div>
-              )}
             </div>
           ) : (
             <p className="mb-0 text-tertiary">

@@ -1,7 +1,9 @@
 import { dump } from 'js-yaml';
 import type {
   ComponentRoleEnum,
+  ContainerResource,
   DetectedDependency,
+  DetectionHint,
   Discovery,
   HeldResource,
   Resource,
@@ -9,6 +11,7 @@ import type {
 
 import { translate } from '@/i18n';
 
+import type { DetectionReport } from '../topology/detection';
 import { getRoleOptions } from '../utils';
 
 /** What a resource is, for grouping the scope step. */
@@ -68,6 +71,8 @@ export interface DraftConnection {
   status: ConnectionStatus;
   type: DependencyType;
   criticality: Criticality;
+  /** "low" for a detected connection detection is not sure of. */
+  confidence?: 'high' | 'low';
   detail?: Record<string, unknown>;
   /** Set once the dependency is saved in the draft infosystem. */
   uuid?: string;
@@ -86,9 +91,16 @@ export interface WizardDraft {
   components: DraftComponent[];
   /** The resources the components were suggested for. */
   componentsFor?: string;
+  /**
+   * The chosen tenants and clusters: they hold components rather than
+   * being one, so they are not suggested.
+   */
+  containers?: ContainerResource[];
   connections: DraftConnection[];
   /** The components the connections were detected for. */
   connectionsFor?: string;
+  /** What detection said beside the connections: hints and notices. */
+  detection?: DetectionReport;
   /** Set once the draft is saved. */
   infosystemUuid?: string;
 }
@@ -409,6 +421,10 @@ export const mergeDetected = (
         status: 'pending',
         type: edge.type === 'connects_to' ? 'connects_to' : 'depends_on',
         criticality: edge.criticality === 'soft' ? 'soft' : 'hard',
+        confidence:
+          (edge.confidence || edge.detail?.confidence) === 'low'
+            ? 'low'
+            : 'high',
         detail: edge.detail,
       },
     );
@@ -469,12 +485,141 @@ export const findCycle = (connections: DraftConnection[]): string[] | null => {
   return null;
 };
 
+export const isWeakConnection = (connection: DraftConnection) =>
+  connection.confidence === 'low';
+
 export const countConnections = (connections: DraftConnection[]) => ({
   total: connections.length,
+  weak: connections.filter(isWeakConnection).length,
+  likely: connections.filter((c) => !isWeakConnection(c)).length,
   confirmed: connections.filter((c) => c.status === 'confirmed').length,
   dismissed: connections.filter((c) => c.status === 'dismissed').length,
   pending: connections.filter((c) => c.status === 'pending').length,
 });
+
+/**
+ * The hints no connection covers yet: none on the hint's port, or, for a
+ * hint without a port, none between the two components at all.
+ */
+export const getOpenHints = (
+  hints: DetectionHint[],
+  connections: DraftConnection[],
+  keyOfName: Map<string, string>,
+) =>
+  hints.filter((hint) => {
+    const from = keyOfName.get(hint.from_component);
+    const to = keyOfName.get(hint.to_component);
+    if (!from || !to) return false;
+    return !connections.some(
+      (connection) =>
+        connection.from === from &&
+        connection.to === to &&
+        (hint.port === null || connection.port === hint.port),
+    );
+  });
+
+/** A hint the user vouches for, as a confirmed connection of theirs. */
+export const hintToConnection = (
+  hint: DetectionHint,
+  keyOfName: Map<string, string>,
+  port: number | null,
+): DraftConnection | null => {
+  const from = keyOfName.get(hint.from_component);
+  const to = keyOfName.get(hint.to_component);
+  if (!from || !to) return null;
+  return {
+    key: getConnectionKey(from, to, port),
+    from,
+    to,
+    port,
+    protocol: port ? hint.protocol || 'tcp' : '',
+    origin: 'user',
+    status: 'confirmed',
+    type: 'depends_on',
+    criticality: 'hard',
+    detail: {
+      source: 'hint',
+      reason: hint.reason,
+      via: hint.via,
+      rules: [{ ...hint.rule, via: hint.via }],
+    },
+  };
+};
+
+export type ContainerKind = 'tenant' | 'cluster';
+
+/** A tenant or a cluster holds components; anything else is one. */
+export const getContainerKind = (
+  offeringType: string | undefined,
+): ContainerKind | undefined => {
+  const type = (offeringType || '').toLowerCase();
+  if (type === 'openstack.tenant') return 'tenant';
+  if (/rancher|kubernetes|k8s/.test(type)) return 'cluster';
+  return undefined;
+};
+
+/** "registry-prod is a tenant: it holds the components rather than being one." */
+export const describeContainer = (name: string, kind: ContainerKind) =>
+  kind === 'tenant'
+    ? translate(
+        '{name} is a tenant: it holds the components rather than being one.',
+        { name },
+      )
+    : translate(
+        '{name} is a cluster: it holds the components rather than being one.',
+        { name },
+      );
+
+/**
+ * Where a resource lives: "in tenant analytics", "in cluster k8s-prod", or
+ * "in <parent>" for another parent; undefined when it has none.
+ */
+export const getResourceContext = (
+  resource: Resource,
+  resources: Resource[],
+  containers: ContainerResource[] = [],
+): string | undefined => {
+  const parent = normalizeUuid(resource.parent_uuid);
+  if (!parent) return undefined;
+  const container = containers.find((c) => normalizeUuid(c.uuid) === parent);
+  const parentResource = resources.find(
+    (candidate) => normalizeUuid(candidate.uuid) === parent,
+  );
+  const name =
+    container?.name || parentResource?.name || resource.parent_name || '';
+  if (!name) return undefined;
+  const kind = getContainerKind(
+    container?.offering_type || parentResource?.offering_type,
+  );
+  return kind === 'tenant'
+    ? translate('in tenant {name}', { name })
+    : kind === 'cluster'
+      ? translate('in cluster {name}', { name })
+      : translate('in {name}', { name });
+};
+
+/**
+ * A chosen tenant or cluster kept as a component after all, bound by hand.
+ * Its key follows its resource, so keeping it twice does nothing.
+ */
+export const keepContainer = (
+  components: DraftComponent[],
+  container: { uuid: string; name: string },
+): DraftComponent[] => {
+  const key = `k-${normalizeUuid(container.uuid)}`;
+  if (components.some((component) => component.key === key)) return components;
+  const used = new Set(components.map((component) => component.name));
+  return [
+    ...components,
+    {
+      key,
+      name: uniqueName(container.name, used),
+      role: 'other',
+      selector: { type: 'manual' },
+      resources: [{ uuid: container.uuid, name: container.name }],
+    },
+  ];
+};
 
 /** What will be created, as a document to read before creating it. */
 const toManifest = (draft: WizardDraft) => {

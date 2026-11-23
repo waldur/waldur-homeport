@@ -53,7 +53,11 @@ const db: ComponentSuggestion = {
   ],
 };
 
-const discovery: Discovery = { suggestions: [web, db], held: [] };
+const discovery: Discovery = {
+  suggestions: [web, db],
+  held: [],
+  containers: [],
+};
 
 describe('describeSuggestionSelector', () => {
   it('names the pattern and offering of a selector', () => {

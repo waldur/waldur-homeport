@@ -1,12 +1,18 @@
 import {
   ArrowsMergeIcon,
   ArrowsSplitIcon,
+  PlusIcon,
   TrashIcon,
 } from '@phosphor-icons/react';
 import { FC, useState } from 'react';
-import type { ComponentRoleEnum } from 'waldur-js-client';
+import type {
+  ComponentRoleEnum,
+  ContainerResource,
+  Resource,
+} from 'waldur-js-client';
 
 import {
+  AlertItem,
   BaseButton,
   Checkbox,
   FormField,
@@ -25,10 +31,15 @@ import { formatResourceCount } from '../plural';
 import { getRoleOptions } from '../utils';
 
 import {
+  describeContainer,
   describeSelector,
   DraftComponent,
   getComponentNameErrors,
+  getContainerKind,
+  getResourceContext,
+  keepContainer,
   mergeComponents,
+  normalizeUuid,
   splitComponent,
   WizardDraft,
 } from './model';
@@ -40,13 +51,24 @@ const SAVED_REASON = () =>
 
 const ComponentCard: FC<{
   component: DraftComponent;
+  /** Where its resources live: "in tenant analytics". */
+  context?: string;
   picked: boolean;
   error?: string;
   onPick(picked: boolean): void;
   onChange(component: DraftComponent): void;
   onSplit(): void;
   onRemove(): void;
-}> = ({ component, picked, error, onPick, onChange, onSplit, onRemove }) => {
+}> = ({
+  component,
+  context,
+  picked,
+  error,
+  onPick,
+  onChange,
+  onSplit,
+  onRemove,
+}) => {
   const saved = Boolean(component.uuid);
   const nameId = `component-name-${component.key}`;
   return (
@@ -63,7 +85,12 @@ const ComponentCard: FC<{
             name: component.name,
           })}
           label={describeSelector(component)}
-          description={formatResourceCount(component.resources.length)}
+          description={[
+            formatResourceCount(component.resources.length),
+            context,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
         />
         <div className="flex gap-1">
           <BaseButton
@@ -136,7 +163,17 @@ export const ComponentsStep: FC<{
   loading: boolean;
   erred: boolean;
   reload(): void;
-}> = ({ draft, onChange, loading, erred, reload }) => {
+  resources?: Resource[];
+  containers?: ContainerResource[];
+}> = ({
+  draft,
+  onChange,
+  loading,
+  erred,
+  reload,
+  resources = [],
+  containers,
+}) => {
   const [picked, setPicked] = useState<string[]>([]);
   if (loading) return <LoadingSpinner />;
   if (erred)
@@ -149,6 +186,28 @@ export const ComponentsStep: FC<{
   const errors = getComponentNameErrors(draft.components);
   const setComponents = (components: DraftComponent[]) =>
     onChange({ ...draft, components });
+  const byUuid = new Map(
+    resources.map((resource) => [normalizeUuid(resource.uuid), resource]),
+  );
+  const contextOf = (component: DraftComponent) => {
+    const places = new Set(
+      component.resources
+        .map((item) => byUuid.get(normalizeUuid(item.uuid)))
+        .filter(Boolean)
+        .map((resource) => getResourceContext(resource, resources, containers))
+        .filter(Boolean),
+    );
+    return [...places].join(', ') || undefined;
+  };
+  // The chosen tenants and clusters no component holds.
+  const held = new Set(
+    draft.components.flatMap((component) =>
+      component.resources.map((item) => normalizeUuid(item.uuid)),
+    ),
+  );
+  const unkept = (draft.containers || []).filter(
+    (container) => !held.has(normalizeUuid(container.uuid)),
+  );
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -171,12 +230,43 @@ export const ComponentsStep: FC<{
           }}
         />
       </div>
+      {unkept.map((container) => (
+        <AlertItem
+          key={container.uuid}
+          type="floating"
+          variant="info"
+          iconSize="sm"
+          title={describeContainer(
+            container.name,
+            getContainerKind(container.offering_type) || 'tenant',
+          )}
+          body={translate(
+            'What runs in it is grouped into components instead. Keep it as a component bound by hand only if the infosystem needs it as one.',
+          )}
+          actions={
+            <BaseButton
+              variant="secondary"
+              size="sm"
+              iconNode={<PlusIcon weight="bold" />}
+              label={translate('Keep as a component')}
+              aria-label={translate('Keep {name} as a component', {
+                name: container.name,
+              })}
+              onClick={() =>
+                setComponents(keepContainer(draft.components, container))
+              }
+            />
+          }
+          data-testid="container-message"
+        />
+      ))}
       {draft.components.length ? (
         <ul className="mb-0 flex flex-col gap-3">
           {draft.components.map((component) => (
             <ComponentCard
               key={component.key}
               component={component}
+              context={contextOf(component)}
               picked={picked.includes(component.key)}
               error={errors[component.key]}
               onPick={(on) =>

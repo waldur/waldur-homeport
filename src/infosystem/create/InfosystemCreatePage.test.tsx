@@ -460,4 +460,229 @@ describe('InfosystemCreatePage', () => {
     });
     expect(infosystemDependenciesCreate).toHaveBeenCalledTimes(1);
   });
+  it('marks weak connections, their path, and the notices of detection', async () => {
+    const via = { network: 'app-net', subnet: 'app-subnet' };
+    vi.mocked(infosystemsDetectProposedDependencies).mockResolvedValue({
+      data: {
+        dependencies: [
+          {
+            from_component: 'api',
+            to_component: 'db',
+            type: 'depends_on',
+            criticality: 'hard',
+            port: 5432,
+            protocol: 'tcp',
+            confidence: 'high',
+            detail: {
+              confidence: 'high',
+              via,
+              rules: [
+                {
+                  security_group: 'db-sg',
+                  remote_group: 'api-sg',
+                  protocol: 'tcp',
+                  from_port: 5432,
+                  to_port: 5432,
+                  via,
+                  egress: 'none recorded',
+                },
+              ],
+            },
+          },
+          {
+            from_component: 'api',
+            to_component: 'db',
+            type: 'depends_on',
+            criticality: 'hard',
+            port: 6432,
+            protocol: 'tcp',
+            confidence: 'low',
+            detail: {
+              confidence: 'low',
+              reason: 'rule admits the whole subnet/range',
+              via: { router: 'edge-router', subnet: 'a', to_subnet: 'b' },
+              rules: [
+                {
+                  security_group: 'db-sg',
+                  cidr: '10.0.0.0/24',
+                  protocol: 'tcp',
+                  from_port: 6432,
+                  to_port: 6432,
+                  egress: 'default',
+                },
+              ],
+            },
+          },
+        ],
+        hints: [
+          {
+            from_component: 'db volumes',
+            to_component: 'api',
+            port: null,
+            protocol: null,
+            confidence: 'low',
+            reason: 'rule admits any port from the group',
+            rule: { security_group: 'api-sg', remote_group: 'db-sg' },
+            via,
+          },
+        ],
+        broad_rules: [
+          {
+            to_component: 'db',
+            port: 6432,
+            protocol: 'tcp',
+            cidr: '10.0.0.0/24',
+            security_group: 'db-sg',
+            sources_count: 1,
+            summarized: false,
+          },
+        ],
+        unfiltered_ports: [
+          { component: 'api', instance: 'api-1', port: 'p', ips: [] },
+        ],
+      },
+    } as any);
+    renderPage();
+    await toTopology();
+
+    const summary = screen.getByTestId('topology-summary');
+    expect(summary).toHaveTextContent(
+      'From security group rules: 1 likely connection, 1 weak one. Weak ones stay unconfirmed until you confirm them — 0 of 2 confirmed.',
+    );
+    const [likely, weak] = screen.getAllByTestId('connection');
+    expect(within(likely).queryByTestId('weak-badge')).not.toBeInTheDocument();
+    expect(within(likely).getByTestId('connection-via')).toHaveTextContent(
+      'via network app-net / subnet app-subnet',
+    );
+    expect(within(weak).getByTestId('weak-badge')).toHaveTextContent('Weak');
+    expect(within(weak).getByTestId('connection-via')).toHaveTextContent(
+      'via router edge-router, from subnet a to b',
+    );
+    const graph = screen.getByTestId('topology-graph');
+    expect(
+      within(graph)
+        .getAllByTestId('topology-edge')
+        .map((edge) => edge.getAttribute('data-look')),
+    ).toEqual(['pending', 'weak']);
+
+    // Confirming the likely ones leaves the weak one to the user.
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Confirm the likely ones (1)' }),
+    );
+    expect(summary).toHaveTextContent('1 of 2 confirmed');
+    expect(
+      within(weak).getByText('Detected from security groups'),
+    ).toBeInTheDocument();
+
+    // The panel: the rule that made the weak edge, both sides of it.
+    await userEvent.click(
+      within(weak).getByRole('button', { name: /api → db : 6432/ }),
+    );
+    const panel = screen.getByTestId('connection-panel');
+    expect(panel).toHaveTextContent(
+      'Weak: the rule admits a whole subnet or range',
+    );
+    expect(within(panel).getByTestId('connection-rule')).toHaveTextContent(
+      'Ingress: db-sg admits 10.0.0.0/24 on tcp/6432Egress: the default egress rule lets any traffic out',
+    );
+
+    expect(screen.getByTestId('broad-rule-notice')).toHaveTextContent(
+      'db admits 10.0.0.0/24 on port 6432 from 1 component: connections from it are uncertain.',
+    );
+    expect(screen.getByTestId('unfiltered-notice')).toHaveTextContent(
+      'Traffic to api is not filtered by security groups',
+    );
+
+    // A hint added without a port becomes a confirmed connection of the user.
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: /Possible connections not suggested/,
+      }),
+    );
+    const hint = screen.getByTestId('detection-hint');
+    expect(hint).toHaveTextContent('db volumes → api');
+    expect(hint).toHaveTextContent('port unknown');
+    await userEvent.click(
+      within(hint).getByRole('button', { name: /as a connection/ }),
+    );
+    expect(screen.getAllByTestId('connection')).toHaveLength(3);
+    expect(
+      screen.getByRole('button', { name: 'db volumes → api' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('detection-hints')).not.toBeInTheDocument();
+  });
+
+  it('shows where resources live, and keeps a chosen tenant only on request', async () => {
+    const tenant = {
+      uuid: 'r-tenant',
+      name: 'registry-prod',
+      state: 'OK',
+      offering_type: 'OpenStack.Tenant',
+      offering_name: 'Cloud',
+      category_title: 'Private clouds',
+      resource_uuid: 'cccc-0001',
+      parent_uuid: null,
+      limits: {},
+      backend_metadata: {},
+    };
+    const container = {
+      uuid: 'r-tenant',
+      name: 'registry-prod',
+      state: 'OK',
+      project_name: 'e-services',
+      plan_name: '',
+      offering_uuid: 'o-cloud',
+      offering_name: 'Cloud',
+      offering_type: 'OpenStack.Tenant',
+    };
+    vi.mocked(marketplaceResourcesList).mockResolvedValue({
+      data: [
+        ...resources.map((resource) =>
+          resource.uuid === 'r-api'
+            ? { ...resource, parent_uuid: 'r-tenant' }
+            : resource,
+        ),
+        tenant,
+      ],
+    } as any);
+    vi.mocked(infosystemsDiscover).mockImplementation(({ body }) =>
+      Promise.resolve({
+        data: body.resources
+          ? { ...discovery, containers: [container] }
+          : { suggestions: [], held, containers: [container] },
+      } as any),
+    );
+    renderPage();
+    await fillScope();
+    const row = (name: string) =>
+      screen
+        .getAllByTestId('scope-resource')
+        .find((item) => item.textContent.startsWith(name));
+    expect(row('api-1')).toHaveTextContent('in tenant registry-prod');
+
+    await userEvent.click(within(row('registry-prod')).getByRole('checkbox'));
+    expect(
+      within(row('registry-prod')).getByTestId('container-note'),
+    ).toHaveTextContent(
+      'registry-prod is a tenant: it holds the components rather than being one.',
+    );
+    await userEvent.click(continueButton());
+
+    const message = await screen.findByTestId('container-message');
+    expect(message).toHaveTextContent(
+      'registry-prod is a tenant: it holds the components rather than being one.',
+    );
+    expect(screen.getAllByTestId('draft-component')).toHaveLength(3);
+    expect(screen.getAllByTestId('draft-component')[0]).toHaveTextContent(
+      'in tenant registry-prod',
+    );
+    await userEvent.click(
+      within(message).getByRole('button', {
+        name: 'Keep registry-prod as a component',
+      }),
+    );
+    expect(screen.getAllByTestId('draft-component')).toHaveLength(4);
+    expect(screen.getByDisplayValue('registry-prod')).toBeInTheDocument();
+    expect(screen.queryByTestId('container-message')).not.toBeInTheDocument();
+  });
 });

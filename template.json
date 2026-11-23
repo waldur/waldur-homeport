@@ -643,6 +643,7 @@
       "feature_area": "workflow-check"
     }
   },
+  "1 likely connection": {},
   "1 member": {
     "context": {
       "feature_area": "dashboard"
@@ -668,6 +669,11 @@
   "1 of them added automatically": {
     "context": {
       "feature_area": "create"
+    }
+  },
+  "1 of them weak": {
+    "context": {
+      "feature_area": "topology"
     }
   },
   "1 offering promises no availability": {},
@@ -744,6 +750,7 @@
       "feature_area": "workflow-check"
     }
   },
+  "1 weak one": {},
   "10 - Very positive": {
     "context": {
       "primary_ui_type": "label"
@@ -2731,6 +2738,11 @@
       "feature_area": "discover"
     }
   },
+  "Add as connection": {
+    "context": {
+      "feature_area": "topology"
+    }
+  },
   "Add at least one worker group to configure this datacenter": {
     "context": {
       "feature_area": "common"
@@ -3370,6 +3382,16 @@
       "feature_area": "cost-policies"
     }
   },
+  "Add {connection} as a connection": {
+    "context": {
+      "variables": {
+        "connection": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "topology"
+    }
+  },
   "Add {offering}": {
     "context": {
       "variables": {
@@ -3413,6 +3435,11 @@
   "Added by hand": {
     "context": {
       "feature_area": "create"
+    }
+  },
+  "Added by hand: no rule is recorded for it.": {
+    "context": {
+      "feature_area": "topology"
     }
   },
   "Added by staff. It cannot be changed here.": {
@@ -14864,6 +14891,16 @@
       "feature_area": "rabbitmq"
     }
   },
+  "Confirm the likely ones ({count})": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "create"
+    }
+  },
   "Confirm with passkey": {
     "context": {
       "feature_area": "auth"
@@ -14904,7 +14941,7 @@
   "Confirmed": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "policies"
+      "feature_area": "topology"
     }
   },
   "Confirmed amount from Arrow billing export. Empty until reconciliation is run.": {
@@ -23079,7 +23116,11 @@
       "feature_area": "hpc"
     }
   },
-  "Egress": {},
+  "Egress": {
+    "context": {
+      "feature_area": "topology"
+    }
+  },
   "Either way, a later and smaller proposal still gets its chance.": {
     "context": {
       "feature_area": "lifecycle"
@@ -28261,9 +28302,19 @@
       "feature_area": "policies"
     }
   },
-  "Found in:": {
+  "Found in 1 rule": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "topology"
+    }
+  },
+  "Found in {count} rules": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "topology"
     }
   },
   "Found organizations where you are the owner in the remote waldur instance": {
@@ -28401,6 +28452,25 @@
   "From period": {
     "context": {
       "feature_area": "consumption"
+    }
+  },
+  "From security group rules: {likely}, {weak}. Weak ones stay unconfirmed until you confirm them — {confirmed} of {total} confirmed.": {
+    "context": {
+      "variables": {
+        "likely": {
+          "type": "unknown"
+        },
+        "weak": {
+          "type": "unknown"
+        },
+        "confirmed": {
+          "type": "unknown"
+        },
+        "total": {
+          "type": "number"
+        }
+      },
+      "action_type": "confirm"
     }
   },
   "From template": {
@@ -32128,7 +32198,7 @@
   "Ingress": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "cluster"
+      "feature_area": "topology"
     }
   },
   "Inherit from components": {
@@ -33384,6 +33454,11 @@
       "feature_area": "create"
     }
   },
+  "It is not suggested as a component; the next step offers to keep it as one.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "It is used as default page title if it's not specified explicitly.": {},
   "It is used as prefix for page title.": {},
   "It is used for rendering callback URL in HomePort": {},
@@ -33766,6 +33841,11 @@
       "feature_area": "estimate"
     }
   },
+  "Keep as a component": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Keep as is": {
     "context": {
       "feature_area": "wizard"
@@ -33815,6 +33895,16 @@
   "Keep your SSH private key secure and back it up in a safe location.": {
     "context": {
       "feature_area": "deploy"
+    }
+  },
+  "Keep {name} as a component": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "create"
     }
   },
   "Keeper": {
@@ -36262,6 +36352,11 @@
   "Low": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Low confidence": {
+    "context": {
+      "feature_area": "topology"
     }
   },
   "Low end label": {
@@ -41297,11 +41392,7 @@
       "feature_area": "topology"
     }
   },
-  "No connections were found in security group rules. Add the dependencies you know of by hand.": {
-    "context": {
-      "feature_area": "create"
-    }
-  },
+  "No connections were found in security group rules. Add the dependencies you know of by hand.": {},
   "No connections yet": {
     "context": {
       "feature_area": "topology"
@@ -43376,6 +43467,11 @@
         }
       },
       "feature_area": "create"
+    }
+  },
+  "None were suggested; add them by hand if they are real.": {
+    "context": {
+      "feature_area": "topology"
     }
   },
   "None yet": {
@@ -51211,10 +51307,25 @@
       "feature_area": "email"
     }
   },
+  "Port (optional)": {
+    "context": {
+      "feature_area": "topology"
+    }
+  },
   "Port count": {
     "context": {
       "primary_ui_type": "title",
       "feature_area": "openstack-instances"
+    }
+  },
+  "Port for {connection}": {
+    "context": {
+      "variables": {
+        "connection": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "topology"
     }
   },
   "Port has been disabled.": {
@@ -51363,6 +51474,11 @@
   "Posix_id_pool": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Possible connections not suggested": {
+    "context": {
+      "feature_area": "topology"
     }
   },
   "Post-Logout Redirect": {
@@ -61676,6 +61792,19 @@
       "feature_area": "auto-provisioning-rules"
     }
   },
+  "Rule of security group {group}, {protocol}.": {
+    "context": {
+      "variables": {
+        "group": {
+          "type": "unknown"
+        },
+        "protocol": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "topology"
+    }
+  },
   "Rule value": {
     "context": {
       "feature_area": "auto-provisioning-rules"
@@ -61691,6 +61820,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "cluster"
+    }
+  },
+  "Rules hint at these, but not enough to suggest them. Add one if you know it is real.": {
+    "context": {
+      "feature_area": "topology"
     }
   },
   "Rules to look at": {
@@ -66923,11 +67057,7 @@
       "feature_area": "details"
     }
   },
-  "Solid arrows are confirmed dependencies; dashed ones are suggestions detected from security group rules. Volumes are shown on the card of the machines they belong to.": {
-    "context": {
-      "feature_area": "topology"
-    }
-  },
+  "Solid arrows are confirmed dependencies; dashed ones are suggestions detected from security group rules; dotted ones are weak suggestions, from a rule that admits a whole range. Volumes are shown on the card of the machines they belong to.": {},
   "Solution / Guidance": {
     "context": {
       "feature_area": "questions"
@@ -77218,6 +77348,15 @@
       "feature_area": "settings"
     }
   },
+  "Traffic to {name} is not filtered by security groups: connections to and from it can’t be detected.": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
   "Transaction ID wraparound risk! Run vacuum on large tables.": {
     "context": {
       "feature_area": "database-stats"
@@ -77863,6 +78002,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "workflow-steps"
+    }
+  },
+  "Unable to add the connection.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "topology"
     }
   },
   "Unable to add the evaluator role.": {
@@ -87892,7 +88037,16 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create",
+      "action_type": "confirm"
+    }
+  },
+  "We detected 1 weak connection from security group rules: the rule does not tell for sure. Confirm it only if it is real — {confirmed} of 1 confirmed.": {
+    "context": {
+      "variables": {
+        "confirmed": {
+          "type": "unknown"
+        }
+      },
       "action_type": "confirm"
     }
   },
@@ -87906,7 +88060,19 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create",
+      "action_type": "confirm"
+    }
+  },
+  "We detected {total} weak connections from security group rules: the rules do not tell for sure. Confirm only the real ones — {confirmed} of {total} confirmed.": {
+    "context": {
+      "variables": {
+        "total": {
+          "type": "number"
+        },
+        "confirmed": {
+          "type": "unknown"
+        }
+      },
       "action_type": "confirm"
     }
   },
@@ -87920,9 +88086,20 @@
       "feature_area": "create"
     }
   },
+  "Weak": {},
   "Weak match": {
     "context": {
       "feature_area": "matching"
+    }
+  },
+  "Weak: {reason}.": {
+    "context": {
+      "variables": {
+        "reason": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "topology"
     }
   },
   "Weather": {
@@ -88218,6 +88395,11 @@
   "What prevents the merge from running. Each one has to be resolved in the mappings or on the offerings themselves.": {
     "context": {
       "feature_area": "offering-merges"
+    }
+  },
+  "What runs in it is grouped into components instead. Keep it as a component bound by hand only if the infosystem needs it as one.": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "What services report against. Cannot be changed later.": {
@@ -90878,6 +91060,11 @@
     }
   },
   "a second": {},
+  "a security group": {
+    "context": {
+      "feature_area": "topology"
+    }
+  },
   "abort unfinished uploads after {n} days": {
     "context": {
       "variables": {
@@ -90972,6 +91159,11 @@
       "feature_area": "reports"
     }
   },
+  "all of them weak": {
+    "context": {
+      "feature_area": "topology"
+    }
+  },
   "already holds the role": {},
   "already {role} on this proposal": {
     "context": {
@@ -91002,9 +91194,20 @@
       "feature_area": "chat"
     }
   },
+  "any address": {},
   "any length the offering allows": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "any protocol": {},
+  "any {protocol} port": {
+    "context": {
+      "variables": {
+        "protocol": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "application": {
@@ -92105,29 +92308,9 @@
       "feature_area": "openstack-floating-ips"
     }
   },
-  "from group {name}": {
-    "context": {
-      "variables": {
-        "name": {
-          "type": "string"
-        }
-      },
-      "feature_area": "create"
-    }
-  },
   "from the round's cut-off to its allocation date": {
     "context": {
       "feature_area": "diagram"
-    }
-  },
-  "from {cidr}": {
-    "context": {
-      "variables": {
-        "cidr": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "create"
     }
   },
   "from {previous} to {end_date}": {
@@ -92166,6 +92349,15 @@
   "group invitations": {
     "context": {
       "feature_area": "invitations"
+    }
+  },
+  "group {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
     }
   },
   "groups at service providers": {
@@ -92268,9 +92460,27 @@
       "feature_area": "import"
     }
   },
+  "in cluster {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
   "in progress": {
     "context": {
       "feature_area": "diagram"
+    }
+  },
+  "in tenant {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
     }
   },
   "in the last {months} months": {
@@ -92292,6 +92502,15 @@
         }
       },
       "feature_area": "users"
+    }
+  },
+  "in {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
     }
   },
   "infosystem": {
@@ -92347,6 +92566,11 @@
   "is not defined.": {
     "context": {
       "feature_area": "about"
+    }
+  },
+  "it is weak": {
+    "context": {
+      "feature_area": "topology"
     }
   },
   "its report can be released to the applicant": {
@@ -92415,6 +92639,11 @@
   "load balancers": {
     "context": {
       "feature_area": "openstack-lbaas"
+    }
+  },
+  "low confidence": {
+    "context": {
+      "feature_area": "topology"
     }
   },
   "machine learning, climate science, AI": {
@@ -92645,8 +92874,14 @@
       "feature_area": "views"
     }
   },
+  "no egress rules are recorded, so traffic out is open": {},
   "no home directory": {},
   "no price": {},
+  "no shared network or router": {
+    "context": {
+      "feature_area": "topology"
+    }
+  },
   "no spend this month": {
     "context": {
       "feature_area": "reports"
@@ -93044,6 +93279,11 @@
   "pools": {
     "context": {
       "feature_area": "openstack-lbaas"
+    }
+  },
+  "port unknown": {
+    "context": {
+      "feature_area": "topology"
     }
   },
   "ports": {
@@ -93731,6 +93971,12 @@
       "feature_area": "views"
     }
   },
+  "the default egress rule lets any traffic out": {},
+  "the egress rules of the source do not admit it": {
+    "context": {
+      "feature_area": "topology"
+    }
+  },
   "the first invoice": {
     "context": {
       "feature_area": "credits"
@@ -93789,6 +94035,16 @@
   "the round's review duration": {
     "context": {
       "feature_area": "diagram"
+    }
+  },
+  "the rule admits a whole subnet or range, so it does not tell which component calls": {
+    "context": {
+      "feature_area": "topology"
+    }
+  },
+  "the rule admits any port from the group": {
+    "context": {
+      "feature_area": "topology"
     }
   },
   "the scores of {step} lie more than {points} apart": {
@@ -94095,6 +94351,64 @@
       "feature_area": "rabbitmq"
     }
   },
+  "via network {network}": {
+    "context": {
+      "variables": {
+        "network": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "via network {network} / subnet {subnet}": {
+    "context": {
+      "variables": {
+        "network": {
+          "type": "unknown"
+        },
+        "subnet": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "via router {router}": {
+    "context": {
+      "variables": {
+        "router": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "topology",
+      "action_type": "navigate"
+    }
+  },
+  "via router {router}, from subnet {subnet} to {to}": {
+    "context": {
+      "variables": {
+        "router": {
+          "type": "unknown"
+        },
+        "subnet": {
+          "type": "unknown"
+        },
+        "to": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "topology",
+      "action_type": "navigate"
+    }
+  },
+  "via subnet {subnet}": {
+    "context": {
+      "variables": {
+        "subnet": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "virtual machine": {
     "context": {
       "feature_area": "actions"
@@ -94135,6 +94449,7 @@
       "feature_area": "workflow-check"
     }
   },
+  "weak suggestion": {},
   "week": {
     "context": {
       "feature_area": "common"
@@ -94671,6 +94986,24 @@
     "context": {
       "variables": {
         "component": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "{component} admits {cidr} on port {port} from {sources}: connections from it are uncertain.": {
+    "context": {
+      "variables": {
+        "component": {
+          "type": "unknown"
+        },
+        "cidr": {
+          "type": "unknown"
+        },
+        "port": {
+          "type": "unknown"
+        },
+        "sources": {
           "type": "unknown"
         }
       }
@@ -95381,6 +95714,15 @@
       "feature_area": "shell"
     }
   },
+  "{count} likely connections": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
+    }
+  },
   "{count} linked to their existing reviewer pool entry.": {
     "context": {
       "variables": {
@@ -95605,6 +95947,16 @@
         }
       },
       "feature_area": "offering-merges"
+    }
+  },
+  "{count} of them weak": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "topology"
     }
   },
   "{count} of {max} characters used": {
@@ -96968,6 +97320,15 @@
       "feature_area": "workflow-check"
     }
   },
+  "{count} weak ones": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
+    }
+  },
   "{count} with findings": {
     "context": {
       "variables": {
@@ -97482,6 +97843,36 @@
         }
       },
       "feature_area": "pagination"
+    }
+  },
+  "{group} admits {peer} on {ports}": {
+    "context": {
+      "variables": {
+        "group": {
+          "type": "unknown"
+        },
+        "peer": {
+          "type": "unknown"
+        },
+        "ports": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "{group} lets out to {peer} on {ports}": {
+    "context": {
+      "variables": {
+        "group": {
+          "type": "unknown"
+        },
+        "peer": {
+          "type": "unknown"
+        },
+        "ports": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "{hours} h": {
@@ -98098,6 +98489,24 @@
         }
       },
       "feature_area": "create"
+    }
+  },
+  "{name} is a cluster: it holds the components rather than being one.": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "{name} is a tenant: it holds the components rather than being one.": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
     }
   },
   "{name} is already referred by {affiliate}. Deactivate that link first, or create this one inactive.": {

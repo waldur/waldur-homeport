@@ -17,3 +17,14 @@ export const formatComponentCount = (count: number) =>
 
 export const formatChangeCount = (count: number) =>
   count === 1 ? translate('1 change') : translate('{count} changes', { count });
+
+export const formatLikelyConnectionCount = (count: number) =>
+  count === 1
+    ? translate('1 likely connection')
+    : translate('{count} likely connections', { count });
+
+/** After a count of likely connections: "3 weak ones". */
+export const formatWeakOnesCount = (count: number) =>
+  count === 1
+    ? translate('1 weak one')
+    : translate('{count} weak ones', { count });

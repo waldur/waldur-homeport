@@ -58,7 +58,10 @@ export const useProjectResources = (projectUuid: string | undefined) =>
     retry: false,
   });
 
-/** Which of the project's resources other infosystems hold already. */
+/**
+ * Which of the project's resources other infosystems hold already, and its
+ * tenants and clusters, which hold components rather than being one.
+ */
 export const useHeldResources = (
   customerUuid: string | undefined,
   projectUuid: string | undefined,
@@ -68,7 +71,10 @@ export const useHeldResources = (
     queryFn: () =>
       infosystemsDiscover({
         body: { customer: customerUuid, project: projectUuid },
-      }).then((response) => response.data.held),
+      }).then((response) => ({
+        held: response.data.held,
+        containers: response.data.containers || [],
+      })),
     enabled: Boolean(customerUuid && projectUuid),
     meta: OWN_ERROR_STATE,
     retry: false,
@@ -92,7 +98,10 @@ export const useSuggestions = (
     retry: false,
   });
 
-/** Connections between the proposed components, from security-group rules. */
+/**
+ * Connections between the proposed components, from security-group rules,
+ * with the hints and notices of the detection.
+ */
 export const useDetectedConnections = (
   customerUuid: string | undefined,
   projectUuid: string | undefined,
@@ -112,7 +121,7 @@ export const useDetectedConnections = (
             resources: component.resources.map((resource) => resource.uuid),
           })),
         },
-      }).then((response) => response.data.dependencies),
+      }).then((response) => response.data),
     enabled: enabled && Boolean(customerUuid && projectUuid),
     meta: OWN_ERROR_STATE,
     retry: false,

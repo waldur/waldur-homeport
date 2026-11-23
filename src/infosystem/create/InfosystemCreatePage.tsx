@@ -16,6 +16,8 @@ import { useTitle } from '@/navigation/title';
 import { useNotify } from '@/store/notify';
 import { useCustomer } from '@/workspace/hooks';
 
+import { toDetectionReport } from '../topology/detection';
+
 import { ComponentsStep } from './ComponentsStep';
 import {
   buildComponents,
@@ -150,7 +152,10 @@ export const InfosystemCreatePage: FC = () => {
   const projects = useProjects(draft.customerUuid);
   const resources = useProjectResources(draft.projectUuid);
   const heldQuery = useHeldResources(draft.customerUuid, draft.projectUuid);
-  const held = useMemo(() => getHeldMap(heldQuery.data), [heldQuery.data]);
+  const held = useMemo(
+    () => getHeldMap(heldQuery.data?.held),
+    [heldQuery.data],
+  );
   const heldUuids = useMemo(() => new Set(held.keys()), [held]);
   const { manual, auto } = useMemo(
     () => getChosenResources(draft, resources.data || [], heldUuids),
@@ -173,7 +178,12 @@ export const InfosystemCreatePage: FC = () => {
   useEffect(() => {
     if (step < 1 || draft.componentsFor === chosenKey) return;
     if (!chosenUuids.length) {
-      setDraft({ ...draft, components: [], componentsFor: chosenKey });
+      setDraft({
+        ...draft,
+        components: [],
+        containers: [],
+        componentsFor: chosenKey,
+      });
       return;
     }
     if (suggestions.data) {
@@ -184,6 +194,7 @@ export const InfosystemCreatePage: FC = () => {
           ...draft.components.filter((component) => component.uuid),
           ...buildComponents(suggestions.data, auto, resources.data || []),
         ],
+        containers: suggestions.data.containers || [],
         componentsFor: chosenKey,
       });
     }
@@ -214,7 +225,11 @@ export const InfosystemCreatePage: FC = () => {
   useEffect(() => {
     if (step < 2 || draft.connectionsFor === signature) return;
     if (draft.components.length < 2) {
-      setDraft({ ...draft, connectionsFor: signature });
+      setDraft({
+        ...draft,
+        detection: undefined,
+        connectionsFor: signature,
+      });
       return;
     }
     if (detection.data) {
@@ -227,11 +242,12 @@ export const InfosystemCreatePage: FC = () => {
       setDraft({
         ...draft,
         connections: mergeDetected(
-          detection.data,
+          detection.data.dependencies || [],
           keyOfName,
           draft.connections,
           new Set(draft.components.map((component) => component.key)),
         ),
+        detection: toDetectionReport(detection.data),
         connectionsFor: signature,
       });
     }
@@ -333,6 +349,7 @@ export const InfosystemCreatePage: FC = () => {
               heldQuery.refetch();
             }}
             held={held}
+            containers={heldQuery.data?.containers}
             manual={manual}
             auto={auto}
           />
@@ -341,6 +358,8 @@ export const InfosystemCreatePage: FC = () => {
           <ComponentsStep
             draft={draft}
             onChange={setDraft}
+            resources={resources.data}
+            containers={heldQuery.data?.containers}
             loading={draft.componentsFor !== chosenKey && !suggestions.isError}
             erred={suggestions.isError}
             reload={() => suggestions.refetch()}

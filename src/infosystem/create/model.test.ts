@@ -123,6 +123,7 @@ describe('infosystem create model', () => {
           to_component: 'DB',
           port: 5432,
           protocol: 'tcp',
+          confidence: 'high',
           type: 'depends_on',
           criticality: 'hard',
           detail: {},

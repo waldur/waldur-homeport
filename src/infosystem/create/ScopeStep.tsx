@@ -1,6 +1,10 @@
 import { XIcon } from '@phosphor-icons/react';
 import { FC, useMemo } from 'react';
-import type { HeldResource, Resource } from 'waldur-js-client';
+import type {
+  ContainerResource,
+  HeldResource,
+  Resource,
+} from 'waldur-js-client';
 
 import {
   AlertItem,
@@ -26,7 +30,10 @@ import { translate } from '@/i18n';
 import { formatResourceCount } from '../plural';
 
 import {
+  describeContainer,
+  getContainerKind,
   getKindTitle,
+  getResourceContext,
   getResourceFacts,
   getResourceKind,
   normalizeUuid,
@@ -50,6 +57,8 @@ export interface ScopeStepProps {
   resourcesErred: boolean;
   reloadResources(): void;
   held: Map<string, HeldResource>;
+  /** The project's tenants and clusters no infosystem holds. */
+  containers?: ContainerResource[];
   manual: Resource[];
   auto: Resource[];
 }
@@ -66,32 +75,45 @@ const heldLabel = (row: HeldResource) =>
 
 const ResourceRow: FC<{
   resource: Resource;
+  context?: string;
   held?: HeldResource;
   checked: boolean;
   auto: boolean;
   onToggle(checked: boolean): void;
-}> = ({ resource, held, checked, auto, onToggle }) => (
-  <li
-    className="flex items-start justify-between gap-3 py-2"
-    data-testid="scope-resource"
-  >
-    <Checkbox
-      checked={checked}
-      disabled={Boolean(held)}
-      onCheckedChange={onToggle}
-      label={resource.name}
-      description={[resource.state, ...getResourceFacts(resource)].join(' · ')}
-      tooltip={
-        held ? translate('Already part of another infosystem.') : undefined
-      }
-    />
-    {held ? (
-      <Badge variant="neutral">{heldLabel(held)}</Badge>
-    ) : auto ? (
-      <Badge variant="info">{translate('Auto')}</Badge>
-    ) : null}
-  </li>
-);
+}> = ({ resource, context, held, checked, auto, onToggle }) => {
+  const containerKind = getContainerKind(resource.offering_type);
+  return (
+    <li className="flex flex-col gap-1 py-2" data-testid="scope-resource">
+      <div className="flex items-start justify-between gap-3">
+        <Checkbox
+          checked={checked}
+          disabled={Boolean(held)}
+          onCheckedChange={onToggle}
+          label={resource.name}
+          description={[resource.state, context, ...getResourceFacts(resource)]
+            .filter(Boolean)
+            .join(' · ')}
+          tooltip={
+            held ? translate('Already part of another infosystem.') : undefined
+          }
+        />
+        {held ? (
+          <Badge variant="neutral">{heldLabel(held)}</Badge>
+        ) : auto ? (
+          <Badge variant="info">{translate('Auto')}</Badge>
+        ) : null}
+      </div>
+      {checked && containerKind && (
+        <FormText className="ms-7" data-testid="container-note">
+          {describeContainer(resource.name, containerKind)}{' '}
+          {translate(
+            'It is not suggested as a component; the next step offers to keep it as one.',
+          )}
+        </FormText>
+      )}
+    </li>
+  );
+};
 
 export const ScopeStep: FC<ScopeStepProps> = ({
   draft,
@@ -103,6 +125,7 @@ export const ScopeStep: FC<ScopeStepProps> = ({
   resourcesErred,
   reloadResources,
   held,
+  containers,
   manual,
   auto,
 }) => {
@@ -325,6 +348,11 @@ export const ScopeStep: FC<ScopeStepProps> = ({
                           <ResourceRow
                             key={resource.uuid}
                             resource={resource}
+                            context={getResourceContext(
+                              resource,
+                              resources || [],
+                              containers,
+                            )}
                             held={held.get(normalizeUuid(resource.uuid))}
                             checked={isChecked(resource.uuid)}
                             auto={autoUuids.has(normalizeUuid(resource.uuid))}
