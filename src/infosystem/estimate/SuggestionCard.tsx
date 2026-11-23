@@ -12,15 +12,17 @@ import {
   Badge,
   Card,
   CardContent,
+  cn,
   FeaturedIcon,
   FeaturedIconVariant,
   Switch,
+  Tooltip,
 } from 'waldur-ui';
 
 import { formatMonth, parseCalendarDate } from '@/core/dateUtils';
 import { translate } from '@/i18n';
 
-import { differenceClass, signed } from './ResourcePanels';
+import { differenceClass, formatMonthlyEffect } from './ResourcePanels';
 import { getSuggestionKindLabel, isActionable } from './suggestions';
 
 const KIND_ICONS: Record<
@@ -37,35 +39,42 @@ const KIND_ICONS: Record<
   unpriced: { icon: <QuestionIcon weight="bold" />, variant: 'neutral' },
 };
 
-/** "+€203.00 / month", "plus usage" when usage is billed on top. */
+/**
+ * "+€203.00 / month", "+€203.00 / month plus usage" when usage is billed on
+ * top, and "Billed by usage" when that is all it adds.
+ */
 const Effect: FC<{ suggestion: Suggestion; concealed: boolean }> = ({
   suggestion,
   concealed,
 }) => {
   if (concealed || suggestion.monthly_difference === null) return null;
   const amount = Number(suggestion.monthly_difference);
+  const text = formatMonthlyEffect(amount, suggestion.plus_usage);
   // Nothing recurring to price: what it adds is billed as it is used.
-  if (!amount && suggestion.plus_usage) {
-    return (
-      <div className="text-end text-sm text-tertiary whitespace-nowrap">
-        {translate('Billed by usage')}
-      </div>
-    );
-  }
-  return (
-    <div className="text-end whitespace-nowrap">
-      <div
-        className={`font-semibold ${differenceClass(amount)}`}
-        data-testid="suggestion-effect"
-      >
-        {translate('{amount} / month', {
-          amount: signed(suggestion.monthly_difference),
-        })}
-      </div>
-      {suggestion.plus_usage && (
-        <div className="text-xs text-tertiary">{translate('plus usage')}</div>
+  const usageOnly = !amount && suggestion.plus_usage;
+  const label = (
+    <span
+      className={cn(
+        'text-end whitespace-nowrap',
+        usageOnly
+          ? 'text-sm text-tertiary'
+          : `font-semibold ${differenceClass(amount)}`,
       )}
-    </div>
+      data-testid="suggestion-effect"
+    >
+      {text}
+    </span>
+  );
+  return suggestion.plus_usage ? (
+    <Tooltip
+      label={translate(
+        'The usage-based part is billed as usage is reported, so it is not in the monthly figure.',
+      )}
+    >
+      {label}
+    </Tooltip>
+  ) : (
+    label
   );
 };
 

@@ -25,6 +25,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  Tooltip,
 } from 'waldur-ui';
 
 import { defaultCurrency } from '@/core/formatCurrency';
@@ -46,6 +47,7 @@ import {
 import {
   Addition,
   describeUnitPrice,
+  describeUsagePrices,
   formatLimit,
   getLimitLines,
   isEdited,
@@ -163,6 +165,8 @@ const Money: FC<{
       </>
     );
   }
+  // Nothing recurring on its plan: not free, billed as it is used.
+  const usageOnly = !Number(entry.changed) && entry.usage_components.length > 0;
   return (
     <>
       <TableCell
@@ -171,8 +175,18 @@ const Money: FC<{
         {entry.status === 'added' ? '—' : defaultCurrency(entry.current)}
       </TableCell>
       <TableCell className="text-end whitespace-nowrap">
-        {removed ? '—' : defaultCurrency(entry.changed)}
-        {!removed && entry.usage_components.length > 0 && (
+        {removed ? (
+          '—'
+        ) : usageOnly ? (
+          <Tooltip label={describeUsagePrices([entry])}>
+            <span className="text-tertiary" data-testid="billed-by-usage">
+              {translate('Billed by usage')}
+            </span>
+          </Tooltip>
+        ) : (
+          defaultCurrency(entry.changed)
+        )}
+        {!removed && !usageOnly && entry.usage_components.length > 0 && (
           <div className="text-xs text-tertiary">{translate('plus usage')}</div>
         )}
       </TableCell>

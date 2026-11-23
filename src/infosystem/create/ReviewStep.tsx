@@ -18,6 +18,8 @@ import { CodeBlock } from '@/core/CodeBlock';
 import { formatErrorObject, getErrorBody } from '@/core/ErrorMessageFormatter';
 import { translate } from '@/i18n';
 
+import { formatComponentCount, formatResourceCount } from '../plural';
+
 import { countConnections, toManifestYaml, WizardDraft } from './model';
 import { SaveResult } from './persist';
 
@@ -79,22 +81,29 @@ export const ReviewStep: FC<{
     {
       step: 0,
       title: translate('Scope'),
-      text: translate(
-        '{name} in {project}: {count} resources, {auto} of them added automatically',
-        {
+      text: [
+        translate('{name} in {project}: {resources}', {
           name: draft.name,
           project: draft.projectName,
-          count: chosenCount,
-          auto: autoCount,
-        },
-      ),
+          resources: formatResourceCount(chosenCount),
+        }),
+        autoCount === 1
+          ? translate('1 of them added automatically')
+          : autoCount
+            ? translate('{count} of them added automatically', {
+                count: autoCount,
+              })
+            : '',
+      ]
+        .filter(Boolean)
+        .join(', '),
     },
     {
       step: 1,
       title: translate('Components and roles'),
       text: draft.components.length
-        ? translate('{count} components: {names}', {
-            count: draft.components.length,
+        ? translate('{components}: {names}', {
+            components: formatComponentCount(draft.components.length),
             names: draft.components.map((c) => c.name).join(', '),
           })
         : translate('None: they can be added later'),
@@ -102,10 +111,15 @@ export const ReviewStep: FC<{
     {
       step: 2,
       title: translate('Topology'),
-      text: translate(
-        '{confirmed} confirmed dependencies, {dismissed} dismissed, {pending} not reviewed',
-        counts,
-      ),
+      text: [
+        counts.confirmed === 1
+          ? translate('1 confirmed dependency')
+          : translate('{count} confirmed dependencies', {
+              count: counts.confirmed,
+            }),
+        translate('{count} dismissed', { count: counts.dismissed }),
+        translate('{count} not reviewed', { count: counts.pending }),
+      ].join(', '),
     },
   ];
   const failed = results?.some((result) => result.status !== 'done');

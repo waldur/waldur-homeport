@@ -287,7 +287,7 @@ describe('Adjust step', () => {
     await settle();
     expect(lastChanges()).toEqual([{ action: 'remove', resource: 'r-db' }]);
     expect(within(row).getByText('Removed')).toBeInTheDocument();
-    expect(await within(row).findByText('-€248.00')).toBeInTheDocument();
+    expect(await within(row).findByText('−€248.00')).toBeInTheDocument();
     // And back.
     await u.click(within(row).getByRole('button', { name: 'Actions' }));
     await u.click(await screen.findByRole('menuitem', { name: 'Keep' }));
@@ -295,7 +295,7 @@ describe('Adjust step', () => {
     // Back to the unchanged scenario, whose answer is already known.
     expect(within(row).queryByText('Removed')).not.toBeInTheDocument();
     expect(screen.getByText('0 changes')).toBeInTheDocument();
-    expect(within(row).queryByText('-€248.00')).not.toBeInTheDocument();
+    expect(within(row).queryByText('−€248.00')).not.toBeInTheDocument();
   });
 
   it('marks a resource whose plan has no price', async () => {
@@ -383,7 +383,7 @@ describe('Adjust step', () => {
     render();
     expect(
       await screen.findByText(
-        /Effect on other resources of the organization \(shared volume discounts\): -€12.50/,
+        /Effect on other resources of the organization \(shared volume discounts\): −€12.50/,
       ),
     ).toBeInTheDocument();
   });

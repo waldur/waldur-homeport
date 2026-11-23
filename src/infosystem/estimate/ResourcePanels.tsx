@@ -33,8 +33,35 @@ import {
 } from './scenario';
 import { useCopyTargets } from './useSuggestions';
 
-export const signed = (value: string | number) =>
-  defaultCurrency(value, false, true);
+/** The minus sign, not the hyphen a plain negative number is written with. */
+const MINUS = '\u2212';
+
+/**
+ * A difference in money with its sign before the currency: "+€203.00",
+ * "−€1,202.64", and no sign for nothing.
+ */
+export const signed = (value: string | number | null | undefined) => {
+  if (value === null || value === undefined || value === '') return value;
+  const number = Number(value);
+  const amount = defaultCurrency(Math.abs(number));
+  if (!number) return amount;
+  return `${number < 0 ? MINUS : '+'}${amount}`;
+};
+
+/**
+ * What a change does to the monthly bill: "+€203.00 / month", with "plus
+ * usage" when usage is billed on top, and "Billed by usage" when that is
+ * all it adds — never a free-looking "€0.00 / month".
+ */
+export const formatMonthlyEffect = (
+  difference: string | number,
+  plusUsage: boolean,
+) => {
+  if (plusUsage && !Number(difference)) return translate('Billed by usage');
+  return plusUsage
+    ? translate('{amount} / month plus usage', { amount: signed(difference) })
+    : translate('{amount} / month', { amount: signed(difference) });
+};
 
 /** Red when a figure grows, green when it shrinks. */
 export const differenceClass = (value: string | number) => {

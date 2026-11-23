@@ -180,6 +180,36 @@ export const countChanges = (
       isEdited(resource, scenario.edits[resource.uuid]),
   ).length + scenario.additions.length;
 
+/** Statuses of a resource that bring a plan, and with it its usage prices. */
+const BRINGS_PLAN = ['added', 'switched'];
+
+/**
+ * The resources the scenario adds, or moves to another plan, that are also
+ * billed by usage: their monthly figures leave that part out.
+ */
+export const getUsageAdded = (resources: EstimateResource[]) =>
+  resources.filter(
+    (resource) =>
+      BRINGS_PLAN.includes(resource.status) &&
+      resource.usage_components.length > 0,
+  );
+
+/** "€0.05 per GB per month, €0.01 per request", for a tooltip. */
+export const describeUsagePrices = (resources: EstimateResource[]) =>
+  resources
+    .flatMap((resource) =>
+      resource.usage_components.map((usage) =>
+        translate('{component}: {price}', {
+          component: usage.name,
+          price: describeUnitPrice(
+            usage,
+            resource.changed_plan_unit || resource.plan_unit,
+          ),
+        }),
+      ),
+    )
+    .join('; ');
+
 /** The first day of each of the next ``count`` months, as YYYY-MM-DD. */
 export const getMonthOptions = (now = new Date(), count = 12) =>
   Array.from({ length: count }, (_, index) => {

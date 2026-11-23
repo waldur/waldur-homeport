@@ -30,6 +30,7 @@ import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 
+import { formatChangeCount } from '../plural';
 import { getDetailsHiddenLabel } from '../utils';
 import { useCurrentInfosystem } from '../workspace/useCurrentInfosystem';
 
@@ -41,12 +42,12 @@ import {
   MonthSelect,
   NotIncluded,
   Recalculating,
+  ScenarioEffect,
   sumOf,
   SummaryNotes,
   useAllComponents,
   useCustomerProjects,
 } from './EstimateParts';
-import { signed } from './ResourcePanels';
 import { countChanges } from './scenario';
 import { useScenario } from './ScenarioContext';
 import { SuggestionCard } from './SuggestionCard';
@@ -103,16 +104,13 @@ const MiniSummary: FC<{
       className="flex flex-wrap items-center gap-3 text-sm"
       data-testid="mini-summary"
     >
-      <span className="font-semibold">
-        {changes === 1
-          ? translate('1 change')
-          : translate('{count} changes', { count: changes })}
-      </span>
+      <span className="font-semibold">{formatChangeCount(changes)}</span>
       {!concealed && (
         <span>
-          {translate('{amount} / month', {
-            amount: signed(figures.difference),
-          })}
+          <ScenarioEffect
+            difference={figures.difference}
+            resources={estimate.resources}
+          />
           <span className="text-tertiary">
             {' · '}
             {translate('{now} now, {after} after', {

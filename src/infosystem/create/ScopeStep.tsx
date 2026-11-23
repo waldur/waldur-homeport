@@ -23,6 +23,8 @@ import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 
+import { formatResourceCount } from '../plural';
+
 import {
   getKindTitle,
   getResourceFacts,
@@ -274,10 +276,16 @@ export const ScopeStep: FC<ScopeStepProps> = ({
                   <AlertItem
                     variant="info"
                     iconSize="sm"
-                    title={translate(
-                      '{count} volumes attached to selected VMs were added automatically.',
-                      { count: autoVolumes },
-                    )}
+                    title={
+                      autoVolumes === 1
+                        ? translate(
+                            '1 volume attached to selected VMs was added automatically.',
+                          )
+                        : translate(
+                            '{count} volumes attached to selected VMs were added automatically.',
+                            { count: autoVolumes },
+                          )
+                    }
                   />
                 )}
                 {groups.map(({ kind, resources: members }) => {
@@ -346,7 +354,7 @@ export const ScopeStep: FC<ScopeStepProps> = ({
             <p className="text-sm text-tertiary mb-3">
               {chosen.length
                 ? [
-                    translate('{count} resources', { count: chosen.length }),
+                    formatResourceCount(chosen.length),
                     ...counts.map(
                       ({ kind, count }) => `${getKindTitle(kind)}: ${count}`,
                     ),

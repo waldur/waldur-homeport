@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -220,7 +220,7 @@ describe('What could change', () => {
     expect(
       within(cheaper).getByText('Cheaper plan in the same offering'),
     ).toBeInTheDocument();
-    expect(within(cheaper).getByText('-€1,592.00 / month')).toBeInTheDocument();
+    expect(within(cheaper).getByText('−€1,592.00 / month')).toBeInTheDocument();
     expect(
       within(cheaper).getByText(
         'About the plan: Shared cluster, no dedicated support.',
@@ -246,9 +246,11 @@ describe('What could change', () => {
     expect(lastChanges()).toEqual([
       { action: 'switch', resource: 'r-x', plan: 'plan-shared' },
     ]);
-    expect(
-      await within(bar).findByText('Scenario: 1 change · -€1,592.00 / month'),
-    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByTestId('scenario-summary')).toHaveTextContent(
+        'Scenario: 1 change · −€1,592.00 / month',
+      ),
+    );
     expect(within(bar).getByRole('button', { name: 'Review' })).toBeEnabled();
     // Clear empties it again.
     answerEstimate(estimate());

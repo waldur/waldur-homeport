@@ -5,7 +5,12 @@ import {
 } from '@phosphor-icons/react';
 import { useRouter } from '@uirouter/react';
 import { FC } from 'react';
-import { Estimate, Infosystem, Suggestion } from 'waldur-js-client';
+import {
+  Estimate,
+  EstimateResource,
+  Infosystem,
+  Suggestion,
+} from 'waldur-js-client';
 
 import {
   AlertItem,
@@ -21,6 +26,7 @@ import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 
+import { formatChangeCount } from '../plural';
 import { getEstimateRefusal } from '../utils';
 import { useCurrentInfosystem } from '../workspace/useCurrentInfosystem';
 
@@ -29,9 +35,9 @@ import {
   formatMonthOf,
   isPriceConcealed,
   Recalculating,
+  ScenarioEffect,
   sumOf,
 } from './EstimateParts';
-import { signed } from './ResourcePanels';
 import { countChanges } from './scenario';
 import { useScenario } from './ScenarioContext';
 import { SuggestionCard } from './SuggestionCard';
@@ -104,6 +110,8 @@ const CostHeader: FC<{
 export const ScenarioBar: FC<{
   changes: number;
   difference: string | number;
+  /** The estimate's resources, which tell what is billed by usage. */
+  resources: EstimateResource[];
   concealed: boolean;
   isRecalculating: boolean;
   onReview(): void;
@@ -111,6 +119,7 @@ export const ScenarioBar: FC<{
 }> = ({
   changes,
   difference,
+  resources,
   concealed,
   isRecalculating,
   onReview,
@@ -124,11 +133,15 @@ export const ScenarioBar: FC<{
       <CardContent className="flex flex-wrap items-center gap-3">
         <ListChecksIcon weight="bold" className="text-tertiary" aria-hidden />
         <span className="font-semibold" data-testid="scenario-summary">
-          {changes === 1
-            ? translate('Scenario: 1 change')
-            : translate('Scenario: {count} changes', { count: changes })}
-          {!concealed &&
-            ` · ${translate('{amount} / month', { amount: signed(difference) })}`}
+          {translate('Scenario: {changes}', {
+            changes: formatChangeCount(changes),
+          })}
+          {!concealed && (
+            <>
+              {' · '}
+              <ScenarioEffect difference={difference} resources={resources} />
+            </>
+          )}
         </span>
         <Recalculating active={isRecalculating} />
         <div className="ms-auto flex gap-2">
@@ -239,6 +252,7 @@ export const SuggestionsView: FC<{ infosystem: Infosystem }> = ({
       <ScenarioBar
         changes={changes}
         difference={difference}
+        resources={estimate.resources}
         concealed={concealed}
         isRecalculating={result.isRecalculating}
         onReview={() => goWizard('review')}

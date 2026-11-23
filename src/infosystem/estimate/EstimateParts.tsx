@@ -5,6 +5,7 @@ import {
   Estimate,
   EstimateNotEstimated,
   EstimateOneOffLine,
+  EstimateResource,
   infosystemComponentsList,
   projectsList,
 } from 'waldur-js-client';
@@ -16,6 +17,7 @@ import {
   FormLabel,
   HelpIcon,
   NativeSelect,
+  Tooltip,
 } from 'waldur-ui';
 
 import { STALE_TIME } from '@/core/constants';
@@ -31,7 +33,8 @@ import { translate } from '@/i18n';
 import { SimpleTable } from '@/table/SimpleTable';
 import { Column } from '@/table/types';
 
-import { signed } from './ResourcePanels';
+import { formatMonthlyEffect, signed } from './ResourcePanels';
+import { describeUsagePrices, getUsageAdded } from './scenario';
 
 export const isPriceConcealed = () =>
   isFeatureVisible(MarketplaceFeatures.conceal_prices);
@@ -69,25 +72,59 @@ interface Figures {
   difference: string;
 }
 
+/**
+ * What the scenario does to the monthly bill, "+€203.00 / month", with the
+ * usage prices of what it adds in a tooltip when usage is billed on top.
+ */
+export const ScenarioEffect: FC<{
+  difference: string | number;
+  resources: EstimateResource[];
+}> = ({ difference, resources }) => {
+  const usage = getUsageAdded(resources);
+  const text = formatMonthlyEffect(difference, usage.length > 0);
+  if (!usage.length) return <>{text}</>;
+  return (
+    <Tooltip label={describeUsagePrices(usage)}>
+      <span
+        className="underline decoration-dotted underline-offset-4"
+        data-testid="scenario-effect"
+      >
+        {text}
+      </span>
+    </Tooltip>
+  );
+};
+
 /** The tile of one figure: the value after the changes, what it is now and
- * the difference beneath. */
-const figureTile = (label: string, figures: Figures) => {
+ * the difference beneath. A change billed by usage alone is not "No
+ * change". */
+const figureTile = (label: string, figures: Figures, plusUsage = false) => {
   const moved = Number(figures.difference) !== 0;
   return {
     label,
     value: defaultCurrency(moved ? figures.changed : figures.current),
-    footer: moved ? (
-      <span className="inline-flex flex-wrap items-center gap-2">
-        {translate('Now {amount}', {
-          amount: defaultCurrency(figures.current),
-        })}
-        <Badge variant={Number(figures.difference) > 0 ? 'danger' : 'success'}>
-          {signed(figures.difference)}
-        </Badge>
-      </span>
-    ) : (
-      translate('No change')
-    ),
+    footer:
+      moved || plusUsage ? (
+        <span className="inline-flex flex-wrap items-center gap-2">
+          {translate('Now {amount}', {
+            amount: defaultCurrency(figures.current),
+          })}
+          {moved ? (
+            <Badge
+              variant={Number(figures.difference) > 0 ? 'danger' : 'success'}
+            >
+              {signed(figures.difference)}
+            </Badge>
+          ) : null}
+          {plusUsage ? (
+            <Badge variant="neutral">
+              {moved ? translate('plus usage') : translate('Billed by usage')}
+            </Badge>
+          ) : null}
+        </span>
+      ) : (
+        translate('No change')
+      ),
   };
 };
 
@@ -111,6 +148,7 @@ export const sumOf = (estimate: Estimate): Figures => {
  * one-off charges; a project member sees the part in their projects. */
 export const getCostTiles = (estimate: Estimate, month: string) => {
   const own = estimate.infosystem_monthly;
+  const plusUsage = getUsageAdded(estimate.resources).length > 0;
   return [
     figureTile(
       own
@@ -121,9 +159,10 @@ export const getCostTiles = (estimate: Estimate, month: string) => {
             month: formatMonthOf(month),
           }),
       own || sumOf(estimate),
+      plusUsage,
     ),
     estimate.infosystem_yearly &&
-      figureTile(translate('Yearly'), estimate.infosystem_yearly),
+      figureTile(translate('Yearly'), estimate.infosystem_yearly, plusUsage),
     {
       label: translate('One-off'),
       value: defaultCurrency(estimate.one_off),

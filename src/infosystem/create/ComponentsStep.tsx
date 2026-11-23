@@ -21,6 +21,7 @@ import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 
+import { formatResourceCount } from '../plural';
 import { getRoleOptions } from '../utils';
 
 import {
@@ -62,9 +63,7 @@ const ComponentCard: FC<{
             name: component.name,
           })}
           label={describeSelector(component)}
-          description={translate('{count} resources', {
-            count: component.resources.length,
-          })}
+          description={formatResourceCount(component.resources.length)}
         />
         <div className="flex gap-1">
           <BaseButton
