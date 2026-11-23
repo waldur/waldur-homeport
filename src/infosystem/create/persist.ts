@@ -1,11 +1,14 @@
 import {
+  Dependency,
   infosystemComponentsBind,
   infosystemComponentsCreate,
   infosystemComponentsPartialUpdate,
   infosystemDependenciesCreate,
   infosystemDependenciesDestroy,
+  infosystemDependenciesList,
   infosystemDependenciesPartialUpdate,
   infosystemsCreate,
+  infosystemsDetectDependencies,
   infosystemsPartialUpdate,
 } from 'waldur-js-client';
 
@@ -107,22 +110,92 @@ const saveComponent = async (
   return saved;
 };
 
+const endsKey = (from: string, to: string, port: number | null) =>
+  `${from}|${to}|${port ?? ''}`;
+
+/**
+ * The dependencies stored for the infosystem. When the draft has detected
+ * connections, detection runs on the saved infosystem first, so that those
+ * are stored by the server as detected, with the path and rules they were
+ * found by, rather than as connections a user drew. Detection failing is not
+ * an error: the confirmed ones are then saved as the user's own.
+ */
+const loadStored = async (
+  infosystemUuid: string,
+  connections: DraftConnection[],
+): Promise<Dependency[]> => {
+  if (connections.some((connection) => connection.origin === 'detected')) {
+    try {
+      await infosystemsDetectDependencies({ path: { uuid: infosystemUuid } });
+    } catch {
+      // Saved below as the user's own.
+    }
+  }
+  const { data } = await infosystemDependenciesList({
+    query: { infosystem_uuid: infosystemUuid, page_size: 300 },
+  });
+  return data;
+};
+
+const findStored = (
+  connection: DraftConnection,
+  uuidOf: Map<string, string>,
+  stored: Dependency[],
+) =>
+  connection.uuid
+    ? stored.find((dependency) => dependency.uuid === connection.uuid)
+    : stored.find(
+        (dependency) =>
+          endsKey(
+            dependency.from_component,
+            dependency.to_component,
+            dependency.port,
+          ) ===
+          endsKey(
+            uuidOf.get(connection.from),
+            uuidOf.get(connection.to),
+            connection.port,
+          ),
+      );
+
+/**
+ * Brings the stored dependency in line with the connection. A detected one
+ * the server stored is confirmed or dismissed in place, keeping its detail;
+ * one that is not stored yet is created as the user's own. A user's one no
+ * longer confirmed is deleted.
+ */
 const saveConnection = async (
   connection: DraftConnection,
   uuidOf: Map<string, string>,
+  stored: Dependency[],
 ): Promise<DraftConnection> => {
+  const existing = findStored(connection, uuidOf, stored);
   if (connection.status !== 'confirmed') {
-    if (connection.uuid) {
-      await infosystemDependenciesDestroy({ path: { uuid: connection.uuid } });
+    if (!existing) return { ...connection, uuid: undefined };
+    if (existing.origin === 'detected') {
+      const dismissed = connection.status === 'dismissed';
+      if (existing.confirmed || existing.dismissed !== dismissed) {
+        await infosystemDependenciesPartialUpdate({
+          path: { uuid: existing.uuid },
+          body: { confirmed: false, dismissed },
+        });
+      }
+      return { ...connection, uuid: existing.uuid };
     }
+    await infosystemDependenciesDestroy({ path: { uuid: existing.uuid } });
     return { ...connection, uuid: undefined };
   }
-  if (connection.uuid) {
+  if (existing) {
     await infosystemDependenciesPartialUpdate({
-      path: { uuid: connection.uuid },
-      body: { type: connection.type, criticality: connection.criticality },
+      path: { uuid: existing.uuid },
+      body: {
+        type: connection.type,
+        criticality: connection.criticality,
+        confirmed: true,
+        dismissed: false,
+      },
     });
-    return connection;
+    return { ...connection, uuid: existing.uuid };
   }
   const { data } = await infosystemDependenciesCreate({
     body: {
@@ -200,8 +273,24 @@ export const saveInfosystemDraft = async (
       .map((component) => [component.key, component.uuid]),
   );
   const connections: DraftConnection[] = [];
+  let stored: Dependency[] = [];
+  try {
+    stored = await loadStored(infosystemUuid, draft.connections);
+  } catch {
+    // Without the list, each confirmed connection is created afresh.
+  }
   for (const connection of draft.connections) {
-    if (connection.status !== 'confirmed' && !connection.uuid) {
+    if (connection.status !== 'confirmed') {
+      // Not a part of the saved infosystem: brought in line quietly, a
+      // detected one kept as a suggestion or dismissed.
+      if (uuidOf.has(connection.from) && uuidOf.has(connection.to)) {
+        try {
+          connections.push(await saveConnection(connection, uuidOf, stored));
+          continue;
+        } catch {
+          // Left as it is.
+        }
+      }
       connections.push(connection);
       continue;
     }
@@ -222,7 +311,7 @@ export const saveInfosystemDraft = async (
       continue;
     }
     try {
-      connections.push(await saveConnection(connection, uuidOf));
+      connections.push(await saveConnection(connection, uuidOf, stored));
     } catch (error) {
       result.status = 'failed';
       result.error = error;
