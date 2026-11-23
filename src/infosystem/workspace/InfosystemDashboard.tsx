@@ -1,4 +1,6 @@
+import { MagnifyingGlassIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
+import { useRouter } from '@uirouter/react';
 import { FC } from 'react';
 import {
   Estimate,
@@ -6,7 +8,14 @@ import {
   infosystemsAnalysisRetrieve,
 } from 'waldur-js-client';
 
-import { StatCardGrid, StatCardGridItem } from 'waldur-ui';
+import {
+  BaseButton,
+  Card,
+  CardContent,
+  NoResult,
+  StatCardGrid,
+  StatCardGridItem,
+} from 'waldur-ui';
 
 import { defaultCurrency } from '@/core/formatCurrency';
 import { isFeatureVisible } from '@/features/connect';
@@ -14,7 +23,11 @@ import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 
 import { getResilienceStats } from '../analysis/ResilienceStats';
-import { ANALYSIS_QUERY_KEY, useCurrentCost } from '../hooks';
+import {
+  ANALYSIS_QUERY_KEY,
+  useCanManageInfosystems,
+  useCurrentCost,
+} from '../hooks';
 import {
   countVisibleBindings,
   getHiddenComponentsNote,
@@ -65,6 +78,43 @@ const getCostFooter = (data: Estimate | undefined, concealed: boolean) => {
     );
   }
   return translate('Per month, for the resources bound now.');
+};
+
+/** A new infosystem has nothing to show yet: where its components come from. */
+const NoComponents: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
+  const router = useRouter();
+  const canManage = useCanManageInfosystems(infosystem.customer);
+  return (
+    <Card bordered>
+      <CardContent>
+        <NoResult
+          title={translate('No components yet')}
+          message={
+            canManage
+              ? translate(
+                  'Pick the virtual machines, volumes and other resources the infosystem is made of: they are grouped into components, and the connections between them are detected from their security groups.',
+                )
+              : translate('An owner or manager of the organization adds them.')
+          }
+          noAction={!canManage}
+          actions={
+            canManage ? (
+              <BaseButton
+                variant="primary"
+                iconNode={<MagnifyingGlassIcon weight="bold" />}
+                label={translate('Discover components')}
+                onClick={() =>
+                  router.stateService.go('infosystem.discover', {
+                    infosystem_uuid: infosystem.uuid,
+                  })
+                }
+              />
+            ) : undefined
+          }
+        />
+      </CardContent>
+    </Card>
+  );
 };
 
 const DashboardCards: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
@@ -126,6 +176,10 @@ const DashboardCards: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
   // Two rows of up to three: what the infosystem holds and costs, then how
   // resilient it is, as the Resilience tab shows it. Six to one row left
   // each tile too narrow for its names.
+  if (data && data.components.length === 0) {
+    return <NoComponents infosystem={infosystem} />;
+  }
+
   return (
     <>
       <StatCardGrid

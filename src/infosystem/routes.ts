@@ -5,10 +5,7 @@ import { StateDeclaration } from '@/core/types';
 import { InfosystemFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 
-import {
-  canCreateCurrentInfosystems,
-  canUpdateCurrentInfosystems,
-} from './permissions';
+import { canUpdateCurrentInfosystems } from './permissions';
 import { loadInfosystem } from './resolve';
 
 /**
@@ -41,21 +38,18 @@ export const states: StateDeclaration[] = [
 
   {
     // Before the infosystem's own pages, whose URL would take "create" for
-    // an infosystem's uuid.
+    // an infosystem's uuid. Creating is a dialog on the list now; old links
+    // land on the list.
     name: 'infosystems-create',
     url: '/infosystems/create/?customer',
     parent: 'layout',
-    component: lazyComponent(() =>
-      import('./create/InfosystemCreatePage').then((module) => ({
-        default: module.InfosystemCreatePage,
-      })),
-    ),
+    // Never drawn: the redirect leaves before the state is entered.
+    component: UIView,
+    redirectTo: 'infosystems',
     data: {
       auth: true,
       feature: InfosystemFeatures.enabled,
-      title: () => translate('Create infosystem'),
-      // A full-page flow: no page tabs.
-      hideHeaderMenu: true,
+      title: () => translate('Infosystems'),
     },
   },
 
@@ -168,6 +162,25 @@ export const states: StateDeclaration[] = [
     },
   },
   {
+    // A page of its own, not a tab: pick resources, group them into
+    // components and confirm the connections detected between them.
+    name: 'infosystem.discover',
+    url: 'discover/',
+    component: lazyComponent(() =>
+      import('./create/InfosystemDiscoverPage').then((module) => ({
+        default: module.InfosystemDiscoverPage,
+      })),
+    ),
+    data: {
+      breadcrumb: () => translate('Discover components'),
+      skipBreadcrumb: true,
+      // A full-page flow: neither the infosystem's header nor its tabs.
+      skipHero: true,
+      hideHeaderMenu: true,
+      permissions: [canUpdateCurrentInfosystems],
+    },
+  },
+  {
     name: 'infosystem.manage',
     url: 'manage/',
     component: lazyComponent(() =>
@@ -205,23 +218,19 @@ export const states: StateDeclaration[] = [
     },
   },
   {
+    // Creating is a dialog on the list now; old links land on the list.
     name: 'organization-infosystem-create',
     url: 'infosystems/create/',
     parent: 'organization',
-    component: lazyComponent(() =>
-      import('./create/InfosystemCreatePage').then((module) => ({
-        default: module.InfosystemCreatePage,
-      })),
-    ),
+    component: UIView,
+    redirectTo: (transition) => ({
+      state: 'organization-infosystems',
+      params: { uuid: transition.params().uuid },
+    }),
     data: {
       feature: InfosystemFeatures.enabled,
-      breadcrumb: () => translate('Create infosystem'),
-      // A full-page flow, not one of the organization's tabs: neither the
-      // organization's header nor its page tabs.
+      breadcrumb: () => translate('Infosystems'),
       skipBreadcrumb: true,
-      skipHero: true,
-      hideHeaderMenu: true,
-      permissions: [canCreateCurrentInfosystems],
     },
   },
   {

@@ -15,6 +15,7 @@ import { renderFieldOrDash } from '@/table/utils';
 import { useCanDeleteInfosystems, useCanManageInfosystems } from './hooks';
 import {
   InfosystemDeleteAction,
+  InfosystemDiscoverAction,
   InfosystemEditAction,
 } from './InfosystemActions';
 import { getStateLabel } from './utils';
@@ -40,6 +41,7 @@ export const useInfosystemActions = (customerUuid: string) => {
     () =>
       [
         canUpdate && InfosystemEditAction,
+        canUpdate && InfosystemDiscoverAction,
         canDelete && InfosystemDeleteAction,
       ].filter(Boolean) as DropdownActionItemType<Infosystem>[],
     [canUpdate, canDelete],

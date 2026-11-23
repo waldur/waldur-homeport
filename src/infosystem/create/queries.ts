@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import {
-  customersList,
   infosystemsDetectProposedDependencies,
   infosystemsDiscover,
   marketplaceResourcesList,
@@ -14,16 +13,6 @@ import { DraftComponent } from './model';
 // The states discovery leaves out too: a resource being created may never
 // come up, a terminated one is gone.
 const LISTED_STATES = ['OK', 'Erred', 'Updating', 'Terminating'] as const;
-
-export const useOrganizations = (enabled: boolean) =>
-  useQuery({
-    queryKey: ['InfosystemCreateOrganizations'],
-    queryFn: () =>
-      customersList({
-        query: { field: ['uuid', 'name'], page_size: 200, o: 'name' },
-      }).then((response) => response.data),
-    enabled,
-  });
 
 export const useProjects = (customerUuid: string | undefined) =>
   useQuery({

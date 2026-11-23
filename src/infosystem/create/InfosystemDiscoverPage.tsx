@@ -1,22 +1,17 @@
 import { ArrowLeftIcon, ArrowRightIcon } from '@phosphor-icons/react';
-import { useCurrentStateAndParams, useRouter } from '@uirouter/react';
+import { useQuery } from '@tanstack/react-query';
+import { useRouter } from '@uirouter/react';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import { Infosystem, infosystemComponentsList } from 'waldur-js-client';
 
-import {
-  Badge,
-  BaseButton,
-  IBreadcrumbItem,
-  ProgressSteps,
-  useBreadcrumbs,
-} from 'waldur-ui';
+import { BaseButton, ProgressSteps } from 'waldur-ui';
 
 import { translate } from '@/i18n';
-import { usePresetBreadcrumbItems } from '@/navigation/header/breadcrumb/utils';
 import { useTitle } from '@/navigation/title';
 import { useNotify } from '@/store/notify';
-import { useCustomer } from '@/workspace/hooks';
 
 import { toDetectionReport } from '../topology/detection';
+import { useCurrentInfosystem } from '../workspace/useCurrentInfosystem';
 
 import { ComponentsStep } from './ComponentsStep';
 import {
@@ -28,11 +23,10 @@ import {
   mergeDetected,
   WizardDraft,
 } from './model';
-import { SaveResult, saveInfosystemDraft } from './persist';
+import { SaveResult, saveDiscoveredComponents } from './persist';
 import {
   useDetectedConnections,
   useHeldResources,
-  useOrganizations,
   useProjectResources,
   useProjects,
   useSuggestions,
@@ -58,64 +52,35 @@ const componentsSignature = (draft: WizardDraft) =>
     ]),
   );
 
+/** The names of the infosystem's components, which new ones may not take. */
+const useComponentNames = (infosystemUuid: string) =>
+  useQuery({
+    queryKey: ['infosystem-component-names', infosystemUuid],
+    queryFn: () =>
+      infosystemComponentsList({
+        query: { infosystem_uuid: infosystemUuid, page_size: 300 },
+      }).then(({ data }) => data.map((component) => component.name)),
+    staleTime: 0,
+  });
+
 /**
- * The full-page "Create infosystem" wizard: pick the project's resources,
- * group them into components, confirm the connections detected between them,
- * and review what will be created. "Save as draft" keeps what is filled in
- * so far as a draft infosystem.
+ * The full-page "Discover components" flow of an infosystem: pick resources,
+ * group them into components, confirm the connections detected between
+ * them, and review what will be added.
  */
-export const InfosystemCreatePage: FC = () => {
+const DiscoverView: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
   const router = useRouter();
-  const { state, params } = useCurrentStateAndParams();
-  const workspaceCustomer = useCustomer();
-  // Under an organization its workspace names it; the global page takes
-  // ?customer= or asks.
-  const fixedCustomer =
-    state.name === 'organization-infosystem-create'
-      ? workspaceCustomer
-      : undefined;
-  useTitle(translate('Create infosystem'));
+  useTitle(translate('Discover components'));
   const { showSuccess } = useNotify();
+  const componentNames = useComponentNames(infosystem.uuid);
 
-  // A full page of its own: the trail is the way back.
-  const { getOrganizationsBreadcrumbItem, getOrganizationBreadcrumbItem } =
-    usePresetBreadcrumbItems();
-  const breadcrumbItems = useMemo<IBreadcrumbItem[]>(
-    () => [
-      ...(fixedCustomer
-        ? [
-            getOrganizationsBreadcrumbItem(),
-            getOrganizationBreadcrumbItem(fixedCustomer),
-            {
-              key: 'organization-infosystems',
-              text: translate('Infosystems'),
-              to: 'organization-infosystems',
-              params: { uuid: fixedCustomer.uuid },
-            },
-          ]
-        : [
-            {
-              key: 'infosystems',
-              text: translate('Infosystems'),
-              to: 'infosystems',
-            },
-          ]),
-      {
-        key: 'infosystem-create',
-        text: translate('Create infosystem'),
-        active: true,
-      },
-    ],
-    [fixedCustomer],
-  );
-  useBreadcrumbs(breadcrumbItems);
-
-  const [draft, setDraftState] = useState<WizardDraft>(() =>
-    emptyDraft(
-      fixedCustomer?.uuid || params.customer || undefined,
-      fixedCustomer?.name,
-    ),
-  );
+  const [draft, setDraftState] = useState<WizardDraft>(() => ({
+    ...emptyDraft(infosystem.customer, infosystem.customer_name),
+    name: infosystem.name,
+    infosystemUuid: infosystem.uuid,
+    projectUuid: infosystem.project || undefined,
+    projectName: infosystem.project_name || undefined,
+  }));
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
   const [results, setResults] = useState<SaveResult[]>();
@@ -135,21 +100,18 @@ export const InfosystemCreatePage: FC = () => {
     [],
   );
 
-  // The workspace may name its organization after the first render.
-  const fixedUuid = fixedCustomer?.uuid;
-  const fixedName = fixedCustomer?.name;
+  const takenNames = componentNames.data;
   useEffect(() => {
-    if (fixedUuid) {
-      setDraftState((current) =>
-        current.customerUuid === fixedUuid
-          ? current
-          : { ...current, customerUuid: fixedUuid, customerName: fixedName },
-      );
+    if (takenNames) {
+      setDraftState((current) => ({ ...current, takenNames }));
     }
-  }, [fixedUuid, fixedName]);
+  }, [takenNames]);
 
-  const organizations = useOrganizations(!fixedCustomer);
-  const projects = useProjects(draft.customerUuid);
+  // An infosystem of the whole organization picks its resources one
+  // project at a time.
+  const projects = useProjects(
+    infosystem.project ? undefined : draft.customerUuid,
+  );
   const resources = useProjectResources(draft.projectUuid);
   const heldQuery = useHeldResources(draft.customerUuid, draft.projectUuid);
   const held = useMemo(
@@ -192,7 +154,12 @@ export const InfosystemCreatePage: FC = () => {
         components: [
           // Saved in the draft already: kept as they are.
           ...draft.components.filter((component) => component.uuid),
-          ...buildComponents(suggestions.data, auto, resources.data || []),
+          ...buildComponents(
+            suggestions.data,
+            auto,
+            resources.data || [],
+            draft.takenNames,
+          ),
         ],
         containers: suggestions.data.containers || [],
         componentsFor: chosenKey,
@@ -210,7 +177,7 @@ export const InfosystemCreatePage: FC = () => {
   ]);
 
   const signature = componentsSignature(draft);
-  const nameErrors = getComponentNameErrors(draft.components);
+  const nameErrors = getComponentNameErrors(draft.components, draft.takenNames);
   const namesValid = Object.keys(nameErrors).length === 0;
   const detection = useDetectedConnections(
     draft.customerUuid,
@@ -256,25 +223,23 @@ export const InfosystemCreatePage: FC = () => {
   const labels = getStepLabels();
   const blocker =
     step === 0
-      ? !draft.name.trim()
-        ? translate('Give the infosystem a name.')
-        : !draft.projectUuid
-          ? translate('Choose a project.')
+      ? !draft.projectUuid
+        ? translate('Choose a project.')
+        : !componentNames.data
+          ? translate("Loading the infosystem's components.")
           : undefined
       : step === 1 && !namesValid
         ? translate('Every component needs a name of its own.')
         : undefined;
 
   const leave = () =>
-    fixedCustomer
-      ? router.stateService.go('organization-infosystems', {
-          uuid: fixedCustomer.uuid,
-        })
-      : router.stateService.go('infosystems');
+    router.stateService.go('infosystem.components', {
+      infosystem_uuid: infosystem.uuid,
+    });
 
-  const save = async (activate: boolean) => {
+  const save = async () => {
     setSaving(true);
-    const outcome = await saveInfosystemDraft(draft, activate, setResults);
+    const outcome = await saveDiscoveredComponents(draft, setResults);
     setDraftState(outcome.draft);
     setSaving(false);
     if (!outcome.ok) {
@@ -282,31 +247,35 @@ export const InfosystemCreatePage: FC = () => {
       setStep(3);
       return;
     }
-    if (activate) {
-      showSuccess(translate('Infosystem has been created.'));
-      router.stateService.go('infosystem.components', {
-        infosystem_uuid: outcome.draft.infosystemUuid,
-      });
-    } else {
-      showSuccess(translate('The draft has been saved.'));
-    }
+    showSuccess(translate('Components have been added.'));
+    leave();
   };
 
-  const draftReason = !draft.name.trim()
-    ? translate('Give the infosystem a name.')
-    : !draft.customerUuid
-      ? translate('Choose an organization.')
-      : !namesValid
-        ? translate('Every component needs a name of its own.')
-        : undefined;
+  const addReason = !draft.components.length
+    ? translate('Choose resources to make components of.')
+    : !namesValid
+      ? translate('Every component needs a name of its own.')
+      : undefined;
 
   return (
-    <div className="flex flex-col gap-5 pb-24" data-testid="infosystem-create">
+    <div
+      className="flex flex-col gap-5 pb-24"
+      data-testid="infosystem-discover"
+    >
       <header className="flex flex-wrap items-center gap-3">
-        <h1 className="mb-0 text-2xl font-semibold">
-          {translate('Create infosystem')}
-        </h1>
-        <Badge variant="neutral">{translate('Draft')}</Badge>
+        <div>
+          <h1 className="mb-0 text-2xl font-semibold">
+            {translate('Discover components')}
+          </h1>
+          <p className="mb-0 text-sm text-tertiary">
+            {infosystem.project_name
+              ? translate('For {name}, in project {project}', {
+                  name: infosystem.name,
+                  project: infosystem.project_name,
+                })
+              : translate('For {name}', { name: infosystem.name })}
+          </p>
+        </div>
         <BaseButton
           variant="tertiary"
           className="ms-auto"
@@ -332,15 +301,14 @@ export const InfosystemCreatePage: FC = () => {
           <ScopeStep
             draft={draft}
             onChange={setDraft}
-            organizations={
-              fixedCustomer
+            projects={
+              infosystem.project
                 ? undefined
-                : (organizations.data || []).map(({ uuid, name }) => ({
+                : (projects.data || []).map(({ uuid, name }) => ({
                     uuid,
                     name,
                   }))
             }
-            projects={projects.data?.map(({ uuid, name }) => ({ uuid, name }))}
             resources={resources.data}
             resourcesLoading={resources.isLoading || heldQuery.isLoading}
             resourcesErred={resources.isError || heldQuery.isError}
@@ -401,18 +369,10 @@ export const InfosystemCreatePage: FC = () => {
             label: labels[step],
           })}
         </span>
-        <BaseButton
-          variant="secondary"
-          className="ms-auto"
-          label={translate('Save as draft')}
-          pending={saving}
-          disabled={Boolean(draftReason)}
-          disabledReason={draftReason}
-          onClick={() => save(false)}
-        />
         {step < labels.length - 1 ? (
           <BaseButton
             variant="primary"
+            className="ms-auto"
             iconNode={<ArrowRightIcon weight="bold" />}
             iconRight
             label={translate('Continue')}
@@ -423,12 +383,20 @@ export const InfosystemCreatePage: FC = () => {
         ) : (
           <BaseButton
             variant="primary"
-            label={translate('Create infosystem')}
+            className="ms-auto"
+            label={translate('Add components')}
             pending={saving}
-            onClick={() => save(true)}
+            disabled={Boolean(addReason)}
+            disabledReason={addReason}
+            onClick={save}
           />
         )}
       </footer>
     </div>
   );
+};
+
+export const InfosystemDiscoverPage: FC = () => {
+  const { data: infosystem } = useCurrentInfosystem();
+  return infosystem ? <DiscoverView infosystem={infosystem} /> : null;
 };

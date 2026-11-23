@@ -33,7 +33,7 @@ const INFOSYSTEM = {
 };
 
 const ANALYSIS = {
-  components: [],
+  components: [{ name: 'web', kind: 'bound', details_hidden: false, count: 1 }],
   sites: [],
   components_without_site: [],
   single_points_of_failure: [],
@@ -136,5 +136,17 @@ describe('InfosystemDashboard cost card', () => {
     );
     // A refusal is final: no retries.
     expect(infosystemsEstimate).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers to discover components while there are none', async () => {
+    vi.mocked(infosystemsEstimate).mockResolvedValue({
+      data: ESTIMATE,
+    } as any);
+    vi.mocked(infosystemsAnalysisRetrieve).mockResolvedValue({
+      data: { ...ANALYSIS, components: [] },
+    } as any);
+    renderWithProviders(<InfosystemDashboard />);
+    expect(await screen.findByText('No components yet')).toBeInTheDocument();
+    expect(screen.queryByText(/^Live bindings/)).not.toBeInTheDocument();
   });
 });

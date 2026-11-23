@@ -101,8 +101,10 @@ export interface WizardDraft {
   connectionsFor?: string;
   /** What detection said beside the connections: hints and notices. */
   detection?: DetectionReport;
-  /** Set once the draft is saved. */
+  /** The infosystem the components are discovered for. */
   infosystemUuid?: string;
+  /** The names of the infosystem's components, which new ones may not take. */
+  takenNames?: string[];
 }
 
 export const emptyDraft = (
@@ -246,11 +248,12 @@ export const buildComponents = (
   discovery: Discovery | undefined,
   auto: Resource[],
   resources: Resource[],
+  takenNames: string[] = [],
 ): DraftComponent[] => {
   const autoUuids = new Set(
     auto.map((resource) => normalizeUuid(resource.uuid)),
   );
-  const used = new Set<string>();
+  const used = new Set<string>(takenNames);
   const components: DraftComponent[] = [];
   const componentOfResource = new Map<string, DraftComponent>();
   (discovery?.suggestions || []).forEach((suggestion, index) => {
@@ -371,12 +374,20 @@ export const splitComponent = (
       : [component],
   );
 
-export const getComponentNameErrors = (components: DraftComponent[]) => {
+export const getComponentNameErrors = (
+  components: DraftComponent[],
+  takenNames: string[] = [],
+) => {
   const seen = new Set<string>();
+  const taken = new Set(takenNames);
   const errors: Record<string, string> = {};
   for (const component of components) {
     const name = component.name.trim();
     if (!name) errors[component.key] = translate('Give the component a name.');
+    else if (taken.has(name) && !component.uuid)
+      errors[component.key] = translate(
+        'The infosystem has a component with this name already.',
+      );
     else if (seen.has(name))
       errors[component.key] = translate('Another component has this name.');
     seen.add(name);

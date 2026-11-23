@@ -18,7 +18,6 @@ import {
   FormField,
   FormLabel,
   FormText,
-  Input,
   NativeSelect,
   NoResult,
 } from 'waldur-ui';
@@ -50,7 +49,11 @@ interface NamedRef {
 export interface ScopeStepProps {
   draft: WizardDraft;
   onChange(draft: WizardDraft): void;
-  organizations?: NamedRef[];
+  /**
+   * The organization's projects, for an infosystem of the whole
+   * organization: its resources are picked one project at a time. Left out
+   * for an infosystem of one project.
+   */
   projects?: NamedRef[];
   resources?: Resource[];
   resourcesLoading: boolean;
@@ -118,7 +121,6 @@ const ResourceRow: FC<{
 export const ScopeStep: FC<ScopeStepProps> = ({
   draft,
   onChange,
-  organizations,
   projects,
   resources,
   resourcesLoading,
@@ -191,80 +193,42 @@ export const ScopeStep: FC<ScopeStepProps> = ({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-x-5 gap-y-3">
-        <FormField controlId="infosystem-name">
-          <FormLabel required>{translate('Infosystem name')}</FormLabel>
-          <Input
-            id="infosystem-name"
-            value={draft.name}
-            autoFocus
-            placeholder={translate('e.g. Population register')}
-            onChange={(event) =>
-              onChange({ ...draft, name: event.target.value })
-            }
-          />
-        </FormField>
-        {organizations && (
-          <FormField controlId="infosystem-organization">
-            <FormLabel required>{translate('Organization')}</FormLabel>
+      {projects && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-x-5 gap-y-3">
+          <FormField controlId="infosystem-project">
+            <FormLabel required>{translate('Project')}</FormLabel>
             <NativeSelect
-              id="infosystem-organization"
-              value={draft.customerUuid || ''}
+              id="infosystem-project"
+              value={draft.projectUuid || ''}
+              disabled={!draft.customerUuid}
               onChange={(event) => {
-                const organization = organizations.find(
+                const project = projects?.find(
                   (item) => item.uuid === event.target.value,
                 );
                 onChange({
                   ...draft,
-                  customerUuid: organization?.uuid,
-                  customerName: organization?.name,
-                  projectUuid: undefined,
-                  projectName: undefined,
+                  projectUuid: project?.uuid,
+                  projectName: project?.name,
                   selected: [],
                   excluded: [],
                 });
               }}
             >
-              <option value="">{translate('Select an organization')}</option>
-              {organizations.map((item) => (
+              <option value="">{translate('Select a project')}</option>
+              {(projects || []).map((item) => (
                 <option key={item.uuid} value={item.uuid}>
                   {item.name}
                 </option>
               ))}
             </NativeSelect>
+            <FormText>
+              {translate(
+                'The infosystem spans the organization: its resources are listed by project.',
+              )}
+            </FormText>
           </FormField>
-        )}
-        <FormField controlId="infosystem-project">
-          <FormLabel required>{translate('Project')}</FormLabel>
-          <NativeSelect
-            id="infosystem-project"
-            value={draft.projectUuid || ''}
-            disabled={!draft.customerUuid || !projects}
-            onChange={(event) => {
-              const project = projects?.find(
-                (item) => item.uuid === event.target.value,
-              );
-              onChange({
-                ...draft,
-                projectUuid: project?.uuid,
-                projectName: project?.name,
-                selected: [],
-                excluded: [],
-              });
-            }}
-          >
-            <option value="">{translate('Select a project')}</option>
-            {(projects || []).map((item) => (
-              <option key={item.uuid} value={item.uuid}>
-                {item.name}
-              </option>
-            ))}
-          </NativeSelect>
-          <FormText>
-            {translate('The infosystem is limited to this project.')}
-          </FormText>
-        </FormField>
-      </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
         <Card bordered className="md:col-span-8">

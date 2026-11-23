@@ -1,34 +1,38 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useCurrentStateAndParams, useRouter } from '@uirouter/react';
+import { useRouter } from '@uirouter/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   infosystemComponentsBind,
   infosystemComponentsCreate,
+  infosystemComponentsList,
   infosystemDependenciesCreate,
-  infosystemsCreate,
+  infosystemDependenciesList,
+  infosystemsDetectDependencies,
   infosystemsDetectProposedDependencies,
   infosystemsDiscover,
-  infosystemsPartialUpdate,
   marketplaceResourcesList,
-  projectsList,
 } from 'waldur-js-client';
 
-import { useNotify } from '@/store/notify';
 import { renderWithProviders } from '@/test/harness';
-import { useCustomer } from '@/workspace/hooks';
 
-import { InfosystemCreatePage } from './InfosystemCreatePage';
+import { useCurrentInfosystem } from '../workspace/useCurrentInfosystem';
+
+import { InfosystemDiscoverPage } from './InfosystemDiscoverPage';
 
 vi.mock('@/navigation/title', () => ({ useTitle: vi.fn() }));
-
-// The trail reads the organization list permission from the store.
-vi.mock('@/navigation/header/breadcrumb/utils', () => ({
-  usePresetBreadcrumbItems: () => ({
-    getOrganizationsBreadcrumbItem: () => ({ key: 'organizations' }),
-    getOrganizationBreadcrumbItem: () => ({ key: 'organization' }),
-  }),
+vi.mock('../workspace/useCurrentInfosystem', () => ({
+  useCurrentInfosystem: vi.fn(),
 }));
+
+const infosystem = {
+  uuid: 'is-1',
+  name: 'E-services',
+  customer: 'org-1',
+  customer_name: 'Example Agency',
+  project: 'p-1',
+  project_name: 'e-services',
+};
 
 const vm = (uuid: string, name: string, scope: string, ip: string) => ({
   uuid,
@@ -118,15 +122,10 @@ const discovery = {
 const continueButton = () => screen.getByRole('button', { name: 'Continue' });
 const stepIndicator = () => screen.getByTestId('step-indicator');
 
-const renderPage = () => renderWithProviders(<InfosystemCreatePage />);
+const renderPage = () => renderWithProviders(<InfosystemDiscoverPage />);
 
-/** Name, project, and the whole Virtual machines group. */
+/** The whole Virtual machines group of the infosystem's project. */
 const fillScope = async () => {
-  await userEvent.type(screen.getByLabelText(/Infosystem name/), 'E-services');
-  await userEvent.selectOptions(
-    await screen.findByLabelText(/^Project/),
-    await screen.findByRole('option', { name: 'e-services' }),
-  );
   await userEvent.click(
     await screen.findByRole('checkbox', { name: /Virtual machines \(3\)/ }),
   );
@@ -140,19 +139,18 @@ const toTopology = async () => {
   await screen.findByTestId('topology-summary');
 };
 
-describe('InfosystemCreatePage', () => {
+describe('InfosystemDiscoverPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(useCurrentStateAndParams).mockReturnValue({
-      state: { name: 'organization-infosystem-create' },
-      params: {},
+    vi.mocked(useCurrentInfosystem).mockReturnValue({
+      data: infosystem,
     } as any);
-    vi.mocked(useCustomer).mockReturnValue({
-      uuid: 'org-1',
-      name: 'Example Agency',
+    vi.mocked(infosystemComponentsList).mockResolvedValue({
+      data: [],
     } as any);
-    vi.mocked(projectsList).mockResolvedValue({
-      data: [{ uuid: 'p-1', name: 'e-services' }],
+    vi.mocked(infosystemsDetectDependencies).mockResolvedValue({} as any);
+    vi.mocked(infosystemDependenciesList).mockResolvedValue({
+      data: [],
     } as any);
     vi.mocked(marketplaceResourcesList).mockResolvedValue({
       data: resources,
@@ -180,10 +178,6 @@ describe('InfosystemCreatePage', () => {
         ],
       },
     } as any);
-    vi.mocked(infosystemsCreate).mockResolvedValue({
-      data: { uuid: 'is-new' },
-    } as any);
-    vi.mocked(infosystemsPartialUpdate).mockResolvedValue({ data: {} } as any);
     vi.mocked(infosystemComponentsCreate).mockImplementation(({ body }) =>
       Promise.resolve({ data: { uuid: `c-${body.name}` } } as any),
     );
@@ -227,9 +221,8 @@ describe('InfosystemCreatePage', () => {
     expect(within(volumeRow).getByRole('checkbox')).not.toBeChecked();
   });
 
-  it('walks the steps and creates what the manifest shows', async () => {
+  it('walks the steps and adds what the manifest shows', async () => {
     renderPage();
-    expect(continueButton()).toBeDisabled();
     await fillScope();
     expect(stepIndicator()).toHaveTextContent('Step 1 of 4 — Scope');
     await userEvent.click(continueButton());
@@ -304,23 +297,18 @@ describe('InfosystemCreatePage', () => {
     await userEvent.click(continueButton());
 
     await userEvent.click(
-      screen.getByRole('button', { name: 'Create infosystem' }),
+      screen.getByRole('button', { name: 'Add components' }),
     );
     await waitFor(() =>
       expect(useRouter().stateService.go).toHaveBeenCalledWith(
         'infosystem.components',
-        { infosystem_uuid: 'is-new' },
+        { infosystem_uuid: 'is-1' },
       ),
     );
-    expect(infosystemsCreate).toHaveBeenCalledWith({
-      body: {
-        name: 'E-services',
-        customer: 'org-1',
-        project: 'p-1',
-        state: 'draft',
-      },
-    });
     expect(infosystemComponentsCreate).toHaveBeenCalledTimes(3);
+    expect(infosystemComponentsCreate).toHaveBeenCalledWith({
+      body: expect.objectContaining({ infosystem: 'is-1', name: 'api' }),
+    });
     expect(infosystemComponentsBind).toHaveBeenCalledWith({
       path: { uuid: 'c-db volumes' },
       body: { resource: 'r-vol' },
@@ -335,9 +323,10 @@ describe('InfosystemCreatePage', () => {
         confirmed: true,
       }),
     });
-    expect(infosystemsPartialUpdate).toHaveBeenLastCalledWith({
-      path: { uuid: 'is-new' },
-      body: { state: 'active' },
+    // Detected ones go through detection on the infosystem, to keep their
+    // path and rules.
+    expect(infosystemsDetectDependencies).toHaveBeenCalledWith({
+      path: { uuid: 'is-1' },
     });
   });
 
@@ -382,33 +371,29 @@ describe('InfosystemCreatePage', () => {
     );
   });
 
-  it('saves what is filled in as a draft', async () => {
+  it('keeps new components off the names the infosystem has', async () => {
+    vi.mocked(infosystemComponentsList).mockResolvedValue({
+      data: [{ name: 'api' }],
+    } as any);
     renderPage();
     await fillScope();
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Save as draft' }),
-    );
-    await waitFor(() => expect(useNotify().showSuccess).toHaveBeenCalled());
-    expect(infosystemsCreate).toHaveBeenCalledWith({
-      body: expect.objectContaining({ name: 'E-services', state: 'draft' }),
-    });
-    expect(infosystemsPartialUpdate).not.toHaveBeenCalled();
-    expect(useRouter().stateService.go).not.toHaveBeenCalled();
+    await waitFor(() => expect(continueButton()).toBeEnabled());
+    await userEvent.click(continueButton());
+    expect(await screen.findByDisplayValue('api 2')).toBeInTheDocument();
 
-    // Saved again: updated, not created a second time.
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Save as draft' }),
-    );
-    await waitFor(() =>
-      expect(infosystemsPartialUpdate).toHaveBeenCalledWith({
-        path: { uuid: 'is-new' },
-        body: { name: 'E-services', project: 'p-1', state: 'draft' },
-      }),
-    );
-    expect(infosystemsCreate).toHaveBeenCalledTimes(1);
+    // Renamed to the taken name, the step will not go on.
+    const field = screen.getByDisplayValue('api 2');
+    await userEvent.clear(field);
+    await userEvent.type(field, 'api');
+    expect(
+      screen.getByText(
+        'The infosystem has a component with this name already.',
+      ),
+    ).toBeInTheDocument();
+    expect(continueButton()).toBeDisabled();
   });
 
-  it('reports what failed, keeps the draft, and retries only that', async () => {
+  it('reports what failed, and retries only that', async () => {
     vi.mocked(infosystemComponentsCreate).mockImplementation(({ body }) =>
       body.name === 'db'
         ? Promise.reject({ name: ['Name is taken.'] })
@@ -419,12 +404,12 @@ describe('InfosystemCreatePage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await userEvent.click(continueButton());
     await userEvent.click(
-      screen.getByRole('button', { name: 'Create infosystem' }),
+      screen.getByRole('button', { name: 'Add components' }),
     );
 
     expect(
       await screen.findByText(
-        'Some parts were not saved. The infosystem is kept as a draft: fix what failed and try again.',
+        'Some parts were not added: fix what failed and try again.',
       ),
     ).toBeInTheDocument();
     const results = screen.getByTestId('save-results');
@@ -434,9 +419,6 @@ describe('InfosystemCreatePage', () => {
       'Not saved: one of its components is missing.',
     );
     expect(useRouter().stateService.go).not.toHaveBeenCalled();
-    expect(infosystemsPartialUpdate).not.toHaveBeenCalledWith(
-      expect.objectContaining({ body: { state: 'active' } }),
-    );
     expect(infosystemDependenciesCreate).not.toHaveBeenCalled();
 
     // Fixed: only the missing parts are created.
@@ -445,15 +427,14 @@ describe('InfosystemCreatePage', () => {
     );
     vi.mocked(infosystemComponentsCreate).mockClear();
     await userEvent.click(
-      screen.getByRole('button', { name: 'Create infosystem' }),
+      screen.getByRole('button', { name: 'Add components' }),
     );
     await waitFor(() =>
       expect(useRouter().stateService.go).toHaveBeenCalledWith(
         'infosystem.components',
-        { infosystem_uuid: 'is-new' },
+        { infosystem_uuid: 'is-1' },
       ),
     );
-    expect(infosystemsCreate).toHaveBeenCalledTimes(1);
     expect(infosystemComponentsCreate).toHaveBeenCalledTimes(1);
     expect(infosystemComponentsCreate).toHaveBeenCalledWith({
       body: expect.objectContaining({ name: 'db' }),

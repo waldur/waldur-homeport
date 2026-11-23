@@ -183,7 +183,7 @@ export const ComponentsStep: FC<{
         message={translate('Unable to suggest components.')}
       />
     );
-  const errors = getComponentNameErrors(draft.components);
+  const errors = getComponentNameErrors(draft.components, draft.takenNames);
   const setComponents = (components: DraftComponent[]) =>
     onChange({ ...draft, components });
   const byUuid = new Map(
@@ -298,7 +298,7 @@ export const ComponentsStep: FC<{
         <NoResult
           title={translate('No components')}
           message={translate(
-            'Nothing is selected, so there is nothing to group. Go back to pick resources, or create the infosystem and add components later.',
+            'Nothing is selected, so there is nothing to group. Go back to pick resources.',
           )}
           noAction
         />

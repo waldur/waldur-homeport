@@ -2733,11 +2733,6 @@
       "feature_area": "tos"
     }
   },
-  "Add as a component": {
-    "context": {
-      "feature_area": "discover"
-    }
-  },
   "Add as connection": {
     "context": {
       "feature_area": "topology"
@@ -2806,6 +2801,11 @@
   "Add component": {
     "context": {
       "feature_area": "infosystem"
+    }
+  },
+  "Add components": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Add condition": {
@@ -3212,11 +3212,6 @@
       "feature_area": "common"
     }
   },
-  "Add selected": {
-    "context": {
-      "feature_area": "discover"
-    }
-  },
   "Add slide": {
     "context": {
       "feature_area": "settings"
@@ -3486,6 +3481,11 @@
       "feature_area": "openstack"
     }
   },
+  "Added so far": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Added to a draft assignment batch — send it from": {
     "context": {
       "feature_area": "reviewer-suggestions"
@@ -3510,11 +3510,6 @@
   "Adding comments is not available": {
     "context": {
       "feature_area": "comments"
-    }
-  },
-  "Adding components...": {
-    "context": {
-      "feature_area": "discover"
     }
   },
   "Adding role...": {
@@ -5076,11 +5071,6 @@
       "feature_area": "import"
     }
   },
-  "Already in other infosystems": {
-    "context": {
-      "feature_area": "discover"
-    }
-  },
   "Already in the pool": {
     "context": {
       "feature_area": "reviewer-suggestions"
@@ -5355,6 +5345,11 @@
       "feature_area": "project-digest"
     }
   },
+  "An owner or manager of the organization adds them.": {
+    "context": {
+      "feature_area": "workspace"
+    }
+  },
   "An unknown error occurred": {
     "context": {
       "feature_area": "streaming"
@@ -5465,11 +5460,6 @@
   "Another conversation is open": {
     "context": {
       "feature_area": "chat"
-    }
-  },
-  "Another infosystem": {
-    "context": {
-      "feature_area": "discover"
     }
   },
   "Another policy": {
@@ -10394,15 +10384,6 @@
     }
   },
   "Bound by hand": {},
-  "Bound by hand: {names}": {
-    "context": {
-      "variables": {
-        "names": {
-          "type": "string"
-        }
-      }
-    }
-  },
   "Bound offerings: {n}": {
     "context": {
       "variables": {
@@ -12894,11 +12875,6 @@
     }
   },
   "Choose an organization role, a project role, or both.": {},
-  "Choose an organization.": {
-    "context": {
-      "feature_area": "create"
-    }
-  },
   "Choose an outcome of this step.": {
     "context": {
       "feature_area": "manage"
@@ -12907,11 +12883,6 @@
   "Choose at least one model, or All models.": {},
   "Choose at least one part.": {},
   "Choose at least one period customers can set a limit for.": {},
-  "Choose at least one suggestion.": {
-    "context": {
-      "feature_area": "discover"
-    }
-  },
   "Choose at least {min} stars.": {
     "context": {
       "variables": {
@@ -12963,6 +12934,11 @@
     }
   },
   "Choose per service provider when your offerings share one user directory: a person then has a single account, with the same username and POSIX UID, on all of them.": {},
+  "Choose resources to make components of.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Choose specific proposals to find matching reviewers.": {},
   "Choose the OpenStack tenant that will provide infrastructure for this datacenter": {
     "context": {
@@ -14409,7 +14385,7 @@
   "Components have been added.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "discover"
+      "feature_area": "create"
     }
   },
   "Components to add up": {
@@ -16825,7 +16801,7 @@
   },
   "Create infosystem": {
     "context": {
-      "primary_ui_type": "title",
+      "primary_ui_type": "label",
       "feature_area": "roles"
     }
   },
@@ -21733,7 +21709,7 @@
   "Draft": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "create"
+      "feature_area": "infosystem"
     }
   },
   "Draft a support ticket from the conversation; send it as a reply or in a thread": {},
@@ -25246,11 +25222,6 @@
       "feature_area": "policy-watch"
     }
   },
-  "Every resource here is already part of an infosystem, or there are none yet. Components can be added later.": {
-    "context": {
-      "feature_area": "discover"
-    }
-  },
   "Every resource of {offering}": {
     "context": {
       "variables": {
@@ -25553,16 +25524,6 @@
         }
       },
       "feature_area": "details"
-    }
-  },
-  "Expected count: {range}": {
-    "context": {
-      "variables": {
-        "range": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "discover"
     }
   },
   "Expected for {period}: {amount}": {
@@ -28133,6 +28094,29 @@
       "feature_area": "ai-assistant"
     }
   },
+  "For {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "create"
+    }
+  },
+  "For {name}, in project {project}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        },
+        "project": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "create"
+    }
+  },
   "Force accept": {
     "context": {
       "feature_area": "reviewer-pool"
@@ -28982,11 +28966,6 @@
     }
   },
   "Give the component a name.": {
-    "context": {
-      "feature_area": "create"
-    }
-  },
-  "Give the infosystem a name.": {
     "context": {
       "feature_area": "create"
     }
@@ -32153,7 +32132,7 @@
   "Infosystem": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "discover"
+      "feature_area": "infosystem"
     }
   },
   "Infosystem has been created.": {
@@ -32173,11 +32152,6 @@
       "feature_area": "infosystem"
     }
   },
-  "Infosystem name": {
-    "context": {
-      "feature_area": "create"
-    }
-  },
   "Infosystem views": {
     "context": {
       "feature_area": "workspace"
@@ -32185,7 +32159,7 @@
   },
   "Infosystems": {
     "context": {
-      "primary_ui_type": "text_content",
+      "primary_ui_type": "title",
       "feature_area": "infosystem"
     }
   },
@@ -36018,6 +35992,11 @@
         }
       },
       "feature_area": "demo-presets"
+    }
+  },
+  "Loading the infosystem's components.": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Loading the proposals of the round…": {
@@ -41351,6 +41330,11 @@
       "feature_area": "resource-pools"
     }
   },
+  "No components yet": {
+    "context": {
+      "feature_area": "workspace"
+    }
+  },
   "No concerning projects": {
     "context": {
       "feature_area": "reports"
@@ -44183,7 +44167,7 @@
       "feature_area": "policy-watch"
     }
   },
-  "Nothing is selected, so there is nothing to group. Go back to pick resources, or create the infosystem and add components later.": {
+  "Nothing is selected, so there is nothing to group. Go back to pick resources.": {
     "context": {
       "feature_area": "create"
     }
@@ -44294,7 +44278,7 @@
   },
   "Nothing to suggest": {
     "context": {
-      "feature_area": "discover"
+      "feature_area": "estimate"
     }
   },
   "Nothing to undo yet: make a decision first.": {
@@ -50231,6 +50215,11 @@
   "Pick from the full registry. The default list for this organization is highlighted.": {
     "context": {
       "feature_area": "manage"
+    }
+  },
+  "Pick the virtual machines, volumes and other resources the infosystem is made of: they are grouped into components, and the connections between them are detected from their security groups.": {
+    "context": {
+      "feature_area": "workspace"
     }
   },
   "Pick two different periods to see the comparison.": {
@@ -62561,11 +62550,6 @@
       "feature_area": "workflow-description"
     }
   },
-  "Saved so far": {
-    "context": {
-      "feature_area": "create"
-    }
-  },
   "Saving a scenario with the key of an existing one replaces it.": {
     "context": {
       "feature_area": "scenarios"
@@ -63705,7 +63689,7 @@
   },
   "Select an organization": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "import"
     }
   },
   "Select an organization and project to proceed.": {
@@ -67131,7 +67115,7 @@
       "feature_area": "transfer"
     }
   },
-  "Some parts were not saved. The infosystem is kept as a draft: fix what failed and try again.": {
+  "Some parts were not added: fix what failed and try again.": {
     "context": {
       "feature_area": "create"
     }
@@ -71158,11 +71142,6 @@
       "feature_area": "configuration"
     }
   },
-  "The component could not be created.": {
-    "context": {
-      "feature_area": "discover"
-    }
-  },
   "The component is bound to objects inside a resource, whose number is not reported.": {},
   "The component rule has been removed.": {
     "context": {
@@ -71681,12 +71660,6 @@
       "feature_area": "chat"
     }
   },
-  "The draft has been saved.": {
-    "context": {
-      "primary_ui_type": "success_message",
-      "feature_area": "create"
-    }
-  },
   "The draft is being canceled.": {
     "context": {
       "feature_area": "ticketDraft"
@@ -72068,7 +72041,12 @@
       "feature_area": "import"
     }
   },
-  "The infosystem is limited to this project.": {
+  "The infosystem has a component with this name already.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
+  "The infosystem spans the organization: its resources are listed by project.": {
     "context": {
       "feature_area": "create"
     }
@@ -79660,11 +79638,6 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "reviewer"
-    }
-  },
-  "Unable to discover resources.": {
-    "context": {
-      "feature_area": "discover"
     }
   },
   "Unable to download the file.": {
@@ -88550,7 +88523,7 @@
       "feature_area": "shared"
     }
   },
-  "What will be created": {
+  "What will be added": {
     "context": {
       "feature_area": "create"
     }
@@ -91906,11 +91879,6 @@
   "e.g. PO-4711": {
     "context": {
       "feature_area": "proposals"
-    }
-  },
-  "e.g. Population register": {
-    "context": {
-      "feature_area": "create"
     }
   },
   "e.g. Rancher cluster, SLURM allocation": {

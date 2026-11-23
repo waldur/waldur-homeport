@@ -1,10 +1,8 @@
-import { PlusCircleIcon } from '@phosphor-icons/react';
-import { useRouter } from '@uirouter/react';
 import { FC, useMemo } from 'react';
 import { infosystemsList } from 'waldur-js-client';
 
-import { BaseButton } from 'waldur-ui';
-
+import { CreateModalButton } from '@/core/buttons';
+import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
 import { useTitle } from '@/navigation/title';
 import { createFetcher } from '@/table/api';
@@ -20,13 +18,18 @@ import { useUser } from '@/workspace/hooks';
 import { InfosystemsTable } from './InfosystemsTable';
 import { canCreateInfosystemsSomewhere } from './permissions';
 
+const InfosystemFormDialog = lazyComponent(() =>
+  import('./InfosystemFormDialog').then((module) => ({
+    default: module.InfosystemFormDialog,
+  })),
+);
+
 /** Every infosystem the user can see, across organizations. */
 export const InfosystemsGlobalList: FC = () => {
   useTitle(translate('Infosystems'), '', 'browser');
   const user = useUser();
   const values = useFilterValues(InfosystemsFilterFormId);
   const filter = useMemo(() => selectInfosystemsFilter(values), [values]);
-  const router = useRouter();
   const tableProps = useTable({
     table: InfosystemsFilterFormId,
     fetchData: createFetcher(infosystemsList),
@@ -45,11 +48,10 @@ export const InfosystemsGlobalList: FC = () => {
       filters={<InfosystemsFilter />}
       tableActions={
         canCreate ? (
-          <BaseButton
-            variant="primary"
-            iconNode={<PlusCircleIcon weight="bold" />}
-            label={translate('Add infosystem')}
-            onClick={() => router.stateService.go('infosystems-create')}
+          <CreateModalButton
+            dialog={InfosystemFormDialog}
+            resolve={{ refetch: tableProps.fetch }}
+            title={translate('Add infosystem')}
           />
         ) : null
       }

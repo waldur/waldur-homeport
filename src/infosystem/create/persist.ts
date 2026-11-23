@@ -7,9 +7,7 @@ import {
   infosystemDependenciesDestroy,
   infosystemDependenciesList,
   infosystemDependenciesPartialUpdate,
-  infosystemsCreate,
   infosystemsDetectDependencies,
-  infosystemsPartialUpdate,
 } from 'waldur-js-client';
 
 import { translate } from '@/i18n';
@@ -23,7 +21,7 @@ import {
 
 export interface SaveResult {
   key: string;
-  part: 'infosystem' | 'component' | 'dependency';
+  part: 'component' | 'dependency';
   label: string;
   status: 'done' | 'failed' | 'skipped';
   error?: unknown;
@@ -36,28 +34,6 @@ export interface SaveOutcome {
   results: SaveResult[];
   ok: boolean;
 }
-
-const saveInfosystem = async (draft: WizardDraft, activate: boolean) => {
-  const state = activate ? undefined : 'draft';
-  if (draft.infosystemUuid) {
-    await infosystemsPartialUpdate({
-      path: { uuid: draft.infosystemUuid },
-      body: { name: draft.name, project: draft.projectUuid || null, state },
-    });
-    return draft.infosystemUuid;
-  }
-  const { data } = await infosystemsCreate({
-    body: {
-      name: draft.name,
-      customer: draft.customerUuid,
-      project: draft.projectUuid || null,
-      // Active only once everything else is in: a partial failure leaves a
-      // draft to finish.
-      state: 'draft',
-    },
-  });
-  return data.uuid;
-};
 
 const saveComponent = async (
   component: DraftComponent,
@@ -212,15 +188,12 @@ const saveConnection = async (
 };
 
 /**
- * Saves the infosystem, then its components, then the confirmed
- * dependencies, one at a time. A failure is recorded and the rest go on, so
- * that everything that can be saved is; what is already saved is updated,
- * not created again. With `activate`, the infosystem becomes active once
- * every part is saved, and stays a draft otherwise.
+ * Adds the draft's components to the infosystem, then its connections, one
+ * at a time. A failure is recorded and the rest go on, so that everything
+ * that can be saved is; what is already saved is updated, not created again.
  */
-export const saveInfosystemDraft = async (
+export const saveDiscoveredComponents = async (
   draft: WizardDraft,
-  activate: boolean,
   onProgress?: (results: SaveResult[]) => void,
 ): Promise<SaveOutcome> => {
   const results: SaveResult[] = [];
@@ -228,24 +201,8 @@ export const saveInfosystemDraft = async (
   const nameOf = new Map(
     draft.components.map((component) => [component.key, component.name]),
   );
-  const infosystemResult: SaveResult = {
-    key: 'infosystem',
-    part: 'infosystem',
-    label: draft.name,
-    status: 'done',
-  };
-  results.push(infosystemResult);
-  let infosystemUuid: string;
-  try {
-    infosystemUuid = await saveInfosystem(draft, false);
-  } catch (error) {
-    infosystemResult.status = 'failed';
-    infosystemResult.error = error;
-    report();
-    return { draft, results, ok: false };
-  }
-  let next: WizardDraft = { ...draft, infosystemUuid };
-  report();
+  const infosystemUuid = draft.infosystemUuid;
+  let next: WizardDraft = draft;
 
   const components: DraftComponent[] = [];
   for (const component of draft.components) {
@@ -322,19 +279,6 @@ export const saveInfosystemDraft = async (
   next = { ...next, connections };
 
   const ok = results.every((result) => result.status === 'done');
-  if (ok && activate) {
-    try {
-      await infosystemsPartialUpdate({
-        path: { uuid: infosystemUuid },
-        body: { state: 'active' },
-      });
-    } catch (error) {
-      infosystemResult.status = 'failed';
-      infosystemResult.error = error;
-      report();
-      return { draft: next, results, ok: false };
-    }
-  }
   report();
   return { draft: next, results, ok };
 };

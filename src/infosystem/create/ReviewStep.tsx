@@ -35,7 +35,6 @@ const describeFailure = (result: SaveResult) => {
 };
 
 const PART_LABELS = () => ({
-  infosystem: translate('Infosystem'),
   component: translate('Component'),
   dependency: translate('Dependency'),
 });
@@ -151,7 +150,7 @@ export const ReviewStep: FC<{
         {results && (
           <Card bordered>
             <CardHeader>
-              <CardTitle>{translate('Saved so far')}</CardTitle>
+              <CardTitle>{translate('Added so far')}</CardTitle>
             </CardHeader>
             <CardContent>
               {failed && (
@@ -160,7 +159,7 @@ export const ReviewStep: FC<{
                   iconSize="sm"
                   className="mb-3"
                   title={translate(
-                    'Some parts were not saved. The infosystem is kept as a draft: fix what failed and try again.',
+                    'Some parts were not added: fix what failed and try again.',
                   )}
                 />
               )}
@@ -170,7 +169,7 @@ export const ReviewStep: FC<{
         )}
       </div>
       <div className="md:col-span-7" data-testid="manifest">
-        <h5 className="mb-2">{translate('What will be created')}</h5>
+        <h5 className="mb-2">{translate('What will be added')}</h5>
         <CodeBlock copyable>{toManifestYaml(draft).trimEnd()}</CodeBlock>
       </div>
     </div>

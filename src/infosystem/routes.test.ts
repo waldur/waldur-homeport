@@ -80,17 +80,25 @@ describe('infosystem routes', () => {
     expect(state.data.permissions).toHaveLength(1);
   });
 
-  it.each([
-    'organization-infosystem-create',
-    'infosystems-create',
-    'infosystem.plan-new',
-  ])('opens the wizard %s as a full page, not a tab', (name) => {
-    const state = get(name);
-    expect(state.data.hideHeaderMenu).toBe(true);
-    if (name !== 'infosystems-create') {
+  it.each(['infosystem.discover', 'infosystem.plan-new'])(
+    'opens the wizard %s as a full page, not a tab',
+    (name) => {
+      const state = get(name);
+      expect(state.data.hideHeaderMenu).toBe(true);
       expect(state.data.skipHero).toBe(true);
       expect(state.data.skipBreadcrumb).toBe(true);
-    }
+    },
+  );
+
+  it('sends the old create pages to the lists, where Add opens a dialog', () => {
+    expect(get('infosystems-create').redirectTo).toBe('infosystems');
+    const redirect = get('organization-infosystem-create').redirectTo as (
+      transition: unknown,
+    ) => unknown;
+    expect(redirect({ params: () => ({ uuid: 'org-1' }) } as unknown)).toEqual({
+      state: 'organization-infosystems',
+      params: { uuid: 'org-1' },
+    });
   });
 
   it('keeps the organization tab in the organization menu', () => {

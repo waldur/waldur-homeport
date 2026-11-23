@@ -4,13 +4,11 @@ import {
   infosystemDependenciesCreate,
   infosystemDependenciesList,
   infosystemDependenciesPartialUpdate,
-  infosystemsCreate,
   infosystemsDetectDependencies,
-  infosystemsPartialUpdate,
 } from 'waldur-js-client';
 
 import { DraftConnection, emptyDraft, WizardDraft } from './model';
-import { saveInfosystemDraft } from './persist';
+import { saveDiscoveredComponents } from './persist';
 
 const connection = (
   key: string,
@@ -34,6 +32,7 @@ const connection = (
 const draft = (connections: DraftConnection[]): WizardDraft => ({
   ...emptyDraft('customer-1', 'Agency'),
   name: 'Registry',
+  infosystemUuid: 'is-1',
   components: ['web', 'api', 'db'].map((name) => ({
     key: name,
     name,
@@ -61,13 +60,9 @@ const stored = (
   detail: { via: { network: 'net' } },
 });
 
-describe('saveInfosystemDraft connections', () => {
+describe('saveDiscoveredComponents connections', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(infosystemsCreate).mockResolvedValue({
-      data: { uuid: 'is-1' },
-    } as any);
-    vi.mocked(infosystemsPartialUpdate).mockResolvedValue({} as any);
     vi.mocked(infosystemComponentsCreate).mockImplementation(({ body }) =>
       Promise.resolve({ data: { uuid: `c-${body.name}` } } as any),
     );
@@ -83,9 +78,8 @@ describe('saveInfosystemDraft connections', () => {
       data: [stored('dep-1', 'web', 'api', 8443)],
     } as any);
 
-    const outcome = await saveInfosystemDraft(
+    const outcome = await saveDiscoveredComponents(
       draft([connection('k1', 'web', 'api', 8443, 'detected', 'confirmed')]),
-      true,
     );
 
     expect(infosystemsDetectDependencies).toHaveBeenCalledWith({
@@ -110,9 +104,8 @@ describe('saveInfosystemDraft connections', () => {
       data: [stored('dep-2', 'api', 'db', 5432)],
     } as any);
 
-    await saveInfosystemDraft(
+    await saveDiscoveredComponents(
       draft([connection('k2', 'api', 'db', 5432, 'detected', 'dismissed')]),
-      true,
     );
 
     expect(infosystemDependenciesPartialUpdate).toHaveBeenCalledWith({
@@ -126,9 +119,8 @@ describe('saveInfosystemDraft connections', () => {
       data: [stored('dep-3', 'web', 'db', 5432)],
     } as any);
 
-    const outcome = await saveInfosystemDraft(
+    const outcome = await saveDiscoveredComponents(
       draft([connection('k3', 'web', 'db', 5432, 'detected', 'pending')]),
-      true,
     );
 
     expect(infosystemDependenciesPartialUpdate).not.toHaveBeenCalled();
@@ -141,9 +133,8 @@ describe('saveInfosystemDraft connections', () => {
       data: [],
     } as any);
 
-    await saveInfosystemDraft(
+    await saveDiscoveredComponents(
       draft([connection('k4', 'web', 'db', null, 'user', 'confirmed')]),
-      true,
     );
 
     expect(infosystemsDetectDependencies).not.toHaveBeenCalled();
@@ -165,9 +156,8 @@ describe('saveInfosystemDraft connections', () => {
       data: [],
     } as any);
 
-    const outcome = await saveInfosystemDraft(
+    const outcome = await saveDiscoveredComponents(
       draft([connection('k5', 'web', 'api', 8443, 'detected', 'confirmed')]),
-      true,
     );
 
     expect(infosystemDependenciesCreate).toHaveBeenCalledTimes(1);

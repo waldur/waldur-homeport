@@ -1,3 +1,5 @@
+import { MagnifyingGlassIcon } from '@phosphor-icons/react';
+import { useRouter } from '@uirouter/react';
 import { FC } from 'react';
 import { Infosystem, infosystemsDestroy } from 'waldur-js-client';
 
@@ -6,6 +8,7 @@ import { EditAction } from '@/form/EditAction';
 import { formatJsxTemplate, translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
+import { ActionItem } from '@/resource/actions/ActionItem';
 import { RemovalActionItem } from '@/resource/actions/RemovalActionItem';
 
 const InfosystemFormDialog = lazyComponent(() =>
@@ -26,6 +29,22 @@ export const InfosystemEditAction: FC<ActionProps> = ({ row, refetch }) => {
       action={() =>
         openDialog(InfosystemFormDialog, {
           resolve: { row, refetch },
+        })
+      }
+    />
+  );
+};
+
+/** Opens the page that adds components from the resources found. */
+export const InfosystemDiscoverAction: FC<ActionProps> = ({ row }) => {
+  const router = useRouter();
+  return (
+    <ActionItem
+      title={translate('Discover components')}
+      iconNode={<MagnifyingGlassIcon weight="bold" />}
+      action={() =>
+        router.stateService.go('infosystem.discover', {
+          infosystem_uuid: row.uuid,
         })
       }
     />

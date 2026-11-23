@@ -1,4 +1,5 @@
 import { LinkIcon, MagnifyingGlassIcon } from '@phosphor-icons/react';
+import { useRouter } from '@uirouter/react';
 import { FC, useCallback, useMemo, useState } from 'react';
 import {
   Component,
@@ -7,7 +8,7 @@ import {
   infosystemComponentsList,
 } from 'waldur-js-client';
 
-import { Badge, Switch } from 'waldur-ui';
+import { Badge, BaseButton, Switch } from 'waldur-ui';
 
 import { CreateModalButton } from '@/core/buttons';
 import { lazyComponent } from '@/core/lazyComponent';
@@ -32,12 +33,6 @@ import { SelectorSummary } from './SelectorSummary';
 const ComponentFormDialog = lazyComponent(() =>
   import('./ComponentFormDialog').then((module) => ({
     default: module.ComponentFormDialog,
-  })),
-);
-
-const DiscoverComponentsDialog = lazyComponent(() =>
-  import('../discover/DiscoverComponentsDialog').then((module) => ({
-    default: module.DiscoverComponentsDialog,
   })),
 );
 
@@ -117,6 +112,7 @@ export const ComponentsTab: FC<{
   canManage: boolean;
   onChange?(): void;
 }> = ({ infosystem, canManage, onChange }) => {
+  const router = useRouter();
   const filter = useMemo(
     () => ({ infosystem_uuid: infosystem.uuid }),
     [infosystem.uuid],
@@ -207,13 +203,15 @@ export const ComponentsTab: FC<{
             onCheckedChange={setShowHistory}
           />
           {canManage && (
-            <CreateModalButton
-              dialog={DiscoverComponentsDialog}
-              resolve={{ infosystem, refetch }}
-              size="xl"
-              title={translate('Discover components')}
-              iconNode={<MagnifyingGlassIcon weight="bold" />}
+            <BaseButton
               variant="secondary"
+              iconNode={<MagnifyingGlassIcon weight="bold" />}
+              label={translate('Discover components')}
+              onClick={() =>
+                router.stateService.go('infosystem.discover', {
+                  infosystem_uuid: infosystem.uuid,
+                })
+              }
             />
           )}
           {canManage && (
