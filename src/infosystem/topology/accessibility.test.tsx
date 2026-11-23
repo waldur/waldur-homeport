@@ -167,3 +167,48 @@ describe('topology SVG export', () => {
     expect(source).toContain('eservice-api');
   });
 });
+
+describe('weak edges', () => {
+  const WEAK = [
+    ...EDGES,
+    edge('lb', 'db', { port: 5432, status: 'pending', confidence: 'low' }),
+  ];
+
+  it('are said to be weak in the description', () => {
+    const { connections } = describeTopology(NODES, WEAK);
+    expect(connections).toContain(
+      'eservice-lb depends on eservice-db on port 5432, weak suggestion, hard.',
+    );
+    // A suggestion detection is sure of is not.
+    expect(connections).toContain(
+      'monitor connects to eservice-db on port 9187, suggested, soft.',
+    );
+  });
+
+  it('are drawn dotted, apart from dashed suggestions', () => {
+    renderWithProviders(<TopologyGraph nodes={NODES} edges={WEAK} />);
+    const edges = screen.getAllByTestId('topology-edge');
+    expect(edges.map((item) => item.getAttribute('data-look'))).toEqual([
+      'confirmed',
+      'confirmed',
+      'pending',
+      'weak',
+    ]);
+    expect(within(edges[3]).getByText(/weak suggestion/)).toBeInTheDocument();
+  });
+
+  it('are drawn dotted in the export too', () => {
+    const source = buildTopologySvg(NODES, WEAK, 'Topology').outerHTML;
+    expect(source).toMatch(
+      /class="tg-edge tg-edge-weak" stroke-dasharray="0.5 4.5" stroke-linecap="round" marker-end="url\(#tg-arrow-weak\)"/,
+    );
+    expect(source).toContain('.tg-edge-weak { stroke-width: 2.5; }');
+    expect(source).toContain(':5432 (weak suggestion)');
+  });
+
+  it('are drawn as confirmed once someone confirms them', () => {
+    const confirmed = edge('lb', 'db', { confidence: 'low' });
+    const source = buildTopologySvg(NODES, [confirmed], 'T').outerHTML;
+    expect(source).toContain('class="tg-edge tg-edge-confirmed"');
+  });
+});

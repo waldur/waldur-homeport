@@ -4,10 +4,12 @@ import { translate } from '@/i18n';
 
 import { getRoleLabel } from '../utils';
 
-import { getStatusLabel } from './describeTopology';
+import { getEdgeLabel } from './describeTopology';
 import {
-  EdgeStatus,
+  EDGE_LOOKS,
+  EdgeLook,
   formatVolumeChip,
+  getEdgeLook,
   layoutGraph,
   NODE_HEIGHT,
   NODE_WIDTH,
@@ -20,24 +22,44 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 /** A file is not bound to a screen: up to this many cards side by side. */
 const EXPORT_PER_ROW = 6;
 
-const EDGE_STATUSES: EdgeStatus[] = ['confirmed', 'pending', 'dismissed'];
-
 /** The role that paints each kind of edge, as on screen. */
 export const edgeColorRole = (
-  status: EdgeStatus,
+  look: EdgeLook,
 ): keyof Pick<DiagramPalette, 'accent' | 'warning' | 'muted'> =>
   (
     ({
       confirmed: 'accent',
       pending: 'warning',
+      weak: 'warning',
       dismissed: 'muted',
     }) as const
-  )[status];
+  )[look];
 
-export const EDGE_DASH: Record<EdgeStatus, string | undefined> = {
+/**
+ * Solid when confirmed, dashed when suggested, dotted (round dots) when the
+ * suggestion is weak, and short dashes, faint, when dismissed.
+ */
+export const EDGE_DASH: Record<EdgeLook, string | undefined> = {
   confirmed: undefined,
   pending: '6 4',
+  weak: '0.5 4.5',
   dismissed: '2 4',
+};
+
+/** Round caps turn the weak edge's short dashes into dots. */
+export const EDGE_CAP: Record<EdgeLook, 'round' | undefined> = {
+  confirmed: undefined,
+  pending: undefined,
+  weak: 'round',
+  dismissed: undefined,
+};
+
+/** A weak edge's dots are drawn a little heavier, so that they read. */
+export const EDGE_WIDTH: Record<EdgeLook, number> = {
+  confirmed: 1.75,
+  pending: 1.75,
+  weak: 2.5,
+  dismissed: 1.75,
 };
 
 // The file carries its own colours, resolved here and only here, so it
@@ -52,12 +74,13 @@ const exportStyle = (p: DiagramPalette) => `
 .tg-port { fill: ${p.boxFill}; stroke: ${p.line}; }
 .tg-port-text { fill: ${p.body}; font: 11px sans-serif; }
 .tg-edge { fill: none; stroke-width: 1.75; }
-${EDGE_STATUSES.map(
-  (status) =>
-    `.tg-edge-${status} { stroke: ${p[edgeColorRole(status)]}; }\n` +
-    `.tg-arrow-${status} { fill: ${p[edgeColorRole(status)]}; }`,
+${EDGE_LOOKS.map(
+  (look) =>
+    `.tg-edge-${look} { stroke: ${p[edgeColorRole(look)]}; }\n` +
+    `.tg-arrow-${look} { fill: ${p[edgeColorRole(look)]}; }`,
 ).join('\n')}
 .tg-edge-dismissed, .tg-port-dismissed { opacity: 0.5; }
+.tg-edge-weak { stroke-width: ${EDGE_WIDTH.weak}; }
 `;
 
 const truncate = (text: string, length: number) =>
@@ -96,9 +119,9 @@ export const buildTopologySvg = (
   svg.appendChild(element('title', {}, title));
   svg.appendChild(element('style', {}, exportStyle(palette)));
   const defs = element('defs', {});
-  for (const status of EDGE_STATUSES) {
+  for (const look of EDGE_LOOKS) {
     const marker = element('marker', {
-      id: `tg-arrow-${status}`,
+      id: `tg-arrow-${look}`,
       viewBox: '0 0 10 10',
       refX: 9,
       refY: 5,
@@ -110,7 +133,7 @@ export const buildTopologySvg = (
     marker.appendChild(
       element('path', {
         d: 'M 0 0 L 10 5 L 0 10 z',
-        class: `tg-arrow-${status}`,
+        class: `tg-arrow-${look}`,
       }),
     );
     defs.appendChild(marker);
@@ -124,12 +147,14 @@ export const buildTopologySvg = (
     }),
   );
   for (const { edge, path } of layout.edges) {
+    const look = getEdgeLook(edge);
     svg.appendChild(
       element('path', {
         d: path,
-        class: `tg-edge tg-edge-${edge.status}`,
-        'stroke-dasharray': EDGE_DASH[edge.status],
-        'marker-end': `url(#tg-arrow-${edge.status})`,
+        class: `tg-edge tg-edge-${look}`,
+        'stroke-dasharray': EDGE_DASH[look],
+        'stroke-linecap': EDGE_CAP[look],
+        'marker-end': `url(#tg-arrow-${look})`,
       }),
     );
   }
@@ -162,9 +187,7 @@ export const buildTopologySvg = (
         text,
       ),
     );
-    group.appendChild(
-      element('title', {}, `${text} (${getStatusLabel(edge.status)})`),
-    );
+    group.appendChild(element('title', {}, `${text} (${getEdgeLabel(edge)})`));
     svg.appendChild(group);
   }
   for (const { node, x, y } of layout.nodes) {

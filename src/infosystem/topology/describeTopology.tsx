@@ -5,19 +5,28 @@ import { translate } from '@/i18n';
 import { getRoleLabel } from '../utils';
 
 import {
+  EdgeLook,
   EdgeStatus,
   getDrawnEdges,
+  getEdgeLook,
   getLayers,
   TopologyEdge,
   TopologyNode,
 } from './graph';
 
-export const getStatusLabel = (status: EdgeStatus) =>
+const getStatusLabel = (status: EdgeStatus) =>
   ({
     confirmed: translate('confirmed'),
     pending: translate('suggested'),
     dismissed: translate('dismissed'),
   })[status];
+
+/** The status as a word, a weak suggestion told apart. */
+const getLookLabel = (look: EdgeLook) =>
+  look === 'weak' ? translate('weak suggestion') : getStatusLabel(look);
+
+export const getEdgeLabel = (edge: TopologyEdge) =>
+  getLookLabel(getEdgeLook(edge));
 
 const getCriticalityWord = (criticality: string | undefined) =>
   criticality === 'soft' ? translate('soft') : translate('hard');
@@ -61,11 +70,9 @@ const describeConnection = (edge: TopologyEdge, names: Map<string, string>) => {
     : connects
       ? translate('{from} connects to {to}', { from, to })
       : translate('{from} depends on {to}', { from, to });
-  return [
-    link,
-    getStatusLabel(edge.status),
-    getCriticalityWord(edge.criticality),
-  ].join(', ');
+  return [link, getEdgeLabel(edge), getCriticalityWord(edge.criticality)].join(
+    ', ',
+  );
 };
 
 export interface TopologyText {
@@ -126,3 +133,9 @@ export const TopologyTextList: FC<{
     ) : null}
   </div>
 );
+
+/** What the line styles of the graph mean, shown under it. */
+export const getGraphLegend = () =>
+  translate(
+    'Solid arrows are confirmed dependencies; dashed ones are suggestions detected from security group rules; dotted ones are weak suggestions, from a rule that admits a whole range. Volumes are shown on the card of the machines they belong to.',
+  );

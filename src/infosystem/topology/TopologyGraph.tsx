@@ -18,21 +18,26 @@ import { getRoleLabel } from '../utils';
 
 import {
   describeTopology,
-  getStatusLabel,
+  getEdgeLabel,
   TopologyTextList,
 } from './describeTopology';
-import { EDGE_DASH, edgeColorRole } from './exportTopology';
 import {
-  EdgeStatus,
+  EDGE_CAP,
+  EDGE_DASH,
+  EDGE_WIDTH,
+  edgeColorRole,
+} from './exportTopology';
+import {
+  EDGE_LOOKS,
+  EdgeLook,
   formatVolumeChip,
+  getEdgeLook,
   layoutGraph,
   NODE_HEIGHT,
   NODE_WIDTH,
   TopologyEdge,
   TopologyNode,
 } from './graph';
-
-const EDGE_STATUSES: EdgeStatus[] = ['confirmed', 'pending', 'dismissed'];
 
 /** Narrower than this many cards a layer scrolls instead of wrapping. */
 const MIN_PER_ROW = 4;
@@ -69,9 +74,9 @@ export interface TopologyGraphProps {
 /**
  * The components of an infosystem as cards in layers, those nothing depends
  * on at the top, with an arrow for each connection: solid when confirmed,
- * dashed when only suggested. Drawn from the width it is given; on a phone
- * the list of connections beside it carries the same facts, so the graph is
- * left out there.
+ * dashed when only suggested, dotted when the suggestion is weak. Drawn
+ * from the width it is given; on a phone the list of connections beside it
+ * carries the same facts, so the graph is left out there.
  */
 export const TopologyGraph: FC<TopologyGraphProps> = ({
   nodes,
@@ -86,7 +91,7 @@ export const TopologyGraph: FC<TopologyGraphProps> = ({
   const textId = useId();
   // The drawing paints with the tokens themselves, so it follows the theme;
   // an export resolves them.
-  const color = (status: EdgeStatus) => `var(${tokens[edgeColorRole(status)]})`;
+  const color = (look: EdgeLook) => `var(${tokens[edgeColorRole(look)]})`;
   const shown = useMemo(
     () =>
       dismissed === 'hidden'
@@ -139,11 +144,11 @@ export const TopologyGraph: FC<TopologyGraphProps> = ({
             aria-hidden
           >
             <defs>
-              {EDGE_STATUSES.map((status) => (
+              {EDGE_LOOKS.map((look) => (
                 <marker
-                  key={status}
-                  id={`topology-arrow-${status}`}
-                  color={color(status)}
+                  key={look}
+                  id={`topology-arrow-${look}`}
+                  color={color(look)}
                   viewBox="0 0 10 10"
                   refX="9"
                   refY="5"
@@ -160,6 +165,7 @@ export const TopologyGraph: FC<TopologyGraphProps> = ({
             </defs>
             {layout.edges.map(({ edge, path }) => {
               const selected = edge.key === selectedEdge;
+              const look = getEdgeLook(edge);
               return (
                 <g
                   key={edge.key}
@@ -167,18 +173,15 @@ export const TopologyGraph: FC<TopologyGraphProps> = ({
                     edge.status === 'dismissed' && !selected && 'opacity-50',
                     onSelectEdge && 'cursor-pointer',
                   )}
-                  color={
-                    selected
-                      ? `var(${tokens.accentStrong})`
-                      : color(edge.status)
-                  }
+                  color={selected ? `var(${tokens.accentStrong})` : color(look)}
                   data-testid="topology-edge"
                   data-state={edge.status}
+                  data-look={look}
                   onClick={
                     onSelectEdge ? () => onSelectEdge(edge.key) : undefined
                   }
                 >
-                  <title>{`${describe(edge)} (${getStatusLabel(edge.status)})`}</title>
+                  <title>{`${describe(edge)} (${getEdgeLabel(edge)})`}</title>
                   {onSelectEdge && (
                     <path
                       d={path}
@@ -191,9 +194,10 @@ export const TopologyGraph: FC<TopologyGraphProps> = ({
                     d={path}
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth={selected ? 3 : 1.75}
-                    strokeDasharray={EDGE_DASH[edge.status]}
-                    markerEnd={`url(#topology-arrow-${edge.status})`}
+                    strokeWidth={selected ? 3 : EDGE_WIDTH[look]}
+                    strokeDasharray={EDGE_DASH[look]}
+                    strokeLinecap={EDGE_CAP[look]}
+                    markerEnd={`url(#topology-arrow-${look})`}
                   />
                 </g>
               );

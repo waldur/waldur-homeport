@@ -11,6 +11,20 @@ export interface TopologyNode {
 
 export type EdgeStatus = 'confirmed' | 'pending' | 'dismissed';
 
+/**
+ * How an edge is drawn: by its status, except that a suggestion of low
+ * confidence (from a rule admitting a whole range) is drawn as weak until
+ * someone confirms it.
+ */
+export type EdgeLook = EdgeStatus | 'weak';
+
+export const EDGE_LOOKS: EdgeLook[] = [
+  'confirmed',
+  'pending',
+  'weak',
+  'dismissed',
+];
+
 /** A connection between two components, by their keys. */
 export interface TopologyEdge {
   key: string;
@@ -21,7 +35,12 @@ export interface TopologyEdge {
   type?: string;
   /** "hard" or "soft". */
   criticality?: string;
+  /** "high" or "low", for a detected edge. */
+  confidence?: string;
 }
+
+export const getEdgeLook = (edge: TopologyEdge): EdgeLook =>
+  edge.status === 'pending' && edge.confidence === 'low' ? 'weak' : edge.status;
 
 /** What tells a component holding a machine's volumes apart. */
 export interface VolumeCandidate {
