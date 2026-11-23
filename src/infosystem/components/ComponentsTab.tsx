@@ -209,6 +209,7 @@ export const ComponentsTab: FC<{
           {canManage && (
             <ActionsMenu
               toggle="add"
+              size="lg"
               label={translate('Add component')}
               side="bottom"
               align="end"
