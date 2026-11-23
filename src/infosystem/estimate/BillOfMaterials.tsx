@@ -37,6 +37,7 @@ import { usePlanInfo } from '../hooks';
 import { getDetailsHiddenLabel, getKindLabel, getRoleLabel } from '../utils';
 
 import {
+  CopyPanel,
   differenceClass,
   PlanPanel,
   ResizePanel,
@@ -51,11 +52,14 @@ import {
   ResourceEdit,
   Scenario,
 } from './scenario';
+import { AdjustAction } from './suggestions';
 import { ScenarioError } from './useScenarioEstimate';
+
+const ALL_ACTIONS: AdjustAction[] = ['resize', 'plan', 'copy', 'remove'];
 
 const COLUMNS = 6;
 
-type Panel = { key: string; kind: 'resize' | 'plan' } | null;
+type Panel = { key: string; kind: 'resize' | 'plan' | 'copy' } | null;
 
 const getStatusLabel = (status: string) =>
   ({
@@ -208,6 +212,18 @@ interface BillOfMaterialsProps {
   defaultProject?: string;
   setEdit(uuid: string, edit: ResourceEdit | undefined): void;
   setAdditions(update: (additions: Addition[]) => Addition[]): void;
+  /** For the copy panel's targets. */
+  infosystemUuid?: string;
+  /** No controls: the scenario as it stands. */
+  readOnly?: boolean;
+  /** Only what the scenario changes, adds or includes. */
+  changedOnly?: boolean;
+  /** Only these resources, by UUID, and what the scenario adds. */
+  picked?: string[];
+  /** What may be done to a resource; everything by default. */
+  actions?: AdjustAction[];
+  /** Whether planned components are listed. */
+  showPlanned?: boolean;
 }
 
 const statusOf = (entry: EstimateResource, edit?: ResourceEdit) => {
@@ -238,8 +254,12 @@ const ResourceRow: FC<
       ? `${entry.plan_name} → ${entry.changed_plan_name || '…'}`
       : entry.plan_name;
   const update = (next: ResourceEdit) => setEdit(uuid, next);
+  const actions = props.actions || ALL_ACTIONS;
   // Only the plan's own limit components change what the resource costs.
-  const resizable = getLimitLines(entry).some((line) => line.price);
+  const resizable =
+    actions.includes('resize') &&
+    getLimitLines(entry).some((line) => line.price);
+  const controls = !props.concealed && !props.readOnly;
   return (
     <>
       <TableRow
@@ -267,7 +287,7 @@ const ResourceRow: FC<
           <RowError error={props.error} owner={uuid} />
         </TableCell>
         <TableCell className={removed ? 'line-through' : undefined}>
-          {removed || props.concealed || !resizable ? (
+          {removed || !controls || !resizable ? (
             <LimitsSummary entry={entry} edit={edit} />
           ) : (
             <div className="flex flex-col items-start gap-1">
@@ -287,7 +307,7 @@ const ResourceRow: FC<
         </TableCell>
         <Money entry={entry} removed={removed} concealed={props.concealed} />
         <TableCell className="text-end">
-          {!props.concealed && (
+          {controls && (
             <ActionsDropdown row={entry}>
               {!removed && resizable && (
                 <ActionItem
@@ -298,7 +318,7 @@ const ResourceRow: FC<
                   }
                 />
               )}
-              {!removed && (
+              {!removed && actions.includes('plan') && (
                 <ActionItem
                   title={translate('Change plan')}
                   iconNode={<ArrowsLeftRightIcon weight="bold" />}
@@ -307,22 +327,12 @@ const ResourceRow: FC<
                   }
                 />
               )}
-              {entry.plan_uuid && (
+              {entry.plan_uuid && actions.includes('copy') && (
                 <ActionItem
-                  title={translate('Add another like this')}
+                  title={translate('Add a copy...')}
                   iconNode={<CopyIcon weight="bold" />}
                   action={() =>
-                    setAdditions((additions) => [
-                      ...additions,
-                      {
-                        key: `copy-${Date.now()}-${additions.length}`,
-                        componentUuid: props.componentUuid,
-                        plan: entry.plan_uuid,
-                        project: entry.project_uuid,
-                        name: translate('{name} (copy)', { name: entry.name }),
-                        limits: entry.limits,
-                      },
-                    ])
+                    setPanel(open === 'copy' ? null : { key, kind: 'copy' })
                   }
                 />
               )}
@@ -336,21 +346,23 @@ const ResourceRow: FC<
                   }}
                 />
               )}
-              <ActionItem
-                title={removed ? translate('Keep') : translate('Remove')}
-                iconNode={
-                  removed ? (
-                    <ArrowCounterClockwiseIcon weight="bold" />
-                  ) : (
-                    <TrashIcon weight="bold" />
-                  )
-                }
-                className={removed ? undefined : 'text-danger'}
-                action={() => {
-                  update({ ...edit, removed: !removed });
-                  setPanel(null);
-                }}
-              />
+              {(removed || actions.includes('remove')) && (
+                <ActionItem
+                  title={removed ? translate('Keep') : translate('Remove')}
+                  iconNode={
+                    removed ? (
+                      <ArrowCounterClockwiseIcon weight="bold" />
+                    ) : (
+                      <TrashIcon weight="bold" />
+                    )
+                  }
+                  className={removed ? undefined : 'text-danger'}
+                  action={() => {
+                    update({ ...edit, removed: !removed });
+                    setPanel(null);
+                  }}
+                />
+              )}
             </ActionsDropdown>
           )}
         </TableCell>
@@ -363,6 +375,23 @@ const ResourceRow: FC<
                 resource={entry}
                 edit={edit}
                 onChange={update}
+                onClose={() => setPanel(null)}
+              />
+            ) : open === 'copy' ? (
+              <CopyPanel
+                resource={entry}
+                infosystemUuid={props.infosystemUuid}
+                projects={props.projects}
+                onAdd={(addition) =>
+                  setAdditions((additions) => [
+                    ...additions,
+                    {
+                      ...addition,
+                      key: `copy-${Date.now()}-${additions.length}`,
+                      componentUuid: props.componentUuid,
+                    },
+                  ])
+                }
                 onClose={() => setPanel(null)}
               />
             ) : (
@@ -405,18 +434,20 @@ const AdditionRow: FC<
       <TableCell>{entry && <LimitsSummary entry={entry} />}</TableCell>
       <Money entry={entry} concealed={props.concealed} />
       <TableCell className="text-end">
-        <ActionsDropdown row={addition}>
-          <ActionItem
-            title={translate('Remove from the scenario')}
-            iconNode={<TrashIcon weight="bold" />}
-            className="text-danger"
-            action={() =>
-              setAdditions((additions) =>
-                additions.filter((item) => item.key !== addition.key),
-              )
-            }
-          />
-        </ActionsDropdown>
+        {!props.readOnly && (
+          <ActionsDropdown row={addition}>
+            <ActionItem
+              title={translate('Remove from the scenario')}
+              iconNode={<TrashIcon weight="bold" />}
+              className="text-danger"
+              action={() =>
+                setAdditions((additions) =>
+                  additions.filter((item) => item.key !== addition.key),
+                )
+              }
+            />
+          </ActionsDropdown>
+        )}
       </TableCell>
     </TableRow>
   );
@@ -461,7 +492,7 @@ const PlannedRow: FC<BillOfMaterialsProps & { component: Component }> = (
             : translate('Not ordered yet, and no plan is chosen for it.')}
         </span>
         {addition && entry && <Badges entry={entry} status="added" />}
-        {addition && projects && (
+        {addition && projects && !props.readOnly && (
           <div className="mt-2 max-w-xs">
             <NativeSelect
               size="sm"
@@ -493,7 +524,7 @@ const PlannedRow: FC<BillOfMaterialsProps & { component: Component }> = (
       </TableCell>
       <Money entry={addition ? entry : undefined} concealed={props.concealed} />
       <TableCell className="text-end">
-        {component.intended_plan && (
+        {component.intended_plan && !props.readOnly && (
           <Switch
             size="sm"
             checked={Boolean(addition)}
@@ -543,7 +574,21 @@ const KIND_ORDER = { bound: 0, planned: 1 };
 export const BillOfMaterials: FC<BillOfMaterialsProps> = (props) => {
   const { components, resources, scenario, additionEntries } = props;
   const [panel, setPanel] = useState<Panel>(null);
+  const showPlanned = props.showPlanned ?? true;
   const bound = resources.filter((entry) => entry.uuid);
+  // The rows the mode lists: the picked ones, or those the scenario changes.
+  const listed = bound.filter(
+    (entry) =>
+      (!props.picked ||
+        props.picked.includes(entry.uuid) ||
+        isEdited(entry, scenario.edits[entry.uuid])) &&
+      (!props.changedOnly || isEdited(entry, scenario.edits[entry.uuid])),
+  );
+  const included = (component: Component) =>
+    scenario.additions.some(
+      (addition) =>
+        addition.planned && addition.componentUuid === component.uuid,
+    );
   // The parts that cost most come first.
   const costOf = (component: Component) =>
     bound
@@ -551,22 +596,45 @@ export const BillOfMaterials: FC<BillOfMaterialsProps> = (props) => {
         entry.components.some((ref) => ref.uuid === component.uuid),
       )
       .reduce((sum, entry) => sum + Number(entry.current), 0);
+  const copies = (componentUuid?: string) =>
+    scenario.additions
+      .filter((addition) => !addition.planned)
+      .filter((addition) => addition.componentUuid === componentUuid);
+  const rowsOf = (component: Component) =>
+    listed.filter((entry) =>
+      entry.components.some((ref) => ref.uuid === component.uuid),
+    );
+  const filtered = Boolean(props.picked || props.changedOnly);
   const shown = components
     .filter((component) => component.kind in KIND_ORDER)
+    .filter((component) => {
+      if (component.kind === 'planned') {
+        return (
+          showPlanned &&
+          !component.details_hidden &&
+          (!props.changedOnly || included(component))
+        );
+      }
+      if (!filtered) return true;
+      return (
+        !component.details_hidden &&
+        (rowsOf(component).length > 0 || copies(component.uuid).length > 0)
+      );
+    })
     .sort(
       (a, b) =>
         KIND_ORDER[a.kind] - KIND_ORDER[b.kind] ||
         costOf(b) - costOf(a) ||
         a.name.localeCompare(b.name),
     );
-  const grouped = new Set(shown.map((component) => component.uuid));
-  const ungrouped = bound.filter(
+  const grouped = new Set(
+    components
+      .filter((component) => component.kind in KIND_ORDER)
+      .map((component) => component.uuid),
+  );
+  const ungrouped = listed.filter(
     (entry) => !entry.components.some((ref) => grouped.has(ref.uuid)),
   );
-  const copies = (componentUuid?: string) =>
-    scenario.additions
-      .filter((addition) => !addition.planned)
-      .filter((addition) => addition.componentUuid === componentUuid);
 
   return (
     <Table density="compact" data-testid="bill-of-materials">
@@ -601,9 +669,7 @@ export const BillOfMaterials: FC<BillOfMaterialsProps> = (props) => {
               </Fragment>
             );
           }
-          const rows = bound.filter((entry) =>
-            entry.components.some((ref) => ref.uuid === component.uuid),
-          );
+          const rows = rowsOf(component);
           const added = copies(component.uuid);
           return (
             <Fragment key={component.uuid}>
@@ -642,6 +708,14 @@ export const BillOfMaterials: FC<BillOfMaterialsProps> = (props) => {
             componentUuid=""
             panel={panel}
             setPanel={setPanel}
+          />
+        ))}
+        {copies(undefined).map((addition) => (
+          <AdditionRow
+            key={addition.key}
+            {...props}
+            addition={addition}
+            entry={additionEntries[addition.key]}
           />
         ))}
       </TableBody>

@@ -1448,6 +1448,16 @@
       "primary_ui_type": "title"
     }
   },
+  "About the plan: {description}": {
+    "context": {
+      "variables": {
+        "description": {
+          "type": "string"
+        }
+      },
+      "feature_area": "estimate"
+    }
+  },
   "About the programme": {
     "context": {
       "feature_area": "call-templates"
@@ -2543,6 +2553,17 @@
       "feature_area": "freeipa"
     }
   },
+  "Add a component": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "estimate"
+    }
+  },
+  "Add a copy...": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "Add a detailed explanation of what the offering includes.": {
     "context": {
       "feature_area": "overview"
@@ -2593,6 +2614,11 @@
       "feature_area": "passkeys"
     }
   },
+  "Add a suggestion or plan a change first.": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "Add a switch to the resource's usage section that shows each limit-based component for the whole order: the usage since the order started against the monthly limit times the months until the end date. Use it for components measured over time, such as hours; for counts, such as GPUs, the months would add up. Ordering, billing and the limits on the backend do not change.": {
     "context": {
       "feature_area": "integration"
@@ -2636,11 +2662,6 @@
   "Add an item to the award that the applicant did not request.": {
     "context": {
       "feature_area": "proposal"
-    }
-  },
-  "Add another like this": {
-    "context": {
-      "feature_area": "estimate"
     }
   },
   "Add another user": {
@@ -2728,14 +2749,14 @@
       "feature_area": "infosystem"
     }
   },
-  "Add components to this infosystem and bind resources to them to see what it costs.": {
-    "context": {
-      "feature_area": "estimate"
-    }
-  },
   "Add condition": {
     "context": {
       "feature_area": "questions"
+    }
+  },
+  "Add copy": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "Add credit": {},
@@ -3059,6 +3080,12 @@
       "feature_area": "onboarding-setup"
     }
   },
+  "Add redundancy": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "estimate"
+    }
+  },
   "Add remote synchronization": {
     "context": {
       "feature_area": "remote-offering-sync"
@@ -3217,6 +3244,11 @@
   "Add to favorites": {
     "context": {
       "feature_area": "search"
+    }
+  },
+  "Add to scenario": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "Add to the template": {
@@ -3494,6 +3526,7 @@
       "feature_area": "integration"
     }
   },
+  "Adjust": {},
   "Adjust limits for a resource and redistribute freed capacity to other resources": {},
   "Adjust names": {
     "context": {
@@ -9376,6 +9409,11 @@
       "feature_area": "mail"
     }
   },
+  "Back to suggestions": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "Back to the full portal.": {
     "context": {
       "feature_area": "shell"
@@ -9793,7 +9831,7 @@
   },
   "Billed by usage": {
     "context": {
-      "feature_area": "details"
+      "feature_area": "estimate"
     }
   },
   "Billed by usage (previously {amount}{unit})": {
@@ -12294,11 +12332,7 @@
       "feature_area": "create"
     }
   },
-  "Changes take effect on": {
-    "context": {
-      "feature_area": "estimate"
-    }
-  },
+  "Changes take effect on": {},
   "Changing flavor": {},
   "Changing its billing type or limit period, or lowering its maximum below what they allow, may be refused.": {
     "context": {
@@ -12421,6 +12455,11 @@
         }
       },
       "feature_area": "anonymous"
+    }
+  },
+  "Cheaper plan in the same offering": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "Check": {
@@ -12645,6 +12684,11 @@
   "Choose Sign-in Method": {
     "context": {
       "feature_area": "layouts"
+    }
+  },
+  "Choose a goal first.": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "Choose a project from the dropdown above to view resource usage details.": {
@@ -12983,7 +13027,7 @@
   },
   "Clear": {
     "context": {
-      "feature_area": "search"
+      "feature_area": "estimate"
     }
   },
   "Clear (None)": {
@@ -15565,6 +15609,11 @@
   "Copy JSON": {
     "context": {
       "feature_area": "scenarios"
+    }
+  },
+  "Copy a resource to another site, so one failure does not stop the system.": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "Copy applicant-data visibility settings.": {
@@ -24861,6 +24910,11 @@
       "feature_area": "workflow-description"
     }
   },
+  "Every component has the resources it expects, no cheaper plan prices the same components, and no price change is scheduled. You can still plan a change of your own.": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "Every conflict, detected or declared, starts as Pending. A call manager then dismisses it, waives it with a management plan, or recuses the reviewer.": {
     "context": {
       "feature_area": "coi-settings"
@@ -25487,6 +25541,16 @@
       "primary_ui_type": "submit_button",
       "feature_area": "bulk",
       "action_type": "create"
+    }
+  },
+  "Export CSV": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
+  "Export JSON": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "Export Type": {
@@ -28193,6 +28257,16 @@
       "feature_area": "plan"
     }
   },
+  "From {month}": {
+    "context": {
+      "variables": {
+        "month": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "estimate"
+    }
+  },
   "From {price}": {
     "context": {
       "variables": {
@@ -28779,6 +28853,11 @@
       "feature_area": "chat"
     }
   },
+  "Goal": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "Goal for {metric} in {project}": {
     "context": {
       "variables": {
@@ -29145,6 +29224,12 @@
   "Groups, affiliations and science domains used to classify organizations and projects.": {
     "context": {
       "feature_area": "organizations-compliance"
+    }
+  },
+  "Grow capacity": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "estimate"
     }
   },
   "Growth": {
@@ -38814,6 +38899,12 @@
       "feature_area": "estimate"
     }
   },
+  "Monthly cost in your projects": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "estimate"
+    }
+  },
   "Monthly cost limit": {
     "context": {
       "feature_area": "manage"
@@ -38828,6 +38919,12 @@
         }
       },
       "feature_area": "manage"
+    }
+  },
+  "Monthly cost of this infosystem": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "estimate"
     }
   },
   "Monthly invoices": {
@@ -39089,6 +39186,11 @@
         }
       },
       "feature_area": "steps"
+    }
+  },
+  "Move to cheaper plans, resize down or remove resources.": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "Move to organization": {
@@ -41576,6 +41678,16 @@
       "feature_area": "create"
     }
   },
+  "No offering is available for a copy of this resource.": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
+  "No offering of this provider runs at another site, so the copy shares the site of the original.": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "No offering of this service provider shares accounts yet. Set the account scope to per service provider, and enable automatic creation of offering users on the offerings.": {
     "context": {
       "feature_area": "accounts"
@@ -43616,11 +43728,6 @@
       "feature_area": "infosystem"
     }
   },
-  "Nothing has been changed yet.": {
-    "context": {
-      "feature_area": "estimate"
-    }
-  },
   "Nothing has changed.": {
     "context": {
       "feature_area": "actions"
@@ -43649,6 +43756,11 @@
   "Nothing is left to decide. Go back to try another path.": {
     "context": {
       "feature_area": "dry-run"
+    }
+  },
+  "Nothing is ordered. The scenario shows what the changes would cost; order them in the marketplace when you are ready.": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "Nothing is paid now: there is no uncovered cost in these months, or this month’s cost uses all of the credit left. What can be paid later is paid at the end of the month.": {
@@ -43733,11 +43845,6 @@
   "Nothing to plot — no limit-based components with caps and explicit period bounds.": {
     "context": {
       "feature_area": "views"
-    }
-  },
-  "Nothing to price yet": {
-    "context": {
-      "feature_area": "estimate"
     }
   },
   "Nothing to read from this step.": {
@@ -46709,6 +46816,11 @@
       "feature_area": "details"
     }
   },
+  "Order a planned component or add a copy of an existing one.": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "Order answer keys": {
     "context": {
       "feature_area": "offering-merges"
@@ -47451,6 +47563,11 @@
   "Other presets": {
     "context": {
       "feature_area": "call-templates"
+    }
+  },
+  "Other resources": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "Other social sciences": {
@@ -49670,6 +49787,11 @@
       "feature_area": "support"
     }
   },
+  "Pick a resource or add a suggestion first.": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "Pick a room from the list to start chatting.": {
     "context": {
       "feature_area": "chat"
@@ -49827,7 +49949,7 @@
   "Plan a change": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "workspace"
+      "feature_area": "estimate"
     }
   },
   "Plan capacity": {
@@ -49962,6 +50084,11 @@
   "Planned and actual": {
     "context": {
       "feature_area": "diagram"
+    }
+  },
+  "Planned component": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "Planned days": {
@@ -51464,6 +51591,11 @@
       "action_type": "create"
     }
   },
+  "Price change": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "Price differences": {
     "context": {
       "feature_area": "offering-merges"
@@ -51562,6 +51694,16 @@
   "Priced bands": {
     "context": {
       "feature_area": "data-quality"
+    }
+  },
+  "Priced for {month}": {
+    "context": {
+      "variables": {
+        "month": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "estimate"
     }
   },
   "Pricelist": {
@@ -55202,11 +55344,7 @@
       "feature_area": "UserPendingActionsList"
     }
   },
-  "Recalculating...": {
-    "context": {
-      "feature_area": "estimate"
-    }
-  },
+  "Recalculating...": {},
   "Receive assignments": {
     "context": {
       "feature_area": "invitations"
@@ -55495,6 +55633,11 @@
       "feature_area": "resource-requests-step"
     }
   },
+  "Recurring charges over a year": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "Recurring total": {
     "context": {
       "feature_area": "proposals"
@@ -55552,6 +55695,17 @@
   "Redirect users back to Waldur after logging out from the IdP.": {
     "context": {
       "feature_area": "steps"
+    }
+  },
+  "Reduce cost": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "estimate"
+    }
+  },
+  "Redundancy": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "Reference": {
@@ -58002,7 +58156,7 @@
   },
   "Reset": {
     "context": {
-      "feature_area": "estimate"
+      "feature_area": "integration"
     }
   },
   "Reset chat encryption?": {
@@ -58127,6 +58281,11 @@
   "Resize panel": {
     "context": {
       "feature_area": "drawer"
+    }
+  },
+  "Resize resources up or add copies of them.": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "Resized": {},
@@ -59047,6 +59206,11 @@
       "feature_area": "UserTosManagement"
     }
   },
+  "Resources to change": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "Resources to move": {
     "context": {
       "feature_area": "wizard"
@@ -59628,7 +59792,7 @@
   "Review": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "invitations"
+      "feature_area": "estimate"
     }
   },
   "Review & confirm": {
@@ -59858,6 +60022,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "ai-assistant"
+    }
+  },
+  "Review what is in the scenario and adjust anything else.": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "Review, {index}": {
@@ -61990,6 +62159,21 @@
   "Scenario parameters": {
     "context": {
       "feature_area": "analytics"
+    }
+  },
+  "Scenario: 1 change": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
+  "Scenario: {count} changes": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "estimate"
     }
   },
   "Scenarios": {
@@ -67021,6 +67205,12 @@
       "feature_area": "mail"
     }
   },
+  "Start from the suggestions": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "estimate"
+    }
+  },
   "Start of the date range to sync": {
     "context": {
       "feature_area": "resources"
@@ -67320,6 +67510,22 @@
         }
       },
       "feature_area": "options"
+    }
+  },
+  "Step {number} of {count} — {label}": {
+    "context": {
+      "variables": {
+        "number": {
+          "type": "number"
+        },
+        "count": {
+          "type": "number"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "feature_area": "estimate"
     }
   },
   "Step {number} of {count}: {page}": {
@@ -68195,6 +68401,11 @@
       "feature_area": "reviewer-suggestions"
     }
   },
+  "Suggested for this goal": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "Suggested priority": {
     "context": {
       "feature_area": "ticketDraft"
@@ -68234,6 +68445,11 @@
         }
       },
       "feature_area": "setup"
+    }
+  },
+  "Suggestions found in how this infosystem is built and priced. Add them to a scenario, or plan a change of your own. Nothing is ordered.": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "Sum": {
@@ -72777,6 +72993,16 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "proposal"
+    }
+  },
+  "The scenario has no changes yet.": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
+  "The scenario is empty.": {
+    "context": {
+      "feature_area": "estimate"
     }
   },
   "The scenario is priced as the bill of that month, as if every change took effect on its first day. The month matters because prices per day depend on its number of days, prices a provider has scheduled for that month apply, and quarterly or yearly charges fall in particular months. The current month is already billed, so the earliest date is the first of next month.": {
@@ -87336,7 +87562,17 @@
       "feature_area": "lifecycle"
     }
   },
+  "What could change": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "What do you want to achieve by using Waldur? Please describe your main objectives or expected outcomes.": {},
+  "What do you want to achieve?": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "What each audience's dashboard calls this step, shown as entered. Leave a label empty to keep the one the portal shows today.": {
     "context": {
       "feature_area": "workflow-steps"
@@ -88708,6 +88944,12 @@
     }
   },
   "Yearly": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "estimate"
+    }
+  },
+  "Yearly cost": {
     "context": {
       "primary_ui_type": "label",
       "feature_area": "estimate"
@@ -93453,6 +93695,16 @@
       "feature_area": "details"
     }
   },
+  "{amount} / month": {
+    "context": {
+      "variables": {
+        "amount": {
+          "type": "number"
+        }
+      },
+      "feature_area": "estimate"
+    }
+  },
   "{amount} drawn last month ÷ 30 days": {
     "context": {
       "variables": {
@@ -96898,6 +97150,16 @@
       "feature_area": "deploy"
     }
   },
+  "{name} (same site)": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "estimate"
+    }
+  },
   "{name} (the referred organization)": {
     "context": {
       "variables": {
@@ -97271,6 +97533,19 @@
           "type": "unknown"
         }
       }
+    }
+  },
+  "{now} now, {after} after": {
+    "context": {
+      "variables": {
+        "now": {
+          "type": "unknown"
+        },
+        "after": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "estimate"
     }
   },
   "{n} Created": {
@@ -97908,6 +98183,19 @@
         }
       },
       "feature_area": "offerings"
+    }
+  },
+  "{offering}, site {site}": {
+    "context": {
+      "variables": {
+        "offering": {
+          "type": "unknown"
+        },
+        "site": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "estimate"
     }
   },
   "{offering}’s team contributes": {

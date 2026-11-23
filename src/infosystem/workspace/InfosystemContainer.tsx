@@ -17,6 +17,7 @@ import { useTitle } from '@/navigation/title';
 import { ActionsDropdown } from '@/table/ActionsDropdown';
 import { useCustomer } from '@/workspace/hooks';
 
+import { ScenarioProvider } from '../estimate/ScenarioContext';
 import {
   InfosystemStateBadge,
   useInfosystemActions,
@@ -127,7 +128,10 @@ const InfosystemWorkspace = ({ infosystem, refetch, ...props }) => {
       <LayoutSlot name="hero">
         <InfosystemHero infosystem={infosystem} refetch={refetch} />
       </LayoutSlot>
-      <UIView {...props} />
+      {/* The scenario is shared by the Plan tab and its wizard. */}
+      <ScenarioProvider key={infosystem.uuid} infosystemUuid={infosystem.uuid}>
+        <UIView {...props} />
+      </ScenarioProvider>
     </>
   );
 };

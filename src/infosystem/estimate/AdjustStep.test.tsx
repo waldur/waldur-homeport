@@ -9,7 +9,8 @@ import {
 
 import { renderWithProviders } from '@/test/harness';
 
-import { EstimateTab } from './EstimateTab';
+import { PlanWizardView } from './PlanWizard';
+import { getStorageKey, ScenarioProvider } from './ScenarioContext';
 import { RECALCULATE_DELAY } from './useScenarioEstimate';
 
 const INFOSYSTEM = {
@@ -143,15 +144,33 @@ const lastChanges = () => sentChanges().at(-1);
 const answer = (data: unknown) =>
   vi.mocked(infosystemsEstimate).mockResolvedValue({ data } as any);
 
+let globals;
+
+/** The wizard's Adjust step, every action allowed, the database picked. */
 const render = () =>
-  renderWithProviders(<EstimateTab infosystem={INFOSYSTEM} />);
+  renderWithProviders(
+    <ScenarioProvider infosystemUuid={INFOSYSTEM.uuid}>
+      <PlanWizardView infosystem={INFOSYSTEM} />
+    </ScenarioProvider>,
+  );
 
 const settle = () =>
   act(() => vi.advanceTimersByTimeAsync(RECALCULATE_DELAY + 50));
 
-describe('EstimateTab', () => {
-  beforeEach(() => {
+describe('Adjust step', () => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    const { useRouter } = await import('@uirouter/react');
+    globals = (useRouter() as any).globals;
+    globals.params = { step: 'adjust' };
+    window.sessionStorage.setItem(
+      getStorageKey(INFOSYSTEM.uuid),
+      JSON.stringify({
+        scenario: { edits: {}, additions: [] },
+        goal: 'suggestions',
+        picked: ['r-db'],
+      }),
+    );
     vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.mocked(infosystemComponentsList).mockResolvedValue({
       data: COMPONENTS,
@@ -169,6 +188,8 @@ describe('EstimateTab', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    globals.params = {};
+    window.sessionStorage.clear();
   });
 
   const user = () => userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
@@ -185,16 +206,9 @@ describe('EstimateTab', () => {
     expect(within(table).getByText('Cloud · Small')).toBeInTheDocument();
     expect(within(table).getByText('16 cores')).toBeInTheDocument();
     expect(within(table).getByText('64 GB RAM')).toBeInTheDocument();
-    // A component whose connections are hidden shows its name only.
-    expect(within(table).getByText('far away')).toBeInTheDocument();
-    expect(
-      within(table).getByText('Connected to resources outside your projects'),
-    ).toBeInTheDocument();
-    const summary = screen.getByTestId('estimate-summary');
-    expect(
-      within(summary).getByText(/^Cost of this infosystem in /),
-    ).toBeInTheDocument();
-    expect(within(summary).getByText('0 changes')).toBeInTheDocument();
+    // Only the picked resources are adjusted: a hidden component is not.
+    expect(within(table).queryByText('far away')).not.toBeInTheDocument();
+    expect(screen.getByTestId('mini-summary')).toHaveTextContent('0 changes');
     // Nothing is priced until something changes, and no Estimate button.
     expect(
       screen.queryByRole('button', { name: /^estimate$/i }),
@@ -302,11 +316,6 @@ describe('EstimateTab', () => {
     expect(
       await screen.findByText('No price on this plan'),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'One resource is on a plan with no price, so these figures count it as free.',
-      ),
-    ).toBeInTheDocument();
   });
 
   it('shows usage-based components as chips', async () => {
@@ -347,6 +356,7 @@ describe('EstimateTab', () => {
   });
 
   it('shows a project member their part, without the organization totals', async () => {
+    globals.params = { step: 'review' };
     answer(
       estimate({
         monthly: null,
@@ -365,10 +375,10 @@ describe('EstimateTab', () => {
     expect(
       screen.queryByText(/Effect on other resources/),
     ).not.toBeInTheDocument();
-    expect(screen.getByText('etax-db')).toBeInTheDocument();
   });
 
   it('says how the change moves the rest of the organization', async () => {
+    globals.params = { step: 'review' };
     answer(estimate({ other_resources_monthly_difference: '-12.50' }));
     render();
     expect(

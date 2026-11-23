@@ -10,12 +10,7 @@ import { getErrorStatus } from '@/error/utils';
 import { BOUND_RESOURCES_QUERY_KEY } from '../hooks';
 import { getEstimateErrorMessages, getEstimateRefusal } from '../utils';
 
-import {
-  buildChanges,
-  ChangeOwner,
-  getMonthOptions,
-  Scenario,
-} from './scenario';
+import { buildChanges, ChangeOwner, Scenario } from './scenario';
 
 /** How long the scenario has to stay unchanged before it is priced. */
 export const RECALCULATE_DELAY = 500;
@@ -113,5 +108,3 @@ export const useScenarioEstimate = (
     refetch: query.refetch,
   };
 };
-
-export const useMonthOptions = () => useMemo(() => getMonthOptions(), []);

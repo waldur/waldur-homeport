@@ -114,6 +114,21 @@ export const states: StateDeclaration[] = [
     },
   },
   {
+    // A page of its own, not a tab: the wizard behind the Plan tab.
+    name: 'infosystem.plan-new',
+    url: 'plan/new/?step',
+    params: { step: { dynamic: true, value: null, squash: true } },
+    component: lazyComponent(() =>
+      import('./estimate/PlanWizard').then((module) => ({
+        default: module.PlanWizardPage,
+      })),
+    ),
+    data: {
+      breadcrumb: () => translate('Plan a change'),
+      skipBreadcrumb: true,
+    },
+  },
+  {
     name: 'infosystem.manage',
     url: 'manage/',
     component: lazyComponent(() =>

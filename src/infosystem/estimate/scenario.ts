@@ -20,6 +20,8 @@ export interface ResourceEdit {
   /** Another plan of the resource's offering. */
   plan?: string;
   removed?: boolean;
+  /** The key of the suggestion the edit came from. */
+  suggestion?: string;
 }
 
 /** A resource the scenario adds. */
@@ -34,6 +36,8 @@ export interface Addition {
   name?: string;
   /** In the API's units, as the resource it copies has them. */
   limits?: Record<string, number>;
+  /** The key of the suggestion the addition came from. */
+  suggestion?: string;
 }
 
 export interface Scenario {

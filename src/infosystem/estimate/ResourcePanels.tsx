@@ -1,4 +1,4 @@
-import { FC } from 'react';
+import { FC, useState } from 'react';
 import { EstimateResource } from 'waldur-js-client';
 
 import {
@@ -24,12 +24,14 @@ import { translate } from '@/i18n';
 import { useOfferingPlans } from '../hooks';
 
 import {
+  Addition,
   describePlanPrice,
   describeUnitPrice,
   formatLimit,
   getLimitLines,
   ResourceEdit,
 } from './scenario';
+import { useCopyTargets } from './useSuggestions';
 
 export const signed = (value: string | number) =>
   defaultCurrency(value, false, true);
@@ -230,6 +232,147 @@ export const PlanPanel: FC<PanelProps> = ({
           size="sm"
           variant="tertiary"
           label={translate('Done')}
+          onClick={onClose}
+        />
+      </div>
+    </div>
+  );
+};
+
+interface CopyPanelProps {
+  resource: EstimateResource;
+  infosystemUuid: string;
+  /** Projects the copy may go to, when the infosystem has none. */
+  projects?: { uuid: string; name: string }[];
+  onAdd(addition: Omit<Addition, 'key'>): void;
+  onClose(): void;
+}
+
+/**
+ * Where a copy of the resource goes: an offering of its provider, other
+ * sites first, and a plan of it, with the resource's limits.
+ */
+export const CopyPanel: FC<CopyPanelProps> = ({
+  resource,
+  infosystemUuid,
+  projects,
+  onAdd,
+  onClose,
+}) => {
+  const { data: targets, isLoading } = useCopyTargets(
+    infosystemUuid,
+    resource.uuid,
+  );
+  const [offering, setOffering] = useState<string>();
+  const [plan, setPlan] = useState<string>();
+  const [project, setProject] = useState(resource.project_uuid || '');
+  const target =
+    targets?.find((item) => item.offering_uuid === offering) || targets?.[0];
+  const planUuid =
+    plan && target?.plans.some((item) => item.uuid === plan)
+      ? plan
+      : target?.default_plan_uuid;
+  const description = target?.plans.find(
+    (item) => item.uuid === planUuid,
+  )?.description;
+  // Offerings are often named after their site: "EE03 (Harku)".
+  const siteLabel = (item: NonNullable<typeof target>) => {
+    const named = !item.site || item.offering_name.includes(item.site);
+    const name = named
+      ? item.offering_name
+      : translate('{offering}, site {site}', {
+          offering: item.offering_name,
+          site: item.site,
+        });
+    return item.same_site && item.site
+      ? translate('{name} (same site)', { name })
+      : name;
+  };
+  return (
+    <div className="flex flex-col gap-3" data-testid="copy-panel">
+      {isLoading ? (
+        <LoadingSpinner />
+      ) : !target ? (
+        <FormText>
+          {translate('No offering is available for a copy of this resource.')}
+        </FormText>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-x-5 gap-y-3">
+          <FormField>
+            <FormLabel>{translate('Offering')}</FormLabel>
+            <NativeSelect
+              value={target.offering_uuid}
+              onChange={(event) => {
+                setOffering(event.target.value);
+                setPlan(undefined);
+              }}
+            >
+              {targets.map((item) => (
+                <option key={item.offering_uuid} value={item.offering_uuid}>
+                  {siteLabel(item)}
+                </option>
+              ))}
+            </NativeSelect>
+            {target.same_site && targets.length === 1 && (
+              <FormText>
+                {translate(
+                  'No offering of this provider runs at another site, so the copy shares the site of the original.',
+                )}
+              </FormText>
+            )}
+          </FormField>
+          <FormField>
+            <FormLabel>{translate('Plan')}</FormLabel>
+            <NativeSelect
+              value={planUuid}
+              onChange={(event) => setPlan(event.target.value)}
+            >
+              {target.plans.map((item) => (
+                <option key={item.uuid} value={item.uuid}>
+                  {item.name}
+                </option>
+              ))}
+            </NativeSelect>
+            {description && <FormText>{description}</FormText>}
+          </FormField>
+          {projects && (
+            <FormField>
+              <FormLabel>{translate('Project')}</FormLabel>
+              <NativeSelect
+                value={project}
+                onChange={(event) => setProject(event.target.value)}
+              >
+                {projects.map((item) => (
+                  <option key={item.uuid} value={item.uuid}>
+                    {item.name}
+                  </option>
+                ))}
+              </NativeSelect>
+            </FormField>
+          )}
+        </div>
+      )}
+      <div className="flex gap-2">
+        {target && (
+          <BaseButton
+            size="sm"
+            variant="primary"
+            label={translate('Add copy')}
+            onClick={() => {
+              onAdd({
+                plan: planUuid,
+                project: project || undefined,
+                name: translate('{name} (copy)', { name: resource.name }),
+                limits: resource.limits,
+              });
+              onClose();
+            }}
+          />
+        )}
+        <BaseButton
+          size="sm"
+          variant="tertiary"
+          label={translate('Cancel')}
           onClick={onClose}
         />
       </div>
