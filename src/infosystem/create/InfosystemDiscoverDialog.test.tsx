@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   infosystemComponentsBind,
@@ -13,6 +14,7 @@ import {
   marketplaceResourcesList,
 } from 'waldur-js-client';
 
+import store from '@/store/store';
 import { renderWithProviders } from '@/test/harness';
 
 import { InfosystemDiscoverDialog } from './InfosystemDiscoverDialog';
@@ -123,29 +125,30 @@ const stepIndicator = () =>
 const refetch = vi.fn();
 
 const renderPage = () =>
+  // The resource table keeps its state in the store.
   renderWithProviders(
-    <InfosystemDiscoverDialog
-      resolve={{ infosystem: infosystem as any, refetch }}
-    />,
+    <Provider store={store}>
+      <InfosystemDiscoverDialog
+        resolve={{ infosystem: infosystem as any, refetch }}
+      />
+    </Provider>,
   );
 
-/**
- * Every virtual machine of the infosystem's project no infosystem holds:
- * narrowed to the type, all shown chosen, then every type shown again.
- */
-const fillScope = async () => {
-  const type = await screen.findByRole('combobox', { name: 'Type' });
-  await userEvent.selectOptions(
-    type,
-    screen.getByRole('option', { name: 'Virtual machines (2)' }),
-  );
+/** The table row of a resource. */
+const rowOf = (name: string) =>
+  screen.getAllByRole('row').find((row) => within(row).queryByText(name));
+
+const tick = async (name: string) => {
+  await screen.findByText(name);
   await userEvent.click(
-    screen.getByRole('checkbox', { name: 'Choose all 2 shown' }),
+    within(rowOf(name)).getByRole('checkbox', { name: 'Select row' }),
   );
-  await userEvent.selectOptions(
-    type,
-    screen.getByRole('option', { name: 'All types' }),
-  );
+};
+
+/** The two virtual machines no infosystem holds; the volume comes along. */
+const fillScope = async () => {
+  await tick('api-1');
+  await tick('db-1');
 };
 
 const toTopology = async () => {
@@ -210,11 +213,11 @@ describe('InfosystemDiscoverDialog', () => {
         '1 volume attached to selected VMs was added automatically.',
       ),
     ).toBeInTheDocument();
-    const volumeRow = screen
-      .getAllByTestId('scope-resource')
-      .find((row) => row.textContent.includes('db-1-data'));
+    const volumeRow = rowOf('db-1-data');
     expect(within(volumeRow).getByText('Auto')).toBeInTheDocument();
-    expect(within(volumeRow).getByRole('checkbox')).toBeChecked();
+    expect(
+      within(volumeRow).getByRole('checkbox', { name: 'Select row' }),
+    ).toBeChecked();
 
     // Held by another infosystem: hidden until asked for, and then not
     // to be chosen.
@@ -224,23 +227,27 @@ describe('InfosystemDiscoverDialog', () => {
         name: 'Show resources already in an infosystem (1)',
       }),
     );
-    const heldRow = screen
-      .getAllByTestId('scope-resource')
-      .find((row) => row.textContent.includes('legacy-1'));
+    await screen.findByText('legacy-1');
+    const heldRow = rowOf('legacy-1');
     expect(within(heldRow).getByText('In e-Customs')).toBeInTheDocument();
-    expect(within(heldRow).getByRole('checkbox')).toBeDisabled();
-    expect(within(heldRow).getByRole('checkbox')).not.toBeChecked();
+    await userEvent.click(
+      within(heldRow).getByRole('checkbox', { name: 'Select row' }),
+    );
+    expect(
+      within(rowOf('legacy-1')).getByRole('checkbox', { name: 'Select row' }),
+    ).not.toBeChecked();
 
     const selected = screen.getByTestId('scope-selected');
-    expect(within(selected).getByText(/3 resources/)).toBeInTheDocument();
-    expect(within(selected).queryByText('legacy-1')).not.toBeInTheDocument();
+    expect(selected).toHaveTextContent('3 resources selected');
 
     // Taken out by hand, the volume stays out.
     await userEvent.click(
-      within(selected).getByRole('button', { name: 'Remove db-1-data' }),
+      within(rowOf('db-1-data')).getByRole('checkbox', { name: 'Select row' }),
     );
-    expect(within(selected).getByText(/2 resources/)).toBeInTheDocument();
-    expect(within(volumeRow).getByRole('checkbox')).not.toBeChecked();
+    expect(selected).toHaveTextContent('2 resources selected');
+    expect(
+      within(rowOf('db-1-data')).getByRole('checkbox', { name: 'Select row' }),
+    ).not.toBeChecked();
   });
 
   it('walks the steps and adds what the manifest shows', async () => {
@@ -645,13 +652,14 @@ describe('InfosystemDiscoverDialog', () => {
     );
     renderPage();
     await fillScope();
-    const row = (name: string) =>
-      screen
-        .getAllByTestId('scope-resource')
-        .find((item) => item.textContent.startsWith(name));
+    const row = rowOf;
     expect(row('api-1')).toHaveTextContent('in tenant registry-prod');
 
-    await userEvent.click(within(row('registry-prod')).getByRole('checkbox'));
+    await userEvent.click(
+      within(row('registry-prod')).getByRole('checkbox', {
+        name: 'Select row',
+      }),
+    );
     expect(
       within(row('registry-prod')).getByTestId('container-note'),
     ).toHaveTextContent(

@@ -3,9 +3,9 @@ import {
   infosystemsDetectProposedDependencies,
   infosystemsDiscover,
   marketplaceResourcesList,
-  projectsList,
 } from 'waldur-js-client';
 
+import { getAllPages } from '@/core/api';
 import { OWN_ERROR_STATE } from '@/core/queryRetry';
 
 import { DraftComponent } from './model';
@@ -14,35 +14,31 @@ import { DraftComponent } from './model';
 // come up, a terminated one is gone.
 const LISTED_STATES = ['OK', 'Erred', 'Updating', 'Terminating'] as const;
 
-export const useProjects = (customerUuid: string | undefined) =>
+/**
+ * The resources an infosystem may hold: those of its project, or of its
+ * whole organization. Every page, as the wizard filters them itself.
+ */
+export const useScopeResources = (
+  customerUuid: string | undefined,
+  projectUuid: string | undefined,
+) =>
   useQuery({
-    queryKey: ['InfosystemCreateProjects', customerUuid],
+    queryKey: ['InfosystemCreateResources', customerUuid, projectUuid],
     queryFn: () =>
-      projectsList({
-        query: {
-          customer: [customerUuid],
-          field: ['uuid', 'name'],
-          page_size: 200,
-          o: ['name'],
-        },
-      }).then((response) => response.data),
+      getAllPages((page) =>
+        marketplaceResourcesList({
+          query: {
+            ...(projectUuid
+              ? { project_uuid: projectUuid }
+              : { customer_uuid: customerUuid }),
+            state: [...LISTED_STATES],
+            page,
+            page_size: 200,
+            o: ['name'],
+          },
+        }),
+      ),
     enabled: Boolean(customerUuid),
-  });
-
-/** The resources of the project that an infosystem may hold. */
-export const useProjectResources = (projectUuid: string | undefined) =>
-  useQuery({
-    queryKey: ['InfosystemCreateResources', projectUuid],
-    queryFn: () =>
-      marketplaceResourcesList({
-        query: {
-          project_uuid: projectUuid,
-          state: [...LISTED_STATES],
-          page_size: 200,
-          o: ['name'],
-        },
-      }).then((response) => response.data),
-    enabled: Boolean(projectUuid),
     meta: OWN_ERROR_STATE,
     retry: false,
   });
@@ -64,7 +60,7 @@ export const useHeldResources = (
         held: response.data.held,
         containers: response.data.containers || [],
       })),
-    enabled: Boolean(customerUuid && projectUuid),
+    enabled: Boolean(customerUuid),
     meta: OWN_ERROR_STATE,
     retry: false,
   });

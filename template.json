@@ -5091,11 +5091,6 @@
       "feature_area": "setup"
     }
   },
-  "Already part of an infosystem.": {
-    "context": {
-      "feature_area": "create"
-    }
-  },
   "Already requested in this proposal": {
     "context": {
       "feature_area": "resource-requests-step"
@@ -9125,11 +9120,6 @@
       }
     }
   },
-  "Available resources": {
-    "context": {
-      "feature_area": "create"
-    }
-  },
   "Available roles": {
     "context": {
       "feature_area": "roles"
@@ -12282,11 +12272,6 @@
       "feature_area": "cost-policies"
     }
   },
-  "Change the search or the type.": {
-    "context": {
-      "feature_area": "create"
-    }
-  },
   "Change the settings and preview what they do before applying them. Nothing is saved until you apply.": {
     "context": {
       "feature_area": "accounts"
@@ -12788,11 +12773,6 @@
       "feature_area": "estimate"
     }
   },
-  "Choose a project": {
-    "context": {
-      "feature_area": "create"
-    }
-  },
   "Choose a project from the dropdown above to view resource usage details.": {
     "context": {
       "feature_area": "project-detail"
@@ -12806,11 +12786,6 @@
         }
       },
       "feature_area": "managed-projects"
-    }
-  },
-  "Choose a project.": {
-    "context": {
-      "feature_area": "create"
     }
   },
   "Choose a provider from the dropdown above to view customer statistics.": {
@@ -12874,16 +12849,6 @@
     }
   },
   "Choose all users, organizations or offerings.": {},
-  "Choose all {count} shown": {
-    "context": {
-      "variables": {
-        "count": {
-          "type": "number"
-        }
-      },
-      "feature_area": "create"
-    }
-  },
   "Choose an organization from the dropdown above to view its projects.": {
     "context": {
       "feature_area": "project-detail"
@@ -25242,7 +25207,7 @@
       "feature_area": "policy-watch"
     }
   },
-  "Every resource of the project is already in an infosystem.": {
+  "Every resource here is already in an infosystem.": {
     "context": {
       "feature_area": "create"
     }
@@ -33602,11 +33567,6 @@
   "Its proposals are being evaluated.": {
     "context": {
       "feature_area": "details"
-    }
-  },
-  "Its resources are listed here, to pick the ones that make up the infosystem.": {
-    "context": {
-      "feature_area": "create"
     }
   },
   "Its results are published.": {
@@ -41979,11 +41939,6 @@
       "feature_area": "form"
     }
   },
-  "No matching resources": {
-    "context": {
-      "feature_area": "create"
-    }
-  },
   "No matching settings found": {
     "context": {
       "feature_area": "settings"
@@ -44210,11 +44165,6 @@
   "Nothing is waiting on your team in this call.": {
     "context": {
       "feature_area": "provider-calls"
-    }
-  },
-  "Nothing left to add": {
-    "context": {
-      "feature_area": "create"
     }
   },
   "Nothing matches these filters": {
@@ -57274,16 +57224,6 @@
       "feature_area": "create"
     }
   },
-  "Remove {name}": {
-    "context": {
-      "variables": {
-        "name": {
-          "type": "string"
-        }
-      },
-      "feature_area": "create"
-    }
-  },
   "Remove {name} from this offering group? The offering itself is not changed.": {
     "context": {
       "variables": {
@@ -63107,11 +63047,6 @@
       "feature_area": "openportal"
     }
   },
-  "Search by name or address": {
-    "context": {
-      "feature_area": "create"
-    }
-  },
   "Search by name, email or username...": {
     "context": {
       "feature_area": "auto-provisioning-rules"
@@ -63167,11 +63102,6 @@
   "Search presets": {
     "context": {
       "feature_area": "call-templates"
-    }
-  },
-  "Search resources": {
-    "context": {
-      "feature_area": "create"
     }
   },
   "Search results": {
@@ -63568,7 +63498,7 @@
   },
   "Select a project": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "import"
     }
   },
   "Select a project first.": {
@@ -64571,7 +64501,7 @@
   "Selected": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "create"
+      "feature_area": "manage"
     }
   },
   "Selected Arrow Customer": {
@@ -64605,16 +64535,6 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "reviewer"
-    }
-  },
-  "Selected for {name}": {
-    "context": {
-      "variables": {
-        "name": {
-          "type": "string"
-        }
-      },
-      "feature_area": "create"
     }
   },
   "Selected mappings": {
@@ -72085,11 +72005,6 @@
       "feature_area": "create"
     }
   },
-  "The infosystem spans the organization: its resources are listed by project.": {
-    "context": {
-      "feature_area": "create"
-    }
-  },
   "The instance is not running.": {},
   "The instance will be stopped if it is running. Existing backups and volume snapshots will be deleted.": {
     "context": {
@@ -72693,6 +72608,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "organizations"
+    }
+  },
+  "The organization has no resources yet.": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "The organization is a private person rather than a company. Used for EU VAT calculation.": {
@@ -96994,7 +96914,7 @@
           "type": "number"
         }
       },
-      "feature_area": "reviewer-discovery"
+      "feature_area": "create"
     }
   },
   "{count} selected offering(s) are skipped: archived offerings cannot be updated.": {
@@ -101221,19 +101141,6 @@
         }
       },
       "feature_area": "workflow-description"
-    }
-  },
-  "{type} ({count})": {
-    "context": {
-      "variables": {
-        "type": {
-          "type": "unknown"
-        },
-        "count": {
-          "type": "number"
-        }
-      },
-      "feature_area": "create"
     }
   },
   "{type} script got an error": {

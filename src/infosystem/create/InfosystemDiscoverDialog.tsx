@@ -43,8 +43,7 @@ import { SaveResult, saveDiscoveredComponents } from './persist';
 import {
   useDetectedConnections,
   useHeldResources,
-  useProjectResources,
-  useProjects,
+  useScopeResources,
   useSuggestions,
 } from './queries';
 import { ReviewStep } from './ReviewStep';
@@ -124,12 +123,7 @@ export const InfosystemDiscoverDialog: FC<{
     }
   }, [takenNames]);
 
-  // An infosystem of the whole organization picks its resources one
-  // project at a time.
-  const projects = useProjects(
-    infosystem.project ? undefined : draft.customerUuid,
-  );
-  const resources = useProjectResources(draft.projectUuid);
+  const resources = useScopeResources(draft.customerUuid, draft.projectUuid);
   const heldQuery = useHeldResources(draft.customerUuid, draft.projectUuid);
   const held = useMemo(
     () => getHeldMap(heldQuery.data?.held),
@@ -240,11 +234,9 @@ export const InfosystemDiscoverDialog: FC<{
   const labels = getStepLabels();
   const blocker =
     step === 0
-      ? !draft.projectUuid
-        ? translate('Choose a project.')
-        : !componentNames.data
-          ? translate("Loading the infosystem's components.")
-          : undefined
+      ? !componentNames.data
+        ? translate("Loading the infosystem's components.")
+        : undefined
       : step === 1 && !namesValid
         ? translate('Every component needs a name of its own.')
         : undefined;
@@ -358,14 +350,7 @@ export const InfosystemDiscoverDialog: FC<{
             <ScopeStep
               draft={draft}
               onChange={setDraft}
-              projects={
-                infosystem.project
-                  ? undefined
-                  : (projects.data || []).map(({ uuid, name }) => ({
-                      uuid,
-                      name,
-                    }))
-              }
+              wholeOrganization={!infosystem.project}
               resources={resources.data}
               resourcesLoading={resources.isLoading || heldQuery.isLoading}
               resourcesErred={resources.isError || heldQuery.isError}

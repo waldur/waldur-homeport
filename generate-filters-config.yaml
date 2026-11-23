@@ -768,6 +768,22 @@ overrides:
       extraQuery:
         project_uuid: 'props.project.uuid'
 
+  # Resources to discover infosystem components from. The wizard holds them
+  # in memory and applies these values itself, so that resources already in
+  # an infosystem can be left out too.
+  infosystem_discover_resources:
+    operationId: marketplace_resources_list
+    filters:
+      - project_uuid
+      - category_uuid
+    project_uuid:
+      name: project
+      extraQuery:
+        customer: 'props.organizationUuid'
+    category_uuid:
+      label: Category
+      name: category
+
   # Resources of a single offering, shown on the provider offering details page.
   # The offering itself is fixed by the page, so it is not a filter here; state
   # and runtime state stay manual because they carry extra behaviour (the
