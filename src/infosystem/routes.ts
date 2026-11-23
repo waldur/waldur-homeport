@@ -111,6 +111,19 @@ export const states: StateDeclaration[] = [
     },
   },
   {
+    name: 'infosystem.topology',
+    url: 'topology/',
+    component: lazyComponent(() =>
+      import('./topology/TopologyPage').then((module) => ({
+        default: module.TopologyPage,
+      })),
+    ),
+    data: {
+      breadcrumb: () => translate('Topology'),
+      priority: 115,
+    },
+  },
+  {
     name: 'infosystem.resilience',
     url: 'resilience/',
     component: lazyComponent(() =>

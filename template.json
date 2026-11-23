@@ -419,6 +419,17 @@
       "feature_area": "actions"
     }
   },
+  "+ 1 volume": {},
+  "+ volumes": {},
+  "+ {count} volumes": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
+    }
+  },
   "+1 h from start": {
     "context": {
       "primary_ui_type": "label",
@@ -588,9 +599,16 @@
       "feature_area": "personal-access-tokens"
     }
   },
-  "1 change": {
+  "1 change": {},
+  "1 component": {},
+  "1 confirmed connection": {
     "context": {
-      "feature_area": "estimate"
+      "feature_area": "topology"
+    }
+  },
+  "1 confirmed dependency": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "1 credit equals": {
@@ -635,9 +653,20 @@
       "feature_area": "plan"
     }
   },
+  "1 new connection is suggested.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "topology"
+    }
+  },
   "1 note": {
     "context": {
       "feature_area": "workflow-description"
+    }
+  },
+  "1 of them added automatically": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "1 open task across calls": {
@@ -661,6 +690,7 @@
       "feature_area": "changelog"
     }
   },
+  "1 resource": {},
   "1 scenario": {},
   "1 security fix pending, {urgency} urgency.": {
     "context": {
@@ -691,12 +721,22 @@
       "feature_area": "dry-run"
     }
   },
+  "1 suggestion to review": {
+    "context": {
+      "feature_area": "topology"
+    }
+  },
   "1 user": {
     "context": {
       "feature_area": "roles"
     }
   },
   "1 version behind": {},
+  "1 volume attached to selected VMs was added automatically.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "1 warning": {
     "context": {
       "feature_area": "workflow-check"
@@ -2757,6 +2797,11 @@
   "Add condition": {
     "context": {
       "feature_area": "questions"
+    }
+  },
+  "Add connection": {
+    "context": {
+      "feature_area": "topology"
     }
   },
   "Add copy": {
@@ -14325,11 +14370,6 @@
       "feature_area": "reports"
     }
   },
-  "Components by dependency depth": {
-    "context": {
-      "feature_area": "create"
-    }
-  },
   "Components connected to resources outside your projects are not counted.": {},
   "Components entered by the customer or calculated by other options.": {
     "context": {
@@ -14824,6 +14864,16 @@
   "Confirm with passkey": {
     "context": {
       "feature_area": "auth"
+    }
+  },
+  "Confirm {connection}": {
+    "context": {
+      "variables": {
+        "connection": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "topology"
     }
   },
   "Confirmation": {
@@ -17467,6 +17517,7 @@
   },
   "Criticality": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "create"
     }
   },
@@ -20012,6 +20063,16 @@
       "feature_area": "reviewer-discovery"
     }
   },
+  "Delete the connection {connection}? A detected one may be suggested again when connections are detected.": {
+    "context": {
+      "variables": {
+        "connection": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "topology"
+    }
+  },
   "Delete the credit of {name}?": {
     "context": {
       "variables": {
@@ -20620,6 +20681,11 @@
       "feature_area": "coi-review"
     }
   },
+  "Detect connections": {
+    "context": {
+      "feature_area": "topology"
+    }
+  },
   "Detect missing or anomalous usage reports": {
     "context": {
       "feature_area": "reporting"
@@ -20633,6 +20699,11 @@
   "Detect same institution": {
     "context": {
       "feature_area": "coi-settings"
+    }
+  },
+  "Detect them from the security group rules of the bound virtual machines, or add them by hand.": {
+    "context": {
+      "feature_area": "topology"
     }
   },
   "Detected": {
@@ -21165,6 +21236,16 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "coi-review"
+    }
+  },
+  "Dismiss {connection}": {
+    "context": {
+      "variables": {
+        "connection": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "topology"
     }
   },
   "Dismissed": {
@@ -22318,6 +22399,11 @@
   "Edit component usage policy": {
     "context": {
       "feature_area": "component-policies"
+    }
+  },
+  "Edit connection": {
+    "context": {
+      "feature_area": "topology"
     }
   },
   "Edit credit": {
@@ -28277,6 +28363,7 @@
   },
   "From": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "booking"
     }
   },
@@ -30488,6 +30575,11 @@
   "How the allocation decision is held to the call's resource pools. Soft lets a call manager approve an award past what remains, with an override and a reason. Hard refuses it; only staff may override. Changing it affects only later decisions.": {
     "context": {
       "feature_area": "configuration"
+    }
+  },
+  "How the components depend on each other: which needs which to start, and which fails with which.": {
+    "context": {
+      "feature_area": "topology"
     }
   },
   "How the figures of a project’s resources combine. Counted amounts are always added up.": {
@@ -41179,9 +41271,19 @@
       "feature_area": "create"
     }
   },
+  "No connections between the components you can see are recorded.": {
+    "context": {
+      "feature_area": "topology"
+    }
+  },
   "No connections were found in security group rules. Add the dependencies you know of by hand.": {
     "context": {
       "feature_area": "create"
+    }
+  },
+  "No connections yet": {
+    "context": {
+      "feature_area": "topology"
     }
   },
   "No consumption data found for the selected period range.": {
@@ -41844,6 +41946,11 @@
   "No networks": {
     "context": {
       "feature_area": "actions"
+    }
+  },
+  "No new connections were found.": {
+    "context": {
+      "feature_area": "topology"
     }
   },
   "No notes yet.": {
@@ -62324,6 +62431,11 @@
       "feature_area": "core"
     }
   },
+  "Saving…": {
+    "context": {
+      "feature_area": "topology"
+    }
+  },
   "Say what the project needs: a new end date, more resources, or both. Explain why in the form of the request step before you submit it.": {
     "context": {
       "feature_area": "proposal"
@@ -62368,19 +62480,15 @@
       "feature_area": "analytics"
     }
   },
-  "Scenario: 1 change": {
-    "context": {
-      "feature_area": "estimate"
-    }
-  },
-  "Scenario: {count} changes": {
+  "Scenario: {changes}": {
     "context": {
       "variables": {
-        "count": {
-          "type": "number"
+        "changes": {
+          "type": "unknown"
         }
       },
-      "feature_area": "estimate"
+      "feature_area": "estimate",
+      "action_type": "update"
     }
   },
   "Scenarios": {
@@ -66789,6 +66897,11 @@
       "feature_area": "details"
     }
   },
+  "Solid arrows are confirmed dependencies; dashed ones are suggestions detected from security group rules. Volumes are shown on the card of the machines they belong to.": {
+    "context": {
+      "feature_area": "topology"
+    }
+  },
   "Solution / Guidance": {
     "context": {
       "feature_area": "questions"
@@ -68694,6 +68807,11 @@
         }
       },
       "feature_area": "setup"
+    }
+  },
+  "Suggestion": {
+    "context": {
+      "feature_area": "topology"
     }
   },
   "Suggestions found in how this infosystem is built and priced. Add them to a scenario, or plan a change of your own. Nothing is ordered.": {
@@ -70915,6 +71033,24 @@
   "The conflict will be marked as a false positive and removed from active review.": {
     "context": {
       "feature_area": "coi-review"
+    }
+  },
+  "The connection has been added.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "topology"
+    }
+  },
+  "The connection has been deleted.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "topology"
+    }
+  },
+  "The connection has been updated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "topology"
     }
   },
   "The connection test could not be run": {
@@ -73675,6 +73811,11 @@
       "feature_area": "openportal-remote"
     }
   },
+  "The usage-based part is billed as usage is reported, so it is not in the monthly figure.": {
+    "context": {
+      "feature_area": "estimate"
+    }
+  },
   "The user's current country of residence": {
     "context": {
       "feature_area": "support"
@@ -74641,6 +74782,15 @@
   "This deletes the RabbitMQ queue and broker user of this consumer. The client will stop receiving events until it registers again. Continue?": {
     "context": {
       "feature_area": "pubsub"
+    }
+  },
+  "This dependency would close a cycle: {cycle}.": {
+    "context": {
+      "variables": {
+        "cycle": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "This deployment does not collect this attribute, so no applicant can match these values. Clear them to stop turning every applicant away.": {
@@ -76514,6 +76664,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "create"
+    }
+  },
+  "Topology graph": {
+    "context": {
+      "feature_area": "topology"
     }
   },
   "Total": {
@@ -79130,6 +79285,12 @@
       "feature_area": "call-templates"
     }
   },
+  "Unable to delete the connection.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "topology"
+    }
+  },
   "Unable to delete the evaluator role.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -79287,6 +79448,7 @@
   },
   "Unable to detect connections.": {
     "context": {
+      "primary_ui_type": "error_message",
       "feature_area": "create"
     }
   },
@@ -81397,6 +81559,12 @@
       "feature_area": "offerings"
     }
   },
+  "Unable to save the connection.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "topology"
+    }
+  },
   "Unable to save the default hand-on.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -82894,6 +83062,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "service-desk"
+    }
+  },
+  "Unable to update the connection.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "topology"
     }
   },
   "Unable to update the evaluator role.": {
@@ -87676,6 +87850,17 @@
       "feature_area": "organization-create"
     }
   },
+  "We detected 1 possible connection from security group rules. Confirm whether it is a real dependency — {confirmed} of 1 confirmed.": {
+    "context": {
+      "variables": {
+        "confirmed": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "create",
+      "action_type": "confirm"
+    }
+  },
   "We detected {total} possible connections from security group rules. Confirm which are real dependencies — {confirmed} of {total} confirmed.": {
     "context": {
       "variables": {
@@ -91155,6 +91340,7 @@
       "feature_area": "infosystem"
     }
   },
+  "confirmed": {},
   "conflict of interest recorded": {},
   "conflicts": {
     "context": {
@@ -91169,6 +91355,11 @@
   "connected apps": {
     "context": {
       "feature_area": "connected-apps"
+    }
+  },
+  "connections": {
+    "context": {
+      "feature_area": "topology"
     }
   },
   "consumer access subnets": {
@@ -91322,6 +91513,7 @@
       "feature_area": "vmware"
     }
   },
+  "dismissed": {},
   "documents": {},
   "draft, not sent yet": {
     "context": {
@@ -93416,6 +93608,7 @@
       "feature_area": "details"
     }
   },
+  "suggested": {},
   "suggested reviewers": {
     "context": {
       "feature_area": "reviewer-suggestions"
@@ -94060,6 +94253,15 @@
       "feature_area": "estimate"
     }
   },
+  "{amount} / month plus usage": {
+    "context": {
+      "variables": {
+        "amount": {
+          "type": "number"
+        }
+      }
+    }
+  },
   "{amount} drawn last month ÷ 30 days": {
     "context": {
       "variables": {
@@ -94409,6 +94611,20 @@
       "feature_area": "offering-merges"
     }
   },
+  "{components}: {names}": {
+    "context": {
+      "primary_ui_type": "text_content",
+      "variables": {
+        "components": {
+          "type": "unknown"
+        },
+        "names": {
+          "type": "string"
+        }
+      },
+      "feature_area": "create"
+    }
+  },
   "{component} (hours)": {
     "context": {
       "variables": {
@@ -94452,22 +94668,17 @@
       "feature_area": "details"
     }
   },
-  "{confirmed} confirmed dependencies, {dismissed} dismissed, {pending} not reviewed": {
+  "{component}: {price}": {
     "context": {
-      "primary_ui_type": "text_content",
       "variables": {
-        "confirmed": {
+        "component": {
           "type": "unknown"
         },
-        "dismissed": {
-          "type": "unknown"
-        },
-        "pending": {
+        "price": {
           "type": "unknown"
         }
       },
-      "feature_area": "create",
-      "action_type": "confirm"
+      "feature_area": "estimate"
     }
   },
   "{count} (expected {range})": {
@@ -94639,8 +94850,7 @@
         "count": {
           "type": "number"
         }
-      },
-      "feature_area": "estimate"
+      }
     }
   },
   "{count} characters": {
@@ -94683,18 +94893,13 @@
       "feature_area": "pubsub"
     }
   },
-  "{count} components: {names}": {
+  "{count} components": {
     "context": {
-      "primary_ui_type": "text_content",
       "variables": {
         "count": {
           "type": "number"
-        },
-        "names": {
-          "type": "string"
         }
-      },
-      "feature_area": "create"
+      }
     }
   },
   "{count} conditionally accepted": {
@@ -94715,6 +94920,26 @@
         }
       },
       "feature_area": "workflow-steps"
+    }
+  },
+  "{count} confirmed connections": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "topology"
+    }
+  },
+  "{count} confirmed dependencies": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "create"
     }
   },
   "{count} could not run": {
@@ -94847,6 +95072,16 @@
         }
       },
       "feature_area": "call-management"
+    }
+  },
+  "{count} dismissed": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "create"
     }
   },
   "{count} duplicate records were removed.": {
@@ -95202,6 +95437,17 @@
       "feature_area": "database-stats"
     }
   },
+  "{count} new connections are suggested.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "topology"
+    }
+  },
   "{count} new messages": {
     "context": {
       "variables": {
@@ -95231,6 +95477,16 @@
       "feature_area": "hpc"
     }
   },
+  "{count} not reviewed": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "create"
+    }
+  },
   "{count} notes": {
     "context": {
       "variables": {
@@ -95239,6 +95495,16 @@
         }
       },
       "feature_area": "workflow-description"
+    }
+  },
+  "{count} of them added automatically": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "create"
     }
   },
   "{count} of them stay on the source.": {
@@ -96433,6 +96699,16 @@
         }
       },
       "feature_area": "workflow-steps"
+    }
+  },
+  "{count} suggestions to review": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "topology"
     }
   },
   "{count} tag(s) have been deleted.": {
@@ -97648,9 +97924,8 @@
       "action_type": "export"
     }
   },
-  "{name} in {project}: {count} resources, {auto} of them added automatically": {
+  "{name} in {project}: {resources}": {
     "context": {
-      "primary_ui_type": "text_content",
       "variables": {
         "name": {
           "type": "string"
@@ -97658,10 +97933,7 @@
         "project": {
           "type": "unknown"
         },
-        "count": {
-          "type": "number"
-        },
-        "auto": {
+        "resources": {
           "type": "unknown"
         }
       },
