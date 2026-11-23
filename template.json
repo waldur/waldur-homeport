@@ -2975,6 +2975,11 @@
       "feature_area": "create"
     }
   },
+  "Add manually": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Add mapping": {
     "context": {
       "feature_area": "mappings"
@@ -5081,7 +5086,7 @@
       "feature_area": "setup"
     }
   },
-  "Already part of another infosystem.": {
+  "Already part of an infosystem.": {
     "context": {
       "feature_area": "create"
     }
@@ -21116,6 +21121,11 @@
     }
   },
   "Discover components": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
+  "Discover from resources": {
     "context": {
       "feature_area": "infosystem"
     }

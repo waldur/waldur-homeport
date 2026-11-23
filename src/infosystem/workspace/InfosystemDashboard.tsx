@@ -1,6 +1,5 @@
 import { MagnifyingGlassIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
-import { useRouter } from '@uirouter/react';
 import { FC } from 'react';
 import {
   Estimate,
@@ -28,6 +27,7 @@ import {
   useCanManageInfosystems,
   useCurrentCost,
 } from '../hooks';
+import { useDiscoverComponents } from '../InfosystemActions';
 import {
   countVisibleBindings,
   getHiddenComponentsNote,
@@ -81,8 +81,11 @@ const getCostFooter = (data: Estimate | undefined, concealed: boolean) => {
 };
 
 /** A new infosystem has nothing to show yet: where its components come from. */
-const NoComponents: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
-  const router = useRouter();
+const NoComponents: FC<{ infosystem: Infosystem; refetch(): void }> = ({
+  infosystem,
+  refetch,
+}) => {
+  const discover = useDiscoverComponents();
   const canManage = useCanManageInfosystems(infosystem.customer);
   return (
     <Card bordered>
@@ -103,11 +106,7 @@ const NoComponents: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
                 variant="primary"
                 iconNode={<MagnifyingGlassIcon weight="bold" />}
                 label={translate('Discover components')}
-                onClick={() =>
-                  router.stateService.go('infosystem.discover', {
-                    infosystem_uuid: infosystem.uuid,
-                  })
-                }
+                onClick={() => discover(infosystem, refetch)}
               />
             ) : undefined
           }
@@ -177,7 +176,12 @@ const DashboardCards: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
   // resilient it is, as the Resilience tab shows it. Six to one row left
   // each tile too narrow for its names.
   if (data && data.components.length === 0) {
-    return <NoComponents infosystem={infosystem} />;
+    return (
+      <NoComponents
+        infosystem={infosystem}
+        refetch={() => analysis.refetch()}
+      />
+    );
   }
 
   return (

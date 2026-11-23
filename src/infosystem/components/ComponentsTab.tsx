@@ -1,5 +1,8 @@
-import { LinkIcon, MagnifyingGlassIcon } from '@phosphor-icons/react';
-import { useRouter } from '@uirouter/react';
+import {
+  LinkIcon,
+  MagnifyingGlassIcon,
+  PencilSimpleIcon,
+} from '@phosphor-icons/react';
 import { FC, useCallback, useMemo, useState } from 'react';
 import {
   Component,
@@ -8,9 +11,8 @@ import {
   infosystemComponentsList,
 } from 'waldur-js-client';
 
-import { Badge, BaseButton, Switch } from 'waldur-ui';
+import { Badge, Switch } from 'waldur-ui';
 
-import { CreateModalButton } from '@/core/buttons';
 import { lazyComponent } from '@/core/lazyComponent';
 import { EditAction } from '@/form/EditAction';
 import { formatJsxTemplate, translate } from '@/i18n';
@@ -18,13 +20,14 @@ import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { ActionItem } from '@/resource/actions/ActionItem';
 import { RemovalActionItem } from '@/resource/actions/RemovalActionItem';
-import { ActionsDropdown } from '@/table/ActionsDropdown';
+import { ActionsDropdown, ActionsMenu } from '@/table/ActionsDropdown';
 import { createFetcher } from '@/table/api';
 import Table from '@/table/Table';
 import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
+import { useDiscoverComponents } from '../InfosystemActions';
 import { formatExpectedRange, getKindLabel, getRoleLabel } from '../utils';
 
 import { ComponentBindingsList } from './ComponentBindingsList';
@@ -112,7 +115,8 @@ export const ComponentsTab: FC<{
   canManage: boolean;
   onChange?(): void;
 }> = ({ infosystem, canManage, onChange }) => {
-  const router = useRouter();
+  const { openDialog } = useModal();
+  const discover = useDiscoverComponents();
   const filter = useMemo(
     () => ({ infosystem_uuid: infosystem.uuid }),
     [infosystem.uuid],
@@ -203,23 +207,27 @@ export const ComponentsTab: FC<{
             onCheckedChange={setShowHistory}
           />
           {canManage && (
-            <BaseButton
-              variant="secondary"
-              iconNode={<MagnifyingGlassIcon weight="bold" />}
-              label={translate('Discover components')}
-              onClick={() =>
-                router.stateService.go('infosystem.discover', {
-                  infosystem_uuid: infosystem.uuid,
-                })
-              }
-            />
-          )}
-          {canManage && (
-            <CreateModalButton
-              dialog={ComponentFormDialog}
-              resolve={{ infosystem, refetch }}
-              title={translate('Add component')}
-            />
+            <ActionsMenu
+              toggle="add"
+              label={translate('Add component')}
+              side="bottom"
+              align="end"
+            >
+              <ActionItem
+                title={translate('Discover from resources')}
+                iconNode={<MagnifyingGlassIcon weight="bold" />}
+                action={() => discover(infosystem, refetch)}
+              />
+              <ActionItem
+                title={translate('Add manually')}
+                iconNode={<PencilSimpleIcon weight="bold" />}
+                action={() =>
+                  openDialog(ComponentFormDialog, {
+                    resolve: { infosystem, refetch },
+                  })
+                }
+              />
+            </ActionsMenu>
           )}
         </div>
       }

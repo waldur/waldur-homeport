@@ -1,6 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useRouter } from '@uirouter/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   infosystemComponentsBind,
@@ -16,14 +15,9 @@ import {
 
 import { renderWithProviders } from '@/test/harness';
 
-import { useCurrentInfosystem } from '../workspace/useCurrentInfosystem';
-
-import { InfosystemDiscoverPage } from './InfosystemDiscoverPage';
+import { InfosystemDiscoverDialog } from './InfosystemDiscoverDialog';
 
 vi.mock('@/navigation/title', () => ({ useTitle: vi.fn() }));
-vi.mock('../workspace/useCurrentInfosystem', () => ({
-  useCurrentInfosystem: vi.fn(),
-}));
 
 const infosystem = {
   uuid: 'is-1',
@@ -122,7 +116,14 @@ const discovery = {
 const continueButton = () => screen.getByRole('button', { name: 'Continue' });
 const stepIndicator = () => screen.getByTestId('step-indicator');
 
-const renderPage = () => renderWithProviders(<InfosystemDiscoverPage />);
+const refetch = vi.fn();
+
+const renderPage = () =>
+  renderWithProviders(
+    <InfosystemDiscoverDialog
+      resolve={{ infosystem: infosystem as any, refetch }}
+    />,
+  );
 
 /** The whole Virtual machines group of the infosystem's project. */
 const fillScope = async () => {
@@ -139,12 +140,9 @@ const toTopology = async () => {
   await screen.findByTestId('topology-summary');
 };
 
-describe('InfosystemDiscoverPage', () => {
+describe('InfosystemDiscoverDialog', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(useCurrentInfosystem).mockReturnValue({
-      data: infosystem,
-    } as any);
     vi.mocked(infosystemComponentsList).mockResolvedValue({
       data: [],
     } as any);
@@ -299,12 +297,7 @@ describe('InfosystemDiscoverPage', () => {
     await userEvent.click(
       screen.getByRole('button', { name: 'Add components' }),
     );
-    await waitFor(() =>
-      expect(useRouter().stateService.go).toHaveBeenCalledWith(
-        'infosystem.components',
-        { infosystem_uuid: 'is-1' },
-      ),
-    );
+    await waitFor(() => expect(refetch).toHaveBeenCalled());
     expect(infosystemComponentsCreate).toHaveBeenCalledTimes(3);
     expect(infosystemComponentsCreate).toHaveBeenCalledWith({
       body: expect.objectContaining({ infosystem: 'is-1', name: 'api' }),
@@ -418,7 +411,7 @@ describe('InfosystemDiscoverPage', () => {
     expect(results).toHaveTextContent(
       'Not saved: one of its components is missing.',
     );
-    expect(useRouter().stateService.go).not.toHaveBeenCalled();
+    expect(refetch).not.toHaveBeenCalled();
     expect(infosystemDependenciesCreate).not.toHaveBeenCalled();
 
     // Fixed: only the missing parts are created.
@@ -429,12 +422,7 @@ describe('InfosystemDiscoverPage', () => {
     await userEvent.click(
       screen.getByRole('button', { name: 'Add components' }),
     );
-    await waitFor(() =>
-      expect(useRouter().stateService.go).toHaveBeenCalledWith(
-        'infosystem.components',
-        { infosystem_uuid: 'is-1' },
-      ),
-    );
+    await waitFor(() => expect(refetch).toHaveBeenCalled());
     expect(infosystemComponentsCreate).toHaveBeenCalledTimes(1);
     expect(infosystemComponentsCreate).toHaveBeenCalledWith({
       body: expect.objectContaining({ name: 'db' }),

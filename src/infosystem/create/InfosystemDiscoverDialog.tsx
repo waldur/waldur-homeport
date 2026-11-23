@@ -1,17 +1,21 @@
-import { ArrowLeftIcon, ArrowRightIcon } from '@phosphor-icons/react';
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  MagnifyingGlassIcon,
+} from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
-import { useRouter } from '@uirouter/react';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { Infosystem, infosystemComponentsList } from 'waldur-js-client';
 
 import { BaseButton, ProgressSteps } from 'waldur-ui';
 
 import { translate } from '@/i18n';
-import { useTitle } from '@/navigation/title';
+import { useModal } from '@/modal/actions';
+import { CloseDialogButton } from '@/modal/CloseDialogButton';
+import { ModalDialog } from '@/modal/ModalDialog';
 import { useNotify } from '@/store/notify';
 
 import { toDetectionReport } from '../topology/detection';
-import { useCurrentInfosystem } from '../workspace/useCurrentInfosystem';
 
 import { ComponentsStep } from './ComponentsStep';
 import {
@@ -64,13 +68,14 @@ const useComponentNames = (infosystemUuid: string) =>
   });
 
 /**
- * The full-page "Discover components" flow of an infosystem: pick resources,
- * group them into components, confirm the connections detected between
- * them, and review what will be added.
+ * The "Discover components" wizard of an infosystem, in a dialog: pick
+ * resources, group them into components, confirm the connections detected
+ * between them, and review what will be added.
  */
-const DiscoverView: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
-  const router = useRouter();
-  useTitle(translate('Discover components'));
+export const InfosystemDiscoverDialog: FC<{
+  resolve: { infosystem: Infosystem; refetch?(): void };
+}> = ({ resolve: { infosystem, refetch } }) => {
+  const { closeDialog } = useModal();
   const { showSuccess } = useNotify();
   const componentNames = useComponentNames(infosystem.uuid);
 
@@ -232,11 +237,6 @@ const DiscoverView: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
         ? translate('Every component needs a name of its own.')
         : undefined;
 
-  const leave = () =>
-    router.stateService.go('infosystem.components', {
-      infosystem_uuid: infosystem.uuid,
-    });
-
   const save = async () => {
     setSaving(true);
     const outcome = await saveDiscoveredComponents(draft, setResults);
@@ -248,7 +248,8 @@ const DiscoverView: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
       return;
     }
     showSuccess(translate('Components have been added.'));
-    leave();
+    refetch?.();
+    closeDialog();
   };
 
   const addReason = !draft.components.length
@@ -258,145 +259,134 @@ const DiscoverView: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
       : undefined;
 
   return (
-    <div
-      className="flex flex-col gap-5 pb-24"
-      data-testid="infosystem-discover"
+    <ModalDialog
+      title={translate('Discover components')}
+      subtitle={
+        infosystem.project_name
+          ? translate('For {name}, in project {project}', {
+              name: infosystem.name,
+              project: infosystem.project_name,
+            })
+          : translate('For {name}', { name: infosystem.name })
+      }
+      iconNode={<MagnifyingGlassIcon weight="bold" />}
+      iconColor="success"
+      footer={
+        <>
+          <BaseButton
+            variant="tertiary"
+            iconNode={<ArrowLeftIcon weight="bold" />}
+            label={translate('Back')}
+            disabled={step === 0 || saving}
+            disabledReason={translate('This is the first step.')}
+            onClick={() => setStep(step - 1)}
+          />
+          <span
+            className="me-auto text-sm text-tertiary"
+            data-testid="step-indicator"
+          >
+            {translate('Step {n} of {m} — {label}', {
+              n: step + 1,
+              m: labels.length,
+              label: labels[step],
+            })}
+          </span>
+          <CloseDialogButton />
+          {step < labels.length - 1 ? (
+            <BaseButton
+              variant="primary"
+              iconNode={<ArrowRightIcon weight="bold" />}
+              iconRight
+              label={translate('Continue')}
+              disabled={Boolean(blocker)}
+              disabledReason={blocker}
+              onClick={() => setStep(step + 1)}
+            />
+          ) : (
+            <BaseButton
+              variant="primary"
+              label={translate('Add components')}
+              pending={saving}
+              disabled={Boolean(addReason)}
+              disabledReason={addReason}
+              onClick={save}
+            />
+          )}
+        </>
+      }
     >
-      <header className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col gap-5" data-testid="infosystem-discover">
+        <ProgressSteps
+          className="rounded-lg py-4"
+          activeIndex={step}
+          steps={labels.map((label, index) => ({
+            key: String(index),
+            label,
+            completed: index < step,
+          }))}
+          // Earlier steps can be opened again; later ones are reached in order.
+          onClick={(_, index) => index < step && setStep(index)}
+        />
+
         <div>
-          <h1 className="mb-0 text-2xl font-semibold">
-            {translate('Discover components')}
-          </h1>
-          <p className="mb-0 text-sm text-tertiary">
-            {infosystem.project_name
-              ? translate('For {name}, in project {project}', {
-                  name: infosystem.name,
-                  project: infosystem.project_name,
-                })
-              : translate('For {name}', { name: infosystem.name })}
-          </p>
+          {step === 0 && (
+            <ScopeStep
+              draft={draft}
+              onChange={setDraft}
+              projects={
+                infosystem.project
+                  ? undefined
+                  : (projects.data || []).map(({ uuid, name }) => ({
+                      uuid,
+                      name,
+                    }))
+              }
+              resources={resources.data}
+              resourcesLoading={resources.isLoading || heldQuery.isLoading}
+              resourcesErred={resources.isError || heldQuery.isError}
+              reloadResources={() => {
+                resources.refetch();
+                heldQuery.refetch();
+              }}
+              held={held}
+              containers={heldQuery.data?.containers}
+              manual={manual}
+              auto={auto}
+            />
+          )}
+          {step === 1 && (
+            <ComponentsStep
+              draft={draft}
+              onChange={setDraft}
+              resources={resources.data}
+              containers={heldQuery.data?.containers}
+              loading={
+                draft.componentsFor !== chosenKey && !suggestions.isError
+              }
+              erred={suggestions.isError}
+              reload={() => suggestions.refetch()}
+            />
+          )}
+          {step === 2 && (
+            <TopologyStep
+              draft={draft}
+              onChange={setDraft}
+              loading={draft.connectionsFor !== signature && !detection.isError}
+              erred={detection.isError}
+              reload={() => detection.refetch()}
+            />
+          )}
+          {step === 3 && (
+            <ReviewStep
+              draft={draft}
+              chosenCount={manual.length + auto.length}
+              autoCount={auto.length}
+              results={results}
+              onEdit={setStep}
+            />
+          )}
         </div>
-        <BaseButton
-          variant="tertiary"
-          className="ms-auto"
-          label={translate('Cancel')}
-          onClick={leave}
-        />
-      </header>
-
-      <ProgressSteps
-        className="rounded-lg py-4"
-        activeIndex={step}
-        steps={labels.map((label, index) => ({
-          key: String(index),
-          label,
-          completed: index < step,
-        }))}
-        // Earlier steps can be opened again; later ones are reached in order.
-        onClick={(_, index) => index < step && setStep(index)}
-      />
-
-      <main>
-        {step === 0 && (
-          <ScopeStep
-            draft={draft}
-            onChange={setDraft}
-            projects={
-              infosystem.project
-                ? undefined
-                : (projects.data || []).map(({ uuid, name }) => ({
-                    uuid,
-                    name,
-                  }))
-            }
-            resources={resources.data}
-            resourcesLoading={resources.isLoading || heldQuery.isLoading}
-            resourcesErred={resources.isError || heldQuery.isError}
-            reloadResources={() => {
-              resources.refetch();
-              heldQuery.refetch();
-            }}
-            held={held}
-            containers={heldQuery.data?.containers}
-            manual={manual}
-            auto={auto}
-          />
-        )}
-        {step === 1 && (
-          <ComponentsStep
-            draft={draft}
-            onChange={setDraft}
-            resources={resources.data}
-            containers={heldQuery.data?.containers}
-            loading={draft.componentsFor !== chosenKey && !suggestions.isError}
-            erred={suggestions.isError}
-            reload={() => suggestions.refetch()}
-          />
-        )}
-        {step === 2 && (
-          <TopologyStep
-            draft={draft}
-            onChange={setDraft}
-            loading={draft.connectionsFor !== signature && !detection.isError}
-            erred={detection.isError}
-            reload={() => detection.refetch()}
-          />
-        )}
-        {step === 3 && (
-          <ReviewStep
-            draft={draft}
-            chosenCount={manual.length + auto.length}
-            autoCount={auto.length}
-            results={results}
-            onEdit={setStep}
-          />
-        )}
-      </main>
-
-      <footer className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t border-secondary bg-page py-4">
-        <BaseButton
-          variant="tertiary"
-          iconNode={<ArrowLeftIcon weight="bold" />}
-          label={translate('Back')}
-          disabled={step === 0 || saving}
-          disabledReason={translate('This is the first step.')}
-          onClick={() => setStep(step - 1)}
-        />
-        <span className="text-sm text-tertiary" data-testid="step-indicator">
-          {translate('Step {n} of {m} — {label}', {
-            n: step + 1,
-            m: labels.length,
-            label: labels[step],
-          })}
-        </span>
-        {step < labels.length - 1 ? (
-          <BaseButton
-            variant="primary"
-            className="ms-auto"
-            iconNode={<ArrowRightIcon weight="bold" />}
-            iconRight
-            label={translate('Continue')}
-            disabled={Boolean(blocker)}
-            disabledReason={blocker}
-            onClick={() => setStep(step + 1)}
-          />
-        ) : (
-          <BaseButton
-            variant="primary"
-            className="ms-auto"
-            label={translate('Add components')}
-            pending={saving}
-            disabled={Boolean(addReason)}
-            disabledReason={addReason}
-            onClick={save}
-          />
-        )}
-      </footer>
-    </div>
+      </div>
+    </ModalDialog>
   );
-};
-
-export const InfosystemDiscoverPage: FC = () => {
-  const { data: infosystem } = useCurrentInfosystem();
-  return infosystem ? <DiscoverView infosystem={infosystem} /> : null;
 };

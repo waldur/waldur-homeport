@@ -162,22 +162,18 @@ export const states: StateDeclaration[] = [
     },
   },
   {
-    // A page of its own, not a tab: pick resources, group them into
-    // components and confirm the connections detected between them.
+    // Discovering components is a dialog on the Components tab now; old
+    // links land there.
     name: 'infosystem.discover',
     url: 'discover/',
-    component: lazyComponent(() =>
-      import('./create/InfosystemDiscoverPage').then((module) => ({
-        default: module.InfosystemDiscoverPage,
-      })),
-    ),
+    component: UIView,
+    redirectTo: (transition) => ({
+      state: 'infosystem.components',
+      params: { infosystem_uuid: transition.params().infosystem_uuid },
+    }),
     data: {
-      breadcrumb: () => translate('Discover components'),
+      breadcrumb: () => translate('Components'),
       skipBreadcrumb: true,
-      // A full-page flow: neither the infosystem's header nor its tabs.
-      skipHero: true,
-      hideHeaderMenu: true,
-      permissions: [canUpdateCurrentInfosystems],
     },
   },
   {

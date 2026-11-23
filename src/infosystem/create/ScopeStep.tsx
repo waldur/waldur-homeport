@@ -97,7 +97,7 @@ const ResourceRow: FC<{
             .filter(Boolean)
             .join(' · ')}
           tooltip={
-            held ? translate('Already part of another infosystem.') : undefined
+            held ? translate('Already part of an infosystem.') : undefined
           }
         />
         {held ? (

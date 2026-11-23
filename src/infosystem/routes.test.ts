@@ -80,15 +80,24 @@ describe('infosystem routes', () => {
     expect(state.data.permissions).toHaveLength(1);
   });
 
-  it.each(['infosystem.discover', 'infosystem.plan-new'])(
-    'opens the wizard %s as a full page, not a tab',
-    (name) => {
-      const state = get(name);
-      expect(state.data.hideHeaderMenu).toBe(true);
-      expect(state.data.skipHero).toBe(true);
-      expect(state.data.skipBreadcrumb).toBe(true);
-    },
-  );
+  it('opens the plan wizard as a full page, not a tab', () => {
+    const state = get('infosystem.plan-new');
+    expect(state.data.hideHeaderMenu).toBe(true);
+    expect(state.data.skipHero).toBe(true);
+    expect(state.data.skipBreadcrumb).toBe(true);
+  });
+
+  it('sends the old discover page to the Components tab, where it is a dialog', () => {
+    const redirect = get('infosystem.discover').redirectTo as (
+      transition: unknown,
+    ) => unknown;
+    expect(
+      redirect({ params: () => ({ infosystem_uuid: 'is-1' }) } as unknown),
+    ).toEqual({
+      state: 'infosystem.components',
+      params: { infosystem_uuid: 'is-1' },
+    });
+  });
 
   it('sends the old create pages to the lists, where Add opens a dialog', () => {
     expect(get('infosystems-create').redirectTo).toBe('infosystems');
