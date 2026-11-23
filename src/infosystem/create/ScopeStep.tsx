@@ -1,5 +1,5 @@
 import { XIcon } from '@phosphor-icons/react';
-import { FC, useMemo } from 'react';
+import { FC } from 'react';
 import type {
   ContainerResource,
   HeldResource,
@@ -14,7 +14,6 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  Checkbox,
   FormField,
   FormLabel,
   FormText,
@@ -29,17 +28,13 @@ import { translate } from '@/i18n';
 import { formatResourceCount } from '../plural';
 
 import {
-  describeContainer,
-  getContainerKind,
   getKindTitle,
-  getResourceContext,
-  getResourceFacts,
   getResourceKind,
   normalizeUuid,
   RESOURCE_KINDS,
-  ResourceKind,
   WizardDraft,
 } from './model';
+import { ResourcePicker } from './ResourcePicker';
 
 interface NamedRef {
   uuid: string;
@@ -71,53 +66,6 @@ const toggle = (list: string[], uuid: string, on: boolean) =>
     ? [...list.filter((item) => item !== uuid), uuid]
     : list.filter((item) => item !== uuid);
 
-const heldLabel = (row: HeldResource) =>
-  row.infosystem_name
-    ? translate('In {name}', { name: row.infosystem_name })
-    : translate('In another infosystem');
-
-const ResourceRow: FC<{
-  resource: Resource;
-  context?: string;
-  held?: HeldResource;
-  checked: boolean;
-  auto: boolean;
-  onToggle(checked: boolean): void;
-}> = ({ resource, context, held, checked, auto, onToggle }) => {
-  const containerKind = getContainerKind(resource.offering_type);
-  return (
-    <li className="flex flex-col gap-1 py-2" data-testid="scope-resource">
-      <div className="flex items-start justify-between gap-3">
-        <Checkbox
-          checked={checked}
-          disabled={Boolean(held)}
-          onCheckedChange={onToggle}
-          label={resource.name}
-          description={[resource.state, context, ...getResourceFacts(resource)]
-            .filter(Boolean)
-            .join(' · ')}
-          tooltip={
-            held ? translate('Already part of an infosystem.') : undefined
-          }
-        />
-        {held ? (
-          <Badge variant="neutral">{heldLabel(held)}</Badge>
-        ) : auto ? (
-          <Badge variant="info">{translate('Auto')}</Badge>
-        ) : null}
-      </div>
-      {checked && containerKind && (
-        <FormText className="ms-7" data-testid="container-note">
-          {describeContainer(resource.name, containerKind)}{' '}
-          {translate(
-            'It is not suggested as a component; the next step offers to keep it as one.',
-          )}
-        </FormText>
-      )}
-    </li>
-  );
-};
-
 export const ScopeStep: FC<ScopeStepProps> = ({
   draft,
   onChange,
@@ -131,18 +79,6 @@ export const ScopeStep: FC<ScopeStepProps> = ({
   manual,
   auto,
 }) => {
-  const groups = useMemo(() => {
-    const byKind = new Map<ResourceKind, Resource[]>();
-    for (const resource of resources || []) {
-      const kind = getResourceKind(resource);
-      byKind.set(kind, [...(byKind.get(kind) || []), resource]);
-    }
-    return RESOURCE_KINDS.filter((kind) => byKind.has(kind)).map((kind) => ({
-      kind,
-      resources: byKind.get(kind),
-    }));
-  }, [resources]);
-
   const selected = new Set(draft.selected.map(normalizeUuid));
   const autoUuids = new Set(
     auto.map((resource) => normalizeUuid(resource.uuid)),
@@ -251,7 +187,7 @@ export const ScopeStep: FC<ScopeStepProps> = ({
                 loadData={reloadResources}
                 message={translate('Unable to load the resources.')}
               />
-            ) : !groups.length ? (
+            ) : !resources?.length ? (
               <NoResult
                 title={translate('No resources')}
                 message={translate('The project has no resources yet.')}
@@ -275,60 +211,15 @@ export const ScopeStep: FC<ScopeStepProps> = ({
                     }
                   />
                 )}
-                {groups.map(({ kind, resources: members }) => {
-                  const free = members.filter(
-                    (resource) => !held.has(normalizeUuid(resource.uuid)),
-                  );
-                  const all =
-                    free.length > 0 &&
-                    free.every((resource) => isChecked(resource.uuid));
-                  const some = free.some((resource) =>
-                    isChecked(resource.uuid),
-                  );
-                  return (
-                    <section key={kind} data-testid={`scope-group-${kind}`}>
-                      <Checkbox
-                        checked={all}
-                        indeterminate={!all && some}
-                        disabled={!free.length}
-                        onCheckedChange={(checked) =>
-                          setGroup(members, checked)
-                        }
-                        label={
-                          <span className="font-semibold">
-                            {getKindTitle(kind)} ({members.length})
-                          </span>
-                        }
-                      />
-                      {kind === 'kubernetes' && (
-                        <FormText>
-                          {translate(
-                            'Clusters as a whole: their namespaces and workloads are not listed here.',
-                          )}
-                        </FormText>
-                      )}
-                      <ul className="ms-7 mb-0 divide-y divide-[var(--border-secondary)]">
-                        {members.map((resource) => (
-                          <ResourceRow
-                            key={resource.uuid}
-                            resource={resource}
-                            context={getResourceContext(
-                              resource,
-                              resources || [],
-                              containers,
-                            )}
-                            held={held.get(normalizeUuid(resource.uuid))}
-                            checked={isChecked(resource.uuid)}
-                            auto={autoUuids.has(normalizeUuid(resource.uuid))}
-                            onToggle={(checked) =>
-                              setChecked(resource, checked)
-                            }
-                          />
-                        ))}
-                      </ul>
-                    </section>
-                  );
-                })}
+                <ResourcePicker
+                  resources={resources}
+                  held={held}
+                  containers={containers}
+                  isChecked={isChecked}
+                  isAuto={(uuid) => autoUuids.has(normalizeUuid(uuid))}
+                  onToggle={setChecked}
+                  onToggleMany={setGroup}
+                />
               </div>
             )}
           </CardContent>

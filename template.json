@@ -12282,6 +12282,11 @@
       "feature_area": "cost-policies"
     }
   },
+  "Change the search or the type.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Change the settings and preview what they do before applying them. Nothing is saved until you apply.": {
     "context": {
       "feature_area": "accounts"
@@ -12869,6 +12874,16 @@
     }
   },
   "Choose all users, organizations or offerings.": {},
+  "Choose all {count} shown": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "create"
+    }
+  },
   "Choose an organization from the dropdown above to view its projects.": {
     "context": {
       "feature_area": "project-detail"
@@ -13491,11 +13506,6 @@
   "Cluster topology": {
     "context": {
       "feature_area": "common"
-    }
-  },
-  "Clusters as a whole: their namespaces and workloads are not listed here.": {
-    "context": {
-      "feature_area": "create"
     }
   },
   "Co-authorship (Old)": {
@@ -25230,6 +25240,11 @@
   "Every remaining resource is terminated. A project left with no active resources is deleted.": {
     "context": {
       "feature_area": "policy-watch"
+    }
+  },
+  "Every resource of the project is already in an infosystem.": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Every resource of {offering}": {
@@ -41964,6 +41979,11 @@
       "feature_area": "form"
     }
   },
+  "No matching resources": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "No matching settings found": {
     "context": {
       "feature_area": "settings"
@@ -44190,6 +44210,11 @@
   "Nothing is waiting on your team in this call.": {
     "context": {
       "feature_area": "provider-calls"
+    }
+  },
+  "Nothing left to add": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Nothing matches these filters": {
@@ -63082,6 +63107,11 @@
       "feature_area": "openportal"
     }
   },
+  "Search by name or address": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Search by name, email or username...": {
     "context": {
       "feature_area": "auto-provisioning-rules"
@@ -63137,6 +63167,11 @@
   "Search presets": {
     "context": {
       "feature_area": "call-templates"
+    }
+  },
+  "Search resources": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Search results": {
@@ -66314,6 +66349,16 @@
   "Show resource impact": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "Show resources already in an infosystem ({count})": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "create"
     }
   },
   "Show results of last run": {
@@ -101176,6 +101221,19 @@
         }
       },
       "feature_area": "workflow-description"
+    }
+  },
+  "{type} ({count})": {
+    "context": {
+      "variables": {
+        "type": {
+          "type": "unknown"
+        },
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "create"
     }
   },
   "{type} script got an error": {

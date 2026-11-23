@@ -129,10 +129,22 @@ const renderPage = () =>
     />,
   );
 
-/** The whole Virtual machines group of the infosystem's project. */
+/**
+ * Every virtual machine of the infosystem's project no infosystem holds:
+ * narrowed to the type, all shown chosen, then every type shown again.
+ */
 const fillScope = async () => {
+  const type = await screen.findByRole('combobox', { name: 'Type' });
+  await userEvent.selectOptions(
+    type,
+    screen.getByRole('option', { name: 'Virtual machines (2)' }),
+  );
   await userEvent.click(
-    await screen.findByRole('checkbox', { name: /Virtual machines \(3\)/ }),
+    screen.getByRole('checkbox', { name: 'Choose all 2 shown' }),
+  );
+  await userEvent.selectOptions(
+    type,
+    screen.getByRole('option', { name: 'All types' }),
   );
 };
 
@@ -189,7 +201,7 @@ describe('InfosystemDiscoverDialog', () => {
     } as any);
   });
 
-  it('adds volumes of chosen machines and keeps held resources out', async () => {
+  it('adds volumes of chosen machines and keeps held resources out of the way', async () => {
     renderPage();
     await fillScope();
 
@@ -204,6 +216,14 @@ describe('InfosystemDiscoverDialog', () => {
     expect(within(volumeRow).getByText('Auto')).toBeInTheDocument();
     expect(within(volumeRow).getByRole('checkbox')).toBeChecked();
 
+    // Held by another infosystem: hidden until asked for, and then not
+    // to be chosen.
+    expect(screen.queryByText('legacy-1')).not.toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole('checkbox', {
+        name: 'Show resources already in an infosystem (1)',
+      }),
+    );
     const heldRow = screen
       .getAllByTestId('scope-resource')
       .find((row) => row.textContent.includes('legacy-1'));
