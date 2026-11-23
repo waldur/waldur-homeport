@@ -144,6 +144,38 @@ const resolve = (tokens: DiagramPalette) =>
 export const diagramPalette = (theme: ThemeName | undefined): DiagramPalette =>
   resolve(theme === 'dark' ? DARK : LIGHT);
 
+/** The token each role reads in a theme, unresolved: for a drawing that
+ * colours itself with var() on screen and resolves only when exported. */
+const diagramTokens = (theme: ThemeName | undefined): DiagramPalette =>
+  theme === 'dark' ? DARK : LIGHT;
+
+/** The tokens of the theme on screen. */
+export const useDiagramTokens = (): DiagramPalette => {
+  const { theme } = useTheme();
+  return diagramTokens(theme);
+};
+
+/**
+ * The light palette, resolved, whatever theme is on screen: for a file
+ * that should print and paste the same for everyone. The page surfaces
+ * follow the theme applied to <html>, so the light theme's surfaces are
+ * read from the ramp steps they are made of.
+ */
+export const lightDiagramPalette = (): DiagramPalette =>
+  resolve({
+    ...LIGHT,
+    background: '--color-white',
+    backgroundAlt: '--color-gray-50',
+    boxFill: '--color-white',
+    progress: ['--color-white', ...LIGHT.progress.slice(1)] as [
+      string,
+      string,
+      string,
+      string,
+      string,
+    ],
+  });
+
 /** The palette of the theme on screen. */
 export const useDiagramPalette = (): DiagramPalette => {
   const { theme } = useTheme();

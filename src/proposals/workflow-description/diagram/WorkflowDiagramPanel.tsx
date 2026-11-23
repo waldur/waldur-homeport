@@ -4,6 +4,9 @@ import { WorkflowDescription } from 'waldur-js-client';
 
 import { BaseButton, Select, Switch } from 'waldur-ui';
 
+import { downloadPng, downloadSvg } from '@/core/diagram/exportSvg';
+import { paletteVars, useDiagramPalette } from '@/core/diagram/palette';
+import { ScrollRegion } from '@/core/diagram/ScrollRegion';
 import { translate } from '@/i18n';
 import { useNotify } from '@/store/notify';
 
@@ -12,10 +15,7 @@ import { useCallWorkflowProgress } from '../queries';
 import { OpenStep } from '../RoleMatrix';
 
 import { describeDiagram, DiagramTextList } from './diagramText';
-import { downloadPng, downloadSvg } from './exportSvg';
 import { progressByStep, progressLegend } from './overlay';
-import { paletteVars, useDiagramPalette } from './palette';
-import { ScrollRegion } from './ScrollRegion';
 import { SwimlaneDiagram, useDiagramLayout } from './SwimlaneDiagram';
 
 import './WorkflowDiagram.scss';
