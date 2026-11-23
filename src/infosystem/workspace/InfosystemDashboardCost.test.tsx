@@ -107,7 +107,14 @@ describe('InfosystemDashboard cost card', () => {
     } as any);
     renderWithProviders(<InfosystemDashboard />);
     expect(await screen.findByText(/^Live bindings: 2 /)).toBeInTheDocument();
-    expect(screen.getByText(/^Sites spanned: 1 — EE02$/)).toBeInTheDocument();
+    // The site is a chip now, an element inside the card's footer.
+    expect(
+      screen.getByText(
+        (_, element) =>
+          element?.tagName === 'LI' &&
+          element.textContent === 'Sites spanned: 1 — EE02',
+      ),
+    ).toBeInTheDocument();
     expect(
       screen.getByText(
         /^Components: 2 — 2 bound Components connected to resources outside your projects are not counted\.$/,

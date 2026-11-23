@@ -1,6 +1,10 @@
-import { ArrowsClockwiseIcon } from '@phosphor-icons/react';
+import {
+  ArrowsClockwiseIcon,
+  CaretDownIcon,
+  CaretUpIcon,
+} from '@phosphor-icons/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { FC, useMemo } from 'react';
+import { FC, useId, useMemo, useState } from 'react';
 import {
   AnalysisComponent,
   Infosystem,
@@ -36,6 +40,7 @@ import {
   BOUND_RESOURCES_QUERY_KEY,
   INFOSYSTEM_QUERY_KEY,
 } from '../hooks';
+import { formatVolumeChip } from '../topology/graph';
 import {
   formatExpectedRange,
   getDriftDescription,
@@ -45,8 +50,8 @@ import {
   getRoleLabel,
 } from '../utils';
 
-const listOrDash = (items: string[]) =>
-  items.length ? items.join(', ') : translate('None');
+import { getResilienceStats } from './ResilienceStats';
+import { FoldedAnalysisComponent, foldAnalysisRows } from './summary';
 
 const DriftBadges: FC<{ drift: string[] }> = ({ drift }) =>
   drift.length ? (
@@ -62,6 +67,110 @@ const DriftBadges: FC<{ drift: string[] }> = ({ drift }) =>
   ) : (
     <Badge variant="success">{translate('As expected')}</Badge>
   );
+
+const formatBound = (component: AnalysisComponent) => {
+  const count = String(component.count);
+  const range = formatExpectedRange(
+    component.expected_min,
+    component.expected_max,
+  );
+  return range
+    ? translate('{count} (expected {range})', { count, range })
+    : count;
+};
+
+const formatBindings = (component: AnalysisComponent) =>
+  (component.live_bindings ?? [])
+    .map((binding) =>
+      binding.scope_kind || binding.scope_name
+        ? `${binding.resource_name} (${getScopeLabel(binding)})`
+        : binding.resource_name,
+    )
+    .join(', ');
+
+/** The volume components whose details the user sees. */
+const shownVolumes = (row: FoldedAnalysisComponent) =>
+  row.volumes.filter((volume) => !volume.details_hidden);
+
+/** A machine's drift with its volumes': each finding once. */
+const getFoldedDrift = (row: FoldedAnalysisComponent) => [
+  ...new Set(
+    [row, ...shownVolumes(row)].flatMap((component) => component.drift ?? []),
+  ),
+];
+
+/** A machine is a single point of failure when it or its volumes are. */
+const isFoldedSinglePoint = (row: FoldedAnalysisComponent) =>
+  [row, ...shownVolumes(row)].some(
+    (component) => component.single_point_of_failure,
+  );
+
+/**
+ * "+ 4 volumes" under a machine's resources, opening the bindings of the
+ * components holding its volumes: they are counted with the machine, not
+ * listed as rows of their own.
+ */
+const VolumeDetails: FC<{ volumes: AnalysisComponent[] }> = ({ volumes }) => {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  if (!volumes.length) return null;
+  const count = volumes.some((volume) => volume.count === null)
+    ? null
+    : volumes.reduce((sum, volume) => sum + volume.count, 0);
+  return (
+    <div className="mt-1">
+      <BaseButton
+        variant="text-primary"
+        size="sm"
+        className="px-0"
+        label={formatVolumeChip(count)}
+        iconNode={
+          open ? <CaretUpIcon weight="bold" /> : <CaretDownIcon weight="bold" />
+        }
+        iconRight
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen(!open)}
+      />
+      {open && (
+        <ul
+          id={panelId}
+          className="mb-0 mt-1 ps-0 list-none flex flex-col gap-2"
+        >
+          {volumes.map((volume) => (
+            <li key={volume.uuid} className="text-sm">
+              <div className="font-medium text-secondary">{volume.name}</div>
+              {volume.details_hidden ? (
+                <DetailsHiddenNote />
+              ) : (
+                <>
+                  <div>
+                    {formatBound(volume)}
+                    {': '}
+                    {renderFieldOrDash(formatBindings(volume))}
+                  </div>
+                  {(volume.drift?.length > 0 ||
+                    volume.single_point_of_failure) && (
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      {volume.drift?.length > 0 && (
+                        <DriftBadges drift={volume.drift} />
+                      )}
+                      {volume.single_point_of_failure && (
+                        <Badge variant="danger">
+                          {translate('Single point of failure')}
+                        </Badge>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+};
 
 export const AnalysisTab: FC<{
   infosystem: Infosystem;
@@ -99,7 +208,7 @@ export const AnalysisTab: FC<{
     },
   });
 
-  const columns = useMemo<Column<AnalysisComponent>[]>(
+  const columns = useMemo<Column<FoldedAnalysisComponent>[]>(
     () => [
       {
         title: translate('Component'),
@@ -115,27 +224,17 @@ export const AnalysisTab: FC<{
       },
       {
         title: translate('Bound'),
-        render: ({ row }) => {
-          if (row.details_hidden) return renderFieldOrDash(null);
-          const count = String(row.count);
-          const range = formatExpectedRange(row.expected_min, row.expected_max);
-          return range
-            ? translate('{count} (expected {range})', { count, range })
-            : count;
-        },
+        render: ({ row }) =>
+          row.details_hidden ? renderFieldOrDash(null) : formatBound(row),
       },
       {
         title: translate('Resources'),
-        render: ({ row }) =>
-          renderFieldOrDash(
-            (row.live_bindings ?? [])
-              .map((binding) =>
-                binding.scope_kind || binding.scope_name
-                  ? `${binding.resource_name} (${getScopeLabel(binding)})`
-                  : binding.resource_name,
-              )
-              .join(', '),
-          ),
+        render: ({ row }) => (
+          <div>
+            {renderFieldOrDash(formatBindings(row))}
+            <VolumeDetails volumes={row.volumes} />
+          </div>
+        ),
       },
       {
         title: translate('Drift'),
@@ -143,7 +242,7 @@ export const AnalysisTab: FC<{
           row.details_hidden ? (
             renderFieldOrDash(null)
           ) : (
-            <DriftBadges drift={row.drift ?? []} />
+            <DriftBadges drift={getFoldedDrift(row)} />
           ),
       },
       {
@@ -151,7 +250,7 @@ export const AnalysisTab: FC<{
         render: ({ row }) =>
           row.details_hidden ? (
             renderFieldOrDash(null)
-          ) : row.single_point_of_failure ? (
+          ) : isFoldedSinglePoint(row) ? (
             <Badge variant="danger">{translate('Yes')}</Badge>
           ) : (
             translate('No')
@@ -159,10 +258,13 @@ export const AnalysisTab: FC<{
       },
       {
         title: translate('Held elsewhere'),
-        render: ({ row }) =>
-          row.held_elsewhere?.length ? (
+        render: ({ row }) => {
+          const held = [row, ...row.volumes].flatMap(
+            (component) => component.held_elsewhere ?? [],
+          );
+          return held.length ? (
             <ul className="mb-0 ps-4 list-disc">
-              {row.held_elsewhere.map((item) => (
+              {held.map((item) => (
                 <li key={item.resource_uuid}>
                   {/* Null for an infosystem the user may not see. */}
                   {item.component_name && item.infosystem_name
@@ -182,11 +284,14 @@ export const AnalysisTab: FC<{
             </ul>
           ) : (
             renderFieldOrDash(null)
-          ),
+          );
+        },
       },
     ],
     [],
   );
+
+  const rows = useMemo(() => foldAnalysisRows(data?.components || []), [data]);
 
   if (isLoading) return <LoadingSpinner />;
   if (isError || !data) return <LoadingErred loadData={refetch} />;
@@ -198,38 +303,7 @@ export const AnalysisTab: FC<{
 
   return (
     <>
-      <StatCardGrid
-        stats={[
-          {
-            label: translate('Sites spanned'),
-            value: data.sites.length,
-            footer: data.components_without_site.length
-              ? translate('{sites}. Without a known site: {components}', {
-                  sites: listOrDash(data.sites),
-                  components: data.components_without_site.join(', '),
-                })
-              : listOrDash(data.sites),
-          },
-          {
-            label: translate('Single points of failure'),
-            value: data.single_points_of_failure.length,
-            tone: data.single_points_of_failure.length ? 'danger' : 'success',
-            footer: listOrDash(data.single_points_of_failure),
-          },
-          {
-            label: translate('Availability'),
-            value:
-              data.availability.status === 'unknown'
-                ? translate('Unknown')
-                : data.availability.status,
-            footer: data.availability.missing_promises.length
-              ? translate('No promise from: {offerings}', {
-                  offerings: data.availability.missing_promises.join(', '),
-                })
-              : data.availability.reason,
-          },
-        ]}
-      />
+      <StatCardGrid stats={getResilienceStats(data)} />
       <Card>
         <CardHeader>
           <CardTitle as="div" className="mb-0">
@@ -253,9 +327,9 @@ export const AnalysisTab: FC<{
           )}
         </CardHeader>
         <CardContent>
-          <SimpleTable<AnalysisComponent>
+          <SimpleTable<FoldedAnalysisComponent>
             columns={columns}
-            rows={data.components}
+            rows={rows}
             rowKey="uuid"
           />
           {hiddenNote && (

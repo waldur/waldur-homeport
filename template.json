@@ -455,7 +455,7 @@
           "type": "number"
         }
       },
-      "feature_area": "create"
+      "feature_area": "analysis"
     }
   },
   "+{count} more schedules": {
@@ -601,6 +601,7 @@
   },
   "1 change": {},
   "1 component": {},
+  "1 component has no site mapping": {},
   "1 confirmed connection": {
     "context": {
       "feature_area": "topology"
@@ -669,6 +670,7 @@
       "feature_area": "create"
     }
   },
+  "1 offering promises no availability": {},
   "1 open task across calls": {
     "context": {
       "feature_area": "review"
@@ -32105,6 +32107,11 @@
       "feature_area": "create"
     }
   },
+  "Infosystem views": {
+    "context": {
+      "feature_area": "workspace"
+    }
+  },
   "Infosystems": {
     "context": {
       "primary_ui_type": "text_content",
@@ -36587,7 +36594,7 @@
   "Manage": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "infosystem"
+      "feature_area": "offerings"
     }
   },
   "Manage API keys of resources used by the project or organization": {
@@ -41716,6 +41723,11 @@
       "feature_area": "billing"
     }
   },
+  "No known site": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "No lag": {
     "context": {
       "feature_area": "database-stats"
@@ -42351,16 +42363,6 @@
   "No projects.": {
     "context": {
       "feature_area": "demo-presets"
-    }
-  },
-  "No promise from: {offerings}": {
-    "context": {
-      "variables": {
-        "offerings": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "analysis"
     }
   },
   "No proposal has been made to these calls yet.": {},
@@ -43285,6 +43287,11 @@
   "None exposed to this provider": {
     "context": {
       "feature_area": "accounts"
+    }
+  },
+  "None found": {
+    "context": {
+      "feature_area": "analysis"
     }
   },
   "None known": {
@@ -53230,6 +53237,11 @@
       },
       "feature_area": "reports",
       "action_type": "read"
+    }
+  },
+  "Project:": {
+    "context": {
+      "feature_area": "workspace"
     }
   },
   "Project: {name}": {
@@ -94690,8 +94702,7 @@
         "range": {
           "type": "unknown"
         }
-      },
-      "feature_area": "analysis"
+      }
     }
   },
   "{count} More resources": {
@@ -94894,6 +94905,15 @@
     }
   },
   "{count} components": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
+    }
+  },
+  "{count} components have no site mapping": {
     "context": {
       "variables": {
         "count": {
@@ -95774,6 +95794,15 @@
         }
       },
       "feature_area": "landing"
+    }
+  },
+  "{count} offerings promise no availability": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
     }
   },
   "{count} open": {
@@ -100197,19 +100226,6 @@
         }
       },
       "feature_area": "reports"
-    }
-  },
-  "{sites}. Without a known site: {components}": {
-    "context": {
-      "variables": {
-        "sites": {
-          "type": "unknown"
-        },
-        "components": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "analysis"
     }
   },
   "{site}, service desk {project}": {

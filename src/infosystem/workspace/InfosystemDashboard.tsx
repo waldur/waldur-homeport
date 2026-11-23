@@ -6,13 +6,14 @@ import {
   infosystemsAnalysisRetrieve,
 } from 'waldur-js-client';
 
-import { StatCardGrid } from 'waldur-ui';
+import { StatCardGrid, StatCardGridItem } from 'waldur-ui';
 
 import { defaultCurrency } from '@/core/formatCurrency';
 import { isFeatureVisible } from '@/features/connect';
 import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 
+import { getResilienceStats } from '../analysis/ResilienceStats';
 import { ANALYSIS_QUERY_KEY, useCurrentCost } from '../hooks';
 import {
   countVisibleBindings,
@@ -108,57 +109,46 @@ const DashboardCards: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
         },
       };
 
+  // The same figures as the Resilience tab, which each of them opens.
+  const resilienceLink = { to: 'infosystem.resilience', params };
+  const resilience: StatCardGridItem[] = data
+    ? getResilienceStats(data, resilienceLink)
+    : [
+        translate('Sites spanned'),
+        translate('Single points of failure'),
+        translate('Availability'),
+      ].map((label) => ({
+        label,
+        value: analysis.isLoading ? loading : unknown,
+        link: resilienceLink,
+      }));
+
+  // Two rows of up to three: what the infosystem holds and costs, then how
+  // resilient it is, as the Resilience tab shows it. Six to one row left
+  // each tile too narrow for its names.
   return (
-    <StatCardGrid
-      stats={[
-        ...(costCard ? [costCard] : []),
-        {
-          label: translate('Components'),
-          value: fromAnalysis(() => data.components.length),
-          footer: data
-            ? withNote(formatKindCounts(data.components.map((c) => c.kind)))
-            : '',
-          link: { to: 'infosystem.components', params },
-        },
-        {
-          label: translate('Live bindings'),
-          value: fromAnalysis(() => countVisibleBindings(data.components)),
-          footer: translate('Resources and objects bound now.'),
-          link: { to: 'infosystem.components', params },
-        },
-        {
-          label: translate('Sites spanned'),
-          value: fromAnalysis(() => data.sites.length),
-          footer: data?.sites.join(', '),
-          link: { to: 'infosystem.resilience', params },
-        },
-        {
-          label: translate('Single points of failure'),
-          value: fromAnalysis(() => data.single_points_of_failure.length),
-          tone: data
-            ? data.single_points_of_failure.length
-              ? 'danger'
-              : 'success'
-            : undefined,
-          footer: data?.single_points_of_failure.join(', '),
-          link: { to: 'infosystem.resilience', params },
-        },
-        {
-          label: translate('Availability'),
-          value: fromAnalysis(() =>
-            data.availability.status === 'unknown'
-              ? translate('Unknown')
-              : data.availability.status,
-          ),
-          footer: data?.availability.missing_promises.length
-            ? translate('No promise from: {offerings}', {
-                offerings: data.availability.missing_promises.join(', '),
-              })
-            : undefined,
-          link: { to: 'infosystem.resilience', params },
-        },
-      ]}
-    />
+    <>
+      <StatCardGrid
+        stats={[
+          ...(costCard ? [costCard] : []),
+          {
+            label: translate('Components'),
+            value: fromAnalysis(() => data.components.length),
+            footer: data
+              ? withNote(formatKindCounts(data.components.map((c) => c.kind)))
+              : '',
+            link: { to: 'infosystem.components', params },
+          },
+          {
+            label: translate('Live bindings'),
+            value: fromAnalysis(() => countVisibleBindings(data.components)),
+            footer: translate('Resources and objects bound now.'),
+            link: { to: 'infosystem.components', params },
+          },
+        ]}
+      />
+      <StatCardGrid stats={resilience} />
+    </>
   );
 };
 

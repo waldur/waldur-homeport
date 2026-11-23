@@ -21,19 +21,51 @@ export interface TopologyEdge {
   type?: string;
 }
 
-/** A component before folding: what tells a volume group apart. */
-export interface FoldableComponent {
+/** What tells a component holding a machine's volumes apart. */
+export interface VolumeCandidate {
   key: string;
   name: string;
   role?: string;
-  /** How many resources it holds; null when the user may not know. */
-  count: number | null;
   /** The component whose machines' volumes it holds, when known. */
   volumesOf?: string;
 }
 
+/** A component before folding. */
+export interface FoldableComponent extends VolumeCandidate {
+  /** How many resources it holds; null when the user may not know. */
+  count: number | null;
+}
+
 /** The name the import wizard gives the volumes of a machine component. */
 const getVolumesName = (name: string) => translate('{name} volumes', { name });
+
+/**
+ * The components that only hold the volumes of one machine component, each
+ * with the key of that machine: marked so by `volumesOf`, or, from the
+ * import wizard, a component of role "other" named "<machine> volumes".
+ * Those in `keep` (a component with a connection of its own, say) are left
+ * as they are.
+ */
+export const findVolumeOwners = (
+  components: VolumeCandidate[],
+  keep: Set<string> = new Set(),
+): Map<string, string> => {
+  const byKey = new Map(components.map((c) => [c.key, c]));
+  const byName = new Map(components.map((c) => [getVolumesName(c.name), c]));
+  const owners = new Map<string, string>();
+  for (const component of components) {
+    if (keep.has(component.key)) continue;
+    const owner = component.volumesOf
+      ? byKey.get(component.volumesOf)
+      : component.role === 'other'
+        ? byName.get(component.name)
+        : undefined;
+    if (owner && owner.key !== component.key && !owner.volumesOf) {
+      owners.set(component.key, owner.key);
+    }
+  }
+  return owners;
+};
 
 /**
  * Leaves out of the graph the components that only hold the volumes of one
@@ -45,24 +77,12 @@ export const foldVolumes = (
   edges: TopologyEdge[],
 ): { nodes: TopologyNode[]; folded: Map<string, string> } => {
   const byKey = new Map(components.map((c) => [c.key, c]));
-  const byName = new Map(components.map((c) => [getVolumesName(c.name), c]));
   const connected = new Set(
     edges
       .filter((edge) => edge.status !== 'dismissed')
       .flatMap((edge) => [edge.from, edge.to]),
   );
-  const folded = new Map<string, string>();
-  for (const component of components) {
-    if (connected.has(component.key)) continue;
-    const owner = component.volumesOf
-      ? byKey.get(component.volumesOf)
-      : component.role === 'other'
-        ? byName.get(component.name)
-        : undefined;
-    if (owner && owner.key !== component.key && !owner.volumesOf) {
-      folded.set(component.key, owner.key);
-    }
-  }
+  const folded = findVolumeOwners(components, connected);
   const volumes = new Map<string, number | null>();
   for (const [key, owner] of folded) {
     const count = byKey.get(key).count;
