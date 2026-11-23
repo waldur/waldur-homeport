@@ -2,9 +2,16 @@ import { ArrowLeftIcon, ArrowRightIcon } from '@phosphor-icons/react';
 import { useCurrentStateAndParams, useRouter } from '@uirouter/react';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 
-import { Badge, BaseButton, ProgressSteps } from 'waldur-ui';
+import {
+  Badge,
+  BaseButton,
+  IBreadcrumbItem,
+  ProgressSteps,
+  useBreadcrumbs,
+} from 'waldur-ui';
 
 import { translate } from '@/i18n';
+import { usePresetBreadcrumbItems } from '@/navigation/header/breadcrumb/utils';
 import { useTitle } from '@/navigation/title';
 import { useNotify } from '@/store/notify';
 import { useCustomer } from '@/workspace/hooks';
@@ -67,6 +74,39 @@ export const InfosystemCreatePage: FC = () => {
       : undefined;
   useTitle(translate('Create infosystem'));
   const { showSuccess } = useNotify();
+
+  // A full page of its own: the trail is the way back.
+  const { getOrganizationsBreadcrumbItem, getOrganizationBreadcrumbItem } =
+    usePresetBreadcrumbItems();
+  const breadcrumbItems = useMemo<IBreadcrumbItem[]>(
+    () => [
+      ...(fixedCustomer
+        ? [
+            getOrganizationsBreadcrumbItem(),
+            getOrganizationBreadcrumbItem(fixedCustomer),
+            {
+              key: 'organization-infosystems',
+              text: translate('Infosystems'),
+              to: 'organization-infosystems',
+              params: { uuid: fixedCustomer.uuid },
+            },
+          ]
+        : [
+            {
+              key: 'infosystems',
+              text: translate('Infosystems'),
+              to: 'infosystems',
+            },
+          ]),
+      {
+        key: 'infosystem-create',
+        text: translate('Create infosystem'),
+        active: true,
+      },
+    ],
+    [fixedCustomer],
+  );
+  useBreadcrumbs(breadcrumbItems);
 
   const [draft, setDraftState] = useState<WizardDraft>(() =>
     emptyDraft(

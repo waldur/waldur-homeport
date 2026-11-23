@@ -22,6 +22,14 @@ import { InfosystemCreatePage } from './InfosystemCreatePage';
 
 vi.mock('@/navigation/title', () => ({ useTitle: vi.fn() }));
 
+// The trail reads the organization list permission from the store.
+vi.mock('@/navigation/header/breadcrumb/utils', () => ({
+  usePresetBreadcrumbItems: () => ({
+    getOrganizationsBreadcrumbItem: () => ({ key: 'organizations' }),
+    getOrganizationBreadcrumbItem: () => ({ key: 'organization' }),
+  }),
+}));
+
 const vm = (uuid: string, name: string, scope: string, ip: string) => ({
   uuid,
   name,
@@ -191,7 +199,7 @@ describe('InfosystemCreatePage', () => {
 
     expect(
       screen.getByText(
-        '1 volumes attached to selected VMs were added automatically.',
+        '1 volume attached to selected VMs was added automatically.',
       ),
     ).toBeInTheDocument();
     const volumeRow = screen
@@ -244,13 +252,30 @@ describe('InfosystemCreatePage', () => {
     // Topology: confirm the detected connection.
     const summary = await screen.findByTestId('topology-summary');
     expect(summary).toHaveTextContent(
-      'We detected 1 possible connections from security group rules. Confirm which are real dependencies — 0 of 1 confirmed.',
+      'We detected 1 possible connection from security group rules. Confirm whether it is a real dependency — 0 of 1 confirmed.',
+    );
+    // The graph: the volumes of db are a chip on its card, not a card, and
+    // the suggested connection is a dashed edge with its port.
+    const graph = screen.getByTestId('topology-graph');
+    expect(
+      within(graph)
+        .getAllByTestId('topology-node')
+        .map((node) => node.textContent),
+    ).toEqual(['apiApplication', 'dbDatabase+ 1 volume']);
+    const [edge] = within(graph).getAllByTestId('topology-edge');
+    expect(edge).toHaveAttribute('data-state', 'pending');
+    expect(within(graph).getByTestId('topology-edge-label')).toHaveTextContent(
+      ':5432',
     );
     expect(
       screen.getByText('Detected from security groups'),
     ).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     expect(summary).toHaveTextContent('1 of 1 confirmed');
+    expect(within(graph).getByTestId('topology-edge')).toHaveAttribute(
+      'data-state',
+      'confirmed',
+    );
     expect(screen.getByText('Confirmed dependency')).toBeInTheDocument();
     await userEvent.click(continueButton());
 
@@ -327,6 +352,9 @@ describe('InfosystemCreatePage', () => {
     await userEvent.click(continueButton());
     expect(screen.getByTestId('review-summary')).toHaveTextContent(
       '0 confirmed dependencies, 1 dismissed, 0 not reviewed',
+    );
+    expect(screen.getByTestId('review-summary')).toHaveTextContent(
+      'E-services in e-services: 3 resources, 1 of them added automatically',
     );
     expect(screen.getByTestId('manifest')).toHaveTextContent(
       'dependencies: []',

@@ -1,4 +1,4 @@
-import { UIView, useRouter } from '@uirouter/react';
+import { UIView, useCurrentStateAndParams, useRouter } from '@uirouter/react';
 import classNames from 'classnames';
 import { FC, useCallback, useEffect, useMemo } from 'react';
 import { Infosystem } from 'waldur-js-client';
@@ -87,6 +87,11 @@ const InfosystemHero: FC<{ infosystem: Infosystem; refetch(): void }> = ({
 
 const InfosystemWorkspace = ({ infosystem, refetch, ...props }) => {
   const customer = useCustomer();
+  const { state } = useCurrentStateAndParams();
+  // A full-page flow under the workspace (the plan wizard) has neither the
+  // header nor the tabs, and names itself in the trail instead.
+  const fullPage = Boolean(state.data?.skipHero);
+  const pageCrumb = fullPage ? state.data?.breadcrumb?.() : undefined;
   const { getOrganizationsBreadcrumbItem, getOrganizationBreadcrumbItem } =
     usePresetBreadcrumbItems();
 
@@ -117,17 +122,27 @@ const InfosystemWorkspace = ({ infosystem, refetch, ...props }) => {
         key: 'infosystem',
         text: infosystem.name,
         truncate: true,
-        active: true,
+        ...(pageCrumb
+          ? {
+              to: 'infosystem.dashboard',
+              params: { infosystem_uuid: infosystem.uuid },
+            }
+          : { active: true }),
       },
+      ...(pageCrumb
+        ? [{ key: 'infosystem-page', text: pageCrumb, active: true }]
+        : []),
     ];
-  }, [infosystem, customer]);
+  }, [infosystem, customer, pageCrumb]);
   useBreadcrumbs(breadcrumbItems);
 
   return (
     <>
-      <LayoutSlot name="hero">
-        <InfosystemHero infosystem={infosystem} refetch={refetch} />
-      </LayoutSlot>
+      {!fullPage && (
+        <LayoutSlot name="hero">
+          <InfosystemHero infosystem={infosystem} refetch={refetch} />
+        </LayoutSlot>
+      )}
       {/* The scenario is shared by the Plan tab and its wizard. */}
       <ScenarioProvider key={infosystem.uuid} infosystemUuid={infosystem.uuid}>
         <UIView {...props} />

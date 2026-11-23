@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { useCurrentStateAndParams } from '@uirouter/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { infosystemsRetrieve } from 'waldur-js-client';
@@ -71,6 +71,25 @@ describe('InfosystemContainer', () => {
     expect(infosystemsRetrieve).toHaveBeenCalledWith({
       path: { uuid: 'is-1' },
     });
+  });
+
+  it('leaves the header out of a full-page flow under the workspace', async () => {
+    vi.mocked(useCurrentStateAndParams).mockReturnValue({
+      state: {
+        name: 'infosystem.plan-new',
+        data: { skipHero: true, breadcrumb: () => 'Plan a change' },
+      },
+      params: { infosystem_uuid: 'is-1' },
+    } as any);
+    vi.mocked(infosystemsRetrieve).mockResolvedValue({
+      data: INFOSYSTEM,
+    } as any);
+    renderWithProviders(<InfosystemContainer infosystemLoaded={undefined} />);
+    await waitFor(() => expect(infosystemsRetrieve).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(screen.queryByText('Tax Board')).not.toBeInTheDocument(),
+    );
+    expect(screen.queryByText(/External reference/)).not.toBeInTheDocument();
   });
 
   it('offers a retry when the infosystem cannot be read', async () => {

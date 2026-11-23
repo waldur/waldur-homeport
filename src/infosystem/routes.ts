@@ -54,6 +54,8 @@ export const states: StateDeclaration[] = [
       auth: true,
       feature: InfosystemFeatures.enabled,
       title: () => translate('Create infosystem'),
+      // A full-page flow: no page tabs.
+      hideHeaderMenu: true,
     },
   },
 
@@ -147,6 +149,9 @@ export const states: StateDeclaration[] = [
     data: {
       breadcrumb: () => translate('Plan a change'),
       skipBreadcrumb: true,
+      // A full-page flow: neither the infosystem's header nor its tabs.
+      skipHero: true,
+      hideHeaderMenu: true,
     },
   },
   {
@@ -194,6 +199,11 @@ export const states: StateDeclaration[] = [
     data: {
       feature: InfosystemFeatures.enabled,
       breadcrumb: () => translate('Create infosystem'),
+      // A full-page flow, not one of the organization's tabs: neither the
+      // organization's header nor its page tabs.
+      skipBreadcrumb: true,
+      skipHero: true,
+      hideHeaderMenu: true,
       permissions: [canCreateCurrentInfosystems],
     },
   },
