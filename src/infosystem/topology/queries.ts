@@ -4,6 +4,7 @@ import { Dependency, infosystemDependenciesList } from 'waldur-js-client';
 import { getErrorBody } from '@/core/ErrorMessageFormatter';
 import { translate } from '@/i18n';
 
+import { getConfidence } from './detection';
 import { TopologyEdge } from './graph';
 
 export const DEPENDENCIES_QUERY_KEY = 'InfosystemDependencies';
@@ -36,6 +37,7 @@ export const toEdge = (dependency: Dependency): TopologyEdge => ({
   port: dependency.port,
   type: dependency.type,
   criticality: dependency.criticality,
+  confidence: getConfidence(dependency.detail),
   status: getDependencyStatus(dependency),
 });
 

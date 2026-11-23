@@ -225,6 +225,135 @@ describe('Topology tab', () => {
   });
 });
 
+describe('Topology tab: confidence and detection notes', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(infosystemComponentsList).mockResolvedValue({
+      data: COMPONENTS,
+    } as any);
+  });
+
+  const WEAK = dependency('d-5', 'worker', 'db', 6432, {
+    origin: 'detected',
+    confirmed: false,
+    detail: {
+      confidence: 'low',
+      reason: 'rule admits the whole subnet/range',
+      via: { network: 'app-net', subnet: 'app-subnet' },
+      rules: [
+        {
+          security_group: 'db-sg',
+          cidr: '10.0.0.0/24',
+          protocol: 'tcp',
+          from_port: 6432,
+          to_port: 6432,
+          egress: 'default',
+        },
+      ],
+    },
+  });
+
+  it('marks a stored weak suggestion, draws it dotted, and gives its path', async () => {
+    answer([...CONFIRMED, SUGGESTED, WEAK]);
+    renderView(false);
+    const graph = await screen.findByTestId('topology-graph');
+    expect(
+      within(graph)
+        .getAllByTestId('topology-edge')
+        .map((edge) => edge.getAttribute('data-look')),
+    ).toEqual(['confirmed', 'confirmed', 'pending', 'weak']);
+    expect(screen.getByTestId('topology-counts')).toHaveTextContent(
+      '2 confirmed connections · 2 suggestions to review · 1 of them weak',
+    );
+    await waitFor(() =>
+      expect(within(table()).getByTestId('weak-badge')).toBeInTheDocument(),
+    );
+    expect(
+      within(table()).getByText('via network app-net / subnet app-subnet'),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('topology-text')).toHaveTextContent(
+      'worker depends on db on port 6432, weak suggestion, hard.',
+    );
+  });
+
+  it('shows what detection said beside the connections, and adds a hint', async () => {
+    answer([...CONFIRMED]);
+    vi.mocked(infosystemsDetectDependencies).mockResolvedValue({
+      data: {
+        created: [],
+        hints: [
+          {
+            from_component: 'worker',
+            to_component: 'api',
+            port: 8080,
+            protocol: 'tcp',
+            confidence: 'low',
+            reason: 'the egress rules of the source do not admit it',
+            rule: { security_group: 'api-sg', remote_group: 'worker-sg' },
+            via: { network: 'app-net' },
+          },
+        ],
+        broad_rules: [
+          {
+            to_component: 'db',
+            port: 5432,
+            protocol: 'tcp',
+            cidr: '10.0.0.0/24',
+            security_group: 'db-sg',
+            sources_count: 7,
+            summarized: true,
+          },
+        ],
+        unfiltered_ports: [
+          { component: 'lb', instance: 'lb-1', port: 'p', ips: ['10.0.0.9'] },
+        ],
+      },
+    } as any);
+    vi.mocked(infosystemDependenciesCreate).mockResolvedValue({
+      data: {},
+    } as any);
+    renderView(true);
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Detect connections' }),
+    );
+    expect(await screen.findByTestId('broad-rule-notice')).toHaveTextContent(
+      'db admits 10.0.0.0/24 on port 5432 from 7 components: connections from it are uncertain. None were suggested; add them by hand if they are real.',
+    );
+    expect(screen.getByTestId('unfiltered-notice')).toHaveTextContent(
+      'Traffic to lb is not filtered by security groups: connections to and from it can’t be detected.',
+    );
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: /Possible connections not suggested/,
+      }),
+    );
+    const hint = screen.getByTestId('detection-hint');
+    expect(hint).toHaveTextContent(
+      'the egress rules of the source do not admit it · via network app-net',
+    );
+    answer([...CONFIRMED, dependency('d-9', 'worker', 'api', 8080)]);
+    await userEvent.click(
+      within(hint).getByRole('button', { name: /as a connection/ }),
+    );
+    expect(infosystemDependenciesCreate).toHaveBeenCalledWith({
+      body: {
+        from_component: 'c-worker',
+        to_component: 'c-api',
+        port: 8080,
+        protocol: 'tcp',
+        type: 'depends_on',
+        criticality: 'hard',
+        confirmed: true,
+      },
+    });
+    // Covered now: the hint is gone, the notices stay.
+    await waitFor(() =>
+      expect(screen.queryByTestId('detection-hints')).not.toBeInTheDocument(),
+    );
+    expect(screen.getByTestId('broad-rule-notice')).toBeInTheDocument();
+  });
+});
+
 describe('Connection dialog', () => {
   beforeEach(() => vi.clearAllMocks());
 

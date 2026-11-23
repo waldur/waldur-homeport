@@ -5,11 +5,13 @@ import {
   XIcon,
 } from '@phosphor-icons/react';
 import { useQueryClient } from '@tanstack/react-query';
-import { FC, useCallback, useEffect, useMemo } from 'react';
+import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Component,
   Dependency,
+  DetectionHint,
   Infosystem,
+  infosystemDependenciesCreate,
   infosystemDependenciesDestroy,
   infosystemDependenciesPartialUpdate,
   infosystemsDetectDependencies,
@@ -38,6 +40,16 @@ import { useAllComponents } from '../estimate/EstimateParts';
 import { useCanManageInfosystems } from '../hooks';
 import { useCurrentInfosystem } from '../workspace/useCurrentInfosystem';
 
+import { getGraphLegend } from './describeTopology';
+import {
+  ConnectionEvidence,
+  DetectionNotices,
+  DetectionReport,
+  formatVia,
+  isWeak,
+  toDetectionReport,
+  WeakBadge,
+} from './detection';
 import { downloadTopologySvg } from './exportTopology';
 import { foldVolumes } from './graph';
 import { getCriticalityLabel, getTypeLabel } from './labels';
@@ -159,13 +171,18 @@ const DeleteDependencyAction: FC<RowProps> = ({ row, refetch }) => {
 const DetectButton: FC<{
   infosystem: Infosystem;
   refetch(): void;
+  /** What detection said beside the connections it stored. */
+  onDetected?(report: DetectionReport): void;
   variant?: 'primary' | 'secondary';
-}> = ({ infosystem, refetch, variant = 'secondary' }) => {
+}> = ({ infosystem, refetch, onDetected, variant = 'secondary' }) => {
   const { showSuccess, showInfo } = useNotify();
   const mutation = useManagedMutation<number, unknown, void>({
     mutationFn: () =>
       infosystemsDetectDependencies({ path: { uuid: infosystem.uuid } }).then(
-        (response) => response.data.created.length,
+        (response) => {
+          onDetected?.(toDetectionReport(response.data));
+          return response.data.created?.length || 0;
+        },
       ),
     errorMessage: translate('Unable to detect connections.'),
     refetch,
@@ -198,10 +215,14 @@ const StatusCell: FC<{
   refetch(): void;
 }> = ({ row, canManage, refetch }) =>
   row.confirmed ? (
-    <Badge variant="success">{translate('Confirmed')}</Badge>
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <Badge variant="success">{translate('Confirmed')}</Badge>
+      {isWeak(row.detail) && <WeakBadge reason={row.detail?.reason} />}
+    </span>
   ) : (
     <span className="inline-flex flex-wrap items-center gap-2">
       <Badge variant="warning">{translate('Suggestion')}</Badge>
+      {isWeak(row.detail) && <WeakBadge reason={row.detail?.reason} />}
       {canManage && <ReviewButtons row={row} refetch={refetch} />}
     </span>
   );
@@ -234,12 +255,19 @@ const ConnectionsTable: FC<{
       },
       {
         title: translate('Port'),
-        render: ({ row }) =>
-          renderFieldOrDash(
-            row.port
-              ? [row.port, row.protocol].filter(Boolean).join('/')
-              : null,
-          ),
+        render: ({ row }) => {
+          const via = formatVia(row.detail?.via);
+          return (
+            <span className="inline-flex flex-col">
+              {renderFieldOrDash(
+                row.port
+                  ? [row.port, row.protocol].filter(Boolean).join('/')
+                  : null,
+              )}
+              {via && <span className="text-xs text-tertiary">{via}</span>}
+            </span>
+          );
+        },
       },
       {
         title: translate('Type'),
@@ -266,6 +294,17 @@ const ConnectionsTable: FC<{
       title={translate('Connections')}
       verboseName={translate('connections')}
       hasPagination={false}
+      expandableRow={({ row }) => (
+        <div className="p-4">
+          {Array.isArray(row.detail?.rules) || row.detail?.via ? (
+            <ConnectionEvidence detail={row.detail} />
+          ) : (
+            <p className="mb-0 text-sm text-tertiary">
+              {translate('Added by hand: no rule is recorded for it.')}
+            </p>
+          )}
+        </div>
+      )}
       rowActions={
         canManage
           ? ({ row }) => (
@@ -306,6 +345,46 @@ export const TopologyView: FC<{
       }),
     [queryClient, infosystem.uuid],
   );
+  const { showSuccess, showError, showErrorResponse } = useNotify();
+  // Kept until the page reloads: detection stores only the connections.
+  const [report, setReport] = useState<DetectionReport>();
+  const getOpenHints = (hints: DetectionHint[]) =>
+    hints.filter(
+      (hint) =>
+        !(dependencies.data || []).some(
+          (row) =>
+            row.from_component_name === hint.from_component &&
+            row.to_component_name === hint.to_component &&
+            (hint.port === null || row.port === hint.port),
+        ),
+    );
+  const addHint = async (hint: DetectionHint, port: number | null) => {
+    const uuidOf = new Map(
+      (components.data || []).map((component) => [
+        component.name,
+        component.uuid,
+      ]),
+    );
+    try {
+      await infosystemDependenciesCreate({
+        body: {
+          from_component: uuidOf.get(hint.from_component),
+          to_component: uuidOf.get(hint.to_component),
+          port,
+          protocol: port ? hint.protocol || 'tcp' : null,
+          type: 'depends_on',
+          criticality: 'hard',
+          confirmed: true,
+        },
+      });
+      showSuccess(translate('The connection has been added.'));
+      await refetch();
+    } catch (error) {
+      const cycle = getCycleMessage(error);
+      if (cycle) showError(cycle);
+      else showErrorResponse(error, translate('Unable to add the connection.'));
+    }
+  };
 
   // Dismissed suggestions are kept so that detection does not offer them
   // again; they are not shown.
@@ -342,7 +421,21 @@ export const TopologyView: FC<{
   }
 
   const suggested = rows.filter((row) => !row.confirmed).length;
+  const weak = rows.filter(
+    (row) => !row.confirmed && isWeak(row.detail),
+  ).length;
   const confirmed = rows.length - suggested;
+  const notices = report
+    ? { ...report, hints: getOpenHints(report.hints) }
+    : undefined;
+  const detect = (variant?: 'primary' | 'secondary') => (
+    <DetectButton
+      infosystem={infosystem}
+      refetch={refetch}
+      onDetected={setReport}
+      variant={variant}
+    />
+  );
 
   return (
     <div className="flex flex-col gap-5" data-testid="infosystem-topology">
@@ -368,6 +461,15 @@ export const TopologyView: FC<{
                             count: suggested,
                           })
                         : '',
+                    weak === 1
+                      ? suggested === 1
+                        ? translate('it is weak')
+                        : translate('1 of them weak')
+                      : weak
+                        ? weak === suggested
+                          ? translate('all of them weak')
+                          : translate('{count} of them weak', { count: weak })
+                        : '',
                   ]
                     .filter(Boolean)
                     .join(' · ')
@@ -386,22 +488,25 @@ export const TopologyView: FC<{
                   downloadTopologySvg(infosystem.name, graph.nodes, graph.edges)
                 }
               />
-              {canManage && (
-                <DetectButton infosystem={infosystem} refetch={refetch} />
-              )}
+              {canManage && detect()}
             </span>
           )}
         </CardContent>
       </Card>
+
+      {notices && (
+        <DetectionNotices
+          report={notices}
+          onAddHint={canManage ? addHint : undefined}
+        />
+      )}
 
       {rows.length ? (
         <>
           <div className="flex flex-col gap-2">
             <TopologyGraph nodes={graph.nodes} edges={graph.edges} />
             <p className="mb-0 hidden text-xs text-tertiary sm:block">
-              {translate(
-                'Solid arrows are confirmed dependencies; dashed ones are suggestions detected from security group rules. Volumes are shown on the card of the machines they belong to.',
-              )}
+              {getGraphLegend()}
             </p>
           </div>
           <ConnectionsTable
@@ -427,11 +532,7 @@ export const TopologyView: FC<{
           action={
             canManage ? (
               <span className="inline-flex flex-wrap justify-center gap-2">
-                <DetectButton
-                  infosystem={infosystem}
-                  refetch={refetch}
-                  variant="primary"
-                />
+                {detect('primary')}
                 <CreateModalButton
                   dialog={DependencyDialog}
                   resolve={{ components: components.data || [], refetch }}
