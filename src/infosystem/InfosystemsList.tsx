@@ -3,7 +3,6 @@ import { infosystemsList } from 'waldur-js-client';
 
 import { CreateModalButton } from '@/core/buttons';
 import { lazyComponent } from '@/core/lazyComponent';
-import { translate } from '@/i18n';
 import { createFetcher } from '@/table/api';
 import { useTable } from '@/table/useTable';
 import { useCustomer } from '@/workspace/hooks';
@@ -40,7 +39,6 @@ export const InfosystemsList: FC = () => {
           <CreateModalButton
             dialog={InfosystemFormDialog}
             resolve={{ customer, refetch: tableProps.fetch }}
-            title={translate('Add infosystem')}
           />
         ) : null
       }

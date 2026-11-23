@@ -45,13 +45,13 @@ export const InfosystemsGlobalList: FC = () => {
     <InfosystemsTable
       {...tableProps}
       showOrganization
+      standalone
       filters={<InfosystemsFilter />}
       tableActions={
         canCreate ? (
           <CreateModalButton
             dialog={InfosystemFormDialog}
             resolve={{ refetch: tableProps.fetch }}
-            title={translate('Add infosystem')}
           />
         ) : null
       }

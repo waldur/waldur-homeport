@@ -114,7 +114,11 @@ const discovery = {
 };
 
 const continueButton = () => screen.getByRole('button', { name: 'Continue' });
-const stepIndicator = () => screen.getByTestId('step-indicator');
+/** The current step of the wizard's stepper. */
+const stepIndicator = () =>
+  within(screen.getByRole('group', { name: 'Form progress' }))
+    .getAllByRole('listitem')
+    .find((item) => item.getAttribute('data-state') === 'current');
 
 const refetch = vi.fn();
 
@@ -222,7 +226,7 @@ describe('InfosystemDiscoverDialog', () => {
   it('walks the steps and adds what the manifest shows', async () => {
     renderPage();
     await fillScope();
-    expect(stepIndicator()).toHaveTextContent('Step 1 of 4 — Scope');
+    expect(stepIndicator()).toHaveTextContent('Scope');
     await userEvent.click(continueButton());
 
     // Components: the volume joins its machine's side, not one of its own.
@@ -235,9 +239,7 @@ describe('InfosystemDiscoverDialog', () => {
         resources: ['r-api', 'r-db', 'r-vol'],
       },
     });
-    expect(stepIndicator()).toHaveTextContent(
-      'Step 2 of 4 — Components and roles',
-    );
+    expect(stepIndicator()).toHaveTextContent('Components and roles');
     await userEvent.click(continueButton());
 
     // Topology: confirm the detected connection.
@@ -289,7 +291,7 @@ describe('InfosystemDiscoverDialog', () => {
     await userEvent.click(
       screen.getByRole('button', { name: 'Edit Components and roles' }),
     );
-    expect(stepIndicator()).toHaveTextContent('Step 2 of 4');
+    expect(stepIndicator()).toHaveTextContent('Components and roles');
     expect(screen.getByDisplayValue('db volumes')).toBeInTheDocument();
     await userEvent.click(continueButton());
     await userEvent.click(continueButton());

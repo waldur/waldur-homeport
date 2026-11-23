@@ -1,14 +1,20 @@
 import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  MagnifyingGlassIcon,
+  CaretLeftIcon,
+  CaretRightIcon,
+  PencilSimpleIcon,
 } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { Infosystem, infosystemComponentsList } from 'waldur-js-client';
 
-import { BaseButton, ProgressSteps } from 'waldur-ui';
+import { BaseButton, ProgressStep } from 'waldur-ui';
+import {
+  WIZARD_BODY_CLASSNAME,
+  WIZARD_CONTENT_CLASSNAME,
+  WizardStepIndicator,
+} from 'waldur-wizard';
 
+import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
@@ -16,6 +22,12 @@ import { ModalDialog } from '@/modal/ModalDialog';
 import { useNotify } from '@/store/notify';
 
 import { toDetectionReport } from '../topology/detection';
+
+const ComponentFormDialog = lazyComponent(() =>
+  import('../components/ComponentFormDialog').then((module) => ({
+    default: module.ComponentFormDialog,
+  })),
+);
 
 import { ComponentsStep } from './ComponentsStep';
 import {
@@ -75,7 +87,7 @@ const useComponentNames = (infosystemUuid: string) =>
 export const InfosystemDiscoverDialog: FC<{
   resolve: { infosystem: Infosystem; refetch?(): void };
 }> = ({ resolve: { infosystem, refetch } }) => {
-  const { closeDialog } = useModal();
+  const { closeDialog, openDialog } = useModal();
   const { showSuccess } = useNotify();
   const componentNames = useComponentNames(infosystem.uuid);
 
@@ -258,6 +270,12 @@ export const InfosystemDiscoverDialog: FC<{
       ? translate('Every component needs a name of its own.')
       : undefined;
 
+  const steps: ProgressStep[] = labels.map((label, index) => ({
+    key: String(index),
+    label,
+    completed: index < step,
+  }));
+
   return (
     <ModalDialog
       title={translate('Discover components')}
@@ -269,66 +287,73 @@ export const InfosystemDiscoverDialog: FC<{
             })
           : translate('For {name}', { name: infosystem.name })
       }
-      iconNode={<MagnifyingGlassIcon weight="bold" />}
-      iconColor="success"
+      headerClassName="pb-4"
+      bodyClassName="p-0"
       footer={
         <>
-          <BaseButton
-            variant="tertiary"
-            iconNode={<ArrowLeftIcon weight="bold" />}
-            label={translate('Back')}
-            disabled={step === 0 || saving}
-            disabledReason={translate('This is the first step.')}
-            onClick={() => setStep(step - 1)}
-          />
-          <span
-            className="me-auto text-sm text-tertiary"
-            data-testid="step-indicator"
-          >
-            {translate('Step {n} of {m} — {label}', {
-              n: step + 1,
-              m: labels.length,
-              label: labels[step],
-            })}
-          </span>
+          {step > 0 ? (
+            <BaseButton
+              variant="tertiary"
+              className="min-w-dialog-action me-auto"
+              iconNode={<CaretLeftIcon weight="bold" />}
+              label={translate('Back')}
+              disabled={saving}
+              disabledReason={translate('Adding the components.')}
+              onClick={() => setStep(step - 1)}
+              size="lg"
+            />
+          ) : (
+            // For a component none of the resources makes: a planned one,
+            // or an external service.
+            <BaseButton
+              variant="tertiary"
+              className="me-auto"
+              iconNode={<PencilSimpleIcon weight="bold" />}
+              label={translate('Add manually')}
+              onClick={() =>
+                openDialog(ComponentFormDialog, {
+                  resolve: { infosystem, refetch },
+                })
+              }
+              size="lg"
+            />
+          )}
           <CloseDialogButton />
           {step < labels.length - 1 ? (
             <BaseButton
               variant="primary"
-              iconNode={<ArrowRightIcon weight="bold" />}
+              className="min-w-dialog-action"
+              iconNode={<CaretRightIcon weight="bold" />}
               iconRight
               label={translate('Continue')}
               disabled={Boolean(blocker)}
               disabledReason={blocker}
               onClick={() => setStep(step + 1)}
+              size="lg"
             />
           ) : (
             <BaseButton
               variant="primary"
+              className="min-w-dialog-action"
               label={translate('Add components')}
               pending={saving}
               disabled={Boolean(addReason)}
               disabledReason={addReason}
               onClick={save}
+              size="lg"
             />
           )}
         </>
       }
     >
-      <div className="flex flex-col gap-5" data-testid="infosystem-discover">
-        <ProgressSteps
-          className="rounded-lg py-4"
-          activeIndex={step}
-          steps={labels.map((label, index) => ({
-            key: String(index),
-            label,
-            completed: index < step,
-          }))}
+      <div className={WIZARD_BODY_CLASSNAME} data-testid="infosystem-discover">
+        <WizardStepIndicator
+          steps={steps}
+          value={steps[step]}
           // Earlier steps can be opened again; later ones are reached in order.
           onClick={(_, index) => index < step && setStep(index)}
         />
-
-        <div>
+        <div className={WIZARD_CONTENT_CLASSNAME}>
           {step === 0 && (
             <ScopeStep
               draft={draft}

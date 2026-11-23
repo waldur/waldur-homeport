@@ -2977,7 +2977,7 @@
   },
   "Add manually": {
     "context": {
-      "feature_area": "infosystem"
+      "feature_area": "create"
     }
   },
   "Add mapping": {
@@ -3520,6 +3520,11 @@
   "Adding role...": {
     "context": {
       "feature_area": "profiles"
+    }
+  },
+  "Adding the components.": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Adding the offering": {
@@ -21121,11 +21126,6 @@
     }
   },
   "Discover components": {
-    "context": {
-      "feature_area": "infosystem"
-    }
-  },
-  "Discover from resources": {
     "context": {
       "feature_area": "infosystem"
     }
@@ -68050,22 +68050,6 @@
       "feature_area": "invitations"
     }
   },
-  "Step {n} of {m} — {label}": {
-    "context": {
-      "variables": {
-        "n": {
-          "type": "unknown"
-        },
-        "m": {
-          "type": "unknown"
-        },
-        "label": {
-          "type": "string"
-        }
-      },
-      "feature_area": "create"
-    }
-  },
   "Step {step}: ": {
     "context": {
       "variables": {
@@ -75143,7 +75127,7 @@
   },
   "This is the first step.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "wizard"
     }
   },
   "This is the last step.": {

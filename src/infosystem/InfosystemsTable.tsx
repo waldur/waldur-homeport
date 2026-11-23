@@ -64,10 +64,16 @@ const RowActions: FC<{ row: Infosystem; refetch(): void }> = ({
 export const InfosystemsTable: FC<
   TableProps & {
     showOrganization?: boolean;
+    /**
+     * A page of its own (the sidebar's list), drawn as the Projects and
+     * Organizations lists are: title and Add above the table, with a page
+     * size selector. An organization's tab leaves it out.
+     */
+    standalone?: boolean;
     tableActions?: ReactNode;
     filters?: ReactNode;
   }
-> = ({ showOrganization, ...tableProps }) => {
+> = ({ showOrganization, standalone, ...tableProps }) => {
   const columns = useMemo<Column<Infosystem>[]>(
     () =>
       [
@@ -136,6 +142,8 @@ export const InfosystemsTable: FC<
       verboseName={translate('infosystems')}
       hasQuery
       enableExport
+      standalone={standalone}
+      showPageSizeSelector={standalone}
       rowActions={({ row }) => (
         <RowActions row={row} refetch={tableProps.fetch} />
       )}
