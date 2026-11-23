@@ -176,8 +176,12 @@ export const states: StateDeclaration[] = [
       })),
     ),
     data: {
-      breadcrumb: () => translate('Manage'),
-      priority: 140,
+      breadcrumb: () => translate('Edit'),
+      // The Edit view, opened from the View / Edit switch above the header
+      // as a project's is: not one of View's page tabs, and none of them
+      // shown on it. The URL stays manage/, so old links still land here.
+      skipBreadcrumb: true,
+      hideHeaderMenu: true,
       // The organization is made current by the workspace's resolve. Only
       // a role on it counts: a project member sees the infosystem, but may
       // not change it.

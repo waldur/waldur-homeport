@@ -65,11 +65,35 @@ describe('InfosystemContainer', () => {
       />,
     );
     expect(await screen.findByText('e-Tax')).toBeInTheDocument();
-    expect(screen.getByText('Tax Board')).toBeInTheDocument();
-    expect(screen.getByText('Filing')).toBeInTheDocument();
     expect(screen.getByText(/External reference: RIHA-42/)).toBeInTheDocument();
+    expect(screen.getByText('Tax filing')).toBeInTheDocument();
     expect(infosystemsRetrieve).toHaveBeenCalledWith({
       path: { uuid: 'is-1' },
+    });
+  });
+
+  describe('header subline', () => {
+    it('names the project, not the organization the breadcrumb shows', async () => {
+      vi.mocked(infosystemsRetrieve).mockResolvedValue({
+        data: INFOSYSTEM,
+      } as any);
+      renderWithProviders(<InfosystemContainer infosystemLoaded={undefined} />);
+      expect(await screen.findByText('e-Tax')).toBeInTheDocument();
+      expect(screen.getByText('Project:')).toBeInTheDocument();
+      expect(screen.getByText('Filing')).toBeInTheDocument();
+      // The organization is the breadcrumb's; the header does not repeat it.
+      expect(screen.queryByText('Tax Board')).not.toBeInTheDocument();
+      expect(screen.queryByText('Whole organization')).not.toBeInTheDocument();
+    });
+
+    it('says "Whole organization" for an infosystem without a project', async () => {
+      vi.mocked(infosystemsRetrieve).mockResolvedValue({
+        data: { ...INFOSYSTEM, project: null, project_name: null },
+      } as any);
+      renderWithProviders(<InfosystemContainer infosystemLoaded={undefined} />);
+      expect(await screen.findByText('Whole organization')).toBeInTheDocument();
+      expect(screen.queryByText('Project:')).not.toBeInTheDocument();
+      expect(screen.queryByText('Tax Board')).not.toBeInTheDocument();
     });
   });
 
@@ -87,9 +111,10 @@ describe('InfosystemContainer', () => {
     renderWithProviders(<InfosystemContainer infosystemLoaded={undefined} />);
     await waitFor(() => expect(infosystemsRetrieve).toHaveBeenCalled());
     await waitFor(() =>
-      expect(screen.queryByText('Tax Board')).not.toBeInTheDocument(),
+      expect(screen.queryByText('Filing')).not.toBeInTheDocument(),
     );
     expect(screen.queryByText(/External reference/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Edit')).not.toBeInTheDocument();
   });
 
   it('offers a retry when the infosystem cannot be read', async () => {
@@ -138,6 +163,11 @@ describe('InfosystemContainer', () => {
       renderWithProviders(<InfosystemContainer infosystemLoaded={undefined} />);
       expect(await screen.findByText('e-Tax')).toBeInTheDocument();
       expect(screen.queryByTestId('actions-toggle')).not.toBeInTheDocument();
+      // A reader has no Edit view, as a project's reader has none.
+      expect(
+        screen.queryByRole('navigation', { name: 'Infosystem views' }),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByText('Edit')).not.toBeInTheDocument();
     });
 
     it('gives an owner of the organization its actions', async () => {
@@ -155,6 +185,56 @@ describe('InfosystemContainer', () => {
       renderWithProviders(<InfosystemContainer infosystemLoaded={undefined} />);
       expect(await screen.findByText('e-Tax')).toBeInTheDocument();
       expect(screen.getByTestId('actions-toggle')).toBeInTheDocument();
+    });
+
+    describe('View / Edit switch', () => {
+      beforeEach(() => {
+        vi.mocked(useUser).mockReturnValue({
+          is_staff: false,
+          permissions: [
+            {
+              role_name: 'CUSTOMER.OWNER',
+              scope_type: 'customer',
+              scope_uuid: 'org-1',
+              customer_uuid: 'org-1',
+            },
+          ],
+        } as any);
+      });
+
+      const activeView = () =>
+        screen
+          .getAllByRole('link')
+          .find((link) => link.getAttribute('aria-current') === 'page')
+          ?.textContent;
+
+      it('opens on View on every page of the workspace', async () => {
+        vi.mocked(useCurrentStateAndParams).mockReturnValue({
+          state: { name: 'infosystem.resilience' },
+          params: { infosystem_uuid: 'is-1' },
+        } as any);
+        renderWithProviders(
+          <InfosystemContainer infosystemLoaded={undefined} />,
+        );
+        expect(await screen.findByText('View')).toBeInTheDocument();
+        expect(screen.getByText('Edit')).toBeInTheDocument();
+        expect(activeView()).toBe('View');
+      });
+
+      // The Manage tab's URL, manage/, is the Edit view now.
+      it('marks Edit on the old manage page', async () => {
+        vi.mocked(useCurrentStateAndParams).mockReturnValue({
+          state: { name: 'infosystem.manage' },
+          params: { infosystem_uuid: 'is-1' },
+        } as any);
+        renderWithProviders(
+          <InfosystemContainer infosystemLoaded={undefined} />,
+        );
+        expect(await screen.findByText('Edit')).toBeInTheDocument();
+        expect(activeView()).toBe('Edit');
+        // The header stays on Edit, as the project's does.
+        expect(screen.getByText('e-Tax')).toBeInTheDocument();
+      });
     });
   });
 });

@@ -1,9 +1,9 @@
-import { UIView, useCurrentStateAndParams, useRouter } from '@uirouter/react';
+import { UIView, useCurrentStateAndParams } from '@uirouter/react';
 import classNames from 'classnames';
-import { FC, useCallback, useEffect, useMemo } from 'react';
+import { FC, useEffect, useMemo } from 'react';
 import { Infosystem } from 'waldur-js-client';
 
-import { IBreadcrumbItem, useBreadcrumbs } from 'waldur-ui';
+import { IBreadcrumbItem, TabNav, useBreadcrumbs } from 'waldur-ui';
 
 import { Link } from '@/core/Link';
 import { LoadingErred } from '@/core/LoadingErred';
@@ -14,73 +14,54 @@ import { usePresetBreadcrumbItems } from '@/navigation/header/breadcrumb/utils';
 import { PAGE_CONTAINER_CLASSNAME } from '@/navigation/pageContainer';
 import { LayoutSlot } from '@/navigation/slots';
 import { useTitle } from '@/navigation/title';
-import { ActionsDropdown } from '@/table/ActionsDropdown';
 import { useCustomer } from '@/workspace/hooks';
 
 import { ScenarioProvider } from '../estimate/ScenarioContext';
-import {
-  InfosystemStateBadge,
-  useInfosystemActions,
-} from '../InfosystemsTable';
+import { useCanManageInfosystems } from '../hooks';
 
+import { InfosystemProfile } from './InfosystemProfile';
 import { useCurrentInfosystem } from './useCurrentInfosystem';
+
+/** The state the Edit view is: every other page of the workspace is View. */
+export const INFOSYSTEM_EDIT_STATE = 'infosystem.manage';
 
 const InfosystemHero: FC<{ infosystem: Infosystem; refetch(): void }> = ({
   infosystem,
   refetch,
 }) => {
-  const router = useRouter();
-  const actions = useInfosystemActions(infosystem.customer);
-  const backToList = useCallback(
-    () => router.stateService.go('infosystems'),
-    [router],
-  );
+  const { state } = useCurrentStateAndParams();
+  // Only a role on the organization changes an infosystem: a project member
+  // reads it, and gets no Edit view, as a project's reader gets none.
+  const canManage = useCanManageInfosystems(infosystem.customer);
+  const params = { infosystem_uuid: infosystem.uuid };
   return (
     <div className={classNames(PAGE_CONTAINER_CLASSNAME, 'my-5')}>
-      <div className="flex justify-between items-start gap-3">
-        <div>
-          <h3 className="mb-1 flex items-center gap-2 flex-wrap">
-            <span>{infosystem.name}</span>
-            <InfosystemStateBadge state={infosystem.state} />
-          </h3>
-          <div className="text-sm text-tertiary flex flex-wrap gap-x-1.5">
-            <Link
-              state="organization-infosystems"
-              params={{ uuid: infosystem.customer }}
-              label={infosystem.customer_name}
-            />
-            {infosystem.project && (
-              <>
-                <span aria-hidden>›</span>
-                <Link
-                  state="project.dashboard"
-                  params={{ uuid: infosystem.project }}
-                  label={infosystem.project_name}
-                />
-              </>
-            )}
-            {infosystem.external_ref && (
-              <span>
-                {'· '}
-                {translate('External reference: {ref}', {
-                  ref: infosystem.external_ref,
-                })}
-              </span>
-            )}
-          </div>
-          {infosystem.description && (
-            <p className="text-sm mt-2 mb-0">{infosystem.description}</p>
-          )}
-        </div>
-        {actions.length > 0 && (
-          <ActionsDropdown
-            row={infosystem}
-            refetch={refetch}
-            data={{ onDeleted: backToList }}
-            actions={actions}
-          />
-        )}
-      </div>
+      {canManage && (
+        <TabNav
+          aria-label={translate('Infosystem views')}
+          activeKey={
+            state.name === INFOSYSTEM_EDIT_STATE
+              ? INFOSYSTEM_EDIT_STATE
+              : 'infosystem.dashboard'
+          }
+          listClassName="mb-3"
+          items={[
+            {
+              key: 'infosystem.dashboard',
+              title: translate('View'),
+              link: <Link state="infosystem.dashboard" params={params} />,
+              className: 'text-center min-w-15',
+            },
+            {
+              key: INFOSYSTEM_EDIT_STATE,
+              title: translate('Edit'),
+              link: <Link state={INFOSYSTEM_EDIT_STATE} params={params} />,
+              className: 'text-center min-w-15',
+            },
+          ]}
+        />
+      )}
+      <InfosystemProfile infosystem={infosystem} refetch={refetch} />
     </div>
   );
 };
@@ -152,8 +133,9 @@ const InfosystemWorkspace = ({ infosystem, refetch, ...props }) => {
 };
 
 /**
- * The workspace of one infosystem: its header, and the tabs the layout draws
- * from the child states (Dashboard, Components, Resilience, Plan, Manage).
+ * The workspace of one infosystem: its header, with the View and Edit split
+ * for whoever manages it, and the tabs the layout draws from View's child
+ * states (Dashboard, Components, Topology, Resilience, Plan).
  */
 export const InfosystemContainer = (props) => {
   const {

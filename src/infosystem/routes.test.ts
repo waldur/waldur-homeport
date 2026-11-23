@@ -37,7 +37,6 @@ describe('infosystem routes', () => {
     ['infosystem.topology', 'topology/', 'Topology'],
     ['infosystem.resilience', 'resilience/', 'Resilience'],
     ['infosystem.plan', 'plan/', 'Plan'],
-    ['infosystem.manage', 'manage/', 'Manage'],
   ])('has the tab %s at its own URL', (name, url, title) => {
     const state = get(name);
     expect(state.url).toBe(url);
@@ -52,7 +51,6 @@ describe('infosystem routes', () => {
       'infosystem.topology',
       'infosystem.resilience',
       'infosystem.plan',
-      'infosystem.manage',
     ].map((name) => get(name).data.priority);
     expect([...priorities].sort((a, b) => a - b)).toEqual(priorities);
   });
@@ -61,13 +59,25 @@ describe('infosystem routes', () => {
   // current state and is the one highlighted.
   it('draws the workspace tabs from its child states', () => {
     const titles = getTabs(get('infosystem'), states).map((tab) => tab.title);
-    expect(titles.slice(0, 5)).toEqual([
+    expect(titles).toEqual([
       'Dashboard',
       'Components',
       'Topology',
       'Resilience',
       'Plan',
     ]);
+  });
+
+  // Edit is reached from the View / Edit switch above the header, as on a
+  // project page, and keeps the URL the Manage tab had.
+  it('keeps Edit at the old manage URL, out of the page tabs', () => {
+    const state = get('infosystem.manage');
+    expect(state.url).toBe('manage/');
+    expect(state.data.breadcrumb()).toBe('Edit');
+    expect(state.data.skipBreadcrumb).toBe(true);
+    expect(state.data.hideHeaderMenu).toBe(true);
+    expect(state.data.skipHero).toBeFalsy();
+    expect(state.data.permissions).toHaveLength(1);
   });
 
   it.each([
