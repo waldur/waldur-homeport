@@ -133,6 +133,20 @@ export const states: StateDeclaration[] = [
     },
   },
   {
+    name: 'infosystem.dr',
+    url: 'disaster-recovery/',
+    component: lazyComponent(() =>
+      import('./dr/DrPage').then((module) => ({
+        default: module.DrPage,
+      })),
+    ),
+    data: {
+      breadcrumb: () => translate('Disaster recovery'),
+      priority: 140,
+      feature: InfosystemFeatures.disaster_recovery,
+    },
+  },
+  {
     name: 'infosystem.plan',
     url: 'plan/',
     component: lazyComponent(() =>

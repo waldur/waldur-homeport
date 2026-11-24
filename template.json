@@ -1038,6 +1038,11 @@
       "feature_area": "lifecycle"
     }
   },
+  "A finished backup stores one here.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "A form is attached": {
     "context": {
       "feature_area": "workflow-steps"
@@ -1536,6 +1541,16 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "affiliated-organizations"
+    }
+  },
+  "Abort": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Aborted": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "About": {
@@ -7902,7 +7917,7 @@
   "Area": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "offering-merges"
+      "feature_area": "dr"
     }
   },
   "Argentina": {},
@@ -8124,6 +8139,18 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "credits"
+    }
+  },
+  "Artifact": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "dr"
+    }
+  },
+  "Artifacts": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "dr"
     }
   },
   "Arts (arts, history of arts, performing arts, music)": {
@@ -9752,6 +9779,16 @@
       "feature_area": "metrics"
     }
   },
+  "Back up now": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Back up the infosystem to start.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Backed by resources of this portal.": {
     "context": {
       "feature_area": "infosystem"
@@ -9864,6 +9901,11 @@
     }
   },
   "Backport historical consumption data for a resource. Fetches Arrow consumption for its backend ID over a date range (default: the last 12 months, including the current one) and creates usage records for billing. Finalized months are skipped.": {},
+  "Backup": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Backup retention in text": {
     "context": {
       "feature_area": "data-quality"
@@ -10516,6 +10558,11 @@
     }
   },
   "Blockers and warnings": {},
+  "Blocking": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Blocks startup: it does not start without the other.": {},
   "Body": {
     "context": {
@@ -10636,6 +10683,12 @@
         }
       },
       "feature_area": "profiles"
+    }
+  },
+  "Bound since": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "infosystem"
     }
   },
   "Bound to": {
@@ -12119,6 +12172,11 @@
       "feature_area": "reporting"
     }
   },
+  "Capture": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Carousel": {
     "context": {
       "primary_ui_type": "label"
@@ -13569,6 +13627,11 @@
       "feature_area": "settings"
     }
   },
+  "Click a component or a connection to change it.": {
+    "context": {
+      "feature_area": "topology"
+    }
+  },
   "Click or type to open this conversation here": {
     "context": {
       "feature_area": "chat"
@@ -14507,7 +14570,7 @@
   "Completed": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "maintenance"
+      "feature_area": "dr"
     }
   },
   "Completed by": {
@@ -14739,11 +14802,6 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "create"
-    }
-  },
-  "Components here": {
-    "context": {
-      "feature_area": "infosystem"
     }
   },
   "Components to add up": {
@@ -15295,7 +15353,7 @@
   "Confirmed": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "topology"
+      "feature_area": "infosystem"
     }
   },
   "Confirmed by declaration": {
@@ -15631,7 +15689,8 @@
   },
   "Connects to": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "label",
+      "feature_area": "infosystem"
     }
   },
   "Consent given": {
@@ -15660,6 +15719,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "quotas"
+    }
+  },
+  "Consistency": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Console Access": {
@@ -16912,6 +16976,11 @@
           "type": "url"
         }
       }
+    }
+  },
+  "Crash-consistent: snapshots while running": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Create": {
@@ -19529,6 +19598,11 @@
       "feature_area": "infosystem"
     }
   },
+  "Declared but not verified": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Decline": {
     "context": {
       "primary_ui_type": "submit_button",
@@ -20807,8 +20881,14 @@
       "feature_area": "site-agents"
     }
   },
-  "Dependencies of these components": {
+  "Dependencies ({count})": {
     "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
       "feature_area": "infosystem"
     }
   },
@@ -20821,7 +20901,7 @@
   "Depends on": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "options"
+      "feature_area": "infosystem"
     }
   },
   "Depends on question": {
@@ -21167,7 +21247,7 @@
   "Detected": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "coi-review"
+      "feature_area": "infosystem"
     }
   },
   "Detected from security groups": {
@@ -21461,6 +21541,11 @@
   "Disagree": {
     "context": {
       "feature_area": "marketplace-checklist"
+    }
+  },
+  "Disaster recovery": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Discard": {
@@ -22232,6 +22317,11 @@
     }
   },
   "Drop your ticket draft (reply to it if you have several)": {},
+  "Dropped": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Dry run": {
     "context": {
       "primary_ui_type": "title",
@@ -24150,6 +24240,12 @@
       "feature_area": "integration"
     }
   },
+  "Encoding": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "dr"
+    }
+  },
   "Encountered an empty component": {
     "context": {
       "feature_area": "actions"
@@ -24183,7 +24279,7 @@
   },
   "Encryption": {
     "context": {
-      "feature_area": "s3-browser"
+      "feature_area": "dr"
     }
   },
   "Encryption is being reset.": {
@@ -27312,6 +27408,11 @@
   "Fairshare": {
     "context": {
       "feature_area": "policies"
+    }
+  },
+  "Faithful": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "False": {
@@ -30688,6 +30789,11 @@
       "feature_area": "ai-assistant"
     }
   },
+  "Hide the manifest": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Hide the template's changes": {
     "context": {
       "feature_area": "workflow-check"
@@ -32634,6 +32740,11 @@
       "feature_area": "database-stats"
     }
   },
+  "Index checksum": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Index scans": {
     "context": {
       "feature_area": "database-stats"
@@ -34167,6 +34278,11 @@
   "Its actions run at the next evaluation of the policy.": {
     "context": {
       "feature_area": "cost-policies"
+    }
+  },
+  "Its capability descriptor says what a restore there can honour.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Its outcome": {
@@ -41564,6 +41680,11 @@
       "feature_area": "administration"
     }
   },
+  "No DR operation yet": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "No OpenAI-compatible endpoint has been reported for this resource yet. If it was just created it may still be provisioning — otherwise contact the provider.": {
     "context": {
       "feature_area": "inference"
@@ -42274,6 +42395,11 @@
   "No demo presets": {
     "context": {
       "feature_area": "demo-presets"
+    }
+  },
+  "No dependencies": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "No description": {
@@ -43004,6 +43130,11 @@
       "feature_area": "settings"
     }
   },
+  "No package yet": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "No participants in this room.": {
     "context": {
       "feature_area": "livekit"
@@ -43393,6 +43524,11 @@
       "feature_area": "proposal"
     }
   },
+  "No resource of this project": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "No resource pools": {
     "context": {
       "feature_area": "reports"
@@ -43466,6 +43602,11 @@
   "No response": {
     "context": {
       "feature_area": "proposals"
+    }
+  },
+  "No restore target chosen": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "No restrictions configured": {
@@ -44152,11 +44293,6 @@
       "feature_area": "setup"
     }
   },
-  "None among these components.": {
-    "context": {
-      "feature_area": "infosystem"
-    }
-  },
   "None completed yet": {
     "context": {
       "feature_area": "diagram"
@@ -44175,6 +44311,11 @@
   "None found": {
     "context": {
       "feature_area": "analysis"
+    }
+  },
+  "None is recorded for the components holding these resources.": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "None known": {
@@ -47818,6 +47959,12 @@
       "feature_area": "deploy"
     }
   },
+  "Operation": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "dr"
+    }
+  },
   "Operation completed successfully": {
     "context": {
       "primary_ui_type": "success_message",
@@ -47832,7 +47979,7 @@
   "Operations": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "offerings"
+      "feature_area": "dr"
     }
   },
   "Operations are temporarily blocked.": {
@@ -49487,9 +49634,19 @@
       "feature_area": "software-catalogs"
     }
   },
+  "Package format": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Package manager": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Package store": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Packages": {
@@ -52488,6 +52645,11 @@
       "feature_area": "details"
     }
   },
+  "Pre-flight report": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Pre-paid component": {
     "context": {
       "feature_area": "update"
@@ -53474,7 +53636,8 @@
   },
   "Progress": {
     "context": {
-      "feature_area": "deploy"
+      "primary_ui_type": "title",
+      "feature_area": "dr"
     }
   },
   "Progress and verification": {},
@@ -54950,10 +55113,15 @@
       "feature_area": "auto-provisioning-rules"
     }
   },
+  "Protection": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Protocol": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "common"
+      "feature_area": "infosystem"
     }
   },
   "Protocol must be a number between 0 and 255.": {},
@@ -55273,6 +55441,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "reporting"
+    }
+  },
+  "Prune": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Psychology": {
@@ -56079,6 +56252,11 @@
   "Quick shortcuts": {
     "context": {
       "feature_area": "sidebar"
+    }
+  },
+  "Quiesced: power the VMs off for the snapshots": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Quota": {
@@ -57017,7 +57195,7 @@
   "Recover": {
     "context": {
       "primary_ui_type": "submit_button",
-      "feature_area": "projects",
+      "feature_area": "dr",
       "action_type": "create"
     }
   },
@@ -57048,9 +57226,19 @@
       "feature_area": "data-quality"
     }
   },
+  "Recovery point objective": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Recovery time in text": {
     "context": {
       "feature_area": "data-quality"
+    }
+  },
+  "Recovery time objective": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Recovery timeout": {
@@ -60458,12 +60646,13 @@
   },
   "Resources ({count})": {
     "context": {
+      "primary_ui_type": "title",
       "variables": {
         "count": {
           "type": "number"
         }
       },
-      "feature_area": "openportal"
+      "feature_area": "infosystem"
     }
   },
   "Resources OK": {
@@ -60891,6 +61080,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "actions"
+    }
+  },
+  "Restore target": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Restore team members ({count} users)": {
@@ -61841,6 +62035,12 @@
   "Reviews visible to applicants": {
     "context": {
       "feature_area": "configuration"
+    }
+  },
+  "Revision": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "dr"
     }
   },
   "Revisions": {
@@ -62964,6 +63164,11 @@
       "feature_area": "connected-apps"
     }
   },
+  "Runbook": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Running": {
     "context": {
       "primary_ui_type": "label",
@@ -63132,6 +63337,12 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "providers"
+    }
+  },
+  "SHA-256": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "dr"
     }
   },
   "SID": {
@@ -63489,6 +63700,11 @@
   "Save Settings": {
     "context": {
       "feature_area": "steps"
+    }
+  },
+  "Save a policy with a package store first.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Save and exit": {
@@ -67270,6 +67486,11 @@
       "feature_area": "generated"
     }
   },
+  "Show connections": {
+    "context": {
+      "feature_area": "topology"
+    }
+  },
   "Show console log": {
     "context": {
       "feature_area": "actions"
@@ -67355,9 +67576,19 @@
       "feature_area": "NoResult"
     }
   },
+  "Show every field": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Show example": {
     "context": {
       "feature_area": "administration"
+    }
+  },
+  "Show findings only": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Show hidden": {
@@ -67602,6 +67833,11 @@
       "feature_area": "api-keys"
     }
   },
+  "Show the manifest": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Show the project's errored resources, orders pending approval and operations in progress": {},
   "Show the project's last 5 orders": {},
   "Show the staff diagnostics page listing tenants with duplicate per-tenant OpenStack offerings.": {
@@ -67757,6 +67993,11 @@
   "Shown to the call’s managers.": {
     "context": {
       "feature_area": "offering-requests"
+    }
+  },
+  "Shown to the operator when a restore waits for a manual step.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Shown when the value does not match the pattern. Leave empty to show the pattern itself.": {
@@ -67926,18 +68167,13 @@
   "Single point of failure": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "analysis"
+      "feature_area": "infosystem"
     }
   },
   "Single points of failure": {
     "context": {
       "primary_ui_type": "label",
       "feature_area": "analysis"
-    }
-  },
-  "Single points of failure here": {
-    "context": {
-      "feature_area": "infosystem"
     }
   },
   "Single select": {
@@ -68748,7 +68984,8 @@
   },
   "Stage": {
     "context": {
-      "feature_area": "rounds"
+      "primary_ui_type": "title",
+      "feature_area": "dr"
     }
   },
   "Stage {number}": {
@@ -68993,6 +69230,12 @@
       "feature_area": "hpc"
     }
   },
+  "Started by": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "dr"
+    }
+  },
   "Started ≥ {months} {month} ago but spent less than {percent}% of their allocation — may not have got going yet.": {
     "context": {
       "variables": {
@@ -69042,6 +69285,11 @@
       },
       "feature_area": "boot-splash",
       "action_type": "update"
+    }
+  },
+  "Starting...": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Starting…": {
@@ -69502,6 +69750,12 @@
   "Storage size in GiB": {
     "context": {
       "feature_area": "deploy"
+    }
+  },
+  "Store": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "dr"
     }
   },
   "Stores API configuration and partner info. Only one active settings record per deployment; completing setup again replaces it.": {
@@ -71008,7 +71262,7 @@
   "Target": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "offering-merges"
+      "feature_area": "dr"
     }
   },
   "Target category": {
@@ -71762,6 +72016,12 @@
       "feature_area": "options"
     }
   },
+  "The DR policy has been saved.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "dr"
+    }
+  },
   "The GID of the project group has been changed.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -72099,6 +72359,12 @@
   "The backends in use need no secrets.": {
     "context": {
       "feature_area": "integration"
+    }
+  },
+  "The backup has been started.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "dr"
     }
   },
   "The base allocation for each TRES component is read from the resource limits (set when the resource is ordered or its limits are changed). Each offering can define multiple components (e.g. cpu, mem, gpu). SLURM limits are set per component, but the usage percentage that drives actions is a single value: allocation and usage are each summed across components using the TRES billing weights.": {
@@ -73366,6 +73632,11 @@
       "feature_area": "import"
     }
   },
+  "The infosystem cannot be backed up as it is:": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "The infosystem has a component with this name already.": {
     "context": {
       "feature_area": "create"
@@ -73994,6 +74265,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "organizations"
+    }
+  },
+  "The organization has no package store yet. Add one to back up this infosystem.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "The organization has no resources yet.": {
@@ -83254,6 +83530,12 @@
       "feature_area": "roles"
     }
   },
+  "Unable to save the DR policy.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "dr"
+    }
+  },
   "Unable to save the answers.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -83600,6 +83882,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "pubsub"
+    }
+  },
+  "Unable to start the backup.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "dr"
     }
   },
   "Unable to start the decision stage.": {
@@ -85054,6 +85342,12 @@
       "primary_ui_type": "label"
     }
   },
+  "Uncompressed": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "dr"
+    }
+  },
   "Unconfirmed": {
     "context": {
       "primary_ui_type": "label",
@@ -85567,6 +85861,11 @@
   "Unsubmitted drafts move to the call's next round; if there is none, they are canceled.": {
     "context": {
       "feature_area": "rounds"
+    }
+  },
+  "Unsupported": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Unsupported JSON format - expected export format with \"data\" property": {
@@ -88327,7 +88626,7 @@
   },
   "Validate": {
     "context": {
-      "feature_area": "configuration"
+      "feature_area": "dr"
     }
   },
   "Validate & Continue": {
@@ -89350,6 +89649,11 @@
   "Waiting for a worker…": {
     "context": {
       "feature_area": "offering-merges"
+    }
+  },
+  "Waiting for input": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Waiting for organization credit": {
@@ -90765,7 +91069,7 @@
   "Why": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "policy-watch"
+      "feature_area": "dr"
     }
   },
   "Why do we need this?": {
@@ -99707,23 +100011,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "infosystem"
-    }
-  },
-  "{from} → {to} on port {port}": {
-    "context": {
-      "variables": {
-        "from": {
-          "type": "unknown"
-        },
-        "to": {
-          "type": "unknown"
-        },
-        "port": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "infosystem"
+      "feature_area": "create"
     }
   },
   "{from}-{to} of {all} items": {
@@ -103881,6 +104169,11 @@
         }
       },
       "feature_area": "reports"
+    }
+  },
+  "~ marks a claim the target declares but no run has verified.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "~{days} days": {

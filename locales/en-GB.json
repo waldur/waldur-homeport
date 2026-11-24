@@ -648,6 +648,7 @@
   "The organization credit is exhausted, so none of the {balance} allocated can be drawn. Costs are landing on the invoice uncompensated.": "The organisation credit is exhausted, so none of the {balance} allocated can be drawn. Costs are landing on the invoice uncompensated.",
   "The organization group has been created.": "The organisation group has been created.",
   "The organization group has been updated.": "The organisation group has been updated.",
+  "The organization has no package store yet. Add one to back up this infosystem.": "The organisation has no package store yet. Add one to back up this infosystem.",
   "The organization has no resources yet.": "The organisation has no resources yet.",
   "The organization is a private person rather than a company. Used for EU VAT calculation.": "The organisation is a private person rather than a company. Used for EU VAT calculation.",
   "The organization is matched by exact name against the user.organization claim from the identity provider. The user must also be registered through a method listed in PROTECT_USER_DETAILS_FOR_REGISTRATION_METHODS.": "The organisation is matched by exact name against the user.organization claim from the identity provider. The user must also be registered through a method listed in PROTECT_USER_DETAILS_FOR_REGISTRATION_METHODS.",
