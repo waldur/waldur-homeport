@@ -99,8 +99,20 @@ export const FeaturesDescription: FeatureSection[] = [
     description: translate('Infosystems: systems made of resources, priced and analyzed together'),
     items: [
       {
+        key: 'cost_estimation',
+        description: translate('Estimate what a change to an infosystem costs, and suggest priced changes. Off while the portal conceals prices.'),
+      },
+      {
+        key: 'disaster_recovery',
+        description: translate('Plan copies of the resources of an infosystem at other sites.'),
+      },
+      {
         key: 'enabled',
-        description: translate('Enable the infosystem API: infosystems, their components and the resources bound to them. Experimental.'),
+        description: translate('Show infosystems, their components and the resources bound to them, and enable their API. Each module below also needs this. Experimental.'),
+      },
+      {
+        key: 'resilience',
+        description: translate('Analyze the resilience of an infosystem: single points of failure, the sites it spans and the components with fewer or more resources than expected.'),
       },
     ],
   },
@@ -193,6 +205,10 @@ export const FeaturesDescription: FeatureSection[] = [
       {
         key: 'lexis_links',
         description: translate('Enabled LEXIS link integrations for offerings.'),
+      },
+      {
+        key: 'offering_data_quality',
+        description: translate('Check the data of an offering for its provider: prices, units, billing types, site, and promises stated only in its descriptions.'),
       },
       {
         key: 'realtime_updates',

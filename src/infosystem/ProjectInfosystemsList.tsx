@@ -7,6 +7,7 @@ import { useTable } from '@/table/useTable';
 import { useProject } from '@/workspace/hooks';
 
 import { InfosystemsTable } from './InfosystemsTable';
+import { ProjectInfosystemExpandableRow } from './ProjectInfosystemExpandableRow';
 
 /**
  * The infosystems linked to the project in the workspace: those of the
@@ -30,6 +31,7 @@ export const ProjectInfosystemsList: FC = () => {
   return (
     <InfosystemsTable
       {...tableProps}
+      expandableRow={ProjectInfosystemExpandableRow}
       emptyMessage={translate(
         'No infosystem holds a resource of this project, and none belongs to it.',
       )}

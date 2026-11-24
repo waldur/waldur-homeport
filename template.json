@@ -5543,6 +5543,11 @@
       "feature_area": "ai-assistant"
     }
   },
+  "Analyze the resilience of an infosystem: single points of failure, the sites it spans and the components with fewer or more resources than expected.": {
+    "context": {
+      "feature_area": "features"
+    }
+  },
   "Analyze usage": {
     "context": {
       "primary_ui_type": "label",
@@ -10087,6 +10092,11 @@
   },
   "Being provisioned": {},
   "Belgium": {},
+  "Belongs to this project": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Below limit": {
     "context": {
       "primary_ui_type": "label"
@@ -12884,6 +12894,11 @@
       "feature_area": "oauth"
     }
   },
+  "Check the data of an offering for its provider: prices, units, billing types, site, and promises stated only in its descriptions.": {
+    "context": {
+      "feature_area": "features"
+    }
+  },
   "Check user access": {
     "context": {
       "feature_area": "openportal"
@@ -14724,6 +14739,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "create"
+    }
+  },
+  "Components here": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Components to add up": {
@@ -20787,6 +20807,11 @@
       "feature_area": "site-agents"
     }
   },
+  "Dependencies of these components": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Dependency": {},
   "Dependency type": {
     "context": {
@@ -24068,11 +24093,6 @@
   "Enable table growth monitoring to detect potential data leaks from bugs.": {},
   "Enable the Identity Bridge API for push-based ISD user attribute synchronization.": {},
   "Enable the affiliate program: staff-configured affiliate links, fee accrual from finalized invoices, and the customer-affiliates API.": {},
-  "Enable the infosystem API: infosystems, their components and the resources bound to them. Experimental.": {
-    "context": {
-      "feature_area": "features"
-    }
-  },
   "Enable unused allocation carryover to next period": {
     "context": {
       "feature_area": "policies"
@@ -25206,6 +25226,11 @@
         }
       },
       "feature_area": "plan"
+    }
+  },
+  "Estimate what a change to an infosystem costs, and suggest priced changes. Off while the portal conceals prices.": {
+    "context": {
+      "feature_area": "features"
     }
   },
   "Estimate: the month is still running. Awaiting final billing: the month has ended, Arrow's final billing has not been applied yet. Settled: the final amount has been charged, with any difference added to the current invoice.": {
@@ -39959,6 +39984,11 @@
       "feature_area": "estimate"
     }
   },
+  "Monthly cost of this project’s resources": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Monthly invoices": {
     "context": {
       "primary_ui_type": "label"
@@ -44122,6 +44152,11 @@
       "feature_area": "setup"
     }
   },
+  "None among these components.": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "None completed yet": {
     "context": {
       "feature_area": "diagram"
@@ -44145,6 +44180,11 @@
   "None known": {
     "context": {
       "feature_area": "reviewer-suggestions"
+    }
+  },
+  "None of its components holds a resource of this project.": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "None of the call’s offerings sells a component by the amount a proposal requests. Offerings are added on the Resources tab.": {
@@ -51311,6 +51351,11 @@
     }
   },
   "Plan components": {},
+  "Plan copies of the resources of an infosystem at other sites.": {
+    "context": {
+      "feature_area": "features"
+    }
+  },
   "Plan description": {
     "context": {
       "feature_area": "plan"
@@ -60540,6 +60585,11 @@
       "feature_area": "resources-filter"
     }
   },
+  "Resources in other projects": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Resources in project and provider": {
     "context": {
       "feature_area": "service-providers"
@@ -67330,6 +67380,11 @@
       "feature_area": "features"
     }
   },
+  "Show infosystems, their components and the resources bound to them, and enable their API. Each module below also needs this. Experimental.": {
+    "context": {
+      "feature_area": "features"
+    }
+  },
   "Show insights for the active calls": {
     "context": {
       "feature_area": "ai-assistant"
@@ -67878,6 +67933,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "analysis"
+    }
+  },
+  "Single points of failure here": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Single select": {
@@ -99642,7 +99702,23 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "infosystem"
+    }
+  },
+  "{from} → {to} on port {port}": {
+    "context": {
+      "variables": {
+        "from": {
+          "type": "unknown"
+        },
+        "to": {
+          "type": "unknown"
+        },
+        "port": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "infosystem"
     }
   },
   "{from}-{to} of {all} items": {
