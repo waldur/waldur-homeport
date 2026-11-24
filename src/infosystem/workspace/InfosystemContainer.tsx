@@ -25,10 +25,7 @@ import { useCurrentInfosystem } from './useCurrentInfosystem';
 /** The state the Edit view is: every other page of the workspace is View. */
 export const INFOSYSTEM_EDIT_STATE = 'infosystem.manage';
 
-const InfosystemHero: FC<{ infosystem: Infosystem; refetch(): void }> = ({
-  infosystem,
-  refetch,
-}) => {
+const InfosystemHero: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
   const { state } = useCurrentStateAndParams();
   // Only a role on the organization changes an infosystem: a project member
   // reads it, and gets no Edit view, as a project's reader gets none.
@@ -61,12 +58,12 @@ const InfosystemHero: FC<{ infosystem: Infosystem; refetch(): void }> = ({
           ]}
         />
       )}
-      <InfosystemProfile infosystem={infosystem} refetch={refetch} />
+      <InfosystemProfile infosystem={infosystem} />
     </div>
   );
 };
 
-const InfosystemWorkspace = ({ infosystem, refetch, ...props }) => {
+const InfosystemWorkspace = ({ infosystem, ...props }) => {
   const customer = useCustomer();
   const { state } = useCurrentStateAndParams();
   // A full-page flow under the workspace (the plan wizard) has neither the
@@ -121,7 +118,7 @@ const InfosystemWorkspace = ({ infosystem, refetch, ...props }) => {
     <>
       {!fullPage && (
         <LayoutSlot name="hero">
-          <InfosystemHero infosystem={infosystem} refetch={refetch} />
+          <InfosystemHero infosystem={infosystem} />
         </LayoutSlot>
       )}
       {/* The scenario is shared by the Plan tab and its wizard. */}
@@ -157,6 +154,6 @@ export const InfosystemContainer = (props) => {
   }
   return (
     // Last, so no prop UIView passes (a resolve of the same name) replaces it.
-    <InfosystemWorkspace {...props} infosystem={infosystem} refetch={refetch} />
+    <InfosystemWorkspace {...props} infosystem={infosystem} />
   );
 };

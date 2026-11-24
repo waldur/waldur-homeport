@@ -170,7 +170,9 @@ describe('InfosystemContainer', () => {
       expect(screen.queryByText('Edit')).not.toBeInTheDocument();
     });
 
-    it('gives an owner of the organization its actions', async () => {
+    // Edit holds the changes and the deletion, the Components tab the
+    // discovery: the header has no actions of its own.
+    it('gives an owner of the organization no actions in the header', async () => {
       vi.mocked(useUser).mockReturnValue({
         is_staff: false,
         permissions: [
@@ -184,7 +186,10 @@ describe('InfosystemContainer', () => {
       } as any);
       renderWithProviders(<InfosystemContainer infosystemLoaded={undefined} />);
       expect(await screen.findByText('e-Tax')).toBeInTheDocument();
-      expect(screen.getByTestId('actions-toggle')).toBeInTheDocument();
+      expect(screen.queryByTestId('actions-toggle')).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('navigation', { name: 'Infosystem views' }),
+      ).toBeInTheDocument();
     });
 
     describe('View / Edit switch', () => {

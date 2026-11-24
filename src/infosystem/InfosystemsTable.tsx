@@ -34,7 +34,7 @@ export const InfosystemStateBadge: FC<{ state?: string }> = ({ state }) =>
   ) : null;
 
 /** The actions on an infosystem of the organization the user may take. */
-export const useInfosystemActions = (customerUuid: string) => {
+const useInfosystemActions = (customerUuid: string) => {
   const canUpdate = useCanManageInfosystems(customerUuid);
   const canDelete = useCanDeleteInfosystems(customerUuid);
   return useMemo(

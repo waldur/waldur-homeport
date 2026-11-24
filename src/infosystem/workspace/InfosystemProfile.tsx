@@ -1,17 +1,12 @@
-import { useRouter } from '@uirouter/react';
-import { FC, useCallback, useMemo } from 'react';
+import { FC, useMemo } from 'react';
 import { Infosystem } from 'waldur-js-client';
 
 import { PublicDashboardHero } from '@/dashboard/hero/PublicDashboardHero';
 import { translate } from '@/i18n';
 import { getItemAbbreviation } from '@/navigation/workspace/context-selector/utils';
 import { ProjectLink } from '@/project/ProjectLink';
-import { ActionsDropdown } from '@/table/ActionsDropdown';
 
-import {
-  InfosystemStateBadge,
-  useInfosystemActions,
-} from '../InfosystemsTable';
+import { InfosystemStateBadge } from '../InfosystemsTable';
 
 /**
  * Where the infosystem lives, beyond what the breadcrumb already says: its
@@ -35,20 +30,17 @@ const InfosystemScope: FC<{ infosystem: Infosystem }> = ({ infosystem }) =>
     </div>
   );
 
-/** The infosystem's card, drawn as the project page draws a project's. */
-export const InfosystemProfile: FC<{
-  infosystem: Infosystem;
-  refetch(): void;
-}> = ({ infosystem, refetch }) => {
-  const router = useRouter();
-  const actions = useInfosystemActions(infosystem.customer);
+/**
+ * The infosystem's card, drawn as the project page draws a project's. It has
+ * no actions: the details are changed and the infosystem deleted on the Edit
+ * view, and components are discovered from the Components tab.
+ */
+export const InfosystemProfile: FC<{ infosystem: Infosystem }> = ({
+  infosystem,
+}) => {
   const abbreviation = useMemo(
     () => getItemAbbreviation(infosystem),
     [infosystem],
-  );
-  const backToList = useCallback(
-    () => router.stateService.go('infosystems'),
-    [router],
   );
   const hasDetails = Boolean(infosystem.external_ref || infosystem.description);
   return (
@@ -65,16 +57,6 @@ export const InfosystemProfile: FC<{
           </h3>
           <InfosystemScope infosystem={infosystem} />
         </div>
-      }
-      actions={
-        actions.length > 0 ? (
-          <ActionsDropdown
-            row={infosystem}
-            refetch={refetch}
-            data={{ onDeleted: backToList }}
-            actions={actions}
-          />
-        ) : undefined
       }
     >
       {hasDetails && (

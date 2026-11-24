@@ -1,20 +1,17 @@
-import { TrashIcon } from '@phosphor-icons/react';
 import { useRouter } from '@uirouter/react';
 import { FC, useMemo } from 'react';
 import { Form } from 'react-final-form';
 import { Infosystem, infosystemsPartialUpdate } from 'waldur-js-client';
 
-import {
-  BaseButton,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from 'waldur-ui';
+import { Card, CardContent, CardHeader, CardTitle } from 'waldur-ui';
 
+import { Panel } from '@/core/Panel';
 import { SubmitButton } from '@/form';
 import { translate } from '@/i18n';
 import { useManagedMutation } from '@/modal/useManagedMutation';
+import { PageBarTab } from '@/navigation/types';
+import { usePageTabsTransmitter } from '@/navigation/usePageTabsTransmitter';
+import { RemovalActionButton } from '@/table/RemovalActionButton';
 
 import { INFOSYSTEM_QUERY_KEY, useCanDeleteInfosystems } from '../hooks';
 import { useInfosystemDelete } from '../InfosystemActions';
@@ -27,11 +24,12 @@ import {
 
 import { useCurrentInfosystem } from './useCurrentInfosystem';
 
-const ManageForm: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
-  const router = useRouter();
-  // Deleting takes its own permission, which a role may lack while it may
-  // change the infosystem.
-  const canDelete = useCanDeleteInfosystems(infosystem.customer);
+interface TabProps {
+  infosystem: Infosystem;
+}
+
+/** The infosystem's details, edited in place. */
+const InfosystemGeneral: FC<TabProps> = ({ infosystem }) => {
   const initialValues = useMemo(
     () => toInfosystemFormValues(infosystem),
     [infosystem],
@@ -47,79 +45,105 @@ const ManageForm: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
     closeModal: false,
     invalidateQueries: [{ queryKey: [INFOSYSTEM_QUERY_KEY] }],
   });
-  const remove = useInfosystemDelete(infosystem, {
-    onDeleted: () => router.stateService.go('infosystems'),
-  });
-
   return (
-    <>
-      <Card className="mb-4">
-        <CardHeader>
-          <CardTitle as="div" className="mb-0">
-            {translate('Details')}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Form<InfosystemFormValues>
-            onSubmit={async (values) => {
-              try {
-                await update.mutateAsync(values);
-              } catch {
-                // Reported by useManagedMutation.
-              }
-            }}
-            initialValues={initialValues}
-            render={({ handleSubmit, submitting, invalid, pristine }) => (
-              <form onSubmit={handleSubmit}>
-                <InfosystemFormFields
-                  customerUuid={infosystem.customer}
-                  disabled={submitting}
+    <Card>
+      <CardHeader>
+        <CardTitle as="div" className="mb-0">
+          {translate('Details')}
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Form<InfosystemFormValues>
+          onSubmit={async (values) => {
+            try {
+              await update.mutateAsync(values);
+            } catch {
+              // Reported by useManagedMutation.
+            }
+          }}
+          initialValues={initialValues}
+          render={({ handleSubmit, submitting, invalid, pristine }) => (
+            <form onSubmit={handleSubmit}>
+              <InfosystemFormFields
+                customerUuid={infosystem.customer}
+                disabled={submitting}
+              />
+              <div className="mt-5">
+                <SubmitButton
+                  submitting={submitting}
+                  disabled={invalid || pristine}
+                  label={translate('Save changes')}
+                  variant="primary"
                 />
-                <div className="mt-5">
-                  <SubmitButton
-                    submitting={submitting}
-                    disabled={invalid || pristine}
-                    label={translate('Save changes')}
-                    variant="primary"
-                  />
-                </div>
-              </form>
-            )}
-          />
-        </CardContent>
-      </Card>
-      {canDelete && (
-        <Card>
-          <CardHeader>
-            <CardTitle as="div" className="mb-0">
-              {translate('Delete infosystem')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-tertiary">
-              {translate(
-                'Deletes the infosystem with its components and bindings. The resources themselves are not changed.',
-              )}
-            </p>
-            <BaseButton
-              variant="danger"
-              label={translate('Delete')}
-              iconNode={<TrashIcon weight="bold" />}
-              onClick={() => remove.mutate()}
-              disabled={remove.isPending}
-              disabledReason={
-                remove.isPending ? translate('Deleting...') : undefined
-              }
-            />
-          </CardContent>
-        </Card>
-      )}
-    </>
+              </div>
+            </form>
+          )}
+        />
+      </CardContent>
+    </Card>
   );
 };
 
-/** The infosystem's settings, edited in place, and its deletion. */
+/** Deletes the infosystem, then goes back to the list. */
+const InfosystemRemove: FC<TabProps> = ({ infosystem }) => {
+  const router = useRouter();
+  const remove = useInfosystemDelete(infosystem, {
+    onDeleted: () => router.stateService.go('infosystems'),
+  });
+  return (
+    <Panel
+      title={translate('Delete infosystem')}
+      cardBordered
+      actions={
+        <RemovalActionButton
+          action={() => remove.mutate()}
+          title={translate('Delete')}
+          disabled={remove.isPending}
+          tooltip={remove.isPending ? translate('Deleting...') : undefined}
+        />
+      }
+    >
+      <ul className="text-secondary">
+        <li>
+          {translate(
+            'Deletes the infosystem with its components and bindings.',
+          )}
+        </li>
+        <li>{translate('The resources themselves are not changed.')}</li>
+        <li>{translate('A deleted infosystem cannot be restored.')}</li>
+      </ul>
+    </Panel>
+  );
+};
+
+const ManageTabs: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
+  // Deleting takes its own permission, which a role may lack while it may
+  // change the infosystem.
+  const canDelete = useCanDeleteInfosystems(infosystem.customer);
+  const tabs = useMemo<PageBarTab<TabProps>[]>(
+    () =>
+      [
+        {
+          key: 'general',
+          component: InfosystemGeneral,
+          title: translate('General'),
+        },
+        canDelete && {
+          key: 'remove',
+          component: InfosystemRemove,
+          title: translate('Remove'),
+        },
+      ].filter(Boolean),
+    [canDelete],
+  );
+  // The tabs in the page bar, as the project's Edit view has them; the
+  // open one is named by ?tab.
+  const { tabSpec } = usePageTabsTransmitter(tabs);
+  return tabSpec ? <tabSpec.component infosystem={infosystem} /> : null;
+};
+
+/** The infosystem's settings and its removal, each a tab of the Edit view. */
 export const InfosystemManage: FC = () => {
   const { data: infosystem } = useCurrentInfosystem();
-  return infosystem ? <ManageForm infosystem={infosystem} /> : null;
+  return infosystem ? <ManageTabs infosystem={infosystem} /> : null;
 };

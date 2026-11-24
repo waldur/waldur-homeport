@@ -1038,6 +1038,11 @@
       "feature_area": "dashboard"
     }
   },
+  "A deleted infosystem cannot be restored.": {
+    "context": {
+      "feature_area": "workspace"
+    }
+  },
   "A deleted key cannot be edited.": {
     "context": {
       "feature_area": "api-keys"
@@ -20838,7 +20843,7 @@
       "feature_area": "reviewer-discovery"
     }
   },
-  "Deletes the infosystem with its components and bindings. The resources themselves are not changed.": {
+  "Deletes the infosystem with its components and bindings.": {
     "context": {
       "feature_area": "workspace"
     }
@@ -75145,6 +75150,11 @@
     }
   },
   "The resources the merge moves to the target, with the orders, limits and order answers that follow them.": {},
+  "The resources themselves are not changed.": {
+    "context": {
+      "feature_area": "workspace"
+    }
+  },
   "The response has been submitted.": {
     "context": {
       "feature_area": "inputs"

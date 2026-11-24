@@ -199,7 +199,9 @@ export const states: StateDeclaration[] = [
   },
   {
     name: 'infosystem.manage',
-    url: 'manage/',
+    // The tab of the Edit view: General, or Remove.
+    url: 'manage/?tab',
+    params: { tab: { dynamic: true } },
     component: lazyComponent(() =>
       import('./workspace/InfosystemManage').then((module) => ({
         default: module.InfosystemManage,

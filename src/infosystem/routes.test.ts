@@ -120,7 +120,8 @@ describe('infosystem routes', () => {
   // project page, and keeps the URL the Manage tab had.
   it('keeps Edit at the old manage URL, out of the page tabs', () => {
     const state = get('infosystem.manage');
-    expect(state.url).toBe('manage/');
+    expect(state.url).toBe('manage/?tab');
+    expect(state.params.tab).toEqual({ dynamic: true });
     expect(state.data.breadcrumb()).toBe('Edit');
     expect(state.data.skipBreadcrumb).toBe(true);
     expect(state.data.hideHeaderMenu).toBe(true);
