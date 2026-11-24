@@ -1,12 +1,13 @@
 import { screen } from '@testing-library/react';
 import { useCurrentStateAndParams } from '@uirouter/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   infosystemsAnalysisRetrieve,
   infosystemsEstimate,
   infosystemsRetrieve,
 } from 'waldur-js-client';
 
+import { ENV } from '@/core/config';
 import { renderWithProviders } from '@/test/harness';
 
 import { InfosystemDashboard } from './InfosystemDashboard';
@@ -30,6 +31,14 @@ const INFOSYSTEM = {
   name: 'e-Tax',
   customer: 'org-1',
   customer_name: 'Tax Board',
+  components_count: 3,
+};
+
+const ALL_MODULES = {
+  enabled: true,
+  resilience: true,
+  cost_estimation: true,
+  disaster_recovery: true,
 };
 
 const ANALYSIS = {
@@ -53,7 +62,13 @@ const ESTIMATE = {
 };
 
 describe('InfosystemDashboard cost card', () => {
+  const features = ENV.FEATURES;
+  afterEach(() => {
+    ENV.FEATURES = features;
+  });
+
   beforeEach(() => {
+    ENV.FEATURES = { infosystem: ALL_MODULES } as any;
     vi.clearAllMocks();
     vi.mocked(useCurrentStateAndParams).mockReturnValue({
       state: { name: 'infosystem.dashboard' },
@@ -148,5 +163,40 @@ describe('InfosystemDashboard cost card', () => {
     renderWithProviders(<InfosystemDashboard />);
     expect(await screen.findByText('No components yet')).toBeInTheDocument();
     expect(screen.queryByText(/^Live bindings/)).not.toBeInTheDocument();
+  });
+
+  it('shows no cost card and asks for no estimate while estimation is off', async () => {
+    ENV.FEATURES = {
+      infosystem: { ...ALL_MODULES, cost_estimation: false },
+    } as any;
+    renderWithProviders(<InfosystemDashboard />);
+    expect(await screen.findByText(/^Live bindings:/)).toBeInTheDocument();
+    expect(screen.queryByText(/Current monthly cost/)).not.toBeInTheDocument();
+    expect(infosystemsEstimate).not.toHaveBeenCalled();
+  });
+
+  it('shows no cost card while prices are concealed', async () => {
+    ENV.FEATURES = {
+      infosystem: ALL_MODULES,
+      marketplace: { conceal_prices: true },
+    } as any;
+    renderWithProviders(<InfosystemDashboard />);
+    expect(await screen.findByText(/^Live bindings:/)).toBeInTheDocument();
+    expect(screen.queryByText(/Current monthly cost/)).not.toBeInTheDocument();
+    expect(infosystemsEstimate).not.toHaveBeenCalled();
+  });
+
+  it('counts the components from the infosystem while resilience is off', async () => {
+    ENV.FEATURES = {
+      infosystem: { ...ALL_MODULES, resilience: false },
+    } as any;
+    vi.mocked(infosystemsEstimate).mockResolvedValue({
+      data: ESTIMATE,
+    } as any);
+    renderWithProviders(<InfosystemDashboard />);
+    expect(await screen.findByText(/^Components: 3 /)).toBeInTheDocument();
+    expect(screen.queryByText(/^Live bindings/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Sites spanned/)).not.toBeInTheDocument();
+    expect(infosystemsAnalysisRetrieve).not.toHaveBeenCalled();
   });
 });

@@ -6,6 +6,7 @@ import {
 
 import { getErrorStatus } from '@/error/utils';
 
+import { isDisasterRecoveryVisible } from '../features';
 import { BOUND_RESOURCES_QUERY_KEY } from '../hooks';
 
 // A refusal or a missing resource does not change on retry.
@@ -40,7 +41,7 @@ export const useCopyTargets = (
         query: { resource: resourceUuid },
         signal,
       }).then((response) => response.data),
-    enabled: Boolean(resourceUuid),
+    enabled: Boolean(resourceUuid) && isDisasterRecoveryVisible(),
     retry,
     staleTime: 60 * 1000,
   });

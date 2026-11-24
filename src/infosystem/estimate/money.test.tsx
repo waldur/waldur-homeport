@@ -68,11 +68,7 @@ describe('money in the infosystem plan', () => {
 
   it('labels a usage-only suggestion "Billed by usage"', () => {
     renderWithProviders(
-      <SuggestionCard
-        suggestion={suggestion('0.00', true)}
-        applied={false}
-        concealed={false}
-      />,
+      <SuggestionCard suggestion={suggestion('0.00', true)} applied={false} />,
     );
     expect(screen.getByTestId('suggestion-effect')).toHaveTextContent(
       /^Billed by usage$/,
@@ -82,11 +78,7 @@ describe('money in the infosystem plan', () => {
 
   it('adds "plus usage" to a fixed part on one line', () => {
     renderWithProviders(
-      <SuggestionCard
-        suggestion={suggestion('-1592', true)}
-        applied={false}
-        concealed={false}
-      />,
+      <SuggestionCard suggestion={suggestion('-1592', true)} applied={false} />,
     );
     expect(screen.getByTestId('suggestion-effect')).toHaveTextContent(
       '−€1,592.00 / month plus usage',

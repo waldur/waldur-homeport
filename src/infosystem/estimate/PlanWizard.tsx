@@ -38,7 +38,6 @@ import { BillOfMaterials } from './BillOfMaterials';
 import {
   CostsRefused,
   getCostTiles,
-  isPriceConcealed,
   MonthSelect,
   NotIncluded,
   SharedComponents,
@@ -89,7 +88,6 @@ interface StepProps {
   result: ScenarioEstimate;
   components: Component[];
   suggestions: Suggestion[];
-  concealed: boolean;
 }
 
 /** The monthly difference of the scenario so far, kept up to date. */
@@ -97,8 +95,7 @@ const MiniSummary: FC<{
   estimate: Estimate;
   changes: number;
   isRecalculating: boolean;
-  concealed: boolean;
-}> = ({ estimate, changes, isRecalculating, concealed }) => {
+}> = ({ estimate, changes, isRecalculating }) => {
   const figures = estimate.infosystem_monthly || sumOf(estimate);
   return (
     <div
@@ -106,21 +103,19 @@ const MiniSummary: FC<{
       data-testid="mini-summary"
     >
       <span className="font-semibold">{formatChangeCount(changes)}</span>
-      {!concealed && (
-        <span>
-          <ScenarioEffect
-            difference={figures.difference}
-            resources={estimate.resources}
-          />
-          <span className="text-tertiary">
-            {' · '}
-            {translate('{now} now, {after} after', {
-              now: defaultCurrency(figures.current),
-              after: defaultCurrency(figures.changed),
-            })}
-          </span>
+      <span>
+        <ScenarioEffect
+          difference={figures.difference}
+          resources={estimate.resources}
+        />
+        <span className="text-tertiary">
+          {' · '}
+          {translate('{now} now, {after} after', {
+            now: defaultCurrency(figures.current),
+            after: defaultCurrency(figures.changed),
+          })}
         </span>
-      )}
+      </span>
       <Recalculating active={isRecalculating} />
     </div>
   );
@@ -173,8 +168,7 @@ const GoalStep: FC = () => {
 
 const PinnedSuggestions: FC<{
   suggestions: Suggestion[];
-  concealed: boolean;
-}> = ({ suggestions, concealed }) => {
+}> = ({ suggestions }) => {
   const { goal, isApplied, toggleSuggestion, picked, setPicked } =
     useScenario();
   const relevant = filterSuggestionsByGoal(suggestions, goal);
@@ -187,7 +181,6 @@ const PinnedSuggestions: FC<{
           key={suggestion.key}
           suggestion={suggestion}
           applied={isApplied(suggestion.key)}
-          concealed={concealed}
           onToggle={(on) => {
             toggleSuggestion(suggestion, on);
             const uuid = suggestion.resource_uuid;
@@ -205,7 +198,6 @@ const ResourcesStep: FC<StepProps> = ({
   estimate,
   components,
   suggestions,
-  concealed,
 }) => {
   const { picked, setPicked } = useScenario();
   const bound = estimate.resources.filter((entry) => entry.uuid);
@@ -225,11 +217,9 @@ const ResourcesStep: FC<StepProps> = ({
       description={[
         entry.offering_name,
         entry.plan_name,
-        concealed
-          ? ''
-          : translate('{amount} / month', {
-              amount: defaultCurrency(entry.current),
-            }),
+        translate('{amount} / month', {
+          amount: defaultCurrency(entry.current),
+        }),
       ]
         .filter(Boolean)
         .join(' · ')}
@@ -237,7 +227,7 @@ const ResourcesStep: FC<StepProps> = ({
   );
   return (
     <div className="flex flex-col gap-5">
-      <PinnedSuggestions suggestions={suggestions} concealed={concealed} />
+      <PinnedSuggestions suggestions={suggestions} />
       <div className="flex flex-col gap-4" data-testid="resource-picker">
         <h5 className="mb-0">{translate('Resources to change')}</h5>
         {groups.map((component) => {
@@ -281,7 +271,6 @@ const AdjustStep: FC<StepProps> = ({
   estimate,
   result,
   components,
-  concealed,
 }) => {
   const plan = useScenario();
   const goal = getGoal(plan.goal);
@@ -295,7 +284,6 @@ const AdjustStep: FC<StepProps> = ({
         estimate={estimate}
         changes={countChanges(plan.scenario, estimate.resources)}
         isRecalculating={result.isRecalculating}
-        concealed={concealed}
       />
       {result.error && !result.error.owner && (
         <AlertItem
@@ -311,7 +299,6 @@ const AdjustStep: FC<StepProps> = ({
         additionEntries={result.additionEntries}
         scenario={plan.scenario}
         error={result.error}
-        concealed={concealed}
         projects={infosystem.project ? undefined : projects}
         defaultProject={result.defaultProject}
         setEdit={plan.setEdit}
@@ -330,19 +317,16 @@ const ReviewStep: FC<StepProps> = ({
   estimate,
   result,
   components,
-  concealed,
 }) => {
   const plan = useScenario();
   const changes = countChanges(plan.scenario, estimate.resources);
   return (
     <div className="flex flex-col gap-4" data-testid="review-step">
-      {!concealed && (
-        <StatCardGrid
-          stats={getCostTiles(estimate, plan.month)}
-          size="sm"
-          spaceless
-        />
-      )}
+      <StatCardGrid
+        stats={getCostTiles(estimate, plan.month)}
+        size="sm"
+        spaceless
+      />
       <div className="flex flex-wrap items-center gap-3">
         <MonthSelect
           months={plan.months}
@@ -351,7 +335,7 @@ const ReviewStep: FC<StepProps> = ({
         />
         <Recalculating active={result.isRecalculating} />
       </div>
-      <SummaryNotes estimate={estimate} concealed={concealed} />
+      <SummaryNotes estimate={estimate} />
       {result.error && (
         <AlertItem
           variant="error"
@@ -367,7 +351,6 @@ const ReviewStep: FC<StepProps> = ({
           additionEntries={result.additionEntries}
           scenario={plan.scenario}
           error={result.error}
-          concealed={concealed}
           setEdit={plan.setEdit}
           setAdditions={plan.setAdditions}
           infosystemUuid={infosystem.uuid}
@@ -381,7 +364,7 @@ const ReviewStep: FC<StepProps> = ({
           title={translate('The scenario has no changes yet.')}
         />
       )}
-      <NotIncluded estimate={estimate} concealed={concealed} />
+      <NotIncluded estimate={estimate} />
       <SharedComponents estimate={estimate} />
       <AlertItem
         variant="info"
@@ -438,7 +421,6 @@ export const PlanWizardView: FC<{ infosystem: Infosystem }> = ({
     if (result.refusal) return <CostsRefused reason={result.refusal} />;
     return <LoadingErred loadData={result.refetch} />;
   }
-  const concealed = isPriceConcealed();
   const labels = getStepLabels();
   const go = (index: number) => {
     setStep(index);
@@ -471,7 +453,7 @@ export const PlanWizardView: FC<{ infosystem: Infosystem }> = ({
             estimate.resources,
             plan.month,
             result.defaultProject,
-            concealed ? null : totals,
+            totals,
           ),
         ],
         { type: 'application/json' },
@@ -511,7 +493,6 @@ export const PlanWizardView: FC<{ infosystem: Infosystem }> = ({
             result={result}
             components={components}
             suggestions={suggestions.data || []}
-            concealed={concealed}
           />
         </CardContent>
       </Card>
@@ -566,10 +547,6 @@ export const PlanWizardView: FC<{ infosystem: Infosystem }> = ({
                   label={translate('Export CSV')}
                   iconNode={<DownloadSimpleIcon weight="bold" />}
                   onClick={exportCsv}
-                  disabled={concealed}
-                  disabledReason={translate(
-                    'Prices are hidden on this portal.',
-                  )}
                 />
               </div>
             )}

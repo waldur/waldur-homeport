@@ -34,6 +34,7 @@ import { ActionItem } from '@/resource/actions/ActionItem';
 import { ResourceLink } from '@/resource/ResourceLink';
 import { ActionsDropdown } from '@/table/ActionsDropdown';
 
+import { isDisasterRecoveryVisible } from '../features';
 import { usePlanInfo } from '../hooks';
 import { getDetailsHiddenLabel, getKindLabel, getRoleLabel } from '../utils';
 
@@ -154,9 +155,8 @@ const LimitsSummary: FC<{ entry: EstimateResource; edit?: ResourceEdit }> = ({
 const Money: FC<{
   entry?: EstimateResource;
   removed?: boolean;
-  concealed: boolean;
-}> = ({ entry, removed, concealed }) => {
-  if (concealed || !entry) {
+}> = ({ entry, removed }) => {
+  if (!entry) {
     return (
       <>
         <TableCell />
@@ -220,7 +220,6 @@ interface BillOfMaterialsProps {
   additionEntries: Record<string, EstimateResource>;
   scenario: Scenario;
   error?: ScenarioError;
-  concealed: boolean;
   /** Projects an addition may go to, when the infosystem has none. */
   projects?: { uuid: string; name: string }[];
   defaultProject?: string;
@@ -273,7 +272,7 @@ const ResourceRow: FC<
   const resizable =
     actions.includes('resize') &&
     getLimitLines(entry).some((line) => line.price);
-  const controls = !props.concealed && !props.readOnly;
+  const controls = !props.readOnly;
   return (
     <>
       <TableRow
@@ -319,7 +318,7 @@ const ResourceRow: FC<
             </div>
           )}
         </TableCell>
-        <Money entry={entry} removed={removed} concealed={props.concealed} />
+        <Money entry={entry} removed={removed} />
         <TableCell className="text-end">
           {controls && (
             <ActionsDropdown row={entry}>
@@ -341,15 +340,17 @@ const ResourceRow: FC<
                   }
                 />
               )}
-              {entry.plan_uuid && actions.includes('copy') && (
-                <ActionItem
-                  title={translate('Add a copy...')}
-                  iconNode={<CopyIcon weight="bold" />}
-                  action={() =>
-                    setPanel(open === 'copy' ? null : { key, kind: 'copy' })
-                  }
-                />
-              )}
+              {entry.plan_uuid &&
+                actions.includes('copy') &&
+                isDisasterRecoveryVisible() && (
+                  <ActionItem
+                    title={translate('Add a copy...')}
+                    iconNode={<CopyIcon weight="bold" />}
+                    action={() =>
+                      setPanel(open === 'copy' ? null : { key, kind: 'copy' })
+                    }
+                  />
+                )}
               {edited && (
                 <ActionItem
                   title={translate('Revert changes')}
@@ -446,7 +447,7 @@ const AdditionRow: FC<
         <RowError error={props.error} owner={addition.key} />
       </TableCell>
       <TableCell>{entry && <LimitsSummary entry={entry} />}</TableCell>
-      <Money entry={entry} concealed={props.concealed} />
+      <Money entry={entry} />
       <TableCell className="text-end">
         {!props.readOnly && (
           <ActionsDropdown row={addition}>
@@ -536,7 +537,7 @@ const PlannedRow: FC<BillOfMaterialsProps & { component: Component }> = (
       <TableCell>
         {addition && entry ? <LimitsSummary entry={entry} /> : null}
       </TableCell>
-      <Money entry={addition ? entry : undefined} concealed={props.concealed} />
+      <Money entry={addition ? entry : undefined} />
       <TableCell className="text-end">
         {component.intended_plan && !props.readOnly && (
           <Switch

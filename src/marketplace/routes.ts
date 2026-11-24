@@ -710,6 +710,7 @@ export const states: StateDeclaration[] = [
     parent: 'organization',
     data: {
       breadcrumb: () => translate('Offering data quality'),
+      feature: MarketplaceFeatures.offering_data_quality,
       // Only an organization that provides offerings has any to check.
       permissions: [
         (state) => Boolean(state.workspace.customer?.is_service_provider),

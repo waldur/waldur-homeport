@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
+import { ENV } from '@/core/config';
 import { InfosystemFeatures } from '@/FeaturesEnums';
 import { getTabs } from '@/navigation/useTabs';
 import { states } from '@/states';
@@ -57,15 +58,56 @@ describe('infosystem routes', () => {
 
   // The layout's tab bar: each tab is a child state, so the one open is the
   // current state and is the one highlighted.
-  it('draws the workspace tabs from its child states', () => {
-    const titles = getTabs(get('infosystem'), states).map((tab) => tab.title);
-    expect(titles).toEqual([
-      'Dashboard',
-      'Components',
-      'Topology',
-      'Resilience',
-      'Plan',
-    ]);
+  describe('workspace tabs', () => {
+    const features = ENV.FEATURES;
+    const setFeatures = (infosystem: object, marketplace: object = {}) => {
+      ENV.FEATURES = { infosystem, marketplace } as any;
+    };
+    const titles = () =>
+      getTabs(get('infosystem'), states).map((tab) => tab.title);
+    afterEach(() => {
+      ENV.FEATURES = features;
+    });
+
+    it('draws the workspace tabs from its child states', () => {
+      setFeatures({
+        enabled: true,
+        resilience: true,
+        cost_estimation: true,
+      });
+      expect(titles()).toEqual([
+        'Dashboard',
+        'Components',
+        'Topology',
+        'Resilience',
+        'Plan',
+      ]);
+    });
+
+    it('leaves out the tabs of disabled modules', () => {
+      setFeatures({ enabled: true });
+      expect(titles()).toEqual(['Dashboard', 'Components', 'Topology']);
+    });
+
+    it('leaves out Plan while prices are concealed', () => {
+      setFeatures(
+        { enabled: true, resilience: true, cost_estimation: true },
+        { conceal_prices: true },
+      );
+      expect(titles()).not.toContain('Plan');
+    });
+  });
+
+  it('gates each module tab by its own feature', () => {
+    expect(get('infosystem.resilience').data.feature).toBe(
+      InfosystemFeatures.resilience,
+    );
+    expect(get('infosystem.plan').data.feature).toBe(
+      InfosystemFeatures.cost_estimation,
+    );
+    expect(get('infosystem.plan-new').data.feature).toBe(
+      InfosystemFeatures.cost_estimation,
+    );
   });
 
   // Edit is reached from the View / Edit switch above the header, as on a

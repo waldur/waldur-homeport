@@ -5,6 +5,7 @@ import { StateDeclaration } from '@/core/types';
 import { InfosystemFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 
+import { isCostEstimationVisible } from './features';
 import { canUpdateCurrentInfosystems } from './permissions';
 import { loadInfosystem } from './resolve';
 
@@ -128,6 +129,7 @@ export const states: StateDeclaration[] = [
     data: {
       breadcrumb: () => translate('Resilience'),
       priority: 120,
+      feature: InfosystemFeatures.resilience,
     },
   },
   {
@@ -141,6 +143,9 @@ export const states: StateDeclaration[] = [
     data: {
       breadcrumb: () => translate('Plan'),
       priority: 130,
+      feature: InfosystemFeatures.cost_estimation,
+      // The backend switches the estimation off while prices are concealed.
+      permissions: [isCostEstimationVisible],
     },
   },
   {
@@ -158,6 +163,8 @@ export const states: StateDeclaration[] = [
       skipBreadcrumb: true,
       // A full-page flow: neither the infosystem's header nor its tabs.
       skipHero: true,
+      feature: InfosystemFeatures.cost_estimation,
+      permissions: [isCostEstimationVisible],
       hideHeaderMenu: true,
     },
   },

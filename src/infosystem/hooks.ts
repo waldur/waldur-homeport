@@ -105,8 +105,9 @@ export const useProjectName = (projectUuid: string | undefined | null) =>
  * dashboard and the Plan tab share it; a refusal (403, with its reason)
  * means the user is shown no costs of this infosystem at all.
  */
-export const useCurrentCost = (infosystemUuid: string) => {
+export const useCurrentCost = (infosystemUuid: string, enabled = true) => {
   const query = useQuery({
+    enabled,
     queryKey: [CURRENT_COST_QUERY_KEY, infosystemUuid],
     queryFn: () =>
       infosystemsEstimate({

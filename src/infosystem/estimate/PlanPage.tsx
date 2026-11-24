@@ -13,7 +13,6 @@ import {
 } from 'waldur-js-client';
 
 import {
-  AlertItem,
   BaseButton,
   Card,
   CardContent,
@@ -33,7 +32,6 @@ import { useCurrentInfosystem } from '../workspace/useCurrentInfosystem';
 import {
   CostsRefused,
   formatMonthOf,
-  isPriceConcealed,
   Recalculating,
   ScenarioEffect,
   SharedComponents,
@@ -49,9 +47,8 @@ import { useSuggestions } from './useSuggestions';
 const CostHeader: FC<{
   estimate: Estimate;
   month: string;
-  concealed: boolean;
   onPlan(): void;
-}> = ({ estimate, month, concealed, onPlan }) => {
+}> = ({ estimate, month, onPlan }) => {
   const own = estimate.infosystem_monthly;
   const current = own ? own.current : sumOf(estimate).current;
   return (
@@ -74,34 +71,26 @@ const CostHeader: FC<{
             onClick={onPlan}
           />
         </div>
-        {concealed ? (
-          <AlertItem
-            variant="info"
-            type="floating"
-            title={translate('Prices are hidden on this portal.')}
-          />
-        ) : (
-          <StatCardGrid
-            size="sm"
-            spaceless
-            stats={[
-              {
-                label: own
-                  ? translate('Monthly cost of this infosystem')
-                  : translate('Monthly cost in your projects'),
-                value: defaultCurrency(current),
-                footer: translate('Priced for {month}', {
-                  month: formatMonthOf(month),
-                }),
-              },
-              estimate.infosystem_yearly && {
-                label: translate('Yearly cost'),
-                value: defaultCurrency(estimate.infosystem_yearly.current),
-                footer: translate('Recurring charges over a year'),
-              },
-            ].filter(Boolean)}
-          />
-        )}
+        <StatCardGrid
+          size="sm"
+          spaceless
+          stats={[
+            {
+              label: own
+                ? translate('Monthly cost of this infosystem')
+                : translate('Monthly cost in your projects'),
+              value: defaultCurrency(current),
+              footer: translate('Priced for {month}', {
+                month: formatMonthOf(month),
+              }),
+            },
+            estimate.infosystem_yearly && {
+              label: translate('Yearly cost'),
+              value: defaultCurrency(estimate.infosystem_yearly.current),
+              footer: translate('Recurring charges over a year'),
+            },
+          ].filter(Boolean)}
+        />
       </CardContent>
     </Card>
   );
@@ -113,7 +102,6 @@ export const ScenarioBar: FC<{
   difference: string | number;
   /** The estimate's resources, which tell what is billed by usage. */
   resources: EstimateResource[];
-  concealed: boolean;
   isRecalculating: boolean;
   onReview(): void;
   onClear(): void;
@@ -121,7 +109,6 @@ export const ScenarioBar: FC<{
   changes,
   difference,
   resources,
-  concealed,
   isRecalculating,
   onReview,
   onClear,
@@ -137,12 +124,8 @@ export const ScenarioBar: FC<{
           {translate('Scenario: {changes}', {
             changes: formatChangeCount(changes),
           })}
-          {!concealed && (
-            <>
-              {' · '}
-              <ScenarioEffect difference={difference} resources={resources} />
-            </>
-          )}
+          {' · '}
+          <ScenarioEffect difference={difference} resources={resources} />
         </span>
         <Recalculating active={isRecalculating} />
         <div className="ms-auto flex gap-2">
@@ -173,8 +156,7 @@ export const ScenarioBar: FC<{
 
 const SuggestionList: FC<{
   suggestions: Suggestion[];
-  concealed: boolean;
-}> = ({ suggestions, concealed }) => {
+}> = ({ suggestions }) => {
   const { isApplied, toggleSuggestion } = useScenario();
   if (!suggestions.length) {
     return (
@@ -194,7 +176,6 @@ const SuggestionList: FC<{
           suggestion={suggestion}
           applied={isApplied(suggestion.key)}
           onToggle={(on) => toggleSuggestion(suggestion, on)}
-          concealed={concealed}
         />
       ))}
     </div>
@@ -219,7 +200,6 @@ export const SuggestionsView: FC<{ infosystem: Infosystem }> = ({
     if (result.refusal) return <CostsRefused reason={result.refusal} />;
     return <LoadingErred loadData={result.refetch} />;
   }
-  const concealed = isPriceConcealed();
   const changes = countChanges(plan.scenario, estimate.resources);
   const difference = estimate.infosystem_monthly
     ? estimate.infosystem_monthly.difference
@@ -235,7 +215,6 @@ export const SuggestionsView: FC<{ infosystem: Infosystem }> = ({
       <CostHeader
         estimate={estimate}
         month={plan.month}
-        concealed={concealed}
         onPlan={() => goWizard()}
       />
       <SharedComponents estimate={estimate} />
@@ -246,16 +225,12 @@ export const SuggestionsView: FC<{ infosystem: Infosystem }> = ({
       ) : suggestions.error ? (
         <LoadingErred loadData={suggestions.refetch} />
       ) : (
-        <SuggestionList
-          suggestions={suggestions.data || []}
-          concealed={concealed}
-        />
+        <SuggestionList suggestions={suggestions.data || []} />
       )}
       <ScenarioBar
         changes={changes}
         difference={difference}
         resources={estimate.resources}
-        concealed={concealed}
         isRecalculating={result.isRecalculating}
         onReview={() => goWizard('review')}
         onClear={plan.clear}

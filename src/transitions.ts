@@ -6,6 +6,7 @@ import { clearAuthCache, resolvePostLoginTarget } from './auth/authNavigation';
 import * as AuthService from './auth/AuthService';
 import { getLandingState } from './auth/landingState';
 import { MatomoInstance } from './core/matomo';
+import { isStateVisible } from './core/stateVisibility';
 import {
   GroupInvitationTokenStorage,
   RedirectStorage,
@@ -267,15 +268,15 @@ export function attachTransitions() {
     },
     (transition) => transition.router.stateService.target(getLandingState()),
   );
-  // If state data has `feature` field and this feature is disabled,
-  // user is redirected to the feature-disabled empty state.
+  // If the state, or a state it is nested in, names a feature that is
+  // disabled, the user is redirected to the feature-disabled empty state. A
+  // child's own `data.feature` replaces the one it inherits, so the parents
+  // are checked too: a tab of a feature cannot be reached by a deep link while
+  // the section it belongs to is off.
 
   hooks.onStart(
     {
-      to: (state) =>
-        state.data &&
-        state.data.feature &&
-        !isFeatureVisible(state.data.feature),
+      to: (state) => !isStateVisible(state.name),
     },
     (transition) =>
       transition.router.stateService.target(

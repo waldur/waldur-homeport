@@ -30573,7 +30573,6 @@
       "feature_area": "ai-assistant"
     }
   },
-  "Hidden": {},
   "Hidden answers aren't saved.": {
     "context": {
       "feature_area": "options"
@@ -53074,11 +53073,6 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "reporting"
-    }
-  },
-  "Prices are hidden on this portal.": {
-    "context": {
-      "feature_area": "estimate"
     }
   },
   "Prices have been updated successfully.": {

@@ -43,11 +43,8 @@ const KIND_ICONS: Record<
  * "+€203.00 / month", "+€203.00 / month plus usage" when usage is billed on
  * top, and "Billed by usage" when that is all it adds.
  */
-const Effect: FC<{ suggestion: Suggestion; concealed: boolean }> = ({
-  suggestion,
-  concealed,
-}) => {
-  if (concealed || suggestion.monthly_difference === null) return null;
+const Effect: FC<{ suggestion: Suggestion }> = ({ suggestion }) => {
+  if (suggestion.monthly_difference === null) return null;
   const amount = Number(suggestion.monthly_difference);
   const text = formatMonthlyEffect(amount, suggestion.plus_usage);
   // Nothing recurring to price: what it adds is billed as it is used.
@@ -82,7 +79,6 @@ interface SuggestionCardProps {
   suggestion: Suggestion;
   applied: boolean;
   onToggle?(on: boolean): void;
-  concealed: boolean;
 }
 
 /** One suggestion: what was found, what to do, what it costs a month. */
@@ -90,7 +86,6 @@ export const SuggestionCard: FC<SuggestionCardProps> = ({
   suggestion,
   applied,
   onToggle,
-  concealed,
 }) => {
   const kind = KIND_ICONS[suggestion.kind] || KIND_ICONS.unpriced;
   const actionable = isActionable(suggestion);
@@ -135,7 +130,7 @@ export const SuggestionCard: FC<SuggestionCardProps> = ({
           )}
         </div>
         <div className="flex flex-col items-end gap-2 shrink-0">
-          <Effect suggestion={suggestion} concealed={concealed} />
+          <Effect suggestion={suggestion} />
           {actionable && onToggle && (
             <Switch
               size="sm"

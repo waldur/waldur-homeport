@@ -29,8 +29,6 @@ import {
   parseCalendarDate,
 } from '@/core/dateUtils';
 import { defaultCurrency } from '@/core/formatCurrency';
-import { isFeatureVisible } from '@/features/connect';
-import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 import { SimpleTable } from '@/table/SimpleTable';
 import { Column } from '@/table/types';
@@ -39,9 +37,6 @@ import { formatAlsoUsedBy, SharedFrom } from '../references';
 
 import { formatMonthlyEffect, signed } from './ResourcePanels';
 import { describeUsagePrices, getUsageAdded } from './scenario';
-
-export const isPriceConcealed = () =>
-  isFeatureVisible(MarketplaceFeatures.conceal_prices);
 
 export const useAllComponents = (infosystemUuid: string) =>
   useQuery({
@@ -227,11 +222,7 @@ export const formatMonthOf = (value: string) =>
   formatMonth(parseCalendarDate(value));
 
 /** What the figures leave out or move beyond this infosystem. */
-export const SummaryNotes: FC<{ estimate: Estimate; concealed: boolean }> = ({
-  estimate,
-  concealed,
-}) => {
-  if (concealed) return null;
+export const SummaryNotes: FC<{ estimate: Estimate }> = ({ estimate }) => {
   const other = Number(estimate.other_resources_monthly_difference || 0);
   const unpriced = estimate.resources.filter(
     (entry) => entry.unpriced && entry.status !== 'removed',
@@ -270,10 +261,7 @@ export const SummaryNotes: FC<{ estimate: Estimate; concealed: boolean }> = ({
 
 /** Usage-based components and one-off charges, which the monthly figures
  * leave out. */
-export const NotIncluded: FC<{ estimate: Estimate; concealed: boolean }> = ({
-  estimate,
-  concealed,
-}) => {
+export const NotIncluded: FC<{ estimate: Estimate }> = ({ estimate }) => {
   const notEstimatedColumns = useMemo<Column<EstimateNotEstimated>[]>(
     () => [
       { title: translate('Resource'), render: ({ row }) => row.resource_name },
@@ -281,17 +269,13 @@ export const NotIncluded: FC<{ estimate: Estimate; concealed: boolean }> = ({
         title: translate('Component'),
         render: ({ row }) => row.component_type,
       },
-      ...(concealed
-        ? []
-        : [
-            {
-              title: translate('Unit price'),
-              render: ({ row }) => defaultCurrency(row.unit_price),
-            },
-          ]),
+      {
+        title: translate('Unit price'),
+        render: ({ row }) => defaultCurrency(row.unit_price),
+      },
       { title: translate('Reason'), render: ({ row }) => row.reason },
     ],
-    [concealed],
+    [],
   );
   const oneOffColumns = useMemo<Column<EstimateOneOffLine>[]>(
     () => [
@@ -325,7 +309,7 @@ export const NotIncluded: FC<{ estimate: Estimate; concealed: boolean }> = ({
             rows={estimate.not_estimated}
           />
         )}
-        {!concealed && estimate.one_off_lines.length > 0 && (
+        {estimate.one_off_lines.length > 0 && (
           <SimpleTable<EstimateOneOffLine>
             columns={oneOffColumns}
             rows={estimate.one_off_lines}

@@ -17,11 +17,10 @@ import {
 } from 'waldur-ui';
 
 import { defaultCurrency } from '@/core/formatCurrency';
-import { isFeatureVisible } from '@/features/connect';
-import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 
 import { getResilienceStats } from '../analysis/ResilienceStats';
+import { isCostEstimationVisible, isResilienceVisible } from '../features';
 import {
   ANALYSIS_QUERY_KEY,
   useCanManageInfosystems,
@@ -51,11 +50,7 @@ export const formatKindCounts = (kinds: string[]) => {
     .join(', ');
 };
 
-const getCostValue = (
-  cost: ReturnType<typeof useCurrentCost>,
-  concealed: boolean,
-) => {
-  if (concealed) return translate('Hidden');
+const getCostValue = (cost: ReturnType<typeof useCurrentCost>) => {
   if (cost.isLoading) return translate('Loading...');
   if (!cost.data) return translate('Unknown');
   // Null for a project member while some of the bound resources are in
@@ -65,8 +60,7 @@ const getCostValue = (
     : defaultCurrency(cost.data.infosystem_current_monthly);
 };
 
-const getCostFooter = (data: Estimate | undefined, concealed: boolean) => {
-  if (concealed) return translate('Prices are hidden on this portal.');
+const getCostFooter = (data: Estimate | undefined) => {
   if (data && data.infosystem_current_monthly === null) {
     return translate(
       'Some of its resources are in projects you have no role in.',
@@ -116,17 +110,24 @@ const NoComponents: FC<{ infosystem: Infosystem; refetch(): void }> = ({
   );
 };
 
-const DashboardCards: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
+const DashboardCards: FC<{ infosystem: Infosystem; refetch(): void }> = ({
+  infosystem,
+  refetch,
+}) => {
   const params = { infosystem_uuid: infosystem.uuid };
-  const concealed = isFeatureVisible(MarketplaceFeatures.conceal_prices);
+  // Each module's cards show only while the module is enabled: without the
+  // resilience analysis, the components are counted from the infosystem.
+  const showResilience = isResilienceVisible();
+  const showCost = isCostEstimationVisible();
   const analysis = useQuery({
     queryKey: [ANALYSIS_QUERY_KEY, infosystem.uuid],
     queryFn: () =>
       infosystemsAnalysisRetrieve({ path: { uuid: infosystem.uuid } }).then(
         (response) => response.data,
       ),
+    enabled: showResilience,
   });
-  const cost = useCurrentCost(infosystem.uuid);
+  const cost = useCurrentCost(infosystem.uuid, showCost);
 
   const loading = translate('Loading...');
   const unknown = translate('Unknown');
@@ -145,72 +146,95 @@ const DashboardCards: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
     [footer, hiddenNote].filter(Boolean).join(' ');
 
   // Refused (403): the user is shown no costs of this infosystem.
-  const costCard = cost.refusal
-    ? null
-    : {
-        label: translate('Current monthly cost'),
-        value: getCostValue(cost, concealed),
-        footer: getCostFooter(cost.data, concealed),
-        link: {
-          to: 'infosystem.plan',
-          params,
-          label: translate('Plan a change'),
-        },
-      };
+  const costCard =
+    !showCost || cost.refusal
+      ? null
+      : {
+          label: translate('Current monthly cost'),
+          value: getCostValue(cost),
+          footer: getCostFooter(cost.data),
+          link: {
+            to: 'infosystem.plan',
+            params,
+            label: translate('Plan a change'),
+          },
+        };
 
   // The same figures as the Resilience tab, which each of them opens.
   const resilienceLink = { to: 'infosystem.resilience', params };
-  const resilience: StatCardGridItem[] = data
-    ? getResilienceStats(data, resilienceLink)
-    : [
-        translate('Sites spanned'),
-        translate('Single points of failure'),
-        translate('Availability'),
-      ].map((label) => ({
-        label,
-        value: analysis.isLoading ? loading : unknown,
-        link: resilienceLink,
-      }));
+  const resilience: StatCardGridItem[] = !showResilience
+    ? []
+    : data
+      ? getResilienceStats(data, resilienceLink)
+      : [
+          translate('Sites spanned'),
+          translate('Single points of failure'),
+          translate('Availability'),
+        ].map((label) => ({
+          label,
+          value: analysis.isLoading ? loading : unknown,
+          link: resilienceLink,
+        }));
 
   // Two rows of up to three: what the infosystem holds and costs, then how
   // resilient it is, as the Resilience tab shows it. Six to one row left
   // each tile too narrow for its names.
-  if (data && data.components.length === 0) {
+  const noComponents = showResilience
+    ? data && data.components.length === 0
+    : infosystem.components_count === 0;
+  if (noComponents) {
     return (
       <NoComponents
         infosystem={infosystem}
-        refetch={() => analysis.refetch()}
+        refetch={() => (showResilience ? analysis.refetch() : refetch())}
       />
     );
   }
+
+  const components: StatCardGridItem = showResilience
+    ? {
+        label: translate('Components'),
+        value: fromAnalysis(() => data.components.length),
+        footer: data
+          ? withNote(formatKindCounts(data.components.map((c) => c.kind)))
+          : '',
+        link: { to: 'infosystem.components', params },
+      }
+    : {
+        label: translate('Components'),
+        value: infosystem.components_count,
+        link: { to: 'infosystem.components', params },
+      };
 
   return (
     <>
       <StatCardGrid
         stats={[
           ...(costCard ? [costCard] : []),
-          {
-            label: translate('Components'),
-            value: fromAnalysis(() => data.components.length),
-            footer: data
-              ? withNote(formatKindCounts(data.components.map((c) => c.kind)))
-              : '',
-            link: { to: 'infosystem.components', params },
-          },
-          {
-            label: translate('Live bindings'),
-            value: fromAnalysis(() => countVisibleBindings(data.components)),
-            footer: translate('Resources and objects bound now.'),
-            link: { to: 'infosystem.components', params },
-          },
+          components,
+          // Counted from the analysis, as the components' kinds are.
+          ...(showResilience
+            ? [
+                {
+                  label: translate('Live bindings'),
+                  value: fromAnalysis(() =>
+                    countVisibleBindings(data.components),
+                  ),
+                  footer: translate('Resources and objects bound now.'),
+                  link: { to: 'infosystem.components', params },
+                },
+              ]
+            : []),
         ]}
       />
-      <StatCardGrid stats={resilience} />
+      {resilience.length > 0 && <StatCardGrid stats={resilience} />}
     </>
   );
 };
 
 export const InfosystemDashboard: FC = () => {
-  const { data: infosystem } = useCurrentInfosystem();
-  return infosystem ? <DashboardCards infosystem={infosystem} /> : null;
+  const { data: infosystem, refetch } = useCurrentInfosystem();
+  return infosystem ? (
+    <DashboardCards infosystem={infosystem} refetch={refetch} />
+  ) : null;
 };

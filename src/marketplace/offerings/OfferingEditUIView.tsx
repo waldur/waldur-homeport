@@ -286,7 +286,7 @@ const getTabs = (offering: Offering): PageBarTab[] =>
       title: translate('ToS management'),
     },
     offeringOwnsPricing(offering) && buildAccountingTab(),
-    {
+    isFeatureVisible(MarketplaceFeatures.offering_data_quality) && {
       key: 'data_quality',
       component: OfferingDataQualitySection,
       title: translate('Data quality'),
