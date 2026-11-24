@@ -42500,6 +42500,11 @@
       "feature_area": "inference"
     }
   },
+  "No infosystem holds a resource of this project, and none belongs to it.": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "No instance availability zones found.": {
     "context": {
       "feature_area": "steps"

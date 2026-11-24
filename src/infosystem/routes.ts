@@ -221,6 +221,22 @@ export const states: StateDeclaration[] = [
     },
   },
   {
+    // The infosystems a project is part of: its own, and those of the
+    // organization holding one of its resources.
+    name: 'project.infosystems',
+    url: 'infosystems/',
+    component: lazyComponent(() =>
+      import('./ProjectInfosystemsList').then((module) => ({
+        default: module.ProjectInfosystemsList,
+      })),
+    ),
+    data: {
+      feature: InfosystemFeatures.enabled,
+      breadcrumb: () => translate('Infosystems'),
+      priority: 115,
+    },
+  },
+  {
     // Creating is a dialog on the list now; old links land on the list.
     name: 'organization-infosystem-create',
     url: 'infosystems/create/',

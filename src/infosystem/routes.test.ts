@@ -98,6 +98,12 @@ describe('infosystem routes', () => {
     });
   });
 
+  it('lists the linked infosystems on a project tab', () => {
+    const state = get('project.infosystems');
+    expect(state.url).toBe('infosystems/');
+    expect(state.data.feature).toBe(InfosystemFeatures.enabled);
+  });
+
   it('gates each module tab by its own feature', () => {
     expect(get('infosystem.resilience').data.feature).toBe(
       InfosystemFeatures.resilience,
