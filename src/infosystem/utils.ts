@@ -27,6 +27,8 @@ export const getRoleLabel = (role: ComponentRoleEnum | string) =>
   ({
     database: translate('Database'),
     application: translate('Application'),
+    web: translate('Web'),
+    access: translate('Access'),
     cache: translate('Cache'),
     queue: translate('Queue'),
     'load-balancer': translate('Load balancer'),
@@ -38,6 +40,8 @@ export const getRoleOptions = () =>
   (
     [
       'application',
+      'web',
+      'access',
       'database',
       'cache',
       'queue',

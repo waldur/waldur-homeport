@@ -1788,7 +1788,7 @@
   "Access": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "s3-browser"
+      "feature_area": "infosystem"
     }
   },
   "Access & Discovery": {
@@ -89724,6 +89724,11 @@
   "Weather": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Web": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Web shell": {
