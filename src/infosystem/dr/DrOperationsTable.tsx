@@ -8,7 +8,7 @@ import {
   infosystemsDrOperation,
 } from 'waldur-js-client';
 
-import { Badge, BaseButton, Progress } from 'waldur-ui';
+import { Badge, BaseButton } from 'waldur-ui';
 
 import { formatDateTime } from '@/core/dateUtils';
 import { formatJsxTemplate, translate } from '@/i18n';
@@ -22,18 +22,20 @@ import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
 import {
-  ACTIVE_STATES,
   DR_QUERY_KEY,
   getExecutorLabel,
   getOperationLabel,
   getStateLabel,
   STATE_VARIANTS,
 } from './labels';
-
-/** How often a table with an operation still going asks again. */
-const POLL_INTERVAL = 10000;
-
-const isActive = (row: DrOperation) => ACTIVE_STATES.includes(row.state);
+import {
+  EtaCell,
+  formatSeconds,
+  isActive,
+  OperationDetails,
+  POLL_INTERVAL,
+  ProgressCell,
+} from './progress';
 
 const AbortAction: FC<{ row: DrOperation; refetch(): void }> = ({
   row,
@@ -88,18 +90,17 @@ const getColumns = (): Column<DrOperation>[] => [
   },
   {
     title: translate('Progress'),
-    className: 'min-w-40',
-    render: ({ row }) => (
-      <span className="flex items-center gap-2">
-        <Progress
-          className="flex-1"
-          value={row.progress_percent}
-          label={translate('Progress')}
-          variant={row.state === 'FAILED' ? 'danger' : 'primary'}
-        />
-        <span className="text-sm tabular-nums">{row.progress_percent}%</span>
-      </span>
-    ),
+    className: 'min-w-56',
+    render: ProgressCell,
+  },
+  {
+    title: translate('Elapsed'),
+    render: ({ row }) =>
+      renderFieldOrDash(formatSeconds(row.timing?.elapsed_seconds)),
+  },
+  {
+    title: translate('Estimated end'),
+    render: EtaCell,
   },
   {
     title: translate('Executor'),
@@ -178,6 +179,7 @@ export const DrOperationsTable: FC<{
       title={translate('Operations')}
       verboseName={translate('DR operations')}
       placeholderHasRetry={false}
+      expandableRow={OperationDetails}
       emptyMessage={translate(
         'No DR operation yet: a backup starts the first one.',
       )}

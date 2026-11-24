@@ -1343,11 +1343,6 @@
       "feature_area": "dr"
     }
   },
-  "A user outside the organization team": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "A user that only manages {offering}, with a token restricted to it.": {
     "context": {
       "variables": {
@@ -5539,6 +5534,11 @@
   "An error occurred.": {
     "context": {
       "feature_area": "NoResult"
+    }
+  },
+  "An estimate: the average time of the disks done so far, for the disks left.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "An extra requirement on top of the email, affiliation and identity group.": {
@@ -21866,6 +21866,12 @@
       "feature_area": "actions"
     }
   },
+  "Disk details": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "dr"
+    }
+  },
   "Disk extension has been scheduled.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -21885,7 +21891,7 @@
   "Disks": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "common"
+      "feature_area": "dr"
     }
   },
   "Dismiss": {
@@ -25498,6 +25504,11 @@
       "feature_area": "workflow-steps"
     }
   },
+  "Estimated end": {
+    "context": {
+      "primary_ui_type": "title"
+    }
+  },
   "Estimated from the open invoice; accrued when the month is closed.": {
     "context": {
       "feature_area": "affiliate-earnings"
@@ -25753,7 +25764,7 @@
   "Event": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "issues"
+      "feature_area": "dr"
     }
   },
   "Event consumer deregistered.": {
@@ -30890,6 +30901,11 @@
       "feature_area": "managed-projects"
     }
   },
+  "Hide events": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Hide marketplace functionality from end users but allow staff access.": {
     "context": {
       "feature_area": "features"
@@ -32523,7 +32539,7 @@
   "In progress": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "maintenance"
+      "feature_area": "dr"
     }
   },
   "In review": {
@@ -42700,6 +42716,11 @@
       "feature_area": "hooks"
     }
   },
+  "No events yet": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "No expertise keywords added.": {
     "context": {
       "feature_area": "team"
@@ -44039,6 +44060,11 @@
   "No specific proposals are assigned yet at this stage": {
     "context": {
       "feature_area": "invitations"
+    }
+  },
+  "No stage has started yet.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "No start date provided.": {
@@ -56917,6 +56943,16 @@
       "feature_area": "metrics"
     }
   },
+  "Read of {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "Read the CPU, memory, network and disk counters of the instances in this offering's tenants, and of the volumes attached to them, from the Nova API, and show them on their projects' Metrics tab. Turning this off hides the metrics; what was collected is deleted after the archive grace period.": {
     "context": {
       "feature_area": "openstack"
@@ -59162,7 +59198,8 @@
   },
   "Reported": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "title",
+      "feature_area": "dr"
     }
   },
   "Reported by {offering}": {
@@ -63463,6 +63500,12 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "hpc"
+    }
+  },
+  "Runtime": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "dr"
     }
   },
   "Runtime state": {
@@ -67804,6 +67847,11 @@
       "feature_area": "NoResult"
     }
   },
+  "Show events": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Show every field": {
     "context": {
       "feature_area": "dr"
@@ -69213,7 +69261,7 @@
   "Stage": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "rounds"
+      "feature_area": "dr"
     }
   },
   "Stage {number}": {
@@ -69250,6 +69298,11 @@
         }
       },
       "feature_area": "reports"
+    }
+  },
+  "Stages": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Stale": {
@@ -69455,7 +69508,7 @@
   "Started": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "hpc"
+      "feature_area": "dr"
     }
   },
   "Started by": {
@@ -69996,6 +70049,12 @@
   "Store": {
     "context": {
       "primary_ui_type": "title"
+    }
+  },
+  "Stored": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "dr"
     }
   },
   "Stores API configuration and partner info. Only one active settings record per deployment; completing setup again replaces it.": {
@@ -73620,6 +73679,11 @@
       "feature_area": "issue-statuses"
     }
   },
+  "The executor has not reported on it yet.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "The export is too large to import": {
     "context": {
       "feature_area": "transfer"
@@ -74477,6 +74541,11 @@
   "The operation has been asked to stop.": {
     "context": {
       "primary_ui_type": "success_message",
+      "feature_area": "dr"
+    }
+  },
+  "The operation names no VM.": {
+    "context": {
       "feature_area": "dr"
     }
   },
@@ -88779,6 +88848,7 @@
   },
   "VM": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "blocks"
     }
   },
@@ -88830,7 +88900,7 @@
   },
   "VMs": {
     "context": {
-      "feature_area": "actions"
+      "feature_area": "dr"
     }
   },
   "VMware Tools": {
@@ -93359,6 +93429,29 @@
       "feature_area": "s3-browser"
     }
   },
+  "about {duration} left": {
+    "context": {
+      "variables": {
+        "duration": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
+  "about {duration} left, ends at {time}": {
+    "context": {
+      "variables": {
+        "duration": {
+          "type": "unknown"
+        },
+        "time": {
+          "type": "date"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "absolute usage in measured_unit per bucket; tooltip shows period-total Δ%.": {
     "context": {
       "feature_area": "views"
@@ -94045,6 +94138,19 @@
       "feature_area": "discussions"
     }
   },
+  "disk {current} of {total}": {
+    "context": {
+      "variables": {
+        "current": {
+          "type": "unknown"
+        },
+        "total": {
+          "type": "number"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "disks": {
     "context": {
       "feature_area": "vmware"
@@ -94585,6 +94691,11 @@
         }
       },
       "feature_area": "ranking"
+    }
+  },
+  "finalizing": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "findings": {
@@ -95624,6 +95735,11 @@
       "feature_area": "openstack-instance"
     }
   },
+  "preparing": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "previous members": {
     "context": {
       "feature_area": "projects"
@@ -95713,6 +95829,24 @@
   "ranked proposals": {
     "context": {
       "feature_area": "ranking"
+    }
+  },
+  "reading": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "reading {done} of {total}": {
+    "context": {
+      "variables": {
+        "done": {
+          "type": "unknown"
+        },
+        "total": {
+          "type": "number"
+        }
+      },
+      "feature_area": "dr"
     }
   },
   "reads {steps}": {
@@ -96221,6 +96355,11 @@
   "steps": {
     "context": {
       "feature_area": "reports"
+    }
+  },
+  "stored": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "submission deadlines": {
@@ -100125,6 +100264,19 @@
         }
       },
       "feature_area": "reports"
+    }
+  },
+  "{done} of {total}": {
+    "context": {
+      "variables": {
+        "done": {
+          "type": "unknown"
+        },
+        "total": {
+          "type": "number"
+        }
+      },
+      "feature_area": "dr"
     }
   },
   "{earlier} of it is from earlier months that credit did not cover. Credit added now pays only this month, so this part stays until those months are paid.": {

@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import {
-  customersUsersList,
   Infosystem,
   infosystemDrProfilesList,
   infosystemDrStoresList,
@@ -36,19 +35,5 @@ export const useDrProfiles = (customerUuid: string) =>
     queryFn: () =>
       infosystemDrProfilesList({
         query: { customer_uuid: customerUuid, page_size: 100 },
-      }).then((response) => response.data),
-  });
-
-/**
- * The organization's users, to name the agent user. A service account the
- * organization's team does not list stays unnamed.
- */
-export const useOrganizationUsers = (customerUuid: string) =>
-  useQuery({
-    queryKey: [DR_QUERY_KEY, 'users', customerUuid],
-    queryFn: () =>
-      customersUsersList({
-        path: { customer_uuid: customerUuid },
-        query: { page_size: 200, field: ['uuid', 'full_name', 'username'] },
       }).then((response) => response.data),
   });

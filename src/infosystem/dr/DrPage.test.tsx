@@ -1,12 +1,13 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useCurrentStateAndParams } from '@uirouter/react';
 import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  customersUsersList,
   infosystemDrOperationsAbort,
+  infosystemDrOperationsCommandRetrieve,
   infosystemDrOperationsList,
+  infosystemDrOperationsTimelineList,
   infosystemDrPackagesList,
   infosystemDrPackagesRetrieve,
   infosystemDrProfilesList,
@@ -45,6 +46,7 @@ vi.mock('../hooks', async (importOriginal) => ({
 const POLICY = {
   executor: 'agent',
   agent_user: 'u-agent',
+  agent_user_name: 'DR agent',
   store: 's-1',
   profiles: ['p-1'],
   rpo: '24h',
@@ -65,7 +67,68 @@ const operation = (uuid: string, state: string, progress = 0) => ({
   requested_by_name: 'Organization Owner',
   created: '2026-11-25T00:56:00Z',
   finished_at: state === 'COMPLETED' ? '2026-11-25T01:30:00Z' : null,
+  progress_detail: null,
+  timing: {
+    started_at: '2026-11-25T00:56:00Z',
+    elapsed_seconds: 200,
+    stages: [],
+    artifacts: [],
+    eta_seconds: null,
+    estimated_end: null,
+  },
 });
+
+/** The live RBD backup: first disk of seven being read, one VM of two done. */
+const RUNNING = {
+  ...operation('op-1', 'RUNNING', 43),
+  progress_detail: {
+    component: 'is-web-1',
+    artifact: 'snapshots/vm/is-web-1/disk-0',
+    step: 'reading',
+    bytesDone: 3 * 1024 ** 3,
+    bytesTotal: 10 * 1024 ** 3,
+    itemsDone: 3,
+    itemsTotal: 7,
+  },
+  timing: {
+    started_at: '2026-11-25T00:56:00Z',
+    elapsed_seconds: 1500,
+    stages: [
+      {
+        stage: 'snapshot',
+        started_at: '2026-11-25T00:56:01Z',
+        finished_at: '2026-11-25T00:56:08Z',
+        seconds: 7,
+      },
+      {
+        stage: 'upload',
+        started_at: '2026-11-25T00:56:08Z',
+        finished_at: null,
+        seconds: 1490,
+      },
+    ],
+    artifacts: [
+      {
+        artifact: 'snapshots/vm/is-app-1/disk-0',
+        component: 'is-app-1',
+        started_at: '2026-11-25T00:56:08Z',
+        finished_at: '2026-11-25T01:00:08Z',
+        seconds: 240,
+        bytes: 2 * 1024 ** 3,
+      },
+      {
+        artifact: 'snapshots/vm/is-web-1/disk-0',
+        component: 'is-web-1',
+        started_at: '2026-11-25T01:00:08Z',
+        finished_at: null,
+        seconds: 60,
+        bytes: null,
+      },
+    ],
+    eta_seconds: 720,
+    estimated_end: '2099-11-25T14:05:00Z',
+  },
+};
 
 const openTab = (tab?: string) =>
   vi.mocked(useCurrentStateAndParams).mockReturnValue({
@@ -91,9 +154,6 @@ beforeEach(() => {
   } as any);
   vi.mocked(infosystemDrProfilesList).mockResolvedValue({
     data: [{ uuid: 'p-1', name: 'Lab DR tenant' }],
-  } as any);
-  vi.mocked(customersUsersList).mockResolvedValue({
-    data: [{ uuid: 'u-agent', full_name: 'DR agent' }],
   } as any);
   vi.mocked(infosystemsDrManifestRetrieve).mockResolvedValue({
     data: { errors: [] },
@@ -192,17 +252,89 @@ describe('Disaster recovery: policy dialog', () => {
 describe('Disaster recovery: operations', () => {
   it('lists operations with their progress, and no backup while one runs', async () => {
     vi.mocked(infosystemDrOperationsList).mockResolvedValue(
-      mockListResponse([
-        operation('op-1', 'RUNNING', 43),
-        operation('op-0', 'COMPLETED', 100),
-      ]),
+      mockListResponse([RUNNING, operation('op-0', 'COMPLETED', 100)]),
     );
     openTab('operations');
     renderPage();
     expect(await screen.findByText('43%')).toBeInTheDocument();
+    expect(screen.getByTestId('dr-current-step')).toHaveTextContent(
+      'is-web-1 · disk-0 · reading 3 GB of 10 GB · disk 4 of 7',
+    );
+    expect(screen.getByText('25m')).toBeInTheDocument();
+    expect(screen.getByTestId('dr-eta')).toHaveTextContent(
+      /^about 12m left, ends at /,
+    );
     expect(screen.getByText('Running')).toBeInTheDocument();
     expect(screen.getByText('Completed')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Back up now' })).toBeDisabled();
+  });
+
+  it('opens an operation to its stages, its VMs and, on request, its events', async () => {
+    vi.mocked(infosystemDrOperationsList).mockResolvedValue(
+      mockListResponse([RUNNING]),
+    );
+    vi.mocked(infosystemDrOperationsCommandRetrieve).mockResolvedValue({
+      data: {
+        manifest: {
+          spec: {
+            components: [
+              { name: 'is-app-1', type: 'vm', disks: [{ name: 'root' }] },
+              { name: 'is-web-1', type: 'vm', disks: [{ name: 'root' }] },
+              {
+                name: 'is-db-1',
+                type: 'vm',
+                disks: [{ name: 'root' }, { name: 'data-0' }],
+              },
+              { name: 'shared-net', type: 'network' },
+            ],
+          },
+        },
+      },
+    } as any);
+    vi.mocked(infosystemDrOperationsTimelineList).mockResolvedValue({
+      data: [
+        {
+          seq: 0,
+          event: 'accepted',
+          stage: null,
+          progress_percent: null,
+          reason_code: null,
+          detail: null,
+          revision: null,
+          emitted_at: '2026-11-25T00:56:00Z',
+          received_at: '2026-11-25T00:56:01Z',
+        },
+      ],
+    } as any);
+    openTab('operations');
+    renderPage();
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Expand Backup' }),
+    );
+    const stages = await screen.findByRole('region', { name: 'Stages' });
+    expect(stages).toHaveTextContent('snapshot');
+    expect(stages).toHaveTextContent('7s');
+    expect(stages).toHaveTextContent('Done');
+    expect(stages).toHaveTextContent('In progress');
+
+    const vms = await screen.findByRole('region', { name: 'VMs' });
+    await waitFor(() => expect(vms).toHaveTextContent('is-db-1'));
+    const rows = within(vms).getAllByRole('row').slice(1);
+    expect(rows.map((row) => row.textContent)).toEqual([
+      expect.stringMatching(/is-app-1Done1 of 14m2 GB.*root.*stored/),
+      expect.stringMatching(/is-web-1In progress0 of 1.*reading 3 GB of 10 GB/),
+      expect.stringMatching(/is-db-1Waiting0 of 2.*root.*data-0/),
+    ]);
+    // Networks are not VMs.
+    expect(vms).not.toHaveTextContent('shared-net');
+
+    // The events are fetched once asked for.
+    expect(infosystemDrOperationsTimelineList).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Show events' }));
+    expect(await screen.findByText('accepted')).toBeInTheDocument();
+    expect(infosystemDrOperationsTimelineList).toHaveBeenCalledWith({
+      path: { uuid: 'op-1' },
+    });
   });
 
   it('aborts an operation that is still going, from its row menu', async () => {

@@ -76,11 +76,7 @@ export const DrPolicyDialog: FC<OwnProps> = ({
       agent_user: policy.agent_user
         ? {
             uuid: policy.agent_user,
-            // The API names the user only by uuid; one the organization's
-            // team does not list is said to be outside it.
-            full_name:
-              agentUserName ||
-              translate('A user outside the organization team'),
+            full_name: agentUserName,
           }
         : null,
       runbook: policy.runbook || '',

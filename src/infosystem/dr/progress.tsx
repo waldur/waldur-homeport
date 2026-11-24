@@ -1,0 +1,540 @@
+import { useQuery } from '@tanstack/react-query';
+import { DateTime } from 'luxon';
+import { FC, ReactNode, useEffect, useMemo, useState } from 'react';
+import {
+  DrEvent,
+  DrOperation,
+  DrProgressDetail,
+  DrStageTiming,
+  infosystemDrOperationsCommandRetrieve,
+  infosystemDrOperationsTimelineList,
+} from 'waldur-js-client';
+
+import { Badge, BaseButton, NoResult, Progress, Tooltip } from 'waldur-ui';
+
+import {
+  formatDateTimeWithSeconds,
+  formatDayMonthTime,
+  formatTime,
+  parseDate,
+} from '@/core/dateUtils';
+import { LoadingErred } from '@/core/LoadingErred';
+import { LoadingSpinner } from '@/core/LoadingSpinner';
+import { formatFilesize } from '@/core/utils';
+import { translate } from '@/i18n';
+import { formatDurationText } from '@/property/formats/measure';
+import { SimpleTable } from '@/table/SimpleTable';
+import { renderFieldOrDash } from '@/table/utils';
+
+import { ACTIVE_STATES, DR_QUERY_KEY } from './labels';
+
+/** How often an operation still going is asked about again. */
+export const POLL_INTERVAL = 10000;
+
+export const isActive = (row: DrOperation) => ACTIVE_STATES.includes(row.state);
+
+/** Whole seconds as `3m 20s`, `1h 5m`. */
+export const formatSeconds = (seconds: number | null | undefined) =>
+  seconds === null || seconds === undefined
+    ? null
+    : formatDurationText(Math.round(seconds), {});
+
+const formatBytes = (bytes: number) => formatFilesize(bytes, 'B');
+
+/** The last part of an artifact's path: `disk-0` of `snapshots/vm/x/disk-0`. */
+const shortArtifact = (artifact: string) =>
+  artifact.split('/').filter(Boolean).pop() || artifact;
+
+const describeStep = (detail: DrProgressDetail) => {
+  if (detail.step === 'reading') {
+    return detail.bytesTotal
+      ? translate('reading {done} of {total}', {
+          done: formatBytes(detail.bytesDone ?? 0),
+          total: formatBytes(detail.bytesTotal),
+        })
+      : translate('reading');
+  }
+  return (
+    {
+      preparing: translate('preparing'),
+      stored: translate('stored'),
+      finalizing: translate('finalizing'),
+    }[detail.step] ?? detail.step
+  );
+};
+
+/**
+ * What the operation does now, in one line: `is-web-1 · disk-0 · reading
+ * 3.2 GB of 10 GB · disk 4 of 7`.
+ */
+const describeProgress = (detail: DrProgressDetail | null) => {
+  if (!detail) return null;
+  const parts = [
+    detail.component,
+    detail.artifact && shortArtifact(detail.artifact),
+    detail.step && describeStep(detail),
+    detail.itemsTotal
+      ? translate('disk {current} of {total}', {
+          // itemsDone counts the finished disks; the current one is next.
+          current: Math.min((detail.itemsDone ?? 0) + 1, detail.itemsTotal),
+          total: detail.itemsTotal,
+        })
+      : null,
+  ].filter(Boolean);
+  return parts.length ? parts.join(' · ') : null;
+};
+
+/** The time of the estimated end, with its day when it is not today. */
+const formatEnd = (end: string) =>
+  parseDate(end).hasSame(DateTime.now(), 'day')
+    ? formatTime(end)
+    : formatDayMonthTime(end);
+
+/** The bar, the percent, and what the operation does now. */
+export const ProgressCell: FC<{ row: DrOperation }> = ({ row }) => {
+  const step = isActive(row) ? describeProgress(row.progress_detail) : null;
+  return (
+    <span className="flex flex-col gap-1">
+      <span className="flex items-center gap-2">
+        <Progress
+          className="flex-1"
+          value={row.progress_percent}
+          label={translate('Progress')}
+          variant={row.state === 'FAILED' ? 'danger' : 'primary'}
+        />
+        <span className="text-sm tabular-nums">{row.progress_percent}%</span>
+      </span>
+      {step && (
+        <span
+          className="text-xs text-tertiary whitespace-normal"
+          data-testid="dr-current-step"
+        >
+          {step}
+        </span>
+      )}
+    </span>
+  );
+};
+
+/** How long it is still expected to take, and when it ends: an estimate. */
+export const EtaCell: FC<{ row: DrOperation }> = ({ row }) => {
+  const { eta_seconds, estimated_end } = row.timing || ({} as never);
+  if (!isActive(row) || eta_seconds === null || eta_seconds === undefined) {
+    return null;
+  }
+  const text = estimated_end
+    ? translate('about {duration} left, ends at {time}', {
+        duration: formatSeconds(eta_seconds),
+        time: formatEnd(estimated_end),
+      })
+    : translate('about {duration} left', {
+        duration: formatSeconds(eta_seconds),
+      });
+  return (
+    <Tooltip
+      label={translate(
+        'An estimate: the average time of the disks done so far, for the disks left.',
+      )}
+    >
+      <span className="text-sm" data-testid="dr-eta">
+        {text}
+      </span>
+    </Tooltip>
+  );
+};
+
+/** Now, ticking every second while `live`: a running stage's runtime grows. */
+const useNow = (live: boolean) => {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!live) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [live]);
+  return now;
+};
+
+/** The seconds from `start` to `end`, or to now while it has not ended. */
+const runtime = (start: string, end: string | null, now: number) =>
+  Math.max(
+    0,
+    ((end ? parseDate(end).toMillis() : now) - parseDate(start).toMillis()) /
+      1000,
+  );
+
+const StatusBadge: FC<{ status: 'done' | 'running' | 'waiting' }> = ({
+  status,
+}) =>
+  status === 'done' ? (
+    <Badge variant="success">{translate('Done')}</Badge>
+  ) : status === 'running' ? (
+    <Badge variant="info">{translate('In progress')}</Badge>
+  ) : (
+    <Badge variant="neutral">{translate('Waiting')}</Badge>
+  );
+
+const StagesTable: FC<{ stages: DrStageTiming[]; now: number }> = ({
+  stages,
+  now,
+}) => (
+  <SimpleTable<DrStageTiming>
+    rows={stages}
+    rowKey="stage"
+    columns={[
+      { title: translate('Stage'), render: ({ row }) => <>{row.stage}</> },
+      {
+        title: translate('Started'),
+        render: ({ row }) => <>{formatDateTimeWithSeconds(row.started_at)}</>,
+      },
+      {
+        title: translate('Runtime'),
+        render: ({ row }) => (
+          <span className="tabular-nums">
+            {formatSeconds(runtime(row.started_at, row.finished_at, now))}
+          </span>
+        ),
+      },
+      {
+        title: translate('Status'),
+        render: ({ row }) => (
+          <StatusBadge status={row.finished_at ? 'done' : 'running'} />
+        ),
+      },
+    ]}
+  />
+);
+
+interface ManifestDisk {
+  name?: string;
+  sizeGiB?: number;
+}
+
+interface ManifestComponent {
+  name: string;
+  type?: string;
+  disks?: ManifestDisk[];
+}
+
+type DiskStatus = 'done' | 'running' | 'waiting';
+
+interface DiskRow {
+  artifact: string;
+  name: string;
+  status: DiskStatus;
+  step: string | null;
+  seconds: number | null;
+  bytes: number | null;
+  bytesDone?: number;
+  bytesTotal?: number;
+}
+
+interface VmRow {
+  name: string;
+  status: DiskStatus;
+  disksDone: number;
+  disksTotal: number;
+  seconds: number | null;
+  bytes: number;
+  disks: DiskRow[];
+}
+
+/** The disk index in an artifact path: 2 of `snapshots/vm/x/disk-2`. */
+const diskIndex = (artifact: string) => {
+  const match = /disk-(\d+)$/.exec(artifact);
+  return match ? Number(match[1]) : -1;
+};
+
+/**
+ * One row per VM of the operation: those of the frozen manifest, waiting
+ * until their first disk starts, and their disks from the artifacts'
+ * timing, with the read progress of the current one.
+ */
+const buildVmRows = (
+  operation: DrOperation,
+  manifest: ManifestComponent[],
+  now: number,
+): VmRow[] => {
+  const artifacts = operation.timing?.artifacts || [];
+  const detail = isActive(operation) ? operation.progress_detail : null;
+  const names = [
+    ...manifest
+      .filter((component) => !component.type || component.type === 'vm')
+      .map((component) => component.name),
+    ...artifacts.map((artifact) => artifact.component).filter(Boolean),
+  ].filter((name, index, all) => all.indexOf(name) === index);
+
+  return names.map((name) => {
+    const own = artifacts.filter((artifact) => artifact.component === name);
+    const declared =
+      manifest.find((component) => component.name === name)?.disks || [];
+    const count = Math.max(
+      declared.length,
+      ...own.map((artifact) => diskIndex(artifact.artifact) + 1),
+      own.length,
+    );
+    const disks: DiskRow[] = Array.from({ length: count }, (_, index) => {
+      const timing = own.find(
+        (artifact) => diskIndex(artifact.artifact) === index,
+      );
+      const current =
+        detail && timing && detail.artifact === timing.artifact ? detail : null;
+      const status: DiskStatus = timing?.finished_at
+        ? 'done'
+        : timing
+          ? 'running'
+          : 'waiting';
+      return {
+        artifact: timing?.artifact || `snapshots/vm/${name}/disk-${index}`,
+        name: declared[index]?.name || `disk-${index}`,
+        status,
+        step:
+          status === 'done'
+            ? translate('stored')
+            : current?.step
+              ? describeStep(current)
+              : null,
+        seconds: timing
+          ? runtime(timing.started_at, timing.finished_at, now)
+          : null,
+        bytes: timing?.bytes ?? null,
+        bytesDone: current?.bytesDone,
+        bytesTotal: current?.bytesTotal,
+      };
+    });
+    const disksDone = disks.filter((disk) => disk.status === 'done').length;
+    const starts = own.map((artifact) => artifact.started_at).sort();
+    const ends = own
+      .map((artifact) => artifact.finished_at)
+      .filter(Boolean)
+      .sort();
+    const finished = count > 0 && disksDone === count;
+    return {
+      name,
+      status: finished ? 'done' : own.length ? 'running' : 'waiting',
+      disksDone,
+      disksTotal: count,
+      seconds: starts.length
+        ? runtime(starts[0], finished ? ends[ends.length - 1] : null, now)
+        : null,
+      bytes: own.reduce((sum, artifact) => sum + (artifact.bytes || 0), 0),
+      disks,
+    };
+  });
+};
+
+const DiskLine: FC<{ disk: DiskRow }> = ({ disk }) => (
+  <li className="flex flex-col gap-1" data-testid="dr-disk">
+    <span className="flex flex-wrap items-center gap-x-2 text-sm">
+      <span className="font-medium">{disk.name}</span>
+      <StatusBadge status={disk.status} />
+      {disk.step && <span className="text-tertiary">{disk.step}</span>}
+      {disk.seconds !== null && (
+        <span className="tabular-nums text-tertiary">
+          {formatSeconds(disk.seconds)}
+        </span>
+      )}
+      {disk.bytes !== null && (
+        <span className="text-tertiary">{formatBytes(disk.bytes)}</span>
+      )}
+    </span>
+    {disk.status === 'running' && disk.bytesTotal ? (
+      <Progress
+        className="max-w-80"
+        size="sm"
+        value={Math.round(((disk.bytesDone ?? 0) * 100) / disk.bytesTotal)}
+        label={translate('Read of {name}', { name: disk.name })}
+      />
+    ) : null}
+  </li>
+);
+
+const VmTable: FC<{ rows: VmRow[] }> = ({ rows }) => (
+  <SimpleTable<VmRow>
+    rows={rows}
+    rowKey="name"
+    columns={[
+      { title: translate('VM'), render: ({ row }) => <>{row.name}</> },
+      {
+        title: translate('Status'),
+        render: ({ row }) => <StatusBadge status={row.status} />,
+      },
+      {
+        title: translate('Disks'),
+        render: ({ row }) => (
+          <>
+            {translate('{done} of {total}', {
+              done: row.disksDone,
+              total: row.disksTotal,
+            })}
+          </>
+        ),
+      },
+      {
+        title: translate('Runtime'),
+        render: ({ row }) => renderFieldOrDash(formatSeconds(row.seconds)),
+      },
+      {
+        title: translate('Stored'),
+        render: ({ row }) =>
+          row.bytes ? formatBytes(row.bytes) : renderFieldOrDash(null),
+      },
+      {
+        title: translate('Disk details'),
+        className: 'min-w-72',
+        render: ({ row }) =>
+          row.disks.length ? (
+            <ul className="mb-0 flex list-none flex-col gap-2 p-0">
+              {row.disks.map((disk) => (
+                <DiskLine key={disk.artifact} disk={disk} />
+              ))}
+            </ul>
+          ) : (
+            renderFieldOrDash(null)
+          ),
+      },
+    ]}
+  />
+);
+
+const describeEventDetail = (event: DrEvent) =>
+  describeProgress(event.detail) || renderFieldOrDash(event.reason_code);
+
+const TimelineTable: FC<{ operation: DrOperation }> = ({ operation }) => {
+  const timeline = useQuery({
+    queryKey: [DR_QUERY_KEY, 'timeline', operation.uuid],
+    queryFn: () =>
+      infosystemDrOperationsTimelineList({
+        path: { uuid: operation.uuid },
+      }).then((response) => response.data),
+    // Asked again with the table while the operation is still going.
+    refetchInterval: isActive(operation) ? POLL_INTERVAL : false,
+  });
+  if (timeline.isLoading) return <LoadingSpinner />;
+  if (timeline.error) {
+    return <LoadingErred loadData={() => timeline.refetch()} />;
+  }
+  if (!timeline.data?.length) {
+    return (
+      <NoResult
+        title={translate('No events yet')}
+        message={translate('The executor has not reported on it yet.')}
+        noAction
+      />
+    );
+  }
+  return (
+    <div className="max-h-96 overflow-auto rounded-lg border border-secondary">
+      <SimpleTable<DrEvent>
+        rows={timeline.data}
+        rowKey="seq"
+        columns={[
+          { title: '#', render: ({ row }) => <>{row.seq}</> },
+          { title: translate('Event'), render: ({ row }) => <>{row.event}</> },
+          {
+            title: translate('Stage'),
+            render: ({ row }) => renderFieldOrDash(row.stage),
+          },
+          {
+            title: translate('Progress'),
+            render: ({ row }) =>
+              row.progress_percent === null
+                ? renderFieldOrDash(null)
+                : `${row.progress_percent}%`,
+          },
+          {
+            title: translate('Details'),
+            render: ({ row }) => <>{describeEventDetail(row)}</>,
+          },
+          {
+            title: translate('Reported'),
+            render: ({ row }) => (
+              <>
+                {formatDateTimeWithSeconds(row.emitted_at || row.received_at)}
+              </>
+            ),
+          },
+        ]}
+      />
+    </div>
+  );
+};
+
+const Section: FC<{ title: string; children: ReactNode }> = ({
+  title,
+  children,
+}) => (
+  <section className="flex flex-col gap-2" aria-label={title}>
+    <h5 className="mb-0 text-sm font-semibold">{title}</h5>
+    {children}
+  </section>
+);
+
+/** The components of the operation's frozen manifest; it does not change. */
+const useManifestComponents = (operationUuid: string) =>
+  useQuery({
+    queryKey: [DR_QUERY_KEY, 'command', operationUuid],
+    queryFn: () =>
+      infosystemDrOperationsCommandRetrieve({
+        path: { uuid: operationUuid },
+      }).then(
+        (response) =>
+          ((response.data?.manifest as any)?.spec?.components ||
+            []) as ManifestComponent[],
+      ),
+    staleTime: Infinity,
+  });
+
+/**
+ * An operation opened: its stages, its VMs with their disks, and on request
+ * every event the executor reported.
+ */
+export const OperationDetails: FC<{ row: DrOperation }> = ({ row }) => {
+  const now = useNow(isActive(row));
+  const manifest = useManifestComponents(row.uuid);
+  const [showEvents, setShowEvents] = useState(false);
+  const vms = useMemo(
+    () => buildVmRows(row, manifest.data || [], now),
+    [row, manifest.data, now],
+  );
+  const stages = row.timing?.stages || [];
+  return (
+    <div className="flex flex-col gap-5 p-4" data-testid="dr-operation-details">
+      <Section title={translate('Stages')}>
+        {stages.length ? (
+          <StagesTable stages={stages} now={now} />
+        ) : (
+          <p className="mb-0 text-sm text-tertiary">
+            {translate('No stage has started yet.')}
+          </p>
+        )}
+      </Section>
+      <Section title={translate('VMs')}>
+        {manifest.isLoading ? (
+          <LoadingSpinner />
+        ) : vms.length ? (
+          <VmTable rows={vms} />
+        ) : (
+          <p className="mb-0 text-sm text-tertiary">
+            {translate('The operation names no VM.')}
+          </p>
+        )}
+      </Section>
+      <div>
+        <BaseButton
+          variant="text-primary"
+          size="sm"
+          label={
+            showEvents ? translate('Hide events') : translate('Show events')
+          }
+          aria-expanded={showEvents}
+          onClick={() => setShowEvents(!showEvents)}
+        />
+        {showEvents && (
+          <div className="mt-2">
+            <TimelineTable operation={row} />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

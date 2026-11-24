@@ -44,12 +44,7 @@ import {
   getSupportLabel,
   SUPPORT_VARIANTS,
 } from './labels';
-import {
-  useDrPolicy,
-  useDrProfiles,
-  useDrStores,
-  useOrganizationUsers,
-} from './queries';
+import { useDrPolicy, useDrProfiles, useDrStores } from './queries';
 
 const DrPolicyDialog = lazyComponent(() =>
   import('./DrPolicyDialog').then((module) => ({
@@ -70,13 +65,10 @@ const ProtectionTab: FC<{ infosystem: Infosystem; canManage: boolean }> = ({
   const policy = useDrPolicy(infosystem);
   const stores = useDrStores(infosystem.customer);
   const profiles = useDrProfiles(infosystem.customer);
-  const users = useOrganizationUsers(infosystem.customer);
   if (policy.isLoading) return <LoadingSpinner />;
   if (policy.error) return <LoadingErred loadData={() => policy.refetch()} />;
   const data = policy.data;
-  const agentUserName = users.data?.find(
-    (user) => user.uuid === data.agent_user,
-  )?.full_name;
+  const agentUserName = data.agent_user_name || undefined;
   const edit = () =>
     openDialog(DrPolicyDialog, {
       resolve: { infosystem, policy: data, agentUserName },
@@ -169,12 +161,7 @@ const ProtectionTab: FC<{ infosystem: Infosystem; canManage: boolean }> = ({
           {data.executor === 'agent' && (
             <PropertyItem
               label={translate('Agent user')}
-              value={
-                agentUserName ||
-                (data.agent_user
-                  ? translate('A user outside the organization team')
-                  : undefined)
-              }
+              value={agentUserName}
             />
           )}
           <PropertyItem label={translate('Runbook')} value={data.runbook} />
