@@ -1,7 +1,10 @@
 import {
   CheckIcon,
   FileSvgIcon,
+  GraphIcon,
+  ListIcon,
   MagnifyingGlassIcon,
+  PlusIcon,
   XIcon,
 } from '@phosphor-icons/react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -26,10 +29,13 @@ import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { EditAction } from '@/form/EditAction';
 import { formatJsxTemplate, translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
+import { CloseDialogButton } from '@/modal/CloseDialogButton';
+import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
+import { ActionItem } from '@/resource/actions/ActionItem';
 import { RemovalActionItem } from '@/resource/actions/RemovalActionItem';
 import { useNotify } from '@/store/notify';
-import { ActionsDropdown } from '@/table/ActionsDropdown';
+import { ActionsDropdown, ActionsMenu } from '@/table/ActionsDropdown';
 import { createClientPaginatedFetcher } from '@/table/api';
 import Table from '@/table/Table';
 import { Column } from '@/table/types';
@@ -61,6 +67,12 @@ import {
   useDependencies,
 } from './queries';
 import { TopologyGraph } from './TopologyGraph';
+
+const ComponentFormDialog = lazyComponent(() =>
+  import('../components/ComponentFormDialog').then((module) => ({
+    default: module.ComponentFormDialog,
+  })),
+);
 
 const DependencyDialog = lazyComponent(() =>
   import('./DependencyDialog').then((module) => ({
@@ -168,15 +180,15 @@ const DeleteDependencyAction: FC<RowProps> = ({ row, refetch }) => {
   );
 };
 
-const DetectButton: FC<{
-  infosystem: Infosystem;
-  refetch(): void;
-  /** What detection said beside the connections it stored. */
-  onDetected?(report: DetectionReport): void;
-  variant?: 'primary' | 'secondary';
-}> = ({ infosystem, refetch, onDetected, variant = 'secondary' }) => {
+/** Detects connections from security-group rules; ``onDetected`` gets
+ * what detection said beside the connections it stored. */
+const useDetect = (
+  infosystem: Infosystem,
+  refetch: () => void,
+  onDetected?: (report: DetectionReport) => void,
+) => {
   const { showSuccess, showInfo } = useNotify();
-  const mutation = useManagedMutation<number, unknown, void>({
+  return useManagedMutation<number, unknown, void>({
     mutationFn: () =>
       infosystemsDetectDependencies({ path: { uuid: infosystem.uuid } }).then(
         (response) => {
@@ -198,15 +210,6 @@ const DetectButton: FC<{
           )
         : showInfo(translate('No new connections were found.')),
   });
-  return (
-    <BaseButton
-      variant={variant}
-      iconNode={<MagnifyingGlassIcon weight="bold" />}
-      label={translate('Detect connections')}
-      pending={mutation.isPending}
-      onClick={() => mutation.mutate()}
-    />
-  );
 };
 
 const StatusCell: FC<{
@@ -291,8 +294,8 @@ const ConnectionsTable: FC<{
     <Table<Dependency>
       {...tableProps}
       columns={columns}
-      title={translate('Connections')}
       verboseName={translate('connections')}
+      hideTitle
       hasPagination={false}
       expandableRow={({ row }) => (
         <div className="p-4">
@@ -331,6 +334,41 @@ const ConnectionsTable: FC<{
   );
 };
 
+/** The connections as a list, opened from the topology's Actions. */
+export const ConnectionsDialog: FC<{
+  resolve: { infosystem: Infosystem; canManage: boolean };
+}> = ({ resolve: { infosystem, canManage } }) => {
+  const queryClient = useQueryClient();
+  const components = useAllComponents(infosystem.uuid);
+  const dependencies = useDependencies(infosystem.uuid);
+  const refetch = useCallback(
+    () =>
+      queryClient.invalidateQueries({
+        queryKey: [DEPENDENCIES_QUERY_KEY, infosystem.uuid],
+      }),
+    [queryClient, infosystem.uuid],
+  );
+  const rows = useMemo(
+    () => (dependencies.data || []).filter((row) => !row.dismissed),
+    [dependencies.data],
+  );
+  return (
+    <ModalDialog
+      title={translate('Connections')}
+      iconNode={<GraphIcon weight="bold" />}
+      footer={<CloseDialogButton label={translate('Close')} />}
+    >
+      <ConnectionsTable
+        infosystem={infosystem}
+        rows={rows}
+        components={components.data || []}
+        canManage={canManage}
+        refetch={refetch}
+      />
+    </ModalDialog>
+  );
+};
+
 export const TopologyView: FC<{
   infosystem: Infosystem;
   canManage: boolean;
@@ -348,6 +386,38 @@ export const TopologyView: FC<{
   const { showSuccess, showError, showErrorResponse } = useNotify();
   // Kept until the page reloads: detection stores only the connections.
   const [report, setReport] = useState<DetectionReport>();
+  const detection = useDetect(infosystem, refetch, setReport);
+  const { openDialog } = useModal();
+  const refetchAll = useCallback(() => {
+    components.refetch();
+    return refetch();
+  }, [components, refetch]);
+  const showConnections = () =>
+    openDialog(ConnectionsDialog, {
+      resolve: { infosystem, canManage },
+      size: 'xl',
+    });
+  const addConnection = () =>
+    openDialog(DependencyDialog, {
+      resolve: { components: components.data || [], refetch },
+    });
+  const editComponent = (key: string) => {
+    const component = (components.data || []).find((c) => c.uuid === key);
+    if (component) {
+      openDialog(ComponentFormDialog, {
+        resolve: { infosystem, component, refetch: refetchAll },
+        size: 'lg',
+      });
+    }
+  };
+  const editConnection = (key: string) => {
+    const dependency = (dependencies.data || []).find((d) => d.uuid === key);
+    if (dependency) {
+      openDialog(DependencyDialog, {
+        resolve: { components: components.data || [], dependency, refetch },
+      });
+    }
+  };
   const getOpenHints = (hints: DetectionHint[]) =>
     hints.filter(
       (hint) =>
@@ -436,14 +506,6 @@ export const TopologyView: FC<{
   const notices = report
     ? { ...report, hints: getOpenHints(report.hints) }
     : undefined;
-  const detect = (variant?: 'primary' | 'secondary') => (
-    <DetectButton
-      infosystem={infosystem}
-      refetch={refetch}
-      onDetected={setReport}
-      variant={variant}
-    />
-  );
 
   return (
     <div className="flex flex-col gap-5" data-testid="infosystem-topology">
@@ -486,20 +548,58 @@ export const TopologyView: FC<{
                   )}
             </p>
           </div>
-          {rows.length > 0 && (
-            <span className="inline-flex flex-wrap gap-2">
-              <BaseButton
-                variant="tertiary"
+          <ActionsMenu label={translate('Actions')} toggle="labeled">
+            {rows.length > 0 && (
+              <ActionItem
+                title={translate('Show connections')}
+                iconNode={<ListIcon weight="bold" />}
+                action={showConnections}
+              />
+            )}
+            {canManage && (
+              <ActionItem
+                title={translate('Add connection')}
+                iconNode={<PlusIcon weight="bold" />}
+                action={addConnection}
+              />
+            )}
+            {rows.length > 0 && (
+              <ActionItem
+                title={translate('Download SVG')}
                 iconNode={<FileSvgIcon weight="bold" />}
-                label={translate('Download SVG')}
-                onClick={() =>
+                action={() =>
                   downloadTopologySvg(infosystem.name, graph.nodes, graph.edges)
                 }
               />
-              {canManage && detect()}
-            </span>
-          )}
+            )}
+            {canManage && (
+              <ActionItem
+                title={translate('Detect connections')}
+                iconNode={<MagnifyingGlassIcon weight="bold" />}
+                action={() => detection.mutate()}
+                disabled={detection.isPending}
+              />
+            )}
+          </ActionsMenu>
         </CardContent>
+        {rows.length > 0 && (
+          <CardContent className="pt-0 flex flex-col gap-2">
+            <TopologyGraph
+              nodes={graph.nodes}
+              edges={graph.edges}
+              onSelectNode={canManage ? editComponent : undefined}
+              onSelectEdge={canManage ? editConnection : undefined}
+            />
+            <p className="mb-0 hidden text-xs text-tertiary sm:block">
+              {getGraphLegend()}
+              {canManage && (
+                <span className="ms-1">
+                  {translate('Click a component or a connection to change it.')}
+                </span>
+              )}
+            </p>
+          </CardContent>
+        )}
       </Card>
 
       {notices && (
@@ -509,23 +609,7 @@ export const TopologyView: FC<{
         />
       )}
 
-      {rows.length ? (
-        <>
-          <div className="flex flex-col gap-2">
-            <TopologyGraph nodes={graph.nodes} edges={graph.edges} />
-            <p className="mb-0 hidden text-xs text-tertiary sm:block">
-              {getGraphLegend()}
-            </p>
-          </div>
-          <ConnectionsTable
-            infosystem={infosystem}
-            rows={rows}
-            components={components.data || []}
-            canManage={canManage}
-            refetch={refetch}
-          />
-        </>
-      ) : (
+      {rows.length ? null : (
         <EmptyState
           title={translate('No connections yet')}
           message={
@@ -540,7 +624,13 @@ export const TopologyView: FC<{
           action={
             canManage ? (
               <span className="inline-flex flex-wrap justify-center gap-2">
-                {detect('primary')}
+                <BaseButton
+                  variant="primary"
+                  iconNode={<MagnifyingGlassIcon weight="bold" />}
+                  label={translate('Detect connections')}
+                  pending={detection.isPending}
+                  onClick={() => detection.mutate()}
+                />
                 <CreateModalButton
                   dialog={DependencyDialog}
                   resolve={{ components: components.data || [], refetch }}

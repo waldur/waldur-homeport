@@ -10,12 +10,13 @@ import {
   infosystemsDetectDependencies,
 } from 'waldur-js-client';
 
+import { useModal } from '@/modal/actions';
 import { useNotify } from '@/store/notify';
 import store from '@/store/store';
 import { renderWithProviders } from '@/test/harness';
 
 import { DependencyDialog } from './DependencyDialog';
-import { TopologyView } from './TopologyPage';
+import { ConnectionsDialog, TopologyView } from './TopologyPage';
 
 const INFOSYSTEM = {
   uuid: 'is-1',
@@ -94,6 +95,27 @@ const renderView = (canManage: boolean) =>
 
 const table = () => screen.getByRole('table');
 
+// The connections open in a dialog from the Actions menu; rendered here
+// as the dialog it is.
+const openConnections = (canManage: boolean) =>
+  renderWithProviders(
+    <Provider store={store}>
+      <ConnectionsDialog resolve={{ infosystem: INFOSYSTEM, canManage }} />
+    </Provider>,
+  );
+
+// The page's own Actions menu comes before the rows' menus.
+const pageActions = async () =>
+  (await screen.findAllByRole('button', { name: 'Actions' }))[0];
+
+// Detection is in the Actions menu while there are connections.
+const detectFromMenu = async () => {
+  await userEvent.click(await pageActions());
+  await userEvent.click(
+    await screen.findByRole('menuitem', { name: 'Detect connections' }),
+  );
+};
+
 describe('Topology tab', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -125,14 +147,20 @@ describe('Topology tab', () => {
     expect(screen.getByTestId('topology-counts')).toHaveTextContent(
       '2 confirmed connections · 1 suggestion to review',
     );
+    openConnections(false);
     await waitFor(() =>
       expect(within(table()).getAllByRole('row')).toHaveLength(4),
     );
     expect(within(table()).getByText('Suggestion')).toBeInTheDocument();
     expect(within(table()).queryByText(/lb.*db/)).not.toBeInTheDocument();
+    await userEvent.click(await pageActions());
     expect(
-      screen.queryByRole('button', { name: 'Detect connections' }),
+      screen.queryByRole('menuitem', { name: 'Detect connections' }),
     ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('menuitem', { name: 'Download SVG' }),
+    ).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
     expect(
       screen.queryByRole('button', { name: /^Confirm/ }),
     ).not.toBeInTheDocument();
@@ -178,6 +206,7 @@ describe('Topology tab', () => {
       data: {},
     } as any);
     renderView(true);
+    openConnections(true);
     await userEvent.click(
       await screen.findByRole('button', {
         name: 'Confirm worker → db :5432',
@@ -194,12 +223,37 @@ describe('Topology tab', () => {
       path: { uuid: 'd-3' },
       body: { dismissed: true },
     });
+    await userEvent.click(await pageActions());
     expect(
-      screen.getAllByRole('button', { name: 'Detect connections' }),
+      screen.getAllByRole('menuitem', { name: 'Detect connections' }),
     ).toHaveLength(1);
+    await userEvent.keyboard('{Escape}');
     expect(
       screen.getByRole('button', { name: 'Add connection' }),
     ).toBeInTheDocument();
+  });
+
+  it('opens a component for a manager on a click, and not for a reader', async () => {
+    answer([...CONFIRMED]);
+    renderView(true);
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Edit api' }),
+    );
+    const { openDialog } = useModal();
+    expect(vi.mocked(openDialog).mock.calls.at(-1)[1].resolve).toEqual(
+      expect.objectContaining({
+        component: expect.objectContaining({ name: 'api' }),
+      }),
+    );
+  });
+
+  it('draws no clickable components for a reader', async () => {
+    answer([...CONFIRMED]);
+    renderView(false);
+    await screen.findByTestId('topology-graph');
+    expect(
+      screen.queryByRole('button', { name: 'Edit api' }),
+    ).not.toBeInTheDocument();
   });
 
   it('shows the cycle the backend refuses a confirmation for', async () => {
@@ -212,6 +266,7 @@ describe('Topology tab', () => {
       cycle: ['worker', 'db', 'worker'],
     });
     renderView(true);
+    openConnections(true);
     await userEvent.click(
       await screen.findByRole('button', {
         name: 'Confirm worker → db :5432',
@@ -265,6 +320,7 @@ describe('Topology tab: confidence and detection notes', () => {
     expect(screen.getByTestId('topology-counts')).toHaveTextContent(
       '2 confirmed connections · 2 suggestions to review · 1 of them weak',
     );
+    openConnections(false);
     await waitFor(() =>
       expect(within(table()).getByTestId('weak-badge')).toBeInTheDocument(),
     );
@@ -313,9 +369,7 @@ describe('Topology tab: confidence and detection notes', () => {
       data: {},
     } as any);
     renderView(true);
-    await userEvent.click(
-      await screen.findByRole('button', { name: 'Detect connections' }),
-    );
+    await detectFromMenu();
     expect(await screen.findByTestId('broad-rule-notice')).toHaveTextContent(
       'db admits 10.0.0.0/24 on port 5432 from 7 components: connections from it are uncertain. None were suggested; add them by hand if they are real.',
     );

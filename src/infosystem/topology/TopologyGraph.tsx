@@ -1,6 +1,7 @@
 import {
   CSSProperties,
   FC,
+  KeyboardEvent as ReactKeyboardEvent,
   useId,
   useLayoutEffect,
   useMemo,
@@ -68,6 +69,8 @@ export interface TopologyGraphProps {
   dismissed?: 'faint' | 'hidden';
   selectedEdge?: string;
   onSelectEdge?(key: string): void;
+  /** Makes each component a button, as the proposal diagram's nodes are. */
+  onSelectNode?(key: string): void;
   /** For the edge's label and tooltip. */
   describeEdge?(edge: TopologyEdge): string;
 }
@@ -85,6 +88,7 @@ export const TopologyGraph: FC<TopologyGraphProps> = ({
   dismissed = 'hidden',
   selectedEdge,
   onSelectEdge,
+  onSelectNode,
   describeEdge,
 }) => {
   const [ref, width] = useWidth();
@@ -235,6 +239,8 @@ export const TopologyGraph: FC<TopologyGraphProps> = ({
                     ? 'border-dashed border-danger'
                     : 'border-dashed border-brand'
                   : 'border-secondary',
+                onSelectNode &&
+                  'cursor-pointer hover:border-brand focus-visible:outline-2 focus-visible:outline-brand',
               )}
               style={
                 {
@@ -245,6 +251,20 @@ export const TopologyGraph: FC<TopologyGraphProps> = ({
                 } as CSSProperties
               }
               data-testid="topology-node"
+              {...(onSelectNode
+                ? {
+                    role: 'button',
+                    tabIndex: 0,
+                    'aria-label': translate('Edit {name}', { name: node.name }),
+                    onClick: () => onSelectNode(node.key),
+                    onKeyDown: (event: ReactKeyboardEvent) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        onSelectNode(node.key);
+                      }
+                    },
+                  }
+                : {})}
               data-state={
                 node.reference
                   ? node.reference.broken
