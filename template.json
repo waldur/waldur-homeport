@@ -45315,11 +45315,6 @@
       "feature_area": "provider-calls"
     }
   },
-  "Nothing selected yet.": {
-    "context": {
-      "feature_area": "create"
-    }
-  },
   "Nothing stops the call from being activated: {summary}, which do not block.": {
     "context": {
       "variables": {
@@ -99385,7 +99380,7 @@
           "type": "number"
         }
       },
-      "feature_area": "create"
+      "feature_area": "reviewer-discovery"
     }
   },
   "{count} selected offering(s) are skipped: archived offerings cannot be updated.": {

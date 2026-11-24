@@ -237,17 +237,50 @@ describe('InfosystemDiscoverDialog', () => {
       within(rowOf('legacy-1')).getByRole('checkbox', { name: 'Select row' }),
     ).not.toBeChecked();
 
-    const selected = screen.getByTestId('scope-selected');
-    expect(selected).toHaveTextContent('3 resources selected');
+    // The table's own toolbar counts the choice; what it is goes beside.
+    expect(screen.getByText(/\(3\) Selected/)).toBeInTheDocument();
+    expect(screen.getByTestId('scope-selected')).toHaveTextContent(
+      'Virtual machines: 2 · Volumes: 1',
+    );
 
     // Taken out by hand, the volume stays out.
     await userEvent.click(
       within(rowOf('db-1-data')).getByRole('checkbox', { name: 'Select row' }),
     );
-    expect(selected).toHaveTextContent('2 resources selected');
+    expect(await screen.findByText(/\(2\) Selected/)).toBeInTheDocument();
+    expect(screen.getByTestId('scope-selected')).toHaveTextContent(
+      'Virtual machines: 2',
+    );
     expect(
       within(rowOf('db-1-data')).getByRole('checkbox', { name: 'Select row' }),
     ).not.toBeChecked();
+  });
+
+  it('chooses every free resource of the page at once, and clears them', async () => {
+    renderPage();
+    await screen.findByText('api-1');
+    await userEvent.click(
+      screen.getByRole('checkbox', { name: 'Select all rows' }),
+    );
+    // The volume of db-1 is among the rows; the held machine is hidden.
+    expect(await screen.findByText(/\(3\) Selected/)).toBeInTheDocument();
+    for (const name of ['api-1', 'db-1', 'db-1-data']) {
+      expect(
+        within(rowOf(name)).getByRole('checkbox', { name: 'Select row' }),
+      ).toBeChecked();
+    }
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Clear selection' }),
+    );
+    await waitFor(() =>
+      expect(
+        within(rowOf('api-1')).getByRole('checkbox', { name: 'Select row' }),
+      ).not.toBeChecked(),
+    );
+    expect(
+      within(rowOf('db-1-data')).getByRole('checkbox', { name: 'Select row' }),
+    ).not.toBeChecked();
+    expect(screen.queryByText(/\(\d+\) Selected/)).not.toBeInTheDocument();
   });
 
   it('walks the steps and adds what the manifest shows', async () => {
@@ -717,7 +750,7 @@ describe('InfosystemDiscoverDialog', () => {
     expect(
       within(rowOf('registry-lb-1')).getByTestId('shareable-badge'),
     ).toHaveTextContent('Shared: registry-lb from Population registry');
-    expect(screen.getByTestId('scope-shared')).toHaveTextContent(
+    expect(screen.getByTestId('scope-selected')).toHaveTextContent(
       '1 component shared from another infosystem',
     );
     // A held resource whose component cannot be shared stays hidden.

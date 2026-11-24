@@ -775,14 +775,29 @@ overrides:
     operationId: marketplace_resources_list
     filters:
       - project_uuid
+      - offering_uuid
       - category_uuid
+      - state
     project_uuid:
       name: project
       extraQuery:
         customer: 'props.organizationUuid'
+    offering_uuid:
+      label: Offering
+      name: offering
+      operationId: marketplace_public_offerings_list
+      extraQuery:
+        allowed_customer_uuid: 'props.organizationUuid'
     category_uuid:
       label: Category
       name: category
+    state:
+      label: State
+      enumOverrides:
+        OK: OK
+        Erred: Erred
+        Updating: Updating
+        Terminating: Terminating
 
   # Resources of a single offering, shown on the provider offering details page.
   # The offering itself is fixed by the page, so it is not a filter here; state

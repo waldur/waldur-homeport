@@ -5,15 +5,14 @@ import type {
   Resource,
 } from 'waldur-js-client';
 
-import { AlertItem, BaseButton, NoResult } from 'waldur-ui';
+import { AlertItem, NoResult } from 'waldur-ui';
 
 import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 
-import { formatResourceCount } from '../plural';
-
 import {
+  canShareHere,
   getKindTitle,
   getResourceKind,
   normalizeUuid,
@@ -39,11 +38,6 @@ export interface ScopeStepProps {
   auto: Resource[];
 }
 
-const toggle = (list: string[], uuid: string, on: boolean) =>
-  on
-    ? [...list.filter((item) => item !== uuid), uuid]
-    : list.filter((item) => item !== uuid);
-
 export const ScopeStep: FC<ScopeStepProps> = ({
   draft,
   onChange,
@@ -57,29 +51,9 @@ export const ScopeStep: FC<ScopeStepProps> = ({
   manual,
   auto,
 }) => {
-  const selected = new Set(draft.selected.map(normalizeUuid));
   const autoUuids = new Set(
     auto.map((resource) => normalizeUuid(resource.uuid)),
   );
-  const isChecked = (uuid: string) =>
-    selected.has(normalizeUuid(uuid)) || autoUuids.has(normalizeUuid(uuid));
-
-  const setChecked = (resource: Resource, checked: boolean) => {
-    const uuid = resource.uuid;
-    if (autoUuids.has(normalizeUuid(uuid)) || draft.excluded.includes(uuid)) {
-      // A companion of a chosen machine: taking it out is remembered.
-      onChange({
-        ...draft,
-        excluded: toggle(draft.excluded, uuid, !checked),
-        selected: checked
-          ? draft.selected
-          : toggle(draft.selected, uuid, false),
-      });
-      return;
-    }
-    onChange({ ...draft, selected: toggle(draft.selected, uuid, checked) });
-  };
-
   // A resource another infosystem of the organization holds: choosing it
   // uses that infosystem's component here, rather than the resource.
   const references = draft.references || [];
@@ -87,48 +61,109 @@ export const ScopeStep: FC<ScopeStepProps> = ({
   const isReferenced = (row: HeldResource) =>
     Boolean(row.component_uuid) &&
     chosenReferences.has(normalizeUuid(row.component_uuid));
-  const setReferenced = (row: HeldResource, on: boolean) => {
-    const uuid = normalizeUuid(row.component_uuid);
-    const next = on
-      ? [...references.filter((item) => normalizeUuid(item) !== uuid), uuid]
-      : references.filter((item) => normalizeUuid(item) !== uuid);
-    onChange({
-      ...draft,
-      references: next,
-      components: syncReferences(
-        draft.components,
-        next,
-        held,
-        draft.takenNames,
-        draft.infosystemUuid,
-      ),
-    });
+  const shareableHolder = (resource: Resource) => {
+    const holder = held.get(normalizeUuid(resource.uuid));
+    return canShareHere(holder, draft.infosystemUuid) ? holder : undefined;
   };
 
-  const setGroup = (members: Resource[], checked: boolean) => {
-    const free = members
-      .filter((resource) => !held.has(normalizeUuid(resource.uuid)))
-      .map((resource) => resource.uuid);
+  // What the table shows as chosen: the resources chosen by hand and those
+  // that came with them, and those whose component is shared here.
+  const chosen = new Set<string>([
+    ...manual.map((resource) => normalizeUuid(resource.uuid)),
+    ...autoUuids,
+    ...(resources || [])
+      .filter((resource) => {
+        const holder = shareableHolder(resource);
+        return holder && isReferenced(holder);
+      })
+      .map((resource) => normalizeUuid(resource.uuid)),
+  ]);
+
+  const onSelectionChange = (
+    added: Resource[],
+    removed: Resource[],
+    remaining: number,
+  ) => {
+    let selected = draft.selected;
+    let excluded = draft.excluded;
+    let nextReferences = references;
+    if (!remaining) {
+      // The table's selection was cleared: start over.
+      selected = [];
+      excluded = [];
+      nextReferences = [];
+    } else {
+      const has = (list: string[], uuid: string) =>
+        list.some((item) => normalizeUuid(item) === normalizeUuid(uuid));
+      const without = (list: string[], uuid: string) =>
+        list.filter((item) => normalizeUuid(item) !== normalizeUuid(uuid));
+      for (const resource of added) {
+        const holder = shareableHolder(resource);
+        if (holder) {
+          nextReferences = [
+            ...without(nextReferences, holder.component_uuid),
+            normalizeUuid(holder.component_uuid),
+          ];
+        } else if (has(excluded, resource.uuid)) {
+          // A companion of a chosen machine, taken back.
+          excluded = without(excluded, resource.uuid);
+        } else if (!has(selected, resource.uuid)) {
+          selected = [...selected, resource.uuid];
+        }
+      }
+      for (const resource of removed) {
+        const holder = shareableHolder(resource);
+        if (holder) {
+          nextReferences = without(nextReferences, holder.component_uuid);
+        } else {
+          selected = without(selected, resource.uuid);
+          if (autoUuids.has(normalizeUuid(resource.uuid))) {
+            // Taking out a companion of a chosen machine is remembered.
+            excluded = [...without(excluded, resource.uuid), resource.uuid];
+          }
+        }
+      }
+    }
     onChange({
       ...draft,
-      selected: checked
-        ? [...new Set([...draft.selected, ...free])]
-        : draft.selected.filter((uuid) => !free.includes(uuid)),
-      excluded: checked
-        ? draft.excluded.filter((uuid) => !free.includes(uuid))
-        : draft.excluded,
+      selected,
+      excluded,
+      references: nextReferences,
+      components:
+        nextReferences === references
+          ? draft.components
+          : syncReferences(
+              draft.components,
+              nextReferences,
+              held,
+              draft.takenNames,
+              draft.infosystemUuid,
+            ),
     });
   };
 
   const autoVolumes = auto.filter(
     (resource) => getResourceKind(resource) === 'volume',
   ).length;
-  const chosen = [...manual, ...auto];
+  const chosenResources = [...manual, ...auto];
   const counts = RESOURCE_KINDS.map((kind) => ({
     kind,
-    count: chosen.filter((resource) => getResourceKind(resource) === kind)
-      .length,
+    count: chosenResources.filter(
+      (resource) => getResourceKind(resource) === kind,
+    ).length,
   })).filter(({ count }) => count);
+  const summary = [
+    ...counts.map(({ kind, count }) => `${getKindTitle(kind)}: ${count}`),
+    references.length === 1
+      ? translate('1 component shared from another infosystem')
+      : references.length
+        ? translate('{count} components shared from other infosystems', {
+            count: references.length,
+          })
+        : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return resourcesLoading ? (
     <LoadingSpinner />
@@ -149,63 +184,6 @@ export const ScopeStep: FC<ScopeStepProps> = ({
     />
   ) : (
     <div className="flex flex-col gap-3">
-      <div
-        className="flex flex-wrap items-center gap-x-3 gap-y-1"
-        data-testid="scope-selected"
-      >
-        {(chosen.length > 0 || !references.length) && (
-          <span className="font-semibold">
-            {chosen.length
-              ? translate('{count} selected', {
-                  count: formatResourceCount(chosen.length),
-                })
-              : translate('Nothing selected yet.')}
-          </span>
-        )}
-        {counts.length > 0 && (
-          <span className="text-sm text-tertiary">
-            {counts
-              .map(({ kind, count }) => `${getKindTitle(kind)}: ${count}`)
-              .join(' · ')}
-          </span>
-        )}
-        {references.length > 0 && (
-          <span
-            className={
-              chosen.length ? 'text-sm text-tertiary' : 'font-semibold'
-            }
-            data-testid="scope-shared"
-          >
-            {references.length === 1
-              ? translate('1 component shared from another infosystem')
-              : translate('{count} components shared from other infosystems', {
-                  count: references.length,
-                })}
-          </span>
-        )}
-        {(chosen.length > 0 || references.length > 0) && (
-          <BaseButton
-            variant="text-primary"
-            size="sm"
-            label={translate('Clear selection')}
-            onClick={() =>
-              onChange({
-                ...draft,
-                selected: [],
-                excluded: [],
-                references: [],
-                components: syncReferences(
-                  draft.components,
-                  [],
-                  held,
-                  draft.takenNames,
-                  draft.infosystemUuid,
-                ),
-              })
-            }
-          />
-        )}
-      </div>
       {autoVolumes > 0 && (
         <AlertItem
           variant="info"
@@ -229,13 +207,21 @@ export const ScopeStep: FC<ScopeStepProps> = ({
         showProject={wholeOrganization}
         held={held}
         containers={containers}
-        isChecked={isChecked}
-        isAuto={(uuid) => autoUuids.has(normalizeUuid(uuid))}
         infosystemUuid={draft.infosystemUuid}
+        chosen={chosen}
+        isAuto={(uuid) => autoUuids.has(normalizeUuid(uuid))}
         isReferenced={isReferenced}
-        onToggleReference={setReferenced}
-        onToggle={setChecked}
-        onToggleMany={setGroup}
+        onSelectionChange={onSelectionChange}
+        summary={
+          summary ? (
+            <span
+              className="flex items-center text-sm text-tertiary"
+              data-testid="scope-selected"
+            >
+              {summary}
+            </span>
+          ) : undefined
+        }
       />
     </div>
   );
