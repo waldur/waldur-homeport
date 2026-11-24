@@ -969,11 +969,6 @@
       "feature_area": "workflow-steps"
     }
   },
-  "A checklist of the feedback survey type.": {
-    "context": {
-      "feature_area": "feedback"
-    }
-  },
   "A client-accessible domain name override in case OpenStack is returning an internal domain. Leave empty to use the domain returned by OpenStack.": {
     "context": {
       "feature_area": "openstack"
@@ -1105,6 +1100,12 @@
   },
   "A network port — either an interface on a router or a NIC attached to an instance.": {},
   "A network shared into this tenant from another tenant via a Neutron RBAC policy.": {},
+  "A new dedicated agent user (recommended)": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "wizard"
+    }
+  },
   "A new invitation will be emailed to \"{reviewer}\" with a new link and expiry date. Links from earlier invitation emails will stop working.": {
     "context": {
       "variables": {
@@ -1188,6 +1189,16 @@
     }
   },
   "A provider-level network used as the tenant’s upstream gateway; supplies floating IPs.": {},
+  "A purpose gives the token exactly the permissions it needs.": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
+  "A question whose text is already in this survey is not copied, as each question needs its own text. Copied questions that depend on it are shown depending on the one already here.": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "A re-sync was already requested recently.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -1283,9 +1294,28 @@
       "feature_area": "ticketDraft"
     }
   },
+  "A survey can have at most {count} questions.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
+    }
+  },
   "A suspended or blocked reviewer is no longer invited or offered reviews and cannot accept pending ones. Work already accepted stays.": {
     "context": {
       "feature_area": "reviewer-registry"
+    }
+  },
+  "A user that only manages {offering}, with a token restricted to it.": {
+    "context": {
+      "variables": {
+        "offering": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "wizard"
     }
   },
   "A virtual L3 router that connects internal subnets to each other and to the external network.": {},
@@ -2173,7 +2203,7 @@
   "Action": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "mappings"
+      "feature_area": "billing"
     }
   },
   "Action Required:": {
@@ -2659,6 +2689,11 @@
       "feature_area": "passkeys"
     }
   },
+  "Add a question, or copy the questions of another survey.": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "Add a resource request to the proposal.": {
     "context": {
       "feature_area": "resource-requests-step"
@@ -2749,9 +2784,26 @@
       "feature_area": "topology"
     }
   },
+  "Add at least one option.": {},
+  "Add at least one question.": {},
   "Add at least one worker group to configure this datacenter": {
     "context": {
       "feature_area": "common"
+    }
+  },
+  "Add attribute": {
+    "context": {
+      "feature_area": "structure"
+    }
+  },
+  "Add attribute to {section}": {
+    "context": {
+      "variables": {
+        "section": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "structure"
     }
   },
   "Add auto-provisioning rule": {
@@ -2771,7 +2823,7 @@
   },
   "Add binding": {
     "context": {
-      "feature_area": "personal-access-tokens"
+      "feature_area": "wizard"
     }
   },
   "Add call attachments": {
@@ -3027,6 +3079,11 @@
       "feature_area": "questions"
     }
   },
+  "Add more questions before setting visibility conditions.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Add name": {
     "context": {
       "feature_area": "common"
@@ -3091,7 +3148,12 @@
   },
   "Add option": {
     "context": {
-      "feature_area": "options"
+      "feature_area": "structure"
+    }
+  },
+  "Add options first": {
+    "context": {
+      "feature_area": "structure"
     }
   },
   "Add pair": {
@@ -3226,6 +3288,21 @@
   "Add rule": {
     "context": {
       "feature_area": "common"
+    }
+  },
+  "Add section": {
+    "context": {
+      "feature_area": "structure"
+    }
+  },
+  "Add section to {category}": {
+    "context": {
+      "variables": {
+        "category": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "structure"
     }
   },
   "Add slide": {
@@ -3663,6 +3740,11 @@
       "feature_area": "actions"
     }
   },
+  "Adjustment": {
+    "context": {
+      "feature_area": "consumption"
+    }
+  },
   "Admin": {
     "context": {
       "primary_ui_type": "label",
@@ -4053,7 +4135,8 @@
   },
   "After": {
     "context": {
-      "feature_area": "openportal"
+      "primary_ui_type": "title",
+      "feature_area": "billing"
     }
   },
   "After importing a license or linking a resource to Arrow, you can backport historical consumption data. This creates usage records for billing.": {
@@ -4098,6 +4181,11 @@
       "primary_ui_type": "title"
     }
   },
+  "After the month ends, Arrow's final billing is compared with what was invoiced (Awaiting final billing).": {
+    "context": {
+      "feature_area": "consumption"
+    }
+  },
   "After the pool is built, create assignment batches for accepted pool members and send them to the reviewers. In the \"Create assignment\" menu, use \"Manual assignment\", or \"Compute affinities\" and then \"Generate assignments\".": {},
   "After the {day}th of the month, actual daily average spend differs from predicted by more than {percent}%.": {
     "context": {
@@ -4140,7 +4228,19 @@
   "Agent": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "create"
+      "feature_area": "integration"
+    }
+  },
+  "Agent configuration": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "offerings"
+    }
+  },
+  "Agent configuration has been updated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "integration"
     }
   },
   "Agent identities": {
@@ -4213,6 +4313,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "site-agents"
+    }
+  },
+  "Agent-only fields per component, as JSON.": {
+    "context": {
+      "feature_area": "integration"
     }
   },
   "Aggregate TRES (GrpTRES)": {
@@ -4330,6 +4435,11 @@
   "All Arrow customers have already been mapped to Waldur organizations.": {
     "context": {
       "feature_area": "mappings"
+    }
+  },
+  "All Arrow resources": {
+    "context": {
+      "feature_area": "billing"
     }
   },
   "All POSIX identifiers across the offering accounts. A UID is allocated once per pool, so the accounts on every offering of a provider that has no override pool share one row.": {
@@ -4509,6 +4619,11 @@
       "feature_area": "article-codes"
     }
   },
+  "All records": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "All related events": {
     "context": {
       "feature_area": "dashboard"
@@ -4516,7 +4631,7 @@
   },
   "All resources": {
     "context": {
-      "feature_area": "billing"
+      "feature_area": "sidebar"
     }
   },
   "All resources have been imported.": {
@@ -4561,6 +4676,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "reports"
+    }
+  },
+  "All rules, in the order they are asked": {
+    "context": {
+      "feature_area": "order-flow"
     }
   },
   "All selected VPCs must be in OK state.": {
@@ -5097,6 +5217,16 @@
       "feature_area": "reviewer-suggestions"
     }
   },
+  "Already in this survey, so not copied: {questions}": {
+    "context": {
+      "variables": {
+        "questions": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "wizard"
+    }
+  },
   "Already mapped": {
     "context": {
       "feature_area": "setup"
@@ -5156,6 +5286,12 @@
       "primary_ui_type": "label"
     }
   },
+  "Always": {},
+  "Always happens": {
+    "context": {
+      "feature_area": "order-flow"
+    }
+  },
   "Always included": {
     "context": {
       "primary_ui_type": "label",
@@ -5182,7 +5318,7 @@
   "Amount": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "affiliate-earnings"
+      "feature_area": "resources"
     }
   },
   "Amount ({currency})": {
@@ -5358,6 +5494,11 @@
   "An option with this internal name already exists.": {
     "context": {
       "feature_area": "options"
+    }
+  },
+  "An order can end here": {
+    "context": {
+      "feature_area": "order-flow"
     }
   },
   "An organization cannot be its own affiliate.": {
@@ -5612,6 +5753,11 @@
   "Any delivery": {
     "context": {
       "feature_area": "generated"
+    }
+  },
+  "Any difference is added to the current invoice as an adjustment, and the record is Settled. Issued invoices are never changed.": {
+    "context": {
+      "feature_area": "consumption"
     }
   },
   "Any existing review or scores from this reviewer will be discarded.": {
@@ -5923,6 +6069,15 @@
       "primary_ui_type": "label"
     }
   },
+  "Applies: {outcome}": {
+    "context": {
+      "variables": {
+        "outcome": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "Apply": {
     "context": {
       "primary_ui_type": "submit_button",
@@ -5964,6 +6119,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "credits"
+    }
+  },
+  "Apply changes": {
+    "context": {
+      "feature_area": "billing"
     }
   },
   "Apply changes ({count})": {
@@ -6102,6 +6262,9 @@
       "feature_area": "list"
     }
   },
+  "Approved by provider owner": {},
+  "Approved by service manager": {},
+  "Approvers approve own": {},
   "Approving changes the end date of this resource immediately. Continue?": {
     "context": {
       "feature_area": "request-end-date-change"
@@ -7780,11 +7943,6 @@
       "feature_area": "settings"
     }
   },
-  "Arrow API key for authentication": {
-    "context": {
-      "feature_area": "settings"
-    }
-  },
   "Arrow Billing Lines": {
     "context": {
       "feature_area": "mappings"
@@ -7872,6 +8030,11 @@
     }
   },
   "Arrow company display name (End User Company Name). Used for billing sync grouping to match export lines to customer mappings.": {},
+  "Arrow consumption": {
+    "context": {
+      "feature_area": "consumption"
+    }
+  },
   "Arrow customer ID (e.g., XSP661245)": {},
   "Arrow integration configured successfully": {
     "context": {
@@ -7889,8 +8052,14 @@
       "feature_area": "debug"
     }
   },
+  "Arrow license": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "resources"
+    }
+  },
   "Arrow license reference (e.g., XSP12345)": {},
-  "Arrow license reference set by import, by linking resources, or with \"Set backend ID\". Used by \"Sync consumption history\" and by the customer billing summary.": {},
+  "Arrow license reference set by import, by linking resources, or with \"Link to Arrow license\". Used by \"Sync consumption history\" and by the customer billing summary.": {},
   "Arrow licenses can be imported as Waldur marketplace resources. The import wizard guides you through selecting a customer, offering, project, and licenses.": {
     "context": {
       "feature_area": "settings"
@@ -7898,6 +8067,11 @@
   },
   "Arrow partner name (auto-discovered)": {},
   "Arrow partner reference (auto-discovered)": {},
+  "Arrow resources are those of offerings mapped to an Arrow vendor. Map a vendor to an offering first.": {
+    "context": {
+      "feature_area": "resources"
+    }
+  },
   "Arrow settings deleted": {
     "context": {
       "primary_ui_type": "success_message",
@@ -7906,7 +8080,7 @@
   },
   "Arrow settings not configured": {
     "context": {
-      "feature_area": "mappings"
+      "feature_area": "consumption"
     }
   },
   "Arrow settings updated": {
@@ -7980,7 +8154,7 @@
   },
   "Ask all users": {
     "context": {
-      "feature_area": "feedback"
+      "feature_area": "wizard"
     }
   },
   "Ask an administrator, or {applyLink}.": {
@@ -8645,6 +8819,7 @@
   },
   "Attribute": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "admin"
     }
   },
@@ -8674,6 +8849,12 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "feedback"
+    }
+  },
+  "Audience & schedule": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "wizard"
     }
   },
   "Audio": {
@@ -8832,6 +9013,7 @@
     }
   },
   "Auto-apply compensations when Arrow validates billing": {},
+  "Auto-approval disabled": {},
   "Auto-approval limit": {
     "context": {
       "primary_ui_type": "label",
@@ -8858,6 +9040,7 @@
       "feature_area": "list"
     }
   },
+  "Auto-approved roles": {},
   "Auto-approved?": {
     "context": {
       "feature_area": "list"
@@ -8924,6 +9107,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "update-internal-ips"
+    }
+  },
+  "Automatic consumption sync is off": {
+    "context": {
+      "feature_area": "consumption"
     }
   },
   "Automatic reviewer matching": {
@@ -9282,6 +9470,11 @@
       "feature_area": "reports"
     }
   },
+  "Awaiting final billing": {
+    "context": {
+      "feature_area": "consumption"
+    }
+  },
   "Awaiting review": {
     "context": {
       "feature_area": "reports"
@@ -9479,7 +9672,7 @@
   },
   "Back": {
     "context": {
-      "feature_area": "consumption"
+      "feature_area": "billing"
     }
   },
   "Back to all sign-in options": {
@@ -9568,7 +9761,7 @@
   "Backend ID": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "resources"
+      "feature_area": "sram"
     }
   },
   "Backend ID display label": {
@@ -9599,6 +9792,11 @@
       "feature_area": "integration"
     }
   },
+  "Backend components": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "Backend health status": {
     "context": {
       "feature_area": "footer"
@@ -9608,6 +9806,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "resources"
+    }
+  },
+  "Backend settings": {
+    "context": {
+      "feature_area": "integration"
     }
   },
   "Backend status: all services working": {
@@ -9636,6 +9839,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "site-agents"
+    }
+  },
+  "Backends": {
+    "context": {
+      "feature_area": "integration"
     }
   },
   "Background task workers, the message broker and event publishing.": {
@@ -9785,6 +9993,7 @@
       "primary_ui_type": "label"
     }
   },
+  "Basic offering": {},
   "Basics": {},
   "Batch expired": {
     "context": {
@@ -9821,7 +10030,8 @@
   "Become a customer of our portal. Provision IT services from the catalog and manage your team from one place.": {},
   "Before": {
     "context": {
-      "feature_area": "openportal"
+      "primary_ui_type": "title",
+      "feature_area": "billing"
     }
   },
   "Before / at the step": {
@@ -9982,11 +10192,6 @@
       "feature_area": "details"
     }
   },
-  "Billing Period": {
-    "context": {
-      "feature_area": "consumption"
-    }
-  },
   "Billing Sync": {
     "context": {
       "primary_ui_type": "title"
@@ -10005,6 +10210,11 @@
   "Billing actions": {
     "context": {
       "feature_area": "openstack-tenant"
+    }
+  },
+  "Billing changes": {
+    "context": {
+      "feature_area": "billing"
     }
   },
   "Billing changes with this plan": {
@@ -10103,16 +10313,20 @@
       "feature_area": "mappings"
     }
   },
+  "Billing sync": {
+    "context": {
+      "feature_area": "billing"
+    }
+  },
   "Billing sync fetches monthly billing reports from Arrow and creates corresponding records in Waldur. Billing sync records that are validated or reconciled are not updated again.": {
     "context": {
       "feature_area": "settings"
     }
   },
   "Billing sync interval in hours": {},
-  "Billing sync triggered": {
+  "Billing sync reads invoices through this export type; without one it does nothing.": {
     "context": {
-      "primary_ui_type": "success_message",
-      "feature_area": "billing"
+      "feature_area": "setup"
     }
   },
   "Billing synchronization": {
@@ -10679,6 +10893,7 @@
       "feature_area": "reviewer-pool"
     }
   },
+  "Built in": {},
   "Builtin components are billed as configured on the Components tab.": {},
   "Bulgaria": {},
   "Bulk import": {
@@ -10810,6 +11025,11 @@
   "By organization type": {
     "context": {
       "feature_area": "usage-by-creator"
+    }
+  },
+  "By polling": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "By project": {
@@ -11162,6 +11382,22 @@
           "type": "unknown"
         },
         "max": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "common"
+    }
+  },
+  "Calculated {component} ({value}) is below its current limit of {current}, which can only be increased.": {
+    "context": {
+      "variables": {
+        "component": {
+          "type": "unknown"
+        },
+        "value": {
+          "type": "unknown"
+        },
+        "current": {
           "type": "unknown"
         }
       },
@@ -11608,6 +11844,11 @@
       "action_type": "filter"
     }
   },
+  "Can be changed later in the Arrow settings.": {
+    "context": {
+      "feature_area": "setup"
+    }
+  },
   "Can be handed the offering's part in calls for proposals, such as a technical assessment. Sees nothing of the offering's settings, orders or team.": {
     "context": {
       "feature_area": "team"
@@ -11642,6 +11883,11 @@
       }
     }
   },
+  "Can only be increased": {
+    "context": {
+      "feature_area": "change-limits"
+    }
+  },
   "Can't sign in through the browser?": {
     "context": {
       "feature_area": "connected-apps"
@@ -11650,7 +11896,7 @@
   "Canada": {},
   "Cancel": {
     "context": {
-      "feature_area": "billing"
+      "feature_area": "consumption"
     }
   },
   "Cancel & reload": {
@@ -12135,7 +12381,7 @@
   "Change": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "cost-policies"
+      "feature_area": "billing"
     }
   },
   "Change \"{offeringName}\" from {currentLabel} to {targetLabel}. Existing components, plans, resources, orders, and offering users are preserved.": {
@@ -12222,6 +12468,11 @@
     "context": {
       "primary_ui_type": "modal_dialog",
       "feature_area": "actions"
+    }
+  },
+  "Change or delete one of them.": {
+    "context": {
+      "feature_area": "wizard"
     }
   },
   "Change panel": {
@@ -12312,6 +12563,11 @@
       "feature_area": "proposal"
     }
   },
+  "Change the backends and their settings in one save with \"Edit roles and backend settings together\" on the Backends tab.": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "Change the order of steps?": {
     "context": {
       "feature_area": "workflow-steps"
@@ -12350,6 +12606,12 @@
   "Change vs the previous 30 days": {},
   "Change vs the same days of the previous month": {},
   "Change vs the same days of the previous quarter": {},
+  "Change where a site agent connects, what it runs and what access it grants": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
   "Changed": {
     "context": {
       "feature_area": "proposal"
@@ -12472,6 +12734,7 @@
     }
   },
   "Changing password": {},
+  "Changing this needs the permission to change the agent configuration.": {},
   "Channels": {
     "context": {
       "feature_area": "rabbitmq"
@@ -12634,6 +12897,11 @@
   "Checked": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Checked when the order is placed": {
+    "context": {
+      "feature_area": "order-flow"
     }
   },
   "Checked {checked} reviewers, generated {created} suggestions.": {
@@ -12813,6 +13081,11 @@
       "feature_area": "options"
     }
   },
+  "Choose": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Choose Sign-in Method": {
     "context": {
       "feature_area": "layouts"
@@ -12868,6 +13141,11 @@
       "feature_area": "provider"
     }
   },
+  "Choose a purpose.": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "Choose a resource from the dropdown above to view its limit and usage history.": {
     "context": {
       "feature_area": "project-detail"
@@ -12898,7 +13176,22 @@
       "feature_area": "resource-requests-step"
     }
   },
+  "Choose a type and an entity for every restriction, or remove it.": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "Choose all users, organizations or offerings.": {},
+  "Choose an Arrow billing action, preview what it changes on invoices, then apply it.": {
+    "context": {
+      "feature_area": "billing"
+    }
+  },
+  "Choose an export type first; sync needs one.": {
+    "context": {
+      "feature_area": "setup"
+    }
+  },
   "Choose an organization from the dropdown above to view its projects.": {
     "context": {
       "feature_area": "project-detail"
@@ -12990,6 +13283,11 @@
       "feature_area": "settings"
     }
   },
+  "Choose the permissions and the entities the token is restricted to yourself.": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "Choose the service provider this maintenance announcement applies to": {
     "context": {
       "feature_area": "create"
@@ -13008,6 +13306,16 @@
   "Choose what this call asks applicants for. Name and project duration are always required. A field cannot be made required once the call has proposals.": {
     "context": {
       "feature_area": "configuration"
+    }
+  },
+  "Choose when the token expires.": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
+  "Choose where the token is used.": {
+    "context": {
+      "feature_area": "wizard"
     }
   },
   "Choose which roles to rename, then select a preset to fill in their names. You can adjust individual names in the next step.": {
@@ -13141,23 +13449,17 @@
       "feature_area": "ai-assistant"
     }
   },
-  "Cleanup": {
+  "Clean up": {
+    "context": {
+      "feature_area": "debug"
+    }
+  },
+  "Clean up consumption data": {
     "context": {
       "feature_area": "debug"
     }
   },
   "Cleanup Consumption Data": {
-    "context": {
-      "feature_area": "debug"
-    }
-  },
-  "Cleanup completed": {
-    "context": {
-      "primary_ui_type": "success_message",
-      "feature_area": "debug"
-    }
-  },
-  "Cleanup result:": {
     "context": {
       "feature_area": "debug"
     }
@@ -13890,6 +14192,7 @@
       "feature_area": "organizations"
     }
   },
+  "Compare Arrow's final billing for an ended month with what was invoiced, and add the difference to the current invoice as adjustments. Nothing new is fetched.": {},
   "Compare permissions": {
     "context": {
       "feature_area": "roles"
@@ -14569,6 +14872,11 @@
       "feature_area": "questions"
     }
   },
+  "Conditional": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "Conditional Cascade": {
     "context": {
       "primary_ui_type": "label"
@@ -14583,6 +14891,16 @@
   "Conditions": {
     "context": {
       "feature_area": "contributions"
+    }
+  },
+  "Conditions on this question changed for: {questions}. Check when they are shown.": {
+    "context": {
+      "variables": {
+        "questions": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "wizard"
     }
   },
   "Conditions: {conditions}": {
@@ -14902,6 +15220,11 @@
       "feature_area": "rabbitmq"
     }
   },
+  "Confirm the deletion first": {
+    "context": {
+      "feature_area": "debug"
+    }
+  },
   "Confirm the likely ones ({count})": {
     "context": {
       "variables": {
@@ -14953,11 +15276,6 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "topology"
-    }
-  },
-  "Confirmed amount from Arrow billing export. Empty until reconciliation is run.": {
-    "context": {
-      "feature_area": "consumption"
     }
   },
   "Confirmed by declaration": {
@@ -15170,6 +15488,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Connect to the broker over TLS.": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "Connect your Arrow (ArrowSphere) account to synchronize billing data with Waldur.": {
     "context": {
       "feature_area": "settings"
@@ -15367,7 +15690,12 @@
       "feature_area": "consumption"
     }
   },
-  "Consumed (Sell)": {
+  "Consumed (buy)": {
+    "context": {
+      "feature_area": "consumption"
+    }
+  },
+  "Consumed (sell)": {
     "context": {
       "primary_ui_type": "title",
       "feature_area": "consumption"
@@ -15400,6 +15728,7 @@
       "feature_area": "details"
     }
   },
+  "Consumer review": {},
   "Consumer reviewed at": {
     "context": {
       "feature_area": "details"
@@ -15472,14 +15801,19 @@
       "feature_area": "resources"
     }
   },
-  "Consumption items appear as \"{prefix}: {resource name}\" and adjustments as \"{prefix} adjustment: {resource name} (additional charge|credit)\".": {
+  "Consumption is tracked per Arrow license. Link the resource to its license first (Link to Arrow license in the row menu, or Link resources on the customer mapping).": {
+    "context": {
+      "feature_area": "resources"
+    }
+  },
+  "Consumption items appear as \"{prefix}: {resource}\" and adjustments as \"{prefix} adjustment: {resource} (additional charge or credit for the month)\".": {
     "context": {
       "variables": {
         "prefix": {
           "type": "unknown"
         },
-        "resource name": {
-          "type": "string"
+        "resource": {
+          "type": "unknown"
         }
       },
       "feature_area": "settings"
@@ -15506,13 +15840,12 @@
       "feature_area": "settings"
     }
   },
-  "Consumption sync interval in hours (default: hourly)": {},
-  "Consumption sync triggered": {
+  "Consumption sync": {
     "context": {
-      "primary_ui_type": "success_message",
-      "feature_area": "debug"
+      "feature_area": "billing"
     }
   },
+  "Consumption sync interval in hours (default: hourly)": {},
   "Contact": {
     "context": {
       "primary_ui_type": "title",
@@ -15833,6 +16166,11 @@
   "Copy proposal-to-project role mappings.": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "Copy questions from another survey": {
+    "context": {
+      "feature_area": "wizard"
     }
   },
   "Copy requested offerings (reset to \"Requested\" state).": {
@@ -16701,6 +17039,11 @@
       "feature_area": "site-agents"
     }
   },
+  "Create agent token": {
+    "context": {
+      "feature_area": "site-agent"
+    }
+  },
   "Create an organization": {
     "context": {
       "feature_area": "create"
@@ -17144,7 +17487,7 @@
   },
   "Create survey": {
     "context": {
-      "feature_area": "feedback"
+      "feature_area": "wizard"
     }
   },
   "Create tag": {
@@ -17169,9 +17512,7 @@
   },
   "Create token": {
     "context": {
-      "primary_ui_type": "submit_button",
-      "feature_area": "personal-access-tokens",
-      "action_type": "create"
+      "feature_area": "personal-access-tokens"
     }
   },
   "Create user": {
@@ -17242,6 +17583,11 @@
     }
   },
   "Created by billing sync for each non-zero billing export line, in the invoice of the report month.": {},
+  "Created for an integration such as a site agent; it signs in with its token.": {
+    "context": {
+      "feature_area": "user"
+    }
+  },
   "Created from a template": {
     "context": {
       "feature_area": "workflow-check"
@@ -17301,6 +17647,7 @@
       "feature_area": "auto-provisioning-rules"
     }
   },
+  "Creates, updates and terminates resources on the backend.": {},
   "Creating": {
     "context": {
       "primary_ui_type": "label",
@@ -18081,6 +18428,11 @@
       "feature_area": "custom-scripts"
     }
   },
+  "Custom backends": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "Custom claim": {
     "context": {
       "feature_area": "steps"
@@ -18369,6 +18721,11 @@
       "feature_area": "plans"
     }
   },
+  "Customers can raise this limit but not lower it. Service providers and staff can still lower it.": {
+    "context": {
+      "feature_area": "update"
+    }
+  },
   "Customers can set spending limits": {
     "context": {
       "feature_area": "update"
@@ -18566,7 +18923,11 @@
       "feature_area": "openstack-instance"
     }
   },
-  "Dark theme": {},
+  "Dark theme": {
+    "context": {
+      "feature_area": "theme"
+    }
+  },
   "Dashboard": {
     "context": {
       "primary_ui_type": "title",
@@ -18914,7 +19275,7 @@
   },
   "Days the prompt stays hidden after it is shown or postponed.": {
     "context": {
-      "feature_area": "feedback"
+      "feature_area": "wizard"
     }
   },
   "Days to answer": {
@@ -19538,7 +19899,8 @@
   "Default user attributes exposed to service providers (OfferingUser API) when no explicit config exists.": {},
   "Default value": {
     "context": {
-      "feature_area": "options"
+      "primary_ui_type": "title",
+      "feature_area": "structure"
     }
   },
   "Default value for new subnets DNS name servers. Should be defined as list.": {
@@ -19644,6 +20006,11 @@
         }
       },
       "feature_area": "api-keys"
+    }
+  },
+  "Delete Arrow consumption records so the next sync fetches them again. Months on an issued invoice or settled by an import are always kept.": {
+    "context": {
+      "feature_area": "debug"
     }
   },
   "Delete SRAM project rule": {
@@ -19773,6 +20140,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "actions"
+    }
+  },
+  "Delete consumption records for chosen months or a resource, after a preview, so the next sync fetches them again. Months on an issued invoice or settled by an import are kept.": {
+    "context": {
+      "feature_area": "debug"
     }
   },
   "Delete credit and {count} project allocation(s)": {
@@ -20011,6 +20383,11 @@
       "feature_area": "project-templates"
     }
   },
+  "Delete question": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "Delete question?": {
     "context": {
       "feature_area": "onboarding-setup"
@@ -20030,6 +20407,11 @@
   "Delete queues by pattern": {
     "context": {
       "feature_area": "rabbitmq"
+    }
+  },
+  "Delete records": {
+    "context": {
+      "feature_area": "debug"
     }
   },
   "Delete remote synchronization": {
@@ -21031,6 +21413,11 @@
       "feature_area": "providers"
     }
   },
+  "Disabled globally": {
+    "context": {
+      "feature_area": "billing"
+    }
+  },
   "Disabled resource actions": {
     "context": {
       "feature_area": "integration"
@@ -21532,6 +21919,7 @@
       "feature_area": "documents"
     }
   },
+  "Does not apply": {},
   "Does not apply to this deployment.": {},
   "Domain": {
     "context": {
@@ -21577,6 +21965,11 @@
           "type": "unknown"
         }
       }
+    }
+  },
+  "Done when processing returns": {
+    "context": {
+      "feature_area": "order-flow"
     }
   },
   "Dotted arrow": {
@@ -22134,6 +22527,7 @@
       "feature_area": "lifecycle"
     }
   },
+  "Each question needs its own text.": {},
   "Each round closes {n} days after its start.": {
     "context": {
       "variables": {
@@ -22236,6 +22630,11 @@
   "Earlier steps whose public parts the applicant reads while this step runs and afterwards: reviews without private comments, and the submitted contributions of steps with contributors.": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "Earliest": {
+    "context": {
+      "feature_area": "debug"
     }
   },
   "Earliest approve": {
@@ -22382,6 +22781,11 @@
       "feature_area": "personal-access-tokens"
     }
   },
+  "Edit as JSON": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "Edit as YAML": {
     "context": {
       "feature_area": "deploy"
@@ -22390,6 +22794,11 @@
   "Edit assignment algorithm": {
     "context": {
       "primary_ui_type": "title"
+    }
+  },
+  "Edit attribute": {
+    "context": {
+      "feature_area": "structure"
     }
   },
   "Edit auto-provisioning rule": {
@@ -22842,6 +23251,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Edit roles and backend settings together": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "Edit round allocation": {
     "context": {
       "feature_area": "allocation"
@@ -22885,6 +23299,11 @@
       "feature_area": "manage"
     }
   },
+  "Edit section": {
+    "context": {
+      "feature_area": "structure"
+    }
+  },
   "Edit service account": {
     "context": {
       "feature_area": "service-accounts"
@@ -22923,7 +23342,7 @@
   },
   "Edit survey": {
     "context": {
-      "feature_area": "feedback"
+      "feature_area": "wizard"
     }
   },
   "Edit tags": {
@@ -23458,6 +23877,11 @@
   "Enable automated daily updates for EESSI software catalog": {},
   "Enable automated daily updates for Spack software catalog": {},
   "Enable automatic assignment of tickets to support users.": {},
+  "Enable automatic billing sync": {
+    "context": {
+      "feature_area": "setup"
+    }
+  },
   "Enable automatic cleanup of old catalog data": {},
   "Enable automatic creation of offering users": {
     "context": {
@@ -24100,6 +24524,15 @@
   "Enter IPv6 address.": {},
   "Enter a CIDR address.": {},
   "Enter a GID.": {},
+  "Enter a JSON object, such as {\"key\": \"value\"}.": {
+    "context": {
+      "variables": {
+        "\"key\": \"value\"": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "Enter a claim name first": {
     "context": {
       "feature_area": "steps"
@@ -24501,7 +24934,7 @@
   "Entitlement": {},
   "Entity": {
     "context": {
-      "feature_area": "personal-access-tokens"
+      "feature_area": "wizard"
     }
   },
   "Env variables": {
@@ -24538,13 +24971,18 @@
   "Erred": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "api-keys"
+      "feature_area": "order-flow"
     }
   },
   "Erred resources": {
     "context": {
       "primary_ui_type": "title",
       "feature_area": "provider"
+    }
+  },
+  "Erred, can retry": {
+    "context": {
+      "feature_area": "order-flow"
     }
   },
   "Error": {
@@ -24755,6 +25193,11 @@
       "feature_area": "cookies"
     }
   },
+  "Estimate": {
+    "context": {
+      "feature_area": "consumption"
+    }
+  },
   "Estimate usage of {component}": {
     "context": {
       "variables": {
@@ -24763,6 +25206,11 @@
         }
       },
       "feature_area": "plan"
+    }
+  },
+  "Estimate: the month is still running. Awaiting final billing: the month has ended, Arrow's final billing has not been applied yet. Settled: the final amount has been charged, with any difference added to the current invoice.": {
+    "context": {
+      "feature_area": "consumption"
     }
   },
   "Estimated compensation": {
@@ -25453,6 +25901,7 @@
       "feature_area": "orders"
     }
   },
+  "Execution": {},
   "Execution log": {
     "context": {
       "feature_area": "policies"
@@ -25649,7 +26098,7 @@
   },
   "Expiration date": {
     "context": {
-      "feature_area": "personal-access-tokens"
+      "feature_area": "wizard"
     }
   },
   "Expiration time": {
@@ -25847,6 +26296,11 @@
   "Export their reviews (CSV)": {
     "context": {
       "feature_area": "manage"
+    }
+  },
+  "Export type for billing sync": {
+    "context": {
+      "feature_area": "setup"
     }
   },
   "Exporting": {
@@ -26151,11 +26605,6 @@
       "feature_area": "organizations"
     }
   },
-  "Failed Records": {
-    "context": {
-      "feature_area": "billing"
-    }
-  },
   "Failed orders": {
     "context": {
       "primary_ui_type": "label",
@@ -26184,12 +26633,6 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "assignments"
-    }
-  },
-  "Failed to cleanup consumption": {
-    "context": {
-      "primary_ui_type": "error_message",
-      "feature_area": "debug"
     }
   },
   "Failed to connect to the assistant.": {
@@ -26364,6 +26807,11 @@
   "Failed to load Arrow customers. Please try again.": {
     "context": {
       "feature_area": "mappings"
+    }
+  },
+  "Failed to load Arrow offering mappings": {
+    "context": {
+      "feature_area": "consumption"
     }
   },
   "Failed to load Arrow settings": {
@@ -26681,18 +27129,6 @@
       "feature_area": "resources"
     }
   },
-  "Failed to trigger consumption sync": {
-    "context": {
-      "primary_ui_type": "error_message",
-      "feature_area": "debug"
-    }
-  },
-  "Failed to trigger reconciliation": {
-    "context": {
-      "primary_ui_type": "error_message",
-      "feature_area": "billing"
-    }
-  },
   "Failed to trigger sampling.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -26702,7 +27138,7 @@
   "Failed to trigger sync": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "billing"
+      "feature_area": "mappings"
     }
   },
   "Failed to unblock assignment item.": {
@@ -27027,6 +27463,13 @@
       "primary_ui_type": "label"
     }
   },
+  "Fetch Arrow's billing lines for the month and put them on the invoices. Licenses billed through consumption are skipped.": {},
+  "Fetch consumption from Arrow for a month and preview what it changes on invoices before applying it.": {
+    "context": {
+      "feature_area": "debug"
+    }
+  },
+  "Fetch each license's consumption for the month from Arrow and update its consumption item while the invoice is open.": {},
   "Fetch historical consumption data from Arrow and create usage records for billing.": {
     "context": {
       "feature_area": "resources"
@@ -27333,7 +27776,7 @@
   },
   "Fill in the required fields.": {
     "context": {
-      "feature_area": "feedback"
+      "feature_area": "wizard"
     }
   },
   "Fill in the role details and select at least one permission.": {
@@ -27471,7 +27914,7 @@
       "feature_area": "consumption"
     }
   },
-  "Final (Sell)": {
+  "Final (sell)": {
     "context": {
       "primary_ui_type": "title",
       "feature_area": "consumption"
@@ -27508,12 +27951,6 @@
     }
   },
   "Final sell amount from billing export. Reconciliation matches by ARS Subscription ID.": {},
-  "Finalized": {
-    "context": {
-      "primary_ui_type": "label",
-      "feature_area": "consumption"
-    }
-  },
   "Finalized — will overwrite": {
     "context": {
       "feature_area": "consumption"
@@ -27720,6 +28157,11 @@
   "Fix cost policy": {
     "context": {
       "feature_area": "cost-policies"
+    }
+  },
+  "Fix the backend components on the Backend settings tab first.": {
+    "context": {
+      "feature_area": "integration"
     }
   },
   "Fix the errors shown above first.": {
@@ -28473,6 +28915,11 @@
       "feature_area": "deploy"
     }
   },
+  "From month": {
+    "context": {
+      "feature_area": "debug"
+    }
+  },
   "From period": {
     "context": {
       "feature_area": "consumption"
@@ -28631,6 +29078,11 @@
   "Full resource breakdown per customer with usages, limits, and costs": {
     "context": {
       "feature_area": "reporting"
+    }
+  },
+  "Full staff access": {
+    "context": {
+      "feature_area": "wizard"
     }
   },
   "Full text search": {
@@ -29036,6 +29488,7 @@
       "feature_area": "policies"
     }
   },
+  "Gives offering users their usernames on the backend.": {},
   "Glassmorphism": {
     "context": {
       "primary_ui_type": "label"
@@ -29051,6 +29504,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Global access cannot be combined with entity restrictions. Remove the restrictions in the Target step to grant it.": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "Global consumer": {
     "context": {
       "feature_area": "pubsub"
@@ -29064,6 +29522,16 @@
   "Global federation of identity providers for researchers.": {
     "context": {
       "feature_area": "providers"
+    }
+  },
+  "Global staff or support access cannot be combined with entity restrictions.": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
+  "Global staff or support access cannot be combined with entity restrictions. Remove the restrictions in the Target step, or clear the global access.": {
+    "context": {
+      "feature_area": "wizard"
     }
   },
   "Go back": {
@@ -29089,6 +29557,11 @@
   "Go back to the app and connect it again. If it keeps failing, contact your Waldur administrator.": {
     "context": {
       "feature_area": "oauth"
+    }
+  },
+  "Go to Vendor Offerings": {
+    "context": {
+      "feature_area": "resources"
     }
   },
   "Go to configuration": {
@@ -30201,6 +30674,11 @@
       "feature_area": "reports"
     }
   },
+  "Hide token": {
+    "context": {
+      "feature_area": "personal-access-tokens"
+    }
+  },
   "Hide workflow": {
     "context": {
       "feature_area": "call-templates"
@@ -30300,6 +30778,17 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "actions"
+    }
+  },
+  "Holder of role: {role}": {
+    "context": {
+      "primary_ui_type": "label",
+      "variables": {
+        "role": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "order-flow"
     }
   },
   "Holders of an evaluator role": {
@@ -30482,6 +30971,11 @@
       "feature_area": "settings"
     }
   },
+  "How Arrow consumption is billed": {
+    "context": {
+      "feature_area": "consumption"
+    }
+  },
   "How Conflict of Interest detection works": {
     "context": {
       "feature_area": "coi-settings"
@@ -30610,7 +31104,7 @@
   },
   "How many times a user is prompted at most.": {
     "context": {
-      "feature_area": "feedback"
+      "feature_area": "wizard"
     }
   },
   "How much credit do I have left?": {
@@ -30631,6 +31125,16 @@
   "How often each instance is read: 5 to 1440 minutes, every 6 hours when empty. Every read is one Nova API call per instance. People who manage an instance can have it read faster for a while.": {
     "context": {
       "feature_area": "openstack"
+    }
+  },
+  "How orders for {offering} move from placement to done, and which settings decide each step.": {
+    "context": {
+      "variables": {
+        "offering": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "order-flow"
     }
   },
   "How parent resource limits are enforced on child resource projects. Default is none.": {
@@ -30662,6 +31166,11 @@
   "How the accounts people get on your offerings are named and set up.": {
     "context": {
       "feature_area": "service-providers"
+    }
+  },
+  "How the agent learns of team changes.": {
+    "context": {
+      "feature_area": "integration"
     }
   },
   "How the allocation decision is held to the call's resource pools. Soft lets a call manager approve an award past what remains, with an override and a reason. Hard refuses it; only staff may override. Changing it affects only later decisions.": {
@@ -30817,6 +31326,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "issues"
+    }
+  },
+  "I understand that these records and invoice items will be deleted": {
+    "context": {
+      "feature_area": "debug"
     }
   },
   "I understand the consequences.": {
@@ -31457,6 +31971,11 @@
       "feature_area": "single-import"
     }
   },
+  "Import backend resources": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "Import call": {
     "context": {
       "feature_area": "transfer"
@@ -31583,6 +32102,11 @@
   "Import resource": {
     "context": {
       "feature_area": "import"
+    }
+  },
+  "Import resources found on the backend into Waldur.": {
+    "context": {
+      "feature_area": "integration"
     }
   },
   "Import screenshots": {
@@ -32041,6 +32565,11 @@
   "Incorrect organization details": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "Increase only": {
+    "context": {
+      "feature_area": "update"
     }
   },
   "Increase value": {
@@ -32597,7 +33126,7 @@
   },
   "Intro": {
     "context": {
-      "feature_area": "feedback"
+      "feature_area": "wizard"
     }
   },
   "Invalid JSON format": {
@@ -33042,7 +33571,7 @@
   "Invoice": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "payments"
+      "feature_area": "resources"
     }
   },
   "Invoice Item Prefix": {
@@ -33164,7 +33693,7 @@
   },
   "Invoice items": {
     "context": {
-      "feature_area": "details"
+      "feature_area": "resources"
     }
   },
   "Invoice items have been removed.": {
@@ -33563,6 +34092,12 @@
     }
   },
   "Italy": {},
+  "Item": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "billing"
+    }
+  },
   "Item name": {
     "context": {
       "primary_ui_type": "title",
@@ -33592,6 +34127,11 @@
       "primary_ui_type": "title",
       "feature_area": "billing",
       "action_type": "read"
+    }
+  },
+  "Items appear when consumption or billing is synced from Arrow, or when a license is imported.": {
+    "context": {
+      "feature_area": "resources"
     }
   },
   "Items on closed invoices": {
@@ -33629,6 +34169,11 @@
   "Its proposals are being evaluated.": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "Its questions are added after the ones above.": {
+    "context": {
+      "feature_area": "wizard"
     }
   },
   "Its resources stay with the infosystem that owns it: nothing is bound here, and it costs nothing here.": {
@@ -33912,6 +34457,11 @@
       "feature_area": "api-keys"
     }
   },
+  "Keep unmanaged backend users": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "Keep until": {
     "context": {
       "primary_ui_type": "title",
@@ -33943,6 +34493,7 @@
       "feature_area": "auto-provisioning-rules"
     }
   },
+  "Keeps the backend's users in step with resource teams.": {},
   "Kept": {
     "context": {
       "feature_area": "demo-presets"
@@ -34116,7 +34667,7 @@
   "Kind": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "metrics"
+      "feature_area": "resources"
     }
   },
   "Kind of credit": {
@@ -34590,6 +35141,11 @@
       "feature_area": "invitations"
     }
   },
+  "Latest": {
+    "context": {
+      "feature_area": "debug"
+    }
+  },
   "Latest Updates": {
     "context": {
       "feature_area": "layouts"
@@ -34726,6 +35282,11 @@
       "feature_area": "openstack"
     }
   },
+  "Leave empty to include every Arrow resource.": {
+    "context": {
+      "feature_area": "billing"
+    }
+  },
   "Leave empty to keep the current URL ({destination}).": {
     "context": {
       "variables": {
@@ -34734,6 +35295,11 @@
         }
       },
       "feature_area": "pubsub"
+    }
+  },
+  "Leave empty to keep the current key. Enter a new key to replace it.": {
+    "context": {
+      "feature_area": "settings"
     }
   },
   "Leave empty to keep the current password unchanged.": {
@@ -34761,11 +35327,6 @@
       "feature_area": "openstack"
     }
   },
-  "Leave empty to sync all resources. Select a resource to sync only its billing lines.": {
-    "context": {
-      "feature_area": "billing"
-    }
-  },
   "Leave empty to take the offerings out of their group.": {
     "context": {
       "feature_area": "bulk"
@@ -34779,6 +35340,16 @@
   "Leave empty to use the current server URL.": {
     "context": {
       "feature_area": "site-agent"
+    }
+  },
+  "Leave empty to use {username}. The user has no password and can only act through its tokens.": {
+    "context": {
+      "variables": {
+        "username": {
+          "type": "string"
+        }
+      },
+      "feature_area": "wizard"
     }
   },
   "Leave it to decide by hand": {
@@ -35052,6 +35623,11 @@
   "Limit horizon": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Limit how long and from where the token can be used.": {
+    "context": {
+      "feature_area": "wizard"
     }
   },
   "Limit period": {
@@ -35391,8 +35967,9 @@
   "Lines already written on invoices. They are not moved: they are rewritten in place, as far as the invoice policy allows.": {},
   "Link": {
     "context": {
-      "primary_ui_type": "title",
-      "feature_area": "mappings"
+      "primary_ui_type": "submit_button",
+      "feature_area": "mappings",
+      "action_type": "create"
     }
   },
   "Link OpenStack Instance": {
@@ -35411,6 +35988,11 @@
   "Link resources": {
     "context": {
       "feature_area": "mappings"
+    }
+  },
+  "Link to Arrow license": {
+    "context": {
+      "feature_area": "resources"
     }
   },
   "Link to Waldur Resource": {},
@@ -36317,6 +36899,11 @@
       "feature_area": "issues"
     }
   },
+  "Long text": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Longest: {duration}": {
     "context": {
       "variables": {
@@ -37158,11 +37745,6 @@
       "feature_area": "policy-watch"
     }
   },
-  "Manually trigger consumption data synchronization from Arrow.": {
-    "context": {
-      "feature_area": "debug"
-    }
-  },
   "Map Arrow Customers to Waldur": {
     "context": {
       "feature_area": "setup"
@@ -37750,7 +38332,7 @@
   },
   "Max prompts": {
     "context": {
-      "feature_area": "feedback"
+      "feature_area": "wizard"
     }
   },
   "Max proposals per reviewer": {
@@ -38111,15 +38693,37 @@
       "feature_area": "vmware"
     }
   },
+  "Maximum value cannot be less than the minimum value.": {},
   "Maximum wall time in minutes": {
     "context": {
       "feature_area": "qos"
+    }
+  },
+  "May apply: {outcome}": {
+    "context": {
+      "variables": {
+        "outcome": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "May request changes": {},
   "May tell the applicant too much": {
     "context": {
       "feature_area": "workflow-description"
+    }
+  },
+  "Me, restricted to this offering": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "wizard"
+    }
+  },
+  "Me, with full staff access": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "wizard"
     }
   },
   "Mean": {
@@ -38356,6 +38960,21 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "core"
+    }
+  },
+  "Membership sync": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
+  "Membership sync keeps backend users Waldur has never known as offering users, instead of removing everyone not on the resource team. Users Waldur has known are still removed once they leave the team.": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
+  "Membership sync keeps backend users Waldur never knew.": {
+    "context": {
+      "feature_area": "integration"
     }
   },
   "Memory": {
@@ -39266,7 +39885,7 @@
   "Month": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "credits"
+      "feature_area": "billing"
     }
   },
   "Month the cost was incurred": {
@@ -39430,6 +40049,8 @@
       "feature_area": "details"
     }
   },
+  "Months already compared with Arrow's final billing.": {},
+  "Months whose final Arrow billing has not been compared yet.": {},
   "More": {
     "context": {
       "feature_area": "ai-assistant"
@@ -39518,7 +40139,7 @@
   },
   "Move down": {
     "context": {
-      "feature_area": "workflow-steps"
+      "feature_area": "wizard"
     }
   },
   "Move item": {
@@ -39624,7 +40245,7 @@
   },
   "Move up": {
     "context": {
-      "feature_area": "workflow-steps"
+      "feature_area": "wizard"
     }
   },
   "Move {count} project(s) to organization": {
@@ -39668,6 +40289,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "settings"
+    }
+  },
+  "Multiple choice": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Multiple files": {
@@ -39984,6 +40610,11 @@
       "feature_area": "actions"
     }
   },
+  "Name and limits": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "Name cannot be changed for synced request types.": {
     "context": {
       "feature_area": "request-types"
@@ -40101,6 +40732,11 @@
       "feature_area": "profiles"
     }
   },
+  "Name the token.": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "Name your project": {
     "context": {
       "feature_area": "create"
@@ -40199,6 +40835,7 @@
   },
   "Needed": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "provider-calls"
     }
   },
@@ -40709,6 +41346,11 @@
       "feature_area": "policies"
     }
   },
+  "New user": {
+    "context": {
+      "feature_area": "personal-access-tokens"
+    }
+  },
   "New username": {
     "context": {
       "primary_ui_type": "title",
@@ -40876,6 +41518,11 @@
   "No Arrow customers found. You can continue without mappings.": {
     "context": {
       "feature_area": "setup"
+    }
+  },
+  "No Arrow offerings yet": {
+    "context": {
+      "feature_area": "resources"
     }
   },
   "No CPU targets are available for this catalog version. Sync the catalog or choose another version.": {
@@ -41450,7 +42097,17 @@
       "feature_area": "mappings"
     }
   },
-  "No consumption records found for this resource.": {
+  "No consumption record would be deleted.": {
+    "context": {
+      "feature_area": "debug"
+    }
+  },
+  "No consumption records: the resource has no license.": {
+    "context": {
+      "feature_area": "resources"
+    }
+  },
+  "No consumption synced for this license yet. Use Sync history to fetch it from Arrow.": {
     "context": {
       "feature_area": "resources"
     }
@@ -41565,6 +42222,11 @@
       "feature_area": "table"
     }
   },
+  "No data to show yet.": {
+    "context": {
+      "feature_area": "charts"
+    }
+  },
   "No deadline": {
     "context": {
       "feature_area": "workflow-steps"
@@ -41573,6 +42235,11 @@
   "No decision date is known: set the round dates or the call's target time to decision.": {
     "context": {
       "feature_area": "diagram"
+    }
+  },
+  "No default": {
+    "context": {
+      "feature_area": "structure"
     }
   },
   "No demo presets": {
@@ -41674,6 +42341,11 @@
   "No endpoints found": {
     "context": {
       "feature_area": "endpoints"
+    }
+  },
+  "No entities you can restrict a token to": {
+    "context": {
+      "feature_area": "personal-access-tokens"
     }
   },
   "No error message reported.": {
@@ -41848,6 +42520,11 @@
   "No invoice data available.": {
     "context": {
       "feature_area": "list"
+    }
+  },
+  "No invoice items for this resource yet.": {
+    "context": {
+      "feature_area": "resources"
     }
   },
   "No invoices": {
@@ -42148,6 +42825,11 @@
       "feature_area": "credits"
     }
   },
+  "No offerings are mapped to Arrow vendors. Map a vendor to an offering first.": {
+    "context": {
+      "feature_area": "consumption"
+    }
+  },
   "No offerings found": {
     "context": {
       "feature_area": "broadcasts"
@@ -42337,6 +43019,11 @@
   "No permissions found": {
     "context": {
       "feature_area": "roles"
+    }
+  },
+  "No permissions match the search.": {
+    "context": {
+      "feature_area": "wizard"
     }
   },
   "No personal identity fields are enabled.": {
@@ -42576,6 +43263,11 @@
       "feature_area": "team"
     }
   },
+  "No questions yet": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "No queue found": {
     "context": {
       "feature_area": "site-agents"
@@ -42605,6 +43297,11 @@
   "No queues to purge": {
     "context": {
       "feature_area": "rabbitmq"
+    }
+  },
+  "No record would be deleted": {
+    "context": {
+      "feature_area": "debug"
     }
   },
   "No registered reviewer matches.": {
@@ -42689,7 +43386,7 @@
   },
   "No resources found": {
     "context": {
-      "feature_area": "billing"
+      "feature_area": "consumption"
     }
   },
   "No resources found for this customer": {
@@ -42730,11 +43427,6 @@
   "No resources recommended.": {
     "context": {
       "feature_area": "ranking"
-    }
-  },
-  "No resources with backend ID": {
-    "context": {
-      "feature_area": "consumption"
     }
   },
   "No response": {
@@ -43423,7 +44115,7 @@
   "None": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "demo-presets"
+      "feature_area": "setup"
     }
   },
   "None completed yet": {
@@ -43486,6 +44178,16 @@
       "feature_area": "bulk"
     }
   },
+  "None of the selected permissions can be restricted to {bindings}. Choose a permission that applies there, or remove the restriction in the Target step.": {
+    "context": {
+      "variables": {
+        "bindings": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "wizard"
+    }
+  },
   "None of the selected proposals is at a decision step that can be taken for several at once. The allocation decision, assessments and steps taken per round are decided on each proposal.": {
     "context": {
       "feature_area": "manage"
@@ -43514,6 +44216,11 @@
         }
       },
       "feature_area": "create"
+    }
+  },
+  "None of your permissions can be restricted to an entity.": {
+    "context": {
+      "feature_area": "wizard"
     }
   },
   "None were suggested; add them by hand if they are real.": {
@@ -43652,9 +44359,9 @@
       "feature_area": "commands"
     }
   },
-  "Not available when a global scope is selected.": {
+  "Not available while the token carries global staff or support access.": {
     "context": {
-      "feature_area": "personal-access-tokens"
+      "feature_area": "wizard"
     }
   },
   "Not awarded": {},
@@ -43714,6 +44421,11 @@
   "Not deployed yet: priced on its plan.": {
     "context": {
       "feature_area": "infosystem"
+    }
+  },
+  "Not editable on the offering": {
+    "context": {
+      "feature_area": "order-flow"
     }
   },
   "Not encrypted": {
@@ -43921,6 +44633,7 @@
       "feature_area": "proposal"
     }
   },
+  "Not reached: an earlier rule decides": {},
   "Not reached: rejected at {step}": {
     "context": {
       "variables": {
@@ -43990,6 +44703,17 @@
       "feature_area": "resource-requests-step"
     }
   },
+  "Not restricted": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
+  "Not restricted (staff access)": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
+  "Not reviewed for this type": {},
   "Not run yet": {
     "context": {
       "feature_area": "scenarios"
@@ -44044,6 +44768,11 @@
   "Not set: placeholder roles carry no permissions.": {
     "context": {
       "feature_area": "sram"
+    }
+  },
+  "Not settled": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Not shared: this offering holds its own accounts": {
@@ -44107,6 +44836,7 @@
       "feature_area": "proposal-roles"
     }
   },
+  "Not valid JSON.": {},
   "Not verified": {
     "context": {
       "feature_area": "details"
@@ -44178,6 +44908,11 @@
   "Nothing bound": {
     "context": {
       "feature_area": "infosystem"
+    }
+  },
+  "Nothing changed on any invoice.": {
+    "context": {
+      "feature_area": "billing"
     }
   },
   "Nothing changes: the offering sets these values itself or they stay the same.": {
@@ -44383,6 +45118,16 @@
   "Nothing was imported.": {
     "context": {
       "feature_area": "project-groups"
+    }
+  },
+  "Nothing would change": {
+    "context": {
+      "feature_area": "billing"
+    }
+  },
+  "Nothing would change on any invoice.": {
+    "context": {
+      "feature_area": "billing"
     }
   },
   "Notification": {
@@ -44632,7 +45377,7 @@
   "Number of days to retain SLURM policy evaluation log entries before automatic cleanup.": {},
   "Number of days to retain old catalog versions": {},
   "Number of days to retain table size history data.": {},
-  "Number of days to retain user data access logs before automatic cleanup.": {},
+  "Number of days to retain user data access logs before automatic cleanup. 0 keeps them forever.": {},
   "Number of extra days after project end date before resources are terminated. Overrides customer-level setting (organization default: {days} days).": {
     "context": {
       "variables": {
@@ -45311,6 +46056,7 @@
     }
   },
   "Offering role groups": {},
+  "Offering setting": {},
   "Offering shared?": {
     "context": {
       "feature_area": "details"
@@ -45486,6 +46232,11 @@
       "feature_area": "images"
     }
   },
+  "Offerings in this category must set a value whenever their attributes are saved.": {
+    "context": {
+      "feature_area": "structure"
+    }
+  },
   "Offerings of {organization}. An offering already in another group moves to this one.": {
     "context": {
       "variables": {
@@ -45512,6 +46263,11 @@
   "Offerings shown / clicks": {
     "context": {
       "feature_area": "ai-assistant"
+    }
+  },
+  "Offerings store the key of the option they select, so a saved option keeps its key when renamed. An offering that uses a removed option must choose another value before its attributes can be saved again.": {
+    "context": {
+      "feature_area": "structure"
     }
   },
   "Offerings, offering groups and merges.": {
@@ -45614,6 +46370,11 @@
   "On deletion": {
     "context": {
       "feature_area": "matrix"
+    }
+  },
+  "On offering pages, show this section on a tab of its own instead of with the other attributes.": {
+    "context": {
+      "feature_area": "structure"
     }
   },
   "On pace": {
@@ -45891,6 +46652,11 @@
       "feature_area": "service-providers"
     }
   },
+  "One record per month, created when consumption for this license is synced from Arrow.": {
+    "context": {
+      "feature_area": "resources"
+    }
+  },
   "One resource": {
     "context": {
       "feature_area": "service-providers"
@@ -45973,6 +46739,11 @@
       "feature_area": "metrics"
     }
   },
+  "Only a month that has ended can be settled.": {
+    "context": {
+      "feature_area": "billing"
+    }
+  },
   "Only a proposal manager can change the proposal team.": {
     "context": {
       "feature_area": "team"
@@ -46035,6 +46806,11 @@
           "type": "unknown"
         }
       }
+    }
+  },
+  "Only for some orders": {
+    "context": {
+      "feature_area": "order-flow"
     }
   },
   "Only groups whose short name matches one of these are selected. A trailing * matches by prefix. Leave empty to match any group.": {
@@ -46136,7 +46912,7 @@
       "feature_area": "manage"
     }
   },
-  "Only resources with an Arrow license reference are shown": {
+  "Only resources of offerings mapped to an Arrow vendor are shown": {
     "context": {
       "feature_area": "consumption"
     }
@@ -46144,6 +46920,15 @@
   "Only reviewers who accepted the pool invitation, are in good standing and have an active account are included.": {
     "context": {
       "feature_area": "matching"
+    }
+  },
+  "Only roles and backend_settings belong here: {keys}.": {
+    "context": {
+      "variables": {
+        "keys": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "Only roles of the same scope can be compared.": {
@@ -46156,6 +46941,7 @@
       "feature_area": "questions"
     }
   },
+  "Only sometimes": {},
   "Only staff can add roles.": {
     "context": {
       "primary_ui_type": "submit_button",
@@ -46188,6 +46974,11 @@
   "Only the default-language name is changed; edit other languages with \"Edit name translations\".": {
     "context": {
       "feature_area": "roles"
+    }
+  },
+  "Only the entities where you can grant everything this token needs are listed.": {
+    "context": {
+      "feature_area": "wizard"
     }
   },
   "Only the lead contributes": {},
@@ -47049,6 +47840,11 @@
       "feature_area": "options"
     }
   },
+  "Option title": {
+    "context": {
+      "feature_area": "structure"
+    }
+  },
   "Optional": {
     "context": {
       "primary_ui_type": "label",
@@ -47077,7 +47873,7 @@
   },
   "Optional comma-separated list of CIDR networks, e.g. 203.0.113.0/24. Leave empty to allow any source.": {
     "context": {
-      "feature_area": "personal-access-tokens"
+      "feature_area": "wizard"
     }
   },
   "Optional company name for display": {
@@ -47109,6 +47905,11 @@
   "Optional explanation for the outcome": {
     "context": {
       "feature_area": "workflow"
+    }
+  },
+  "Optional features": {
+    "context": {
+      "feature_area": "wizard"
     }
   },
   "Optional information and supporting documents": {
@@ -47176,9 +47977,9 @@
       "feature_area": "proposals"
     }
   },
-  "Optional. Limit the token to actions on the listed organizations / projects / calls / etc. Empty list = unrestricted within the permissions above.": {
+  "Optional. Limit the token to actions on the listed organizations, projects, calls and so on. Leave empty for a token that is not restricted to any entity; only then can it carry the global staff or support permissions.": {
     "context": {
-      "feature_area": "personal-access-tokens"
+      "feature_area": "wizard"
     }
   },
   "Optional. Past it, the request lapses and the step returns to you; nothing is decided automatically.": {
@@ -47329,6 +48130,16 @@
       "feature_area": "resource-pending"
     }
   },
+  "Order flow": {
+    "context": {
+      "feature_area": "order-flow"
+    }
+  },
+  "Order flow diagram": {
+    "context": {
+      "feature_area": "order-flow"
+    }
+  },
   "Order has been approved.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -47389,6 +48200,11 @@
       "feature_area": "details"
     }
   },
+  "Order kind": {
+    "context": {
+      "feature_area": "order-flow"
+    }
+  },
   "Order now": {
     "context": {
       "primary_ui_type": "label",
@@ -47400,11 +48216,14 @@
       "feature_area": "options"
     }
   },
+  "Order placed": {},
+  "Order processing": {},
   "Order slug": {
     "context": {
       "feature_area": "details"
     }
   },
+  "Order start date": {},
   "Order statistics and trends for provider": {
     "context": {
       "feature_area": "reporting"
@@ -47440,6 +48259,12 @@
       "feature_area": "deploy"
     }
   },
+  "Ordered by": {
+    "context": {
+      "feature_area": "order-flow"
+    }
+  },
+  "Orderer": {},
   "Orders": {
     "context": {
       "primary_ui_type": "title",
@@ -47465,6 +48290,16 @@
   "Orders created by users holding one of these project or organization roles (on the target project or its organization) skip consumer approval for this offering, regardless of the order-approval permission. Provider review and purchase-order requirements still apply. Independent of the visibility restriction above. Staff-only setting.": {
     "context": {
       "feature_area": "integration"
+    }
+  },
+  "Orders of this kind now, by state: {states}": {
+    "context": {
+      "variables": {
+        "states": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "order-flow"
     }
   },
   "Orders pending approval": {
@@ -47957,7 +48792,7 @@
   "Other": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "service-desk"
+      "feature_area": "resources"
     }
   },
   "Other (manual input)": {
@@ -48160,6 +48995,11 @@
   "Over": {
     "context": {
       "feature_area": "metrics"
+    }
+  },
+  "Over STOMP": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Over budget": {},
@@ -49367,12 +50207,7 @@
   "Pending": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "consumption"
-    }
-  },
-  "Pending Records": {
-    "context": {
-      "feature_area": "billing"
+      "feature_area": "celery"
     }
   },
   "Pending account linking": {
@@ -49589,11 +50424,6 @@
       "feature_area": "support"
     }
   },
-  "Pending: provisional amount from Arrow API. Finalized: confirmed by billing export. Reconciled: adjustment applied if final differs from consumed.": {
-    "context": {
-      "feature_area": "consumption"
-    }
-  },
   "Pending: submitted or in review. Closed: rejected or canceled. Amounts are in each component’s unit, per its limit period as requested; a pool counts each award over its whole length.": {
     "context": {
       "feature_area": "provider-calls"
@@ -49617,6 +50447,11 @@
   "People with different usernames on different offerings. They must be resolved before offerings can share accounts.": {
     "context": {
       "feature_area": "accounts"
+    }
+  },
+  "Per component type, only what the agent reads beyond the offering's own components, such as unit_factor_reporting. Unit, unit factor and limits are set on the offering's components (Accounting → Components).": {
+    "context": {
+      "feature_area": "integration"
     }
   },
   "Per day": {
@@ -49806,6 +50641,11 @@
   "Periodic cost components": {
     "context": {
       "feature_area": "plan"
+    }
+  },
+  "Periodically take usernames from the backend.": {
+    "context": {
+      "feature_area": "integration"
     }
   },
   "Periods": {
@@ -50637,6 +51477,7 @@
       "feature_area": "data-access"
     }
   },
+  "Platform setting": {},
   "Platform support staff": {
     "context": {
       "feature_area": "data-access"
@@ -51592,6 +52433,7 @@
       "feature_area": "auth"
     }
   },
+  "Pre-approved allocation": {},
   "Pre-filled from the source call. The copy always starts in Draft state.": {
     "context": {
       "feature_area": "details"
@@ -51894,13 +52736,18 @@
   "Preview changes": {
     "context": {
       "primary_ui_type": "submit_button",
-      "feature_area": "details",
+      "feature_area": "billing",
       "action_type": "create"
     }
   },
   "Preview changes to account settings": {
     "context": {
       "feature_area": "accounts"
+    }
+  },
+  "Preview cleanup": {
+    "context": {
+      "feature_area": "debug"
     }
   },
   "Preview commands": {
@@ -51956,6 +52803,16 @@
   "Preview sequence": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "Preview taken {time}. Invoices already issued are never changed; differences for them appear on the current invoice.": {
+    "context": {
+      "variables": {
+        "time": {
+          "type": "date"
+        }
+      },
+      "feature_area": "billing"
     }
   },
   "Preview {proposal} as…": {
@@ -52356,6 +53213,7 @@
       "feature_area": "inputs"
     }
   },
+  "Private offering": {},
   "Private person": {
     "context": {
       "feature_area": "details"
@@ -52670,6 +53528,7 @@
       "primary_ui_type": "label"
     }
   },
+  "Project auto-approval": {},
   "Project classification": {
     "context": {
       "primary_ui_type": "title",
@@ -53294,6 +54153,7 @@
       "feature_area": "details"
     }
   },
+  "Project start": {},
   "Project summary": {
     "context": {
       "primary_ui_type": "label",
@@ -54233,6 +55093,7 @@
       "feature_area": "reporting"
     }
   },
+  "Provider owner terminates": {},
   "Provider rejection is expected to be done by Waldur site agent. Doing it manually can lead to a broken state.": {
     "context": {
       "feature_area": "actions"
@@ -54255,6 +55116,7 @@
       "feature_area": "reporting"
     }
   },
+  "Provider review": {},
   "Provider reviewed at": {
     "context": {
       "feature_area": "details"
@@ -54317,6 +55179,7 @@
       "feature_area": "maintenance"
     }
   },
+  "Provider’s own projects": {},
   "Provides distributed storage for the cluster": {
     "context": {
       "feature_area": "common"
@@ -55063,16 +55926,10 @@
       "feature_area": "checklists"
     }
   },
-  "Questionnaire": {
-    "context": {
-      "primary_ui_type": "title",
-      "feature_area": "feedback"
-    }
-  },
   "Questions": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "compliance"
+      "feature_area": "wizard"
     }
   },
   "Questions for the current workflow step. Additional questions may appear based on answers.": {
@@ -55619,6 +56476,11 @@
     }
   },
   "Reaching a limit is reported but does not pause access.": {},
+  "React to changes at once, instead of polling.": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "React with {label}": {
     "context": {
       "variables": {
@@ -55863,6 +56725,11 @@
     }
   },
   "Receive email update notifications: comma-separated list of email addresses that are emailed once for every new Waldur release this deployment can be upgraded to. Leave empty to send none. An address added later also receives the current release.": {},
+  "Receive events over STOMP": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "Receive invoices instead of the owners when set": {
     "context": {
       "feature_area": "details"
@@ -55966,15 +56833,14 @@
       "feature_area": "ranking"
     }
   },
-  "Reconcile": {
+  "Reconcile usernames": {
     "context": {
-      "primary_ui_type": "submit_button",
-      "feature_area": "billing",
-      "action_type": "create"
+      "feature_area": "integration"
     }
   },
   "Reconciled": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "consumption"
     }
   },
@@ -55982,12 +56848,6 @@
   "Reconciliation process": {
     "context": {
       "feature_area": "settings"
-    }
-  },
-  "Reconciliation triggered": {
-    "context": {
-      "primary_ui_type": "success_message",
-      "feature_area": "billing"
     }
   },
   "Record a group your directory already holds, so the project keeps its GID and Waldur never hands that GID to anything else. The project needs no resource yet.": {
@@ -56066,7 +56926,7 @@
   "Recorded": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "meeting-notes"
+      "feature_area": "consumption"
     }
   },
   "Recorded as granted credit: it is spent first and expires on the end date. To record a prepayment, create the credit with 0 and top it up.": {
@@ -56094,7 +56954,22 @@
       "feature_area": "chat"
     }
   },
+  "Records": {
+    "context": {
+      "feature_area": "debug"
+    }
+  },
+  "Records appear as the consumption sync runs, or right away with Sync history, which fetches the past months from Arrow.": {
+    "context": {
+      "feature_area": "resources"
+    }
+  },
   "Records being created, changed or deleted in the admin panel.": {},
+  "Records only change when you run Debug → Sync consumption. Turn on \"Arrow consumption sync enabled\" under Sync settings to update them automatically.": {
+    "context": {
+      "feature_area": "consumption"
+    }
+  },
   "Recover": {
     "context": {
       "primary_ui_type": "submit_button",
@@ -56865,6 +57740,7 @@
       "feature_area": "integration"
     }
   },
+  "Remote auto-approval": {},
   "Remote category": {
     "context": {
       "feature_area": "remote-offering-sync"
@@ -57031,6 +57907,12 @@
       "feature_area": "team"
     }
   },
+  "Remove attribute": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "structure"
+    }
+  },
   "Remove awarded resource": {
     "context": {
       "primary_ui_type": "title",
@@ -57142,14 +58024,14 @@
       "feature_area": "openstack-lbaas"
     }
   },
+  "Remove option": {
+    "context": {
+      "feature_area": "structure"
+    }
+  },
   "Remove organization": {
     "context": {
       "feature_area": "details"
-    }
-  },
-  "Remove orphaned or stale consumption records.": {
-    "context": {
-      "feature_area": "debug"
     }
   },
   "Remove password": {
@@ -57192,6 +58074,12 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "options"
+    }
+  },
+  "Remove section": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "structure"
     }
   },
   "Remove selected affiliations": {
@@ -57284,6 +58172,26 @@
   "Remove the termination date so the resource is not scheduled for expiration.": {
     "context": {
       "feature_area": "mass-actions"
+    }
+  },
+  "Remove the {title} attribute? Offerings keep the values they hold for it, but they are no longer shown.": {
+    "context": {
+      "variables": {
+        "title": {
+          "type": "string"
+        }
+      },
+      "feature_area": "structure"
+    }
+  },
+  "Remove the {title} section and all of its attributes? Offerings keep the values they hold for them, but they are no longer shown.": {
+    "context": {
+      "variables": {
+        "title": {
+          "type": "string"
+        }
+      },
+      "feature_area": "structure"
     }
   },
   "Remove this goal?": {
@@ -57454,6 +58362,11 @@
   "Removing the organization will delete all related resources.": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "Removing them would let the next sync bill those months again.": {
+    "context": {
+      "feature_area": "debug"
     }
   },
   "Removing...": {
@@ -57810,6 +58723,11 @@
   },
   "Report is invalid.": {},
   "Report released to the applicant": {},
+  "Report the rest when a component goes down.": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "Report usage": {
     "context": {
       "primary_ui_type": "label",
@@ -57893,6 +58811,7 @@
       "feature_area": "inputs"
     }
   },
+  "Reports usage from the backend to Waldur.": {},
   "Request": {
     "context": {
       "primary_ui_type": "title",
@@ -58551,6 +59470,7 @@
       "feature_area": "create"
     }
   },
+  "Required once its block is set": {},
   "Required only while visible.": {
     "context": {
       "feature_area": "options"
@@ -58872,7 +59792,7 @@
   "Resource": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "consumption"
+      "feature_area": "billing"
     }
   },
   "Resource (optional)": {
@@ -59631,6 +60551,11 @@
       "feature_area": "options"
     }
   },
+  "Resources of offerings mapped to an Arrow vendor on the Vendor Offerings tab. A resource linked to a license in another offering is billed through Arrow but is not listed here.": {
+    "context": {
+      "feature_area": "resources"
+    }
+  },
   "Resources of the organization by project, with limits and usage": {
     "context": {
       "feature_area": "reporting"
@@ -60006,6 +60931,11 @@
       "feature_area": "details"
     }
   },
+  "Restrict the token to the entities it should act on, or leave it unrestricted.": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "Restrict this policy to a single resource. When set, only that resource is measured and its actions apply to it alone.": {
     "context": {
       "feature_area": "cost-policies"
@@ -60018,7 +60948,7 @@
   },
   "Restrict to specific entities": {
     "context": {
-      "feature_area": "personal-access-tokens"
+      "feature_area": "wizard"
     }
   },
   "Restrict who may join": {
@@ -60036,6 +60966,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "auth"
+    }
+  },
+  "Restricted to": {
+    "context": {
+      "feature_area": "wizard"
     }
   },
   "Restricted, because of type.": {},
@@ -61298,6 +62233,7 @@
       "feature_area": "roles"
     }
   },
+  "Role permission": {},
   "Role removed from profile.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -61879,6 +62815,11 @@
       "feature_area": "topology"
     }
   },
+  "Rules that decide this step": {
+    "context": {
+      "feature_area": "order-flow"
+    }
+  },
   "Rules to look at": {
     "context": {
       "feature_area": "workflow-description"
@@ -61940,6 +62881,12 @@
   "Run the marketplace as a catalog: offerings can be browsed but not ordered, order lists and pricing are hidden, and anonymous visitors land on the marketplace instead of the login page.": {
     "context": {
       "feature_area": "features"
+    }
+  },
+  "Run the offering's site agent: register it, read its configuration and report what it ran": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
     }
   },
   "Run the preview first.": {
@@ -62123,6 +63070,11 @@
   },
   "SCIM attribute holding the value matched against SCIM_USER_MATCH_WALDUR_ATTRIBUTE, e.g. userName, emails, or an extension path such as urn:mace:surf.nl:sram:scim:extension:User.eduPersonUniqueId.": {},
   "SCIM login nodes": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
+  "SCIM login port": {
     "context": {
       "feature_area": "integration"
     }
@@ -62354,6 +63306,11 @@
     }
   },
   "SSH keys being added or removed.": {},
+  "SSH port clients should use for every host in SCIM login nodes. When unset, clients use port 22. Outbound SCIM entitlements carry the hostname only and ignore this value.": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "SSH public key": {
     "context": {
       "primary_ui_type": "label",
@@ -62366,14 +63323,24 @@
       "feature_area": "robot-accounts"
     }
   },
-  "STAFF.ACCESS and SUPPORT.ACCESS are global — they cannot be combined with entity bindings.": {
-    "context": {
-      "feature_area": "personal-access-tokens"
-    }
-  },
   "STARTTLS (EMAIL_USE_TLS)": {
     "context": {
       "feature_area": "email"
+    }
+  },
+  "STOMP WebSocket host": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
+  "STOMP WebSocket path": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
+  "STOMP WebSocket port": {
+    "context": {
+      "feature_area": "integration"
     }
   },
   "SVG": {
@@ -62392,6 +63359,11 @@
     }
   },
   "Safety margin": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
+  "Same as STOMP events": {
     "context": {
       "primary_ui_type": "label"
     }
@@ -63012,6 +63984,7 @@
       "feature_area": "hpc"
     }
   },
+  "Script auto-approval": {},
   "Script for creation of a resource": {
     "context": {
       "primary_ui_type": "label"
@@ -63187,6 +64160,16 @@
       "feature_area": "landing"
     }
   },
+  "Search permissions": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
+  "Search permissions...": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "Search presets": {
     "context": {
       "feature_area": "call-templates"
@@ -63235,9 +64218,21 @@
       "feature_area": "single-import"
     }
   },
+  "Secrets the agent configuration file must hold": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "Section": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "project-digest"
+    }
+  },
+  "Sections": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "admin"
     }
   },
   "Sections to include": {
@@ -63795,11 +64790,6 @@
       "feature_area": "mappings"
     }
   },
-  "Select at least one permission above to enable bindings.": {
-    "context": {
-      "feature_area": "personal-access-tokens"
-    }
-  },
   "Select at least one permission.": {
     "context": {
       "feature_area": "roles"
@@ -63829,7 +64819,7 @@
   },
   "Select billing period": {
     "context": {
-      "feature_area": "billing"
+      "feature_area": "import-usage"
     }
   },
   "Select category...": {
@@ -63915,7 +64905,7 @@
   },
   "Select expiration date": {
     "context": {
-      "feature_area": "personal-access-tokens"
+      "feature_area": "wizard"
     }
   },
   "Select external network…": {
@@ -64145,11 +65135,6 @@
   "Select permissions": {
     "context": {
       "feature_area": "common"
-    }
-  },
-  "Select permissions...": {
-    "context": {
-      "feature_area": "personal-access-tokens"
     }
   },
   "Select plan...": {
@@ -64421,11 +65406,6 @@
       "feature_area": "steps"
     }
   },
-  "Select the billing period to sync": {
-    "context": {
-      "feature_area": "billing"
-    }
-  },
   "Select the duplicate support users to merge into {name}. Their issues, comments and attachments will be re-pointed to it and the duplicates deleted.": {
     "context": {
       "variables": {
@@ -64459,11 +65439,6 @@
   "Select the option this one depends on.": {
     "context": {
       "feature_area": "options"
-    }
-  },
-  "Select the permissions this token should have. The token can only use permissions you currently hold.": {
-    "context": {
-      "feature_area": "personal-access-tokens"
     }
   },
   "Select the project within {customer} where resources will be created.": {
@@ -64991,6 +65966,12 @@
       "feature_area": "assignments"
     }
   },
+  "Separate tab": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "structure"
+    }
+  },
   "Separately, a workflow step with Conflict of interest confirmation asks evaluators to confirm the Conflict-of-interest declaration before they start.": {
     "context": {
       "feature_area": "coi-settings"
@@ -65474,6 +66455,7 @@
       "feature_area": "team"
     }
   },
+  "Set at least one of order processing, membership sync or reporting.": {},
   "Set automatically because reported usage reached the limit": {
     "context": {
       "feature_area": "details"
@@ -65656,6 +66638,11 @@
   "Set offerings to draft": {
     "context": {
       "feature_area": "bulk"
+    }
+  },
+  "Set on save": {
+    "context": {
+      "feature_area": "structure"
     }
   },
   "Set organization groups for {customerName}": {
@@ -65857,8 +66844,35 @@
       "feature_area": "changelog"
     }
   },
+  "Settings of the backends above, as a JSON object. Secrets stay in the agent configuration file on the agent host; Waldur refuses them. Settings the plugin catalog marks sensitive, and any the backends do not declare, need the permission to change the agent configuration.": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
+  "Settings of the backends, as JSON. No secrets.": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "Settings that describe an offering itself, such as its plans and components.": {},
   "Settings update": {},
+  "Settle a past month": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
+  "Settled": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "consumption"
+    }
+  },
+  "Settled and unsettled months alike.": {},
+  "Settled only": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Setup": {
     "context": {
       "primary_ui_type": "submit_button",
@@ -66057,6 +67071,11 @@
       "feature_area": "openportal"
     }
   },
+  "Short text": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Short title for the project, which explains the project goal as much as possible.": {
     "context": {
       "feature_area": "create"
@@ -66136,6 +67155,16 @@
       "feature_area": "project-groups"
     }
   },
+  "Show all rules ({count} more)": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "order-flow"
+    }
+  },
   "Show all {count} lines": {
     "context": {
       "variables": {
@@ -66149,6 +67178,11 @@
   "Show as": {
     "context": {
       "feature_area": "reports"
+    }
+  },
+  "Show as a separate tab": {
+    "context": {
+      "feature_area": "structure"
     }
   },
   "Show as chart": {
@@ -66210,6 +67244,11 @@
   "Show credit field in project create dialog.": {
     "context": {
       "feature_area": "features"
+    }
+  },
+  "Show current orders": {
+    "context": {
+      "feature_area": "order-flow"
     }
   },
   "Show custom metrics: the project Metrics tab and the offering metrics a provider adopts.": {
@@ -66358,6 +67397,11 @@
       "feature_area": "options"
     }
   },
+  "Show order flow": {
+    "context": {
+      "feature_area": "order-flow"
+    }
+  },
   "Show order-period totals": {
     "context": {
       "feature_area": "integration"
@@ -66463,6 +67507,11 @@
       "feature_area": "vm-type-overview"
     }
   },
+  "Show skipped steps": {
+    "context": {
+      "feature_area": "order-flow"
+    }
+  },
   "Show start date field in project create dialog.": {
     "context": {
       "feature_area": "features"
@@ -66519,6 +67568,11 @@
   "Show this option's value as the limit of a usage-based component on the resource page. The value is not billed or enforced.": {
     "context": {
       "feature_area": "options"
+    }
+  },
+  "Show token": {
+    "context": {
+      "feature_area": "personal-access-tokens"
     }
   },
   "Show total only": {
@@ -66622,7 +67676,7 @@
   },
   "Shown above the questions. Tell respondents that staff will see who answered.": {
     "context": {
-      "feature_area": "feedback"
+      "feature_area": "wizard"
     }
   },
   "Shown based on: {questions}": {
@@ -66633,6 +67687,11 @@
         }
       },
       "feature_area": "create"
+    }
+  },
+  "Shown depending on other answers.": {
+    "context": {
+      "feature_area": "wizard"
     }
   },
   "Shown on the call card in place of the initials of its name.": {},
@@ -66805,6 +67864,11 @@
       "feature_area": "course-accounts"
     }
   },
+  "Single choice": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Single point of failure": {
     "context": {
       "primary_ui_type": "title",
@@ -66871,11 +67935,17 @@
       "feature_area": "policies"
     }
   },
+  "Site agent configuration": {
+    "context": {
+      "feature_area": "personal-access-tokens"
+    }
+  },
   "Site agent connection data unavailable": {
     "context": {
       "feature_area": "rabbitmq"
     }
   },
+  "Site agent offering": {},
   "Site agent reports API key usage per day": {
     "context": {
       "feature_area": "integration"
@@ -66959,6 +68029,11 @@
   "Skip creation of default subnet": {
     "context": {
       "feature_area": "deploy"
+    }
+  },
+  "Skip decreasing usage": {
+    "context": {
+      "feature_area": "integration"
     }
   },
   "Skip floating IP assignment": {
@@ -67069,7 +68144,7 @@
   "Snapshots count": {},
   "Snooze days": {
     "context": {
-      "feature_area": "feedback"
+      "feature_area": "wizard"
     }
   },
   "Social and economic geography": {
@@ -67178,6 +68253,11 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "reviewer"
+    }
+  },
+  "Some answers are missing": {
+    "context": {
+      "feature_area": "wizard"
     }
   },
   "Some components are not editable here": {
@@ -67558,6 +68638,7 @@
       "feature_area": "project"
     }
   },
+  "Staff access": {},
   "Staff accounts can only be deleted from the user profile.": {
     "context": {
       "feature_area": "support"
@@ -67594,6 +68675,7 @@
       "feature_area": "organizations"
     }
   },
+  "Staff orders skip it": {},
   "Staff publish call templates; until then, start from a blank call or import a call file.": {
     "context": {
       "feature_area": "templates"
@@ -69214,7 +70296,7 @@
   "Survey has been created.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "feedback"
+      "feature_area": "wizard"
     }
   },
   "Survey has been deleted.": {
@@ -69226,7 +70308,7 @@
   "Survey has been updated.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "feedback"
+      "feature_area": "wizard"
     }
   },
   "Suspend": {
@@ -69277,14 +70359,19 @@
       "feature_area": "orders"
     }
   },
+  "Switch to backends whose settings the current ones refuse.": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "Switch to dark mode": {
     "context": {
-      "feature_area": "header"
+      "feature_area": "theme"
     }
   },
   "Switch to light mode": {
     "context": {
-      "feature_area": "header"
+      "feature_area": "theme"
     }
   },
   "Switch to one month": {
@@ -69353,21 +70440,14 @@
       "feature_area": "reviewer"
     }
   },
-  "Sync Status": {
-    "context": {
-      "feature_area": "billing"
-    }
-  },
   "Sync all users": {
     "context": {
       "feature_area": "providers"
     }
   },
-  "Sync billing": {
+  "Sync billing lines": {
     "context": {
-      "primary_ui_type": "submit_button",
-      "feature_area": "billing",
-      "action_type": "create"
+      "primary_ui_type": "label"
     }
   },
   "Sync completed": {
@@ -69377,6 +70457,7 @@
   },
   "Sync consumption": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "debug"
     }
   },
@@ -69404,6 +70485,16 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "mappings"
+    }
+  },
+  "Sync history": {
+    "context": {
+      "feature_area": "resources"
+    }
+  },
+  "Sync is paused in the Arrow settings, so records only change when you run Debug → Sync consumption. Resume sync on the Overview tab to update them automatically.": {
+    "context": {
+      "feature_area": "consumption"
     }
   },
   "Sync maintenance with SLURM reservations": {
@@ -69463,11 +70554,6 @@
   "Synced": {
     "context": {
       "primary_ui_type": "label"
-    }
-  },
-  "Synced Records": {
-    "context": {
-      "feature_area": "billing"
     }
   },
   "Synced passkey": {},
@@ -69533,11 +70619,6 @@
   "Synchronized from identity provider": {
     "context": {
       "feature_area": "support"
-    }
-  },
-  "Syncing": {
-    "context": {
-      "primary_ui_type": "label"
     }
   },
   "Syncing historical consumption": {
@@ -70602,6 +71683,16 @@
       "feature_area": "mappings"
     }
   },
+  "The ArrowSphere license reference (XSP…) this resource is billed through. Consumption and billing lines are matched to the resource by it. Empty means the resource is not linked to a license yet: use Link to Arrow license in the row menu.": {
+    "context": {
+      "feature_area": "resources"
+    }
+  },
+  "The ArrowSphere license reference (XSP…). Consumption and billing lines for this license will be billed through this resource.": {
+    "context": {
+      "feature_area": "resources"
+    }
+  },
   "The CPU quota is over the limit": {
     "context": {
       "feature_area": "deploy"
@@ -70659,7 +71750,7 @@
       "feature_area": "pubsub"
     }
   },
-  "The Resources tab shows all Waldur resources that are not terminated. Use \"Set backend ID\" to manually link a resource to an Arrow license, or use the Import button to create new resources from Arrow licenses.": {
+  "The Resources tab shows the resources, not terminated, of offerings mapped to an Arrow vendor. Use \"Link to Arrow license\" in the row menu to link a resource to its license, or the Import button to create new resources from Arrow licenses.": {
     "context": {
       "feature_area": "settings"
     }
@@ -70732,6 +71823,11 @@
       "feature_area": "users"
     }
   },
+  "The agent reacts to orders and changes as they happen, instead of polling Waldur.": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "The allocation decision becomes active again with its outcome cleared, and the proposal counts as undecided until it is decided anew. The applicant is not notified. The reopening is recorded in the event log of the proposal, without the reason or the outcome taken back, and the applicant's team sees that entry only once the round publishes its results.": {
     "context": {
       "feature_area": "workflow"
@@ -70745,6 +71841,11 @@
   "The amount cannot be changed.": {
     "context": {
       "feature_area": "resource-requests-step"
+    }
+  },
+  "The amount on Arrow's final billing for the month. Empty until the month has ended and been reconciled.": {
+    "context": {
+      "feature_area": "consumption"
     }
   },
   "The announcement has been updated.": {
@@ -70851,6 +71952,24 @@
       "feature_area": "anonymous"
     }
   },
+  "The attribute has been added.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "structure"
+    }
+  },
+  "The attribute has been removed.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "structure"
+    }
+  },
+  "The attribute has been updated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "structure"
+    }
+  },
   "The award differs from your request": {
     "context": {
       "feature_area": "proposal"
@@ -70918,9 +72037,19 @@
       "feature_area": "update"
     }
   },
+  "The backends in use need no secrets.": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "The base allocation for each TRES component is read from the resource limits (set when the resource is ordered or its limits are changed). Each offering can define multiple components (e.g. cpu, mem, gpu). SLURM limits are set per component, but the usage percentage that drives actions is a single value: allocation and usage are each summed across components using the TRES billing weights.": {
     "context": {
       "feature_area": "policies"
+    }
+  },
+  "The billing action failed": {
+    "context": {
+      "feature_area": "billing"
     }
   },
   "The billing model changes from {current} to {target} on the day of the switch.": {
@@ -70947,6 +72076,11 @@
         }
       },
       "feature_area": "broadcasts"
+    }
+  },
+  "The broker as the agent reaches it.": {
+    "context": {
+      "feature_area": "integration"
     }
   },
   "The browser uploads files up to {size}. Larger files, and whole folders, go faster with an S3 client.": {
@@ -71171,6 +72305,11 @@
       "feature_area": "options"
     }
   },
+  "The changes are being applied": {
+    "context": {
+      "feature_area": "billing"
+    }
+  },
   "The changes have been submitted.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -71280,6 +72419,11 @@
   "The conditions under which the offering can serve the proposal": {
     "context": {
       "feature_area": "contributions"
+    }
+  },
+  "The configuration the site agent loads for this offering. Secrets are not part of it: the agent takes them from its own configuration file.": {
+    "context": {
+      "feature_area": "integration"
     }
   },
   "The conflict will be marked as a false positive and removed from active review.": {
@@ -72081,6 +73225,11 @@
       "feature_area": "manage"
     }
   },
+  "The four role backends and backend_settings, saved in one request. Use it to switch to a backend whose settings the current one refuses, or that requires settings the current one does not know. A role left blank is cleared. Secrets stay in the agent configuration file.": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "The full report always covers every page": {
     "context": {
       "feature_area": "table"
@@ -72492,6 +73641,11 @@
       "feature_area": "wizard"
     }
   },
+  "The message broker as the agent reaches it, which may differ from the address Waldur uses.": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "The message could not be sent": {
     "context": {
       "feature_area": "email"
@@ -72619,6 +73773,11 @@
         }
       },
       "feature_area": "details"
+    }
+  },
+  "The next consumption sync fetches those months from Arrow again and recreates them.": {
+    "context": {
+      "feature_area": "debug"
     }
   },
   "The next {count} steps start together.": {
@@ -72791,6 +73950,16 @@
   "The organization is matched by exact name against the user.organization claim from the identity provider. The user must also be registered through a method listed in PROTECT_USER_DETAILS_FOR_REGISTRATION_METHODS.": {
     "context": {
       "feature_area": "auto-provisioning-rules"
+    }
+  },
+  "The organization {organization} is not mapped to an Arrow customer. Map it on the Customer Mappings tab first.": {
+    "context": {
+      "variables": {
+        "organization": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "resources"
     }
   },
   "The outcome you record stands in for the work the step is still waiting for.": {
@@ -73347,6 +74516,11 @@
     }
   },
   "The ranking was fixed when the round went to its decision.": {},
+  "The records are being deleted": {
+    "context": {
+      "feature_area": "debug"
+    }
+  },
   "The registration that makes Waldur an appservice on the homeserver: tokens, bot user ID, webhook URL, and namespace declarations. Synapse reads it from a file; Tuwunel takes it through the admin room.": {},
   "The relay accepted the message": {
     "context": {
@@ -73385,6 +74559,11 @@
     }
   },
   "The report month has ended, so the billing is treated as validated (checked every 12 hours). Later syncs leave it unchanged.": {},
+  "The request failed": {
+    "context": {
+      "feature_area": "billing"
+    }
+  },
   "The request failed.": {
     "context": {
       "feature_area": "shell"
@@ -73657,6 +74836,16 @@
       "feature_area": "proposal"
     }
   },
+  "The run reported problems; some changes may be missing.": {
+    "context": {
+      "feature_area": "billing"
+    }
+  },
+  "The run reported problems; the preview may be incomplete.": {
+    "context": {
+      "feature_area": "billing"
+    }
+  },
   "The scenario has no changes yet.": {
     "context": {
       "feature_area": "estimate"
@@ -73726,6 +74915,24 @@
   "The scope of this role has been deleted.": {
     "context": {
       "feature_area": "affiliations"
+    }
+  },
+  "The section has been added.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "structure"
+    }
+  },
+  "The section has been removed.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "structure"
+    }
+  },
+  "The section has been updated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "structure"
     }
   },
   "The selected VPCs share no limit components that can be changed together. Narrow the selection to VPCs of the same offering.": {
@@ -74052,9 +75259,34 @@
       "feature_area": "policies"
     }
   },
-  "The token will stop working after this date.": {
+  "The token acts as you. It stops working if you lose the role that grants its permissions.": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
+  "The token belongs to this user, who manages only this offering and has no password.": {
     "context": {
       "feature_area": "personal-access-tokens"
+    }
+  },
+  "The token can only use permissions you hold yourself.": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
+  "The token is shown once after it is created. Check what it can do before creating it.": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
+  "The token will stop working after this date.": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
+  "The token works only on the entity you choose here, and only as long as you keep your role on it.": {
+    "context": {
+      "feature_area": "wizard"
     }
   },
   "The type of organization the user belongs to": {
@@ -74075,6 +75307,11 @@
   "The usage-based part is billed as usage is reported, so it is not in the monthly figure.": {
     "context": {
       "feature_area": "estimate"
+    }
+  },
+  "The user has no password and can only act through its tokens.": {
+    "context": {
+      "feature_area": "wizard"
     }
   },
   "The user's current country of residence": {
@@ -74142,6 +75379,11 @@
   "The value shown to the customer is the component limit multiplied by this factor": {
     "context": {
       "feature_area": "options"
+    }
+  },
+  "The vendor's own subscription ID (for example the Azure subscription), as found by the resource sync. Shown only when it differs from the Arrow license.": {
+    "context": {
+      "feature_area": "resources"
     }
   },
   "The volume is read with {instance}, the instance it is attached to: read {instance} and its volumes more often for a while. Afterwards they are read at the usual interval again.": {
@@ -74380,6 +75622,11 @@
       "feature_area": "change-plan"
     }
   },
+  "There are no other questions yet": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "There are no other volume types available.": {
     "context": {
       "feature_area": "actions"
@@ -74574,6 +75821,16 @@
       "feature_area": "lifecycle"
     }
   },
+  "These questions are shown depending on the answer to this one: {questions}. Deleting it removes those conditions, so they are always shown.": {
+    "context": {
+      "variables": {
+        "questions": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "wizard"
+    }
+  },
   "These restrictions are configured at the organization level and apply to all projects within this organization.": {
     "context": {
       "feature_area": "restrictions"
@@ -74678,6 +75935,11 @@
   "Thinking…": {
     "context": {
       "feature_area": "shared"
+    }
+  },
+  "This Arrow account has no billing export types. Set one in the Arrow settings once it has.": {
+    "context": {
+      "feature_area": "setup"
     }
   },
   "This account was disabled by an administrator. When automatic role-based deactivation is enabled, the system will not re-enable it automatically, even if the user regains roles. A staff member must reactivate it manually.": {
@@ -74937,9 +76199,19 @@
       "feature_area": "estimate"
     }
   },
+  "This change needs the permission to change the offering's agent configuration. Ask an organization owner or staff.": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "This change needs you to confirm your identity, and your account has no way to do that here. Please contact support.": {
     "context": {
       "feature_area": "reauthentication"
+    }
+  },
+  "This changed since you opened it. Close and reopen to edit the current value.": {
+    "context": {
+      "feature_area": "integration"
     }
   },
   "This chart will populate once data is available.": {
@@ -75258,7 +76530,17 @@
       "feature_area": "openstack-tenant"
     }
   },
+  "This is the first question.": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "This is the first step.": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
+  "This is the last question.": {
     "context": {
       "feature_area": "wizard"
     }
@@ -75741,6 +77023,11 @@
       "feature_area": "estimate"
     }
   },
+  "This resource is not linked to an Arrow license": {
+    "context": {
+      "feature_area": "resources"
+    }
+  },
   "This resource is paused, so none of its keys is served.": {
     "context": {
       "feature_area": "api-keys"
@@ -75951,6 +77238,16 @@
       "feature_area": "attachments"
     }
   },
+  "This token carries global staff or support access and is not restricted to any entity.": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
+  "This token gets full staff access: it can do everything you can as staff, everywhere, not only on this offering. Recommended: give a dedicated user the offering manager role on this offering and create the agent token as that user, so the token is restricted to the offering.": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "This token won't be shown again, but you can regenerate it later.": {
     "context": {
       "feature_area": "service-accounts"
@@ -76104,6 +77401,7 @@
       "feature_area": "create"
     }
   },
+  "This would leave no role set, and with none the agent runs slurm for order processing, membership sync and reporting. Choose another backend instead, or set another role first.": {},
   "Thought briefly": {
     "context": {
       "feature_area": "blocks"
@@ -76496,6 +77794,11 @@
       "feature_area": "mappings"
     }
   },
+  "To month": {
+    "context": {
+      "feature_area": "debug"
+    }
+  },
   "To period": {
     "context": {
       "feature_area": "consumption"
@@ -76705,7 +78008,23 @@
       "primary_ui_type": "label"
     }
   },
+  "Token for": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "Token for access user": {},
+  "Token for {target}": {
+    "context": {
+      "variables": {
+        "target": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "wizard",
+      "action_type": "read"
+    }
+  },
   "Token has been deleted.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -77398,6 +78717,11 @@
       }
     }
   },
+  "Total, canceled invoices excluded": {
+    "context": {
+      "feature_area": "resources"
+    }
+  },
   "Total:": {
     "context": {
       "feature_area": "reallocate-limits"
@@ -77504,11 +78828,6 @@
       "feature_area": "settings"
     }
   },
-  "Trigger Consumption Sync": {
-    "context": {
-      "feature_area": "debug"
-    }
-  },
   "Triggers": {
     "context": {
       "feature_area": "questions"
@@ -77543,6 +78862,11 @@
   "Try again in a moment.": {
     "context": {
       "feature_area": "preview"
+    }
+  },
+  "Try again later, or create a token with custom permissions from your profile.": {
+    "context": {
+      "feature_area": "personal-access-tokens"
     }
   },
   "Try other calls, another round or other dates.": {
@@ -77584,6 +78908,16 @@
   "Two independent things must both be right before anything is sent: a relay that accepts mail from this installation, and at least one enabled notification type.": {
     "context": {
       "feature_area": "email"
+    }
+  },
+  "Two questions have the same text: {questions}": {
+    "context": {
+      "variables": {
+        "questions": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "wizard"
     }
   },
   "Two shared secrets, generated by Setup or supplied by the deployment. The AS token authenticates Waldur when calling the homeserver API. The HS token authenticates the homeserver when sending events to Waldur via webhook.": {},
@@ -77893,7 +79227,7 @@
   "UUID": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "consumption"
+      "feature_area": "event-subscriptions"
     }
   },
   "Un-downscaled": {},
@@ -78103,6 +79437,12 @@
       "primary_ui_type": "error_message"
     }
   },
+  "Unable to add the attribute.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "structure"
+    }
+  },
   "Unable to add the award response.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -78137,6 +79477,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "scenarios"
+    }
+  },
+  "Unable to add the section.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "structure"
     }
   },
   "Unable to add user.": {
@@ -78580,6 +79926,12 @@
       "feature_area": "steps"
     }
   },
+  "Unable to copy the questions.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "wizard"
+    }
+  },
   "Unable to create OpenStack load balancer.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -79010,7 +80362,7 @@
   "Unable to create survey.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "feedback"
+      "feature_area": "wizard"
     }
   },
   "Unable to create tag": {
@@ -80514,9 +81866,19 @@
       "feature_area": "create"
     }
   },
+  "Unable to load the Arrow vendor mappings.": {
+    "context": {
+      "feature_area": "resources"
+    }
+  },
   "Unable to load the POSIX groups of this project.": {
     "context": {
       "feature_area": "manage"
+    }
+  },
+  "Unable to load the agent's configuration.": {
+    "context": {
+      "feature_area": "integration"
     }
   },
   "Unable to load the application options for this offering.": {
@@ -80555,6 +81917,11 @@
   "Unable to load the email configuration": {
     "context": {
       "feature_area": "email"
+    }
+  },
+  "Unable to load the invoice items.": {
+    "context": {
+      "feature_area": "resources"
     }
   },
   "Unable to load the preview.": {
@@ -80632,6 +81999,11 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "access"
+    }
+  },
+  "Unable to load token templates.": {
+    "context": {
+      "feature_area": "personal-access-tokens"
     }
   },
   "Unable to load usage for the whole order.": {
@@ -81323,6 +82695,12 @@
       "feature_area": "auto-provisioning-rules"
     }
   },
+  "Unable to remove the attribute.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "structure"
+    }
+  },
   "Unable to remove the awarded resource.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -81363,6 +82741,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "ranking"
+    }
+  },
+  "Unable to remove the section.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "structure"
     }
   },
   "Unable to remove the selected attachments.": {
@@ -83271,7 +84655,7 @@
   "Unable to update survey.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "feedback"
+      "feature_area": "wizard"
     }
   },
   "Unable to update tag.": {
@@ -83321,10 +84705,22 @@
       "feature_area": "affiliates"
     }
   },
+  "Unable to update the agent configuration.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "integration"
+    }
+  },
   "Unable to update the agent identity.": {
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "site-agents"
+    }
+  },
+  "Unable to update the attribute.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "structure"
     }
   },
   "Unable to update the awarded duration.": {
@@ -83431,6 +84827,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "role-mapping"
+    }
+  },
+  "Unable to update the section.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "structure"
     }
   },
   "Unable to update token quota.": {
@@ -84093,6 +85495,11 @@
       "feature_area": "team"
     }
   },
+  "Unsettled only": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Unsubmitted drafts are canceled.": {
     "context": {
       "feature_area": "rounds"
@@ -84113,6 +85520,7 @@
       "feature_area": "ai-assistant"
     }
   },
+  "Until a PO is attached": {},
   "Untitled": {
     "context": {
       "feature_area": "ai-assistant"
@@ -85160,6 +86568,11 @@
       "feature_area": "usage"
     }
   },
+  "Usage reported by Arrow so far, at sell price. This is what the month's invoice item charges while the month runs.": {
+    "context": {
+      "feature_area": "consumption"
+    }
+  },
   "Usage reports not yet loaded": {
     "context": {
       "feature_area": "reports"
@@ -85296,6 +86709,11 @@
     }
   },
   "Use ORCID sandbox environment for testing. When enabled, uses sandbox URLs automatically.": {},
+  "Use TLS": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "Use TRES billing units instead of raw TRES values": {
     "context": {
       "feature_area": "policies"
@@ -85528,6 +86946,7 @@
       }
     }
   },
+  "Used for offerings that do not set a value of their own.": {},
   "Used in invoice item descriptions": {},
   "Used only for this verification.": {},
   "Used to deliver personalized ads and track performance. (Currently unavailable)": {
@@ -86483,7 +87902,13 @@
       "feature_area": "import-users"
     }
   },
+  "Username management": {},
   "Username of FreeIPA user with administrative privileges.": {},
+  "Username of the new user": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "Username of the service account.": {
     "context": {
       "feature_area": "service-accounts"
@@ -86574,7 +87999,7 @@
   },
   "Users have been prompted, so the questionnaire can't be changed.": {
     "context": {
-      "feature_area": "feedback"
+      "feature_area": "wizard"
     }
   },
   "Users have been removed from project successfully.": {
@@ -86854,7 +88279,11 @@
     }
   },
   "Validate TLS certificate of FreeIPA web interface / REST API": {},
-  "Validated": {},
+  "Validated": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Validated At": {
     "context": {
       "primary_ui_type": "title",
@@ -86999,6 +88428,11 @@
       "feature_area": "options"
     }
   },
+  "Values that offerings already hold are not converted when the type changes.": {
+    "context": {
+      "feature_area": "structure"
+    }
+  },
   "Values that trigger this question": {
     "context": {
       "feature_area": "questions"
@@ -87063,6 +88497,12 @@
   "Vendor offering mappings": {
     "context": {
       "feature_area": "vendorOfferings"
+    }
+  },
+  "Vendor subscription": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "resources"
     }
   },
   "Venue": {
@@ -87439,6 +88879,11 @@
   "View identities": {
     "context": {
       "feature_area": "posix-id-pools"
+    }
+  },
+  "View invoice items": {
+    "context": {
+      "feature_area": "resources"
     }
   },
   "View items": {
@@ -87906,6 +89351,11 @@
       "feature_area": "dry-run"
     }
   },
+  "Waits for a report back": {
+    "context": {
+      "feature_area": "order-flow"
+    }
+  },
   "Waits for a separate manual advance after the step is completed.": {
     "context": {
       "feature_area": "workflow"
@@ -88363,6 +89813,11 @@
       "feature_area": "options"
     }
   },
+  "What can the token do?": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "What changes": {
     "context": {
       "primary_ui_type": "title",
@@ -88489,6 +89944,11 @@
       "feature_area": "provider-calls"
     }
   },
+  "What is the token for?": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "What it grants": {
     "context": {
       "primary_ui_type": "label",
@@ -88530,6 +89990,11 @@
   "What stops an unsuitable proposal": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "What the agent loads": {
+    "context": {
+      "feature_area": "integration"
     }
   },
   "What the allocation decision granted, beside the request.": {
@@ -88910,6 +90375,11 @@
       "feature_area": "steps"
     }
   },
+  "When the usage of a component goes down, report the usage of the other components without it, instead of holding back the whole report. Suits backends whose meters are independent, such as another Waldur.": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "When to deactivate a federated user.": {},
   "When you are assigned specific proposals to review, decline any you have a conflict of interest with and give the conflict as the reason. Conflicts the platform detects are marked on your assignments.": {
     "context": {
@@ -88964,6 +90434,11 @@
     }
   },
   "Where usage and resources land": {},
+  "Where will the token be used?": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "Whether clusters get dedicated load balancer nodes. Defaults to always included.": {
     "context": {
       "feature_area": "options"
@@ -89035,6 +90510,16 @@
       "feature_area": "offering-merges"
     }
   },
+  "While a month runs, each license gets one \"{prefix}\" item on that month's invoice, updated on every consumption sync (Estimate).": {
+    "context": {
+      "variables": {
+        "prefix": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "consumption"
+    }
+  },
   "While changes are requested": {
     "context": {
       "feature_area": "workflow-steps"
@@ -89101,6 +90586,11 @@
     }
   },
   "Who is mailed on each event of each step.": {},
+  "Who is the token for?": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "Who is told of which event of {step}.": {
     "context": {
       "variables": {
@@ -89351,9 +90841,10 @@
   "WirtschaftsCompass API server URL": {},
   "WirtschaftsCompass API token": {},
   "With MATRIX_EXTERNAL_LOGIN_METHOD 'oidc': the registration method of the Waldur users who sign in to Waldur through the identity provider the homeserver's single sign-on uses, i.e. that identity provider's name in Waldur, such as 'keycloak'. Waldur gives a Matrix account only to those users, because the homeserver signs in any subject of that provider to the account its claim names. While blank, no user is given a Matrix account.": {},
+  "With STOMP events off, the agent does not sync memberships at all. Turn on Receive events over STOMP, or choose another option.": {},
   "With both organizations and offerings selected, only users of those offerings in those organizations are asked.": {
     "context": {
-      "feature_area": "feedback"
+      "feature_area": "wizard"
     }
   },
   "With errors": {
@@ -89832,6 +91323,7 @@
   },
   "Yes/No": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "onboarding-setup"
     }
   },
@@ -90250,6 +91742,11 @@
     }
   },
   "You can find offerings to order in the service catalog": {},
+  "You can no longer create this kind of token here.": {
+    "context": {
+      "feature_area": "personal-access-tokens"
+    }
+  },
   "You can not create group invitations.": {
     "context": {
       "feature_area": "actions"
@@ -91099,6 +92596,16 @@
       "feature_area": "auth"
     }
   },
+  "Your site's own plugins, not in the catalog.": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
+  "Your site's own plugins, not in the plugin catalog. Their settings are not checked.": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "Your team’s steps": {
     "context": {
       "feature_area": "provider-calls"
@@ -91424,6 +92931,11 @@
   "attachments": {
     "context": {
       "feature_area": "support-users"
+    }
+  },
+  "attributes": {
+    "context": {
+      "feature_area": "structure"
     }
   },
   "authorized as {role}": {
@@ -91840,6 +93352,16 @@
       "feature_area": "openstack"
     }
   },
+  "depends on the order": {
+    "context": {
+      "feature_area": "order-flow"
+    }
+  },
+  "derived from the offering": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "differences": {
     "context": {
       "feature_area": "roles"
@@ -91920,7 +93442,7 @@
   },
   "e.g. CI/CD pipeline token": {
     "context": {
-      "feature_area": "personal-access-tokens"
+      "feature_area": "wizard"
     }
   },
   "e.g. Cluster Admin, Project Member": {
@@ -92861,6 +94383,16 @@
       "feature_area": "data-quality"
     }
   },
+  "median {duration}": {
+    "context": {
+      "variables": {
+        "duration": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "order-flow"
+    }
+  },
   "meeting notes": {
     "context": {
       "feature_area": "meeting-notes"
@@ -92972,6 +94504,19 @@
       "feature_area": "common"
     }
   },
+  "new user {username}, offering manager of {offering}": {
+    "context": {
+      "variables": {
+        "username": {
+          "type": "string"
+        },
+        "offering": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "wizard"
+    }
+  },
   "next business day": {},
   "no": {
     "context": {
@@ -93081,6 +94626,7 @@
       "feature_area": "views"
     }
   },
+  "off": {},
   "offering accounts": {
     "context": {
       "feature_area": "accounts"
@@ -93638,6 +95184,11 @@
       "feature_area": "projects"
     }
   },
+  "resource name": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "resource options": {
     "context": {
       "feature_area": "options"
@@ -93792,6 +95343,11 @@
   "seconds": {
     "context": {
       "feature_area": "email"
+    }
+  },
+  "sections": {
+    "context": {
+      "feature_area": "structure"
     }
   },
   "security group": {
@@ -94178,6 +95734,16 @@
   "the service provider": {
     "context": {
       "feature_area": "posix-id-pools"
+    }
+  },
+  "the step is skipped": {
+    "context": {
+      "feature_area": "order-flow"
+    }
+  },
+  "the step runs": {
+    "context": {
+      "feature_area": "order-flow"
     }
   },
   "the step's actor": {
@@ -94914,6 +96480,26 @@
       "feature_area": "call-management"
     }
   },
+  "{backend} (custom)": {
+    "context": {
+      "primary_ui_type": "label",
+      "variables": {
+        "backend": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "integration"
+    }
+  },
+  "{backend} (default)": {
+    "context": {
+      "variables": {
+        "backend": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "{behaviour} behavioral, {cosmetic} cosmetic": {
     "context": {
       "variables": {
@@ -95554,6 +97140,15 @@
       "feature_area": "mappings"
     }
   },
+  "{count} d": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
+    }
+  },
   "{count} data access log(s) have been deleted.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -95799,6 +97394,15 @@
       "feature_area": "create"
     }
   },
+  "{count} h": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
+    }
+  },
   "{count} held": {
     "context": {
       "variables": {
@@ -95958,6 +97562,15 @@
         }
       },
       "feature_area": "pubsub"
+    }
+  },
+  "{count} min": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
     }
   },
   "{count} minutes": {
@@ -97106,6 +98719,24 @@
       "feature_area": "create"
     }
   },
+  "{count} rules decide": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
+    }
+  },
+  "{count} s": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
+    }
+  },
   "{count} samples, {first} – {last}": {
     "context": {
       "variables": {
@@ -98171,6 +99802,66 @@
         }
       },
       "feature_area": "ai-assistant"
+    }
+  },
+  "{invoices} invoice(s) changed: {created} new, {updated} changed, {deleted} removed item(s); total {delta}.": {
+    "context": {
+      "variables": {
+        "invoices": {
+          "type": "unknown"
+        },
+        "created": {
+          "type": "date"
+        },
+        "updated": {
+          "type": "date"
+        },
+        "deleted": {
+          "type": "unknown"
+        },
+        "delta": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "billing",
+      "action_type": "create"
+    }
+  },
+  "{invoices} invoice(s) would change: {created} new, {updated} changed, {deleted} removed item(s); total {delta}.": {
+    "context": {
+      "variables": {
+        "invoices": {
+          "type": "unknown"
+        },
+        "created": {
+          "type": "date"
+        },
+        "updated": {
+          "type": "date"
+        },
+        "deleted": {
+          "type": "unknown"
+        },
+        "delta": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "billing",
+      "action_type": "create"
+    }
+  },
+  "{issued} record(s) kept because their month is on an issued invoice, {imported} kept because an import settled their month.": {
+    "context": {
+      "variables": {
+        "issued": {
+          "type": "unknown"
+        },
+        "imported": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "debug",
+      "action_type": "import"
     }
   },
   "{label} ({panel})": {
@@ -100267,6 +101958,38 @@
       },
       "feature_area": "ai-assistant",
       "action_type": "read"
+    }
+  },
+  "{records} consumption record(s) deleted, with {items} consumption invoice item(s) and {compensations} adjustment item(s).": {
+    "context": {
+      "variables": {
+        "records": {
+          "type": "unknown"
+        },
+        "items": {
+          "type": "unknown"
+        },
+        "compensations": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "debug"
+    }
+  },
+  "{records} consumption record(s) would be deleted, with {items} consumption invoice item(s) and {compensations} adjustment item(s) on open invoices.": {
+    "context": {
+      "variables": {
+        "records": {
+          "type": "unknown"
+        },
+        "items": {
+          "type": "unknown"
+        },
+        "compensations": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "debug"
     }
   },
   "{relative} ago, {date}": {

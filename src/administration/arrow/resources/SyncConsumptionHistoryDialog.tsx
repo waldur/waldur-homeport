@@ -15,6 +15,7 @@ import {
   toIsoMonth,
 } from 'waldur-ui';
 
+import { format } from '@/core/ErrorMessageFormatter';
 import { SubmitButton } from '@/form';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
@@ -22,10 +23,14 @@ import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { useNotify } from '@/store/notify';
 
+import { getArrowLicense } from './arrowLicense';
+
 interface SyncConsumptionHistoryDialogProps {
   resolve: {
     resource: Resource;
     refetch?: () => void;
+    /** Called instead of closing the dialog once the sync succeeds. */
+    onSynced?: () => void;
   };
 }
 
@@ -44,7 +49,7 @@ const getDefaultDateRange = () => {
 export const SyncConsumptionHistoryDialog = ({
   resolve,
 }: SyncConsumptionHistoryDialogProps) => {
-  const { resource, refetch } = resolve;
+  const { resource, refetch, onSynced } = resolve;
   const { showError, showSuccess } = useNotify();
 
   const { closeDialog } = useModal();
@@ -75,13 +80,15 @@ export const SyncConsumptionHistoryDialog = ({
       );
       showSuccess(message);
       refetch?.();
-      closeDialog();
+      if (onSynced) {
+        onSynced();
+      } else {
+        closeDialog();
+      }
     },
     onError: (error: any) => {
       const errorMessage =
-        error?.response?.data?.error ||
-        error?.message ||
-        translate('Failed to sync consumption history');
+        format(error) || translate('Failed to sync consumption history');
       showError(errorMessage);
     },
   });
@@ -92,10 +99,12 @@ export const SyncConsumptionHistoryDialog = ({
       subtitle={
         <>
           <span className="font-medium">{resource.name}</span>
-          {resource.backend_id && (
+          {getArrowLicense(resource) && (
             <>
               {' '}
-              <span className="text-quaternary">({resource.backend_id})</span>
+              <span className="text-quaternary">
+                ({getArrowLicense(resource)})
+              </span>
             </>
           )}
         </>

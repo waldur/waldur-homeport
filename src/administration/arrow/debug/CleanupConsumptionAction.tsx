@@ -1,57 +1,36 @@
-import { adminArrowBillingSyncsCleanupConsumption } from 'waldur-js-client';
+import { TrashIcon } from '@phosphor-icons/react';
 
-import { AlertItem, Card, CardContent } from 'waldur-ui';
+import { BaseButton, Card, CardContent } from 'waldur-ui';
 
+import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
-import { useManagedMutation } from '@/modal/useManagedMutation';
-import { RemovalActionButton } from '@/table/RemovalActionButton';
+import { useModal } from '@/modal/actions';
 
-import { arrowQueryKeys } from '../api';
-
-const useCleanupConsumption = () => {
-  return useManagedMutation<any, any, void>({
-    mutationFn: () => adminArrowBillingSyncsCleanupConsumption(),
-    invalidateQueries: [
-      { queryKey: arrowQueryKeys.consumptionRecords() },
-      { queryKey: arrowQueryKeys.billingSyncs() },
-    ],
-    successMessage: translate('Cleanup completed'),
-    errorMessage: translate('Failed to cleanup consumption'),
-  });
-};
+const CleanupConsumptionWizard = lazyComponent(() =>
+  import('./CleanupConsumptionWizard').then((module) => ({
+    default: module.CleanupConsumptionWizard,
+  })),
+);
 
 export const CleanupConsumptionAction = () => {
-  const {
-    mutate: handleCleanupConsumption,
-    isPending: isCleaning,
-    data: cleanupData,
-  } = useCleanupConsumption();
+  const { openDialog } = useModal();
 
   return (
     <Card className="h-full">
       <CardContent>
         <h6>{translate('Cleanup Consumption Data')}</h6>
         <p className="text-quaternary small mb-2.5">
-          {translate('Remove orphaned or stale consumption records.')}
+          {translate(
+            'Delete consumption records for chosen months or a resource, after a preview, so the next sync fetches them again. Months on an issued invoice or settled by an import are kept.',
+          )}
         </p>
-        <RemovalActionButton
-          action={handleCleanupConsumption}
-          title={translate('Cleanup')}
-          pending={isCleaning}
+        <BaseButton
+          variant="secondary"
+          label={translate('Clean up')}
+          iconNode={<TrashIcon weight="bold" />}
+          onClick={() => openDialog(CleanupConsumptionWizard, { size: 'lg' })}
+          size="lg"
         />
-        {cleanupData && (
-          <AlertItem
-            type="floating"
-            variant="info"
-            className="mt-2.5 mb-0"
-            title={
-              <small>
-                {translate('Cleanup result:')}{' '}
-                {JSON.stringify(cleanupData.data)}
-              </small>
-            }
-          />
-        )}
       </CardContent>
     </Card>
   );

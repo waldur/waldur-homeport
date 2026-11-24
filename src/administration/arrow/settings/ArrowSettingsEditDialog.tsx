@@ -5,13 +5,14 @@ import {
   adminArrowSettingsPartialUpdate,
 } from 'waldur-js-client';
 
-import { AlertItem, BaseButton } from 'waldur-ui';
+import { AlertItem } from 'waldur-ui';
 
+import { format } from '@/core/ErrorMessageFormatter';
 import { required } from '@/core/validators';
 import { StringGroup, SecretGroup, SelectGroup, BooleanGroup } from '@/form';
 import { SubmitButton } from '@/form/SubmitButton';
 import { translate } from '@/i18n';
-import { useModal } from '@/modal/actions';
+import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 
@@ -41,7 +42,6 @@ interface FormValues {
 export const ArrowSettingsEditDialog = ({
   resolve,
 }: ArrowSettingsEditDialogProps) => {
-  const { closeDialog } = useModal();
   const { settings, refetch } = resolve;
 
   const submitMutation = useManagedMutation<any, any, FormValues>({
@@ -68,18 +68,22 @@ export const ArrowSettingsEditDialog = ({
     invalidateQueries: [{ queryKey: arrowQueryKeys.settings() }],
   });
 
+  // DRF reports most rejections as field errors, not `detail`.
   const mutationError = submitMutation.error
-    ? submitMutation.error.response?.data?.detail ||
-      submitMutation.error.message ||
-      translate('Failed to update settings')
+    ? format(submitMutation.error) || translate('Failed to update settings')
     : null;
 
   return (
     <Form<FormValues>
-      onSubmit={(values) => submitMutation.mutateAsync(values)}
+      onSubmit={(values) =>
+        submitMutation.mutateAsync(values).catch(() => {
+          // Shown in the dialog from submitMutation.error.
+        })
+      }
       initialValues={{
         api_url: settings.api_url,
-        api_key: settings.api_key || '',
+        // The API never returns the key; an empty field keeps the stored one.
+        api_key: '',
         export_type_reference: settings.export_type_reference || '',
         classification_filter: settings.classification_filter || '',
         sync_enabled: settings.sync_enabled,
@@ -93,11 +97,9 @@ export const ArrowSettingsEditDialog = ({
             title={translate('Edit Arrow Settings')}
             footer={
               <>
-                <BaseButton
-                  onClick={closeDialog}
+                <CloseDialogButton
                   variant="secondary"
                   label={translate('Cancel')}
-                  size="lg"
                 />
                 <SubmitButton
                   submitting={submitMutation.isPending}
@@ -118,7 +120,9 @@ export const ArrowSettingsEditDialog = ({
             <SecretGroup
               name="api_key"
               label={translate('API Key')}
-              description={translate('Arrow API key for authentication')}
+              description={translate(
+                'Leave empty to keep the current key. Enter a new key to replace it.',
+              )}
             />
 
             <StringGroup
