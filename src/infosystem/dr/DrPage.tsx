@@ -41,6 +41,7 @@ import {
   Textarea,
 } from 'waldur-ui';
 
+import { formatDateTime } from '@/core/dateUtils';
 import { formatFilesize } from '@/core/utils';
 import { translate } from '@/i18n';
 import { useManagedMutation } from '@/modal/useManagedMutation';
@@ -473,7 +474,7 @@ const OperationsCard: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
               },
               {
                 title: translate('Created'),
-                render: ({ row }) => propVal.date(row.created),
+                render: ({ row }) => formatDateTime(row.created),
               },
             ]}
           />
@@ -625,7 +626,7 @@ const PackagesCard: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
               },
               {
                 title: translate('Created'),
-                render: ({ row }) => propVal.date(row.created),
+                render: ({ row }) => formatDateTime(row.created),
               },
               {
                 title: '',
