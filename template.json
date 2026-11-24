@@ -1063,7 +1063,7 @@
       "feature_area": "lifecycle"
     }
   },
-  "A finished backup stores one here.": {
+  "A finished backup stores a package here.": {
     "context": {
       "feature_area": "dr"
     }
@@ -1338,6 +1338,16 @@
       "feature_area": "reviewer-registry"
     }
   },
+  "A user of the organization whose credentials the agent uses.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "A user outside the organization team": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "A user that only manages {offering}, with a token restricted to it.": {
     "context": {
       "variables": {
@@ -1570,6 +1580,12 @@
   },
   "Abort": {
     "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Abort operation": {
+    "context": {
+      "primary_ui_type": "title",
       "feature_area": "dr"
     }
   },
@@ -4283,7 +4299,7 @@
   "Agent": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "integration"
+      "feature_area": "dr"
     }
   },
   "Agent configuration": {
@@ -4368,6 +4384,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "site-agents"
+    }
+  },
+  "Agent user": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Agent-only fields per component, as JSON.": {
@@ -5443,6 +5464,11 @@
       }
     }
   },
+  "An agent signed in as the agent user takes the operations and runs them.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "An assignment step for the role completes once this many are assigned.": {
     "context": {
       "feature_area": "proposal-roles"
@@ -5543,6 +5569,11 @@
   "An operation is already in progress.": {
     "context": {
       "feature_area": "api-keys"
+    }
+  },
+  "An operation is still going: wait for it, or abort it.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "An operation on the provider side failed.": {},
@@ -8189,8 +8220,7 @@
   },
   "Artifacts": {
     "context": {
-      "primary_ui_type": "title",
-      "feature_area": "dr"
+      "primary_ui_type": "title"
     }
   },
   "Arts (arts, history of arts, performing arts, music)": {
@@ -9824,11 +9854,6 @@
       "feature_area": "dr"
     }
   },
-  "Back up the infosystem to start.": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "Backed by resources of this portal.": {},
   "Backend": {
     "context": {
@@ -11002,6 +11027,11 @@
     }
   },
   "Built in": {},
+  "Built-in": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Builtin components are billed as configured on the Components tab.": {},
   "Bulgaria": {},
   "Bulk import": {
@@ -13457,6 +13487,11 @@
   "Choose when the token expires.": {
     "context": {
       "feature_area": "wizard"
+    }
+  },
+  "Choose where its packages are stored and where a restore goes, then back it up.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Choose where the token is used.": {
@@ -19021,6 +19056,11 @@
       "feature_area": "reviewer"
     }
   },
+  "DR operations": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Daily": {
     "context": {
       "primary_ui_type": "label",
@@ -23368,6 +23408,11 @@
       "feature_area": "project-templates"
     }
   },
+  "Edit protection": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Edit publication": {
     "context": {
       "feature_area": "reviewer"
@@ -26127,6 +26172,12 @@
       "feature_area": "celery"
     }
   },
+  "Executor": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "dr"
+    }
+  },
   "Existing affiliate links could not be loaded, so organizations that already have an active affiliate are not marked. Saving still checks this.": {
     "context": {
       "feature_area": "affiliates"
@@ -28264,6 +28315,7 @@
   },
   "Finished": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "reports"
     }
   },
@@ -34369,7 +34421,7 @@
       "feature_area": "cost-policies"
     }
   },
-  "Its capability descriptor says what a restore there can honour.": {
+  "Its capability descriptor says what a restore there can honor.": {
     "context": {
       "feature_area": "dr"
     }
@@ -41779,7 +41831,12 @@
       "feature_area": "administration"
     }
   },
-  "No DR operation yet": {
+  "No DR operation yet: a backup starts the first one.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "No DR policy is set up for this infosystem.": {
     "context": {
       "feature_area": "dr"
     }
@@ -43234,7 +43291,7 @@
       "feature_area": "settings"
     }
   },
-  "No package yet": {
+  "No package store is chosen: the infosystem cannot be backed up.": {
     "context": {
       "feature_area": "dr"
     }
@@ -44905,6 +44962,11 @@
   "Not paused by a limit": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Not protected yet": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Not provided": {
@@ -48071,8 +48133,7 @@
   },
   "Operation": {
     "context": {
-      "primary_ui_type": "title",
-      "feature_area": "dr"
+      "primary_ui_type": "title"
     }
   },
   "Operation completed successfully": {
@@ -52761,6 +52822,12 @@
       "feature_area": "details"
     }
   },
+  "Pre-flight": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "dr"
+    }
+  },
   "Pre-flight report": {
     "context": {
       "feature_area": "dr"
@@ -55231,6 +55298,7 @@
   },
   "Protection": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "dr"
     }
   },
@@ -61222,6 +61290,11 @@
       "feature_area": "dr"
     }
   },
+  "Restore targets": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Restore team members ({count} users)": {
     "context": {
       "primary_ui_type": "label",
@@ -62174,8 +62247,7 @@
   },
   "Revision": {
     "context": {
-      "primary_ui_type": "title",
-      "feature_area": "dr"
+      "primary_ui_type": "title"
     }
   },
   "Revisions": {
@@ -67210,6 +67282,11 @@
       "feature_area": "common"
     }
   },
+  "Set up protection": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Set up provider helpdesk": {
     "context": {
       "feature_area": "common"
@@ -69136,7 +69213,7 @@
   "Stage": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "dr"
+      "feature_area": "rounds"
     }
   },
   "Stage {number}": {
@@ -69383,8 +69460,7 @@
   },
   "Started by": {
     "context": {
-      "primary_ui_type": "title",
-      "feature_area": "dr"
+      "primary_ui_type": "title"
     }
   },
   "Started ≥ {months} {month} ago but spent less than {percent}% of their allocation — may not have got going yet.": {
@@ -69436,11 +69512,6 @@
       },
       "feature_area": "boot-splash",
       "action_type": "update"
-    }
-  },
-  "Starting...": {
-    "context": {
-      "feature_area": "dr"
     }
   },
   "Starting…": {
@@ -69829,6 +69900,20 @@
       "feature_area": "mail"
     }
   },
+  "Stop the {operation} started {created}? A running one stops at its next step.": {
+    "context": {
+      "variables": {
+        "operation": {
+          "type": "unknown"
+        },
+        "created": {
+          "type": "date"
+        }
+      },
+      "feature_area": "dr",
+      "action_type": "create"
+    }
+  },
   "Stopping": {},
   "Stopping...": {
     "context": {
@@ -69910,8 +69995,7 @@
   },
   "Store": {
     "context": {
-      "primary_ui_type": "title",
-      "feature_area": "dr"
+      "primary_ui_type": "title"
     }
   },
   "Stores API configuration and partner info. Only one active settings record per deployment; completing setup again replaces it.": {
@@ -74390,6 +74474,12 @@
       "feature_area": "offering-users"
     }
   },
+  "The operation has been asked to stop.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "dr"
+    }
+  },
   "The option must be an earlier boolean or select option.": {
     "context": {
       "feature_area": "options"
@@ -74807,6 +74897,11 @@
   "The port is a number from 1 to 65535.": {
     "context": {
       "feature_area": "infosystem"
+    }
+  },
+  "The portal runs the operations itself.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "The portal's wording is sent again.": {
@@ -79755,6 +79850,12 @@
     }
   },
   "Un-downscaled": {},
+  "Unable to abort the operation.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "dr"
+    }
+  },
   "Unable to accept Terms of Service.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -95345,6 +95446,11 @@
   "over the resource's limit": {
     "context": {
       "feature_area": "api-keys"
+    }
+  },
+  "packages": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "panel members": {
