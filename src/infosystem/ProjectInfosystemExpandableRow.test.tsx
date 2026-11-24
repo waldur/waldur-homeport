@@ -12,10 +12,7 @@ import { ENV } from '@/core/config';
 import { renderWithProviders } from '@/test/harness';
 import { useProject } from '@/workspace/hooks';
 
-import {
-  groupByComponent,
-  ProjectInfosystemExpandableRow,
-} from './ProjectInfosystemExpandableRow';
+import { ProjectInfosystemExpandableRow } from './ProjectInfosystemExpandableRow';
 
 const ROW = {
   uuid: 'is-1',
@@ -28,6 +25,7 @@ const binding = (component: string, resource: string) => ({
   component_name: component,
   resource_name: resource,
   scope_name: '',
+  bound_at: '2026-11-20T10:00:00Z',
 });
 
 describe('ProjectInfosystemExpandableRow', () => {
@@ -81,42 +79,39 @@ describe('ProjectInfosystemExpandableRow', () => {
     } as any);
   });
 
-  it('groups the resources by component, in order', () => {
-    expect(
-      groupByComponent([
-        binding('web', 'web-2'),
-        binding('db', 'db-1'),
-        binding('web', 'web-1'),
-      ] as any),
-    ).toEqual(['db: db-1', 'web: web-1, web-2']);
-  });
-
-  it('shows what the infosystem holds in the project, with the modules on', async () => {
+  it('shows the resources and dependencies of the project as tables', async () => {
     ENV.FEATURES = {
       infosystem: { enabled: true, resilience: true, cost_estimation: true },
     } as any;
     renderWithProviders(<ProjectInfosystemExpandableRow row={ROW} />);
-    expect(
-      await screen.findByText('db: db-1; web: web-1, web-2'),
-    ).toBeInTheDocument();
+    // Resources, sorted by component then name.
+    const rows = await screen.findAllByRole('row');
+    expect(rows.map((r) => r.textContent).slice(1, 4)).toEqual([
+      expect.stringMatching(/^db-1db/),
+      expect.stringMatching(/^web-1web/),
+      expect.stringMatching(/^web-2web/),
+    ]);
+    expect(screen.getByText('Resources (3)')).toBeInTheDocument();
     // 5 live bindings, 3 of them here.
     expect(await screen.findByText('2')).toBeInTheDocument();
-    expect(screen.getByText('web → api on port 8080')).toBeInTheDocument();
-    expect(screen.queryByText(/mail → api/)).not.toBeInTheDocument();
-    expect(await screen.findByText('db')).toBeInTheDocument();
     expect(await screen.findByText(/15\.50/)).toBeInTheDocument();
+    // db is a single point of failure; web is not.
+    await vi.waitFor(() => {
+      const [, db, web] = screen.getAllByRole('row');
+      expect(db.textContent).toMatch(/Yes/);
+      expect(web.textContent).toMatch(/No/);
+    });
+    expect(screen.getByText('Dependencies (1)')).toBeInTheDocument();
   });
 
   it('asks for neither analysis nor estimate with the modules off', async () => {
     ENV.FEATURES = { infosystem: { enabled: true } } as any;
     renderWithProviders(<ProjectInfosystemExpandableRow row={ROW} />);
-    expect(
-      await screen.findByText('db: db-1; web: web-1, web-2'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Resources (3)')).toBeInTheDocument();
     expect(infosystemsAnalysisRetrieve).not.toHaveBeenCalled();
     expect(infosystemsEstimate).not.toHaveBeenCalled();
     expect(
-      screen.queryByText('Single points of failure here'),
+      screen.queryByText('Single point of failure'),
     ).not.toBeInTheDocument();
   });
 });
