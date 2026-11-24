@@ -278,12 +278,23 @@ describe('Disaster recovery: operations', () => {
         manifest: {
           spec: {
             components: [
-              { name: 'is-app-1', type: 'vm', disks: [{ name: 'root' }] },
-              { name: 'is-web-1', type: 'vm', disks: [{ name: 'root' }] },
+              {
+                name: 'is-app-1',
+                type: 'vm',
+                disks: [{ name: 'root', sizeGiB: 10 }],
+              },
+              {
+                name: 'is-web-1',
+                type: 'vm',
+                disks: [{ name: 'root', sizeGiB: 10 }],
+              },
               {
                 name: 'is-db-1',
                 type: 'vm',
-                disks: [{ name: 'root' }, { name: 'data-0' }],
+                disks: [
+                  { name: 'root', sizeGiB: 10 },
+                  { name: 'data-0', sizeGiB: 5 },
+                ],
               },
               { name: 'shared-net', type: 'network' },
             ],
@@ -321,10 +332,22 @@ describe('Disaster recovery: operations', () => {
     await waitFor(() => expect(vms).toHaveTextContent('is-db-1'));
     const rows = within(vms).getAllByRole('row').slice(1);
     expect(rows.map((row) => row.textContent)).toEqual([
-      expect.stringMatching(/is-app-1Done1 of 14m2 GB.*root.*stored/),
-      expect.stringMatching(/is-web-1In progress0 of 1.*reading 3 GB of 10 GB/),
-      expect.stringMatching(/is-db-1Waiting0 of 2.*root.*data-0/),
+      expect.stringMatching(/is-app-1Done1 of 14m2 GB10 GB.*root.*2 GB stored/),
+      expect.stringMatching(
+        /is-web-1In progress0 of 1.*10 GB.*reading 3 GB of 10 GB.*Size: 10 GB/,
+      ),
+      // Not started: its disks and their provisioned sizes all the same.
+      expect.stringMatching(
+        /is-db-1Waiting0 of 2.*15 GB.*root.*Size: 10 GB.*data-0.*Size: 5 GB/,
+      ),
     ]);
+    const details = screen.getByTestId('dr-operation-details');
+    expect(within(details).getByTestId('dr-expected-total')).toHaveTextContent(
+      '4 disks · provisioned: 35 GB',
+    );
+    expect(details).toHaveTextContent('1 of 4 disks done');
+    // The running operation's row says it too.
+    expect(screen.getAllByTestId('dr-expected-total')).toHaveLength(2);
     // Networks are not VMs.
     expect(vms).not.toHaveTextContent('shared-net');
 

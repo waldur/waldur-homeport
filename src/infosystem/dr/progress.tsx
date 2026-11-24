@@ -41,6 +41,25 @@ export const formatSeconds = (seconds: number | null | undefined) =>
 
 const formatBytes = (bytes: number) => formatFilesize(bytes, 'B');
 
+const GIB = 1024 ** 3;
+
+const getProvisionedHint = () =>
+  translate(
+    'Provisioned size. Much less of it crosses the network when only the used blocks are exported, and the stored compressed package is smaller again.',
+  );
+
+/** A provisioned size, said to be one in its tooltip. */
+const Provisioned: FC<{ bytes: number; testId?: string }> = ({
+  bytes,
+  testId,
+}) => (
+  <Tooltip label={getProvisionedHint()}>
+    <span className="tabular-nums" data-testid={testId}>
+      {formatBytes(bytes)}
+    </span>
+  </Tooltip>
+);
+
 /** The last part of an artifact's path: `disk-0` of `snapshots/vm/x/disk-0`. */
 const shortArtifact = (artifact: string) =>
   artifact.split('/').filter(Boolean).pop() || artifact;
@@ -92,7 +111,10 @@ const formatEnd = (end: string) =>
 
 /** The bar, the percent, and what the operation does now. */
 export const ProgressCell: FC<{ row: DrOperation }> = ({ row }) => {
-  const step = isActive(row) ? describeProgress(row.progress_detail) : null;
+  const active = isActive(row);
+  const step = active ? describeProgress(row.progress_detail) : null;
+  // Only an operation still going is read for its manifest here.
+  const manifest = useManifestComponents(row.uuid, active);
   return (
     <span className="flex flex-col gap-1">
       <span className="flex items-center gap-2">
@@ -110,6 +132,11 @@ export const ProgressCell: FC<{ row: DrOperation }> = ({ row }) => {
           data-testid="dr-current-step"
         >
           {step}
+        </span>
+      )}
+      {active && manifest.data && (
+        <span className="text-xs text-tertiary whitespace-normal">
+          <ManifestTotals manifest={manifest.data} />
         </span>
       )}
     </span>
@@ -132,9 +159,7 @@ export const EtaCell: FC<{ row: DrOperation }> = ({ row }) => {
       });
   return (
     <Tooltip
-      label={translate(
-        'An estimate: the average time of the disks done so far, for the disks left.',
-      )}
+      label={translate('An estimate from the pace of the upload so far.')}
     >
       <span className="text-sm" data-testid="dr-eta">
         {text}
@@ -224,6 +249,8 @@ interface DiskRow {
   step: string | null;
   seconds: number | null;
   bytes: number | null;
+  /** Provisioned, from the frozen manifest. */
+  expectedBytes: number | null;
   bytesDone?: number;
   bytesTotal?: number;
 }
@@ -235,8 +262,14 @@ interface VmRow {
   disksTotal: number;
   seconds: number | null;
   bytes: number;
+  expectedBytes: number | null;
   disks: DiskRow[];
 }
+
+const sumExpected = (disks: { expectedBytes: number | null }[]) =>
+  disks.some((disk) => disk.expectedBytes !== null)
+    ? disks.reduce((sum, disk) => sum + (disk.expectedBytes || 0), 0)
+    : null;
 
 /** The disk index in an artifact path: 2 of `snapshots/vm/x/disk-2`. */
 const diskIndex = (artifact: string) => {
@@ -297,6 +330,10 @@ const buildVmRows = (
           ? runtime(timing.started_at, timing.finished_at, now)
           : null,
         bytes: timing?.bytes ?? null,
+        expectedBytes:
+          declared[index]?.sizeGiB !== undefined
+            ? declared[index].sizeGiB * GIB
+            : null,
         bytesDone: current?.bytesDone,
         bytesTotal: current?.bytesTotal,
       };
@@ -317,6 +354,7 @@ const buildVmRows = (
         ? runtime(starts[0], finished ? ends[ends.length - 1] : null, now)
         : null,
       bytes: own.reduce((sum, artifact) => sum + (artifact.bytes || 0), 0),
+      expectedBytes: sumExpected(disks),
       disks,
     };
   });
@@ -327,21 +365,35 @@ const DiskLine: FC<{ disk: DiskRow }> = ({ disk }) => (
     <span className="flex flex-wrap items-center gap-x-2 text-sm">
       <span className="font-medium">{disk.name}</span>
       <StatusBadge status={disk.status} />
-      {disk.step && <span className="text-tertiary">{disk.step}</span>}
+      {disk.status === 'done' && disk.bytes !== null ? (
+        <span className="text-tertiary">
+          {translate('{size} stored', { size: formatBytes(disk.bytes) })}
+        </span>
+      ) : (
+        disk.step && <span className="text-tertiary">{disk.step}</span>
+      )}
       {disk.seconds !== null && (
         <span className="tabular-nums text-tertiary">
           {formatSeconds(disk.seconds)}
         </span>
       )}
-      {disk.bytes !== null && (
-        <span className="text-tertiary">{formatBytes(disk.bytes)}</span>
+      {disk.expectedBytes !== null && (
+        <span className="text-tertiary">
+          {translate('Size:')} <Provisioned bytes={disk.expectedBytes} />
+        </span>
       )}
     </span>
-    {disk.status === 'running' && disk.bytesTotal ? (
+    {disk.status === 'running' && (disk.bytesTotal || disk.expectedBytes) ? (
       <Progress
         className="max-w-80"
         size="sm"
-        value={Math.round(((disk.bytesDone ?? 0) * 100) / disk.bytesTotal)}
+        value={Math.min(
+          100,
+          Math.round(
+            ((disk.bytesDone ?? 0) * 100) /
+              (disk.bytesTotal || disk.expectedBytes),
+          ),
+        )}
         label={translate('Read of {name}', { name: disk.name })}
       />
     ) : null}
@@ -377,6 +429,15 @@ const VmTable: FC<{ rows: VmRow[] }> = ({ rows }) => (
         title: translate('Stored'),
         render: ({ row }) =>
           row.bytes ? formatBytes(row.bytes) : renderFieldOrDash(null),
+      },
+      {
+        title: translate('Expected size'),
+        render: ({ row }) =>
+          row.expectedBytes === null ? (
+            renderFieldOrDash(null)
+          ) : (
+            <Provisioned bytes={row.expectedBytes} />
+          ),
       },
       {
         title: translate('Disk details'),
@@ -470,8 +531,9 @@ const Section: FC<{ title: string; children: ReactNode }> = ({
 );
 
 /** The components of the operation's frozen manifest; it does not change. */
-const useManifestComponents = (operationUuid: string) =>
+const useManifestComponents = (operationUuid: string, enabled = true) =>
   useQuery({
+    enabled,
     queryKey: [DR_QUERY_KEY, 'command', operationUuid],
     queryFn: () =>
       infosystemDrOperationsCommandRetrieve({
@@ -483,6 +545,40 @@ const useManifestComponents = (operationUuid: string) =>
       ),
     staleTime: Infinity,
   });
+
+/** How many disks the VMs of the manifest have, and their provisioned sum. */
+const getManifestTotals = (manifest: ManifestComponent[] | undefined) => {
+  const disks = (manifest || [])
+    .filter((component) => !component.type || component.type === 'vm')
+    .flatMap((component) => component.disks || []);
+  return {
+    disks: disks.length,
+    bytes: disks.some((disk) => disk.sizeGiB !== undefined)
+      ? disks.reduce((sum, disk) => sum + (disk.sizeGiB || 0) * GIB, 0)
+      : null,
+  };
+};
+
+/** The disks and their provisioned size in all, for a summary line. */
+const ManifestTotals: FC<{ manifest: ManifestComponent[] | undefined }> = ({
+  manifest,
+}) => {
+  const totals = getManifestTotals(manifest);
+  if (!totals.disks) return null;
+  return (
+    <span data-testid="dr-expected-total">
+      {totals.disks === 1
+        ? translate('1 disk')
+        : translate('{count} disks', { count: totals.disks })}
+      {totals.bytes !== null && (
+        <>
+          {' · '}
+          {translate('provisioned:')} <Provisioned bytes={totals.bytes} />
+        </>
+      )}
+    </span>
+  );
+};
 
 /**
  * An operation opened: its stages, its VMs with their disks, and on request
@@ -499,6 +595,16 @@ export const OperationDetails: FC<{ row: DrOperation }> = ({ row }) => {
   const stages = row.timing?.stages || [];
   return (
     <div className="flex flex-col gap-5 p-4" data-testid="dr-operation-details">
+      {manifest.data && (
+        <p className="mb-0 text-sm text-secondary">
+          <ManifestTotals manifest={manifest.data} />
+          {vms.length > 0 &&
+            ` · ${translate('{done} of {total} disks done', {
+              done: vms.reduce((sum, vm) => sum + vm.disksDone, 0),
+              total: vms.reduce((sum, vm) => sum + vm.disksTotal, 0),
+            })}`}
+        </p>
+      )}
       <Section title={translate('Stages')}>
         {stages.length ? (
           <StagesTable stages={stages} now={now} />

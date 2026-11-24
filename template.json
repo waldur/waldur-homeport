@@ -643,6 +643,11 @@
       "feature_area": "project"
     }
   },
+  "1 disk": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "1 error": {
     "context": {
       "feature_area": "workflow-check"
@@ -5536,7 +5541,7 @@
       "feature_area": "NoResult"
     }
   },
-  "An estimate: the average time of the disks done so far, for the disks left.": {
+  "An estimate from the pace of the upload so far.": {
     "context": {
       "feature_area": "dr"
     }
@@ -26310,6 +26315,12 @@
     }
   },
   "Expected resource growth pattern": {},
+  "Expected size": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "dr"
+    }
+  },
   "Expected total": {
     "context": {
       "feature_area": "details"
@@ -55629,6 +55640,7 @@
       "feature_area": "settings"
     }
   },
+  "Provisioned size. Much less of it crosses the network when only the used blocks are exported, and the stored compressed package is smaller again.": {},
   "Provisioning": {
     "context": {
       "primary_ui_type": "label",
@@ -68577,6 +68589,11 @@
     }
   },
   "Size of the thumbnail to generate when screenshot is uploaded for an offering.": {},
+  "Size:": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Skip": {
     "context": {
       "feature_area": "proposals"
@@ -95791,6 +95808,11 @@
       "feature_area": "accounts"
     }
   },
+  "provisioned:": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "publications": {
     "context": {
       "feature_area": "team"
@@ -98061,6 +98083,16 @@
       "feature_area": "call-management"
     }
   },
+  "{count} disks": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "{count} dismissed": {
     "context": {
       "variables": {
@@ -100267,6 +100299,19 @@
     }
   },
   "{done} of {total}": {
+    "context": {
+      "variables": {
+        "done": {
+          "type": "unknown"
+        },
+        "total": {
+          "type": "number"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
+  "{done} of {total} disks done": {
     "context": {
       "variables": {
         "done": {
@@ -103631,6 +103676,16 @@
         }
       },
       "feature_area": "s3-browser"
+    }
+  },
+  "{size} stored": {
+    "context": {
+      "variables": {
+        "size": {
+          "type": "number"
+        }
+      },
+      "feature_area": "dr"
     }
   },
   "{stage} · {days} days": {
