@@ -990,6 +990,26 @@
     }
   },
   "A conflict is a person who has different usernames on different offerings of this service provider, for example because the offerings generate usernames differently.": {},
+  "A connection from another component to {name}.": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "infosystem"
+    }
+  },
+  "A connection from {name} to another component.": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "infosystem"
+    }
+  },
   "A cost policy": {
     "context": {
       "feature_area": "details"
@@ -3013,6 +3033,11 @@
       "feature_area": "images"
     }
   },
+  "Add incoming": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Add individual redirect URIs that are allowed for this provider. Leave empty to fall back to the HOMEPORT_URL branding setting (Administration → Branding) — verify that value is correct, otherwise SSO logins will redirect to the wrong host.": {
     "context": {
       "feature_area": "steps"
@@ -3169,6 +3194,11 @@
   "Add options first": {
     "context": {
       "feature_area": "structure"
+    }
+  },
+  "Add outgoing": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Add pair": {
@@ -3421,6 +3451,11 @@
   "Add to scenario": {
     "context": {
       "feature_area": "estimate"
+    }
+  },
+  "Add to the list": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Add to the template": {
@@ -9789,11 +9824,7 @@
       "feature_area": "dr"
     }
   },
-  "Backed by resources of this portal.": {
-    "context": {
-      "feature_area": "infosystem"
-    }
-  },
+  "Backed by resources of this portal.": {},
   "Backend": {
     "context": {
       "primary_ui_type": "title",
@@ -10041,7 +10072,11 @@
     }
   },
   "Basic offering": {},
-  "Basics": {},
+  "Basics": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Batch expired": {
     "context": {
       "feature_area": "assignments"
@@ -10685,6 +10720,11 @@
       "feature_area": "profiles"
     }
   },
+  "Bound resources": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Bound since": {
     "context": {
       "primary_ui_type": "title",
@@ -11043,6 +11083,11 @@
       "feature_area": "usage-by-creator"
     }
   },
+  "By an infosystem not shown to you": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "By authenticating you are agreeing to the <tos>Terms of Service</tos> and <pp>Privacy policy</pp>.": {},
   "By category": {
     "context": {
@@ -11129,6 +11174,19 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "reports"
+    }
+  },
+  "By {component} of {infosystem}": {
+    "context": {
+      "variables": {
+        "component": {
+          "type": "unknown"
+        },
+        "infosystem": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "infosystem"
     }
   },
   "By {name}": {
@@ -12538,6 +12596,11 @@
       "feature_area": "actions"
     }
   },
+  "Change on save": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Change or delete one of them.": {
     "context": {
       "feature_area": "wizard"
@@ -13162,6 +13225,11 @@
   "Choose Sign-in Method": {
     "context": {
       "feature_area": "layouts"
+    }
+  },
+  "Choose a component.": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Choose a goal first.": {
@@ -15687,6 +15755,11 @@
       "feature_area": "database-stats"
     }
   },
+  "Connections to add": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Connects to": {
     "context": {
       "primary_ui_type": "label",
@@ -18005,7 +18078,7 @@
   "Criticality": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "create"
+      "feature_area": "infosystem"
     }
   },
   "Croatia": {},
@@ -20895,7 +20968,7 @@
   "Dependency": {},
   "Dependency type": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "infosystem"
     }
   },
   "Depends on": {
@@ -21401,7 +21474,7 @@
   "Direction": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "common"
+      "feature_area": "infosystem"
     }
   },
   "Direction of the traffic: Ingress or Egress": {
@@ -22978,6 +23051,16 @@
   },
   "Edit connection": {
     "context": {
+      "feature_area": "topology"
+    }
+  },
+  "Edit connection {connection}": {
+    "context": {
+      "variables": {
+        "connection": {
+          "type": "unknown"
+        }
+      },
       "feature_area": "topology"
     }
   },
@@ -28709,7 +28792,7 @@
           "type": "string"
         }
       },
-      "feature_area": "create"
+      "feature_area": "infosystem"
     }
   },
   "For {name}, in project {project}": {
@@ -29114,6 +29197,7 @@
       "feature_area": "scenarios"
     }
   },
+  "From this component": {},
   "From {amount}": {
     "context": {
       "variables": {
@@ -34814,6 +34898,16 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "credits"
+    }
+  },
+  "Kind: {kind}. What backs the component is set on the Resources tab.": {
+    "context": {
+      "variables": {
+        "kind": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "infosystem"
     }
   },
   "Known costs only: usage-based components are not included.": {},
@@ -43100,6 +43194,11 @@
       "feature_area": "demo-presets"
     }
   },
+  "No other components": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "No other infosystem in this organization": {
     "context": {
       "feature_area": "infosystem"
@@ -43522,6 +43621,16 @@
   "No resource is recorded for this request, and the reason is not available to you.": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "No resource matches": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
+  "No resource of the organization matches the selector now. It binds the resources that match later, as they appear.": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "No resource of this project": {
@@ -44444,6 +44553,11 @@
       "feature_area": "create"
     }
   },
+  "None: they can be added later.": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Normal": {
     "context": {
       "primary_ui_type": "label",
@@ -44603,11 +44717,7 @@
       "feature_area": "pubsub"
     }
   },
-  "Not deployed yet: priced on its plan.": {
-    "context": {
-      "feature_area": "infosystem"
-    }
-  },
+  "Not deployed yet: priced on its plan.": {},
   "Not editable on the offering": {
     "context": {
       "feature_area": "order-flow"
@@ -48204,6 +48314,11 @@
       "feature_area": "infosystem"
     }
   },
+  "Optional: how the new component depends on the components the infosystem has. They can be added later too, on the Connections tab of the component or on the Topology tab.": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Optional: specify a different category for the imported offering. If not set, uses the category from the export data.": {
     "context": {
       "feature_area": "single-import"
@@ -49013,6 +49128,11 @@
       "feature_area": "connected-apps"
     }
   },
+  "Other component": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Other engineering and technologies": {
     "context": {
       "primary_ui_type": "label"
@@ -49470,11 +49590,7 @@
       "feature_area": "accounts"
     }
   },
-  "Owned by another infosystem of the organization.": {
-    "context": {
-      "feature_area": "infosystem"
-    }
-  },
+  "Owned by another infosystem of the organization.": {},
   "Owner": {
     "context": {
       "primary_ui_type": "title",
@@ -58386,6 +58502,16 @@
       }
     }
   },
+  "Remove the connection to {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "infosystem"
+    }
+  },
   "Remove the end date so projects are not scheduled for expiration.": {
     "context": {
       "feature_area": "project"
@@ -60215,8 +60341,7 @@
   "Resource field name.": {},
   "Resource has been bound.": {
     "context": {
-      "primary_ui_type": "success_message",
-      "feature_area": "infosystem"
+      "primary_ui_type": "success_message"
     }
   },
   "Resource has been marked as ERRED.": {
@@ -60681,6 +60806,11 @@
       "feature_area": "proposal"
     }
   },
+  "Resources are bound by hand once the component is added, on its Resources tab.": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Resources are linked to Arrow via their backend_id field, which should contain the Arrow License Reference (e.g., XSP12345).": {
     "context": {
       "feature_area": "mappings"
@@ -60782,6 +60912,11 @@
   "Resources in project and provider": {
     "context": {
       "feature_area": "service-providers"
+    }
+  },
+  "Resources it would bind now": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Resources keep their values under this name, so it cannot be changed. To pair with another order option, delete this option and add a new one.": {
@@ -63105,11 +63240,7 @@
       "feature_area": "diagram"
     }
   },
-  "Run outside this portal: described by what it promises.": {
-    "context": {
-      "feature_area": "infosystem"
-    }
-  },
+  "Run outside this portal: described by what it promises.": {},
   "Run preview": {
     "context": {
       "feature_area": "wizard"
@@ -63760,6 +63891,16 @@
       "action_type": "create"
     }
   },
+  "Save connection": {
+    "context": {
+      "feature_area": "topology"
+    }
+  },
+  "Save details": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Save filter": {
     "context": {
       "feature_area": "table"
@@ -63775,6 +63916,11 @@
       "primary_ui_type": "title",
       "feature_area": "reports",
       "action_type": "read"
+    }
+  },
+  "Save resources": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Save rule": {
@@ -64766,7 +64912,7 @@
   },
   "Select a component": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "infosystem"
     }
   },
   "Select a connection to set its type and criticality.": {
@@ -67237,6 +67383,11 @@
       "feature_area": "estimate"
     }
   },
+  "Shared from": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Shared from another infosystem": {
     "context": {
       "primary_ui_type": "label",
@@ -69412,6 +69563,11 @@
   "Stay on current": {
     "context": {
       "feature_area": "integration"
+    }
+  },
+  "Stays bound": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Stays on the source": {
@@ -72789,6 +72945,17 @@
       "feature_area": "email"
     }
   },
+  "The connection with {name} could not be added.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "infosystem"
+    }
+  },
   "The consumer has not filled in any project metadata answers.": {
     "context": {
       "feature_area": "service-providers"
@@ -73219,6 +73386,12 @@
       "feature_area": "demo-presets"
     }
   },
+  "The details have been saved.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "infosystem"
+    }
+  },
   "The digest can include the following sections, depending on which plugins are installed:": {
     "context": {
       "feature_area": "project-digest"
@@ -73643,6 +73816,11 @@
     }
   },
   "The infosystem has no component to share": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
+  "The infosystem has no other component to connect to yet.": {
     "context": {
       "feature_area": "infosystem"
     }
@@ -74628,7 +74806,7 @@
   },
   "The port is a number from 1 to 65535.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "infosystem"
     }
   },
   "The portal's wording is sent again.": {
@@ -74961,6 +75139,11 @@
     }
   },
   "The resource's usage reached its limit. It resumes on its own once usage is under the limit again: when a limit is raised or a new period begins.": {},
+  "The resources of the component it uses. They are bound and unbound in the infosystem that owns it.": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "The resources the merge moves to the target, with the orders, limits and order answers that follow them.": {},
   "The response has been submitted.": {
     "context": {
@@ -78214,6 +78397,7 @@
       "feature_area": "workflow-description"
     }
   },
+  "To this component": {},
   "To verify your right to represent a company in Austria, we need to confirm your identity by matching your personal details with official business registry information. Please provide your first name, last name, and date of birth, which will be used for this verification.": {},
   "To verify your right to represent a company in Estonia, we need to confirm your identity through the national authentication service (TARA).": {},
   "To verify your right to represent a company, we need to confirm your identity using supported authentication methods. This helps us keep the onboarding process secure.": {},
@@ -80027,8 +80211,7 @@
   },
   "Unable to bind resource.": {
     "context": {
-      "primary_ui_type": "error_message",
-      "feature_area": "infosystem"
+      "primary_ui_type": "error_message"
     }
   },
   "Unable to cancel booking.": {
@@ -91135,6 +91318,11 @@
       "feature_area": "admin"
     }
   },
+  "Will be bound": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Will be removed": {
     "context": {
       "feature_area": "create-user-steps"
@@ -91163,6 +91351,11 @@
         }
       },
       "feature_area": "actions"
+    }
+  },
+  "Will be unbound": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Will not be added to project": {},
@@ -97781,6 +97974,16 @@
       "feature_area": "rounds"
     }
   },
+  "{count} held by other components": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "infosystem"
+    }
+  },
   "{count} hour": {
     "context": {
       "primary_ui_type": "label",
@@ -99307,6 +99510,16 @@
       "feature_area": "create-review"
     }
   },
+  "{count} stay bound": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "infosystem"
+    }
+  },
   "{count} steps read as \"Internal check\".": {
     "context": {
       "variables": {
@@ -99392,6 +99605,26 @@
         }
       },
       "feature_area": "UserResourcesWidget"
+    }
+  },
+  "{count} to bind": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "infosystem"
+    }
+  },
+  "{count} to unbind": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "infosystem"
     }
   },
   "{count} unanswered": {

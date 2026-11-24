@@ -1,27 +1,21 @@
-import { PencilSimpleIcon, PlusCircleIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
-import { Form, useForm, useFormState } from 'react-final-form';
+import { useForm, useFormState } from 'react-final-form';
 import {
   Component,
-  infosystemComponentsCreate,
   infosystemComponentsList,
-  infosystemComponentsPartialUpdate,
   Infosystem,
   infosystemsList,
 } from 'waldur-js-client';
 
 import { FormText } from 'waldur-ui';
 
-import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { required } from '@/core/validators';
 import {
   AsyncSelectGroup,
   NumberGroup,
   SelectGroup,
   StringGroup,
-  SubmitButton,
-  TextGroup,
 } from '@/form';
 import { createLoadOptions } from '@/form/select/createLoadOptions';
 import { translate } from '@/i18n';
@@ -29,28 +23,18 @@ import {
   projectAutocomplete,
   publicOfferingsAutocomplete,
 } from '@/marketplace/common/autocompletes';
-import { CloseDialogButton } from '@/modal/CloseDialogButton';
-import { ModalDialog } from '@/modal/ModalDialog';
-import { useManagedMutation } from '@/modal/useManagedMutation';
 
 import { useOfferingPlans, usePlanInfo, useProjectName } from '../hooks';
-import { SharedFrom } from '../references';
 import {
   ComponentFormValues,
-  getKindOptions,
-  getRoleOptions,
   getWindowOptions,
   toComponentFormValues,
-  toComponentPayload,
 } from '../utils';
 
-interface OwnProps {
-  resolve: {
-    infosystem: Infosystem;
-    component?: Component;
-    refetch?(): void;
-  };
-}
+/**
+ * The fields of a component, shared by the wizard that adds one and the
+ * tabs that edit one: what decides its resources, by kind.
+ */
 
 const PlanField: FC<{ label: string; isRequired?: boolean }> = ({
   label,
@@ -319,7 +303,7 @@ const ReferenceFields: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
   );
 };
 
-const validateRange = (values: ComponentFormValues) => {
+export const validateRange = (values: ComponentFormValues) => {
   const min = values.expected_min;
   const max = values.expected_max;
   if (
@@ -338,182 +322,65 @@ const validateRange = (values: ComponentFormValues) => {
   return {};
 };
 
-export const ComponentFormDialog: FC<OwnProps> = ({
-  resolve: { infosystem, component, refetch },
+/** What a kind of component means, under its select. */
+export const getKindDescription = (kind: ComponentFormValues['kind']) =>
+  kind === 'planned'
+    ? translate('Not deployed yet: priced on its plan.')
+    : kind === 'external'
+      ? translate('Run outside this portal: described by what it promises.')
+      : kind === 'reference'
+        ? translate('Owned by another infosystem of the organization.')
+        : translate('Backed by resources of this portal.');
+
+/** The fields that decide the component's resources, for its kind. */
+export const KindFields: FC<{ infosystem: Infosystem; isEdit?: boolean }> = ({
+  infosystem,
+  isEdit,
 }) => {
-  const isEdit = Boolean(component?.uuid);
-  const isReference = component?.kind === 'reference';
-  const selector = (component?.selector || {}) as Record<string, string>;
+  const { values } = useFormState<ComponentFormValues>();
+  return (
+    <>
+      {values.kind === 'bound' && <BoundFields infosystem={infosystem} />}
+      {values.kind === 'planned' && <PlannedFields infosystem={infosystem} />}
+      {values.kind === 'external' && <ExternalFields />}
+      {values.kind === 'reference' && !isEdit && (
+        <ReferenceFields infosystem={infosystem} />
+      )}
+    </>
+  );
+};
+
+/**
+ * The form values of an existing component, once the names of its
+ * offering and project are known; `resolving` until then.
+ */
+export const useComponentFormValues = (component: Component) => {
+  const selector = (component.selector || {}) as Record<string, string>;
   const planInfo = usePlanInfo(
-    component?.kind === 'planned' ? component.intended_plan : null,
+    component.kind === 'planned' ? component.intended_plan : null,
   );
   const offeringUuid =
-    component?.kind === 'planned'
+    component.kind === 'planned'
       ? planInfo.data?.offering_uuid
       : selector.offering_uuid;
   const offering = useOfferingPlans(offeringUuid);
   const project = useProjectName(selector.project_uuid);
   const resolving =
-    isEdit &&
-    (planInfo.isLoading ||
-      (Boolean(offeringUuid) && offering.isLoading) ||
-      (Boolean(selector.project_uuid) && project.isLoading));
-
+    planInfo.isLoading ||
+    (Boolean(offeringUuid) && offering.isLoading) ||
+    (Boolean(selector.project_uuid) && project.isLoading);
   const initialValues = useMemo<ComponentFormValues>(
     () =>
-      component
-        ? toComponentFormValues(component, {
-            offering: offeringUuid
-              ? { uuid: offeringUuid, name: offering.data?.name }
-              : null,
-            project: selector.project_uuid
-              ? { uuid: selector.project_uuid, name: project.data }
-              : null,
-          })
-        : {
-            name: '',
-            role: 'application',
-            kind: 'bound',
-            selector_type: 'resource',
-          },
+      toComponentFormValues(component, {
+        offering: offeringUuid
+          ? { uuid: offeringUuid, name: offering.data?.name }
+          : null,
+        project: selector.project_uuid
+          ? { uuid: selector.project_uuid, name: project.data }
+          : null,
+      }),
     // Built once the lookups are done; later changes must not reset the form.
-
     [component, resolving],
   );
-
-  const mutation = useManagedMutation<unknown, unknown, ComponentFormValues>({
-    mutationFn: (values) => {
-      const body = toComponentPayload(values);
-      return isEdit
-        ? infosystemComponentsPartialUpdate({
-            path: { uuid: component.uuid },
-            body,
-          })
-        : infosystemComponentsCreate({
-            body: { ...body, name: values.name, infosystem: infosystem.uuid },
-          });
-    },
-    successMessage: isEdit
-      ? translate('Component has been updated and its bindings re-evaluated.')
-      : translate('Component has been added and its bindings evaluated.'),
-    errorMessage: isEdit
-      ? translate('Unable to update component.')
-      : translate('Unable to add component.'),
-    refetch,
-  });
-
-  return (
-    <Form<ComponentFormValues>
-      onSubmit={async (values) => {
-        try {
-          await mutation.mutateAsync(values);
-        } catch {
-          // Reported by useManagedMutation.
-        }
-      }}
-      initialValues={initialValues}
-      validate={validateRange}
-      render={({ handleSubmit, submitting, invalid, values }) => (
-        <form onSubmit={handleSubmit}>
-          <ModalDialog
-            title={
-              isEdit ? translate('Edit component') : translate('Add component')
-            }
-            iconNode={
-              isEdit ? (
-                <PencilSimpleIcon weight="bold" />
-              ) : (
-                <PlusCircleIcon weight="bold" />
-              )
-            }
-            iconColor="success"
-            footer={
-              <>
-                <CloseDialogButton />
-                <SubmitButton
-                  submitting={submitting}
-                  disabled={invalid || resolving}
-                  label={isEdit ? translate('Save') : translate('Add')}
-                  variant="primary"
-                />
-              </>
-            }
-          >
-            {resolving ? (
-              <LoadingSpinner />
-            ) : (
-              <>
-                <StringGroup
-                  name="name"
-                  label={translate('Name')}
-                  required
-                  validate={required}
-                  autoFocus
-                />
-                <TextGroup
-                  name="description"
-                  label={translate('Description')}
-                />
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5">
-                  <SelectGroup
-                    name="role"
-                    label={translate('Role')}
-                    options={getRoleOptions()}
-                    simpleValue
-                    isClearable={false}
-                  />
-                  {isReference ? (
-                    // A reference stays one: what it uses is shown, not edited.
-                    <div className="mb-4 flex flex-col gap-2">
-                      <span className="text-sm font-medium text-secondary">
-                        {translate('Kind')}
-                      </span>
-                      <SharedFrom
-                        infosystemUuid={component.referenced_infosystem_uuid}
-                        infosystemName={component.referenced_infosystem_name}
-                        componentName={component.referenced_component_name}
-                        broken={component.broken}
-                        showComponent
-                      />
-                    </div>
-                  ) : (
-                    <SelectGroup
-                      name="kind"
-                      label={translate('Kind')}
-                      options={getKindOptions(!isEdit)}
-                      simpleValue
-                      isClearable={false}
-                      description={
-                        values.kind === 'planned'
-                          ? translate('Not deployed yet: priced on its plan.')
-                          : values.kind === 'external'
-                            ? translate(
-                                'Run outside this portal: described by what it promises.',
-                              )
-                            : values.kind === 'reference'
-                              ? translate(
-                                  'Owned by another infosystem of the organization.',
-                                )
-                              : translate('Backed by resources of this portal.')
-                      }
-                    />
-                  )}
-                </div>
-                {values.kind === 'bound' && (
-                  <BoundFields infosystem={infosystem} />
-                )}
-                {values.kind === 'planned' && (
-                  <PlannedFields infosystem={infosystem} />
-                )}
-                {values.kind === 'external' && <ExternalFields />}
-                {values.kind === 'reference' && !isEdit && (
-                  <ReferenceFields infosystem={infosystem} />
-                )}
-              </>
-            )}
-          </ModalDialog>
-        </form>
-      )}
-    />
-  );
+  return { initialValues, resolving };
 };

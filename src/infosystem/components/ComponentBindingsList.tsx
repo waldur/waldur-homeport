@@ -34,6 +34,8 @@ const UnbindAction: FC<{
       }),
     successMessage: translate('Binding has been ended.'),
     errorMessage: translate('Unable to unbind resource.'),
+    // The list may be inside a dialog, which stays open.
+    closeModal: false,
     refetch: () => {
       refetch();
       onChange?.();

@@ -35,9 +35,9 @@ import { formatExpectedRange, getKindLabel, getRoleLabel } from '../utils';
 import { ComponentBindingsList } from './ComponentBindingsList';
 import { SelectorSummary } from './SelectorSummary';
 
-const ComponentFormDialog = lazyComponent(() =>
-  import('./ComponentFormDialog').then((module) => ({
-    default: module.ComponentFormDialog,
+const ComponentEditDialog = lazyComponent(() =>
+  import('./ComponentEditDialog').then((module) => ({
+    default: module.ComponentEditDialog,
   })),
 );
 
@@ -68,9 +68,9 @@ const EditComponentAction: FC<RowActionProps> = ({
   return (
     <EditAction
       action={() =>
-        openDialog(ComponentFormDialog, {
+        openDialog(ComponentEditDialog, {
           resolve: { infosystem, component: row, refetch },
-          size: 'lg',
+          size: 'xl',
         })
       }
     />

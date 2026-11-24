@@ -23,9 +23,9 @@ import { useNotify } from '@/store/notify';
 
 import { toDetectionReport } from '../topology/detection';
 
-const ComponentFormDialog = lazyComponent(() =>
-  import('../components/ComponentFormDialog').then((module) => ({
-    default: module.ComponentFormDialog,
+const ComponentWizardDialog = lazyComponent(() =>
+  import('../components/ComponentWizardDialog').then((module) => ({
+    default: module.ComponentWizardDialog,
   })),
 );
 
@@ -307,8 +307,9 @@ export const InfosystemDiscoverDialog: FC<{
               iconNode={<PencilSimpleIcon weight="bold" />}
               label={translate('Add manually')}
               onClick={() =>
-                openDialog(ComponentFormDialog, {
+                openDialog(ComponentWizardDialog, {
                   resolve: { infosystem, refetch },
+                  size: 'lg',
                 })
               }
               size="lg"

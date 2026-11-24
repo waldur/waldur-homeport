@@ -323,6 +323,7 @@
   "No other infosystem in this organization": "No other infosystem in this organisation",
   "No other roles are available in this organization. Ask staff to reveal a concealed role or reactivate one.": "No other roles are available in this organisation. Ask staff to reveal a concealed role or reactivate one.",
   "No projects available in the current organization. Start by adding or managing projects to get started.": "No projects available in the current organisation. Start by adding or managing projects to get started.",
+  "No resource of the organization matches the selector now. It binds the resources that match later, as they appear.": "No resource of the organisation matches the selector now. It binds the resources that match later, as they appear.",
   "No resources have backend_id set. Set it to the Arrow license reference (e.g., XSP12345).": "No resources have backend_id set. Set it to the Arrow licence reference (e.g., XSP12345).",
   "No roles are available for this offering in your organization.": "No roles are available for this offering in your organisation.",
   "No roles are available in this organization. Ask staff to reveal a concealed role or reactivate one.": "No roles are available in this organisation. Ask staff to reveal a concealed role or reactivate one.",
