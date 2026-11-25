@@ -13314,6 +13314,18 @@
       "feature_area": "email"
     }
   },
+  "Checking the package: {done} of {total} files": {
+    "context": {
+      "variables": {
+        "done": {
+          "type": "unknown"
+        },
+        "total": {
+          "type": "number"
+        }
+      }
+    }
+  },
   "Checking what depends on it…": {
     "context": {
       "feature_area": "dependents"
@@ -13413,6 +13425,18 @@
   "Checks run automatically right after the operation, in the same transaction. A failed check rolls nothing back: it tells you to undo.": {
     "context": {
       "feature_area": "offering-merges"
+    }
+  },
+  "Checks: {done} of {total}": {
+    "context": {
+      "variables": {
+        "done": {
+          "type": "unknown"
+        },
+        "total": {
+          "type": "number"
+        }
+      }
     }
   },
   "Chemical engineering": {
@@ -101990,6 +102014,18 @@
         }
       },
       "feature_area": "dr"
+    }
+  },
+  "{done} of {total} files": {
+    "context": {
+      "variables": {
+        "done": {
+          "type": "unknown"
+        },
+        "total": {
+          "type": "number"
+        }
+      }
     }
   },
   "{earlier} of it is from earlier months that credit did not cover. Credit added now pays only this month, so this part stays until those months are paid.": {

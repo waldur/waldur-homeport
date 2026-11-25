@@ -90,23 +90,73 @@ const describeDiskStep = (
 const describeStep = (detail: DrProgressDetail) =>
   describeDiskStep(detail.step, detail.bytesDone, detail.bytesTotal);
 
+/** The disk index in an artifact path: 2 of `snapshots/vm/x/disk-2`. */
+const diskIndex = (artifact: string) => {
+  const match = /disk-(\d+)$/.exec(artifact);
+  return match ? Number(match[1]) : -1;
+};
+
+/**
+ * Whether an artifact is a disk image, not one of the files beside it
+ * (`disk-0.meta.json`, the manifest, the index).
+ */
+const isDiskArtifact = (artifact: string | null | undefined) =>
+  Boolean(artifact) && diskIndex(artifact) >= 0;
+
+/**
+ * What the executor's item counter counts, said as such. A backup counts
+ * the disks it reads; a validation the files of the package it checks,
+ * then its checks; a verify stage its checks. Only disks are called disks.
+ */
+const describeItems = (operation: DrOperation, detail: DrProgressDetail) => {
+  if (!detail.itemsTotal) return null;
+  const done = detail.itemsDone ?? 0;
+  const total = detail.itemsTotal;
+  if (
+    operation.stage === 'verify' ||
+    (operation.operation === 'validate' && !detail.artifact)
+  ) {
+    return translate('Checks: {done} of {total}', { done, total });
+  }
+  if (operation.operation === 'validate') {
+    return translate('Checking the package: {done} of {total} files', {
+      done,
+      total,
+    });
+  }
+  if (!detail.artifact || isDiskArtifact(detail.artifact)) {
+    return translate('disk {current} of {total}', {
+      // itemsDone counts the finished disks; the current one is next.
+      current: Math.min(done + 1, total),
+      total,
+    });
+  }
+  return translate('{done} of {total} files', { done, total });
+};
+
 /**
  * What the operation does now, in one line: `is-web-1 · disk-0 · reading
- * 3.2 GB of 10 GB · disk 4 of 7`.
+ * 3.2 GB of 10 GB · disk 4 of 7` while a backup reads a disk, `Checking
+ * the package: 11 of 19 files · disk-0.meta.json` while a validation
+ * checks the package.
  */
-const describeProgress = (detail: DrProgressDetail | null) => {
+const describeProgress = (operation: DrOperation) => {
+  const detail = operation.progress_detail;
   if (!detail) return null;
+  const items = describeItems(operation, detail);
+  if (operation.operation === 'validate') {
+    const parts = [
+      items,
+      detail.component,
+      detail.artifact && shortArtifact(detail.artifact),
+    ].filter(Boolean);
+    return parts.length ? parts.join(' · ') : null;
+  }
   const parts = [
     detail.component,
     detail.artifact && shortArtifact(detail.artifact),
     detail.step && describeStep(detail),
-    detail.itemsTotal
-      ? translate('disk {current} of {total}', {
-          // itemsDone counts the finished disks; the current one is next.
-          current: Math.min((detail.itemsDone ?? 0) + 1, detail.itemsTotal),
-          total: detail.itemsTotal,
-        })
-      : null,
+    items,
   ].filter(Boolean);
   return parts.length ? parts.join(' · ') : null;
 };
@@ -115,11 +165,22 @@ const describeProgress = (detail: DrProgressDetail | null) => {
  * What the operation does now, from each disk's own latest step: the one
  * disk in flight as `is-web-1 · disk-0 · reading 3.2 GB of 10 GB · disk 4
  * of 7`, several as `3 disks in progress, 2 of 7 done`. The latest event
- * alone would jump between disks read at once. Before any disk has started
- * (or from an executor that reports no disks), the latest event says it.
+ * alone would jump between disks read at once. Only disk images count as
+ * disks: the files beside them do not. A validation checks files and runs
+ * checks rather than moving disks, so its latest event says what it does.
  */
-const describeCurrent = (operation: DrOperation, total?: number) => {
-  const artifacts = operation.timing?.artifacts || [];
+const describeCurrent = (operation: DrOperation, manifestDisks?: number) => {
+  if (operation.operation === 'validate') return describeProgress(operation);
+  // Without the manifest, a backup's item counter is its disk count; no
+  // other operation's counter counts disks.
+  const total =
+    manifestDisks ||
+    (operation.operation === 'backup'
+      ? operation.progress_detail?.itemsTotal
+      : undefined);
+  const artifacts = (operation.timing?.artifacts || []).filter((artifact) =>
+    isDiskArtifact(artifact.artifact),
+  );
   const running = artifacts.filter((artifact) => !artifact.finished_at);
   const done = artifacts.length - running.length;
   if (running.length > 1) {
@@ -150,7 +211,7 @@ const describeCurrent = (operation: DrOperation, total?: number) => {
     ].filter(Boolean);
     return parts.join(' · ');
   }
-  return describeProgress(operation.progress_detail);
+  return describeProgress(operation);
 };
 
 /** The time of the estimated end, with its day when it is not today. */
@@ -165,11 +226,7 @@ export const ProgressCell: FC<{ row: DrOperation }> = ({ row }) => {
   // Only an operation still going is read for its manifest here.
   const manifest = useManifestComponents(row.uuid, active);
   const step = active
-    ? describeCurrent(
-        row,
-        getManifestTotals(manifest.data).disks ||
-          row.progress_detail?.itemsTotal,
-      )
+    ? describeCurrent(row, getManifestTotals(manifest.data).disks)
     : null;
   return (
     <span className="flex flex-col gap-1">
@@ -388,12 +445,6 @@ const sumExpected = (disks: { expectedBytes: number | null }[]) =>
     ? disks.reduce((sum, disk) => sum + (disk.expectedBytes || 0), 0)
     : null;
 
-/** The disk index in an artifact path: 2 of `snapshots/vm/x/disk-2`. */
-const diskIndex = (artifact: string) => {
-  const match = /disk-(\d+)$/.exec(artifact);
-  return match ? Number(match[1]) : -1;
-};
-
 /**
  * One row per VM of the operation: those of the frozen manifest, waiting
  * until their first disk starts, and their disks from the artifacts'
@@ -404,7 +455,10 @@ const buildVmRows = (
   manifest: ManifestComponent[],
   now: number,
 ): VmRow[] => {
-  const artifacts = operation.timing?.artifacts || [];
+  // The disks alone: the files beside them are no disk of a VM.
+  const artifacts = (operation.timing?.artifacts || []).filter((artifact) =>
+    isDiskArtifact(artifact.artifact),
+  );
   const names = [
     ...manifest
       .filter((component) => !component.type || component.type === 'vm')
@@ -704,11 +758,7 @@ export const OperationDetails: FC<{ row: DrOperation }> = ({ row }) => {
       )}
       {isActive(row) && (
         <p className="mb-0 flex flex-wrap gap-x-4 text-sm text-secondary">
-          {describeCurrent(
-            row,
-            getManifestTotals(manifest.data).disks ||
-              row.progress_detail?.itemsTotal,
-          )}
+          {describeCurrent(row, getManifestTotals(manifest.data).disks)}
           <EtaCell row={row} />
         </p>
       )}
