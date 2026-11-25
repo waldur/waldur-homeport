@@ -15077,6 +15077,11 @@
       "feature_area": "infosystem"
     }
   },
+  "Components and bindings": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Components and roles": {
     "context": {
       "primary_ui_type": "title",
@@ -16554,6 +16559,16 @@
   "Copy conflict-of-interest detection settings.": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "Copy incident {incident}": {
+    "context": {
+      "variables": {
+        "incident": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
     }
   },
   "Copy invitation link": {
@@ -19312,11 +19327,18 @@
       "feature_area": "dr"
     }
   },
+  "DR configuration": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "DR operations": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "dr"
     }
   },
+  "DR service": {},
   "DR services": {
     "context": {
       "feature_area": "dr"
@@ -21273,6 +21295,7 @@
   },
   "Dependencies": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "site-agents"
     }
   },
@@ -21940,7 +21963,6 @@
   },
   "Disaster recovery": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "infosystem"
     }
   },
@@ -68399,6 +68421,11 @@
       "feature_area": "reports"
     }
   },
+  "Sharing": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Shell command": {
     "context": {
       "feature_area": "policies"
@@ -94923,6 +94950,15 @@
       "feature_area": "admin"
     }
   },
+  "by {user}": {
+    "context": {
+      "variables": {
+        "user": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "bytes": {
     "context": {
       "feature_area": "metrics"
@@ -96105,6 +96141,11 @@
       }
     }
   },
+  "incident": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "incident {incident}": {
     "context": {
       "variables": {
@@ -96981,6 +97022,7 @@
       "feature_area": "topology"
     }
   },
+  "portal": {},
   "ports": {
     "context": {
       "feature_area": "openstack-instance"
