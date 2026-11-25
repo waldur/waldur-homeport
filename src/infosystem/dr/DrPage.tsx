@@ -112,7 +112,6 @@ const ProtectionTab: FC<{ infosystem: Infosystem; canManage: boolean }> = ({
         {canManage && (
           <BaseButton
             variant="secondary"
-            size="sm"
             label={translate('Edit')}
             iconNode={<PencilSimpleIcon weight="bold" />}
             onClick={edit}
@@ -197,7 +196,6 @@ const PreflightCard: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
         {data && (
           <BaseButton
             variant="text-primary"
-            size="sm"
             label={
               showAll
                 ? translate('Show findings only')

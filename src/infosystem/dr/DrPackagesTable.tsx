@@ -7,7 +7,15 @@ import {
   infosystemDrPackagesRetrieve,
 } from 'waldur-js-client';
 
-import { BaseButton, Code, PropertyItem, PropertyList } from 'waldur-ui';
+import {
+  BaseButton,
+  Code,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+  PropertyItem,
+  PropertyList,
+} from 'waldur-ui';
 
 import { formatDateTime } from '@/core/dateUtils';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
@@ -32,7 +40,16 @@ interface ArtifactRow {
   format?: string;
   compression?: string;
   uncompressedSizeBytes?: number;
+  /** Of the artifact before compression; `sha256` is of it as stored. */
+  uncompressedSha256?: string;
 }
+
+const isCompressed = (row: ArtifactRow) =>
+  Boolean(row.compression) && row.compression !== 'none';
+
+/** The SHA-256 of the artifact itself: as stored when it is not compressed. */
+const getRawSha256 = (row: ArtifactRow) =>
+  row.uncompressedSha256 || (isCompressed(row) ? null : row.sha256);
 
 const PackageDetails: FC<{ uuid: string }> = ({ uuid }) => {
   const detail = useQuery({
@@ -66,7 +83,10 @@ const PackageDetails: FC<{ uuid: string }> = ({ uuid }) => {
           value={index.encryption?.mode}
         />
         <PropertyItem
-          label={translate('Index checksum')}
+          label={translate('Index SHA-256')}
+          tooltip={translate(
+            "SHA-256 of index.json, which lists every artifact's own SHA-256; verify with sha256sum.",
+          )}
           value={propVal.code(detail.data.index_checksum)}
         />
       </PropertyList>
@@ -91,33 +111,48 @@ const PackageDetails: FC<{ uuid: string }> = ({ uuid }) => {
               [row.format, row.compression].filter(Boolean).join(', '),
           },
           {
-            title: translate('SHA-256'),
-            render: ({ row }) => (
-              <Code className="text-xs break-all">{row.sha256}</Code>
-            ),
+            title: translate('SHA-256 (raw)'),
+            render: ({ row }) => {
+              const raw = getRawSha256(row);
+              return raw ? (
+                <Code className="text-xs break-all">{raw}</Code>
+              ) : (
+                renderFieldOrDash(null)
+              );
+            },
+          },
+          {
+            title: translate('SHA-256 (compressed)'),
+            render: ({ row }) =>
+              isCompressed(row) ? (
+                <Code className="text-xs break-all">{row.sha256}</Code>
+              ) : (
+                renderFieldOrDash(null)
+              ),
           },
         ]}
       />
-      <div>
-        <BaseButton
-          variant="text-primary"
-          size="sm"
-          label={
-            showManifest
-              ? translate('Hide the manifest')
-              : translate('Show the manifest')
-          }
-          onClick={() => setShowManifest(!showManifest)}
-        />
-        {showManifest && (
+      <Collapsible open={showManifest} onOpenChange={setShowManifest}>
+        <CollapsibleTrigger asChild>
+          <BaseButton
+            variant="text-primary"
+            size="sm"
+            label={
+              showManifest
+                ? translate('Hide the manifest')
+                : translate('Show the manifest')
+            }
+          />
+        </CollapsibleTrigger>
+        <CollapsibleContent>
           <pre
             className="mt-2 max-h-96 overflow-auto bg-tertiary p-3 text-xs"
             data-testid="dr-package-manifest"
           >
             {JSON.stringify(detail.data.manifest, null, 2)}
           </pre>
-        )}
-      </div>
+        </CollapsibleContent>
+      </Collapsible>
     </div>
   );
 };
