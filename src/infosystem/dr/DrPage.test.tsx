@@ -28,6 +28,16 @@ import { useUser } from '@/workspace/hooks';
 import { DrPage } from './DrPage';
 import { DrPolicyDialog } from './DrPolicyDialog';
 
+/** The DR header's Actions menu, opened, and one of its items. */
+const headerAction = async (name: string) => {
+  await userEvent.click(
+    within(await screen.findByTestId('dr-header')).getByRole('button', {
+      name: 'Actions',
+    }),
+  );
+  return screen.findByRole('menuitem', { name });
+};
+
 const INFOSYSTEM = {
   uuid: 'is-1',
   name: 'Lab three-tier',
@@ -422,7 +432,10 @@ describe('Disaster recovery: operations', () => {
     );
     expect(screen.getByText('Running')).toBeInTheDocument();
     expect(screen.getByText('Completed')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Back up now' })).toBeDisabled();
+    expect(await headerAction('Back up now')).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
   });
 
   it('opens an operation to its stages, its VMs and, on request, its events', async () => {
@@ -662,15 +675,16 @@ describe('Disaster recovery: operations', () => {
     renderPage();
     await screen.findByText('43%');
     expect(
-      screen.queryByRole('button', { name: 'Back up now' }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Validate now' }),
-    ).not.toBeInTheDocument();
-    expect(
       within(screen.getByRole('table')).queryByRole('button', {
         name: 'Actions',
       }),
+    ).not.toBeInTheDocument();
+    await headerAction('Validation report');
+    expect(
+      screen.queryByRole('menuitem', { name: 'Back up now' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('menuitem', { name: 'Validate now' }),
     ).not.toBeInTheDocument();
   });
 });
@@ -779,9 +793,9 @@ describe('Disaster recovery: loading and empty states', () => {
     );
     openTab('protection');
     renderPage();
-    expect(
-      await screen.findByRole('button', { name: 'Validate now' }),
-    ).toBeEnabled();
+    expect(await headerAction('Validate now')).not.toHaveAttribute(
+      'aria-disabled',
+    );
   });
 
   it('shows no store uuid while the store names load', async () => {

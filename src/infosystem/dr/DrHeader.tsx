@@ -9,7 +9,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { FC } from 'react';
 import { DrPolicy, Infosystem, infosystemsDrOperation } from 'waldur-js-client';
 
-import { Badge, BaseButton } from 'waldur-ui';
+import { Badge } from 'waldur-ui';
 
 import { formatRelative } from '@/core/dateUtils';
 import { lazyComponent } from '@/core/lazyComponent';
@@ -151,29 +151,25 @@ export const DrHeader: FC<{
       )}
       <LastValidationBadge policy={data} />
       <span className="ms-auto inline-flex flex-wrap items-center gap-2">
-        {canRequest && (
-          <>
-            <BaseButton
-              variant="secondary"
-              label={translate('Validate now')}
-              iconNode={<SealCheckIcon weight="bold" />}
-              onClick={() => validate.mutate()}
-              pending={validate.isPending}
-              disabled={Boolean(validateReason)}
-              disabledReason={validateReason}
-            />
-            <BaseButton
-              variant="primary"
-              label={translate('Back up now')}
-              iconNode={<ArchiveIcon weight="bold" />}
-              onClick={() => backup.mutate()}
-              pending={backup.isPending}
-              disabled={Boolean(backupReason)}
-              disabledReason={backupReason}
-            />
-          </>
-        )}
         <ActionsMenu label={translate('Actions')} toggle="labeled">
+          {canRequest && (
+            <>
+              <ActionItem
+                title={translate('Back up now')}
+                iconNode={<ArchiveIcon weight="bold" />}
+                action={() => backup.mutate()}
+                disabled={Boolean(backupReason) || backup.isPending}
+                tooltip={backupReason}
+              />
+              <ActionItem
+                title={translate('Validate now')}
+                iconNode={<SealCheckIcon weight="bold" />}
+                action={() => validate.mutate()}
+                disabled={Boolean(validateReason) || validate.isPending}
+                tooltip={validateReason}
+              />
+            </>
+          )}
           {canShare && (
             <ActionItem
               title={translate('Share status')}
