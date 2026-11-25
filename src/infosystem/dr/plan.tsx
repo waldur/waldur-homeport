@@ -632,6 +632,12 @@ export const StepsSettings: FC<{
           body={data.unavailable_reason}
         />
       )}
+      {data && (
+        // The whole sequence at a glance, above the steps that make it up.
+        <div className="mb-4">
+          <PlanSequencePreview plan={data} />
+        </div>
+      )}
       <Table<DrPlanRow>
         {...tableProps}
         rowKey="key"
@@ -738,11 +744,6 @@ export const StepsSettings: FC<{
           'The steps come from the manifest: the components and their boot levels set them. Gates stop the operation until people clear them; a disabled gate is kept but not run. A change applies to operations requested from now on.',
         )}
       </p>
-      {data && (
-        <div className="mt-4">
-          <PlanSequencePreview plan={data} />
-        </div>
-      )}
     </div>
   );
 };
