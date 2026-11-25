@@ -164,6 +164,7 @@ export const InfosystemsTable: FC<
       verboseName={translate('infosystems')}
       hasQuery
       enableExport
+      hasOptionalColumns
       standalone={standalone}
       showPageSizeSelector={standalone}
       rowActions={({ row }) => (
