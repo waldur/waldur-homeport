@@ -38,7 +38,9 @@ import { PermissionEnum } from '@/permissions/enums';
 import { propVal } from '@/property/propertyFields';
 import { ActionItem } from '@/resource/actions/ActionItem';
 import { ActionsMenu } from '@/table/ActionsDropdown';
-import { SimpleTable } from '@/table/SimpleTable';
+import Table from '@/table/Table';
+import { Column } from '@/table/types';
+import { useRowsTable } from '@/table/useRowsTable';
 import { useUser } from '@/workspace/hooks';
 
 import { useCanManageInfosystems, useCanRequestDr } from '../hooks';
@@ -241,6 +243,23 @@ const ProtectionTab: FC<{
   );
 };
 
+const PREFLIGHT_EXPORT = {
+  exportFields: () => [
+    translate('Area'),
+    translate('Field'),
+    translate('Support'),
+    translate('Verified'),
+    translate('Why'),
+  ],
+  exportRow: (row: DrPreflightRow) => [
+    row.area,
+    row.item,
+    getSupportLabel(row.support),
+    row.status === 'declared' ? translate('No') : translate('Yes'),
+    row.why,
+  ],
+};
+
 const PreflightCard: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
   const report = useQuery({
     queryKey: [DR_QUERY_KEY, 'preflight', infosystem.uuid],
@@ -250,47 +269,48 @@ const PreflightCard: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
       ),
   });
   const [showAll, setShowAll] = useState(false);
+  const data = report.data;
   const rows = useMemo(
     () =>
-      (report.data?.rows || []).filter(
-        (row) => showAll || row.support !== 'faithful',
-      ),
-    [report.data, showAll],
+      (data?.rows || []).filter((row) => showAll || row.support !== 'faithful'),
+    [data, showAll],
   );
-  const data = report.data;
+  const loaded = useMemo(() => [data, showAll], [data, showAll]);
+  const tableProps = useRowsTable<DrPreflightRow>(
+    `InfosystemDrPreflight-${infosystem.uuid}`,
+    rows,
+    loaded,
+    PREFLIGHT_EXPORT,
+  );
+  const columns = useMemo<Column<DrPreflightRow>[]>(
+    () => [
+      { title: translate('Area'), render: ({ row }) => <>{row.area}</> },
+      { title: translate('Field'), render: ({ row }) => <>{row.item}</> },
+      {
+        title: translate('Support'),
+        render: ({ row }) => (
+          <Badge variant={SUPPORT_VARIANTS[row.support] || 'neutral'}>
+            {getSupportLabel(row.support)}
+            {row.status === 'declared' ? ' ~' : ''}
+          </Badge>
+        ),
+      },
+      { title: translate('Why'), render: ({ row }) => <>{row.why}</> },
+    ],
+    [],
+  );
+  if (report.isLoading) return <LoadingSpinner />;
+  if (report.error || !data) return <LoadingErred loadData={report.refetch} />;
   return (
-    <Card className="mb-4">
-      <CardHeader className="flex flex-wrap items-center justify-between gap-2">
-        <CardTitle as="div" className="mb-0">
-          {translate('Pre-flight report')}
-        </CardTitle>
-        <span className="inline-flex flex-wrap gap-2">
-          {data && (
-            <BaseButton
-              variant="text-primary"
-              label={
-                showAll
-                  ? translate('Show findings only')
-                  : translate('Show every field')
-              }
-              onClick={() => setShowAll(!showAll)}
-            />
-          )}
-          <BaseButton
-            variant="secondary"
-            size="lg"
-            label={translate('Refresh')}
-            iconNode={<ArrowsClockwiseIcon weight="bold" />}
-            onClick={() => report.refetch()}
-            pending={report.isFetching}
-          />
-        </span>
-      </CardHeader>
-      <CardContent>
-        {report.isLoading && <LoadingSpinner />}
-        {report.error && <LoadingErred loadData={report.refetch} />}
-        {data && (
-          <PropertyList variant="summary" className="mb-4">
+    <>
+      <Card className="mb-4">
+        <CardHeader>
+          <CardTitle as="div" className="mb-0">
+            {translate('Pre-flight report')}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <PropertyList variant="summary">
             <PropertyItem
               label={translate('Target')}
               value={data.target || translate('No restore target chosen')}
@@ -312,52 +332,61 @@ const PreflightCard: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
               value={propVal.count(data.unverified)}
             />
           </PropertyList>
-        )}
-        {data && !rows.length && (
-          <div data-testid="dr-preflight-empty">
-            <NoResult
-              noAction
-              title={
-                data.rows?.length
-                  ? translate('Every field is restored faithfully.')
-                  : translate('The report has no field yet.')
-              }
-              message={
-                data.rows?.length
-                  ? translate('Show every field to see them.')
-                  : translate('Choose a restore target in the DR policy.')
-              }
+        </CardContent>
+      </Card>
+      <Table<DrPreflightRow>
+        {...tableProps}
+        columns={columns}
+        title={translate('Fields')}
+        verboseName={translate('fields')}
+        enableExport
+        placeholderHasRetry={false}
+        // The report is computed on each request: Refresh below asks again.
+        hideRefresh
+        emptyMessage={
+          <span data-testid="dr-preflight-empty">
+            {data.rows?.length
+              ? translate(
+                  'Every field is restored faithfully. Show every field to see them.',
+                )
+              : translate(
+                  'The report has no field yet. Choose a restore target in the DR policy.',
+                )}
+          </span>
+        }
+        tableActions={
+          <span className="inline-flex flex-wrap gap-2">
+            {data.rows?.length ? (
+              <BaseButton
+                variant="secondary"
+                size="lg"
+                label={
+                  showAll
+                    ? translate('Show findings only')
+                    : translate('Show every field')
+                }
+                onClick={() => setShowAll(!showAll)}
+              />
+            ) : null}
+            <BaseButton
+              variant="secondary"
+              size="lg"
+              label={translate('Refresh')}
+              iconNode={<ArrowsClockwiseIcon weight="bold" />}
+              onClick={() => report.refetch()}
+              pending={report.isFetching}
             />
-          </div>
-        )}
-        {data && rows.length > 0 && (
-          <SimpleTable<DrPreflightRow>
-            rows={rows}
-            columns={[
-              { title: translate('Area'), render: ({ row }) => row.area },
-              { title: translate('Field'), render: ({ row }) => row.item },
-              {
-                title: translate('Support'),
-                render: ({ row }) => (
-                  <Badge variant={SUPPORT_VARIANTS[row.support] || 'neutral'}>
-                    {getSupportLabel(row.support)}
-                    {row.status === 'declared' ? ' ~' : ''}
-                  </Badge>
-                ),
-              },
-              { title: translate('Why'), render: ({ row }) => row.why },
-            ]}
-          />
-        )}
-        {data && rows.length > 0 && (
-          <FormText>
-            {translate(
-              '~ marks a claim the target declares but no run has verified.',
-            )}
-          </FormText>
-        )}
-      </CardContent>
-    </Card>
+          </span>
+        }
+      />
+      {rows.length > 0 && (
+        <FormText>
+          {translate(
+            '~ marks a claim the target declares but no run has verified.',
+          )}
+        </FormText>
+      )}
+    </>
   );
 };
 

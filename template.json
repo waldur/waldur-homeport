@@ -13495,11 +13495,6 @@
       "feature_area": "project-detail"
     }
   },
-  "Choose a restore target in the DR policy.": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "Choose a role…": {
     "context": {
       "feature_area": "preview"
@@ -26236,7 +26231,7 @@
       "feature_area": "lifecycle"
     }
   },
-  "Every field is restored faithfully.": {
+  "Every field is restored faithfully. Show every field to see them.": {
     "context": {
       "feature_area": "dr"
     }
@@ -28207,7 +28202,8 @@
   },
   "Fields": {
     "context": {
-      "primary_ui_type": "title"
+      "primary_ui_type": "title",
+      "feature_area": "dr"
     }
   },
   "Fields accessed": {
@@ -68687,11 +68683,6 @@
       "feature_area": "dr"
     }
   },
-  "Show every field to see them.": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "Show example": {
     "context": {
       "feature_area": "administration"
@@ -76185,7 +76176,7 @@
       "feature_area": "inputs"
     }
   },
-  "The report has no field yet.": {
+  "The report has no field yet. Choose a restore target in the DR policy.": {
     "context": {
       "feature_area": "dr"
     }
@@ -95882,7 +95873,7 @@
   },
   "fields": {
     "context": {
-      "feature_area": "confirmation-drawer"
+      "feature_area": "dr"
     }
   },
   "files": {
