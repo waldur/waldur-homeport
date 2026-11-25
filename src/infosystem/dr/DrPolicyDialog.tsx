@@ -24,7 +24,8 @@ import { useDrProfiles, useDrStores } from './queries';
 /** The policy as the form edits it: the selects hold uuids. */
 interface PolicyValues {
   store: string | null;
-  profile: string | null;
+  /** Restore targets, in order: a recovery goes to the first. */
+  profiles: string[];
   /** "4h", "30m", "2d"; empty for none. */
   rpo: string;
   rto: string;
@@ -59,7 +60,7 @@ export const DrPolicyDialog: FC<OwnProps> = ({
   const initialValues = useMemo<PolicyValues>(
     () => ({
       store: policy.store || null,
-      profile: policy.profiles?.[0] || null,
+      profiles: policy.profiles || [],
       rpo: policy.rpo || '',
       rto: policy.rto || '',
       validate_every: policy.validate_every || '',
@@ -75,7 +76,7 @@ export const DrPolicyDialog: FC<OwnProps> = ({
         path: { uuid: infosystem.uuid },
         body: {
           store: values.store || null,
-          profiles: values.profile ? [values.profile] : [],
+          profiles: values.profiles || [],
           rpo: values.rpo || null,
           rto: values.rto || null,
           validate_every: values.validate_every || null,
@@ -127,6 +128,7 @@ export const DrPolicyDialog: FC<OwnProps> = ({
                 <SubmitButton
                   submitting={submitting}
                   disabled={pristine && !isNew}
+                  disabledReason={translate('Change something to save.')}
                   label={translate('Save')}
                   variant="primary"
                 />
@@ -156,18 +158,19 @@ export const DrPolicyDialog: FC<OwnProps> = ({
                 placeholder={translate('None')}
               />
               <SelectGroup
-                name="profile"
-                label={translate('Restore target')}
+                name="profiles"
+                label={translate('Restore targets')}
                 options={(profiles.data || []).map((profile) => ({
                   value: profile.uuid,
                   label: profile.name,
                 }))}
                 simpleValue
+                isMulti
                 isClearable
                 isLoading={profiles.isLoading}
                 placeholder={translate('None')}
                 description={translate(
-                  'Its capability descriptor says what a restore there can honor.',
+                  'A recovery goes to the first. Each capability descriptor says what a restore there can honor.',
                 )}
               />
               <DurationField

@@ -267,6 +267,32 @@ describe('Disaster recovery: policy dialog', () => {
   });
 });
 
+describe('Disaster recovery: restore targets', () => {
+  it('keeps every restore target when saving another field', async () => {
+    vi.mocked(infosystemsDrPolicyUpdate).mockResolvedValue({
+      data: POLICY,
+    } as any);
+    renderWithProviders(
+      <DrPolicyDialog
+        resolve={{
+          infosystem: INFOSYSTEM as any,
+          policy: { ...POLICY, profiles: ['p-1', 'p-2'] } as any,
+        }}
+      />,
+    );
+    const rto = screen.getByLabelText('Recovery time objective');
+    await userEvent.clear(rto);
+    await userEvent.type(rto, '4');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(infosystemsDrPolicyUpdate).toHaveBeenCalledWith({
+        path: { uuid: 'is-1' },
+        body: expect.objectContaining({ profiles: ['p-1', 'p-2'], rto: '4h' }),
+      }),
+    );
+  });
+});
+
 describe('Disaster recovery: objectives and protection status', () => {
   it('saves another unit, and shows the refusal on the field', async () => {
     vi.mocked(infosystemsDrPolicyUpdate).mockRejectedValue({
