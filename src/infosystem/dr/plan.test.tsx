@@ -330,6 +330,21 @@ describe('Steps & settings', () => {
     expect(bodyRows(screen.getByRole('table'))).toHaveLength(12);
   });
 
+  it('says in a boot step where the boot order comes from', async () => {
+    renderSection();
+    const boot = await rowOf('Boot level 2');
+    await userEvent.click(within(boot).getAllByRole('button')[0]);
+    const hint = await screen.findByTestId('dr-boot-order-hint');
+    expect(hint).toHaveTextContent(
+      "Boot order comes from the components' depends-on connections.",
+    );
+    expect(
+      within(hint).getByRole('link', { name: 'Open the connections' }),
+    ).toBeInTheDocument();
+    // The table keeps its rows open in the store: close it for the others.
+    await userEvent.click(within(boot).getAllByRole('button')[0]);
+  });
+
   it('locks the steps: generated from the manifest, with no actions', async () => {
     renderSection();
     const transfer = await rowOf('Transfer the package');

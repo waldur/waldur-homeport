@@ -53,6 +53,7 @@ import {
   formatWaitsForConfirmations,
 } from '../plural';
 
+import { BootOrderHint } from './bootLevel';
 import {
   DeleteGateAction,
   describeGateRequirement,
@@ -237,7 +238,10 @@ const formatStepEstimate = (row: DrPlanStepRow) =>
     ? null
     : formatSeconds(row.estimate_seconds);
 
-const PlanExpandableRow: FC<{ row: DrPlanRow }> = ({ row }) =>
+const PlanExpandableRow: FC<{ row: DrPlanRow; infosystemUuid: string }> = ({
+  row,
+  infosystemUuid,
+}) =>
   isGateRow(row) ? (
     <ExpandableContainer asTable>
       <PropertyItem
@@ -269,6 +273,12 @@ const PlanExpandableRow: FC<{ row: DrPlanRow }> = ({ row }) =>
         label={translate('Estimate')}
         value={formatStepEstimate(row)}
       />
+      {row.stage === 'boot' && (
+        <PropertyItem
+          label={translate('Boot order')}
+          value={<BootOrderHint infosystemUuid={infosystemUuid} />}
+        />
+      )}
     </ExpandableContainer>
   );
 
@@ -563,6 +573,14 @@ export const StepsSettings: FC<{
     },
   ];
 
+  const expandableRow = useMemo(
+    () =>
+      function PlanRowDetails({ row }: { row: DrPlanRow }) {
+        return <PlanExpandableRow row={row} infosystemUuid={infosystem.uuid} />;
+      },
+    [infosystem.uuid],
+  );
+
   const rowGroupHeader = ({ rowIndex }: { rowIndex: number }) => {
     const row = rows[rowIndex];
     if (!row || (rowIndex > 0 && rows[rowIndex - 1].stage === row.stage)) {
@@ -705,7 +723,7 @@ export const StepsSettings: FC<{
               }
             : undefined
         }
-        expandableRow={PlanExpandableRow}
+        expandableRow={expandableRow}
         rowClass={({ row }) =>
           classNames(
             isGateRow(row) &&

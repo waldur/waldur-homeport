@@ -48,8 +48,13 @@ import { useCanManageInfosystems, useCanRequestDr } from '../hooks';
 import { canWriteInfosystems } from '../permissions';
 import { useCurrentInfosystem } from '../workspace/useCurrentInfosystem';
 
-import { ShareStatusAction, useOpenOperation } from './actions';
+import {
+  ShareStatusAction,
+  ShowManifestAction,
+  useOpenOperation,
+} from './actions';
 import { ActiveOperationBanner } from './ActiveOperationBanner';
+import { ApplicationChecksTable } from './checks';
 import { DrOperationsTable } from './DrOperationsTable';
 import { DrPackagesTable } from './DrPackagesTable';
 import {
@@ -136,112 +141,123 @@ const ProtectionTab: FC<{
     (uuid) => profiles.data?.find((item) => item.uuid === uuid)?.name || uuid,
   );
   return (
-    <Card>
-      <CardHeader className="flex flex-wrap items-center justify-between gap-2">
-        <CardTitle as="div" className="mb-0 flex flex-wrap items-center gap-2">
-          {translate('Protection')}
-          <ProtectionStatusBadge policy={data} />
-        </CardTitle>
-        {canManage && (
-          // As the Topology card's header: its actions in one menu.
+    <>
+      <Card className="mb-6">
+        <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle
+            as="div"
+            className="mb-0 flex flex-wrap items-center gap-2"
+          >
+            {translate('Protection')}
+            <ProtectionStatusBadge policy={data} />
+          </CardTitle>
+          {/* As the Topology card's header: its actions in one menu. */}
           <ActionsMenu label={translate('Actions')} toggle="labeled">
-            <ActionItem
-              title={translate('Edit')}
-              iconNode={<PencilSimpleIcon weight="bold" />}
-              action={edit}
-            />
-            <ShareStatusAction infosystem={infosystem} />
-          </ActionsMenu>
-        )}
-      </CardHeader>
-      <CardContent>
-        {!data.store && (
-          <AlertItem
-            variant="warning"
-            className="mb-4"
-            title={translate(
-              'No package store is chosen: the infosystem cannot be backed up.',
+            {canManage && (
+              <ActionItem
+                title={translate('Edit')}
+                iconNode={<PencilSimpleIcon weight="bold" />}
+                action={edit}
+              />
             )}
-          />
-        )}
-        <PropertyList variant="summary" data-testid="dr-policy-summary">
-          <PropertyItem
-            label={translate('Package store')}
-            value={
-              store
-                ? `${store.name} (${store.bucket})`
-                : // Its name comes with the stores: no bare uuid meanwhile.
-                  data.store && stores.isLoading
-                  ? translate('Loading…')
-                  : data.store || undefined
-            }
-          />
-          <PropertyItem
-            label={translate('Restore targets')}
-            value={propVal.list(targets)}
-          />
-          <PropertyItem
-            label={translate('Last backup')}
-            value={
-              data.protection_status?.last_backup_at
-                ? formatRelative(data.protection_status.last_backup_at)
-                : translate('No backup yet')
-            }
-          />
-          <PropertyItem
-            label={translate('Last validation')}
-            value={<LastValidationBadge policy={data} />}
-          />
-          <PropertyItem
-            label={translate('Recovery point objective')}
-            value={data.rpo || translate('None declared')}
-          />
-          <PropertyItem
-            label={translate('Recovery time objective')}
-            value={data.rto || translate('None declared')}
-          />
-          <PropertyItem
-            label={translate('Consistency')}
-            value={data.consistency && getConsistencyLabel(data.consistency)}
-          />
-          <PropertyItem
-            label={translate('Executor')}
-            value={data.executor && getExecutorLabel(data.executor)}
-          />
-          {(data.executor === 'agent' || data.dr_services?.length > 0) && (
-            <PropertyItem
-              label={translate('DR services')}
-              value={
-                data.dr_services?.length ? (
-                  <DrServicesSummary
-                    policy={data}
-                    infosystemUuid={infosystem.uuid}
-                    canManageTeam={canManageTeam}
-                  />
-                ) : (
-                  translate('None in the team')
-                )
-              }
-            />
-          )}
-          {data.runbook && (
-            <PropertyItem
-              label={translate('Runbook')}
-              value={translate(
-                'Now the manual "Runbook" gate of the recovery, on the Recovery tab.',
+            {canManage && <ShareStatusAction infosystem={infosystem} />}
+            <ShowManifestAction infosystem={infosystem} />
+          </ActionsMenu>
+        </CardHeader>
+        <CardContent>
+          {!data.store && (
+            <AlertItem
+              variant="warning"
+              className="mb-4"
+              title={translate(
+                'No package store is chosen: the infosystem cannot be backed up.',
               )}
             />
           )}
-        </PropertyList>
-        {!data.dr_services?.length && (
-          <DrServicesSummary
-            policy={data}
-            infosystemUuid={infosystem.uuid}
-            canManageTeam={canManageTeam}
-          />
-        )}
-      </CardContent>
-    </Card>
+          <PropertyList variant="summary" data-testid="dr-policy-summary">
+            <PropertyItem
+              label={translate('Package store')}
+              value={
+                store
+                  ? `${store.name} (${store.bucket})`
+                  : // Its name comes with the stores: no bare uuid meanwhile.
+                    data.store && stores.isLoading
+                    ? translate('Loading…')
+                    : data.store || undefined
+              }
+            />
+            <PropertyItem
+              label={translate('Restore targets')}
+              value={propVal.list(targets)}
+            />
+            <PropertyItem
+              label={translate('Last backup')}
+              value={
+                data.protection_status?.last_backup_at
+                  ? formatRelative(data.protection_status.last_backup_at)
+                  : translate('No backup yet')
+              }
+            />
+            <PropertyItem
+              label={translate('Last validation')}
+              value={<LastValidationBadge policy={data} />}
+            />
+            <PropertyItem
+              label={translate('Recovery point objective')}
+              value={data.rpo || translate('None declared')}
+            />
+            <PropertyItem
+              label={translate('Recovery time objective')}
+              value={data.rto || translate('None declared')}
+            />
+            <PropertyItem
+              label={translate('Consistency')}
+              value={data.consistency && getConsistencyLabel(data.consistency)}
+            />
+            <PropertyItem
+              label={translate('Executor')}
+              value={data.executor && getExecutorLabel(data.executor)}
+            />
+            {(data.executor === 'agent' || data.dr_services?.length > 0) && (
+              <PropertyItem
+                label={translate('DR services')}
+                value={
+                  data.dr_services?.length ? (
+                    <DrServicesSummary
+                      policy={data}
+                      infosystemUuid={infosystem.uuid}
+                      canManageTeam={canManageTeam}
+                    />
+                  ) : (
+                    translate('None in the team')
+                  )
+                }
+              />
+            )}
+            {data.runbook && (
+              <PropertyItem
+                label={translate('Runbook')}
+                value={translate(
+                  'Now the manual "Runbook" gate of the recovery, on the Recovery tab.',
+                )}
+              />
+            )}
+          </PropertyList>
+          {!data.dr_services?.length && (
+            <DrServicesSummary
+              policy={data}
+              infosystemUuid={infosystem.uuid}
+              canManageTeam={canManageTeam}
+            />
+          )}
+        </CardContent>
+      </Card>
+      <ApplicationChecksTable
+        infosystem={infosystem}
+        policy={data}
+        canManage={canManage}
+      />
+    </>
   );
 };
 

@@ -1,5 +1,6 @@
 import {
   ArchiveIcon,
+  FileCodeIcon,
   FileHtmlIcon,
   SealCheckIcon,
   ShareNetworkIcon,
@@ -24,6 +25,12 @@ import { useActiveOperation, useDrPolicy, usePackageCount } from './queries';
 const StatusLinksDialog = lazyComponent(() =>
   import('./share').then((module) => ({
     default: module.StatusLinksDialog,
+  })),
+);
+
+const ManifestDialog = lazyComponent(() =>
+  import('./manifest').then((module) => ({
+    default: module.ManifestDialog,
   })),
 );
 
@@ -178,6 +185,22 @@ export const ValidationReportAction: FC<{ infosystem: Infosystem }> = ({
           resolve: { infosystem },
           size: 'xl',
         })
+      }
+    />
+  );
+};
+
+/** What a backup would freeze now, as the DRIM manifest. */
+export const ShowManifestAction: FC<{ infosystem: Infosystem }> = ({
+  infosystem,
+}) => {
+  const { openDialog } = useModal();
+  return (
+    <ActionItem
+      title={translate('Show DRIM manifest')}
+      iconNode={<FileCodeIcon weight="bold" />}
+      action={() =>
+        openDialog(ManifestDialog, { resolve: { infosystem }, size: 'xl' })
       }
     />
   );

@@ -3,6 +3,7 @@ import { FC, useMemo } from 'react';
 import { Form } from 'react-final-form';
 import {
   DrPolicy,
+  DrPolicyRequest,
   Infosystem,
   infosystemsDrPolicyUpdate,
 } from 'waldur-js-client';
@@ -42,6 +43,34 @@ interface OwnProps {
   };
 }
 
+/**
+ * The body of a policy PUT from the policy, or from the dialog's values:
+ * what the dialog edits, as the API takes it. Other fields are left as they
+ * are unless given.
+ */
+export const toPolicyRequest = (policy: {
+  [key in keyof PolicyValues]?: PolicyValues[key] | null;
+}): DrPolicyRequest => ({
+  store: policy.store || null,
+  profiles: policy.profiles || [],
+  rpo: policy.rpo || null,
+  rto: policy.rto || null,
+  validate_every: policy.validate_every || null,
+  consistency: (policy.consistency || 'crash') as DrPolicy['consistency'],
+  executor: (policy.executor || 'builtin') as DrPolicy['executor'],
+});
+
+/** Saves the policy as a whole; what shows it is refreshed. */
+export const useSavePolicy = (infosystem: Infosystem) =>
+  useManagedMutation<unknown, unknown, DrPolicyRequest>({
+    mutationFn: (body) =>
+      infosystemsDrPolicyUpdate({ path: { uuid: infosystem.uuid }, body }),
+    successMessage: translate('The DR policy has been saved.'),
+    errorMessage: translate('Unable to save the DR policy.'),
+    // The plan, its gaps and the pre-flight report follow the policy.
+    invalidateQueries: [{ queryKey: [DR_QUERY_KEY] }],
+  });
+
 /** The first message of a field's refusal, as the API words it. */
 const firstMessage = (value: unknown) =>
   Array.isArray(value) ? value[0] : value || undefined;
@@ -70,30 +99,12 @@ export const DrPolicyDialog: FC<OwnProps> = ({
     [policy],
   );
 
-  const save = useManagedMutation<unknown, unknown, PolicyValues>({
-    mutationFn: (values) =>
-      infosystemsDrPolicyUpdate({
-        path: { uuid: infosystem.uuid },
-        body: {
-          store: values.store || null,
-          profiles: values.profiles || [],
-          rpo: values.rpo || null,
-          rto: values.rto || null,
-          validate_every: values.validate_every || null,
-          consistency: values.consistency as DrPolicy['consistency'],
-          executor: values.executor as DrPolicy['executor'],
-        },
-      }),
-    successMessage: translate('The DR policy has been saved.'),
-    errorMessage: translate('Unable to save the DR policy.'),
-    invalidateQueries: [{ queryKey: [DR_QUERY_KEY] }],
-  });
-
+  const save = useSavePolicy(infosystem);
   return (
     <Form<PolicyValues>
       onSubmit={async (values) => {
         try {
-          await save.mutateAsync(values);
+          await save.mutateAsync(toPolicyRequest(values));
         } catch (error) {
           // Reported by useManagedMutation; a refused objective is said on
           // its field too.

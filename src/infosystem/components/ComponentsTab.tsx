@@ -24,7 +24,9 @@ import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
+import { ComponentBootLevel } from '../dr/bootLevel';
 import { exportComponentRow, getComponentExportFields } from '../exports';
+import { isDisasterRecoveryVisible } from '../features';
 import {
   formatUsedBy,
   getBrokenReferenceDescription,
@@ -264,12 +266,20 @@ export const ComponentsTab: FC<{
             </p>
           )
         ) : (
-          <ComponentBindingsList
-            component={row}
-            canManage={canManage}
-            showHistory={showHistory}
-            onChange={refetch}
-          />
+          <>
+            {isDisasterRecoveryVisible() && (
+              <ComponentBootLevel
+                infosystemUuid={infosystem.uuid}
+                component={row.name}
+              />
+            )}
+            <ComponentBindingsList
+              component={row}
+              canManage={canManage}
+              showHistory={showHistory}
+              onChange={refetch}
+            />
+          </>
         )
       }
       rowActions={

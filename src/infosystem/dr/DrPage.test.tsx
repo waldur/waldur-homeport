@@ -1087,8 +1087,14 @@ describe('Disaster recovery: mixed permissions', () => {
     openTab('protection');
     const { unmount } = renderPage();
     await screen.findByTestId('dr-policy-summary');
-    // The card offers this one no action at all.
-    expect(screen.queryByText('Actions')).not.toBeInTheDocument();
+    // The card offers this one the manifest to read, and nothing to change.
+    expect(await panelAction('Show DRIM manifest')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('menuitem', { name: 'Edit' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('menuitem', { name: 'Share status' }),
+    ).not.toBeInTheDocument();
     unmount();
     openTab('operations');
     renderPage();
@@ -1104,6 +1110,15 @@ describe('Disaster recovery: mixed permissions', () => {
     const { unmount } = renderPage();
     await screen.findByTestId('dr-policy-summary');
     expect(await panelAction('Share status')).toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole('menuitem', { name: 'Show DRIM manifest' }),
+    );
+    expect(vi.mocked(useModal().openDialog).mock.calls.at(-1)[1]).toEqual({
+      resolve: { infosystem: INFOSYSTEM },
+      size: 'xl',
+    });
+    // The policy's application checks follow the summary.
+    expect(screen.getByText('Application checks')).toBeInTheDocument();
     unmount();
     openTab('operations');
     renderPage();
