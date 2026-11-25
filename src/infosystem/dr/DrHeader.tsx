@@ -129,7 +129,7 @@ export const DrHeader: FC<{
       ? translate(
           'The built-in executor cannot validate packages yet: choose the agent.',
         )
-      : !packages.data
+      : packages.data === 0
         ? translate('There is no package to validate yet: back up first.')
         : undefined);
 

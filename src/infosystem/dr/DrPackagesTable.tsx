@@ -18,6 +18,7 @@ import {
 } from 'waldur-ui';
 
 import { formatDateTime } from '@/core/dateUtils';
+import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { formatFilesize } from '@/core/utils';
 import { translate } from '@/i18n';
@@ -60,6 +61,7 @@ const PackageDetails: FC<{ uuid: string }> = ({ uuid }) => {
       ),
   });
   const [showManifest, setShowManifest] = useState(false);
+  if (detail.error) return <LoadingErred loadData={detail.refetch} />;
   if (!detail.data) return <LoadingSpinner />;
   const index = (detail.data.index || {}) as Record<string, any>;
   const artifacts: ArtifactRow[] = Object.entries(

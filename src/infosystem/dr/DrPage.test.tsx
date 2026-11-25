@@ -8,6 +8,7 @@ import {
   infosystemDrOperationsCommandRetrieve,
   infosystemDrOperationsList,
   infosystemDrOperationsTimelineList,
+  infosystemDrPackagesCount,
   infosystemDrPackagesList,
   infosystemDrPackagesRetrieve,
   infosystemDrProfilesList,
@@ -710,5 +711,86 @@ describe('Disaster recovery: packages', () => {
     expect(infosystemDrPackagesRetrieve).toHaveBeenCalledWith({
       path: { uuid: 'pkg-1' },
     });
+  });
+
+  it('says when a package cannot be opened, and offers to try again', async () => {
+    vi.mocked(infosystemDrPackagesList).mockResolvedValue(
+      mockListResponse([
+        {
+          // Not the package an earlier test cached.
+          uuid: 'pkg-2',
+          revision: 'r-0002',
+          size_bytes: 2048,
+          artifacts_count: 1,
+          created: '2026-11-25T01:30:00Z',
+        },
+      ]),
+    );
+    vi.mocked(infosystemDrPackagesRetrieve).mockRejectedValue({
+      status: 400,
+    });
+    openTab('packages');
+    renderPage();
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Expand r-0002' }),
+    );
+    expect(await screen.findByText('Unable to load data.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument();
+  });
+});
+
+describe('Disaster recovery: loading and empty states', () => {
+  it('keeps Validate now open while the packages are still being counted', async () => {
+    vi.mocked(infosystemDrPackagesCount).mockReturnValue(
+      new Promise(() => undefined) as any,
+    );
+    vi.mocked(infosystemDrOperationsList).mockResolvedValue(
+      mockListResponse([]),
+    );
+    openTab('protection');
+    renderPage();
+    expect(
+      await screen.findByRole('button', { name: 'Validate now' }),
+    ).toBeEnabled();
+  });
+
+  it('shows no store uuid while the store names load', async () => {
+    vi.mocked(infosystemDrStoresList).mockReturnValue(
+      new Promise(() => undefined) as any,
+    );
+    openTab('protection');
+    renderPage();
+    const summary = await screen.findByTestId('dr-policy-summary');
+    expect(summary).toHaveTextContent('Loading…');
+    expect(summary).not.toHaveTextContent('s-1');
+  });
+
+  it('says when the pre-flight report has no finding', async () => {
+    vi.mocked(infosystemsDrPreflightRetrieve).mockResolvedValue({
+      data: {
+        target: 'rhosp17',
+        rows: [
+          { area: 'compute', item: 'flavor', support: 'faithful', why: '' },
+        ],
+        blocking: 0,
+        degraded: 0,
+      },
+    } as any);
+    openTab('preflight');
+    renderPage();
+    expect(await screen.findByTestId('dr-preflight-empty')).toHaveTextContent(
+      'Every field is restored faithfully.',
+    );
+  });
+
+  it('offers to reload a pre-flight report that failed', async () => {
+    vi.mocked(infosystemsDrPreflightRetrieve).mockRejectedValue({
+      status: 400,
+    });
+    openTab('preflight');
+    renderPage();
+    expect(
+      await screen.findByRole('button', { name: 'Reload' }),
+    ).toBeInTheDocument();
   });
 });

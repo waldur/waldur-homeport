@@ -152,7 +152,10 @@ const ProtectionTab: FC<{
             value={
               store
                 ? `${store.name} (${store.bucket})`
-                : data.store || undefined
+                : // Its name comes with the stores: no bare uuid meanwhile.
+                  data.store && stores.isLoading
+                  ? translate('Loading…')
+                  : data.store || undefined
             }
           />
           <PropertyItem
@@ -248,6 +251,8 @@ const PreflightCard: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
         )}
       </CardHeader>
       <CardContent>
+        {report.isLoading && <LoadingSpinner />}
+        {report.error && <LoadingErred loadData={report.refetch} />}
         {data && (
           <PropertyList variant="summary" className="mb-4">
             <PropertyItem
@@ -272,28 +277,49 @@ const PreflightCard: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
             />
           </PropertyList>
         )}
-        <SimpleTable<DrPreflightRow>
-          rows={rows}
-          columns={[
-            { title: translate('Area'), render: ({ row }) => row.area },
-            { title: translate('Field'), render: ({ row }) => row.item },
-            {
-              title: translate('Support'),
-              render: ({ row }) => (
-                <Badge variant={SUPPORT_VARIANTS[row.support] || 'neutral'}>
-                  {getSupportLabel(row.support)}
-                  {row.status === 'declared' ? ' ~' : ''}
-                </Badge>
-              ),
-            },
-            { title: translate('Why'), render: ({ row }) => row.why },
-          ]}
-        />
-        <FormText>
-          {translate(
-            '~ marks a claim the target declares but no run has verified.',
-          )}
-        </FormText>
+        {data && !rows.length && (
+          <div data-testid="dr-preflight-empty">
+            <NoResult
+              noAction
+              title={
+                data.rows?.length
+                  ? translate('Every field is restored faithfully.')
+                  : translate('The report has no field yet.')
+              }
+              message={
+                data.rows?.length
+                  ? translate('Show every field to see them.')
+                  : translate('Choose a restore target in the DR policy.')
+              }
+            />
+          </div>
+        )}
+        {data && rows.length > 0 && (
+          <SimpleTable<DrPreflightRow>
+            rows={rows}
+            columns={[
+              { title: translate('Area'), render: ({ row }) => row.area },
+              { title: translate('Field'), render: ({ row }) => row.item },
+              {
+                title: translate('Support'),
+                render: ({ row }) => (
+                  <Badge variant={SUPPORT_VARIANTS[row.support] || 'neutral'}>
+                    {getSupportLabel(row.support)}
+                    {row.status === 'declared' ? ' ~' : ''}
+                  </Badge>
+                ),
+              },
+              { title: translate('Why'), render: ({ row }) => row.why },
+            ]}
+          />
+        )}
+        {data && rows.length > 0 && (
+          <FormText>
+            {translate(
+              '~ marks a claim the target declares but no run has verified.',
+            )}
+          </FormText>
+        )}
       </CardContent>
     </Card>
   );
