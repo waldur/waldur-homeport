@@ -1,4 +1,4 @@
-import { StopCircleIcon } from '@phosphor-icons/react';
+import { ListBulletsIcon, StopCircleIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { FC, useEffect, useMemo, useRef } from 'react';
 import {
@@ -15,6 +15,7 @@ import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
 import { formatDateTime } from '@/core/dateUtils';
 import { Link } from '@/core/Link';
 import { formatJsxTemplate, translate } from '@/i18n';
+import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { ActionItem } from '@/resource/actions/ActionItem';
 import { ActionsDropdown } from '@/table/ActionsDropdown';
@@ -27,6 +28,7 @@ import { renderFieldOrDash } from '@/table/utils';
 import { normalizeUuid } from '../create/model';
 import { exportOperationRow, getOperationExportFields } from '../exports';
 
+import { DrEventsDialog, FailureLine } from './events';
 import {
   DR_QUERY_KEY,
   getExecutorLabel,
@@ -79,6 +81,20 @@ const AbortAction: FC<{ row: DrOperation; refetch(): void }> = ({
   );
 };
 
+/** The events of the operation, in a dialog like the audit logs. */
+const EventsAction: FC<{ row: DrOperation }> = ({ row }) => {
+  const { openDialog } = useModal();
+  return (
+    <ActionItem
+      title={translate('Events')}
+      iconNode={<ListBulletsIcon weight="bold" />}
+      action={() =>
+        openDialog(DrEventsDialog, { resolve: { operation: row }, size: 'xl' })
+      }
+    />
+  );
+};
+
 const getColumns = (
   runNumbers: Map<string, number>,
   infosystemUuid: string,
@@ -106,9 +122,12 @@ const getColumns = (
   {
     title: translate('State'),
     render: ({ row }) => (
-      <Badge variant={STATE_VARIANTS[row.state] || 'neutral'}>
-        {getStateLabel(row.state)}
-      </Badge>
+      <span className="flex flex-col items-start gap-1">
+        <Badge variant={STATE_VARIANTS[row.state] || 'neutral'}>
+          {getStateLabel(row.state)}
+        </Badge>
+        <FailureLine row={row} />
+      </span>
     ),
   },
   {
@@ -224,18 +243,17 @@ export const DrOperationsTable: FC<{
       emptyMessage={translate(
         'No DR operation yet: a backup starts the first one.',
       )}
-      rowActions={
-        canManage
-          ? ({ row }) =>
-              isActive(row) ? (
-                <ActionsDropdown
-                  row={row}
-                  refetch={() => tableProps.fetch(true)}
-                  actions={[AbortAction]}
-                />
-              ) : null
-          : undefined
-      }
+      rowActions={({ row }) => (
+        <ActionsDropdown
+          row={row}
+          refetch={() => tableProps.fetch(true)}
+          actions={
+            canManage && isActive(row)
+              ? [EventsAction, AbortAction]
+              : [EventsAction]
+          }
+        />
+      )}
     />
   );
 };

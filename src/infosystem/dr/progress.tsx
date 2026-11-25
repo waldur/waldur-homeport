@@ -1,32 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { DateTime } from 'luxon';
-import { FC, ReactNode, useEffect, useMemo, useState } from 'react';
+import { FC, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  DrEvent,
   DrOperation,
   DrProgressDetail,
   DrStageTiming,
   infosystemDrOperationsCommandRetrieve,
-  infosystemDrOperationsTimelineList,
 } from 'waldur-js-client';
 
-import {
-  Badge,
-  BaseButton,
-  Card,
-  cn,
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-  NoResult,
-  Progress,
-  Timeline,
-  TimelineConnector,
-  TimelineContent,
-  TimelineIcon,
-  TimelineItem,
-  Tooltip,
-} from 'waldur-ui';
+import { Badge, Progress, Tooltip } from 'waldur-ui';
 
 import {
   formatDateTimeWithSeconds,
@@ -34,12 +16,14 @@ import {
   formatTime,
   parseDate,
 } from '@/core/dateUtils';
-import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { formatFilesize } from '@/core/utils';
 import { translate } from '@/i18n';
 import { formatDurationText } from '@/property/formats/measure';
-import { SimpleTable } from '@/table/SimpleTable';
+import { createClientPaginatedFetcher } from '@/table/api';
+import Table from '@/table/Table';
+import { Column } from '@/table/types';
+import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
 import { ACTIVE_STATES, DR_QUERY_KEY } from './labels';
@@ -270,18 +254,59 @@ const StatusBadge: FC<{ status: 'done' | 'running' | 'waiting' }> = ({
     <Badge variant="neutral">{translate('Waiting')}</Badge>
   );
 
-const StagesTable: FC<{ stages: DrStageTiming[]; now: number }> = ({
-  stages,
-  now,
-}) => (
-  <SimpleTable<DrStageTiming>
-    rows={stages}
-    rowKey="stage"
-    columns={[
-      { title: translate('Stage'), render: ({ row }) => <>{row.stage}</> },
+/**
+ * A table over rows held in memory, as any other list: refetched quietly
+ * when the rows change, so it stays put while the operation is followed.
+ */
+const useRowsInTable = <T,>(table: string, rows: T[]) => {
+  const rowsRef = useRef(rows);
+  rowsRef.current = rows;
+  const tableProps = useTable<T>({
+    table,
+    fetchData: (request) =>
+      createClientPaginatedFetcher(rowsRef.current)(request),
+  });
+  useEffect(() => {
+    tableProps.fetch(true);
+  }, [rows]);
+  return tableProps;
+};
+
+const getStageLabel = (stage: string) =>
+  ({
+    snapshot: translate('Snapshot'),
+    'artifact-capture': translate('Artifact capture'),
+    upload: translate('Upload'),
+    restore: translate('Restore'),
+    verify: translate('Verify'),
+    cleanup: translate('Cleanup'),
+  })[stage] ?? stage;
+
+const StagesTable: FC<{
+  operationUuid: string;
+  stages: DrStageTiming[];
+  now: number;
+}> = ({ operationUuid, stages, now }) => {
+  const tableProps = useRowsInTable(
+    `InfosystemDrOperationStages-${operationUuid}`,
+    stages,
+  );
+  const columns = useMemo<Column<DrStageTiming>[]>(
+    () => [
+      {
+        title: translate('Stage'),
+        render: ({ row }) => getStageLabel(row.stage),
+      },
       {
         title: translate('Started'),
-        render: ({ row }) => <>{formatDateTimeWithSeconds(row.started_at)}</>,
+        render: ({ row }) => formatDateTimeWithSeconds(row.started_at),
+      },
+      {
+        title: translate('Finished'),
+        render: ({ row }) =>
+          row.finished_at
+            ? formatDateTimeWithSeconds(row.finished_at)
+            : renderFieldOrDash(null),
       },
       {
         title: translate('Runtime'),
@@ -297,9 +322,24 @@ const StagesTable: FC<{ stages: DrStageTiming[]; now: number }> = ({
           <StatusBadge status={row.finished_at ? 'done' : 'running'} />
         ),
       },
-    ]}
-  />
-);
+    ],
+    // The runtime of a running stage ticks.
+    [now],
+  );
+  return (
+    <Table<DrStageTiming>
+      {...tableProps}
+      columns={columns}
+      title={translate('Stages')}
+      verboseName={translate('stages')}
+      hasActionBar={false}
+      hasPagination={false}
+      placeholderHasRetry={false}
+      emptyMessage={translate('No stage has started yet.')}
+      rowKey="stage"
+    />
+  );
+};
 
 interface ManifestDisk {
   name?: string;
@@ -434,75 +474,111 @@ const buildVmRows = (
   });
 };
 
-const DiskLine: FC<{ disk: DiskRow }> = ({ disk }) => (
-  <li className="flex flex-col gap-1" data-testid="dr-disk">
-    <span className="flex flex-wrap items-center gap-x-2 text-sm">
-      <span className="font-medium">{disk.name}</span>
-      <StatusBadge status={disk.status} />
-      {disk.status === 'done' && disk.bytes !== null ? (
-        <span className="text-tertiary">
-          {translate('{size} stored', { size: formatBytes(disk.bytes) })}
-        </span>
-      ) : (
-        disk.step && <span className="text-tertiary">{disk.step}</span>
+/** How much of a disk being read is read, as a bar; else nothing. */
+const DiskProgress: FC<{ disk: DiskRow }> = ({ disk }) =>
+  disk.status === 'running' && (disk.bytesTotal || disk.expectedBytes) ? (
+    <Progress
+      className="min-w-32 max-w-80"
+      size="sm"
+      value={Math.min(
+        100,
+        Math.round(
+          ((disk.bytesDone ?? 0) * 100) /
+            (disk.bytesTotal || disk.expectedBytes),
+        ),
       )}
-      {disk.seconds !== null && (
-        <span className="tabular-nums text-tertiary">
-          {formatSeconds(disk.seconds)}
-        </span>
-      )}
-      {disk.expectedBytes !== null && (
-        <span className="text-tertiary">
-          {translate('Size:')} <Provisioned bytes={disk.expectedBytes} />
-        </span>
-      )}
-    </span>
-    {disk.status === 'running' && (disk.bytesTotal || disk.expectedBytes) ? (
-      <Progress
-        className="max-w-80"
-        size="sm"
-        value={Math.min(
-          100,
-          Math.round(
-            ((disk.bytesDone ?? 0) * 100) /
-              (disk.bytesTotal || disk.expectedBytes),
-          ),
-        )}
-        label={translate('Read of {name}', { name: disk.name })}
-      />
-    ) : null}
-  </li>
-);
+      label={translate('Read of {name}', { name: disk.name })}
+    />
+  ) : null;
 
-const VmTable: FC<{ rows: VmRow[] }> = ({ rows }) => (
-  <SimpleTable<VmRow>
-    rows={rows}
-    rowKey="name"
-    columns={[
-      { title: translate('VM'), render: ({ row }) => <>{row.name}</> },
+/** The disks of a VM, opened from its row. */
+const DisksTable: FC<{ vm: VmRow; operationUuid: string }> = ({
+  vm,
+  operationUuid,
+}) => {
+  const tableProps = useRowsInTable(
+    `InfosystemDrOperationDisks-${operationUuid}-${vm.name}`,
+    vm.disks,
+  );
+  const columns = useMemo<Column<DiskRow>[]>(
+    () => [
+      { title: translate('Disk'), render: ({ row }) => row.name },
+      {
+        title: translate('Status'),
+        render: ({ row }) => <StatusBadge status={row.status} />,
+      },
+      {
+        title: translate('Step'),
+        className: 'min-w-48',
+        render: ({ row }) => (
+          <span className="flex flex-col gap-1" data-testid="dr-disk">
+            <span>
+              {row.status === 'done' && row.bytes !== null
+                ? translate('{size} stored', { size: formatBytes(row.bytes) })
+                : renderFieldOrDash(row.step)}
+            </span>
+            <DiskProgress disk={row} />
+          </span>
+        ),
+      },
+      {
+        title: translate('Size'),
+        render: ({ row }) =>
+          row.expectedBytes === null ? (
+            renderFieldOrDash(null)
+          ) : (
+            <Provisioned bytes={row.expectedBytes} />
+          ),
+      },
+      {
+        title: translate('Runtime'),
+        render: ({ row }) => (
+          <span className="tabular-nums">
+            {renderFieldOrDash(formatSeconds(row.seconds))}
+          </span>
+        ),
+      },
+    ],
+    [],
+  );
+  return (
+    <div className="p-2" data-testid="dr-disks">
+      <Table<DiskRow>
+        {...tableProps}
+        columns={columns}
+        title={translate('Disks of {name}', { name: vm.name })}
+        verboseName={translate('disks')}
+        hasActionBar={false}
+        hasPagination={false}
+        placeholderHasRetry={false}
+        rowKey="artifact"
+      />
+    </div>
+  );
+};
+
+const VmTable: FC<{ rows: VmRow[]; operationUuid: string }> = ({
+  rows,
+  operationUuid,
+}) => {
+  const tableProps = useRowsInTable(
+    `InfosystemDrOperationVms-${operationUuid}`,
+    rows,
+  );
+  const columns = useMemo<Column<VmRow>[]>(
+    () => [
+      { title: translate('Component'), render: ({ row }) => row.name },
       {
         title: translate('Status'),
         render: ({ row }) => <StatusBadge status={row.status} />,
       },
       {
         title: translate('Disks'),
-        render: ({ row }) => (
-          <>
-            {translate('{done} of {total}', {
-              done: row.disksDone,
-              total: row.disksTotal,
-            })}
-          </>
-        ),
-      },
-      {
-        title: translate('Runtime'),
-        render: ({ row }) => renderFieldOrDash(formatSeconds(row.seconds)),
-      },
-      {
-        title: translate('Stored'),
         render: ({ row }) =>
-          row.bytes ? formatBytes(row.bytes) : renderFieldOrDash(null),
+          translate('{done} of {total}', {
+            done: row.disksDone,
+            total: row.disksTotal,
+          }),
       },
       {
         title: translate('Expected size'),
@@ -514,113 +590,38 @@ const VmTable: FC<{ rows: VmRow[] }> = ({ rows }) => (
           ),
       },
       {
-        title: translate('Disk details'),
-        className: 'min-w-72',
+        title: translate('Stored'),
         render: ({ row }) =>
-          row.disks.length ? (
-            <ul className="mb-0 flex list-none flex-col gap-2 p-0">
-              {row.disks.map((disk) => (
-                <DiskLine key={disk.artifact} disk={disk} />
-              ))}
-            </ul>
-          ) : (
-            renderFieldOrDash(null)
-          ),
+          row.bytes ? formatBytes(row.bytes) : renderFieldOrDash(null),
       },
-    ]}
-  />
-);
-
-const describeEventDetail = (event: DrEvent) =>
-  describeProgress(event.detail) || renderFieldOrDash(event.reason_code);
-
-/** The dot of an event, by what it says happened. */
-const EVENT_DOT: Record<string, string> = {
-  completed: 'bg-success',
-  failed: 'bg-danger',
-  aborted: 'bg-neutral-subtle',
-  progress: 'bg-brand-solid',
-  started: 'bg-brand-solid',
-  accepted: 'bg-brand-subtle',
-};
-
-const TimelineTable: FC<{ operation: DrOperation }> = ({ operation }) => {
-  const timeline = useQuery({
-    queryKey: [DR_QUERY_KEY, 'timeline', operation.uuid],
-    queryFn: () =>
-      infosystemDrOperationsTimelineList({
-        path: { uuid: operation.uuid },
-      }).then((response) => response.data),
-    // Asked again with the table while the operation is still going.
-    refetchInterval: isActive(operation) ? POLL_INTERVAL : false,
-  });
-  if (timeline.isLoading) return <LoadingSpinner />;
-  if (timeline.error) {
-    return <LoadingErred loadData={() => timeline.refetch()} />;
-  }
-  if (!timeline.data?.length) {
-    return (
-      <NoResult
-        title={translate('No events yet')}
-        message={translate('The executor has not reported on it yet.')}
-        noAction
-      />
-    );
-  }
+      {
+        title: translate('Runtime'),
+        render: ({ row }) => (
+          <span className="tabular-nums">
+            {renderFieldOrDash(formatSeconds(row.seconds))}
+          </span>
+        ),
+      },
+    ],
+    [],
+  );
   return (
-    <Card bordered className="max-h-96 overflow-auto p-4">
-      <Timeline aria-label={translate('Event timeline')}>
-        {timeline.data.map((event) => (
-          <TimelineItem key={event.seq} data-testid="dr-event">
-            <TimelineConnector />
-            <TimelineIcon className="size-8">
-              <span
-                className={cn(
-                  'size-3 rounded-full',
-                  EVENT_DOT[event.event] || 'bg-neutral-subtle',
-                )}
-              />
-            </TimelineIcon>
-            <TimelineContent className="flex flex-col gap-0.5 pb-3 pt-1.5">
-              <span className="flex flex-wrap items-baseline gap-x-2 text-sm">
-                <span className="font-medium text-primary">{event.event}</span>
-                {event.stage && (
-                  <span className="text-tertiary">{event.stage}</span>
-                )}
-                {event.progress_percent !== null && (
-                  <span className="tabular-nums text-tertiary">
-                    {event.progress_percent}%
-                  </span>
-                )}
-                <span className="ms-auto text-xs text-quaternary">
-                  {`#${event.seq} · `}
-                  {formatDateTimeWithSeconds(
-                    event.emitted_at || event.received_at,
-                  )}
-                </span>
-              </span>
-              {(event.detail || event.reason_code) && (
-                <span className="text-xs text-tertiary">
-                  {describeEventDetail(event)}
-                </span>
-              )}
-            </TimelineContent>
-          </TimelineItem>
-        ))}
-      </Timeline>
-    </Card>
+    <Table<VmRow>
+      {...tableProps}
+      columns={columns}
+      title={translate('VMs')}
+      verboseName={translate('VMs')}
+      hasActionBar={false}
+      hasPagination={false}
+      placeholderHasRetry={false}
+      rowKey="name"
+      emptyMessage={translate('The operation names no VM.')}
+      expandableRow={({ row }) => (
+        <DisksTable vm={row} operationUuid={operationUuid} />
+      )}
+    />
   );
 };
-
-const Section: FC<{ title: string; children: ReactNode }> = ({
-  title,
-  children,
-}) => (
-  <section className="flex flex-col gap-2" aria-label={title}>
-    <h5 className="mb-0 text-sm font-semibold">{title}</h5>
-    {children}
-  </section>
-);
 
 /** The components of the operation's frozen manifest; it does not change. */
 const useManifestComponents = (operationUuid: string, enabled = true) =>
@@ -679,12 +680,11 @@ const ManifestTotals: FC<{ manifest: ManifestComponent[] | undefined }> = ({
 export const OperationDetails: FC<{ row: DrOperation }> = ({ row }) => {
   const now = useNow(isActive(row));
   const manifest = useManifestComponents(row.uuid);
-  const [showEvents, setShowEvents] = useState(false);
   const vms = useMemo(
     () => buildVmRows(row, manifest.data || [], now),
     [row, manifest.data, now],
   );
-  const stages = row.timing?.stages || [];
+  const stages = useMemo(() => row.timing?.stages || [], [row.timing]);
   return (
     <div className="flex flex-col gap-5 p-4" data-testid="dr-operation-details">
       {manifest.data && (
@@ -697,41 +697,26 @@ export const OperationDetails: FC<{ row: DrOperation }> = ({ row }) => {
             })}`}
         </p>
       )}
-      <Section title={translate('Stages')}>
-        {stages.length ? (
-          <StagesTable stages={stages} now={now} />
-        ) : (
-          <p className="mb-0 text-sm text-tertiary">
-            {translate('No stage has started yet.')}
-          </p>
-        )}
-      </Section>
-      <Section title={translate('VMs')}>
+      {isActive(row) && (
+        <p className="mb-0 flex flex-wrap gap-x-4 text-sm text-secondary">
+          {describeCurrent(
+            row,
+            getManifestTotals(manifest.data).disks ||
+              row.progress_detail?.itemsTotal,
+          )}
+          <EtaCell row={row} />
+        </p>
+      )}
+      <div data-testid="dr-stages">
+        <StagesTable operationUuid={row.uuid} stages={stages} now={now} />
+      </div>
+      <div data-testid="dr-vms">
         {manifest.isLoading ? (
           <LoadingSpinner />
-        ) : vms.length ? (
-          <VmTable rows={vms} />
         ) : (
-          <p className="mb-0 text-sm text-tertiary">
-            {translate('The operation names no VM.')}
-          </p>
+          <VmTable rows={vms} operationUuid={row.uuid} />
         )}
-      </Section>
-      {/* The events are read only once shown. */}
-      <Collapsible open={showEvents} onOpenChange={setShowEvents}>
-        <CollapsibleTrigger asChild>
-          <BaseButton
-            variant="text-primary"
-            size="sm"
-            label={
-              showEvents ? translate('Hide events') : translate('Show events')
-            }
-          />
-        </CollapsibleTrigger>
-        <CollapsibleContent className="mt-2">
-          <TimelineTable operation={row} />
-        </CollapsibleContent>
-      </Collapsible>
+      </div>
     </div>
   );
 };

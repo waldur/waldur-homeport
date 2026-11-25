@@ -494,25 +494,36 @@ describe('Disaster recovery: operations', () => {
     await userEvent.click(
       await screen.findByRole('button', { name: 'Expand Backup' }),
     );
-    const stages = await screen.findByRole('region', { name: 'Stages' });
-    expect(stages).toHaveTextContent('snapshot');
+    const stages = await screen.findByTestId('dr-stages');
+    expect(stages).toHaveTextContent('Snapshot');
     expect(stages).toHaveTextContent('7s');
     expect(stages).toHaveTextContent('Done');
     expect(stages).toHaveTextContent('In progress');
+    // A standard table, not a hand-made list.
+    expect(within(stages).getByRole('table')).toBeInTheDocument();
 
-    const vms = await screen.findByRole('region', { name: 'VMs' });
+    const vms = await screen.findByTestId('dr-vms');
     await waitFor(() => expect(vms).toHaveTextContent('is-db-1'));
-    const rows = within(vms).getAllByRole('row').slice(1);
+    // The VMs' own table; an opened VM holds one of its disks.
+    const rows = within(within(vms).getAllByRole('table')[0])
+      .getAllByRole('row')
+      .slice(1)
+      // An opened VM's disks are rows too; keep the VMs.
+      .filter((row) => /is-\w+-\d/.test(row.textContent));
     expect(rows.map((row) => row.textContent)).toEqual([
-      expect.stringMatching(/is-app-1Done1 of 14m2 GB10 GB.*root.*2 GB stored/),
-      expect.stringMatching(
-        /is-web-1In progress0 of 1.*10 GB.*reading 3 GB of 10 GB.*Size: 10 GB/,
-      ),
-      // Not started: its disks and their provisioned sizes all the same.
-      expect.stringMatching(
-        /is-db-1Waiting0 of 2.*15 GB.*root.*Size: 10 GB.*data-0.*Size: 5 GB/,
-      ),
+      expect.stringMatching(/is-app-1Done1 of 110 GB2 GB4m/),
+      expect.stringMatching(/is-web-1In progress0 of 110 GB/),
+      // Not started: its disks' provisioned sizes all the same.
+      expect.stringMatching(/is-db-1Waiting0 of 215 GB/),
     ]);
+    // A VM opens to a table of its disks, the one being read with its bar.
+    await userEvent.click(
+      within(vms).getByRole('button', { name: 'Expand is-web-1' }),
+    );
+    const disk = await within(vms).findByTestId('dr-disk');
+    expect(disk).toHaveTextContent('reading 3 GB of 10 GB');
+    expect(within(disk).getByRole('progressbar')).toBeInTheDocument();
+
     const details = screen.getByTestId('dr-operation-details');
     expect(within(details).getByTestId('dr-expected-total')).toHaveTextContent(
       '4 disks · provisioned: 35 GB',
@@ -522,14 +533,11 @@ describe('Disaster recovery: operations', () => {
     expect(screen.getAllByTestId('dr-expected-total')).toHaveLength(2);
     // Networks are not VMs.
     expect(vms).not.toHaveTextContent('shared-net');
-
-    // The events are fetched once asked for.
+    // The events are a row action now, not part of the row.
+    expect(
+      screen.queryByRole('button', { name: 'Show events' }),
+    ).not.toBeInTheDocument();
     expect(infosystemDrOperationsTimelineList).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole('button', { name: 'Show events' }));
-    expect(await screen.findByText('accepted')).toBeInTheDocument();
-    expect(infosystemDrOperationsTimelineList).toHaveBeenCalledWith({
-      path: { uuid: 'op-1' },
-    });
   });
 
   it('follows several disks read at once, each from its own progress', async () => {
@@ -592,15 +600,36 @@ describe('Disaster recovery: operations', () => {
     if (toggle.getAttribute('aria-label') === 'Expand Backup') {
       await userEvent.click(toggle);
     }
-    const vms = await screen.findByRole('region', { name: 'VMs' });
+    const vms = await screen.findByTestId('dr-vms');
     await waitFor(() => expect(vms).toHaveTextContent('is-db-1'));
-    const rows = within(vms).getAllByRole('row').slice(1);
+    // The VMs' own table; an opened VM holds one of its disks.
+    const rows = within(within(vms).getAllByRole('table')[0])
+      .getAllByRole('row')
+      .slice(1)
+      // An opened VM's disks are rows too; keep the VMs.
+      .filter((row) => /is-\w+-\d/.test(row.textContent));
     expect(rows.map((row) => row.textContent)).toEqual([
       expect.stringMatching(/is-app-1Done/),
-      expect.stringMatching(/is-web-1In progress.*reading 3 GB of 10 GB/),
-      expect.stringMatching(
-        /is-db-1In progress0 of 2.*root.*Waiting.*data-0.*In progress.*reading 1 GB of 5 GB/,
-      ),
+      expect.stringMatching(/is-web-1In progress/),
+      expect.stringMatching(/is-db-1In progress0 of 2/),
+    ]);
+    for (const name of ['is-web-1', 'is-db-1']) {
+      const toggleVm = within(vms).queryByRole('button', {
+        name: `Expand ${name}`,
+      });
+      if (toggleVm) await userEvent.click(toggleVm);
+    }
+    await waitFor(() =>
+      expect(within(vms).getAllByTestId('dr-disk')).toHaveLength(3),
+    );
+    expect(
+      within(vms)
+        .getAllByTestId('dr-disk')
+        .map((cell) => cell.textContent),
+    ).toEqual([
+      expect.stringMatching(/reading 3 GB of 10 GB/),
+      expect.stringMatching(/^—$/),
+      expect.stringMatching(/reading 1 GB of 5 GB/),
     ]);
     // A bar for each disk being read.
     expect(within(vms).getAllByRole('progressbar')).toHaveLength(2);
@@ -653,11 +682,19 @@ describe('Disaster recovery: operations', () => {
     openTab('operations');
     renderPage();
     await screen.findByText('43%');
-    // Only the running one has a menu; the header has one of its own.
+    // Each row has a menu: its events, and Abort while it is going.
     const menus = within(screen.getByRole('table')).getAllByRole('button', {
       name: 'Actions',
     });
-    expect(menus).toHaveLength(1);
+    expect(menus).toHaveLength(2);
+    await userEvent.click(menus[1]);
+    expect(
+      await screen.findByRole('menuitem', { name: 'Events' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('menuitem', { name: 'Abort' }),
+    ).not.toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
     await userEvent.click(menus[0]);
     await userEvent.click(
       await screen.findByRole('menuitem', { name: 'Abort' }),
@@ -677,11 +714,19 @@ describe('Disaster recovery: operations', () => {
     openTab('operations');
     renderPage();
     await screen.findByText('43%');
-    expect(
-      within(screen.getByRole('table')).queryByRole('button', {
+    // A reader sees the events, and cannot abort.
+    await userEvent.click(
+      within(screen.getByRole('table')).getByRole('button', {
         name: 'Actions',
       }),
+    );
+    expect(
+      await screen.findByRole('menuitem', { name: 'Events' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('menuitem', { name: 'Abort' }),
     ).not.toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
     await headerAction('Validation report');
     expect(
       screen.queryByRole('menuitem', { name: 'Back up now' }),
