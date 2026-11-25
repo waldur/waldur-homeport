@@ -215,7 +215,7 @@ export const getDrawnEdges = (
  * The connections between one pair of components, drawn as one edge: the
  * first one stands for them (its key opens it), the ports say the rest.
  */
-interface BundledEdge extends TopologyEdge {
+export interface BundledEdge extends TopologyEdge {
   /** The keys of every connection in the bundle, the first one first. */
   keys: string[];
   /** ":22", ":22 ×2, :8080", or "×2" for several without a port. */

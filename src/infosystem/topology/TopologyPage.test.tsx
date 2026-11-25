@@ -239,7 +239,7 @@ describe('Topology tab', () => {
     answer([...CONFIRMED]);
     renderView(true);
     await userEvent.click(
-      await screen.findByRole('button', { name: 'Edit api' }),
+      await screen.findByRole('button', { name: /^Edit api:/ }),
     );
     const { openDialog } = useModal();
     expect(vi.mocked(openDialog).mock.calls.at(-1)[1].resolve).toEqual(
@@ -249,12 +249,32 @@ describe('Topology tab', () => {
     );
   });
 
+  it('lets a manager reach a connection and a component from the keyboard', async () => {
+    answer([...CONFIRMED]);
+    renderView(true);
+    const graph = await screen.findByTestId('topology-graph');
+    const edge = await within(graph).findByRole('button', {
+      name: /^Edit connection api → db :5432/,
+    });
+    // A card names its role, its single point of failure and its count.
+    expect(
+      within(graph).getByRole('button', {
+        name: 'Edit db: Database, single point of failure, 1 resource',
+      }),
+    ).toBeInTheDocument();
+    edge.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(vi.mocked(useModal().openDialog).mock.calls[0][1].resolve).toEqual(
+      expect.objectContaining({ dependency: CONFIRMED[0] }),
+    );
+  });
+
   it('draws no clickable components for a reader', async () => {
     answer([...CONFIRMED]);
     renderView(false);
     await screen.findByTestId('topology-graph');
     expect(
-      screen.queryByRole('button', { name: 'Edit api' }),
+      screen.queryByRole('button', { name: /^Edit api/ }),
     ).not.toBeInTheDocument();
   });
 

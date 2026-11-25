@@ -40,6 +40,7 @@ import {
   NODE_WIDTH,
   TopologyEdge,
   TopologyNode,
+  BundledEdge,
 } from './graph';
 import { RoleIcon } from './roleIcons';
 
@@ -76,6 +77,18 @@ export interface TopologyGraphProps {
   /** For the edge's label and tooltip. */
   describeEdge?(edge: TopologyEdge): string;
 }
+
+/** What a card shows, for its name: role, single point of failure, count. */
+export const describeNode = (node: TopologyNode) =>
+  [
+    node.role && getRoleLabel(node.role),
+    node.spof && translate('single point of failure'),
+    node.count !== undefined && node.count !== null
+      ? formatResourceCount(node.count)
+      : null,
+  ]
+    .filter(Boolean)
+    .join(', ');
 
 /**
  * The components of an infosystem as cards in layers, those nothing depends
@@ -129,6 +142,10 @@ export const TopologyGraph: FC<TopologyGraphProps> = ({
       `${names.get(edge.from)} → ${names.get(edge.to)}${
         edge.port ? ` :${edge.port}` : ''
       }`);
+  const edgeTitle = (edge: BundledEdge) =>
+    edge.keys.length > 1
+      ? `${names.get(edge.from)} → ${names.get(edge.to)} ${edge.label}`
+      : `${describe(edge)} (${getEdgeLabel(edge)})`;
 
   return (
     // Measured outside the scrolling box, whose content may be wider.
@@ -167,7 +184,9 @@ export const TopologyGraph: FC<TopologyGraphProps> = ({
               className="absolute inset-0 overflow-visible"
               width={layout.width}
               height={layout.height}
-              aria-hidden
+              // Hidden unless its edges can be opened: the cards and the text
+              // description say the rest.
+              aria-hidden={onSelectEdge ? undefined : true}
             >
               <defs>
                 {EDGE_LOOKS.map((look) => (
@@ -205,15 +224,27 @@ export const TopologyGraph: FC<TopologyGraphProps> = ({
                     data-testid="topology-edge"
                     data-state={edge.status}
                     data-look={look}
-                    onClick={
-                      onSelectEdge ? () => onSelectEdge(edge.key) : undefined
-                    }
+                    {...(onSelectEdge
+                      ? {
+                          role: 'button',
+                          tabIndex: 0,
+                          'aria-label': translate(
+                            'Edit connection {connection}',
+                            {
+                              connection: edgeTitle(edge),
+                            },
+                          ),
+                          onClick: () => onSelectEdge(edge.key),
+                          onKeyDown: (event: ReactKeyboardEvent) => {
+                            if (event.key === 'Enter' || event.key === ' ') {
+                              event.preventDefault();
+                              onSelectEdge(edge.key);
+                            }
+                          },
+                        }
+                      : {})}
                   >
-                    <title>
-                      {edge.keys.length > 1
-                        ? `${names.get(edge.from)} → ${names.get(edge.to)} ${edge.label}`
-                        : `${describe(edge)} (${getEdgeLabel(edge)})`}
-                    </title>
+                    <title>{edgeTitle(edge)}</title>
                     {onSelectEdge && (
                       <path
                         d={path}
@@ -282,8 +313,9 @@ export const TopologyGraph: FC<TopologyGraphProps> = ({
                   ? {
                       role: 'button',
                       tabIndex: 0,
-                      'aria-label': translate('Edit {name}', {
+                      'aria-label': translate('Edit {name}: {details}', {
                         name: node.name,
+                        details: describeNode(node),
                       }),
                       onClick: () => onSelectNode(node.key),
                       onKeyDown: (event: ReactKeyboardEvent) => {

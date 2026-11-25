@@ -431,7 +431,7 @@ describe('InfosystemDiscoverDialog', () => {
     renderPage();
     await toTopology();
     await userEvent.click(
-      screen.getByRole('button', { name: /api → db : 5432/ }),
+      screen.getByRole('button', { name: /^api → db : 5432/ }),
     );
     const panel = screen.getByTestId('connection-panel');
     await userEvent.click(
