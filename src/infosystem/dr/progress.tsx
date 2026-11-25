@@ -10,7 +10,23 @@ import {
   infosystemDrOperationsTimelineList,
 } from 'waldur-js-client';
 
-import { Badge, BaseButton, NoResult, Progress, Tooltip } from 'waldur-ui';
+import {
+  Badge,
+  BaseButton,
+  Card,
+  cn,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+  NoResult,
+  Progress,
+  Timeline,
+  TimelineConnector,
+  TimelineContent,
+  TimelineIcon,
+  TimelineItem,
+  Tooltip,
+} from 'waldur-ui';
 
 import {
   formatDateTimeWithSeconds,
@@ -518,6 +534,16 @@ const VmTable: FC<{ rows: VmRow[] }> = ({ rows }) => (
 const describeEventDetail = (event: DrEvent) =>
   describeProgress(event.detail) || renderFieldOrDash(event.reason_code);
 
+/** The dot of an event, by what it says happened. */
+const EVENT_DOT: Record<string, string> = {
+  completed: 'bg-success',
+  failed: 'bg-danger',
+  aborted: 'bg-neutral-subtle',
+  progress: 'bg-brand-solid',
+  started: 'bg-brand-solid',
+  accepted: 'bg-brand-subtle',
+};
+
 const TimelineTable: FC<{ operation: DrOperation }> = ({ operation }) => {
   const timeline = useQuery({
     queryKey: [DR_QUERY_KEY, 'timeline', operation.uuid],
@@ -542,39 +568,47 @@ const TimelineTable: FC<{ operation: DrOperation }> = ({ operation }) => {
     );
   }
   return (
-    <div className="max-h-96 overflow-auto rounded-lg border border-secondary">
-      <SimpleTable<DrEvent>
-        rows={timeline.data}
-        rowKey="seq"
-        columns={[
-          { title: '#', render: ({ row }) => <>{row.seq}</> },
-          { title: translate('Event'), render: ({ row }) => <>{row.event}</> },
-          {
-            title: translate('Stage'),
-            render: ({ row }) => renderFieldOrDash(row.stage),
-          },
-          {
-            title: translate('Progress'),
-            render: ({ row }) =>
-              row.progress_percent === null
-                ? renderFieldOrDash(null)
-                : `${row.progress_percent}%`,
-          },
-          {
-            title: translate('Details'),
-            render: ({ row }) => <>{describeEventDetail(row)}</>,
-          },
-          {
-            title: translate('Reported'),
-            render: ({ row }) => (
-              <>
-                {formatDateTimeWithSeconds(row.emitted_at || row.received_at)}
-              </>
-            ),
-          },
-        ]}
-      />
-    </div>
+    <Card bordered className="max-h-96 overflow-auto p-4">
+      <Timeline aria-label={translate('Event timeline')}>
+        {timeline.data.map((event) => (
+          <TimelineItem key={event.seq} data-testid="dr-event">
+            <TimelineConnector />
+            <TimelineIcon className="size-8">
+              <span
+                className={cn(
+                  'size-3 rounded-full',
+                  EVENT_DOT[event.event] || 'bg-neutral-subtle',
+                )}
+              />
+            </TimelineIcon>
+            <TimelineContent className="flex flex-col gap-0.5 pb-3 pt-1.5">
+              <span className="flex flex-wrap items-baseline gap-x-2 text-sm">
+                <span className="font-medium text-primary">{event.event}</span>
+                {event.stage && (
+                  <span className="text-tertiary">{event.stage}</span>
+                )}
+                {event.progress_percent !== null && (
+                  <span className="tabular-nums text-tertiary">
+                    {event.progress_percent}%
+                  </span>
+                )}
+                <span className="ms-auto text-xs text-quaternary">
+                  {`#${event.seq} · `}
+                  {formatDateTimeWithSeconds(
+                    event.emitted_at || event.received_at,
+                  )}
+                </span>
+              </span>
+              {(event.detail || event.reason_code) && (
+                <span className="text-xs text-tertiary">
+                  {describeEventDetail(event)}
+                </span>
+              )}
+            </TimelineContent>
+          </TimelineItem>
+        ))}
+      </Timeline>
+    </Card>
   );
 };
 
@@ -683,22 +717,21 @@ export const OperationDetails: FC<{ row: DrOperation }> = ({ row }) => {
           </p>
         )}
       </Section>
-      <div>
-        <BaseButton
-          variant="text-primary"
-          size="sm"
-          label={
-            showEvents ? translate('Hide events') : translate('Show events')
-          }
-          aria-expanded={showEvents}
-          onClick={() => setShowEvents(!showEvents)}
-        />
-        {showEvents && (
-          <div className="mt-2">
-            <TimelineTable operation={row} />
-          </div>
-        )}
-      </div>
+      {/* The events are read only once shown. */}
+      <Collapsible open={showEvents} onOpenChange={setShowEvents}>
+        <CollapsibleTrigger asChild>
+          <BaseButton
+            variant="text-primary"
+            size="sm"
+            label={
+              showEvents ? translate('Hide events') : translate('Show events')
+            }
+          />
+        </CollapsibleTrigger>
+        <CollapsibleContent className="mt-2">
+          <TimelineTable operation={row} />
+        </CollapsibleContent>
+      </Collapsible>
     </div>
   );
 };

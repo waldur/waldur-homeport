@@ -25775,7 +25775,7 @@
   "Event": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "dr"
+      "feature_area": "issues"
     }
   },
   "Event consumer deregistered.": {
@@ -25825,6 +25825,11 @@
   "Event subscriptions allow external systems to receive notifications about changes in Waldur. After creating a subscription, configure observable objects via the API.": {
     "context": {
       "feature_area": "event-subscriptions"
+    }
+  },
+  "Event timeline": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Event type": {
@@ -32908,7 +32913,11 @@
       "feature_area": "admin"
     }
   },
-  "Index SHA-256": {},
+  "Index SHA-256": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Index allows to reorder columns": {
     "context": {
       "feature_area": "admin"
@@ -32918,11 +32927,6 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "database-stats"
-    }
-  },
-  "Index checksum": {
-    "context": {
-      "feature_area": "dr"
     }
   },
   "Index scans": {
@@ -59220,8 +59224,7 @@
   },
   "Reported": {
     "context": {
-      "primary_ui_type": "title",
-      "feature_area": "dr"
+      "primary_ui_type": "label"
     }
   },
   "Reported by {offering}": {
@@ -63607,9 +63610,20 @@
       "feature_area": "providers"
     }
   },
-  "SHA-256": {
+  "SHA-256 (compressed)": {
     "context": {
       "primary_ui_type": "title",
+      "feature_area": "dr"
+    }
+  },
+  "SHA-256 (raw)": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "dr"
+    }
+  },
+  "SHA-256 of index.json, which lists every artifact's own SHA-256; verify with sha256sum.": {
+    "context": {
       "feature_area": "dr"
     }
   },

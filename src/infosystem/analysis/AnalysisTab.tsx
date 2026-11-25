@@ -4,7 +4,7 @@ import {
   CaretUpIcon,
 } from '@phosphor-icons/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { FC, useId, useMemo, useState } from 'react';
+import { FC, useMemo, useState } from 'react';
 import {
   AnalysisComponent,
   Infosystem,
@@ -21,6 +21,9 @@ import {
   CardHeader,
   CardTitle,
   CardToolbar,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
   StatCardGrid,
   Tooltip,
 } from 'waldur-ui';
@@ -114,31 +117,30 @@ const isFoldedSinglePoint = (row: FoldedAnalysisComponent) =>
  */
 const VolumeDetails: FC<{ volumes: AnalysisComponent[] }> = ({ volumes }) => {
   const [open, setOpen] = useState(false);
-  const panelId = useId();
   if (!volumes.length) return null;
   const count = volumes.some((volume) => volume.count === null)
     ? null
     : volumes.reduce((sum, volume) => sum + volume.count, 0);
   return (
-    <div className="mt-1">
-      <BaseButton
-        variant="text-primary"
-        size="sm"
-        className="px-0"
-        label={formatVolumeChip(count)}
-        iconNode={
-          open ? <CaretUpIcon weight="bold" /> : <CaretDownIcon weight="bold" />
-        }
-        iconRight
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen(!open)}
-      />
-      {open && (
-        <ul
-          id={panelId}
-          className="mb-0 mt-1 ps-0 list-none flex flex-col gap-2"
-        >
+    <Collapsible open={open} onOpenChange={setOpen} className="mt-1">
+      <CollapsibleTrigger asChild>
+        <BaseButton
+          variant="text-primary"
+          size="sm"
+          className="px-0"
+          label={formatVolumeChip(count)}
+          iconNode={
+            open ? (
+              <CaretUpIcon weight="bold" />
+            ) : (
+              <CaretDownIcon weight="bold" />
+            )
+          }
+          iconRight
+        />
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <ul className="mb-0 mt-1 ps-0 list-none flex flex-col gap-2">
           {volumes.map((volume) => (
             <li key={volume.uuid} className="text-sm">
               <div className="font-medium text-secondary">{volume.name}</div>
@@ -169,8 +171,8 @@ const VolumeDetails: FC<{ volumes: AnalysisComponent[] }> = ({ volumes }) => {
             </li>
           ))}
         </ul>
-      )}
-    </div>
+      </CollapsibleContent>
+    </Collapsible>
   );
 };
 

@@ -1,4 +1,4 @@
-import { CaretDownIcon, PlusIcon } from '@phosphor-icons/react';
+import { PlusIcon } from '@phosphor-icons/react';
 import { FC, useState } from 'react';
 import type {
   BroadRule,
@@ -7,12 +7,11 @@ import type {
 } from 'waldur-js-client';
 
 import {
+  AccordionCard,
   AlertItem,
   Badge,
   BaseButton,
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
+  Card,
   Input,
 } from 'waldur-ui';
 
@@ -201,29 +200,33 @@ export const ConnectionEvidence: FC<{ detail: Detail }> = ({ detail }) => {
               const egress = describeEgress(rule.egress);
               const ruleVia = formatVia(rule.via);
               return (
-                <li
+                <Card
+                  asChild
+                  bordered
                   key={String(rule.id ?? index)}
-                  className="rounded-lg border border-secondary p-2"
+                  className="p-2"
                   data-testid="connection-rule"
                 >
-                  <div>
-                    <span className="text-tertiary">
-                      {translate('Ingress')}:
-                    </span>{' '}
-                    {describeIngress(rule)}
-                  </div>
-                  {egress && (
+                  <li>
                     <div>
                       <span className="text-tertiary">
-                        {translate('Egress')}:
+                        {translate('Ingress')}:
                       </span>{' '}
-                      {egress}
+                      {describeIngress(rule)}
                     </div>
-                  )}
-                  {ruleVia && ruleVia !== via && (
-                    <div className="text-tertiary">{ruleVia}</div>
-                  )}
-                </li>
+                    {egress && (
+                      <div>
+                        <span className="text-tertiary">
+                          {translate('Egress')}:
+                        </span>{' '}
+                        {egress}
+                      </div>
+                    )}
+                    {ruleVia && ruleVia !== via && (
+                      <div className="text-tertiary">{ruleVia}</div>
+                    )}
+                  </li>
+                </Card>
               );
             })}
           </ul>
@@ -315,39 +318,30 @@ const HintsList: FC<{
   onAdd?(hint: DetectionHint, port: number | null): unknown;
 }> = ({ hints, onAdd }) =>
   hints.length ? (
-    <Collapsible
-      className="rounded-lg border border-secondary bg-card"
-      data-testid="detection-hints"
-    >
-      <CollapsibleTrigger className="group flex w-full items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-primary">
-        <span className="inline-flex items-center gap-2">
-          {translate('Possible connections not suggested')}
-          <Badge variant="neutral" size="sm">
-            {hints.length}
-          </Badge>
-        </span>
-        <CaretDownIcon
-          size={16}
-          weight="bold"
-          aria-hidden="true"
-          className="transition-transform duration-200 group-data-[state=open]:rotate-180"
-        />
-      </CollapsibleTrigger>
-      <CollapsibleContent>
-        <div className="px-4 pb-3">
-          <p className="mb-0 text-sm text-tertiary">
-            {translate(
-              'Rules hint at these, but not enough to suggest them. Add one if you know it is real.',
-            )}
-          </p>
-          <ul className="mb-0 list-none divide-y divide-[var(--border-secondary)] ps-0">
-            {hints.map((hint) => (
-              <HintRow key={getHintKey(hint)} hint={hint} onAdd={onAdd} />
-            ))}
-          </ul>
-        </div>
-      </CollapsibleContent>
-    </Collapsible>
+    <div data-testid="detection-hints">
+      <AccordionCard
+        secondary
+        title={
+          <span className="inline-flex items-center gap-2">
+            {translate('Possible connections not suggested')}
+            <Badge variant="neutral" size="sm">
+              {hints.length}
+            </Badge>
+          </span>
+        }
+      >
+        <p className="mb-0 text-sm text-tertiary">
+          {translate(
+            'Rules hint at these, but not enough to suggest them. Add one if you know it is real.',
+          )}
+        </p>
+        <ul className="mb-0 list-none divide-y divide-[var(--border-secondary)] ps-0">
+          {hints.map((hint) => (
+            <HintRow key={getHintKey(hint)} hint={hint} onAdd={onAdd} />
+          ))}
+        </ul>
+      </AccordionCard>
+    </div>
   ) : null;
 
 /** "analytics-postgres admits 10.10.3.0/24 on port 5432 from 3 components…" */

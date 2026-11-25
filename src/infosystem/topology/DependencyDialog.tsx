@@ -10,6 +10,7 @@ import {
 import {
   AlertItem,
   BaseButton,
+  Card,
   FormField,
   FormLabel,
   Input,
@@ -251,8 +252,10 @@ export const DependencyEditor: FC<
   const editor = useDependencyEditor({ ...options, closeModal: false });
   const titleId = useId();
   return (
-    <section
-      className="rounded-lg border border-secondary p-4 flex flex-col gap-4"
+    <Card
+      bordered
+      role="region"
+      className="gap-4 p-4"
       aria-labelledby={titleId}
       data-testid="dependency-editor"
     >
@@ -279,6 +282,6 @@ export const DependencyEditor: FC<
           onClick={editor.save}
         />
       </div>
-    </section>
+    </Card>
   );
 };

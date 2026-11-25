@@ -10,7 +10,7 @@ import {
   SelectorPreview as SelectorPreviewResult,
 } from 'waldur-js-client';
 
-import { Badge, NoResult } from 'waldur-ui';
+import { Badge, Card, NoResult } from 'waldur-ui';
 
 import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
@@ -189,13 +189,13 @@ export const SelectorPreview: FC<{
         (() => {
           const rows = toPreviewRows(preview.data);
           return rows.length ? (
-            <div className="max-h-72 overflow-auto rounded-lg border border-secondary">
+            <Card bordered className="max-h-72 overflow-auto">
               <SimpleTable<PreviewRow>
                 rows={rows}
                 columns={columns}
                 rowKey="uuid"
               />
-            </div>
+            </Card>
           ) : (
             <NoResult
               title={translate('No resource matches')}

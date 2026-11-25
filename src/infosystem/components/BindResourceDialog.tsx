@@ -7,7 +7,7 @@ import {
   infosystemComponentsBind,
 } from 'waldur-js-client';
 
-import { BaseButton } from 'waldur-ui';
+import { BaseButton, Card } from 'waldur-ui';
 
 import { required } from '@/core/validators';
 import { AsyncSelectGroup, StringGroup, SubmitButton } from '@/form';
@@ -180,30 +180,31 @@ export const BindResourceForm: FC<{
         }
       }}
       render={({ handleSubmit, submitting, invalid }) => (
-        <form
-          onSubmit={handleSubmit}
-          className="rounded-lg border border-secondary p-4"
-          aria-labelledby={titleId}
-          data-testid="bind-resource-form"
-        >
-          <h5 id={titleId} className="mb-3 text-sm font-semibold">
-            {translate('Bind resource')}
-          </h5>
-          <BindFields infosystem={infosystem} />
-          <div className="flex justify-end gap-2">
-            <BaseButton
-              variant="tertiary"
-              label={translate('Cancel')}
-              onClick={onCancel}
-            />
-            <SubmitButton
-              submitting={submitting}
-              disabled={invalid}
-              label={translate('Bind')}
-              variant="primary"
-            />
-          </div>
-        </form>
+        <Card asChild bordered className="p-4">
+          <form
+            onSubmit={handleSubmit}
+            aria-labelledby={titleId}
+            data-testid="bind-resource-form"
+          >
+            <h5 id={titleId} className="mb-3 text-sm font-semibold">
+              {translate('Bind resource')}
+            </h5>
+            <BindFields infosystem={infosystem} />
+            <div className="flex justify-end gap-2">
+              <BaseButton
+                variant="tertiary"
+                label={translate('Cancel')}
+                onClick={onCancel}
+              />
+              <SubmitButton
+                submitting={submitting}
+                disabled={invalid}
+                label={translate('Bind')}
+                variant="primary"
+              />
+            </div>
+          </form>
+        </Card>
       )}
     />
   );

@@ -10,6 +10,7 @@ import {
 
 import {
   BaseButton,
+  Card,
   FormField,
   FormLabel,
   FormText,
@@ -196,10 +197,7 @@ const ConnectionPicker: FC<{
       ? translate('The port is a number from 1 to 65535.')
       : undefined;
   return (
-    <div
-      className="rounded-lg border border-secondary p-4 flex flex-col gap-4"
-      data-testid="connection-picker"
-    >
+    <Card bordered className="gap-4 p-4" data-testid="connection-picker">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
         <FormField controlId={`${id}-direction`}>
           <FormLabel>{translate('Direction')}</FormLabel>
@@ -291,7 +289,7 @@ const ConnectionPicker: FC<{
           }}
         />
       </div>
-    </div>
+    </Card>
   );
 };
 
