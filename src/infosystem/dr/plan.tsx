@@ -640,7 +640,7 @@ export const StepsSettings: FC<{
           <span className="inline-flex flex-wrap gap-2">
             {canManage && (
               <BaseButton
-                variant="primary"
+                variant="tertiary"
                 size="lg"
                 label={translate('Add gate')}
                 iconNode={<PlusIcon weight="bold" />}
