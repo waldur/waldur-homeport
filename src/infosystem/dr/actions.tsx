@@ -8,12 +8,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import { FC } from 'react';
 import { Infosystem, infosystemsDrOperation } from 'waldur-js-client';
 
-import { BaseButton } from 'waldur-ui';
-
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
+import { ActionItem } from '@/resource/actions/ActionItem';
 
 import { DR_QUERY_KEY } from './labels';
 import { useActiveOperation, useDrPolicy, usePackageCount } from './queries';
@@ -65,8 +64,8 @@ const useBusyReason = (infosystem: Infosystem) =>
     ? translate('An operation is still going: wait for it, or abort it.')
     : undefined;
 
-/** Starts a backup: the Operations table's own action. */
-export const BackUpNowButton: FC<{ infosystem: Infosystem }> = ({
+/** Starts a backup: an item of the Operations table's Actions. */
+export const BackUpNowAction: FC<{ infosystem: Infosystem }> = ({
   infosystem,
 }) => {
   const policy = useDrPolicy(infosystem);
@@ -80,20 +79,18 @@ export const BackUpNowButton: FC<{ infosystem: Infosystem }> = ({
         ? translate('Save a policy with a package store first.')
         : undefined);
   return (
-    <BaseButton
-      variant="primary"
-      label={translate('Back up now')}
+    <ActionItem
+      title={translate('Back up now')}
       iconNode={<ArchiveIcon weight="bold" />}
-      onClick={() => backup.mutate()}
-      pending={backup.isPending}
-      disabled={Boolean(reason)}
-      disabledReason={reason}
+      action={() => backup.mutate()}
+      disabled={Boolean(reason) || backup.isPending}
+      tooltip={reason}
     />
   );
 };
 
 /** Starts a validation of the newest package. */
-export const ValidateNowButton: FC<{ infosystem: Infosystem }> = ({
+export const ValidateNowAction: FC<{ infosystem: Infosystem }> = ({
   infosystem,
 }) => {
   const policy = useDrPolicy(infosystem);
@@ -112,29 +109,26 @@ export const ValidateNowButton: FC<{ infosystem: Infosystem }> = ({
           ? translate('There is no package to validate yet: back up first.')
           : undefined);
   return (
-    <BaseButton
-      variant="primary"
-      label={translate('Validate now')}
+    <ActionItem
+      title={translate('Validate now')}
       iconNode={<SealCheckIcon weight="bold" />}
-      onClick={() => validate.mutate()}
-      pending={validate.isPending}
-      disabled={Boolean(reason)}
-      disabledReason={reason}
+      action={() => validate.mutate()}
+      disabled={Boolean(reason) || validate.isPending}
+      tooltip={reason}
     />
   );
 };
 
 /** The links that share the DR status outside the portal. */
-export const ShareStatusButton: FC<{ infosystem: Infosystem }> = ({
+export const ShareStatusAction: FC<{ infosystem: Infosystem }> = ({
   infosystem,
 }) => {
   const { openDialog } = useModal();
   return (
-    <BaseButton
-      variant="secondary"
-      label={translate('Share status')}
+    <ActionItem
+      title={translate('Share status')}
       iconNode={<ShareNetworkIcon weight="bold" />}
-      onClick={() =>
+      action={() =>
         openDialog(StatusLinksDialog, { resolve: { infosystem }, size: 'lg' })
       }
     />
@@ -142,16 +136,15 @@ export const ShareStatusButton: FC<{ infosystem: Infosystem }> = ({
 };
 
 /** The signed validation report of a period. */
-export const ValidationReportButton: FC<{ infosystem: Infosystem }> = ({
+export const ValidationReportAction: FC<{ infosystem: Infosystem }> = ({
   infosystem,
 }) => {
   const { openDialog } = useModal();
   return (
-    <BaseButton
-      variant="secondary"
-      label={translate('Validation report')}
+    <ActionItem
+      title={translate('Validation report')}
       iconNode={<FileHtmlIcon weight="bold" />}
-      onClick={() =>
+      action={() =>
         openDialog(ValidationReportDialog, {
           resolve: { infosystem },
           size: 'xl',

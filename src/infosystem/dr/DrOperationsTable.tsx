@@ -28,7 +28,7 @@ import { renderFieldOrDash } from '@/table/utils';
 import { normalizeUuid } from '../create/model';
 import { exportOperationRow, getOperationExportFields } from '../exports';
 
-import { BackUpNowButton } from './actions';
+import { BackUpNowAction } from './actions';
 import { DrEventsDialog, FailureLine } from './events';
 import {
   DR_QUERY_KEY,
@@ -244,9 +244,12 @@ export const DrOperationsTable: FC<{
       emptyMessage={translate(
         'No DR operation yet: a backup starts the first one.',
       )}
-      tableActions={
-        canManage ? <BackUpNowButton infosystem={infosystem} /> : undefined
+      // As on the team tables: the actions, Export among them, in one
+      // Actions menu; with none to start, Export stays its own button.
+      dropdownActions={
+        canManage ? <BackUpNowAction infosystem={infosystem} /> : undefined
       }
+      showExportInDropdown={canManage}
       rowActions={({ row }) => (
         <ActionsDropdown
           row={row}

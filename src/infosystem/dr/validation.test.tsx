@@ -27,6 +27,23 @@ import {
   ValidationsTable,
 } from './validation';
 
+/**
+ * An item of a panel's Actions menu: the labelled toggle, not a row's,
+ * opened once the panel's data has come.
+ */
+const panelAction = async (name: string) => {
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  const toggle = await waitFor(() => {
+    const found = screen
+      .getAllByRole('button', { name: /Actions/ })
+      .find((button) => button.textContent?.trim() === 'Actions');
+    expect(found).toBeDefined();
+    return found;
+  });
+  await userEvent.click(toggle);
+  return screen.findByRole('menuitem', { name });
+};
+
 const INFOSYSTEM = {
   uuid: 'is-1',
   url: 'https://example.com/api/infosystems/is-1/',
@@ -251,26 +268,25 @@ describe('DR actions in their panels', () => {
     );
   });
 
-  it('starts a validation from the Validations toolbar', async () => {
+  it('starts a validation from the Validations Actions', async () => {
     vi.mocked(infosystemsDrOperation).mockResolvedValue({ data: {} } as any);
     validationsToolbar();
-    // The toolbar draws again as the table loads: ask for the button anew.
-    const button = () => screen.getByRole('button', { name: 'Validate now' });
-    await waitFor(() => expect(button()).toBeEnabled());
-    await userEvent.click(button());
+    const item = await panelAction('Validate now');
+    expect(item).not.toHaveAttribute('aria-disabled');
+    // The report and the API's CSV are in the same menu.
+    expect(
+      screen.getByRole('menuitem', { name: 'Validation report' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('menuitem', { name: 'Export CSV' }),
+    ).toBeInTheDocument();
+    await userEvent.click(item);
     await waitFor(() =>
       expect(infosystemsDrOperation).toHaveBeenCalledWith({
         path: { uuid: 'is-1' },
         body: { operation: 'validate' },
       }),
     );
-    // The report and the API's CSV sit beside it.
-    expect(
-      screen.getByRole('button', { name: 'Validation report' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Export CSV' }),
-    ).toBeInTheDocument();
   });
 
   it('holds Validate now while an operation is running', async () => {
@@ -278,10 +294,9 @@ describe('DR actions in their panels', () => {
       mockListResponse([{ uuid: 'op-1', state: 'RUNNING' }]),
     );
     validationsToolbar();
-    await waitFor(() =>
-      expect(
-        screen.getByRole('button', { name: 'Validate now' }),
-      ).toBeDisabled(),
+    expect(await panelAction('Validate now')).toHaveAttribute(
+      'aria-disabled',
+      'true',
     );
   });
 
@@ -290,20 +305,17 @@ describe('DR actions in their panels', () => {
       mockListResponse([], 0),
     );
     validationsToolbar();
-    await waitFor(() =>
-      expect(
-        screen.getByRole('button', { name: 'Validate now' }),
-      ).toBeDisabled(),
+    expect(await panelAction('Validate now')).toHaveAttribute(
+      'aria-disabled',
+      'true',
     );
   });
 
   it('offers a reader the report, and no validation', async () => {
     renderInStore(<ValidationsTable infosystem={INFOSYSTEM} />);
+    expect(await panelAction('Validation report')).toBeInTheDocument();
     expect(
-      await screen.findByRole('button', { name: 'Validation report' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Validate now' }),
+      screen.queryByRole('menuitem', { name: 'Validate now' }),
     ).not.toBeInTheDocument();
   });
 });

@@ -13,6 +13,7 @@ import {
   infosystemDrPackagesRetrieve,
   infosystemDrProfilesList,
   infosystemDrStoresList,
+  infosystemDrValidationsCount,
   infosystemsDrManifestRetrieve,
   infosystemsDrOperation,
   infosystemsDrPolicyRetrieve,
@@ -28,6 +29,23 @@ import { useUser } from '@/workspace/hooks';
 
 import { DrPage } from './DrPage';
 import { DrPolicyDialog } from './DrPolicyDialog';
+
+/**
+ * An item of a panel's Actions menu: the labelled toggle, not a row's,
+ * opened once the panel's data has come.
+ */
+const panelAction = async (name: string) => {
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  const toggle = await waitFor(() => {
+    const found = screen
+      .getAllByRole('button', { name: /Actions/ })
+      .find((button) => button.textContent?.trim() === 'Actions');
+    expect(found).toBeDefined();
+    return found;
+  });
+  await userEvent.click(toggle);
+  return screen.findByRole('menuitem', { name });
+};
 
 const INFOSYSTEM = {
   uuid: 'is-1',
@@ -230,7 +248,7 @@ describe('Disaster recovery: protection', () => {
     expect(summary).toHaveTextContent('Lab DR tenant');
     expect(summary).toHaveTextContent('Agent');
     expect(summary).toHaveTextContent('the manual "Runbook" gate');
-    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    await userEvent.click(await panelAction('Edit'));
     expect(vi.mocked(useModal().openDialog).mock.calls[0][1].resolve).toEqual(
       expect.objectContaining({ policy: POLICY }),
     );
@@ -452,7 +470,14 @@ describe('Disaster recovery: operations', () => {
     expect(screen.getByText('Running')).toBeInTheDocument();
     expect(screen.getByText('Completed')).toBeInTheDocument();
     // The table's own action, held while an operation runs.
-    expect(screen.getByRole('button', { name: 'Back up now' })).toBeDisabled();
+    // In the table's Actions, held while an operation runs.
+    expect(await panelAction('Back up now')).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(
+      screen.getByRole('menuitem', { name: /Export/ }),
+    ).toBeInTheDocument();
   });
 
   it('opens an operation to its stages, its VMs and, on request, its events', async () => {
@@ -663,7 +688,7 @@ describe('Disaster recovery: operations', () => {
     openTab('operations');
     renderPage();
     await screen.findByText('43%');
-    const policyCalls = vi.mocked(infosystemsDrPolicyRetrieve).mock.calls
+    const countCalls = vi.mocked(infosystemDrValidationsCount).mock.calls
       .length;
     const tableCalls = vi
       .mocked(infosystemDrOperationsList)
@@ -672,8 +697,8 @@ describe('Disaster recovery: operations', () => {
     await vi.advanceTimersByTimeAsync(10000);
     await waitFor(() =>
       expect(
-        vi.mocked(infosystemsDrPolicyRetrieve).mock.calls.length,
-      ).toBeGreaterThan(policyCalls),
+        vi.mocked(infosystemDrValidationsCount).mock.calls.length,
+      ).toBeGreaterThan(countCalls),
     );
     expect(
       vi
@@ -742,7 +767,7 @@ describe('Disaster recovery: operations', () => {
     ).not.toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     expect(
-      screen.queryByRole('button', { name: 'Back up now' }),
+      screen.queryByRole('menuitem', { name: 'Back up now' }),
     ).not.toBeInTheDocument();
   });
 });
@@ -851,10 +876,8 @@ describe('Disaster recovery: loading and empty states', () => {
     );
     openTab('validations');
     renderPage();
-    await waitFor(() =>
-      expect(
-        screen.getByRole('button', { name: 'Validate now' }),
-      ).toBeEnabled(),
+    expect(await panelAction('Validate now')).not.toHaveAttribute(
+      'aria-disabled',
     );
   });
 
@@ -907,10 +930,9 @@ describe('Disaster recovery: actions where they belong', () => {
     vi.mocked(infosystemsDrOperation).mockResolvedValue({ data: {} } as any);
     openTab('operations');
     renderPage();
-    // The toolbar draws again as the table loads: ask for the button anew.
-    const button = () => screen.getByRole('button', { name: 'Back up now' });
-    await waitFor(() => expect(button()).toBeEnabled());
-    await userEvent.click(button());
+    const item = await panelAction('Back up now');
+    expect(item).not.toHaveAttribute('aria-disabled');
+    await userEvent.click(item);
     await waitFor(() =>
       expect(infosystemsDrOperation).toHaveBeenCalledWith({
         path: { uuid: 'is-1' },
@@ -928,19 +950,17 @@ describe('Disaster recovery: actions where they belong', () => {
     );
     openTab('operations');
     renderPage();
-    await waitFor(() =>
-      expect(
-        screen.getByRole('button', { name: 'Back up now' }),
-      ).toBeDisabled(),
+    expect(await panelAction('Back up now')).toHaveAttribute(
+      'aria-disabled',
+      'true',
     );
   });
 
   it('shares the status from the Protection card', async () => {
     openTab('protection');
     renderPage();
-    await userEvent.click(
-      await screen.findByRole('button', { name: 'Share status' }),
-    );
+    await screen.findByTestId('dr-policy-summary');
+    await userEvent.click(await panelAction('Share status'));
     expect(vi.mocked(useModal().openDialog).mock.calls[0][1]).toEqual(
       expect.objectContaining({ resolve: { infosystem: INFOSYSTEM } }),
     );
@@ -980,18 +1000,12 @@ describe('Disaster recovery: mixed permissions', () => {
     openTab('protection');
     const { unmount } = renderPage();
     await screen.findByTestId('dr-policy-summary');
-    expect(
-      screen.queryByRole('button', { name: 'Share status' }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Edit' }),
-    ).not.toBeInTheDocument();
+    // The card offers this one no action at all.
+    expect(screen.queryByText('Actions')).not.toBeInTheDocument();
     unmount();
     openTab('operations');
     renderPage();
-    expect(
-      await screen.findByRole('button', { name: 'Back up now' }),
-    ).toBeInTheDocument();
+    expect(await panelAction('Back up now')).toBeInTheDocument();
   });
 
   it('lets a manager who may not request operations share, but not back up', async () => {
@@ -1001,15 +1015,16 @@ describe('Disaster recovery: mixed permissions', () => {
     );
     openTab('protection');
     const { unmount } = renderPage();
-    expect(
-      await screen.findByRole('button', { name: 'Share status' }),
-    ).toBeInTheDocument();
+    await screen.findByTestId('dr-policy-summary');
+    expect(await panelAction('Share status')).toBeInTheDocument();
     unmount();
     openTab('operations');
     renderPage();
     await screen.findByText(/No DR operation yet/);
+    // Export alone: its own button, no Actions menu.
+    expect(screen.getByRole('button', { name: /Export/ })).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: 'Back up now' }),
+      screen.queryByRole('menuitem', { name: 'Back up now' }),
     ).not.toBeInTheDocument();
   });
 });

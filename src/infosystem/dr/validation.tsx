@@ -16,7 +16,6 @@ import {
 import {
   Badge,
   BadgeVariant,
-  BaseButton,
   Card,
   Code,
   HelpIcon,
@@ -29,6 +28,7 @@ import { fetchResultCount } from '@/core/api';
 import { formatDateTime, formatRelative } from '@/core/dateUtils';
 import { saveFile } from '@/core/saveFile';
 import { translate } from '@/i18n';
+import { ActionItem } from '@/resource/actions/ActionItem';
 import { useNotify } from '@/store/notify';
 import { createFetcher } from '@/table/api';
 import Table from '@/table/Table';
@@ -36,7 +36,7 @@ import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
-import { ValidateNowButton, ValidationReportButton } from './actions';
+import { ValidateNowAction, ValidationReportAction } from './actions';
 import { Checksum } from './artifacts';
 import { DR_QUERY_KEY } from './labels';
 
@@ -339,19 +339,19 @@ export const ValidationsTable: FC<{
         'No validation has run yet. A validation restores the newest package to a clone, checks it level by level, and tears it down.',
       )}
       expandableRow={ValidationRunDetails}
-      tableActions={
-        <span className="inline-flex flex-wrap gap-2">
-          {/* The API's own CSV of every run: the table's Export would
-              write only the columns shown. */}
-          <BaseButton
-            variant="tertiary"
-            label={translate('Export CSV')}
+      // As on the team tables: every action in one Actions menu. The CSV
+      // is the API's own, of every run, not the table's Export of the
+      // columns shown.
+      dropdownActions={
+        <>
+          {canRequest && <ValidateNowAction infosystem={infosystem} />}
+          <ValidationReportAction infosystem={infosystem} />
+          <ActionItem
+            title={translate('Export CSV')}
             iconNode={<DownloadSimpleIcon weight="bold" />}
-            onClick={downloadCsv}
+            action={downloadCsv}
           />
-          <ValidationReportButton infosystem={infosystem} />
-          {canRequest && <ValidateNowButton infosystem={infosystem} />}
-        </span>
+        </>
       }
     />
   );

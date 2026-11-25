@@ -36,6 +36,8 @@ import { useModal } from '@/modal/actions';
 import { useUrlTab } from '@/navigation/useUrlTab';
 import { PermissionEnum } from '@/permissions/enums';
 import { propVal } from '@/property/propertyFields';
+import { ActionItem } from '@/resource/actions/ActionItem';
+import { ActionsMenu } from '@/table/ActionsDropdown';
 import { SimpleTable } from '@/table/SimpleTable';
 import { useUser } from '@/workspace/hooks';
 
@@ -43,7 +45,7 @@ import { useCanManageInfosystems, useCanRequestDr } from '../hooks';
 import { canWriteInfosystems } from '../permissions';
 import { useCurrentInfosystem } from '../workspace/useCurrentInfosystem';
 
-import { ShareStatusButton } from './actions';
+import { ShareStatusAction } from './actions';
 import { DrOperationsTable } from './DrOperationsTable';
 import { DrPackagesTable } from './DrPackagesTable';
 import {
@@ -137,15 +139,15 @@ const ProtectionTab: FC<{
           <ProtectionStatusBadge policy={data} />
         </CardTitle>
         {canManage && (
-          <span className="inline-flex flex-wrap gap-2">
-            <ShareStatusButton infosystem={infosystem} />
-            <BaseButton
-              variant="secondary"
-              label={translate('Edit')}
+          // As the Topology card's header: its actions in one menu.
+          <ActionsMenu label={translate('Actions')} toggle="labeled">
+            <ActionItem
+              title={translate('Edit')}
               iconNode={<PencilSimpleIcon weight="bold" />}
-              onClick={edit}
+              action={edit}
             />
-          </span>
+            <ShareStatusAction infosystem={infosystem} />
+          </ActionsMenu>
         )}
       </CardHeader>
       <CardContent>
@@ -276,6 +278,7 @@ const PreflightCard: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
           )}
           <BaseButton
             variant="secondary"
+            size="lg"
             label={translate('Refresh')}
             iconNode={<ArrowsClockwiseIcon weight="bold" />}
             onClick={() => report.refetch()}
