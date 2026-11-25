@@ -23826,6 +23826,7 @@
       "feature_area": "hpc"
     }
   },
+  "Elapsed (s)": {},
   "Electrical engineering, electronic engineering, information engineering": {
     "context": {
       "primary_ui_type": "label"
@@ -32907,6 +32908,7 @@
       "feature_area": "admin"
     }
   },
+  "Index SHA-256": {},
   "Index allows to reorder columns": {
     "context": {
       "feature_area": "admin"
@@ -53875,6 +53877,7 @@
       "feature_area": "dr"
     }
   },
+  "Progress (%)": {},
   "Progress and verification": {},
   "Progress could not be loaded.": {
     "context": {
@@ -68583,6 +68586,7 @@
       "feature_area": "blocks"
     }
   },
+  "Size (bytes)": {},
   "Size by": {
     "context": {
       "feature_area": "views"

@@ -25,6 +25,8 @@ import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
+import { exportDependencyRow, getDependencyExportFields } from '../exports';
+
 import { ConnectionEvidence, formatVia, isWeak, WeakBadge } from './detection';
 import { getCriticalityLabel, getTypeLabel } from './labels';
 import { describeDependency, getCycleMessage } from './queries';
@@ -188,6 +190,8 @@ export const ConnectionsTable: FC<{
   const tableProps = useTable({
     table: `InfosystemDependencies-${infosystem.uuid}${tableId}`,
     fetchData: createClientPaginatedFetcher(rows),
+    exportFields: getDependencyExportFields,
+    exportRow: exportDependencyRow,
   });
   // The fetcher closes over the rows: fetch again when they change.
   useEffect(() => {
@@ -242,6 +246,7 @@ export const ConnectionsTable: FC<{
     <Table<Dependency>
       {...tableProps}
       columns={columns}
+      enableExport
       verboseName={translate('connections')}
       hideTitle
       hasPagination={false}

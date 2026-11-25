@@ -21,6 +21,8 @@ import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
+import { exportOperationRow, getOperationExportFields } from '../exports';
+
 import {
   DR_QUERY_KEY,
   getExecutorLabel,
@@ -142,6 +144,8 @@ export const DrOperationsTable: FC<{
     table: `InfosystemDrOperations-${infosystem.uuid}`,
     fetchData: createFetcher(infosystemDrOperationsList),
     filter,
+    exportFields: getOperationExportFields,
+    exportRow: exportOperationRow,
   });
 
   // useTable has no polling of its own: refresh while an operation can
@@ -176,6 +180,7 @@ export const DrOperationsTable: FC<{
     <Table<DrOperation>
       {...tableProps}
       columns={columns}
+      enableExport
       title={translate('Operations')}
       verboseName={translate('DR operations')}
       placeholderHasRetry={false}

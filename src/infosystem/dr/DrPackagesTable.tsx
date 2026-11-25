@@ -21,6 +21,8 @@ import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
+import { exportPackageRow, getPackageExportFields } from '../exports';
+
 import { DR_QUERY_KEY } from './labels';
 
 interface ArtifactRow {
@@ -152,12 +154,15 @@ export const DrPackagesTable: FC<{ infosystem: Infosystem }> = ({
     table: `InfosystemDrPackages-${infosystem.uuid}`,
     fetchData: createFetcher(infosystemDrPackagesList),
     filter,
+    exportFields: getPackageExportFields,
+    exportRow: exportPackageRow,
   });
   const columns = useMemo(getColumns, []);
   return (
     <Table<DrPackage>
       {...tableProps}
       columns={columns}
+      enableExport
       title={translate('Packages')}
       verboseName={translate('packages')}
       placeholderHasRetry={false}

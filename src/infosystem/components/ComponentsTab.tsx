@@ -24,6 +24,7 @@ import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
+import { exportComponentRow, getComponentExportFields } from '../exports';
 import {
   formatUsedBy,
   getBrokenReferenceDescription,
@@ -147,6 +148,8 @@ export const ComponentsTab: FC<{
     table: `InfosystemComponents-${infosystem.uuid}`,
     fetchData: createFetcher(infosystemComponentsList),
     filter,
+    exportFields: getComponentExportFields,
+    exportRow: exportComponentRow,
   });
   const { fetch } = tableProps;
   const [showHistory, setShowHistory] = useState(false);
@@ -240,6 +243,7 @@ export const ComponentsTab: FC<{
     <Table<Component>
       {...tableProps}
       columns={columns}
+      enableExport
       title={translate('Components')}
       verboseName={translate('components')}
       expandableRow={({ row }) =>
