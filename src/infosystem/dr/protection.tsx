@@ -1,4 +1,4 @@
-import { FC, useId } from 'react';
+import { FC, useId, useState } from 'react';
 import { Field } from 'react-final-form';
 import type { DrPolicy, DrService } from 'waldur-js-client';
 
@@ -20,6 +20,7 @@ import { formatRole } from '@/permissions/utils';
 
 /** The units a duration is entered in, by their suffix. */
 const UNITS = [
+  { suffix: 's', seconds: 1 },
   { suffix: 'm', seconds: 60 },
   { suffix: 'h', seconds: 3600 },
   { suffix: 'd', seconds: 86400 },
@@ -29,6 +30,7 @@ type UnitSuffix = (typeof UNITS)[number]['suffix'];
 
 const getUnitLabel = (suffix: UnitSuffix) =>
   ({
+    s: translate('seconds'),
     m: translate('minutes'),
     h: translate('hours'),
     d: translate('days'),
@@ -43,7 +45,7 @@ export const parseDuration = (
   value: string | null | undefined,
   seconds?: number | null,
 ): { amount: string; unit: UnitSuffix } | null => {
-  const match = /^\s*(\d+)\s*([mhd])\s*$/.exec(value || '');
+  const match = /^\s*(\d+)\s*([smhd])\s*$/.exec(value || '');
   if (match) return { amount: match[1], unit: match[2] as UnitSuffix };
   const total = seconds ?? (/^\d+$/.test(value || '') ? Number(value) : null);
   if (!total) return null;
@@ -67,64 +69,76 @@ export const DurationField: FC<{
   name: string;
   label: string;
   description?: string;
-}> = ({ name, label, description }) => {
-  const id = useId();
-  return (
-    <Field<string> name={name}>
-      {({ input, meta }) => {
-        const parsed = parseDuration(input.value) || {
-          amount: '',
-          unit: 'h' as UnitSuffix,
-        };
-        const error =
+}> = ({ name, label, description }) => (
+  <Field<string> name={name}>
+    {({ input, meta }) => (
+      <DurationInput
+        label={label}
+        description={description}
+        value={input.value}
+        onChange={input.onChange}
+        onBlur={input.onBlur}
+        error={
           (!meta.dirtySinceLastSubmit && meta.submitError) ||
-          (meta.touched && meta.error);
-        return (
-          <FormField controlId={`${id}-amount`} className="mb-4">
-            <FormLabel>{label}</FormLabel>
-            <div className="flex gap-2">
-              <Input
-                id={`${id}-amount`}
-                className="w-28"
-                inputMode="numeric"
-                value={parsed.amount}
-                aria-invalid={Boolean(error)}
-                onChange={(event) =>
-                  input.onChange(
-                    formatDuration(
-                      event.target.value.replace(/\D/g, ''),
-                      parsed.unit,
-                    ),
-                  )
-                }
-                onBlur={input.onBlur}
-              />
-              <NativeSelect
-                aria-label={translate('Unit of {field}', { field: label })}
-                value={parsed.unit}
-                fit
-                onChange={(event) =>
-                  input.onChange(
-                    formatDuration(
-                      parsed.amount,
-                      event.target.value as UnitSuffix,
-                    ),
-                  )
-                }
-              >
-                {UNITS.map((unit) => (
-                  <option key={unit.suffix} value={unit.suffix}>
-                    {getUnitLabel(unit.suffix)}
-                  </option>
-                ))}
-              </NativeSelect>
-            </div>
-            {description && <FormText>{description}</FormText>}
-            {error && <FieldError error={error} />}
-          </FormField>
-        );
-      }}
-    </Field>
+          (meta.touched && meta.error)
+        }
+      />
+    )}
+  </Field>
+);
+
+const DurationInput: FC<{
+  label: string;
+  description?: string;
+  value: string;
+  onChange(value: string): void;
+  onBlur(): void;
+  error?: string;
+}> = ({ label, description, value, onChange, onBlur, error }) => {
+  const id = useId();
+  const parsed = parseDuration(value);
+  // The unit is the field's own while the amount is empty: an empty value
+  // has none to read it back from.
+  const [chosenUnit, setChosenUnit] = useState<UnitSuffix>(parsed?.unit || 'h');
+  const unit = parsed?.unit || chosenUnit;
+  const amount = parsed?.amount || '';
+  return (
+    <FormField controlId={`${id}-amount`} className="mb-4">
+      <FormLabel>{label}</FormLabel>
+      <div className="flex gap-2">
+        <Input
+          id={`${id}-amount`}
+          className="w-28"
+          inputMode="numeric"
+          value={amount}
+          aria-invalid={Boolean(error)}
+          onChange={(event) =>
+            onChange(
+              formatDuration(event.target.value.replace(/\D/g, ''), unit),
+            )
+          }
+          onBlur={onBlur}
+        />
+        <NativeSelect
+          aria-label={translate('Unit of {field}', { field: label })}
+          value={unit}
+          fit
+          onChange={(event) => {
+            const next = event.target.value as UnitSuffix;
+            setChosenUnit(next);
+            onChange(formatDuration(amount, next));
+          }}
+        >
+          {UNITS.map((item) => (
+            <option key={item.suffix} value={item.suffix}>
+              {getUnitLabel(item.suffix)}
+            </option>
+          ))}
+        </NativeSelect>
+      </div>
+      {description && <FormText>{description}</FormText>}
+      {error && <FieldError error={error} />}
+    </FormField>
   );
 };
 

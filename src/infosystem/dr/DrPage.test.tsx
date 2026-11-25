@@ -293,6 +293,34 @@ describe('Disaster recovery: restore targets', () => {
   });
 });
 
+describe('Disaster recovery: duration fields', () => {
+  it('keeps the unit picked while the amount is still empty', async () => {
+    vi.mocked(infosystemsDrPolicyUpdate).mockResolvedValue({
+      data: POLICY,
+    } as any);
+    renderWithProviders(
+      <DrPolicyDialog
+        resolve={{
+          infosystem: INFOSYSTEM as any,
+          policy: { ...POLICY, validate_every: null } as any,
+        }}
+      />,
+    );
+    await userEvent.selectOptions(
+      screen.getByLabelText('Unit of Validate every'),
+      'days',
+    );
+    await userEvent.type(screen.getByLabelText('Validate every'), '2');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(infosystemsDrPolicyUpdate).toHaveBeenCalledWith({
+        path: { uuid: 'is-1' },
+        body: expect.objectContaining({ validate_every: '2d' }),
+      }),
+    );
+  });
+});
+
 describe('Disaster recovery: objectives and protection status', () => {
   it('saves another unit, and shows the refusal on the field', async () => {
     vi.mocked(infosystemsDrPolicyUpdate).mockRejectedValue({

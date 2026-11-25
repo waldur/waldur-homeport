@@ -7,6 +7,9 @@ describe('DR objective durations', () => {
     expect(parseDuration('30m')).toEqual({ amount: '30', unit: 'm' });
     expect(parseDuration('4h')).toEqual({ amount: '4', unit: 'h' });
     expect(parseDuration('2d')).toEqual({ amount: '2', unit: 'd' });
+    // The API writes what divides no minute in seconds.
+    expect(parseDuration('90s')).toEqual({ amount: '90', unit: 's' });
+    expect(parseDuration('', 45)).toEqual({ amount: '45', unit: 's' });
   });
 
   it('shows seconds in the largest unit that divides them', () => {
