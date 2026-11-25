@@ -7,7 +7,10 @@ import { ComponentsTab } from './ComponentsTab';
 
 export const ComponentsPage: FC = () => {
   const { data: infosystem, refetch } = useCurrentInfosystem();
-  const canManage = useCanManageInfosystems(infosystem?.customer);
+  const canManage = useCanManageInfosystems(
+    infosystem?.customer,
+    infosystem?.uuid,
+  );
   return infosystem ? (
     <ComponentsTab
       infosystem={infosystem}

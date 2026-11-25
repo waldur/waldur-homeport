@@ -427,7 +427,10 @@ export const TopologyView: FC<{
 
 export const TopologyPage: FC = () => {
   const { data: infosystem } = useCurrentInfosystem();
-  const canManage = useCanManageInfosystems(infosystem?.customer);
+  const canManage = useCanManageInfosystems(
+    infosystem?.customer,
+    infosystem?.uuid,
+  );
   return infosystem ? (
     <TopologyView infosystem={infosystem} canManage={canManage} />
   ) : null;

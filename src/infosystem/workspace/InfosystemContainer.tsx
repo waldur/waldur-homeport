@@ -29,7 +29,10 @@ const InfosystemHero: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
   const { state } = useCurrentStateAndParams();
   // Only a role on the organization changes an infosystem: a project member
   // reads it, and gets no Edit view, as a project's reader gets none.
-  const canManage = useCanManageInfosystems(infosystem.customer);
+  const canManage = useCanManageInfosystems(
+    infosystem.customer,
+    infosystem.uuid,
+  );
   const params = { infosystem_uuid: infosystem.uuid };
   return (
     <div className={classNames(PAGE_CONTAINER_CLASSNAME, 'my-5')}>

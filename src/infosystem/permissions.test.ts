@@ -22,6 +22,16 @@ const ROLES = [
   },
   { name: 'CUSTOMER.EDITOR', permissions: [PermissionEnum.UPDATE_INFOSYSTEM] },
   { name: 'PROJECT.ADMIN', permissions: [] },
+  {
+    name: 'INFOSYSTEM.MANAGER',
+    permissions: [
+      PermissionEnum.VIEW_INFOSYSTEM,
+      PermissionEnum.UPDATE_INFOSYSTEM,
+      PermissionEnum.REQUEST_DR_OPERATION,
+      PermissionEnum.CREATE_INFOSYSTEM_PERMISSION,
+    ],
+  },
+  { name: 'INFOSYSTEM.VIEWER', permissions: [PermissionEnum.VIEW_INFOSYSTEM] },
   // A deployment may grant a project role the permission; the API checks it
   // on the organization only, so it still changes nothing.
   { name: 'PROJECT.CUSTOM', permissions: [PermissionEnum.UPDATE_INFOSYSTEM] },
@@ -112,5 +122,58 @@ describe('infosystem permissions', () => {
     ).toBe(false);
     // The organization could not be read: nothing to manage.
     expect(canUpdateCurrentInfosystems(state(owner, null))).toBe(false);
+  });
+
+  describe('the team of one infosystem', () => {
+    const manager = {
+      is_staff: false,
+      permissions: [grant('INFOSYSTEM.MANAGER', 'infosystem', 'is-1')],
+    } as any;
+    const viewer = {
+      is_staff: false,
+      permissions: [grant('INFOSYSTEM.VIEWER', 'infosystem', 'is-1')],
+    } as any;
+
+    it('lets a manager change that infosystem, request DR and run its team, and no other', () => {
+      expect(canWriteInfosystems(manager, 'org-1', undefined, 'is-1')).toBe(
+        true,
+      );
+      for (const permission of [
+        PermissionEnum.REQUEST_DR_OPERATION,
+        PermissionEnum.CREATE_INFOSYSTEM_PERMISSION,
+      ]) {
+        expect(canWriteInfosystems(manager, 'org-1', permission, 'is-1')).toBe(
+          true,
+        );
+      }
+      expect(
+        canWriteInfosystems(
+          manager,
+          'org-1',
+          PermissionEnum.DELETE_INFOSYSTEM,
+          'is-1',
+        ),
+      ).toBe(false);
+      expect(canWriteInfosystems(manager, 'org-1', undefined, 'is-2')).toBe(
+        false,
+      );
+      // Nothing on the organization's other infosystems.
+      expect(canWriteInfosystems(manager, 'org-1')).toBe(false);
+    });
+
+    it('lets a viewer change nothing', () => {
+      expect(canWriteInfosystems(viewer, 'org-1', undefined, 'is-1')).toBe(
+        false,
+      );
+    });
+
+    it('opens the Edit view to a manager of the infosystem the transition names', () => {
+      const state = { workspace: { user: manager, customer: null } } as any;
+      const to = (uuid: string) => ({
+        params: () => ({ infosystem_uuid: uuid }),
+      });
+      expect(canUpdateCurrentInfosystems(state, to('is-1'))).toBe(true);
+      expect(canUpdateCurrentInfosystems(state, to('is-2'))).toBe(false);
+    });
   });
 });

@@ -34,9 +34,12 @@ export const InfosystemStateBadge: FC<{ state?: string }> = ({ state }) =>
   ) : null;
 
 /** The actions on an infosystem of the organization the user may take. */
-const useInfosystemActions = (customerUuid: string) => {
-  const canUpdate = useCanManageInfosystems(customerUuid);
-  const canDelete = useCanDeleteInfosystems(customerUuid);
+const useInfosystemActions = (
+  customerUuid: string,
+  infosystemUuid?: string,
+) => {
+  const canUpdate = useCanManageInfosystems(customerUuid, infosystemUuid);
+  const canDelete = useCanDeleteInfosystems(customerUuid, infosystemUuid);
   return useMemo(
     () =>
       [
@@ -54,7 +57,7 @@ const RowActions: FC<{ row: Infosystem; refetch(): void }> = ({
 }) => {
   // Each row may belong to another organization, with other roles on it,
   // and a project member sees infosystems they may not change.
-  const actions = useInfosystemActions(row.customer);
+  const actions = useInfosystemActions(row.customer, row.uuid);
   return actions.length ? (
     <ActionsDropdown row={row} refetch={refetch} actions={actions} />
   ) : null;

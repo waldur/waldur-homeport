@@ -80,7 +80,10 @@ const NoComponents: FC<{ infosystem: Infosystem; refetch(): void }> = ({
   refetch,
 }) => {
   const discover = useDiscoverComponents();
-  const canManage = useCanManageInfosystems(infosystem.customer);
+  const canManage = useCanManageInfosystems(
+    infosystem.customer,
+    infosystem.uuid,
+  );
   return (
     <Card bordered>
       <CardContent>

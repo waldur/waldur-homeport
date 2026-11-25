@@ -50,5 +50,7 @@ export interface PermissionRequest {
    * is resolved against the call/proposal content types.
    */
   offeringId?: string;
+  /** Infosystem uuid, for the roles of an infosystem's own team. */
+  infosystemId?: string;
   scopeId?: string;
 }
