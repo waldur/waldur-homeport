@@ -3,7 +3,13 @@ import { useForm, useFormState } from 'react-final-form';
 import { Infosystem, InfosystemStateEnum } from 'waldur-js-client';
 
 import { required } from '@/core/validators';
-import { AsyncSelectGroup, SelectGroup, StringGroup, TextGroup } from '@/form';
+import {
+  AsyncSelectGroup,
+  NumberGroup,
+  SelectGroup,
+  StringGroup,
+  TextGroup,
+} from '@/form';
 import { translate } from '@/i18n';
 import {
   organizationAutocomplete,
@@ -25,7 +31,27 @@ export interface InfosystemFormValues {
   project?: NamedRef | null;
   external_ref?: string;
   state?: InfosystemStateEnum;
+  /** In percent, as the API takes it: 99.9. */
+  availability_target?: number | string | null;
 }
+
+/** Not in the SDK yet: a decimal string in percent, or null for none. */
+type InfosystemWithTarget = Infosystem & {
+  availability_target?: string | null;
+};
+
+/** 0 < target ≤ 100, up to three decimals, as the API accepts it. */
+const validateAvailabilityTarget = (value?: number | string | null) => {
+  if (value === undefined || value === null || value === '') return undefined;
+  const number = Number(value);
+  if (!Number.isFinite(number) || number <= 0 || number > 100) {
+    return translate('Enter a percentage above 0 and at most 100.');
+  }
+  if (!/^\d+(\.\d{1,3})?$/.test(String(value))) {
+    return translate('Use at most three decimals.');
+  }
+  return undefined;
+};
 
 export const toInfosystemFormValues = (
   row?: Infosystem,
@@ -39,6 +65,8 @@ export const toInfosystemFormValues = (
           : null,
         external_ref: row.external_ref,
         state: row.state,
+        availability_target:
+          (row as InfosystemWithTarget).availability_target ?? null,
       }
     : { name: '', state: 'draft' };
 
@@ -49,6 +77,12 @@ export const toInfosystemBody = (values: InfosystemFormValues) => ({
   project: values.project?.uuid || null,
   external_ref: values.external_ref || '',
   state: values.state,
+  availability_target:
+    values.availability_target === undefined ||
+    values.availability_target === null ||
+    values.availability_target === ''
+      ? null
+      : String(values.availability_target),
 });
 
 const ProjectField: FC<{ customerUuid?: string; disabled?: boolean }> = ({
@@ -142,6 +176,19 @@ export const InfosystemFormFields: FC<{
         description={translate(
           'Identifier of the system in an external register.',
         )}
+        disabled={disabled}
+      />
+      <NumberGroup
+        name="availability_target"
+        label={translate('Availability target (%)')}
+        description={translate(
+          'The share of time the service should be up, such as 99.9. The Resilience tab then says whether the promises of its offerings meet it.',
+        )}
+        min={0}
+        max={100}
+        step={0.001}
+        placeholder={translate('e.g. 99.9')}
+        validate={validateAvailabilityTarget}
         disabled={disabled}
       />
       <SelectGroup

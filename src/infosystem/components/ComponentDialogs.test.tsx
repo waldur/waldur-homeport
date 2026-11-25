@@ -303,10 +303,65 @@ describe('Editing a component', () => {
     await waitFor(() =>
       expect(infosystemComponentsPartialUpdate).toHaveBeenCalledWith({
         path: { uuid: 'c-api' },
-        body: { name: 'api gateway', description: '', role: 'application' },
+        body: {
+          name: 'api gateway',
+          description: '',
+          role: 'application',
+          // The older backend gives none of these: the defaults go back.
+          required_count: 1,
+          critical: true,
+          entry_point: null,
+        },
       }),
     );
     expect(useModal().closeDialog).not.toHaveBeenCalled();
+  });
+
+  it('saves the required copies, criticality and entry point', async () => {
+    vi.mocked(infosystemComponentsPartialUpdate).mockResolvedValue({
+      data: API,
+    } as any);
+    render(
+      <ComponentEditDialog
+        resolve={{
+          infosystem: INFOSYSTEM,
+          component: {
+            ...API,
+            required_count: 1,
+            critical: true,
+            entry_point: null,
+          } as any,
+        }}
+      />,
+    );
+    const copies = screen.getByLabelText(/^Required copies/);
+    await userEvent.clear(copies);
+    await userEvent.type(copies, '2');
+    await userEvent.click(screen.getByLabelText(/Critical to the service/));
+    await userEvent.click(screen.getByRole('radio', { name: 'Yes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save details' }));
+    await waitFor(() =>
+      expect(infosystemComponentsPartialUpdate).toHaveBeenCalledWith({
+        path: { uuid: 'c-api' },
+        body: {
+          name: API.name,
+          description: '',
+          role: 'application',
+          required_count: 2,
+          critical: false,
+          entry_point: true,
+        },
+      }),
+    );
+  });
+
+  it('refuses fewer than one required copy', async () => {
+    renderDialog();
+    const copies = screen.getByLabelText(/^Required copies/);
+    await userEvent.clear(copies);
+    await userEvent.type(copies, '0');
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Save details' })).toBeDisabled();
   });
 
   it('lists the bindings and previews a selector change before it is saved', async () => {

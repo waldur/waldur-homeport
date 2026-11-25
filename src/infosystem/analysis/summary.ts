@@ -1,6 +1,13 @@
-import { Analysis, AnalysisComponent } from 'waldur-js-client';
+import { AnalysisComponent } from 'waldur-js-client';
 
 import { findVolumeOwners } from '../topology/graph';
+
+import {
+  AnalysisData,
+  getMissingPromiseNames,
+  getSinglePoints,
+  SinglePoint,
+} from './availability';
 
 /** A component row of the analysis, with the volume components folded in. */
 export interface FoldedAnalysisComponent extends AnalysisComponent {
@@ -36,14 +43,30 @@ export const foldNames = (names: string[], owners: Map<string, string>) => [
   ...new Set(names.map((name) => owners.get(name) ?? name)),
 ];
 
+/**
+ * Single points of failure with each volume component counted as its
+ * machine's: one entry per machine, with the first reason given for it.
+ */
+const foldSinglePoints = (
+  points: SinglePoint[],
+  owners: Map<string, string>,
+): SinglePoint[] => {
+  const folded = new Map<string, SinglePoint>();
+  points.forEach(({ name, reason }) => {
+    const owner = owners.get(name) ?? name;
+    if (!folded.has(owner)) folded.set(owner, { name: owner, reason });
+  });
+  return [...folded.values()];
+};
+
 /** The lists the summary cards count, with the volume components folded. */
-export const summarizeAnalysis = (data: Analysis) => {
+export const summarizeAnalysis = (data: AnalysisData) => {
   const owners = getVolumeOwnerNames(data.components);
   return {
     sites: data.sites,
     withoutSite: foldNames(data.components_without_site, owners),
-    singlePointsOfFailure: foldNames(data.single_points_of_failure, owners),
-    missingPromises: data.availability.missing_promises,
+    singlePointsOfFailure: foldSinglePoints(getSinglePoints(data), owners),
+    missingPromises: getMissingPromiseNames(data),
   };
 };
 

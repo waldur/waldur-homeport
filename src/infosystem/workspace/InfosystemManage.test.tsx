@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useCurrentStateAndParams, useRouter } from '@uirouter/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { infosystemsDestroy } from 'waldur-js-client';
+import { infosystemsDestroy, infosystemsPartialUpdate } from 'waldur-js-client';
 
 import { ENV } from '@/core/config';
 import { useModal } from '@/modal/actions';
@@ -68,6 +68,29 @@ describe('Infosystem Edit view', () => {
       screen.getByRole('button', { name: 'Save changes' }),
     ).toBeInTheDocument();
     expect(screen.queryByText('Delete infosystem')).not.toBeInTheDocument();
+  });
+
+  it('saves an availability target as a decimal string', async () => {
+    owner([PermissionEnum.UPDATE_INFOSYSTEM]);
+    openTab();
+    vi.mocked(infosystemsPartialUpdate).mockResolvedValue({} as any);
+    renderWithProviders(<InfosystemManage />);
+    const target = await screen.findByLabelText(/^Availability target/);
+    await userEvent.type(target, '99.9');
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() =>
+      expect(infosystemsPartialUpdate).toHaveBeenCalledWith({
+        path: { uuid: 'is-1' },
+        body: {
+          name: 'e-Tax',
+          description: 'Tax filing',
+          project: null,
+          external_ref: '',
+          state: 'active',
+          availability_target: '99.9',
+        },
+      }),
+    );
   });
 
   it('deletes on the Remove tab, then goes back to the list', async () => {

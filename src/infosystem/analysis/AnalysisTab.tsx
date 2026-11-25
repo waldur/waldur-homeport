@@ -55,6 +55,9 @@ import {
   getRoleLabel,
 } from '../utils';
 
+import { AnalysisData, getAvailability } from './availability';
+import { CalculationTable } from './CalculationTable';
+import { HowItWorksButton } from './HowItWorksButton';
 import { getResilienceStats } from './ResilienceStats';
 import { FoldedAnalysisComponent, foldAnalysisRows } from './summary';
 
@@ -186,7 +189,8 @@ export const AnalysisTab: FC<{
     queryKey: [ANALYSIS_QUERY_KEY, infosystem.uuid],
     queryFn: () =>
       infosystemsAnalysisRetrieve({ path: { uuid: infosystem.uuid } }).then(
-        (response) => response.data,
+        // The calculated availability is not in the SDK yet.
+        (response) => response.data as unknown as AnalysisData,
       ),
   });
 
@@ -319,9 +323,22 @@ export const AnalysisTab: FC<{
     data.components.filter((component) => component.details_hidden).length,
   );
 
+  const availability = getAvailability(data);
+
   return (
     <>
+      <div className="mb-3 flex justify-end">
+        <HowItWorksButton analysis={data} />
+      </div>
       <StatCardGrid stats={getResilienceStats(data)} />
+      {availability && availability.components.length > 0 && (
+        <div className="mb-4">
+          <CalculationTable
+            infosystemUuid={infosystem.uuid}
+            availability={availability}
+          />
+        </div>
+      )}
       <Card>
         <CardHeader>
           <CardTitle as="div" className="mb-0">
@@ -373,7 +390,7 @@ export const AnalysisTab: FC<{
           {hiddenNote && (
             <p className="text-sm text-tertiary mt-3 mb-0">{hiddenNote}</p>
           )}
-          {data.availability.reason && (
+          {'reason' in data.availability && data.availability.reason && (
             <p className="text-sm text-tertiary mt-3 mb-0">
               {data.availability.reason}
             </p>

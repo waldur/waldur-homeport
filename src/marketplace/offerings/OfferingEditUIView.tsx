@@ -11,6 +11,7 @@ import { lazyComponent } from '@/core/lazyComponent';
 import { isFeatureVisible } from '@/features/connect';
 import { MarketplaceFeatures, ProjectFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
+import { isResilienceVisible } from '@/infosystem/features';
 import { PageBarTab } from '@/navigation/types';
 import { usePageTabsTransmitter } from '@/navigation/usePageTabsTransmitter';
 
@@ -133,6 +134,12 @@ const RolesSection = lazyComponent(() =>
   })),
 );
 
+const OfferingPromiseSection = lazyComponent(() =>
+  import('@/infosystem/promises/OfferingPromiseSection').then((module) => ({
+    default: module.OfferingPromiseSection,
+  })),
+);
+
 const OfferingDataQualitySection = lazyComponent(() =>
   import('./data-quality/OfferingDataQualitySection').then((module) => ({
     default: module.OfferingDataQualitySection,
@@ -236,6 +243,13 @@ const buildPublicInfoTab = (): PageBarTab => ({
       key: 'documents',
       component: OfferingDocumentsSection,
       title: translate('Documents'),
+    },
+    // What the infosystems using the offering calculate their availability
+    // from.
+    isResilienceVisible() && {
+      key: 'availability_promise',
+      component: OfferingPromiseSection,
+      title: translate('Availability promise'),
     },
   ].filter(Boolean),
 });

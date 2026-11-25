@@ -79,9 +79,31 @@ describe('analysis summary', () => {
 
   it('counts volume components with their machine', () => {
     const summary = summarizeAnalysis(ANALYSIS as any);
-    expect(summary.singlePointsOfFailure).toEqual(['db', 'lb', 'worker']);
+    expect(summary.singlePointsOfFailure.map(({ name }) => name)).toEqual([
+      'db',
+      'lb',
+      'worker',
+    ]);
     expect(summary.withoutSite).toEqual(['api', 'db', 'lb', 'worker']);
     expect(summary.missingPromises).toEqual(['VMs', 'Volumes']);
+  });
+
+  it('reads the calculated shape: reasons and offerings without a promise', () => {
+    const summary = summarizeAnalysis({
+      ...ANALYSIS,
+      single_points_of_failure: [
+        { name: 'db volumes', reason: 'single-copy' },
+        { name: 'db', reason: 'single-site' },
+      ],
+      availability: {
+        ...ANALYSIS.availability,
+        missing_promises: [{ offering: 'VMs', components: ['api'] }],
+      },
+    } as any);
+    expect(summary.singlePointsOfFailure).toEqual([
+      { name: 'db', reason: 'single-copy' },
+    ]);
+    expect(summary.missingPromises).toEqual(['VMs']);
   });
 
   it('puts each volume component under its machine row', () => {

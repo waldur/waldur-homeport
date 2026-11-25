@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { LAB_ANALYSIS, LAB_AVAILABILITY } from './fixtures/labAvailability';
 import { getResilienceStats, NameChips } from './ResilienceStats';
 
 const component = (name: string, role: string) =>
@@ -89,5 +90,100 @@ describe('getResilienceStats', () => {
       screen.getByText('4 offerings promise no availability'),
     ).toBeInTheDocument();
     expect(screen.getByText('+1 more')).toBeInTheDocument();
+  });
+
+  describe('calculated availability', () => {
+    const withAvailability = (change = {}, link?) =>
+      getResilienceStats(
+        {
+          ...LAB_ANALYSIS,
+          availability: { ...LAB_AVAILABILITY, ...change },
+        } as any,
+        link,
+      );
+
+    it('shows a known figure, its downtime, what limits it and the missed target', () => {
+      const [, , availability] = withAvailability();
+      expect(availability.value).toBe('99.75%');
+      expect(availability.tone).toBe('danger');
+      renderFooter(availability.footer);
+      expect(
+        screen.getByText('≈ 21 h 54 m down a year · limited by is-db'),
+      ).toBeInTheDocument();
+      expect(screen.getByText('Misses 99.90%')).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'How is this calculated?' }),
+      ).toBeInTheDocument();
+    });
+
+    it('says when the target is met', () => {
+      const [, , availability] = withAvailability({
+        target: 0.995,
+        meets_target: true,
+      });
+      expect(availability.tone).toBe('success');
+      renderFooter(availability.footer);
+      expect(screen.getByText('Meets 99.50%')).toBeInTheDocument();
+    });
+
+    it('shows no target badge and no tone without a target', () => {
+      const [, , availability] = withAvailability({
+        target: null,
+        meets_target: null,
+      });
+      expect(availability.tone).toBeUndefined();
+      renderFooter(availability.footer);
+      expect(screen.queryByText(/Meets|Misses/)).not.toBeInTheDocument();
+    });
+
+    it('gives an upper bound when promises are missing', () => {
+      const [, , availability] = withAvailability({
+        status: 'partial',
+        value: null,
+        at_most: 0.9985,
+        meets_target: null,
+        downtime: null,
+        missing_promises: [
+          { offering: 'Block storage', components: ['is-db'] },
+        ],
+      });
+      expect(availability.value).toBe('≤ 99.85% (partial)');
+      renderFooter(availability.footer);
+      expect(
+        screen.getByText('≥ 13 h 8 m down a year · limited by is-db'),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText('1 offering promises no availability'),
+      ).toBeInTheDocument();
+      expect(screen.getByText('Block storage')).toBeInTheDocument();
+    });
+
+    it('says "Unknown" when nothing on the path has a promise', () => {
+      const [, , availability] = withAvailability({
+        status: 'unknown',
+        value: null,
+        at_most: null,
+        meets_target: null,
+        downtime: null,
+        limiting_component: null,
+      });
+      expect(availability.value).toBe('Unknown');
+    });
+
+    it('leaves the dialog link out of a tile that links elsewhere', () => {
+      const [, , availability] = withAvailability({}, { to: 'somewhere' });
+      renderFooter(availability.footer);
+      expect(
+        screen.queryByRole('button', { name: 'How is this calculated?' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('names each single point of failure with its reason', () => {
+      const [, spof] = withAvailability();
+      expect(spof.value).toBe(2);
+      renderFooter(spof.footer);
+      expect(screen.getByText('is-db (single copy)')).toBeInTheDocument();
+      expect(screen.getByText('is-web (single site)')).toBeInTheDocument();
+    });
   });
 });

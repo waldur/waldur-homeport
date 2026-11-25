@@ -19,7 +19,15 @@ import { BaseButton, FormText, Tabs } from 'waldur-ui';
 
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { required } from '@/core/validators';
-import { SelectGroup, StringGroup, SubmitButton, TextGroup } from '@/form';
+import {
+  BooleanGroup,
+  NumberGroup,
+  RadioGroup,
+  SelectGroup,
+  StringGroup,
+  SubmitButton,
+  TextGroup,
+} from '@/form';
 import { translate } from '@/i18n';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
@@ -61,11 +69,52 @@ interface OwnProps {
   };
 }
 
+type EntryPointChoice = 'auto' | 'yes' | 'no';
+
+/**
+ * What the availability calculation reads from a component. Not in the SDK
+ * yet; the older backend leaves them out, and the defaults are its meaning.
+ */
+interface ComponentAvailabilityFields {
+  required_count?: number;
+  critical?: boolean;
+  /** Null: derived from the role and the dependencies. */
+  entry_point?: boolean | null;
+}
+
 interface DetailsValues {
   name: string;
   description?: string;
   role?: Component['role'];
+  required_count?: number | string;
+  critical?: boolean;
+  entry_point?: EntryPointChoice;
 }
+
+const toEntryPointChoice = (value?: boolean | null): EntryPointChoice =>
+  value === true ? 'yes' : value === false ? 'no' : 'auto';
+
+const fromEntryPointChoice = (choice?: EntryPointChoice) =>
+  choice === 'yes' ? true : choice === 'no' ? false : null;
+
+const getEntryPointOptions = () => [
+  {
+    value: 'auto',
+    label: translate('Automatic'),
+    description: translate(
+      'Web components, else those nothing depends on, start the service.',
+    ),
+  },
+  { value: 'yes', label: translate('Yes') },
+  { value: 'no', label: translate('No') },
+];
+
+const validateRequiredCount = (value?: number | string) =>
+  value === undefined || value === null || value === ''
+    ? translate('This field is required.')
+    : !Number.isInteger(Number(value)) || Number(value) < 1
+      ? translate('At least one copy is required.')
+      : undefined;
 
 const SaveRow: FC<{ submitting: boolean; invalid: boolean; label: string }> = ({
   submitting,
@@ -95,20 +144,34 @@ const DetailsTab: FC<{
           name: values.name,
           description: values.description || '',
           role: values.role,
-        },
+          required_count: Number(values.required_count),
+          critical: values.critical !== false,
+          entry_point: fromEntryPointChoice(values.entry_point),
+        } as Parameters<typeof infosystemComponentsPartialUpdate>[0]['body'],
       }).then((response) => response.data),
     successMessage: translate('The details have been saved.'),
     errorMessage: translate('Unable to update component.'),
     closeModal: false,
     onSuccess: onSaved,
   });
+  const availability = component as Component & ComponentAvailabilityFields;
   const initialValues = useMemo<DetailsValues>(
     () => ({
       name: component.name,
       description: component.description,
       role: component.role,
+      required_count: availability.required_count ?? 1,
+      critical: availability.critical ?? true,
+      entry_point: toEntryPointChoice(availability.entry_point),
     }),
-    [component.name, component.description, component.role],
+    [
+      component.name,
+      component.description,
+      component.role,
+      availability.required_count,
+      availability.critical,
+      availability.entry_point,
+    ],
   );
   return (
     <Form<DetailsValues>
@@ -135,6 +198,36 @@ const DetailsTab: FC<{
             options={getRoleOptions()}
             simpleValue
             isClearable={false}
+          />
+          <h5 className="mb-3 mt-2 text-sm font-semibold">
+            {translate('Availability')}
+          </h5>
+          <NumberGroup
+            name="required_count"
+            label={translate('Required copies')}
+            description={translate(
+              'How many copies must be up to serve: 2 for a database of 3 nodes that needs a quorum.',
+            )}
+            min={1}
+            step={1}
+            required
+            validate={validateRequiredCount}
+          />
+          <BooleanGroup
+            name="critical"
+            label={translate('Critical to the service')}
+            description={translate(
+              'Off when the service works without it, only degraded: it then does not lower the availability.',
+            )}
+          />
+          <RadioGroup
+            name="entry_point"
+            label={translate('Entry point')}
+            description={translate(
+              'Where users reach the service; the service path starts there.',
+            )}
+            options={getEntryPointOptions()}
+            orientation="horizontal"
           />
           {component.kind === 'reference' ? (
             <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">

@@ -776,6 +776,11 @@
     }
   },
   "1 weak one": {},
+  "1. Where the numbers come from": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "10 - Very positive": {
     "context": {
       "primary_ui_type": "label"
@@ -785,6 +790,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "reporting"
+    }
+  },
+  "2. One component": {
+    "context": {
+      "feature_area": "analysis"
     }
   },
   "24 hours": {
@@ -812,9 +822,24 @@
       "primary_ui_type": "label"
     }
   },
+  "3. The service path": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
+  "4. What does not count": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "5 point": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "5. Single points of failure": {
+    "context": {
+      "feature_area": "analysis"
     }
   },
   "6 hours": {
@@ -831,6 +856,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "reporting"
+    }
+  },
+  "6. Downtime": {
+    "context": {
+      "feature_area": "analysis"
     }
   },
   "7 days": {
@@ -998,9 +1028,19 @@
       "feature_area": "create"
     }
   },
+  "A component on the service path is a single point of failure when it has fewer copies than it needs plus one, and single-site when all its copies share one site. Components off the path never are.": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "A component shared between infosystems is priced in the infosystem that owns it only.": {
     "context": {
       "feature_area": "estimate"
+    }
+  },
+  "A component that needs more than one copy up (a quorum database: 2 of 3) counts the chance that at least that many are up, k of n, instead of any one.": {
+    "context": {
+      "feature_area": "analysis"
     }
   },
   "A config drive is a small read-only disk attached to the instance at boot, used by cloud-init to deliver metadata, SSH keys and user data without going through the network metadata service (http://169.254.169.254). Enable this when guests cannot reach the metadata service — for example, when the tenant network has no DHCP or sits on an isolated segment. Leave it off when the metadata service is reachable, which is the usual case. Users can override per-instance at order time.": {
@@ -1317,6 +1357,11 @@
   "A single \"Today\" line crosses every row, and the right edge of each bar is implicitly the next reset for that row (visible because periods can differ across rows).": {
     "context": {
       "feature_area": "views"
+    }
+  },
+  "A site's own availability (power, network, the cloud's control plane) is the promise of the offering that defines the site, usually the cloud the machines run in. Copies in one site share its failures.": {
+    "context": {
+      "feature_area": "analysis"
     }
   },
   "A site-wide role cannot manage an organization's team.": {
@@ -8695,6 +8740,7 @@
       "feature_area": "component-policies"
     }
   },
+  "At least one copy is required.": {},
   "At least one mapping is required": {
     "context": {
       "feature_area": "remote-offering-sync"
@@ -9412,9 +9458,25 @@
       "feature_area": "roles"
     }
   },
+  "Availability (%)": {
+    "context": {
+      "feature_area": "promises"
+    }
+  },
   "Availability in text": {
     "context": {
       "feature_area": "data-quality"
+    }
+  },
+  "Availability promise": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "promises"
+    }
+  },
+  "Availability target (%)": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Availability zone": {
@@ -11759,6 +11821,11 @@
       "feature_area": "common"
     }
   },
+  "Calculation": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "Calendar month": {
     "context": {
       "primary_ui_type": "label"
@@ -12966,6 +13033,11 @@
   "Changed": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "Changed by": {
+    "context": {
+      "feature_area": "promises"
     }
   },
   "Changed by administrators": {
@@ -15152,6 +15224,11 @@
       "feature_area": "create"
     }
   },
+  "Components reached only over a soft dependency, components marked as not critical, and components off the path do not lower the figure. Operator access, such as a bastion, gets a figure of its own. A component whose details are hidden from you counts as unknown.": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "Components to add up": {
     "context": {
       "feature_area": "options"
@@ -15161,6 +15238,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "reports"
+    }
+  },
+  "Components without a promise count as always up, so the figure is an upper bound.": {
+    "context": {
+      "feature_area": "analysis"
     }
   },
   "Components without checks": {
@@ -16424,6 +16506,11 @@
   },
   "Continue?": {},
   "Continuously open": {},
+  "Contract": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Contract sum": {
     "context": {
       "feature_area": "payment-profiles"
@@ -16574,6 +16661,17 @@
   "Copied!": {
     "context": {
       "feature_area": "form"
+    }
+  },
+  "Copies": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "analysis"
+    }
+  },
+  "Copies in one site serve while any of them is up, and only while the site itself is:": {
+    "context": {
+      "feature_area": "analysis"
     }
   },
   "Copies the package to the target.": {
@@ -18424,6 +18522,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "pubsub"
+    }
+  },
+  "Critical to the service": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Criticality": {
@@ -25341,6 +25444,7 @@
   },
   "Enter a number of days.": {},
   "Enter a number.": {},
+  "Enter a percentage above 0 and at most 100.": {},
   "Enter a reason for declining": {
     "context": {
       "feature_area": "proposal"
@@ -25594,6 +25698,31 @@
   "Entity": {
     "context": {
       "feature_area": "wizard"
+    }
+  },
+  "Entry point": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
+  "Entry points, as set: {names}": {
+    "context": {
+      "variables": {
+        "names": {
+          "type": "string"
+        }
+      },
+      "feature_area": "analysis"
+    }
+  },
+  "Entry points, derived: {names}": {
+    "context": {
+      "variables": {
+        "names": {
+          "type": "string"
+        }
+      },
+      "feature_area": "analysis"
     }
   },
   "Env variables": {
@@ -26305,6 +26434,11 @@
       "feature_area": "workflow-description"
     }
   },
+  "Every component counts.": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "Every component has the resources it expects, no cheaper plan prices the same components, and no price change is scheduled. You can still plan a change of your own.": {
     "context": {
       "feature_area": "estimate"
@@ -26313,6 +26447,16 @@
   "Every component needs a name of its own.": {
     "context": {
       "feature_area": "create"
+    }
+  },
+  "Every component on the path is in one site: {site}.": {
+    "context": {
+      "variables": {
+        "site": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "analysis"
     }
   },
   "Every conflict, detected or declared, starts as Pending. A call manager then dismisses it, waives it with a management plan, or recuses the reviewer.": {
@@ -26354,6 +26498,16 @@
   "Every month service provider can report up to the amount requested by user.": {
     "context": {
       "action_type": "read"
+    }
+  },
+  "Every offering can state an availability promise: the share of time its resources are up, from a contract, a target or a measurement. A resource counts with its offering's promise.": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
+  "Every offering on the service path has a promise.": {
+    "context": {
+      "feature_area": "analysis"
     }
   },
   "Every order this call places is attributed to this person — a shared mailbox, for example. They must hold a role on this call or on the organization managing it.": {
@@ -31364,6 +31518,11 @@
       "feature_area": "blocks"
     }
   },
+  "Here s is the availability of the site and aᵢ the promise of each copy. Copies in several sites serve while any site does:": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "Hi {userName},": {
     "context": {
       "variables": {
@@ -31382,6 +31541,11 @@
   "Hidden from the applicant": {
     "context": {
       "feature_area": "diagram"
+    }
+  },
+  "Hidden from you": {
+    "context": {
+      "feature_area": "analysis"
     }
   },
   "Hide": {
@@ -31810,6 +31974,11 @@
       "feature_area": "policies"
     }
   },
+  "How availability is calculated": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "How do I": {
     "context": {
       "feature_area": "ai-assistant"
@@ -31834,6 +32003,11 @@
   "How instances on this subnet get their IPv6 address.": {
     "context": {
       "feature_area": "openstack-subnet"
+    }
+  },
+  "How is this calculated?": {
+    "context": {
+      "feature_area": "analysis"
     }
   },
   "How it is evaluated": {
@@ -31886,6 +32060,11 @@
   "How long, in minutes, an address that reached PASSWORD_FAILURES_PER_ADDRESS_LIMIT is refused password sign-in, re-authentication with a password and the admin login.": {},
   "How long, in seconds, a re-authentication grant stays usable. Users confirm their identity again, with their password or a passkey, before changing their email, their API token lifetime, their passkeys or their personal access tokens; the grant this returns is good for one such change within this time.": {},
   "How maintenance notifications are delivered.": {},
+  "How many copies must be up to serve: 2 for a database of 3 nodes that needs a quorum.": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "How many days ahead a deadline counts as due soon: for reviews on the call manager dashboard, where past-due reviews are always included, and for the tasks in My tasks, where past-due tasks count as overdue instead.": {},
   "How many days back a reported metric point may be timestamped.": {},
   "How many days before an assignment batch expires its reviewer is reminded to answer.": {
@@ -33577,6 +33756,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "infosystem"
+    }
+  },
+  "Infosystems using this offering will count its availability as unknown.": {
+    "context": {
+      "feature_area": "promises"
     }
   },
   "Infosystems: systems made of resources, priced and analyzed together": {},
@@ -35795,6 +35979,11 @@
       "feature_area": "dr"
     }
   },
+  "Last changed": {
+    "context": {
+      "feature_area": "promises"
+    }
+  },
   "Last confirmed": {
     "context": {
       "feature_area": "remote-projects"
@@ -36702,6 +36891,11 @@
   "Limited by organization credit": {
     "context": {
       "feature_area": "policy-watch"
+    }
+  },
+  "Limiting": {
+    "context": {
+      "feature_area": "analysis"
     }
   },
   "Limits": {
@@ -39706,6 +39900,11 @@
       "feature_area": "hpc"
     }
   },
+  "Measured": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Measured in": {
     "context": {
       "feature_area": "details"
@@ -39787,6 +39986,17 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "meeting-notes"
+    }
+  },
+  "Meets {target}": {
+    "context": {
+      "variables": {
+        "target": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "analysis",
+      "action_type": "read"
     }
   },
   "Member": {
@@ -40602,6 +40812,17 @@
   "Miss": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Misses {target}": {
+    "context": {
+      "variables": {
+        "target": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "analysis",
+      "action_type": "read"
     }
   },
   "Missing attributes": {
@@ -42999,6 +43220,11 @@
       "feature_area": "proposals"
     }
   },
+  "No component is on the service path.": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "No components": {
     "context": {
       "feature_area": "create"
@@ -44368,6 +44594,11 @@
       "feature_area": "renew-allocation"
     }
   },
+  "No resource in a known site.": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "No resource is bound to this component.": {
     "context": {
       "feature_area": "estimate"
@@ -45478,6 +45709,11 @@
       }
     }
   },
+  "Not calculated yet": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "Not carried out": {
     "context": {
       "feature_area": "proposal"
@@ -45510,6 +45746,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "manage"
+    }
+  },
+  "Not critical: the service works without it": {
+    "context": {
+      "feature_area": "analysis"
     }
   },
   "Not delivering": {
@@ -45650,6 +45891,11 @@
   "Not offered": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Not on the service path": {
+    "context": {
+      "feature_area": "analysis"
     }
   },
   "Not opened": {
@@ -46744,6 +46990,11 @@
       "feature_area": "reports"
     }
   },
+  "Off when the service works without it, only degraded: it then does not lower the availability.": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Offer": {
     "context": {
       "primary_ui_type": "title",
@@ -47485,6 +47736,12 @@
   "On pace": {
     "context": {
       "feature_area": "policy-watch"
+    }
+  },
+  "On path": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "analysis"
     }
   },
   "On plan switch": {
@@ -48940,6 +49197,11 @@
   "Operations on its resources are currently blocked.": {
     "context": {
       "feature_area": "offerings"
+    }
+  },
+  "Operator access, counted on its own": {
+    "context": {
+      "feature_area": "analysis"
     }
   },
   "Operators can force this off at deploy time with WALDUR_TELEMETRY_ENABLED=false, which overrides this setting.": {
@@ -50430,6 +50692,36 @@
   "Owner role": {
     "context": {
       "feature_area": "dr"
+    }
+  },
+  "P(≥ k of n up) is the chance that at least k of the n copies are up at once.": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
+  "P(≥ {required} of {count} up across sites)": {
+    "context": {
+      "variables": {
+        "required": {
+          "type": "unknown"
+        },
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "analysis"
+    }
+  },
+  "P(≥ {required} of {count} up)": {
+    "context": {
+      "variables": {
+        "required": {
+          "type": "unknown"
+        },
+        "count": {
+          "type": "number"
+        }
+      }
     }
   },
   "PDF": {
@@ -57699,6 +57991,11 @@
       "feature_area": "details"
     }
   },
+  "Reached only over a soft dependency": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "Reaches nobody": {
     "context": {
       "feature_area": "workflow-description"
@@ -59433,6 +59730,12 @@
       }
     }
   },
+  "Remove the availability promise": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "promises"
+    }
+  },
   "Remove the connection to {name}": {
     "context": {
       "variables": {
@@ -60742,6 +61045,11 @@
   "Required columns": {
     "context": {
       "feature_area": "import-usage"
+    }
+  },
+  "Required copies": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Required field not provided by {idp}": {
@@ -68136,6 +68444,11 @@
       "feature_area": "metrics"
     }
   },
+  "Set promise": {
+    "context": {
+      "feature_area": "promises"
+    }
+  },
   "Set rule": {
     "context": {
       "feature_area": "offerings"
@@ -69500,6 +69813,19 @@
       "feature_area": "pubsub"
     }
   },
+  "Site {site}: {value}": {
+    "context": {
+      "variables": {
+        "site": {
+          "type": "unknown"
+        },
+        "value": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "analysis"
+    }
+  },
   "Site-wide": {
     "context": {
       "primary_ui_type": "label"
@@ -69507,6 +69833,12 @@
   },
   "Site-wide burst cap across all assistant traffic.": {},
   "Site-wide daily token cap across all assistant traffic (auth + anonymous). -1 means unlimited.": {},
+  "Sites": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "analysis"
+    }
+  },
   "Sites spanned": {
     "context": {
       "primary_ui_type": "label",
@@ -70211,6 +70543,11 @@
   "Staff and support: approve staff or support access when the consent page asks for it, or use a token with the STAFF.ACCESS or SUPPORT.ACCESS permission.": {
     "context": {
       "feature_area": "connected-apps"
+    }
+  },
+  "Staff and the offering's provider (owners and service managers of the organization offering it) set the promise on the offering's page, under Public information, Availability promise.": {
+    "context": {
+      "feature_area": "analysis"
     }
   },
   "Staff info: No active RequestTypes found.": {
@@ -72620,6 +72957,17 @@
       "feature_area": "auto-provisioning-rules"
     }
   },
+  "Target {target}": {
+    "context": {
+      "variables": {
+        "target": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "analysis",
+      "action_type": "read"
+    }
+  },
   "Targeted ID": {},
   "Targets": {
     "context": {
@@ -73602,6 +73950,23 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "structure"
+    }
+  },
+  "The availability is calculated from the promises of the offerings in use, once the server supports it.": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
+  "The availability promise has been removed.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "promises"
+    }
+  },
+  "The availability promise has been saved.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "promises"
     }
   },
   "The award differs from your request": {
@@ -76842,6 +77207,16 @@
       "feature_area": "infosystem"
     }
   },
+  "The service is up while every component on the path is, so their figures multiply. Each counts once, however many tiers use it.": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
+  "The service starts at its entry points: the components marked as one, else the web components, else those nothing depends on (but for operator access and monitoring). The path is every critical component reached from them over hard dependencies.": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "The service was active for the last 10 minutes": {},
   "The service wasn't active for the last 10 minutes": {},
   "The service's default goal. Click to set this project's own.": {
@@ -76862,6 +77237,21 @@
   "The setup wizard guides you through connecting to Arrow and mapping customers to Waldur organizations. It saves the settings with sync disabled and no export type reference: set both in the settings to start syncing.": {
     "context": {
       "feature_area": "settings"
+    }
+  },
+  "The share of time its resources are up, such as 99.95.": {
+    "context": {
+      "feature_area": "promises"
+    }
+  },
+  "The share of time resources of this offering are up. Infosystems using it calculate their availability from it; an offering defining a site gives that site its figure.": {
+    "context": {
+      "feature_area": "promises"
+    }
+  },
+  "The share of time the service should be up, such as 99.9. The Resilience tab then says whether the promises of its offerings meet it.": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "The signed validation runs of a period, as one page.": {
@@ -76887,6 +77277,16 @@
         }
       },
       "feature_area": "site-agent"
+    }
+  },
+  "The site itself: {value}": {
+    "context": {
+      "variables": {
+        "value": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "analysis"
     }
   },
   "The slug template cannot be changed once proposals exist for this call.": {},
@@ -77154,6 +77554,11 @@
   "The time period over which usage is accumulated and limits are applied.": {
     "context": {
       "feature_area": "policies"
+    }
+  },
+  "The time the service is expected to be down is what remains of the period:": {
+    "context": {
+      "feature_area": "analysis"
     }
   },
   "The token acts as you. It stops working if you lose the role that grants its permissions.": {
@@ -77723,6 +78128,11 @@
   "These offerings cannot be merged: their types differ and are not Basic, Support or site agent.": {
     "context": {
       "feature_area": "wizard"
+    }
+  },
+  "These offerings promise nothing yet:": {
+    "context": {
+      "feature_area": "analysis"
     }
   },
   "These proposals could not be rejected": {
@@ -78372,6 +78782,11 @@
       "feature_area": "steps"
     }
   },
+  "This infosystem": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "This instance is connected only to IPv6 subnets. Floating IPs are IPv4 only, so there is nothing to attach — an IPv6 instance is reachable on its own address instead.": {
     "context": {
       "feature_area": "update-floating-ips"
@@ -78682,6 +79097,11 @@
   "This offering is unavailable.": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "This offering promises no availability yet.": {
+    "context": {
+      "feature_area": "promises"
     }
   },
   "This offering requires a purchase order. Give its reference, attach the document, or both. You can save the request now and add it before submitting the access request.": {
@@ -84682,6 +85102,12 @@
       "feature_area": "structure"
     }
   },
+  "Unable to remove the availability promise.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "promises"
+    }
+  },
   "Unable to remove the awarded resource.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -85198,6 +85624,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "reports"
+    }
+  },
+  "Unable to save the availability promise.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "promises"
     }
   },
   "Unable to save the awarded resource.": {
@@ -87307,6 +87739,11 @@
       "feature_area": "livekit"
     }
   },
+  "Unknown until the promises are set.": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "Unknown user": {
     "context": {
       "feature_area": "rabbitmq"
@@ -88818,6 +89255,7 @@
       "feature_area": "actions"
     }
   },
+  "Use at most three decimals.": {},
   "Use at most {places} decimal places.": {
     "context": {
       "variables": {
@@ -91786,6 +92224,7 @@
       "feature_area": "infosystem"
     }
   },
+  "Web components, else those nothing depends on, start the service.": {},
   "Web shell": {
     "context": {
       "feature_area": "header"
@@ -92563,6 +93002,11 @@
     }
   },
   "Where usage and resources land": {},
+  "Where users reach the service; the service path starts there.": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Where will the token be used?": {
     "context": {
       "feature_area": "wizard"
@@ -92571,6 +93015,11 @@
   "Whether clusters get dedicated load balancer nodes. Defaults to always included.": {
     "context": {
       "feature_area": "options"
+    }
+  },
+  "Whether the figure is promised in a contract, aimed for, or measured.": {
+    "context": {
+      "feature_area": "promises"
     }
   },
   "Whether the role is granted on the whole resource or on individual resource sub-projects.": {
@@ -94850,6 +95299,11 @@
       "feature_area": "chat"
     }
   },
+  "a month": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "a passkey": {
     "context": {
       "feature_area": "auth"
@@ -94859,6 +95313,11 @@
   "a security group": {
     "context": {
       "feature_area": "topology"
+    }
+  },
+  "a year": {
+    "context": {
+      "feature_area": "analysis"
     }
   },
   "abort unfinished uploads after {n} days": {
@@ -95438,7 +95897,7 @@
   },
   "components": {
     "context": {
-      "feature_area": "infosystem"
+      "feature_area": "analysis"
     }
   },
   "compressed SHA-256 of {path}": {
@@ -95710,6 +96169,16 @@
       "feature_area": "infosystem"
     }
   },
+  "e.g. 99.9": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
+  "e.g. 99.95": {
+    "context": {
+      "feature_area": "promises"
+    }
+  },
   "e.g. CI/CD pipeline token": {
     "context": {
       "feature_area": "wizard"
@@ -95833,6 +96302,11 @@
   "e.g. SECRET_TOKEN": {
     "context": {
       "feature_area": "remote-offering-sync"
+    }
+  },
+  "e.g. SLA section 4, measured monthly": {
+    "context": {
+      "feature_area": "promises"
     }
   },
   "e.g. Used for automated backups": {
@@ -96097,6 +96571,11 @@
   "ends after the decision is due": {
     "context": {
       "feature_area": "diagram"
+    }
+  },
+  "entry point": {
+    "context": {
+      "feature_area": "analysis"
     }
   },
   "error message: {errorMessage}": {
@@ -96590,6 +97069,16 @@
   "limit-based resources": {
     "context": {
       "feature_area": "dashboard"
+    }
+  },
+  "limited by {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "analysis"
     }
   },
   "limits": {
@@ -97833,11 +98322,13 @@
       "feature_area": "hpc"
     }
   },
+  "single copy": {},
   "single point of failure": {
     "context": {
       "feature_area": "topology"
     }
   },
+  "single site": {},
   "single {brace}": {
     "context": {
       "variables": {
@@ -97846,6 +98337,16 @@
         }
       },
       "feature_area": "sram"
+    }
+  },
+  "site {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "analysis"
     }
   },
   "skipped": {
@@ -98319,6 +98820,11 @@
       "feature_area": "dr"
     }
   },
+  "unknown (hidden)": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "unmark {count} resources as downscaled": {
     "context": {
       "variables": {
@@ -98388,6 +98894,16 @@
   "usage-based": {
     "context": {
       "action_type": "read"
+    }
+  },
+  "used by {names}": {
+    "context": {
+      "variables": {
+        "names": {
+          "type": "string"
+        }
+      },
+      "feature_area": "analysis"
     }
   },
   "used on {count} offering(s)": {
@@ -99295,6 +99811,18 @@
           "type": "number"
         },
         "range": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "{count} ({required} required)": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        },
+        "required": {
           "type": "unknown"
         }
       }
@@ -101888,6 +102416,18 @@
       "feature_area": "diagram"
     }
   },
+  "{days} d {hours} h": {
+    "context": {
+      "variables": {
+        "days": {
+          "type": "unknown"
+        },
+        "hours": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "{days} days": {
     "context": {
       "variables": {
@@ -102352,6 +102892,18 @@
       "feature_area": "maintenance"
     }
   },
+  "{hours} h {minutes} m": {
+    "context": {
+      "variables": {
+        "hours": {
+          "type": "unknown"
+        },
+        "minutes": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "{hours} h {minutes} min": {
     "context": {
       "variables": {
@@ -102685,6 +103237,15 @@
       "feature_area": "diagram"
     }
   },
+  "{minutes} m": {
+    "context": {
+      "variables": {
+        "minutes": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "{minutes} min": {
     "context": {
       "variables": {
@@ -103001,6 +103562,18 @@
         },
         "count": {
           "type": "number"
+        }
+      }
+    }
+  },
+  "{name} ({reason})": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "unknown"
         }
       }
     }
@@ -106728,6 +107301,16 @@
       "feature_area": "reports"
     }
   },
+  "≈ {duration} down a year": {
+    "context": {
+      "variables": {
+        "duration": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "analysis"
+    }
+  },
   "≈ {estimate}": {
     "context": {
       "variables": {
@@ -106736,6 +107319,25 @@
         }
       },
       "feature_area": "dr"
+    }
+  },
+  "≤ {value} (partial)": {
+    "context": {
+      "variables": {
+        "value": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "≥ {duration} down a year": {
+    "context": {
+      "variables": {
+        "duration": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "analysis"
     }
   },
   "≥ {input1} % spent with ≥ {input2} days still remaining": {

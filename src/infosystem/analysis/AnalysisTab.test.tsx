@@ -1,11 +1,15 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { infosystemsAnalysisRetrieve } from 'waldur-js-client';
 
+import { useModal } from '@/modal/actions';
+import store from '@/store/store';
 import { renderWithProviders } from '@/test/harness';
 
 import { AnalysisTab } from './AnalysisTab';
+import { LAB_ANALYSIS } from './fixtures/labAvailability';
 
 const INFOSYSTEM = { uuid: 'is-1', name: 'e-Tax' } as any;
 
@@ -214,5 +218,80 @@ describe('AnalysisTab', () => {
     expect(screen.getByTestId('broken-references')).toHaveTextContent(
       'Broken reference: old queue',
     );
+  });
+
+  describe('calculation', () => {
+    const renderTab = () =>
+      renderWithProviders(
+        <Provider store={store}>
+          <AnalysisTab infosystem={INFOSYSTEM} canManage={false} />
+        </Provider>,
+      );
+
+    beforeEach(() => {
+      vi.mocked(infosystemsAnalysisRetrieve).mockResolvedValue({
+        data: { ...LAB_ANALYSIS, components: [SHOWN] },
+      } as any);
+    });
+
+    it('lists each component with its part in the availability', async () => {
+      renderTab();
+      expect(await screen.findByText('Calculation')).toBeInTheDocument();
+      const row = (name: string) => {
+        const found = screen
+          .getAllByRole('row')
+          .find((candidate) => within(candidate).queryByText(name));
+        expect(found).toBeDefined();
+        return found;
+      };
+      const db = await waitFor(() => row('is-db'));
+      expect(db).toHaveTextContent('Database');
+      expect(db).toHaveTextContent('1 (1 required)');
+      expect(db).toHaveTextContent('lab-cloud');
+      expect(db).toHaveTextContent('99.85%');
+      expect(db).toHaveTextContent('Limiting');
+      const web = row('is-web');
+      expect(web).toHaveTextContent('2 (1 required)');
+      expect(web).not.toHaveTextContent('Limiting');
+      const bastion = row('is-bastion');
+      expect(bastion).toHaveTextContent('Operator access, counted on its own');
+    });
+
+    it('opens a row on its sites and worked formula', async () => {
+      renderTab();
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'Expand is-web' }),
+      );
+      const breakdown = await screen.findByTestId('site-breakdown');
+      expect(breakdown).toHaveTextContent('Site lab-cloud: 99.95%');
+      expect(breakdown).toHaveTextContent(
+        'is-web-1 (VM, 99.90%), is-web-2 (VM, 99.90%)',
+      );
+      expect(breakdown).toHaveTextContent(
+        'is-web = 0.9995 × (1 − (1 − 0.999)²) = 0.99950',
+      );
+    });
+
+    it('opens How it works from the header', async () => {
+      renderTab();
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'How it works' }),
+      );
+      expect(useModal().openDialog).toHaveBeenCalledWith(expect.anything(), {
+        size: 'xl',
+        resolve: {
+          analysis: expect.objectContaining({ single_site: 'lab-cloud' }),
+        },
+      });
+    });
+
+    it('has no calculation table for the older analysis', async () => {
+      vi.mocked(infosystemsAnalysisRetrieve).mockResolvedValue({
+        data: ANALYSIS,
+      } as any);
+      renderTab();
+      expect(await screen.findAllByText('web')).not.toHaveLength(0);
+      expect(screen.queryByText('Calculation')).not.toBeInTheDocument();
+    });
   });
 });

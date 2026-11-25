@@ -1,10 +1,23 @@
 import { FC, ReactNode } from 'react';
-import { Analysis } from 'waldur-js-client';
 
 import { StatCardGridItem, StatCardLink, Tag, Tooltip } from 'waldur-ui';
 
 import { translate } from '@/i18n';
 
+import {
+  AnalysisData,
+  AvailabilityAnalysis,
+  getAvailability,
+  getSinglePointReasonLabel,
+  SinglePoint,
+} from './availability';
+import {
+  formatAvailabilityLine,
+  formatAvailabilityValue,
+  getAvailabilityTone,
+  TargetBadge,
+} from './AvailabilityParts';
+import { HowItWorksLink } from './HowItWorksButton';
 import { summarizeAnalysis } from './summary';
 
 /** How many names a summary card shows before "+N more". */
@@ -73,13 +86,92 @@ const formatMissingPromises = (count: number) =>
     ? translate('1 offering promises no availability')
     : translate('{count} offerings promise no availability', { count });
 
+/** "db (single copy)", or the bare name for the older analysis. */
+const formatSinglePoint = ({ name, reason }: SinglePoint) =>
+  reason
+    ? translate('{name} ({reason})', {
+        name,
+        reason: getSinglePointReasonLabel(reason),
+      })
+    : name;
+
+const AvailabilityFooter: FC<{
+  data: AnalysisData;
+  availability: AvailabilityAnalysis;
+  showHowItWorks: boolean;
+}> = ({ data, availability, showHowItWorks }) => {
+  const line = formatAvailabilityLine(availability);
+  const missing = availability.missing_promises.map((item) => item.offering);
+  return (
+    <span className="flex flex-col gap-1.5" data-testid="availability-footer">
+      {line && <span>{line}</span>}
+      {missing.length > 0 && (
+        <Footer
+          line={formatMissingPromises(missing.length)}
+          names={missing}
+          namesFirst
+        />
+      )}
+      {(availability.target !== null || showHowItWorks) && (
+        <span className="relative flex flex-wrap items-center gap-2">
+          <TargetBadge availability={availability} />
+          {showHowItWorks && <HowItWorksLink analysis={data} />}
+        </span>
+      )}
+    </span>
+  );
+};
+
+const getAvailabilityStat = (
+  data: AnalysisData,
+  missingPromises: string[],
+  link?: StatCardLink,
+): StatCardGridItem => {
+  const availability = getAvailability(data);
+  if (!availability) {
+    // The older analysis: it names the offerings without a promise only.
+    const legacy = data.availability as { status: string; reason?: string };
+    return {
+      label: translate('Availability'),
+      value:
+        legacy.status && legacy.status !== 'unknown'
+          ? legacy.status
+          : translate('Unknown'),
+      footer: missingPromises.length ? (
+        <Footer
+          line={formatMissingPromises(missingPromises.length)}
+          names={missingPromises}
+        />
+      ) : (
+        legacy.reason || undefined
+      ),
+      link,
+    };
+  }
+  return {
+    label: translate('Availability'),
+    value: formatAvailabilityValue(availability),
+    tone: getAvailabilityTone(availability),
+    footer: (
+      <AvailabilityFooter
+        data={data}
+        availability={availability}
+        // The tile links elsewhere on the dashboard; the dialog opens on
+        // the Resilience tab, where the tile does not.
+        showHowItWorks={!link}
+      />
+    ),
+    link,
+  };
+};
+
 /**
  * The resilience figures, as both the Resilience and the Dashboard tabs show
  * them: sites, single points of failure and availability. A volume
  * component counts as its machine's, so neither is listed twice.
  */
 export const getResilienceStats = (
-  data: Analysis,
+  data: AnalysisData,
   link?: StatCardLink,
 ): StatCardGridItem[] => {
   const summary = summarizeAnalysis(data);
@@ -87,7 +179,6 @@ export const getResilienceStats = (
     ? formatUnmapped(summary.withoutSite.length)
     : undefined;
   const spof = summary.singlePointsOfFailure;
-  const availabilityKnown = data.availability.status !== 'unknown';
   return [
     {
       label: translate('Sites spanned'),
@@ -101,23 +192,13 @@ export const getResilienceStats = (
       label: translate('Single points of failure'),
       value: spof.length,
       tone: spof.length ? 'danger' : 'success',
-      footer: spof.length ? <Footer names={spof} /> : translate('None found'),
-      link,
-    },
-    {
-      label: translate('Availability'),
-      value: availabilityKnown
-        ? data.availability.status
-        : translate('Unknown'),
-      footer: summary.missingPromises.length ? (
-        <Footer
-          line={formatMissingPromises(summary.missingPromises.length)}
-          names={summary.missingPromises}
-        />
+      footer: spof.length ? (
+        <Footer names={spof.map(formatSinglePoint)} />
       ) : (
-        data.availability.reason || undefined
+        translate('None found')
       ),
       link,
     },
+    getAvailabilityStat(data, summary.missingPromises, link),
   ];
 };

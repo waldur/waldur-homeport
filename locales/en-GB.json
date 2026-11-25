@@ -612,6 +612,7 @@
   "Spack catalog version to load (auto-detect if empty)": "Spack catalogue version to load (auto-detect if empty)",
   "Specify the name of the organization the user is affiliated with": "Specify the name of the organisation the user is affiliated with",
   "Specify the name of the organization you are affiliated with": "Specify the name of the organisation you are affiliated with",
+  "Staff and the offering's provider (owners and service managers of the organization offering it) set the promise on the offering's page, under Public information, Availability promise.": "Staff and the offering's provider (owners and service managers of the organisation offering it) set the promise on the offering's page, under Public information, Availability promise.",
   "Steps in {calls} need them. Add offering managers here; organization owners don’t count.": "Steps in {calls} need them. Add offering managers here; organisation owners don’t count.",
   "Successfully imported {n} license(s)": "Successfully imported {n} licence(s)",
   "Successfully imported {n} organizations": "Successfully imported {n} organisations",
