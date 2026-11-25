@@ -249,7 +249,7 @@
   },
   "(deleted)": {
     "context": {
-      "feature_area": "infosystem"
+      "feature_area": "personal-access-tokens"
     }
   },
   "(edited)": {
@@ -574,6 +574,7 @@
       "primary_ui_type": "label"
     }
   },
+  "1 DR approver": {},
   "1 VM": {
     "context": {
       "feature_area": "openstack-tenant"
@@ -584,6 +585,7 @@
       "feature_area": "details"
     }
   },
+  "1 approval from a DR approver": {},
   "1 behavioral change, {cosmetic} cosmetic.": {
     "context": {
       "variables": {
@@ -605,6 +607,15 @@
   "1 component shared from another infosystem": {
     "context": {
       "feature_area": "create"
+    }
+  },
+  "1 confirmation each of {names}": {
+    "context": {
+      "variables": {
+        "names": {
+          "type": "string"
+        }
+      }
     }
   },
   "1 confirmed connection": {
@@ -665,6 +676,8 @@
       "feature_area": "plan"
     }
   },
+  "1 more approval needed": {},
+  "1 more confirmation needed": {},
   "1 new connection is suggested.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -703,6 +716,7 @@
       "feature_area": "software-catalogs"
     }
   },
+  "1 person": {},
   "1 proposal": {},
   "1 release with breaking changes": {
     "context": {
@@ -1083,17 +1097,18 @@
       "feature_area": "workflow-steps"
     }
   },
-  "A gate needs {needed} different people, and the team has {count} DR approvers.": {
+  "A gate needs {people}, and the team has {approvers}.": {
     "context": {
       "variables": {
-        "needed": {
+        "people": {
           "type": "unknown"
         },
-        "count": {
-          "type": "number"
+        "approvers": {
+          "type": "unknown"
         }
       },
-      "feature_area": "dr"
+      "feature_area": "dr",
+      "action_type": "confirm"
     }
   },
   "A gauge is a level read at a moment; a counter counts what happened. Fixed once data exists.": {
@@ -1268,6 +1283,11 @@
       "primary_ui_type": "submit_button",
       "feature_area": "support",
       "action_type": "create"
+    }
+  },
+  "A recovery goes to the first. Each capability descriptor says what a restore there can honor.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "A recovery stops at a gate until it is cleared, or fails when it waits too long.": {
@@ -1608,6 +1628,11 @@
     }
   },
   "Aborted": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Aborting…": {
     "context": {
       "feature_area": "dr"
     }
@@ -8307,15 +8332,10 @@
       "feature_area": "credits"
     }
   },
-  "Artifact": {
+  "Artifacts": {
     "context": {
       "primary_ui_type": "title",
       "feature_area": "dr"
-    }
-  },
-  "Artifacts": {
-    "context": {
-      "primary_ui_type": "title"
     }
   },
   "Arts (arts, history of arts, performing arts, music)": {
@@ -12817,6 +12837,13 @@
       "feature_area": "create"
     }
   },
+  "Change something to save.": {
+    "context": {
+      "primary_ui_type": "submit_button",
+      "feature_area": "dr",
+      "action_type": "create"
+    }
+  },
   "Change spending limits": {
     "context": {
       "feature_area": "change-limits"
@@ -13465,6 +13492,11 @@
   "Choose a resource from the dropdown above to view its limit and usage history.": {
     "context": {
       "feature_area": "project-detail"
+    }
+  },
+  "Choose a restore target in the DR policy.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Choose a role…": {
@@ -15080,6 +15112,12 @@
       "feature_area": "dr"
     }
   },
+  "Compression": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "dr"
+    }
+  },
   "Compute": {
     "context": {
       "primary_ui_type": "title"
@@ -16608,6 +16646,16 @@
       "feature_area": "hygiene"
     }
   },
+  "Copy {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "Copy {value}": {
     "context": {
       "variables": {
@@ -18045,7 +18093,7 @@
   "Creating": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "api-keys"
+      "feature_area": "infosystem"
     }
   },
   "Creating a backup schedule": {},
@@ -23942,6 +23990,19 @@
       "feature_area": "affiliated-organizations"
     }
   },
+  "Edit {name}: {details}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        },
+        "details": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "topology"
+    }
+  },
   "Edit {section}": {
     "context": {
       "variables": {
@@ -24627,12 +24688,6 @@
   "Enables pausing/unpausing operations for resources created from this offering": {
     "context": {
       "feature_area": "integration"
-    }
-  },
-  "Encoding": {
-    "context": {
-      "primary_ui_type": "title",
-      "feature_area": "dr"
     }
   },
   "Encountered an empty component": {
@@ -25476,7 +25531,7 @@
   "Erred": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "order-flow"
+      "feature_area": "infosystem"
     }
   },
   "Erred resources": {
@@ -26137,6 +26192,11 @@
   "Every decision held for this round is announced to its applicant now and carried out: awarded proposals continue to the award response or are allocated, the others are rejected.": {
     "context": {
       "feature_area": "lifecycle"
+    }
+  },
+  "Every field is restored faithfully.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Every field, including the amount requested per offering component and the review scores.": {
@@ -29258,7 +29318,8 @@
   "Form required": {},
   "Format": {
     "context": {
-      "feature_area": "table"
+      "primary_ui_type": "title",
+      "feature_area": "dr"
     }
   },
   "Format for generating Matrix user IDs: username, uuid, or email_local. Applies only to users provisioned afterwards; existing users keep their Matrix ID.": {},
@@ -34798,11 +34859,6 @@
       "feature_area": "cost-policies"
     }
   },
-  "Its capability descriptor says what a restore there can honor.": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "Its outcome": {
     "context": {
       "primary_ui_type": "label",
@@ -37346,6 +37402,11 @@
       "feature_area": "ranking"
     }
   },
+  "Loading the roles…": {
+    "context": {
+      "feature_area": "team"
+    }
+  },
   "Loading total cost": {
     "context": {
       "feature_area": "list"
@@ -37358,7 +37419,7 @@
   },
   "Loading…": {
     "context": {
-      "feature_area": "chat"
+      "feature_area": "dr"
     }
   },
   "Local": {
@@ -61961,11 +62022,6 @@
       "feature_area": "actions"
     }
   },
-  "Restore target": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "Restore targets": {
     "context": {
       "feature_area": "dr"
@@ -64279,6 +64335,16 @@
   },
   "SHA-256 of index.json, which lists every artifact's own SHA-256; verify with sha256sum.": {
     "context": {
+      "feature_area": "dr"
+    }
+  },
+  "SHA-256 of {path}": {
+    "context": {
+      "variables": {
+        "path": {
+          "type": "url"
+        }
+      },
       "feature_area": "dr"
     }
   },
@@ -68584,6 +68650,11 @@
       "feature_area": "dr"
     }
   },
+  "Show every field to see them.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Show example": {
     "context": {
       "feature_area": "administration"
@@ -72763,7 +72834,7 @@
   "Terminated": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "provider"
+      "feature_area": "infosystem"
     }
   },
   "Terminated at": {
@@ -72781,7 +72852,7 @@
   "Terminating": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "provider"
+      "feature_area": "infosystem"
     }
   },
   "Termination": {},
@@ -73070,11 +73141,6 @@
     }
   },
   "The DR policy requires no secret.": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
-  "The DR policy's former runbook.": {
     "context": {
       "feature_area": "dr"
     }
@@ -74663,6 +74729,20 @@
       "feature_area": "dr"
     }
   },
+  "The gate needs {people}, and the team has {approvers} besides the requester.": {
+    "context": {
+      "variables": {
+        "people": {
+          "type": "unknown"
+        },
+        "approvers": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr",
+      "action_type": "confirm"
+    }
+  },
   "The gate timed out.": {
     "context": {
       "feature_area": "dr"
@@ -76005,6 +76085,16 @@
       "feature_area": "dr"
     }
   },
+  "The recovery failed: nobody cleared {title} in time.": {
+    "context": {
+      "variables": {
+        "title": {
+          "type": "string"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "The recovery failed: {reason}": {
     "context": {
       "variables": {
@@ -76058,9 +76148,19 @@
       "feature_area": "inputs"
     }
   },
+  "The report has no field yet.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "The report is being fetched.": {
     "context": {
       "feature_area": "reports"
+    }
+  },
+  "The report is being made.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "The report month has ended, so the billing is treated as validated (checked every 12 hours). Later syncs leave it unchanged.": {},
@@ -86636,12 +86736,6 @@
       "primary_ui_type": "label"
     }
   },
-  "Uncompressed": {
-    "context": {
-      "primary_ui_type": "title",
-      "feature_area": "dr"
-    }
-  },
   "Unconfirmed": {
     "context": {
       "primary_ui_type": "label",
@@ -87788,7 +87882,7 @@
   "Updating": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "api-keys"
+      "feature_area": "infosystem"
     }
   },
   "Updating floating IPs": {},
@@ -93529,6 +93623,11 @@
       "feature_area": "staff-request"
     }
   },
+  "You cannot change your own role. Ask another manager, or an owner of the organization.": {
+    "context": {
+      "feature_area": "team"
+    }
+  },
   "You cannot see who evaluates this proposal.": {
     "context": {
       "feature_area": "evaluators"
@@ -94619,6 +94718,11 @@
       "feature_area": "article-codes"
     }
   },
+  "artifacts": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "assigned": {
     "context": {
       "feature_area": "assignments"
@@ -94985,6 +95089,16 @@
   "components": {
     "context": {
       "feature_area": "infosystem"
+    }
+  },
+  "compressed SHA-256 of {path}": {
+    "context": {
+      "variables": {
+        "path": {
+          "type": "url"
+        }
+      },
+      "feature_area": "dr"
     }
   },
   "confirmed": {},
@@ -95977,6 +96091,11 @@
       }
     }
   },
+  "index SHA-256": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "infosystem": {
     "context": {
       "feature_area": "create"
@@ -96053,6 +96172,11 @@
     }
   },
   "just now": {},
+  "key fingerprint": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "lapsed": {},
   "last seen {when}": {
     "context": {
@@ -96395,6 +96519,11 @@
   "no egress rules are recorded, so traffic out is open": {},
   "no home directory": {},
   "no price": {},
+  "no reason given": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "no shared network or router": {
     "context": {
       "feature_area": "topology"
@@ -97019,6 +97148,11 @@
       "feature_area": "openstack-tenant"
     }
   },
+  "report SHA-256": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "reported tickets": {
     "context": {
       "feature_area": "support-users"
@@ -97316,6 +97450,11 @@
         }
       },
       "feature_area": "hpc"
+    }
+  },
+  "single point of failure": {
+    "context": {
+      "feature_area": "topology"
     }
   },
   "single {brace}": {
@@ -98793,6 +98932,15 @@
       }
     }
   },
+  "{count} DR approvers": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
+    }
+  },
   "{count} More resources": {
     "context": {
       "variables": {
@@ -99222,6 +99370,15 @@
       "feature_area": "call-management"
     }
   },
+  "{count} different people": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
+    }
+  },
   "{count} disks": {
     "context": {
       "variables": {
@@ -99637,8 +99794,7 @@
         "count": {
           "type": "number"
         }
-      },
-      "feature_area": "dr"
+      }
     }
   },
   "{count} more confirmations needed": {
@@ -99647,8 +99803,7 @@
         "count": {
           "type": "number"
         }
-      },
-      "feature_area": "dr"
+      }
     }
   },
   "{count} more infosystems": {
