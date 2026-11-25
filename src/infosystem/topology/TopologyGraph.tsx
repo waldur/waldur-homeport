@@ -9,12 +9,13 @@ import {
   useState,
 } from 'react';
 
-import { Badge, cn } from 'waldur-ui';
+import { Badge, BaseButton, Card, cn } from 'waldur-ui';
 
 import { useDiagramTokens } from '@/core/diagram/palette';
 import { ScrollRegion } from '@/core/diagram/ScrollRegion';
 import { translate } from '@/i18n';
 
+import { formatResourceCount } from '../plural';
 import { getRoleLabel } from '../utils';
 
 import {
@@ -40,9 +41,10 @@ import {
   TopologyEdge,
   TopologyNode,
 } from './graph';
+import { RoleIcon } from './roleIcons';
 
-/** Narrower than this many cards a layer scrolls instead of wrapping. */
-const MIN_PER_ROW = 4;
+/** A drawing wider than its box is shrunk to fit, down to this scale. */
+const MIN_SCALE = 0.55;
 
 /** The width of the box the graph is drawn in, as it changes. */
 const useWidth = () => {
@@ -105,9 +107,17 @@ export const TopologyGraph: FC<TopologyGraphProps> = ({
     [edges, dismissed],
   );
   const layout = useMemo(
-    () => layoutGraph(nodes, shown, width, MIN_PER_ROW),
+    () => layoutGraph(nodes, shown, width),
     [nodes, shown, width],
   );
+  // Zoom to fit: a drawing wider than the box is shrunk, unless the user
+  // asks for its actual size (the box then scrolls).
+  const [fit, setFit] = useState(true);
+  const fitScale =
+    width > 0 && layout.width > width
+      ? Math.max(MIN_SCALE, (width - 2) / layout.width)
+      : 1;
+  const scale = fit ? fitScale : 1;
   const text = useMemo(() => describeTopology(nodes, shown), [nodes, shown]);
   const names = useMemo(
     () => new Map(nodes.map((node) => [node.key, node.name])),
@@ -127,196 +137,251 @@ export const TopologyGraph: FC<TopologyGraphProps> = ({
         className="overflow-x-auto rounded-lg border border-secondary bg-secondary"
         label={translate('Topology graph')}
       >
+        {/* Takes the scaled size, so the box fits the shrunk drawing. */}
         <div
-          className="relative mx-auto w-[var(--graph-w)] h-[var(--graph-h)]"
-          data-testid="topology-graph"
-          // A picture, unless its edges can be picked; its text version is
-          // given as lists.
-          role={onSelectEdge ? 'group' : 'img'}
-          aria-label={translate('Topology graph')}
-          aria-describedby={textId}
+          className="relative mx-auto w-[var(--graph-sw)] h-[var(--graph-sh)]"
           style={
             {
-              '--graph-w': `${layout.width}px`,
-              '--graph-h': `${layout.height}px`,
+              '--graph-sw': `${layout.width * scale}px`,
+              '--graph-sh': `${layout.height * scale}px`,
             } as CSSProperties
           }
         >
-          <svg
-            className="absolute inset-0 overflow-visible"
-            width={layout.width}
-            height={layout.height}
-            aria-hidden
+          <div
+            className="absolute left-0 top-0 origin-top-left scale-[var(--graph-scale)] w-[var(--graph-w)] h-[var(--graph-h)]"
+            data-testid="topology-graph"
+            // A picture, unless its edges can be picked; its text version is
+            // given as lists.
+            role={onSelectEdge ? 'group' : 'img'}
+            aria-label={translate('Topology graph')}
+            aria-describedby={textId}
+            style={
+              {
+                '--graph-w': `${layout.width}px`,
+                '--graph-h': `${layout.height}px`,
+                '--graph-scale': scale,
+              } as CSSProperties
+            }
           >
-            <defs>
-              {EDGE_LOOKS.map((look) => (
-                <marker
-                  key={look}
-                  id={`topology-arrow-${look}`}
-                  color={color(look)}
-                  viewBox="0 0 10 10"
-                  refX="9"
-                  refY="5"
-                  // A fixed size: a selected edge is drawn thicker, its arrow
-                  // is not.
-                  markerUnits="userSpaceOnUse"
-                  markerWidth="11"
-                  markerHeight="11"
-                  orient="auto-start-reverse"
-                >
-                  <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
-                </marker>
-              ))}
-            </defs>
-            {layout.edges.map(({ edge, path }) => {
-              const selected = edge.key === selectedEdge;
-              const look = getEdgeLook(edge);
-              return (
-                <g
-                  key={edge.key}
-                  className={cn(
-                    edge.status === 'dismissed' && !selected && 'opacity-50',
-                    onSelectEdge && 'cursor-pointer',
-                  )}
-                  color={selected ? `var(${tokens.accentStrong})` : color(look)}
-                  data-testid="topology-edge"
-                  data-state={edge.status}
-                  data-look={look}
-                  onClick={
-                    onSelectEdge ? () => onSelectEdge(edge.key) : undefined
-                  }
-                >
-                  <title>{`${describe(edge)} (${getEdgeLabel(edge)})`}</title>
-                  {onSelectEdge && (
+            <svg
+              className="absolute inset-0 overflow-visible"
+              width={layout.width}
+              height={layout.height}
+              aria-hidden
+            >
+              <defs>
+                {EDGE_LOOKS.map((look) => (
+                  <marker
+                    key={look}
+                    id={`topology-arrow-${look}`}
+                    color={color(look)}
+                    viewBox="0 0 10 10"
+                    refX="9"
+                    refY="5"
+                    // A fixed size: a selected edge is drawn thicker, its arrow
+                    // is not.
+                    markerUnits="userSpaceOnUse"
+                    markerWidth="11"
+                    markerHeight="11"
+                    orient="auto-start-reverse"
+                  >
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
+                  </marker>
+                ))}
+              </defs>
+              {layout.edges.map(({ edge, path }) => {
+                const selected = edge.key === selectedEdge;
+                const look = getEdgeLook(edge);
+                return (
+                  <g
+                    key={edge.key}
+                    className={cn(
+                      edge.status === 'dismissed' && !selected && 'opacity-50',
+                      onSelectEdge && 'cursor-pointer',
+                    )}
+                    color={
+                      selected ? `var(${tokens.accentStrong})` : color(look)
+                    }
+                    data-testid="topology-edge"
+                    data-state={edge.status}
+                    data-look={look}
+                    onClick={
+                      onSelectEdge ? () => onSelectEdge(edge.key) : undefined
+                    }
+                  >
+                    <title>
+                      {edge.keys.length > 1
+                        ? `${names.get(edge.from)} → ${names.get(edge.to)} ${edge.label}`
+                        : `${describe(edge)} (${getEdgeLabel(edge)})`}
+                    </title>
+                    {onSelectEdge && (
+                      <path
+                        d={path}
+                        fill="none"
+                        stroke="transparent"
+                        strokeWidth={12}
+                      />
+                    )}
                     <path
                       d={path}
                       fill="none"
-                      stroke="transparent"
-                      strokeWidth={12}
+                      stroke="currentColor"
+                      strokeWidth={selected ? 3 : EDGE_WIDTH[look]}
+                      strokeDasharray={EDGE_DASH[look]}
+                      strokeLinecap={EDGE_CAP[look]}
+                      markerEnd={`url(#topology-arrow-${look})`}
                     />
+                  </g>
+                );
+              })}
+            </svg>
+            {layout.edges
+              .filter(({ edge }) => edge.label)
+              .map(({ edge, label }) => (
+                <span
+                  key={edge.key}
+                  className={cn(
+                    'pointer-events-none absolute left-[var(--x)] top-[var(--y)] -translate-x-1/2 -translate-y-1/2 rounded-lg border border-secondary bg-card px-1 text-xs leading-4 text-secondary',
+                    edge.status === 'dismissed' && 'opacity-50',
                   )}
-                  <path
-                    d={path}
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={selected ? 3 : EDGE_WIDTH[look]}
-                    strokeDasharray={EDGE_DASH[look]}
-                    strokeLinecap={EDGE_CAP[look]}
-                    markerEnd={`url(#topology-arrow-${look})`}
-                  />
-                </g>
-              );
-            })}
-          </svg>
-          {layout.edges
-            .filter(({ edge }) => edge.port)
-            .map(({ edge, label }) => (
-              <span
-                key={edge.key}
+                  style={
+                    {
+                      '--x': `${label.x}px`,
+                      '--y': `${label.y}px`,
+                    } as CSSProperties
+                  }
+                  data-testid="topology-edge-label"
+                >
+                  {edge.label}
+                </span>
+              ))}
+            {layout.nodes.map(({ node, x, y }) => (
+              <Card
+                key={node.key}
+                bordered
                 className={cn(
-                  'pointer-events-none absolute left-[var(--x)] top-[var(--y)] -translate-x-1/2 -translate-y-1/2 rounded-lg border border-secondary bg-card px-1 text-xs leading-4 text-secondary',
-                  edge.status === 'dismissed' && 'opacity-50',
+                  'absolute left-[var(--x)] top-[var(--y)] justify-center gap-1 px-3 w-[var(--node-w)] h-[var(--node-h)]',
+                  // A shared component: drawn dashed, as it is owned elsewhere.
+                  node.reference &&
+                    (node.reference.broken
+                      ? 'border-dashed border-danger'
+                      : 'border-dashed border-brand'),
+                  onSelectNode &&
+                    'cursor-pointer hover:border-brand focus-visible:outline-2 focus-visible:outline-brand',
                 )}
                 style={
                   {
-                    '--x': `${label.x}px`,
-                    '--y': `${label.y}px`,
+                    '--x': `${x}px`,
+                    '--y': `${y}px`,
+                    '--node-w': `${NODE_WIDTH}px`,
+                    '--node-h': `${NODE_HEIGHT}px`,
                   } as CSSProperties
                 }
-                data-testid="topology-edge-label"
+                data-testid="topology-node"
+                {...(onSelectNode
+                  ? {
+                      role: 'button',
+                      tabIndex: 0,
+                      'aria-label': translate('Edit {name}', {
+                        name: node.name,
+                      }),
+                      onClick: () => onSelectNode(node.key),
+                      onKeyDown: (event: ReactKeyboardEvent) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          onSelectNode(node.key);
+                        }
+                      },
+                    }
+                  : {})}
+                data-state={
+                  node.reference
+                    ? node.reference.broken
+                      ? 'broken-reference'
+                      : 'reference'
+                    : undefined
+                }
               >
-                {`:${edge.port}`}
-              </span>
-            ))}
-          {layout.nodes.map(({ node, x, y }) => (
-            <div
-              key={node.key}
-              className={cn(
-                'absolute left-[var(--x)] top-[var(--y)] flex flex-col justify-center gap-1 rounded-lg border bg-card px-3 shadow-xs w-[var(--node-w)] h-[var(--node-h)]',
-                // A shared component: drawn dashed, as it is owned elsewhere.
-                node.reference
-                  ? node.reference.broken
-                    ? 'border-dashed border-danger'
-                    : 'border-dashed border-brand'
-                  : 'border-secondary',
-                onSelectNode &&
-                  'cursor-pointer hover:border-brand focus-visible:outline-2 focus-visible:outline-brand',
-              )}
-              style={
-                {
-                  '--x': `${x}px`,
-                  '--y': `${y}px`,
-                  '--node-w': `${NODE_WIDTH}px`,
-                  '--node-h': `${NODE_HEIGHT}px`,
-                } as CSSProperties
-              }
-              data-testid="topology-node"
-              {...(onSelectNode
-                ? {
-                    role: 'button',
-                    tabIndex: 0,
-                    'aria-label': translate('Edit {name}', { name: node.name }),
-                    onClick: () => onSelectNode(node.key),
-                    onKeyDown: (event: ReactKeyboardEvent) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        onSelectNode(node.key);
-                      }
-                    },
-                  }
-                : {})}
-              data-state={
-                node.reference
-                  ? node.reference.broken
-                    ? 'broken-reference'
-                    : 'reference'
-                  : undefined
-              }
-            >
-              <div
-                className="truncate font-medium text-primary"
-                title={node.name}
-              >
-                {node.name}
-              </div>
-              <div className="flex items-center gap-2 text-xs text-tertiary">
-                {node.role && (
-                  <span className="shrink-0">{getRoleLabel(node.role)}</span>
-                )}
-                {node.reference &&
-                  (node.reference.broken ? (
+                <div className="flex min-w-0 items-center gap-2">
+                  <RoleIcon
+                    role={node.role}
+                    className="size-4 shrink-0 text-tertiary"
+                  />
+                  <span
+                    className="truncate font-medium text-primary"
+                    title={node.name}
+                    data-testid="topology-node-name"
+                  >
+                    {node.name}
+                  </span>
+                  {node.spof && (
                     <Badge
-                      variant="danger"
+                      variant="warning"
+                      size="sm"
+                      className="ms-auto shrink-0"
+                      title={translate(
+                        'One resource behind it: a single point of failure.',
+                      )}
+                      data-testid="spof-chip"
+                    >
+                      {translate('SPOF')}
+                    </Badge>
+                  )}
+                </div>
+                <div className="flex min-w-0 items-center gap-2 text-xs text-tertiary">
+                  {node.role && (
+                    <span className="shrink-0">{getRoleLabel(node.role)}</span>
+                  )}
+                  {node.count !== undefined && node.count !== null && (
+                    <span className="shrink-0" data-testid="resource-count">
+                      {formatResourceCount(node.count)}
+                    </span>
+                  )}
+                  {node.reference &&
+                    (node.reference.broken ? (
+                      <Badge
+                        variant="danger"
+                        size="sm"
+                        className="shrink-0"
+                        data-testid="reference-chip"
+                      >
+                        {formatNodeReference(node.reference)}
+                      </Badge>
+                    ) : (
+                      <span
+                        className="truncate text-brand"
+                        title={formatNodeReference(node.reference)}
+                        data-testid="reference-chip"
+                      >
+                        {formatNodeReference(node.reference)}
+                      </span>
+                    ))}
+                  {node.volumes !== undefined && (
+                    <Badge
+                      variant="neutral"
                       size="sm"
                       className="shrink-0"
-                      data-testid="reference-chip"
+                      data-testid="volume-chip"
                     >
-                      {formatNodeReference(node.reference)}
+                      {formatVolumeChip(node.volumes)}
                     </Badge>
-                  ) : (
-                    <span
-                      className="truncate text-brand"
-                      title={formatNodeReference(node.reference)}
-                      data-testid="reference-chip"
-                    >
-                      {formatNodeReference(node.reference)}
-                    </span>
-                  ))}
-                {node.volumes !== undefined && (
-                  <Badge
-                    variant="neutral"
-                    size="sm"
-                    className="shrink-0"
-                    data-testid="volume-chip"
-                  >
-                    {formatVolumeChip(node.volumes)}
-                  </Badge>
-                )}
-              </div>
-            </div>
-          ))}
+                  )}
+                </div>
+              </Card>
+            ))}
+          </div>
         </div>
       </ScrollRegion>
+      {fitScale < 1 && (
+        <div className="mt-2 flex justify-end">
+          <BaseButton
+            variant="tertiary"
+            size="sm"
+            label={fit ? translate('Actual size') : translate('Fit to width')}
+            onClick={() => setFit(!fit)}
+          />
+        </div>
+      )}
       <TopologyTextList id={textId} text={text} className="sr-only" />
     </div>
   );

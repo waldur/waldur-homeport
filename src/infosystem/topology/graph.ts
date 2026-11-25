@@ -27,6 +27,10 @@ export interface TopologyNode {
   volumes?: number | null;
   /** Set for a reference to a component of another infosystem. */
   reference?: NodeReference;
+  /** How many resources stand behind it; null when the user may not know. */
+  count?: number | null;
+  /** One resource behind a bound component: it fails with that one. */
+  spof?: boolean;
 }
 
 export type EdgeStatus = 'confirmed' | 'pending' | 'dismissed';
@@ -77,6 +81,7 @@ export interface VolumeCandidate {
 export interface FoldableComponent extends VolumeCandidate {
   /** How many resources it holds; null when the user may not know. */
   count: number | null;
+  spof?: boolean;
 }
 
 /** The name the import wizard gives the volumes of a machine component. */
@@ -138,11 +143,12 @@ export const foldVolumes = (
   return {
     nodes: components
       .filter((component) => !folded.has(component.key))
-      .map(({ key, name, role, reference }) => ({
+      .map(({ key, name, role, reference, count, spof }) => ({
         key,
         name,
         role,
-        ...(reference ? { reference } : {}),
+        ...(reference ? { reference } : { count }),
+        ...(spof ? { spof } : {}),
         ...(volumes.has(key) ? { volumes: volumes.get(key) } : {}),
       })),
     folded,
@@ -205,13 +211,82 @@ export const getDrawnEdges = (
   );
 };
 
+/**
+ * The connections between one pair of components, drawn as one edge: the
+ * first one stands for them (its key opens it), the ports say the rest.
+ */
+interface BundledEdge extends TopologyEdge {
+  /** The keys of every connection in the bundle, the first one first. */
+  keys: string[];
+  /** ":22", ":22 ×2, :8080", or "×2" for several without a port. */
+  label: string;
+}
+
+/** A bundle is as sure as its least sure connection that still counts. */
+const bundleStatus = (edges: TopologyEdge[]) => {
+  const live = edges.filter((edge) => edge.status !== 'dismissed');
+  if (!live.length) return { status: 'dismissed' as EdgeStatus };
+  const pending = live.filter((edge) => edge.status === 'pending');
+  if (!pending.length) return { status: 'confirmed' as EdgeStatus };
+  return {
+    status: 'pending' as EdgeStatus,
+    // Weak only when every suggestion in it is.
+    confidence: pending.every((edge) => edge.confidence === 'low')
+      ? 'low'
+      : 'high',
+  };
+};
+
+/** The ports of a bundle, each once, with how many connections use it. */
+const formatBundleLabel = (edges: TopologyEdge[]) => {
+  const counts = new Map<number, number>();
+  let portless = 0;
+  for (const edge of edges) {
+    if (edge.port) counts.set(edge.port, (counts.get(edge.port) || 0) + 1);
+    else portless += 1;
+  }
+  const parts = [...counts.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([port, count]) => (count > 1 ? `:${port} ×${count}` : `:${port}`));
+  if (!parts.length && portless > 1) parts.push(`×${portless}`);
+  return parts.join(', ');
+};
+
+/**
+ * One edge per ordered pair of components and look, in the order first
+ * seen: a confirmed connection and a suggestion between the same two stay
+ * apart, so that each is drawn as what it is.
+ */
+const bundleEdges = (edges: TopologyEdge[]): BundledEdge[] => {
+  const groups = new Map<string, TopologyEdge[]>();
+  for (const edge of edges) {
+    const key = `${edge.from}|${edge.to}|${getEdgeLook(edge)}`;
+    groups.set(key, [...(groups.get(key) || []), edge]);
+  }
+  return [...groups.values()].map((group) => {
+    const lead = group.find((edge) => edge.status !== 'dismissed') || group[0];
+    return {
+      ...lead,
+      ...bundleStatus(group),
+      key: lead.key,
+      keys: group.map((edge) => edge.key),
+      label: formatBundleLabel(group),
+    };
+  });
+};
+
 export const NODE_WIDTH = 216;
-export const NODE_HEIGHT = 64;
-const GAP_X = 40;
-const GAP_Y = 80;
-const PADDING = 16;
-/** Room under the last row for an edge between two cards of one row. */
-const LOOP_ROOM = 40;
+export const NODE_HEIGHT = 76;
+/** The gap between levels: wider when the width allows, up to the most. */
+const GAP_X = { min: 112, max: 220, export: 160 };
+const GAP_Y = 28;
+const PADDING = 20;
+/** A level taller than this many cards continues in a column beside it. */
+const MAX_PER_COLUMN = 5;
+/** How far an arc over (or under) the cards between its ends clears them. */
+const ARC_CLEARANCE = 22;
+/** Arcs over the same cards are drawn apart by this much. */
+const ARC_STEP = 16;
 
 interface Point {
   x: number;
@@ -220,11 +295,12 @@ interface Point {
 
 interface PlacedNode<T> extends Point {
   node: T;
-  row: number;
+  /** The column, left to right: the level, wrapped when tall. */
+  column: number;
 }
 
 interface PlacedEdge {
-  edge: TopologyEdge;
+  edge: BundledEdge;
   path: string;
   label: Point;
 }
@@ -236,8 +312,6 @@ export interface GraphLayout<T> {
   edges: PlacedEdge[];
 }
 
-const rowWidth = (count: number) => count * NODE_WIDTH + (count - 1) * GAP_X;
-
 /** Cubic Bézier through four points, and its point at t = ½. */
 const curve = (a: Point, b: Point, c: Point, d: Point) => ({
   path: `M ${a.x} ${a.y} C ${b.x} ${b.y}, ${c.x} ${c.y}, ${d.x} ${d.y}`,
@@ -248,96 +322,120 @@ const curve = (a: Point, b: Point, c: Point, d: Point) => ({
 });
 
 /**
- * Places the cards in layers, a layer wrapped into rows of what fits the
- * width, but never fewer than `minPerRow` to a row (wider than the width,
- * the drawing scrolls), each row centred; then routes every edge from the side of one card
- * that faces the other. Edges that leave or reach the same side of a card
- * are spread along it, so that two connections on different ports do not
- * draw over each other.
+ * Places the components left to right by level, what nothing depends on
+ * first and what the others need last, each level a column of cards (a tall
+ * one continues beside itself), ordered so that fewer edges cross. The gap
+ * between columns grows with the width it is given, so that the drawing
+ * uses it; given none (a file), a fixed gap.
+ *
+ * The connections between one pair are one edge. An edge to the next column
+ * runs from the side of one card to the side of the other; one that skips
+ * columns arcs over the cards between, one that goes back arcs under them,
+ * and one within a column loops beside it.
  */
 export const layoutGraph = <T extends { key: string }>(
   nodes: T[],
   edges: TopologyEdge[],
   availableWidth: number,
-  minPerRow = 1,
 ): GraphLayout<T> => {
-  const perRow = Math.max(
-    1,
-    minPerRow,
-    Math.floor((availableWidth - 2 * PADDING + GAP_X) / (NODE_WIDTH + GAP_X)),
-  );
-  const visible = getDrawnEdges(nodes, edges);
+  const visible = bundleEdges(getDrawnEdges(nodes, edges));
   const neighbours = new Map<string, string[]>();
   for (const edge of visible) {
     neighbours.set(edge.from, [...(neighbours.get(edge.from) || []), edge.to]);
     neighbours.set(edge.to, [...(neighbours.get(edge.to) || []), edge.from]);
   }
-  // Each layer ordered by where its neighbours above it stand, so that
-  // fewer edges cross.
+  // Each level ordered by where its neighbours to the left stand.
   const order = new Map<string, number>();
-  const rows: T[][] = [];
+  const columns: T[][] = [];
   getLayers(nodes, visible).forEach((layer) => {
-    const placed = layer
+    const sorted = layer
       .map((node, index) => {
-        const above = (neighbours.get(node.key) || [])
+        const before = (neighbours.get(node.key) || [])
           .filter((key) => order.has(key))
           .map((key) => order.get(key));
         return {
           node,
-          weight: above.length
-            ? above.reduce((sum, value) => sum + value, 0) / above.length
+          weight: before.length
+            ? before.reduce((sum, value) => sum + value, 0) / before.length
             : Number.MAX_SAFE_INTEGER + index,
           index,
         };
       })
       .sort((a, b) => a.weight - b.weight || a.index - b.index)
       .map((item) => item.node);
-    for (let start = 0; start < placed.length; start += perRow) {
-      const row = placed.slice(start, start + perRow);
-      row.forEach((node, index) =>
-        order.set(node.key, index - (row.length - 1) / 2),
+    for (let start = 0; start < sorted.length; start += MAX_PER_COLUMN) {
+      const column = sorted.slice(start, start + MAX_PER_COLUMN);
+      column.forEach((node, index) =>
+        order.set(node.key, index - (column.length - 1) / 2),
       );
-      rows.push(row);
+      columns.push(column);
     }
   });
-  const widest = Math.max(1, ...rows.map((row) => row.length));
-  const width = rowWidth(widest) + 2 * PADDING;
+
+  const count = Math.max(1, columns.length);
+  const gap =
+    count === 1
+      ? 0
+      : availableWidth > 0
+        ? Math.min(
+            GAP_X.max,
+            Math.max(
+              GAP_X.min,
+              (availableWidth - 8 - 2 * PADDING - count * NODE_WIDTH) /
+                (count - 1),
+            ),
+          )
+        : GAP_X.export;
+  const columnHeight = (size: number) =>
+    size * NODE_HEIGHT + (size - 1) * GAP_Y;
+  const tallest = Math.max(1, ...columns.map((column) => column.length));
+
+  // Place first at a provisional top; the arcs' room is added after.
   const placed = new Map<string, PlacedNode<T>>();
-  rows.forEach((row, rowIndex) => {
-    const offset = PADDING + (rowWidth(widest) - rowWidth(row.length)) / 2;
-    row.forEach((node, index) =>
+  columns.forEach((column, columnIndex) => {
+    const offset = (columnHeight(tallest) - columnHeight(column.length)) / 2;
+    column.forEach((node, index) =>
       placed.set(node.key, {
         node,
-        row: rowIndex,
-        x: offset + index * (NODE_WIDTH + GAP_X),
-        y: PADDING + rowIndex * (NODE_HEIGHT + GAP_Y),
+        column: columnIndex,
+        x: PADDING + columnIndex * (NODE_WIDTH + gap),
+        y: offset + index * (NODE_HEIGHT + GAP_Y),
       }),
     );
   });
 
-  // Which side of a card each end of an edge sits on.
-  type Side = 'top' | 'bottom';
-  const ends = visible.map((edge) => {
+  type Side = 'left' | 'right' | 'top' | 'bottom';
+  type Route = 'next' | 'over' | 'under' | 'loop';
+  const routes = visible.map((edge) => {
     const from = placed.get(edge.from);
     const to = placed.get(edge.to);
-    const down = to.row > from.row;
-    const up = to.row < from.row;
-    const fromSide: Side = up ? 'top' : 'bottom';
-    const toSide: Side = down ? 'top' : 'bottom';
-    return { edge, from, to, fromSide, toSide };
+    const step = to.column - from.column;
+    const route: Route =
+      step === 1 ? 'next' : step > 1 ? 'over' : step < 0 ? 'under' : 'loop';
+    const sides: [Side, Side] =
+      route === 'next'
+        ? ['right', 'left']
+        : route === 'over'
+          ? ['top', 'top']
+          : route === 'under'
+            ? ['bottom', 'bottom']
+            : ['right', 'right'];
+    return { edge, from, to, route, sides };
   });
+
+  // Ends along one side of a card, spread out and ordered by the other end.
   const slots = new Map<string, string[]>();
   const slotKey = (key: string, side: Side) => `${key}|${side}`;
-  for (const end of ends) {
+  for (const { edge, from, to, sides } of routes) {
     for (const [node, side, other] of [
-      [end.from, end.fromSide, end.to],
-      [end.to, end.toSide, end.from],
+      [from, sides[0], to],
+      [to, sides[1], from],
     ] as const) {
       const key = slotKey(node.node.key, side);
-      slots.set(key, [...(slots.get(key) || []), `${end.edge.key}|${other.x}`]);
+      const along = side === 'left' || side === 'right' ? other.y : other.x;
+      slots.set(key, [...(slots.get(key) || []), `${edge.key}|${along}`]);
     }
   }
-  // Ends along a side ordered by where the other card is.
   slots.forEach((list, key) =>
     slots.set(
       key,
@@ -349,34 +447,94 @@ export const layoutGraph = <T extends { key: string }>(
   const anchor = (node: PlacedNode<T>, side: Side, edgeKey: string): Point => {
     const list = slots.get(slotKey(node.node.key, side));
     const index = list.findIndex((item) => item.startsWith(`${edgeKey}|`));
+    const shift = index - (list.length - 1) / 2;
+    if (side === 'left' || side === 'right') {
+      const step = Math.min(14, (NODE_HEIGHT - 16) / Math.max(1, list.length));
+      return {
+        x: side === 'left' ? node.x : node.x + NODE_WIDTH,
+        y: node.y + NODE_HEIGHT / 2 + shift * step,
+      };
+    }
     const step = Math.min(24, (NODE_WIDTH - 32) / Math.max(1, list.length));
     return {
-      x: node.x + NODE_WIDTH / 2 + (index - (list.length - 1) / 2) * step,
+      x: node.x + NODE_WIDTH / 2 + shift * step,
       y: side === 'top' ? node.y : node.y + NODE_HEIGHT,
     };
   };
-  // Room under the cards only when an edge loops below a row.
-  const loops = ends.some(({ from, to }) => from.row === to.row);
-  const height =
-    rows.length * (NODE_HEIGHT + GAP_Y) -
-    GAP_Y +
-    2 * PADDING +
-    (loops ? LOOP_ROOM : 0);
-  const placedEdges = ends.map(({ edge, from, to, fromSide, toSide }) => {
-    const a = anchor(from, fromSide, edge.key);
-    const d = anchor(to, toSide, edge.key);
-    if (from.row === to.row) {
-      const dip = LOOP_ROOM + 8;
+
+  // How high an arc over the columns between its ends must reach, and how
+  // low one under them: each arc a step further than those it covers.
+  const between = (a: number, b: number) =>
+    [...placed.values()].filter(
+      (item) => item.column > Math.min(a, b) && item.column < Math.max(a, b),
+    );
+  const arcs = routes
+    .filter(({ route }) => route === 'over' || route === 'under')
+    .sort(
+      (a, b) =>
+        Math.abs(a.to.column - a.from.column) -
+        Math.abs(b.to.column - b.from.column),
+    );
+  const reach = new Map<string, number>();
+  arcs.forEach((arc, index) => {
+    const span = [arc.from, arc.to, ...between(arc.from.column, arc.to.column)];
+    const nested = arcs
+      .slice(0, index)
+      .filter(
+        (other) =>
+          other.route === arc.route &&
+          Math.min(other.from.column, other.to.column) >=
+            Math.min(arc.from.column, arc.to.column) &&
+          Math.max(other.from.column, other.to.column) <=
+            Math.max(arc.from.column, arc.to.column),
+      ).length;
+    reach.set(
+      arc.edge.key,
+      arc.route === 'over'
+        ? Math.min(...span.map((item) => item.y)) -
+            ARC_CLEARANCE -
+            nested * ARC_STEP
+        : Math.max(...span.map((item) => item.y + NODE_HEIGHT)) +
+            ARC_CLEARANCE +
+            nested * ARC_STEP,
+    );
+  });
+  const top = Math.min(0, ...[...reach.values()]) - 10;
+  const bottom = Math.max(columnHeight(tallest), ...[...reach.values()]) + 10;
+  const shiftY = PADDING - top;
+  placed.forEach((item) => (item.y += shiftY));
+  reach.forEach((value, key) => reach.set(key, value + shiftY));
+
+  const loopRoom = routes.some(({ route }) => route === 'loop') ? 48 : 0;
+  const placedEdges = routes.map(({ edge, from, to, route, sides }) => {
+    const a = anchor(from, sides[0], edge.key);
+    const d = anchor(to, sides[1], edge.key);
+    if (route === 'next') {
+      const bend = (d.x - a.x) / 2;
       return {
         edge,
-        ...curve(a, { x: a.x, y: a.y + dip }, { x: d.x, y: d.y + dip }, d),
+        ...curve(a, { x: a.x + bend, y: a.y }, { x: d.x - bend, y: d.y }, d),
       };
     }
-    const bend = (d.y - a.y) / 2;
+    if (route === 'loop') {
+      const out = 40;
+      return {
+        edge,
+        ...curve(a, { x: a.x + out, y: a.y }, { x: d.x + out, y: d.y }, d),
+      };
+    }
+    // The curve reaches three quarters of the way to its control points.
+    const level = reach.get(edge.key);
+    const control = (y: number) => y + ((level - y) * 4) / 3;
     return {
       edge,
-      ...curve(a, { x: a.x, y: a.y + bend }, { x: d.x, y: d.y - bend }, d),
+      ...curve(a, { x: a.x, y: control(a.y) }, { x: d.x, y: control(d.y) }, d),
     };
   });
-  return { width, height, nodes: [...placed.values()], edges: placedEdges };
+  return {
+    width: 2 * PADDING + count * NODE_WIDTH + (count - 1) * gap + loopRoom,
+    height: bottom - top + 2 * PADDING,
+    nodes: [...placed.values()],
+    edges: placedEdges,
+  };
 };

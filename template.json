@@ -2652,6 +2652,11 @@
       "feature_area": "policy-watch"
     }
   },
+  "Actual size": {
+    "context": {
+      "feature_area": "topology"
+    }
+  },
   "Add": {
     "context": {
       "primary_ui_type": "submit_button",
@@ -22249,7 +22254,7 @@
   },
   "Download PNG": {
     "context": {
-      "feature_area": "TenantTopology"
+      "feature_area": "topology"
     }
   },
   "Download SVG": {
@@ -28430,6 +28435,11 @@
   "First version": {
     "context": {
       "feature_area": "workflow-check"
+    }
+  },
+  "Fit to width": {
+    "context": {
+      "feature_area": "topology"
     }
   },
   "Fits": {
@@ -47056,6 +47066,11 @@
       "feature_area": "service-providers"
     }
   },
+  "One resource behind it: a single point of failure.": {
+    "context": {
+      "feature_area": "topology"
+    }
+  },
   "One resource is on a plan with no price, so these figures count it as free.": {
     "context": {
       "feature_area": "estimate"
@@ -63716,6 +63731,11 @@
   "SNAT enabled": {
     "context": {
       "feature_area": "openstack-tenant"
+    }
+  },
+  "SPOF": {
+    "context": {
+      "feature_area": "topology"
     }
   },
   "SRAM": {},

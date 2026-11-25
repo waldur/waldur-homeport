@@ -1,6 +1,7 @@
 import {
   FileSvgIcon,
   GraphIcon,
+  ImageIcon,
   ListIcon,
   MagnifyingGlassIcon,
   PlusIcon,
@@ -41,7 +42,7 @@ import {
   isWeak,
   toDetectionReport,
 } from './detection';
-import { downloadTopologySvg } from './exportTopology';
+import { downloadTopologyPng, downloadTopologySvg } from './exportTopology';
 import { foldVolumes } from './graph';
 import {
   DEPENDENCIES_QUERY_KEY,
@@ -231,6 +232,8 @@ export const TopologyView: FC<{
         name: component.name,
         role: component.role,
         count: component.live_bindings_count,
+        // One resource behind a bound component: it fails with that one.
+        spof: component.kind === 'bound' && component.live_bindings_count === 1,
         ...(component.kind === 'reference'
           ? {
               reference: {
@@ -330,6 +333,19 @@ export const TopologyView: FC<{
                 iconNode={<FileSvgIcon weight="bold" />}
                 action={() =>
                   downloadTopologySvg(infosystem.name, graph.nodes, graph.edges)
+                }
+              />
+            )}
+            {rows.length > 0 && (
+              <ActionItem
+                title={translate('Download PNG')}
+                iconNode={<ImageIcon weight="bold" />}
+                action={() =>
+                  downloadTopologyPng(
+                    infosystem.name,
+                    graph.nodes,
+                    graph.edges,
+                  ).catch((error) => showError(error.message))
                 }
               />
             )}

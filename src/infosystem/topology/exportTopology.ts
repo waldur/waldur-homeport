@@ -1,7 +1,8 @@
-import { downloadSvg } from '@/core/diagram/exportSvg';
+import { downloadPng, downloadSvg } from '@/core/diagram/exportSvg';
 import { DiagramPalette, lightDiagramPalette } from '@/core/diagram/palette';
 import { translate } from '@/i18n';
 
+import { formatResourceCount } from '../plural';
 import { getRoleLabel } from '../utils';
 
 import { getEdgeLabel } from './describeTopology';
@@ -19,9 +20,6 @@ import {
 } from './graph';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-
-/** A file is not bound to a screen: up to this many cards side by side. */
-const EXPORT_PER_ROW = 6;
 
 /** The role that paints each kind of edge, as on screen. */
 export const edgeColorRole = (
@@ -113,7 +111,7 @@ export const buildTopologySvg = (
   title: string,
   palette: DiagramPalette = lightDiagramPalette(),
 ): SVGSVGElement => {
-  const layout = layoutGraph(nodes, edges, 0, EXPORT_PER_ROW);
+  const layout = layoutGraph(nodes, edges, 0);
   const svg = element('svg', {
     viewBox: `0 0 ${layout.width} ${layout.height}`,
     role: 'img',
@@ -162,8 +160,8 @@ export const buildTopologySvg = (
     );
   }
   for (const { edge, label } of layout.edges) {
-    if (!edge.port) continue;
-    const text = `:${edge.port}`;
+    if (!edge.label) continue;
+    const text = edge.label;
     const width = text.length * 6.5 + 8;
     const group = element('g', {
       class: edge.status === 'dismissed' ? 'tg-port-dismissed' : undefined,
@@ -212,21 +210,28 @@ export const buildTopologySvg = (
           class: 'tg-name',
           x: 12,
           y:
-            node.role || node.volumes !== undefined || node.reference ? 27 : 37,
+            node.role || node.volumes !== undefined || node.reference ? 31 : 43,
         },
         truncate(node.name, 26),
       ),
     );
     const second = [
       node.role ? getRoleLabel(node.role) : '',
+      node.count !== undefined && node.count !== null
+        ? formatResourceCount(node.count)
+        : '',
+      node.spof ? translate('SPOF') : '',
       node.reference ? formatNodeReference(node.reference) : '',
     ].filter(Boolean);
     if (second.length) {
       group.appendChild(
         element(
           'text',
-          { class: 'tg-role', x: 12, y: 47 },
-          truncate(second.join(' · '), node.reference ? 30 : 16),
+          { class: 'tg-role', x: 12, y: 51 },
+          truncate(
+            second.join(' · '),
+            node.volumes !== undefined ? 18 : node.reference ? 30 : 32,
+          ),
         ),
       );
     }
@@ -237,7 +242,7 @@ export const buildTopologySvg = (
         element('rect', {
           class: 'tg-chip',
           x: NODE_WIDTH - 12 - width,
-          y: 36,
+          y: 40,
           width,
           height: 16,
           rx: 8,
@@ -249,7 +254,7 @@ export const buildTopologySvg = (
           {
             class: 'tg-chip-text',
             x: NODE_WIDTH - 12 - width / 2,
-            y: 47.5,
+            y: 51.5,
             'text-anchor': 'middle',
           },
           chip,
@@ -268,6 +273,17 @@ export const downloadTopologySvg = (
   edges: TopologyEdge[],
 ) =>
   downloadSvg(
+    buildTopologySvg(nodes, edges, translate('Topology of {name}', { name })),
+    `${name}-topology`,
+  );
+
+/** Saves the topology as `<name>-topology.png`, at twice its size. */
+export const downloadTopologyPng = (
+  name: string,
+  nodes: TopologyNode[],
+  edges: TopologyEdge[],
+) =>
+  downloadPng(
     buildTopologySvg(nodes, edges, translate('Topology of {name}', { name })),
     `${name}-topology`,
   );

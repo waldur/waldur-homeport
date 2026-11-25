@@ -132,7 +132,9 @@ describe('Topology tab', () => {
     expect(
       within(graph)
         .getAllByTestId('topology-node')
-        .map((node) => node.firstChild.textContent),
+        .map(
+          (node) => within(node).getByTestId('topology-node-name').textContent,
+        ),
     ).toEqual(expect.arrayContaining(['lb', 'api', 'db', 'worker']));
     expect(within(graph).getAllByTestId('topology-node')).toHaveLength(4);
     expect(within(graph).getByTestId('volume-chip')).toHaveTextContent(

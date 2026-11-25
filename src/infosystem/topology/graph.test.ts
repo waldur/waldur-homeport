@@ -5,6 +5,7 @@ import {
   formatVolumeChip,
   getLayers,
   layoutGraph,
+  NODE_HEIGHT,
   NODE_WIDTH,
   TopologyEdge,
 } from './graph';
@@ -70,8 +71,8 @@ describe('topology graph', () => {
     it('folds a machine’s volumes into a chip on its card', () => {
       const { nodes, folded } = foldVolumes(components, [edge('api', 'db')]);
       expect(nodes).toEqual([
-        { key: 'api', name: 'api', role: 'application', volumes: 3 },
-        { key: 'db', name: 'db', role: 'database', volumes: 2 },
+        { key: 'api', name: 'api', role: 'application', count: 2, volumes: 3 },
+        { key: 'db', name: 'db', role: 'database', count: 1, volumes: 2 },
       ]);
       expect(folded).toEqual(
         new Map([
@@ -115,7 +116,13 @@ describe('topology graph', () => {
         [],
       );
       expect(nodes).toEqual([
-        { key: 'a', name: 'api', role: 'application', volumes: null },
+        {
+          key: 'a',
+          name: 'api',
+          role: 'application',
+          count: 1,
+          volumes: null,
+        },
       ]);
     });
 
@@ -127,25 +134,28 @@ describe('topology graph', () => {
   });
 
   describe('layout', () => {
-    it('wraps a wide layer into rows that fit the width', () => {
-      const nodes = 'abcdefghij'.split('').map(node);
-      const wide = layoutGraph(nodes, [], 5000);
-      expect(new Set(wide.nodes.map((item) => item.row))).toEqual(new Set([0]));
-      const narrow = layoutGraph(nodes, [], 3 * NODE_WIDTH + 2 * 40 + 32);
-      expect(narrow.nodes.map((item) => item.row)).toEqual([
-        0, 0, 0, 1, 1, 1, 2, 2, 2, 3,
+    it('lays the levels out left to right, a tall one in two columns', () => {
+      const nodes = 'abcdefg'.split('').map(node);
+      const layout = layoutGraph(nodes, [], 5000);
+      // Seven unconnected cards: five, then two beside them.
+      expect(layout.nodes.map((item) => item.column)).toEqual([
+        0, 0, 0, 0, 0, 1, 1,
       ]);
-      expect(narrow.width).toBeLessThanOrEqual(3 * NODE_WIDTH + 2 * 40 + 32);
     });
 
-    it('keeps a minimum of cards to a row and lets the drawing scroll', () => {
-      const nodes = 'abcdef'.split('').map(node);
-      const layout = layoutGraph(nodes, [], 2 * NODE_WIDTH, 4);
-      expect(layout.nodes.map((item) => item.row)).toEqual([0, 0, 0, 0, 1, 1]);
-      expect(layout.width).toBeGreaterThan(2 * NODE_WIDTH);
+    it('spreads the levels over the width it is given, within bounds', () => {
+      const nodes = [node('a'), node('b')];
+      const edges = [edge('a', 'b')];
+      const narrow = layoutGraph(nodes, edges, 500);
+      const wide = layoutGraph(nodes, edges, 1400);
+      const gap = (layout) =>
+        layout.nodes[1].x - layout.nodes[0].x - NODE_WIDTH;
+      expect(gap(narrow)).toBe(112);
+      expect(gap(wide)).toBe(220);
+      expect(wide.width).toBeLessThanOrEqual(1400);
     });
 
-    it('routes an edge down from its source to its target', () => {
+    it('routes an edge from the side of its source to the side of its target', () => {
       const layout = layoutGraph(
         [node('lb'), node('api')],
         [edge('lb', 'api', { port: 443 })],
@@ -153,12 +163,49 @@ describe('topology graph', () => {
       );
       const [placed] = layout.edges;
       const [lb, api] = layout.nodes;
-      expect(placed.path.startsWith(`M ${lb.x + NODE_WIDTH / 2} `)).toBe(true);
-      expect(placed.path.endsWith(`${api.x + NODE_WIDTH / 2} ${api.y}`)).toBe(
-        true,
+      expect(placed.path.startsWith(`M ${lb.x + NODE_WIDTH} `)).toBe(true);
+      expect(placed.path).toContain(`${api.x} ${api.y + NODE_HEIGHT / 2}`);
+      expect(placed.label.x).toBeGreaterThan(lb.x + NODE_WIDTH);
+      expect(placed.label.x).toBeLessThan(api.x);
+      expect(placed.edge.label).toBe(':443');
+    });
+
+    it('arcs an edge over the cards it skips', () => {
+      const layout = layoutGraph(
+        [node('bastion'), node('web'), node('app')],
+        [
+          edge('bastion', 'web', { port: 22 }),
+          edge('web', 'app', { port: 8080 }),
+          edge('bastion', 'app', { port: 22 }),
+        ],
+        1400,
       );
-      expect(placed.label.y).toBeGreaterThan(lb.y);
-      expect(placed.label.y).toBeLessThan(api.y);
+      const web = layout.nodes.find((item) => item.node.key === 'web');
+      const skip = layout.edges.find(
+        (item) => item.edge.from === 'bastion' && item.edge.to === 'app',
+      );
+      expect(skip.label.y).toBeLessThan(web.y);
+    });
+
+    it('draws the connections between one pair as one edge, ports counted', () => {
+      const layout = layoutGraph(
+        [node('web'), node('app')],
+        [
+          edge('web', 'app', { key: 'e1', port: 8080 }),
+          edge('web', 'app', { key: 'e2', port: 8080 }),
+          edge('web', 'app', { key: 'e3', port: 22 }),
+          // A suggestion stays an edge of its own, drawn as one.
+          edge('web', 'app', { key: 'e4', port: 443, status: 'pending' }),
+        ],
+        1000,
+      );
+      expect(layout.edges).toHaveLength(2);
+      const [{ edge: bundle }, { edge: suggestion }] = layout.edges;
+      expect(bundle.keys).toEqual(['e1', 'e2', 'e3']);
+      expect(bundle.key).toBe('e1');
+      expect(bundle.label).toBe(':22, :8080 ×2');
+      expect(suggestion.status).toBe('pending');
+      expect(suggestion.label).toBe(':443');
     });
 
     it('leaves out edges whose ends are not drawn', () => {

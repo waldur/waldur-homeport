@@ -314,7 +314,7 @@ describe('InfosystemDiscoverDialog', () => {
       within(graph)
         .getAllByTestId('topology-node')
         .map((node) => node.textContent),
-    ).toEqual(['apiApplication', 'dbDatabase+ 1 volume']);
+    ).toEqual(['apiApplication1 resource', 'dbDatabase1 resource+ 1 volume']);
     const [edge] = within(graph).getAllByTestId('topology-edge');
     expect(edge).toHaveAttribute('data-state', 'pending');
     expect(within(graph).getByTestId('topology-edge-label')).toHaveTextContent(
