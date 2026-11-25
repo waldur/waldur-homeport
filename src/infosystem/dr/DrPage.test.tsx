@@ -46,6 +46,8 @@ const INFOSYSTEM = {
 };
 
 const canManage = vi.hoisted(() => ({ value: true }));
+// A DR service or approver may request operations without managing.
+const canRequest = vi.hoisted(() => ({ value: null as boolean | null }));
 
 vi.mock('../workspace/useCurrentInfosystem', () => ({
   useCurrentInfosystem: () => ({ data: INFOSYSTEM }),
@@ -53,7 +55,7 @@ vi.mock('../workspace/useCurrentInfosystem', () => ({
 vi.mock('../hooks', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useCanManageInfosystems: () => canManage.value,
-  useCanRequestDr: () => canManage.value,
+  useCanRequestDr: () => canRequest.value ?? canManage.value,
 }));
 
 const POLICY = {
@@ -176,6 +178,7 @@ const renderPage = () =>
 beforeEach(() => {
   vi.clearAllMocks();
   canManage.value = true;
+  canRequest.value = null;
   vi.mocked(infosystemsDrPolicyRetrieve).mockResolvedValue({
     data: POLICY,
   } as any);
@@ -836,5 +839,37 @@ describe('Disaster recovery: loading and empty states', () => {
     expect(
       await screen.findByRole('button', { name: 'Reload' }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('Disaster recovery: mixed permissions', () => {
+  it('lets one who may request operations, but not manage, back up and nothing more', async () => {
+    canManage.value = false;
+    canRequest.value = true;
+    vi.mocked(infosystemDrOperationsList).mockResolvedValue(
+      mockListResponse([]),
+    );
+    openTab('protection');
+    renderPage();
+    expect(await headerAction('Back up now')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('menuitem', { name: 'Share status' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Edit' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('lets a manager who may not request operations share, but not back up', async () => {
+    canRequest.value = false;
+    vi.mocked(infosystemDrOperationsList).mockResolvedValue(
+      mockListResponse([]),
+    );
+    openTab('protection');
+    renderPage();
+    expect(await headerAction('Share status')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('menuitem', { name: 'Back up now' }),
+    ).not.toBeInTheDocument();
   });
 });

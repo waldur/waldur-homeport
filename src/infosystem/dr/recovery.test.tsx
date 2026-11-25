@@ -841,7 +841,7 @@ describe('Recovery: the gate card', () => {
     ).toHaveTextContent('Point DNS at the new site.');
   });
 
-  it('keeps a manual step from a viewer without its owner role', () => {
+  it('keeps a manual step from a viewer without its owner role', async () => {
     renderCard({
       kind: 'manual',
       title: 'DNS cutover',
@@ -853,9 +853,17 @@ describe('Recovery: the gate card', () => {
         reason: 'Only holders of NETWORK.OPERATOR may mark it done.',
       },
     });
+    const button = screen.getByRole('button', { name: 'Mark step done' });
+    expect(button).toBeDisabled();
+    // The reason is the API's, word for word.
+    await userEvent.setup({ pointerEventsCheck: 0 }).hover(button);
     expect(
-      screen.getByRole('button', { name: 'Mark step done' }),
-    ).toBeDisabled();
+      (
+        await screen.findAllByText(
+          'Only holders of NETWORK.OPERATOR may mark it done.',
+        )
+      ).length,
+    ).toBeGreaterThan(0);
   });
 
   it('fails red when the gate timed out, with nothing left to press', () => {
