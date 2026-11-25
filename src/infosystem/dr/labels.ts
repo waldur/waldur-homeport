@@ -7,14 +7,6 @@ export const DR_QUERY_KEY = 'InfosystemDR';
 /** The states in which an operation can still change. */
 export const ACTIVE_STATES = ['PENDING', 'RUNNING', 'WAITING_INPUT'];
 
-export const SUPPORT_VARIANTS: Record<string, BadgeVariant> = {
-  faithful: 'success',
-  degraded: 'warning',
-  dropped: 'neutral',
-  unsupported: 'danger',
-  unknown: 'neutral',
-};
-
 export const STATE_VARIANTS: Record<string, BadgeVariant> = {
   PENDING: 'neutral',
   RUNNING: 'info',
@@ -23,15 +15,6 @@ export const STATE_VARIANTS: Record<string, BadgeVariant> = {
   FAILED: 'danger',
   ABORTED: 'neutral',
 };
-
-export const getSupportLabel = (support: string) =>
-  ({
-    faithful: translate('Faithful'),
-    degraded: translate('Degraded'),
-    dropped: translate('Dropped'),
-    unsupported: translate('Unsupported'),
-    unknown: translate('Unknown'),
-  })[support] ?? support;
 
 export const getStateLabel = (state: string) =>
   ({

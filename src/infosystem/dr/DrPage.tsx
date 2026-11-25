@@ -1,27 +1,14 @@
-import {
-  ArrowsClockwiseIcon,
-  PencilSimpleIcon,
-  ShieldCheckIcon,
-} from '@phosphor-icons/react';
-import { useQuery } from '@tanstack/react-query';
+import { PencilSimpleIcon, ShieldCheckIcon } from '@phosphor-icons/react';
 import { useCurrentStateAndParams } from '@uirouter/react';
-import { FC, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  DrPreflightRow,
-  Infosystem,
-  infosystemsDrManifestRetrieve,
-  infosystemsDrPreflightRetrieve,
-} from 'waldur-js-client';
+import { FC, useEffect, useRef } from 'react';
+import { Infosystem } from 'waldur-js-client';
 
 import {
   AlertItem,
-  Badge,
-  BaseButton,
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-  FormText,
   NoResult,
   PropertyItem,
   PropertyList,
@@ -39,9 +26,6 @@ import { PermissionEnum } from '@/permissions/enums';
 import { propVal } from '@/property/propertyFields';
 import { ActionItem } from '@/resource/actions/ActionItem';
 import { ActionsMenu } from '@/table/ActionsDropdown';
-import Table from '@/table/Table';
-import { Column } from '@/table/types';
-import { useRowsTable } from '@/table/useRowsTable';
 import { useUser } from '@/workspace/hooks';
 
 import { useCanManageInfosystems, useCanRequestDr } from '../hooks';
@@ -57,13 +41,7 @@ import { ActiveOperationBanner } from './ActiveOperationBanner';
 import { ApplicationChecksTable } from './checks';
 import { DrOperationsTable } from './DrOperationsTable';
 import { DrPackagesTable } from './DrPackagesTable';
-import {
-  DR_QUERY_KEY,
-  getConsistencyLabel,
-  getExecutorLabel,
-  getSupportLabel,
-  SUPPORT_VARIANTS,
-} from './labels';
+import { getConsistencyLabel, getExecutorLabel } from './labels';
 import { DrServicesSummary, ProtectionStatusBadge } from './protection';
 import {
   useDrPolicy,
@@ -261,187 +239,12 @@ const ProtectionTab: FC<{
   );
 };
 
-const PREFLIGHT_EXPORT = {
-  exportFields: () => [
-    translate('Area'),
-    translate('Field'),
-    translate('Support'),
-    translate('Verified'),
-    translate('Why'),
-  ],
-  exportRow: (row: DrPreflightRow) => [
-    row.area,
-    row.item,
-    getSupportLabel(row.support),
-    row.status === 'declared' ? translate('No') : translate('Yes'),
-    row.why,
-  ],
-};
-
-const PreflightCard: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
-  const report = useQuery({
-    queryKey: [DR_QUERY_KEY, 'preflight', infosystem.uuid],
-    queryFn: () =>
-      infosystemsDrPreflightRetrieve({ path: { uuid: infosystem.uuid } }).then(
-        (response) => response.data,
-      ),
-  });
-  const [showAll, setShowAll] = useState(false);
-  const data = report.data;
-  const rows = useMemo(
-    () =>
-      (data?.rows || []).filter((row) => showAll || row.support !== 'faithful'),
-    [data, showAll],
-  );
-  const loaded = useMemo(() => [data, showAll], [data, showAll]);
-  const tableProps = useRowsTable<DrPreflightRow>(
-    `InfosystemDrPreflight-${infosystem.uuid}`,
-    rows,
-    loaded,
-    PREFLIGHT_EXPORT,
-  );
-  const columns = useMemo<Column<DrPreflightRow>[]>(
-    () => [
-      { title: translate('Area'), render: ({ row }) => <>{row.area}</> },
-      { title: translate('Field'), render: ({ row }) => <>{row.item}</> },
-      {
-        title: translate('Support'),
-        render: ({ row }) => (
-          <Badge variant={SUPPORT_VARIANTS[row.support] || 'neutral'}>
-            {getSupportLabel(row.support)}
-            {row.status === 'declared' ? ' ~' : ''}
-          </Badge>
-        ),
-      },
-      { title: translate('Why'), render: ({ row }) => <>{row.why}</> },
-    ],
-    [],
-  );
-  if (report.isLoading) return <LoadingSpinner />;
-  if (report.error || !data) return <LoadingErred loadData={report.refetch} />;
-  return (
-    <>
-      <Card className="mb-4">
-        <CardHeader>
-          <CardTitle as="div" className="mb-0">
-            {translate('Pre-flight report')}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <PropertyList variant="summary">
-            <PropertyItem
-              label={translate('Target')}
-              value={data.target || translate('No restore target chosen')}
-            />
-            <PropertyItem
-              label={translate('Blocking')}
-              value={propVal.count(data.blocking)}
-            />
-            <PropertyItem
-              label={translate('Degraded')}
-              value={propVal.count(data.degraded)}
-            />
-            <PropertyItem
-              label={translate('Dropped')}
-              value={propVal.count(data.dropped)}
-            />
-            <PropertyItem
-              label={translate('Declared but not verified')}
-              value={propVal.count(data.unverified)}
-            />
-          </PropertyList>
-        </CardContent>
-      </Card>
-      <Table<DrPreflightRow>
-        {...tableProps}
-        columns={columns}
-        title={translate('Fields')}
-        verboseName={translate('fields')}
-        enableExport
-        placeholderHasRetry={false}
-        // The report is computed on each request: Refresh below asks again.
-        hideRefresh
-        emptyMessage={
-          <span data-testid="dr-preflight-empty">
-            {data.rows?.length
-              ? translate(
-                  'Every field is restored faithfully. Show every field to see them.',
-                )
-              : translate(
-                  'The report has no field yet. Choose a restore target in the DR policy.',
-                )}
-          </span>
-        }
-        tableActions={
-          <span className="inline-flex flex-wrap gap-2">
-            {data.rows?.length ? (
-              <BaseButton
-                variant="secondary"
-                size="lg"
-                label={
-                  showAll
-                    ? translate('Show findings only')
-                    : translate('Show every field')
-                }
-                onClick={() => setShowAll(!showAll)}
-              />
-            ) : null}
-            <BaseButton
-              variant="secondary"
-              size="lg"
-              label={translate('Refresh')}
-              iconNode={<ArrowsClockwiseIcon weight="bold" />}
-              onClick={() => report.refetch()}
-              pending={report.isFetching}
-            />
-          </span>
-        }
-      />
-      {rows.length > 0 && (
-        <FormText>
-          {translate(
-            '~ marks a claim the target declares but no run has verified.',
-          )}
-        </FormText>
-      )}
-    </>
-  );
-};
-
-const ManifestErrors: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
-  const manifest = useQuery({
-    queryKey: [DR_QUERY_KEY, 'manifest', infosystem.uuid],
-    queryFn: () =>
-      infosystemsDrManifestRetrieve({ path: { uuid: infosystem.uuid } }).then(
-        (response) => response.data,
-      ),
-  });
-  if (!manifest.data?.errors?.length) return null;
-  return (
-    <AlertItem
-      variant="warning"
-      type="floating"
-      className="mb-4"
-      title={translate('The infosystem cannot be backed up as it is:')}
-      body={manifest.data.errors.join(' ')}
-    />
-  );
-};
-
-const PreflightTab: FC<{ infosystem: Infosystem }> = ({ infosystem }) => (
-  <>
-    <ManifestErrors infosystem={infosystem} />
-    <PreflightCard infosystem={infosystem} />
-  </>
-);
-
 const TAB_KEYS = [
   { key: 'protection' },
   { key: 'operations' },
   { key: 'validations' },
   { key: 'recovery' },
   { key: 'packages' },
-  { key: 'preflight' },
 ];
 
 /**
@@ -463,9 +266,15 @@ export const DrPage: FC = () => {
   );
   const validationCount = useValidationCount(infosystem?.uuid);
   useRefreshWhenOperationEnds(infosystem?.uuid);
-  const { activeKey, handleSelect } = useUrlTab(TAB_KEYS, 'tab');
-  // A link to an operation (?operation=<uuid>) opens its details, once.
   const { params } = useCurrentStateAndParams();
+  const { activeKey, handleSelect } = useUrlTab(TAB_KEYS, 'tab');
+  // The pre-flight report is now part of the plans on the Recovery tab: an
+  // old link to its tab lands there.
+  const redirected = params.tab === 'preflight';
+  useEffect(() => {
+    if (redirected) handleSelect('recovery');
+  }, [redirected, handleSelect]);
+  // A link to an operation (?operation=<uuid>) opens its details, once.
   const openOperation = useOpenOperation();
   const openedOperation = useRef<string>(undefined);
   const linkedOperation = params.operation as string | undefined;
@@ -532,11 +341,6 @@ export const DrPage: FC = () => {
             value: 'packages',
             title: translate('Packages'),
             content: <DrPackagesTable infosystem={infosystem} />,
-          },
-          {
-            value: 'preflight',
-            title: translate('Pre-flight'),
-            content: <PreflightTab infosystem={infosystem} />,
           },
         ]}
       />

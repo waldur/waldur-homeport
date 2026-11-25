@@ -38,6 +38,7 @@ import {
   usePackages,
   useRecoveryPlan,
 } from './queries';
+import { isBlocked, TargetFit, usePreflight } from './targetFit';
 
 interface RecoverValues {
   revision: string;
@@ -296,17 +297,27 @@ const ReviewStep: FC<WizardStepProps> = (props) => {
     () => groupGaps(recoveryPlan.data?.gaps || []),
     [recoveryPlan.data],
   );
+  const preflight = usePreflight(infosystem.uuid, values.profile);
   const blocked = errors.length > 0;
+  // A target that cannot restore part of the system cannot recover it.
+  const targetBlocked = isBlocked(preflight.data);
   return (
     <WizardModal
       {...props}
       submitDisabled={
-        blocked || recoveryPlan.isLoading || Boolean(recoveryPlan.error)
+        blocked ||
+        targetBlocked ||
+        recoveryPlan.isLoading ||
+        Boolean(recoveryPlan.error)
       }
       submitTooltip={
         blocked
           ? translate('The plan cannot be worked out: fix its errors first.')
-          : undefined
+          : targetBlocked
+            ? translate(
+                'The target cannot restore part of the system: choose another profile, or change what it cannot restore.',
+              )
+            : undefined
       }
     >
       {recoveryPlan.isLoading || plan.isLoading ? (
@@ -332,6 +343,10 @@ const ReviewStep: FC<WizardStepProps> = (props) => {
             />
           )}
           {plan.data && <PlanFindings findings={plan.data.findings} />}
+          <TargetFit
+            infosystemUuid={infosystem.uuid}
+            profile={values.profile}
+          />
           <div
             className="flex flex-col gap-2"
             data-testid="recover-wizard-gates"

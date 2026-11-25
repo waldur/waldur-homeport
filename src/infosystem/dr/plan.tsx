@@ -75,6 +75,7 @@ import {
   PlanGate,
   useDrPlan,
 } from './queries';
+import { TargetFit } from './targetFit';
 
 const OPERATION_TABS: { key: DrPlanOperation }[] = [
   { key: 'recover' },
@@ -620,6 +621,10 @@ export const StepsSettings: FC<{
         />
       )}
       {data && <PlanFindings findings={data.findings} />}
+      {/* A failback goes back to where it ran: no restore target to fit. */}
+      {operation !== 'failback' && (
+        <TargetFit infosystemUuid={infosystem.uuid} />
+      )}
       {data && !data.available && (
         <AlertItem
           variant="info"

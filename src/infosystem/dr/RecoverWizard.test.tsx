@@ -5,7 +5,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   infosystemDrPackagesList,
   infosystemDrProfilesList,
+  infosystemsDrManifestRetrieve,
   infosystemsDrOperation,
+  infosystemsDrPreflightRetrieve,
   infosystemsDrRecoveryPlanRetrieve,
 } from 'waldur-js-client';
 
@@ -132,6 +134,12 @@ beforeEach(() => {
   vi.clearAllMocks();
   ENV.roles = [] as any;
   mockPlans();
+  vi.mocked(infosystemsDrManifestRetrieve).mockResolvedValue({
+    data: { manifest: {}, errors: [] },
+  } as any);
+  vi.mocked(infosystemsDrPreflightRetrieve).mockResolvedValue({
+    data: { target: 'rhosp17', rows: [], unverified: 0 },
+  } as any);
   vi.mocked(infosystemDrPackagesList).mockResolvedValue(
     mockListResponse([
       {
@@ -208,6 +216,40 @@ describe('Recover wizard', () => {
       await screen.findByTestId('recover-wizard-errors'),
     ).toHaveTextContent('The manifest has no component.');
     expect(screen.getByRole('button', { name: /Next/ })).toBeDisabled();
+  });
+
+  it('cannot go past a target that cannot restore part of the system', async () => {
+    vi.mocked(infosystemsDrPreflightRetrieve).mockResolvedValue({
+      data: {
+        target: 'rhosp17',
+        rows: [
+          {
+            area: 'security_groups',
+            item: 'db/egress',
+            support: 'unsupported',
+            why: 'No egress rules.',
+            status: 'verified',
+            evidence: '',
+          },
+        ],
+        unverified: 0,
+      },
+    } as any);
+    renderWizard();
+    await screen.findByTestId('recover-wizard-target');
+    await next();
+    expect(
+      await screen.findByText(
+        'Security groups: 1 field cannot be restored on rhosp17',
+      ),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Next/ })).toBeDisabled(),
+    );
+    expect(infosystemsDrPreflightRetrieve).toHaveBeenCalledWith({
+      path: { uuid: 'is-1' },
+      query: { profile_uuid: 'p-1' },
+    });
   });
 
   it('confirms and requests the recovery of the chosen package onto the chosen profile', async () => {

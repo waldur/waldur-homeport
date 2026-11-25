@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useCurrentStateAndParams } from '@uirouter/react';
+import { useCurrentStateAndParams, useRouter } from '@uirouter/react';
 import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -979,33 +979,19 @@ describe('Disaster recovery: loading and empty states', () => {
     expect(summary).not.toHaveTextContent('s-1');
   });
 
-  it('says when the pre-flight report has no finding', async () => {
-    vi.mocked(infosystemsDrPreflightRetrieve).mockResolvedValue({
-      data: {
-        target: 'rhosp17',
-        rows: [
-          { area: 'compute', item: 'flavor', support: 'faithful', why: '' },
-        ],
-        blocking: 0,
-        degraded: 0,
-      },
-    } as any);
+  it('takes an old link to the Pre-flight tab to the Recovery tab', async () => {
     openTab('preflight');
     renderPage();
-    expect(await screen.findByTestId('dr-preflight-empty')).toHaveTextContent(
-      'Every field is restored faithfully.',
+    await waitFor(() =>
+      expect(vi.mocked(useRouter().stateService.go)).toHaveBeenCalledWith(
+        'infosystem.dr',
+        expect.objectContaining({ tab: 'recovery' }),
+        { location: 'replace' },
+      ),
     );
-  });
-
-  it('offers to reload a pre-flight report that failed', async () => {
-    vi.mocked(infosystemsDrPreflightRetrieve).mockRejectedValue({
-      status: 400,
-    });
-    openTab('preflight');
-    renderPage();
     expect(
-      await screen.findByRole('button', { name: 'Reload' }),
-    ).toBeInTheDocument();
+      screen.queryByRole('tab', { name: /Pre-flight/ }),
+    ).not.toBeInTheDocument();
   });
 });
 
@@ -1061,19 +1047,6 @@ describe('Disaster recovery: actions where they belong', () => {
     expect(
       within(empty).getByRole('link', { name: 'Back up now' }),
     ).toBeInTheDocument();
-  });
-
-  it('refreshes the pre-flight report on request', async () => {
-    openTab('preflight');
-    renderPage();
-    const refresh = await screen.findByRole('button', { name: 'Refresh' });
-    const calls = vi.mocked(infosystemsDrPreflightRetrieve).mock.calls.length;
-    await userEvent.click(refresh);
-    await waitFor(() =>
-      expect(
-        vi.mocked(infosystemsDrPreflightRetrieve).mock.calls.length,
-      ).toBeGreaterThan(calls),
-    );
   });
 });
 

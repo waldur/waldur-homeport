@@ -602,6 +602,17 @@
     }
   },
   "1 change": {},
+  "1 claim of {target} is declared but not yet verified by a validation run.": {
+    "context": {
+      "variables": {
+        "target": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr",
+      "action_type": "read"
+    }
+  },
   "1 component": {},
   "1 component has no site mapping": {},
   "1 component shared from another infosystem": {
@@ -8155,7 +8166,7 @@
   "Area": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "dr"
+      "feature_area": "offering-merges"
     }
   },
   "Argentina": {},
@@ -10873,11 +10884,6 @@
     }
   },
   "Blockers and warnings": {},
-  "Blocking": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "Blocks startup: it does not start without the other.": {},
   "Body": {
     "context": {
@@ -20235,11 +20241,6 @@
       "feature_area": "infosystem"
     }
   },
-  "Declared but not verified": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "Decline": {
     "context": {
       "primary_ui_type": "submit_button",
@@ -23018,11 +23019,6 @@
     }
   },
   "Drop your ticket draft (reply to it if you have several)": {},
-  "Dropped": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "Dry run": {
     "context": {
       "primary_ui_type": "title",
@@ -26567,11 +26563,6 @@
       "feature_area": "lifecycle"
     }
   },
-  "Every field is restored faithfully. Show every field to see them.": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "Every field, including the amount requested per offering component and the review scores.": {
     "context": {
       "feature_area": "manage"
@@ -28291,11 +28282,6 @@
       "feature_area": "policies"
     }
   },
-  "Faithful": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "False": {
     "context": {
       "feature_area": "resources"
@@ -28570,8 +28556,7 @@
   },
   "Fields": {
     "context": {
-      "primary_ui_type": "title",
-      "feature_area": "dr"
+      "primary_ui_type": "title"
     }
   },
   "Fields accessed": {
@@ -31722,6 +31707,11 @@
       "feature_area": "managed-projects"
     }
   },
+  "Hide fields": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Hide marketplace functionality from end users but allow staff access.": {
     "context": {
       "feature_area": "features"
@@ -32367,6 +32357,11 @@
   "How well jobs fit their time limits and use the cores and memory they ask for.": {
     "context": {
       "feature_area": "hpc"
+    }
+  },
+  "How well the restore target reproduces the system: fields it restores as they are are not listed.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "How would you like to sign in?": {
@@ -44848,11 +44843,6 @@
       "feature_area": "proposals"
     }
   },
-  "No restore target chosen": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "No restrictions configured": {
     "context": {
       "feature_area": "restrictions"
@@ -54075,17 +54065,6 @@
   "Pre-filled from the source call. The copy always starts in Draft state.": {
     "context": {
       "feature_area": "details"
-    }
-  },
-  "Pre-flight": {
-    "context": {
-      "primary_ui_type": "title",
-      "feature_area": "dr"
-    }
-  },
-  "Pre-flight report": {
-    "context": {
-      "feature_area": "dr"
     }
   },
   "Pre-paid component": {
@@ -69311,17 +69290,12 @@
       "feature_area": "NoResult"
     }
   },
-  "Show every field": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "Show example": {
     "context": {
       "feature_area": "administration"
     }
   },
-  "Show findings only": {
+  "Show fields": {
     "context": {
       "feature_area": "dr"
     }
@@ -76975,11 +76949,6 @@
       "feature_area": "inputs"
     }
   },
-  "The report has no field yet. Choose a restore target in the DR policy.": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "The report is being fetched.": {
     "context": {
       "feature_area": "reports"
@@ -77691,6 +77660,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "admin"
+    }
+  },
+  "The target cannot restore part of the system: choose another profile, or change what it cannot restore.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "The target's order form knows every answer key of the sources.": {
@@ -88215,11 +88189,6 @@
       "feature_area": "rounds"
     }
   },
-  "Unsupported": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "Unsupported JSON format - expected export format with \"data\" property": {
     "context": {
       "feature_area": "single-import"
@@ -93528,7 +93497,7 @@
   "Why": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "dr"
+      "feature_area": "policy-watch"
     }
   },
   "Why do we need this?": {
@@ -96925,7 +96894,7 @@
   },
   "fields": {
     "context": {
-      "feature_area": "dr"
+      "feature_area": "confirmation-drawer"
     }
   },
   "files": {
@@ -98992,7 +98961,11 @@
       "feature_area": "workflow-description"
     }
   },
-  "the target": {},
+  "the target": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "the token has been revoked": {
     "context": {
       "feature_area": "auth"
@@ -99683,6 +99656,130 @@
       "feature_area": "connected-apps"
     }
   },
+  "{area}: 1 field cannot be restored on {target}": {
+    "context": {
+      "variables": {
+        "area": {
+          "type": "unknown"
+        },
+        "target": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr",
+      "action_type": "read"
+    }
+  },
+  "{area}: 1 field is dropped on {target}": {
+    "context": {
+      "variables": {
+        "area": {
+          "type": "unknown"
+        },
+        "target": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr",
+      "action_type": "read"
+    }
+  },
+  "{area}: 1 field restored differently on {target}": {
+    "context": {
+      "variables": {
+        "area": {
+          "type": "unknown"
+        },
+        "target": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr",
+      "action_type": "read"
+    }
+  },
+  "{area}: {count} fields are dropped on {target}": {
+    "context": {
+      "variables": {
+        "area": {
+          "type": "unknown"
+        },
+        "count": {
+          "type": "number"
+        },
+        "target": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr",
+      "action_type": "read"
+    }
+  },
+  "{area}: {count} fields cannot be restored on {target}": {
+    "context": {
+      "variables": {
+        "area": {
+          "type": "unknown"
+        },
+        "count": {
+          "type": "number"
+        },
+        "target": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr",
+      "action_type": "read"
+    }
+  },
+  "{area}: {count} fields restored differently on {target}": {
+    "context": {
+      "variables": {
+        "area": {
+          "type": "unknown"
+        },
+        "count": {
+          "type": "number"
+        },
+        "target": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr",
+      "action_type": "read"
+    }
+  },
+  "{area}: {target} says nothing about 1 field": {
+    "context": {
+      "variables": {
+        "area": {
+          "type": "unknown"
+        },
+        "target": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr",
+      "action_type": "read"
+    }
+  },
+  "{area}: {target} says nothing about {count} fields": {
+    "context": {
+      "variables": {
+        "area": {
+          "type": "unknown"
+        },
+        "target": {
+          "type": "unknown"
+        },
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "dr",
+      "action_type": "read"
+    }
+  },
   "{audience}, 1 person": {
     "context": {
       "variables": {
@@ -100322,6 +100419,20 @@
         }
       },
       "feature_area": "form"
+    }
+  },
+  "{count} claims of {target} are declared but not yet verified by a validation run.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        },
+        "target": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr",
+      "action_type": "read"
     }
   },
   "{count} clicks": {
@@ -107517,11 +107628,6 @@
         }
       },
       "feature_area": "reports"
-    }
-  },
-  "~ marks a claim the target declares but no run has verified.": {
-    "context": {
-      "feature_area": "dr"
     }
   },
   "~{days} days": {

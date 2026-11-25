@@ -134,9 +134,10 @@ export const states: StateDeclaration[] = [
   },
   {
     name: 'infosystem.dr',
-    // The open tab: protection, operations, validations, recovery, packages
-    // or preflight; on the Recovery tab, the operation whose steps are
-    // shown; `operation` opens the details of one operation.
+    // The open tab: protection, operations, validations, recovery or
+    // packages (an old `preflight` link lands on recovery); on the Recovery
+    // tab, the operation whose steps are shown; `operation` opens the
+    // details of one operation.
     url: 'disaster-recovery/?tab&steps_tab&operation',
     params: {
       tab: { dynamic: true },
