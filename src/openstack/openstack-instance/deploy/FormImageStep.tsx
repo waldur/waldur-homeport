@@ -51,7 +51,7 @@ export const FormImageStep = (props: FormStepProps) => {
 
   return (
     <StepCard
-      title={translate('Image')}
+      title={translate('VM image')}
       id={props.id}
       disabled={props.disabled}
       disabledReason={props.disabledReason}

@@ -87,7 +87,7 @@ const OPERATION_TABS: { key: DrPlanOperation }[] = [
 const getOperationTitle = (operation: DrPlanOperation) =>
   ({
     recover: translate('Recovery'),
-    validate: translate('Validation'),
+    validate: translate('DR validation'),
     failback: translate('Failback'),
   })[operation];
 

@@ -136,8 +136,8 @@ const AddConnection: FC<{
     >
       {(
         [
-          ['from', translate('From'), from, setFrom],
-          ['to', translate('To'), to, setTo],
+          ['from', translate('Source'), from, setFrom],
+          ['to', translate('Target'), to, setTo],
         ] as const
       ).map(([id, label, value, setValue]) => (
         <FormField

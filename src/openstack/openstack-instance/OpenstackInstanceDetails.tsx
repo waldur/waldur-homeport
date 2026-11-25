@@ -155,7 +155,7 @@ export const OpenstackInstanceDetails = (props: OrderDetailsProps) => {
     <>
       {attributesData?.image && (
         <PropertyItem
-          label={translate('Image')}
+          label={translate('VM image')}
           value={attributesData.image.name}
         />
       )}

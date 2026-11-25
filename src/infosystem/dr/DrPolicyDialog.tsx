@@ -279,7 +279,7 @@ const ObjectivesStep: FC<WizardStepProps> = (props) => (
       />
       <StringGroup
         name="schedule"
-        label={translate('Schedule')}
+        label={translate('Backup schedule')}
         placeholder="0 */4 * * *"
         description={translate(
           'When the DR service backs up, as a cron expression. Empty to back up on request only.',
@@ -445,7 +445,7 @@ const ReviewStep: FC<WizardStepProps> = (props) => {
           changed={differs('rto')}
         />
         <ReviewRow
-          label={translate('Schedule')}
+          label={translate('Backup schedule')}
           value={values.schedule}
           changed={differs('schedule')}
         />

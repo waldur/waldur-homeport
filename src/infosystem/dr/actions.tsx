@@ -178,7 +178,7 @@ export const ValidationReportAction: FC<{ infosystem: Infosystem }> = ({
   const { openDialog } = useModal();
   return (
     <ActionItem
-      title={translate('Validation report')}
+      title={translate('DR validation report')}
       iconNode={<FileHtmlIcon weight="bold" />}
       action={() =>
         openDialog(ValidationReportDialog, {

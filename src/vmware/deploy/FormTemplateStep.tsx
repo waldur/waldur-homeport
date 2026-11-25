@@ -17,7 +17,7 @@ import { generateSystemImageChoices } from '@/marketplace/deploy/utils';
 import { isExperimentalUiComponentsVisible } from '@/marketplace/utils';
 
 const tabs: TabSpec[] = [
-  { title: translate('Images'), key: 'images' },
+  { title: translate('VM images'), key: 'images' },
   { title: translate('Apps'), key: 'apps' },
 ];
 

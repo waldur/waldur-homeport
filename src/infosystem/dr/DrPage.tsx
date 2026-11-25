@@ -339,7 +339,7 @@ export const DrPage: FC = () => {
           },
           {
             value: 'operations',
-            title: translate('Operations'),
+            title: translate('DR operations'),
             content: (
               <DrOperationsTable
                 infosystem={infosystem}

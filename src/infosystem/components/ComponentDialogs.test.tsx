@@ -431,9 +431,9 @@ describe('Editing a component', () => {
     expect(within(table).getAllByRole('row')).toHaveLength(3);
     await userEvent.click(screen.getByRole('button', { name: 'Add outgoing' }));
     const editor = screen.getByTestId('dependency-editor');
-    expect(within(editor).getByLabelText('From')).toHaveValue('c-api');
+    expect(within(editor).getByLabelText('Source')).toHaveValue('c-api');
     await userEvent.selectOptions(
-      within(editor).getByLabelText('To'),
+      within(editor).getByLabelText('Target'),
       'c-worker',
     );
     await userEvent.click(

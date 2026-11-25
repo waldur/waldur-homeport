@@ -454,7 +454,7 @@ describe('Steps & settings', () => {
   it('switches to the validation plan', async () => {
     renderSection();
     await rowOf('Boot level 2');
-    await userEvent.click(screen.getByRole('tab', { name: /Validation/ }));
+    await userEvent.click(screen.getByRole('tab', { name: /DR validation/ }));
     await rowOf('Look around');
     expect(infosystemsDrRecoveryPlanRetrieve).toHaveBeenCalledWith(
       expect.objectContaining({ query: { operation: 'validate' } }),
@@ -511,7 +511,7 @@ describe('Steps & settings', () => {
   it('shows no summary for a plan without findings', async () => {
     renderSection();
     await screen.findByTestId('dr-findings-summary');
-    await userEvent.click(screen.getByRole('tab', { name: /Validation/ }));
+    await userEvent.click(screen.getByRole('tab', { name: /DR validation/ }));
     await rowOf('Look around');
     expect(screen.queryByTestId('dr-findings-summary')).not.toBeInTheDocument();
   });

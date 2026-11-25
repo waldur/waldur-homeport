@@ -166,11 +166,11 @@ export const ProjectInfosystemExpandableRow: FC<{ row: Infosystem }> = ({
   ];
   const dependencyColumns: Column<Dependency>[] = [
     {
-      title: translate('From'),
+      title: translate('Source'),
       render: ({ row: dependency }) => dependency.from_component_name,
     },
     {
-      title: translate('To'),
+      title: translate('Target'),
       render: ({ row: dependency }) => dependency.to_component_name,
     },
     {

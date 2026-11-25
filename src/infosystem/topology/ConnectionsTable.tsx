@@ -201,11 +201,11 @@ export const ConnectionsTable: FC<{
   const columns = useMemo<Column<Dependency>[]>(
     () => [
       {
-        title: translate('From'),
+        title: translate('Source'),
         render: ({ row }) => row.from_component_name,
       },
       {
-        title: translate('To'),
+        title: translate('Target'),
         render: ({ row }) => row.to_component_name,
       },
       {

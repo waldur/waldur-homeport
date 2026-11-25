@@ -147,8 +147,8 @@ const useDependencyEditor = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
           {(
             [
-              ['from', translate('From'), from, setFrom],
-              ['to', translate('To'), to, setTo],
+              ['from', translate('Source'), from, setFrom],
+              ['to', translate('Target'), to, setTo],
             ] as const
           ).map(([id, label, value, setValue]) => (
             <FormField key={id} controlId={`${idPrefix}-${id}`}>

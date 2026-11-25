@@ -275,7 +275,7 @@ describe('DR actions in their panels', () => {
     expect(item).not.toHaveAttribute('aria-disabled');
     // The report and the API's CSV are in the same menu.
     expect(
-      screen.getByRole('menuitem', { name: 'Validation report' }),
+      screen.getByRole('menuitem', { name: 'DR validation report' }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('menuitem', { name: 'Export CSV' }),
@@ -313,7 +313,7 @@ describe('DR actions in their panels', () => {
 
   it('offers a reader the report, and no validation', async () => {
     renderInStore(<ValidationsTable infosystem={INFOSYSTEM} />);
-    expect(await panelAction('Validation report')).toBeInTheDocument();
+    expect(await panelAction('DR validation report')).toBeInTheDocument();
     expect(
       screen.queryByRole('menuitem', { name: 'Validate now' }),
     ).not.toBeInTheDocument();

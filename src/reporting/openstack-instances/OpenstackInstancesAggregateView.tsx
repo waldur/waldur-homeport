@@ -22,7 +22,7 @@ const GROUP_BY_OPTIONS: Array<{
   { value: 'customer', label: translate('Organization') },
   { value: 'hypervisor_hostname', label: translate('Hypervisor') },
   { value: 'flavor_name', label: translate('Flavor') },
-  { value: 'image_name', label: translate('Image') },
+  { value: 'image_name', label: translate('VM image') },
   { value: 'availability_zone', label: translate('Availability zone') },
   { value: 'service_settings', label: translate('Service settings') },
   { value: 'runtime_state', label: translate('Runtime state') },

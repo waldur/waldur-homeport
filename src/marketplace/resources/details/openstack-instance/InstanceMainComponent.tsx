@@ -32,7 +32,7 @@ export const InstanceMainComponent = ({
       <CardContent>
         <PropertyList variant="summary">
           <PropertyItem
-            label={translate('Image')}
+            label={translate('VM image')}
             value={<ResourceImageField scope={resourceScope} />}
           />
 

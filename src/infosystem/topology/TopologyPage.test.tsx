@@ -479,8 +479,8 @@ describe('Connection dialog', () => {
     );
     const save = () => screen.getByRole('button', { name: 'Save' });
     expect(save()).toBeDisabled();
-    await userEvent.selectOptions(screen.getByLabelText('From'), 'c-worker');
-    await userEvent.selectOptions(screen.getByLabelText('To'), 'c-db');
+    await userEvent.selectOptions(screen.getByLabelText('Source'), 'c-worker');
+    await userEvent.selectOptions(screen.getByLabelText('Target'), 'c-db');
     await userEvent.type(screen.getByLabelText('Port'), '5432');
     await userEvent.click(screen.getByRole('radio', { name: /Soft/ }));
     await userEvent.click(save());
@@ -511,8 +511,8 @@ describe('Connection dialog', () => {
         resolve={{ components: COMPONENTS as any, refetch: vi.fn() }}
       />,
     );
-    await userEvent.selectOptions(screen.getByLabelText('From'), 'c-db');
-    await userEvent.selectOptions(screen.getByLabelText('To'), 'c-lb');
+    await userEvent.selectOptions(screen.getByLabelText('Source'), 'c-db');
+    await userEvent.selectOptions(screen.getByLabelText('Target'), 'c-lb');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'This dependency would close a cycle: db → lb → api → db.',
@@ -533,7 +533,7 @@ describe('Connection dialog', () => {
         }}
       />,
     );
-    expect(screen.queryByLabelText('From')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Source')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('radio', { name: /Connects to/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(infosystemDependenciesPartialUpdate).toHaveBeenCalledWith({

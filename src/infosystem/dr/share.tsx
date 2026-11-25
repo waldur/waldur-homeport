@@ -301,7 +301,7 @@ export const ValidationReportDialog: FC<{
   };
   return (
     <ModalDialog
-      title={translate('Validation report')}
+      title={translate('DR validation report')}
       subtitle={translate(
         'The signed validation runs of a period, as one page.',
       )}
@@ -359,7 +359,7 @@ export const ValidationReportDialog: FC<{
         <iframe
           sandbox=""
           srcDoc={html}
-          title={translate('Validation report')}
+          title={translate('DR validation report')}
           data-testid="dr-report-frame"
           className="mt-4 h-[70vh] w-full rounded-md border border-secondary bg-white dark:bg-white"
         />

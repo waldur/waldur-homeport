@@ -237,7 +237,7 @@ export const DrOperationsTable: FC<{
       {...tableProps}
       columns={columns}
       enableExport
-      title={translate('Operations')}
+      title={translate('DR operations')}
       verboseName={translate('DR operations')}
       placeholderHasRetry={false}
       expandableRow={OperationDetails}
