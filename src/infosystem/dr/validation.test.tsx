@@ -204,6 +204,13 @@ describe('Validation runs', () => {
     expect(details).toHaveTextContent('reports/run-12.json');
     expect(details).toHaveTextContent('ab12');
     expect(details).toHaveTextContent('SHA256:xyz');
+    expect(
+      screen.getByRole('button', { name: 'Copy report SHA-256' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Copy key fingerprint' }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByTitle('SHA256:xyz').length).toBeGreaterThan(0);
   });
 });
 

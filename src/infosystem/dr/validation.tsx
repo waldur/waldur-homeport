@@ -25,7 +25,6 @@ import {
 } from 'waldur-ui';
 
 import { fetchResultCount } from '@/core/api';
-import { CopyToClipboardButton } from '@/core/CopyToClipboardButton';
 import { formatDateTime } from '@/core/dateUtils';
 import { saveFile } from '@/core/saveFile';
 import { translate } from '@/i18n';
@@ -36,6 +35,7 @@ import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
+import { Checksum } from './artifacts';
 import { DR_QUERY_KEY } from './labels';
 
 export const VALIDATIONS_QUERY_KEY = 'InfosystemDRValidations';
@@ -194,10 +194,10 @@ export const ValidationRunDetails: FC<{ row: DrValidationRun }> = ({ row }) => (
           <PropertyItem
             label={translate('SHA-256')}
             value={
-              <span className="inline-flex items-center gap-1">
-                <Code className="text-xs break-all">{row.report_sha256}</Code>
-                <CopyToClipboardButton value={row.report_sha256} />
-              </span>
+              <Checksum
+                value={row.report_sha256}
+                name={translate('report SHA-256')}
+              />
             }
           />
           <PropertyItem
@@ -208,12 +208,10 @@ export const ValidationRunDetails: FC<{ row: DrValidationRun }> = ({ row }) => (
             label={translate('Key fingerprint')}
             value={
               row.public_key_fingerprint && (
-                <span className="inline-flex items-center gap-1">
-                  <Code className="text-xs break-all">
-                    {row.public_key_fingerprint}
-                  </Code>
-                  <CopyToClipboardButton value={row.public_key_fingerprint} />
-                </span>
+                <Checksum
+                  value={row.public_key_fingerprint}
+                  name={translate('key fingerprint')}
+                />
               )
             }
           />

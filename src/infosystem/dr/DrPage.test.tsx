@@ -728,6 +728,16 @@ describe('Disaster recovery: packages', () => {
     expect(
       within(details).getByRole('button', { name: /Export/ }),
     ).toBeInTheDocument();
+    // Each checksum is shortened, whole on hover, and copied with a button.
+    expect(
+      within(details).getByRole('button', { name: 'Copy index SHA-256' }),
+    ).toBeInTheDocument();
+    expect(
+      within(artifacts).getByRole('button', {
+        name: 'Copy SHA-256 of disks/is-app-1.qcow2',
+      }),
+    ).toBeInTheDocument();
+    expect(within(details).getAllByTitle('abc').length).toBeGreaterThan(0);
     expect(infosystemDrPackagesRetrieve).toHaveBeenCalledWith({
       path: { uuid: 'pkg-1' },
     });

@@ -1,6 +1,6 @@
 import { FC, useEffect, useMemo } from 'react';
 
-import { Code, MiddleTruncate } from 'waldur-ui';
+import { Code, CopyButton, MiddleTruncate } from 'waldur-ui';
 
 import { formatFilesize } from '@/core/utils';
 import { translate } from '@/i18n';
@@ -32,15 +32,26 @@ const getRawSha256 = (row: ArtifactRow) =>
 const getCompressedSha256 = (row: ArtifactRow) =>
   isCompressed(row) ? row.sha256 : null;
 
-/** A checksum, shortened in the middle with the whole of it on hover. */
+/**
+ * A checksum, shortened in the middle with the whole of it on hover, and a
+ * button that copies it.
+ */
 export const Checksum: FC<{ value?: string | null; name: string }> = ({
   value,
+  name,
 }) =>
   value ? (
     <span className="inline-flex min-w-0 max-w-full items-center gap-1">
       <Code className="min-w-0 text-xs" title={value}>
         <MiddleTruncate text={value} tailLength={8} />
       </Code>
+      <CopyButton
+        value={value}
+        name={name}
+        iconOnly
+        label={translate('Copy {name}', { name })}
+        copiedLabel={translate('Copied')}
+      />
     </span>
   ) : (
     <>{renderFieldOrDash(null)}</>

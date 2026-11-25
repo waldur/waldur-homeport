@@ -30,7 +30,7 @@ import { renderFieldOrDash } from '@/table/utils';
 
 import { exportPackageRow, getPackageExportFields } from '../exports';
 
-import { ArtifactRow, ArtifactsTable } from './artifacts';
+import { ArtifactRow, ArtifactsTable, Checksum } from './artifacts';
 import { DR_QUERY_KEY } from './labels';
 
 const PackageDetails: FC<{ uuid: string }> = ({ uuid }) => {
@@ -70,7 +70,12 @@ const PackageDetails: FC<{ uuid: string }> = ({ uuid }) => {
           tooltip={translate(
             "SHA-256 of index.json, which lists every artifact's own SHA-256; verify with sha256sum.",
           )}
-          value={propVal.code(detail.data.index_checksum)}
+          value={
+            <Checksum
+              value={detail.data.index_checksum}
+              name={translate('index SHA-256')}
+            />
+          }
         />
       </PropertyList>
       <ArtifactsTable packageUuid={uuid} rows={artifacts} />
