@@ -8332,6 +8332,11 @@
       "feature_area": "credits"
     }
   },
+  "Artifact capture": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Artifacts": {
     "context": {
       "primary_ui_type": "title",
@@ -9098,7 +9103,7 @@
   "Audit log": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "managed-projects"
+      "feature_area": "events"
     }
   },
   "Audit logs": {
@@ -13816,6 +13821,11 @@
   "Clean up consumption data": {
     "context": {
       "feature_area": "debug"
+    }
+  },
+  "Cleanup": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Cleanup Consumption Data": {
@@ -21934,6 +21944,7 @@
   },
   "Disaster recovery": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "infosystem"
     }
   },
@@ -22123,7 +22134,7 @@
   "Disk": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "steps"
+      "feature_area": "dr"
     }
   },
   "Disk I/O operations": {
@@ -22135,12 +22146,6 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "actions"
-    }
-  },
-  "Disk details": {
-    "context": {
-      "primary_ui_type": "title",
-      "feature_area": "dr"
     }
   },
   "Disk extension has been scheduled.": {
@@ -22162,6 +22167,16 @@
   "Disks": {
     "context": {
       "primary_ui_type": "title",
+      "feature_area": "dr"
+    }
+  },
+  "Disks of {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
       "feature_area": "dr"
     }
   },
@@ -26121,11 +26136,6 @@
       "feature_area": "event-subscriptions"
     }
   },
-  "Event timeline": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "Event type": {
     "context": {
       "feature_area": "events"
@@ -26140,6 +26150,20 @@
   "Events are POSTed as JSON to an external HTTP listener, such as an ITSM or CRM system.": {
     "context": {
       "feature_area": "pubsub"
+    }
+  },
+  "Events of the {operation} of {created}": {
+    "context": {
+      "variables": {
+        "operation": {
+          "type": "unknown"
+        },
+        "created": {
+          "type": "date"
+        }
+      },
+      "feature_area": "dr",
+      "action_type": "create"
     }
   },
   "Events will no longer be sent to this webhook. Continue?": {
@@ -28658,7 +28682,7 @@
   "Finished": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "reports"
+      "feature_area": "dr"
     }
   },
   "Finished early": {},
@@ -31295,11 +31319,6 @@
   "Hide embargoed": {
     "context": {
       "feature_area": "managed-projects"
-    }
-  },
-  "Hide events": {
-    "context": {
-      "feature_area": "dr"
     }
   },
   "Hide marketplace functionality from end users but allow staff access.": {
@@ -35643,6 +35662,11 @@
       "feature_area": "dr"
     }
   },
+  "Last backup": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Last backup {when}": {
     "context": {
       "variables": {
@@ -35856,6 +35880,11 @@
   "Last used from IP": {
     "context": {
       "feature_area": "personal-access-tokens"
+    }
+  },
+  "Last validation": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Last validation {verdict}": {
@@ -43249,11 +43278,6 @@
       "feature_area": "hooks"
     }
   },
-  "No events yet": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "No expertise keywords added.": {
     "context": {
       "feature_area": "team"
@@ -45066,6 +45090,11 @@
   "None completed yet": {
     "context": {
       "feature_area": "diagram"
+    }
+  },
+  "None declared": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "None defined": {
@@ -57196,16 +57225,6 @@
       "feature_area": "dr"
     }
   },
-  "RTO {rto}": {
-    "context": {
-      "variables": {
-        "rto": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "dr"
-    }
-  },
   "RabbitMQ": {
     "context": {
       "primary_ui_type": "title"
@@ -61981,7 +62000,7 @@
   "Restore": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "actions"
+      "feature_area": "dr"
     }
   },
   "Restore a terminated resource": {
@@ -68640,11 +68659,6 @@
       "feature_area": "NoResult"
     }
   },
-  "Show events": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "Show every field": {
     "context": {
       "feature_area": "dr"
@@ -69386,11 +69400,6 @@
     }
   },
   "Size of the thumbnail to generate when screenshot is uploaded for an offering.": {},
-  "Size:": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "Skip": {
     "context": {
       "feature_area": "proposals"
@@ -69509,7 +69518,11 @@
       "primary_ui_type": "label"
     }
   },
-  "Snapshot": {},
+  "Snapshot": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Snapshot name": {
     "context": {
       "feature_area": "openstack-snapshot"
@@ -70425,7 +70438,8 @@
   },
   "State changed": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "label",
+      "feature_area": "dr"
     }
   },
   "State history": {
@@ -70522,7 +70536,7 @@
   "Step": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "discussions"
+      "feature_area": "dr"
     }
   },
   "Step completed": {
@@ -89888,7 +89902,6 @@
   },
   "VM": {
     "context": {
-      "primary_ui_type": "title",
       "feature_area": "blocks"
     }
   },
@@ -90348,6 +90361,11 @@
   "Verified in VIES": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "Verify": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Verify Danish companies via Dun & Bradstreet's Nordic Right to Sign service by checking your name against the company's listed signatories. Matches that can't be confirmed automatically are reviewed by our team.": {},
@@ -95300,7 +95318,7 @@
   },
   "disks": {
     "context": {
-      "feature_area": "vmware"
+      "feature_area": "dr"
     }
   },
   "dismissed": {},
@@ -96091,6 +96109,16 @@
       }
     }
   },
+  "incident {incident}": {
+    "context": {
+      "variables": {
+        "incident": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "index SHA-256": {
     "context": {
       "feature_area": "dr"
@@ -96159,6 +96187,19 @@
   "it is weak": {
     "context": {
       "feature_area": "topology"
+    }
+  },
+  "item {done} of {total}": {
+    "context": {
+      "variables": {
+        "done": {
+          "type": "unknown"
+        },
+        "total": {
+          "type": "number"
+        }
+      },
+      "feature_area": "dr"
     }
   },
   "its report can be released to the applicant": {
@@ -97517,6 +97558,11 @@
   "software catalogs": {
     "context": {
       "feature_area": "marketplace"
+    }
+  },
+  "stages": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "started {date}, open for {days} days": {
