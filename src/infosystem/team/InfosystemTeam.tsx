@@ -82,7 +82,9 @@ const TeamAddDropdown: FC<{ infosystem: Infosystem; refetch(): void }> = ({
 }) => {
   const { openDialog } = useModal();
   const user = useUser();
-  const { data: roles = [] } = useInfosystemRoles(infosystem.customer);
+  const { data: roles = [], isLoading: rolesLoading } = useInfosystemRoles(
+    infosystem.customer,
+  );
   const canAdd = useTeamPermission(
     infosystem,
     PermissionEnum.CREATE_INFOSYSTEM_PERMISSION,
@@ -111,6 +113,8 @@ const TeamAddDropdown: FC<{ infosystem: Infosystem; refetch(): void }> = ({
         title={translate('Invite')}
         iconNode={<EnvelopeSimpleIcon weight="bold" />}
         action={invite}
+        disabled={rolesLoading}
+        tooltip={rolesLoading ? translate('Loading the roles…') : undefined}
       />
       <ActionItem
         title={translate('Member')}

@@ -87,6 +87,36 @@ describe('AnalysisTab', () => {
     ).toBeInTheDocument();
   });
 
+  it('lists a resource held by two components of other infosystems', async () => {
+    const error = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    const held = (component_name: string) => ({
+      resource_uuid: 'r-db',
+      resource_name: 'db-1',
+      component_name,
+      infosystem_name: 'Archive',
+    });
+    vi.mocked(infosystemsAnalysisRetrieve).mockResolvedValue({
+      data: {
+        ...ANALYSIS,
+        components: [
+          { ...SHOWN, held_elsewhere: [held('primary'), held('replica')] },
+        ],
+      },
+    } as any);
+    renderWithProviders(
+      <AnalysisTab infosystem={INFOSYSTEM} canManage={false} />,
+    );
+    expect(
+      await screen.findByText('db-1 is bound to replica of Archive'),
+    ).toBeInTheDocument();
+    expect(
+      error.mock.calls.some((call) => String(call[0]).includes('same key')),
+    ).toBe(false);
+    error.mockRestore();
+  });
+
   it('says nothing about hidden components when there are none', async () => {
     vi.mocked(infosystemsAnalysisRetrieve).mockResolvedValue({
       data: { ...ANALYSIS, components: [SHOWN] },

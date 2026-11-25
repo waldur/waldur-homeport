@@ -166,6 +166,16 @@ describe('Infosystem team', () => {
     ).not.toHaveAttribute('aria-disabled', 'true');
   });
 
+  it('keeps Invite closed until the roles it offers have loaded', async () => {
+    asUser('INFOSYSTEM.MANAGER', 'infosystem', 'is-1');
+    vi.mocked(rolesList).mockReturnValue(new Promise(() => undefined) as any);
+    renderTeam();
+    await userEvent.click(await screen.findByRole('button', { name: 'Add' }));
+    expect(
+      await screen.findByRole('menuitem', { name: 'Invite' }),
+    ).toHaveAttribute('aria-disabled', 'true');
+  });
+
   it('offers the roles of the infosystem scope', async () => {
     vi.mocked(rolesList).mockResolvedValue(
       mockListResponse([

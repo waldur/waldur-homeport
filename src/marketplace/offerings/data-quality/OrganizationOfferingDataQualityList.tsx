@@ -6,10 +6,12 @@ import {
 
 import { Link } from '@/core/Link';
 import { translate } from '@/i18n';
+import { OfferingStateCell } from '@/marketplace/offerings/list/OfferingStateCell';
 import { createFetcher } from '@/table/api';
 import Table from '@/table/Table';
 import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
+import { renderFieldOrDash } from '@/table/utils';
 import { useCustomer } from '@/workspace/hooks';
 
 import { countBySeverity, SEVERITY_ORDER } from './lintLabels';
@@ -43,15 +45,24 @@ const LintCounts: FC<{ offeringUuid: string }> = ({ offeringUuid }) => {
   );
 };
 
+/** Nothing without a current organization: no filter would list them all. */
 export const OrganizationOfferingDataQualityList: FC = () => {
   const customer = useCustomer();
+  return customer?.uuid ? (
+    <OfferingDataQualityTable customerUuid={customer.uuid} />
+  ) : null;
+};
+
+const OfferingDataQualityTable: FC<{ customerUuid: string }> = ({
+  customerUuid,
+}) => {
   const filter = useMemo(
     () => ({
-      customer_uuid: customer?.uuid,
+      customer_uuid: customerUuid,
       state: ['Active', 'Draft', 'Paused', 'Unavailable'],
       field: ['uuid', 'name', 'state', 'category_title', 'customer_uuid'],
     }),
-    [customer?.uuid],
+    [customerUuid],
   );
   const tableProps = useTable({
     table: 'OrganizationOfferingDataQuality',
@@ -78,9 +89,9 @@ export const OrganizationOfferingDataQualityList: FC = () => {
       },
       {
         title: translate('Category'),
-        render: ({ row }) => row.category_title,
+        render: ({ row }) => renderFieldOrDash(row.category_title),
       },
-      { title: translate('State'), render: ({ row }) => row.state },
+      { title: translate('State'), render: OfferingStateCell },
       {
         title: translate('Findings'),
         render: ({ row }) => <LintCounts offeringUuid={row.uuid} />,

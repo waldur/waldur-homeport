@@ -9,6 +9,10 @@ describe('formatKindCounts', () => {
     );
   });
 
+  it('counts components shared from another infosystem too', () => {
+    expect(formatKindCounts(['bound', 'reference'])).toBe('1 bound, 1 shared');
+  });
+
   it('is empty without components', () => {
     expect(formatKindCounts([])).toBe('');
   });

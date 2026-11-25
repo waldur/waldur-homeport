@@ -144,7 +144,7 @@ const LevelRow: FC<{ level: DrValidationLevel }> = ({ level }) => (
             data-verdict={check.verdict}
             data-testid="dr-validation-check"
           >
-            {check.verdict === 'passed' ? '✓ ' : '✗ '}
+            {VERDICT_GLYPHS[check.verdict] ?? '? '}
             {check.name}
           </Code>
         </Tooltip>
@@ -156,6 +156,14 @@ const LevelRow: FC<{ level: DrValidationLevel }> = ({ level }) => (
   </li>
 );
 
+/** A check's verdict at a glance, beside the colour its label gives. */
+const VERDICT_GLYPHS: Record<string, string> = {
+  passed: '✓ ',
+  failed: '✗ ',
+  inconclusive: '? ',
+  skipped: '– ',
+};
+
 const getVerifyHint = () =>
   translate(
     'Download the report from the package store, check its SHA-256 with sha256sum, then verify its signature with the public key whose fingerprint is shown.',
@@ -165,7 +173,7 @@ const getVerifyHint = () =>
 export const ValidationRunDetails: FC<{ row: DrValidationRun }> = ({ row }) => (
   <div className="flex flex-col gap-4 p-4" data-testid="dr-validation-details">
     {row.levels?.length ? (
-      <ul className="mb-0 list-none divide-y divide-[var(--border-secondary)] ps-0">
+      <ul className="mb-0 list-none divide-y divide-secondary ps-0">
         {row.levels.map((level) => (
           <LevelRow key={level.level} level={level} />
         ))}

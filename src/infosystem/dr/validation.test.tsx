@@ -164,6 +164,30 @@ describe('Validation runs', () => {
     ).toBeInTheDocument();
   });
 
+  it('marks skipped and inconclusive checks apart from failed ones', () => {
+    renderWithProviders(
+      <ValidationRunDetails
+        row={
+          {
+            ...PASSED,
+            levels: [
+              level('application', 'inconclusive', 10, [
+                { name: 'GET /healthz', verdict: 'failed' },
+                { name: 'GET /ready', verdict: 'inconclusive' },
+                { name: 'GET /metrics', verdict: 'skipped' },
+              ]),
+            ],
+          } as any
+        }
+      />,
+    );
+    expect(
+      screen
+        .getAllByTestId('dr-validation-check')
+        .map((item) => item.textContent),
+    ).toEqual(['✗ GET /healthz', '? GET /ready', '– GET /metrics']);
+  });
+
   it('opens a run to its levels, checks, durations and signed report', () => {
     renderWithProviders(<ValidationRunDetails row={PASSED as any} />);
     const levels = screen.getAllByTestId('dr-validation-level');

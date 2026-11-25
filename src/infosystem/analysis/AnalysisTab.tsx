@@ -281,8 +281,9 @@ export const AnalysisTab: FC<{
           );
           return held.length ? (
             <ul className="mb-0 ps-4 list-disc">
-              {held.map((item) => (
-                <li key={item.resource_uuid}>
+              {held.map((item, index) => (
+                // A resource may be held by several components.
+                <li key={`${item.resource_uuid}-${index}`}>
                   {/* Null for an infosystem the user may not see. */}
                   {item.component_name && item.infosystem_name
                     ? translate(

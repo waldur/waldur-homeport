@@ -35,11 +35,11 @@ import {
 
 import { useCurrentInfosystem } from './useCurrentInfosystem';
 
-/** "2 bound, 1 planned", for the components card. */
+/** "2 bound, 1 planned, 1 shared", for the components card. */
 export const formatKindCounts = (kinds: string[]) => {
   const counts = new Map<string, number>();
   kinds.forEach((kind) => counts.set(kind, (counts.get(kind) || 0) + 1));
-  return ['bound', 'planned', 'external']
+  return ['bound', 'planned', 'external', 'reference']
     .filter((kind) => counts.has(kind))
     .map((kind) =>
       translate('{count} {kind}', {
