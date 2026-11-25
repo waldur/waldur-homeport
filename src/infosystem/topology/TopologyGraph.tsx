@@ -79,7 +79,7 @@ export interface TopologyGraphProps {
 }
 
 /** What a card shows, for its name: role, single point of failure, count. */
-export const describeNode = (node: TopologyNode) =>
+const describeNode = (node: TopologyNode) =>
   [
     node.role && getRoleLabel(node.role),
     node.spof && translate('single point of failure'),
