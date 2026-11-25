@@ -7,7 +7,11 @@ import store from '@/store/store';
 import { renderWithProviders } from '@/test/harness';
 import { mockListResponse } from '@/test/utils';
 
-import { getEventTypes, InfosystemAuditLog } from './InfosystemAuditLog';
+import {
+  EVENT_KINDS,
+  getEventTypes,
+  InfosystemAuditLog,
+} from './InfosystemAuditLog';
 
 vi.mock('../workspace/useCurrentInfosystem', () => ({
   useCurrentInfosystem: () => ({
@@ -68,9 +72,24 @@ describe('Infosystem audit log', () => {
     expect(getEventTypes()).toBeUndefined();
     expect(
       getEventTypes([
-        { value: 'roles', label: 'Roles' },
-        { value: 'dr', label: 'Disaster recovery' },
+        { value: 'components', label: 'Components and bindings' },
+        { value: 'dr_operations', label: 'DR operations' },
+        { value: 'sharing', label: 'Sharing' },
       ]),
-    ).toEqual(expect.arrayContaining(['role_granted', 'dr_gate_cleared']));
+    ).toEqual(
+      expect.arrayContaining([
+        'infosystem_resource_bound',
+        'dr_operation_failed',
+        'dr_gate_cleared',
+        'dr_status_link_revoked',
+      ]),
+    );
+    // The backend's names, not the guesses before them.
+    expect(Object.values(EVENT_KINDS).flat()).not.toContain(
+      'infosystem_binding_created',
+    );
+    expect(EVENT_KINDS.dependencies).toContain(
+      'infosystem_dependency_dismissed',
+    );
   });
 });

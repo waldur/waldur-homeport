@@ -7,11 +7,7 @@ import { useFilterValues } from '@/table/useFilterValues';
 
 import { useCurrentInfosystem } from '../workspace/useCurrentInfosystem';
 
-/**
- * The event types of each kind of change to an infosystem. The infosystem,
- * component and connection ones follow the backend's naming of the events
- * it is adding; the DR and role ones exist today.
- */
+/** The event types of each kind of change to an infosystem, by its filter. */
 export const EVENT_KINDS: Record<string, string[]> = {
   infosystem: [
     'infosystem_created',
@@ -22,25 +18,47 @@ export const EVENT_KINDS: Record<string, string[]> = {
     'infosystem_component_created',
     'infosystem_component_updated',
     'infosystem_component_deleted',
-    'infosystem_binding_created',
-    'infosystem_binding_deleted',
+    'infosystem_resource_bound',
+    'infosystem_resource_unbound',
   ],
-  connections: [
+  dependencies: [
+    'infosystem_dependency_detected',
     'infosystem_dependency_created',
     'infosystem_dependency_updated',
+    'infosystem_dependency_confirmed',
+    'infosystem_dependency_dismissed',
     'infosystem_dependency_deleted',
   ],
-  dr: [
+  dr_configuration: [
+    'dr_policy_updated',
+    'dr_store_created',
+    'dr_store_updated',
+    'dr_store_deleted',
+    'dr_profile_created',
+    'dr_profile_updated',
+    'dr_profile_deleted',
+    'dr_gate_created',
+    'dr_gate_updated',
+    'dr_gate_deleted',
+  ],
+  dr_operations: [
+    'dr_operation_requested',
+    'dr_operation_claimed',
+    'dr_operation_completed',
+    'dr_operation_failed',
+    'dr_operation_aborted',
+    'dr_operation_abort_requested',
     'dr_operation_timed_out',
-    'dr_rpo_breached',
-    'dr_rpo_restored',
-    'dr_validation_completed',
-    'dr_validation_failed',
     'dr_gate_waiting',
     'dr_gate_cleared',
     'dr_gate_timed_out',
+    'dr_validation_completed',
+    'dr_validation_failed',
+    'dr_rpo_breached',
+    'dr_rpo_restored',
   ],
-  roles: ['role_granted', 'role_revoked', 'role_updated'],
+  sharing: ['dr_status_link_created', 'dr_status_link_revoked'],
+  roles: ['role_granted', 'role_updated', 'role_revoked'],
 };
 
 interface KindOption {
@@ -50,9 +68,11 @@ interface KindOption {
 
 const getKindOptions = (): KindOption[] => [
   { value: 'infosystem', label: translate('Infosystem') },
-  { value: 'components', label: translate('Components') },
-  { value: 'connections', label: translate('Connections') },
-  { value: 'dr', label: translate('Disaster recovery') },
+  { value: 'components', label: translate('Components and bindings') },
+  { value: 'dependencies', label: translate('Dependencies') },
+  { value: 'dr_configuration', label: translate('DR configuration') },
+  { value: 'dr_operations', label: translate('DR operations') },
+  { value: 'sharing', label: translate('Sharing') },
   { value: 'roles', label: translate('Roles') },
 ];
 
