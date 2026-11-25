@@ -10,6 +10,7 @@ import {
   infosystemDrValidationsList,
   infosystemsDrOperation,
   infosystemsDrPolicyRetrieve,
+  infosystemsDrValidationReportRetrieve,
 } from 'waldur-js-client';
 
 import store from '@/store/store';
@@ -17,9 +18,10 @@ import { renderWithProviders } from '@/test/harness';
 import { mockListResponse } from '@/test/utils';
 
 import { DrHeader } from './DrHeader';
-import { StatusLinksDialog } from './share';
+import { StatusLinksDialog, ValidationReportDialog } from './share';
 import {
   formatClock,
+  openValidationReport,
   summarizeRun,
   ValidationRunDetails,
   ValidationsTable,
@@ -295,5 +297,39 @@ describe('Sharing the DR status', () => {
       'https://portal.example.com/dr-status/secret',
     );
     expect(created).toHaveTextContent('it will not be shown again');
+  });
+});
+
+describe('The validation report', () => {
+  const REPORT = '<html><body><h1>Signed report</h1></body></html>';
+
+  beforeEach(() => {
+    vi.mocked(infosystemsDrValidationReportRetrieve).mockResolvedValue({
+      data: REPORT,
+    } as any);
+  });
+
+  it('returns the report to show in a frame, never opening a portal page', async () => {
+    const open = vi.spyOn(window, 'open');
+    await expect(
+      openValidationReport(INFOSYSTEM, { from: '2026-01-01' }, 'open'),
+    ).resolves.toBe(REPORT);
+    expect(open).not.toHaveBeenCalled();
+    expect(infosystemsDrValidationReportRetrieve).toHaveBeenCalledWith({
+      path: { uuid: 'is-1' },
+      query: { from: '2026-01-01' },
+      parseAs: 'text',
+    });
+    open.mockRestore();
+  });
+
+  it('shows the report in a sandboxed frame inside the dialog', async () => {
+    renderWithProviders(
+      <ValidationReportDialog resolve={{ infosystem: INFOSYSTEM }} />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    const frame = await screen.findByTestId('dr-report-frame');
+    expect(frame).toHaveAttribute('sandbox', '');
+    expect(frame).toHaveAttribute('srcdoc', REPORT);
   });
 });

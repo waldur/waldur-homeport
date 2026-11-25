@@ -190,7 +190,10 @@ export const DrHeader: FC<{
             title={translate('Validation report')}
             iconNode={<FileHtmlIcon weight="bold" />}
             action={() =>
-              openDialog(ValidationReportDialog, { resolve: { infosystem } })
+              openDialog(ValidationReportDialog, {
+                resolve: { infosystem },
+                size: 'xl',
+              })
             }
           />
           <ActionItem

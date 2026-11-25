@@ -285,15 +285,17 @@ export const ValidationReportDialog: FC<{
     DateTime.now().minus({ months: 12 }).toISODate(),
   );
   const [to, setTo] = useState<string>(DateTime.now().toISODate());
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useState<'open' | 'download' | null>(null);
+  const [html, setHtml] = useState<string>();
   const run = async (mode: 'open' | 'download') => {
-    setPending(true);
+    setPending(mode);
     try {
-      await openValidationReport(infosystem, { from, to }, mode);
+      const report = await openValidationReport(infosystem, { from, to }, mode);
+      if (report !== undefined) setHtml(report);
     } catch (error) {
       showErrorResponse(error, translate('Unable to make the report.'));
     } finally {
-      setPending(false);
+      setPending(null);
     }
   };
   return (
@@ -309,13 +311,17 @@ export const ValidationReportDialog: FC<{
           <BaseButton
             variant="secondary"
             label={translate('Download')}
-            pending={pending}
+            pending={pending === 'download'}
+            disabled={pending === 'open'}
+            disabledReason={translate('The report is being made.')}
             onClick={() => run('download')}
           />
           <BaseButton
             variant="primary"
             label={translate('Open')}
-            pending={pending}
+            pending={pending === 'open'}
+            disabled={pending === 'download'}
+            disabledReason={translate('The report is being made.')}
             onClick={() => run('open')}
           />
         </>
@@ -345,6 +351,17 @@ export const ValidationReportDialog: FC<{
           to: formatDate(to),
         })}
       </FormText>
+      {html !== undefined && (
+        // An empty sandbox: the report's scripts, forms and links stay
+        // inside the frame, away from the portal and its session.
+        <iframe
+          sandbox=""
+          srcDoc={html}
+          title={translate('Validation report')}
+          data-testid="dr-report-frame"
+          className="mt-4 h-[70vh] w-full rounded-md border border-secondary bg-primary"
+        />
+      )}
     </ModalDialog>
   );
 };

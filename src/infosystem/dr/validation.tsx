@@ -271,33 +271,26 @@ export const useDownloadValidationsCsv = (infosystem: Infosystem) => {
 
 /**
  * The signed validation report of a period, as the self-contained HTML the
- * API renders: opened in a new tab (opened first, so that no popup blocker
- * stops it), or saved.
+ * API renders: returned to be shown in a sandboxed frame (`open`), or saved
+ * (`download`). It is never opened as a page of the portal's own origin.
  */
 export const openValidationReport = async (
   infosystem: Infosystem,
   period: { from?: string; to?: string },
   mode: 'open' | 'download',
-) => {
-  const tab = mode === 'open' ? window.open('', '_blank') : null;
-  try {
-    const response = await infosystemsDrValidationReportRetrieve({
-      path: { uuid: infosystem.uuid },
-      query: period,
-      parseAs: 'text',
-    });
-    const blob = new Blob([response.data as unknown as string], {
-      type: 'text/html;charset=utf-8',
-    });
-    if (tab) {
-      tab.location.href = URL.createObjectURL(blob);
-    } else {
-      saveFile(blob, `${infosystem.name}-dr-validation-report.html`);
-    }
-  } catch (error) {
-    tab?.close();
-    throw error;
-  }
+): Promise<string | undefined> => {
+  const response = await infosystemsDrValidationReportRetrieve({
+    path: { uuid: infosystem.uuid },
+    query: period,
+    parseAs: 'text',
+  });
+  const html = response.data as unknown as string;
+  if (mode === 'open') return html;
+  saveFile(
+    new Blob([html], { type: 'text/html;charset=utf-8' }),
+    `${infosystem.name}-dr-validation-report.html`,
+  );
+  return undefined;
 };
 
 /** How many validation runs the infosystem has, for its tab. */
