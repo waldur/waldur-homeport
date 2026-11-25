@@ -115,6 +115,9 @@ const RUNNING = {
         finished_at: '2026-11-25T01:00:08Z',
         seconds: 240,
         bytes: 2 * 1024 ** 3,
+        step: 'stored',
+        bytes_done: 10 * 1024 ** 3,
+        bytes_total: 10 * 1024 ** 3,
       },
       {
         artifact: 'snapshots/vm/is-web-1/disk-0',
@@ -123,6 +126,9 @@ const RUNNING = {
         finished_at: null,
         seconds: 60,
         bytes: null,
+        step: 'reading',
+        bytes_done: 3 * 1024 ** 3,
+        bytes_total: 10 * 1024 ** 3,
       },
     ],
     eta_seconds: 720,
@@ -258,7 +264,7 @@ describe('Disaster recovery: operations', () => {
     renderPage();
     expect(await screen.findByText('43%')).toBeInTheDocument();
     expect(screen.getByTestId('dr-current-step')).toHaveTextContent(
-      'is-web-1 · disk-0 · reading 3 GB of 10 GB · disk 4 of 7',
+      'is-web-1 · disk-0 · reading 3 GB of 10 GB · disk 2 of 7',
     );
     expect(screen.getByText('25m')).toBeInTheDocument();
     expect(screen.getByTestId('dr-eta')).toHaveTextContent(
@@ -358,6 +364,80 @@ describe('Disaster recovery: operations', () => {
     expect(infosystemDrOperationsTimelineList).toHaveBeenCalledWith({
       path: { uuid: 'op-1' },
     });
+  });
+
+  it('follows several disks read at once, each from its own progress', async () => {
+    const parallel = {
+      ...RUNNING,
+      // The latest event is about one of them only.
+      progress_detail: { ...RUNNING.progress_detail, component: 'is-db-1' },
+      timing: {
+        ...RUNNING.timing,
+        artifacts: [
+          ...RUNNING.timing.artifacts,
+          {
+            artifact: 'snapshots/vm/is-db-1/disk-1',
+            component: 'is-db-1',
+            started_at: '2026-11-25T01:00:09Z',
+            finished_at: null,
+            seconds: 59,
+            bytes: null,
+            step: 'reading',
+            bytes_done: 1024 ** 3,
+            bytes_total: 5 * 1024 ** 3,
+          },
+        ],
+      },
+    };
+    vi.mocked(infosystemDrOperationsList).mockResolvedValue(
+      mockListResponse([parallel]),
+    );
+    vi.mocked(infosystemDrOperationsCommandRetrieve).mockResolvedValue({
+      data: {
+        manifest: {
+          spec: {
+            components: [
+              { name: 'is-app-1', type: 'vm', disks: [{ sizeGiB: 10 }] },
+              { name: 'is-web-1', type: 'vm', disks: [{ sizeGiB: 10 }] },
+              {
+                name: 'is-db-1',
+                type: 'vm',
+                disks: [
+                  { name: 'root', sizeGiB: 10 },
+                  { name: 'data-0', sizeGiB: 5 },
+                ],
+              },
+            ],
+          },
+        },
+      },
+    } as any);
+    openTab('operations');
+    renderPage();
+    await waitFor(() =>
+      expect(screen.getByTestId('dr-current-step')).toHaveTextContent(
+        '2 disks in progress, 1 of 4 done',
+      ),
+    );
+    // The table keeps the row open from the test before.
+    const toggle = await screen.findByRole('button', {
+      name: /^(Expand|Collapse) Backup$/,
+    });
+    if (toggle.getAttribute('aria-label') === 'Expand Backup') {
+      await userEvent.click(toggle);
+    }
+    const vms = await screen.findByRole('region', { name: 'VMs' });
+    await waitFor(() => expect(vms).toHaveTextContent('is-db-1'));
+    const rows = within(vms).getAllByRole('row').slice(1);
+    expect(rows.map((row) => row.textContent)).toEqual([
+      expect.stringMatching(/is-app-1Done/),
+      expect.stringMatching(/is-web-1In progress.*reading 3 GB of 10 GB/),
+      expect.stringMatching(
+        /is-db-1In progress0 of 2.*root.*Waiting.*data-0.*In progress.*reading 1 GB of 5 GB/,
+      ),
+    ]);
+    // A bar for each disk being read.
+    expect(within(vms).getAllByRole('progressbar')).toHaveLength(2);
   });
 
   it('aborts an operation that is still going, from its row menu', async () => {

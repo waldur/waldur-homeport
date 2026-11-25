@@ -103510,6 +103510,35 @@
       "feature_area": "rounds"
     }
   },
+  "{running} disks in progress, {done} done": {
+    "context": {
+      "variables": {
+        "running": {
+          "type": "unknown"
+        },
+        "done": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
+  "{running} disks in progress, {done} of {total} done": {
+    "context": {
+      "variables": {
+        "running": {
+          "type": "unknown"
+        },
+        "done": {
+          "type": "unknown"
+        },
+        "total": {
+          "type": "number"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "{scopeName} credit usage history": {
     "context": {
       "variables": {

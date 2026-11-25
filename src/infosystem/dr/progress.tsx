@@ -64,12 +64,17 @@ const Provisioned: FC<{ bytes: number; testId?: string }> = ({
 const shortArtifact = (artifact: string) =>
   artifact.split('/').filter(Boolean).pop() || artifact;
 
-const describeStep = (detail: DrProgressDetail) => {
-  if (detail.step === 'reading') {
-    return detail.bytesTotal
+/** A disk's step, with how much of it is read while it is being read. */
+const describeDiskStep = (
+  step: string,
+  bytesDone?: number | null,
+  bytesTotal?: number | null,
+) => {
+  if (step === 'reading') {
+    return bytesTotal
       ? translate('reading {done} of {total}', {
-          done: formatBytes(detail.bytesDone ?? 0),
-          total: formatBytes(detail.bytesTotal),
+          done: formatBytes(bytesDone ?? 0),
+          total: formatBytes(bytesTotal),
         })
       : translate('reading');
   }
@@ -78,9 +83,12 @@ const describeStep = (detail: DrProgressDetail) => {
       preparing: translate('preparing'),
       stored: translate('stored'),
       finalizing: translate('finalizing'),
-    }[detail.step] ?? detail.step
+    }[step] ?? step
   );
 };
+
+const describeStep = (detail: DrProgressDetail) =>
+  describeDiskStep(detail.step, detail.bytesDone, detail.bytesTotal);
 
 /**
  * What the operation does now, in one line: `is-web-1 · disk-0 · reading
@@ -103,6 +111,48 @@ const describeProgress = (detail: DrProgressDetail | null) => {
   return parts.length ? parts.join(' · ') : null;
 };
 
+/**
+ * What the operation does now, from each disk's own latest step: the one
+ * disk in flight as `is-web-1 · disk-0 · reading 3.2 GB of 10 GB · disk 4
+ * of 7`, several as `3 disks in progress, 2 of 7 done`. The latest event
+ * alone would jump between disks read at once. Before any disk has started
+ * (or from an executor that reports no disks), the latest event says it.
+ */
+const describeCurrent = (operation: DrOperation, total?: number) => {
+  const artifacts = operation.timing?.artifacts || [];
+  const running = artifacts.filter((artifact) => !artifact.finished_at);
+  const done = artifacts.length - running.length;
+  if (running.length > 1) {
+    return total
+      ? translate('{running} disks in progress, {done} of {total} done', {
+          running: running.length,
+          done,
+          total,
+        })
+      : translate('{running} disks in progress, {done} done', {
+          running: running.length,
+          done,
+        });
+  }
+  if (running.length === 1) {
+    const [disk] = running;
+    const parts = [
+      disk.component,
+      shortArtifact(disk.artifact),
+      disk.step &&
+        describeDiskStep(disk.step, disk.bytes_done, disk.bytes_total),
+      total
+        ? translate('disk {current} of {total}', {
+            current: Math.min(done + 1, total),
+            total,
+          })
+        : null,
+    ].filter(Boolean);
+    return parts.join(' · ');
+  }
+  return describeProgress(operation.progress_detail);
+};
+
 /** The time of the estimated end, with its day when it is not today. */
 const formatEnd = (end: string) =>
   parseDate(end).hasSame(DateTime.now(), 'day')
@@ -112,9 +162,15 @@ const formatEnd = (end: string) =>
 /** The bar, the percent, and what the operation does now. */
 export const ProgressCell: FC<{ row: DrOperation }> = ({ row }) => {
   const active = isActive(row);
-  const step = active ? describeProgress(row.progress_detail) : null;
   // Only an operation still going is read for its manifest here.
   const manifest = useManifestComponents(row.uuid, active);
+  const step = active
+    ? describeCurrent(
+        row,
+        getManifestTotals(manifest.data).disks ||
+          row.progress_detail?.itemsTotal,
+      )
+    : null;
   return (
     <span className="flex flex-col gap-1">
       <span className="flex items-center gap-2">
@@ -266,6 +322,9 @@ interface VmRow {
   disks: DiskRow[];
 }
 
+const expectedOf = (disk: ManifestDisk | undefined) =>
+  disk?.sizeGiB !== undefined ? disk.sizeGiB * GIB : null;
+
 const sumExpected = (disks: { expectedBytes: number | null }[]) =>
   disks.some((disk) => disk.expectedBytes !== null)
     ? disks.reduce((sum, disk) => sum + (disk.expectedBytes || 0), 0)
@@ -288,7 +347,6 @@ const buildVmRows = (
   now: number,
 ): VmRow[] => {
   const artifacts = operation.timing?.artifacts || [];
-  const detail = isActive(operation) ? operation.progress_detail : null;
   const names = [
     ...manifest
       .filter((component) => !component.type || component.type === 'vm')
@@ -309,8 +367,6 @@ const buildVmRows = (
       const timing = own.find(
         (artifact) => diskIndex(artifact.artifact) === index,
       );
-      const current =
-        detail && timing && detail.artifact === timing.artifact ? detail : null;
       const status: DiskStatus = timing?.finished_at
         ? 'done'
         : timing
@@ -320,22 +376,24 @@ const buildVmRows = (
         artifact: timing?.artifact || `snapshots/vm/${name}/disk-${index}`,
         name: declared[index]?.name || `disk-${index}`,
         status,
+        // Each disk's own latest step: several may be read at once.
         step:
           status === 'done'
             ? translate('stored')
-            : current?.step
-              ? describeStep(current)
+            : timing?.step
+              ? describeDiskStep(
+                  timing.step,
+                  timing.bytes_done,
+                  timing.bytes_total ?? expectedOf(declared[index]),
+                )
               : null,
         seconds: timing
           ? runtime(timing.started_at, timing.finished_at, now)
           : null,
         bytes: timing?.bytes ?? null,
-        expectedBytes:
-          declared[index]?.sizeGiB !== undefined
-            ? declared[index].sizeGiB * GIB
-            : null,
-        bytesDone: current?.bytesDone,
-        bytesTotal: current?.bytesTotal,
+        expectedBytes: expectedOf(declared[index]),
+        bytesDone: timing?.bytes_done ?? undefined,
+        bytesTotal: timing?.bytes_total ?? undefined,
       };
     });
     const disksDone = disks.filter((disk) => disk.status === 'done').length;
