@@ -201,9 +201,10 @@ export const states: StateDeclaration[] = [
   },
   {
     name: 'infosystem.manage',
-    // The tab of the Edit view: General, or Remove.
-    url: 'manage/?tab',
-    params: { tab: { dynamic: true } },
+    // The tab of the Edit view: General, Team or Remove; Team's own
+    // sub-tab, members or invitations.
+    url: 'manage/?tab&team_tab',
+    params: { tab: { dynamic: true }, team_tab: { dynamic: true } },
     component: lazyComponent(() =>
       import('./workspace/InfosystemManage').then((module) => ({
         default: module.InfosystemManage,

@@ -11,7 +11,9 @@ import { translate } from '@/i18n';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { PageBarTab } from '@/navigation/types';
 import { usePageTabsTransmitter } from '@/navigation/usePageTabsTransmitter';
+import { PermissionEnum } from '@/permissions/enums';
 import { RemovalActionButton } from '@/table/RemovalActionButton';
+import { useUser } from '@/workspace/hooks';
 
 import { INFOSYSTEM_QUERY_KEY, useCanDeleteInfosystems } from '../hooks';
 import { useInfosystemDelete } from '../InfosystemActions';
@@ -21,6 +23,8 @@ import {
   toInfosystemBody,
   toInfosystemFormValues,
 } from '../InfosystemFormFields';
+import { canWriteInfosystems } from '../permissions';
+import { InfosystemTeam } from '../team/InfosystemTeam';
 
 import { useCurrentInfosystem } from './useCurrentInfosystem';
 
@@ -119,7 +123,18 @@ const InfosystemRemove: FC<TabProps> = ({ infosystem }) => {
 const ManageTabs: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
   // Deleting takes its own permission, which a role may lack while it may
   // change the infosystem.
-  const canDelete = useCanDeleteInfosystems(infosystem.customer);
+  // Whoever may change the team sees it: an owner, or a manager of the
+  // infosystem.
+  const canSeeTeam = canWriteInfosystems(
+    useUser(),
+    infosystem.customer,
+    PermissionEnum.CREATE_INFOSYSTEM_PERMISSION,
+    infosystem.uuid,
+  );
+  const canDelete = useCanDeleteInfosystems(
+    infosystem.customer,
+    infosystem.uuid,
+  );
   const tabs = useMemo<PageBarTab<TabProps>[]>(
     () =>
       [
@@ -128,13 +143,18 @@ const ManageTabs: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
           component: InfosystemGeneral,
           title: translate('General'),
         },
+        canSeeTeam && {
+          key: 'team',
+          component: InfosystemTeam,
+          title: translate('Team'),
+        },
         canDelete && {
           key: 'remove',
           component: InfosystemRemove,
           title: translate('Remove'),
         },
       ].filter(Boolean),
-    [canDelete],
+    [canDelete, canSeeTeam],
   );
   // The tabs in the page bar, as the project's Edit view has them; the
   // open one is named by ?tab.
