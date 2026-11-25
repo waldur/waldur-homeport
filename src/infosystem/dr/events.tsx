@@ -97,7 +97,7 @@ export const describeFailure = (
 };
 
 /** What a progress event says: `is-web-1 · disk-0 · reading · 3 GB of 10 GB · 2 of 7`. */
-export const describeProgressDetail = (detail: Detail | null | undefined) => {
+const describeProgressDetail = (detail: Detail | null | undefined) => {
   if (!detail) return null;
   const parts = [
     scalar(detail.component) && String(detail.component),
