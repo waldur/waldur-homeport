@@ -9,6 +9,7 @@ import {
 
 import { Badge, Popover, PopoverContent, PopoverTrigger, Tag } from 'waldur-ui';
 
+import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
 import { STALE_TIME } from '@/core/constants';
 import { Link } from '@/core/Link';
 import { isFeatureVisible } from '@/features/connect';
@@ -116,9 +117,16 @@ export const ResourceInfosystems: FC<{ resourceUuid: string }> = ({
   const { data } = useQuery({
     queryKey: ['ResourceInfosystemBindings', resourceUuid],
     queryFn: () =>
-      infosystemBindingsList({
-        query: { resource_uuid: resourceUuid, is_live: true, page_size: 100 },
-      }).then((response) => response.data),
+      getAllPages((page) =>
+        infosystemBindingsList({
+          query: {
+            resource_uuid: resourceUuid,
+            is_live: true,
+            page,
+            page_size: MAX_PAGE_SIZE,
+          },
+        }),
+      ),
     enabled: enabled && Boolean(resourceUuid),
   });
   const memberships = useMemo(() => groupByInfosystem(data || []), [data]);

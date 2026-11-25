@@ -47,7 +47,7 @@ describe('ResourceInfosystems', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Part of infosystem')).toHaveClass('sr-only');
     expect(infosystemBindingsList).toHaveBeenCalledWith({
-      query: { resource_uuid: 'r1', is_live: true, page_size: 100 },
+      query: { resource_uuid: 'r1', is_live: true, page: 1, page_size: 300 },
     });
   });
 

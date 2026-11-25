@@ -14,6 +14,7 @@ import {
   WizardStepIndicator,
 } from 'waldur-wizard';
 
+import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
@@ -73,9 +74,15 @@ const useComponentNames = (infosystemUuid: string) =>
   useQuery({
     queryKey: ['infosystem-component-names', infosystemUuid],
     queryFn: () =>
-      infosystemComponentsList({
-        query: { infosystem_uuid: infosystemUuid, page_size: 300 },
-      }).then(({ data }) => data.map((component) => component.name)),
+      getAllPages((page) =>
+        infosystemComponentsList({
+          query: {
+            infosystem_uuid: infosystemUuid,
+            page,
+            page_size: MAX_PAGE_SIZE,
+          },
+        }),
+      ).then((data) => data.map((component) => component.name)),
     staleTime: 0,
   });
 

@@ -10,6 +10,7 @@ import {
 
 import { FormText } from 'waldur-ui';
 
+import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
 import { required } from '@/core/validators';
 import {
   AsyncSelectGroup,
@@ -221,13 +222,16 @@ const useReferenceableComponents = (infosystemUuid: string | undefined) =>
   useQuery({
     queryKey: ['InfosystemReferenceableComponents', infosystemUuid],
     queryFn: () =>
-      infosystemComponentsList({
-        query: {
-          infosystem_uuid: infosystemUuid,
-          kind: ['bound', 'planned', 'external'],
-          page_size: 200,
-        },
-      }).then((response) => response.data),
+      getAllPages((page) =>
+        infosystemComponentsList({
+          query: {
+            infosystem_uuid: infosystemUuid,
+            kind: ['bound', 'planned', 'external'],
+            page,
+            page_size: MAX_PAGE_SIZE,
+          },
+        }),
+      ),
     enabled: Boolean(infosystemUuid),
   });
 

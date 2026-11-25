@@ -22,6 +22,7 @@ import {
   Tooltip,
 } from 'waldur-ui';
 
+import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
 import { STALE_TIME } from '@/core/constants';
 import {
   formatLongDate,
@@ -42,9 +43,15 @@ export const useAllComponents = (infosystemUuid: string) =>
   useQuery({
     queryKey: ['InfosystemPlanComponents', infosystemUuid],
     queryFn: () =>
-      infosystemComponentsList({
-        query: { infosystem_uuid: infosystemUuid, page_size: 200 },
-      }).then((response) => response.data),
+      getAllPages((page) =>
+        infosystemComponentsList({
+          query: {
+            infosystem_uuid: infosystemUuid,
+            page,
+            page_size: MAX_PAGE_SIZE,
+          },
+        }),
+      ),
   });
 
 /** The organization's projects, for an addition to an infosystem that has
@@ -53,14 +60,17 @@ export const useCustomerProjects = (customerUuid: string, enabled: boolean) =>
   useQuery({
     queryKey: ['InfosystemCustomerProjects', customerUuid],
     queryFn: () =>
-      projectsList({
-        query: {
-          customer: [customerUuid],
-          field: ['uuid', 'name'],
-          o: ['name'],
-          page_size: 200,
-        },
-      }).then((response) => response.data),
+      getAllPages((page) =>
+        projectsList({
+          query: {
+            customer: [customerUuid],
+            field: ['uuid', 'name'],
+            o: ['name'],
+            page,
+            page_size: MAX_PAGE_SIZE,
+          },
+        }),
+      ),
     enabled,
     staleTime: STALE_TIME,
   });

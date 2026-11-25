@@ -13,7 +13,7 @@ import {
 
 import { Badge, NoResult, PropertyItem, PropertyList } from 'waldur-ui';
 
-import { fetchResultCount } from '@/core/api';
+import { fetchResultCount, getAllPages, MAX_PAGE_SIZE } from '@/core/api';
 import { formatDate } from '@/core/dateUtils';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
@@ -43,14 +43,17 @@ export const ProjectInfosystemExpandableRow: FC<{ row: Infosystem }> = ({
   const local = useQuery({
     queryKey: ['ProjectInfosystemBindings', row.uuid, projectUuid],
     queryFn: () =>
-      infosystemBindingsList({
-        query: {
-          infosystem_uuid: row.uuid,
-          resource_project_uuid: projectUuid,
-          is_live: true,
-          page_size: 100,
-        },
-      }).then((response) => response.data),
+      getAllPages((page) =>
+        infosystemBindingsList({
+          query: {
+            infosystem_uuid: row.uuid,
+            resource_project_uuid: projectUuid,
+            is_live: true,
+            page,
+            page_size: MAX_PAGE_SIZE,
+          },
+        }),
+      ),
     enabled: Boolean(projectUuid),
   });
   const total = useQuery({
@@ -63,9 +66,15 @@ export const ProjectInfosystemExpandableRow: FC<{ row: Infosystem }> = ({
   const dependencies = useQuery({
     queryKey: ['ProjectInfosystemDependencies', row.uuid],
     queryFn: () =>
-      infosystemDependenciesList({
-        query: { infosystem_uuid: row.uuid, page_size: 100 },
-      }).then((response) => response.data),
+      getAllPages((page) =>
+        infosystemDependenciesList({
+          query: {
+            infosystem_uuid: row.uuid,
+            page,
+            page_size: MAX_PAGE_SIZE,
+          },
+        }),
+      ),
   });
   const analysis = useQuery({
     queryKey: ['InfosystemAnalysis', row.uuid],

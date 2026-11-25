@@ -23,6 +23,7 @@ import {
 
 import { Badge, BaseButton } from 'waldur-ui';
 
+import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
 import { ENV } from '@/core/config';
 import { getErrorBody } from '@/core/ErrorMessageFormatter';
 import { required } from '@/core/validators';
@@ -109,10 +110,16 @@ export const useGates = (infosystemUuid: string) =>
   useQuery({
     queryKey: [DR_QUERY_KEY, GATES_QUERY_KEY, infosystemUuid],
     queryFn: () =>
-      infosystemDrGatesList({
-        query: { infosystem_uuid: infosystemUuid, page_size: 100 },
-      }).then((response) =>
-        [...response.data].sort(
+      getAllPages((page) =>
+        infosystemDrGatesList({
+          query: {
+            infosystem_uuid: infosystemUuid,
+            page,
+            page_size: MAX_PAGE_SIZE,
+          },
+        }),
+      ).then((data) =>
+        [...data].sort(
           (a, b) =>
             GATE_POSITIONS.indexOf(a.position) -
               GATE_POSITIONS.indexOf(b.position) ||

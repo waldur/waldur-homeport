@@ -10,6 +10,7 @@ import {
   infosystemsDetectDependencies,
 } from 'waldur-js-client';
 
+import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
 import { translate } from '@/i18n';
 
 import {
@@ -120,10 +121,15 @@ const loadStored = async (
       // Saved below as the user's own.
     }
   }
-  const { data } = await infosystemDependenciesList({
-    query: { infosystem_uuid: infosystemUuid, page_size: 300 },
-  });
-  return data;
+  return getAllPages((page) =>
+    infosystemDependenciesList({
+      query: {
+        infosystem_uuid: infosystemUuid,
+        page,
+        page_size: MAX_PAGE_SIZE,
+      },
+    }),
+  );
 };
 
 const findStored = (

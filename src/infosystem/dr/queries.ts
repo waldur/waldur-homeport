@@ -9,7 +9,7 @@ import {
   infosystemsDrPolicyRetrieve,
 } from 'waldur-js-client';
 
-import { fetchResultCount } from '@/core/api';
+import { fetchResultCount, getAllPages, MAX_PAGE_SIZE } from '@/core/api';
 
 import { ACTIVE_STATES, DR_QUERY_KEY } from './labels';
 
@@ -31,9 +31,15 @@ export const useDrStores = (customerUuid: string) =>
   useQuery({
     queryKey: [DR_QUERY_KEY, 'stores', customerUuid],
     queryFn: () =>
-      infosystemDrStoresList({
-        query: { customer_uuid: customerUuid, page_size: 100 },
-      }).then((response) => response.data),
+      getAllPages((page) =>
+        infosystemDrStoresList({
+          query: {
+            customer_uuid: customerUuid,
+            page,
+            page_size: MAX_PAGE_SIZE,
+          },
+        }),
+      ),
   });
 
 /** The organization's restore targets. */
@@ -41,9 +47,15 @@ export const useDrProfiles = (customerUuid: string) =>
   useQuery({
     queryKey: [DR_QUERY_KEY, 'profiles', customerUuid],
     queryFn: () =>
-      infosystemDrProfilesList({
-        query: { customer_uuid: customerUuid, page_size: 100 },
-      }).then((response) => response.data),
+      getAllPages((page) =>
+        infosystemDrProfilesList({
+          query: {
+            customer_uuid: customerUuid,
+            page,
+            page_size: MAX_PAGE_SIZE,
+          },
+        }),
+      ),
   });
 
 /** Whether an operation of the infosystem is still going, followed. */

@@ -11,6 +11,7 @@ import {
 
 import { Badge } from 'waldur-ui';
 
+import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
 import { formatDateTime } from '@/core/dateUtils';
 import { Link } from '@/core/Link';
 import { formatJsxTemplate, translate } from '@/i18n';
@@ -185,9 +186,15 @@ export const DrOperationsTable: FC<{
   const runs = useQuery({
     queryKey: [DR_QUERY_KEY, VALIDATIONS_QUERY_KEY, 'runs', infosystem.uuid],
     queryFn: () =>
-      infosystemDrValidationsList({
-        query: { infosystem_uuid: infosystem.uuid, page_size: 100 },
-      }).then((response) => response.data),
+      getAllPages((page) =>
+        infosystemDrValidationsList({
+          query: {
+            infosystem_uuid: infosystem.uuid,
+            page,
+            page_size: MAX_PAGE_SIZE,
+          },
+        }),
+      ),
   });
   const runNumbers = useMemo(
     () =>

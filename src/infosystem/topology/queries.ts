@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Dependency, infosystemDependenciesList } from 'waldur-js-client';
 
+import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
 import { getErrorBody } from '@/core/ErrorMessageFormatter';
 import { translate } from '@/i18n';
 
@@ -18,9 +19,15 @@ export const useDependencies = (infosystemUuid: string) =>
   useQuery({
     queryKey: [DEPENDENCIES_QUERY_KEY, infosystemUuid],
     queryFn: () =>
-      infosystemDependenciesList({
-        query: { infosystem_uuid: infosystemUuid, page_size: 200 },
-      }).then((response) => response.data),
+      getAllPages((page) =>
+        infosystemDependenciesList({
+          query: {
+            infosystem_uuid: infosystemUuid,
+            page,
+            page_size: MAX_PAGE_SIZE,
+          },
+        }),
+      ),
   });
 
 const getDependencyStatus = (dependency: Dependency) =>
