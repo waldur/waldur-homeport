@@ -49,7 +49,12 @@ import {
   SUPPORT_VARIANTS,
 } from './labels';
 import { DrServicesSummary, ProtectionStatusBadge } from './protection';
-import { useDrPolicy, useDrProfiles, useDrStores } from './queries';
+import {
+  useDrPolicy,
+  useDrProfiles,
+  useDrStores,
+  useRefreshWhenOperationEnds,
+} from './queries';
 import { useValidationCount, ValidationsTable } from './validation';
 
 const RecoveryTab = lazyComponent(() =>
@@ -348,6 +353,7 @@ export const DrPage: FC = () => {
     infosystem?.uuid,
   );
   const validationCount = useValidationCount(infosystem?.uuid);
+  useRefreshWhenOperationEnds(infosystem?.uuid);
   const { activeKey, handleSelect } = useUrlTab(TAB_KEYS, 'tab');
   if (!infosystem) return null;
   return (

@@ -589,6 +589,40 @@ describe('Disaster recovery: operations', () => {
     expect(within(vms).getAllByRole('progressbar')).toHaveLength(2);
   });
 
+  it('refreshes the header and the tables when the running operation ends', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let running = true;
+    vi.mocked(infosystemDrOperationsList).mockImplementation((({ query }) =>
+      Promise.resolve(
+        mockListResponse(
+          query.state && !running
+            ? []
+            : [operation('op-1', running ? 'RUNNING' : 'COMPLETED', 43)],
+        ),
+      )) as any);
+    openTab('operations');
+    renderPage();
+    await screen.findByText('43%');
+    const policyCalls = vi.mocked(infosystemsDrPolicyRetrieve).mock.calls
+      .length;
+    const tableCalls = vi
+      .mocked(infosystemDrOperationsList)
+      .mock.calls.filter(([options]) => !options.query.state).length;
+    running = false;
+    await vi.advanceTimersByTimeAsync(10000);
+    await waitFor(() =>
+      expect(
+        vi.mocked(infosystemsDrPolicyRetrieve).mock.calls.length,
+      ).toBeGreaterThan(policyCalls),
+    );
+    expect(
+      vi
+        .mocked(infosystemDrOperationsList)
+        .mock.calls.filter(([options]) => !options.query.state).length,
+    ).toBeGreaterThan(tableCalls);
+    vi.useRealTimers();
+  });
+
   it('aborts an operation that is still going, from its row menu', async () => {
     vi.mocked(infosystemDrOperationsList).mockResolvedValue(
       mockListResponse([

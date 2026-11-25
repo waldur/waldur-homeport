@@ -1,4 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
 import {
   Infosystem,
   infosystemDrOperationsList,
@@ -57,9 +58,36 @@ export const useActiveOperation = (infosystemUuid: string) =>
           page_size: 1,
         },
       }).then((response) => response.data.length > 0),
+    enabled: Boolean(infosystemUuid),
     refetchInterval: (query) =>
       query.state.data ? ACTIVE_POLL_INTERVAL : false,
   });
+
+/**
+ * Refreshes what an operation changes once it ends: the header (freshness,
+ * last validation, package count) and the operations, validations and
+ * packages tables, which would otherwise keep showing it as running.
+ */
+export const useRefreshWhenOperationEnds = (infosystemUuid: string) => {
+  const queryClient = useQueryClient();
+  const active = useActiveOperation(infosystemUuid).data;
+  const previous = useRef(active);
+  useEffect(() => {
+    if (previous.current && active === false) {
+      queryClient.invalidateQueries({ queryKey: [DR_QUERY_KEY] });
+      for (const table of [
+        'InfosystemDrOperations',
+        'InfosystemDrValidations',
+        'InfosystemDrPackages',
+      ]) {
+        queryClient.invalidateQueries({
+          queryKey: ['table', `${table}-${infosystemUuid}`],
+        });
+      }
+    }
+    previous.current = active;
+  }, [active, infosystemUuid, queryClient]);
+};
 
 export const usePackageCount = (infosystemUuid: string) =>
   useQuery({
