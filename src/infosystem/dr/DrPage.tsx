@@ -17,13 +17,13 @@ import {
 
 import { formatRelative } from '@/core/dateUtils';
 import { lazyComponent } from '@/core/lazyComponent';
+import { Link } from '@/core/Link';
 import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { useUrlTab } from '@/navigation/useUrlTab';
 import { PermissionEnum } from '@/permissions/enums';
-import { propVal } from '@/property/propertyFields';
 import { ActionItem } from '@/resource/actions/ActionItem';
 import { ActionsMenu } from '@/table/ActionsDropdown';
 import { useUser } from '@/workspace/hooks';
@@ -67,6 +67,20 @@ const DrPolicyDialog = lazyComponent(() =>
   })),
 );
 
+/** A store or target, linked to the organization's settings when allowed. */
+const SettingsLink: FC<{
+  customer: string;
+  enabled: boolean;
+  children: string;
+}> = ({ customer, enabled, children }) =>
+  enabled ? (
+    <Link state="organization-disaster-recovery" params={{ uuid: customer }}>
+      {children}
+    </Link>
+  ) : (
+    <>{children}</>
+  );
+
 /**
  * How the infosystem is protected: one policy per infosystem, so a summary
  * with an Edit action rather than a table, and a call to set it up while
@@ -77,6 +91,7 @@ const ProtectionTab: FC<{
   canManage: boolean;
   canManageTeam: boolean;
 }> = ({ infosystem, canManage, canManageTeam }) => {
+  const user = useUser();
   const { openDialog } = useModal();
   const policy = useDrPolicy(infosystem);
   const stores = useDrStores(infosystem.customer);
@@ -86,7 +101,7 @@ const ProtectionTab: FC<{
   const data = policy.data;
   const edit = () =>
     openDialog(DrPolicyDialog, {
-      resolve: { infosystem, policy: data },
+      resolve: { infosystem, policy: data, canManageTeam },
       size: 'lg',
     });
 
@@ -115,6 +130,8 @@ const ProtectionTab: FC<{
   }
 
   const store = stores.data?.find((item) => item.uuid === data.store);
+  // The stores and targets are the organization's, set up on its page.
+  const canEditSettings = canWriteInfosystems(user, infosystem.customer);
   const targets = (data.profiles || []).map(
     (uuid) => profiles.data?.find((item) => item.uuid === uuid)?.name || uuid,
   );
@@ -156,17 +173,33 @@ const ProtectionTab: FC<{
             <PropertyItem
               label={translate('Package store')}
               value={
-                store
-                  ? `${store.name} (${store.bucket})`
-                  : // Its name comes with the stores: no bare uuid meanwhile.
-                    data.store && stores.isLoading
-                    ? translate('Loading…')
-                    : data.store || undefined
+                store ? (
+                  <SettingsLink
+                    customer={infosystem.customer}
+                    enabled={canEditSettings}
+                  >
+                    {`${store.name} (${store.bucket})`}
+                  </SettingsLink>
+                ) : // Its name comes with the stores: no bare uuid meanwhile.
+                data.store && stores.isLoading ? (
+                  translate('Loading…')
+                ) : (
+                  data.store || undefined
+                )
               }
             />
             <PropertyItem
               label={translate('Restore targets')}
-              value={propVal.list(targets)}
+              value={
+                targets.length ? (
+                  <SettingsLink
+                    customer={infosystem.customer}
+                    enabled={canEditSettings}
+                  >
+                    {targets.join(', ')}
+                  </SettingsLink>
+                ) : undefined
+              }
             />
             <PropertyItem
               label={translate('Last backup')}

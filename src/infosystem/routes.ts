@@ -2,6 +2,7 @@ import { UIView } from '@uirouter/react';
 
 import { lazyComponent } from '@/core/lazyComponent';
 import { StateDeclaration } from '@/core/types';
+import { isFeatureVisible } from '@/features/connect';
 import { InfosystemFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 
@@ -258,6 +259,29 @@ export const states: StateDeclaration[] = [
       feature: InfosystemFeatures.enabled,
       breadcrumb: () => translate('Infosystems'),
       priority: 115,
+    },
+  },
+  {
+    // Where the organization's DR packages are stored and its restores
+    // land, shared by the DR policies of its infosystems.
+    name: 'organization-disaster-recovery',
+    url: 'disaster-recovery/',
+    parent: 'organization',
+    component: lazyComponent(() =>
+      import('./dr/settings/DrSettingsPage').then((module) => ({
+        default: module.DrSettingsPage,
+      })),
+    ),
+    data: {
+      feature: InfosystemFeatures.disaster_recovery,
+      breadcrumb: () => translate('Disaster recovery'),
+      priority: 116,
+      // Only who changes the organization's infosystems sets them up; the
+      // infosystems module must be on as well.
+      permissions: [
+        () => isFeatureVisible(InfosystemFeatures.enabled),
+        canUpdateCurrentInfosystems,
+      ],
     },
   },
   {

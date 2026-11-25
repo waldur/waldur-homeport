@@ -675,6 +675,11 @@
       "feature_area": "workflow-check"
     }
   },
+  "1 infosystem": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "1 likely connection": {},
   "1 member": {
     "context": {
@@ -1019,6 +1024,7 @@
       "feature_area": "call-templates"
     }
   },
+  "A capture's disks never pass through the portal: a short-lived VM in the infosystem's own cloud reads them and writes them here.": {},
   "A change is added to or taken from granted credit, and can lower the total only by the granted credit left. Record a prepayment with Top up instead.": {
     "context": {
       "feature_area": "credits"
@@ -1238,6 +1244,12 @@
       "feature_area": "plan"
     }
   },
+  "A package store is an S3 bucket the backups of the infosystems are written to. A recovery and a validation read them back from it.": {},
+  "A package store is the organization's S3 bucket each backup is written to as a package; a recovery and a validation read it back from there.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "A paused key cannot be rotated.": {
     "context": {
       "feature_area": "api-keys"
@@ -1272,6 +1284,11 @@
     }
   },
   "A project group is the POSIX group a project gets at this provider, with a stable GID.": {},
+  "A project of the organization: the restored resources are created and billed there.": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "A proposal goes to the panel covering its science sub-domain, or else its domain, when its evaluation starts. Evaluator roles for the proposal's panel are held by its chair or members.": {
     "context": {
       "feature_area": "panels"
@@ -1317,7 +1334,12 @@
       "action_type": "create"
     }
   },
-  "A recovery goes to the first. Each capability descriptor says what a restore there can honor.": {
+  "A recovery and a validation rebuild the system here: a restore target names the cloud and the project its resources are created in.": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
+  "A recovery and a validation rebuild the system on a restore target. A recovery goes to the first unless another is chosen; each target says what it can reproduce.": {
     "context": {
       "feature_area": "dr"
     }
@@ -2001,6 +2023,11 @@
   "Access is paused: a spending limit is reached": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "Access key": {
+    "context": {
+      "feature_area": "settings"
     }
   },
   "Access lasts": {
@@ -3327,6 +3354,11 @@
       "feature_area": "infosystem"
     }
   },
+  "Add package store": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "Add pair": {
     "context": {
       "feature_area": "openstack-instance"
@@ -3412,6 +3444,11 @@
   "Add resource": {
     "context": {
       "feature_area": "landing"
+    }
+  },
+  "Add restore target": {
+    "context": {
+      "feature_area": "settings"
     }
   },
   "Add retention policy": {
@@ -3517,6 +3554,11 @@
       "feature_area": "options"
     }
   },
+  "Add store": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "Add subnet": {
     "context": {
       "feature_area": "update-internal-ips"
@@ -3530,6 +3572,11 @@
   "Add tags to help users find this offering more easily.": {
     "context": {
       "feature_area": "overview"
+    }
+  },
+  "Add target": {
+    "context": {
+      "feature_area": "settings"
     }
   },
   "Add team member": {
@@ -5570,6 +5617,11 @@
   },
   "An IPv4/IPv6 subnet with its own CIDR, gateway, and DHCP range.": {},
   "An IPv6 default subnet uses SLAAC, which needs a /64 prefix, because instances build their address from it.": {},
+  "An OpenStack zone named vm": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "An address pair cannot cover {description}.": {
     "context": {
       "variables": {
@@ -5579,7 +5631,7 @@
       }
     }
   },
-  "An agent takes the operations and runs them, signed in as a DR service of the infosystem's team.": {
+  "An agent takes the operations and runs them, signed in as a DR service of the infosystem's team. Recoveries and validations need it.": {
     "context": {
       "feature_area": "dr"
     }
@@ -5669,6 +5721,11 @@
   "An inactive rule grants nothing and revokes the roles it granted.": {
     "context": {
       "feature_area": "sram"
+    }
+  },
+  "An object such as the example is expected.": {
+    "context": {
+      "feature_area": "settings"
     }
   },
   "An offering group holds offerings of one organization. Select offerings of a single organization.": {
@@ -5975,6 +6032,11 @@
   "Any existing review or scores from this reviewer will be discarded.": {
     "context": {
       "feature_area": "coi-review"
+    }
+  },
+  "Any image with Python 3.": {
+    "context": {
+      "feature_area": "settings"
     }
   },
   "Any member of the project can reveal a project key. Pick a person for a personal key that only they can reveal; a person can hold one key per resource.": {
@@ -10014,6 +10076,11 @@
       "action_type": "create"
     }
   },
+  "Back to protection": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "Back to room list": {
     "context": {
       "feature_area": "chat"
@@ -11213,6 +11280,12 @@
       "feature_area": "s3-browser"
     }
   },
+  "Bucket": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "settings"
+    }
+  },
   "Bucket activity": {
     "context": {
       "feature_area": "s3-browser"
@@ -11488,6 +11561,11 @@
     }
   },
   "By submitting the form you are agreeing to the <tos>Terms of Service</tos> and <pp>Privacy policy</pp>.": {},
+  "By the names components use as their target: the provider and region of each, as a JSON object. Empty for an OpenStack zone named vm.": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "By user": {
     "context": {
       "primary_ui_type": "label",
@@ -12551,6 +12629,11 @@
       "feature_area": "personal-access-tokens"
     }
   },
+  "Capability descriptor": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "Capacity": {
     "context": {
       "primary_ui_type": "title",
@@ -12990,13 +13073,6 @@
       "feature_area": "create"
     }
   },
-  "Change something to save.": {
-    "context": {
-      "primary_ui_type": "submit_button",
-      "feature_area": "dr",
-      "action_type": "create"
-    }
-  },
   "Change spending limits": {
     "context": {
       "feature_area": "change-limits"
@@ -13090,7 +13166,7 @@
   },
   "Changed": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "dr"
     }
   },
   "Changed by": {
@@ -14167,6 +14243,11 @@
     }
   },
   "Client secret for HTTP Basic authentication when calling the token introspection endpoint. Required together with OIDC_CLIENT_ID and OIDC_INTROSPECTION_URL.": {},
+  "Client-side": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "Clients connected": {
     "context": {
       "feature_area": "pubsub"
@@ -18159,6 +18240,11 @@
       "feature_area": "actions"
     }
   },
+  "Create store": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Create subnet": {
     "context": {
       "feature_area": "actions"
@@ -18187,6 +18273,11 @@
         }
       },
       "feature_area": "overview"
+    }
+  },
+  "Create target": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Create ticket": {
@@ -21049,6 +21140,11 @@
       "feature_area": "credits"
     }
   },
+  "Delete package store": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "Delete panel": {
     "context": {
       "primary_ui_type": "title",
@@ -21179,6 +21275,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "request-types"
+    }
+  },
+  "Delete restore target": {
+    "context": {
+      "feature_area": "settings"
     }
   },
   "Delete robot account": {
@@ -21315,6 +21416,16 @@
       "feature_area": "roles"
     }
   },
+  "Delete the package store {name}? The packages in its bucket stay there.": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "settings"
+    }
+  },
   "Delete the panel {name}? A panel proposals are routed to cannot be deleted.": {
     "context": {
       "variables": {
@@ -21323,6 +21434,16 @@
         }
       },
       "feature_area": "panels"
+    }
+  },
+  "Delete the restore target {name}?": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "settings"
     }
   },
   "Delete the role {name}? A role that has been assigned on a proposal, or that a workflow step uses, cannot be deleted.": {
@@ -23918,6 +24039,11 @@
       "feature_area": "team"
     }
   },
+  "Edit package store": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "Edit panel": {
     "context": {
       "feature_area": "panels"
@@ -24056,6 +24182,11 @@
   "Edit resource template": {
     "context": {
       "feature_area": "configuration"
+    }
+  },
+  "Edit restore target": {
+    "context": {
+      "feature_area": "settings"
     }
   },
   "Edit retention policy": {
@@ -24620,6 +24751,11 @@
       "feature_area": "mail"
     }
   },
+  "Empty when the store has none.": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "Enable": {
     "context": {
       "feature_area": "notifications"
@@ -25019,6 +25155,7 @@
   },
   "Encryption": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "dr"
     }
   },
@@ -25266,7 +25403,8 @@
   },
   "Endpoint": {
     "context": {
-      "feature_area": "metrics"
+      "primary_ui_type": "title",
+      "feature_area": "settings"
     }
   },
   "Endpoint has been added successfully.": {
@@ -29318,7 +29456,7 @@
   "Flavor": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "common"
+      "feature_area": "settings"
     }
   },
   "Flavor & Volume Filtering": {
@@ -32040,6 +32178,11 @@
       "feature_area": "DatePicker"
     }
   },
+  "Hourly": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Hourly roll-ups": {
     "context": {
       "primary_ui_type": "title",
@@ -32098,9 +32241,15 @@
       "feature_area": "policies"
     }
   },
+  "How a transfer VM reaches the store": {},
   "How availability is calculated": {
     "context": {
       "feature_area": "analysis"
+    }
+  },
+  "How backups are taken": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "How do I": {
@@ -32176,6 +32325,11 @@
       "feature_area": "create"
     }
   },
+  "How long the store refuses to delete or overwrite a package. Empty for no lock.": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "How long the workflow takes against the round's dates.": {
     "context": {
       "feature_area": "workflow-description"
@@ -32214,6 +32368,7 @@
   },
   "How many messages the !ticket bot command reads as its context: the latest of its thread, or the replied-to message and those before it.": {},
   "How many minutes before scheduled maintenance users should be notified.": {},
+  "How many packages the DR service keeps of each kind. Empty for its default.": {},
   "How many proposals an applicant may have under evaluation or running as a project, across all calls of this organization, before they may submit another. Leave empty for no limit.": {
     "context": {
       "feature_area": "details"
@@ -32267,6 +32422,11 @@
         }
       },
       "feature_area": "order-flow"
+    }
+  },
+  "How packages are encrypted at rest; each package records it.": {
+    "context": {
+      "feature_area": "settings"
     }
   },
   "How parent resource limits are enforced on child resource projects. Default is none.": {
@@ -32939,7 +33099,7 @@
   "Image": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "images",
+      "feature_area": "settings",
       "action_type": "read"
     }
   },
@@ -33383,6 +33543,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "reviewer"
+    }
+  },
+  "In order: the first is used by default.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "In particular, the following items from this tenant will be deleted:": {},
@@ -33981,6 +34146,11 @@
   "Insert point": {
     "context": {
       "feature_area": "dr"
+    }
+  },
+  "Insert the example": {
+    "context": {
+      "feature_area": "settings"
     }
   },
   "Inside each offering — usage-based vs limit-based components": {
@@ -35586,6 +35756,11 @@
       "feature_area": "wizard"
     }
   },
+  "Keep as it is": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "Keep editing": {
     "context": {
       "feature_area": "hpc"
@@ -35661,6 +35836,11 @@
   "Kept": {
     "context": {
       "feature_area": "demo-presets"
+    }
+  },
+  "Kept as stored": {
+    "context": {
+      "feature_area": "settings"
     }
   },
   "Kept until": {
@@ -35973,6 +36153,11 @@
         }
       },
       "feature_area": "workflow-steps"
+    }
+  },
+  "Landing zones": {
+    "context": {
+      "feature_area": "settings"
     }
   },
   "Language": {
@@ -36534,6 +36719,11 @@
   "Leave empty to keep the current password unchanged.": {
     "context": {
       "feature_area": "create-user-steps"
+    }
+  },
+  "Leave empty to keep the stored one.": {
+    "context": {
+      "feature_area": "settings"
     }
   },
   "Leave empty to name the project after the username.": {
@@ -42242,6 +42432,11 @@
       "feature_area": "deploy"
     }
   },
+  "Network mappings": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "Network name": {
     "context": {
       "primary_ui_type": "title",
@@ -42719,7 +42914,7 @@
   "Next": {
     "context": {
       "primary_ui_type": "submit_button",
-      "feature_area": "wizard",
+      "feature_area": "settings",
       "action_type": "create"
     }
   },
@@ -44354,6 +44549,11 @@
       "feature_area": "dr"
     }
   },
+  "No package store yet: an infosystem cannot be backed up without one.": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "No package was stored by this backup.": {
     "context": {
       "feature_area": "dr"
@@ -44841,6 +45041,11 @@
   "No response": {
     "context": {
       "feature_area": "proposals"
+    }
+  },
+  "No restore target yet: a recovery and a validation need one to rebuild the system on.": {
+    "context": {
+      "feature_area": "settings"
     }
   },
   "No restrictions configured": {
@@ -46321,7 +46526,11 @@
       "feature_area": "proposal-roles"
     }
   },
-  "Not valid JSON.": {},
+  "Not valid JSON.": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "Not validated yet": {
     "context": {
       "feature_area": "dr"
@@ -47078,7 +47287,13 @@
   },
   "Object lock": {
     "context": {
-      "feature_area": "s3-browser"
+      "primary_ui_type": "title",
+      "feature_area": "settings"
+    }
+  },
+  "Object lock (days)": {
+    "context": {
+      "feature_area": "settings"
     }
   },
   "Object name": {
@@ -47100,6 +47315,11 @@
   "Object types": {
     "context": {
       "feature_area": "pubsub"
+    }
+  },
+  "Objectives": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Objects": {
@@ -51058,6 +51278,11 @@
       "feature_area": "dr"
     }
   },
+  "Package stores": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "Packages": {
     "context": {
       "primary_ui_type": "title",
@@ -53092,6 +53317,11 @@
   "Platform administrator": {
     "context": {
       "feature_area": "data-access"
+    }
+  },
+  "Platform and networks": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Platform setting": {},
@@ -56537,6 +56767,11 @@
       "feature_area": "dr"
     }
   },
+  "Protection at rest": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Protocol": {
     "context": {
       "primary_ui_type": "title",
@@ -58920,6 +59155,12 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "service-providers"
+    }
+  },
+  "Region": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "settings"
     }
   },
   "Register as a customer of our portal and provide your cloud services through the service catalog.": {},
@@ -62872,6 +63113,11 @@
       "feature_area": "pubsub"
     }
   },
+  "Retention": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Retention policies": {
     "context": {
       "feature_area": "metrics"
@@ -65608,7 +65854,7 @@
   "Schedule": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "actions"
+      "feature_area": "dr"
     }
   },
   "Schedule broadcast": {
@@ -66129,6 +66375,11 @@
   "Secret gate": {
     "context": {
       "feature_area": "dr"
+    }
+  },
+  "Secret key": {
+    "context": {
+      "feature_area": "settings"
     }
   },
   "Secret options": {
@@ -67960,6 +68211,11 @@
       "feature_area": "deploy"
     }
   },
+  "Server-side with KMS": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "Service": {
     "context": {
       "primary_ui_type": "title",
@@ -68248,7 +68504,7 @@
   },
   "Set": {
     "context": {
-      "feature_area": "create-user-steps"
+      "feature_area": "settings"
     }
   },
   "Set GID": {
@@ -70177,6 +70433,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "openstack-instance"
+    }
+  },
+  "Snapshots are taken while the VMs run, as after a power cut: no outage, and applications recover as from a crash.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Snapshots count": {},
@@ -73111,7 +73372,8 @@
   },
   "Target offering": {
     "context": {
-      "feature_area": "wizard"
+      "primary_ui_type": "title",
+      "feature_area": "settings"
     }
   },
   "Target plan": {
@@ -73122,6 +73384,12 @@
   "Target profile": {
     "context": {
       "feature_area": "dr"
+    }
+  },
+  "Target project": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "settings"
     }
   },
   "Target type": {
@@ -73928,6 +74196,11 @@
       "feature_area": "error"
     }
   },
+  "The VMs are powered off while their snapshots are taken: every disk is consistent, at the cost of a short outage. Only the organization turns it on.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "The Waldur bot responds to commands posted in project chat rooms by users with access to the project. Type a command in the room and the bot will reply with the relevant information. The ticket commands need the helpdesk to be enabled, and a full name and email address in your Waldur profile. A ticket draft expires if it is not sent in time.": {
     "context": {
       "feature_area": "matrix"
@@ -74538,6 +74811,11 @@
   "The chosen panel evaluates the proposal from now on. The old panel's chair, assigned by the workflow and not yet at work on the proposal, is replaced by the new panel's chair; anyone else holding a role taken from the panel must be revoked first. The change is recorded in the proposal's event log, which its applicant team does not read.": {
     "context": {
       "feature_area": "create"
+    }
+  },
+  "The cloud the restored resources run on.": {
+    "context": {
+      "feature_area": "settings"
     }
   },
   "The cluster did not report resource use for this job.": {
@@ -75708,6 +75986,11 @@
       "feature_area": "api-keys"
     }
   },
+  "The keys of an account that may write to the bucket. The secret key is stored encrypted and never shown again.": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "The last closed invoice": {
     "context": {
       "feature_area": "manage"
@@ -76049,6 +76332,11 @@
       "feature_area": "project-groups"
     }
   },
+  "The network the VM reaches the store on.": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "The new limits below will be applied to all {count} selected VPCs.": {
     "context": {
       "variables": {
@@ -76267,7 +76555,7 @@
       "feature_area": "organizations"
     }
   },
-  "The organization has no package store yet. Add one to back up this infosystem.": {
+  "The organization has no package store yet. Create one to back up this infosystem.": {
     "context": {
       "feature_area": "dr"
     }
@@ -76315,6 +76603,18 @@
   "The package is stored when the backup completes.": {
     "context": {
       "feature_area": "dr"
+    }
+  },
+  "The package store has been added.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "settings"
+    }
+  },
+  "The package store has been updated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "settings"
     }
   },
   "The page you are trying to reach belongs to a feature that is not enabled in this deployment. Contact an administrator to enable it.": {
@@ -76656,7 +76956,7 @@
       "feature_area": "infosystem"
     }
   },
-  "The portal runs the operations itself.": {
+  "The portal runs the operations itself: it backs up, but cannot recover or validate.": {
     "context": {
       "feature_area": "dr"
     }
@@ -77047,6 +77347,18 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "matching"
+    }
+  },
+  "The restore target has been added.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "settings"
+    }
+  },
+  "The restore target has been updated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "settings"
     }
   },
   "The restriction lifts once usage is under every limit of the resource again.": {
@@ -77587,6 +77899,16 @@
     }
   },
   "The storage service did not answer.": {},
+  "The store is checked when a backup first writes to it: the portal has no connection test yet.": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
+  "The store's address as a VM in the cloud reaches it. Empty for the endpoint.": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "The submission triggers 1 email.": {
     "context": {
       "feature_area": "dry-run"
@@ -81354,6 +81676,11 @@
       "feature_area": "dr"
     }
   },
+  "Transfer endpoint": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "Transition": {
     "context": {
       "primary_ui_type": "title",
@@ -81450,6 +81777,11 @@
   "Tuple statistics": {
     "context": {
       "feature_area": "database-stats"
+    }
+  },
+  "Turn off only for a store with a self-signed certificate.": {
+    "context": {
+      "feature_area": "settings"
     }
   },
   "Turning project groups off": {
@@ -83609,6 +83941,17 @@
         }
       },
       "feature_area": "bulk"
+    }
+  },
+  "Unable to delete {name}.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "settings"
     }
   },
   "Unable to delete {n} customer mapping(s).": {
@@ -85906,6 +86249,12 @@
       "feature_area": "meeting-notes"
     }
   },
+  "Unable to save the package store.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "settings"
+    }
+  },
   "Unable to save the ranking.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -85916,6 +86265,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "resource-pools"
+    }
+  },
+  "Unable to save the restore target.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "settings"
     }
   },
   "Unable to save the rule": {
@@ -89602,9 +89957,24 @@
       "feature_area": "views"
     }
   },
+  "Used by": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "settings"
+    }
+  },
   "Used by one resource": {
     "context": {
       "feature_area": "plans"
+    }
+  },
+  "Used by the DR policy of {names}.": {
+    "context": {
+      "variables": {
+        "names": {
+          "type": "string"
+        }
+      }
     }
   },
   "Used by {count} resources": {
@@ -91322,6 +91692,11 @@
       "feature_area": "openstack"
     }
   },
+  "Verify the TLS certificate": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "Verify the TLS certificate of S3 gateways the bucket browser contacts.": {},
   "Verify your data before importing": {
     "context": {
@@ -92856,6 +93231,11 @@
       "feature_area": "workflow-steps"
     }
   },
+  "What the target can reproduce, as a descriptor shipped with the portal: the target fit of a plan is read from it.": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "What this proposal produced once it was accepted.": {
     "context": {
       "feature_area": "proposal"
@@ -93121,6 +93501,11 @@
       "feature_area": "integration"
     }
   },
+  "When the DR service backs up, as a cron expression. Empty to back up on request only.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "When the actions are reset": {
     "context": {
       "feature_area": "cost-policies"
@@ -93178,6 +93563,16 @@
       "feature_area": "policy-watch"
     }
   },
+  "Where backups go": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
+  "Where each network of the system lands on the target, by its name, as a JSON object.": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "Where each offering user’s UID comes from: allocated from the offering’s POSIX ID pool (default), or taken from the user’s uid_number identity attribute (e.g. an OIDC claim). Pair \"User attribute\" with a GID-only pool to avoid UID collisions.": {
     "context": {
       "feature_area": "integration"
@@ -93194,6 +93589,11 @@
     }
   },
   "Where proposals wait in the workflow: proposals at each step now, those past the step deadline, and how long the step takes.": {},
+  "Where restores land": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Where the controller nodes run: three in one site, or one in each of three sites.": {
     "context": {
       "feature_area": "common"
@@ -93207,6 +93607,11 @@
   "Where the path ended: the proposal state, every step reached and the mail each role received.": {
     "context": {
       "feature_area": "scenarios"
+    }
+  },
+  "Where to recover": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Where usage and resources land": {},
@@ -97888,6 +98293,11 @@
       "feature_area": "api-keys"
     }
   },
+  "package stores": {
+    "context": {
+      "feature_area": "settings"
+    }
+  },
   "packages": {
     "context": {
       "feature_area": "dr"
@@ -98370,6 +98780,11 @@
   "resources": {
     "context": {
       "feature_area": "resources"
+    }
+  },
+  "restore targets": {
+    "context": {
+      "feature_area": "settings"
     }
   },
   "restricts public buckets": {
@@ -100899,6 +101314,16 @@
         }
       },
       "feature_area": "workflow-steps"
+    }
+  },
+  "{count} infosystems": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "settings"
     }
   },
   "{count} invited to the reviewer pool.": {
@@ -104032,6 +104457,17 @@
         }
       },
       "feature_area": "core"
+    }
+  },
+  "{name} has been deleted.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "settings"
     }
   },
   "{name} has been exported.": {

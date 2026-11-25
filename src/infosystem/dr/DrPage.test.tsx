@@ -255,24 +255,47 @@ describe('Disaster recovery: protection', () => {
   });
 });
 
+/** The protection wizard, on its first step. */
+const renderPolicyWizard = (policy: object = POLICY) =>
+  renderWithProviders(
+    <Provider store={store}>
+      <DrPolicyDialog
+        resolve={{ infosystem: INFOSYSTEM as any, policy: policy as any }}
+      />
+    </Provider>,
+  );
+
+const nextStep = async () =>
+  userEvent.click(await screen.findByRole('button', { name: /Next/ }));
+
+/** From the first step to the objectives, the third. */
+const toObjectives = async () => {
+  await nextStep();
+  await nextStep();
+  await screen.findByLabelText('Recovery point objective');
+};
+
+/** From the objectives through the review, saving. */
+const saveFromObjectives = async () => {
+  await nextStep();
+  await nextStep();
+  await userEvent.click(await screen.findByRole('button', { name: 'Save' }));
+};
+
 describe('Disaster recovery: policy dialog', () => {
   it('saves the fields it edits, the objectives as a number and a unit', async () => {
     vi.mocked(infosystemsDrPolicyUpdate).mockResolvedValue({
       data: POLICY,
     } as any);
-    renderWithProviders(
-      <DrPolicyDialog
-        resolve={{
-          infosystem: INFOSYSTEM as any,
-          policy: POLICY as any,
-        }}
-      />,
-    );
+    renderPolicyWizard();
+    await toObjectives();
     const rpo = screen.getByLabelText('Recovery point objective');
     expect(rpo).toHaveValue('24');
     await userEvent.clear(rpo);
     await userEvent.type(rpo, '12');
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await saveFromObjectives();
+    // The old dialog's body for the same values, with the schedule and the
+    // retention the wizard edits too.
     await waitFor(() =>
       expect(infosystemsDrPolicyUpdate).toHaveBeenCalledWith({
         path: { uuid: 'is-1' },
@@ -284,6 +307,8 @@ describe('Disaster recovery: policy dialog', () => {
           validate_every: null,
           consistency: 'crash',
           executor: 'agent',
+          schedule: '',
+          retention: {},
         },
       }),
     );
@@ -295,18 +320,12 @@ describe('Disaster recovery: restore targets', () => {
     vi.mocked(infosystemsDrPolicyUpdate).mockResolvedValue({
       data: POLICY,
     } as any);
-    renderWithProviders(
-      <DrPolicyDialog
-        resolve={{
-          infosystem: INFOSYSTEM as any,
-          policy: { ...POLICY, profiles: ['p-1', 'p-2'] } as any,
-        }}
-      />,
-    );
+    renderPolicyWizard({ ...POLICY, profiles: ['p-1', 'p-2'] });
+    await toObjectives();
     const rto = screen.getByLabelText('Recovery time objective');
     await userEvent.clear(rto);
     await userEvent.type(rto, '4');
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await saveFromObjectives();
     await waitFor(() =>
       expect(infosystemsDrPolicyUpdate).toHaveBeenCalledWith({
         path: { uuid: 'is-1' },
@@ -321,20 +340,14 @@ describe('Disaster recovery: duration fields', () => {
     vi.mocked(infosystemsDrPolicyUpdate).mockResolvedValue({
       data: POLICY,
     } as any);
-    renderWithProviders(
-      <DrPolicyDialog
-        resolve={{
-          infosystem: INFOSYSTEM as any,
-          policy: { ...POLICY, validate_every: null } as any,
-        }}
-      />,
-    );
+    renderPolicyWizard({ ...POLICY, validate_every: null });
+    await toObjectives();
     await userEvent.selectOptions(
       screen.getByLabelText('Unit of Validate every'),
       'days',
     );
     await userEvent.type(screen.getByLabelText('Validate every'), '2');
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await saveFromObjectives();
     await waitFor(() =>
       expect(infosystemsDrPolicyUpdate).toHaveBeenCalledWith({
         path: { uuid: 'is-1' },
@@ -350,18 +363,15 @@ describe('Disaster recovery: objectives and protection status', () => {
       status: 400,
       rto: ['Give a duration such as 30m, 4h or 2d.'],
     });
-    renderWithProviders(
-      <DrPolicyDialog
-        resolve={{ infosystem: INFOSYSTEM as any, policy: POLICY as any }}
-      />,
-    );
+    renderPolicyWizard();
+    await toObjectives();
     await userEvent.selectOptions(
       screen.getByRole('combobox', {
         name: 'Unit of Recovery time objective',
       }),
       'd',
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await saveFromObjectives();
     await waitFor(() =>
       expect(infosystemsDrPolicyUpdate).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -369,8 +379,12 @@ describe('Disaster recovery: objectives and protection status', () => {
         }),
       ),
     );
+    // The wizard goes back to the step of the refused field, which says why.
     expect(
       await screen.findByText('Give a duration such as 30m, 4h or 2d.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByLabelText('Recovery time objective'),
     ).toBeInTheDocument();
   });
 

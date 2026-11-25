@@ -37,8 +37,10 @@ export function Wizard<FormValues = any>({
   nextLabel = translate('Next'),
   ...props
 }: WizardProps<FormValues>) {
-  const [step, setStep] = useState(0);
-  const [lastVisitedStep, setLastVisitedStep] = useState(0);
+  const [step, setStep] = useState(props.initialStep ?? 0);
+  const [lastVisitedStep, setLastVisitedStep] = useState(
+    props.initialStep ?? 0,
+  );
   const [loading, setLoadingState] = useState(false);
   // Sets a boolean it is given, toggles otherwise (react-use's useToggle).
   const setLoading = useCallback(

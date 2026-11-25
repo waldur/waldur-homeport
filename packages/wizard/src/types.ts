@@ -122,6 +122,11 @@ export interface WizardProps<FormValues = any> {
   wizardForms: FC<WizardStepProps>[];
   /** Initial form values */
   initialValues?: Partial<FormValues>;
+  /**
+   * The step to open at, as when a wizard is reopened where it was left;
+   * the steps before it count as visited.
+   */
+  initialStep?: number;
   /** Optional additional actions to render in the footer */
   actions?: WizardStepProps['actions'];
   /** Optional custom data passed through to step components */
