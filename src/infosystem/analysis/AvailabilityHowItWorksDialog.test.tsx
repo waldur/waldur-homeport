@@ -4,7 +4,11 @@ import { describe, expect, it } from 'vitest';
 import { renderWithProviders } from '@/test/harness';
 
 import { AvailabilityHowItWorksDialog } from './AvailabilityHowItWorksDialog';
-import { LAB_ANALYSIS, LAB_AVAILABILITY } from './fixtures/labAvailability';
+import {
+  LAB_ANALYSIS,
+  LAB_AVAILABILITY,
+  PRE_SITE_AVAILABILITY,
+} from './fixtures/labAvailability';
 
 const renderDialog = (analysis: any = LAB_ANALYSIS) =>
   renderWithProviders(<AvailabilityHowItWorksDialog resolve={{ analysis }} />);
@@ -17,14 +21,18 @@ describe('AvailabilityHowItWorksDialog', () => {
     ).toBeInTheDocument();
     expect(screen.getByTestId('component-lines')).toHaveTextContent(
       [
-        'is-web = 0.9995 × (1 − (1 − 0.999)²) = 0.99950',
-        'is-app = 0.9995 × (1 − (1 − 0.999)²) = 0.99950',
-        'is-db = 0.9995 × 0.999 = 0.99850',
+        'P(is-web) = 1 − (1 − 0.999)² = 0.999999',
+        'P(is-app) = 1 − (1 − 0.999)² = 0.999999',
+        'P(is-db) = 0.999',
       ].join(' '),
     );
-    expect(screen.getByTestId('path-lines')).toHaveTextContent(
-      'A = A(is-web) × A(is-app) × A(is-db) = 0.99950 × 0.99950 × 0.99850 = 0.99750',
+    expect(screen.getByTestId('site-factor-lines')).toHaveTextContent(
+      's(lab-cloud) = 0.9995',
     );
+    expect(screen.getByTestId('path-lines')).toHaveTextContent(
+      'A = s(lab-cloud) × P(is-web) × P(is-app) × P(is-db) = 0.9995 × 0.999999 × 0.999999 × 0.999 = 0.99850',
+    );
+    expect(screen.getByText('Why the site counts once')).toBeInTheDocument();
     expect(screen.getByTestId('service-path')).toHaveTextContent(
       'is-web (entry point)is-appis-db',
     );
@@ -36,9 +44,37 @@ describe('AvailabilityHowItWorksDialog', () => {
       'site lab-cloud: 99.95%',
     );
     expect(screen.getByTestId('downtime-lines')).toHaveTextContent(
-      '(1 − 0.99750) × 525,600 = 1,314 min ≈ 21 h 54 m',
+      '(1 − 0.99850) × 525,600 = 789 min ≈ 13 h 9 m',
     );
     expect(screen.getByText('Misses 99.90%')).toBeInTheDocument();
+  });
+
+  it('notes an approximation and the limiting site', async () => {
+    renderDialog({
+      ...LAB_ANALYSIS,
+      availability: {
+        ...LAB_AVAILABILITY,
+        method: 'approximate',
+        limiting_site: 'lab-cloud',
+      },
+    });
+    expect(
+      await screen.findByText(/With more than 12 sites/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('limited by the site lab-cloud'),
+    ).toBeInTheDocument();
+  });
+
+  it('still works out a backend without site factors', async () => {
+    renderDialog({ ...LAB_ANALYSIS, availability: PRE_SITE_AVAILABILITY });
+    expect(await screen.findByTestId('component-lines')).toHaveTextContent(
+      'is-web = 0.9995 × (1 − (1 − 0.999)²) = 0.99950',
+    );
+    expect(screen.getByTestId('path-lines')).toHaveTextContent(
+      'A = A(is-web) × A(is-app) × A(is-db) = 0.99950 × 0.99950 × 0.99850 = 0.99750',
+    );
+    expect(screen.queryByText('Why the site counts once')).toBeNull();
   });
 
   it('lists what does not count, with the operator access figure', async () => {

@@ -37,7 +37,13 @@ export interface AvailabilityComponent {
   name: string;
   role?: string;
   on_path?: boolean;
+  /** With its sites: what it gives on its own. */
   value: number | null;
+  /**
+   * Its availability given its sites are up: the pool of its copies. Left
+   * out by a backend that multiplied each component's site in on its own.
+   */
+  pool_value?: number | null;
   required_count: number;
   sites: AvailabilitySite[];
   exclusion_reason?: ExclusionReason | null;
@@ -66,6 +72,14 @@ export interface AvailabilityAnalysis {
   excluded: { name: string; reason: ExclusionReason }[];
   operator_access: { value: number | null; components: string[] } | null;
   missing_promises: MissingPromise[];
+  /**
+   * The distinct sites on the path with their own availability: each counts
+   * once for the service, as components in one site fail together.
+   */
+  sites?: { site: string; value: number | null }[];
+  /** "approximate" when too many sites to weigh every combination. */
+  method?: 'exact' | 'approximate';
+  limiting_site?: string | null;
 }
 
 /** The availability as the analysis gave it before it was calculated. */
@@ -252,11 +266,73 @@ const formatPool = (site: AvailabilitySite, requiredCount: number) => {
 const formatSiteTerm = (site: AvailabilitySite, requiredCount: number) =>
   `${formatFactor(site.site_value)} × ${formatPool(site, requiredCount)}`;
 
+/** Whether the site of each component counts once for the service. */
+export const countsSitesOnce = (availability: AvailabilityAnalysis) =>
+  Array.isArray(availability.sites);
+
+const hasPool = (component: AvailabilityComponent) =>
+  component.pool_value !== undefined;
+
+/**
+ * The pool of one component, given its sites are up: `P(is-web) = 1 − (1 −
+ * 0.999)² = 0.999999`, `P(is-db) = 0.999`, or k of n for a quorum.
+ */
+const getPoolLine = (component: AvailabilityComponent) => {
+  const label = `P(${component.name})`;
+  const required = component.required_count || 1;
+  const result = formatResult(component.pool_value);
+  if (component.exclusion_reason === 'hidden') {
+    return `${label} = ${translate('unknown (hidden)')}`;
+  }
+  const resources = component.sites.flatMap((site) => site.resources);
+  if (!resources.length) return `${label} = ${result}`;
+  if (required > 1) {
+    return `${label} = ${translate('P(≥ {required} of {count} up)', {
+      required,
+      count: resources.length,
+    })} = ${result}`;
+  }
+  if (component.sites.length > 1) {
+    return `${label} = 1 − ${formatFailureProduct(
+      component.sites.map((site) => site.pool_value),
+      formatResult,
+    )} = ${result}`;
+  }
+  if (resources.length === 1) {
+    return `${label} = ${formatFactor(component.pool_value ?? resources[0].value)}`;
+  }
+  return `${label} = 1 − ${formatFailureProduct(
+    resources.map((resource) => resource.value),
+  )} = ${result}`;
+};
+
+/**
+ * A component with its site, as the calculation table shows it on its own:
+ * `A(is-web) = s(lab-cloud) × P(is-web) = 0.9995 × 0.999999 = 0.99950`.
+ */
+const getWithSiteLine = (component: AvailabilityComponent) => {
+  const result = formatResult(component.value);
+  if (component.sites.length !== 1) {
+    return `A(${component.name}) = ${result}`;
+  }
+  const [site] = component.sites;
+  return `A(${component.name}) = s(${site.site}) × P(${component.name}) = ${formatFactor(
+    site.site_value,
+  )} × ${formatFactor(component.pool_value)} = ${result}`;
+};
+
+/** The pool line, then the component with its site. */
+export const getComponentDetailLines = (component: AvailabilityComponent) =>
+  hasPool(component) && component.exclusion_reason !== 'hidden'
+    ? [getPoolLine(component), getWithSiteLine(component)]
+    : getComponentLines(component);
+
 /**
  * The worked lines of one component: a line per site when it spans several,
  * then its own, e.g. `is-web = 0.9995 × (1 − (1 − 0.999)²) = 0.99950`.
  */
 export const getComponentLines = (component: AvailabilityComponent) => {
+  if (hasPool(component)) return [getPoolLine(component)];
   const required = component.required_count || 1;
   const result = formatResult(component.value);
   if (component.exclusion_reason === 'hidden') {
@@ -298,9 +374,62 @@ export const getComponentLines = (component: AvailabilityComponent) => {
   ];
 };
 
-/** `A = A(is-web) × A(is-app) × A(is-db) = 0.99750`, with the numbers too. */
+const formatPathFactor = (
+  value: number | null | undefined,
+  availability: AvailabilityAnalysis,
+) =>
+  value === null || value === undefined
+    ? availability.status === 'partial'
+      ? '1'
+      : '?'
+    : formatFactor(value);
+
+/**
+ * The service with each site counted once. One site:
+ * `A = s(lab-cloud) × P(is-web) × P(is-app) × P(is-db) = …`. Several: every
+ * combination of sites up and down, weighted by its probability.
+ */
+const getSitePathLines = (availability: AvailabilityAnalysis) => {
+  const byName = new Map(
+    availability.components.map((component) => [component.name, component]),
+  );
+  const value = getHeadlineValue(availability);
+  const relation = availability.status === 'partial' ? '≤' : '=';
+  const sites = availability.sites;
+  if (sites.length > 1) {
+    return [
+      ...sites.map(
+        (site) =>
+          `s(${site.site}) = ${formatPathFactor(site.value, availability)}`,
+      ),
+      `A = Σ ${translate('over sites up/down')}: Π(s or 1 − s) × Π P(c | ${translate('its sites up')})`,
+      `  ${availability.method === 'approximate' ? '≈' : relation} ${formatResult(value)}`,
+    ];
+  }
+  const symbolic = [
+    ...sites.map((site) => `s(${site.site})`),
+    ...availability.path.map((name) => `P(${name})`),
+  ].join(' × ');
+  const numbers = [
+    ...sites.map((site) => formatPathFactor(site.value, availability)),
+    ...availability.path.map((name) =>
+      formatPathFactor(byName.get(name)?.pool_value, availability),
+    ),
+  ].join(' × ');
+  return [
+    `A = ${symbolic}`,
+    `  ${relation} ${numbers} ${relation} ${formatResult(value)}`,
+  ];
+};
+
+/**
+ * The service path worked out. A backend counting each site once gives the
+ * site factors; an older one multiplies the components' own figures:
+ * `A = A(is-web) × A(is-app) × A(is-db) = 0.99750`.
+ */
 export const getPathLines = (availability: AvailabilityAnalysis) => {
   if (!availability.path.length) return [];
+  if (countsSitesOnce(availability)) return getSitePathLines(availability);
   const byName = new Map(
     availability.components.map((component) => [component.name, component]),
   );

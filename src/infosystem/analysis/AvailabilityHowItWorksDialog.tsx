@@ -12,6 +12,7 @@ import { ModalDialog } from '@/modal/ModalDialog';
 import {
   AnalysisData,
   AvailabilityAnalysis,
+  countsSitesOnce,
   DOWNTIME_PERIODS,
   formatDowntime,
   formatPercent,
@@ -171,18 +172,36 @@ const ComponentSection: FC<{ availability: AvailabilityAnalysis }> = ({
       title={translate('2. One component')}
       rule={
         <>
-          <p className="mb-0">
-            {translate(
-              'Copies in one site serve while any of them is up, and only while the site itself is:',
-            )}
-          </p>
-          <Formula lines={['A(site) = s × (1 − Π(1 − aᵢ))']} />
-          <p className="mb-0">
-            {translate(
-              'Here s is the availability of the site and aᵢ the promise of each copy. Copies in several sites serve while any site does:',
-            )}
-          </p>
-          <Formula lines={['A = 1 − Π(1 − A(site))']} />
+          {countsSitesOnce(availability) ? (
+            <>
+              <p className="mb-0">
+                {translate(
+                  'Copies of a component serve while any of them is up. Given its site is up, its pool is:',
+                )}
+              </p>
+              <Formula lines={['P = 1 − Π(1 − aᵢ)']} />
+              <p className="mb-0">
+                {translate(
+                  'Here aᵢ is the promise of each copy. The site is a separate factor: it is counted once for the whole service, on the path below.',
+                )}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="mb-0">
+                {translate(
+                  'Copies in one site serve while any of them is up, and only while the site itself is:',
+                )}
+              </p>
+              <Formula lines={['A(site) = s × (1 − Π(1 − aᵢ))']} />
+              <p className="mb-0">
+                {translate(
+                  'Here s is the availability of the site and aᵢ the promise of each copy. Copies in several sites serve while any site does:',
+                )}
+              </p>
+              <Formula lines={['A = 1 − Π(1 − A(site))']} />
+            </>
+          )}
           <p className="mb-0">
             {translate(
               'A component that needs more than one copy up (a quorum database: 2 of 3) counts the chance that at least that many are up, k of n, instead of any one.',
@@ -200,6 +219,19 @@ const ComponentSection: FC<{ availability: AvailabilityAnalysis }> = ({
         <p className="mb-0 text-secondary">
           {translate('No component is on the service path.')}
         </p>
+      )}
+      {countsSitesOnce(availability) && availability.sites.length > 0 && (
+        <Formula
+          testId="site-factor-lines"
+          lines={availability.sites.map(
+            (site) =>
+              `s(${site.site}) = ${
+                site.value === null
+                  ? '?'
+                  : String(Number(site.value.toFixed(6)))
+              }`,
+          )}
+        />
       )}
       {quorum && (
         <p className="mb-0 text-sm text-tertiary">
@@ -255,12 +287,38 @@ const PathSection: FC<{ availability: AvailabilityAnalysis }> = ({
             'The service starts at its entry points: the components marked as one, else the web components, else those nothing depends on (but for operator access and monitoring). The path is every critical component reached from them over hard dependencies.',
           )}
         </p>
-        <p className="mb-0">
-          {translate(
-            'The service is up while every component on the path is, so their figures multiply. Each counts once, however many tiers use it.',
-          )}
-        </p>
-        <Formula lines={['A = Π A(c)']} />
+        {countsSitesOnce(availability) ? (
+          <>
+            <p className="mb-0">
+              {translate(
+                'The service is up while every component on the path is. With one site, the site and the pools multiply:',
+              )}
+            </p>
+            <Formula lines={['A = s × Π P(c)']} />
+            <p className="mb-0">
+              {translate(
+                'With several sites, each combination of sites up and down is weighed by its probability, and counts the components that still have a copy in a site that is up.',
+              )}
+            </p>
+            <AlertItem
+              type="floating"
+              variant="info"
+              title={translate('Why the site counts once')}
+              body={translate(
+                'Components in the same site fail together: when the site is down, all of them are. Multiplying its availability into each of them would count one outage several times and make the service look less available than it is.',
+              )}
+            />
+          </>
+        ) : (
+          <>
+            <p className="mb-0">
+              {translate(
+                'The service is up while every component on the path is, so their figures multiply. Each counts once, however many tiers use it.',
+              )}
+            </p>
+            <Formula lines={['A = Π A(c)']} />
+          </>
+        )}
       </>
     }
   >
@@ -277,6 +335,13 @@ const PathSection: FC<{ availability: AvailabilityAnalysis }> = ({
     {availability.path.length > 0 && (
       <Formula testId="path-lines" lines={getPathLines(availability)} />
     )}
+    {availability.method === 'approximate' && (
+      <p className="mb-0 text-sm text-tertiary">
+        {translate(
+          'With more than 12 sites, the combinations are too many to weigh each: the figure is an approximation.',
+        )}
+      </p>
+    )}
     <div className="flex flex-wrap items-center gap-2">
       <span className="font-semibold">
         {formatAvailabilityValue(availability)}
@@ -286,6 +351,13 @@ const PathSection: FC<{ availability: AvailabilityAnalysis }> = ({
         <span className="text-tertiary">
           {translate('limited by {name}', {
             name: availability.limiting_component,
+          })}
+        </span>
+      )}
+      {availability.limiting_site && (
+        <span className="text-tertiary">
+          {translate('limited by the site {site}', {
+            site: availability.limiting_site,
           })}
         </span>
       )}

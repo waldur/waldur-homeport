@@ -1,7 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { LAB_ANALYSIS, LAB_AVAILABILITY } from './fixtures/labAvailability';
+import {
+  LAB_ANALYSIS,
+  LAB_AVAILABILITY,
+  PRE_SITE_AVAILABILITY,
+} from './fixtures/labAvailability';
 import { getResilienceStats, NameChips } from './ResilienceStats';
 
 const component = (name: string, role: string) =>
@@ -104,15 +108,39 @@ describe('getResilienceStats', () => {
 
     it('shows a known figure, its downtime, what limits it and the missed target', () => {
       const [, , availability] = withAvailability();
-      expect(availability.value).toBe('99.75%');
+      expect(availability.value).toBe('99.85%');
       expect(availability.tone).toBe('danger');
       renderFooter(availability.footer);
       expect(
-        screen.getByText('≈ 21 h 54 m down a year · limited by is-db'),
+        screen.getByText('≈ 13 h 9 m down a year · limited by is-db'),
       ).toBeInTheDocument();
       expect(screen.getByText('Misses 99.90%')).toBeInTheDocument();
       expect(
         screen.getByRole('button', { name: 'How is this calculated?' }),
+      ).toBeInTheDocument();
+    });
+
+    it('names the site that limits the service', () => {
+      const [, , availability] = withAvailability({
+        limiting_component: null,
+        limiting_site: 'lab-cloud',
+      });
+      renderFooter(availability.footer);
+      expect(
+        screen.getByText(
+          '≈ 13 h 9 m down a year · limited by the site lab-cloud',
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it('still reads a backend without site factors', () => {
+      const [, , availability] = withAvailability({
+        ...PRE_SITE_AVAILABILITY,
+      });
+      expect(availability.value).toBe('99.75%');
+      renderFooter(availability.footer);
+      expect(
+        screen.getByText('≈ 21 h 54 m down a year · limited by is-db'),
       ).toBeInTheDocument();
     });
 

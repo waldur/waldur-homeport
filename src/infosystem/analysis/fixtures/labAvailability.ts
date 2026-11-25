@@ -1,7 +1,8 @@
 /**
  * The lab's analysis as the calculating backend gives it: web and app with
  * two VMs each, the database with one, all in one cloud site; the bastion is
- * operator access. VMs promise 99.9%, the cloud 99.95%.
+ * operator access. VMs promise 99.9%, the cloud 99.95%. The site counts once
+ * for the service: 0.9995 × 0.999999 × 0.999999 × 0.999 = 0.99850.
  */
 const SITE = 0.9995;
 const VM = 0.999;
@@ -15,6 +16,7 @@ const component = (name: string, role: string, copies: number) => {
     role,
     on_path: role !== 'access',
     value: SITE * pool,
+    pool_value: pool,
     required_count: 1,
     sites: [
       {
@@ -36,7 +38,7 @@ const APP = component('is-app', 'application', 2);
 const DB = component('is-db', 'database', 1);
 const BASTION = component('is-bastion', 'access', 1);
 
-const LAB_VALUE = WEB.value * APP.value * DB.value;
+const LAB_VALUE = SITE * WEB.pool_value * APP.pool_value * DB.pool_value;
 
 export const LAB_AVAILABILITY = {
   status: 'known',
@@ -56,6 +58,32 @@ export const LAB_AVAILABILITY = {
   excluded: [{ name: 'is-bastion', reason: 'operator-access' }],
   operator_access: { value: BASTION.value, components: ['is-bastion'] },
   missing_promises: [],
+  sites: [{ site: 'lab-cloud', value: SITE }],
+  method: 'exact',
+  limiting_site: null,
+};
+
+/**
+ * The same lab as a backend that multiplied each component's site in on its
+ * own gave it: no site factors, no pools, the components' figures multiplied.
+ */
+const withoutPool = (component: typeof WEB) => {
+  const rest: Partial<typeof WEB> = { ...component };
+  delete rest.pool_value;
+  return rest;
+};
+const PRE_SITE_VALUE = WEB.value * APP.value * DB.value;
+export const PRE_SITE_AVAILABILITY = {
+  ...LAB_AVAILABILITY,
+  sites: undefined,
+  method: undefined,
+  limiting_site: undefined,
+  value: PRE_SITE_VALUE,
+  components: [WEB, APP, DB, BASTION].map(withoutPool),
+  downtime: {
+    year_minutes: (1 - PRE_SITE_VALUE) * 525600,
+    month_minutes: (1 - PRE_SITE_VALUE) * 43800,
+  },
 };
 
 export const LAB_ANALYSIS = {

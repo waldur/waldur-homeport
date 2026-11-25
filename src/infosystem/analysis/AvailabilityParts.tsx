@@ -75,5 +75,12 @@ export const formatAvailabilityLine = (availability: AvailabilityAnalysis) => {
       translate('limited by {name}', { name: availability.limiting_component }),
     );
   }
+  if (availability.limiting_site) {
+    parts.push(
+      translate('limited by the site {site}', {
+        site: availability.limiting_site,
+      }),
+    );
+  }
   return parts.join(' · ');
 };

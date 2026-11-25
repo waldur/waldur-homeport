@@ -248,6 +248,8 @@ describe('AnalysisTab', () => {
       expect(db).toHaveTextContent('Database');
       expect(db).toHaveTextContent('1 (1 required)');
       expect(db).toHaveTextContent('lab-cloud');
+      // Its pool, then with its site.
+      expect(db).toHaveTextContent('99.90%');
       expect(db).toHaveTextContent('99.85%');
       expect(db).toHaveTextContent('Limiting');
       const web = row('is-web');
@@ -268,7 +270,10 @@ describe('AnalysisTab', () => {
         'is-web-1 (VM, 99.90%), is-web-2 (VM, 99.90%)',
       );
       expect(breakdown).toHaveTextContent(
-        'is-web = 0.9995 × (1 − (1 − 0.999)²) = 0.99950',
+        'P(is-web) = 1 − (1 − 0.999)² = 0.999999',
+      );
+      expect(breakdown).toHaveTextContent(
+        'A(is-web) = s(lab-cloud) × P(is-web) = 0.9995 × 0.999999 = 0.99950',
       );
     });
 

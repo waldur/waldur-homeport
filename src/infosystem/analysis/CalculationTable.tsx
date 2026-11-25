@@ -16,7 +16,7 @@ import {
   AvailabilityComponent,
   ExclusionReason,
   formatPercent,
-  getComponentLines,
+  getComponentDetailLines,
   getExclusionReasonLabel,
 } from './availability';
 import { Formula } from './Formula';
@@ -64,7 +64,8 @@ const getExportFields = () => [
   translate('On path'),
   translate('Copies'),
   translate('Sites'),
-  translate('Availability'),
+  translate('Pool (P)'),
+  translate('Availability (with its site)'),
   translate('Limiting'),
 ];
 
@@ -106,7 +107,7 @@ const SiteBreakdown: FC<{ row: AvailabilityComponent }> = ({ row }) => (
         {translate('No resource in a known site.')}
       </p>
     )}
-    <Formula lines={getComponentLines(row)} />
+    <Formula lines={getComponentDetailLines(row)} />
   </div>
 );
 
@@ -134,6 +135,7 @@ export const CalculationTable: FC<{
       formatOnPath(row, availability, excluded),
       formatCopies(row),
       formatSites(row),
+      row.pool_value === undefined ? '' : formatValue(row.pool_value),
       formatValue(row.value),
       row.name === availability.limiting_component ? translate('Yes') : '',
     ],
@@ -179,8 +181,16 @@ export const CalculationTable: FC<{
         render: ({ row }) => renderFieldOrDash(formatSites(row)),
       },
       {
+        id: 'pool',
+        title: translate('Pool (P)'),
+        render: ({ row }) =>
+          renderFieldOrDash(
+            row.pool_value === undefined ? null : formatValue(row.pool_value),
+          ),
+      },
+      {
         id: 'availability',
-        title: translate('Availability'),
+        title: translate('Availability (with its site)'),
         render: ({ row }) => (
           <span className="inline-flex flex-wrap items-center gap-2">
             {formatValue(row.value)}

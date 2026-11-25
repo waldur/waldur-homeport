@@ -9463,6 +9463,12 @@
       "feature_area": "promises"
     }
   },
+  "Availability (with its site)": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "analysis"
+    }
+  },
   "Availability in text": {
     "context": {
       "feature_area": "data-quality"
@@ -15224,6 +15230,11 @@
       "feature_area": "create"
     }
   },
+  "Components in the same site fail together: when the site is down, all of them are. Multiplying its availability into each of them would count one outage several times and make the service look less available than it is.": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "Components reached only over a soft dependency, components marked as not critical, and components off the path do not lower the figure. Operator access, such as a bastion, gets a figure of its own. A component whose details are hidden from you counts as unknown.": {
     "context": {
       "feature_area": "analysis"
@@ -16670,6 +16681,11 @@
     }
   },
   "Copies in one site serve while any of them is up, and only while the site itself is:": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
+  "Copies of a component serve while any of them is up. Given its site is up, its pool is:": {
     "context": {
       "feature_area": "analysis"
     }
@@ -26854,6 +26870,11 @@
       "feature_area": "ai-assistant"
     }
   },
+  "Expect": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Expected": {
     "context": {
       "primary_ui_type": "title",
@@ -31511,6 +31532,11 @@
   "Helpful (selected). Activate to edit your feedback.": {
     "context": {
       "feature_area": "shared"
+    }
+  },
+  "Here aᵢ is the promise of each copy. The site is a separate factor: it is counted once for the whole service, on the path below.": {
+    "context": {
+      "feature_area": "analysis"
     }
   },
   "Here is the preview of changes:": {
@@ -53560,6 +53586,12 @@
           "type": "string"
         }
       }
+    }
+  },
+  "Pool (P)": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "analysis"
     }
   },
   "Pool concurrency": {
@@ -77212,6 +77244,11 @@
       "feature_area": "analysis"
     }
   },
+  "The service is up while every component on the path is. With one site, the site and the pools multiply:": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "The service starts at its entry points: the components marked as one, else the web components, else those nothing depends on (but for operator access and monitoring). The path is every critical component reached from them over hard dependencies.": {
     "context": {
       "feature_area": "analysis"
@@ -93324,6 +93361,11 @@
       "feature_area": "reporting"
     }
   },
+  "Why the site counts once": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "Why this credit was a prepayment": {
     "context": {
       "feature_area": "credits"
@@ -93461,11 +93503,21 @@
       "feature_area": "mappings"
     }
   },
+  "With more than 12 sites, the combinations are too many to weigh each: the figure is an approximation.": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "With outcomes": {},
   "With resources": {
     "context": {
       "primary_ui_type": "label",
       "feature_area": "user-roles"
+    }
+  },
+  "With several sites, each combination of sites up and down is weighed by its probability, and counts the components that still have a copy in a site that is up.": {
+    "context": {
+      "feature_area": "analysis"
     }
   },
   "Withdraw": {
@@ -97018,6 +97070,11 @@
       "feature_area": "workflow-description"
     }
   },
+  "its sites up": {
+    "context": {
+      "feature_area": "analysis"
+    }
+  },
   "jobs": {
     "context": {
       "feature_area": "hpc"
@@ -97069,6 +97126,16 @@
   "limit-based resources": {
     "context": {
       "feature_area": "dashboard"
+    }
+  },
+  "limited by the site {site}": {
+    "context": {
+      "variables": {
+        "site": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "analysis"
     }
   },
   "limited by {name}": {
@@ -97623,6 +97690,11 @@
   "over limit": {
     "context": {
       "feature_area": "api-keys"
+    }
+  },
+  "over sites up/down": {
+    "context": {
+      "feature_area": "analysis"
     }
   },
   "over the resource's limit": {
