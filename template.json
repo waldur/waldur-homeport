@@ -33123,7 +33123,8 @@
   },
   "Image": {
     "context": {
-      "feature_area": "images",
+      "primary_ui_type": "title",
+      "feature_area": "settings",
       "action_type": "read"
     }
   },
@@ -91241,18 +91242,6 @@
     }
   },
   "VM disk": {},
-  "VM image": {
-    "context": {
-      "primary_ui_type": "title",
-      "feature_area": "settings"
-    }
-  },
-  "VM images": {
-    "context": {
-      "primary_ui_type": "title",
-      "feature_area": "openstack-tenant"
-    }
-  },
   "VM name": {},
   "VM network adapter": {},
   "VM order created successfully!": {

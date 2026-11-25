@@ -23,9 +23,7 @@ export const VmTypeOverview: React.FC = () => {
           <Card>
             <Tabs mount="active" defaultValue="images">
               <TabsList>
-                <TabsTrigger value="images">
-                  {translate('VM images')}
-                </TabsTrigger>
+                <TabsTrigger value="images">{translate('Images')}</TabsTrigger>
                 <TabsTrigger value="flavors">
                   {translate('Flavors')}
                 </TabsTrigger>

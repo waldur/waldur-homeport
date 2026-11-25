@@ -238,7 +238,7 @@ const ProtectionStep: FC<WizardStepProps> = (props) => (
       />
       <StringGroup
         name="transfer_image"
-        label={translate('VM image')}
+        label={translate('Image')}
         description={translate('Any image with Python 3.')}
       />
       <StringGroup name="transfer_flavor" label={translate('Flavor')} />

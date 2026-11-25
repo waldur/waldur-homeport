@@ -29,7 +29,7 @@ export const deployOfferingSteps: OfferingConfigurationFormStep[] = [
     isActive: (offering) => offering.shared,
   },
   {
-    label: translate('VM image'),
+    label: translate('Image'),
     id: 'step-image',
     fields: ['attributes.image'],
     required: true,

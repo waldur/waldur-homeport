@@ -29,7 +29,7 @@ export const OpenStackTenantTabConfiguration: ResourceTabsConfiguration = {
         },
         {
           key: 'images',
-          title: translate('VM images'),
+          title: translate('Images'),
           component: lazyComponent(() =>
             import('./TenantImagesTable').then((module) => ({
               default: module.TenantImagesTable,

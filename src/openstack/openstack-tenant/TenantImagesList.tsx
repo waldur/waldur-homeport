@@ -62,8 +62,8 @@ export const TenantImagesList: FunctionComponent<{
           keys: ['uuid'],
         },
       ]}
-      verboseName={translate('VM images')}
-      title={translate('VM images')}
+      verboseName={translate('Images')}
+      title={translate('Images')}
       hasQuery={true}
       hasOptionalColumns
       showPageSizeSelector

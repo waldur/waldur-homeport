@@ -93,7 +93,7 @@ export const OpenstackInstancesTable: FC = () => {
     },
     {
       id: 'image_name',
-      title: translate('VM image'),
+      title: translate('Image'),
       render: ({ row }) => <>{renderFieldOrDash(row.image_name)}</>,
       keys: ['image_name'],
       filter: 'image_name',
