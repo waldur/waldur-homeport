@@ -1043,6 +1043,11 @@
       "feature_area": "dashboard"
     }
   },
+  "A default assumption: nothing measured it yet.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "A deleted infosystem cannot be restored.": {
     "context": {
       "feature_area": "workspace"
@@ -1076,6 +1081,19 @@
   "A form is attached": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "A gate needs {needed} different people, and the team has {count} DR approvers.": {
+    "context": {
+      "variables": {
+        "needed": {
+          "type": "unknown"
+        },
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "dr"
     }
   },
   "A gauge is a level read at a moment; a counter counts what happened. Fixed once data exists.": {
@@ -1250,6 +1268,11 @@
       "primary_ui_type": "submit_button",
       "feature_area": "support",
       "action_type": "create"
+    }
+  },
+  "A recovery stops at a gate until it is cleared, or fails when it waits too long.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "A registered reviewer: someone with a published reviewer profile or in the call’s reviewer pool, found by name, username or e-mail.": {
@@ -2674,6 +2697,11 @@
       "feature_area": "steps"
     }
   },
+  "Add DR approvers to the team": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Add QoS profile": {
     "context": {
       "feature_area": "qos"
@@ -2768,6 +2796,11 @@
   "Add a second passkey": {
     "context": {
       "feature_area": "passkeys"
+    }
+  },
+  "Add a secret gate": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Add a suggestion or plan a change first.": {
@@ -3027,6 +3060,11 @@
   "Add fixed IP": {
     "context": {
       "feature_area": "openstack-tenant"
+    }
+  },
+  "Add gate": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Add guidance": {
@@ -4263,6 +4301,11 @@
     }
   },
   "After the pool is built, create assignment batches for accepted pool members and send them to the reviewers. In the \"Create assignment\" menu, use \"Manual assignment\", or \"Compute affinities\" and then \"Generate assignments\".": {},
+  "After the restore": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "After the {day}th of the month, actual daily average spend differs from predicted by more than {percent}%.": {
     "context": {
       "variables": {
@@ -6112,6 +6155,7 @@
       "feature_area": "cluster"
     }
   },
+  "Applications and checks": {},
   "Applications are reviewed in batches. Choose the deadline you want yours considered in.": {
     "context": {
       "feature_area": "access"
@@ -6276,9 +6320,19 @@
       "action_type": "read"
     }
   },
+  "Approval": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Approval limit": {
     "context": {
       "feature_area": "project-templates"
+    }
+  },
+  "Approvals required": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Approve": {
@@ -6340,6 +6394,27 @@
       "feature_area": "reviewer-registry"
     }
   },
+  "Approve the gate {title}, so the recovery may go on once enough people have?": {
+    "context": {
+      "variables": {
+        "title": {
+          "type": "string"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
+  "Approve {title}": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "title": {
+          "type": "string"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "Approved": {
     "context": {
       "primary_ui_type": "label",
@@ -6355,12 +6430,17 @@
   "Approved by": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "list"
+      "feature_area": "dr"
     }
   },
   "Approved by provider owner": {},
   "Approved by service manager": {},
   "Approvers approve own": {},
+  "Approves gates of a recovery; can't approve one they requested.": {
+    "context": {
+      "feature_area": "team"
+    }
+  },
   "Approving changes the end date of this resource immediately. Continue?": {
     "context": {
       "feature_area": "request-end-date-change"
@@ -9869,6 +9949,11 @@
       "feature_area": "metrics"
     }
   },
+  "Back up first": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Back up now": {
     "context": {
       "feature_area": "dr"
@@ -10190,6 +10275,21 @@
   "Before the allocation ends": {
     "context": {
       "feature_area": "hpc"
+    }
+  },
+  "Before the applications start": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Before the handover": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Before the transfer": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Before you begin": {
@@ -11242,6 +11342,16 @@
         }
       },
       "feature_area": "infosystem"
+    }
+  },
+  "By {names}.": {
+    "context": {
+      "variables": {
+        "names": {
+          "type": "string"
+        }
+      },
+      "feature_area": "dr"
     }
   },
   "By {name}": {
@@ -13297,6 +13407,11 @@
       "feature_area": "estimate"
     }
   },
+  "Choose a profile on the Protection tab": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Choose a project from the dropdown above to view resource usage details.": {
     "context": {
       "feature_area": "project-detail"
@@ -13372,6 +13487,7 @@
       "feature_area": "access"
     }
   },
+  "Choose a target profile in the DR policy first.": {},
   "Choose a template first": {
     "context": {
       "feature_area": "resource-requests-step"
@@ -13738,6 +13854,12 @@
         }
       },
       "feature_area": "call-templates"
+    }
+  },
+  "Clears when": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "dr"
     }
   },
   "Click \"Create Provider\" to save this configuration. Client secret will be securely stored.": {
@@ -14953,6 +15075,11 @@
       "feature_area": "reports"
     }
   },
+  "Components without checks": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Compute": {
     "context": {
       "primary_ui_type": "title"
@@ -15425,6 +15552,21 @@
       "feature_area": "reauthentication"
     }
   },
+  "Confirm key share": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Confirm key share of {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "Confirm no conflict of interest": {
     "context": {
       "primary_ui_type": "title",
@@ -15486,6 +15628,11 @@
         }
       },
       "feature_area": "demo-presets"
+    }
+  },
+  "Confirmations required for each": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Confirmed": {
@@ -18643,6 +18790,11 @@
       "feature_area": "remote-projects"
     }
   },
+  "Custodians confirm they supplied a secret: its value never passes through the portal.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Custom": {
     "context": {
       "primary_ui_type": "label",
@@ -19099,6 +19251,11 @@
   "DOI": {
     "context": {
       "feature_area": "reviewer"
+    }
+  },
+  "DR approvers of the infosystem approve it; the one who asked for the recovery never can.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "DR operations": {
@@ -20470,6 +20627,12 @@
       "feature_area": "s3-browser"
     }
   },
+  "Delete gate": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "dr"
+    }
+  },
   "Delete infosystem": {
     "context": {
       "primary_ui_type": "label",
@@ -20786,6 +20949,16 @@
         }
       },
       "feature_area": "create"
+    }
+  },
+  "Delete the gate {title}? Recoveries no longer stop there.": {
+    "context": {
+      "variables": {
+        "title": {
+          "type": "string"
+        }
+      },
+      "feature_area": "dr"
     }
   },
   "Delete the note \"{title}\" and its documents?": {
@@ -22233,6 +22406,21 @@
       "feature_area": "organizations"
     }
   },
+  "Done by": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Done by a holder of {role}": {
+    "context": {
+      "variables": {
+        "role": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "Done by a manager of the infosystem": {},
   "Done by {offering}’s managers": {
     "context": {
       "variables": {
@@ -22756,6 +22944,11 @@
       "feature_area": "actions"
     }
   },
+  "Each from a different person.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Each is rejected where it stands and its applicant is told at once.": {
     "context": {
       "feature_area": "lifecycle"
@@ -23224,6 +23417,11 @@
   "Edit external username": {
     "context": {
       "feature_area": "service-providers"
+    }
+  },
+  "Edit gate": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Edit group invitation": {
@@ -28466,6 +28664,11 @@
       "feature_area": "posix-id-pools"
     }
   },
+  "First at its position.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "First authorized": {
     "context": {
       "primary_ui_type": "title",
@@ -29285,6 +29488,20 @@
       "feature_area": "consumption"
     }
   },
+  "From revision {revision} onto {target}.": {
+    "context": {
+      "variables": {
+        "revision": {
+          "type": "unknown"
+        },
+        "target": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr",
+      "action_type": "read"
+    }
+  },
   "From security group rules: {likely}, {weak}. Weak ones stay unconfirmed until you confirm them — {confirmed} of {total} confirmed.": {
     "context": {
       "variables": {
@@ -29336,6 +29553,11 @@
   "From the provider account": {
     "context": {
       "feature_area": "import-users"
+    }
+  },
+  "From the target's published throughput.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "From the template {name}": {
@@ -29595,9 +29817,25 @@
   },
   "GUID is expected.": {},
   "Gantt-style: one row per (offering · component) with usage saturation bars, \"Today\" line and next-reset markers.": {},
+  "Gaps": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Garage": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Gate": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "dr"
+    }
+  },
+  "Gates": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Gateway IP": {
@@ -30635,6 +30873,7 @@
       "feature_area": "coi-settings"
     }
   },
+  "Handover": {},
   "Hard": {
     "context": {
       "primary_ui_type": "label",
@@ -33361,6 +33600,11 @@
       "feature_area": "coi-settings"
     }
   },
+  "Instructions": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Integer": {
     "context": {
       "primary_ui_type": "label"
@@ -34959,6 +35203,11 @@
       "feature_area": "keys"
     }
   },
+  "Key shares, say: three of five custodians.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Key used to verify requests from the remote portal": {
     "context": {
       "feature_area": "project-templates"
@@ -35333,6 +35582,11 @@
       "feature_area": "analytics"
     }
   },
+  "Last at its position.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Last backup {when}": {
     "context": {
       "variables": {
@@ -35454,6 +35708,11 @@
   "Last publish time": {
     "context": {
       "feature_area": "pubsub"
+    }
+  },
+  "Last recovery": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Last reported": {
@@ -38125,6 +38384,11 @@
       "feature_area": "team"
     }
   },
+  "Managers of the infosystem": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Manages calls": {
     "context": {
       "feature_area": "details"
@@ -38158,6 +38422,11 @@
   "Manual review required": {
     "context": {
       "feature_area": "organization-create"
+    }
+  },
+  "Manual step": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Manual verification": {
@@ -38360,7 +38629,23 @@
       "feature_area": "actions"
     }
   },
+  "Mark step done": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "dr"
+    }
+  },
   "Mark terms of services as approved for new users.": {},
+  "Mark {title} done? The recovery goes on at once.": {
+    "context": {
+      "variables": {
+        "title": {
+          "type": "string"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "Markdown": {
     "context": {
       "primary_ui_type": "label"
@@ -39215,6 +39500,16 @@
   "Measured in": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "Measured in the last backup.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Measured in the last validation.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Measured over": {
@@ -40710,6 +41005,26 @@
         }
       },
       "feature_area": "project"
+    }
+  },
+  "Move {title} down": {
+    "context": {
+      "variables": {
+        "title": {
+          "type": "string"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
+  "Move {title} up": {
+    "context": {
+      "variables": {
+        "title": {
+          "type": "string"
+        }
+      },
+      "feature_area": "dr"
     }
   },
   "Moved": {},
@@ -42954,6 +43269,11 @@
       "feature_area": "analytics"
     }
   },
+  "No gate: a recovery runs to the end without waiting for anyone.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "No geographic fields are enabled.": {
     "context": {
       "feature_area": "support"
@@ -43472,6 +43792,11 @@
   "No overridden settings": {
     "context": {
       "feature_area": "settings"
+    }
+  },
+  "No package": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "No package store is chosen: the infosystem cannot be backed up.": {
@@ -44311,6 +44636,11 @@
       "feature_area": "reallocate-limits"
     }
   },
+  "No target profile": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "No task waiting for you matches this deadline.": {
     "context": {
       "feature_area": "review"
@@ -44540,6 +44870,11 @@
         }
       },
       "feature_area": "provider-calls"
+    }
+  },
+  "Nobody cleared the gate in time.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Nobody eligible matches.": {
@@ -44996,6 +45331,11 @@
   "Not encrypted": {
     "context": {
       "feature_area": "livekit"
+    }
+  },
+  "Not enough DR approvers": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Not enough on its own": {
@@ -45889,6 +46229,11 @@
       "feature_area": "estimate"
     }
   },
+  "Now the manual \"Runbook\" gate of the recovery, on the Recovery tab.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Now {amount}": {
     "context": {
       "variables": {
@@ -46191,6 +46536,11 @@
   "Observable objects": {
     "context": {
       "feature_area": "event-subscriptions"
+    }
+  },
+  "Of the system as it is now: there is no package yet.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Of {count} assigned": {
@@ -47294,6 +47644,11 @@
       "feature_area": "actions"
     }
   },
+  "Only DR approvers of the infosystem may.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Only a created invoice can be marked as paid.": {
     "context": {
       "feature_area": "list"
@@ -47393,6 +47748,16 @@
       "feature_area": "sram"
     }
   },
+  "Only holders of {role} may.": {
+    "context": {
+      "variables": {
+        "role": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "Only if {condition}": {
     "context": {
       "variables": {
@@ -47415,6 +47780,11 @@
     }
   },
   "Only lowercase letters, numbers, and @/./+/-/_ characters are allowed.": {},
+  "Only managers of the infosystem may.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Only members of the resource's project or organization can reveal its keys.": {},
   "Only members of the resource's project or organization can reveal its keys. As staff, you can reveal this key by impersonating a member who may.": {
     "context": {
@@ -47855,6 +48225,11 @@
       "feature_area": "reports"
     }
   },
+  "Open runbook": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Open setting": {
     "context": {
       "feature_area": "workflow-check"
@@ -47916,6 +48291,11 @@
   "Open the reviewer pool": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "Open the topology": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Open the workflow check": {
@@ -49874,6 +50254,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "metrics"
+    }
+  },
+  "Owner role": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "PDF": {
@@ -52954,7 +53339,7 @@
   "Position": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "team"
+      "feature_area": "dr"
     }
   },
   "Position title": {
@@ -57662,14 +58047,45 @@
       "feature_area": "projects"
     }
   },
+  "Recover the infosystem onto {target} from revision {revision}? The recovery stops at each of its gates until it is cleared.": {
+    "context": {
+      "variables": {
+        "target": {
+          "type": "unknown"
+        },
+        "revision": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr",
+      "action_type": "read"
+    }
+  },
+  "Recover {name}": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "Recovery": {
     "context": {
-      "feature_area": "policies"
+      "primary_ui_type": "title",
+      "feature_area": "dr"
     }
   },
   "Recovery key": {
     "context": {
       "feature_area": "matrix"
+    }
+  },
+  "Recovery plan": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Recovery point in text": {
@@ -59876,7 +60292,7 @@
   "Requested": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "proposal"
+      "feature_area": "dr"
     }
   },
   "Requested amount": {
@@ -59899,6 +60315,19 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "type-based"
+    }
+  },
+  "Requested by {name} at {time}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        },
+        "time": {
+          "type": "date"
+        }
+      },
+      "feature_area": "dr"
     }
   },
   "Requested deletion": {
@@ -64235,6 +64664,7 @@
       "feature_area": "steps"
     }
   },
+  "Save a DR policy first.": {},
   "Save a policy with a package store first.": {
     "context": {
       "feature_area": "dr"
@@ -65034,6 +65464,16 @@
   "Secret options will be imported and may overwrite existing secrets.": {
     "context": {
       "feature_area": "single-import"
+    }
+  },
+  "Secret without a custodian": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Secrets": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Secrets the agent configuration file must hold": {
@@ -68552,6 +68992,11 @@
       "feature_area": "wizard"
     }
   },
+  "Shown at the gate while the recovery waits: what to do, and how. Markdown.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Shown based on: {questions}": {
     "context": {
       "variables": {
@@ -68576,11 +69021,6 @@
   "Shown to the call’s managers.": {
     "context": {
       "feature_area": "offering-requests"
-    }
-  },
-  "Shown to the operator when a restore waits for a manual step.": {
-    "context": {
-      "feature_area": "dr"
     }
   },
   "Shown when the value does not match the pattern. Leave empty to show the pattern itself.": {
@@ -69257,6 +69697,11 @@
   "Some selected projects cannot be deleted due to insufficient permissions.": {
     "context": {
       "feature_area": "project"
+    }
+  },
+  "Someone does a step by hand and marks it done.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Someone on the team": {
@@ -72644,6 +73089,16 @@
       "feature_area": "dr"
     }
   },
+  "The DR policy requires no secret.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "The DR policy's former runbook.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "The GID of the project group has been changed.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -73040,6 +73495,7 @@
       "feature_area": "s3-browser"
     }
   },
+  "The built-in executor cannot recover: choose the agent in the DR policy.": {},
   "The built-in executor cannot validate packages yet: choose the agent.": {
     "context": {
       "feature_area": "dr"
@@ -74209,6 +74665,29 @@
       "feature_area": "table"
     }
   },
+  "The gate has been added.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "dr"
+    }
+  },
+  "The gate has been deleted.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "dr"
+    }
+  },
+  "The gate has been updated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "dr"
+    }
+  },
+  "The gate timed out.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "The grayed lines come from the form. Below them: setup lines ('module …', 'spack …', 'source …'), then the commands.": {
     "context": {
       "feature_area": "hpc"
@@ -75054,6 +75533,11 @@
       "feature_area": "contributions"
     }
   },
+  "The plan cannot be worked out:": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "The plan has been created, but its prices could not be saved. Set them with the Edit prices action.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -75529,6 +76013,37 @@
   "The records are being deleted": {
     "context": {
       "feature_area": "debug"
+    }
+  },
+  "The recovery failed with input-timeout at {time}. Start a new recovery once the gate can be cleared.": {
+    "context": {
+      "variables": {
+        "time": {
+          "type": "date"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
+  "The recovery failed: {reason}": {
+    "context": {
+      "variables": {
+        "reason": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
+  "The recovery fails if it waits longer at the gate.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "The recovery has been requested.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "dr"
     }
   },
   "The registration that makes Waldur an appservice on the homeserver: tokens, bot user ID, webhook URL, and namespace declarations. Synapse reads it from a file; Tuwunel takes it through the admin room.": {},
@@ -76107,6 +76622,12 @@
   "The step ended without a response.": {
     "context": {
       "feature_area": "inputs"
+    }
+  },
+  "The step has been marked done.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "dr"
     }
   },
   "The step is hidden from applicants, who see it as 'Internal check' whatever it is labeled. Make it visible to applicants to label it for them.": {
@@ -76766,6 +77287,7 @@
       "feature_area": "user-roles"
     }
   },
+  "There is no package to recover from yet: back up first.": {},
   "There is no package to validate yet: back up first.": {
     "context": {
       "feature_area": "dr"
@@ -78648,6 +79170,11 @@
       "feature_area": "booking"
     }
   },
+  "Time waited at the gate": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Time zone": {
     "context": {
       "feature_area": "booking"
@@ -78656,7 +79183,7 @@
   "Timed out": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "hpc"
+      "feature_area": "dr"
     }
   },
   "Timeline": {
@@ -78667,6 +79194,7 @@
   },
   "Timeout": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "email"
     }
   },
@@ -79850,6 +80378,7 @@
       "feature_area": "matrix"
     }
   },
+  "Transfer": {},
   "Transition": {
     "context": {
       "primary_ui_type": "title",
@@ -80670,6 +81199,12 @@
       "feature_area": "actions"
     }
   },
+  "Unable to approve.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "dr"
+    }
+  },
   "Unable to archive plan.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -80966,7 +81501,7 @@
   "Unable to confirm.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "review"
+      "feature_area": "dr"
     }
   },
   "Unable to connect ORCID.": {
@@ -82005,6 +82540,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "s3-browser"
+    }
+  },
+  "Unable to delete the gate.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "dr"
     }
   },
   "Unable to delete the meeting note.": {
@@ -83185,6 +83726,12 @@
       "feature_area": "evaluators"
     }
   },
+  "Unable to mark the step done.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "dr"
+    }
+  },
   "Unable to merge support users.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -83928,6 +84475,12 @@
       "feature_area": "meeting-notes"
     }
   },
+  "Unable to reorder the gates.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "dr"
+    }
+  },
   "Unable to replicate OpenStack tenant.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -84338,6 +84891,12 @@
       "feature_area": "proposal"
     }
   },
+  "Unable to save the gate.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "dr"
+    }
+  },
   "Unable to save the mappings.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -84637,6 +85196,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "rounds"
+    }
+  },
+  "Unable to start the recovery.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "dr"
     }
   },
   "Unable to start the validation.": {
@@ -90495,6 +91060,19 @@
       "feature_area": "dry-run"
     }
   },
+  "Waiting {waited} of {timeout}": {
+    "context": {
+      "variables": {
+        "waited": {
+          "type": "unknown"
+        },
+        "timeout": {
+          "type": "date"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "Waits for a report back": {
     "context": {
       "feature_area": "order-flow"
@@ -91759,6 +92337,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "proposal-roles"
+    }
+  },
+  "Who may mark the step done. Without one, the infosystem managers.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Who sees, reads, contributes to, completes and is told about each step.": {
@@ -93135,6 +93718,11 @@
       "feature_area": "invitations"
     }
   },
+  "You have approved it already.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "You have been invited to join {name} {type} in {role} role.": {
     "context": {
       "variables": {
@@ -93153,6 +93741,11 @@
   "You have been invited to review": {
     "context": {
       "feature_area": "invitations"
+    }
+  },
+  "You have confirmed this secret already.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "You have entered data in form. When dialog is closed form data would be lost.": {
@@ -93304,6 +93897,11 @@
   "You need approval to finish purchasing of services.": {
     "context": {
       "feature_area": "actions"
+    }
+  },
+  "You requested the recovery: someone else must.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "You started a call": {},
@@ -93463,6 +94061,12 @@
       "feature_area": "organization-create"
     }
   },
+  "Your approval has been recorded.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "dr"
+    }
+  },
   "Your browser does not support screen sharing.": {
     "context": {
       "action_type": "read"
@@ -93504,6 +94108,12 @@
   "Your company representative status is verified. Complete a quick questionnaire to finish setup and access all features.": {
     "context": {
       "feature_area": "organization-create"
+    }
+  },
+  "Your confirmation has been recorded.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "dr"
     }
   },
   "Your confirmation is needed before resources are set up.": {
@@ -94295,6 +94905,16 @@
       "feature_area": "auto-provisioning-rules"
     }
   },
+  "cleared after {time}": {
+    "context": {
+      "variables": {
+        "time": {
+          "type": "date"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "clone left running": {
     "context": {
       "feature_area": "dr"
@@ -94674,6 +95294,11 @@
   "e.g. Courseaccount@example.com": {
     "context": {
       "feature_area": "course-accounts"
+    }
+  },
+  "e.g. Cross-border release": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "e.g. DE, FR, US (comma-separated)": {
@@ -95202,6 +95827,11 @@
         }
       },
       "feature_area": "diagram"
+    }
+  },
+  "gates": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "global": {
@@ -96974,6 +97604,11 @@
       "feature_area": "workflow-description"
     }
   },
+  "the newest package": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "the offering": {
     "context": {
       "feature_area": "contributions"
@@ -97067,6 +97702,11 @@
       "feature_area": "workflow-description"
     }
   },
+  "the target": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "the token has been revoked": {
     "context": {
       "feature_area": "auth"
@@ -97095,6 +97735,11 @@
   "till": {
     "context": {
       "feature_area": "booking"
+    }
+  },
+  "timed out": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "to {end_date}": {
@@ -97181,6 +97826,11 @@
   "units": {
     "context": {
       "feature_area": "policies"
+    }
+  },
+  "unknown": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "unmark {count} resources as downscaled": {
@@ -97424,6 +98074,26 @@
   "waiting for a lead": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "waiting {time}": {
+    "context": {
+      "variables": {
+        "time": {
+          "type": "date"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
+  "waits for people, ≈ {estimate}": {
+    "context": {
+      "variables": {
+        "estimate": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
     }
   },
   "warning": {
@@ -98236,6 +98906,15 @@
       "feature_area": "announcements"
     }
   },
+  "{count} approvals from DR approvers": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
+    }
+  },
   "{count} article code(s) updated.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -98398,6 +99077,18 @@
         }
       },
       "feature_area": "workflow-steps"
+    }
+  },
+  "{count} confirmations each of {names}": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        },
+        "names": {
+          "type": "string"
+        }
+      }
     }
   },
   "{count} confirmed connections": {
@@ -98968,6 +99659,26 @@
           "type": "number"
         }
       }
+    }
+  },
+  "{count} more approvals needed": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
+  "{count} more confirmations needed": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "dr"
     }
   },
   "{count} more infosystems": {
@@ -101059,6 +101770,19 @@
       "feature_area": "pagination"
     }
   },
+  "{given} of {required} shares": {
+    "context": {
+      "variables": {
+        "given": {
+          "type": "unknown"
+        },
+        "required": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "{group} admits {peer} on {ports}": {
     "context": {
       "variables": {
@@ -101259,6 +101983,19 @@
       },
       "feature_area": "debug",
       "action_type": "import"
+    }
+  },
+  "{kind}: {subject}": {
+    "context": {
+      "variables": {
+        "kind": {
+          "type": "unknown"
+        },
+        "subject": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
     }
   },
   "{label} ({panel})": {
@@ -104498,6 +105235,19 @@
       "feature_area": "mass-actions"
     }
   },
+  "{title} cleared at {time}": {
+    "context": {
+      "variables": {
+        "title": {
+          "type": "string"
+        },
+        "time": {
+          "type": "date"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "{title} logo": {
     "context": {
       "variables": {
@@ -105318,6 +106068,39 @@
         }
       },
       "feature_area": "reports"
+    }
+  },
+  "≈ {estimate}": {
+    "context": {
+      "variables": {
+        "estimate": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
+  "≈ {estimate} of {rto} RTO": {
+    "context": {
+      "variables": {
+        "estimate": {
+          "type": "unknown"
+        },
+        "rto": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
+  "≈ {estimate}, no RTO set": {
+    "context": {
+      "variables": {
+        "estimate": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
     }
   },
   "≥ {input1} % spent with ≥ {input2} days still remaining": {

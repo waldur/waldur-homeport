@@ -37,6 +37,10 @@ export const infosystemRoleSummary = (role: Pick<Role, 'name'>) => {
       );
     case 'INFOSYSTEM.VIEWER':
       return translate('Sees the infosystem, and changes nothing.');
+    case 'INFOSYSTEM.DR_APPROVER':
+      return translate(
+        "Approves gates of a recovery; can't approve one they requested.",
+      );
     case 'INFOSYSTEM.DR_SERVICE':
       return translate(
         "For the DR agent's account; it may claim and report DR operations only.",

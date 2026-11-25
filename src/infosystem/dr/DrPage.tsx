@@ -52,6 +52,12 @@ import { DrServicesSummary, ProtectionStatusBadge } from './protection';
 import { useDrPolicy, useDrProfiles, useDrStores } from './queries';
 import { useValidationCount, ValidationsTable } from './validation';
 
+const RecoveryTab = lazyComponent(() =>
+  import('./recovery').then((module) => ({
+    default: module.RecoveryTab,
+  })),
+);
+
 const DrPolicyDialog = lazyComponent(() =>
   import('./DrPolicyDialog').then((module) => ({
     default: module.DrPolicyDialog,
@@ -180,7 +186,14 @@ const ProtectionTab: FC<{
               }
             />
           )}
-          <PropertyItem label={translate('Runbook')} value={data.runbook} />
+          {data.runbook && (
+            <PropertyItem
+              label={translate('Runbook')}
+              value={translate(
+                'Now the manual "Runbook" gate of the recovery, on the Recovery tab.',
+              )}
+            />
+          )}
         </PropertyList>
         {!data.dr_services?.length && (
           <DrServicesSummary
@@ -312,6 +325,7 @@ const TAB_KEYS = [
   { key: 'protection' },
   { key: 'operations' },
   { key: 'validations' },
+  { key: 'recovery' },
   { key: 'packages' },
   { key: 'preflight' },
 ];
@@ -375,6 +389,17 @@ export const DrPage: FC = () => {
             count: validationCount.data,
             countLoading: validationCount.isLoading,
             content: <ValidationsTable infosystem={infosystem} />,
+          },
+          {
+            value: 'recovery',
+            title: translate('Recovery'),
+            content: (
+              <RecoveryTab
+                infosystem={infosystem}
+                canManage={canManage}
+                canRequest={canRequest}
+              />
+            ),
           },
           {
             value: 'packages',

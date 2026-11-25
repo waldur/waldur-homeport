@@ -5,19 +5,12 @@ import {
   SealCheckIcon,
   ShareNetworkIcon,
 } from '@phosphor-icons/react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { FC } from 'react';
-import {
-  DrPolicy,
-  Infosystem,
-  infosystemDrOperationsList,
-  infosystemDrPackagesCount,
-  infosystemsDrOperation,
-} from 'waldur-js-client';
+import { DrPolicy, Infosystem, infosystemsDrOperation } from 'waldur-js-client';
 
 import { Badge, BaseButton } from 'waldur-ui';
 
-import { fetchResultCount } from '@/core/api';
 import { formatRelative } from '@/core/dateUtils';
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
@@ -26,10 +19,9 @@ import { useManagedMutation } from '@/modal/useManagedMutation';
 import { ActionItem } from '@/resource/actions/ActionItem';
 import { ActionsMenu } from '@/table/ActionsDropdown';
 
-import { ACTIVE_STATES, DR_QUERY_KEY } from './labels';
-import { POLL_INTERVAL } from './progress';
+import { DR_QUERY_KEY } from './labels';
 import { ProtectionStatusBadge } from './protection';
-import { useDrPolicy } from './queries';
+import { useActiveOperation, useDrPolicy, usePackageCount } from './queries';
 import { getVerdictLabel, useDownloadValidationsCsv } from './validation';
 
 const StatusLinksDialog = lazyComponent(() =>
@@ -72,30 +64,6 @@ const LastValidationBadge: FC<{ policy: DrPolicy }> = ({ policy }) => {
     </Badge>
   );
 };
-
-/** Whether an operation of the infosystem is still going, followed. */
-const useActiveOperation = (infosystemUuid: string) =>
-  useQuery({
-    queryKey: [DR_QUERY_KEY, 'active', infosystemUuid],
-    queryFn: () =>
-      infosystemDrOperationsList({
-        query: {
-          infosystem_uuid: infosystemUuid,
-          state: ACTIVE_STATES as any,
-          page_size: 1,
-        },
-      }).then((response) => response.data.length > 0),
-    refetchInterval: (query) => (query.state.data ? POLL_INTERVAL : false),
-  });
-
-const usePackageCount = (infosystemUuid: string) =>
-  useQuery({
-    queryKey: [DR_QUERY_KEY, 'packages-count', infosystemUuid],
-    queryFn: () =>
-      infosystemDrPackagesCount({
-        query: { infosystem_uuid: infosystemUuid },
-      }).then(fetchResultCount),
-  });
 
 /** Starts a backup or a validation, and refreshes what shows them. */
 const useRequestOperation = (

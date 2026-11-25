@@ -224,7 +224,7 @@ describe('Disaster recovery: protection', () => {
     await waitFor(() => expect(summary).toHaveTextContent('DR agent'));
     expect(summary).toHaveTextContent('Lab DR tenant');
     expect(summary).toHaveTextContent('Agent');
-    expect(summary).toHaveTextContent('No DNS cutover.');
+    expect(summary).toHaveTextContent('the manual "Runbook" gate');
     await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
     expect(vi.mocked(useModal().openDialog).mock.calls[0][1].resolve).toEqual(
       expect.objectContaining({ policy: POLICY }),
@@ -261,7 +261,6 @@ describe('Disaster recovery: policy dialog', () => {
           validate_every: null,
           consistency: 'crash',
           executor: 'agent',
-          runbook: 'No DNS cutover.',
         },
       }),
     );

@@ -134,7 +134,8 @@ export const states: StateDeclaration[] = [
   },
   {
     name: 'infosystem.dr',
-    // The open tab: protection, operations, packages or preflight.
+    // The open tab: protection, operations, validations, recovery, packages
+    // or preflight.
     url: 'disaster-recovery/?tab',
     params: { tab: { dynamic: true } },
     component: lazyComponent(() =>

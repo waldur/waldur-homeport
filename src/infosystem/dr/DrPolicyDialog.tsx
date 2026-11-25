@@ -10,7 +10,7 @@ import {
 import { AlertItem } from 'waldur-ui';
 
 import { getErrorBody } from '@/core/ErrorMessageFormatter';
-import { SelectGroup, SubmitButton, TextGroup } from '@/form';
+import { SelectGroup, SubmitButton } from '@/form';
 import { translate } from '@/i18n';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
@@ -32,7 +32,6 @@ interface PolicyValues {
   validate_every: string;
   consistency: string;
   executor: string;
-  runbook: string;
 }
 
 interface OwnProps {
@@ -66,7 +65,6 @@ export const DrPolicyDialog: FC<OwnProps> = ({
       validate_every: policy.validate_every || '',
       consistency: policy.consistency || 'crash',
       executor: policy.executor || 'builtin',
-      runbook: policy.runbook || '',
     }),
     [policy],
   );
@@ -83,7 +81,6 @@ export const DrPolicyDialog: FC<OwnProps> = ({
           validate_every: values.validate_every || null,
           consistency: values.consistency as DrPolicy['consistency'],
           executor: values.executor as DrPolicy['executor'],
-          runbook: values.runbook,
         },
       }),
     successMessage: translate('The DR policy has been saved.'),
@@ -222,13 +219,6 @@ export const DrPolicyDialog: FC<OwnProps> = ({
                 }
               />
             </div>
-            <TextGroup
-              name="runbook"
-              label={translate('Runbook')}
-              description={translate(
-                'Shown to the operator when a restore waits for a manual step.',
-              )}
-            />
           </ModalDialog>
         </form>
       )}
