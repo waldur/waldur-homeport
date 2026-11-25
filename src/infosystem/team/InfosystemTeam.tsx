@@ -138,11 +138,12 @@ const TeamPermissionLogButton: FC<{ infosystem: Infosystem }> = ({
   />
 );
 
-const RevokeAction: FC<{ row; infosystem: Infosystem; refetch(): void }> = ({
-  row,
-  infosystem,
-  refetch,
-}) => {
+const RevokeAction: FC<{
+  row;
+  infosystem: Infosystem;
+  refetch(): void;
+  disabledReason?: string;
+}> = ({ row, infosystem, refetch, disabledReason }) => {
   const revoke = useManagedMutation<unknown, unknown, void>({
     mutationFn: () =>
       infosystemsDeleteUser({
@@ -166,7 +167,8 @@ const RevokeAction: FC<{ row; infosystem: Infosystem; refetch(): void }> = ({
     <RemovalActionItem
       title={translate('Revoke')}
       action={() => revoke.mutate()}
-      disabled={revoke.isPending}
+      disabled={revoke.isPending || Boolean(disabledReason)}
+      tooltip={disabledReason}
     />
   );
 };
@@ -177,6 +179,7 @@ const MemberRowActions: FC<{
   refetch(): void;
 }> = ({ row, infosystem, refetch }) => {
   const { openDialog } = useModal();
+  const user = useUser();
   const canUpdate = useTeamPermission(
     infosystem,
     PermissionEnum.UPDATE_INFOSYSTEM_PERMISSION,
@@ -185,12 +188,29 @@ const MemberRowActions: FC<{
     infosystem,
     PermissionEnum.DELETE_INFOSYSTEM_PERMISSION,
   );
+  // The API lets nobody change their own role in the infosystem with
+  // the permission that role gives: only one from the organization will do.
+  const ownRow = Boolean(user?.uuid) && user.uuid === row.user_uuid;
+  const ownReason =
+    ownRow &&
+    !user.is_staff &&
+    !canWriteInfosystems(
+      user,
+      infosystem.customer,
+      PermissionEnum.UPDATE_INFOSYSTEM_PERMISSION,
+    )
+      ? translate(
+          'You cannot change your own role. Ask another manager, or an owner of the organization.',
+        )
+      : undefined;
   if (!canUpdate && !canDelete) return null;
   return (
     <ActionsDropdown row={row} refetch={refetch}>
       {canUpdate && (
         <ActionItem
           title={translate('Update expiration')}
+          disabled={Boolean(ownReason)}
+          tooltip={ownReason}
           iconNode={<ClockIcon weight="bold" />}
           action={() =>
             openDialog(UpdateInfosystemUserExpirationDialog, {
@@ -201,7 +221,12 @@ const MemberRowActions: FC<{
         />
       )}
       {canDelete && (
-        <RevokeAction row={row} infosystem={infosystem} refetch={refetch} />
+        <RevokeAction
+          row={row}
+          infosystem={infosystem}
+          refetch={refetch}
+          disabledReason={ownReason}
+        />
       )}
     </ActionsDropdown>
   );

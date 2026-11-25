@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useCurrentStateAndParams } from '@uirouter/react';
 import { Provider } from 'react-redux';
@@ -38,8 +38,14 @@ const MEMBER = {
   expiration_time: null,
 };
 
-const asUser = (role: string, scope_type: string, scope_uuid: string) =>
+const asUser = (
+  role: string,
+  scope_type: string,
+  scope_uuid: string,
+  uuid = 'u-me',
+) =>
   vi.mocked(useUser).mockReturnValue({
+    uuid,
     is_staff: false,
     permissions: [
       { role_name: role, scope_type, scope_uuid, customer_uuid: 'org-1' },
@@ -61,6 +67,13 @@ describe('Infosystem team', () => {
         ],
       },
       { name: 'INFOSYSTEM.VIEWER', permissions: [] },
+      {
+        name: 'CUSTOMER.OWNER',
+        permissions: [
+          PermissionEnum.UPDATE_INFOSYSTEM_PERMISSION,
+          PermissionEnum.DELETE_INFOSYSTEM_PERMISSION,
+        ],
+      },
     ] as any;
     vi.mocked(useCurrentStateAndParams).mockReturnValue({
       state: { name: 'infosystem.manage' },
@@ -111,12 +124,46 @@ describe('Infosystem team', () => {
     asUser('INFOSYSTEM.VIEWER', 'infosystem', 'is-1');
     renderTeam();
     expect(await screen.findByText('Project Member')).toBeInTheDocument();
+    // No row menu at all, so nothing to open that could hold Revoke.
     expect(
-      screen.queryByRole('menuitem', { name: 'Revoke' }),
+      within(screen.getByRole('table')).queryByRole('button', {
+        name: 'Actions',
+      }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Add' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('keeps a manager from changing their own role in the infosystem', async () => {
+    asUser('INFOSYSTEM.MANAGER', 'infosystem', 'is-1', 'u-1');
+    renderTeam();
+    await screen.findByText('Project Member');
+    await userEvent.click(
+      within(screen.getByRole('table')).getByRole('button', {
+        name: 'Actions',
+      }),
+    );
+    expect(
+      await screen.findByRole('menuitem', { name: 'Revoke' }),
+    ).toHaveAttribute('aria-disabled', 'true');
+    expect(
+      screen.getByRole('menuitem', { name: 'Update expiration' }),
+    ).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('lets an owner of the organization change their own role', async () => {
+    asUser('CUSTOMER.OWNER', 'customer', 'org-1', 'u-1');
+    renderTeam();
+    await screen.findByText('Project Member');
+    await userEvent.click(
+      within(screen.getByRole('table')).getByRole('button', {
+        name: 'Actions',
+      }),
+    );
+    expect(
+      await screen.findByRole('menuitem', { name: 'Revoke' }),
+    ).not.toHaveAttribute('aria-disabled', 'true');
   });
 
   it('offers the roles of the infosystem scope', async () => {
