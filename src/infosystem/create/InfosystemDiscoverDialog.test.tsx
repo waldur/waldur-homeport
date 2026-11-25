@@ -124,12 +124,12 @@ const stepIndicator = () =>
 
 const refetch = vi.fn();
 
-const renderPage = () =>
+const renderPage = (target: object = infosystem) =>
   // The resource table keeps its state in the store.
   renderWithProviders(
     <Provider store={store}>
       <InfosystemDiscoverDialog
-        resolve={{ infosystem: infosystem as any, refetch }}
+        resolve={{ infosystem: target as any, refetch }}
       />
     </Provider>,
   );
@@ -281,6 +281,21 @@ describe('InfosystemDiscoverDialog', () => {
       within(rowOf('db-1-data')).getByRole('checkbox', { name: 'Select row' }),
     ).not.toBeChecked();
     expect(screen.queryByText(/\(\d+\) Selected/)).not.toBeInTheDocument();
+  });
+
+  it('discovers for an infosystem of the whole organization, with no project', async () => {
+    renderPage({ ...infosystem, project: null, project_name: null });
+    await toTopology();
+    expect(infosystemsDiscover).toHaveBeenCalledWith({
+      body: {
+        customer: 'org-1',
+        project: undefined,
+        resources: ['r-api', 'r-db', 'r-vol'],
+      },
+    });
+    expect(infosystemsDetectProposedDependencies).toHaveBeenCalledWith({
+      body: expect.objectContaining({ customer: 'org-1', project: undefined }),
+    });
   });
 
   it('walks the steps and adds what the manifest shows', async () => {

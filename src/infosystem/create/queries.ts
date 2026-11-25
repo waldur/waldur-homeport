@@ -73,12 +73,18 @@ export const useSuggestions = (
   enabled: boolean,
 ) =>
   useQuery({
-    queryKey: ['InfosystemCreateSuggestions', projectUuid, resources],
+    queryKey: [
+      'InfosystemCreateSuggestions',
+      customerUuid,
+      projectUuid,
+      resources,
+    ],
     queryFn: () =>
       infosystemsDiscover({
         body: { customer: customerUuid, project: projectUuid, resources },
       }).then((response) => response.data),
-    enabled: enabled && Boolean(customerUuid && projectUuid),
+    // The project is optional: an organization-wide infosystem has none.
+    enabled: enabled && Boolean(customerUuid),
     meta: OWN_ERROR_STATE,
     retry: false,
   });
@@ -95,7 +101,7 @@ export const useDetectedConnections = (
   enabled: boolean,
 ) =>
   useQuery({
-    queryKey: ['InfosystemCreateDetect', projectUuid, signature],
+    queryKey: ['InfosystemCreateDetect', customerUuid, projectUuid, signature],
     queryFn: () =>
       infosystemsDetectProposedDependencies({
         body: {
@@ -107,7 +113,8 @@ export const useDetectedConnections = (
           })),
         },
       }).then((response) => response.data),
-    enabled: enabled && Boolean(customerUuid && projectUuid),
+    // The project is optional: an organization-wide infosystem has none.
+    enabled: enabled && Boolean(customerUuid),
     meta: OWN_ERROR_STATE,
     retry: false,
   });
