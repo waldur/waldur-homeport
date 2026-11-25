@@ -21,6 +21,7 @@ import { DrHeader } from './DrHeader';
 import { StatusLinksDialog, ValidationReportDialog } from './share';
 import {
   formatClock,
+  LastValidationBadge,
   openValidationReport,
   summarizeRun,
   ValidationRunDetails,
@@ -237,12 +238,19 @@ describe('DR header', () => {
     );
   });
 
-  it('shows the objectives and the last validation, red when it failed', async () => {
+  it('leaves the objectives and the last validation to the Protection card', async () => {
     renderInStore(<DrHeader infosystem={INFOSYSTEM} canRequest canShare />);
     const header = await screen.findByTestId('dr-header');
-    expect(header).toHaveTextContent('RPO 1d');
-    expect(header).toHaveTextContent('RTO 8h');
-    const last = within(header).getByTestId('dr-last-validation');
+    expect(header).not.toHaveTextContent('RPO');
+    expect(within(header).queryByTestId('dr-last-validation')).toBeNull();
+    expect(
+      within(header).getByRole('button', { name: 'Actions' }),
+    ).toBeInTheDocument();
+  });
+
+  it('marks a failed last validation red, with when', () => {
+    renderWithProviders(<LastValidationBadge policy={POLICY as any} />);
+    const last = screen.getByTestId('dr-last-validation');
     expect(last).toHaveAttribute('data-state', 'failed');
     expect(last).toHaveTextContent(/^Last validation failed · /);
   });
@@ -295,17 +303,26 @@ describe('DR header', () => {
     ).not.toHaveAttribute('aria-disabled');
   });
 
-  it('says there is no validation yet, neutral', async () => {
-    vi.mocked(infosystemsDrPolicyRetrieve).mockResolvedValue({
-      data: { ...POLICY, last_validation: null },
-    } as any);
+  it('says there is no validation yet, neutral', () => {
+    renderWithProviders(
+      <LastValidationBadge
+        policy={{ ...POLICY, last_validation: null } as any}
+      />,
+    );
+    expect(screen.getByTestId('dr-last-validation')).toHaveTextContent(
+      'Not validated yet',
+    );
+  });
+
+  it('offers a reader no operation in the Actions menu', async () => {
     renderInStore(
       <DrHeader infosystem={INFOSYSTEM} canRequest={false} canShare={false} />,
     );
-    expect(await screen.findByTestId('dr-last-validation')).toHaveTextContent(
-      'Not validated yet',
+    await userEvent.click(
+      within(await screen.findByTestId('dr-header')).getByRole('button', {
+        name: 'Actions',
+      }),
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
     await screen.findByRole('menuitem', { name: 'Validation report' });
     expect(
       screen.queryByRole('menuitem', { name: 'Validate now' }),

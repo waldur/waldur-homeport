@@ -23,6 +23,7 @@ import {
   Tabs,
 } from 'waldur-ui';
 
+import { formatRelative } from '@/core/dateUtils';
 import { lazyComponent } from '@/core/lazyComponent';
 import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
@@ -55,7 +56,11 @@ import {
   useDrStores,
   useRefreshWhenOperationEnds,
 } from './queries';
-import { useValidationCount, ValidationsTable } from './validation';
+import {
+  LastValidationBadge,
+  useValidationCount,
+  ValidationsTable,
+} from './validation';
 
 const RecoveryTab = lazyComponent(() =>
   import('./recovery').then((module) => ({
@@ -163,12 +168,24 @@ const ProtectionTab: FC<{
             value={propVal.list(targets)}
           />
           <PropertyItem
+            label={translate('Last backup')}
+            value={
+              data.protection_status?.last_backup_at
+                ? formatRelative(data.protection_status.last_backup_at)
+                : translate('No backup yet')
+            }
+          />
+          <PropertyItem
+            label={translate('Last validation')}
+            value={<LastValidationBadge policy={data} />}
+          />
+          <PropertyItem
             label={translate('Recovery point objective')}
-            value={data.rpo}
+            value={data.rpo || translate('None declared')}
           />
           <PropertyItem
             label={translate('Recovery time objective')}
-            value={data.rto}
+            value={data.rto || translate('None declared')}
           />
           <PropertyItem
             label={translate('Consistency')}

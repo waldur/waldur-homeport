@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
 import {
   DrCheckVerdictEnum,
+  DrPolicy,
   DrValidationLevel,
   DrValidationRun,
   DrValidationVerdictEnum,
@@ -25,7 +26,7 @@ import {
 } from 'waldur-ui';
 
 import { fetchResultCount } from '@/core/api';
-import { formatDateTime } from '@/core/dateUtils';
+import { formatDateTime, formatRelative } from '@/core/dateUtils';
 import { saveFile } from '@/core/saveFile';
 import { translate } from '@/i18n';
 import { useNotify } from '@/store/notify';
@@ -345,5 +346,35 @@ export const ValidationsTable: FC<{ infosystem: Infosystem }> = ({
         />
       }
     />
+  );
+};
+
+/** "Last validation passed · 2 days ago", red when it did not pass. */
+export const LastValidationBadge: FC<{ policy: DrPolicy }> = ({ policy }) => {
+  const last = policy.last_validation;
+  if (!last) {
+    return (
+      <Badge variant="neutral" data-testid="dr-last-validation">
+        {translate('Not validated yet')}
+      </Badge>
+    );
+  }
+  const text = [
+    translate('Last validation {verdict}', {
+      verdict: getVerdictLabel(last.verdict).toLowerCase(),
+    }),
+    last.finished_at && formatRelative(last.finished_at),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  return (
+    <Badge
+      // Failed and inconclusive alike: neither shows the system recovers.
+      variant={last.verdict === 'passed' ? 'success' : 'danger'}
+      data-testid="dr-last-validation"
+      data-state={last.verdict}
+    >
+      {text}
+    </Badge>
   );
 };

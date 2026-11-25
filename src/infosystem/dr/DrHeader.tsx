@@ -7,11 +7,8 @@ import {
 } from '@phosphor-icons/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { FC } from 'react';
-import { DrPolicy, Infosystem, infosystemsDrOperation } from 'waldur-js-client';
+import { Infosystem, infosystemsDrOperation } from 'waldur-js-client';
 
-import { Badge } from 'waldur-ui';
-
-import { formatRelative } from '@/core/dateUtils';
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
@@ -20,9 +17,8 @@ import { ActionItem } from '@/resource/actions/ActionItem';
 import { ActionsMenu } from '@/table/ActionsDropdown';
 
 import { DR_QUERY_KEY } from './labels';
-import { ProtectionStatusBadge } from './protection';
 import { useActiveOperation, useDrPolicy, usePackageCount } from './queries';
-import { getVerdictLabel, useDownloadValidationsCsv } from './validation';
+import { useDownloadValidationsCsv } from './validation';
 
 const StatusLinksDialog = lazyComponent(() =>
   import('./share').then((module) => ({
@@ -35,35 +31,6 @@ const ValidationReportDialog = lazyComponent(() =>
     default: module.ValidationReportDialog,
   })),
 );
-
-/** "Last validation passed · 2 days ago", red when it did not pass. */
-const LastValidationBadge: FC<{ policy: DrPolicy }> = ({ policy }) => {
-  const last = policy.last_validation;
-  if (!last) {
-    return (
-      <Badge variant="neutral" data-testid="dr-last-validation">
-        {translate('Not validated yet')}
-      </Badge>
-    );
-  }
-  const text = [
-    translate('Last validation {verdict}', {
-      verdict: getVerdictLabel(last.verdict).toLowerCase(),
-    }),
-    last.finished_at && formatRelative(last.finished_at),
-  ]
-    .filter(Boolean)
-    .join(' · ');
-  return (
-    <Badge
-      variant={last.verdict === 'passed' ? 'success' : 'danger'}
-      data-testid="dr-last-validation"
-      data-state={last.verdict}
-    >
-      {text}
-    </Badge>
-  );
-};
 
 /** Starts a backup or a validation, and refreshes what shows them. */
 const useRequestOperation = (
@@ -138,18 +105,6 @@ export const DrHeader: FC<{
       className="mb-4 flex flex-wrap items-center gap-2"
       data-testid="dr-header"
     >
-      <ProtectionStatusBadge policy={data} withRpo={false} />
-      {data.rpo && (
-        <Badge variant="neutral">
-          {translate('RPO {rpo}', { rpo: data.rpo })}
-        </Badge>
-      )}
-      {data.rto && (
-        <Badge variant="neutral">
-          {translate('RTO {rto}', { rto: data.rto })}
-        </Badge>
-      )}
-      <LastValidationBadge policy={data} />
       <span className="ms-auto inline-flex flex-wrap items-center gap-2">
         <ActionsMenu label={translate('Actions')} toggle="labeled">
           {canRequest && (

@@ -378,11 +378,35 @@ describe('Disaster recovery: objectives and protection status', () => {
     } as any);
     openTab('protection');
     renderPage();
-    // The header's leaves the RPO to a badge of its own; the card's says it.
-    const [header, card] = await screen.findAllByTestId('dr-protection-status');
-    expect(header).toHaveAttribute('data-state', 'stale');
-    expect(header).toHaveTextContent(/^RPO exceeded since [^·]*$/);
+    // Said once, in the Protection card: the header has no badges.
+    const [card] = await screen.findAllByTestId('dr-protection-status');
+    expect(screen.getAllByTestId('dr-protection-status')).toHaveLength(1);
+    expect(card).toHaveAttribute('data-state', 'stale');
     expect(card).toHaveTextContent(/^RPO exceeded since .* · RPO 24h$/);
+    expect(screen.getByTestId('dr-header')).not.toHaveTextContent('RPO');
+  });
+
+  it('sums up the last backup, the objectives and the last validation', async () => {
+    vi.mocked(infosystemsDrPolicyRetrieve).mockResolvedValue({
+      data: {
+        ...POLICY,
+        last_validation: {
+          verdict: 'inconclusive',
+          finished_at: '2026-11-24T10:00:00Z',
+        },
+      },
+    } as any);
+    openTab('protection');
+    renderPage();
+    const summary = await screen.findByTestId('dr-policy-summary');
+    expect(summary).toHaveTextContent('Last backup');
+    expect(summary).toHaveTextContent('Recovery point objective:24h');
+    expect(summary).toHaveTextContent('Recovery time objective:8h');
+    const last = within(summary).getByTestId('dr-last-validation');
+    // Inconclusive does not show the system recovers: red, as a failure.
+    expect(last).toHaveAttribute('data-state', 'inconclusive');
+    expect(last).toHaveTextContent(/^Last validation inconclusive · /);
+    expect(screen.getByTestId('dr-header')).not.toHaveTextContent('validat');
   });
 
   it('points at the team when an agent has no DR service', async () => {
