@@ -8,7 +8,7 @@ import {
 } from '@phosphor-icons/react';
 import { useQueryClient } from '@tanstack/react-query';
 import classNames from 'classnames';
-import { FC, useMemo } from 'react';
+import { FC, ReactNode, useMemo, useRef } from 'react';
 import {
   DrPolicy,
   Infosystem,
@@ -45,7 +45,7 @@ import { ActionsDropdown } from '@/table/ActionsDropdown';
 import { ExpandableContainer } from '@/table/ExpandableContainer';
 import Table from '@/table/Table';
 import { Column } from '@/table/types';
-import { useRowsTable } from '@/table/useRowsTable';
+import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
 import {
@@ -70,6 +70,7 @@ import {
   DrPlanGateRow,
   DrPlanOperation,
   DrPlanRow,
+  DrPlanStepRow,
   PlanGate,
   useDrPlan,
 } from './queries';
@@ -159,7 +160,7 @@ const getTransitionLabel = (row: DrPlanRow) => {
   return translate('Waits for a person');
 };
 
-const getWhoMayAct = (gate: PlanGate) => {
+export const getWhoMayAct = (gate: PlanGate) => {
   if (gate.kind === 'approval') {
     return translate(
       'DR approvers of the infosystem; never the one who asked for the operation.',
@@ -179,7 +180,8 @@ const getWhoMayAct = (gate: PlanGate) => {
 const StepCell: FC<{ row: DrPlanRow }> = ({ row }) => {
   if (!isGateRow(row)) {
     return (
-      <div className="flex flex-wrap items-center gap-1.5">
+      // Name and badge on one line, like the expandable rows' names.
+      <div className="flex items-center gap-1.5 whitespace-nowrap">
         <span className="font-medium text-primary">{row.title}</span>
         <Badge
           variant="neutral"
@@ -195,6 +197,7 @@ const StepCell: FC<{ row: DrPlanRow }> = ({ row }) => {
           }
           shape="pill"
           tone="outline"
+          className="shrink-0"
         >
           {translate('Generated from the manifest')}
         </Badge>
@@ -202,13 +205,37 @@ const StepCell: FC<{ row: DrPlanRow }> = ({ row }) => {
     );
   }
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex items-center gap-1.5 whitespace-nowrap">
       <SignpostIcon weight="bold" className="text-warning" aria-hidden />
       <span className="font-medium text-primary">{row.gate.title}</span>
       {!isGateEnabled(row.gate) && <DisabledStepBadge />}
     </div>
   );
 };
+
+/** What a step of the operation does, by its stage. */
+const getStepDescription = (row: DrPlanStepRow) =>
+  ({
+    freeze: translate('Stops changes on the running system.'),
+    capture: translate('Captures the running system into a package.'),
+    transfer: translate('Copies the package to the target.'),
+    restore: translate('Restores the volumes and resources from the package.'),
+    boot: translate('Starts the components of this boot level together.'),
+    checks: translate('Runs the application checks of the components.'),
+    switchover: translate('Points users at the recovered system.'),
+    handover: translate('Hands the recovered system over to its team.'),
+    teardown: translate('Removes the restored copy from the target.'),
+    decommission: translate('Removes the system it moved away from.'),
+  })[row.stage] ?? row.title;
+
+/**
+ * How long a step takes. Checks without any check to run take no time,
+ * which says nothing: a dash says it.
+ */
+const formatStepEstimate = (row: DrPlanStepRow) =>
+  row.stage === 'checks' && !row.estimate_seconds
+    ? null
+    : formatSeconds(row.estimate_seconds);
 
 const PlanExpandableRow: FC<{ row: DrPlanRow }> = ({ row }) =>
   isGateRow(row) ? (
@@ -231,8 +258,16 @@ const PlanExpandableRow: FC<{ row: DrPlanRow }> = ({ row }) =>
   ) : (
     <ExpandableContainer asTable>
       <PropertyItem
+        label={translate('What it does')}
+        value={getStepDescription(row)}
+      />
+      <PropertyItem
         label={translate('Components')}
         value={propVal.list(row.components)}
+      />
+      <PropertyItem
+        label={translate('Estimate')}
+        value={formatStepEstimate(row)}
       />
     </ExpandableContainer>
   );
@@ -276,7 +311,9 @@ const slotSiblings = (rows: DrPlanRow[], gate: PlanGate) =>
     );
 
 /** Findings of the plan over the table, the gravest first. */
-const PlanFindings: FC<{ findings: DrPlanFinding[] }> = ({ findings }) => {
+export const PlanFindings: FC<{ findings: DrPlanFinding[] }> = ({
+  findings,
+}) => {
   if (!findings.length) return null;
   const rank = { error: 0, warning: 1, info: 2 };
   const sorted = [...findings].sort(
@@ -300,7 +337,7 @@ const PlanFindings: FC<{ findings: DrPlanFinding[] }> = ({ findings }) => {
 };
 
 /** "Estimated 36m of 8h RTO": within it, over it, or with none set. */
-const PlanEstimate: FC<{ plan: DrPlan }> = ({ plan }) => {
+export const PlanEstimate: FC<{ plan: DrPlan }> = ({ plan }) => {
   if (plan.total_seconds === null || plan.total_seconds === undefined) {
     return (
       <Badge variant="neutral" data-testid="dr-plan-estimate" data-state="none">
@@ -393,7 +430,7 @@ const PlanSequencePreview: FC<{ plan: DrPlan }> = ({ plan }) => {
                   {getStageLabel(stage.stage)}
                 </span>
                 <span className="text-xs text-quaternary">
-                  {stage.seconds !== null
+                  {stage.seconds
                     ? translate('≈ {estimate}', {
                         estimate: formatSeconds(stage.seconds),
                       })
@@ -443,7 +480,9 @@ export const StepsSettings: FC<{
   infosystem: Infosystem;
   policy?: DrPolicy;
   canManage: boolean;
-}> = ({ infosystem, policy, canManage }) => {
+  /** Toolbar actions of an operation's plan, beside Add gate. */
+  renderActions?(operation: DrPlanOperation): ReactNode;
+}> = ({ infosystem, policy, canManage, renderActions }) => {
   const queryClient = useQueryClient();
   const { openDialog } = useModal();
   const { showErrorResponse } = useNotify();
@@ -452,11 +491,21 @@ export const StepsSettings: FC<{
   const plan = useDrPlan(infosystem.uuid, operation);
   const gates = useGates(infosystem.uuid);
   const rows = plan.data?.rows ?? EMPTY_ROWS;
-  const tableProps = useRowsTable(
-    `InfosystemDrPlan-${operation}`,
-    rows,
-    plan.data,
-  );
+  // Every row of the plan at once, in run order: the table has no pager,
+  // and the stage headers and moves read the whole list.
+  const rowsRef = useRef(rows);
+  rowsRef.current = rows;
+  const filter = useMemo(() => ({ loaded: plan.data }), [plan.data]);
+  const tableProps = useTable<DrPlanRow>({
+    table: `InfosystemDrPlan-${operation}`,
+    filter,
+    fetchData: () =>
+      Promise.resolve({
+        rows: rowsRef.current,
+        resultCount: rowsRef.current.length,
+        nextPage: null,
+      }),
+  });
   const refetch = () =>
     queryClient.invalidateQueries({ queryKey: [DR_QUERY_KEY] });
 
@@ -502,7 +551,7 @@ export const StepsSettings: FC<{
           ? translate('Timeout {time}', {
               time: formatSeconds(row.gate.timeout_seconds),
             })
-          : renderFieldOrDash(formatSeconds(row.estimate_seconds)),
+          : renderFieldOrDash(formatStepEstimate(row)),
     },
     {
       title: translate('Responsible'),
@@ -588,20 +637,23 @@ export const StepsSettings: FC<{
           'The plan has no step yet: add components to the infosystem.',
         )}
         tableActions={
-          canManage ? (
-            <BaseButton
-              variant="primary"
-              size="lg"
-              label={translate('Add gate')}
-              iconNode={<PlusIcon weight="bold" />}
-              onClick={() =>
-                openDialog(GateDialog, {
-                  resolve: { infosystem, policy, operation },
-                  size: 'lg',
-                })
-              }
-            />
-          ) : undefined
+          <span className="inline-flex flex-wrap gap-2">
+            {canManage && (
+              <BaseButton
+                variant="primary"
+                size="lg"
+                label={translate('Add gate')}
+                iconNode={<PlusIcon weight="bold" />}
+                onClick={() =>
+                  openDialog(GateDialog, {
+                    resolve: { infosystem, policy, operation },
+                    size: 'lg',
+                  })
+                }
+              />
+            )}
+            {renderActions?.(operation)}
+          </span>
         }
         rowActions={
           canManage
@@ -654,7 +706,6 @@ export const StepsSettings: FC<{
             : undefined
         }
         expandableRow={PlanExpandableRow}
-        isRowExpandable={(row) => isGateRow(row) || row.components.length > 0}
         rowClass={({ row }) =>
           classNames(
             isGateRow(row) &&

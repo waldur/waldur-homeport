@@ -12443,6 +12443,11 @@
       "feature_area": "dr"
     }
   },
+  "Captures the running system into a package.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Carousel": {
     "context": {
       "primary_ui_type": "label"
@@ -16545,6 +16550,11 @@
   "Copied!": {
     "context": {
       "feature_area": "form"
+    }
+  },
+  "Copies the package to the target.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Copy": {
@@ -29648,20 +29658,6 @@
       "feature_area": "consumption"
     }
   },
-  "From revision {revision} onto {target}.": {
-    "context": {
-      "variables": {
-        "revision": {
-          "type": "unknown"
-        },
-        "target": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "dr",
-      "action_type": "read"
-    }
-  },
   "From security group rules: {likely}, {weak}. Weak ones stay unconfirmed until you confirm them — {confirmed} of {total} confirmed.": {
     "context": {
       "variables": {
@@ -29980,6 +29976,16 @@
   "Garage": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Gates": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Gates the recovery stops at": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Gateway IP": {
@@ -31023,6 +31029,11 @@
     }
   },
   "Handover": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Hands the recovered system over to its team.": {
     "context": {
       "feature_area": "dr"
     }
@@ -43419,6 +43430,11 @@
       "feature_area": "analytics"
     }
   },
+  "No gate: the recovery runs to the end without waiting for anyone.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "No geographic fields are enabled.": {
     "context": {
       "feature_area": "support"
@@ -46683,11 +46699,6 @@
       "feature_area": "event-subscriptions"
     }
   },
-  "Of the system as it is now: there is no package yet.": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "Of {count} assigned": {
     "context": {
       "variables": {
@@ -47690,6 +47701,11 @@
           "type": "unknown"
         }
       }
+    }
+  },
+  "One of the DR policy's profiles: where the infosystem comes up.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "One of the panel's members. Takes the evaluator roles held by the chair of a proposal's panel.": {
@@ -50533,6 +50549,16 @@
       "feature_area": "policy-watch"
     }
   },
+  "Package": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Package & target": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Package count": {
     "context": {
       "primary_ui_type": "title",
@@ -52495,6 +52521,11 @@
       "feature_area": "plan"
     }
   },
+  "Plan review": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Plan unit mismatch": {
     "context": {
       "feature_area": "data-quality"
@@ -52529,6 +52560,11 @@
   "Planned days": {
     "context": {
       "primary_ui_type": "title"
+    }
+  },
+  "Planned from": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Planned maintenance windows and service updates": {
@@ -53080,6 +53116,11 @@
   "Pods": {
     "context": {
       "feature_area": "dashboard"
+    }
+  },
+  "Points users at the recovered system.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Poland": {},
@@ -58178,7 +58219,6 @@
   },
   "Recover {name}": {
     "context": {
-      "primary_ui_type": "title",
       "variables": {
         "name": {
           "type": "string"
@@ -58196,11 +58236,6 @@
   "Recovery key": {
     "context": {
       "feature_area": "matrix"
-    }
-  },
-  "Recovery plan": {
-    "context": {
-      "feature_area": "dr"
     }
   },
   "Recovery point in text": {
@@ -59554,6 +59589,16 @@
         }
       },
       "feature_area": "software-catalogs"
+    }
+  },
+  "Removes the restored copy from the target.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Removes the system it moved away from.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Removing Longhorn may result in the loss of attached volumes. Do you want to delete existing backups as well, or keep them for future use?": {
@@ -62160,6 +62205,16 @@
       "feature_area": "project"
     }
   },
+  "Restores onto": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Restores the volumes and resources from the package.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Restoring": {},
   "Restoring {role} role for {scope}. This will reinstate associated permissions immediately.": {
     "context": {
@@ -64307,6 +64362,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "hpc"
+    }
+  },
+  "Runs the application checks of the components.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Runtime": {
@@ -70488,6 +70548,11 @@
       "feature_area": "mail"
     }
   },
+  "Starts the components of this boot level together.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "State": {
     "context": {
       "primary_ui_type": "title",
@@ -70872,6 +70937,11 @@
   "Stopping...": {
     "context": {
       "feature_area": "administration"
+    }
+  },
+  "Stops changes on the running system.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Storage": {
@@ -72514,6 +72584,11 @@
   "Target plan": {
     "context": {
       "feature_area": "offering-merges"
+    }
+  },
+  "Target profile": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Target type": {
@@ -74935,6 +75010,11 @@
       "feature_area": "import"
     }
   },
+  "The infosystem as it is now": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "The infosystem cannot be backed up as it is:": {
     "context": {
       "feature_area": "dr"
@@ -75413,6 +75493,11 @@
       "feature_area": "details"
     }
   },
+  "The newest complete package": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "The next consumption sync fetches those months from Arrow again and recreates them.": {
     "context": {
       "feature_area": "debug"
@@ -75709,6 +75794,11 @@
     }
   },
   "The plan cannot be worked out:": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "The plan cannot be worked out: fix its errors first.": {
     "context": {
       "feature_area": "dr"
     }
@@ -76445,6 +76535,11 @@
   "The reviewers who accepted to join the call's pool.": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "The revision the infosystem is restored from: the newest complete package unless you pick an older one.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "The role ends before the project would": {
@@ -91934,6 +92029,11 @@
       "feature_area": "wizard"
     }
   },
+  "What it does": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "What it grants": {
     "context": {
       "primary_ui_type": "label",
@@ -93155,6 +93255,11 @@
   "Working out the last decision…": {
     "context": {
       "feature_area": "dry-run"
+    }
+  },
+  "Working out the recovery plan.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Workload": {
@@ -97945,11 +98050,6 @@
       "feature_area": "workflow-description"
     }
   },
-  "the newest package": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "the offering": {
     "context": {
       "feature_area": "contributions"
@@ -98043,11 +98143,7 @@
       "feature_area": "workflow-description"
     }
   },
-  "the target": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
+  "the target": {},
   "the token has been revoked": {
     "context": {
       "feature_area": "auth"
@@ -104939,6 +105035,36 @@
         }
       },
       "feature_area": "proposal"
+    }
+  },
+  "{revision} (newest), {created}": {
+    "context": {
+      "primary_ui_type": "label",
+      "variables": {
+        "revision": {
+          "type": "unknown"
+        },
+        "created": {
+          "type": "date"
+        }
+      },
+      "feature_area": "dr",
+      "action_type": "create"
+    }
+  },
+  "{revision}, {created}": {
+    "context": {
+      "primary_ui_type": "label",
+      "variables": {
+        "revision": {
+          "type": "unknown"
+        },
+        "created": {
+          "type": "date"
+        }
+      },
+      "feature_area": "dr",
+      "action_type": "create"
     }
   },
   "{role} ({name})": {

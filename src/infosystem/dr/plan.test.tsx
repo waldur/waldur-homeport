@@ -286,6 +286,50 @@ describe('Steps & settings', () => {
     expect(transfer).toHaveTextContent('Automatic');
   });
 
+  it('shows a dash for checks with nothing to check, and lets every row expand', async () => {
+    vi.mocked(infosystemsDrRecoveryPlanRetrieve).mockResolvedValue({
+      data: {
+        ...RECOVER_PLAN,
+        rows: [
+          ...RECOVER_PLAN.rows,
+          step({
+            key: 'checks',
+            stage: 'checks',
+            title: 'Application checks',
+            estimate_seconds: 0,
+          }),
+        ],
+      },
+    } as any);
+    renderSection();
+    const checks = await rowOf('Application checks');
+    expect(checks).not.toHaveTextContent('0s');
+    expect(checks).toHaveTextContent('—');
+    // A step without components expands as well, so every name lines up.
+    const transfer = await rowOf('Transfer the package');
+    await userEvent.click(within(transfer).getAllByRole('button')[0]);
+    expect(
+      await screen.findByText('Copies the package to the target.'),
+    ).toBeInTheDocument();
+  });
+
+  it('lists every row of a long plan, with no pager', async () => {
+    const levels = Array.from({ length: 12 }, (_, index) =>
+      step({
+        key: `boot-${index + 1}`,
+        stage: 'boot',
+        title: `Boot level ${index + 1}`,
+        level: index + 1,
+      }),
+    );
+    vi.mocked(infosystemsDrRecoveryPlanRetrieve).mockResolvedValue({
+      data: { ...RECOVER_PLAN, rows: levels },
+    } as any);
+    renderSection();
+    await rowOf('Boot level 12');
+    expect(bodyRows(screen.getByRole('table'))).toHaveLength(12);
+  });
+
   it('locks the steps: generated from the manifest, with no actions', async () => {
     renderSection();
     const transfer = await rowOf('Transfer the package');

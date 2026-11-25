@@ -33,7 +33,7 @@ export type PlanGate = Omit<DrGate, 'position'> & {
   is_enabled?: boolean;
 };
 
-interface DrPlanStepRow {
+export interface DrPlanStepRow {
   type: 'step';
   key: string;
   stage: string;
@@ -81,17 +81,33 @@ export interface DrPlan {
 }
 
 /** The plan of an operation: what it would run now, gates included. */
-export const useDrPlan = (infosystemUuid: string, operation: DrPlanOperation) =>
+export const useDrPlan = (
+  infosystemUuid: string,
+  operation: DrPlanOperation,
+  /** The target profile to estimate on; the policy's first by default. */
+  profile?: string,
+) =>
   useQuery({
-    queryKey: [DR_QUERY_KEY, 'plan', infosystemUuid, operation],
+    queryKey: [DR_QUERY_KEY, 'plan', infosystemUuid, operation, profile],
     // The SDK has no function for the endpoint yet: a sibling detail
     // action's, pointed at it, keeps the client's auth and base URL.
     queryFn: () =>
       infosystemsDrRecoveryPlanRetrieve({
         path: { uuid: infosystemUuid },
         url: '/api/infosystems/{uuid}/dr_plan/',
-        query: { operation },
+        query: profile ? { operation, profile_uuid: profile } : { operation },
       } as any).then((response) => response.data as unknown as DrPlan),
+  });
+
+/** What a recovery would do now onto a profile's target, and its gaps. */
+export const useRecoveryPlan = (infosystemUuid: string, profile?: string) =>
+  useQuery({
+    queryKey: [DR_QUERY_KEY, 'recovery-plan', infosystemUuid, profile],
+    queryFn: () =>
+      infosystemsDrRecoveryPlanRetrieve({
+        path: { uuid: infosystemUuid },
+        ...(profile ? { query: { profile_uuid: profile } } : {}),
+      }).then((response) => response.data),
   });
 
 /** The infosystem's policy: defaults, without `created`, until one is saved. */

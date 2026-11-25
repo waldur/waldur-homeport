@@ -12,15 +12,12 @@ import {
   DrGateRun,
   DrOperation,
   DrPolicy,
-  DrRecoveryGap,
   DrRecoveryPlan,
   Infosystem,
   infosystemDrOperationsGateApprove,
   infosystemDrOperationsGateComplete,
   infosystemDrOperationsGateConfirm,
   infosystemDrOperationsList,
-  infosystemsDrOperation,
-  infosystemsDrRecoveryPlanRetrieve,
   infosystemsListUsersList,
 } from 'waldur-js-client';
 
@@ -45,9 +42,7 @@ import {
 import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
 import { ENV } from '@/core/config';
 import { formatDateTime } from '@/core/dateUtils';
-import { Link } from '@/core/Link';
-import { LoadingErred } from '@/core/LoadingErred';
-import { LoadingSpinner } from '@/core/LoadingSpinner';
+import { lazyComponent } from '@/core/lazyComponent';
 import { SafeMarkdown } from '@/core/SafeMarkdown';
 import { formatJsxTemplate, translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
@@ -63,7 +58,6 @@ import {
 
 import {
   describeGateRequirement,
-  GateDialog,
   getGateKindLabel,
   GATE_POSITIONS,
   useGates,
@@ -71,17 +65,18 @@ import {
 import { DR_QUERY_KEY, getStateLabel, STATE_VARIANTS } from './labels';
 import { StepsSettings } from './plan';
 import { formatSeconds, isActive, POLL_INTERVAL } from './progress';
-import { PlanGate, useActiveOperation, useDrPolicy } from './queries';
+import {
+  PlanGate,
+  useActiveOperation,
+  useDrPolicy,
+  useRecoveryPlan,
+} from './queries';
 
-/** The recovery plan: what a recovery would do now, and how long it takes. */
-export const useRecoveryPlan = (infosystemUuid: string) =>
-  useQuery({
-    queryKey: [DR_QUERY_KEY, 'recovery-plan', infosystemUuid],
-    queryFn: () =>
-      infosystemsDrRecoveryPlanRetrieve({
-        path: { uuid: infosystemUuid },
-      }).then((response) => response.data),
-  });
+const RecoverWizard = lazyComponent(() =>
+  import('./RecoverWizard').then((module) => ({
+    default: module.RecoverWizard,
+  })),
+);
 
 /** The newest recovery of the infosystem, asked about again while it runs. */
 export const useLatestRecovery = (infosystemUuid: string) =>
@@ -130,129 +125,6 @@ export const useApprovers = (infosystemUuid: string) =>
       ),
   });
 
-const getGapLabel = (kind: string) =>
-  ({
-    'secret-without-source': translate('Secret without a custodian'),
-    'component-without-checks': translate('Components without checks'),
-    'single-point-of-failure': translate('Single point of failure'),
-    'no-target-profile': translate('No target profile'),
-    'no-package': translate('No package'),
-  })[kind] ?? kind;
-
-/** The gaps of the plan, each with where it is fixed. */
-const GapList: FC<{
-  gaps: DrRecoveryGap[];
-  infosystem: Infosystem;
-  policy?: DrPolicy;
-  canManage: boolean;
-}> = ({ gaps, infosystem, policy, canManage }) => {
-  const { openDialog } = useModal();
-  const fixOf = (gap: DrRecoveryGap) => {
-    switch (gap.kind as string) {
-      case 'secret-without-source':
-        return canManage ? (
-          <BaseButton
-            variant="tertiary"
-            size="sm"
-            label={translate('Add a secret gate')}
-            onClick={() =>
-              openDialog(GateDialog, {
-                resolve: {
-                  infosystem,
-                  policy,
-                  preset: {
-                    kind: 'secret',
-                    title: gap.subject,
-                    position: 'after-restore',
-                    secret_names: [gap.subject] as any,
-                  },
-                },
-                size: 'lg',
-              })
-            }
-          />
-        ) : null;
-      case 'single-point-of-failure':
-        return (
-          <Link
-            state="infosystem.topology"
-            params={{ infosystem_uuid: infosystem.uuid }}
-          >
-            {translate('Open the topology')}
-          </Link>
-        );
-      case 'no-target-profile':
-        return (
-          <Link
-            state="infosystem.dr"
-            params={{ infosystem_uuid: infosystem.uuid, tab: 'protection' }}
-          >
-            {translate('Choose a profile on the Protection tab')}
-          </Link>
-        );
-      case 'no-package':
-        return (
-          <Link
-            state="infosystem.dr"
-            params={{ infosystem_uuid: infosystem.uuid, tab: 'operations' }}
-          >
-            {translate('Back up first')}
-          </Link>
-        );
-      default:
-        return null;
-    }
-  };
-  return (
-    <div className="flex flex-col gap-2" data-testid="recovery-gaps">
-      <h3 className="mb-0 text-sm font-semibold text-primary">
-        {translate('Gaps')}
-      </h3>
-      {gaps.map((gap, index) => (
-        <AlertItem
-          key={`${gap.kind}-${gap.subject}-${index}`}
-          variant={
-            gap.kind === 'no-package' || gap.kind === 'no-target-profile'
-              ? 'error'
-              : 'warning'
-          }
-          data-testid="recovery-gap"
-          data-kind={gap.kind}
-          title={
-            gap.subject
-              ? translate('{kind}: {subject}', {
-                  kind: getGapLabel(gap.kind),
-                  subject: gap.subject,
-                })
-              : getGapLabel(gap.kind)
-          }
-          body={gap.detail}
-          actions={fixOf(gap)}
-        />
-      ))}
-    </div>
-  );
-};
-
-/**
- * One row for all components without checks: they share the detail, and
- * a row each would bury the other gaps.
- */
-export const groupGaps = (gaps: DrRecoveryGap[]): DrRecoveryGap[] => {
-  const unchecked = gaps.filter(
-    (gap) => gap.kind === 'component-without-checks',
-  );
-  if (unchecked.length < 2) return [...gaps];
-  const rest = gaps.filter((gap) => gap.kind !== 'component-without-checks');
-  return [
-    ...rest,
-    {
-      ...unchecked[0],
-      subject: unchecked.map((gap) => gap.subject).join(', '),
-    },
-  ];
-};
-
 /** Why a recovery cannot be started now, or nothing when it can. */
 export const getRecoverReason = ({
   policy,
@@ -286,116 +158,45 @@ export const getRecoverReason = ({
   return undefined;
 };
 
+/**
+ * Opens the recovery wizard: the package and target, the plan review, and
+ * the request. Disabled, with the reason, while a recovery cannot start.
+ */
 const RecoverButton: FC<{
   infosystem: Infosystem;
-  plan: DrRecoveryPlan;
-  reason?: string;
-}> = ({ infosystem, plan, reason }) => {
-  const recover = useManagedMutation<unknown, unknown, void>({
-    mutationFn: () =>
-      infosystemsDrOperation({
-        path: { uuid: infosystem.uuid },
-        body: {
-          operation: 'recover',
-          ...(plan.revision ? { revision: plan.revision } : {}),
-        } as any,
-      }),
-    successMessage: translate('The recovery has been requested.'),
-    errorMessage: translate('Unable to start the recovery.'),
-    closeModal: false,
-    invalidateQueries: [{ queryKey: [DR_QUERY_KEY] }],
-    confirmation: {
-      title: translate('Recover {name}', { name: infosystem.name }),
-      body: translate(
-        'Recover the infosystem onto {target} from revision {revision}? The recovery stops at each of its gates until it is cleared.',
-        {
-          target: <b>{plan.target || translate('the target')}</b>,
-          revision: <b>{plan.revision || translate('the newest package')}</b>,
-        },
-        formatJsxTemplate,
-      ),
-    },
-  });
+  canManage: boolean;
+}> = ({ infosystem, canManage }) => {
+  const { openDialog } = useModal();
+  const plan = useRecoveryPlan(infosystem.uuid);
+  const policy = useDrPolicy(infosystem);
+  const active = useActiveOperation(infosystem.uuid);
+  const reason = plan.isLoading
+    ? translate('Working out the recovery plan.')
+    : getRecoverReason({
+        policy: policy.data,
+        plan: plan.data,
+        busy: Boolean(active.data),
+      });
   return (
     <BaseButton
       variant="primary"
       size="lg"
       label={translate('Recover')}
       iconNode={<LifebuoyIcon weight="bold" />}
-      onClick={() => recover.mutate()}
-      pending={recover.isPending}
+      onClick={() =>
+        openDialog(RecoverWizard, {
+          resolve: {
+            infosystem,
+            policy: policy.data,
+            canManage,
+            revision: plan.data?.revision,
+          },
+          size: 'lg',
+        })
+      }
       disabled={Boolean(reason)}
       disabledReason={reason}
     />
-  );
-};
-
-/** What a recovery would start from now, its gaps, and the button. */
-const PlanCard: FC<{
-  infosystem: Infosystem;
-  canManage: boolean;
-  canRequest: boolean;
-}> = ({ infosystem, canManage, canRequest }) => {
-  const plan = useRecoveryPlan(infosystem.uuid);
-  const policy = useDrPolicy(infosystem);
-  const active = useActiveOperation(infosystem.uuid);
-  const data = plan.data;
-  const gaps = useMemo(() => groupGaps(data?.gaps || []), [data]);
-
-  return (
-    <Card className="mb-6" data-testid="recovery-plan">
-      <CardHeader className="flex flex-wrap items-center justify-between gap-2">
-        <CardTitle as="div" className="mb-0">
-          {translate('Recovery plan')}
-        </CardTitle>
-        {canRequest && data && (
-          <RecoverButton
-            infosystem={infosystem}
-            plan={data}
-            reason={getRecoverReason({
-              policy: policy.data,
-              plan: data,
-              busy: Boolean(active.data),
-            })}
-          />
-        )}
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        {plan.isLoading ? (
-          <LoadingSpinner />
-        ) : plan.error ? (
-          <LoadingErred loadData={plan.refetch} />
-        ) : data ? (
-          <>
-            <p className="mb-0 text-sm text-tertiary">
-              {data.revision
-                ? translate('From revision {revision} onto {target}.', {
-                    revision: data.revision,
-                    target: data.target || translate('the target'),
-                  })
-                : translate(
-                    'Of the system as it is now: there is no package yet.',
-                  )}
-            </p>
-            {data.errors.length > 0 && (
-              <AlertItem
-                variant="error"
-                title={translate('The plan cannot be worked out:')}
-                body={data.errors.join(' ')}
-              />
-            )}
-            {gaps.length > 0 && (
-              <GapList
-                gaps={gaps}
-                infosystem={infosystem}
-                policy={policy.data}
-                canManage={canManage}
-              />
-            )}
-          </>
-        ) : null}
-      </CardContent>
-    </Card>
   );
 };
 
@@ -945,22 +746,25 @@ export const RecoveryTab: FC<{
   );
   return (
     <>
-      {op && running && (
-        <RecoveryRun op={op} gates={recoveryGates} approvers={approvers.data} />
-      )}
-      {!running && (
-        <PlanCard
-          infosystem={infosystem}
-          canManage={canManage}
-          canRequest={canRequest}
-        />
-      )}
-      {op && !running && <RecoveryRun op={op} gates={recoveryGates} />}
       <StepsSettings
         infosystem={infosystem}
         policy={policy.data}
         canManage={canManage}
+        renderActions={(operation) =>
+          operation === 'recover' && canRequest ? (
+            <RecoverButton infosystem={infosystem} canManage={canManage} />
+          ) : null
+        }
       />
+      {op && (
+        <div className="mt-6">
+          <RecoveryRun
+            op={op}
+            gates={recoveryGates}
+            approvers={running ? approvers.data : undefined}
+          />
+        </div>
+      )}
     </>
   );
 };

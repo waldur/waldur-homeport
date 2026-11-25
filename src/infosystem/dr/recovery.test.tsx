@@ -9,7 +9,6 @@ import {
   infosystemDrOperationsGateComplete,
   infosystemDrOperationsGateConfirm,
   infosystemDrOperationsList,
-  infosystemsDrOperation,
   infosystemsDrPolicyRetrieve,
   infosystemsDrRecoveryPlanRetrieve,
   infosystemsListUsersList,
@@ -29,7 +28,6 @@ import {
   currentStepIndex,
   GateCard,
   getRecoverReason,
-  groupGaps,
   RecoveryTab,
 } from './recovery';
 
@@ -256,52 +254,56 @@ beforeEach(() => {
 });
 
 describe('Recovery: plan', () => {
-  it('lists the gaps, unchecked components in one row, with their fixes', async () => {
+  it('puts the steps first, with Recover in their toolbar opening the wizard', async () => {
     renderTab();
-    await screen.findByTestId('recovery-gaps');
-    const gaps = screen.getAllByTestId('recovery-gap');
-    expect(gaps).toHaveLength(2);
-    expect(gaps[1]).toHaveTextContent(
-      'Components without checks: is-db-1, is-web-1',
-    );
-    await userEvent.click(
-      within(gaps[0]).getByRole('button', { name: 'Add a secret gate' }),
-    );
-    expect(vi.mocked(useModal().openDialog).mock.calls[0][1].resolve).toEqual(
+    const settings = await screen.findByTestId('dr-steps-settings');
+    // The toolbar is drawn again as the plan loads: find the button anew.
+    const button = await waitFor(() => {
+      const found = within(settings).getByRole('button', { name: 'Recover' });
+      expect(found).toBeEnabled();
+      return found;
+    });
+    await userEvent.click(button);
+    expect(vi.mocked(useModal().openDialog).mock.calls[0][1]).toEqual(
       expect.objectContaining({
-        preset: expect.objectContaining({
-          kind: 'secret',
-          secret_names: ['vault-unseal'],
+        resolve: expect.objectContaining({
+          infosystem: INFOSYSTEM,
+          canManage: true,
+          revision: '2026-11-25T00-35-55Z',
         }),
       }),
     );
+    // The plan card is gone: the wizard reviews the plan.
+    expect(screen.queryByTestId('recovery-plan')).not.toBeInTheDocument();
   });
 
-  it('groups only when there are several unchecked components', () => {
-    expect(groupGaps([PLAN.gaps[0]] as any)).toEqual([PLAN.gaps[0]]);
-    expect(groupGaps(PLAN.gaps as any).map((gap) => gap.subject)).toEqual([
-      'vault-unseal',
-      'is-db-1, is-web-1',
-    ]);
-  });
-
-  it('starts a recovery of the planned revision once confirmed', async () => {
-    vi.mocked(infosystemsDrOperation).mockResolvedValue({ data: {} } as any);
+  it('keeps Recover disabled while there is no package', async () => {
+    vi.mocked(infosystemsDrRecoveryPlanRetrieve).mockImplementation(((
+      options,
+    ) =>
+      Promise.resolve({
+        data: options.url
+          ? DR_PLAN
+          : {
+              ...PLAN,
+              revision: null,
+              gaps: [{ kind: 'no-package', subject: '', detail: '' }],
+            },
+      })) as any);
     renderTab();
-    const button = await screen.findByRole('button', { name: 'Recover' });
-    await waitFor(() => expect(button).toBeEnabled());
-    await userEvent.click(button);
+    await screen.findByText('Transfer the package');
     await waitFor(() =>
-      expect(infosystemsDrOperation).toHaveBeenCalledWith({
+      expect(infosystemsDrRecoveryPlanRetrieve).toHaveBeenCalledWith({
         path: { uuid: 'is-1' },
-        body: { operation: 'recover', revision: '2026-11-25T00-35-55Z' },
       }),
     );
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByRole('button', { name: 'Recover' })).toBeDisabled();
   });
 
   it('hides the Recover button from a reader', async () => {
     renderTab(false);
-    await screen.findByText(/From revision 2026-11-25T00-35-55Z/);
+    await screen.findByText('Transfer the package');
     expect(
       screen.queryByRole('button', { name: 'Recover' }),
     ).not.toBeInTheDocument();
