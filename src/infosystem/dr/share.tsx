@@ -258,6 +258,7 @@ export const StatusLinksDialog: FC<{ resolve: { infosystem: Infosystem } }> = ({
             adding ? null : (
               <BaseButton
                 variant="primary"
+                size="lg"
                 label={translate('New link')}
                 iconNode={<LinkIcon weight="bold" />}
                 onClick={() => {

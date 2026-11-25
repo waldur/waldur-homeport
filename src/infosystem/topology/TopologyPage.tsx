@@ -147,6 +147,7 @@ export const ConnectionsDialog: FC<{
         tableActions={
           <BaseButton
             variant="primary"
+            size="lg"
             iconNode={<PlusIcon weight="bold" />}
             label={translate('Add connection')}
             onClick={() => setEditing('new')}
@@ -429,6 +430,7 @@ export const TopologyView: FC<{
               <span className="inline-flex flex-wrap justify-center gap-2">
                 <BaseButton
                   variant="primary"
+                  size="lg"
                   iconNode={<MagnifyingGlassIcon weight="bold" />}
                   label={translate('Detect connections')}
                   pending={detection.isPending}

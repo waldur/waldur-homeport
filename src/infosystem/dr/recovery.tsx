@@ -408,6 +408,7 @@ const RecoverButton: FC<{
   return (
     <BaseButton
       variant="primary"
+      size="lg"
       label={translate('Recover')}
       iconNode={<LifebuoyIcon weight="bold" />}
       onClick={() => recover.mutate()}

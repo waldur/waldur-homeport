@@ -543,6 +543,7 @@ export const GatesTable: FC<{
         canManage ? (
           <BaseButton
             variant="primary"
+            size="lg"
             label={translate('Add gate')}
             iconNode={<PlusIcon weight="bold" />}
             onClick={() =>
