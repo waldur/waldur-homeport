@@ -38,6 +38,7 @@ describe('infosystem routes', () => {
     ['infosystem.topology', 'topology/', 'Topology'],
     ['infosystem.resilience', 'resilience/', 'Resilience'],
     ['infosystem.plan', 'plan/', 'Plan'],
+    ['infosystem.events', 'audit-log/', 'Audit log'],
   ])('has the tab %s at its own URL', (name, url, title) => {
     const state = get(name);
     expect(state.url).toBe(url);
@@ -52,6 +53,8 @@ describe('infosystem routes', () => {
       'infosystem.topology',
       'infosystem.resilience',
       'infosystem.plan',
+      'infosystem.dr',
+      'infosystem.events',
     ].map((name) => get(name).data.priority);
     expect([...priorities].sort((a, b) => a - b)).toEqual(priorities);
   });
@@ -81,12 +84,19 @@ describe('infosystem routes', () => {
         'Topology',
         'Resilience',
         'Plan',
+        'Audit log',
       ]);
     });
 
     it('leaves out the tabs of disabled modules', () => {
       setFeatures({ enabled: true });
-      expect(titles()).toEqual(['Dashboard', 'Components', 'Topology']);
+      // The audit log is no module: everyone who sees it has it.
+      expect(titles()).toEqual([
+        'Dashboard',
+        'Components',
+        'Topology',
+        'Audit log',
+      ]);
     });
 
     it('leaves out Plan while prices are concealed', () => {

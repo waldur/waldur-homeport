@@ -150,6 +150,20 @@ export const states: StateDeclaration[] = [
     },
   },
   {
+    name: 'infosystem.events',
+    url: 'audit-log/',
+    component: lazyComponent(() =>
+      import('./events/InfosystemAuditLog').then((module) => ({
+        default: module.InfosystemAuditLog,
+      })),
+    ),
+    data: {
+      // Whoever sees the infosystem sees what happened to it.
+      breadcrumb: () => translate('Audit log'),
+      priority: 150,
+    },
+  },
+  {
     name: 'infosystem.plan',
     url: 'plan/',
     component: lazyComponent(() =>
