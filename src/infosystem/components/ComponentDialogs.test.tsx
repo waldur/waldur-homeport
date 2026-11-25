@@ -1,3 +1,4 @@
+import { QueryClient } from '@tanstack/react-query';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
@@ -109,6 +110,8 @@ beforeEach(() => {
   } as any);
 });
 
+const invalidate = vi.spyOn(QueryClient.prototype, 'invalidateQueries');
+
 describe('Adding a component', () => {
   const next = () => userEvent.click(screen.getByTestId('wizard-submit-btn'));
 
@@ -205,6 +208,14 @@ describe('Adding a component', () => {
       }),
     );
     await waitFor(() => expect(refetch).toHaveBeenCalled());
+    // The Topology page shows the new connections.
+    await waitFor(() =>
+      expect(invalidate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          queryKey: ['InfosystemDependencies', 'is-1'],
+        }),
+      ),
+    );
   });
 
   it('lets the connections be skipped', async () => {

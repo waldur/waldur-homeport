@@ -1,3 +1,4 @@
+import { QueryClient } from '@tanstack/react-query';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
@@ -158,6 +159,8 @@ const toTopology = async () => {
   await userEvent.click(continueButton());
   await screen.findByTestId('topology-summary');
 };
+
+const invalidate = vi.spyOn(QueryClient.prototype, 'invalidateQueries');
 
 describe('InfosystemDiscoverDialog', () => {
   beforeEach(() => {
@@ -375,6 +378,10 @@ describe('InfosystemDiscoverDialog', () => {
       screen.getByRole('button', { name: 'Add components' }),
     );
     await waitFor(() => expect(refetch).toHaveBeenCalled());
+    // The Topology page shows the new connections.
+    expect(invalidate).toHaveBeenCalledWith(
+      expect.objectContaining({ queryKey: ['InfosystemDependencies', 'is-1'] }),
+    );
     expect(infosystemComponentsCreate).toHaveBeenCalledTimes(3);
     expect(infosystemComponentsCreate).toHaveBeenCalledWith({
       body: expect.objectContaining({ infosystem: 'is-1', name: 'api' }),

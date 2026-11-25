@@ -35,7 +35,7 @@ import { renderFieldOrDash } from '@/table/utils';
 import type { Criticality, DependencyType } from '../create/model';
 import { useAllComponents } from '../estimate/EstimateParts';
 import { getCriticalityLabel, getTypeLabel } from '../topology/labels';
-import { getCycleMessage } from '../topology/queries';
+import { DEPENDENCIES_QUERY_KEY, getCycleMessage } from '../topology/queries';
 import {
   ComponentFormValues,
   describeSelector,
@@ -531,6 +531,10 @@ export const ComponentWizardDialog: FC<OwnProps> = ({
     ),
     errorMessage: translate('Unable to add component.'),
     refetch,
+    // Its connections are on the Topology page.
+    invalidateQueries: [
+      { queryKey: [DEPENDENCIES_QUERY_KEY, infosystem.uuid] },
+    ],
   });
   return (
     <Wizard<ComponentWizardValues>

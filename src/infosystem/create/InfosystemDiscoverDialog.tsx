@@ -3,7 +3,7 @@ import {
   CaretRightIcon,
   PencilSimpleIcon,
 } from '@phosphor-icons/react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { Infosystem, infosystemComponentsList } from 'waldur-js-client';
 
@@ -22,6 +22,7 @@ import { ModalDialog } from '@/modal/ModalDialog';
 import { useNotify } from '@/store/notify';
 
 import { toDetectionReport } from '../topology/detection';
+import { DEPENDENCIES_QUERY_KEY } from '../topology/queries';
 
 const ComponentWizardDialog = lazyComponent(() =>
   import('../components/ComponentWizardDialog').then((module) => ({
@@ -88,6 +89,7 @@ export const InfosystemDiscoverDialog: FC<{
 }> = ({ resolve: { infosystem, refetch } }) => {
   const { closeDialog, openDialog } = useModal();
   const { showSuccess } = useNotify();
+  const queryClient = useQueryClient();
   const componentNames = useComponentNames(infosystem.uuid);
 
   const [draft, setDraftState] = useState<WizardDraft>(() => ({
@@ -250,6 +252,10 @@ export const InfosystemDiscoverDialog: FC<{
     const outcome = await saveDiscoveredComponents(draft, setResults);
     setDraftState(outcome.draft);
     setSaving(false);
+    // Connections may have been added even when something else failed.
+    queryClient.invalidateQueries({
+      queryKey: [DEPENDENCIES_QUERY_KEY, infosystem.uuid],
+    });
     if (!outcome.ok) {
       // Shown on the review step, next to what failed.
       setStep(3);
