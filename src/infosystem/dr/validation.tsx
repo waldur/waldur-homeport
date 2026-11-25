@@ -36,6 +36,7 @@ import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
+import { ValidateNowButton, ValidationReportButton } from './actions';
 import { Checksum } from './artifacts';
 import { DR_QUERY_KEY } from './labels';
 
@@ -312,9 +313,10 @@ export const useValidationCount = (infosystemUuid: string) =>
   });
 
 /** The validation runs of the infosystem, newest first; a run opens to its levels. */
-export const ValidationsTable: FC<{ infosystem: Infosystem }> = ({
-  infosystem,
-}) => {
+export const ValidationsTable: FC<{
+  infosystem: Infosystem;
+  canRequest?: boolean;
+}> = ({ infosystem, canRequest }) => {
   const filter = useMemo(
     () => ({ infosystem_uuid: infosystem.uuid }),
     [infosystem.uuid],
@@ -338,12 +340,18 @@ export const ValidationsTable: FC<{ infosystem: Infosystem }> = ({
       )}
       expandableRow={ValidationRunDetails}
       tableActions={
-        <BaseButton
-          variant="tertiary"
-          label={translate('Export CSV')}
-          iconNode={<DownloadSimpleIcon weight="bold" />}
-          onClick={downloadCsv}
-        />
+        <span className="inline-flex flex-wrap gap-2">
+          {/* The API's own CSV of every run: the table's Export would
+              write only the columns shown. */}
+          <BaseButton
+            variant="tertiary"
+            label={translate('Export CSV')}
+            iconNode={<DownloadSimpleIcon weight="bold" />}
+            onClick={downloadCsv}
+          />
+          <ValidationReportButton infosystem={infosystem} />
+          {canRequest && <ValidateNowButton infosystem={infosystem} />}
+        </span>
       }
     />
   );

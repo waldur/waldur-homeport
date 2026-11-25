@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -17,7 +17,6 @@ import store from '@/store/store';
 import { renderWithProviders } from '@/test/harness';
 import { mockListResponse } from '@/test/utils';
 
-import { DrHeader } from './DrHeader';
 import { StatusLinksDialog, ValidationReportDialog } from './share';
 import {
   formatClock,
@@ -27,16 +26,6 @@ import {
   ValidationRunDetails,
   ValidationsTable,
 } from './validation';
-
-/** The DR header's Actions menu, opened, and one of its items. */
-const headerAction = async (name: string) => {
-  await userEvent.click(
-    within(await screen.findByTestId('dr-header')).getByRole('button', {
-      name: 'Actions',
-    }),
-  );
-  return screen.findByRole('menuitem', { name });
-};
 
 const INFOSYSTEM = {
   uuid: 'is-1',
@@ -225,7 +214,7 @@ describe('Validation runs', () => {
   });
 });
 
-describe('DR header', () => {
+describe('DR actions in their panels', () => {
   beforeEach(() => {
     vi.mocked(infosystemsDrPolicyRetrieve).mockResolvedValue({
       data: POLICY,
@@ -236,71 +225,19 @@ describe('DR header', () => {
     vi.mocked(infosystemDrPackagesCount).mockResolvedValue(
       mockListResponse([], 3),
     );
+    vi.mocked(infosystemDrValidationsList).mockResolvedValue(
+      mockListResponse([]),
+    );
   });
 
-  it('leaves the objectives and the last validation to the Protection card', async () => {
-    renderInStore(<DrHeader infosystem={INFOSYSTEM} canRequest canShare />);
-    const header = await screen.findByTestId('dr-header');
-    expect(header).not.toHaveTextContent('RPO');
-    expect(within(header).queryByTestId('dr-last-validation')).toBeNull();
-    expect(
-      within(header).getByRole('button', { name: 'Actions' }),
-    ).toBeInTheDocument();
-  });
+  const validationsToolbar = () =>
+    renderInStore(<ValidationsTable infosystem={INFOSYSTEM} canRequest />);
 
   it('marks a failed last validation red, with when', () => {
     renderWithProviders(<LastValidationBadge policy={POLICY as any} />);
     const last = screen.getByTestId('dr-last-validation');
     expect(last).toHaveAttribute('data-state', 'failed');
     expect(last).toHaveTextContent(/^Last validation failed · /);
-  });
-
-  it('starts a validation when there is a package and nothing running', async () => {
-    vi.mocked(infosystemsDrOperation).mockResolvedValue({ data: {} } as any);
-    renderInStore(<DrHeader infosystem={INFOSYSTEM} canRequest canShare />);
-    // Enabled once the packages are counted.
-    await waitFor(() => expect(infosystemDrPackagesCount).toHaveBeenCalled());
-    const item = await headerAction('Validate now');
-    await waitFor(() => expect(item).not.toHaveAttribute('aria-disabled'));
-    await userEvent.click(item);
-    await waitFor(() =>
-      expect(infosystemsDrOperation).toHaveBeenCalledWith({
-        path: { uuid: 'is-1' },
-        body: { operation: 'validate' },
-      }),
-    );
-  });
-
-  it('holds both buttons while an operation is running', async () => {
-    vi.mocked(infosystemDrOperationsList).mockResolvedValue(
-      mockListResponse([{ uuid: 'op-1', state: 'RUNNING' }]),
-    );
-    renderInStore(<DrHeader infosystem={INFOSYSTEM} canRequest canShare />);
-    await waitFor(() => expect(infosystemDrOperationsList).toHaveBeenCalled());
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(await headerAction('Validate now')).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
-    expect(
-      screen.getByRole('menuitem', { name: 'Back up now' }),
-    ).toHaveAttribute('aria-disabled', 'true');
-  });
-
-  it('cannot validate without a package', async () => {
-    vi.mocked(infosystemDrPackagesCount).mockResolvedValue(
-      mockListResponse([], 0),
-    );
-    renderInStore(<DrHeader infosystem={INFOSYSTEM} canRequest canShare />);
-    await waitFor(() => expect(infosystemDrPackagesCount).toHaveBeenCalled());
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(await headerAction('Validate now')).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
-    expect(
-      screen.getByRole('menuitem', { name: 'Back up now' }),
-    ).not.toHaveAttribute('aria-disabled');
   });
 
   it('says there is no validation yet, neutral', () => {
@@ -314,18 +251,59 @@ describe('DR header', () => {
     );
   });
 
-  it('offers a reader no operation in the Actions menu', async () => {
-    renderInStore(
-      <DrHeader infosystem={INFOSYSTEM} canRequest={false} canShare={false} />,
-    );
-    await userEvent.click(
-      within(await screen.findByTestId('dr-header')).getByRole('button', {
-        name: 'Actions',
+  it('starts a validation from the Validations toolbar', async () => {
+    vi.mocked(infosystemsDrOperation).mockResolvedValue({ data: {} } as any);
+    validationsToolbar();
+    // The toolbar draws again as the table loads: ask for the button anew.
+    const button = () => screen.getByRole('button', { name: 'Validate now' });
+    await waitFor(() => expect(button()).toBeEnabled());
+    await userEvent.click(button());
+    await waitFor(() =>
+      expect(infosystemsDrOperation).toHaveBeenCalledWith({
+        path: { uuid: 'is-1' },
+        body: { operation: 'validate' },
       }),
     );
-    await screen.findByRole('menuitem', { name: 'Validation report' });
+    // The report and the API's CSV sit beside it.
     expect(
-      screen.queryByRole('menuitem', { name: 'Validate now' }),
+      screen.getByRole('button', { name: 'Validation report' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Export CSV' }),
+    ).toBeInTheDocument();
+  });
+
+  it('holds Validate now while an operation is running', async () => {
+    vi.mocked(infosystemDrOperationsList).mockResolvedValue(
+      mockListResponse([{ uuid: 'op-1', state: 'RUNNING' }]),
+    );
+    validationsToolbar();
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Validate now' }),
+      ).toBeDisabled(),
+    );
+  });
+
+  it('cannot validate without a package', async () => {
+    vi.mocked(infosystemDrPackagesCount).mockResolvedValue(
+      mockListResponse([], 0),
+    );
+    validationsToolbar();
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Validate now' }),
+      ).toBeDisabled(),
+    );
+  });
+
+  it('offers a reader the report, and no validation', async () => {
+    renderInStore(<ValidationsTable infosystem={INFOSYSTEM} />);
+    expect(
+      await screen.findByRole('button', { name: 'Validation report' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Validate now' }),
     ).not.toBeInTheDocument();
   });
 });

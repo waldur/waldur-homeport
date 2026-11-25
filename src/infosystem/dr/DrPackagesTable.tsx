@@ -17,6 +17,7 @@ import {
 } from 'waldur-ui';
 
 import { formatDateTime } from '@/core/dateUtils';
+import { Link } from '@/core/Link';
 import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { formatFilesize } from '@/core/utils';
@@ -148,7 +149,17 @@ export const DrPackagesTable: FC<{ infosystem: Infosystem }> = ({
       title={translate('Packages')}
       verboseName={translate('packages')}
       placeholderHasRetry={false}
-      emptyMessage={translate('A finished backup stores a package here.')}
+      emptyMessage={
+        <span data-testid="dr-packages-empty">
+          {translate('A finished backup stores a package here.')}{' '}
+          <Link
+            state="infosystem.dr"
+            params={{ infosystem_uuid: infosystem.uuid, tab: 'operations' }}
+          >
+            {translate('Back up now')}
+          </Link>
+        </span>
+      }
       expandableRow={({ row }) => (
         <div className="p-4">
           <PackageDetails uuid={row.uuid} />

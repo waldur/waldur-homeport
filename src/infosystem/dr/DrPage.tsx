@@ -1,4 +1,8 @@
-import { PencilSimpleIcon, ShieldCheckIcon } from '@phosphor-icons/react';
+import {
+  ArrowsClockwiseIcon,
+  PencilSimpleIcon,
+  ShieldCheckIcon,
+} from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo, useState } from 'react';
 import {
@@ -39,7 +43,7 @@ import { useCanManageInfosystems, useCanRequestDr } from '../hooks';
 import { canWriteInfosystems } from '../permissions';
 import { useCurrentInfosystem } from '../workspace/useCurrentInfosystem';
 
-import { DrHeader } from './DrHeader';
+import { ShareStatusButton } from './actions';
 import { DrOperationsTable } from './DrOperationsTable';
 import { DrPackagesTable } from './DrPackagesTable';
 import {
@@ -133,12 +137,15 @@ const ProtectionTab: FC<{
           <ProtectionStatusBadge policy={data} />
         </CardTitle>
         {canManage && (
-          <BaseButton
-            variant="secondary"
-            label={translate('Edit')}
-            iconNode={<PencilSimpleIcon weight="bold" />}
-            onClick={edit}
-          />
+          <span className="inline-flex flex-wrap gap-2">
+            <ShareStatusButton infosystem={infosystem} />
+            <BaseButton
+              variant="secondary"
+              label={translate('Edit')}
+              iconNode={<PencilSimpleIcon weight="bold" />}
+              onClick={edit}
+            />
+          </span>
         )}
       </CardHeader>
       <CardContent>
@@ -255,17 +262,26 @@ const PreflightCard: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
         <CardTitle as="div" className="mb-0">
           {translate('Pre-flight report')}
         </CardTitle>
-        {data && (
+        <span className="inline-flex flex-wrap gap-2">
+          {data && (
+            <BaseButton
+              variant="text-primary"
+              label={
+                showAll
+                  ? translate('Show findings only')
+                  : translate('Show every field')
+              }
+              onClick={() => setShowAll(!showAll)}
+            />
+          )}
           <BaseButton
-            variant="text-primary"
-            label={
-              showAll
-                ? translate('Show findings only')
-                : translate('Show every field')
-            }
-            onClick={() => setShowAll(!showAll)}
+            variant="secondary"
+            label={translate('Refresh')}
+            iconNode={<ArrowsClockwiseIcon weight="bold" />}
+            onClick={() => report.refetch()}
+            pending={report.isFetching}
           />
-        )}
+        </span>
       </CardHeader>
       <CardContent>
         {report.isLoading && <LoadingSpinner />}
@@ -400,68 +416,60 @@ export const DrPage: FC = () => {
   const { activeKey, handleSelect } = useUrlTab(TAB_KEYS, 'tab');
   if (!infosystem) return null;
   return (
-    <>
-      <DrHeader
-        infosystem={infosystem}
-        canRequest={canRequest}
-        canShare={canManage}
-      />
-      <Tabs
-        value={activeKey}
-        onValueChange={handleSelect}
-        listProps={{ className: 'mb-4' }}
-        items={[
-          {
-            value: 'protection',
-            title: translate('Protection'),
-            content: (
-              <ProtectionTab
-                infosystem={infosystem}
-                canManage={canManage}
-                canManageTeam={canManageTeam}
-              />
-            ),
-          },
-          {
-            value: 'operations',
-            title: translate('Operations'),
-            content: (
-              <DrOperationsTable
-                infosystem={infosystem}
-                canManage={canRequest}
-              />
-            ),
-          },
-          {
-            value: 'validations',
-            title: translate('Validations'),
-            count: validationCount.data,
-            countLoading: validationCount.isLoading,
-            content: <ValidationsTable infosystem={infosystem} />,
-          },
-          {
-            value: 'recovery',
-            title: translate('Recovery'),
-            content: (
-              <RecoveryTab
-                infosystem={infosystem}
-                canManage={canManage}
-                canRequest={canRequest}
-              />
-            ),
-          },
-          {
-            value: 'packages',
-            title: translate('Packages'),
-            content: <DrPackagesTable infosystem={infosystem} />,
-          },
-          {
-            value: 'preflight',
-            title: translate('Pre-flight'),
-            content: <PreflightTab infosystem={infosystem} />,
-          },
-        ]}
-      />
-    </>
+    <Tabs
+      value={activeKey}
+      onValueChange={handleSelect}
+      listProps={{ className: 'mb-4' }}
+      items={[
+        {
+          value: 'protection',
+          title: translate('Protection'),
+          content: (
+            <ProtectionTab
+              infosystem={infosystem}
+              canManage={canManage}
+              canManageTeam={canManageTeam}
+            />
+          ),
+        },
+        {
+          value: 'operations',
+          title: translate('Operations'),
+          content: (
+            <DrOperationsTable infosystem={infosystem} canManage={canRequest} />
+          ),
+        },
+        {
+          value: 'validations',
+          title: translate('Validations'),
+          count: validationCount.data,
+          countLoading: validationCount.isLoading,
+          content: (
+            <ValidationsTable infosystem={infosystem} canRequest={canRequest} />
+          ),
+        },
+        {
+          value: 'recovery',
+          title: translate('Recovery'),
+          content: (
+            <RecoveryTab
+              infosystem={infosystem}
+              canManage={canManage}
+              canRequest={canRequest}
+            />
+          ),
+        },
+        {
+          value: 'packages',
+          title: translate('Packages'),
+          content: <DrPackagesTable infosystem={infosystem} />,
+        },
+        {
+          value: 'preflight',
+          title: translate('Pre-flight'),
+          content: <PreflightTab infosystem={infosystem} />,
+        },
+      ]}
+    />
   );
 };

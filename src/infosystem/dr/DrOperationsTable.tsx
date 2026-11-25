@@ -28,6 +28,7 @@ import { renderFieldOrDash } from '@/table/utils';
 import { normalizeUuid } from '../create/model';
 import { exportOperationRow, getOperationExportFields } from '../exports';
 
+import { BackUpNowButton } from './actions';
 import { DrEventsDialog, FailureLine } from './events';
 import {
   DR_QUERY_KEY,
@@ -243,6 +244,9 @@ export const DrOperationsTable: FC<{
       emptyMessage={translate(
         'No DR operation yet: a backup starts the first one.',
       )}
+      tableActions={
+        canManage ? <BackUpNowButton infosystem={infosystem} /> : undefined
+      }
       rowActions={({ row }) => (
         <ActionsDropdown
           row={row}
