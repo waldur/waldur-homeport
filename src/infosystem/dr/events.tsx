@@ -150,7 +150,7 @@ const getEventLabel = (event: string) =>
   })[event] ?? humanize(event);
 
 /** The events of an operation, asked again while it is still going. */
-export const useTimeline = (operation: DrOperation, enabled = true) =>
+const useTimeline = (operation: DrOperation, enabled = true) =>
   useQuery({
     queryKey: [DR_QUERY_KEY, 'timeline', operation.uuid],
     queryFn: () =>

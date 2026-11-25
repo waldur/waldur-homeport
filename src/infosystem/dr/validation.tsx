@@ -48,7 +48,7 @@ const VERDICT_VARIANTS: Record<string, BadgeVariant> = {
   skipped: 'neutral',
 };
 
-export const getVerdictLabel = (
+const getVerdictLabel = (
   verdict: DrValidationVerdictEnum | DrCheckVerdictEnum | string,
 ) =>
   ({

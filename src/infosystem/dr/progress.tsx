@@ -334,6 +334,8 @@ const StagesTable: FC<{
       verboseName={translate('stages')}
       hasActionBar={false}
       hasPagination={false}
+      // A few rows: no room kept for more.
+      minHeight="auto"
       placeholderHasRetry={false}
       emptyMessage={translate('No stage has started yet.')}
       rowKey="stage"
@@ -550,6 +552,7 @@ const DisksTable: FC<{ vm: VmRow; operationUuid: string }> = ({
         verboseName={translate('disks')}
         hasActionBar={false}
         hasPagination={false}
+        minHeight="auto"
         placeholderHasRetry={false}
         rowKey="artifact"
       />
@@ -613,6 +616,8 @@ const VmTable: FC<{ rows: VmRow[]; operationUuid: string }> = ({
       verboseName={translate('VMs')}
       hasActionBar={false}
       hasPagination={false}
+      // A few rows: no room kept for more.
+      minHeight="auto"
       placeholderHasRetry={false}
       rowKey="name"
       emptyMessage={translate('The operation names no VM.')}
