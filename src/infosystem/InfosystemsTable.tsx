@@ -3,6 +3,7 @@ import { Infosystem } from 'waldur-js-client';
 
 import { Badge } from 'waldur-ui';
 
+import { formatDateTime } from '@/core/dateUtils';
 import { Link } from '@/core/Link';
 import { OrganizationLink } from '@/customer/list/OrganizationLink';
 import { translate } from '@/i18n';
@@ -132,6 +133,24 @@ export const InfosystemsTable: FC<
           title: translate('Description'),
           render: ({ row }) => renderFieldOrDash(row.description),
           export: 'description',
+        },
+        {
+          title: translate('Created'),
+          render: ({ row }) => formatDateTime(row.created),
+          orderField: 'created',
+          id: 'created',
+          keys: ['created'],
+          optional: true,
+          export: (row) => formatDateTime(row.created),
+        },
+        {
+          title: translate('Modified'),
+          render: ({ row }) => formatDateTime(row.modified),
+          orderField: 'modified',
+          id: 'modified',
+          keys: ['modified'],
+          optional: true,
+          export: (row) => formatDateTime(row.modified),
         },
       ].filter(Boolean) as Column<Infosystem>[],
     [showOrganization],
