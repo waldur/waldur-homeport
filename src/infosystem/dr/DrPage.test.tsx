@@ -772,6 +772,93 @@ describe('Disaster recovery: operations', () => {
   });
 });
 
+describe('Disaster recovery: operation details', () => {
+  it.each(['backup', 'validate', 'recover'])(
+    'opens the details of a %s first in its row menu',
+    async (kind) => {
+      const row = { ...operation('op-1', 'COMPLETED', 100), operation: kind };
+      vi.mocked(infosystemDrOperationsList).mockResolvedValue(
+        mockListResponse([row]),
+      );
+      openTab('operations');
+      renderPage();
+      await userEvent.click(
+        await within(await screen.findByRole('table')).findByRole('button', {
+          name: 'Actions',
+        }),
+      );
+      const items = await screen.findAllByRole('menuitem');
+      expect(items[0]).toHaveTextContent('Details');
+      await userEvent.click(items[0]);
+      expect(vi.mocked(useModal().openDialog).mock.calls.at(-1)[1]).toEqual(
+        expect.objectContaining({
+          resolve: { operationUuid: 'op-1', operation: row },
+        }),
+      );
+    },
+  );
+
+  it('shows a banner over every tab while an operation waits for you', async () => {
+    const waiting = {
+      ...operation('op-r', 'WAITING_INPUT'),
+      operation: 'recover',
+      gates: [
+        {
+          uuid: 'run-1',
+          gate: 'g-1',
+          title: 'Release for recovery',
+          kind: 'approval',
+          state: 'pending',
+          approvals_given: 1,
+          approvals_required: 2,
+          confirmations: [],
+          you: { can_act: true, secrets: [], reason: '' },
+        },
+      ],
+    };
+    vi.mocked(infosystemDrOperationsList).mockImplementation((({ query }) =>
+      Promise.resolve(mockListResponse(query?.state ? [waiting] : []))) as any);
+    openTab('protection');
+    renderPage();
+    const banner = await screen.findByTestId('dr-active-operation');
+    expect(banner).toHaveTextContent(
+      'The recovery is waiting at gate Release for recovery: 1 of 2 approvals.',
+    );
+    expect(banner).toHaveTextContent('Your approval is needed.');
+    await userEvent.click(within(banner).getByRole('button', { name: 'Open' }));
+    expect(vi.mocked(useModal().openDialog).mock.calls.at(-1)[1]).toEqual(
+      expect.objectContaining({
+        resolve: { operationUuid: 'op-r', operation: waiting },
+      }),
+    );
+  });
+
+  it('shows no banner while no operation is going', async () => {
+    vi.mocked(infosystemDrOperationsList).mockResolvedValue(
+      mockListResponse([]),
+    );
+    openTab('protection');
+    renderPage();
+    await screen.findByRole('tab', { name: /Protection/ });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByTestId('dr-active-operation')).not.toBeInTheDocument();
+  });
+
+  it('opens the details an operation link points to', async () => {
+    vi.mocked(useCurrentStateAndParams).mockReturnValue({
+      state: { name: 'infosystem.dr' },
+      params: { infosystem_uuid: 'is-1', tab: 'operations', operation: 'op-7' },
+    } as any);
+    renderPage();
+    await waitFor(() =>
+      expect(useModal().openDialog).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ resolve: { operationUuid: 'op-7' } }),
+      ),
+    );
+  });
+});
+
 describe('Disaster recovery: packages', () => {
   it('opens a package to what it holds', async () => {
     vi.mocked(infosystemDrPackagesList).mockResolvedValue(

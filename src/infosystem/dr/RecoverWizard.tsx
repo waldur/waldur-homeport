@@ -1,12 +1,10 @@
 import { SignpostIcon } from '@phosphor-icons/react';
-import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
 import {
   DrPolicy,
   DrRecoveryGap,
   DrRecoveryPlan,
   Infosystem,
-  infosystemDrPackagesList,
   infosystemsDrOperation,
 } from 'waldur-js-client';
 
@@ -20,7 +18,6 @@ import {
 } from 'waldur-ui';
 import { Wizard, WizardModal, WizardStepProps } from 'waldur-wizard';
 
-import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
 import { formatDateTime } from '@/core/dateUtils';
 import { Link } from '@/core/Link';
 import { LoadingErred } from '@/core/LoadingErred';
@@ -38,6 +35,7 @@ import {
   DrPlanGateRow,
   useDrPlan,
   useDrProfiles,
+  usePackages,
   useRecoveryPlan,
 } from './queries';
 
@@ -181,22 +179,6 @@ const GapList: FC<{
     </div>
   );
 };
-
-/** The stored packages of the infosystem, the newest first. */
-const usePackages = (infosystemUuid: string) =>
-  useQuery({
-    queryKey: [DR_QUERY_KEY, 'packages', infosystemUuid],
-    queryFn: () =>
-      getAllPages((page) =>
-        infosystemDrPackagesList({
-          query: {
-            infosystem_uuid: infosystemUuid,
-            page,
-            page_size: MAX_PAGE_SIZE,
-          },
-        }),
-      ),
-  });
 
 /** The name of the profile chosen, or its uuid until the profiles load. */
 const useProfileName = (customerUuid: string, profile: string) => {

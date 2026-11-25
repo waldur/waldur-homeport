@@ -52,6 +52,16 @@ export const getOperationLabel = (operation: string) =>
     abort: translate('Abort'),
   })[operation] ?? operation;
 
+/** The operation as the subject of a sentence: "The recovery failed." */
+export const getOperationSubject = (operation: string) =>
+  ({
+    backup: translate('The backup'),
+    validate: translate('The validation'),
+    recover: translate('The recovery'),
+    prune: translate('The prune'),
+    abort: translate('The abort'),
+  })[operation] ?? operation;
+
 export const getExecutorLabel = (executor: string) =>
   ({
     builtin: translate('Built-in'),

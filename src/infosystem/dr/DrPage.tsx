@@ -4,7 +4,8 @@ import {
   ShieldCheckIcon,
 } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
-import { FC, useMemo, useState } from 'react';
+import { useCurrentStateAndParams } from '@uirouter/react';
+import { FC, useEffect, useMemo, useRef, useState } from 'react';
 import {
   DrPreflightRow,
   Infosystem,
@@ -47,7 +48,8 @@ import { useCanManageInfosystems, useCanRequestDr } from '../hooks';
 import { canWriteInfosystems } from '../permissions';
 import { useCurrentInfosystem } from '../workspace/useCurrentInfosystem';
 
-import { ShareStatusAction } from './actions';
+import { ShareStatusAction, useOpenOperation } from './actions';
+import { ActiveOperationBanner } from './ActiveOperationBanner';
 import { DrOperationsTable } from './DrOperationsTable';
 import { DrPackagesTable } from './DrPackagesTable';
 import {
@@ -446,62 +448,82 @@ export const DrPage: FC = () => {
   const validationCount = useValidationCount(infosystem?.uuid);
   useRefreshWhenOperationEnds(infosystem?.uuid);
   const { activeKey, handleSelect } = useUrlTab(TAB_KEYS, 'tab');
+  // A link to an operation (?operation=<uuid>) opens its details, once.
+  const { params } = useCurrentStateAndParams();
+  const openOperation = useOpenOperation();
+  const openedOperation = useRef<string>(undefined);
+  const linkedOperation = params.operation as string | undefined;
+  useEffect(() => {
+    if (linkedOperation && openedOperation.current !== linkedOperation) {
+      openedOperation.current = linkedOperation;
+      openOperation(linkedOperation);
+    }
+  }, [linkedOperation, openOperation]);
   if (!infosystem) return null;
   return (
-    <Tabs
-      value={activeKey}
-      onValueChange={handleSelect}
-      listProps={{ className: 'mb-4' }}
-      items={[
-        {
-          value: 'protection',
-          title: translate('Protection'),
-          content: (
-            <ProtectionTab
-              infosystem={infosystem}
-              canManage={canManage}
-              canManageTeam={canManageTeam}
-            />
-          ),
-        },
-        {
-          value: 'operations',
-          title: translate('Operations'),
-          content: (
-            <DrOperationsTable infosystem={infosystem} canManage={canRequest} />
-          ),
-        },
-        {
-          value: 'validations',
-          title: translate('Validations'),
-          count: validationCount.data,
-          countLoading: validationCount.isLoading,
-          content: (
-            <ValidationsTable infosystem={infosystem} canRequest={canRequest} />
-          ),
-        },
-        {
-          value: 'recovery',
-          title: translate('Recovery'),
-          content: (
-            <RecoveryTab
-              infosystem={infosystem}
-              canManage={canManage}
-              canRequest={canRequest}
-            />
-          ),
-        },
-        {
-          value: 'packages',
-          title: translate('Packages'),
-          content: <DrPackagesTable infosystem={infosystem} />,
-        },
-        {
-          value: 'preflight',
-          title: translate('Pre-flight'),
-          content: <PreflightTab infosystem={infosystem} />,
-        },
-      ]}
-    />
+    <>
+      <ActiveOperationBanner infosystem={infosystem} />
+      <Tabs
+        value={activeKey}
+        onValueChange={handleSelect}
+        listProps={{ className: 'mb-4' }}
+        items={[
+          {
+            value: 'protection',
+            title: translate('Protection'),
+            content: (
+              <ProtectionTab
+                infosystem={infosystem}
+                canManage={canManage}
+                canManageTeam={canManageTeam}
+              />
+            ),
+          },
+          {
+            value: 'operations',
+            title: translate('Operations'),
+            content: (
+              <DrOperationsTable
+                infosystem={infosystem}
+                canManage={canRequest}
+              />
+            ),
+          },
+          {
+            value: 'validations',
+            title: translate('Validations'),
+            count: validationCount.data,
+            countLoading: validationCount.isLoading,
+            content: (
+              <ValidationsTable
+                infosystem={infosystem}
+                canRequest={canRequest}
+              />
+            ),
+          },
+          {
+            value: 'recovery',
+            title: translate('Recovery'),
+            content: (
+              <RecoveryTab
+                infosystem={infosystem}
+                canManage={canManage}
+                canRequest={canRequest}
+              />
+            ),
+          },
+          {
+            value: 'packages',
+            title: translate('Packages'),
+            content: <DrPackagesTable infosystem={infosystem} />,
+          },
+          {
+            value: 'preflight',
+            title: translate('Pre-flight'),
+            content: <PreflightTab infosystem={infosystem} />,
+          },
+        ]}
+      />
+    </>
   );
 };

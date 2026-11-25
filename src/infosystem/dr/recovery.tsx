@@ -7,7 +7,7 @@ import {
   SignpostIcon,
 } from '@phosphor-icons/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { FC, useMemo } from 'react';
+import { FC } from 'react';
 import {
   DrGateRun,
   DrOperation,
@@ -17,7 +17,6 @@ import {
   infosystemDrOperationsGateApprove,
   infosystemDrOperationsGateComplete,
   infosystemDrOperationsGateConfirm,
-  infosystemDrOperationsList,
   infosystemsListUsersList,
 } from 'waldur-js-client';
 
@@ -60,11 +59,10 @@ import {
   describeGateRequirement,
   getGateKindLabel,
   GATE_POSITIONS,
-  useGates,
 } from './gates';
-import { DR_QUERY_KEY, getStateLabel, STATE_VARIANTS } from './labels';
+import { DR_QUERY_KEY } from './labels';
 import { StepsSettings } from './plan';
-import { formatSeconds, isActive, POLL_INTERVAL } from './progress';
+import { formatSeconds, isActive } from './progress';
 import {
   PlanGate,
   useActiveOperation,
@@ -77,22 +75,6 @@ const RecoverWizard = lazyComponent(() =>
     default: module.RecoverWizard,
   })),
 );
-
-/** The newest recovery of the infosystem, asked about again while it runs. */
-export const useLatestRecovery = (infosystemUuid: string) =>
-  useQuery({
-    queryKey: [DR_QUERY_KEY, 'latest-recovery', infosystemUuid],
-    queryFn: () =>
-      infosystemDrOperationsList({
-        query: {
-          infosystem_uuid: infosystemUuid,
-          operation: ['recover'],
-          page_size: 1,
-        },
-      }).then((response) => response.data[0] || null),
-    refetchInterval: (query) =>
-      query.state.data && isActive(query.state.data) ? POLL_INTERVAL : false,
-  });
 
 /** Does a role grant approving the gates of a recovery? */
 const grantsApproval = (roleName: string) =>
@@ -201,7 +183,7 @@ const RecoverButton: FC<{
 };
 
 /** Everyone who has acted on a gate run so far. */
-const actorsOf = (run: DrGateRun) =>
+export const actorsOf = (run: DrGateRun) =>
   Array.from(
     new Set([
       ...(run.approvers || []),
@@ -316,7 +298,7 @@ export const currentStepIndex = (op: DrOperation, steps: RunStep[]) => {
   return index >= 0 ? index : 1;
 };
 
-const RunSteps: FC<{ op: DrOperation; gates: PlanGate[] }> = ({
+export const RunSteps: FC<{ op: DrOperation; gates: PlanGate[] }> = ({
   op,
   gates,
 }) => {
@@ -616,7 +598,7 @@ export const GateCard: FC<{
  * A warning when the team has too few approvers, the requester aside, to
  * clear the gate the recovery waits at.
  */
-const ApproverShortage: FC<{
+export const ApproverShortage: FC<{
   op: DrOperation;
   run: DrGateRun;
   approvers: Set<string>;
@@ -645,126 +627,27 @@ const ApproverShortage: FC<{
   );
 };
 
-/** A recovery as it goes, or as it went: its steps, cleared gates, the gate it waits at. */
-export const RecoveryRun: FC<{
-  op: DrOperation;
-  gates: PlanGate[];
-  /** The team's DR approvers, when known. */
-  approvers?: Set<string>;
-}> = ({ op, gates, approvers }) => {
-  const cleared = (op.gates || []).filter((run) => run.state === 'cleared');
-  const open = (op.gates || []).find((run) => run.state !== 'cleared');
-  const active = isActive(op);
-  return (
-    <Card className="mb-6" data-testid="recovery-run">
-      <CardHeader className="flex flex-wrap items-center justify-between gap-2">
-        <CardTitle as="div" className="mb-0 flex flex-wrap items-center gap-2">
-          <span>
-            {active ? translate('Recovery') : translate('Last recovery')}
-          </span>
-          <Badge variant={STATE_VARIANTS[op.state] || 'neutral'}>
-            {getStateLabel(op.state)}
-          </Badge>
-        </CardTitle>
-        <span className="text-sm text-tertiary">
-          {translate('Requested by {name} at {time}', {
-            name: op.requested_by_name || translate('unknown'),
-            time: formatDateTime(op.created),
-          })}
-        </span>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <RunSteps op={op} gates={gates} />
-        {cleared.map((run) => (
-          <AlertItem
-            key={run.uuid}
-            variant="success"
-            data-testid="recovery-cleared-gate"
-            title={translate('{title} cleared at {time}', {
-              title: run.title,
-              time: run.cleared_at ? formatDateTime(run.cleared_at) : '',
-            })}
-            body={
-              actorsOf(run).length
-                ? translate('By {names}.', { names: actorsOf(run).join(', ') })
-                : undefined
-            }
-          />
-        ))}
-        {/* Only a recovery still going waits at a gate. */}
-        {open && active && approvers && (
-          <ApproverShortage op={op} run={open} approvers={approvers} />
-        )}
-        {open && active && <GateCard op={op} run={open} />}
-        {op.state === 'FAILED' && (
-          <AlertItem
-            variant="error"
-            data-testid="recovery-failed"
-            title={
-              open?.state === 'timed-out'
-                ? translate(
-                    'The recovery failed: nobody cleared {title} in time.',
-                    {
-                      title: open.title,
-                    },
-                  )
-                : translate('The recovery failed: {reason}', {
-                    reason: op.reason_code || translate('no reason given'),
-                  })
-            }
-          />
-        )}
-      </CardContent>
-    </Card>
-  );
-};
-
 /**
- * The Recovery tab: the recovery running now (or the last one), what the
- * next would start from, and the steps and gates of each operation.
+ * The Recovery tab: the steps and gates of each operation, and Recover. A
+ * recovery itself is shown in the operation dialog, from the Operations
+ * table or the banner over the page while it runs.
  */
 export const RecoveryTab: FC<{
   infosystem: Infosystem;
   canManage: boolean;
   canRequest: boolean;
 }> = ({ infosystem, canManage, canRequest }) => {
-  const latest = useLatestRecovery(infosystem.uuid);
-  const gates = useGates(infosystem.uuid);
   const policy = useDrPolicy(infosystem);
-  const approvers = useApprovers(infosystem.uuid);
-  const op = latest.data;
-  const running = Boolean(op && isActive(op));
-  // A recovery stops at the enabled recovery gates only.
-  const recoveryGates = useMemo(
-    () =>
-      (gates.data || []).filter(
-        (gate) =>
-          (gate.operation ?? 'recover') === 'recover' &&
-          gate.is_enabled !== false,
-      ),
-    [gates.data],
-  );
   return (
-    <>
-      <StepsSettings
-        infosystem={infosystem}
-        policy={policy.data}
-        canManage={canManage}
-        renderActions={(operation) =>
-          operation === 'recover' && canRequest ? (
-            <RecoverButton infosystem={infosystem} canManage={canManage} />
-          ) : null
-        }
-      />
-      {op && (
-        <div className="mt-6">
-          <RecoveryRun
-            op={op}
-            gates={recoveryGates}
-            approvers={running ? approvers.data : undefined}
-          />
-        </div>
-      )}
-    </>
+    <StepsSettings
+      infosystem={infosystem}
+      policy={policy.data}
+      canManage={canManage}
+      renderActions={(operation) =>
+        operation === 'recover' && canRequest ? (
+          <RecoverButton infosystem={infosystem} canManage={canManage} />
+        ) : null
+      }
+    />
   );
 };

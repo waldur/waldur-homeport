@@ -35884,11 +35884,6 @@
       "feature_area": "pubsub"
     }
   },
-  "Last recovery": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "Last reported": {
     "context": {
       "primary_ui_type": "title",
@@ -43965,6 +43960,11 @@
       "feature_area": "dr"
     }
   },
+  "No package was stored by this backup.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "No participants in this room.": {
     "context": {
       "feature_area": "livekit"
@@ -44618,6 +44618,11 @@
   "No routes — attach an interface or set a gateway to populate this table.": {
     "context": {
       "feature_area": "openstack-tenant"
+    }
+  },
+  "No run was recorded for this validation.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "No saved filter": {
@@ -48872,7 +48877,8 @@
   },
   "Operation": {
     "context": {
-      "primary_ui_type": "title"
+      "primary_ui_type": "title",
+      "feature_area": "dr"
     }
   },
   "Operation completed successfully": {
@@ -60477,19 +60483,6 @@
       "feature_area": "type-based"
     }
   },
-  "Requested by {name} at {time}": {
-    "context": {
-      "variables": {
-        "name": {
-          "type": "string"
-        },
-        "time": {
-          "type": "date"
-        }
-      },
-      "feature_area": "dr"
-    }
-  },
   "Requested deletion": {
     "context": {
       "primary_ui_type": "label",
@@ -63110,7 +63103,8 @@
   },
   "Revision": {
     "context": {
-      "primary_ui_type": "title"
+      "primary_ui_type": "title",
+      "feature_area": "dr"
     }
   },
   "Revisions": {
@@ -71019,7 +71013,8 @@
   },
   "Store": {
     "context": {
-      "primary_ui_type": "title"
+      "primary_ui_type": "title",
+      "feature_area": "dr"
     }
   },
   "Stored": {
@@ -73395,6 +73390,11 @@
       "feature_area": "steps"
     }
   },
+  "The abort": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "The account will be deactivated and will not be reactivated automatically by the system, even if the user regains roles. A staff member can reactivate it manually.": {
     "context": {
       "feature_area": "support"
@@ -73650,6 +73650,11 @@
   "The backends in use need no secrets.": {
     "context": {
       "feature_area": "integration"
+    }
+  },
+  "The backup": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "The backup has been started.": {
@@ -75133,6 +75138,11 @@
       "feature_area": "offering-merges"
     }
   },
+  "The levels appear once the run reports them.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "The list is published for an external firewall to enforce. This portal does not block traffic on it.": {
     "context": {
       "feature_area": "details"
@@ -75721,6 +75731,11 @@
       "feature_area": "create-review"
     }
   },
+  "The package is stored when the backup completes.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "The page you are trying to reach belongs to a feature that is not enabled in this deployment. Contact an administrator to enable it.": {
     "context": {
       "feature_area": "error"
@@ -76256,6 +76271,11 @@
       }
     }
   },
+  "The prune": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "The public view is currently inactive as this call is archived or draft.": {
     "context": {
       "feature_area": "details"
@@ -76290,31 +76310,16 @@
       "feature_area": "debug"
     }
   },
+  "The recovery": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "The recovery failed with input-timeout at {time}. Start a new recovery once the gate can be cleared.": {
     "context": {
       "variables": {
         "time": {
           "type": "date"
-        }
-      },
-      "feature_area": "dr"
-    }
-  },
-  "The recovery failed: nobody cleared {title} in time.": {
-    "context": {
-      "variables": {
-        "title": {
-          "type": "string"
-        }
-      },
-      "feature_area": "dr"
-    }
-  },
-  "The recovery failed: {reason}": {
-    "context": {
-      "variables": {
-        "reason": {
-          "type": "unknown"
         }
       },
       "feature_area": "dr"
@@ -77240,6 +77245,11 @@
   "The username cannot be changed after the account is created.": {
     "context": {
       "feature_area": "create-user-steps"
+    }
+  },
+  "The validation": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "The validation has been started.": {
@@ -90349,6 +90359,11 @@
       "feature_area": "dr"
     }
   },
+  "Validation run": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Validations": {
     "context": {
       "primary_ui_type": "title",
@@ -93857,6 +93872,7 @@
     }
   },
   "You can find offerings to order in the service catalog": {},
+  "You can mark it done.": {},
   "You can no longer create this kind of token here.": {
     "context": {
       "feature_area": "personal-access-tokens"
@@ -94435,6 +94451,7 @@
       "feature_area": "dr"
     }
   },
+  "Your approval is needed.": {},
   "Your browser does not support screen sharing.": {
     "context": {
       "action_type": "read"
@@ -94490,6 +94507,7 @@
       "feature_area": "proposal"
     }
   },
+  "Your confirmation is needed.": {},
   "Your current country of residence": {
     "context": {
       "feature_area": "support"
@@ -96850,11 +96868,6 @@
   "no egress rules are recorded, so traffic out is open": {},
   "no home directory": {},
   "no price": {},
-  "no reason given": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "no shared network or router": {
     "context": {
       "feature_area": "topology"
@@ -97488,6 +97501,18 @@
   "reported tickets": {
     "context": {
       "feature_area": "support-users"
+    }
+  },
+  "requested by {name} at {time}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        },
+        "time": {
+          "type": "date"
+        }
+      }
     }
   },
   "requested offerings": {},
@@ -98513,6 +98538,7 @@
       "feature_area": "proposal"
     }
   },
+  "waiting for someone to mark it done": {},
   "waiting {time}": {
     "context": {
       "variables": {
@@ -102213,6 +102239,30 @@
       "feature_area": "pagination"
     }
   },
+  "{given} of {required} approvals": {
+    "context": {
+      "variables": {
+        "given": {
+          "type": "unknown"
+        },
+        "required": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "{given} of {required} confirmations": {
+    "context": {
+      "variables": {
+        "given": {
+          "type": "unknown"
+        },
+        "required": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "{given} of {required} shares": {
     "context": {
       "variables": {
@@ -105670,6 +105720,95 @@
           "type": "unknown"
         }
       }
+    }
+  },
+  "{subject} failed.": {
+    "context": {
+      "variables": {
+        "subject": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
+  "{subject} failed: nobody cleared {title} in time.": {
+    "context": {
+      "variables": {
+        "subject": {
+          "type": "unknown"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
+  "{subject} is running.": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "subject": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
+  "{subject} is running: {stage}, {percent}%.": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "subject": {
+          "type": "unknown"
+        },
+        "stage": {
+          "type": "unknown"
+        },
+        "percent": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
+  "{subject} is waiting at gate {title}: {progress}.": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "subject": {
+          "type": "unknown"
+        },
+        "title": {
+          "type": "string"
+        },
+        "progress": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
+  "{subject} waits for the DR service to pick it up.": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "subject": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
+  "{subject} was aborted.": {
+    "context": {
+      "variables": {
+        "subject": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
     }
   },
   "{submitted} of {total} reviews submitted": {

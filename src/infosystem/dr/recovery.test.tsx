@@ -9,6 +9,7 @@ import {
   infosystemDrOperationsGateComplete,
   infosystemDrOperationsGateConfirm,
   infosystemDrOperationsList,
+  infosystemDrOperationsRetrieve,
   infosystemsDrPolicyRetrieve,
   infosystemsDrRecoveryPlanRetrieve,
   infosystemsListUsersList,
@@ -23,6 +24,7 @@ import { renderWithProviders } from '@/test/harness';
 import { mockListResponse } from '@/test/utils';
 
 import { GateDialog } from './gates';
+import { OperationDialog } from './OperationDialog';
 import {
   buildRunSteps,
   currentStepIndex,
@@ -215,6 +217,23 @@ const recovery = (state: string, gates: object[], stage = '') => ({
   timing: { stages: [], artifacts: [] },
 });
 
+/**
+ * The operation the list mock gives, in its details dialog: a recovery is
+ * followed there now, not on the Recovery tab.
+ */
+const renderRun = async () => {
+  const { data } = await (infosystemDrOperationsList as any)();
+  const op = { infosystem: 'is-1', ...data[0] };
+  vi.mocked(infosystemDrOperationsRetrieve).mockResolvedValue({
+    data: op,
+  } as any);
+  return renderWithProviders(
+    <Provider store={store}>
+      <OperationDialog resolve={{ operationUuid: op.uuid, operation: op }} />
+    </Provider>,
+  );
+};
+
 const renderTab = (canManage = true) =>
   renderWithProviders(
     <Provider store={store}>
@@ -275,6 +294,16 @@ describe('Recovery: plan', () => {
     );
     // The plan card is gone: the wizard reviews the plan.
     expect(screen.queryByTestId('recovery-plan')).not.toBeInTheDocument();
+  });
+
+  it('leaves the last recovery to its operation details', async () => {
+    vi.mocked(infosystemDrOperationsList).mockResolvedValue(
+      mockListResponse([recovery('COMPLETED', [])]),
+    );
+    renderTab();
+    await screen.findByText('Transfer the package');
+    expect(screen.queryByTestId('recovery-run')).not.toBeInTheDocument();
+    expect(screen.queryByText('Last recovery')).not.toBeInTheDocument();
   });
 
   it('keeps Recover disabled while there is no package', async () => {
@@ -507,7 +536,7 @@ describe('Recovery: a recovery as it goes', () => {
     vi.mocked(infosystemDrOperationsGateConfirm).mockResolvedValue({
       data: {},
     } as any);
-    renderTab();
+    await renderRun();
     const banner = await screen.findByTestId('recovery-cleared-gate');
     expect(banner).toHaveTextContent(
       `Cross-border release cleared at ${formatDateTime('2026-11-25T04:12:00Z')}`,
@@ -559,7 +588,7 @@ describe('Recovery: approvers of a running recovery', () => {
         },
       ]),
     );
-    renderTab();
+    await renderRun();
     expect(
       await screen.findByTestId('recovery-approver-shortage'),
     ).toHaveTextContent(
@@ -595,7 +624,7 @@ describe('Recovery: approvers of a running recovery', () => {
         ]),
       ]),
     );
-    renderTab();
+    await renderRun();
     expect(
       await screen.findByTestId('recovery-approver-shortage'),
     ).toHaveTextContent(
@@ -611,8 +640,8 @@ describe('Recovery: a finished recovery', () => {
       vi.mocked(infosystemDrOperationsList).mockResolvedValue(
         mockListResponse([recovery(state, [run({})])]),
       );
-      renderTab();
-      await screen.findByTestId('recovery-run');
+      await renderRun();
+      await screen.findByTestId('dr-operation-dialog');
       expect(
         screen.queryByTestId('recovery-gate-card'),
       ).not.toBeInTheDocument();
@@ -626,7 +655,7 @@ describe('Recovery: a finished recovery', () => {
     vi.mocked(infosystemDrOperationsList).mockResolvedValue(
       mockListResponse([recovery('FAILED', [run({ state: 'timed-out' })])]),
     );
-    renderTab();
+    await renderRun();
     expect(await screen.findByTestId('recovery-failed')).toHaveTextContent(
       'nobody cleared Cross-border release in time',
     );

@@ -5,6 +5,7 @@ import {
   Infosystem,
   infosystemDrOperationsList,
   infosystemDrPackagesCount,
+  infosystemDrPackagesList,
   infosystemDrProfilesList,
   infosystemDrStoresList,
   infosystemsDrPolicyRetrieve,
@@ -152,7 +153,10 @@ export const useDrProfiles = (customerUuid: string) =>
       ),
   });
 
-/** Whether an operation of the infosystem is still going, followed. */
+/**
+ * The operation of the infosystem still going, followed while there is one;
+ * null when none is.
+ */
 export const useActiveOperation = (infosystemUuid: string) =>
   useQuery({
     queryKey: [DR_QUERY_KEY, 'active', infosystemUuid],
@@ -163,10 +167,26 @@ export const useActiveOperation = (infosystemUuid: string) =>
           state: ACTIVE_STATES as any,
           page_size: 1,
         },
-      }).then((response) => response.data.length > 0),
+      }).then((response) => response.data[0] || null),
     enabled: Boolean(infosystemUuid),
     refetchInterval: (query) =>
       query.state.data ? ACTIVE_POLL_INTERVAL : false,
+  });
+
+/** The stored packages of the infosystem, the newest first. */
+export const usePackages = (infosystemUuid: string) =>
+  useQuery({
+    queryKey: [DR_QUERY_KEY, 'packages', infosystemUuid],
+    queryFn: () =>
+      getAllPages((page) =>
+        infosystemDrPackagesList({
+          query: {
+            infosystem_uuid: infosystemUuid,
+            page,
+            page_size: MAX_PAGE_SIZE,
+          },
+        }),
+      ),
   });
 
 /**
@@ -179,7 +199,8 @@ export const useRefreshWhenOperationEnds = (infosystemUuid: string) => {
   const active = useActiveOperation(infosystemUuid).data;
   const previous = useRef(active);
   useEffect(() => {
-    if (previous.current && active === false) {
+    // Undefined while it loads; null once no operation is going.
+    if (previous.current && active === null) {
       queryClient.invalidateQueries({ queryKey: [DR_QUERY_KEY] });
       for (const table of [
         'InfosystemDrOperations',

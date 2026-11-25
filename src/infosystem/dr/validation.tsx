@@ -24,7 +24,7 @@ import {
   Tooltip,
 } from 'waldur-ui';
 
-import { fetchResultCount } from '@/core/api';
+import { fetchResultCount, getAllPages, MAX_PAGE_SIZE } from '@/core/api';
 import { formatDateTime, formatRelative } from '@/core/dateUtils';
 import { saveFile } from '@/core/saveFile';
 import { translate } from '@/i18n';
@@ -40,7 +40,7 @@ import { ValidateNowAction, ValidationReportAction } from './actions';
 import { Checksum } from './artifacts';
 import { DR_QUERY_KEY } from './labels';
 
-export const VALIDATIONS_QUERY_KEY = 'InfosystemDRValidations';
+const VALIDATIONS_QUERY_KEY = 'InfosystemDRValidations';
 
 const VERDICT_VARIANTS: Record<string, BadgeVariant> = {
   passed: 'success',
@@ -59,7 +59,7 @@ const getVerdictLabel = (
     skipped: translate('Skipped'),
   })[verdict] ?? verdict;
 
-const VerdictBadge: FC<{ verdict: string }> = ({ verdict }) => (
+export const VerdictBadge: FC<{ verdict: string }> = ({ verdict }) => (
   <Badge variant={VERDICT_VARIANTS[verdict] || 'neutral'}>
     {getVerdictLabel(verdict)}
   </Badge>
@@ -300,6 +300,22 @@ export const openValidationReport = async (
   );
   return undefined;
 };
+
+/** Every validation run of the infosystem, to find an operation's run. */
+export const useValidationRuns = (infosystemUuid: string) =>
+  useQuery({
+    queryKey: [DR_QUERY_KEY, VALIDATIONS_QUERY_KEY, 'runs', infosystemUuid],
+    queryFn: () =>
+      getAllPages((page) =>
+        infosystemDrValidationsList({
+          query: {
+            infosystem_uuid: infosystemUuid,
+            page,
+            page_size: MAX_PAGE_SIZE,
+          },
+        }),
+      ),
+  });
 
 /** How many validation runs the infosystem has, for its tab. */
 export const useValidationCount = (infosystemUuid: string) =>

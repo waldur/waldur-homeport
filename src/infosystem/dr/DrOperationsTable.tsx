@@ -1,17 +1,18 @@
-import { ListBulletsIcon, StopCircleIcon } from '@phosphor-icons/react';
-import { useQuery } from '@tanstack/react-query';
+import {
+  InfoIcon,
+  ListBulletsIcon,
+  StopCircleIcon,
+} from '@phosphor-icons/react';
 import { FC, useEffect, useMemo, useRef } from 'react';
 import {
   DrOperation,
   Infosystem,
   infosystemDrOperationsAbort,
   infosystemDrOperationsList,
-  infosystemDrValidationsList,
 } from 'waldur-js-client';
 
 import { Badge } from 'waldur-ui';
 
-import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
 import { formatDateTime } from '@/core/dateUtils';
 import { Link } from '@/core/Link';
 import { formatJsxTemplate, translate } from '@/i18n';
@@ -28,10 +29,9 @@ import { renderFieldOrDash } from '@/table/utils';
 import { normalizeUuid } from '../create/model';
 import { exportOperationRow, getOperationExportFields } from '../exports';
 
-import { BackUpNowAction } from './actions';
+import { BackUpNowAction, useOpenOperation } from './actions';
 import { DrEventsDialog, FailureLine } from './events';
 import {
-  DR_QUERY_KEY,
   getExecutorLabel,
   getOperationLabel,
   getStateLabel,
@@ -45,7 +45,7 @@ import {
   POLL_INTERVAL,
   ProgressCell,
 } from './progress';
-import { VALIDATIONS_QUERY_KEY } from './validation';
+import { useValidationRuns } from './validation';
 
 const AbortAction: FC<{ row: DrOperation; refetch(): void }> = ({
   row,
@@ -78,6 +78,18 @@ const AbortAction: FC<{ row: DrOperation; refetch(): void }> = ({
       action={() => abort.mutate()}
       disabled={abort.isPending}
       tooltip={abort.isPending ? translate('Aborting…') : undefined}
+    />
+  );
+};
+
+/** The operation's details: its flow, gates, failure and what it produced. */
+const DetailsAction: FC<{ row: DrOperation }> = ({ row }) => {
+  const openOperation = useOpenOperation();
+  return (
+    <ActionItem
+      title={translate('Details')}
+      iconNode={<InfoIcon weight="bold" />}
+      action={() => openOperation(row)}
     />
   );
 };
@@ -204,19 +216,7 @@ export const DrOperationsTable: FC<{
   }, [active]);
 
   // A validation's run, by its operation, to link the row to it.
-  const runs = useQuery({
-    queryKey: [DR_QUERY_KEY, VALIDATIONS_QUERY_KEY, 'runs', infosystem.uuid],
-    queryFn: () =>
-      getAllPages((page) =>
-        infosystemDrValidationsList({
-          query: {
-            infosystem_uuid: infosystem.uuid,
-            page,
-            page_size: MAX_PAGE_SIZE,
-          },
-        }),
-      ),
-  });
+  const runs = useValidationRuns(infosystem.uuid);
   const runNumbers = useMemo(
     () =>
       new Map(
@@ -256,8 +256,8 @@ export const DrOperationsTable: FC<{
           refetch={() => tableProps.fetch(true)}
           actions={
             canManage && isActive(row)
-              ? [EventsAction, AbortAction]
-              : [EventsAction]
+              ? [DetailsAction, EventsAction, AbortAction]
+              : [DetailsAction, EventsAction]
           }
         />
       )}

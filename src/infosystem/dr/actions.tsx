@@ -5,8 +5,12 @@ import {
   ShareNetworkIcon,
 } from '@phosphor-icons/react';
 import { useQueryClient } from '@tanstack/react-query';
-import { FC } from 'react';
-import { Infosystem, infosystemsDrOperation } from 'waldur-js-client';
+import { FC, useCallback } from 'react';
+import {
+  DrOperation,
+  Infosystem,
+  infosystemsDrOperation,
+} from 'waldur-js-client';
 
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
@@ -28,6 +32,31 @@ const ValidationReportDialog = lazyComponent(() =>
     default: module.ValidationReportDialog,
   })),
 );
+
+const OperationDialog = lazyComponent(() =>
+  import('./OperationDialog').then((module) => ({
+    default: module.OperationDialog,
+  })),
+);
+
+/**
+ * Opens the details of an operation: its flow, gates, failure and what it
+ * produced. Given only a uuid, as a deep link has it, the dialog loads it.
+ */
+export const useOpenOperation = () => {
+  const { openDialog } = useModal();
+  return useCallback(
+    (operation: DrOperation | string) =>
+      openDialog(OperationDialog, {
+        resolve:
+          typeof operation === 'string'
+            ? { operationUuid: operation }
+            : { operationUuid: operation.uuid, operation },
+        size: 'xl',
+      }),
+    [openDialog],
+  );
+};
 
 /** Starts a backup or a validation, and refreshes what shows them. */
 const useRequestOperation = (
