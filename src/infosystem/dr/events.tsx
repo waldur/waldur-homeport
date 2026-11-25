@@ -24,6 +24,13 @@ import { isActive, POLL_INTERVAL } from './progress';
 
 type Detail = Record<string, unknown>;
 
+/** Why an operation failed, as the API is to say it on the operation. */
+interface Failure {
+  reason_code?: string | null;
+  cause?: string | null;
+  detail?: Detail | null;
+}
+
 /** What the executor reports of progress, shown on its own. */
 const PROGRESS_KEYS = [
   'component',
@@ -312,23 +319,28 @@ export const DrEventsDialog: FC<{ resolve: { operation: DrOperation } }> = ({
  */
 export const FailureLine: FC<{ row: DrOperation }> = ({ row }) => {
   const failed = row.state === 'FAILED';
-  const fromRow = failed
-    ? describeFailure(row.reason_code, row.progress_detail as Detail)
-    : null;
-  // The event is read only when the operation says too little itself.
-  const needsEvent = failed && !(row.progress_detail as Detail | null)?.cause;
-  const timeline = useTimeline(row, needsEvent);
+  // The operation's own failure, once the API gives it: what failed, and
+  // nothing the progress said before.
+  const failure = (row as DrOperation & { failure?: Failure | null }).failure;
+  const timeline = useTimeline(row, failed && !failure);
   if (!failed) return null;
-  const event = [...(timeline.data || [])]
-    .reverse()
-    .find((item) => item.event === 'failed');
-  const text =
-    (event &&
-      describeFailure(
-        event.reason_code || row.reason_code,
-        event.detail as Detail,
-      )) ||
-    fromRow;
+  let text: string | null;
+  if (failure) {
+    text = describeFailure(failure.reason_code || row.reason_code, {
+      ...(failure.detail || {}),
+      ...(failure.cause ? { cause: failure.cause } : {}),
+    });
+  } else {
+    // Only the failed event's own reason and detail: a progress detail is
+    // where the work was, not why it failed.
+    const event = [...(timeline.data || [])]
+      .reverse()
+      .find((item) => item.event === 'failed');
+    text = describeFailure(
+      event?.reason_code || row.reason_code,
+      (event?.detail as Detail) || null,
+    );
+  }
   return text ? (
     <span
       className="max-w-72 whitespace-normal text-xs text-danger"

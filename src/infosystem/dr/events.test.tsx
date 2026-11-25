@@ -148,6 +148,74 @@ describe('FailureLine', () => {
     );
   });
 
+  it.each([
+    ['while its events load', null],
+    ['once its failed event, without detail, has come', 'answered'],
+  ])(
+    'never takes a failure from the progress before it, %s',
+    async (_, answer) => {
+      vi.mocked(infosystemDrOperationsTimelineList).mockReturnValue(
+        (answer
+          ? Promise.resolve({
+              data: [
+                EVENTS[1],
+                event(2, {
+                  event: 'failed',
+                  stage: null,
+                  progress_percent: null,
+                  reason_code: 'input-timeout',
+                  detail: null,
+                }),
+              ],
+            })
+          : new Promise(() => undefined)) as any,
+      );
+      renderWithProviders(
+        <FailureLine
+          row={{
+            ...operation('FAILED'),
+            reason_code: 'input-timeout',
+            // Where the work was when a gate timed out: not why it failed.
+            progress_detail: {
+              component: 'is-web-2',
+              artifact: 'snapshots/vm/is-web-2/disk-0.meta.json',
+            },
+          }}
+        />,
+      );
+      await waitFor(() =>
+        expect(infosystemDrOperationsTimelineList).toHaveBeenCalled(),
+      );
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      const line = screen.getByTestId('dr-failure-reason');
+      expect(line).toHaveTextContent(/^input timeout$/);
+      expect(line).not.toHaveTextContent('artifact');
+    },
+  );
+
+  it("takes the operation's own failure when the API gives it", async () => {
+    vi.mocked(infosystemDrOperationsTimelineList).mockResolvedValue({
+      data: [],
+    } as any);
+    renderWithProviders(
+      <FailureLine
+        row={{
+          ...operation('FAILED'),
+          failure: {
+            reason_code: 'precondition-failed',
+            cause: 'target-not-configured',
+            detail: { profile: 'lab-dr-tenant' },
+          },
+        }}
+      />,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.getByTestId('dr-failure-reason')).toHaveTextContent(
+      'precondition failed: target not configured (profile lab-dr-tenant)',
+    );
+    expect(infosystemDrOperationsTimelineList).not.toHaveBeenCalled();
+  });
+
   it('says nothing for an operation that did not fail', () => {
     renderWithProviders(<FailureLine row={operation('COMPLETED')} />);
     expect(screen.queryByTestId('dr-failure-reason')).not.toBeInTheDocument();
