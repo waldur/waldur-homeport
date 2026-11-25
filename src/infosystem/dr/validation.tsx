@@ -254,7 +254,7 @@ const getColumns = (): Column<DrValidationRun>[] => [
 ];
 
 /** The validation history as a CSV file, as the API writes it. */
-export const useDownloadValidationsCsv = (infosystem: Infosystem) => {
+const useDownloadValidationsCsv = (infosystem: Infosystem) => {
   const { showErrorResponse } = useNotify();
   return () =>
     infosystemDrValidationsList({
