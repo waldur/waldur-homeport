@@ -19,6 +19,8 @@ import { translate } from '@/i18n';
 
 import { formatComponentCount } from '../plural';
 
+import { isValidPort, parsePort } from './ports';
+
 /**
  * What detection says beside the connections it suggests: the possible
  * connections it did not suggest, the rules that admit a whole range, and
@@ -236,11 +238,6 @@ export const ConnectionEvidence: FC<{ detail: Detail }> = ({ detail }) => {
   );
 };
 
-const parsePort = (port: string) => (port ? Number(port) : null);
-
-const isValidPort = (port: number | null) =>
-  port === null || (Number.isInteger(port) && port > 0 && port < 65536);
-
 const getHintKey = (hint: DetectionHint) =>
   `${hint.from_component}>${hint.to_component}:${hint.port ?? ''}:${hint.reason}`;
 
@@ -335,7 +332,7 @@ const HintsList: FC<{
             'Rules hint at these, but not enough to suggest them. Add one if you know it is real.',
           )}
         </p>
-        <ul className="mb-0 list-none divide-y divide-[var(--border-secondary)] ps-0">
+        <ul className="mb-0 list-none divide-y divide-secondary ps-0">
           {hints.map((hint) => (
             <HintRow key={getHintKey(hint)} hint={hint} onAdd={onAdd} />
           ))}

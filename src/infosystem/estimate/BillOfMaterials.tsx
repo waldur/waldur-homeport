@@ -33,6 +33,7 @@ import { translate } from '@/i18n';
 import { ActionItem } from '@/resource/actions/ActionItem';
 import { ResourceLink } from '@/resource/ResourceLink';
 import { ActionsDropdown } from '@/table/ActionsDropdown';
+import { renderFieldOrDash } from '@/table/utils';
 
 import { isDisasterRecoveryVisible } from '../features';
 import { usePlanInfo } from '../hooks';
@@ -193,7 +194,9 @@ const Money: FC<{
       <TableCell
         className={`text-end whitespace-nowrap font-medium ${differenceClass(entry.difference)}`}
       >
-        {Number(entry.difference) === 0 ? '—' : signed(entry.difference)}
+        {renderFieldOrDash(
+          Number(entry.difference) === 0 ? null : signed(entry.difference),
+        )}
       </TableCell>
     </>
   );

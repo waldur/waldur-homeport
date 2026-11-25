@@ -74,6 +74,7 @@ const AbortAction: FC<{ row: DrOperation; refetch(): void }> = ({
       className="text-danger"
       action={() => abort.mutate()}
       disabled={abort.isPending}
+      tooltip={abort.isPending ? translate('Aborting…') : undefined}
     />
   );
 };

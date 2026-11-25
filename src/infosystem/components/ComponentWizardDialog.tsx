@@ -35,6 +35,7 @@ import { renderFieldOrDash } from '@/table/utils';
 import type { Criticality, DependencyType } from '../create/model';
 import { useAllComponents } from '../estimate/EstimateParts';
 import { getCriticalityLabel, getTypeLabel } from '../topology/labels';
+import { isValidPort, parsePort } from '../topology/ports';
 import { DEPENDENCIES_QUERY_KEY, getCycleMessage } from '../topology/queries';
 import {
   ComponentFormValues,
@@ -77,11 +78,6 @@ interface OwnProps {
     refetch?(): void;
   };
 }
-
-const parsePort = (port: string) => (port ? Number(port) : null);
-
-const isValidPort = (port: number | null) =>
-  port === null || (Number.isInteger(port) && port > 0 && port < 65536);
 
 const getDirectionLabel = (direction: DraftConnection['direction']) =>
   direction === 'outgoing'

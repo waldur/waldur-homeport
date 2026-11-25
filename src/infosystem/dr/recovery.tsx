@@ -213,7 +213,7 @@ export const PlanSteps: FC<{ plan: DrRecoveryPlan }> = ({ plan }) => {
       <ProgressSteps
         steps={steps}
         bgClass="bg-transparent"
-        className="min-w-[640px]"
+        className="min-w-160"
       />
     </div>
   );
@@ -641,7 +641,7 @@ const RunSteps: FC<{ op: DrOperation; gates: DrGate[] }> = ({ op, gates }) => {
   return (
     <div data-testid="recovery-run-steps" className="overflow-x-auto">
       <ProgressSteps
-        className="min-w-[640px]"
+        className="min-w-160"
         bgClass="bg-transparent"
         activeIndex={op.state === 'COMPLETED' ? steps.length : current}
         steps={steps.map((step, index) => ({

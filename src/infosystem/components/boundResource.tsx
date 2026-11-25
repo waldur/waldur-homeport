@@ -59,6 +59,19 @@ const useBoundResource = (resourceUuid: string | undefined) => {
  * Limits as "Cores: 4 cores", in the units the offering shows them: the
  * offering type's parser turns the API's figures (MB) into the form's (GB).
  */
+/** A marketplace resource's state, as the resource lists name it. */
+const getResourceStateLabel = (state: string | undefined) =>
+  state
+    ? ({
+        Creating: translate('Creating'),
+        OK: translate('OK'),
+        Erred: translate('Erred'),
+        Updating: translate('Updating'),
+        Terminating: translate('Terminating'),
+        Terminated: translate('Terminated'),
+      }[state] ?? state)
+    : null;
+
 export const formatResourceLimits = (
   limits: Record<string, number> | undefined | null,
   offeringType: string | undefined,
@@ -111,7 +124,7 @@ export const BoundResourceField: FC<{ uuid: string; field: DetailField }> = ({
     case 'plan':
       return renderFieldOrDash(data.plan_name);
     case 'state':
-      return renderFieldOrDash(data.state);
+      return renderFieldOrDash(getResourceStateLabel(data.state));
     case 'project':
       return data.project_uuid ? (
         <ProjectLink

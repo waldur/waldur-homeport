@@ -27,6 +27,7 @@ import { useNotify } from '@/store/notify';
 import type { Criticality, DependencyType } from '../create/model';
 
 import { getCriticalityOptions, getTypeOptions } from './labels';
+import { isValidPort, parsePort } from './ports';
 import { describeDependency, getCycleMessage } from './queries';
 
 interface DependencyDialogProps {
@@ -37,11 +38,6 @@ interface DependencyDialogProps {
     refetch(): void;
   };
 }
-
-const parsePort = (port: string) => (port ? Number(port) : null);
-
-const isValidPort = (port: number | null) =>
-  port === null || (Number.isInteger(port) && port > 0 && port < 65536);
 
 interface DependencyEditorOptions {
   components: Component[];
