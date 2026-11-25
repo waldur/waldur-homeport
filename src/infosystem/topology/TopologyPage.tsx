@@ -9,6 +9,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { FC, useCallback, useMemo, useState } from 'react';
 import {
+  Dependency,
   DetectionHint,
   Infosystem,
   infosystemDependenciesCreate,
@@ -35,6 +36,7 @@ import { useCanManageInfosystems } from '../hooks';
 import { useCurrentInfosystem } from '../workspace/useCurrentInfosystem';
 
 import { ConnectionsTable } from './ConnectionsTable';
+import { DependencyEditor } from './DependencyDialog';
 import { getGraphLegend } from './describeTopology';
 import {
   DetectionNotices,
@@ -114,18 +116,42 @@ export const ConnectionsDialog: FC<{
     () => (dependencies.data || []).filter((row) => !row.dismissed),
     [dependencies.data],
   );
+  // Edited in place: another dialog would replace this one.
+  const [editing, setEditing] = useState<Dependency | 'new' | null>(null);
+  const close = () => setEditing(null);
   return (
     <ModalDialog
       title={translate('Connections')}
       iconNode={<GraphIcon weight="bold" />}
       footer={<CloseDialogButton label={translate('Close')} />}
     >
+      {editing && (
+        <div className="mb-4">
+          <DependencyEditor
+            key={editing === 'new' ? 'new' : editing.uuid}
+            components={components.data || []}
+            dependency={editing === 'new' ? undefined : editing}
+            refetch={refetch}
+            onSaved={close}
+            onCancel={close}
+          />
+        </div>
+      )}
       <ConnectionsTable
         infosystem={infosystem}
         rows={rows}
         components={components.data || []}
         canManage={canManage}
         refetch={refetch}
+        onEdit={(dependency) => setEditing(dependency)}
+        tableActions={
+          <BaseButton
+            variant="primary"
+            iconNode={<PlusIcon weight="bold" />}
+            label={translate('Add connection')}
+            onClick={() => setEditing('new')}
+          />
+        }
       />
     </ModalDialog>
   );

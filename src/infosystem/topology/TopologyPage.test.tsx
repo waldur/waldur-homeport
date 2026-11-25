@@ -410,6 +410,42 @@ describe('Topology tab: confidence and detection notes', () => {
   });
 });
 
+describe('Connections dialog', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(infosystemComponentsList).mockResolvedValue({
+      data: COMPONENTS,
+    } as any);
+  });
+
+  it('edits and adds a connection in place, never replacing the dialog', async () => {
+    answer([...CONFIRMED]);
+    openConnections(true);
+    const rows = await screen.findByRole('table');
+    await waitFor(() =>
+      expect(
+        within(rows).getAllByRole('button', { name: 'Actions' }),
+      ).toHaveLength(2),
+    );
+    await userEvent.click(
+      within(table()).getAllByRole('button', { name: 'Actions' })[0],
+    );
+    await userEvent.click(
+      await screen.findByRole('menuitem', { name: 'Edit' }),
+    );
+    expect(await screen.findByTestId('dependency-editor')).toHaveTextContent(
+      'Edit connection',
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Add connection' }),
+    );
+    expect(screen.getByTestId('dependency-editor')).toHaveTextContent(
+      'Add connection',
+    );
+    expect(useModal().openDialog).not.toHaveBeenCalled();
+  });
+});
+
 describe('Connection dialog', () => {
   beforeEach(() => vi.clearAllMocks());
 
