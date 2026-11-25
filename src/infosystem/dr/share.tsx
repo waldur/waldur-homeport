@@ -353,13 +353,14 @@ export const ValidationReportDialog: FC<{
       </FormText>
       {html !== undefined && (
         // An empty sandbox: the report's scripts, forms and links stay
-        // inside the frame, away from the portal and its session.
+        // inside the frame, away from the portal and its session. White in
+        // both themes: the report is a printable page with its own colours.
         <iframe
           sandbox=""
           srcDoc={html}
           title={translate('Validation report')}
           data-testid="dr-report-frame"
-          className="mt-4 h-[70vh] w-full rounded-md border border-secondary bg-primary"
+          className="mt-4 h-[70vh] w-full rounded-md border border-secondary bg-white dark:bg-white"
         />
       )}
     </ModalDialog>
