@@ -41,8 +41,11 @@ export const ResourceDetailsHeaderTitle: FunctionComponent<
 
         <ResourceFlags resource={resource} />
       </div>
-      <ParentResourceLink resource={resource} />
-      <ResourceInfosystems resourceUuid={resource.uuid} />
+      {/* Where the resource belongs: its parent and its infosystems. */}
+      <div className="mb-1.5 flex flex-wrap items-center gap-1.5 empty:hidden">
+        <ParentResourceLink resource={resource} />
+        <ResourceInfosystems resourceUuid={resource.uuid} />
+      </div>
     </>
   );
 };

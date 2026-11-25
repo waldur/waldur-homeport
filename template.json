@@ -50068,19 +50068,11 @@
   },
   "Part of": {
     "context": {
-      "feature_area": "summary"
+      "feature_area": "details"
     }
   },
-  "Part of infosystem: {infosystem} ({components})": {
+  "Part of infosystem": {
     "context": {
-      "variables": {
-        "infosystem": {
-          "type": "unknown"
-        },
-        "components": {
-          "type": "unknown"
-        }
-      },
       "feature_area": "infosystem"
     }
   },
@@ -63738,7 +63730,7 @@
   },
   "SPOF": {
     "context": {
-      "feature_area": "topology"
+      "feature_area": "infosystem"
     }
   },
   "SRAM": {},
@@ -74577,6 +74569,11 @@
   "The one account a person has on all offerings that share accounts, with the same username, POSIX UID and home directory.": {
     "context": {
       "feature_area": "offering-users"
+    }
+  },
+  "The only resource of the component: a single point of failure.": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "The operation has been asked to stop.": {
@@ -98514,6 +98511,16 @@
           "type": "number"
         }
       }
+    }
+  },
+  "{count} more infosystems": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "infosystem"
     }
   },
   "{count} need vacuum": {
