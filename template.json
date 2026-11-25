@@ -47644,11 +47644,6 @@
       "feature_area": "actions"
     }
   },
-  "Only DR approvers of the infosystem may.": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "Only a created invoice can be marked as paid.": {
     "context": {
       "feature_area": "list"
@@ -47748,16 +47743,6 @@
       "feature_area": "sram"
     }
   },
-  "Only holders of {role} may.": {
-    "context": {
-      "variables": {
-        "role": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "dr"
-    }
-  },
   "Only if {condition}": {
     "context": {
       "variables": {
@@ -47780,11 +47765,6 @@
     }
   },
   "Only lowercase letters, numbers, and @/./+/-/_ characters are allowed.": {},
-  "Only managers of the infosystem may.": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "Only members of the resource's project or organization can reveal its keys.": {},
   "Only members of the resource's project or organization can reveal its keys. As staff, you can reveal this key by impersonating a member who may.": {
     "context": {
@@ -93539,6 +93519,11 @@
       "feature_area": "join-organization"
     }
   },
+  "You cannot act on this gate.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "You cannot address a request to yourself.": {
     "context": {
       "feature_area": "staff-request"
@@ -93718,11 +93703,6 @@
       "feature_area": "invitations"
     }
   },
-  "You have approved it already.": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "You have been invited to join {name} {type} in {role} role.": {
     "context": {
       "variables": {
@@ -93741,11 +93721,6 @@
   "You have been invited to review": {
     "context": {
       "feature_area": "invitations"
-    }
-  },
-  "You have confirmed this secret already.": {
-    "context": {
-      "feature_area": "dr"
     }
   },
   "You have entered data in form. When dialog is closed form data would be lost.": {
@@ -93897,11 +93872,6 @@
   "You need approval to finish purchasing of services.": {
     "context": {
       "feature_area": "actions"
-    }
-  },
-  "You requested the recovery: someone else must.": {
-    "context": {
-      "feature_area": "dr"
     }
   },
   "You started a call": {},

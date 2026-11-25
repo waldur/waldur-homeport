@@ -24,7 +24,6 @@ import {
   infosystemsDrOperation,
   infosystemsDrRecoveryPlanRetrieve,
   infosystemsListUsersList,
-  User,
 } from 'waldur-js-client';
 
 import {
@@ -55,10 +54,6 @@ import { SafeMarkdown } from '@/core/SafeMarkdown';
 import { formatJsxTemplate, translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
-import { PermissionEnum } from '@/permissions/enums';
-import { useUser } from '@/workspace/hooks';
-
-import { canWriteInfosystems } from '../permissions';
 
 import {
   describeGateRequirement,
@@ -660,24 +655,6 @@ const RunSteps: FC<{ op: DrOperation; gates: DrGate[] }> = ({ op, gates }) => {
   );
 };
 
-/** May the user mark a manual step done? The owner role, else a manager. */
-const mayComplete = (
-  user: User | undefined,
-  run: DrGateRun,
-  infosystem: Infosystem,
-  canManage: boolean,
-) => {
-  if (!run.owner_role) return canManage;
-  if (user?.is_staff) return true;
-  return Boolean(
-    user?.permissions?.some(
-      (permission) =>
-        permission.role_name === run.owner_role &&
-        [infosystem.uuid, infosystem.customer].includes(permission.scope_uuid),
-    ),
-  );
-};
-
 const RunbookSheet: FC<{ run: DrGateRun }> = ({ run }) => (
   <Sheet>
     <SheetTrigger asChild>
@@ -702,32 +679,19 @@ const RunbookSheet: FC<{ run: DrGateRun }> = ({ run }) => (
 export const GateCard: FC<{
   op: DrOperation;
   run: DrGateRun;
-  infosystem: Infosystem;
-  canManage: boolean;
-}> = ({ op, run, infosystem, canManage }) => {
-  const user = useUser();
+}> = ({ op, run }) => {
   const queryClient = useQueryClient();
   const refetch = () =>
     queryClient.invalidateQueries({ queryKey: [DR_QUERY_KEY] });
   const timedOut = run.state === 'timed-out';
-  const isRequester = Boolean(
-    user?.full_name && user.full_name === op.requested_by_name,
-  );
-  const isApprover = canWriteInfosystems(
-    user,
-    infosystem.customer,
-    PermissionEnum.APPROVE_DR_GATE,
-    infosystem.uuid,
-  );
-  const acted = (names: string[]) =>
-    Boolean(user?.full_name && names.includes(user.full_name));
-  const approverReason = timedOut
-    ? translate('The gate timed out.')
-    : !isApprover
-      ? translate('Only DR approvers of the infosystem may.')
-      : isRequester
-        ? translate('You requested the recovery: someone else must.')
-        : undefined;
+  // What the viewer may do here, as the API decides it for this request.
+  const you = run.you;
+  const canAct = Boolean(you?.can_act);
+  const reason =
+    you?.reason ||
+    (timedOut
+      ? translate('The gate timed out.')
+      : translate('You cannot act on this gate.'));
 
   const approve = useManagedMutation<unknown, unknown, void>({
     mutationFn: () =>
@@ -781,7 +745,6 @@ export const GateCard: FC<{
 
   const missing = missingOf(run);
   const actors = actorsOf(run);
-  const canComplete = mayComplete(user, run, infosystem, canManage);
   const timeout = run.timeout_seconds;
 
   return (
@@ -839,7 +802,7 @@ export const GateCard: FC<{
                     {name}
                   </Tag>
                 ))}
-                {!timedOut && item.given < item.required && (
+                {!timedOut && you?.secrets?.includes(item.secret_name) && (
                   <BaseButton
                     variant="secondary"
                     size="sm"
@@ -852,18 +815,19 @@ export const GateCard: FC<{
                       confirm.isPending &&
                       confirm.variables === item.secret_name
                     }
-                    disabled={
-                      Boolean(approverReason) || acted(item.confirmed_by)
-                    }
-                    disabledReason={
-                      approverReason ||
-                      translate('You have confirmed this secret already.')
-                    }
                   />
                 )}
               </li>
             ))}
           </ul>
+        )}
+        {run.kind === 'secret' && !timedOut && !you?.secrets?.length && (
+          <p
+            className="mb-0 text-sm text-tertiary"
+            data-testid="recovery-gate-reason"
+          >
+            {reason}
+          </p>
         )}
         {run.kind !== 'secret' && actors.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
@@ -912,10 +876,8 @@ export const GateCard: FC<{
               iconNode={<SealCheckIcon weight="bold" />}
               onClick={() => approve.mutate()}
               pending={approve.isPending}
-              disabled={Boolean(approverReason) || acted(run.approvers)}
-              disabledReason={
-                approverReason || translate('You have approved it already.')
-              }
+              disabled={!canAct}
+              disabledReason={reason}
             />
           )}
           {run.kind === 'manual' && !timedOut && (
@@ -925,14 +887,8 @@ export const GateCard: FC<{
               iconNode={<CheckIcon weight="bold" />}
               onClick={() => complete.mutate()}
               pending={complete.isPending}
-              disabled={!canComplete}
-              disabledReason={
-                run.owner_role
-                  ? translate('Only holders of {role} may.', {
-                      role: run.owner_role,
-                    })
-                  : translate('Only managers of the infosystem may.')
-              }
+              disabled={!canAct}
+              disabledReason={reason}
             />
           )}
           {run.instructions && <RunbookSheet run={run} />}
@@ -946,9 +902,7 @@ export const GateCard: FC<{
 export const RecoveryRun: FC<{
   op: DrOperation;
   gates: DrGate[];
-  infosystem: Infosystem;
-  canManage: boolean;
-}> = ({ op, gates, infosystem, canManage }) => {
+}> = ({ op, gates }) => {
   const cleared = (op.gates || []).filter((run) => run.state === 'cleared');
   const open = (op.gates || []).find((run) => run.state !== 'cleared');
   const active = isActive(op);
@@ -988,14 +942,7 @@ export const RecoveryRun: FC<{
             }
           />
         ))}
-        {open && (
-          <GateCard
-            op={op}
-            run={open}
-            infosystem={infosystem}
-            canManage={canManage}
-          />
-        )}
+        {open && <GateCard op={op} run={open} />}
         {!open && op.state === 'FAILED' && op.reason_code && (
           <AlertItem
             variant="error"
@@ -1026,14 +973,7 @@ export const RecoveryTab: FC<{
   const running = Boolean(op && isActive(op));
   return (
     <>
-      {op && running && (
-        <RecoveryRun
-          op={op}
-          gates={gates.data || []}
-          infosystem={infosystem}
-          canManage={canManage}
-        />
-      )}
+      {op && running && <RecoveryRun op={op} gates={gates.data || []} />}
       {!running && (
         <PlanCard
           infosystem={infosystem}
@@ -1043,14 +983,7 @@ export const RecoveryTab: FC<{
           gates={gates.data || []}
         />
       )}
-      {op && !running && (
-        <RecoveryRun
-          op={op}
-          gates={gates.data || []}
-          infosystem={infosystem}
-          canManage={canManage}
-        />
-      )}
+      {op && !running && <RecoveryRun op={op} gates={gates.data || []} />}
       <GatesTable
         infosystem={infosystem}
         policy={policy.data}

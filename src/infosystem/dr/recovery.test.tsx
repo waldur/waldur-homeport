@@ -21,7 +21,6 @@ import { useModal } from '@/modal/actions';
 import store from '@/store/store';
 import { renderWithProviders } from '@/test/harness';
 import { mockListResponse } from '@/test/utils';
-import { useUser } from '@/workspace/hooks';
 
 import { GateDialog } from './gates';
 import {
@@ -170,6 +169,7 @@ const run = (overrides: object) => ({
   confirmations: [],
   owner_role: '',
   completed_by: '',
+  you: { can_act: true, secrets: [], reason: '' },
   ...overrides,
 });
 
@@ -200,10 +200,6 @@ const renderTab = (canManage = true) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(useUser).mockReturnValue({
-    is_staff: true,
-    full_name: 'Alice Approver',
-  } as any);
   vi.mocked(infosystemsDrPolicyRetrieve).mockResolvedValue({
     data: POLICY,
   } as any);
@@ -543,7 +539,15 @@ describe('Recovery: a recovery as it goes', () => {
                   required: 3,
                   confirmed_by: ['Carol Custodian', 'Dan Custodian'],
                 },
+                {
+                  secret_name: 'db-master',
+                  given: 0,
+                  required: 1,
+                  confirmed_by: [],
+                },
               ],
+              // A custodian of the unseal key only.
+              you: { can_act: true, secrets: ['vault-unseal'], reason: '' },
             }),
           ],
           'restore',
@@ -562,7 +566,10 @@ describe('Recovery: a recovery as it goes', () => {
     const card = screen.getByTestId('recovery-gate-card');
     expect(card).toHaveTextContent('2 of 3 shares');
     expect(card).toHaveTextContent('Carol Custodian');
-    expect(card).toHaveTextContent('1 more confirmations needed');
+    expect(card).toHaveTextContent('2 more confirmations needed');
+    expect(
+      within(card).getAllByRole('button', { name: /Confirm key share/ }),
+    ).toHaveLength(1);
     expect(card).toHaveTextContent('Waiting 47m of 1d');
     expect(within(card).getByRole('progressbar')).toBeInTheDocument();
     await userEvent.click(
@@ -580,21 +587,15 @@ describe('Recovery: a recovery as it goes', () => {
 });
 
 describe('Recovery: the gate card', () => {
-  const renderCard = (runOverrides: object, canManage = true) =>
+  const renderCard = (runOverrides: object) =>
     renderWithProviders(
       <GateCard
         op={recovery('WAITING_INPUT', []) as any}
         run={run(runOverrides) as any}
-        infosystem={INFOSYSTEM}
-        canManage={canManage}
       />,
     );
 
-  it('lets another DR approver approve, and shows the instructions', async () => {
-    vi.mocked(useUser).mockReturnValue({
-      is_staff: true,
-      full_name: 'Bob Approver',
-    } as any);
+  it('approves when the API says the viewer may, and shows the instructions', async () => {
     vi.mocked(infosystemDrOperationsGateApprove).mockResolvedValue({
       data: {},
     } as any);
@@ -614,32 +615,54 @@ describe('Recovery: the gate card', () => {
     );
   });
 
-  it('keeps Approve from the requester, one who approved and a non-approver', () => {
-    vi.mocked(useUser).mockReturnValue({
-      is_staff: true,
-      full_name: 'Rita Requester',
-    } as any);
-    const { unmount } = renderCard({});
-    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
-    unmount();
-
-    vi.mocked(useUser).mockReturnValue({
-      is_staff: true,
-      full_name: 'Alice Approver',
-    } as any);
-    const second = renderCard({});
-    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
-    second.unmount();
-
-    vi.mocked(useUser).mockReturnValue({
-      full_name: 'Vera Viewer',
-      permissions: [],
-    } as any);
-    renderCard({});
-    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
+  it('keeps Approve disabled with the reason the API gives', async () => {
+    renderCard({
+      you: {
+        can_act: false,
+        secrets: [],
+        reason: 'You requested this recovery: someone else must approve it.',
+      },
+    });
+    const button = screen.getByRole('button', { name: 'Approve' });
+    expect(button).toBeDisabled();
+    await userEvent.setup({ pointerEventsCheck: 0 }).hover(button);
+    expect(
+      (
+        await screen.findAllByText(
+          'You requested this recovery: someone else must approve it.',
+        )
+      ).length,
+    ).toBeGreaterThan(0);
   });
 
-  it('lets a manager mark a manual step done, and opens its runbook', async () => {
+  it('says why a viewer has no key share to confirm', () => {
+    renderCard({
+      kind: 'secret',
+      title: 'Manual unseal',
+      approvers: [],
+      confirmations: [
+        {
+          secret_name: 'vault-unseal',
+          given: 1,
+          required: 3,
+          confirmed_by: ['Carol Custodian'],
+        },
+      ],
+      you: {
+        can_act: false,
+        secrets: [],
+        reason: 'You have confirmed every secret you may.',
+      },
+    });
+    expect(
+      screen.queryByRole('button', { name: /Confirm key share/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByTestId('recovery-gate-reason')).toHaveTextContent(
+      'You have confirmed every secret you may.',
+    );
+  });
+
+  it('marks a manual step done when the viewer may, and opens its runbook', async () => {
     vi.mocked(infosystemDrOperationsGateComplete).mockResolvedValue({
       data: {},
     } as any);
@@ -665,22 +688,17 @@ describe('Recovery: the gate card', () => {
     ).toHaveTextContent('Point DNS at the new site.');
   });
 
-  it('keeps a manual step with an owner role from others', () => {
-    vi.mocked(useUser).mockReturnValue({
-      full_name: 'Mona Manager',
-      permissions: [
-        {
-          scope_type: 'infosystem',
-          scope_uuid: 'is-1',
-          role_name: 'INFOSYSTEM.MANAGER',
-        },
-      ],
-    } as any);
+  it('keeps a manual step from a viewer without its owner role', () => {
     renderCard({
       kind: 'manual',
       title: 'DNS cutover',
       owner_role: 'NETWORK.OPERATOR',
       approvers: [],
+      you: {
+        can_act: false,
+        secrets: [],
+        reason: 'Only holders of NETWORK.OPERATOR may mark it done.',
+      },
     });
     expect(
       screen.getByRole('button', { name: 'Mark step done' }),
@@ -688,7 +706,11 @@ describe('Recovery: the gate card', () => {
   });
 
   it('fails red when the gate timed out, with nothing left to press', () => {
-    renderCard({ state: 'timed-out', waited_seconds: 86400 });
+    renderCard({
+      state: 'timed-out',
+      waited_seconds: 86400,
+      you: { can_act: false, secrets: [], reason: 'The gate is not pending.' },
+    });
     const card = screen.getByTestId('recovery-gate-card');
     expect(card).toHaveAttribute('data-state', 'timed-out');
     expect(card).toHaveTextContent('Nobody cleared the gate in time.');
