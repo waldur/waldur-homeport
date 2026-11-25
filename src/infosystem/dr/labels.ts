@@ -46,7 +46,7 @@ export const getStateLabel = (state: string) =>
 export const getOperationLabel = (operation: string) =>
   ({
     backup: translate('Backup'),
-    validate: translate('Validate'),
+    validate: translate('Validation'),
     recover: translate('Recover'),
     prune: translate('Prune'),
     abort: translate('Abort'),

@@ -258,6 +258,7 @@ describe('Disaster recovery: policy dialog', () => {
           profiles: ['p-1'],
           rpo: '12h',
           rto: '8h',
+          validate_every: null,
           consistency: 'crash',
           executor: 'agent',
           runbook: 'No DNS cutover.',
@@ -310,9 +311,11 @@ describe('Disaster recovery: objectives and protection status', () => {
     } as any);
     openTab('protection');
     renderPage();
-    const [header] = await screen.findAllByTestId('dr-protection-status');
+    // The header's leaves the RPO to a badge of its own; the card's says it.
+    const [header, card] = await screen.findAllByTestId('dr-protection-status');
     expect(header).toHaveAttribute('data-state', 'stale');
-    expect(header).toHaveTextContent(/^RPO exceeded since .* · RPO 24h$/);
+    expect(header).toHaveTextContent(/^RPO exceeded since [^·]*$/);
+    expect(card).toHaveTextContent(/^RPO exceeded since .* · RPO 24h$/);
   });
 
   it('points at the team when an agent has no DR service', async () => {
@@ -341,8 +344,10 @@ describe('Disaster recovery: objectives and protection status', () => {
     const services = await screen.findByTestId('dr-services');
     expect(services).toHaveTextContent('DR agent');
     expect(services).toHaveTextContent(/last seen/);
-    const [status] = screen.getAllByTestId('dr-protection-status');
-    expect(status).toHaveTextContent(/^Last backup .* · RPO 24h$/);
+    const statuses = screen.getAllByTestId('dr-protection-status');
+    expect(statuses[statuses.length - 1]).toHaveTextContent(
+      /^Last backup .* · RPO 24h$/,
+    );
   });
 });
 
@@ -544,8 +549,10 @@ describe('Disaster recovery: operations', () => {
     openTab('operations');
     renderPage();
     await screen.findByText('43%');
-    // Only the running one has a menu.
-    const menus = screen.getAllByRole('button', { name: 'Actions' });
+    // Only the running one has a menu; the header has one of its own.
+    const menus = within(screen.getByRole('table')).getAllByRole('button', {
+      name: 'Actions',
+    });
     expect(menus).toHaveLength(1);
     await userEvent.click(menus[0]);
     await userEvent.click(
@@ -570,7 +577,12 @@ describe('Disaster recovery: operations', () => {
       screen.queryByRole('button', { name: 'Back up now' }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: 'Actions' }),
+      screen.queryByRole('button', { name: 'Validate now' }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole('table')).queryByRole('button', {
+        name: 'Actions',
+      }),
     ).not.toBeInTheDocument();
   });
 });

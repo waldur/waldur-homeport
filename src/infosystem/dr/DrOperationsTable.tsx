@@ -1,16 +1,18 @@
-import { ArchiveIcon, StopCircleIcon } from '@phosphor-icons/react';
+import { StopCircleIcon } from '@phosphor-icons/react';
+import { useQuery } from '@tanstack/react-query';
 import { FC, useEffect, useMemo, useRef } from 'react';
 import {
   DrOperation,
   Infosystem,
   infosystemDrOperationsAbort,
   infosystemDrOperationsList,
-  infosystemsDrOperation,
+  infosystemDrValidationsList,
 } from 'waldur-js-client';
 
-import { Badge, BaseButton } from 'waldur-ui';
+import { Badge } from 'waldur-ui';
 
 import { formatDateTime } from '@/core/dateUtils';
+import { Link } from '@/core/Link';
 import { formatJsxTemplate, translate } from '@/i18n';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { ActionItem } from '@/resource/actions/ActionItem';
@@ -21,6 +23,7 @@ import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
+import { normalizeUuid } from '../create/model';
 import { exportOperationRow, getOperationExportFields } from '../exports';
 
 import {
@@ -38,6 +41,7 @@ import {
   POLL_INTERVAL,
   ProgressCell,
 } from './progress';
+import { VALIDATIONS_QUERY_KEY } from './validation';
 
 const AbortAction: FC<{ row: DrOperation; refetch(): void }> = ({
   row,
@@ -73,10 +77,29 @@ const AbortAction: FC<{ row: DrOperation; refetch(): void }> = ({
   );
 };
 
-const getColumns = (): Column<DrOperation>[] => [
+const getColumns = (
+  runNumbers: Map<string, number>,
+  infosystemUuid: string,
+): Column<DrOperation>[] => [
   {
     title: translate('Operation'),
-    render: ({ row }) => getOperationLabel(row.operation),
+    render: ({ row }) => {
+      const run = runNumbers.get(normalizeUuid(row.uuid));
+      return (
+        <span className="flex flex-col">
+          {getOperationLabel(row.operation)}
+          {run !== undefined && (
+            <Link
+              state="infosystem.dr"
+              params={{ infosystem_uuid: infosystemUuid, tab: 'validations' }}
+              className="text-xs"
+            >
+              {translate('Run #{number}', { number: run })}
+            </Link>
+          )}
+        </span>
+      );
+    },
   },
   {
     title: translate('State'),
@@ -127,15 +150,14 @@ const getColumns = (): Column<DrOperation>[] => [
 
 /**
  * The DR operations of the infosystem, newest first, followed while one is
- * still going. A manager starts a backup from the toolbar and aborts an
- * operation that has not ended.
+ * still going; a validation links to its run. Whoever may request DR
+ * operations aborts one that has not ended; backups and validations start
+ * from the page's header.
  */
 export const DrOperationsTable: FC<{
   infosystem: Infosystem;
   canManage: boolean;
-  /** Why a backup cannot be started now, beside a running operation. */
-  backupBlocker?: string;
-}> = ({ infosystem, canManage, backupBlocker }) => {
+}> = ({ infosystem, canManage }) => {
   const filter = useMemo(
     () => ({ infosystem_uuid: infosystem.uuid }),
     [infosystem.uuid],
@@ -159,23 +181,29 @@ export const DrOperationsTable: FC<{
     return () => clearInterval(timer);
   }, [active]);
 
-  const backup = useManagedMutation<unknown, unknown, void>({
-    mutationFn: () =>
-      infosystemsDrOperation({
-        path: { uuid: infosystem.uuid },
-        body: { operation: 'backup' },
-      }),
-    successMessage: translate('The backup has been started.'),
-    errorMessage: translate('Unable to start the backup.'),
-    closeModal: false,
-    refetch: () => tableProps.fetch(true),
-    invalidateQueries: [{ queryKey: [DR_QUERY_KEY] }],
+  // A validation's run, by its operation, to link the row to it.
+  const runs = useQuery({
+    queryKey: [DR_QUERY_KEY, VALIDATIONS_QUERY_KEY, 'runs', infosystem.uuid],
+    queryFn: () =>
+      infosystemDrValidationsList({
+        query: { infosystem_uuid: infosystem.uuid, page_size: 100 },
+      }).then((response) => response.data),
   });
-  const backupReason = active
-    ? translate('An operation is still going: wait for it, or abort it.')
-    : backupBlocker;
+  const runNumbers = useMemo(
+    () =>
+      new Map(
+        (runs.data || []).map((run) => [
+          normalizeUuid(run.operation),
+          run.number,
+        ]),
+      ),
+    [runs.data],
+  );
 
-  const columns = useMemo(getColumns, []);
+  const columns = useMemo(
+    () => getColumns(runNumbers, infosystem.uuid),
+    [runNumbers, infosystem.uuid],
+  );
   return (
     <Table<DrOperation>
       {...tableProps}
@@ -199,19 +227,6 @@ export const DrOperationsTable: FC<{
                 />
               ) : null
           : undefined
-      }
-      tableActions={
-        canManage ? (
-          <BaseButton
-            variant="primary"
-            label={translate('Back up now')}
-            iconNode={<ArchiveIcon weight="bold" />}
-            onClick={() => backup.mutate()}
-            pending={backup.isPending}
-            disabled={Boolean(backupReason)}
-            disabledReason={backupReason}
-          />
-        ) : undefined
       }
     />
   );

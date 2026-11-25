@@ -28,6 +28,8 @@ interface PolicyValues {
   /** "4h", "30m", "2d"; empty for none. */
   rpo: string;
   rto: string;
+  /** How often a validation is due, as the objectives. */
+  validate_every: string;
   consistency: string;
   executor: string;
   runbook: string;
@@ -61,6 +63,7 @@ export const DrPolicyDialog: FC<OwnProps> = ({
       profile: policy.profiles?.[0] || null,
       rpo: policy.rpo || '',
       rto: policy.rto || '',
+      validate_every: policy.validate_every || '',
       consistency: policy.consistency || 'crash',
       executor: policy.executor || 'builtin',
       runbook: policy.runbook || '',
@@ -77,6 +80,7 @@ export const DrPolicyDialog: FC<OwnProps> = ({
           profiles: values.profile ? [values.profile] : [],
           rpo: values.rpo || null,
           rto: values.rto || null,
+          validate_every: values.validate_every || null,
           consistency: values.consistency as DrPolicy['consistency'],
           executor: values.executor as DrPolicy['executor'],
           runbook: values.runbook,
@@ -96,7 +100,11 @@ export const DrPolicyDialog: FC<OwnProps> = ({
           // Reported by useManagedMutation; a refused objective is said on
           // its field too.
           const body = (getErrorBody(error) || {}) as Record<string, unknown>;
-          return { rpo: firstMessage(body.rpo), rto: firstMessage(body.rto) };
+          return {
+            rpo: firstMessage(body.rpo),
+            rto: firstMessage(body.rto),
+            validate_every: firstMessage(body.validate_every),
+          };
         }
       }}
       initialValues={initialValues}
@@ -177,6 +185,13 @@ export const DrPolicyDialog: FC<OwnProps> = ({
                 label={translate('Recovery time objective')}
                 description={translate(
                   'How long a restore may take. Empty for none.',
+                )}
+              />
+              <DurationField
+                name="validate_every"
+                label={translate('Validate every')}
+                description={translate(
+                  'How often the newest package should be restored to a clone and checked. Empty for never.',
                 )}
               />
               <SelectGroup

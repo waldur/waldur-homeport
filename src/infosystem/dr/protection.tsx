@@ -133,7 +133,11 @@ export const DurationField: FC<{
  * ago · RPO 4h" in green, in red with the moment the RPO was exceeded when it
  * is stale, and neutral while no RPO is declared.
  */
-export const ProtectionStatusBadge: FC<{ policy: DrPolicy }> = ({ policy }) => {
+export const ProtectionStatusBadge: FC<{
+  policy: DrPolicy;
+  /** Leave the RPO out, where a badge of its own says it. */
+  withRpo?: boolean;
+}> = ({ policy, withRpo = true }) => {
   const status = policy.protection_status;
   if (!status) return null;
   const last = status.last_backup_at
@@ -141,7 +145,8 @@ export const ProtectionStatusBadge: FC<{ policy: DrPolicy }> = ({ policy }) => {
         when: formatRelative(status.last_backup_at),
       })
     : translate('No backup yet');
-  const rpo = policy.rpo ? translate('RPO {rpo}', { rpo: policy.rpo }) : null;
+  const rpo =
+    withRpo && policy.rpo ? translate('RPO {rpo}', { rpo: policy.rpo }) : null;
   if (status.status === 'stale') {
     return (
       <Badge
@@ -169,7 +174,12 @@ export const ProtectionStatusBadge: FC<{ policy: DrPolicy }> = ({ policy }) => {
       data-testid="dr-protection-status"
       data-state={status.status}
     >
-      {[last, rpo || translate('no RPO declared')].join(' · ')}
+      {[
+        last,
+        rpo || (withRpo || !policy.rpo ? translate('no RPO declared') : null),
+      ]
+        .filter(Boolean)
+        .join(' · ')}
     </Badge>
   );
 };

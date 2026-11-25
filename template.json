@@ -6044,7 +6044,7 @@
   "Application": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "infosystem"
+      "feature_area": "dr"
     }
   },
   "Application Credential": {
@@ -13509,6 +13509,11 @@
       "feature_area": "configuration"
     }
   },
+  "Choose when the link expires.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Choose when the token expires.": {
     "context": {
       "feature_area": "wizard"
@@ -15825,6 +15830,11 @@
       "feature_area": "infosystem"
     }
   },
+  "Connectivity": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Connects to": {
     "context": {
       "primary_ui_type": "label",
@@ -16418,6 +16428,11 @@
   "Copy round schedule and configuration only; no proposals follow.": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "Copy the link now: it will not be shown again. Anyone who has it sees the DR status of this infosystem until it expires or is revoked.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Copy the proposal evaluation step definitions.": {
@@ -17419,6 +17434,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "roles"
+    }
+  },
+  "Create link": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Create listener": {
@@ -22319,6 +22339,7 @@
       "feature_area": "discussions"
     }
   },
+  "Download the report from the package store, check its SHA-256 with sha256sum, then verify its signature with the public key whose fingerprint is shown.": {},
   "Download {file}": {
     "context": {
       "variables": {
@@ -26468,6 +26489,11 @@
       "feature_area": "dashboard"
     }
   },
+  "Expires on": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Expires today": {
     "context": {
       "feature_area": "dashboard"
@@ -26543,7 +26569,7 @@
   },
   "Export CSV": {
     "context": {
-      "feature_area": "estimate"
+      "feature_area": "dr"
     }
   },
   "Export JSON": {
@@ -26614,6 +26640,11 @@
   "Export type for billing sync": {
     "context": {
       "feature_area": "setup"
+    }
+  },
+  "Export validation history (CSV)": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Exporting": {
@@ -29328,6 +29359,19 @@
       "feature_area": "plan"
     }
   },
+  "From {from} to {to}.": {
+    "context": {
+      "variables": {
+        "from": {
+          "type": "unknown"
+        },
+        "to": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "From {month}": {
     "context": {
       "variables": {
@@ -31471,6 +31515,11 @@
       "feature_area": "openstack"
     }
   },
+  "How often the newest package should be restored to a clone and checked. Empty for never.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "How old the newest backup may be. Empty for none.": {
     "context": {
       "feature_area": "dr"
@@ -32911,6 +32960,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Inconclusive": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Incorrect organization details": {
     "context": {
       "feature_area": "details"
@@ -33096,7 +33150,8 @@
   "Infosystems: systems made of resources, priced and analyzed together": {},
   "Infrastructure": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "label",
+      "feature_area": "dr"
     }
   },
   "Ingress": {
@@ -34881,6 +34936,11 @@
       "feature_area": "settings"
     }
   },
+  "Key fingerprint": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Key information about the resource.": {
     "context": {
       "feature_area": "popup"
@@ -35481,6 +35541,16 @@
   "Last used from IP": {
     "context": {
       "feature_area": "personal-access-tokens"
+    }
+  },
+  "Last validation {verdict}": {
+    "context": {
+      "variables": {
+        "verdict": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
     }
   },
   "Last year": {
@@ -41570,6 +41640,11 @@
       "feature_area": "UserPendingActionsList"
     }
   },
+  "New link": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "New merge": {
     "context": {
       "feature_area": "offering-merges"
@@ -42981,6 +43056,11 @@
       "feature_area": "settings"
     }
   },
+  "No level has been reported for this run.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "No licenses found for vendor \"{vendor}\".": {
     "context": {
       "variables": {
@@ -44169,6 +44249,11 @@
       "feature_area": "pubsub"
     }
   },
+  "No status link has been made yet.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "No step comes before this one.": {
     "context": {
       "feature_area": "workflow-steps"
@@ -44374,6 +44459,11 @@
   "No valid projects to import": {
     "context": {
       "feature_area": "import"
+    }
+  },
+  "No validation has run yet. A validation restores the newest package to a clone, checks it level by level, and tears it down.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "No validation results available.": {
@@ -45317,6 +45407,11 @@
     }
   },
   "Not valid JSON.": {},
+  "Not validated yet": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Not verified": {
     "context": {
       "feature_area": "details"
@@ -49939,6 +50034,11 @@
       "feature_area": "dr"
     }
   },
+  "Package integrity": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Package manager": {
     "context": {
       "primary_ui_type": "label"
@@ -50233,7 +50333,7 @@
   "Passed": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "offering-merges"
+      "feature_area": "dr"
     }
   },
   "Passkey": {},
@@ -50353,7 +50453,7 @@
   "Path": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "hpc"
+      "feature_area": "dr"
     }
   },
   "Path to Kubernetes configuration file": {},
@@ -56670,6 +56770,16 @@
       "feature_area": "dr"
     }
   },
+  "RTO {rto}": {
+    "context": {
+      "variables": {
+        "rto": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "RabbitMQ": {
     "context": {
       "primary_ui_type": "title"
@@ -57087,6 +57197,11 @@
         }
       },
       "feature_area": "metrics"
+    }
+  },
+  "Read-only links to the protection and validation status, for someone without an account.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Read-only mode": {
@@ -62431,7 +62546,7 @@
   "Revoke": {
     "context": {
       "primary_ui_type": "submit_button",
-      "feature_area": "team",
+      "feature_area": "dr",
       "action_type": "create"
     }
   },
@@ -62483,6 +62598,22 @@
       "feature_area": "affiliations"
     }
   },
+  "Revoke status link": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "dr"
+    }
+  },
+  "Revoke the link {note}? Whoever holds it can no longer see the status.": {
+    "context": {
+      "variables": {
+        "note": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "Revoke token": {
     "context": {
       "primary_ui_type": "title",
@@ -62513,6 +62644,16 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "tos"
+    }
+  },
+  "Revoked {when}": {
+    "context": {
+      "variables": {
+        "when": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
     }
   },
   "Revokes when unmatched": {
@@ -63443,6 +63584,16 @@
       "feature_area": "reviewer-pool"
     }
   },
+  "Run #{number}": {
+    "context": {
+      "variables": {
+        "number": {
+          "type": "number"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "Run again": {
     "context": {
       "feature_area": "wizard"
@@ -63698,6 +63849,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "providers"
+    }
+  },
+  "SHA-256": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "SHA-256 (compressed)": {
@@ -64278,6 +64434,11 @@
     }
   },
   "Say why you answer for the applicant.": {},
+  "Says who the link is for.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Scale": {
     "context": {
       "primary_ui_type": "title",
@@ -67583,6 +67744,11 @@
       "feature_area": "actions"
     }
   },
+  "Share DR status": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Share network": {
     "context": {
       "feature_area": "actions"
@@ -67601,6 +67767,11 @@
   "Share of rated replies marked helpful: positive ÷ (positive + negative). Counts every rating ever submitted, not a recent window, and ignores replies nobody rated.": {
     "context": {
       "feature_area": "ai-assistant"
+    }
+  },
+  "Share status": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Share your screen": {
@@ -68523,6 +68694,11 @@
       "feature_area": "integration"
     }
   },
+  "Signature": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Signed in as": {
     "context": {
       "feature_area": "oauth"
@@ -68536,6 +68712,11 @@
         }
       },
       "feature_area": "passkeys"
+    }
+  },
+  "Signed report": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Silenced": {
@@ -68762,7 +68943,7 @@
   },
   "Skipped": {
     "context": {
-      "feature_area": "views"
+      "feature_area": "dr"
     }
   },
   "Skipped by condition": {
@@ -72859,6 +73040,11 @@
       "feature_area": "s3-browser"
     }
   },
+  "The built-in executor cannot validate packages yet: choose the agent.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "The bulk action could not be completed.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -75834,6 +76020,11 @@
       "feature_area": "settings"
     }
   },
+  "The signed validation runs of a period, as one page.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "The site agent executes sacctmgr commands on the SLURM cluster to enforce the policy: it sets fairshare and the {limitType} limits on the resource account, and resets RawUsage on the first sync of a new period when usage reset is enabled (never for a total period). Settings that already match the cluster are skipped. The QoS is switched separately when the resource is paused, downscaled or restored.": {
     "context": {
       "variables": {
@@ -75884,6 +76075,18 @@
   "The starting price covers what the plan fixes. Components you size yourself and metered usage are charged on top, at the rates above.": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "The status link has been created.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "dr"
+    }
+  },
+  "The status link has been revoked.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "dr"
     }
   },
   "The step cannot be completed yet": {
@@ -76206,6 +76409,12 @@
   "The username cannot be changed after the account is created.": {
     "context": {
       "feature_area": "create-user-steps"
+    }
+  },
+  "The validation has been started.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "dr"
     }
   },
   "The value is not valid IP v4 CIDR": {},
@@ -76555,6 +76764,11 @@
   "There is no organization member data to display.": {
     "context": {
       "feature_area": "user-roles"
+    }
+  },
+  "There is no package to validate yet: back up first.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "There is no project classification data to display.": {
@@ -81252,6 +81466,12 @@
       "feature_area": "hpc"
     }
   },
+  "Unable to create the status link.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "dr"
+    }
+  },
   "Unable to create the support ticket.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -82061,6 +82281,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "ranking"
+    }
+  },
+  "Unable to export the validation history.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "dr"
     }
   },
   "Unable to export the validation.": {
@@ -82915,6 +83141,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "saml2"
+    }
+  },
+  "Unable to make the report.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "dr"
     }
   },
   "Unable to mark order as done.": {
@@ -83910,6 +84142,12 @@
       "feature_area": "evaluators"
     }
   },
+  "Unable to revoke the status link.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "dr"
+    }
+  },
   "Unable to revoke token.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -84399,6 +84637,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "rounds"
+    }
+  },
+  "Unable to start the validation.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "dr"
     }
   },
   "Unable to start your review of this proposal.": {
@@ -89142,7 +89386,7 @@
   },
   "Validate": {
     "context": {
-      "feature_area": "dr"
+      "feature_area": "configuration"
     }
   },
   "Validate & Continue": {
@@ -89153,6 +89397,16 @@
     }
   },
   "Validate TLS certificate of FreeIPA web interface / REST API": {},
+  "Validate every": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Validate now": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Validated": {
     "context": {
       "primary_ui_type": "label"
@@ -89178,7 +89432,7 @@
   "Validation": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "details"
+      "feature_area": "dr"
     }
   },
   "Validation error message": {
@@ -89200,7 +89454,13 @@
   "Validation report": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "workflow-description"
+      "feature_area": "dr"
+    }
+  },
+  "Validations": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "dr"
     }
   },
   "Validator type": {
@@ -89383,6 +89643,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "team"
+    }
+  },
+  "Verdict": {
+    "context": {
+      "primary_ui_type": "title"
     }
   },
   "Verification after the merge": {
@@ -94030,6 +94295,21 @@
       "feature_area": "auto-provisioning-rules"
     }
   },
+  "clone left running": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "clone up {duration}": {
+    "context": {
+      "variables": {
+        "duration": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "comments": {
     "context": {
       "feature_area": "support-users"
@@ -94280,6 +94560,11 @@
       "feature_area": "wizard"
     }
   },
+  "destroyed on completion": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "differences": {
     "context": {
       "feature_area": "roles"
@@ -94419,6 +94704,11 @@
   "e.g. EE123456789": {
     "context": {
       "feature_area": "create"
+    }
+  },
+  "e.g. For the auditor": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "e.g. GDPR Compliance": {
@@ -95395,6 +95685,16 @@
   "mo": {
     "context": {
       "feature_area": "plan"
+    }
+  },
+  "mode achieved: {mode}": {
+    "context": {
+      "variables": {
+        "mode": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
     }
   },
   "month": {
@@ -96522,6 +96822,11 @@
       "feature_area": "reports"
     }
   },
+  "status links": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "step completed": {
     "context": {
       "feature_area": "workflow-check"
@@ -97018,6 +97323,11 @@
   },
   "vSphere Virtual Machine": {},
   "vSphere virtual machine": {},
+  "validation runs": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "variables": {
     "context": {
       "feature_area": "mail"

@@ -38,6 +38,7 @@ import { useCanManageInfosystems, useCanRequestDr } from '../hooks';
 import { canWriteInfosystems } from '../permissions';
 import { useCurrentInfosystem } from '../workspace/useCurrentInfosystem';
 
+import { DrHeader } from './DrHeader';
 import { DrOperationsTable } from './DrOperationsTable';
 import { DrPackagesTable } from './DrPackagesTable';
 import {
@@ -49,6 +50,7 @@ import {
 } from './labels';
 import { DrServicesSummary, ProtectionStatusBadge } from './protection';
 import { useDrPolicy, useDrProfiles, useDrStores } from './queries';
+import { useValidationCount, ValidationsTable } from './validation';
 
 const DrPolicyDialog = lazyComponent(() =>
   import('./DrPolicyDialog').then((module) => ({
@@ -306,39 +308,10 @@ const PreflightTab: FC<{ infosystem: Infosystem }> = ({ infosystem }) => (
   </>
 );
 
-/** A backup needs a saved policy with a package store. */
-const OperationsTab: FC<{ infosystem: Infosystem; canRequest: boolean }> = ({
-  infosystem,
-  canRequest,
-}) => {
-  const policy = useDrPolicy(infosystem);
-  return (
-    <DrOperationsTable
-      infosystem={infosystem}
-      canManage={canRequest}
-      backupBlocker={
-        policy.data?.store
-          ? undefined
-          : translate('Save a policy with a package store first.')
-      }
-    />
-  );
-};
-
-/** The protection status above the tabs, once a policy is saved. */
-const DrHeader: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
-  const policy = useDrPolicy(infosystem);
-  if (!policy.data?.created) return null;
-  return (
-    <div className="mb-3 flex items-center gap-2" data-testid="dr-header">
-      <ProtectionStatusBadge policy={policy.data} />
-    </div>
-  );
-};
-
 const TAB_KEYS = [
   { key: 'protection' },
   { key: 'operations' },
+  { key: 'validations' },
   { key: 'packages' },
   { key: 'preflight' },
 ];
@@ -360,11 +333,16 @@ export const DrPage: FC = () => {
     PermissionEnum.CREATE_INFOSYSTEM_PERMISSION,
     infosystem?.uuid,
   );
+  const validationCount = useValidationCount(infosystem?.uuid);
   const { activeKey, handleSelect } = useUrlTab(TAB_KEYS, 'tab');
   if (!infosystem) return null;
   return (
     <>
-      <DrHeader infosystem={infosystem} />
+      <DrHeader
+        infosystem={infosystem}
+        canRequest={canRequest}
+        canShare={canManage}
+      />
       <Tabs
         value={activeKey}
         onValueChange={handleSelect}
@@ -385,8 +363,18 @@ export const DrPage: FC = () => {
             value: 'operations',
             title: translate('Operations'),
             content: (
-              <OperationsTab infosystem={infosystem} canRequest={canRequest} />
+              <DrOperationsTable
+                infosystem={infosystem}
+                canManage={canRequest}
+              />
             ),
+          },
+          {
+            value: 'validations',
+            title: translate('Validations'),
+            count: validationCount.data,
+            countLoading: validationCount.isLoading,
+            content: <ValidationsTable infosystem={infosystem} />,
           },
           {
             value: 'packages',
