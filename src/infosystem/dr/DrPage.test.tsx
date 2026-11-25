@@ -707,7 +707,27 @@ describe('Disaster recovery: packages', () => {
       await screen.findByRole('button', { name: 'Expand r-0001' }),
     );
     const details = await screen.findByTestId('dr-package-details');
-    expect(details).toHaveTextContent('disks/is-app-1.qcow2');
+    // The artifacts are a table like any other: searched, sorted, exported.
+    const artifacts = await within(details).findByRole('table');
+    expect(
+      await within(artifacts).findByText('disks/is-app-1.qcow2'),
+    ).toBeInTheDocument();
+    expect(
+      within(details).getByPlaceholderText('Search...'),
+    ).toBeInTheDocument();
+    expect(
+      within(artifacts).getByRole('button', {
+        name: 'Size: not sorted. Sort ascending',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(artifacts).getByRole('button', {
+        name: 'Path: not sorted. Sort ascending',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(details).getByRole('button', { name: /Export/ }),
+    ).toBeInTheDocument();
     expect(infosystemDrPackagesRetrieve).toHaveBeenCalledWith({
       path: { uuid: 'pkg-1' },
     });

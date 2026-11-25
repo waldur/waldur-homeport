@@ -9,7 +9,6 @@ import {
 
 import {
   BaseButton,
-  Code,
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
@@ -24,7 +23,6 @@ import { formatFilesize } from '@/core/utils';
 import { translate } from '@/i18n';
 import { propVal } from '@/property/propertyFields';
 import { createFetcher } from '@/table/api';
-import { SimpleTable } from '@/table/SimpleTable';
 import Table from '@/table/Table';
 import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
@@ -32,25 +30,8 @@ import { renderFieldOrDash } from '@/table/utils';
 
 import { exportPackageRow, getPackageExportFields } from '../exports';
 
+import { ArtifactRow, ArtifactsTable } from './artifacts';
 import { DR_QUERY_KEY } from './labels';
-
-interface ArtifactRow {
-  path: string;
-  sizeBytes: number;
-  sha256: string;
-  format?: string;
-  compression?: string;
-  uncompressedSizeBytes?: number;
-  /** Of the artifact before compression; `sha256` is of it as stored. */
-  uncompressedSha256?: string;
-}
-
-const isCompressed = (row: ArtifactRow) =>
-  Boolean(row.compression) && row.compression !== 'none';
-
-/** The SHA-256 of the artifact itself: as stored when it is not compressed. */
-const getRawSha256 = (row: ArtifactRow) =>
-  row.uncompressedSha256 || (isCompressed(row) ? null : row.sha256);
 
 const PackageDetails: FC<{ uuid: string }> = ({ uuid }) => {
   const detail = useQuery({
@@ -92,48 +73,7 @@ const PackageDetails: FC<{ uuid: string }> = ({ uuid }) => {
           value={propVal.code(detail.data.index_checksum)}
         />
       </PropertyList>
-      <SimpleTable<ArtifactRow>
-        rows={artifacts}
-        columns={[
-          { title: translate('Artifact'), render: ({ row }) => row.path },
-          {
-            title: translate('Size'),
-            render: ({ row }) => formatFilesize(row.sizeBytes, 'B'),
-          },
-          {
-            title: translate('Uncompressed'),
-            render: ({ row }) =>
-              row.uncompressedSizeBytes
-                ? formatFilesize(row.uncompressedSizeBytes, 'B')
-                : renderFieldOrDash(null),
-          },
-          {
-            title: translate('Encoding'),
-            render: ({ row }) =>
-              [row.format, row.compression].filter(Boolean).join(', '),
-          },
-          {
-            title: translate('SHA-256 (raw)'),
-            render: ({ row }) => {
-              const raw = getRawSha256(row);
-              return raw ? (
-                <Code className="text-xs break-all">{raw}</Code>
-              ) : (
-                renderFieldOrDash(null)
-              );
-            },
-          },
-          {
-            title: translate('SHA-256 (compressed)'),
-            render: ({ row }) =>
-              isCompressed(row) ? (
-                <Code className="text-xs break-all">{row.sha256}</Code>
-              ) : (
-                renderFieldOrDash(null)
-              ),
-          },
-        ]}
-      />
+      <ArtifactsTable packageUuid={uuid} rows={artifacts} />
       <Collapsible open={showManifest} onOpenChange={setShowManifest}>
         <CollapsibleTrigger asChild>
           <BaseButton
