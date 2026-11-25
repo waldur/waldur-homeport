@@ -2,7 +2,6 @@ import { ShieldCheckIcon } from '@phosphor-icons/react';
 import { FC, useMemo } from 'react';
 import { Form } from 'react-final-form';
 import {
-  customersUsersList,
   DrPolicy,
   Infosystem,
   infosystemsDrPolicyUpdate,
@@ -10,15 +9,8 @@ import {
 
 import { AlertItem } from 'waldur-ui';
 
-import { required } from '@/core/validators';
-import {
-  AsyncSelectGroup,
-  SelectGroup,
-  StringGroup,
-  SubmitButton,
-  TextGroup,
-} from '@/form';
-import { createLoadOptions } from '@/form/select/createLoadOptions';
+import { getErrorBody } from '@/core/ErrorMessageFormatter';
+import { SelectGroup, SubmitButton, TextGroup } from '@/form';
 import { translate } from '@/i18n';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
@@ -26,22 +18,18 @@ import { ScopeSubtitle } from '@/modal/ScopeSubtitle';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 
 import { DR_QUERY_KEY, getConsistencyLabel, getExecutorLabel } from './labels';
+import { DurationField } from './protection';
 import { useDrProfiles, useDrStores } from './queries';
-
-interface NamedUser {
-  uuid: string;
-  full_name?: string;
-}
 
 /** The policy as the form edits it: the selects hold uuids. */
 interface PolicyValues {
   store: string | null;
   profile: string | null;
+  /** "4h", "30m", "2d"; empty for none. */
   rpo: string;
   rto: string;
   consistency: string;
   executor: string;
-  agent_user: NamedUser | null;
   runbook: string;
 }
 
@@ -49,18 +37,20 @@ interface OwnProps {
   resolve: {
     infosystem: Infosystem;
     policy: DrPolicy;
-    /** The agent user's name, when the organization's team lists it. */
-    agentUserName?: string;
   };
 }
+
+/** The first message of a field's refusal, as the API words it. */
+const firstMessage = (value: unknown) =>
+  Array.isArray(value) ? value[0] : value || undefined;
 
 /**
  * Sets up how the infosystem is protected, or changes it: where packages
  * are stored, where a restore goes, the objectives, and who runs the
- * operations.
+ * operations. An agent runs them as a DR service of the infosystem's team.
  */
 export const DrPolicyDialog: FC<OwnProps> = ({
-  resolve: { infosystem, policy, agentUserName },
+  resolve: { infosystem, policy },
 }) => {
   const stores = useDrStores(infosystem.customer);
   const profiles = useDrProfiles(infosystem.customer);
@@ -73,25 +63,9 @@ export const DrPolicyDialog: FC<OwnProps> = ({
       rto: policy.rto || '',
       consistency: policy.consistency || 'crash',
       executor: policy.executor || 'builtin',
-      agent_user: policy.agent_user
-        ? {
-            uuid: policy.agent_user,
-            full_name: agentUserName,
-          }
-        : null,
       runbook: policy.runbook || '',
     }),
-    [policy, agentUserName],
-  );
-  const loadUsers = useMemo(
-    () =>
-      createLoadOptions(
-        customersUsersList,
-        'user_keyword',
-        { o: 'concatenated_name' },
-        { customer_uuid: infosystem.customer },
-      ),
-    [infosystem.customer],
+    [policy],
   );
 
   const save = useManagedMutation<unknown, unknown, PolicyValues>({
@@ -101,12 +75,10 @@ export const DrPolicyDialog: FC<OwnProps> = ({
         body: {
           store: values.store || null,
           profiles: values.profile ? [values.profile] : [],
-          rpo: values.rpo,
-          rto: values.rto,
+          rpo: values.rpo || null,
+          rto: values.rto || null,
           consistency: values.consistency as DrPolicy['consistency'],
           executor: values.executor as DrPolicy['executor'],
-          agent_user:
-            values.executor === 'agent' ? values.agent_user?.uuid : null,
           runbook: values.runbook,
         },
       }),
@@ -120,12 +92,15 @@ export const DrPolicyDialog: FC<OwnProps> = ({
       onSubmit={async (values) => {
         try {
           await save.mutateAsync(values);
-        } catch {
-          // Reported by useManagedMutation.
+        } catch (error) {
+          // Reported by useManagedMutation; a refused objective is said on
+          // its field too.
+          const body = (getErrorBody(error) || {}) as Record<string, unknown>;
+          return { rpo: firstMessage(body.rpo), rto: firstMessage(body.rto) };
         }
       }}
       initialValues={initialValues}
-      render={({ handleSubmit, submitting, invalid, pristine, values }) => (
+      render={({ handleSubmit, submitting, pristine, values }) => (
         <form onSubmit={handleSubmit}>
           <ModalDialog
             title={
@@ -146,7 +121,7 @@ export const DrPolicyDialog: FC<OwnProps> = ({
                 <CloseDialogButton />
                 <SubmitButton
                   submitting={submitting}
-                  disabled={invalid || (pristine && !isNew)}
+                  disabled={pristine && !isNew}
                   label={translate('Save')}
                   variant="primary"
                 />
@@ -190,15 +165,19 @@ export const DrPolicyDialog: FC<OwnProps> = ({
                   'Its capability descriptor says what a restore there can honor.',
                 )}
               />
-              <StringGroup
+              <DurationField
                 name="rpo"
                 label={translate('Recovery point objective')}
-                placeholder="24h"
+                description={translate(
+                  'How old the newest backup may be. Empty for none.',
+                )}
               />
-              <StringGroup
+              <DurationField
                 name="rto"
                 label={translate('Recovery time objective')}
-                placeholder="8h"
+                description={translate(
+                  'How long a restore may take. Empty for none.',
+                )}
               />
               <SelectGroup
                 name="consistency"
@@ -222,31 +201,12 @@ export const DrPolicyDialog: FC<OwnProps> = ({
                 description={
                   values.executor === 'agent'
                     ? translate(
-                        'An agent signed in as the agent user takes the operations and runs them.',
+                        "An agent takes the operations and runs them, signed in as a DR service of the infosystem's team.",
                       )
                     : translate('The portal runs the operations itself.')
                 }
               />
             </div>
-            {values.executor === 'agent' && (
-              <AsyncSelectGroup
-                name="agent_user"
-                label={translate('Agent user')}
-                loadOptions={loadUsers}
-                defaultOptions
-                getOptionValue={(option: NamedUser) => option.uuid}
-                getOptionLabel={(option: NamedUser) =>
-                  option.full_name || option.uuid
-                }
-                noOptionsMessage={() => translate('No users found')}
-                required
-                validate={required}
-                isClearable={false}
-                description={translate(
-                  'A user of the organization whose credentials the agent uses.',
-                )}
-              />
-            )}
             <TextGroup
               name="runbook"
               label={translate('Runbook')}

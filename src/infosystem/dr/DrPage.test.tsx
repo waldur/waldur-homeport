@@ -22,6 +22,7 @@ import { useModal } from '@/modal/actions';
 import store from '@/store/store';
 import { renderWithProviders } from '@/test/harness';
 import { mockListResponse } from '@/test/utils';
+import { useUser } from '@/workspace/hooks';
 
 import { DrPage } from './DrPage';
 import { DrPolicyDialog } from './DrPolicyDialog';
@@ -41,12 +42,24 @@ vi.mock('../workspace/useCurrentInfosystem', () => ({
 vi.mock('../hooks', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useCanManageInfosystems: () => canManage.value,
+  useCanRequestDr: () => canManage.value,
 }));
 
 const POLICY = {
   executor: 'agent',
-  agent_user: 'u-agent',
-  agent_user_name: 'DR agent',
+  dr_services: [
+    {
+      uuid: 'u-agent',
+      name: 'DR agent',
+      role: 'INFOSYSTEM.DR_SERVICE',
+      last_seen: '2026-11-25T00:45:00Z',
+    },
+  ],
+  protection_status: {
+    status: 'ok',
+    last_backup_at: '2026-11-25T00:29:00Z',
+    rpo_breached_since: null,
+  },
   store: 's-1',
   profiles: ['p-1'],
   rpo: '24h',
@@ -214,13 +227,13 @@ describe('Disaster recovery: protection', () => {
     expect(summary).toHaveTextContent('No DNS cutover.');
     await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
     expect(vi.mocked(useModal().openDialog).mock.calls[0][1].resolve).toEqual(
-      expect.objectContaining({ policy: POLICY, agentUserName: 'DR agent' }),
+      expect.objectContaining({ policy: POLICY }),
     );
   });
 });
 
 describe('Disaster recovery: policy dialog', () => {
-  it('saves the fields it edits, the executor and agent user included', async () => {
+  it('saves the fields it edits, the objectives as a number and a unit', async () => {
     vi.mocked(infosystemsDrPolicyUpdate).mockResolvedValue({
       data: POLICY,
     } as any);
@@ -229,13 +242,13 @@ describe('Disaster recovery: policy dialog', () => {
         resolve={{
           infosystem: INFOSYSTEM as any,
           policy: POLICY as any,
-          agentUserName: 'DR agent',
         }}
       />,
     );
     const rpo = screen.getByLabelText('Recovery point objective');
+    expect(rpo).toHaveValue('24');
     await userEvent.clear(rpo);
-    await userEvent.type(rpo, '12h');
+    await userEvent.type(rpo, '12');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() =>
       expect(infosystemsDrPolicyUpdate).toHaveBeenCalledWith({
@@ -247,11 +260,89 @@ describe('Disaster recovery: policy dialog', () => {
           rto: '8h',
           consistency: 'crash',
           executor: 'agent',
-          agent_user: 'u-agent',
           runbook: 'No DNS cutover.',
         },
       }),
     );
+  });
+});
+
+describe('Disaster recovery: objectives and protection status', () => {
+  it('saves another unit, and shows the refusal on the field', async () => {
+    vi.mocked(infosystemsDrPolicyUpdate).mockRejectedValue({
+      status: 400,
+      rto: ['Give a duration such as 30m, 4h or 2d.'],
+    });
+    renderWithProviders(
+      <DrPolicyDialog
+        resolve={{ infosystem: INFOSYSTEM as any, policy: POLICY as any }}
+      />,
+    );
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', {
+        name: 'Unit of Recovery time objective',
+      }),
+      'd',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(infosystemsDrPolicyUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          body: expect.objectContaining({ rpo: '24h', rto: '8d' }),
+        }),
+      ),
+    );
+    expect(
+      await screen.findByText('Give a duration such as 30m, 4h or 2d.'),
+    ).toBeInTheDocument();
+  });
+
+  it('marks a stale backup red, with when the RPO was exceeded', async () => {
+    vi.mocked(infosystemsDrPolicyRetrieve).mockResolvedValue({
+      data: {
+        ...POLICY,
+        protection_status: {
+          status: 'stale',
+          last_backup_at: '2026-11-20T00:00:00Z',
+          rpo_breached_since: '2026-11-21T00:00:00Z',
+        },
+      },
+    } as any);
+    openTab('protection');
+    renderPage();
+    const [header] = await screen.findAllByTestId('dr-protection-status');
+    expect(header).toHaveAttribute('data-state', 'stale');
+    expect(header).toHaveTextContent(/^RPO exceeded since .* · RPO 24h$/);
+  });
+
+  it('points at the team when an agent has no DR service', async () => {
+    // Who may change the team gets the link.
+    vi.mocked(useUser).mockReturnValue({ is_staff: true } as any);
+    vi.mocked(infosystemsDrPolicyRetrieve).mockResolvedValue({
+      data: { ...POLICY, dr_services: [] },
+    } as any);
+    openTab('protection');
+    renderPage();
+    const warning = await screen.findByTestId('dr-no-service');
+    expect(warning).toHaveTextContent(
+      'No DR service is in the infosystem team, so the agent cannot take a backup.',
+    );
+    expect(
+      screen.getByRole('link', {
+        name: 'Add the agent account with the DR service role',
+      }),
+    ).toBeInTheDocument();
+    vi.mocked(useUser).mockReturnValue({} as any);
+  });
+
+  it('lists the DR services, and when each was last seen', async () => {
+    openTab('protection');
+    renderPage();
+    const services = await screen.findByTestId('dr-services');
+    expect(services).toHaveTextContent('DR agent');
+    expect(services).toHaveTextContent(/last seen/);
+    const [status] = screen.getAllByTestId('dr-protection-status');
+    expect(status).toHaveTextContent(/^Last backup .* · RPO 24h$/);
   });
 });
 

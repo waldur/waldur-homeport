@@ -29,10 +29,13 @@ import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { useUrlTab } from '@/navigation/useUrlTab';
+import { PermissionEnum } from '@/permissions/enums';
 import { propVal } from '@/property/propertyFields';
 import { SimpleTable } from '@/table/SimpleTable';
+import { useUser } from '@/workspace/hooks';
 
-import { useCanManageInfosystems } from '../hooks';
+import { useCanManageInfosystems, useCanRequestDr } from '../hooks';
+import { canWriteInfosystems } from '../permissions';
 import { useCurrentInfosystem } from '../workspace/useCurrentInfosystem';
 
 import { DrOperationsTable } from './DrOperationsTable';
@@ -44,6 +47,7 @@ import {
   getSupportLabel,
   SUPPORT_VARIANTS,
 } from './labels';
+import { DrServicesSummary, ProtectionStatusBadge } from './protection';
 import { useDrPolicy, useDrProfiles, useDrStores } from './queries';
 
 const DrPolicyDialog = lazyComponent(() =>
@@ -57,10 +61,11 @@ const DrPolicyDialog = lazyComponent(() =>
  * with an Edit action rather than a table, and a call to set it up while
  * there is none.
  */
-const ProtectionTab: FC<{ infosystem: Infosystem; canManage: boolean }> = ({
-  infosystem,
-  canManage,
-}) => {
+const ProtectionTab: FC<{
+  infosystem: Infosystem;
+  canManage: boolean;
+  canManageTeam: boolean;
+}> = ({ infosystem, canManage, canManageTeam }) => {
   const { openDialog } = useModal();
   const policy = useDrPolicy(infosystem);
   const stores = useDrStores(infosystem.customer);
@@ -68,10 +73,9 @@ const ProtectionTab: FC<{ infosystem: Infosystem; canManage: boolean }> = ({
   if (policy.isLoading) return <LoadingSpinner />;
   if (policy.error) return <LoadingErred loadData={() => policy.refetch()} />;
   const data = policy.data;
-  const agentUserName = data.agent_user_name || undefined;
   const edit = () =>
     openDialog(DrPolicyDialog, {
-      resolve: { infosystem, policy: data, agentUserName },
+      resolve: { infosystem, policy: data },
       size: 'lg',
     });
 
@@ -106,8 +110,9 @@ const ProtectionTab: FC<{ infosystem: Infosystem; canManage: boolean }> = ({
   return (
     <Card>
       <CardHeader className="flex flex-wrap items-center justify-between gap-2">
-        <CardTitle as="div" className="mb-0">
+        <CardTitle as="div" className="mb-0 flex flex-wrap items-center gap-2">
           {translate('Protection')}
+          <ProtectionStatusBadge policy={data} />
         </CardTitle>
         {canManage && (
           <BaseButton
@@ -157,14 +162,31 @@ const ProtectionTab: FC<{ infosystem: Infosystem; canManage: boolean }> = ({
             label={translate('Executor')}
             value={data.executor && getExecutorLabel(data.executor)}
           />
-          {data.executor === 'agent' && (
+          {(data.executor === 'agent' || data.dr_services?.length > 0) && (
             <PropertyItem
-              label={translate('Agent user')}
-              value={agentUserName}
+              label={translate('DR services')}
+              value={
+                data.dr_services?.length ? (
+                  <DrServicesSummary
+                    policy={data}
+                    infosystemUuid={infosystem.uuid}
+                    canManageTeam={canManageTeam}
+                  />
+                ) : (
+                  translate('None in the team')
+                )
+              }
             />
           )}
           <PropertyItem label={translate('Runbook')} value={data.runbook} />
         </PropertyList>
+        {!data.dr_services?.length && (
+          <DrServicesSummary
+            policy={data}
+            infosystemUuid={infosystem.uuid}
+            canManageTeam={canManageTeam}
+          />
+        )}
       </CardContent>
     </Card>
   );
@@ -285,21 +307,32 @@ const PreflightTab: FC<{ infosystem: Infosystem }> = ({ infosystem }) => (
 );
 
 /** A backup needs a saved policy with a package store. */
-const OperationsTab: FC<{ infosystem: Infosystem; canManage: boolean }> = ({
+const OperationsTab: FC<{ infosystem: Infosystem; canRequest: boolean }> = ({
   infosystem,
-  canManage,
+  canRequest,
 }) => {
   const policy = useDrPolicy(infosystem);
   return (
     <DrOperationsTable
       infosystem={infosystem}
-      canManage={canManage}
+      canManage={canRequest}
       backupBlocker={
         policy.data?.store
           ? undefined
           : translate('Save a policy with a package store first.')
       }
     />
+  );
+};
+
+/** The protection status above the tabs, once a policy is saved. */
+const DrHeader: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
+  const policy = useDrPolicy(infosystem);
+  if (!policy.data?.created) return null;
+  return (
+    <div className="mb-3 flex items-center gap-2" data-testid="dr-header">
+      <ProtectionStatusBadge policy={policy.data} />
+    </div>
   );
 };
 
@@ -316,40 +349,57 @@ const TAB_KEYS = [
  */
 export const DrPage: FC = () => {
   const { data: infosystem } = useCurrentInfosystem();
-  const canManage = useCanManageInfosystems(infosystem?.customer);
+  const canManage = useCanManageInfosystems(
+    infosystem?.customer,
+    infosystem?.uuid,
+  );
+  const canRequest = useCanRequestDr(infosystem?.customer, infosystem?.uuid);
+  const canManageTeam = canWriteInfosystems(
+    useUser(),
+    infosystem?.customer,
+    PermissionEnum.CREATE_INFOSYSTEM_PERMISSION,
+    infosystem?.uuid,
+  );
   const { activeKey, handleSelect } = useUrlTab(TAB_KEYS, 'tab');
   if (!infosystem) return null;
   return (
-    <Tabs
-      value={activeKey}
-      onValueChange={handleSelect}
-      listProps={{ className: 'mb-4' }}
-      items={[
-        {
-          value: 'protection',
-          title: translate('Protection'),
-          content: (
-            <ProtectionTab infosystem={infosystem} canManage={canManage} />
-          ),
-        },
-        {
-          value: 'operations',
-          title: translate('Operations'),
-          content: (
-            <OperationsTab infosystem={infosystem} canManage={canManage} />
-          ),
-        },
-        {
-          value: 'packages',
-          title: translate('Packages'),
-          content: <DrPackagesTable infosystem={infosystem} />,
-        },
-        {
-          value: 'preflight',
-          title: translate('Pre-flight'),
-          content: <PreflightTab infosystem={infosystem} />,
-        },
-      ]}
-    />
+    <>
+      <DrHeader infosystem={infosystem} />
+      <Tabs
+        value={activeKey}
+        onValueChange={handleSelect}
+        listProps={{ className: 'mb-4' }}
+        items={[
+          {
+            value: 'protection',
+            title: translate('Protection'),
+            content: (
+              <ProtectionTab
+                infosystem={infosystem}
+                canManage={canManage}
+                canManageTeam={canManageTeam}
+              />
+            ),
+          },
+          {
+            value: 'operations',
+            title: translate('Operations'),
+            content: (
+              <OperationsTab infosystem={infosystem} canRequest={canRequest} />
+            ),
+          },
+          {
+            value: 'packages',
+            title: translate('Packages'),
+            content: <DrPackagesTable infosystem={infosystem} />,
+          },
+          {
+            value: 'preflight',
+            title: translate('Pre-flight'),
+            content: <PreflightTab infosystem={infosystem} />,
+          },
+        ]}
+      />
+    </>
   );
 };

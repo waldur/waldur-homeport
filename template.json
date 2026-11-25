@@ -1343,11 +1343,6 @@
       "feature_area": "reviewer-registry"
     }
   },
-  "A user of the organization whose credentials the agent uses.": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "A user that only manages {offering}, with a token restricted to it.": {
     "context": {
       "variables": {
@@ -3442,6 +3437,11 @@
       "feature_area": "auto-provisioning-rules"
     }
   },
+  "Add the agent account with the DR service role": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Add the commands to run after the setup lines.": {},
   "Add the resource figures up": {
     "context": {
@@ -4389,11 +4389,6 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "site-agents"
-    }
-  },
-  "Agent user": {
-    "context": {
-      "feature_area": "dr"
     }
   },
   "Agent-only fields per component, as JSON.": {
@@ -5469,7 +5464,7 @@
       }
     }
   },
-  "An agent signed in as the agent user takes the operations and runs them.": {
+  "An agent takes the operations and runs them, signed in as a DR service of the infosystem's team.": {
     "context": {
       "feature_area": "dr"
     }
@@ -7649,6 +7644,16 @@
       "feature_area": "resource-pending"
     }
   },
+  "Are you sure you want to revoke the role of {name} in this infosystem?": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "team"
+    }
+  },
   "Are you sure you want to revoke the role of {name} in this offering?": {
     "context": {
       "variables": {
@@ -8257,6 +8262,11 @@
   "As it would be sent on an example proposal of this call. Nothing is sent, and no real person is named.": {
     "context": {
       "feature_area": "mail"
+    }
+  },
+  "Ask a manager of the infosystem to add one.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Ask about offerings…": {
@@ -12903,6 +12913,11 @@
     }
   },
   "Changes take effect on": {},
+  "Changes the infosystem, its components and its DR policy, starts its backups, and runs its team.": {
+    "context": {
+      "feature_area": "team"
+    }
+  },
   "Changing flavor": {},
   "Changing its billing type or limit period, or lowering its maximum below what they allow, may be refused.": {
     "context": {
@@ -19067,6 +19082,11 @@
     }
   },
   "DR operations": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "DR services": {
     "context": {
       "feature_area": "dr"
     }
@@ -28875,6 +28895,11 @@
       "feature_area": "metrics"
     }
   },
+  "For the DR agent's account; it may claim and report DR operations only.": {
+    "context": {
+      "feature_area": "team"
+    }
+  },
   "For your security, never share the following types of information:": {
     "context": {
       "feature_area": "ai-assistant"
@@ -31352,6 +31377,11 @@
       "feature_area": "mappings"
     }
   },
+  "How long a restore may take. Empty for none.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "How long a reviewer has to answer a pool invitation or an assignment batch before it expires. Applies to invitations and batches sent after the change.": {
     "context": {
       "feature_area": "matching"
@@ -31439,6 +31469,11 @@
   "How often each instance is read: 5 to 1440 minutes, every 6 hours when empty. Every read is one Nova API call per instance. People who manage an instance can have it read faster for a while.": {
     "context": {
       "feature_area": "openstack"
+    }
+  },
+  "How old the newest backup may be. Empty for none.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "How orders for {offering} move from placement to done, and which settings decide each step.": {
@@ -35236,6 +35271,16 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "analytics"
+    }
+  },
+  "Last backup {when}": {
+    "context": {
+      "variables": {
+        "when": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
     }
   },
   "Last confirmed": {
@@ -41884,6 +41929,11 @@
       "feature_area": "dr"
     }
   },
+  "No DR service is in the infosystem team, so the agent cannot take a backup.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "No OpenAI-compatible endpoint has been reported for this resource yet. If it was just created it may still be provisioning — otherwise contact the provider.": {
     "context": {
       "feature_area": "inference"
@@ -42162,6 +42212,11 @@
   "No available subnets": {
     "context": {
       "feature_area": "actions"
+    }
+  },
+  "No backup yet": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "No behavioral changes from the template.": {
@@ -43913,6 +43968,11 @@
       "feature_area": "role-mapping"
     }
   },
+  "No roles are available for this infosystem in your organization.": {
+    "context": {
+      "feature_area": "team"
+    }
+  },
   "No roles are available for this offering in your organization.": {
     "context": {
       "feature_area": "team"
@@ -44535,6 +44595,11 @@
   "None found": {
     "context": {
       "feature_area": "analysis"
+    }
+  },
+  "None in the team": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "None is recorded for the components holding these resources.": {
@@ -56580,6 +56645,31 @@
       "feature_area": "reviewer"
     }
   },
+  "RPO exceeded": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "RPO exceeded since {when}": {
+    "context": {
+      "variables": {
+        "when": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
+  "RPO {rpo}": {
+    "context": {
+      "variables": {
+        "rpo": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "RabbitMQ": {
     "context": {
       "primary_ui_type": "title"
@@ -64956,6 +65046,11 @@
     }
   },
   "Sees": {},
+  "Sees the infosystem, and changes nothing.": {
+    "context": {
+      "feature_area": "team"
+    }
+  },
   "Sees the step": {},
   "Segmentation ID": {
     "context": {
@@ -80462,7 +80557,7 @@
   "Unable to cancel invitation.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "actions"
+      "feature_area": "team"
     }
   },
   "Unable to cancel invitations.": {
@@ -85941,6 +86036,16 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "metrics"
+    }
+  },
+  "Unit of {field}": {
+    "context": {
+      "variables": {
+        "field": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
     }
   },
   "Unit price": {
@@ -94129,6 +94234,7 @@
       "feature_area": "common"
     }
   },
+  "days": {},
   "deadline approaching": {
     "context": {
       "feature_area": "workflow-check"
@@ -94897,6 +95003,7 @@
     }
   },
   "hour": {},
+  "hours": {},
   "hypervisors": {
     "context": {
       "feature_area": "openstack-hypervisors"
@@ -94985,6 +95092,11 @@
       "feature_area": "create"
     }
   },
+  "infosystem invitations": {
+    "context": {
+      "feature_area": "team"
+    }
+  },
   "infosystems": {
     "context": {
       "feature_area": "infosystem"
@@ -95052,6 +95164,16 @@
   },
   "just now": {},
   "lapsed": {},
+  "last seen {when}": {
+    "context": {
+      "variables": {
+        "when": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "licenses": {
     "context": {
       "feature_area": "import"
@@ -95269,6 +95391,7 @@
       "feature_area": "proposal"
     }
   },
+  "minutes": {},
   "mo": {
     "context": {
       "feature_area": "plan"
@@ -95353,6 +95476,11 @@
       "feature_area": "offering-merges"
     }
   },
+  "no RPO declared": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "no actions": {
     "context": {
       "feature_area": "s3-browser"
@@ -95395,6 +95523,11 @@
   "not run yet": {
     "context": {
       "feature_area": "scenarios"
+    }
+  },
+  "not seen yet": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "not set": {},
