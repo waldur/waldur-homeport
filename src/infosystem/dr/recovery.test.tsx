@@ -4,9 +4,7 @@ import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   infosystemDrGatesCreate,
-  infosystemDrGatesDestroy,
   infosystemDrGatesList,
-  infosystemDrGatesReorder,
   infosystemDrOperationsGateApprove,
   infosystemDrOperationsGateComplete,
   infosystemDrOperationsGateConfirm,
@@ -111,6 +109,42 @@ const PLAN = {
   errors: [],
 };
 
+/** The recovery's plan as dr_plan gives it: one step, and its insert points. */
+const DR_PLAN = {
+  operation: 'recover',
+  available: true,
+  unavailable_reason: '',
+  rto_seconds: 28800,
+  total_seconds: 228,
+  rows: [
+    {
+      type: 'step',
+      key: 'transfer',
+      stage: 'transfer',
+      title: 'Transfer the package',
+      level: null,
+      phase: null,
+      components: [],
+      estimate_seconds: 228,
+    },
+  ],
+  slots: [
+    {
+      position: 'before-transfer',
+      level: null,
+      after_key: null,
+      label: 'Before the transfer',
+    },
+    {
+      position: 'after-restore',
+      level: null,
+      after_key: 'restore',
+      label: 'After the restore (is-db-1)',
+    },
+  ],
+  findings: [],
+};
+
 const gate = (overrides: object) => ({
   uuid: 'g-runbook',
   infosystem: 'is-1',
@@ -143,13 +177,6 @@ const UNSEAL = gate({
   title: 'Manual unseal',
   secret_names: ['vault-unseal'],
   confirmations_required: 3,
-});
-const HANDOVER = gate({
-  uuid: 'g-handover',
-  position: 'before-handover',
-  order: 1,
-  title: 'Sign-off',
-  instructions: '',
 });
 const RUNBOOK = gate({});
 
@@ -215,9 +242,12 @@ beforeEach(() => {
   vi.mocked(infosystemsDrPolicyRetrieve).mockResolvedValue({
     data: POLICY,
   } as any);
-  vi.mocked(infosystemsDrRecoveryPlanRetrieve).mockResolvedValue({
-    data: PLAN,
-  } as any);
+  // The plan of an operation (dr_plan) is asked through the same SDK
+  // function, pointed at its URL.
+  vi.mocked(infosystemsDrRecoveryPlanRetrieve).mockImplementation(((options) =>
+    Promise.resolve({
+      data: options.url ? DR_PLAN : PLAN,
+    })) as any);
   vi.mocked(infosystemDrGatesList).mockResolvedValue(
     mockListResponse([RUNBOOK]),
   );
@@ -226,37 +256,6 @@ beforeEach(() => {
 });
 
 describe('Recovery: plan', () => {
-  it('lays the stages out with their estimates, against the RTO', async () => {
-    renderTab();
-    const steps = await screen.findByTestId('recovery-plan-steps');
-    expect(steps).toHaveTextContent('Transfer the package');
-    expect(steps).toHaveTextContent('≈ 3m 48s');
-    expect(steps).toHaveTextContent('is-db-1');
-    expect(steps).toHaveTextContent('waits for people, ≈ 15m');
-    const estimate = screen.getByTestId('recovery-estimate');
-    expect(estimate).toHaveTextContent('≈ 50m 48s of 8h RTO');
-    expect(estimate).toHaveAttribute('data-state', 'success');
-  });
-
-  it('marks an estimate over the RTO, and one without an RTO plainly', async () => {
-    vi.mocked(infosystemsDrRecoveryPlanRetrieve).mockResolvedValue({
-      data: { ...PLAN, rto_seconds: 1800, within_rto: false },
-    } as any);
-    const { unmount } = renderTab();
-    expect(await screen.findByTestId('recovery-estimate')).toHaveAttribute(
-      'data-state',
-      'danger',
-    );
-    unmount();
-    vi.mocked(infosystemsDrRecoveryPlanRetrieve).mockResolvedValue({
-      data: { ...PLAN, rto_seconds: null, within_rto: null },
-    } as any);
-    renderTab();
-    const plain = await screen.findByTestId('recovery-estimate');
-    expect(plain).toHaveAttribute('data-state', 'neutral');
-    expect(plain).toHaveTextContent('no RTO set');
-  });
-
   it('lists the gaps, unchecked components in one row, with their fixes', async () => {
     renderTab();
     await screen.findByTestId('recovery-gaps');
@@ -276,66 +275,6 @@ describe('Recovery: plan', () => {
         }),
       }),
     );
-  });
-
-  it('warns when an approval gate needs more DR approvers than the team has', async () => {
-    vi.mocked(infosystemDrGatesList).mockResolvedValue(
-      mockListResponse([RELEASE, RUNBOOK]),
-    );
-    vi.mocked(infosystemsListUsersList).mockResolvedValue(
-      mockListResponse([
-        { user_uuid: 'u-1', role_name: 'INFOSYSTEM.DR_APPROVER' },
-        { user_uuid: 'u-2', role_name: 'INFOSYSTEM.MANAGER' },
-      ]),
-    );
-    renderTab();
-    const gap = await waitFor(() => {
-      const found = screen
-        .getAllByTestId('recovery-gap')
-        .find((item) => item.dataset.kind === 'no-approvers');
-      expect(found).toBeDefined();
-      return found;
-    });
-    expect(gap).toHaveTextContent('needs 2 different people');
-    expect(gap).toHaveTextContent('and the team has 1 DR approver.');
-    expect(
-      within(gap).getByRole('link', { name: 'Add DR approvers to the team' }),
-    ).toBeInTheDocument();
-  });
-
-  it('counts every role that grants approving, over every page of the team', async () => {
-    vi.mocked(infosystemDrGatesList).mockResolvedValue(
-      mockListResponse([{ ...RELEASE, approvals_required: 3 }]),
-    );
-    const firstPage = mockListResponse(
-      [
-        { user_uuid: 'u-1', role_name: 'INFOSYSTEM.DR_APPROVER' },
-        { user_uuid: 'u-2', role_name: 'INFOSYSTEM.MANAGER' },
-      ],
-      3,
-    );
-    firstPage.response.headers.append(
-      'link',
-      '<http://example.com/?page=2>; rel="next"',
-    );
-    vi.mocked(infosystemsListUsersList).mockImplementation((({ query }) =>
-      Promise.resolve(
-        query.page === 2
-          ? mockListResponse(
-              [{ user_uuid: 'u-3', role_name: 'ORG.GATEKEEPER' }],
-              3,
-            )
-          : firstPage,
-      )) as any);
-    renderTab();
-    const gap = await waitFor(() => {
-      const found = screen
-        .getAllByTestId('recovery-gap')
-        .find((item) => item.dataset.kind === 'no-approvers');
-      expect(found).toHaveTextContent('has 2 DR approvers');
-      return found;
-    });
-    expect(gap).toHaveTextContent('needs 3 different people');
   });
 
   it('groups only when there are several unchecked components', () => {
@@ -362,7 +301,7 @@ describe('Recovery: plan', () => {
 
   it('hides the Recover button from a reader', async () => {
     renderTab(false);
-    await screen.findByTestId('recovery-plan-steps');
+    await screen.findByText(/From revision 2026-11-25T00-35-55Z/);
     expect(
       screen.queryByRole('button', { name: 'Recover' }),
     ).not.toBeInTheDocument();
@@ -403,76 +342,7 @@ describe('Recovery: plan', () => {
   });
 });
 
-describe('Recovery: gate editor', () => {
-  it('lists the gates by position, the old runbook among them', async () => {
-    vi.mocked(infosystemDrGatesList).mockResolvedValue(
-      mockListResponse([RUNBOOK, UNSEAL, RELEASE]),
-    );
-    renderTab();
-    const table = await screen.findByRole('table');
-    await waitFor(() =>
-      expect(within(table).getAllByRole('row')).toHaveLength(4),
-    );
-    const rows = within(table).getAllByRole('row').slice(1);
-    expect(rows[0]).toHaveTextContent('Cross-border release');
-    expect(rows[0]).toHaveTextContent('2 approvals from DR approvers');
-    expect(rows[1]).toHaveTextContent('3 confirmations each of vault-unseal');
-    expect(rows[2]).toHaveTextContent('Done by a manager of the infosystem');
-  });
-
-  it('moves a gate within its position, sending the whole order', async () => {
-    vi.mocked(infosystemDrGatesList).mockResolvedValue(
-      mockListResponse([RELEASE, RUNBOOK, HANDOVER]),
-    );
-    vi.mocked(infosystemDrGatesReorder).mockResolvedValue({ data: {} } as any);
-    renderTab();
-    const down = await screen.findByRole('button', {
-      name: 'Move Runbook down',
-    });
-    // The only gate of its position goes nowhere.
-    expect(
-      screen.getByRole('button', { name: 'Move Cross-border release up' }),
-    ).toBeDisabled();
-    await userEvent.click(down);
-    await waitFor(() =>
-      expect(infosystemDrGatesReorder).toHaveBeenCalledWith({
-        body: {
-          infosystem: 'is-1',
-          gates: ['g-release', 'g-handover', 'g-runbook'],
-        },
-      }),
-    );
-  });
-
-  it('deletes a gate once confirmed', async () => {
-    vi.mocked(infosystemDrGatesDestroy).mockResolvedValue({ data: {} } as any);
-    renderTab();
-    const table = await screen.findByRole('table');
-    await userEvent.click(
-      await within(table).findByRole('button', { name: 'Actions' }),
-    );
-    await userEvent.click(
-      await screen.findByRole('menuitem', { name: 'Delete' }),
-    );
-    await waitFor(() =>
-      expect(infosystemDrGatesDestroy).toHaveBeenCalledWith({
-        path: { uuid: 'g-runbook' },
-      }),
-    );
-  });
-
-  it('shows the gates without the editing controls to a reader', async () => {
-    renderTab(false);
-    const table = await screen.findByRole('table');
-    await within(table).findByText('Runbook');
-    expect(
-      screen.queryByRole('button', { name: 'Add gate' }),
-    ).not.toBeInTheDocument();
-    expect(
-      within(table).queryByRole('button', { name: 'Actions' }),
-    ).not.toBeInTheDocument();
-  });
-
+describe('Recovery: gate dialog', () => {
   it('adds a secret gate with the fields of its kind', async () => {
     vi.mocked(infosystemDrGatesCreate).mockResolvedValue({ data: {} } as any);
     renderWithProviders(
@@ -489,6 +359,10 @@ describe('Recovery: gate editor', () => {
         }}
       />,
     );
+    // The gap's position is preselected as the insert point.
+    expect(
+      await screen.findByText('After the restore (is-db-1)'),
+    ).toBeInTheDocument();
     expect(screen.queryByLabelText('Approvals required')).toBeNull();
     const confirmations = screen.getByLabelText(
       'Confirmations required for each',
@@ -500,8 +374,10 @@ describe('Recovery: gate editor', () => {
       expect(infosystemDrGatesCreate).toHaveBeenCalledWith({
         body: {
           infosystem: 'is-1',
+          operation: 'recover',
           title: 'Manual unseal',
           position: 'after-restore',
+          level: null,
           kind: 'secret',
           instructions: '',
           timeout: '1d',
@@ -688,6 +564,42 @@ describe('Recovery: approvers of a running recovery', () => {
       'needs 2 different people, and the team has 1 DR approver besides the requester',
     );
   });
+
+  it('counts every role that grants approving, over every page of the team', async () => {
+    const firstPage = mockListResponse(
+      [
+        { user_uuid: 'u-1', role_name: 'INFOSYSTEM.DR_APPROVER' },
+        { user_uuid: 'u-2', role_name: 'INFOSYSTEM.MANAGER' },
+      ],
+      3,
+    );
+    firstPage.response.headers.append(
+      'link',
+      '<http://example.com/?page=2>; rel="next"',
+    );
+    vi.mocked(infosystemsListUsersList).mockImplementation((({ query }) =>
+      Promise.resolve(
+        query.page === 2
+          ? mockListResponse(
+              [{ user_uuid: 'u-3', role_name: 'ORG.GATEKEEPER' }],
+              3,
+            )
+          : firstPage,
+      )) as any);
+    vi.mocked(infosystemDrOperationsList).mockResolvedValue(
+      mockListResponse([
+        recovery('WAITING_INPUT', [
+          run({ approvals_given: 0, approvers: [], approvals_required: 3 }),
+        ]),
+      ]),
+    );
+    renderTab();
+    expect(
+      await screen.findByTestId('recovery-approver-shortage'),
+    ).toHaveTextContent(
+      'needs 3 different people, and the team has 2 DR approvers',
+    );
+  });
 });
 
 describe('Recovery: a finished recovery', () => {
@@ -715,26 +627,6 @@ describe('Recovery: a finished recovery', () => {
     renderTab();
     expect(await screen.findByTestId('recovery-failed')).toHaveTextContent(
       'nobody cleared Cross-border release in time',
-    );
-  });
-
-  it('counts one person and one approver in the singular', async () => {
-    vi.mocked(infosystemDrGatesList).mockResolvedValue(
-      mockListResponse([{ ...RELEASE, approvals_required: 1 }]),
-    );
-    renderTab();
-    const gap = await waitFor(() => {
-      const found = screen
-        .getAllByTestId('recovery-gap')
-        .find((item) => item.dataset.kind === 'no-approvers');
-      expect(found).toBeDefined();
-      return found;
-    });
-    expect(gap).toHaveTextContent(
-      'A gate needs 1 person, and the team has 0 DR approvers.',
-    );
-    expect(screen.getByRole('table')).toHaveTextContent(
-      '1 approval from a DR approver',
     );
   });
 });

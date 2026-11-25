@@ -59,3 +59,13 @@ export const formatMoreConfirmationsNeeded = (count: number) =>
   count === 1
     ? translate('1 more confirmation needed')
     : translate('{count} more confirmations needed', { count });
+
+export const formatWaitsForApprovals = (count: number) =>
+  count === 1
+    ? translate('Waits for 1 approval')
+    : translate('Waits for {count} approvals', { count });
+
+export const formatWaitsForConfirmations = (count: number) =>
+  count === 1
+    ? translate('Waits for 1 confirmation')
+    : translate('Waits for {count} confirmations', { count });

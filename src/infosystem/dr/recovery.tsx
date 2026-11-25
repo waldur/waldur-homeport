@@ -9,13 +9,11 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
 import {
-  DrGate,
   DrGateRun,
   DrOperation,
   DrPolicy,
   DrRecoveryGap,
   DrRecoveryPlan,
-  DrRecoveryStage,
   Infosystem,
   infosystemDrOperationsGateApprove,
   infosystemDrOperationsGateComplete,
@@ -34,9 +32,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  HelpIcon,
   Progress,
-  ProgressStep,
   ProgressSteps,
   Sheet,
   SheetContent,
@@ -68,14 +64,14 @@ import {
 import {
   describeGateRequirement,
   GateDialog,
-  GatesTable,
   getGateKindLabel,
   GATE_POSITIONS,
   useGates,
 } from './gates';
 import { DR_QUERY_KEY, getStateLabel, STATE_VARIANTS } from './labels';
+import { StepsSettings } from './plan';
 import { formatSeconds, isActive, POLL_INTERVAL } from './progress';
-import { useActiveOperation, useDrPolicy } from './queries';
+import { PlanGate, useActiveOperation, useDrPolicy } from './queries';
 
 /** The recovery plan: what a recovery would do now, and how long it takes. */
 export const useRecoveryPlan = (infosystemUuid: string) =>
@@ -134,14 +130,6 @@ export const useApprovers = (infosystemUuid: string) =>
       ),
   });
 
-const getBasisLabel = (basis: string) =>
-  ({
-    'measured-validation': translate('Measured in the last validation.'),
-    'measured-backup': translate('Measured in the last backup.'),
-    descriptor: translate("From the target's published throughput."),
-    default: translate('A default assumption: nothing measured it yet.'),
-  })[basis] ?? basis;
-
 const getGapLabel = (kind: string) =>
   ({
     'secret-without-source': translate('Secret without a custodian'),
@@ -149,75 +137,7 @@ const getGapLabel = (kind: string) =>
     'single-point-of-failure': translate('Single point of failure'),
     'no-target-profile': translate('No target profile'),
     'no-package': translate('No package'),
-    'no-approvers': translate('Not enough DR approvers'),
   })[kind] ?? kind;
-
-/** "≈ 1h 12m of 8h RTO", green within it, red over it, plain without one. */
-export const EstimateBadge: FC<{ plan: DrRecoveryPlan }> = ({ plan }) => {
-  const estimate = formatSeconds(plan.estimate_seconds) || '0s';
-  const variant =
-    plan.within_rto === true
-      ? 'success'
-      : plan.within_rto === false
-        ? 'danger'
-        : 'neutral';
-  return (
-    <Badge
-      variant={variant}
-      data-testid="recovery-estimate"
-      data-state={variant}
-    >
-      {plan.rto_seconds
-        ? translate('≈ {estimate} of {rto} RTO', {
-            estimate,
-            rto: formatSeconds(plan.rto_seconds),
-          })
-        : translate('≈ {estimate}, no RTO set', { estimate })}
-    </Badge>
-  );
-};
-
-const StageEstimate: FC<{ stage: DrRecoveryStage }> = ({ stage }) => {
-  const estimate = formatSeconds(stage.estimate_seconds) || '0s';
-  return (
-    <span className="inline-flex items-center gap-1">
-      {stage.kind === 'gate'
-        ? translate('waits for people, ≈ {estimate}', { estimate })
-        : translate('≈ {estimate}', { estimate })}
-      <HelpIcon label={getBasisLabel(stage.basis)} size={14} />
-    </span>
-  );
-};
-
-/** The plan's stages across, gates set apart from the work around them. */
-export const PlanSteps: FC<{ plan: DrRecoveryPlan }> = ({ plan }) => {
-  const steps: ProgressStep[] = plan.stages.map((stage) => ({
-    key: stage.key,
-    label: stage.title,
-    description: [
-      stage.components.length > 0 && stage.kind !== 'gate'
-        ? stage.components.join(', ')
-        : null,
-      <StageEstimate stage={stage} key="estimate" />,
-    ].filter(Boolean),
-    completed: false,
-    // A plan has no current stage.
-    disabled: true,
-    icon:
-      stage.kind === 'gate' ? <SignpostIcon size={14} weight="bold" /> : null,
-    variant: stage.kind === 'gate' ? 'warning' : undefined,
-    labelClass: stage.kind === 'gate' ? 'text-warning' : undefined,
-  }));
-  return (
-    <div data-testid="recovery-plan-steps" className="overflow-x-auto">
-      <ProgressSteps
-        steps={steps}
-        bgClass="bg-transparent"
-        className="min-w-160"
-      />
-    </div>
-  );
-};
 
 /** The gaps of the plan, each with where it is fixed. */
 const GapList: FC<{
@@ -277,15 +197,6 @@ const GapList: FC<{
             params={{ infosystem_uuid: infosystem.uuid, tab: 'operations' }}
           >
             {translate('Back up first')}
-          </Link>
-        );
-      case 'no-approvers':
-        return (
-          <Link
-            state="infosystem.manage"
-            params={{ infosystem_uuid: infosystem.uuid, tab: 'team' }}
-          >
-            {translate('Add DR approvers to the team')}
           </Link>
         );
       default:
@@ -419,54 +330,23 @@ const RecoverButton: FC<{
   );
 };
 
-/** What a recovery would do now: its stages, how long, and its gaps. */
+/** What a recovery would start from now, its gaps, and the button. */
 const PlanCard: FC<{
   infosystem: Infosystem;
   canManage: boolean;
   canRequest: boolean;
-  approverCount?: number;
-  gates: DrGate[];
-}> = ({ infosystem, canManage, canRequest, approverCount, gates }) => {
+}> = ({ infosystem, canManage, canRequest }) => {
   const plan = useRecoveryPlan(infosystem.uuid);
   const policy = useDrPolicy(infosystem);
   const active = useActiveOperation(infosystem.uuid);
   const data = plan.data;
-  // The plan cannot see the team: a gate needing more approvers than there
-  // are can never clear.
-  const gaps = useMemo(() => {
-    const needed = Math.max(
-      0,
-      ...gates
-        .filter((gate) => gate.kind !== 'manual')
-        .map((gate) =>
-          gate.kind === 'approval'
-            ? (gate.approvals_required ?? 1)
-            : (gate.confirmations_required ?? 1),
-        ),
-    );
-    const list = groupGaps(data?.gaps || []);
-    if (approverCount !== undefined && needed > approverCount) {
-      list.unshift({
-        kind: 'no-approvers' as any,
-        subject: '',
-        detail: translate(
-          'A gate needs {people}, and the team has {approvers}.',
-          {
-            people: formatPeopleCount(needed),
-            approvers: formatApproverCount(approverCount),
-          },
-        ),
-      });
-    }
-    return list;
-  }, [data, gates, approverCount]);
+  const gaps = useMemo(() => groupGaps(data?.gaps || []), [data]);
 
   return (
     <Card className="mb-6" data-testid="recovery-plan">
       <CardHeader className="flex flex-wrap items-center justify-between gap-2">
-        <CardTitle as="div" className="mb-0 flex flex-wrap items-center gap-2">
-          <span>{translate('Recovery plan')}</span>
-          {data && <EstimateBadge plan={data} />}
+        <CardTitle as="div" className="mb-0">
+          {translate('Recovery plan')}
         </CardTitle>
         {canRequest && data && (
           <RecoverButton
@@ -504,7 +384,6 @@ const PlanCard: FC<{
                 body={data.errors.join(' ')}
               />
             )}
-            {data.stages.length > 0 && <PlanSteps plan={data} />}
             {gaps.length > 0 && (
               <GapList
                 gaps={gaps}
@@ -549,7 +428,9 @@ type Work = 'transfer' | 'restore' | 'checks' | 'handover';
 const WORK_AFTER_POSITION: Record<string, Work[]> = {
   'before-transfer': ['transfer', 'restore'],
   'after-restore': [],
+  'before-level': [],
   'before-applications': ['checks'],
+  'before-checks': [],
   'before-handover': ['handover'],
 };
 
@@ -583,7 +464,10 @@ interface RunStep {
  * followed by the work that comes after it, then done. A gate that has run
  * is shown as it ran; one still ahead as configured.
  */
-export const buildRunSteps = (op: DrOperation, gates: DrGate[]): RunStep[] => {
+export const buildRunSteps = (
+  op: DrOperation,
+  gates: PlanGate[],
+): RunStep[] => {
   const runs = op.gates || [];
   // A finished recovery is shown as it ran: a gate added since, or one it
   // never reached, was no part of it.
@@ -631,7 +515,10 @@ export const currentStepIndex = (op: DrOperation, steps: RunStep[]) => {
   return index >= 0 ? index : 1;
 };
 
-const RunSteps: FC<{ op: DrOperation; gates: DrGate[] }> = ({ op, gates }) => {
+const RunSteps: FC<{ op: DrOperation; gates: PlanGate[] }> = ({
+  op,
+  gates,
+}) => {
   const steps = buildRunSteps(op, gates);
   const current = currentStepIndex(op, steps);
   const failed =
@@ -960,7 +847,7 @@ const ApproverShortage: FC<{
 /** A recovery as it goes, or as it went: its steps, cleared gates, the gate it waits at. */
 export const RecoveryRun: FC<{
   op: DrOperation;
-  gates: DrGate[];
+  gates: PlanGate[];
   /** The team's DR approvers, when known. */
   approvers?: Set<string>;
 }> = ({ op, gates, approvers }) => {
@@ -1032,8 +919,8 @@ export const RecoveryRun: FC<{
 };
 
 /**
- * The Recovery tab: the recovery running now (or the last one), the plan of
- * the next, and the gates it stops at.
+ * The Recovery tab: the recovery running now (or the last one), what the
+ * next would start from, and the steps and gates of each operation.
  */
 export const RecoveryTab: FC<{
   infosystem: Infosystem;
@@ -1046,26 +933,30 @@ export const RecoveryTab: FC<{
   const approvers = useApprovers(infosystem.uuid);
   const op = latest.data;
   const running = Boolean(op && isActive(op));
+  // A recovery stops at the enabled recovery gates only.
+  const recoveryGates = useMemo(
+    () =>
+      (gates.data || []).filter(
+        (gate) =>
+          (gate.operation ?? 'recover') === 'recover' &&
+          gate.is_enabled !== false,
+      ),
+    [gates.data],
+  );
   return (
     <>
       {op && running && (
-        <RecoveryRun
-          op={op}
-          gates={gates.data || []}
-          approvers={approvers.data}
-        />
+        <RecoveryRun op={op} gates={recoveryGates} approvers={approvers.data} />
       )}
       {!running && (
         <PlanCard
           infosystem={infosystem}
           canManage={canManage}
           canRequest={canRequest}
-          approverCount={approvers.data?.size}
-          gates={gates.data || []}
         />
       )}
-      {op && !running && <RecoveryRun op={op} gates={gates.data || []} />}
-      <GatesTable
+      {op && !running && <RecoveryRun op={op} gates={recoveryGates} />}
+      <StepsSettings
         infosystem={infosystem}
         policy={policy.data}
         canManage={canManage}

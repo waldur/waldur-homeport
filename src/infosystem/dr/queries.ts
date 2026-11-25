@@ -1,12 +1,14 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import {
+  DrGate,
   Infosystem,
   infosystemDrOperationsList,
   infosystemDrPackagesCount,
   infosystemDrProfilesList,
   infosystemDrStoresList,
   infosystemsDrPolicyRetrieve,
+  infosystemsDrRecoveryPlanRetrieve,
 } from 'waldur-js-client';
 
 import { fetchResultCount, getAllPages, MAX_PAGE_SIZE } from '@/core/api';
@@ -15,6 +17,82 @@ import { ACTIVE_STATES, DR_QUERY_KEY } from './labels';
 
 /** How often an operation still going is asked about again. */
 const ACTIVE_POLL_INTERVAL = 10000;
+
+/** The operations whose plan and gates are configured. */
+export type DrPlanOperation = 'recover' | 'validate' | 'failback';
+
+/**
+ * A gate as the API gives it, with the fields the SDK does not have yet:
+ * the operation it belongs to, the boot level it stands before, and whether
+ * it is enabled. Its position may be any of the operation's.
+ */
+export type PlanGate = Omit<DrGate, 'position'> & {
+  position?: string;
+  operation?: DrPlanOperation;
+  level?: number | null;
+  is_enabled?: boolean;
+};
+
+interface DrPlanStepRow {
+  type: 'step';
+  key: string;
+  stage: string;
+  title: string;
+  level: number | null;
+  phase: string | null;
+  components: string[];
+  estimate_seconds: number | null;
+}
+
+export interface DrPlanGateRow {
+  type: 'gate';
+  key: string;
+  stage: string;
+  gate: PlanGate;
+}
+
+export type DrPlanRow = DrPlanStepRow | DrPlanGateRow;
+
+/** Where a new gate may be inserted. */
+interface DrPlanSlot {
+  position: string;
+  level: number | null;
+  after_key: string | null;
+  label: string;
+}
+
+export interface DrPlanFinding {
+  code: string;
+  severity: 'error' | 'warning' | 'info';
+  message: string;
+  gate: string | null;
+}
+
+/** An operation's plan: its steps and gates in run order. Not in the SDK yet. */
+export interface DrPlan {
+  operation: DrPlanOperation;
+  available: boolean;
+  unavailable_reason: string;
+  rto_seconds: number | null;
+  total_seconds: number | null;
+  rows: DrPlanRow[];
+  slots: DrPlanSlot[];
+  findings: DrPlanFinding[];
+}
+
+/** The plan of an operation: what it would run now, gates included. */
+export const useDrPlan = (infosystemUuid: string, operation: DrPlanOperation) =>
+  useQuery({
+    queryKey: [DR_QUERY_KEY, 'plan', infosystemUuid, operation],
+    // The SDK has no function for the endpoint yet: a sibling detail
+    // action's, pointed at it, keeps the client's auth and base URL.
+    queryFn: () =>
+      infosystemsDrRecoveryPlanRetrieve({
+        path: { uuid: infosystemUuid },
+        url: '/api/infosystems/{uuid}/dr_plan/',
+        query: { operation },
+      } as any).then((response) => response.data as unknown as DrPlan),
+  });
 
 /** The infosystem's policy: defaults, without `created`, until one is saved. */
 export const useDrPolicy = (infosystem: Infosystem) =>

@@ -1,27 +1,17 @@
-import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  PencilSimpleIcon,
-  PlusIcon,
-  SignpostIcon,
-} from '@phosphor-icons/react';
+import { SignpostIcon } from '@phosphor-icons/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { FC, useEffect, useMemo } from 'react';
+import { FC, useMemo } from 'react';
 import { Form } from 'react-final-form';
 import {
   DrGate,
   DrGateKindEnum,
-  DrGatePositionEnum,
   DrPolicy,
   Infosystem,
   infosystemDrGatesCreate,
   infosystemDrGatesDestroy,
   infosystemDrGatesList,
   infosystemDrGatesPartialUpdate,
-  infosystemDrGatesReorder,
 } from 'waldur-js-client';
-
-import { Badge, BaseButton } from 'waldur-ui';
 
 import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
 import { ENV } from '@/core/config';
@@ -35,19 +25,10 @@ import {
   SubmitButton,
 } from '@/form';
 import { formatJsxTemplate, translate } from '@/i18n';
-import { useModal } from '@/modal/actions';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
-import { ActionItem } from '@/resource/actions/ActionItem';
 import { RemovalActionItem } from '@/resource/actions/RemovalActionItem';
-import { useNotify } from '@/store/notify';
-import { ActionsDropdown } from '@/table/ActionsDropdown';
-import { createClientPaginatedFetcher } from '@/table/api';
-import Table from '@/table/Table';
-import { Column } from '@/table/types';
-import { useTable } from '@/table/useTable';
-import { renderFieldOrDash } from '@/table/utils';
 
 import {
   formatApprovalsFromApprovers,
@@ -56,26 +37,59 @@ import {
 
 import { DR_QUERY_KEY } from './labels';
 import { DurationField } from './protection';
+import { DrPlanOperation, PlanGate, useDrPlan } from './queries';
 
 /** The most people a gate may ask for, as the API allows. */
 const MAX_PEOPLE = 20;
 
 const GATES_QUERY_KEY = 'InfosystemDRGates';
 
+/** Where a gate may stand in each operation, in run order (DRIM §9.6). */
+const OPERATION_POSITIONS: Record<DrPlanOperation, string[]> = {
+  recover: [
+    'before-transfer',
+    'after-restore',
+    'before-level',
+    'before-applications',
+    'before-checks',
+    'before-handover',
+  ],
+  validate: [
+    'before-transfer',
+    'after-restore',
+    'before-level',
+    'before-applications',
+    'before-checks',
+    'before-teardown',
+  ],
+  failback: [
+    'before-freeze',
+    'before-transfer',
+    'after-restore',
+    'before-level',
+    'before-applications',
+    'before-checks',
+    'before-switchover',
+    'before-handover',
+    'before-decommission',
+  ],
+};
+
 /** Where a gate may stand in a recovery, in that order. */
-export const GATE_POSITIONS: DrGatePositionEnum[] = [
-  'before-transfer',
-  'after-restore',
-  'before-applications',
-  'before-handover',
-];
+export const GATE_POSITIONS = OPERATION_POSITIONS.recover;
 
 const getPositionLabel = (position: string) =>
   ({
+    'before-freeze': translate('Before the freeze'),
     'before-transfer': translate('Before the transfer'),
     'after-restore': translate('After the restore'),
+    'before-level': translate('Before a boot level'),
     'before-applications': translate('Before the applications start'),
+    'before-checks': translate('Before the checks'),
+    'before-switchover': translate('Before the switchover'),
     'before-handover': translate('Before the handover'),
+    'before-teardown': translate('Before the teardown'),
+    'before-decommission': translate('Before the decommission'),
   })[position] ?? position;
 
 export const getGateKindLabel = (kind: string) =>
@@ -85,11 +99,24 @@ export const getGateKindLabel = (kind: string) =>
     manual: translate('Manual step'),
   })[kind] ?? kind;
 
-const secretNamesOf = (gate: Pick<DrGate, 'secret_names'>) =>
+export const secretNamesOf = (gate: Pick<DrGate, 'secret_names'>) =>
   (Array.isArray(gate.secret_names) ? gate.secret_names : []) as string[];
 
+type GateRequirement = Pick<
+  DrGate,
+  | 'kind'
+  | 'approvals_required'
+  | 'confirmations_required'
+  | 'secret_names'
+  | 'owner_role'
+>;
+
+/** The description of a role, or its name when there is none. */
+export const getRoleLabel = (name: string) =>
+  ENV.roles.find((role) => role.name === name)?.description || name;
+
 /** What it takes to clear a gate, in a few words. */
-export const describeGateRequirement = (gate: DrGate) => {
+export const describeGateRequirement = (gate: GateRequirement) => {
   if (gate.kind === 'approval') {
     return formatApprovalsFromApprovers(gate.approvals_required ?? 1);
   }
@@ -101,14 +128,35 @@ export const describeGateRequirement = (gate: DrGate) => {
   }
   return gate.owner_role
     ? translate('Done by a holder of {role}', {
-        role:
-          ENV.roles.find((role) => role.name === gate.owner_role)
-            ?.description || gate.owner_role,
+        role: getRoleLabel(gate.owner_role),
       })
     : translate('Done by a manager of the infosystem');
 };
 
-/** The gates of the infosystem's recovery, ordered by position. */
+/** Where a gate runs: its operation, position and boot level, in run order. */
+const runOrderOf = (gate: PlanGate) => {
+  const operation = gate.operation ?? 'recover';
+  return [
+    Object.keys(OPERATION_POSITIONS).indexOf(operation),
+    OPERATION_POSITIONS[operation].indexOf(gate.position ?? ''),
+    gate.level ?? 0,
+    gate.order ?? 0,
+  ];
+};
+
+const compareRunOrder = (a: PlanGate, b: PlanGate) => {
+  const left = runOrderOf(a);
+  const right = runOrderOf(b);
+  for (let index = 0; index < left.length; index++) {
+    if (left[index] !== right[index]) return left[index] - right[index];
+  }
+  return 0;
+};
+
+/**
+ * Every gate of the infosystem, of every operation, in run order: the
+ * reorder endpoint takes them all at once.
+ */
 export const useGates = (infosystemUuid: string) =>
   useQuery({
     queryKey: [DR_QUERY_KEY, GATES_QUERY_KEY, infosystemUuid],
@@ -121,19 +169,19 @@ export const useGates = (infosystemUuid: string) =>
             page_size: MAX_PAGE_SIZE,
           },
         }),
-      ).then((data) =>
-        [...data].sort(
-          (a, b) =>
-            GATE_POSITIONS.indexOf(a.position) -
-              GATE_POSITIONS.indexOf(b.position) ||
-            (a.order ?? 0) - (b.order ?? 0),
-        ),
-      ),
+      ).then((data) => [...(data as PlanGate[])].sort(compareRunOrder)),
   });
+
+/** The value of an insert point in the Add gate dialog. */
+const slotValue = (position: string, level?: number | null) =>
+  `${position}:${level ?? ''}`;
 
 interface GateValues {
   title: string;
-  position: DrGatePositionEnum;
+  /** Where a new gate goes: one of the plan's insert points. */
+  slot: string;
+  position: string;
+  level: number | string;
   kind: DrGateKindEnum;
   instructions: string;
   approvals_required: number | string;
@@ -143,17 +191,28 @@ interface GateValues {
   timeout: string;
 }
 
-/** Adds a gate to the recovery, or changes one; the fields follow its kind. */
+/**
+ * Adds a gate to an operation, at one of its insert points, or changes one;
+ * the fields follow its kind.
+ */
 export const GateDialog: FC<{
   resolve: {
     infosystem: Infosystem;
     policy?: DrPolicy;
-    gate?: DrGate;
+    gate?: PlanGate;
+    /** The operation a new gate belongs to; a recovery by default. */
+    operation?: DrPlanOperation;
     /** The fields a new gate starts with, as a gap's fix suggests. */
-    preset?: Partial<DrGate>;
+    preset?: Partial<PlanGate>;
   };
-}> = ({ resolve: { infosystem, policy, gate, preset } }) => {
+}> = ({ resolve: { infosystem, policy, gate, operation, preset } }) => {
   const queryClient = useQueryClient();
+  const gateOperation: DrPlanOperation =
+    gate?.operation ?? operation ?? 'recover';
+  // A new gate goes where the plan says one may: the plan is already loaded
+  // by the table the dialog was opened from.
+  const plan = useDrPlan(infosystem.uuid, gateOperation);
+  const slots = useMemo(() => plan.data?.slots ?? [], [plan.data]);
   const secrets = ((policy?.secrets_required || []) as any[])
     .map((secret) => secret?.name)
     .filter(Boolean) as string[];
@@ -169,9 +228,19 @@ export const GateDialog: FC<{
   );
   const initialValues = useMemo<GateValues>(() => {
     const source = gate || preset;
+    const presetSlot =
+      !gate && preset?.position
+        ? slots.find(
+            (slot) =>
+              slot.position === preset.position &&
+              (slot.level ?? null) === (preset.level ?? null),
+          )
+        : undefined;
     return {
       title: source?.title || '',
-      position: source?.position || 'before-transfer',
+      slot: presetSlot ? slotValue(presetSlot.position, presetSlot.level) : '',
+      position: gate?.position || 'before-transfer',
+      level: gate?.level ?? '',
       kind: source?.kind || 'approval',
       instructions: source?.instructions || '',
       approvals_required: source?.approvals_required ?? 2,
@@ -180,12 +249,11 @@ export const GateDialog: FC<{
       owner_role: source?.owner_role || '',
       timeout: source?.timeout || '1d',
     };
-  }, [gate, preset]);
+  }, [gate, preset, slots]);
   const save = useManagedMutation<unknown, unknown, GateValues>({
     mutationFn: (values) => {
       const body = {
         title: values.title,
-        position: values.position,
         kind: values.kind,
         instructions: values.instructions || '',
         timeout: values.timeout || null,
@@ -202,11 +270,29 @@ export const GateDialog: FC<{
           ? { owner_role: values.owner_role || '' }
           : {}),
       };
-      return gate
-        ? infosystemDrGatesPartialUpdate({ path: { uuid: gate.uuid }, body })
-        : infosystemDrGatesCreate({
-            body: { ...body, infosystem: infosystem.uuid },
-          });
+      if (gate) {
+        const position = values.position;
+        return infosystemDrGatesPartialUpdate({
+          path: { uuid: gate.uuid },
+          body: {
+            ...body,
+            position,
+            level: position === 'before-level' ? Number(values.level) : null,
+          } as any,
+        });
+      }
+      const slot = slots.find(
+        (item) => slotValue(item.position, item.level) === values.slot,
+      );
+      return infosystemDrGatesCreate({
+        body: {
+          ...body,
+          infosystem: infosystem.uuid,
+          operation: gateOperation,
+          position: slot?.position,
+          level: slot?.position === 'before-level' ? slot.level : null,
+        } as any,
+      });
     },
     successMessage: gate
       ? translate('The gate has been updated.')
@@ -223,9 +309,15 @@ export const GateDialog: FC<{
           // Reported by useManagedMutation; field refusals go on the fields.
           const body = (getErrorBody(error) || {}) as Record<string, unknown>;
           const first = (value) => (Array.isArray(value) ? value[0] : value);
-          return Object.fromEntries(
+          const errors = Object.fromEntries(
             Object.keys(initialValues).map((key) => [key, first(body[key])]),
           );
+          // A new gate's position and level are chosen as its insert point.
+          if (!gate) {
+            errors.slot =
+              errors.slot || first(body.position) || first(body.level);
+          }
+          return errors;
         }
       }}
       initialValues={initialValues}
@@ -234,7 +326,7 @@ export const GateDialog: FC<{
           <ModalDialog
             title={gate ? translate('Edit gate') : translate('Add gate')}
             subtitle={translate(
-              'A recovery stops at a gate until it is cleared, or fails when it waits too long.',
+              'An operation stops at a gate until it is cleared, or fails when it waits too long.',
             )}
             iconNode={<SignpostIcon weight="bold" />}
             footer={
@@ -255,17 +347,53 @@ export const GateDialog: FC<{
               validate={required}
               placeholder={translate('e.g. Cross-border release')}
             />
-            <div className="grid grid-cols-1 gap-x-5 md:grid-cols-2">
+            {gate ? (
+              <div className="grid grid-cols-1 gap-x-5 md:grid-cols-2">
+                <SelectGroup
+                  name="position"
+                  label={translate('Position')}
+                  options={OPERATION_POSITIONS[gateOperation].map((value) => ({
+                    value,
+                    label: getPositionLabel(value),
+                  }))}
+                  simpleValue
+                  isClearable={false}
+                />
+                {values.position === 'before-level' && (
+                  <NumberGroup
+                    name="level"
+                    label={translate('Boot level')}
+                    min={2}
+                    required
+                    validate={required}
+                    description={translate(
+                      'The gate stops the operation before this boot level starts.',
+                    )}
+                  />
+                )}
+              </div>
+            ) : (
               <SelectGroup
-                name="position"
-                label={translate('Position')}
-                options={GATE_POSITIONS.map((value) => ({
-                  value,
-                  label: getPositionLabel(value),
+                name="slot"
+                label={translate('Insert point')}
+                options={slots.map((slot) => ({
+                  value: slotValue(slot.position, slot.level),
+                  label: slot.label,
                 }))}
                 simpleValue
                 isClearable={false}
+                required
+                validate={required}
+                isLoading={plan.isLoading}
+                description={translate(
+                  'Where in the run the operation stops at the gate.',
+                )}
+                noOptionsMessage={() =>
+                  translate('The plan has no place for a gate yet.')
+                }
               />
+            )}
+            <div className="grid grid-cols-1 gap-x-5 md:grid-cols-2">
               <SelectGroup
                 name="kind"
                 label={translate('Kind')}
@@ -359,7 +487,7 @@ export const GateDialog: FC<{
   );
 };
 
-const DeleteGateAction: FC<{ row: DrGate; refetch(): void }> = ({
+export const DeleteGateAction: FC<{ row: PlanGate; refetch(): void }> = ({
   row,
   refetch,
 }) => {
@@ -384,177 +512,6 @@ const DeleteGateAction: FC<{ row: DrGate; refetch(): void }> = ({
       title={translate('Delete')}
       action={() => remove.mutate()}
       disabled={remove.isPending}
-    />
-  );
-};
-
-/**
- * The gates of the recovery, by position: a manager adds, edits, reorders
- * and deletes them; everyone else reads them.
- */
-export const GatesTable: FC<{
-  infosystem: Infosystem;
-  policy?: DrPolicy;
-  canManage: boolean;
-}> = ({ infosystem, policy, canManage }) => {
-  const queryClient = useQueryClient();
-  const { openDialog } = useModal();
-  const { showErrorResponse } = useNotify();
-  const gates = useGates(infosystem.uuid);
-  const rows = useMemo(() => gates.data || [], [gates.data]);
-  const tableProps = useTable({
-    table: `InfosystemDrGates-${infosystem.uuid}`,
-    fetchData: createClientPaginatedFetcher(rows),
-  });
-  // The fetcher closes over the rows: fetch again when they change.
-  useEffect(() => {
-    tableProps.fetch();
-  }, [rows]);
-  const refetch = () =>
-    queryClient.invalidateQueries({ queryKey: [DR_QUERY_KEY] });
-
-  /** Moves a gate one place within its position. */
-  const move = async (gate: DrGate, step: -1 | 1) => {
-    const siblings = rows.filter((row) => row.position === gate.position);
-    const index = siblings.findIndex((row) => row.uuid === gate.uuid);
-    const swap = siblings[index + step];
-    if (!swap) return;
-    const order = rows.map((row) =>
-      row.uuid === gate.uuid
-        ? swap.uuid
-        : row.uuid === swap.uuid
-          ? gate.uuid
-          : row.uuid,
-    );
-    try {
-      await infosystemDrGatesReorder({
-        body: { infosystem: infosystem.uuid, gates: order },
-      });
-      await refetch();
-    } catch (error) {
-      showErrorResponse(error, translate('Unable to reorder the gates.'));
-    }
-  };
-
-  const columns = useMemo<Column<DrGate>[]>(
-    () => [
-      {
-        title: translate('Position'),
-        render: ({ row }) => <>{getPositionLabel(row.position)}</>,
-      },
-      {
-        title: translate('Gate'),
-        render: ({ row }) => (
-          <span className="font-medium text-primary">{row.title}</span>
-        ),
-      },
-      {
-        title: translate('Kind'),
-        render: ({ row }) => (
-          <Badge variant="neutral">{getGateKindLabel(row.kind)}</Badge>
-        ),
-      },
-      {
-        title: translate('Clears when'),
-        render: ({ row }) => (
-          <span className="text-sm">{describeGateRequirement(row)}</span>
-        ),
-      },
-      {
-        title: translate('Timeout'),
-        render: ({ row }) => renderFieldOrDash(row.timeout),
-      },
-      ...(canManage
-        ? [
-            {
-              title: translate('Order'),
-              render: ({ row }: { row: DrGate }) => {
-                const siblings = rows.filter(
-                  (item) => item.position === row.position,
-                );
-                const index = siblings.findIndex(
-                  (item) => item.uuid === row.uuid,
-                );
-                return (
-                  <span className="inline-flex gap-1">
-                    <BaseButton
-                      variant="tertiary"
-                      size="sm"
-                      iconNode={<ArrowUpIcon weight="bold" />}
-                      aria-label={translate('Move {title} up', {
-                        title: row.title,
-                      })}
-                      disabled={index <= 0}
-                      disabledReason={translate('First at its position.')}
-                      onClick={() => move(row, -1)}
-                    />
-                    <BaseButton
-                      variant="tertiary"
-                      size="sm"
-                      iconNode={<ArrowDownIcon weight="bold" />}
-                      aria-label={translate('Move {title} down', {
-                        title: row.title,
-                      })}
-                      disabled={index >= siblings.length - 1}
-                      disabledReason={translate('Last at its position.')}
-                      onClick={() => move(row, 1)}
-                    />
-                  </span>
-                );
-              },
-            },
-          ]
-        : []),
-    ],
-    [canManage, rows],
-  );
-
-  return (
-    <Table<DrGate>
-      {...tableProps}
-      columns={columns}
-      title={translate('Gates')}
-      verboseName={translate('gates')}
-      hasPagination={false}
-      placeholderHasRetry={false}
-      emptyMessage={translate(
-        'No gate: a recovery runs to the end without waiting for anyone.',
-      )}
-      rowActions={
-        canManage
-          ? ({ row }) => (
-              <ActionsDropdown row={row} refetch={refetch}>
-                <ActionItem
-                  title={translate('Edit')}
-                  iconNode={<PencilSimpleIcon weight="bold" />}
-                  action={() =>
-                    openDialog(GateDialog, {
-                      resolve: { infosystem, policy, gate: row },
-                      size: 'lg',
-                    })
-                  }
-                />
-                <DeleteGateAction row={row} refetch={refetch} />
-              </ActionsDropdown>
-            )
-          : undefined
-      }
-      tableActions={
-        canManage ? (
-          <BaseButton
-            variant="primary"
-            size="lg"
-            label={translate('Add gate')}
-            iconNode={<PlusIcon weight="bold" />}
-            onClick={() =>
-              openDialog(GateDialog, {
-                resolve: { infosystem, policy },
-                size: 'lg',
-              })
-            }
-          />
-        ) : undefined
-      }
     />
   );
 };

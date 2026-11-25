@@ -1057,11 +1057,6 @@
       "feature_area": "dashboard"
     }
   },
-  "A default assumption: nothing measured it yet.": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "A deleted infosystem cannot be restored.": {
     "context": {
       "feature_area": "workspace"
@@ -1095,20 +1090,6 @@
   "A form is attached": {
     "context": {
       "feature_area": "workflow-steps"
-    }
-  },
-  "A gate needs {people}, and the team has {approvers}.": {
-    "context": {
-      "variables": {
-        "people": {
-          "type": "unknown"
-        },
-        "approvers": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "dr",
-      "action_type": "confirm"
     }
   },
   "A gauge is a level read at a moment; a counter counts what happened. Fixed once data exists.": {
@@ -1286,11 +1267,6 @@
     }
   },
   "A recovery goes to the first. Each capability descriptor says what a restore there can honor.": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
-  "A recovery stops at a gate until it is cleared, or fails when it waits too long.": {
     "context": {
       "feature_area": "dr"
     }
@@ -2720,11 +2696,6 @@
   "Add Claim": {
     "context": {
       "feature_area": "steps"
-    }
-  },
-  "Add DR approvers to the team": {
-    "context": {
-      "feature_area": "dr"
     }
   },
   "Add QoS profile": {
@@ -5646,6 +5617,11 @@
   },
   "An operation is still going: wait for it, or abort it.": {},
   "An operation on the provider side failed.": {},
+  "An operation stops at a gate until it is cleared, or fails when it waits too long.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "An option with this internal name already exists.": {
     "context": {
       "feature_area": "options"
@@ -6342,6 +6318,11 @@
     }
   },
   "Approval": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Approval gate": {
     "context": {
       "feature_area": "dr"
     }
@@ -10278,6 +10259,11 @@
       "feature_area": "steps"
     }
   },
+  "Before a boot level": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Before enabling project groups": {
     "context": {
       "feature_area": "accounts"
@@ -10303,7 +10289,32 @@
       "feature_area": "dr"
     }
   },
+  "Before the checks": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Before the decommission": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Before the freeze": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Before the handover": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Before the switchover": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Before the teardown": {
     "context": {
       "feature_area": "dr"
     }
@@ -10810,6 +10821,16 @@
       "primary_ui_type": "label"
     }
   },
+  "Boot": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Boot level": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Bootable": {
     "context": {
       "primary_ui_type": "title",
@@ -10979,6 +11000,7 @@
     }
   },
   "Briefly describe your organization and its main activities or areas of work.": {},
+  "Bring the infosystem up on the target from a package.": {},
   "Broadcast": {
     "context": {
       "feature_area": "issues"
@@ -13891,7 +13913,6 @@
   },
   "Clears when": {
     "context": {
-      "primary_ui_type": "title",
       "feature_area": "dr"
     }
   },
@@ -15404,7 +15425,7 @@
   },
   "Configure": {
     "context": {
-      "feature_area": "update-internal-ips"
+      "feature_area": "dr"
     }
   },
   "Configure OIDC identity provider settings": {
@@ -18859,6 +18880,15 @@
       "feature_area": "dr"
     }
   },
+  "Custodians of {secrets}.": {
+    "context": {
+      "variables": {
+        "secrets": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "Custom": {
     "context": {
       "primary_ui_type": "label",
@@ -19317,11 +19347,13 @@
       "feature_area": "reviewer"
     }
   },
+  "DR approvers": {},
   "DR approvers of the infosystem approve it; the one who asked for the recovery never can.": {
     "context": {
       "feature_area": "dr"
     }
   },
+  "DR approvers of the infosystem; never the one who asked for the operation.": {},
   "DR configuration": {
     "context": {
       "primary_ui_type": "label"
@@ -20108,6 +20140,11 @@
         }
       },
       "feature_area": "assignments"
+    }
+  },
+  "Decommission": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Decrease value": {
@@ -25912,6 +25949,29 @@
       "feature_area": "details"
     }
   },
+  "Estimated {estimate} of {rto} RTO": {
+    "context": {
+      "variables": {
+        "estimate": {
+          "type": "unknown"
+        },
+        "rto": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
+  "Estimated {estimate}, no RTO set": {
+    "context": {
+      "variables": {
+        "estimate": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "Estonia": {},
   "Estonian Business Register (Äriregister)": {
     "context": {
@@ -27233,6 +27293,7 @@
       "primary_ui_type": "label"
     }
   },
+  "Failback": {},
   "Failed": {
     "context": {
       "primary_ui_type": "label",
@@ -28757,7 +28818,7 @@
       "feature_area": "posix-id-pools"
     }
   },
-  "First at its position.": {
+  "First at its insert point.": {
     "context": {
       "feature_area": "dr"
     }
@@ -29508,6 +29569,11 @@
       "feature_area": "reallocate-limits"
     }
   },
+  "Freeze": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Frequency": {
     "context": {
       "feature_area": "project-digest"
@@ -29647,11 +29713,6 @@
   "From the provider account": {
     "context": {
       "feature_area": "import-users"
-    }
-  },
-  "From the target's published throughput.": {
-    "context": {
-      "feature_area": "dr"
     }
   },
   "From the template {name}": {
@@ -29921,17 +29982,6 @@
       "primary_ui_type": "label"
     }
   },
-  "Gate": {
-    "context": {
-      "primary_ui_type": "title",
-      "feature_area": "dr"
-    }
-  },
-  "Gates": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "Gateway IP": {
     "context": {
       "feature_area": "deploy"
@@ -30073,6 +30123,11 @@
   "Generated by server": {
     "context": {
       "feature_area": "service-accounts"
+    }
+  },
+  "Generated from the manifest": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Generated {batches} batches with {items} assignment items for {proposals} proposals.": {
@@ -30967,7 +31022,11 @@
       "feature_area": "coi-settings"
     }
   },
-  "Handover": {},
+  "Handover": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Hard": {
     "context": {
       "primary_ui_type": "label",
@@ -31526,6 +31585,15 @@
         }
       },
       "feature_area": "workflow-steps"
+    }
+  },
+  "Holders of {role}.": {
+    "context": {
+      "variables": {
+        "role": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "Holders per proposal": {
@@ -33464,6 +33532,7 @@
       "feature_area": "infosystem"
     }
   },
+  "Infosystem managers": {},
   "Infosystem views": {
     "context": {
       "feature_area": "workspace"
@@ -33559,6 +33628,11 @@
   "Insert a canned response…": {
     "context": {
       "feature_area": "canned-responses"
+    }
+  },
+  "Insert point": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Inside each offering — usage-based vs limit-based components": {
@@ -35666,7 +35740,7 @@
       "feature_area": "analytics"
     }
   },
-  "Last at its position.": {
+  "Last at its insert point.": {
     "context": {
       "feature_area": "dr"
     }
@@ -38488,6 +38562,7 @@
       "feature_area": "dr"
     }
   },
+  "Managers of the infosystem.": {},
   "Manages calls": {
     "context": {
       "feature_area": "details"
@@ -38511,6 +38586,11 @@
   "Manual assignment": {
     "context": {
       "feature_area": "assignments"
+    }
+  },
+  "Manual gate": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Manual linking:": {
@@ -39599,16 +39679,6 @@
   "Measured in": {
     "context": {
       "feature_area": "details"
-    }
-  },
-  "Measured in the last backup.": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
-  "Measured in the last validation.": {
-    "context": {
-      "feature_area": "dr"
     }
   },
   "Measured over": {
@@ -41058,6 +41128,7 @@
       "feature_area": "dry-run"
     }
   },
+  "Move the recovered infosystem back to where it ran before.": {},
   "Move the {count} proposal(s) waiting after {step} on to their next step?": {
     "context": {
       "variables": {
@@ -41104,26 +41175,6 @@
         }
       },
       "feature_area": "project"
-    }
-  },
-  "Move {title} down": {
-    "context": {
-      "variables": {
-        "title": {
-          "type": "string"
-        }
-      },
-      "feature_area": "dr"
-    }
-  },
-  "Move {title} up": {
-    "context": {
-      "variables": {
-        "title": {
-          "type": "string"
-        }
-      },
-      "feature_area": "dr"
     }
   },
   "Moved": {},
@@ -43257,6 +43308,11 @@
     }
   },
   "No errors or warnings.": {},
+  "No estimate yet": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "No evaluation history available.": {
     "context": {
       "feature_area": "policies"
@@ -43361,11 +43417,6 @@
   "No further breakdown for this item.": {
     "context": {
       "feature_area": "analytics"
-    }
-  },
-  "No gate: a recovery runs to the end without waiting for anyone.": {
-    "context": {
-      "feature_area": "dr"
     }
   },
   "No geographic fields are enabled.": {
@@ -45430,11 +45481,6 @@
   "Not encrypted": {
     "context": {
       "feature_area": "livekit"
-    }
-  },
-  "Not enough DR approvers": {
-    "context": {
-      "feature_area": "dr"
     }
   },
   "Not enough on its own": {
@@ -53875,7 +53921,7 @@
   },
   "Preview sequence": {
     "context": {
-      "feature_area": "workflow-steps"
+      "feature_area": "dr"
     }
   },
   "Preview taken {time}. Invoices already issued are never changed; differences for them appear on the current invoice.": {
@@ -61975,7 +62021,8 @@
   },
   "Responsible": {
     "context": {
-      "feature_area": "proposals"
+      "primary_ui_type": "title",
+      "feature_area": "dr"
     }
   },
   "Responsible role": {
@@ -62012,6 +62059,7 @@
       "feature_area": "dr"
     }
   },
+  "Restore a package on the target to prove it works, then tear it down.": {},
   "Restore a terminated resource": {
     "context": {
       "primary_ui_type": "label",
@@ -65527,6 +65575,12 @@
   "Secret": {
     "context": {
       "feature_area": "demo-presets"
+    }
+  },
+  "Secret custodians": {},
+  "Secret gate": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Secret options": {
@@ -70580,7 +70634,7 @@
   },
   "Step sequence": {
     "context": {
-      "feature_area": "workflow-steps"
+      "feature_area": "dr"
     }
   },
   "Step started": {
@@ -70702,7 +70756,7 @@
   "Steps & settings": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "update"
+      "feature_area": "dr"
     }
   },
   "Steps for the offering team": {
@@ -71881,6 +71935,11 @@
       "feature_area": "integration"
     }
   },
+  "Switchover": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Switzerland": {},
   "Sync": {
     "context": {
@@ -72175,6 +72234,7 @@
       "feature_area": "hygiene"
     }
   },
+  "System step": {},
   "System storage": {
     "context": {
       "primary_ui_type": "label",
@@ -72625,6 +72685,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "provider-calls"
+    }
+  },
+  "Teardown": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Technical Details (Development)": {
@@ -74442,6 +74507,11 @@
       "feature_area": "course-accounts"
     }
   },
+  "The enabled steps and gates in the order the operation runs them. The estimate counts the steps; time waited at the gates is not in it.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "The enabled steps of the template, in the order proposals go through them.": {
     "context": {
       "feature_area": "templates"
@@ -74751,6 +74821,18 @@
       "feature_area": "dr"
     }
   },
+  "The gate has been disabled.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "dr"
+    }
+  },
+  "The gate has been enabled.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "dr"
+    }
+  },
   "The gate has been updated.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -74769,6 +74851,11 @@
       },
       "feature_area": "dr",
       "action_type": "confirm"
+    }
+  },
+  "The gate stops the operation before this boot level starts.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "The gate timed out.": {
@@ -75632,9 +75719,19 @@
       "feature_area": "plans"
     }
   },
+  "The plan has no place for a gate yet.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "The plan has no recurring price, so the estimate counts this resource as free.": {
     "context": {
       "feature_area": "estimate"
+    }
+  },
+  "The plan has no step yet: add components to the infosystem.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "The plan name is not specified in one or more resource records.": {
@@ -76756,6 +76853,16 @@
   "The step starts together with the step before it, and the steps after both wait until both have ended.": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "The steps come from the manifest: the components and their boot levels set them. Gates stop the operation until people clear them; a disabled gate is kept but not run. A change applies to operations requested from now on.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "The steps follow the components and their boot levels: change those to change the steps.": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "The steps of the workflow, and the one waiting for your decision.": {
@@ -79302,7 +79409,6 @@
   },
   "Timeout": {
     "context": {
-      "primary_ui_type": "title",
       "feature_area": "email"
     }
   },
@@ -79320,6 +79426,16 @@
   },
   "Timeout for execution of one Kubernetes job in seconds": {},
   "Timeout in seconds for Estonian Äriregister API requests.": {},
+  "Timeout {time}": {
+    "context": {
+      "variables": {
+        "time": {
+          "type": "date"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "Timestamp": {
     "context": {
       "primary_ui_type": "title",
@@ -80486,7 +80602,11 @@
       "feature_area": "matrix"
     }
   },
-  "Transfer": {},
+  "Transfer": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Transition": {
     "context": {
       "primary_ui_type": "title",
@@ -83639,6 +83759,11 @@
       "feature_area": "resources"
     }
   },
+  "Unable to load the plan.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Unable to load the preview.": {
     "context": {
       "feature_area": "demo-presets"
@@ -86532,6 +86657,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "openstack-tenant"
+    }
+  },
+  "Unable to update the gate.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "dr"
     }
   },
   "Unable to update the group of {count} offering(s).": {
@@ -91179,6 +91310,9 @@
       "feature_area": "dr"
     }
   },
+  "Waits for 1 approval": {},
+  "Waits for 1 confirmation": {},
+  "Waits for a person": {},
   "Waits for a report back": {
     "context": {
       "feature_area": "order-flow"
@@ -91187,6 +91321,24 @@
   "Waits for a separate manual advance after the step is completed.": {
     "context": {
       "feature_area": "workflow"
+    }
+  },
+  "Waits for {count} approvals": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
+    }
+  },
+  "Waits for {count} confirmations": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
     }
   },
   "Waive": {
@@ -92250,6 +92402,11 @@
       "feature_area": "integration"
     }
   },
+  "Where in the run the operation stops at the gate.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Where proposals wait in the workflow: proposals at each step now, those past the step deadline, and how long the step takes.": {},
   "Where the controller nodes run: three in one site, or one in each of three sites.": {
     "context": {
@@ -92437,6 +92594,11 @@
   "Who it matches": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Who may act": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Who may hold it": {
@@ -95954,11 +96116,6 @@
       "feature_area": "diagram"
     }
   },
-  "gates": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "global": {
     "context": {
       "feature_area": "openstack-tenant"
@@ -97663,7 +97820,7 @@
   },
   "steps": {
     "context": {
-      "feature_area": "reports"
+      "feature_area": "dr"
     }
   },
   "stored": {
@@ -98265,16 +98422,6 @@
       "variables": {
         "time": {
           "type": "date"
-        }
-      },
-      "feature_area": "dr"
-    }
-  },
-  "waits for people, ≈ {estimate}": {
-    "context": {
-      "variables": {
-        "estimate": {
-          "type": "unknown"
         }
       },
       "feature_area": "dr"
@@ -103771,6 +103918,16 @@
       "feature_area": "review"
     }
   },
+  "{operation} cannot be requested yet.": {
+    "context": {
+      "variables": {
+        "operation": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "dr"
+    }
+  },
   "{outside} is in months outside “Earlier invoices from” and “Earlier invoices until”, which this credit does not pay.": {
     "context": {
       "variables": {
@@ -106271,29 +106428,6 @@
     }
   },
   "≈ {estimate}": {
-    "context": {
-      "variables": {
-        "estimate": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "dr"
-    }
-  },
-  "≈ {estimate} of {rto} RTO": {
-    "context": {
-      "variables": {
-        "estimate": {
-          "type": "unknown"
-        },
-        "rto": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "dr"
-    }
-  },
-  "≈ {estimate}, no RTO set": {
     "context": {
       "variables": {
         "estimate": {
