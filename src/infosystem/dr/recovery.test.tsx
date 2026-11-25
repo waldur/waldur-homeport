@@ -18,6 +18,7 @@ import {
 } from 'waldur-js-client';
 
 import { ENV } from '@/core/config';
+import { formatDateTime } from '@/core/dateUtils';
 import { useModal } from '@/modal/actions';
 import { PermissionEnum } from '@/permissions/enums';
 import store from '@/store/store';
@@ -296,7 +297,7 @@ describe('Recovery: plan', () => {
       return found;
     });
     expect(gap).toHaveTextContent('needs 2 different people');
-    expect(gap).toHaveTextContent('has 1 DR approvers');
+    expect(gap).toHaveTextContent('and the team has 1 DR approver.');
     expect(
       within(gap).getByRole('link', { name: 'Add DR approvers to the team' }),
     ).toBeInTheDocument();
@@ -416,7 +417,7 @@ describe('Recovery: gate editor', () => {
     expect(rows[0]).toHaveTextContent('Cross-border release');
     expect(rows[0]).toHaveTextContent('2 approvals from DR approvers');
     expect(rows[1]).toHaveTextContent('3 confirmations each of vault-unseal');
-    expect(rows[2]).toHaveTextContent("The DR policy's former runbook.");
+    expect(rows[2]).toHaveTextContent('Done by a manager of the infosystem');
   });
 
   it('moves a gate within its position, sending the whole order', async () => {
@@ -630,7 +631,9 @@ describe('Recovery: a recovery as it goes', () => {
     } as any);
     renderTab();
     const banner = await screen.findByTestId('recovery-cleared-gate');
-    expect(banner).toHaveTextContent('Cross-border release cleared at');
+    expect(banner).toHaveTextContent(
+      `Cross-border release cleared at ${formatDateTime('2026-11-25T04:12:00Z')}`,
+    );
     expect(banner).toHaveTextContent('By Alice Approver, Bob Approver.');
     // No plan while a recovery runs.
     expect(screen.queryByTestId('recovery-plan')).not.toBeInTheDocument();
@@ -682,7 +685,56 @@ describe('Recovery: approvers of a running recovery', () => {
     expect(
       await screen.findByTestId('recovery-approver-shortage'),
     ).toHaveTextContent(
-      'needs 2 different people, and the team has 1 DR approvers besides the requester',
+      'needs 2 different people, and the team has 1 DR approver besides the requester',
+    );
+  });
+});
+
+describe('Recovery: a finished recovery', () => {
+  it.each(['ABORTED', 'FAILED'])(
+    'shows no gate to act on once the recovery is %s',
+    async (state) => {
+      vi.mocked(infosystemDrOperationsList).mockResolvedValue(
+        mockListResponse([recovery(state, [run({})])]),
+      );
+      renderTab();
+      await screen.findByTestId('recovery-run');
+      expect(
+        screen.queryByTestId('recovery-gate-card'),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: 'Approve' }),
+      ).not.toBeInTheDocument();
+    },
+  );
+
+  it('names the gate a recovery timed out at', async () => {
+    vi.mocked(infosystemDrOperationsList).mockResolvedValue(
+      mockListResponse([recovery('FAILED', [run({ state: 'timed-out' })])]),
+    );
+    renderTab();
+    expect(await screen.findByTestId('recovery-failed')).toHaveTextContent(
+      'nobody cleared Cross-border release in time',
+    );
+  });
+
+  it('counts one person and one approver in the singular', async () => {
+    vi.mocked(infosystemDrGatesList).mockResolvedValue(
+      mockListResponse([{ ...RELEASE, approvals_required: 1 }]),
+    );
+    renderTab();
+    const gap = await waitFor(() => {
+      const found = screen
+        .getAllByTestId('recovery-gap')
+        .find((item) => item.dataset.kind === 'no-approvers');
+      expect(found).toBeDefined();
+      return found;
+    });
+    expect(gap).toHaveTextContent(
+      'A gate needs 1 person, and the team has 0 DR approvers.',
+    );
+    expect(screen.getByRole('table')).toHaveTextContent(
+      '1 approval from a DR approver',
     );
   });
 });
@@ -705,7 +757,7 @@ describe('Recovery: the gate card', () => {
       'data officer',
     );
     expect(screen.getByTestId('recovery-gate-missing')).toHaveTextContent(
-      '1 more approvals needed',
+      '1 more approval needed',
     );
     await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
     await waitFor(() =>

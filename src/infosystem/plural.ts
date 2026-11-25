@@ -28,3 +28,34 @@ export const formatWeakOnesCount = (count: number) =>
   count === 1
     ? translate('1 weak one')
     : translate('{count} weak ones', { count });
+
+/** Who a recovery gate needs: "1 person", "3 different people". */
+export const formatPeopleCount = (count: number) =>
+  count === 1
+    ? translate('1 person')
+    : translate('{count} different people', { count });
+
+export const formatApproverCount = (count: number) =>
+  count === 1
+    ? translate('1 DR approver')
+    : translate('{count} DR approvers', { count });
+
+export const formatApprovalsFromApprovers = (count: number) =>
+  count === 1
+    ? translate('1 approval from a DR approver')
+    : translate('{count} approvals from DR approvers', { count });
+
+export const formatConfirmationsEachOf = (count: number, names: string) =>
+  count === 1
+    ? translate('1 confirmation each of {names}', { names })
+    : translate('{count} confirmations each of {names}', { count, names });
+
+export const formatMoreApprovalsNeeded = (count: number) =>
+  count === 1
+    ? translate('1 more approval needed')
+    : translate('{count} more approvals needed', { count });
+
+export const formatMoreConfirmationsNeeded = (count: number) =>
+  count === 1
+    ? translate('1 more confirmation needed')
+    : translate('{count} more confirmations needed', { count });

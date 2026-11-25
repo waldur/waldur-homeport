@@ -48,7 +48,7 @@ import {
 
 import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
 import { ENV } from '@/core/config';
-import { formatDateTime, formatTime } from '@/core/dateUtils';
+import { formatDateTime } from '@/core/dateUtils';
 import { Link } from '@/core/Link';
 import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
@@ -57,6 +57,13 @@ import { formatJsxTemplate, translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { PermissionEnum } from '@/permissions/enums';
+
+import {
+  formatApproverCount,
+  formatMoreApprovalsNeeded,
+  formatMoreConfirmationsNeeded,
+  formatPeopleCount,
+} from '../plural';
 
 import {
   describeGateRequirement,
@@ -442,8 +449,11 @@ const PlanCard: FC<{
         kind: 'no-approvers' as any,
         subject: '',
         detail: translate(
-          'A gate needs {needed} different people, and the team has {count} DR approvers.',
-          { needed, count: approverCount },
+          'A gate needs {people}, and the team has {approvers}.',
+          {
+            people: formatPeopleCount(needed),
+            approvers: formatApproverCount(approverCount),
+          },
         ),
       });
     }
@@ -662,9 +672,9 @@ const RunSteps: FC<{ op: DrOperation; gates: DrGate[] }> = ({ op, gates }) => {
                       }),
               ]
             : step.key === 'requested'
-              ? [formatTime(op.created)]
+              ? [formatDateTime(op.created)]
               : step.key === 'done' && op.finished_at
-                ? [formatTime(op.finished_at)]
+                ? [formatDateTime(op.finished_at)]
                 : undefined,
         }))}
       />
@@ -863,10 +873,8 @@ export const GateCard: FC<{
         {!timedOut && missing > 0 && run.kind !== 'manual' && (
           <p className="mb-0 font-medium" data-testid="recovery-gate-missing">
             {run.kind === 'approval'
-              ? translate('{count} more approvals needed', { count: missing })
-              : translate('{count} more confirmations needed', {
-                  count: missing,
-                })}
+              ? formatMoreApprovalsNeeded(missing)
+              : formatMoreConfirmationsNeeded(missing)}
           </p>
         )}
         {timeout ? (
@@ -938,8 +946,11 @@ const ApproverShortage: FC<{
       variant="warning"
       data-testid="recovery-approver-shortage"
       title={translate(
-        'The gate needs {needed} different people, and the team has {count} DR approvers besides the requester.',
-        { needed, count: available },
+        'The gate needs {people}, and the team has {approvers} besides the requester.',
+        {
+          people: formatPeopleCount(needed),
+          approvers: formatApproverCount(available),
+        },
       )}
     />
   );
@@ -982,7 +993,7 @@ export const RecoveryRun: FC<{
             data-testid="recovery-cleared-gate"
             title={translate('{title} cleared at {time}', {
               title: run.title,
-              time: run.cleared_at ? formatTime(run.cleared_at) : '',
+              time: run.cleared_at ? formatDateTime(run.cleared_at) : '',
             })}
             body={
               actorsOf(run).length
@@ -991,16 +1002,27 @@ export const RecoveryRun: FC<{
             }
           />
         ))}
-        {open && approvers && (
+        {/* Only a recovery still going waits at a gate. */}
+        {open && active && approvers && (
           <ApproverShortage op={op} run={open} approvers={approvers} />
         )}
-        {open && <GateCard op={op} run={open} />}
-        {!open && op.state === 'FAILED' && op.reason_code && (
+        {open && active && <GateCard op={op} run={open} />}
+        {op.state === 'FAILED' && (
           <AlertItem
             variant="error"
-            title={translate('The recovery failed: {reason}', {
-              reason: op.reason_code,
-            })}
+            data-testid="recovery-failed"
+            title={
+              open?.state === 'timed-out'
+                ? translate(
+                    'The recovery failed: nobody cleared {title} in time.',
+                    {
+                      title: open.title,
+                    },
+                  )
+                : translate('The recovery failed: {reason}', {
+                    reason: op.reason_code || translate('no reason given'),
+                  })
+            }
           />
         )}
       </CardContent>

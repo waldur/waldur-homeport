@@ -49,6 +49,11 @@ import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
+import {
+  formatApprovalsFromApprovers,
+  formatConfirmationsEachOf,
+} from '../plural';
+
 import { DR_QUERY_KEY } from './labels';
 import { DurationField } from './protection';
 
@@ -86,15 +91,13 @@ const secretNamesOf = (gate: Pick<DrGate, 'secret_names'>) =>
 /** What it takes to clear a gate, in a few words. */
 export const describeGateRequirement = (gate: DrGate) => {
   if (gate.kind === 'approval') {
-    return translate('{count} approvals from DR approvers', {
-      count: gate.approvals_required ?? 1,
-    });
+    return formatApprovalsFromApprovers(gate.approvals_required ?? 1);
   }
   if (gate.kind === 'secret') {
-    return translate('{count} confirmations each of {names}', {
-      count: gate.confirmations_required ?? 1,
-      names: secretNamesOf(gate).join(', '),
-    });
+    return formatConfirmationsEachOf(
+      gate.confirmations_required ?? 1,
+      secretNamesOf(gate).join(', '),
+    );
   }
   return gate.owner_role
     ? translate('Done by a holder of {role}', {
@@ -442,14 +445,7 @@ export const GatesTable: FC<{
       {
         title: translate('Gate'),
         render: ({ row }) => (
-          <span className="flex flex-col">
-            <span className="font-medium text-primary">{row.title}</span>
-            {row.kind === 'manual' && row.title === 'Runbook' && (
-              <span className="text-xs text-tertiary">
-                {translate("The DR policy's former runbook.")}
-              </span>
-            )}
-          </span>
+          <span className="font-medium text-primary">{row.title}</span>
         ),
       },
       {
