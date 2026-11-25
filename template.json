@@ -5644,11 +5644,7 @@
       "feature_area": "api-keys"
     }
   },
-  "An operation is still going: wait for it, or abort it.": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
+  "An operation is still going: wait for it, or abort it.": {},
   "An operation on the provider side failed.": {},
   "An option with this internal name already exists.": {
     "context": {
@@ -26922,11 +26918,6 @@
   "Export type for billing sync": {
     "context": {
       "feature_area": "setup"
-    }
-  },
-  "Export validation history (CSV)": {
-    "context": {
-      "feature_area": "dr"
     }
   },
   "Exporting": {
@@ -68128,6 +68119,11 @@
     }
   },
   "Set up protection": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Set up protection first.": {
     "context": {
       "feature_area": "dr"
     }
