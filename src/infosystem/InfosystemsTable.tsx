@@ -83,6 +83,8 @@ export const InfosystemsTable: FC<
       [
         {
           title: translate('Name'),
+          id: 'name',
+          keys: ['name'],
           orderField: 'name',
           render: ({ row }) => (
             <Link
@@ -95,6 +97,8 @@ export const InfosystemsTable: FC<
         },
         showOrganization && {
           title: translate('Organization'),
+          id: 'organization',
+          keys: ['customer_name'],
           render: ({ row }) => (
             <OrganizationLink uuid={row.customer}>
               {row.customer_name}
@@ -104,6 +108,8 @@ export const InfosystemsTable: FC<
         },
         {
           title: translate('Project'),
+          id: 'project',
+          keys: ['project', 'project_name'],
           render: ({ row }) =>
             row.project ? (
               <ProjectLink
@@ -116,21 +122,29 @@ export const InfosystemsTable: FC<
         },
         {
           title: translate('State'),
+          id: 'state',
+          keys: ['state'],
           render: ({ row }) => <InfosystemStateBadge state={row.state} />,
           export: (row) => getStateLabel(row.state),
         },
         {
           title: translate('Components'),
+          id: 'components',
+          keys: ['components_count'],
           render: ({ row }) => row.components_count,
           export: 'components_count',
         },
         {
           title: translate('External reference'),
+          id: 'external_ref',
+          keys: ['external_ref'],
           render: ({ row }) => renderFieldOrDash(row.external_ref),
           export: 'external_ref',
         },
         !showOrganization && {
           title: translate('Description'),
+          id: 'description',
+          keys: ['description'],
           render: ({ row }) => renderFieldOrDash(row.description),
           export: 'description',
         },
