@@ -124,7 +124,7 @@ export const describeProgressDetail = (detail: Detail | null | undefined) => {
 const isFailure = (event: string) => event === 'failed' || event === 'aborted';
 
 /** An event's details: the failure line, or the progress it reports. */
-export const describeEvent = (event: DrEvent) =>
+const describeEvent = (event: DrEvent) =>
   isFailure(event.event)
     ? describeFailure(event.reason_code, event.detail as Detail)
     : describeProgressDetail(event.detail as Detail) ||
