@@ -3,7 +3,7 @@ import { infosystemsRetrieve } from 'waldur-js-client';
 
 import { queryClient } from '@/core/queryClient';
 import { getCustomer } from '@/customer/utils';
-import { getErrorStatus, goToNotFound } from '@/error/utils';
+import { getErrorStatus, goToErrorPage, goToNotFound } from '@/error/utils';
 import store from '@/store/store';
 import { setCurrentCustomer } from '@/workspace/actions';
 
@@ -46,9 +46,10 @@ export function loadInfosystem(transition: Transition) {
       });
       store.dispatch(setCurrentCustomer(customer));
     } catch (error) {
-      if (getErrorStatus(error) === 404) {
-        goToNotFound();
-      }
+      // The organization of another page would otherwise stay current, and
+      // its roles decide what this one offers.
+      store.dispatch(setCurrentCustomer(null));
+      goToErrorPage(error);
     }
   }
   return loadData();
