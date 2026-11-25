@@ -672,7 +672,7 @@
   },
   "1 error": {
     "context": {
-      "feature_area": "workflow-check"
+      "feature_area": "dr"
     }
   },
   "1 infosystem": {
@@ -702,7 +702,7 @@
   },
   "1 note": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "dr"
     }
   },
   "1 of them added automatically": {
@@ -788,7 +788,7 @@
   },
   "1 warning": {
     "context": {
-      "feature_area": "workflow-check"
+      "feature_area": "dr"
     }
   },
   "1 weak one": {},
@@ -15749,6 +15749,11 @@
       "feature_area": "steps"
     }
   },
+  "Configure gate": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Configure how reviewers are matched to proposals based on expertise. Includes affinity calculation weights and assignment constraints.": {
     "context": {
       "feature_area": "matching"
@@ -27730,6 +27735,7 @@
     }
   },
   "Failback": {},
+  "Failback is blocked": {},
   "Failed": {
     "context": {
       "primary_ui_type": "label",
@@ -29159,6 +29165,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "hygiene"
+    }
+  },
+  "Findings:": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Fingerprint (MD5)": {
@@ -39124,6 +39135,11 @@
   "Managing organization": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "Manifest errors": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Manifest schema": {
@@ -53154,6 +53170,11 @@
       "feature_area": "plan-usage"
     }
   },
+  "Plan findings": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Plan has been archived.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -58947,6 +58968,7 @@
       "feature_area": "dr"
     }
   },
+  "Recovery is blocked": {},
   "Recovery key": {
     "context": {
       "feature_area": "matrix"
@@ -63335,6 +63357,11 @@
   "Review duration without a step deadline (days)": {
     "context": {
       "feature_area": "rounds"
+    }
+  },
+  "Review findings": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Review from {name}": {
@@ -73363,6 +73390,11 @@
   "Target field": {
     "context": {
       "feature_area": "options"
+    }
+  },
+  "Target fit": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Target invoice": {
@@ -91377,6 +91409,7 @@
       "feature_area": "options"
     }
   },
+  "Validation is blocked": {},
   "Validation method": {
     "context": {
       "primary_ui_type": "title",
@@ -101178,7 +101211,7 @@
           "type": "number"
         }
       },
-      "feature_area": "workflow-check"
+      "feature_area": "dr"
     }
   },
   "{count} event types": {
@@ -101614,7 +101647,7 @@
           "type": "number"
         }
       },
-      "feature_area": "workflow-description"
+      "feature_area": "dr"
     }
   },
   "{count} of them added automatically": {
@@ -103072,7 +103105,7 @@
           "type": "number"
         }
       },
-      "feature_area": "workflow-check"
+      "feature_area": "dr"
     }
   },
   "{count} weak ones": {

@@ -12,6 +12,7 @@ import {
 } from 'waldur-js-client';
 
 import { ENV } from '@/core/config';
+import { useModal } from '@/modal/actions';
 import store from '@/store/store';
 import { renderWithProviders } from '@/test/harness';
 import { openAndSelectOption } from '@/test/select';
@@ -483,16 +484,36 @@ describe('Steps & settings', () => {
     );
   });
 
-  it('lists the findings over the table, the errors first', async () => {
+  it('sums the findings up in one line, the blocking error first', async () => {
     renderSection();
-    const findings = await screen.findAllByTestId('dr-plan-finding');
-    expect(findings.map((item) => item.dataset.code)).toEqual([
-      'no-approver',
-      'over-rto',
+    const summary = await screen.findByTestId('dr-findings-summary');
+    expect(summary).toHaveTextContent('Recovery is blocked');
+    expect(
+      within(summary)
+        .getAllByTestId('dr-findings-count')
+        .map((item) => [item.dataset.severity, item.textContent]),
+    ).toEqual([
+      ['error', '1 error'],
+      ['warning', '1 warning'],
     ]);
-    expect(findings[0]).toHaveTextContent(
-      'Cross-border release needs 2 approvers',
+    // Not stacked over the table any more.
+    expect(screen.queryByTestId('dr-plan-finding')).not.toBeInTheDocument();
+    await userEvent.click(
+      within(summary).getByRole('button', { name: 'Review findings' }),
     );
+    expect(vi.mocked(useModal().openDialog).mock.calls.at(-1)[1]).toEqual(
+      expect.objectContaining({
+        resolve: expect.objectContaining({ operation: 'recover' }),
+      }),
+    );
+  });
+
+  it('shows no summary for a plan without findings', async () => {
+    renderSection();
+    await screen.findByTestId('dr-findings-summary');
+    await userEvent.click(screen.getByRole('tab', { name: /Validation/ }));
+    await rowOf('Look around');
+    expect(screen.queryByTestId('dr-findings-summary')).not.toBeInTheDocument();
   });
 
   it('previews the stages with their steps and enabled gates, against the RTO', async () => {

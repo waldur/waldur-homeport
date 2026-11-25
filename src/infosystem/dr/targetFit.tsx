@@ -16,9 +16,14 @@ import { Column } from '@/table/types';
 import { DR_QUERY_KEY } from './labels';
 
 /** What a restore target can honor of the manifest, field by field. */
-export const usePreflight = (infosystemUuid: string, profile?: string) =>
+export const usePreflight = (
+  infosystemUuid: string,
+  profile?: string,
+  enabled = true,
+) =>
   useQuery({
     queryKey: [DR_QUERY_KEY, 'preflight', infosystemUuid, profile],
+    enabled,
     queryFn: () =>
       infosystemsDrPreflightRetrieve({
         path: { uuid: infosystemUuid },
@@ -27,14 +32,29 @@ export const usePreflight = (infosystemUuid: string, profile?: string) =>
   });
 
 /** The manifest a backup would freeze now, for its errors. */
-const useManifestErrors = (infosystemUuid: string) =>
+const useManifestErrors = (infosystemUuid: string, enabled = true) =>
   useQuery({
     queryKey: [DR_QUERY_KEY, 'manifest', infosystemUuid],
+    enabled,
+    // The whole response, as the manifest dialog caches it under this key.
     queryFn: () =>
       infosystemsDrManifestRetrieve({ path: { uuid: infosystemUuid } }).then(
-        (response) => response.data?.errors || [],
+        (response) => response.data,
       ),
+    select: (data) => data?.errors || [],
   });
+
+/** The manifest's own errors: no backup can freeze it as it is. */
+export const ManifestErrors: FC<{ errors: string[] }> = ({ errors }) => (
+  <AlertItem
+    variant="error"
+    type="floating"
+    className="bg-primary"
+    data-testid="dr-manifest-errors"
+    title={translate('The infosystem cannot be backed up as it is:')}
+    body={errors.join(' ')}
+  />
+);
 
 /** Gravest first; a faithful field is no finding. */
 const SUPPORT_ORDER = ['unsupported', 'dropped', 'degraded', 'unknown'];
@@ -46,7 +66,7 @@ const SUPPORT_VARIANT: Record<string, AlertItemVariant> = {
   unknown: 'info',
 };
 
-interface PreflightGroup {
+export interface PreflightGroup {
   area: string;
   support: string;
   variant: AlertItemVariant;
@@ -207,30 +227,52 @@ export const TargetFit: FC<{
   infosystemUuid: string;
   /** The profile whose target is shown; the policy's first by default. */
   profile?: string;
-}> = ({ infosystemUuid, profile }) => {
-  const preflight = usePreflight(infosystemUuid, profile);
-  const manifestErrors = useManifestErrors(infosystemUuid);
+}> = ({ infosystemUuid, profile }) => (
+  <TargetFitDetails fit={useTargetFit(infosystemUuid, profile)} />
+);
+
+/** What the target fit says, grouped, with the manifest's own errors. */
+export interface TargetFitData {
+  groups: PreflightGroup[];
+  unverified: number;
+  target: string;
+  manifestErrors: string[];
+}
+
+/** The target fit of a profile, and the manifest errors, ready to show. */
+export const useTargetFit = (
+  infosystemUuid: string,
+  profile?: string,
+  enabled = true,
+): TargetFitData => {
+  const preflight = usePreflight(infosystemUuid, profile, enabled);
+  const manifestErrors = useManifestErrors(infosystemUuid, enabled);
   const groups = useMemo(
     () => groupPreflight(preflight.data?.rows || []),
     [preflight.data],
   );
-  const target = preflight.data?.target || translate('the target');
-  const unverified = preflight.data?.unverified || 0;
-  if (!manifestErrors.data?.length && !groups.length && !unverified) {
+  return {
+    groups,
+    unverified: preflight.data?.unverified || 0,
+    target: preflight.data?.target || translate('the target'),
+    manifestErrors: manifestErrors.data || [],
+  };
+};
+
+/** The target fit in full: the manifest errors, the groups, the claims. */
+export const TargetFitDetails: FC<{
+  fit: TargetFitData;
+  /** Shown by the caller under a heading of its own. */
+  hideManifestErrors?: boolean;
+}> = ({ fit, hideManifestErrors }) => {
+  const { groups, unverified, target, manifestErrors } = fit;
+  const showManifest = !hideManifestErrors && manifestErrors.length > 0;
+  if (!showManifest && !groups.length && !unverified) {
     return null;
   }
   return (
     <div className="mb-5 flex flex-col gap-2" data-testid="dr-target-fit">
-      {manifestErrors.data?.length ? (
-        <AlertItem
-          variant="warning"
-          type="floating"
-          className="bg-primary"
-          data-testid="dr-manifest-errors"
-          title={translate('The infosystem cannot be backed up as it is:')}
-          body={manifestErrors.data.join(' ')}
-        />
-      ) : null}
+      {showManifest && <ManifestErrors errors={manifestErrors} />}
       {groups.length > 0 && (
         <FormText>
           {translate(

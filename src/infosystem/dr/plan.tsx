@@ -54,6 +54,7 @@ import {
 } from '../plural';
 
 import { BootOrderHint } from './bootLevel';
+import { countFindings, FindingsSummary } from './findings';
 import {
   DeleteGateAction,
   describeGateRequirement,
@@ -75,7 +76,7 @@ import {
   PlanGate,
   useDrPlan,
 } from './queries';
-import { TargetFit } from './targetFit';
+import { useTargetFit } from './targetFit';
 
 const OPERATION_TABS: { key: DrPlanOperation }[] = [
   { key: 'recover' },
@@ -322,9 +323,11 @@ const slotSiblings = (rows: DrPlanRow[], gate: PlanGate) =>
     );
 
 /** Findings of the plan over the table, the gravest first. */
-export const PlanFindings: FC<{ findings: DrPlanFinding[] }> = ({
-  findings,
-}) => {
+export const PlanFindings: FC<{
+  findings: DrPlanFinding[];
+  /** What a finding offers to fix it, such as its gate's dialog. */
+  renderActions?(finding: DrPlanFinding): ReactNode;
+}> = ({ findings, renderActions }) => {
   if (!findings.length) return null;
   const rank = { error: 0, warning: 1, info: 2 };
   const sorted = [...findings].sort(
@@ -341,6 +344,7 @@ export const PlanFindings: FC<{ findings: DrPlanFinding[] }> = ({
           data-testid="dr-plan-finding"
           data-code={finding.code}
           title={finding.message}
+          actions={renderActions?.(finding)}
         />
       ))}
     </div>
@@ -600,6 +604,10 @@ export const StepsSettings: FC<{
   };
 
   const data = plan.data;
+  // A failback goes back to where it ran: no restore target to fit.
+  const fitted = operation !== 'failback';
+  const targetFit = useTargetFit(infosystem.uuid, undefined, fitted);
+  const fit = fitted ? targetFit : undefined;
 
   return (
     <div data-testid="dr-steps-settings">
@@ -620,10 +628,13 @@ export const StepsSettings: FC<{
           }
         />
       )}
-      {data && <PlanFindings findings={data.findings} />}
-      {/* A failback goes back to where it ran: no restore target to fit. */}
-      {operation !== 'failback' && (
-        <TargetFit infosystemUuid={infosystem.uuid} />
+      {data && (
+        <FindingsSummary
+          infosystem={infosystem}
+          policy={policy}
+          operation={operation}
+          counts={countFindings(data.findings, fit)}
+        />
       )}
       {data && !data.available && (
         <AlertItem
