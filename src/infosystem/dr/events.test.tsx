@@ -110,6 +110,32 @@ describe('The events of an operation', () => {
     });
   });
 
+  it('marks the events the portal wrote, and by whom', async () => {
+    vi.mocked(infosystemDrOperationsTimelineList).mockResolvedValue({
+      data: [
+        { ...EVENTS[0], source: 'waldur', user_name: 'Organization Owner' },
+        { ...EVENTS[1], source: 'service' },
+        {
+          ...event(3, { event: 'aborted', stage: null }),
+          source: 'waldur',
+          user_name: null,
+        },
+      ],
+    } as any);
+    renderDialog('ABORTED');
+    const table = await screen.findByRole('table');
+    await within(table).findByText('Aborted');
+    expect(
+      within(table)
+        .getAllByTestId('dr-event-source')
+        .map((cell) => [cell.dataset.source, cell.textContent]),
+    ).toEqual([
+      ['waldur', 'by Organization Owner'],
+      ['service', 'DR service'],
+      ['waldur', 'portal'],
+    ]);
+  });
+
   it('finds an event by what it says', async () => {
     renderDialog();
     const table = await screen.findByRole('table');
@@ -213,6 +239,31 @@ describe('FailureLine', () => {
     expect(screen.getByTestId('dr-failure-reason')).toHaveTextContent(
       'precondition failed: target not configured (profile lab-dr-tenant)',
     );
+    expect(infosystemDrOperationsTimelineList).not.toHaveBeenCalled();
+  });
+
+  it("reads the operation's failure, its incident to copy, aborted too", () => {
+    renderWithProviders(
+      <FailureLine
+        row={{
+          ...operation('ABORTED'),
+          reason_code: '',
+          failure: {
+            reason_code: 'aborted-by-user',
+            cause: 'operator-request',
+            detail: { gate: 'Release for recovery', incident: 'a12c8152-0009' },
+          },
+        }}
+      />,
+    );
+    const line = screen.getByTestId('dr-failure-reason');
+    expect(line).toHaveTextContent(
+      'aborted by user: operator request (gate Release for recovery)',
+    );
+    expect(line).toHaveTextContent('incident a12c8152-0009');
+    expect(
+      screen.getByRole('button', { name: 'Copy incident a12c8152-0009' }),
+    ).toBeInTheDocument();
     expect(infosystemDrOperationsTimelineList).not.toHaveBeenCalled();
   });
 

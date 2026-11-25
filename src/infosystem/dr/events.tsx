@@ -6,7 +6,7 @@ import {
   infosystemDrOperationsTimelineList,
 } from 'waldur-js-client';
 
-import { Badge, BadgeVariant } from 'waldur-ui';
+import { Badge, BadgeVariant, CopyButton } from 'waldur-ui';
 
 import { formatDateTimeWithSeconds } from '@/core/dateUtils';
 import { formatFilesize } from '@/core/utils';
@@ -24,12 +24,30 @@ import { isActive, POLL_INTERVAL } from './progress';
 
 type Detail = Record<string, unknown>;
 
-/** Why an operation failed, as the API is to say it on the operation. */
+/**
+ * Why an operation failed or was aborted, as the API says it on the
+ * operation; null otherwise. Not in the SDK yet.
+ */
 interface Failure {
-  reason_code?: string | null;
-  cause?: string | null;
-  detail?: Detail | null;
+  reason_code: string;
+  cause: string | null;
+  detail: {
+    component?: string;
+    artifact?: string;
+    gate?: string;
+    profile?: string;
+    resource?: string;
+    limit?: string;
+    incident?: string;
+  } | null;
 }
+
+/** Who wrote an event: the DR service, or the portal for a user. Not in the SDK yet. */
+type SourcedEvent = DrEvent & {
+  source?: 'service' | 'waldur';
+  user_uuid?: string | null;
+  user_name?: string | null;
+};
 
 /** What the executor reports of progress, shown on its own. */
 const PROGRESS_KEYS = [
@@ -72,6 +90,7 @@ const scalar = (value: unknown) =>
 export const describeFailure = (
   reasonCode: string | null | undefined,
   detail: Detail | null | undefined,
+  { withIncident = true }: { withIncident?: boolean } = {},
 ) => {
   const data = detail || {};
   const cause = scalar(data.cause) ? humanize(String(data.cause)) : null;
@@ -96,7 +115,7 @@ export const describeFailure = (
       .filter(Boolean)
       .join(' '),
     scalar(data.message) ? String(data.message) : null,
-    scalar(data.incident)
+    withIncident && scalar(data.incident)
       ? translate('incident {incident}', { incident: String(data.incident) })
       : null,
   ].filter(Boolean);
@@ -169,7 +188,34 @@ const useTimeline = (operation: DrOperation, enabled = true) =>
   });
 
 /** One row of the events table, with a text to search. */
-interface EventRow extends DrEvent {
+/** Who wrote an event: `by Jane Doe` or `portal` for one the portal wrote, `DR service` for the agent's. */
+const getSourceText = (event: SourcedEvent) =>
+  event.source === 'waldur'
+    ? event.user_name
+      ? translate('by {user}', { user: event.user_name })
+      : translate('portal')
+    : event.source === 'service'
+      ? translate('DR service')
+      : '';
+
+const EventSource: FC<{ event: SourcedEvent }> = ({ event }) =>
+  event.source === 'waldur' ? (
+    <Badge variant="info" data-testid="dr-event-source" data-source="waldur">
+      {getSourceText(event)}
+    </Badge>
+  ) : event.source === 'service' ? (
+    <span
+      className="text-tertiary"
+      data-testid="dr-event-source"
+      data-source="service"
+    >
+      {getSourceText(event)}
+    </span>
+  ) : (
+    <>{renderFieldOrDash(null)}</>
+  );
+
+interface EventRow extends SourcedEvent {
   time: string;
   text: string;
 }
@@ -209,6 +255,11 @@ const getColumns = (): Column<EventRow>[] => [
       ),
     export: (row) =>
       row.progress_percent === null ? '' : String(row.progress_percent),
+  },
+  {
+    title: translate('By'),
+    render: ({ row }) => <EventSource event={row} />,
+    export: (row) => getSourceText(row),
   },
   {
     title: translate('Details'),
@@ -264,7 +315,12 @@ export const DrEventsDialog: FC<{ resolve: { operation: DrOperation } }> = ({
         return {
           ...event,
           time,
-          text: [event.event, event.stage, describeEvent(event)]
+          text: [
+            event.event,
+            event.stage,
+            describeEvent(event),
+            getSourceText(event as SourcedEvent),
+          ]
             .filter(Boolean)
             .join(' '),
         };
@@ -318,35 +374,51 @@ export const DrEventsDialog: FC<{ resolve: { operation: DrOperation } }> = ({
  * reported, else from its last failed event.
  */
 export const FailureLine: FC<{ row: DrOperation }> = ({ row }) => {
-  const failed = row.state === 'FAILED';
-  // The operation's own failure, once the API gives it: what failed, and
-  // nothing the progress said before.
+  // The operation's own failure, when the API gives it: what failed or
+  // stopped it, and nothing the progress said before.
   const failure = (row as DrOperation & { failure?: Failure | null }).failure;
+  const failed = row.state === 'FAILED';
   const timeline = useTimeline(row, failed && !failure);
-  if (!failed) return null;
-  let text: string | null;
+  if (!failure && !failed) return null;
+  let reason: string | null;
+  let detail: Detail | null;
   if (failure) {
-    text = describeFailure(failure.reason_code || row.reason_code, {
+    reason = failure.reason_code || row.reason_code;
+    detail = {
       ...(failure.detail || {}),
       ...(failure.cause ? { cause: failure.cause } : {}),
-    });
+    };
   } else {
     // Only the failed event's own reason and detail: a progress detail is
     // where the work was, not why it failed.
     const event = [...(timeline.data || [])]
       .reverse()
       .find((item) => item.event === 'failed');
-    text = describeFailure(
-      event?.reason_code || row.reason_code,
-      (event?.detail as Detail) || null,
-    );
+    reason = event?.reason_code || row.reason_code;
+    detail = (event?.detail as Detail) || null;
   }
-  return text ? (
+  const text = describeFailure(reason, detail, { withIncident: false });
+  const incident = scalar(detail?.incident) ? String(detail.incident) : null;
+  if (!text && !incident) return null;
+  return (
     <span
-      className="max-w-72 whitespace-normal text-xs text-danger"
+      className="inline-flex max-w-72 flex-wrap items-center gap-x-1 whitespace-normal text-xs text-danger"
       data-testid="dr-failure-reason"
     >
       {text}
+      {incident && (
+        <span className="inline-flex items-center gap-1">
+          {text && ' · '}
+          {translate('incident {incident}', { incident })}
+          <CopyButton
+            value={incident}
+            name={translate('incident')}
+            iconOnly
+            label={translate('Copy incident {incident}', { incident })}
+            copiedLabel={translate('Copied')}
+          />
+        </span>
+      )}
     </span>
-  ) : null;
+  );
 };
