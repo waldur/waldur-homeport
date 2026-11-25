@@ -46,6 +46,8 @@ import {
   Tag,
 } from 'waldur-ui';
 
+import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
+import { ENV } from '@/core/config';
 import { formatDateTime, formatTime } from '@/core/dateUtils';
 import { Link } from '@/core/Link';
 import { LoadingErred } from '@/core/LoadingErred';
@@ -54,6 +56,7 @@ import { SafeMarkdown } from '@/core/SafeMarkdown';
 import { formatJsxTemplate, translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
+import { PermissionEnum } from '@/permissions/enums';
 
 import {
   describeGateRequirement,
@@ -66,8 +69,6 @@ import {
 import { DR_QUERY_KEY, getStateLabel, STATE_VARIANTS } from './labels';
 import { formatSeconds, isActive, POLL_INTERVAL } from './progress';
 import { useActiveOperation, useDrPolicy } from './queries';
-
-const APPROVER_ROLE = 'INFOSYSTEM.DR_APPROVER';
 
 /** The recovery plan: what a recovery would do now, and how long it takes. */
 export const useRecoveryPlan = (infosystemUuid: string) =>
@@ -95,21 +96,34 @@ export const useLatestRecovery = (infosystemUuid: string) =>
       query.state.data && isActive(query.state.data) ? POLL_INTERVAL : false,
   });
 
-/** How many people in the team hold the DR approver role. */
-const useApproverCount = (infosystemUuid: string) =>
+/** Does a role grant approving the gates of a recovery? */
+const grantsApproval = (roleName: string) =>
+  Boolean(
+    ENV.roles
+      .find((role) => role.name === roleName)
+      ?.permissions?.includes(PermissionEnum.APPROVE_DR_GATE),
+  );
+
+/**
+ * The people of the team who may approve a gate: whoever holds a role that
+ * grants it, an organization's clone of the DR approver role included.
+ */
+export const useApprovers = (infosystemUuid: string) =>
   useQuery({
     queryKey: [DR_QUERY_KEY, 'approvers', infosystemUuid],
     queryFn: () =>
-      infosystemsListUsersList({
-        path: { uuid: infosystemUuid },
-        query: { page_size: 100 },
-      }).then(
-        (response) =>
+      getAllPages((page) =>
+        infosystemsListUsersList({
+          path: { uuid: infosystemUuid },
+          query: { page, page_size: MAX_PAGE_SIZE },
+        }),
+      ).then(
+        (rows) =>
           new Set(
-            response.data
-              .filter((row) => row.role_name === APPROVER_ROLE)
+            rows
+              .filter((row) => grantsApproval(row.role_name))
               .map((row) => row.user_uuid),
-          ).size,
+          ),
       ),
   });
 
@@ -898,11 +912,43 @@ export const GateCard: FC<{
   );
 };
 
+/**
+ * A warning when the team has too few approvers, the requester aside, to
+ * clear the gate the recovery waits at.
+ */
+const ApproverShortage: FC<{
+  op: DrOperation;
+  run: DrGateRun;
+  approvers: Set<string>;
+}> = ({ op, run, approvers }) => {
+  if (run.state !== 'pending' || run.kind === 'manual') return null;
+  const needed =
+    run.kind === 'approval'
+      ? run.approvals_required
+      : Math.max(0, ...run.confirmations.map((item) => item.required));
+  const available = [...approvers].filter(
+    (uuid) => uuid !== op.requested_by_uuid,
+  ).length;
+  if (available >= needed) return null;
+  return (
+    <AlertItem
+      variant="warning"
+      data-testid="recovery-approver-shortage"
+      title={translate(
+        'The gate needs {needed} different people, and the team has {count} DR approvers besides the requester.',
+        { needed, count: available },
+      )}
+    />
+  );
+};
+
 /** A recovery as it goes, or as it went: its steps, cleared gates, the gate it waits at. */
 export const RecoveryRun: FC<{
   op: DrOperation;
   gates: DrGate[];
-}> = ({ op, gates }) => {
+  /** The team's DR approvers, when known. */
+  approvers?: Set<string>;
+}> = ({ op, gates, approvers }) => {
   const cleared = (op.gates || []).filter((run) => run.state === 'cleared');
   const open = (op.gates || []).find((run) => run.state !== 'cleared');
   const active = isActive(op);
@@ -942,6 +988,9 @@ export const RecoveryRun: FC<{
             }
           />
         ))}
+        {open && approvers && (
+          <ApproverShortage op={op} run={open} approvers={approvers} />
+        )}
         {open && <GateCard op={op} run={open} />}
         {!open && op.state === 'FAILED' && op.reason_code && (
           <AlertItem
@@ -968,18 +1017,24 @@ export const RecoveryTab: FC<{
   const latest = useLatestRecovery(infosystem.uuid);
   const gates = useGates(infosystem.uuid);
   const policy = useDrPolicy(infosystem);
-  const approvers = useApproverCount(infosystem.uuid);
+  const approvers = useApprovers(infosystem.uuid);
   const op = latest.data;
   const running = Boolean(op && isActive(op));
   return (
     <>
-      {op && running && <RecoveryRun op={op} gates={gates.data || []} />}
+      {op && running && (
+        <RecoveryRun
+          op={op}
+          gates={gates.data || []}
+          approvers={approvers.data}
+        />
+      )}
       {!running && (
         <PlanCard
           infosystem={infosystem}
           canManage={canManage}
           canRequest={canRequest}
-          approverCount={approvers.data}
+          approverCount={approvers.data?.size}
           gates={gates.data || []}
         />
       )}

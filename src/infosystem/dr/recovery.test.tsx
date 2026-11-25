@@ -17,7 +17,9 @@ import {
   infosystemsListUsersList,
 } from 'waldur-js-client';
 
+import { ENV } from '@/core/config';
 import { useModal } from '@/modal/actions';
+import { PermissionEnum } from '@/permissions/enums';
 import store from '@/store/store';
 import { renderWithProviders } from '@/test/harness';
 import { mockListResponse } from '@/test/utils';
@@ -200,6 +202,15 @@ const renderTab = (canManage = true) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
+  ENV.roles = [
+    {
+      name: 'INFOSYSTEM.DR_APPROVER',
+      permissions: [PermissionEnum.APPROVE_DR_GATE],
+    },
+    // An organization's own clone of the approver role.
+    { name: 'ORG.GATEKEEPER', permissions: [PermissionEnum.APPROVE_DR_GATE] },
+    { name: 'INFOSYSTEM.MANAGER', permissions: [] },
+  ] as any;
   vi.mocked(infosystemsDrPolicyRetrieve).mockResolvedValue({
     data: POLICY,
   } as any);
@@ -289,6 +300,41 @@ describe('Recovery: plan', () => {
     expect(
       within(gap).getByRole('link', { name: 'Add DR approvers to the team' }),
     ).toBeInTheDocument();
+  });
+
+  it('counts every role that grants approving, over every page of the team', async () => {
+    vi.mocked(infosystemDrGatesList).mockResolvedValue(
+      mockListResponse([{ ...RELEASE, approvals_required: 3 }]),
+    );
+    const firstPage = mockListResponse(
+      [
+        { user_uuid: 'u-1', role_name: 'INFOSYSTEM.DR_APPROVER' },
+        { user_uuid: 'u-2', role_name: 'INFOSYSTEM.MANAGER' },
+      ],
+      3,
+    );
+    firstPage.response.headers.append(
+      'link',
+      '<http://example.com/?page=2>; rel="next"',
+    );
+    vi.mocked(infosystemsListUsersList).mockImplementation((({ query }) =>
+      Promise.resolve(
+        query.page === 2
+          ? mockListResponse(
+              [{ user_uuid: 'u-3', role_name: 'ORG.GATEKEEPER' }],
+              3,
+            )
+          : firstPage,
+      )) as any);
+    renderTab();
+    const gap = await waitFor(() => {
+      const found = screen
+        .getAllByTestId('recovery-gap')
+        .find((item) => item.dataset.kind === 'no-approvers');
+      expect(found).toHaveTextContent('has 2 DR approvers');
+      return found;
+    });
+    expect(gap).toHaveTextContent('needs 3 different people');
   });
 
   it('groups only when there are several unchecked components', () => {
@@ -582,6 +628,36 @@ describe('Recovery: a recovery as it goes', () => {
         path: { uuid: 'op-r' },
         body: { gate: 'g-unseal', secret_name: 'vault-unseal' },
       }),
+    );
+  });
+});
+
+describe('Recovery: approvers of a running recovery', () => {
+  it('warns when the approvers, the requester aside, cannot clear the gate', async () => {
+    vi.mocked(infosystemDrGatesList).mockResolvedValue(
+      mockListResponse([RELEASE]),
+    );
+    vi.mocked(infosystemsListUsersList).mockResolvedValue(
+      mockListResponse([
+        { user_uuid: 'u-rita', role_name: 'INFOSYSTEM.DR_APPROVER' },
+        { user_uuid: 'u-bob', role_name: 'INFOSYSTEM.DR_APPROVER' },
+      ]),
+    );
+    vi.mocked(infosystemDrOperationsList).mockResolvedValue(
+      mockListResponse([
+        {
+          ...recovery('WAITING_INPUT', [
+            run({ approvals_given: 0, approvers: [] }),
+          ]),
+          requested_by_uuid: 'u-rita',
+        },
+      ]),
+    );
+    renderTab();
+    expect(
+      await screen.findByTestId('recovery-approver-shortage'),
+    ).toHaveTextContent(
+      'needs 2 different people, and the team has 1 DR approvers besides the requester',
     );
   });
 });
