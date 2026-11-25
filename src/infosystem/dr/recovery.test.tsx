@@ -556,6 +556,31 @@ describe('Recovery: a recovery as it goes', () => {
     ).toBe(3);
   });
 
+  it.each(['COMPLETED', 'ABORTED', 'FAILED'])(
+    'shows a %s recovery with only the gates it ran',
+    (state) => {
+      const op = recovery(state, [
+        run({
+          state: 'cleared',
+          cleared_at: '2026-11-25T04:12:00Z',
+          approvals_given: 2,
+        }),
+      ]) as any;
+      // The unseal and runbook gates were added after it ran.
+      const steps = buildRunSteps(op, [RELEASE, UNSEAL, RUNBOOK] as any);
+      expect(steps.map((step) => step.label)).toEqual([
+        'Requested',
+        'Cross-border release',
+        'Transfer',
+        'Restore',
+        'Applications and checks',
+        'Handover',
+        'Completed',
+      ]);
+      expect(steps.filter((step) => step.run)).toHaveLength(1);
+    },
+  );
+
   it('shows the cleared gate and the one it waits at, with who and how long', async () => {
     vi.mocked(infosystemDrGatesList).mockResolvedValue(
       mockListResponse([RELEASE, UNSEAL]),

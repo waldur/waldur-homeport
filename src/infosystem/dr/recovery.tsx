@@ -574,13 +574,16 @@ interface RunStep {
  */
 export const buildRunSteps = (op: DrOperation, gates: DrGate[]): RunStep[] => {
   const runs = op.gates || [];
+  // A finished recovery is shown as it ran: a gate added since, or one it
+  // never reached, was no part of it.
+  const planned = isActive(op) ? gates : [];
   const steps: RunStep[] = [
     { key: 'requested', label: translate('Requested') },
   ];
   for (const position of GATE_POSITIONS) {
     const here = [
       ...runs.filter((run) => run.position === position),
-      ...gates
+      ...planned
         .filter(
           (gate) =>
             gate.position === position &&
