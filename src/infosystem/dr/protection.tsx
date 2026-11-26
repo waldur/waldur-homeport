@@ -218,8 +218,8 @@ export const ProtectionStatusBadge: FC<{
 
 /**
  * The accounts that run the infosystem's DR operations, from its team, and
- * when each last reported. An agent executor without one cannot back up:
- * the backend refuses, so the Team tab is pointed at.
+ * when each last reported. Without one nothing is backed up: the backend
+ * refuses, so the Team tab is pointed at.
  */
 export const DrServicesSummary: FC<{
   policy: DrPolicy;
@@ -228,7 +228,7 @@ export const DrServicesSummary: FC<{
 }> = ({ policy, infosystemUuid, canManageTeam }) => {
   const services: DrService[] = policy.dr_services || [];
   if (!services.length) {
-    return policy.executor === 'agent' ? (
+    return (
       <AlertItem
         variant="warning"
         className="mt-4"
@@ -249,7 +249,7 @@ export const DrServicesSummary: FC<{
           )
         }
       />
-    ) : null;
+    );
   }
   return (
     <ul

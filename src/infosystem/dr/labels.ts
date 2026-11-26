@@ -45,12 +45,6 @@ export const getOperationSubject = (operation: string) =>
     abort: translate('The abort'),
   })[operation] ?? operation;
 
-export const getExecutorLabel = (executor: string) =>
-  ({
-    builtin: translate('Built-in'),
-    agent: translate('Agent'),
-  })[executor] ?? executor;
-
 export const getConsistencyLabel = (consistency: string) =>
   ({
     crash: translate('Crash-consistent: snapshots while running'),

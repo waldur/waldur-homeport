@@ -24,7 +24,6 @@ const operation = (overrides: object) => ({
   state: 'COMPLETED',
   stage: '',
   progress_percent: 100,
-  executor: 'agent',
   reason_code: '',
   requested_by_name: 'Rita Requester',
   requested_by_uuid: 'u-rita',

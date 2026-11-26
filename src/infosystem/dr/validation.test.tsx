@@ -108,7 +108,6 @@ const FAILED = {
 };
 
 const POLICY = {
-  executor: 'agent',
   store: 's-1',
   rpo: '1d',
   rto: '8h',

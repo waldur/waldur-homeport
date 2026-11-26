@@ -137,13 +137,9 @@ export const ValidateNowAction: FC<{ infosystem: Infosystem }> = ({
   const reason = !data?.created
     ? translate('Set up protection first.')
     : busy ||
-      (data.executor !== 'agent'
-        ? translate(
-            'The built-in executor cannot validate packages yet: choose the agent.',
-          )
-        : packages.data === 0
-          ? translate('There is no package to validate yet: back up first.')
-          : undefined);
+      (packages.data === 0
+        ? translate('There is no package to validate yet: back up first.')
+        : undefined);
   return (
     <ActionItem
       title={translate('Validate now')}

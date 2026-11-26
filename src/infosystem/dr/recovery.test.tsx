@@ -41,7 +41,6 @@ const INFOSYSTEM = {
 } as any;
 
 const POLICY = {
-  executor: 'agent',
   profiles: ['p-1'],
   store: 's-1',
   rto: '8h',
@@ -208,7 +207,6 @@ const recovery = (state: string, gates: object[], stage = '') => ({
   operation: 'recover',
   state,
   stage,
-  executor: 'agent',
   requested_by_name: 'Rita Requester',
   reason_code: state === 'FAILED' ? 'input-timeout' : '',
   created: '2026-11-25T03:50:00Z',
@@ -346,13 +344,6 @@ describe('Recovery: plan', () => {
     expect(
       getRecoverReason({ policy: POLICY as any, plan, busy: true }),
     ).toMatch(/still going/);
-    expect(
-      getRecoverReason({
-        policy: { ...POLICY, executor: 'builtin' } as any,
-        plan,
-        busy: false,
-      }),
-    ).toMatch(/built-in executor/);
     expect(
       getRecoverReason({
         policy: { ...POLICY, profiles: [] } as any,

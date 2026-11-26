@@ -32,7 +32,6 @@ import { exportOperationRow, getOperationExportFields } from '../exports';
 import { BackUpNowAction, useOpenOperation } from './actions';
 import { DrEventsDialog, FailureLine } from './events';
 import {
-  getExecutorLabel,
   getOperationLabel,
   getStageLabel,
   getStateLabel,
@@ -162,10 +161,6 @@ const getColumns = (
   {
     title: translate('Estimated end'),
     render: EtaCell,
-  },
-  {
-    title: translate('Executor'),
-    render: ({ row }) => getExecutorLabel(row.executor),
   },
   {
     title: translate('Started by'),

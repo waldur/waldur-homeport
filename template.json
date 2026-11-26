@@ -1024,7 +1024,6 @@
       "feature_area": "call-templates"
     }
   },
-  "A capture's disks never pass through the portal: a short-lived VM in the infosystem's own cloud reads them and writes them here.": {},
   "A change is added to or taken from granted credit, and can lower the total only by the granted credit left. Record a prepayment with Top up instead.": {
     "context": {
       "feature_area": "credits"
@@ -4461,7 +4460,7 @@
   "Agent": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "dr"
+      "feature_area": "integration"
     }
   },
   "Agent answers": {
@@ -5631,7 +5630,7 @@
       }
     }
   },
-  "An agent takes the operations and runs them, signed in as a DR service of the infosystem's team. Recoveries and validations need it.": {
+  "An agent signed in as a DR service of the infosystem's team runs every backup, validation and recovery.": {
     "context": {
       "feature_area": "dr"
     }
@@ -6032,11 +6031,6 @@
   "Any existing review or scores from this reviewer will be discarded.": {
     "context": {
       "feature_area": "coi-review"
-    }
-  },
-  "Any image with Python 3.": {
-    "context": {
-      "feature_area": "settings"
     }
   },
   "Any member of the project can reveal a project key. Pick a person for a personal key that only they can reveal; a person can hold one key per resource.": {
@@ -11404,11 +11398,6 @@
     }
   },
   "Built in": {},
-  "Built-in": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "Builtin components are billed as configured on the Components tab.": {},
   "Bulgaria": {},
   "Bulk import": {
@@ -27056,12 +27045,6 @@
       "feature_area": "celery"
     }
   },
-  "Executor": {
-    "context": {
-      "primary_ui_type": "title",
-      "feature_area": "dr"
-    }
-  },
   "Existing affiliate links could not be loaded, so organizations that already have an active affiliate are not marked. Saving still checks this.": {
     "context": {
       "feature_area": "affiliates"
@@ -29508,7 +29491,7 @@
   "Flavor": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "settings"
+      "feature_area": "common"
     }
   },
   "Flavor & Volume Filtering": {
@@ -32298,7 +32281,6 @@
       "feature_area": "policies"
     }
   },
-  "How a transfer VM reaches the store": {},
   "How availability is calculated": {
     "context": {
       "feature_area": "analysis"
@@ -33156,7 +33138,7 @@
   "Image": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "settings",
+      "feature_area": "images",
       "action_type": "read"
     }
   },
@@ -74675,12 +74657,6 @@
       "feature_area": "s3-browser"
     }
   },
-  "The built-in executor cannot recover: choose the agent in the DR policy.": {},
-  "The built-in executor cannot validate packages yet: choose the agent.": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "The bulk action could not be completed.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -76450,11 +76426,6 @@
       "feature_area": "project-groups"
     }
   },
-  "The network the VM reaches the store on.": {
-    "context": {
-      "feature_area": "settings"
-    }
-  },
   "The new limits below will be applied to all {count} selected VPCs.": {
     "context": {
       "variables": {
@@ -77072,11 +77043,6 @@
   "The port is a number from 1 to 65535.": {
     "context": {
       "feature_area": "infosystem"
-    }
-  },
-  "The portal runs the operations itself: it backs up, but cannot recover or validate.": {
-    "context": {
-      "feature_area": "dr"
     }
   },
   "The portal's wording is sent again.": {
@@ -78018,11 +77984,6 @@
   },
   "The storage service did not answer.": {},
   "The store is checked when a backup first writes to it: the portal has no connection test yet.": {
-    "context": {
-      "feature_area": "settings"
-    }
-  },
-  "The store's address as a VM in the cloud reaches it. Empty for the endpoint.": {
     "context": {
       "feature_area": "settings"
     }
@@ -81792,11 +81753,6 @@
   "Transfer": {
     "context": {
       "feature_area": "dr"
-    }
-  },
-  "Transfer endpoint": {
-    "context": {
-      "feature_area": "settings"
     }
   },
   "Transition": {

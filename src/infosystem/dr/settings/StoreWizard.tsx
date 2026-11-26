@@ -41,10 +41,6 @@ interface StoreValues {
   secret_key: string;
   encryption: string;
   object_lock_days: number | string;
-  transfer_endpoint: string;
-  transfer_network: string;
-  transfer_image: string;
-  transfer_flavor: string;
 }
 
 const FIELD_STEPS: Record<keyof StoreValues, number> = {
@@ -57,10 +53,6 @@ const FIELD_STEPS: Record<keyof StoreValues, number> = {
   secret_key: 1,
   encryption: 2,
   object_lock_days: 2,
-  transfer_endpoint: 2,
-  transfer_network: 2,
-  transfer_image: 2,
-  transfer_flavor: 2,
 };
 
 export const getEncryptionLabel = (encryption: string) =>
@@ -91,10 +83,6 @@ const toStoreRequest = (
       values.object_lock_days === '' || values.object_lock_days === null
         ? null
         : Number(values.object_lock_days),
-    transfer_endpoint: values.transfer_endpoint || '',
-    transfer_network: values.transfer_network || '',
-    transfer_image: values.transfer_image || '',
-    transfer_flavor: values.transfer_flavor || '',
   };
   if (values.secret_key) body.secret_key = values.secret_key;
   if (!editing) body.customer = customer;
@@ -111,10 +99,6 @@ const toValues = (store?: DrStore): StoreValues => ({
   secret_key: '',
   encryption: store?.encryption || 'none',
   object_lock_days: store?.object_lock_days ?? '',
-  transfer_endpoint: store?.transfer_endpoint || '',
-  transfer_network: store?.transfer_network || '',
-  transfer_image: store?.transfer_image || '',
-  transfer_flavor: store?.transfer_flavor || '',
 });
 
 interface StoreData {
@@ -215,34 +199,6 @@ const ProtectionStep: FC<WizardStepProps> = (props) => (
         'How long the store refuses to delete or overwrite a package. Empty for no lock.',
       )}
     />
-    <h3 className="mt-2 mb-1 text-sm font-semibold text-primary">
-      {translate('How a transfer VM reaches the store')}
-    </h3>
-    <p className="mb-3 text-sm text-tertiary">
-      {translate(
-        "A capture's disks never pass through the portal: a short-lived VM in the infosystem's own cloud reads them and writes them here.",
-      )}
-    </p>
-    <StringGroup
-      name="transfer_endpoint"
-      label={translate('Transfer endpoint')}
-      description={translate(
-        "The store's address as a VM in the cloud reaches it. Empty for the endpoint.",
-      )}
-    />
-    <div className="grid grid-cols-1 gap-x-5 md:grid-cols-3">
-      <StringGroup
-        name="transfer_network"
-        label={translate('Network')}
-        description={translate('The network the VM reaches the store on.')}
-      />
-      <StringGroup
-        name="transfer_image"
-        label={translate('Image')}
-        description={translate('Any image with Python 3.')}
-      />
-      <StringGroup name="transfer_flavor" label={translate('Flavor')} />
-    </div>
   </StepModal>
 );
 
@@ -286,10 +242,6 @@ const ReviewStep: FC<WizardStepProps> = (props) => {
               ? translate('{days} days', { days: values.object_lock_days })
               : translate('None')
           }
-        />
-        <PropertyItem
-          label={translate('Transfer endpoint')}
-          value={values.transfer_endpoint}
         />
       </PropertyList>
       <p className="mt-3 mb-0 text-sm text-tertiary">

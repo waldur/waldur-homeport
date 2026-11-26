@@ -123,11 +123,6 @@ export const getRecoverReason = ({
   if (!policy?.created) {
     return translate('Save a DR policy first.');
   }
-  if (policy.executor !== 'agent') {
-    return translate(
-      'The built-in executor cannot recover: choose the agent in the DR policy.',
-    );
-  }
   if (
     !policy.profiles?.length ||
     plan?.gaps.some((gap) => gap.kind === 'no-target-profile')

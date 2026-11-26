@@ -7,12 +7,7 @@ import type {
 
 import { translate } from '@/i18n';
 
-import {
-  getExecutorLabel,
-  getOperationLabel,
-  getStageLabel,
-  getStateLabel,
-} from './dr/labels';
+import { getOperationLabel, getStageLabel, getStateLabel } from './dr/labels';
 import { getCriticalityLabel, getTypeLabel } from './topology/labels';
 import {
   describeSelector,
@@ -80,7 +75,6 @@ export const getOperationExportFields = () => [
   translate('State'),
   translate('Stage'),
   translate('Progress (%)'),
-  translate('Executor'),
   translate('Started by'),
   translate('Created'),
   translate('Finished'),
@@ -92,7 +86,6 @@ export const exportOperationRow = (row: DrOperation) => [
   getStateLabel(row.state),
   text(row.stage && getStageLabel(row.stage)),
   text(row.progress_percent),
-  getExecutorLabel(row.executor),
   text(row.requested_by_name),
   text(row.created),
   text(row.finished_at),

@@ -21,7 +21,7 @@ import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 
-import { DR_QUERY_KEY, getConsistencyLabel, getExecutorLabel } from './labels';
+import { DR_QUERY_KEY, getConsistencyLabel } from './labels';
 import {
   DrServicesSummary,
   DurationField,
@@ -47,7 +47,6 @@ interface PolicyValues {
   /** How often a validation is due, as the objectives. */
   validate_every: string;
   consistency: string;
-  executor: string;
 }
 
 /** What the wizard edits besides: when backups run and how many are kept. */
@@ -76,7 +75,6 @@ export const toPolicyRequest = (policy: {
   rto: policy.rto || null,
   validate_every: policy.validate_every || null,
   consistency: (policy.consistency || 'crash') as DrPolicy['consistency'],
-  executor: (policy.executor || 'builtin') as DrPolicy['executor'],
 });
 
 /** Saves the policy as a whole; what shows it is refreshed. */
@@ -100,7 +98,6 @@ const FIELD_STEPS: Record<string, number> = {
   schedule: 2,
   retention: 2,
   consistency: 3,
-  executor: 3,
 };
 
 const toWizardValues = (policy: DrPolicy): WizardValues => {
@@ -112,7 +109,6 @@ const toWizardValues = (policy: DrPolicy): WizardValues => {
     rto: policy.rto || '',
     validate_every: policy.validate_every || '',
     consistency: policy.consistency || 'crash',
-    executor: policy.executor || 'builtin',
     schedule: policy.schedule || '',
     retention_hourly: (retention.hourly as number) ?? '',
     retention_daily: (retention.daily as number) ?? '',
@@ -350,32 +346,19 @@ const HowStep: FC<WizardStepProps> = (props) => {
               )
         }
       />
-      <SelectGroup
-        name="executor"
-        label={translate('Executor')}
-        options={['builtin', 'agent'].map((value) => ({
-          value,
-          label: getExecutorLabel(value),
-        }))}
-        simpleValue
-        isClearable={false}
-        description={
-          values.executor === 'agent'
-            ? translate(
-                "An agent takes the operations and runs them, signed in as a DR service of the infosystem's team. Recoveries and validations need it.",
-              )
-            : translate(
-                'The portal runs the operations itself: it backs up, but cannot recover or validate.',
-              )
-        }
+      <h3 className="mt-2 mb-1 text-sm font-semibold text-primary">
+        {translate('DR services')}
+      </h3>
+      <p className="mb-3 text-sm text-tertiary">
+        {translate(
+          "An agent signed in as a DR service of the infosystem's team runs every backup, validation and recovery.",
+        )}
+      </p>
+      <DrServicesSummary
+        policy={policy}
+        infosystemUuid={infosystem.uuid}
+        canManageTeam={canManageTeam}
       />
-      {values.executor === 'agent' && (
-        <DrServicesSummary
-          policy={policy}
-          infosystemUuid={infosystem.uuid}
-          canManageTeam={canManageTeam}
-        />
-      )}
     </StepModal>
   );
 };
@@ -472,11 +455,6 @@ const ReviewStep: FC<WizardStepProps> = (props) => {
           label={translate('Consistency')}
           value={getConsistencyLabel(values.consistency)}
           changed={differs('consistency')}
-        />
-        <ReviewRow
-          label={translate('Executor')}
-          value={getExecutorLabel(values.executor)}
-          changed={differs('executor')}
         />
       </PropertyList>
     </StepModal>

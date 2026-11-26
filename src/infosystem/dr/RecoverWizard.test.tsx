@@ -27,7 +27,6 @@ const INFOSYSTEM = {
 } as any;
 
 const POLICY = {
-  executor: 'agent',
   profiles: ['p-1', 'p-2'],
   created: '2026-11-24T22:54:52Z',
 } as any;

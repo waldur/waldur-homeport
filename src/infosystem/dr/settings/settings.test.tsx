@@ -108,10 +108,6 @@ describe('Store wizard', () => {
           secret_key: 's3cret',
           encryption: 'none',
           object_lock_days: 30,
-          transfer_endpoint: '',
-          transfer_network: '',
-          transfer_image: '',
-          transfer_flavor: '',
         },
       }),
     );
@@ -252,7 +248,6 @@ describe('Protection wizard: creating on the way', () => {
     store: null,
     profiles: [],
     consistency: 'crash',
-    executor: 'agent',
   };
   const INFOSYSTEM = { uuid: 'is-1', name: 'Lab', customer: 'org-1' };
 
@@ -294,7 +289,6 @@ describe('Protection wizard: creating on the way', () => {
             rto: '',
             validate_every: '',
             consistency: 'crash',
-            executor: 'agent',
             schedule: '',
             retention_hourly: '',
             retention_daily: '',

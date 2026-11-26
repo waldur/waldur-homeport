@@ -33,7 +33,6 @@ const POLICY = {
   rto: '8h',
   validate_every: '7d',
   consistency: 'crash',
-  executor: 'agent',
   application_checks: [TCP, SCRIPT],
   created: '2026-11-24T22:54:52Z',
 } as any;
@@ -101,7 +100,6 @@ describe('Application checks', () => {
           rto: '8h',
           validate_every: '7d',
           consistency: 'crash',
-          executor: 'agent',
           application_checks: [
             TCP,
             SCRIPT,

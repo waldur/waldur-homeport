@@ -68,7 +68,6 @@ vi.mock('../hooks', async (importOriginal) => ({
 }));
 
 const POLICY = {
-  executor: 'agent',
   dr_services: [
     {
       uuid: 'u-agent',
@@ -98,7 +97,6 @@ const operation = (uuid: string, state: string, progress = 0) => ({
   state,
   stage: state === 'RUNNING' ? 'upload' : '',
   progress_percent: progress,
-  executor: 'agent',
   requested_by_name: 'Organization Owner',
   created: '2026-11-25T00:56:00Z',
   finished_at: state === 'COMPLETED' ? '2026-11-25T01:30:00Z' : null,
@@ -208,7 +206,7 @@ beforeEach(() => {
 describe('Disaster recovery: protection', () => {
   it('offers to set up protection while there is no policy', async () => {
     vi.mocked(infosystemsDrPolicyRetrieve).mockResolvedValue({
-      data: { executor: 'builtin', profiles: [], created: null },
+      data: { profiles: [], created: null },
     } as any);
     openTab();
     renderPage();
@@ -225,7 +223,7 @@ describe('Disaster recovery: protection', () => {
   it('tells a reader there is no policy, with nothing to click', async () => {
     canManage.value = false;
     vi.mocked(infosystemsDrPolicyRetrieve).mockResolvedValue({
-      data: { executor: 'builtin', profiles: [], created: null },
+      data: { profiles: [], created: null },
     } as any);
     openTab();
     renderPage();
@@ -246,7 +244,6 @@ describe('Disaster recovery: protection', () => {
     );
     await waitFor(() => expect(summary).toHaveTextContent('DR agent'));
     expect(summary).toHaveTextContent('Lab DR tenant');
-    expect(summary).toHaveTextContent('Agent');
     expect(summary).toHaveTextContent('the manual "Runbook" gate');
     await userEvent.click(await panelAction('Edit'));
     expect(vi.mocked(useModal().openDialog).mock.calls[0][1].resolve).toEqual(
@@ -306,7 +303,6 @@ describe('Disaster recovery: policy dialog', () => {
           rto: '8h',
           validate_every: null,
           consistency: 'crash',
-          executor: 'agent',
           schedule: '',
           retention: {},
         },
@@ -433,7 +429,7 @@ describe('Disaster recovery: objectives and protection status', () => {
     expect(screen.queryByTestId('dr-header')).not.toBeInTheDocument();
   });
 
-  it('points at the team when an agent has no DR service', async () => {
+  it('points at the team when it has no DR service', async () => {
     // Who may change the team gets the link.
     vi.mocked(useUser).mockReturnValue({ is_staff: true } as any);
     vi.mocked(infosystemsDrPolicyRetrieve).mockResolvedValue({

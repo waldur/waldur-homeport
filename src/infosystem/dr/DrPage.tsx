@@ -41,7 +41,7 @@ import { ActiveOperationBanner } from './ActiveOperationBanner';
 import { ApplicationChecksTable } from './checks';
 import { DrOperationsTable } from './DrOperationsTable';
 import { DrPackagesTable } from './DrPackagesTable';
-import { getConsistencyLabel, getExecutorLabel } from './labels';
+import { getConsistencyLabel } from './labels';
 import {
   DrServicesSummary,
   formatObjective,
@@ -230,25 +230,19 @@ const ProtectionTab: FC<{
               value={data.consistency && getConsistencyLabel(data.consistency)}
             />
             <PropertyItem
-              label={translate('Executor')}
-              value={data.executor && getExecutorLabel(data.executor)}
+              label={translate('DR services')}
+              value={
+                data.dr_services?.length ? (
+                  <DrServicesSummary
+                    policy={data}
+                    infosystemUuid={infosystem.uuid}
+                    canManageTeam={canManageTeam}
+                  />
+                ) : (
+                  translate('None in the team')
+                )
+              }
             />
-            {(data.executor === 'agent' || data.dr_services?.length > 0) && (
-              <PropertyItem
-                label={translate('DR services')}
-                value={
-                  data.dr_services?.length ? (
-                    <DrServicesSummary
-                      policy={data}
-                      infosystemUuid={infosystem.uuid}
-                      canManageTeam={canManageTeam}
-                    />
-                  ) : (
-                    translate('None in the team')
-                  )
-                }
-              />
-            )}
             {data.runbook && (
               <PropertyItem
                 label={translate('Runbook')}
