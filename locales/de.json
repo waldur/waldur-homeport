@@ -4931,5 +4931,7 @@
   "≤ {value} (partial)": "≤ {value} (unvollständig)",
   "≥ {duration} down a year": "≥ {duration} Ausfallzeit pro Jahr",
   "Bookable hours": "Buchbare Zeiten",
-  "Available in": "Gültigkeitsbereich"
+  "Available in": "Gültigkeitsbereich",
+  "Copy link": "Link kopieren",
+  "Status link": "Statuslink"
 }

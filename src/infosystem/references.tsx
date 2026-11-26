@@ -121,7 +121,7 @@ export const SharedFrom: FC<
     return (
       <Badge
         variant="danger"
-        title={getBrokenReferenceDescription()}
+        tooltip={getBrokenReferenceDescription()}
         data-testid="broken-reference"
       >
         {getBrokenReferenceLabel()}

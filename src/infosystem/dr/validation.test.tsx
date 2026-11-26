@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -198,11 +198,21 @@ describe('Validation runs', () => {
         }
       />,
     );
-    expect(
-      screen
-        .getAllByTestId('dr-validation-check')
-        .map((item) => item.textContent),
-    ).toEqual(['✗ GET /healthz', '? GET /ready', '– GET /metrics']);
+    const checks = screen.getAllByTestId('dr-validation-check');
+    expect(checks.map((item) => item.textContent)).toEqual([
+      'GET /healthz',
+      'GET /ready',
+      'GET /metrics',
+    ]);
+    expect(checks.map((item) => item.dataset.verdict)).toEqual([
+      'failed',
+      'inconclusive',
+      'skipped',
+    ]);
+    // Each verdict has its own icon, beside the colour.
+    checks.forEach((item) =>
+      expect(within(item).getByTestId('badge-left-icon')).toBeInTheDocument(),
+    );
   });
 
   it('opens a run to its levels, checks, durations and signed report', () => {

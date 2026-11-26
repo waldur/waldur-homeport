@@ -1,4 +1,3 @@
-import { CircleNotchIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
 import {
@@ -18,6 +17,7 @@ import {
   Badge,
   FormLabel,
   HelpIcon,
+  LoadingSpinner,
   NativeSelect,
   Tooltip,
 } from 'waldur-ui';
@@ -218,7 +218,7 @@ export const Recalculating: FC<{ active: boolean }> = ({ active }) => (
     className={`flex items-center gap-1 text-sm text-tertiary ${active ? '' : 'invisible'}`}
     aria-live="polite"
   >
-    <CircleNotchIcon className="animate-spin" aria-hidden weight="bold" />
+    <LoadingSpinner aria-hidden role="presentation" />
     {active ? translate('Recalculating...') : ''}
   </span>
 );

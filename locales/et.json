@@ -7241,5 +7241,7 @@
   "≤ {value} (partial)": "≤ {value} (osaline)",
   "≥ {duration} down a year": "≥ {duration} seisakut aastas",
   "Bookable hours": "Broneeritavad ajad",
-  "Available in": "Kasutatav"
+  "Available in": "Kasutatav",
+  "Copy link": "Kopeeri link",
+  "Status link": "Olekulink"
 }

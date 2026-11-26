@@ -9,7 +9,7 @@ import {
   useState,
 } from 'react';
 
-import { Badge, BaseButton, Card, cn } from 'waldur-ui';
+import { Badge, BaseButton, Card, cn, Tooltip } from 'waldur-ui';
 
 import { useDiagramTokens } from '@/core/diagram/palette';
 import { ScrollRegion } from '@/core/diagram/ScrollRegion';
@@ -339,21 +339,22 @@ export const TopologyGraph: FC<TopologyGraphProps> = ({
                     role={node.role}
                     className="size-4 shrink-0 text-tertiary"
                   />
-                  <span
-                    className="truncate font-medium text-primary"
-                    title={node.name}
-                    data-testid="topology-node-name"
-                  >
-                    {node.name}
-                  </span>
+                  <Tooltip label={node.name} className="truncate">
+                    <span
+                      className="font-medium text-primary"
+                      data-testid="topology-node-name"
+                    >
+                      {node.name}
+                    </span>
+                  </Tooltip>
                   {node.spof && (
                     <Badge
                       variant="warning"
                       size="sm"
-                      className="ms-auto shrink-0"
-                      title={translate(
+                      tooltip={translate(
                         'One resource behind it: a single point of failure.',
                       )}
+                      className="ms-auto shrink-0"
                       data-testid="spof-chip"
                     >
                       {translate('SPOF')}
@@ -380,13 +381,17 @@ export const TopologyGraph: FC<TopologyGraphProps> = ({
                         {formatNodeReference(node.reference)}
                       </Badge>
                     ) : (
-                      <span
-                        className="truncate text-brand"
-                        title={formatNodeReference(node.reference)}
-                        data-testid="reference-chip"
+                      <Tooltip
+                        label={formatNodeReference(node.reference)}
+                        className="truncate"
                       >
-                        {formatNodeReference(node.reference)}
-                      </span>
+                        <span
+                          className="text-brand"
+                          data-testid="reference-chip"
+                        >
+                          {formatNodeReference(node.reference)}
+                        </span>
+                      </Tooltip>
                     ))}
                   {node.volumes !== undefined && (
                     <Badge

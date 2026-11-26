@@ -20,6 +20,7 @@ import {
   BaseButton,
   Card,
   Code,
+  CopyButton,
   DatePicker,
   FormField,
   FormLabel,
@@ -27,7 +28,6 @@ import {
   Input,
 } from 'waldur-ui';
 
-import { CopyToClipboardButton } from '@/core/CopyToClipboardButton';
 import { formatDate, formatDateTime } from '@/core/dateUtils';
 import { formatJsxTemplate, translate } from '@/i18n';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
@@ -126,7 +126,13 @@ const CreatedLink: FC<{ link: DrStatusLinkCreated }> = ({ link }) => (
     />
     <span className="flex items-center gap-2">
       <Code className="text-xs break-all">{link.public_url}</Code>
-      <CopyToClipboardButton value={link.public_url} />
+      <CopyButton
+        value={link.public_url}
+        name={translate('Status link')}
+        iconOnly
+        label={translate('Copy link')}
+        copiedLabel={translate('Copied')}
+      />
     </span>
   </Card>
 );

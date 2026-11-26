@@ -40,6 +40,7 @@ import {
 import { downloadTopologySvg } from '../topology/exportTopology';
 import { foldVolumes, TopologyEdge } from '../topology/graph';
 import { getCriticalityOptions, getTypeOptions } from '../topology/labels';
+import { isValidPort } from '../topology/ports';
 import { TopologyGraph } from '../topology/TopologyGraph';
 
 import {
@@ -119,12 +120,7 @@ const AddConnection: FC<{
       ? translate('Choose both components.')
       : from === to
         ? translate('A component cannot depend on itself.')
-        : portNumber !== null &&
-            !(
-              Number.isInteger(portNumber) &&
-              portNumber > 0 &&
-              portNumber < 65536
-            )
+        : !isValidPort(portNumber)
           ? translate('The port is a number from 1 to 65535.')
           : draft.connections.some((connection) => connection.key === key)
             ? translate('This connection is listed already.')
@@ -381,57 +377,58 @@ export const TopologyStep: FC<{
             {draft.connections.map((connection) => {
               const via = formatVia(connection.detail?.via);
               return (
-                <li
+                <Card
                   key={connection.key}
+                  bordered
+                  asChild
                   className={cn(
-                    'border rounded-lg p-3 flex flex-wrap items-center gap-3',
-                    connection.key === selectedKey
-                      ? 'border-brand'
-                      : 'border-secondary',
+                    'p-3 flex-row flex-wrap items-center gap-3',
+                    connection.key === selectedKey && 'border-brand',
                     connection.status === 'dismissed' && 'opacity-60',
                   )}
-                  data-testid="connection"
                 >
-                  <div className="me-auto flex flex-col items-start">
-                    <BaseButton
-                      variant="text-primary"
-                      iconNode={<ArrowRightIcon weight="bold" />}
-                      label={describe(connection)}
-                      aria-pressed={connection.key === selectedKey}
-                      onClick={() => setSelectedKey(connection.key)}
-                    />
-                    {via && (
-                      <span
-                        className="text-xs text-tertiary"
-                        data-testid="connection-via"
-                      >
-                        {via}
-                      </span>
+                  <li data-testid="connection">
+                    <div className="me-auto flex flex-col items-start">
+                      <BaseButton
+                        variant="text-primary"
+                        iconNode={<ArrowRightIcon weight="bold" />}
+                        label={describe(connection)}
+                        aria-pressed={connection.key === selectedKey}
+                        onClick={() => setSelectedKey(connection.key)}
+                      />
+                      {via && (
+                        <span
+                          className="text-xs text-tertiary"
+                          data-testid="connection-via"
+                        >
+                          {via}
+                        </span>
+                      )}
+                    </div>
+                    {isWeakConnection(connection) && (
+                      <WeakBadge reason={connection.detail?.reason} />
                     )}
-                  </div>
-                  {isWeakConnection(connection) && (
-                    <WeakBadge reason={connection.detail?.reason} />
-                  )}
-                  <SourceBadge connection={connection} />
-                  {connection.status !== 'confirmed' && (
-                    <BaseButton
-                      variant="success"
-                      size="sm"
-                      iconNode={<CheckIcon weight="bold" />}
-                      label={translate('Confirm')}
-                      onClick={() => setStatus(connection.key, 'confirmed')}
-                    />
-                  )}
-                  {connection.status !== 'dismissed' && (
-                    <BaseButton
-                      variant="tertiary"
-                      size="sm"
-                      iconNode={<XIcon weight="bold" />}
-                      label={translate('Dismiss')}
-                      onClick={() => setStatus(connection.key, 'dismissed')}
-                    />
-                  )}
-                </li>
+                    <SourceBadge connection={connection} />
+                    {connection.status !== 'confirmed' && (
+                      <BaseButton
+                        variant="success"
+                        size="sm"
+                        iconNode={<CheckIcon weight="bold" />}
+                        label={translate('Confirm')}
+                        onClick={() => setStatus(connection.key, 'confirmed')}
+                      />
+                    )}
+                    {connection.status !== 'dismissed' && (
+                      <BaseButton
+                        variant="tertiary"
+                        size="sm"
+                        iconNode={<XIcon weight="bold" />}
+                        label={translate('Dismiss')}
+                        onClick={() => setStatus(connection.key, 'dismissed')}
+                      />
+                    )}
+                  </li>
+                </Card>
               );
             })}
           </ul>

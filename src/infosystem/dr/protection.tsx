@@ -183,7 +183,7 @@ export const ProtectionStatusBadge: FC<{
     return (
       <Badge
         variant="danger"
-        title={last}
+        tooltip={last}
         data-testid="dr-protection-status"
         data-state="stale"
       >

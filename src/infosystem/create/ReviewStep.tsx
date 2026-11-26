@@ -143,24 +143,23 @@ export const ReviewStep: FC<{
       <div className="md:col-span-5 flex flex-col gap-4">
         <ul className="mb-0 flex flex-col gap-3" data-testid="review-summary">
           {lines.map((line) => (
-            <li
-              key={line.step}
-              className="border border-secondary rounded-lg p-3 flex items-start justify-between gap-3"
-            >
-              <div>
-                <div className="font-semibold">{line.title}</div>
-                <div className="text-sm text-tertiary">{line.text}</div>
-              </div>
-              <BaseButton
-                variant="text-primary"
-                size="sm"
-                label={translate('Edit')}
-                aria-label={translate('Edit {section}', {
-                  section: line.title,
-                })}
-                onClick={() => onEdit(line.step)}
-              />
-            </li>
+            <Card key={line.step} bordered asChild>
+              <li className="p-3 flex-row items-start justify-between gap-3">
+                <div>
+                  <div className="font-semibold">{line.title}</div>
+                  <div className="text-sm text-tertiary">{line.text}</div>
+                </div>
+                <BaseButton
+                  variant="text-primary"
+                  size="sm"
+                  label={translate('Edit')}
+                  aria-label={translate('Edit {section}', {
+                    section: line.title,
+                  })}
+                  onClick={() => onEdit(line.step)}
+                />
+              </li>
+            </Card>
           ))}
         </ul>
         {results && (

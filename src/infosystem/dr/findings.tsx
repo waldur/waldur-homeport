@@ -2,7 +2,7 @@ import { WarningOctagonIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
 import { DrPolicy, Infosystem } from 'waldur-js-client';
 
-import { Badge, BadgeVariant, BaseButton } from 'waldur-ui';
+import { Badge, BadgeVariant, BaseButton, Card } from 'waldur-ui';
 
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
@@ -96,8 +96,9 @@ export const FindingsSummary: FC<{
   );
   if (!severities.length) return null;
   return (
-    <div
-      className="mb-5 flex flex-wrap items-center gap-2 rounded-md border border-secondary bg-primary px-4 py-3"
+    <Card
+      bordered
+      className="mb-5 flex-row flex-wrap items-center gap-2 px-4 py-3"
       data-testid="dr-findings-summary"
     >
       {counts.error > 0 && (
@@ -129,6 +130,6 @@ export const FindingsSummary: FC<{
           })
         }
       />
-    </div>
+    </Card>
   );
 };

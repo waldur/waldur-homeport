@@ -12,7 +12,8 @@ import {
   projectsRetrieve,
 } from 'waldur-js-client';
 
-import { BaseButton } from 'waldur-ui';
+import { getDateLocale } from 'waldur-i18n-runtime';
+import { BaseButton, Tooltip } from 'waldur-ui';
 
 import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
 import { formatJsxTemplate, translate } from '@/i18n';
@@ -85,11 +86,17 @@ export const useSettingsUsage = (customerUuid: string) =>
 
 const UsedBy: FC<{ names?: string[] }> = ({ names }) =>
   names?.length ? (
-    <span title={names.join(', ')}>
-      {names.length === 1
-        ? translate('1 infosystem')
-        : translate('{count} infosystems', { count: names.length })}
-    </span>
+    <Tooltip
+      label={new Intl.ListFormat(getDateLocale(), {
+        type: 'conjunction',
+      }).format(names)}
+    >
+      <span>
+        {names.length === 1
+          ? translate('1 infosystem')
+          : translate('{count} infosystems', { count: names.length })}
+      </span>
+    </Tooltip>
   ) : (
     <span className="text-tertiary">{translate('None')}</span>
   );

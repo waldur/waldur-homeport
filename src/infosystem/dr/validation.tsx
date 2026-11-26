@@ -1,6 +1,12 @@
-import { DownloadSimpleIcon } from '@phosphor-icons/react';
+import {
+  CheckIcon,
+  DownloadSimpleIcon,
+  MinusIcon,
+  QuestionIcon,
+  XIcon,
+} from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
-import { FC, useMemo } from 'react';
+import { FC, ReactNode, useMemo } from 'react';
 import {
   DrCheckVerdictEnum,
   DrPolicy,
@@ -147,8 +153,10 @@ const LevelRow: FC<{ level: DrValidationLevel }> = ({ level }) => (
             variant="neutral"
             data-verdict={check.verdict}
             data-testid="dr-validation-check"
+            leftIcon={
+              VERDICT_ICONS[check.verdict] ?? VERDICT_ICONS.inconclusive
+            }
           >
-            {VERDICT_GLYPHS[check.verdict] ?? '? '}
             {describeCheckName(check.name)}
           </Badge>
         </Tooltip>
@@ -161,11 +169,13 @@ const LevelRow: FC<{ level: DrValidationLevel }> = ({ level }) => (
 );
 
 /** A check's verdict at a glance, beside the colour its label gives. */
-const VERDICT_GLYPHS: Record<string, string> = {
-  passed: '✓ ',
-  failed: '✗ ',
-  inconclusive: '? ',
-  skipped: '– ',
+const VERDICT_ICONS: Record<string, ReactNode> = {
+  passed: <CheckIcon weight="bold" className="text-success" aria-hidden />,
+  failed: <XIcon weight="bold" className="text-danger" aria-hidden />,
+  inconclusive: (
+    <QuestionIcon weight="bold" className="text-warning" aria-hidden />
+  ),
+  skipped: <MinusIcon weight="bold" className="text-tertiary" aria-hidden />,
 };
 
 const getVerifyHint = () =>

@@ -66,7 +66,7 @@ const ComponentFacts: FC<{ uuid: string }> = ({ uuid }) => {
         <Badge
           variant="warning"
           size="sm"
-          title={translate(
+          tooltip={translate(
             'The only resource of the component: a single point of failure.',
           )}
           data-testid="spof-tag"

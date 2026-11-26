@@ -16914,6 +16914,11 @@
       "feature_area": "matrix"
     }
   },
+  "Copy link": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Copy mermaid source": {
     "context": {
       "feature_area": "TenantTopology"
@@ -71503,6 +71508,11 @@
   "Status labels": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "Status link": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "Status name": {

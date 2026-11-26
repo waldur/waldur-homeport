@@ -15,6 +15,7 @@ import {
   AlertItem,
   Badge,
   BaseButton,
+  Card,
   Checkbox,
   FormField,
   FormLabel,
@@ -74,107 +75,106 @@ const ComponentCard: FC<{
   const saved = Boolean(component.uuid);
   const nameId = `component-name-${component.key}`;
   return (
-    <li
-      className="border border-secondary rounded-lg p-4 flex flex-col gap-3"
-      data-testid="draft-component"
-    >
-      <div className="flex items-start justify-between gap-3">
-        {component.reference ? (
-          // Owned by another infosystem: it is neither merged nor split.
-          <div className="flex flex-col gap-1" data-testid="draft-reference">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="info">{translate('Shared')}</Badge>
-              <span className="font-medium">
-                {describeReference(component.reference)}
+    <Card bordered asChild>
+      <li className="p-4 gap-3" data-testid="draft-component">
+        <div className="flex items-start justify-between gap-3">
+          {component.reference ? (
+            // Owned by another infosystem: it is neither merged nor split.
+            <div className="flex flex-col gap-1" data-testid="draft-reference">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="info">{translate('Shared')}</Badge>
+                <span className="font-medium">
+                  {describeReference(component.reference)}
+                </span>
+              </div>
+              <span className="text-sm text-tertiary">
+                {translate(
+                  'Its resources stay with the infosystem that owns it: nothing is bound here, and it costs nothing here.',
+                )}
               </span>
             </div>
-            <span className="text-sm text-tertiary">
-              {translate(
-                'Its resources stay with the infosystem that owns it: nothing is bound here, and it costs nothing here.',
-              )}
-            </span>
-          </div>
-        ) : (
-          <Checkbox
-            checked={picked}
-            disabled={saved}
-            onCheckedChange={onPick}
-            aria-label={translate('Pick {name} to merge', {
-              name: component.name,
-            })}
-            label={describeSelector(component)}
-            description={[
-              formatResourceCount(component.resources.length),
-              context,
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          />
-        )}
-        <div className="flex gap-1">
-          {!component.reference && (
-            <BaseButton
-              variant="tertiary"
-              size="sm"
-              iconNode={<ArrowsSplitIcon weight="bold" />}
-              label={translate('Split')}
-              disabled={saved || component.resources.length < 2}
-              disabledReason={
-                saved
-                  ? SAVED_REASON()
-                  : translate('It has one resource: nothing to split.')
-              }
-              onClick={onSplit}
+          ) : (
+            <Checkbox
+              checked={picked}
+              disabled={saved}
+              onCheckedChange={onPick}
+              aria-label={translate('Pick {name} to merge', {
+                name: component.name,
+              })}
+              label={describeSelector(component)}
+              description={[
+                formatResourceCount(component.resources.length),
+                context,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             />
           )}
-          <BaseButton
-            variant="text-danger"
-            size="sm"
-            iconNode={<TrashIcon weight="bold" />}
-            tooltip={translate('Remove component')}
-            disabled={saved}
-            disabledReason={SAVED_REASON()}
-            onClick={onRemove}
-          />
+          <div className="flex gap-1">
+            {!component.reference && (
+              <BaseButton
+                variant="tertiary"
+                size="sm"
+                iconNode={<ArrowsSplitIcon weight="bold" />}
+                label={translate('Split')}
+                disabled={saved || component.resources.length < 2}
+                disabledReason={
+                  saved
+                    ? SAVED_REASON()
+                    : translate('It has one resource: nothing to split.')
+                }
+                onClick={onSplit}
+              />
+            )}
+            <BaseButton
+              variant="text-danger"
+              size="sm"
+              iconNode={<TrashIcon weight="bold" />}
+              tooltip={translate('Remove component')}
+              disabled={saved}
+              disabledReason={SAVED_REASON()}
+              onClick={onRemove}
+            />
+          </div>
         </div>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-3">
-        <FormField controlId={nameId}>
-          <FormLabel required>{translate('Component name')}</FormLabel>
-          <Input
-            id={nameId}
-            value={component.name}
-            aria-invalid={Boolean(error)}
-            onChange={(event) =>
-              onChange({ ...component, name: event.target.value })
-            }
-          />
-          {error && <FormText className="text-danger">{error}</FormText>}
-        </FormField>
-        <FormField controlId={`${nameId}-role`}>
-          <FormLabel>{translate('Role')}</FormLabel>
-          <NativeSelect
-            id={`${nameId}-role`}
-            value={component.role}
-            onChange={(event) =>
-              onChange({
-                ...component,
-                role: event.target.value as ComponentRoleEnum,
-              })
-            }
-          >
-            {getRoleOptions().map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormField>
-      </div>
-      <p className="mb-0 text-sm text-tertiary">
-        {component.resources.map((resource) => resource.name).join(', ')}
-      </p>
-    </li>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-3">
+          <FormField controlId={nameId}>
+            <FormLabel required>{translate('Component name')}</FormLabel>
+            <Input
+              id={nameId}
+              value={component.name}
+              aria-invalid={Boolean(error)}
+              onChange={(event) =>
+                onChange({ ...component, name: event.target.value })
+              }
+            />
+            {error && <FormText className="text-danger">{error}</FormText>}
+          </FormField>
+          <FormField controlId={`${nameId}-role`}>
+            <FormLabel>{translate('Role')}</FormLabel>
+            <NativeSelect
+              id={`${nameId}-role`}
+              value={component.role}
+              onChange={(event) =>
+                onChange({
+                  ...component,
+                  role: event.target.value as ComponentRoleEnum,
+                })
+              }
+            >
+              {getRoleOptions().map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+        </div>
+        <p className="mb-0 text-sm text-tertiary">
+          {component.resources.map((resource) => resource.name).join(', ')}
+        </p>
+      </li>
+    </Card>
   );
 };
 
