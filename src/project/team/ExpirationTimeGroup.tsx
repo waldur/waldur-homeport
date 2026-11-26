@@ -12,7 +12,6 @@ export const ExpirationTimeGroup: FunctionComponent<{
       name="expiration_time"
       disabled={disabled}
       minDate={DateTime.now().plus({ days: 1 }).toISO()}
-      placeholder="YYYY-MM-DD"
       label={translate('Role expires on')}
       spaceless
     />

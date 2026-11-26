@@ -71,7 +71,7 @@ describe('infosystem table exports', () => {
     expect(operation).toEqual([
       'Backup',
       'Completed',
-      'upload',
+      'Upload',
       '100',
       'Agent',
       'Owner',

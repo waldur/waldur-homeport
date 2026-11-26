@@ -2,7 +2,7 @@ import { DateTime } from 'luxon';
 import { translate } from 'waldur-i18n-runtime';
 
 import { DateBound, checkBounds } from './dateBounds';
-import { DateMask, MASK_FORMATS, MASK_HINTS, parseEntry } from './maskedDate';
+import { DateMask, getMaskHint, MASK_FORMATS, parseEntry } from './maskedDate';
 
 export type EntryResult =
   | { status: 'empty' }
@@ -19,13 +19,13 @@ interface EntryRules {
 /** The message for an entry that does not read as a date. */
 const invalidEntryMessage = (mask: DateMask) =>
   (mask === 'month'
-    ? translate('Enter a month as {format}.', { format: MASK_HINTS.month })
+    ? translate('Enter a month as {format}.', { format: getMaskHint('month') })
     : mask === 'datetime'
       ? translate('Enter a date as {format}, optionally with a time.', {
-          format: MASK_HINTS.datetime,
+          format: getMaskHint('datetime'),
         })
       : translate('Enter a date as {format}.', {
-          format: MASK_HINTS.date,
+          format: getMaskHint('date'),
         })) as string;
 
 /**

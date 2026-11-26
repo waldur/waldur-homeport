@@ -1,8 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { getUserLocale } from '@/i18n/LanguageUtilsService';
 
 import {
   formatDowntime,
+  formatFactor,
   formatPercent,
+  formatResult,
   getAvailability,
   getComponentDetailLines,
   getComponentLines,
@@ -32,6 +36,27 @@ describe('availability', () => {
     expect(formatPercent(0.9975002)).toBe('99.75%');
     expect(formatPercent(0.999999)).toBe('99.9999%');
     expect(formatPercent(1)).toBe('100.00%');
+  });
+
+  describe('in German', () => {
+    afterEach(() => {
+      vi.mocked(getUserLocale).mockReturnValue('en');
+    });
+
+    it('writes percentages and factors with a decimal comma', () => {
+      vi.mocked(getUserLocale).mockReturnValue('de');
+      expect(formatPercent(0.9985)).toBe('99,85\u00a0%');
+      expect(formatPercent(0.999999)).toBe('99,9999\u00a0%');
+      expect(formatFactor(0.9995)).toBe('0,9995');
+      expect(formatResult(0.9995)).toBe('0,99950');
+    });
+  });
+
+  it('formats factors and results in English', () => {
+    expect(formatFactor(0.9995)).toBe('0.9995');
+    expect(formatFactor(null)).toBe('?');
+    expect(formatResult(0.9995)).toBe('0.99950');
+    expect(formatResult(0.99999999)).toBe('0.99999999');
   });
 
   it('formats downtime in days, hours and minutes', () => {

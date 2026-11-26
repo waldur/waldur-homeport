@@ -10,6 +10,7 @@ import { translate } from '@/i18n';
 import {
   getExecutorLabel,
   getOperationLabel,
+  getStageLabel,
   getStateLabel,
 } from './dr/labels';
 import { getCriticalityLabel, getTypeLabel } from './topology/labels';
@@ -89,7 +90,7 @@ export const getOperationExportFields = () => [
 export const exportOperationRow = (row: DrOperation) => [
   getOperationLabel(row.operation),
   getStateLabel(row.state),
-  text(row.stage),
+  text(row.stage && getStageLabel(row.stage)),
   text(row.progress_percent),
   getExecutorLabel(row.executor),
   text(row.requested_by_name),

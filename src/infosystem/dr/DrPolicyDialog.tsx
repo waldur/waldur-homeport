@@ -22,7 +22,11 @@ import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 
 import { DR_QUERY_KEY, getConsistencyLabel, getExecutorLabel } from './labels';
-import { DrServicesSummary, DurationField } from './protection';
+import {
+  DrServicesSummary,
+  DurationField,
+  formatObjective,
+} from './protection';
 import { useDrProfiles, useDrStores } from './queries';
 import { StoreWizard } from './settings/StoreWizard';
 import { TargetWizard } from './settings/TargetWizard';
@@ -436,12 +440,12 @@ const ReviewStep: FC<WizardStepProps> = (props) => {
         />
         <ReviewRow
           label={translate('Recovery point objective')}
-          value={values.rpo}
+          value={formatObjective(values.rpo)}
           changed={differs('rpo')}
         />
         <ReviewRow
           label={translate('Recovery time objective')}
-          value={values.rto}
+          value={formatObjective(values.rto)}
           changed={differs('rto')}
         />
         <ReviewRow

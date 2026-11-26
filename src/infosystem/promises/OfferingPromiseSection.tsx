@@ -14,6 +14,7 @@ import {
   PropertyList,
 } from 'waldur-ui';
 
+import { formatLocalePercent } from '@/core/formatNumber';
 import { lazyComponent } from '@/core/lazyComponent';
 import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
@@ -128,7 +129,9 @@ export const OfferingPromiseSection: FC<{
           <PropertyList variant="summary">
             <PropertyItem
               label={translate('Availability')}
-              value={`${Number(data.availability)}%`}
+              value={formatLocalePercent(Number(data.availability) / 100, {
+                maximumFractionDigits: 3,
+              })}
             />
             <PropertyItem
               label={translate('Source')}

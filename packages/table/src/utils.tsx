@@ -1,5 +1,5 @@
 import { DateTime } from 'luxon';
-import { getDateLocale, translate } from 'waldur-i18n-runtime';
+import { getDateLocale, getUserLocale, translate } from 'waldur-i18n-runtime';
 import { isEmptyValue, Tooltip } from 'waldur-ui';
 
 import { DASH_ESCAPE_CODE } from './constants';
@@ -159,9 +159,23 @@ export const renderFieldOrDash = (field) =>
     ? DASH_ESCAPE_CODE
     : field;
 
+/** Languages that capitalize every noun, German first among them. */
+const NOUN_CASE_LANGUAGES = ['de', 'lb'];
+
+/**
+ * A table's name for its rows, as it reads inside a sentence: lower case
+ * ("No validation runs found"), except in a language that capitalizes its
+ * nouns ("Keine Validierungsläufe gefunden").
+ */
+const verboseNameInSentence = (verboseName?: string) => {
+  const text = String(verboseName || translate('Items'));
+  const language = getUserLocale().split(/[-_]/)[0].toLowerCase();
+  return NOUN_CASE_LANGUAGES.includes(language) ? text : text.toLowerCase();
+};
+
 export function getNoResultMessage({ query, verboseName, customEmpty = null }) {
   const context = {
-    verboseName: String(verboseName || translate('Items')).toLowerCase(),
+    verboseName: verboseNameInSentence(verboseName),
     query: query,
   };
   if (query) {
@@ -176,7 +190,7 @@ export function getNoResultMessage({ query, verboseName, customEmpty = null }) {
 
 export function getNoResultTitle({ verboseName, hasFilter = false }) {
   const context = {
-    verboseName: String(verboseName || translate('Items')).toLowerCase(),
+    verboseName: verboseNameInSentence(verboseName),
   };
   if (hasFilter) {
     return translate(

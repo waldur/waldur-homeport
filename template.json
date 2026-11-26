@@ -9604,7 +9604,7 @@
       "feature_area": "details"
     }
   },
-  "Availability: {value}%": {
+  "Availability: {value}": {
     "context": {
       "variables": {
         "value": {
@@ -11385,6 +11385,11 @@
   "Build your reviewer pool by finding experts and inviting them to participate. Each invitation is emailed with a link to accept or decline, and stays open for the call's assignment response window (7 days by default). Only accepted pool members can receive proposal assignments.": {
     "context": {
       "feature_area": "reviewer-pool"
+    }
+  },
+  "Building": {
+    "context": {
+      "feature_area": "state"
     }
   },
   "Built in": {},
@@ -13651,6 +13656,11 @@
     }
   },
   "Checksum": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Checksums": {
     "context": {
       "feature_area": "dr"
     }
@@ -30212,7 +30222,8 @@
   },
   "Full": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "label",
+      "feature_area": "dr"
     }
   },
   "Full Hero Overlay": {
@@ -31279,6 +31290,11 @@
     }
   },
   "Guest agent": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Guest agent answers": {
     "context": {
       "feature_area": "dr"
     }
@@ -33919,6 +33935,11 @@
       "feature_area": "policies"
     }
   },
+  "Incremental": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Incurred": {
     "context": {
       "feature_area": "dashboard"
@@ -35484,8 +35505,7 @@
   "Items": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "billing",
-      "action_type": "read"
+      "feature_area": "billing"
     }
   },
   "Items appear when consumption or billing is synced from Arrow, or when a license is imported.": {
@@ -39152,6 +39172,11 @@
     }
   },
   "Manifest errors": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Manifest matches the schema": {
     "context": {
       "feature_area": "dr"
     }
@@ -44459,6 +44484,7 @@
       "feature_area": "details"
     }
   },
+  "No options": {},
   "No order details": {
     "context": {
       "feature_area": "list"
@@ -48020,6 +48046,11 @@
       "feature_area": "marketplace"
     }
   },
+  "Offline": {
+    "context": {
+      "feature_area": "state"
+    }
+  },
   "Ok": {
     "context": {
       "feature_area": "plan"
@@ -48478,6 +48509,11 @@
   "Ongoing since": {
     "context": {
       "feature_area": "actions"
+    }
+  },
+  "Online": {
+    "context": {
+      "feature_area": "state"
     }
   },
   "Only a created invoice can be marked as paid.": {
@@ -70047,6 +70083,11 @@
       "feature_area": "organizations"
     }
   },
+  "Shut off": {
+    "context": {
+      "feature_area": "state"
+    }
+  },
   "Shutdown": {
     "context": {
       "feature_area": "actions"
@@ -71762,6 +71803,11 @@
       "action_type": "create"
     }
   },
+  "Stopped": {
+    "context": {
+      "feature_area": "state"
+    }
+  },
   "Stopping": {},
   "Stopping...": {
     "context": {
@@ -73042,6 +73088,11 @@
   "Syncing historical consumption": {
     "context": {
       "feature_area": "settings"
+    }
+  },
+  "Synthetic full": {
+    "context": {
+      "feature_area": "dr"
     }
   },
   "System": {
@@ -91242,6 +91293,11 @@
     }
   },
   "VM disk": {},
+  "VM is running": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "VM name": {},
   "VM network adapter": {},
   "VM order created successfully!": {
@@ -94508,9 +94564,19 @@
       "feature_area": "cluster"
     }
   },
+  "YYYY-MM": {
+    "context": {
+      "feature_area": "DatePicker"
+    }
+  },
   "YYYY-MM-DD": {
     "context": {
       "feature_area": "generated"
+    }
+  },
+  "YYYY-MM-DD HH:MM": {
+    "context": {
+      "feature_area": "DatePicker"
     }
   },
   "Year": {
@@ -107258,7 +107324,7 @@
       "feature_area": "dr"
     }
   },
-  "{subject} is running: {stage}, {percent}%.": {
+  "{subject} is running: {stage}, {percent}.": {
     "context": {
       "primary_ui_type": "title",
       "variables": {

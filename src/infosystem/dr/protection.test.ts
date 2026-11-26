@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
-import { formatDuration, parseDuration } from './protection';
+import { LanguageUtilsService } from 'waldur-i18n-runtime';
+
+import { formatDuration, formatObjective, parseDuration } from './protection';
 
 describe('DR objective durations', () => {
   it('reads the API form back as a number and a unit', () => {
@@ -21,5 +23,27 @@ describe('DR objective durations', () => {
   it('writes a number and a unit as the API takes it, empty for none', () => {
     expect(formatDuration('12', 'h')).toBe('12h');
     expect(formatDuration(' ', 'd')).toBe('');
+  });
+});
+
+describe('formatObjective', () => {
+  afterEach(() => {
+    LanguageUtilsService.currentLanguage = undefined;
+  });
+
+  it('shows an objective in words, in the UI language', () => {
+    LanguageUtilsService.currentLanguage = { code: 'en', label: 'English' };
+    expect(formatObjective('1d')).toBe('1 day');
+    expect(formatObjective('8h')).toBe('8 hours');
+    expect(formatObjective('30m')).toBe('30 minutes');
+    LanguageUtilsService.currentLanguage = { code: 'de', label: 'Deutsch' };
+    expect(formatObjective('1d')).toBe('1 Tag');
+    expect(formatObjective('8h')).toBe('8 Stunden');
+  });
+
+  it('leaves what is not a duration as it is', () => {
+    expect(formatObjective('')).toBe('');
+    expect(formatObjective(null)).toBeNull();
+    expect(formatObjective('weekly')).toBe('weekly');
   });
 });

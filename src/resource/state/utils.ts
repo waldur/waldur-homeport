@@ -5,6 +5,25 @@ import { formatResourceType } from '@/resource/utils';
 
 import { getStateMessages } from './constants';
 
+/**
+ * A runtime state as the backend reports it (`ACTIVE`, `SHUTOFF`) in the
+ * UI's language. One the portal does not know shows as it is.
+ */
+const getRuntimeStateLabel = (runtimeState: string) =>
+  ({
+    ACTIVE: translate('Active'),
+    RUNNING: translate('Running'),
+    ONLINE: translate('Online'),
+    OFFLINE: translate('Offline'),
+    SHUTOFF: translate('Shut off'),
+    STOPPED: translate('Stopped'),
+    SUSPENDED: translate('Suspended'),
+    PAUSED: translate('Paused'),
+    RESCUE: translate('Rescue'),
+    BUILD: translate('Building'),
+    ERROR: translate('Error'),
+  })[runtimeState] ?? runtimeState;
+
 export function getResourceState(resource: Resource): StateIndicatorProps {
   const resourceType = formatResourceType(resource);
   const runtimeShutdownStates = ['SHUTOFF', 'STOPPED', 'SUSPENDED'];
@@ -31,7 +50,9 @@ export function getResourceState(resource: Resource): StateIndicatorProps {
     } else if (runtimeWarningStates.indexOf(runtimeState) !== -1) {
       context.variant = 'warning';
     }
-    context.label = runtimeState || resource.state;
+    context.label = runtimeState
+      ? getRuntimeStateLabel(runtimeState)
+      : resource.state;
     if (
       resource.service_settings_state &&
       resource.service_settings_state.toLowerCase() === 'erred'
@@ -54,7 +75,9 @@ export function getResourceState(resource: Resource): StateIndicatorProps {
     }
   } else if (state === 'erred') {
     context.variant = 'warning';
-    context.label = runtimeState || resource.state;
+    context.label = runtimeState
+      ? getRuntimeStateLabel(runtimeState)
+      : resource.state;
     context.tooltip = translate('Failed to operate with backend.');
     const errorMessage = resource.error_message;
     if (errorMessage) {

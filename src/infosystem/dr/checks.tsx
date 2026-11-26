@@ -43,7 +43,7 @@ import { useUser } from '@/workspace/hooks';
 import { canWriteInfosystems } from '../permissions';
 
 import { toPolicyRequest, useSavePolicy } from './DrPolicyDialog';
-import { DR_QUERY_KEY } from './labels';
+import { DR_QUERY_KEY, getCheckTypeLabel } from './labels';
 
 /**
  * An application check of the DR policy, as the DRIM schema's `check`
@@ -70,18 +70,6 @@ const CHECK_TYPES = [
   'k8s-workload-ready',
   'script',
 ];
-
-const getCheckTypeLabel = (type: string) =>
-  ({
-    tcp: translate('TCP connection'),
-    http: translate('HTTP request'),
-    'vm-running': translate('VM running'),
-    'guest-agent': translate('Guest agent'),
-    'k8s-workload-ready': translate('Kubernetes workload ready'),
-    script: translate('Script'),
-    checksum: translate('Checksum'),
-    'manifest-schema': translate('Manifest schema'),
-  })[type] ?? type;
 
 /** Where a check looks: `is-app-1 → is-db-1:5432`, or where a script runs. */
 const describeTarget = (check: ApplicationCheck) => {

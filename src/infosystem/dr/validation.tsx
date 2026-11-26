@@ -17,7 +17,6 @@ import {
   Badge,
   BadgeVariant,
   Card,
-  Code,
   HelpIcon,
   PropertyItem,
   PropertyList,
@@ -38,7 +37,7 @@ import { renderFieldOrDash } from '@/table/utils';
 
 import { ValidateNowAction, ValidationReportAction } from './actions';
 import { Checksum } from './artifacts';
-import { DR_QUERY_KEY } from './labels';
+import { describeCheckName, DR_QUERY_KEY } from './labels';
 
 const VALIDATIONS_QUERY_KEY = 'InfosystemDRValidations';
 
@@ -96,7 +95,10 @@ export const summarizeRun = (run: DrValidationRun) => {
         (item) => item.verdict === 'failed' || item.verdict === 'inconclusive',
       );
       if (check || level.verdict !== 'passed') {
-        return [getLevelLabel(level.level), check?.name]
+        return [
+          getLevelLabel(level.level),
+          check?.name && describeCheckName(check.name),
+        ]
           .filter(Boolean)
           .join(' · ');
       }
@@ -141,14 +143,14 @@ const LevelRow: FC<{ level: DrValidationLevel }> = ({ level }) => (
             .filter(Boolean)
             .join(' · ')}
         >
-          <Code
-            className="text-xs"
+          <Badge
+            variant="neutral"
             data-verdict={check.verdict}
             data-testid="dr-validation-check"
           >
             {VERDICT_GLYPHS[check.verdict] ?? '? '}
-            {check.name}
-          </Code>
+            {describeCheckName(check.name)}
+          </Badge>
         </Tooltip>
       ))}
     </div>

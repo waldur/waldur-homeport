@@ -3,10 +3,11 @@ import { DrGateRun, DrOperation, Infosystem } from 'waldur-js-client';
 
 import { AlertItem, BaseButton } from 'waldur-ui';
 
+import { formatLocalePercent } from '@/core/formatNumber';
 import { translate } from '@/i18n';
 
 import { useOpenOperation } from './actions';
-import { getOperationSubject } from './labels';
+import { getOperationSubject, getStageLabel } from './labels';
 import { useActiveOperation } from './queries';
 
 /** How far the gate is: "1 of 2 approvals", "2 of 3 confirmations". */
@@ -62,10 +63,10 @@ const describeActiveOperation = (op: DrOperation) => {
   }
   return {
     title: op.stage
-      ? translate('{subject} is running: {stage}, {percent}%.', {
+      ? translate('{subject} is running: {stage}, {percent}.', {
           subject,
-          stage: op.stage,
-          percent: Math.round(op.progress_percent || 0),
+          stage: getStageLabel(op.stage),
+          percent: formatLocalePercent((op.progress_percent || 0) / 100),
         })
       : translate('{subject} is running.', { subject }),
     body: null,

@@ -12,6 +12,7 @@ import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
+  Code,
   PropertyItem,
   PropertyList,
 } from 'waldur-ui';
@@ -22,7 +23,6 @@ import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { formatFilesize } from '@/core/utils';
 import { translate } from '@/i18n';
-import { propVal } from '@/property/propertyFields';
 import { createFetcher } from '@/table/api';
 import Table from '@/table/Table';
 import { Column } from '@/table/types';
@@ -32,7 +32,8 @@ import { renderFieldOrDash } from '@/table/utils';
 import { exportPackageRow, getPackageExportFields } from '../exports';
 
 import { ArtifactRow, ArtifactsTable, Checksum } from './artifacts';
-import { DR_QUERY_KEY } from './labels';
+import { DR_QUERY_KEY, getCaptureModeLabel } from './labels';
+import { getEncryptionLabel } from './settings/StoreWizard';
 
 const PackageDetails: FC<{ uuid: string }> = ({ uuid }) => {
   const detail = useQuery({
@@ -58,13 +59,22 @@ const PackageDetails: FC<{ uuid: string }> = ({ uuid }) => {
         />
         <PropertyItem
           label={translate('Capture')}
-          value={propVal.list(
-            [index.capture?.mode, index.capture?.method].filter(Boolean),
-          )}
+          value={
+            index.capture?.mode || index.capture?.method ? (
+              <span className="inline-flex flex-wrap items-center gap-2">
+                {index.capture?.mode && getCaptureModeLabel(index.capture.mode)}
+                {index.capture?.method && (
+                  <Code className="text-xs">{index.capture.method}</Code>
+                )}
+              </span>
+            ) : null
+          }
         />
         <PropertyItem
           label={translate('Encryption')}
-          value={index.encryption?.mode}
+          value={
+            index.encryption?.mode && getEncryptionLabel(index.encryption.mode)
+          }
         />
         <PropertyItem
           label={translate('Index SHA-256')}

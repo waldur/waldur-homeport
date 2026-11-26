@@ -42,7 +42,11 @@ import { ApplicationChecksTable } from './checks';
 import { DrOperationsTable } from './DrOperationsTable';
 import { DrPackagesTable } from './DrPackagesTable';
 import { getConsistencyLabel, getExecutorLabel } from './labels';
-import { DrServicesSummary, ProtectionStatusBadge } from './protection';
+import {
+  DrServicesSummary,
+  formatObjective,
+  ProtectionStatusBadge,
+} from './protection';
 import {
   useDrPolicy,
   useDrProfiles,
@@ -215,11 +219,11 @@ const ProtectionTab: FC<{
             />
             <PropertyItem
               label={translate('Recovery point objective')}
-              value={data.rpo || translate('None declared')}
+              value={formatObjective(data.rpo) || translate('None declared')}
             />
             <PropertyItem
               label={translate('Recovery time objective')}
-              value={data.rto || translate('None declared')}
+              value={formatObjective(data.rto) || translate('None declared')}
             />
             <PropertyItem
               label={translate('Consistency')}

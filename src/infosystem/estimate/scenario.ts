@@ -7,6 +7,7 @@ import type {
 
 import { ENV } from '@/core/config';
 import { defaultCurrency, formatCurrency } from '@/core/formatCurrency';
+import { formatUsageValue } from '@/core/formatNumber';
 import { translate } from '@/i18n';
 import {
   getFormLimitParser,
@@ -262,8 +263,7 @@ export const describeUnitPrice = (
   return amount;
 };
 
-const formatAmount = (value: number) =>
-  Number.isInteger(value) ? String(value) : value.toFixed(2);
+const formatAmount = (value: number) => formatUsageValue(value, false, 2);
 
 /** One limit as a short phrase: "16 cores", "64 GB RAM". */
 export const formatLimit = (

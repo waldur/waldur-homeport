@@ -22,7 +22,7 @@ describe('getResourceState', () => {
     };
     expect(getResourceState(resource)).toEqual({
       variant: 'primary',
-      label: 'ONLINE',
+      label: 'Online',
       active: false,
       tooltip: 'Resource is in sync, current state on backend: ONLINE.',
     });
@@ -37,7 +37,7 @@ describe('getResourceState', () => {
     };
     expect(getResourceState(resource)).toEqual({
       variant: 'warning',
-      label: 'ONLINE',
+      label: 'Online',
       active: false,
       tooltip: 'Failed to operate with backend.',
     });
@@ -52,7 +52,7 @@ describe('getResourceState', () => {
     };
     expect(getResourceState(resource)).toEqual({
       variant: 'warning',
-      label: 'RESCUE',
+      label: 'Rescue',
       active: false,
       tooltip: 'Resource is in sync, current state on backend: RESCUE.',
     });
@@ -67,7 +67,7 @@ describe('getResourceState', () => {
     };
     expect(getResourceState(resource)).toEqual({
       variant: 'danger',
-      label: 'ERROR',
+      label: 'Error',
       active: false,
       tooltip: 'Resource is in sync, current state on backend: ERROR.',
     });
@@ -83,7 +83,7 @@ describe('getResourceState', () => {
     };
     expect(getResourceState(resource)).toEqual({
       variant: 'warning',
-      label: 'ONLINE',
+      label: 'Online',
       active: false,
       tooltip:
         'Service settings of this resource are in state erred., error message: Server does not respond.',

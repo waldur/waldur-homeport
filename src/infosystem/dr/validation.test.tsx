@@ -86,7 +86,7 @@ const PASSED = {
       { name: 'boot is-web-1', verdict: 'passed' },
     ]),
     level('connectivity', 'passed', 61, [
-      { name: 'tcp is-web-1 -> is-app-1:8080', verdict: 'passed' },
+      { name: 'TCP connection is-web-1 -> is-app-1:8080', verdict: 'passed' },
     ]),
     level('application', 'passed', 75, [
       { name: 'GET /healthz', verdict: 'passed' },
@@ -212,7 +212,7 @@ describe('Validation runs', () => {
       expect.stringMatching(/^Package integrityPassed.*sha256 manifest.*0:42$/),
       expect.stringMatching(/^InfrastructurePassed.*boot is-web-1.*5:00$/),
       expect.stringMatching(
-        /^ConnectivityPassed.*tcp is-web-1 -> is-app-1:8080.*1:01$/,
+        /^ConnectivityPassed.*TCP connection is-web-1 -> is-app-1:8080.*1:01$/,
       ),
       expect.stringMatching(/^ApplicationPassed.*GET \/healthz.*1:15$/),
     ]);

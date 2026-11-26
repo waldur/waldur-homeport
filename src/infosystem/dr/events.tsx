@@ -9,6 +9,7 @@ import {
 import { Badge, BadgeVariant, CopyButton } from 'waldur-ui';
 
 import { formatDateTimeWithSeconds } from '@/core/dateUtils';
+import { formatLocalePercent } from '@/core/formatNumber';
 import { formatFilesize } from '@/core/utils';
 import { translate } from '@/i18n';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
@@ -19,7 +20,7 @@ import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
-import { DR_QUERY_KEY, getOperationLabel } from './labels';
+import { DR_QUERY_KEY, getOperationLabel, getStageLabel } from './labels';
 import { isActive, POLL_INTERVAL } from './progress';
 
 type Detail = Record<string, unknown>;
@@ -242,7 +243,8 @@ const getColumns = (): Column<EventRow>[] => [
   },
   {
     title: translate('Stage'),
-    render: ({ row }) => renderFieldOrDash(row.stage),
+    render: ({ row }) =>
+      renderFieldOrDash(row.stage && getStageLabel(row.stage)),
     export: (row) => row.stage || '',
   },
   {
@@ -251,7 +253,9 @@ const getColumns = (): Column<EventRow>[] => [
       row.progress_percent === null ? (
         renderFieldOrDash(null)
       ) : (
-        <span className="tabular-nums">{row.progress_percent}%</span>
+        <span className="tabular-nums">
+          {formatLocalePercent(row.progress_percent / 100)}
+        </span>
       ),
     export: (row) =>
       row.progress_percent === null ? '' : String(row.progress_percent),
@@ -317,7 +321,7 @@ export const DrEventsDialog: FC<{ resolve: { operation: DrOperation } }> = ({
           time,
           text: [
             event.event,
-            event.stage,
+            event.stage && getStageLabel(event.stage),
             describeEvent(event),
             getSourceText(event as SourcedEvent),
           ]

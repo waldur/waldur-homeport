@@ -320,6 +320,35 @@ export const formatRelativeWithHour: DateFormatter = (date) => {
   );
 };
 
+const DURATION_UNITS: [Intl.NumberFormatOptions['unit'], number][] = [
+  ['day', 86_400],
+  ['hour', 3_600],
+  ['minute', 60],
+  ['second', 1],
+];
+
+/**
+ * Whole seconds as a duration in the UI's locale, in its two largest units
+ * from the first that is not zero: narrow "3m 20s" in English, "3 Min.,
+ * 20 Sek." in German; long "1 day", "8 hours" / "1 Tag", "8 Stunden".
+ */
+export const formatDurationSeconds = (
+  seconds: number,
+  unitDisplay: 'long' | 'narrow' = 'narrow',
+): string => {
+  let rest = Math.round(Math.abs(seconds));
+  const parts = DURATION_UNITS.map(([unit, size]) => {
+    const count = Math.floor(rest / size);
+    rest -= count * size;
+    return [unit, count] as [Intl.NumberFormatOptions['unit'], number];
+  });
+  const first = parts.findIndex(([, count]) => count > 0);
+  return formatDurationUnits(
+    first === -1 ? parts.slice(-1) : parts.slice(first, first + 2),
+    unitDisplay,
+  );
+};
+
 /** How long since a start time, compactly: "2d 3h", "4h 10m", "5m". */
 export const formatUptime = (date: DateInput): string => {
   const start = parseDate(date);

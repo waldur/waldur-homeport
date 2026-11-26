@@ -64,7 +64,7 @@ import {
   secretNamesOf,
   useGates,
 } from './gates';
-import { DR_QUERY_KEY } from './labels';
+import { DR_QUERY_KEY, getStageLabel } from './labels';
 import { formatSeconds } from './progress';
 import {
   DrPlan,
@@ -101,20 +101,6 @@ const getOperationHint = (operation: DrPlanOperation) =>
       'Move the recovered infosystem back to where it ran before.',
     ),
   })[operation];
-
-const getStageLabel = (stage: string) =>
-  ({
-    freeze: translate('Freeze'),
-    capture: translate('Capture'),
-    transfer: translate('Transfer'),
-    restore: translate('Restore'),
-    boot: translate('Boot'),
-    checks: translate('Checks'),
-    switchover: translate('Switchover'),
-    handover: translate('Handover'),
-    teardown: translate('Teardown'),
-    decommission: translate('Decommission'),
-  })[stage] ?? stage;
 
 const FINDING_VARIANTS = {
   error: 'error',

@@ -1,5 +1,6 @@
 import { Analysis } from 'waldur-js-client';
 
+import { formatLocaleDecimal, formatLocalePercent } from '@/core/formatNumber';
 import { translate } from '@/i18n';
 
 /**
@@ -156,22 +157,25 @@ export const getExclusionReasonLabel = (reason: ExclusionReason) =>
   })[reason] || reason;
 
 /**
- * A fraction as a percentage: two decimals, more only when two would round
- * a value short of 1 up to 100%.
+ * A fraction as a percentage in the UI's locale ("99.85%", "99,85 %"): two
+ * decimals, more only when two would round a value short of 1 up to 100%.
  */
 export const formatPercent = (value: number) => {
-  for (let digits = 2; digits <= 5; digits++) {
-    const text = (value * 100).toFixed(digits);
-    if (value >= 1 || Number(text) < 100) return `${text}%`;
-  }
-  return `${(value * 100).toFixed(5)}%`;
+  let digits = 2;
+  while (
+    digits < 5 &&
+    value < 1 &&
+    Number((value * 100).toFixed(digits)) >= 100
+  )
+    digits++;
+  return formatLocalePercent(value, { minimumFractionDigits: digits });
 };
 
 /** An input of a formula, as it was promised: 0.999, 0.9995. */
-const formatFactor = (value: number | null) =>
+export const formatFactor = (value: number | null) =>
   value === null || value === undefined
     ? '?'
-    : String(Number(value.toFixed(6)));
+    : formatLocaleDecimal(value, { maximumFractionDigits: 6 });
 
 /**
  * A result of a formula, to five decimals: 0.99950; more only when five
@@ -179,11 +183,13 @@ const formatFactor = (value: number | null) =>
  */
 export const formatResult = (value: number | null) => {
   if (value === null || value === undefined) return '?';
-  for (let digits = 5; digits < 9; digits++) {
-    const text = value.toFixed(digits);
-    if (value >= 1 || Number(text) < 1) return text;
-  }
-  return value.toFixed(9);
+  let digits = 5;
+  while (digits < 9 && value < 1 && Number(value.toFixed(digits)) >= 1)
+    digits++;
+  return formatLocaleDecimal(value, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
 };
 
 const MINUTES_PER_YEAR = 365 * 24 * 60;

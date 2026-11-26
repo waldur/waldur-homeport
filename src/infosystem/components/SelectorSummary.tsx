@@ -1,6 +1,7 @@
 import { FC } from 'react';
 import { Component } from 'waldur-js-client';
 
+import { formatLocalePercent } from '@/core/formatNumber';
 import { translate } from '@/i18n';
 
 import { useOfferingPlans, usePlanInfo, useProjectName } from '../hooks';
@@ -25,8 +26,10 @@ const DeclaredSummary: FC<{ declared: Record<string, unknown> }> = ({
   const parts: string[] = [];
   if (declared.availability !== undefined && declared.availability !== null) {
     parts.push(
-      translate('Availability: {value}%', {
-        value: Math.round(Number(declared.availability) * 100000) / 1000,
+      translate('Availability: {value}', {
+        value: formatLocalePercent(Number(declared.availability), {
+          maximumFractionDigits: 3,
+        }),
       }),
     );
   }

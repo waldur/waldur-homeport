@@ -405,7 +405,7 @@ describe('Disaster recovery: objectives and protection status', () => {
     const [card] = await screen.findAllByTestId('dr-protection-status');
     expect(screen.getAllByTestId('dr-protection-status')).toHaveLength(1);
     expect(card).toHaveAttribute('data-state', 'stale');
-    expect(card).toHaveTextContent(/^RPO exceeded since .* · RPO 24h$/);
+    expect(card).toHaveTextContent(/^RPO exceeded since .* · RPO 1 day$/);
     // No header above the tabs at all.
     expect(screen.queryByTestId('dr-header')).not.toBeInTheDocument();
   });
@@ -424,8 +424,8 @@ describe('Disaster recovery: objectives and protection status', () => {
     renderPage();
     const summary = await screen.findByTestId('dr-policy-summary');
     expect(summary).toHaveTextContent('Last backup');
-    expect(summary).toHaveTextContent('Recovery point objective:24h');
-    expect(summary).toHaveTextContent('Recovery time objective:8h');
+    expect(summary).toHaveTextContent('Recovery point objective:1 day');
+    expect(summary).toHaveTextContent('Recovery time objective:8 hours');
     const last = within(summary).getByTestId('dr-last-validation');
     // Inconclusive does not show the system recovers: red, as a failure.
     expect(last).toHaveAttribute('data-state', 'inconclusive');
@@ -461,7 +461,7 @@ describe('Disaster recovery: objectives and protection status', () => {
     expect(services).toHaveTextContent(/last seen/);
     const statuses = screen.getAllByTestId('dr-protection-status');
     expect(statuses[statuses.length - 1]).toHaveTextContent(
-      /^Last backup .* · RPO 24h$/,
+      /^Last backup .* · RPO 1 day$/,
     );
   });
 });

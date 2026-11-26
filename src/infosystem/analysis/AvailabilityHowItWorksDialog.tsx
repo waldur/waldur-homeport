@@ -3,6 +3,7 @@ import { FC, Fragment, ReactNode } from 'react';
 
 import { AlertItem, Badge, Tag } from 'waldur-ui';
 
+import { formatUsageValue } from '@/core/formatNumber';
 import { Link } from '@/core/Link';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
@@ -16,6 +17,7 @@ import {
   DOWNTIME_PERIODS,
   formatDowntime,
   formatPercent,
+  formatFactor,
   formatResult,
   getAvailability,
   getComponentLines,
@@ -224,12 +226,7 @@ const ComponentSection: FC<{ availability: AvailabilityAnalysis }> = ({
         <Formula
           testId="site-factor-lines"
           lines={availability.sites.map(
-            (site) =>
-              `s(${site.site}) = ${
-                site.value === null
-                  ? '?'
-                  : String(Number(site.value.toFixed(6)))
-              }`,
+            (site) => `s(${site.site}) = ${formatFactor(site.value)}`,
           )}
         />
       )}
@@ -443,7 +440,8 @@ const SinglePointsSection: FC<{ analysis: AnalysisData }> = ({ analysis }) => {
   );
 };
 
-const formatMinutes = (minutes: number) => Math.round(minutes).toLocaleString();
+const formatMinutes = (minutes: number) =>
+  formatUsageValue(Math.round(minutes));
 
 const DowntimeSection: FC<{ availability: AvailabilityAnalysis }> = ({
   availability,

@@ -34,6 +34,7 @@ import { DrEventsDialog, FailureLine } from './events';
 import {
   getExecutorLabel,
   getOperationLabel,
+  getStageLabel,
   getStateLabel,
   STATE_VARIANTS,
 } from './labels';
@@ -145,7 +146,8 @@ const getColumns = (
   },
   {
     title: translate('Stage'),
-    render: ({ row }) => renderFieldOrDash(row.stage),
+    render: ({ row }) =>
+      renderFieldOrDash(row.stage && getStageLabel(row.stage)),
   },
   {
     title: translate('Progress'),

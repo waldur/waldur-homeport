@@ -23,6 +23,7 @@ import {
 } from 'waldur-ui';
 import { Wizard, WizardModal, WizardStepProps } from 'waldur-wizard';
 
+import { formatLocalePercent } from '@/core/formatNumber';
 import { required } from '@/core/validators';
 import { SelectGroup, StringGroup, TextGroup } from '@/form';
 import { translate } from '@/i18n';
@@ -360,7 +361,11 @@ const describeResources = (values: ComponentWizardValues) => {
     const parts = [];
     if (declared?.availability !== undefined) {
       parts.push(
-        translate('Availability: {value}%', { value: values.availability }),
+        translate('Availability: {value}', {
+          value: formatLocalePercent(Number(values.availability) / 100, {
+            maximumFractionDigits: 3,
+          }),
+        }),
       );
     }
     if (values.window) {

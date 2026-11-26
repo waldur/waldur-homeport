@@ -12,7 +12,11 @@ import {
   NativeSelect,
 } from 'waldur-ui';
 
-import { formatDateTime, formatRelative } from '@/core/dateUtils';
+import {
+  formatDateTime,
+  formatDurationSeconds,
+  formatRelative,
+} from '@/core/dateUtils';
 import { Link } from '@/core/Link';
 import { FieldError } from '@/form/FieldError';
 import { translate } from '@/i18n';
@@ -55,6 +59,18 @@ export const parseDuration = (
     amount: String(Math.round(total / unit.seconds)),
     unit: unit.suffix,
   };
+};
+
+/**
+ * An RPO or RTO as the API writes it ("30m", "4h", "1d") in the UI's
+ * language: "1 day", "8 hours"; "1 Tag", "8 Stunden". The value itself
+ * stays as it is; anything that is not a duration shows unchanged.
+ */
+export const formatObjective = (value: string | null | undefined) => {
+  const parsed = parseDuration(value);
+  if (!parsed) return value;
+  const size = UNITS.find((item) => item.suffix === parsed.unit).seconds;
+  return formatDurationSeconds(Number(parsed.amount) * size, 'long');
 };
 
 /** "4h" from 4 and hours; empty for no amount. */
@@ -160,7 +176,9 @@ export const ProtectionStatusBadge: FC<{
       })
     : translate('No backup yet');
   const rpo =
-    withRpo && policy.rpo ? translate('RPO {rpo}', { rpo: policy.rpo }) : null;
+    withRpo && policy.rpo
+      ? translate('RPO {rpo}', { rpo: formatObjective(policy.rpo) })
+      : null;
   if (status.status === 'stale') {
     return (
       <Badge

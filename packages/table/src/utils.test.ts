@@ -1,7 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { LanguageUtilsService } from 'waldur-i18n-runtime';
 
 import { DASH_ESCAPE_CODE } from './constants';
-import { getId, mergeColumnPositions, renderFieldOrDash } from './utils';
+import {
+  getId,
+  getNoResultMessage,
+  getNoResultTitle,
+  mergeColumnPositions,
+  renderFieldOrDash,
+} from './utils';
 
 describe('renderFieldOrDash', () => {
   it.each([undefined, null, '', [], false, NaN])(
@@ -57,5 +64,31 @@ describe('mergeColumnPositions', () => {
 
   it('starts from the columns when there are no positions yet', () => {
     expect(mergeColumnPositions([], ['a', 'b'])).toEqual(['a', 'b']);
+  });
+});
+
+describe('empty state', () => {
+  afterEach(() => {
+    LanguageUtilsService.currentLanguage = undefined;
+  });
+
+  it('writes the rows in lower case inside an English sentence', () => {
+    LanguageUtilsService.currentLanguage = { code: 'en', label: 'English' };
+    expect(getNoResultTitle({ verboseName: 'Validation runs' })).toBe(
+      'No validation runs found',
+    );
+    expect(
+      getNoResultMessage({ query: 'x', verboseName: 'Validation runs' }),
+    ).toBe('Your search "x" did not match any validation runs.');
+  });
+
+  it('keeps the capital of a German noun', () => {
+    LanguageUtilsService.currentLanguage = { code: 'de', label: 'Deutsch' };
+    expect(getNoResultTitle({ verboseName: 'DR-Vorgänge' })).toBe(
+      'No DR-Vorgänge found',
+    );
+    expect(getNoResultTitle({ verboseName: 'Phasen', hasFilter: true })).toBe(
+      'No Phasen found matching current filters',
+    );
   });
 });

@@ -13,31 +13,32 @@ import { Badge, Progress, Tooltip } from 'waldur-ui';
 import {
   formatDateTimeWithSeconds,
   formatDayMonthTime,
+  formatDurationSeconds,
   formatTime,
   parseDate,
 } from '@/core/dateUtils';
+import { formatLocalePercent } from '@/core/formatNumber';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { formatFilesize } from '@/core/utils';
 import { translate } from '@/i18n';
-import { formatDurationText } from '@/property/formats/measure';
 import { createClientPaginatedFetcher } from '@/table/api';
 import Table from '@/table/Table';
 import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
-import { ACTIVE_STATES, DR_QUERY_KEY } from './labels';
+import { ACTIVE_STATES, DR_QUERY_KEY, getStageLabel } from './labels';
 
 /** How often an operation still going is asked about again. */
 export const POLL_INTERVAL = 10000;
 
 export const isActive = (row: DrOperation) => ACTIVE_STATES.includes(row.state);
 
-/** Whole seconds as `3m 20s`, `1h 5m`. */
+/** Whole seconds as `3m 20s`, `1h 5m`, in the UI's locale. */
 export const formatSeconds = (seconds: number | null | undefined) =>
   seconds === null || seconds === undefined
     ? null
-    : formatDurationText(Math.round(seconds), {});
+    : formatDurationSeconds(seconds);
 
 const formatBytes = (bytes: number) => formatFilesize(bytes, 'B');
 
@@ -237,7 +238,9 @@ export const ProgressCell: FC<{ row: DrOperation }> = ({ row }) => {
           label={translate('Progress')}
           variant={row.state === 'FAILED' ? 'danger' : 'primary'}
         />
-        <span className="text-sm tabular-nums">{row.progress_percent}%</span>
+        <span className="text-sm tabular-nums">
+          {formatLocalePercent((row.progress_percent || 0) / 100)}
+        </span>
       </span>
       {step && (
         <span
@@ -328,16 +331,6 @@ const useRowsInTable = <T,>(table: string, rows: T[]) => {
   }, [rows]);
   return tableProps;
 };
-
-const getStageLabel = (stage: string) =>
-  ({
-    snapshot: translate('Snapshot'),
-    'artifact-capture': translate('Artifact capture'),
-    upload: translate('Upload'),
-    restore: translate('Restore'),
-    verify: translate('Verify'),
-    cleanup: translate('Cleanup'),
-  })[stage] ?? stage;
 
 const StagesTable: FC<{
   operationUuid: string;
