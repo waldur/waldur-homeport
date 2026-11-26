@@ -101,7 +101,7 @@ export const RolesList: FC<TableWithPortal> = ({ portal }) => {
           // organization (an org-scoped clone), independent of system/custom.
           // The organization is a link, which already sets it apart from the
           // deployment-wide default without a badge around it.
-          title: translate('Availability'),
+          title: translate('Available in'),
           render: ({ row }) =>
             row.customer_name && row.customer_uuid ? (
               <Link

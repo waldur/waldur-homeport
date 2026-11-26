@@ -5450,5 +5450,7 @@
   "{names} and {count} more": "{names} ir dar {count}",
   "…and {count} more.": "…ir dar {count}.",
   "Resume": "Tęsti",
-  "Select a group or leave empty…": "Pasirinkite grupę arba palikite tuščią…"
+  "Select a group or leave empty…": "Pasirinkite grupę arba palikite tuščią…",
+  "Bookable hours": "Prieinamumas",
+  "Available in": "Prieinamumas"
 }

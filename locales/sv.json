@@ -1940,5 +1940,7 @@
   "virtual machine": "virtuell dator",
   "volume snapshot": "volym ögonblicksbild",
   "volumes": "Volymer",
-  "workloads": "arbetsbelastningar"
+  "workloads": "arbetsbelastningar",
+  "Bookable hours": "Tillgänglighet",
+  "Available in": "Tillgänglighet"
 }

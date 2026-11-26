@@ -1979,5 +1979,7 @@
   "virtual machine": "เครื่องเสมือน",
   "volume snapshot": "สแน็ปช็อตปริมาณ",
   "volumes": "เล่ม",
-  "workloads": "ปริมาณงาน"
+  "workloads": "ปริมาณงาน",
+  "Bookable hours": "มีจำหน่าย",
+  "Available in": "มีจำหน่าย"
 }

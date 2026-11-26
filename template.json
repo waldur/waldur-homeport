@@ -249,7 +249,7 @@
   },
   "(deleted)": {
     "context": {
-      "feature_area": "personal-access-tokens"
+      "feature_area": "infosystem"
     }
   },
   "(edited)": {
@@ -9552,8 +9552,8 @@
   "Autoprovisioning rules": {},
   "Availability": {
     "context": {
-      "primary_ui_type": "title",
-      "feature_area": "roles"
+      "primary_ui_type": "label",
+      "feature_area": "analysis"
     }
   },
   "Availability (%)": {
@@ -9664,6 +9664,12 @@
   "Available for project managers and above": {
     "context": {
       "feature_area": "users"
+    }
+  },
+  "Available in": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "roles"
     }
   },
   "Available managed project templates": {
@@ -10963,6 +10969,11 @@
     }
   },
   "Bolagsverket OAuth2 token server base URL": {},
+  "Bookable hours": {
+    "context": {
+      "feature_area": "booking"
+    }
+  },
   "Booked by": {
     "context": {
       "feature_area": "booking"

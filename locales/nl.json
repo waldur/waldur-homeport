@@ -1217,5 +1217,7 @@
   "vSphere Virtual Machine": "vSphere Virtuele Machine",
   "virtual machine": "virtuele machine",
   "volume snapshot": "volume momentopname",
-  "workloads": "werklasten"
+  "workloads": "werklasten",
+  "Bookable hours": "Beschikbaarheid",
+  "Available in": "Beschikbaarheid"
 }

@@ -4929,5 +4929,7 @@
   "≈ {duration} down a year": "≈ {duration} Ausfallzeit pro Jahr",
   "≈ {estimate}": "≈ {estimate}",
   "≤ {value} (partial)": "≤ {value} (unvollständig)",
-  "≥ {duration} down a year": "≥ {duration} Ausfallzeit pro Jahr"
+  "≥ {duration} down a year": "≥ {duration} Ausfallzeit pro Jahr",
+  "Bookable hours": "Verfügbarkeit",
+  "Available in": "Verfügbarkeit"
 }

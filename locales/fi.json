@@ -1987,5 +1987,7 @@
   "volume snapshot": "äänenvoimakkuuden tilannekuva",
   "volumes": "Volyymit",
   "workloads": "Työmäärät",
-  "{count} days": "{count} päivää"
+  "{count} days": "{count} päivää",
+  "Bookable hours": "Saatavuus",
+  "Available in": "Saatavuus"
 }

@@ -1990,5 +1990,7 @@
   "volume snapshot": "apjoma momentuzņēmums",
   "volumes": "Apjomi",
   "workloads": "Darba slodzes",
-  "{count} days": "{count} dienas"
+  "{count} days": "{count} dienas",
+  "Bookable hours": "Pieejamība",
+  "Available in": "Pieejamība"
 }

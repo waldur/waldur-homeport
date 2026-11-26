@@ -5573,5 +5573,7 @@
   "Only draft offerings can be deleted": "Seules les offres en brouillon peuvent être supprimées",
   "Select a group or leave empty…": "Sélectionnez un groupe ou laissez vide…",
   "Preserve offering permissions": "Conserver les autorisations de l'offre",
-  "WARNING: Include secret options in export (sensitive data)": "AVERTISSEMENT : inclure les options secrètes dans l'export (données sensibles)"
+  "WARNING: Include secret options in export (sensitive data)": "AVERTISSEMENT : inclure les options secrètes dans l'export (données sensibles)",
+  "Bookable hours": "Disponibilité",
+  "Available in": "Disponibilité"
 }
