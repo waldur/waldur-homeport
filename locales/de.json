@@ -4930,6 +4930,6 @@
   "≈ {estimate}": "≈ {estimate}",
   "≤ {value} (partial)": "≤ {value} (unvollständig)",
   "≥ {duration} down a year": "≥ {duration} Ausfallzeit pro Jahr",
-  "Bookable hours": "Verfügbarkeit",
-  "Available in": "Verfügbarkeit"
+  "Bookable hours": "Buchbare Zeiten",
+  "Available in": "Gültigkeitsbereich"
 }
