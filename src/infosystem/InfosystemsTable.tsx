@@ -154,7 +154,6 @@ export const InfosystemsTable: FC<
           orderField: 'created',
           id: 'created',
           keys: ['created'],
-          optional: true,
           export: (row) => formatDateTime(row.created),
         },
         {
