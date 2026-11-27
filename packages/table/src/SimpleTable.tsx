@@ -54,7 +54,12 @@ export const SimpleTable = <T = any,>({
           {columns.map((column, colIndex) => (
             <TableCell
               key={colIndex}
-              className={cn(cell, 'text-quaternary', column.className)}
+              // The first column names the row: primary text, the rest muted.
+              className={cn(
+                cell,
+                'text-quaternary first:text-primary',
+                column.className,
+              )}
             >
               <column.render row={row} />
             </TableCell>
