@@ -205,7 +205,13 @@ const StoresTable: FC<{ customer: string; usage?: Usage }> = ({
     },
     {
       title: translate('Used by'),
-      render: ({ row }) => <UsedBy names={usage?.stores.get(row.uuid)} />,
+      // A dash until the policies are read: "None" would be a guess.
+      render: ({ row }) =>
+        usage ? (
+          <UsedBy names={usage.stores.get(row.uuid)} />
+        ) : (
+          renderFieldOrDash(null)
+        ),
     },
   ];
   return (
@@ -284,7 +290,13 @@ const TargetsTable: FC<{ customer: string; usage?: Usage }> = ({
     },
     {
       title: translate('Used by'),
-      render: ({ row }) => <UsedBy names={usage?.profiles.get(row.uuid)} />,
+      // A dash until the policies are read: "None" would be a guess.
+      render: ({ row }) =>
+        usage ? (
+          <UsedBy names={usage.profiles.get(row.uuid)} />
+        ) : (
+          renderFieldOrDash(null)
+        ),
     },
   ];
   return (
