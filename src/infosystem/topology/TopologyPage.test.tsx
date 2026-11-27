@@ -179,6 +179,16 @@ describe('Topology tab', () => {
     expect(within(empty).queryByRole('button')).not.toBeInTheDocument();
   });
 
+  it('draws the components before any connection is recorded', async () => {
+    answer([]);
+    renderView(true);
+    const graph = await screen.findByTestId('topology-graph');
+    expect(within(graph).getByText('lb')).toBeInTheDocument();
+    expect(screen.getByTestId('topology-empty')).toHaveTextContent(
+      'No connections yet',
+    );
+  });
+
   it('offers a manager detection from the empty state, and refreshes', async () => {
     answer([]);
     vi.mocked(infosystemsDetectDependencies).mockResolvedValue({

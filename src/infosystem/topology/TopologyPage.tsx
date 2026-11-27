@@ -386,7 +386,9 @@ export const TopologyView: FC<{
             )}
           </ActionsMenu>
         </CardContent>
-        {rows.length > 0 && (
+        {/* The components are drawn before any connection is known, so a
+            new infosystem shows its parts. */}
+        {graph.nodes.length > 0 && (
           <CardContent className="pt-0 flex flex-col gap-2">
             <TopologyGraph
               nodes={graph.nodes}
