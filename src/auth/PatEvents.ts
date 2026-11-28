@@ -22,6 +22,18 @@ const getRejectionReasonLabel = (reason: string) => {
     // the same check.
     case 'permission_revoked':
       return translate('the owner may no longer use personal access tokens');
+    // Refusals from the MCP server, which takes a narrower set of tokens than
+    // the REST API (waldur/waldur-mastermind#803).
+    case 'mcp_entity_bound':
+      return translate('the MCP server does not accept entity-bound tokens');
+    case 'mcp_staff_access_missing':
+      return translate(
+        "the MCP server requires STAFF.ACCESS on a staff account's token",
+      );
+    case 'mcp_support_access_missing':
+      return translate(
+        "the MCP server requires SUPPORT.ACCESS on a support account's token",
+      );
     default:
       return reason || '';
   }
