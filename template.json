@@ -8482,7 +8482,7 @@
       "primary_ui_type": "label"
     }
   },
-  "Assistant chats being accessed, flagged for personal data or prompt injection, and feedback.": {},
+  "Assistant chats being accessed and feedback, and assistant or MCP tool calls flagged for personal data or prompt injection.": {},
   "Assistant message was canceled": {
     "context": {
       "feature_area": "streaming"
@@ -96389,6 +96389,21 @@
   "team members": {
     "context": {
       "feature_area": "team"
+    }
+  },
+  "the MCP server does not accept entity-bound tokens": {
+    "context": {
+      "feature_area": "auth"
+    }
+  },
+  "the MCP server requires STAFF.ACCESS on a staff account's token": {
+    "context": {
+      "feature_area": "auth"
+    }
+  },
+  "the MCP server requires SUPPORT.ACCESS on a support account's token": {
+    "context": {
+      "feature_area": "auth"
     }
   },
   "the applicant": {
