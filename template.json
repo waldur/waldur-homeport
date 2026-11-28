@@ -34349,7 +34349,7 @@
       "feature_area": "email"
     }
   },
-  "It will be able to do what your staff account can do anywhere in this portal, not only in your own organizations and projects. Allow it only if you trust it with that.": {
+  "It will be able to see what your staff account can see anywhere in this portal, not only in your own organizations and projects. Allow it only if you trust it with that.": {
     "context": {
       "feature_area": "oauth"
     }
@@ -76699,19 +76699,19 @@
       "feature_area": "oauth"
     }
   },
-  "This app asks for staff access": {
-    "context": {
-      "feature_area": "oauth"
-    }
-  },
-  "This app asks for support access": {
-    "context": {
-      "feature_area": "oauth"
-    }
-  },
   "This app cannot connect to Waldur this way": {
     "context": {
       "primary_ui_type": "title",
+      "feature_area": "oauth"
+    }
+  },
+  "This app gets your staff access": {
+    "context": {
+      "feature_area": "oauth"
+    }
+  },
+  "This app gets your support access": {
+    "context": {
       "feature_area": "oauth"
     }
   },
@@ -76727,11 +76727,6 @@
     }
   },
   "This app registered itself. Waldur has not checked its name.": {
-    "context": {
-      "feature_area": "oauth"
-    }
-  },
-  "This app will not work for your account yet": {
     "context": {
       "feature_area": "oauth"
     }
@@ -93101,16 +93096,6 @@
   "Your account does not satisfy the applicant eligibility requirements of this call.": {
     "context": {
       "feature_area": "details"
-    }
-  },
-  "Your account has staff access, so an app has to ask for staff access before it can work for you. This app did not ask for it.": {
-    "context": {
-      "feature_area": "oauth"
-    }
-  },
-  "Your account has support access, so an app has to ask for support access before it can work for you. This app did not ask for it.": {
-    "context": {
-      "feature_area": "oauth"
     }
   },
   "Your administrator has not enabled it for your account.": {
