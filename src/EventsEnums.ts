@@ -76,11 +76,13 @@ export const CallEnum = {
 };
 
 export const ChatEnum = {
+  chat_access_explained: 'chat_access_explained',
   chat_feedback_submitted: 'chat_feedback_submitted',
   chat_injection_detected: 'chat_injection_detected',
   chat_pii_detected: 'chat_pii_detected',
   chat_session_accessed: 'chat_session_accessed',
   chat_thread_accessed: 'chat_thread_accessed',
+  chat_user_footprint_viewed: 'chat_user_footprint_viewed',
 };
 
 export const CreditsEnum = {
