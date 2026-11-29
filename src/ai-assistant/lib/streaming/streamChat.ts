@@ -9,6 +9,7 @@ export async function* streamChat(
   thread_uuid?: string,
   mode?: 'reload' | 'edit',
   edit_message_uuid?: string,
+  confirmation_token?: string,
 ): AsyncGenerator<ChatResponse> {
   let result;
 
@@ -19,6 +20,7 @@ export async function* streamChat(
         thread_uuid,
         mode,
         edit_message_uuid,
+        confirmation_token,
       },
       parseAs: 'stream',
       signal,

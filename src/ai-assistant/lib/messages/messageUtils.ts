@@ -143,6 +143,10 @@ const blockExtractors: Record<string, (block: UIBlock) => string> = {
     if (block.project) lines.push(`Project: ${block.project}`);
     if (block.flavor) lines.push(`Flavor: ${block.flavor}`);
     if (block.image) lines.push(`Image: ${block.image}`);
+    if (block.offering) lines.push(`Offering: ${block.offering}`);
+    if (block.network) lines.push(`Network: ${block.network}`);
+    if (block.price) lines.push(`Price: ${block.price}`);
+    if (block.has_user_data) lines.push('Cloud-init script: yes');
     if (block.order_id) lines.push(`Order ID: ${block.order_id}`);
 
     // Add error message if present
