@@ -1,7 +1,48 @@
 import { ChartSpec, ChatResponse } from 'waldur-js-client';
 
+import { rememberConfirmationToken } from '@/ai-assistant/lib/blocks/confirmationTokens';
 import { UIBlock } from '@/ai-assistant/lib/types';
 import { randomUUID } from '@/core/utils';
+
+/**
+ * The card fields of a vm_order frame. The backend sends every preview field,
+ * unset ones as null, which become undefined here. Fields the frame leaves out fall back
+ * to `prev`, which is only ever the same card (its loading block, or an
+ * earlier frame of the same preview), never another preview.
+ */
+const vmOrderFields = (
+  part: ChatResponse,
+  prev: Partial<UIBlock> = {},
+): Partial<UIBlock> => ({
+  preview_id: part.preview_id ?? prev.preview_id,
+  order_id: part.order_id ?? prev.order_id,
+  name: part.name ?? prev.name,
+  flavor: part.flavor ?? prev.flavor,
+  image: part.image ?? prev.image,
+  project: part.project ?? prev.project,
+  organization: part.organization ?? prev.organization,
+  project_uuid: part.project_uuid ?? prev.project_uuid,
+  order_status: part.status ?? prev.order_status,
+  message: part.message ?? prev.message,
+  error: part.error ?? prev.error,
+  network: part.network ?? prev.network,
+  ssh_key_name: part.ssh_key_name ?? prev.ssh_key_name,
+  system_volume_size: part.system_volume_size ?? prev.system_volume_size,
+  offering: part.offering ?? prev.offering,
+  security_groups: part.security_groups ?? prev.security_groups,
+  has_user_data: part.has_user_data ?? prev.has_user_data,
+  user_data: part.user_data ?? prev.user_data,
+  user_data_excerpt: part.user_data_excerpt ?? prev.user_data_excerpt,
+  price: part.price ?? prev.price,
+  price_components: part.price_components ?? prev.price_components,
+  confirmation_token: part.confirmation_token ?? prev.confirmation_token,
+  confirmation_expires_at:
+    part.confirmation_expires_at ?? prev.confirmation_expires_at,
+  flavors: (part.flavors as UIBlock['flavors']) ?? prev.flavors,
+  images: (part.images as UIBlock['images']) ?? prev.images,
+  projects: (part.projects as UIBlock['projects']) ?? prev.projects,
+  offerings: (part.offerings as UIBlock['offerings']) ?? prev.offerings,
+});
 
 /**
  * updateBlocks - Manages incremental block state updates during streaming
@@ -120,63 +161,39 @@ export function updateBlocks(
   // Backend sends: {"k":"vm_order","order_id":"...","name":"...","status":"...",...}
   if (part.k === 'vm_order') {
     const lastBlock = existingBlocks[existingBlocks.length - 1];
+    const fields = (prev?: UIBlock) => vmOrderFields(part, prev);
+    // A preview's confirmation token is only in this live frame; remember it
+    // so the card still finds it if the thread is refetched.
+    rememberConfirmationToken(fields());
 
-    // Transition from loading to streaming or update existing vm_order
-    if (lastBlock?.key === 'vm_order') {
+    // A frame continues the last card only while that card is still loading
+    // or is the same preview. One model call can preview several VMs (load,
+    // preview A, load, preview B; the tool loading block is dropped above),
+    // and B must not merge into A or inherit fields it left unset.
+    const continuesLast =
+      lastBlock?.key === 'vm_order' &&
+      (lastBlock.status === 'loading' ||
+        (Boolean(part.preview_id) && part.preview_id === lastBlock.preview_id));
+
+    if (continuesLast) {
       return [
         ...existingBlocks.slice(0, -1),
         {
           ...lastBlock,
+          ...fields(lastBlock),
           content: part.content ?? lastBlock.content ?? '',
-          order_id: part.order_id ?? lastBlock.order_id,
-          name: part.name ?? lastBlock.name,
-          flavor: part.flavor ?? lastBlock.flavor,
-          image: part.image ?? lastBlock.image,
-          project: part.project ?? lastBlock.project,
-          organization: part.organization ?? lastBlock.organization,
-          project_uuid: part.project_uuid ?? lastBlock.project_uuid,
-          order_status: part.status ?? lastBlock.order_status,
-          message: part.message ?? lastBlock.message,
-          error: part.error ?? lastBlock.error,
-          network: part.network ?? lastBlock.network,
-          ssh_key_name: part.ssh_key_name ?? lastBlock.ssh_key_name,
-          system_volume_size:
-            part.system_volume_size ?? lastBlock.system_volume_size,
-          flavors: (part.flavors as UIBlock['flavors']) ?? lastBlock.flavors,
-          images: (part.images as UIBlock['images']) ?? lastBlock.images,
-          projects:
-            (part.projects as UIBlock['projects']) ?? lastBlock.projects,
-          offerings:
-            (part.offerings as UIBlock['offerings']) ?? lastBlock.offerings,
           status: 'streaming',
         },
       ];
     }
 
-    // Create new vm_order block
     return [
       ...existingBlocks,
       {
         id: randomUUID(),
         key: 'vm_order',
+        ...fields(),
         content: part.content,
-        order_id: part.order_id,
-        name: part.name,
-        flavor: part.flavor,
-        image: part.image,
-        project: part.project,
-        organization: part.organization,
-        project_uuid: part.project_uuid,
-        order_status: part.status,
-        message: part.message,
-        error: part.error,
-        network: part.network,
-        ssh_key_name: part.ssh_key_name,
-        system_volume_size: part.system_volume_size,
-        flavors: part.flavors as UIBlock['flavors'],
-        images: part.images as UIBlock['images'],
-        projects: part.projects as UIBlock['projects'],
-        offerings: part.offerings as UIBlock['offerings'],
         status: 'streaming',
       },
     ];

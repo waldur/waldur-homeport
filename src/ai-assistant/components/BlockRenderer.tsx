@@ -37,6 +37,19 @@ const MemoizedBlock: FC<UIBlockProps> = memo(
       prev.block.organization === next.block.organization &&
       prev.block.project_uuid === next.block.project_uuid &&
       prev.block.order_status === next.block.order_status &&
+      prev.block.network === next.block.network &&
+      prev.block.ssh_key_name === next.block.ssh_key_name &&
+      prev.block.system_volume_size === next.block.system_volume_size &&
+      prev.block.offering === next.block.offering &&
+      prev.block.security_groups === next.block.security_groups &&
+      prev.block.has_user_data === next.block.has_user_data &&
+      prev.block.user_data === next.block.user_data &&
+      prev.block.user_data_excerpt === next.block.user_data_excerpt &&
+      prev.block.price === next.block.price &&
+      prev.block.price_components === next.block.price_components &&
+      prev.block.confirmation_token === next.block.confirmation_token &&
+      prev.block.confirmation_expires_at ===
+        next.block.confirmation_expires_at &&
       // Check hpc_job fields
       prev.block.job_status === next.block.job_status &&
       prev.block.job_id === next.block.job_id &&

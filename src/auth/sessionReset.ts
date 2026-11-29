@@ -1,3 +1,4 @@
+import { clearConfirmationTokens } from '@/ai-assistant/lib/blocks/confirmationTokens';
 import { ReauthenticationCancelled } from '@/auth/reauthentication/api';
 import { cancelPendingReauthentication } from '@/auth/reauthentication/prompt';
 import { ENV } from '@/core/config';
@@ -30,6 +31,8 @@ export function resetSessionState({ queries = true } = {}) {
   }
   ENV.roles = [];
   resetUserCache();
+  // VM order confirmation tokens belong to the user who previewed them.
+  clearConfirmationTokens();
   store.dispatch(resetSession());
   // A "Confirm it's you" still open belongs to the session that is ending
   // (signed out, expired, or another account signing in): fail its change.

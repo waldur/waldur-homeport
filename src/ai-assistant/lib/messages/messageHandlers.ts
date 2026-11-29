@@ -1,6 +1,7 @@
 import { AppendMessage } from '@assistant-ui/react';
 import { chatThreadsCancel } from 'waldur-js-client';
 
+import { clearConfirmationSent } from '@/ai-assistant/lib/blocks/confirmationTokens';
 import {
   addPreviousBlocks,
   extractTextFromMessageContent,
@@ -26,12 +27,27 @@ type StartRunConfig = {
   runConfig: RunConfig;
 };
 
+const placedOrder = (blocks: UIBlock[] | undefined) =>
+  Boolean(
+    blocks?.some(
+      (block) => block.key === 'vm_order' && block.order_status === 'success',
+    ),
+  );
+
+// Only the VM order card's Create button sets this (see VMOrderActions): a
+// typed message never carries one, so typing "yes" confirms nothing.
+const getConfirmationToken = (message: AppendMessage): string | undefined => {
+  const token = message.runConfig?.custom?.confirmation_token;
+  return typeof token === 'string' && token ? token : undefined;
+};
+
 export const createOnNew = (deps: MessageHandlerDependencies) => {
   return async (message: AppendMessage) => {
     deps.setIsRunning(deps.currentThreadId, true);
 
     try {
       const input = getMessageText(message);
+      const confirmationToken = getConfirmationToken(message);
       const userMessage = createUserMessage(input);
       deps.setMessages((prev) => [...prev, userMessage]);
 
@@ -43,14 +59,24 @@ export const createOnNew = (deps: MessageHandlerDependencies) => {
 
       const abortController = deps.createController(deps.currentThreadId);
 
-      const result = await parseAssistantStream({
-        input,
-        assistantId: assistantPlaceholder.id!,
-        signal: abortController.signal,
-        setMessages: deps.setMessages,
-        onStreamComplete: deps.onStreamComplete,
-        threadUuid: deps.getBackendThreadId(deps.currentThreadId),
-      });
+      let result: Awaited<ReturnType<typeof parseAssistantStream>> = undefined;
+      try {
+        result = await parseAssistantStream({
+          input,
+          assistantId: assistantPlaceholder.id!,
+          signal: abortController.signal,
+          setMessages: deps.setMessages,
+          onStreamComplete: deps.onStreamComplete,
+          threadUuid: deps.getBackendThreadId(deps.currentThreadId),
+          confirmationToken,
+        });
+      } finally {
+        // A confirmation that placed no order (refused, failed, stopped)
+        // leaves the token usable until it expires: offer Create again.
+        if (confirmationToken && !placedOrder(result?.blocks)) {
+          clearConfirmationSent(confirmationToken);
+        }
+      }
       if (result?.threadUuid) {
         deps.setBackendThreadId(deps.currentThreadId, result.threadUuid);
       }

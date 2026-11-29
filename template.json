@@ -924,6 +924,11 @@
       "feature_area": "openstack"
     }
   },
+  "A cloud-init script will run on this VM when it first starts. Check it before you create the VM.": {
+    "context": {
+      "feature_area": "blocks"
+    }
+  },
   "A config drive is a small read-only disk attached to the instance at boot, used by cloud-init to deliver metadata, SSH keys and user data without going through the network metadata service (http://169.254.169.254). Enable this when guests cannot reach the metadata service — for example, when the tenant network has no DHCP or sits on an isolated segment. Leave it off when the metadata service is reachable, which is the usual case. Users can override per-instance at order time.": {
     "context": {
       "feature_area": "openstack"
@@ -1072,6 +1077,11 @@
         }
       },
       "feature_area": "accounts"
+    }
+  },
+  "A newer preview replaced this one. Ask the assistant to prepare it again.": {
+    "context": {
+      "feature_area": "blocks"
     }
   },
   "A one-time fee applied on activation.": {
@@ -17513,6 +17523,16 @@
   "Create your reviewer profile": {
     "context": {
       "feature_area": "invitations"
+    }
+  },
+  "Create {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "blocks"
     }
   },
   "Created": {
@@ -53030,6 +53050,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Preview (read-only).": {
+    "context": {
+      "feature_area": "blocks"
+    }
+  },
   "Preview ({count})": {
     "context": {
       "primary_ui_type": "submit_button",
@@ -53099,6 +53124,11 @@
   "Preview commands are not available.": {
     "context": {
       "feature_area": "policies"
+    }
+  },
+  "Preview expired, ask the assistant to prepare it again.": {
+    "context": {
+      "feature_area": "blocks"
     }
   },
   "Preview impact": {
@@ -53280,7 +53310,7 @@
   "Price": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "details"
+      "feature_area": "blocks"
     }
   },
   "Price after merge": {
@@ -53294,6 +53324,11 @@
       "primary_ui_type": "submit_button",
       "feature_area": "plans",
       "action_type": "create"
+    }
+  },
+  "Price components": {
+    "context": {
+      "feature_area": "blocks"
     }
   },
   "Price differences": {
@@ -64662,7 +64697,7 @@
   "Security groups": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "details"
+      "feature_area": "blocks"
     }
   },
   "Security groups details": {
@@ -67897,6 +67932,11 @@
       "feature_area": "offering-templates"
     }
   },
+  "Show the full script": {
+    "context": {
+      "feature_area": "blocks"
+    }
+  },
   "Show the keys of all resources": {
     "context": {
       "feature_area": "api-keys"
@@ -67907,6 +67947,11 @@
   "Show the staff diagnostics page listing tenants with duplicate per-tenant OpenStack offerings.": {
     "context": {
       "feature_area": "features"
+    }
+  },
+  "Show the start only": {
+    "context": {
+      "feature_area": "blocks"
     }
   },
   "Show the template's changes": {
@@ -68012,6 +68057,32 @@
         }
       },
       "feature_area": "import-usage"
+    }
+  },
+  "Showing the first {shown} of {total} characters.": {
+    "context": {
+      "variables": {
+        "shown": {
+          "type": "unknown"
+        },
+        "total": {
+          "type": "number"
+        }
+      },
+      "action_type": "read"
+    }
+  },
+  "Showing the first {shown} of {total} lines.": {
+    "context": {
+      "variables": {
+        "shown": {
+          "type": "unknown"
+        },
+        "total": {
+          "type": "number"
+        }
+      },
+      "action_type": "read"
     }
   },
   "Showing {displayed} of {total} resources": {
@@ -75494,6 +75565,11 @@
       "feature_area": "affiliations"
     }
   },
+  "The script contains invisible or text-direction characters, shown as ⟨U+…⟩. They can make it read differently from what runs.": {
+    "context": {
+      "feature_area": "blocks"
+    }
+  },
   "The secret cannot be changed while the resource is {state}.": {
     "context": {
       "variables": {
@@ -77592,6 +77668,16 @@
   "This portal ships no presets.": {
     "context": {
       "feature_area": "offering-templates"
+    }
+  },
+  "This preview has been sent for creation.": {
+    "context": {
+      "feature_area": "blocks"
+    }
+  },
+  "This preview has expired. Ask the assistant to prepare it again.": {
+    "context": {
+      "feature_area": "blocks"
     }
   },
   "This preview shows policy impact based on example values. Select a resource to see projections based on real usage.": {
@@ -90084,6 +90170,11 @@
       "feature_area": "hpc"
     }
   },
+  "Wait for the current reply to finish.": {
+    "context": {
+      "feature_area": "blocks"
+    }
+  },
   "Wait until the current bulk action finishes.": {
     "context": {
       "feature_area": "bulk"
@@ -95726,11 +95817,6 @@
   "previous members": {
     "context": {
       "feature_area": "projects"
-    }
-  },
-  "proceed with creating the VM": {
-    "context": {
-      "feature_area": "blocks"
     }
   },
   "processes": {
