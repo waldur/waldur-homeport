@@ -9334,11 +9334,6 @@
       "feature_area": "team"
     }
   },
-  "Available for project managers and above": {
-    "context": {
-      "feature_area": "users"
-    }
-  },
   "Available managed project templates": {
     "context": {
       "feature_area": "marketplace"
@@ -43913,7 +43908,7 @@
       "feature_area": "roles"
     }
   },
-  "No roles have been set up for project members yet. The service provider needs to add at least one role before users can be invited.": {
+  "No roles have been set up for this resource project yet. The service provider needs to add at least one role before users can be assigned.": {
     "context": {
       "feature_area": "users"
     }
@@ -58723,6 +58718,16 @@
       "feature_area": "ranking"
     }
   },
+  "Remove {role}": {
+    "context": {
+      "variables": {
+        "role": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "users"
+    }
+  },
   "Remove {value}": {
     "context": {
       "variables": {
@@ -68100,7 +68105,7 @@
   },
   "Show users outside organization": {
     "context": {
-      "feature_area": "team"
+      "feature_area": "users"
     }
   },
   "Show with running accounting": {
@@ -86688,6 +86693,16 @@
   "Update expiration": {
     "context": {
       "feature_area": "team"
+    }
+  },
+  "Update expiration of {role}": {
+    "context": {
+      "variables": {
+        "role": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "users"
     }
   },
   "Update filter": {

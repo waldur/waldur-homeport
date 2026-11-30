@@ -1,12 +1,13 @@
 import { FC } from 'react';
 
-import { translate } from '@/i18n';
-import { PermissionEnum } from '@/permissions/enums';
-import { hasPermission } from '@/permissions/hasPermission';
 import { ActionsMenu } from '@/table/ActionsDropdown';
 import { useUser } from '@/workspace/hooks';
 
 import { AddUserButton } from './AddUserButton';
+import {
+  canAssignExistingUsers,
+  canManageResourceTeam,
+} from './canManageResourceTeam';
 import { InviteUserButton } from './InviteUserButton';
 
 interface ResourceTeamAddDropdownProps {
@@ -35,8 +36,11 @@ interface ResourceTeamAddDropdownProps {
  * `TeamDropdownActions` shape — primary "+ Add" button with caret,
  * dropdown menu containing Invite and (when permitted) Assign — but
  * parameterized by scope so it works for both Resource and
- * ResourceProject. Both Invite and Assign are gated by the same
- * CREATE_RESOURCE_PERMISSION check (held by project managers and above).
+ * ResourceProject. Invite is gated by the team permission (see
+ * `canManageResourceTeam`), held by project managers and above, or by a
+ * manager on the resource or resource project itself. Assign also needs
+ * that permission on the project or organization (`canAssignExistingUsers`):
+ * without it there is no one the picker could offer.
  *
  * Hidden entirely if the user has no permission to invite (the only
  * always-applicable action of the two).
@@ -54,15 +58,16 @@ export const ResourceTeamAddDropdown: FC<ResourceTeamAddDropdownProps> = ({
   refetch,
 }) => {
   const user = useUser();
-  const canInvite = hasPermission(user, {
-    permission:
-      scope === 'resource_project'
-        ? PermissionEnum.CREATE_RESOURCE_PROJECT_PERMISSION
-        : PermissionEnum.CREATE_RESOURCE_PERMISSION,
-    projectId: projectUuid,
-    customerId: customerUuid,
+  const canInvite = canManageResourceTeam(user, {
+    scope,
+    scopeUuid,
+    projectUuid,
+    customerUuid,
   });
   if (!canInvite) return null;
+  const canAssign =
+    showAssign &&
+    canAssignExistingUsers(user, { scope, projectUuid, customerUuid });
 
   return (
     <ActionsMenu side="bottom" toggle="add" size={size} align="start">
@@ -75,19 +80,14 @@ export const ResourceTeamAddDropdown: FC<ResourceTeamAddDropdownProps> = ({
         user={user}
         refetch={refetch}
       />
-      {showAssign && (
+      {canAssign && (
         <AddUserButton
           scope={scope}
           scopeUuid={scopeUuid}
           projectUuid={projectUuid}
+          customerUuid={customerUuid}
           offering={offering}
           refetch={refetch}
-          disabled={!canInvite}
-          tooltip={
-            !canInvite
-              ? translate('Available for project managers and above')
-              : undefined
-          }
         />
       )}
     </ActionsMenu>

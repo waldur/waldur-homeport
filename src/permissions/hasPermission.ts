@@ -139,6 +139,23 @@ export const hasPermission = (
       return true;
     }
   }
+  if (request.resourceId) {
+    if (checkScope(user, 'resource', request.resourceId, request.permission)) {
+      return true;
+    }
+  }
+  if (request.resourceProjectId) {
+    if (
+      checkScope(
+        user,
+        'resource_project',
+        request.resourceProjectId,
+        request.permission,
+      )
+    ) {
+      return true;
+    }
+  }
   if (request.scopeId) {
     if (
       checkScope(user, 'call', request.scopeId, request.permission) ||

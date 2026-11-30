@@ -7,8 +7,11 @@ import { TeamTableComponent } from '@/customer/team/TeamTableComponent';
 import { translate } from '@/i18n';
 import { createFetcher } from '@/table/api';
 import { useTable } from '@/table/useTable';
+import { useUser } from '@/workspace/hooks';
 
+import { getTeamRoleActions } from './canManageResourceTeam';
 import { ResourcePermissionsLogButton } from './ResourcePermissionsLogButton';
+import { ResourceRoleRowActions } from './ResourceRoleRowActions';
 import { ResourceTeamAddDropdown } from './ResourceTeamAddDropdown';
 import { ResourceUsersListExpandableRow } from './ResourceUsersListExpandableRow';
 import { ResyncMembershipButton } from './ResyncMembershipButton';
@@ -19,6 +22,16 @@ export const ResourceUsersList = ({
   tableTabs,
   title,
 }: any) => {
+  const user = useUser();
+  // Whether any row could get an action; each row then applies its own
+  // checks (see ResourceRoleRowActions), such as the one for one's own row.
+  const teamActions = getTeamRoleActions(user, {
+    scope: 'resource',
+    scopeUuid: resource.uuid,
+    projectUuid: resource.project_uuid,
+    customerUuid: resource.customer_uuid,
+  });
+  const canManage = teamActions.canUpdate || teamActions.canDelete;
   const tableProps = useTable({
     table: 'ResourceUsersList',
     // The new team_members endpoint returns one row per user with their
@@ -89,10 +102,25 @@ export const ResourceUsersList = ({
             })
           : null
       }
+      rowActions={
+        canManage
+          ? ({ row }) => (
+              <ResourceRoleRowActions
+                row={row}
+                resourceUuid={resource.uuid}
+                projectUuid={resource.project_uuid}
+                customerUuid={resource.customer_uuid}
+                refetch={tableProps.fetch}
+              />
+            )
+          : undefined
+      }
       expandableRow={({ row }) => (
         <ResourceUsersListExpandableRow
           row={row}
           resourceUuid={resource.uuid}
+          projectUuid={resource.project_uuid}
+          customerUuid={resource.customer_uuid}
           refetch={tableProps.fetch}
         />
       )}
