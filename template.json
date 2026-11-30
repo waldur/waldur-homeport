@@ -57693,6 +57693,11 @@
       "feature_area": "team"
     }
   },
+  "Registration number": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Registration secret": {
     "context": {
       "feature_area": "matrix"
@@ -67978,6 +67983,11 @@
       "feature_area": "features"
     }
   },
+  "Show supplier details": {
+    "context": {
+      "feature_area": "service-providers"
+    }
+  },
   "Show the About us page and its link in the footer.": {},
   "Show the Managed projects and Project templates pages of a portal that receives projects from other portals over OpenPortal. Needs the OpenPortal plugin to be enabled.": {
     "context": {
@@ -68106,6 +68116,11 @@
         }
       },
       "feature_area": "call-templates"
+    }
+  },
+  "Show your organization's name, address, phone, email, VAT and registration numbers and contact details to every signed-in user who can see your offerings, e.g. for purchase orders. Put a fax number or a department in the organization's contact details.": {
+    "context": {
+      "feature_area": "service-providers"
     }
   },
   "Show {count} more": {
@@ -70728,6 +70743,11 @@
   "Supplied by the identity provider. Auto-provisioning rules that match by organization name compare this value against Waldur customer names.": {
     "context": {
       "feature_area": "support"
+    }
+  },
+  "Supplier": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Support": {

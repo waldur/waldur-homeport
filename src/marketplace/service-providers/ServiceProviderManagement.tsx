@@ -9,6 +9,7 @@ import { PropertyItem, PropertyList } from 'waldur-ui';
 
 import { formatDateTime } from '@/core/dateUtils';
 import {
+  BooleanEditField,
   CommaSeparatedListEditField,
   EditFieldProvider,
   TextEditField,
@@ -74,6 +75,14 @@ export const ServiceProviderManagement: FC<OwnProps> = ({
           />
 
           <TextEditField name="description" label={translate('Description')} />
+
+          <BooleanEditField
+            name="show_supplier_details"
+            label={translate('Show supplier details')}
+            description={translate(
+              "Show your organization's name, address, phone, email, VAT and registration numbers and contact details to every signed-in user who can see your offerings, e.g. for purchase orders. Put a fax number or a department in the organization's contact details.",
+            )}
+          />
 
           <CommaSeparatedListEditField
             name="allowed_domains"

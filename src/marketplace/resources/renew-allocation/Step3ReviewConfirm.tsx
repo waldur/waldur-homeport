@@ -1,3 +1,4 @@
+import { uniqBy } from 'es-toolkit';
 import { FC, useMemo } from 'react';
 import { useFormState } from 'react-final-form';
 import { Resource } from 'waldur-js-client';
@@ -24,6 +25,7 @@ import { getPurchaseOrderConfig } from '@/marketplace/resources/common/purchaseO
 import { getMarketplaceResourceUuid } from '../actions/utils';
 
 import { RenewalCostBreakdown } from './RenewalCostBreakdown';
+import { RenewalSupplierDetails } from './RenewalSupplierDetails';
 import { RenewAllocationFormData } from './types';
 import { useRenewedEndDates } from './useRenewedEndDates';
 
@@ -147,8 +149,22 @@ export const Step3ReviewConfirm: FC<WizardStepProps> = (props) => {
             resource={resource}
             extensionMonths={extensionMonths}
           />
+
+          <RenewalSupplierDetails resource={resource} />
         </div>
       )}
+
+      {isMulti
+        ? // One block per provider offering: the purchase order names them.
+          uniqBy(resources as Resource[], (item) => item.offering_uuid).map(
+            (item) => (
+              <RenewalSupplierDetails
+                key={item.offering_uuid}
+                resource={item}
+              />
+            ),
+          )
+        : null}
 
       {showPurchaseOrder && (
         <>

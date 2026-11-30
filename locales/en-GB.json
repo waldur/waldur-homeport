@@ -596,6 +596,7 @@
   "Show call management: the call-managing organization's workspace, providers' requests for offerings, and proposal reports. Independent of SERVICE_ACCESS_MODE, which governs how applicants reach services.": "Show call management: the call-managing organisation's workspace, providers' requests for offerings, and proposal reports. Independent of SERVICE_ACCESS_MODE, which governs how applicants reach services.",
   "Show the Reporting menu with organization-scoped reports to users with the CUSTOMER.VIEW_REPORTING permission on the organization.": "Show the Reporting menu with organisation-scoped reports to users with the CUSTOMER.VIEW_REPORTING permission on the organisation.",
   "Show users outside organization": "Show users outside organisation",
+  "Show your organization's name, address, phone, email, VAT and registration numbers and contact details to every signed-in user who can see your offerings, e.g. for purchase orders. Put a fax number or a department in the organization's contact details.": "Show your organisation's name, address, phone, email, VAT and registration numbers and contact details to every signed-in user who can see your offerings, e.g. for purchase orders. Put a fax number or a department in the organisation's contact details.",
   "Shows state of synchronization with accounting.": "Shows state of synchronisation with accounting.",
   "Shows state of synchronization with backend system.": "Shows state of synchronisation with backend system.",
   "Software catalog": "Software catalogue",
