@@ -76,6 +76,11 @@ export interface ComponentRowType {
    * credits: the end date the paid-up value now lasts to.
    */
   movedEndDate?: string;
+  /**
+   * A changed prepaid limit the quote neither charges nor credits, and that
+   * moves no end date: a decrease forfeited alongside a raise.
+   */
+  unpriced?: boolean;
 }
 
 export interface PeriodTotalRow {
@@ -511,19 +516,28 @@ export const applyLimitChangeEstimate = (
         ? Number(line.total) - Number(line.discount_total)
         : 0
       : component.changedPrice;
+    const movedEndDate =
+      estimate &&
+      !line &&
+      component.changedLimit < 0 &&
+      estimate.new_end_date &&
+      estimate.new_end_date !== estimate.end_date
+        ? estimate.new_end_date
+        : undefined;
     return {
       ...component,
       price,
       changedPrice: 0,
       estimate: line,
-      movedEndDate:
-        estimate &&
-        !line &&
-        component.changedLimit < 0 &&
-        estimate.new_end_date &&
-        estimate.new_end_date !== estimate.end_date
-          ? estimate.new_end_date
-          : undefined,
+      movedEndDate,
+      unpriced: Boolean(
+        estimate && !line && !movedEndDate && component.changedLimit !== 0,
+      ),
+      // The months the line was priced for, which a recorded quote keeps
+      // even after the resource's end date has moved since.
+      priceSuffix: line
+        ? translate(' for remaining {count} months', { count: line.months })
+        : component.priceSuffix,
     };
   });
   const periodTotals = state.periodTotals.map((total) => {
@@ -549,4 +563,83 @@ export const applyLimitChangeEstimate = (
     };
   });
   return { ...state, components, periodTotals };
+};
+
+interface RecordedCostLine {
+  component_type: string;
+  start: string;
+  end: string;
+  months: number;
+  current_limit: string;
+  new_limit: string;
+  quantity: string;
+  unit_price: string;
+  total: string;
+  discount_percent: string;
+  discount_total: string;
+  discount_deferred: boolean;
+}
+
+/**
+ * The quote a prepaid limit-change order recorded when it was placed, in the
+ * shape the change-limits dialog reads, or undefined for an order without one
+ * (placed before orders recorded it, or with no prepaid components).
+ */
+export const getRecordedLimitChangeQuote = (
+  attributes: Record<string, any>,
+  components: ReadonlyArray<{
+    type: string;
+    name?: string;
+    measured_unit?: string;
+  }>,
+  /** The months left when the order was placed, for a quote with no lines. */
+  monthsAtOrder: number,
+): LimitChangeEstimateResponse | undefined => {
+  const byType = Object.fromEntries(components.map((c) => [c.type, c]));
+  const lines = attributes?.cost_lines as RecordedCostLine[] | undefined;
+  if (!Array.isArray(lines) || attributes.action === 'renew') {
+    return undefined;
+  }
+  const net = lines.reduce(
+    (sum, line) => sum + Number(line.total) - Number(line.discount_total),
+    0,
+  );
+  return {
+    lines: lines.map((line) => ({
+      component_type: line.component_type,
+      component_name: byType[line.component_type]?.name ?? '',
+      current_limit: Number(line.current_limit),
+      new_limit: Number(line.new_limit),
+      unit_price: line.unit_price,
+      measured_unit: byType[line.component_type]?.measured_unit ?? '',
+      period_start: line.start,
+      period_end: line.end,
+      months: line.months,
+      quantity: line.quantity,
+      total: line.total,
+      discount_percent: line.discount_percent,
+      discount_total: line.discount_total,
+      discount_deferred: line.discount_deferred,
+    })),
+    remaining_months: lines[0]?.months ?? monthsAtOrder,
+    // The resource may already carry the new end date once the order is done,
+    // so a moved end date is read from the order alone.
+    end_date: null,
+    new_end_date: attributes.new_end_date ?? null,
+    discount_total: String(
+      lines.reduce((sum, line) => sum + Number(line.discount_total), 0),
+    ),
+    total: String(net),
+  };
+};
+
+/**
+ * Whether an order is a prepaid limit change that recorded what it charges:
+ * its cost is then that charge, not a per-period fee.
+ */
+export const isQuotedLimitChangeOrder = (order: {
+  attributes?: unknown;
+}): boolean => {
+  const attributes = (order.attributes ?? {}) as Record<string, any>;
+  return Array.isArray(attributes.cost_lines) && attributes.action !== 'renew';
 };

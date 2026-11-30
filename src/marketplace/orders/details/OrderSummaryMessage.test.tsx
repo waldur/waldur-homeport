@@ -113,3 +113,34 @@ describe('OrderSummary', () => {
     expect(getUpdateSummary(ctx as any)).toMatchSnapshot();
   });
 });
+
+describe('getUpdateSummary for a quoted prepaid limit change', () => {
+  const quotedOrder = (cost: number) =>
+    ({
+      limits: { storage: 200 },
+      attributes: { old_limits: { storage: 50 }, cost_lines: [] },
+      old_cost_estimate: 0,
+      new_cost_estimate: cost,
+    }) as any;
+
+  it('states the one-time charge, not a monthly fee', () => {
+    const summary = getUpdateSummary({
+      order: quotedOrder(2150.4),
+      user: 'Alice',
+      components: [],
+    } as any);
+
+    expect(summary).toMatch(/costs .*2,150\.40 for the rest of the term/);
+    expect(summary).not.toMatch(/monthly fee/);
+  });
+
+  it('states a credit as a credit', () => {
+    const summary = getUpdateSummary({
+      order: quotedOrder(-153.6),
+      user: 'Alice',
+      components: [],
+    } as any);
+
+    expect(summary).toMatch(/credited .*153\.60/);
+  });
+});

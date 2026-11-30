@@ -2,15 +2,21 @@ import { useMemo } from 'react';
 
 import { HelpIcon, PropertyList } from 'waldur-ui';
 
+import { formatDate, parseCalendarDate } from '@/core/dateUtils';
 import { defaultCurrency } from '@/core/formatCurrency';
 import { translate } from '@/i18n';
 import { getFormLimitParser } from '@/marketplace/common/registry';
 import { useShouldConcealPrices } from '@/marketplace/common/useShouldConcealPrices';
+import { PrepaidPriceField } from '@/marketplace/resources/change-limits/PrepaidPriceField';
 import {
+  applyLimitChangeEstimate,
   getLimitChangeRequirements,
+  getRecordedLimitChangeQuote,
   getLimitChangeData,
+  getRemainingMonths,
 } from '@/marketplace/resources/change-limits/utils';
 import { PriceTooltip } from '@/price/PriceTooltip';
+import { renderFieldOrDash } from '@/table/utils';
 
 import { DetailsTable, ValueIndicator } from './DetailsTable';
 import {
@@ -49,7 +55,7 @@ export const LimitsUpdate = ({ order, offering }: OrderTypeBasedProps) => {
         };
       }
       const { usages, limits: currentLimits } = requirements;
-      return getLimitChangeData(
+      const state = getLimitChangeData(
         plan,
         offering,
         newLimits,
@@ -66,6 +72,27 @@ export const LimitsUpdate = ({ order, offering }: OrderTypeBasedProps) => {
         // above it the longer the order sits unread.
         order.start_date ?? order.created,
       );
+      // What the order charges, as recorded when it was placed.
+      // A quote with no lines records no months; count them from when the
+      // order was placed. The resource's end date may have moved since, so
+      // this is a fallback only: priced lines carry their own months.
+      const monthsAtOrder = order.resource_end_date
+        ? getRemainingMonths(
+            order.resource_end_date,
+            order.start_date ?? order.created,
+          )
+        : 0;
+      const quote = getRecordedLimitChangeQuote(
+        order.attributes as any,
+        offering.components,
+        monthsAtOrder,
+      );
+      return quote
+        ? {
+            ...applyLimitChangeEstimate(state, quote, monthsAtOrder),
+            quoted: true,
+          }
+        : state;
     }
     return {
       components: [],
@@ -75,6 +102,12 @@ export const LimitsUpdate = ({ order, offering }: OrderTypeBasedProps) => {
       newLimits: resourceLimits,
     };
   }, [order, offering]);
+
+  // Prepaid rows of an order that recorded its quote show what it charges.
+  const quotedPrepaid = (chargeMode: string) =>
+    'quoted' in data && data.quoted && chargeMode === 'prepaid';
+  const isQuoted = (row: (typeof data.components)[0]) =>
+    quotedPrepaid(row.chargeMode);
 
   return (
     <>
@@ -137,8 +170,10 @@ export const LimitsUpdate = ({ order, offering }: OrderTypeBasedProps) => {
                     </>
                   ),
                   render: ({ row }) =>
-                    defaultCurrency(row.price - row.changedPrice) +
-                    row.priceSuffix,
+                    isQuoted(row)
+                      ? renderFieldOrDash(null)
+                      : defaultCurrency(row.price - row.changedPrice) +
+                        row.priceSuffix,
                 },
                 {
                   title: (
@@ -148,11 +183,28 @@ export const LimitsUpdate = ({ order, offering }: OrderTypeBasedProps) => {
                     </>
                   ),
                   render: ({ row }) =>
-                    defaultCurrency(row.price) + row.priceSuffix,
+                    isQuoted(row)
+                      ? renderFieldOrDash(null)
+                      : defaultCurrency(row.price) + row.priceSuffix,
                 },
                 {
                   title: translate('Impact'),
                   render: ({ row }) => {
+                    if (isQuoted(row)) {
+                      return row.changedLimit === 0 || row.unpriced ? (
+                        renderFieldOrDash(null)
+                      ) : row.movedEndDate ? (
+                        translate('End date moves to {date}', {
+                          date: formatDate(parseCalendarDate(row.movedEndDate)),
+                        })
+                      ) : (
+                        <PrepaidPriceField
+                          price={row.price}
+                          suffix={row.priceSuffix}
+                          line={row.estimate}
+                        />
+                      );
+                    }
                     const priceChange = row.changedPrice;
                     const isPositive = priceChange > 0;
                     return (
@@ -178,11 +230,15 @@ export const LimitsUpdate = ({ order, offering }: OrderTypeBasedProps) => {
                     colSpan={columnCount - 1}
                     className="text-primary text-end"
                   >
-                    {translate('{label} change', { label: row.label })}
+                    {quotedPrepaid(row.chargeMode)
+                      ? row.label
+                      : translate('{label} change', { label: row.label })}
                   </td>
                   <td className="text-primary">
-                    {defaultCurrency(row.changedTotal, false, true)}
-                    {row.priceSuffix}
+                    {quotedPrepaid(row.chargeMode)
+                      ? defaultCurrency(row.total)
+                      : defaultCurrency(row.changedTotal, false, true) +
+                        row.priceSuffix}
                   </td>
                 </tr>
               ))}

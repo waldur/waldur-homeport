@@ -156,3 +156,128 @@ describe('LimitsUpdate', () => {
     ).not.toBeInTheDocument();
   });
 });
+
+describe('LimitsUpdate for a prepaid order with a recorded quote', () => {
+  const prepaidOffering = {
+    type: 'Generic',
+    plans: [{ uuid: 'plan-uuid', unit: 'month', prices: { storage: 2.56 } }],
+    components: [
+      {
+        type: 'storage',
+        name: 'Storage',
+        measured_unit: 'TB',
+        billing_type: 'one',
+        is_prepaid: true,
+      },
+    ],
+  } as any;
+
+  const prepaidOrder = (attributes: Record<string, unknown>, limit: number) =>
+    ({
+      project_uuid: 'project-uuid',
+      plan_uuid: 'plan-uuid',
+      offering_type: 'Generic',
+      limits: { storage: limit },
+      resource_end_date: '2027-07-03',
+      created: '2026-11-26T10:00:00Z',
+      attributes: {
+        old_limits: { storage: limit === 200 ? 50 : 200 },
+        ...attributes,
+      },
+    }) as any;
+
+  const recordedLine = (overrides = {}) => ({
+    component_type: 'storage',
+    start: '2026-11-26',
+    end: '2027-07-03',
+    months: 8,
+    current_limit: '50',
+    new_limit: '200',
+    quantity: '1200',
+    unit_price: '2.56',
+    total: '3072.00',
+    discount_percent: '30',
+    discount_total: '921.60',
+    discount_deferred: false,
+    ...overrides,
+  });
+
+  it('shows the recorded charge and the allocation discount', () => {
+    render(
+      <LimitsUpdate
+        order={prepaidOrder({ cost_lines: [recordedLine()] }, 200)}
+        offering={prepaidOffering}
+      />,
+    );
+
+    expect(
+      screen.getByText(/200 TB allocation: 30% volume discount/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Charge for remaining 8 months'),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/2,150\.40/).length).toBeGreaterThan(0);
+  });
+
+  it('shows where a lowered limit moved the end date', () => {
+    render(
+      <LimitsUpdate
+        order={prepaidOrder({ cost_lines: [], new_end_date: '2029-04-08' }, 50)}
+        offering={prepaidOffering}
+      />,
+    );
+
+    expect(screen.getByText(/End date moves to/)).toBeInTheDocument();
+    // The term is still running: a quote with no lines is no expired term.
+    expect(
+      screen.queryByText('Prepaid period expired'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/Charge for remaining \d+ months/),
+    ).toBeInTheDocument();
+  });
+
+  it('names the months the line was priced for, not the months left now', () => {
+    render(
+      <LimitsUpdate
+        order={{
+          ...prepaidOrder({ cost_lines: [recordedLine()] }, 200),
+          // Renewed since the order: the resource now ends much later.
+          resource_end_date: '2028-07-03',
+        }}
+        offering={prepaidOffering}
+      />,
+    );
+
+    expect(
+      screen.getAllByText(/for remaining 8 months/).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.queryByText(/for remaining 20 months/),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows a dash for a lowered limit that was neither credited nor moved', () => {
+    render(
+      <LimitsUpdate
+        order={prepaidOrder({ cost_lines: [] }, 50)}
+        offering={prepaidOffering}
+      />,
+    );
+
+    // No zero charge priced for the months left on the row itself.
+    expect(screen.queryByText(/0\.00 for remaining/)).not.toBeInTheDocument();
+  });
+
+  it('keeps the plan-based prices for an order without a recorded quote', () => {
+    render(
+      <LimitsUpdate order={prepaidOrder({}, 200)} offering={prepaidOffering} />,
+    );
+
+    expect(screen.queryByText(/allocation:/)).not.toBeInTheDocument();
+    // Still priced from the plan, with the old and new prices and their change.
+    expect(
+      screen.getAllByText(/Total for remaining \d+ months change/).length,
+    ).toBe(1);
+  });
+});

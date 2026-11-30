@@ -166,7 +166,7 @@ export const getLimitColumns = ({
                 />
               </span>
             ) : row.component.chargeMode === 'prepaid' && prepaidCharge ? (
-              row.component.changedLimit === 0 ? (
+              row.component.changedLimit === 0 || row.component.unpriced ? (
                 <>{renderFieldOrDash(null)}</>
               ) : row.component.movedEndDate ? (
                 <>

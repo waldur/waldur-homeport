@@ -15,6 +15,7 @@ import {
   TableRow,
 } from 'waldur-ui';
 
+import { formatDate, parseCalendarDate } from '@/core/dateUtils';
 import { defaultCurrency } from '@/core/formatCurrency';
 import { translate } from '@/i18n';
 import { getFormLimitParser } from '@/marketplace/common/registry';
@@ -28,8 +29,12 @@ import { useUser } from '@/workspace/hooks';
 
 import { ChangedLimitField } from '../change-limits/ChangedLimitField';
 import {
+  applyLimitChangeEstimate,
   getLimitChangeData,
   getLimitChangeRequirements,
+  getRecordedLimitChangeQuote,
+  getRemainingMonths,
+  isQuotedLimitChangeOrder,
 } from '../change-limits/utils';
 
 import { CostEstimatedChangeView } from './CostEstimatedChangeView';
@@ -45,6 +50,7 @@ export const ResourceLimitChangeInfo = ({
   const order = resource.order_in_progress;
 
   const userIsRequestor = user.username === order.created_by_username;
+  const quoted = isQuotedLimitChangeOrder(order);
 
   const orderPlan = useMemo(
     () =>
@@ -72,7 +78,7 @@ export const ResourceLimitChangeInfo = ({
       const newLimits = parsedNewLimits;
       const plan = orderPlan;
       const { usages, limits: currentLimits } = requirements;
-      return getLimitChangeData(
+      const state = getLimitChangeData(
         plan,
         offering,
         newLimits,
@@ -82,6 +88,18 @@ export const ResourceLimitChangeInfo = ({
         false,
         resource.end_date,
       );
+      // What the order charges, as recorded when it was placed.
+      const monthsAtOrder = resource.end_date
+        ? getRemainingMonths(resource.end_date, order.created)
+        : 0;
+      const quote = getRecordedLimitChangeQuote(
+        order.attributes as Record<string, any>,
+        offering.components ?? [],
+        monthsAtOrder,
+      );
+      return quote
+        ? applyLimitChangeEstimate(state, quote, monthsAtOrder)
+        : state;
     }
     return {
       components: [],
@@ -89,7 +107,7 @@ export const ResourceLimitChangeInfo = ({
       orderCanBeApproved: true,
       offering,
     };
-  }, [requirements, resource, offering]);
+  }, [requirements, resource, offering, order, parsedNewLimits, orderPlan]);
 
   return (
     <>
@@ -175,8 +193,30 @@ export const ResourceLimitChangeInfo = ({
                     )}
                   </TableCell>
                   <TableCell>
-                    {!component.changedLimit ? (
+                    {!component.changedLimit || component.unpriced ? (
                       DASH_ESCAPE_CODE
+                    ) : quoted && component.chargeMode === 'prepaid' ? (
+                      component.movedEndDate ? (
+                        translate('End date moves to {date}', {
+                          date: formatDate(
+                            parseCalendarDate(component.movedEndDate),
+                          ),
+                        })
+                      ) : (
+                        <>
+                          <ChangesAmountBadge
+                            changes={component.price}
+                            asPrice
+                            unit={null}
+                            badgeSm
+                            showSign
+                            reverseColor
+                          />
+                          <span className="text-quaternary ms-1">
+                            {component.priceSuffix}
+                          </span>
+                        </>
+                      )
                     ) : (
                       <>
                         <ChangesAmountBadge
@@ -201,12 +241,16 @@ export const ResourceLimitChangeInfo = ({
                 <TableRow className="font-semibold" key={row.chargeMode}>
                   <TableCell colSpan={4}>
                     <span className="text-primary">
-                      {translate('Estimated impact')} ({row.label})
+                      {quoted && row.chargeMode === 'prepaid'
+                        ? row.label
+                        : `${translate('Estimated impact')} (${row.label})`}
                     </span>
                   </TableCell>
                   <TableCell className="text-primary">
-                    {defaultCurrency(row.changedTotal, false, true)}
-                    {row.priceSuffix}
+                    {quoted && row.chargeMode === 'prepaid'
+                      ? defaultCurrency(row.total)
+                      : defaultCurrency(row.changedTotal, false, true) +
+                        row.priceSuffix}
                   </TableCell>
                 </TableRow>
               ))}
@@ -217,20 +261,23 @@ export const ResourceLimitChangeInfo = ({
 
       <CostEstimatedChangeView
         order={order}
+        chargeOnly={quoted}
         message={
-          order.plan_unit === 'hour'
-            ? translate('New estimated hourly fee')
-            : order.plan_unit === 'day'
-              ? translate('New estimated daily fee')
-              : order.plan_unit === 'half_month'
-                ? translate('New estimated half month fee')
-                : order.plan_unit === 'month'
-                  ? translate('New estimated monthly fee')
-                  : order.plan_unit === 'quarter'
-                    ? translate('New estimated quarterly fee')
-                    : translate('New estimated {period} fee', {
-                        period: order.plan_unit,
-                      })
+          quoted
+            ? translate('Cost of this change')
+            : order.plan_unit === 'hour'
+              ? translate('New estimated hourly fee')
+              : order.plan_unit === 'day'
+                ? translate('New estimated daily fee')
+                : order.plan_unit === 'half_month'
+                  ? translate('New estimated half month fee')
+                  : order.plan_unit === 'month'
+                    ? translate('New estimated monthly fee')
+                    : order.plan_unit === 'quarter'
+                      ? translate('New estimated quarterly fee')
+                      : translate('New estimated {period} fee', {
+                          period: order.plan_unit,
+                        })
         }
       />
     </>

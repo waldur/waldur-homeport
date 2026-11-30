@@ -9,9 +9,12 @@ import { translate } from '@/i18n';
 export const CostEstimatedChangeView = ({
   order,
   message,
+  chargeOnly,
 }: {
   order: OrderDetails;
   message: string;
+  /** The order's cost is a one-time charge: show it alone, not old -> new. */
+  chargeOnly?: boolean;
 }) => (
   <Card bordered>
     <CardContent className="flex items-center font-medium p-4">
@@ -21,8 +24,12 @@ export const CostEstimatedChangeView = ({
       <p className="mb-0 flex items-center">
         {message}
         {': '}
-        {defaultCurrency(order.old_cost_estimate)}
-        <ArrowRightIcon weight="bold" className="mx-1" />
+        {chargeOnly ? null : (
+          <>
+            {defaultCurrency(order.old_cost_estimate)}
+            <ArrowRightIcon weight="bold" className="mx-1" />
+          </>
+        )}
         {defaultCurrency(order.new_cost_estimate)}{' '}
         {translate('(VAT is not included)')}
       </p>
