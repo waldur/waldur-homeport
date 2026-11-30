@@ -89,3 +89,97 @@ describe('ResourceLimitChangeInfo', () => {
     expect(screen.getAllByText(/\/mo/).length).toBeGreaterThan(0);
   });
 });
+
+describe('ResourceLimitChangeInfo for a prepaid order with a recorded quote', () => {
+  const prepaidOffering = {
+    type: 'Generic',
+    plans: [{ uuid: 'plan-uuid', unit: 'month', prices: { storage: 2.56 } }],
+    components: [
+      {
+        type: 'storage',
+        name: 'Storage',
+        measured_unit: 'TB',
+        billing_type: 'one',
+        is_prepaid: true,
+      },
+    ],
+  } as any;
+
+  const prepaidResource = (attributes: Record<string, unknown>) =>
+    ({
+      end_date: '2027-07-03',
+      order_in_progress: {
+        uuid: 'order-uuid',
+        created_by_full_name: 'Alice',
+        created_by_username: 'alice',
+        created: '2026-11-26T10:00:00Z',
+        state: 'pending-provider',
+        plan_unit: 'month',
+        plan_uuid: 'plan-uuid',
+        limits: { storage: 200 },
+        attributes: { old_limits: { storage: 50 }, ...attributes },
+      },
+      limits: { storage: 50 },
+      current_usages: { storage: 0 },
+    }) as any;
+
+  it('shows the recorded charge, not a monthly fee change', () => {
+    render(
+      <ResourceLimitChangeInfo
+        resource={prepaidResource({
+          cost_lines: [
+            {
+              component_type: 'storage',
+              start: '2026-11-26',
+              end: '2027-07-03',
+              months: 8,
+              current_limit: '50',
+              new_limit: '200',
+              quantity: '1200',
+              unit_price: '2.56',
+              total: '3072.00',
+              discount_percent: '30',
+              discount_total: '921.60',
+              discount_deferred: false,
+            },
+          ],
+        })}
+        offering={prepaidOffering}
+      />,
+    );
+
+    // The badge carries the net charge for the row.
+    expect(
+      screen
+        .getAllByTestId('badge')
+        .map((badge) => badge.textContent)
+        .some((text) => Number(text).toFixed(2) === '2150.40'),
+    ).toBe(true);
+    expect(
+      screen.getByText('Charge for remaining 8 months'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Estimated impact/)).not.toBeInTheDocument();
+  });
+
+  it('shows where a lowered limit moves the end date', () => {
+    render(
+      <ResourceLimitChangeInfo
+        resource={{
+          ...prepaidResource({ cost_lines: [], new_end_date: '2029-04-08' }),
+          order_in_progress: {
+            ...prepaidResource({}).order_in_progress,
+            limits: { storage: 20 },
+            attributes: {
+              old_limits: { storage: 50 },
+              cost_lines: [],
+              new_end_date: '2029-04-08',
+            },
+          },
+        }}
+        offering={prepaidOffering}
+      />,
+    );
+
+    expect(screen.getByText(/End date moves to/)).toBeInTheDocument();
+  });
+});

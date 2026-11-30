@@ -5,6 +5,7 @@ import { PropertyItem } from 'waldur-ui';
 
 import { defaultCurrency } from '@/core/formatCurrency';
 import { translate } from '@/i18n';
+import { isQuotedLimitChangeOrder } from '@/marketplace/resources/change-limits/utils';
 import { propVal } from '@/property/propertyFields';
 
 import { getPlanUnitAbbr } from '../../utils';
@@ -86,5 +87,14 @@ export const CostChangeField = ({
     return amount + getPlanUnitAbbr(order.plan_unit);
   }, [order]);
   if (shouldConcealPrices) return null;
+  if (isQuotedLimitChangeOrder(order)) {
+    // Charged once, for the rest of the term: no period to show it per.
+    return (
+      <PropertyItem
+        label={translate('Cost of this change')}
+        value={propVal.currency(order.new_cost_estimate)}
+      />
+    );
+  }
   return <PropertyItem label={translate('Cost change')} value={costChange} />;
 };

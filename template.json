@@ -16425,6 +16425,11 @@
       "feature_area": "manage"
     }
   },
+  "Cost of this change": {
+    "context": {
+      "feature_area": "type-based"
+    }
+  },
   "Cost policies": {
     "context": {
       "primary_ui_type": "title",
@@ -24478,7 +24483,7 @@
           "type": "date"
         }
       },
-      "feature_area": "change-limits"
+      "feature_area": "type-based"
     }
   },
   "End date must be after start date.": {
@@ -77057,6 +77062,26 @@
   "This call's workflow has no review step.": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "This change costs {amount} for the rest of the term. VAT is not included.": {
+    "context": {
+      "variables": {
+        "amount": {
+          "type": "number"
+        }
+      },
+      "feature_area": "details"
+    }
+  },
+  "This change is credited {amount} for the rest of the term. VAT is not included.": {
+    "context": {
+      "variables": {
+        "amount": {
+          "type": "number"
+        }
+      },
+      "feature_area": "details"
     }
   },
   "This change is refused": {
