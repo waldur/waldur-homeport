@@ -63,7 +63,7 @@ const ResourcesTable: FC<TableProps & { projectDate }> = ({
     columns={[
       {
         title: translate('Resource name'),
-        render: ({ row }) => <span className="text-primary">{row.name}</span>,
+        render: ({ row }) => <>{row.name}</>,
       },
       {
         title: translate('Termination date'),

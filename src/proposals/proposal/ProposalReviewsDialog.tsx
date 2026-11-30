@@ -143,7 +143,7 @@ const ReviewerAssignments: FC<{ rows: AssignmentRow[]; version: number }> = ({
         {
           title: translate('Reviewer'),
           render: ({ row }) => (
-            <span className="font-medium text-primary">
+            <span className="font-medium">
               {renderFieldOrDash(row.reviewer)}
             </span>
           ),

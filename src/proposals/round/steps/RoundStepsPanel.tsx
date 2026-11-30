@@ -194,7 +194,7 @@ export const RoundStepsPanel: FC<RoundStepsPanelProps> = ({
           title: translate('Step'),
           render: ({ row }) => (
             <span>
-              <span className="font-medium text-primary">{row.step_name}</span>
+              <span className="font-medium">{row.step_name}</span>
               {row.round_scoped ? (
                 <RoundScopedBadge className="ms-1.5" />
               ) : null}

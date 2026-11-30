@@ -213,7 +213,7 @@ export const MyAssignmentsPage: FC = () => {
             id: 'call',
             title: translate('Call'),
             render: ({ row }) => (
-              <span className="font-medium text-primary">{row.call_name}</span>
+              <span className="font-medium">{row.call_name}</span>
             ),
             keys: ['call_name'],
           },

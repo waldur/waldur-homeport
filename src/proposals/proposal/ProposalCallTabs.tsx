@@ -141,7 +141,7 @@ export const OfferingsTab: FC<{
           {
             title: translate('Offering'),
             render: ({ row }) => (
-              <span className="font-medium text-primary">{row.offering}</span>
+              <span className="font-medium">{row.offering}</span>
             ),
           },
           {
