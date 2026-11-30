@@ -118,6 +118,7 @@ export const LimitsUpdate = ({ order, offering }: OrderTypeBasedProps) => {
         <CostChangeField
           order={order}
           shouldConcealPrices={shouldConcealPrices}
+          limitChange={data}
         />
       </PropertyList>
 
