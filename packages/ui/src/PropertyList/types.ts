@@ -146,6 +146,17 @@ export interface BasePropertyItemProps {
   disabled?: boolean;
   required?: boolean;
   /**
+   * Marks a value that differs from what it was, e.g. a row of a review step
+   * the user edited: the row carries `data-changed`, and `changedLabel` shows
+   * as a warning badge after the value.
+   */
+  changed?: boolean;
+  /** Text of the `changed` badge, e.g. a translated "Changed". */
+  changedLabel?: string;
+  /** Shown on hovering or focusing the `changed` badge, e.g. the default
+   * value it was changed from. */
+  changedTooltip?: ReactNode;
+  /**
    * Omit the item when `value` (and `children`) is `undefined`, `null`, `''`,
    * or `false` (`0` is still rendered). Defaults to `true` in `summary` mode
    * and `false` in `divided` / `compact` mode.

@@ -4,8 +4,7 @@ import {
   RoleHygieneFindingSeverityEnum,
 } from 'waldur-js-client';
 
-import { BadgeVariant } from 'waldur-ui';
-import { Badge } from 'waldur-ui';
+import { createStatusBadge } from 'waldur-ui';
 
 import { translate } from '@/i18n';
 import { formatRoleType } from '@/permissions/utils';
@@ -17,19 +16,11 @@ import { renderFieldOrDash } from '@/table/utils';
 import { RoleHygieneFindingDetails } from './RoleHygieneFindingDetails';
 import { filterFindings, getCheckLabel } from './utils';
 
-const SEVERITY_VARIANTS: Record<RoleHygieneFindingSeverityEnum, BadgeVariant> =
-  {
-    error: 'danger',
-    warning: 'warning',
-    info: 'neutral',
-  };
-
-const getSeverityLabel = (severity: RoleHygieneFindingSeverityEnum) =>
-  ({
-    error: translate('Error'),
-    warning: translate('Warning'),
-    info: translate('Info'),
-  })[severity];
+const SeverityBadge = createStatusBadge(() => ({
+  error: { variant: 'danger', label: translate('Error') },
+  warning: { variant: 'warning', label: translate('Warning') },
+  info: { variant: 'neutral', label: translate('Info') },
+}));
 
 interface RoleHygieneTableProps {
   findings: RoleHygieneFinding[];
@@ -102,14 +93,12 @@ export const RoleHygieneTable = ({
           title: translate('Severity'),
           width: '130px',
           render: ({ row }) => (
-            <Badge
-              variant={SEVERITY_VARIANTS[row.severity]}
+            <SeverityBadge
+              status={row.severity}
               size="sm"
               shape="pill"
               tone="outline"
-            >
-              {getSeverityLabel(row.severity)}
-            </Badge>
+            />
           ),
         },
         {

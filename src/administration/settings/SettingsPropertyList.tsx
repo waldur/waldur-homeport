@@ -36,7 +36,8 @@ export const SettingsPropertyList: FC<SettingsPropertyListProps> = ({
   ...props
 }) => {
   return (
-    <PropertyList {...props}>
+    // Labels and badges at the top of multi-line values.
+    <PropertyList alignTop {...props}>
       {items.map((item) => (
         <SettingItemRow
           key={item.key}

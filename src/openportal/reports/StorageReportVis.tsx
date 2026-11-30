@@ -19,7 +19,7 @@ import { FC, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   Badge,
-  LoadingSpinner,
+  BusyIndicator,
   NativeSelect,
   SegmentedControl,
   Tooltip,
@@ -313,16 +313,11 @@ export const StorageReportVis: FC<Props> = ({
 
       {/* ── Chart ────────────────────────────────────────────────────── */}
       {/* Updating indicator */}
-      {isUpdating && (
-        <div className="text-quaternary small mb-1 flex items-center min-h-[1.2em]">
-          <LoadingSpinner
-            size={12}
-            className="me-1"
-            aria-label={translate('Updating...')}
-          />
-          {translate('Updating...')}
-        </div>
-      )}
+      <BusyIndicator
+        active={isUpdating}
+        label={translate('Updating...')}
+        className="mb-1"
+      />
       <EChart
         options={animationsEnabled ? options : { ...options, animation: false }}
         height={height}

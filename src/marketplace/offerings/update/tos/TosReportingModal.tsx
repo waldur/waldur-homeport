@@ -9,6 +9,7 @@ import {
 import {
   AlertItem,
   BaseButton,
+  cn,
   FormField,
   FormLabel,
   Tabs,
@@ -147,7 +148,12 @@ export const TosReportingModal: FC<TosReportingModalProps> = ({
           value={selectedView}
           onValueChange={(value) => setSelectedView(value as ViewType)}
         >
-          <div className="flex justify-between items-center mb-3">
+          <div
+            className={cn(
+              'flex justify-between items-center',
+              mode === 'chart' && 'mb-3',
+            )}
+          >
             <TabsList>
               {viewOptions.map((option) => (
                 <TabsTrigger key={option.value} value={option.value}>

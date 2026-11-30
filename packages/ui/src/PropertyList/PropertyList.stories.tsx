@@ -295,6 +295,30 @@ export const Summary: Story = {
   },
 };
 
+export const ChangedValues: Story = {
+  name: 'Divided: changed values',
+  parameters: story(
+    'A review step: `changed` marks the rows the user edited, and `changedLabel` (translated by the caller) shows as a warning badge after the value.',
+  ),
+  render: () => (
+    <PropertyList>
+      <PropertyItem label="Schedule" value="Daily at 02:00" />
+      <PropertyItem
+        label="Retention"
+        value="30 days"
+        changed
+        changedLabel="Changed"
+      />
+      <PropertyItem
+        label="Target site"
+        value="Site B"
+        changed
+        changedLabel="Changed"
+      />
+    </PropertyList>
+  ),
+};
+
 export const SummaryLayout: Story = {
   name: 'Summary: layout',
   parameters: story(

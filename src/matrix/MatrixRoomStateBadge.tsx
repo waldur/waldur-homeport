@@ -1,7 +1,6 @@
 import { FC } from 'react';
 
-import { BadgeVariant, Tooltip } from 'waldur-ui';
-import { Badge } from 'waldur-ui';
+import { BadgeVariant, createStatusBadge } from 'waldur-ui';
 
 import { translate } from '@/i18n';
 
@@ -32,6 +31,15 @@ export const stateLabel = (state: string) => {
   }
 };
 
+const RoomStateBadge = createStatusBadge(() =>
+  Object.fromEntries(
+    Object.entries(ROOM_STATE_VARIANT).map(([state, variant]) => [
+      state,
+      { variant, label: stateLabel(state) },
+    ]),
+  ),
+);
+
 interface MatrixRoomStateBadgeProps {
   state: string;
   errorMessage?: string;
@@ -40,19 +48,11 @@ interface MatrixRoomStateBadgeProps {
 export const MatrixRoomStateBadge: FC<MatrixRoomStateBadgeProps> = ({
   state,
   errorMessage,
-}) => {
-  const variant = ROOM_STATE_VARIANT[state] || 'neutral';
-  const badge = (
-    <Badge variant={variant} shape="pill" tone="outline">
-      {stateLabel(state)}
-    </Badge>
-  );
-  if (state === 'error' && errorMessage) {
-    return (
-      <Tooltip label={errorMessage}>
-        <span>{badge}</span>
-      </Tooltip>
-    );
-  }
-  return badge;
-};
+}) => (
+  <RoomStateBadge
+    status={state}
+    shape="pill"
+    tone="outline"
+    tooltip={state === 'error' ? errorMessage : undefined}
+  />
+);

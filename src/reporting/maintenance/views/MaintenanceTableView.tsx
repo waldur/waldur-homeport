@@ -1,7 +1,7 @@
 import { FC, useEffect, useMemo } from 'react';
 import { MaintenanceAnnouncement } from 'waldur-js-client';
 
-import { Tooltip } from 'waldur-ui';
+import { DeltaValue, Tooltip } from 'waldur-ui';
 import { Badge } from 'waldur-ui';
 
 import { formatMediumDateTime } from '@/core/dateUtils';
@@ -16,7 +16,7 @@ import { renderFieldOrDash } from '@/table/utils';
 
 import { MaintenanceReportingExpandableRow } from '../MaintenanceReportingExpandableRow';
 import {
-  formatDelta,
+  formatDuration,
   getMaxImpactLevel,
   IMPACT_LABELS,
   MAINTENANCE_TYPE_LABELS,
@@ -102,11 +102,23 @@ export const MaintenanceTableView: FC<MaintenanceTableViewProps> = ({
         ),
         orderField: 'overrun_minutes',
         render: ({ row }) => {
-          const delta = formatDelta(row.overrun_minutes);
+          // The backend's actual end minus scheduled end: running over is
+          // the bad direction.
+          if (
+            row.overrun_minutes === null ||
+            row.overrun_minutes === undefined
+          ) {
+            return <span className="text-quaternary">{DASH_ESCAPE_CODE}</span>;
+          }
           return (
-            <span className={`whitespace-nowrap ${delta.className}`}>
-              {delta.text}
-            </span>
+            <DeltaValue
+              value={row.overrun_minutes}
+              format={formatDuration}
+              invert
+              // A badge, as the table's other states are, not coloured text.
+              as="badge"
+              size="sm"
+            />
           );
         },
       },

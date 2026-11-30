@@ -129,7 +129,7 @@ export const SettingsOverrides = () => {
             bordered
             className="mb-4"
           >
-            <PropertyList>
+            <PropertyList alignTop>
               {matching.map((source) => (
                 <FieldRow
                   key={source.key}

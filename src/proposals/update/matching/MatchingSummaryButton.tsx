@@ -1,6 +1,4 @@
-import { QuestionIcon } from '@phosphor-icons/react';
-
-import { BaseButton } from 'waldur-ui';
+import { ExplainerButton } from 'waldur-ui';
 
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
@@ -23,7 +21,7 @@ export const MatchingSummaryButton = ({
 }: MatchingSummaryButtonProps) => {
   const { openDialog } = useModal();
   return (
-    <BaseButton
+    <ExplainerButton
       onClick={() =>
         openDialog(MatchingSummaryDialog, {
           resolve: { config },
@@ -31,8 +29,6 @@ export const MatchingSummaryButton = ({
         })
       }
       label={translate('How it works')}
-      iconNode={<QuestionIcon weight="bold" />}
-      variant="tertiary"
       size="lg"
     />
   );

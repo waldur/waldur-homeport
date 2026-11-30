@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -1030,5 +1030,108 @@ describe('SingleProperty', () => {
     expect(
       screen.getByRole('definition', { name: 'Policy' }),
     ).toHaveTextContent('Open');
+  });
+
+  describe('changed', () => {
+    it.each(['divided', 'summary', 'compact'] as const)(
+      'marks a changed %s row with a warning badge after the value',
+      (variant) => {
+        render(
+          <PropertyList variant={variant}>
+            <PropertyItem
+              label="Schedule"
+              value="Daily"
+              changed
+              changedLabel="Changed"
+              data-testid="schedule"
+            />
+            <PropertyItem
+              label="Target"
+              value="Site B"
+              changedLabel="Changed"
+              data-testid="target"
+            />
+          </PropertyList>,
+        );
+
+        // Summary terms take a colon.
+        const changed = screen.getByRole('definition', { name: /^Schedule/ });
+        expect(changed).toHaveTextContent('Daily Changed');
+        const badge = within(changed).getByText('Changed');
+        expect(badge).toHaveAttribute('data-slot', 'property-changed');
+        expect(badge).toHaveAttribute('data-variant', 'warning');
+        expect(screen.getByTestId('schedule')).toHaveAttribute(
+          'data-changed',
+          '',
+        );
+
+        const unchanged = screen.getByRole('definition', { name: /^Target/ });
+        expect(unchanged).toHaveTextContent('Site B');
+        expect(unchanged).not.toHaveTextContent('Changed');
+        expect(screen.getByTestId('target')).not.toHaveAttribute(
+          'data-changed',
+        );
+      },
+    );
+
+    it.each(['divided', 'summary'] as const)(
+      'keeps a changed %s value truncating, with the badge beside it',
+      (variant) => {
+        render(
+          <PropertyList variant={variant} ellipsis>
+            <PropertyItem
+              label="Schedule"
+              value="A very long schedule description"
+              changed
+              changedLabel="Changed"
+            />
+            <PropertyItem label="Target" value="Site B" />
+          </PropertyList>,
+        );
+        const value = screen.getByText('A very long schedule description');
+        expect(value).toHaveClass('truncate');
+        expect(value).not.toHaveTextContent('Changed');
+        expect(screen.getByText('Changed')).toBeInTheDocument();
+      },
+    );
+
+    it('shows the changed badge tooltip on hover', async () => {
+      render(
+        <PropertyList>
+          <PropertyItem
+            label="Retention"
+            value="30 days"
+            changed
+            changedLabel="Modified"
+            changedTooltip="Default: 7 days"
+          />
+        </PropertyList>,
+      );
+      await userEvent.hover(screen.getByText('Modified'));
+      expect(
+        (await screen.findAllByText('Default: 7 days')).length,
+      ).toBeGreaterThan(0);
+    });
+
+    it('marks the row but draws no empty badge without a label', () => {
+      render(
+        <PropertyList>
+          <PropertyItem
+            label="Schedule"
+            value="Daily"
+            changed
+            data-testid="schedule"
+          />
+        </PropertyList>,
+      );
+
+      expect(
+        screen.getByRole('definition', { name: 'Schedule' }),
+      ).toHaveTextContent(/^Daily$/);
+      expect(screen.getByTestId('schedule')).toHaveAttribute(
+        'data-changed',
+        '',
+      );
+    });
   });
 });

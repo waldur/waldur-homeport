@@ -1,7 +1,6 @@
-import { QuestionIcon } from '@phosphor-icons/react';
 import { CallCoiConfiguration } from 'waldur-js-client';
 
-import { BaseButton } from 'waldur-ui';
+import { ExplainerButton } from 'waldur-ui';
 
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
@@ -18,7 +17,7 @@ interface COISummaryButtonProps {
 export const COISummaryButton = ({ config }: COISummaryButtonProps) => {
   const { openDialog } = useModal();
   return (
-    <BaseButton
+    <ExplainerButton
       onClick={() =>
         openDialog(COISummaryDialog, {
           resolve: { config },
@@ -26,8 +25,6 @@ export const COISummaryButton = ({ config }: COISummaryButtonProps) => {
         })
       }
       label={translate('How it works')}
-      iconNode={<QuestionIcon weight="bold" />}
-      variant="tertiary"
       size="lg"
     />
   );

@@ -2,6 +2,7 @@ import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
+import { getDateLocale } from 'waldur-i18n-runtime';
 
 import { Progress, progressPercent } from './Progress';
 
@@ -87,5 +88,74 @@ describe('Progress', () => {
     render(<Progress ref={ref} value={10} size="xs" className="mt-1.5" />);
     expect(ref.current).toHaveAttribute('data-size', 'xs');
     expect(ref.current).toHaveClass('mt-1.5');
+  });
+
+  describe('showValue and caption', () => {
+    it('renders only the bar without them, as before', () => {
+      render(<Progress value={42} label="Copy" className="flex-1" />);
+      expect(screen.getByRole('progressbar')).toHaveClass('flex-1');
+      expect(screen.queryByText(/%/)).not.toBeInTheDocument();
+    });
+
+    it('prints the share inline after the bar', () => {
+      const ref = createRef<HTMLDivElement>();
+      render(
+        <Progress
+          ref={ref}
+          value={42}
+          label="Copy"
+          showValue="inline"
+          className="max-w-105"
+          data-testid="bar"
+        />,
+      );
+      const bar = screen.getByRole('progressbar', { name: 'Copy' });
+      expect(ref.current).toBe(bar);
+      expect(screen.getByTestId('bar')).toBe(bar);
+      // The bar fills the row beside the value; the wrapper takes className.
+      expect(bar).toHaveClass('flex-1');
+      expect(bar).not.toHaveClass('max-w-105');
+      // eslint-disable-next-line testing-library/no-node-access -- the wrapper has no role to find it by
+      expect(bar.parentElement.parentElement).toHaveClass('max-w-105');
+      const value = screen.getByText('42%');
+      expect(value).toHaveAttribute('data-slot', 'progress-value');
+      // The bar announces the value already.
+      expect(value).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    it('prints the share below the bar, right-aligned', () => {
+      render(<Progress value={1} max={4} showValue="below" />);
+      expect(screen.getByText('25%')).toHaveClass('mt-1.5', 'text-end');
+    });
+
+    it('formats the share in the UI locale, or through formatValue', () => {
+      const { rerender } = render(<Progress value={66.6} showValue="inline" />);
+      expect(
+        screen.getByText(
+          new Intl.NumberFormat(getDateLocale(), {
+            style: 'percent',
+            maximumFractionDigits: 0,
+          }).format(0.666),
+        ),
+      ).toHaveAttribute('data-slot', 'progress-value');
+
+      rerender(
+        <Progress
+          value={66.6}
+          showValue="inline"
+          formatValue={(percent) => `${percent.toFixed(1)} pct`}
+        />,
+      );
+      expect(screen.getByText('66.6 pct')).toBeInTheDocument();
+    });
+
+    it('prints no value while indeterminate, but keeps the caption', () => {
+      render(<Progress indeterminate showValue="inline" caption="Waiting" />);
+      expect(screen.queryByText(/%/)).not.toBeInTheDocument();
+      expect(screen.getByText('Waiting')).toHaveAttribute(
+        'data-slot',
+        'progress-caption',
+      );
+    });
   });
 });

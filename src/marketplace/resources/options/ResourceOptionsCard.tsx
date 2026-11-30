@@ -1,8 +1,14 @@
-import { ArrowRightIcon, InfoIcon } from '@phosphor-icons/react';
+import { InfoIcon } from '@phosphor-icons/react';
 import { FC, useMemo } from 'react';
 import { Resource, Offering } from 'waldur-js-client';
 
-import { PropertyCard, PropertyItem, PropertyList, HelpIcon } from 'waldur-ui';
+import {
+  ChangeValue,
+  HelpIcon,
+  PropertyCard,
+  PropertyItem,
+  PropertyList,
+} from 'waldur-ui';
 
 import { translate } from '@/i18n';
 
@@ -54,16 +60,12 @@ const PendingChangeValue: FC<{
   currentValue: any;
   oldValue: any;
   newValue: any;
-}> = ({ option, oldValue, newValue }) => {
-  return (
-    <span className="inline-flex items-center gap-1.5 flex-wrap">
-      <span className="text-quaternary">
-        <OptionValue option={option} value={oldValue} />
-      </span>
-      <ArrowRightIcon size={16} className="text-quaternary" weight="bold" />
-      <span>
-        <OptionValue option={option} value={newValue} />
-      </span>
+}> = ({ option, oldValue, newValue }) => (
+  <ChangeValue
+    from={<OptionValue option={option} value={oldValue} />}
+    to={<OptionValue option={option} value={newValue} />}
+    arrowLabel={translate('becomes')}
+    delta={
       <HelpIcon
         label={translate('This value was changed in a pending order')}
         aria-label={translate('Pending change')}
@@ -71,9 +73,9 @@ const PendingChangeValue: FC<{
         weight="fill"
         className="text-info cursor-pointer"
       />
-    </span>
-  );
-};
+    }
+  />
+);
 
 export const ResourceOptionsCard: FC<ResourceOptionsCardProps> = (props) => {
   const resourceOptions = props.offering.resource_options;
