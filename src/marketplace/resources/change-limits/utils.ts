@@ -15,6 +15,7 @@ import {
   User,
 } from 'waldur-js-client';
 
+import { defaultCurrency } from '@/core/formatCurrency';
 import { isFeatureVisible } from '@/features/connect';
 import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
@@ -642,4 +643,40 @@ export const isQuotedLimitChangeOrder = (order: {
 }): boolean => {
   const attributes = (order.attributes ?? {}) as Record<string, any>;
   return Array.isArray(attributes.cost_lines) && attributes.action !== 'renew';
+};
+
+/**
+ * The cost change of a limit-change order that changes a one-time (TOTAL)
+ * limit, labelled the way the change-limits dialog labels it: "+€5.00
+ * one-time". An order that also changes a periodic limit shows one figure per
+ * charge mode, as the dialog's totals group them, since one-time money and a
+ * recurring fee do not add up to a single per-period figure.
+ *
+ * Undefined when the order changes no one-time limit: it keeps its figure per
+ * plan unit. `costChange` is the order's own estimate of the change, shown
+ * as is when every changed limit is one-time.
+ */
+export const getOneTimeLimitChangeCost = (
+  state: Pick<StateProps, 'components' | 'periodTotals'>,
+  costChange: number,
+): string | undefined => {
+  const modes = new Set(
+    state.components
+      .filter((component) => component.changedLimit !== 0)
+      .map((component) => component.chargeMode),
+  );
+  if (!modes.has('total')) {
+    return undefined;
+  }
+  if (modes.size === 1) {
+    return defaultCurrency(costChange, false, true) + getPriceSuffix('total');
+  }
+  return state.periodTotals
+    .filter((row) => modes.has(row.chargeMode))
+    .map((row) =>
+      row.chargeMode === 'prepaid'
+        ? `${defaultCurrency(row.changedTotal, false, true)} (${row.label})`
+        : defaultCurrency(row.changedTotal, false, true) + row.priceSuffix,
+    )
+    .join(', ');
 };

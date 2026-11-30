@@ -32,6 +32,7 @@ import {
   applyLimitChangeEstimate,
   getLimitChangeData,
   getLimitChangeRequirements,
+  getOneTimeLimitChangeCost,
   getRecordedLimitChangeQuote,
   getRemainingMonths,
   isQuotedLimitChangeOrder,
@@ -87,6 +88,9 @@ export const ResourceLimitChangeInfo = ({
         true,
         false,
         resource.end_date,
+        // Count the remaining months from when the order was placed, as the
+        // order page does, so the figure doesn't shrink while it is pending.
+        order.start_date ?? order.created,
       );
       // What the order charges, as recorded when it was placed.
       const monthsAtOrder = resource.end_date
@@ -108,6 +112,19 @@ export const ResourceLimitChangeInfo = ({
       offering,
     };
   }, [requirements, resource, offering, order, parsedNewLimits, orderPlan]);
+
+  // A change to a one-time limit is charged once, not per plan unit. A
+  // renewal's estimates price the renewal itself, so their difference is not
+  // the cost of the limit change: leave it as it was.
+  const isRenewal =
+    (order.attributes as Record<string, any> | undefined)?.action === 'renew';
+  const oneTimeChange =
+    quoted || isRenewal
+      ? undefined
+      : getOneTimeLimitChangeCost(
+          data,
+          Number(order.new_cost_estimate) - Number(order.old_cost_estimate),
+        );
 
   return (
     <>
@@ -262,22 +279,25 @@ export const ResourceLimitChangeInfo = ({
       <CostEstimatedChangeView
         order={order}
         chargeOnly={quoted}
+        change={oneTimeChange}
         message={
           quoted
             ? translate('Cost of this change')
-            : order.plan_unit === 'hour'
-              ? translate('New estimated hourly fee')
-              : order.plan_unit === 'day'
-                ? translate('New estimated daily fee')
-                : order.plan_unit === 'half_month'
-                  ? translate('New estimated half month fee')
-                  : order.plan_unit === 'month'
-                    ? translate('New estimated monthly fee')
-                    : order.plan_unit === 'quarter'
-                      ? translate('New estimated quarterly fee')
-                      : translate('New estimated {period} fee', {
-                          period: order.plan_unit,
-                        })
+            : oneTimeChange !== undefined
+              ? translate('Cost change')
+              : order.plan_unit === 'hour'
+                ? translate('New estimated hourly fee')
+                : order.plan_unit === 'day'
+                  ? translate('New estimated daily fee')
+                  : order.plan_unit === 'half_month'
+                    ? translate('New estimated half month fee')
+                    : order.plan_unit === 'month'
+                      ? translate('New estimated monthly fee')
+                      : order.plan_unit === 'quarter'
+                        ? translate('New estimated quarterly fee')
+                        : translate('New estimated {period} fee', {
+                            period: order.plan_unit,
+                          })
         }
       />
     </>

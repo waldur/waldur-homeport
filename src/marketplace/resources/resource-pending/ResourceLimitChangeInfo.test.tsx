@@ -17,7 +17,17 @@ vi.mock('@/marketplace/service-providers/dashboard/ChangesAmountBadge', () => ({
   ),
 }));
 vi.mock('./CostEstimatedChangeView', () => ({
-  CostEstimatedChangeView: () => null,
+  CostEstimatedChangeView: ({
+    message,
+    change,
+  }: {
+    message: string;
+    change?: string;
+  }) => (
+    <p data-testid="cost-view">
+      {message}: {change ?? 'old -> new'}
+    </p>
+  ),
 }));
 
 const buildResource = () =>
@@ -87,6 +97,72 @@ describe('ResourceLimitChangeInfo', () => {
 
     expect(screen.getByText(/Monthly total/)).toBeInTheDocument();
     expect(screen.getAllByText(/\/mo/).length).toBeGreaterThan(0);
+  });
+});
+
+describe('ResourceLimitChangeInfo fee message', () => {
+  const dayResource = () => {
+    const resource = buildResource();
+    return {
+      ...resource,
+      order_in_progress: {
+        ...resource.order_in_progress,
+        plan_unit: 'day',
+        old_cost_estimate: 20,
+        new_cost_estimate: 50,
+      },
+    };
+  };
+
+  it('reads as one-time when only one-time limits change', () => {
+    render(
+      <ResourceLimitChangeInfo
+        resource={dayResource()}
+        offering={buildOffering('total')}
+      />,
+    );
+
+    const view = screen.getByTestId('cost-view');
+    expect(view).toHaveTextContent(/^Cost change: \+.*30\.00 one-time$/);
+    expect(view).not.toHaveTextContent(/daily/);
+  });
+
+  it('leaves a renewal that changes a one-time limit as it was', () => {
+    // A renewal's estimates price the renewal, so their difference is not
+    // the cost of the limit change.
+    const resource = dayResource();
+    render(
+      <ResourceLimitChangeInfo
+        resource={{
+          ...resource,
+          order_in_progress: {
+            ...resource.order_in_progress,
+            attributes: {
+              ...(resource.order_in_progress.attributes as object),
+              action: 'renew',
+            },
+          },
+        }}
+        offering={buildOffering('total')}
+      />,
+    );
+
+    expect(screen.getByTestId('cost-view')).toHaveTextContent(
+      'New estimated daily fee: old -> new',
+    );
+  });
+
+  it('keeps the plan unit fee when a monthly limit changes', () => {
+    render(
+      <ResourceLimitChangeInfo
+        resource={dayResource()}
+        offering={buildOffering('month')}
+      />,
+    );
+
+    expect(screen.getByTestId('cost-view')).toHaveTextContent(
+      'New estimated daily fee: old -> new',
+    );
   });
 });
 

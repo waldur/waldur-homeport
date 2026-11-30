@@ -5,7 +5,11 @@ import { PropertyItem } from 'waldur-ui';
 
 import { defaultCurrency } from '@/core/formatCurrency';
 import { translate } from '@/i18n';
-import { isQuotedLimitChangeOrder } from '@/marketplace/resources/change-limits/utils';
+import {
+  getOneTimeLimitChangeCost,
+  isQuotedLimitChangeOrder,
+  StateProps,
+} from '@/marketplace/resources/change-limits/utils';
 import { propVal } from '@/property/propertyFields';
 
 import { getPlanUnitAbbr } from '../../utils';
@@ -67,7 +71,14 @@ export const StartDateField = ({ order }: OrderTypeBasedProps) => (
 export const CostChangeField = ({
   order,
   shouldConcealPrices,
-}: OrderTypeBasedProps) => {
+  limitChange,
+}: OrderTypeBasedProps & {
+  /**
+   * A limit-change order's components as the change-limits dialog prices
+   * them: a change to a one-time limit is labelled one-time, not per plan unit.
+   */
+  limitChange?: Pick<StateProps, 'components' | 'periodTotals'>;
+}) => {
   const costChange = useMemo(() => {
     if (order.new_plan_billing_mode === 'usage') {
       // A usage plan has no fee to compare against; the estimate would read
@@ -79,13 +90,18 @@ export const CostChangeField = ({
             unit: getPlanUnitAbbr(order.plan_unit),
           });
     }
-    const amount = defaultCurrency(
-      Number(order.new_cost_estimate) - Number(order.old_cost_estimate),
-      false,
-      true,
+    const change =
+      Number(order.new_cost_estimate) - Number(order.old_cost_estimate);
+    const oneTime = limitChange
+      ? getOneTimeLimitChangeCost(limitChange, change)
+      : undefined;
+    if (oneTime !== undefined) {
+      return oneTime;
+    }
+    return (
+      defaultCurrency(change, false, true) + getPlanUnitAbbr(order.plan_unit)
     );
-    return amount + getPlanUnitAbbr(order.plan_unit);
-  }, [order]);
+  }, [order, limitChange]);
   if (shouldConcealPrices) return null;
   if (isQuotedLimitChangeOrder(order)) {
     // Charged once, for the rest of the term: no period to show it per.
