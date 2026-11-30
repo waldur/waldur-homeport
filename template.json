@@ -1304,6 +1304,11 @@
   "A value kept encrypted, such as a VPN pre-shared key, an API token or a private key. The customer enters it, or you set it on the resource; it is never shown with the other settings.": {},
   "A virtual L3 router that connects internal subnets to each other and to the external network.": {},
   "A virtual machine running in this tenant.": {},
+  "A volume discount on your organization's total allocation is applied on the invoice": {
+    "context": {
+      "feature_area": "change-limits"
+    }
+  },
   "AI Assistant Not Enabled": {
     "context": {
       "feature_area": "ai-assistant"
@@ -12743,6 +12748,17 @@
     }
   },
   "Charge EU private persons the VAT rate of their own country (One-Stop Shop). When disabled, the operator's country rate is used, which is only allowed while the operator's cross-border sales to EU private persons stay under EUR 10,000 a year.": {},
+  "Charge for remaining {count} months": {
+    "context": {
+      "primary_ui_type": "label",
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "change-limits"
+    }
+  },
   "Charged as part of {name}.": {
     "context": {
       "variables": {
@@ -17789,6 +17805,17 @@
       "feature_area": "policy-watch"
     }
   },
+  "Credit for remaining {count} months": {
+    "context": {
+      "primary_ui_type": "label",
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "change-limits"
+    }
+  },
   "Credit forfeited to the minimum-draw floor or expiry — hard to recover.": {
     "context": {
       "feature_area": "policy-watch"
@@ -17878,6 +17905,34 @@
   "Credit used": {
     "context": {
       "feature_area": "dashboard"
+    }
+  },
+  "Credit {amount}": {
+    "context": {
+      "variables": {
+        "amount": {
+          "type": "number"
+        }
+      },
+      "feature_area": "change-limits"
+    }
+  },
+  "Credit — the difference is credited for the months left": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
+  "Credited at the {percent}% volume discount it was charged with: {amount} less": {
+    "context": {
+      "variables": {
+        "percent": {
+          "type": "unknown"
+        },
+        "amount": {
+          "type": "number"
+        }
+      },
+      "feature_area": "change-limits"
     }
   },
   "Credits": {
@@ -24414,6 +24469,16 @@
   "End date is required.": {
     "context": {
       "feature_area": "actions"
+    }
+  },
+  "End date moves to {date}": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "change-limits"
     }
   },
   "End date must be after start date.": {
@@ -37309,6 +37374,11 @@
       "feature_area": "metrics"
     }
   },
+  "Lowering prepaid limits": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "Lowering the cost takes two steps here: adding credit for this month and paying the earlier invoices. Either alone is not enough; raising the limit is the one option that resets the actions by itself.": {
     "context": {
       "feature_area": "cost-policies"
@@ -40548,6 +40618,11 @@
         }
       },
       "feature_area": "actions"
+    }
+  },
+  "Move the end date — the value left is spread over the lower limits": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Move the proposal on": {
@@ -52911,6 +52986,7 @@
   },
   "Prepaid period expired": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "change-limits"
     }
   },
@@ -76128,6 +76204,16 @@
       "feature_area": "create-user-steps"
     }
   },
+  "The value already paid lasts longer at the lower limit, so the end date moves to {date}.": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "change-limits"
+    }
+  },
   "The value is not valid IP v4 CIDR": {},
   "The value is not valid IP v6 CIDR": {},
   "The value shown to the customer is the component limit multiplied by this factor": {
@@ -90837,6 +90923,11 @@
     }
   },
   "What looks wrong in the notification rules.": {},
+  "What lowering a prepaid limit outside a renewal does with the value already paid for the rest of the term: credit the difference for the months left, or move the end date out by the days that value lasts at the lower limits. Default is credit. Staff-only setting.": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "What prevents the merge from running. Each one has to be resolved in the mappings or on the offerings themselves.": {
     "context": {
       "feature_area": "offering-merges"
@@ -97131,6 +97222,25 @@
           "type": "number"
         }
       }
+    }
+  },
+  "{allocation} {unit} allocation: {percent}% volume discount, {amount} off": {
+    "context": {
+      "variables": {
+        "allocation": {
+          "type": "unknown"
+        },
+        "unit": {
+          "type": "unknown"
+        },
+        "percent": {
+          "type": "unknown"
+        },
+        "amount": {
+          "type": "number"
+        }
+      },
+      "feature_area": "change-limits"
     }
   },
   "{amount} + usage": {

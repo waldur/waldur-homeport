@@ -41,6 +41,19 @@ const RESOURCE_PROJECTS_LIMIT_POLICY_OPTIONS = [
   },
 ];
 
+const LIMIT_DECREASE_POLICY_OPTIONS = [
+  {
+    value: 'credit',
+    label: translate('Credit — the difference is credited for the months left'),
+  },
+  {
+    value: 'stretch_paid_term',
+    label: translate(
+      'Move the end date — the value left is spread over the lower limits',
+    ),
+  },
+];
+
 const RENEWAL_LIMIT_DECREASE_POLICY_OPTIONS = [
   {
     value: 'no_credit',
@@ -503,6 +516,17 @@ export const LifecyclePolicySection: FC<OfferingEditPanelProps> = (props) => {
             isClearable
             description={translate(
               'What a renewal that only lowers prepaid limits does with the value already paid for the rest of the current term. Neither option refunds or credits it; stretching spreads it over the lower limits, so the paid-up period lasts longer and the extension starts when it runs out. Default is no credit.',
+            )}
+          />
+          <SelectEditField
+            name="plugin_options.limit_decrease_policy"
+            label={translate('Lowering prepaid limits')}
+            options={LIMIT_DECREASE_POLICY_OPTIONS}
+            simpleValue
+            isClearable
+            isStaffOnly
+            description={translate(
+              'What lowering a prepaid limit outside a renewal does with the value already paid for the rest of the term: credit the difference for the months left, or move the end date out by the days that value lasts at the lower limits. Default is credit. Staff-only setting.',
             )}
           />
         </TabbedSection.Tab>

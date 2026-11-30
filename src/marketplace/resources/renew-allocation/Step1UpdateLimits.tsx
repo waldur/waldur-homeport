@@ -205,6 +205,8 @@ const UpdateLimitsTable: FC<{
       data={data}
       orderCanBeApproved={tableData.orderCanBeApproved}
       parentName={getUuid(resource)}
+      // The renewal's own breakdown prices the change with its extension.
+      quotePrepaidChange={false}
     />
   );
 };

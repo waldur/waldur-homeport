@@ -16401,7 +16401,7 @@ __metadata:
     waldur-design-tokens: "workspace:*"
     waldur-form: "workspace:*"
     waldur-i18n-runtime: "workspace:*"
-    waldur-js-client: "npm:8.1.5-rc.6.dev.20261130101624.762"
+    waldur-js-client: "npm:8.1.5-rc.6.dev.20261130132604.764"
     waldur-notifications: "workspace:*"
     waldur-proposals: "workspace:*"
     waldur-runtime-config: "workspace:*"
@@ -16424,10 +16424,10 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"waldur-js-client@npm:8.1.5-rc.6.dev.20261130101624.762":
-  version: 8.1.5-rc.6.dev.20261130101624.762
-  resolution: "waldur-js-client@npm:8.1.5-rc.6.dev.20261130101624.762"
-  checksum: 10c0/c0e0a8993f94f03100f1fee57e47fd7de6724133e6eefe20e9a419910f2170193858c423d45aaf00d80af11d4f498bee89b05801cc9b7bc7d5d65cee3a5b9c60
+"waldur-js-client@npm:8.1.5-rc.6.dev.20261130132604.764":
+  version: 8.1.5-rc.6.dev.20261130132604.764
+  resolution: "waldur-js-client@npm:8.1.5-rc.6.dev.20261130132604.764"
+  checksum: 10c0/65cfff712a522ec12ad30a84891d2f5820ae2d9e9260e340daeab73260c47870b7e62f0790f0de9095c98029fd5cac00e8cc16045a0c36a8efe34b19b1ba03e4
   languageName: node
   linkType: hard
 

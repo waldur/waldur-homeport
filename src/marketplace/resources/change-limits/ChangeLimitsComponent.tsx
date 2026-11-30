@@ -2,8 +2,9 @@ import { get } from 'es-toolkit/compat';
 import React from 'react';
 import { useFormState } from 'react-final-form';
 
-import { Card } from 'waldur-ui';
+import { Card, FormText } from 'waldur-ui';
 
+import { formatDate, parseCalendarDate } from '@/core/dateUtils';
 import { translate } from '@/i18n';
 import {
   getComponentsByType,
@@ -16,11 +17,14 @@ import { SimpleTable } from '@/table/SimpleTable';
 import { useUser } from '@/workspace/hooks';
 
 import { getLimitColumns, LimitTableRow } from './ComponentRow';
+import { useLimitChangeEstimate } from './useLimitChangeEstimate';
 import {
+  applyLimitChangeEstimate,
   applyLimitFloors,
   FetchedData,
   getIncreaseOnlyFloors,
   getLimitChangeData,
+  getRemainingMonths,
   mayLowerIncreaseOnlyLimits,
 } from './utils';
 
@@ -36,6 +40,11 @@ interface ChangeLimitsComponentProps {
   inputs?: Record<string, unknown>;
   /** Show the limits without inputs: a preview of what `inputs` derive. */
   readOnly?: boolean;
+  /**
+   * Price a prepaid change as the backend bills a plain limit change. Off in
+   * a renewal, which quotes the change with its extension itself.
+   */
+  quotePrepaidChange?: boolean;
 }
 
 export const ChangeLimitsComponent: React.FC<ChangeLimitsComponentProps> = ({
@@ -44,6 +53,7 @@ export const ChangeLimitsComponent: React.FC<ChangeLimitsComponentProps> = ({
   parentName,
   inputs,
   readOnly,
+  quotePrepaidChange = true,
 }) => {
   const { values } = useFormState({ subscription: { values: true } });
   const user = useUser();
@@ -80,7 +90,7 @@ export const ChangeLimitsComponent: React.FC<ChangeLimitsComponentProps> = ({
     fallback: data.limits,
     name: limitsName,
   });
-  const limitChangeData = React.useMemo(
+  const baseLimitChangeData = React.useMemo(
     () =>
       getLimitChangeData(
         data.plan,
@@ -94,6 +104,51 @@ export const ChangeLimitsComponent: React.FC<ChangeLimitsComponentProps> = ({
       ),
     [data, newLimits, orderCanBeApproved],
   );
+  // A prepaid change is charged by the backend's quote: the difference for
+  // the months left, with the allocation's volume discount.
+  const prepaidChanged =
+    quotePrepaidChange &&
+    baseLimitChangeData.components.some(
+      (component) =>
+        component.chargeMode === 'prepaid' && component.changedLimit !== 0,
+    );
+  const serializedLimits = React.useMemo(
+    () => (data.limitSerializer ? data.limitSerializer(newLimits) : newLimits),
+    [data.limitSerializer, newLimits],
+  );
+  const { data: estimate } = useLimitChangeEstimate(
+    data.resource.uuid,
+    serializedLimits,
+    prepaidChanged &&
+      Boolean(data.resource.end_date) &&
+      !baseLimitChangeData.shouldConcealPrices,
+  );
+  const limitChangeData = React.useMemo(
+    () =>
+      !quotePrepaidChange
+        ? baseLimitChangeData
+        : applyLimitChangeEstimate(
+            baseLimitChangeData,
+            prepaidChanged ? estimate : undefined,
+            data.resource.end_date
+              ? getRemainingMonths(data.resource.end_date)
+              : 0,
+          ),
+    [
+      quotePrepaidChange,
+      baseLimitChangeData,
+      prepaidChanged,
+      estimate,
+      data.resource.end_date,
+    ],
+  );
+  const movedEndDate =
+    prepaidChanged &&
+    estimate?.new_end_date &&
+    estimate.end_date &&
+    estimate.new_end_date !== estimate.end_date
+      ? estimate.new_end_date
+      : null;
 
   // A limit its provider allows only to grow cannot go below the current one,
   // unless the user is the provider or staff, whom the server lets lower it.
@@ -123,9 +178,11 @@ export const ChangeLimitsComponent: React.FC<ChangeLimitsComponentProps> = ({
         derivedTypes,
         increaseOnlyTypes,
         readOnly,
+        prepaidCharge: quotePrepaidChange,
       }),
     [
       limitChangeData.shouldConcealPrices,
+      quotePrepaidChange,
       offeringLimits,
       parentName,
       derivedTypes,
@@ -166,6 +223,14 @@ export const ChangeLimitsComponent: React.FC<ChangeLimitsComponentProps> = ({
       <Card variant="table" bordered>
         <SimpleTable<LimitTableRow> columns={columns} rows={rows} />
       </Card>
+      {movedEndDate ? (
+        <FormText as="p" variant="muted" className="mt-2">
+          {translate(
+            'The value already paid lasts longer at the lower limit, so the end date moves to {date}.',
+            { date: formatDate(parseCalendarDate(movedEndDate)) },
+          )}
+        </FormText>
+      ) : null}
     </div>
   );
 };

@@ -3,6 +3,7 @@ import { Field as FinalFormField } from 'react-final-form';
 
 import { FormField, FormText, Switch } from 'waldur-ui';
 
+import { formatDate, parseCalendarDate } from '@/core/dateUtils';
 import { composeValidators } from '@/core/validators';
 import { NumberField } from '@/form';
 import { translate } from '@/i18n';
@@ -14,6 +15,7 @@ import {
 } from '@/marketplace/common/utils';
 import { getResourceComponentValidator } from '@/marketplace/offerings/store/limits';
 import { ChangedLimitField } from '@/marketplace/resources/change-limits/ChangedLimitField';
+import { PrepaidPriceField } from '@/marketplace/resources/change-limits/PrepaidPriceField';
 import { PriceField } from '@/marketplace/resources/change-limits/PriceField';
 import { PriceTooltip } from '@/price/PriceTooltip';
 import type { Column } from '@/table/types';
@@ -37,6 +39,11 @@ interface LimitColumnsOptions {
   increaseOnlyTypes?: { has: (type: string) => boolean };
   /** Shown without an input, as part of a preview. */
   readOnly?: boolean;
+  /**
+   * Prepaid rows hold the charge for the change (applyLimitChangeEstimate),
+   * not the cost of the new limit over the term.
+   */
+  prepaidCharge?: boolean;
 }
 
 const LimitInput: FC<any> = (props) => (
@@ -67,6 +74,7 @@ export const getLimitColumns = ({
   derivedTypes,
   increaseOnlyTypes,
   readOnly,
+  prepaidCharge,
 }: LimitColumnsOptions): Column<LimitTableRow>[] => [
   {
     title: translate('Component'),
@@ -157,6 +165,24 @@ export const getLimitColumns = ({
                   suffix={row.total.priceSuffix}
                 />
               </span>
+            ) : row.component.chargeMode === 'prepaid' && prepaidCharge ? (
+              row.component.changedLimit === 0 ? (
+                <>{renderFieldOrDash(null)}</>
+              ) : row.component.movedEndDate ? (
+                <>
+                  {translate('End date moves to {date}', {
+                    date: formatDate(
+                      parseCalendarDate(row.component.movedEndDate),
+                    ),
+                  })}
+                </>
+              ) : (
+                <PrepaidPriceField
+                  price={row.component.price}
+                  suffix={row.component.priceSuffix}
+                  line={row.component.estimate}
+                />
+              )
             ) : (
               <PriceField
                 price={row.component.price}
