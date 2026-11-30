@@ -11,6 +11,34 @@ import { ResourceStateField } from '../list/ResourceStateField';
 import { formatTerminatedAt, getTerminatedAt } from './getTerminatedAt';
 import { PlanDetailsField } from './PlanDetailsField';
 
+/**
+ * The project's own grace, shown beside its end date only when this resource
+ * terminates on that date. An offering grace length uses a different day, and
+ * that day is the scheduled termination, not an annotation of the project.
+ */
+export const getProjectEndGraceNote = (
+  projectEnd?: string | null,
+  projectEffectiveEnd?: string | null,
+  resourceEffectiveEnd?: string | null,
+) => {
+  if (
+    !projectEnd ||
+    !projectEffectiveEnd ||
+    projectEffectiveEnd === projectEnd ||
+    (resourceEffectiveEnd && resourceEffectiveEnd !== projectEffectiveEnd)
+  ) {
+    return null;
+  }
+  const days = Math.round(
+    (new Date(projectEffectiveEnd).getTime() - new Date(projectEnd).getTime()) /
+      86400000,
+  );
+  return translate('(+{days}d project grace → {graceEnd})', {
+    days,
+    graceEnd: formatDate(projectEffectiveEnd),
+  });
+};
+
 export const getResourceSummaryFields = ({
   resource,
   scope,
@@ -134,10 +162,16 @@ export const getResourceSummaryFields = ({
       name: 'project_end_date',
       label: translate('Project end date'),
       value: resource.project_end_date
-        ? resource.project_effective_end_date &&
-          resource.project_effective_end_date !== resource.project_end_date
-          ? `${formatDate(resource.project_end_date)} (+${Math.round((new Date(resource.project_effective_end_date).getTime() - new Date(resource.project_end_date).getTime()) / 86400000)}d grace → ${formatDate(resource.project_effective_end_date)})`
-          : formatDate(resource.project_end_date)
+        ? [
+            formatDate(resource.project_end_date),
+            getProjectEndGraceNote(
+              resource.project_end_date,
+              resource.project_effective_end_date,
+              resource.resource_effective_end_date,
+            ),
+          ]
+            .filter(Boolean)
+            .join(' ')
         : null,
     },
     {
@@ -176,14 +210,26 @@ export const getResourceSummaryFields = ({
       label: translate('Paused'),
       value: resource.paused,
       tooltip:
-        resource.paused && resource.project_is_in_grace_period
-          ? translate('Paused due to project grace period')
+        resource.paused && resource.is_in_grace_period
+          ? translate('Paused because this resource is in its grace period.')
           : undefined,
     },
     {
       name: 'project_is_in_grace_period',
       label: translate('Project in grace period'),
       value: resource.project_is_in_grace_period,
+    },
+    {
+      name: 'is_in_grace_period',
+      label: translate('In grace period'),
+      value: resource.is_in_grace_period ? translate('Yes') : null,
+    },
+    {
+      name: 'grace_period_end_date',
+      label: translate('Grace period ends'),
+      value: resource.grace_period_end_date
+        ? formatDate(resource.grace_period_end_date)
+        : null,
     },
     {
       name: 'downscaled',

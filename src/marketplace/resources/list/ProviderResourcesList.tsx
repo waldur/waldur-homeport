@@ -342,6 +342,8 @@ const mandatoryFields: MarketplaceProviderResourcesListData['query']['field'] =
     'paused', // ResourceFlags inline badge
     'downscaled', // ResourceFlags inline badge
     'restrict_member_access', // ResourceFlags inline badge
+    'is_in_grace_period', // ResourceFlags inline badge
+    'grace_period_end_date', // ResourceFlags in-grace tooltip
   ];
 
 export const ProviderResourcesList: FunctionComponent = () => {

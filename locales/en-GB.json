@@ -144,6 +144,7 @@
   "Customize for this call": "Customise for this call",
   "Customized": "Customised",
   "Customized for this call": "Customised for this call",
+  "Days after a project or resource end date before this offering's resources are terminated. Empty follows the organization and project grace period, and keeps a resource's own end date as a hard stop. 0 terminates on the raw end date. A number above 0 is that many days past either end date, instead of the organization and project length. Clear the field to inherit again. Staff-only setting.": "Days after a project or resource end date before this offering's resources are terminated. Empty follows the organisation and project grace period, and keeps a resource's own end date as a hard stop. 0 terminates on the raw end date. A number above 0 is that many days past either end date, instead of the organisation and project length. Clear the field to inherit again. Staff-only setting.",
   "Decline the award for \"{name}\"? The proposal will be canceled.": "Decline the award for \"{name}\"? The proposal will be cancelled.",
   "Define the organization groups that are allowed to access the offering.": "Define the organisation groups that are allowed to access the offering.",
   "Defined for this organization and offering, and applied to all of its resources of that offering. Managed under the organization’s access control.": "Defined for this organisation and offering, and applied to all of its resources of that offering. Managed under the organisation’s access control.",
