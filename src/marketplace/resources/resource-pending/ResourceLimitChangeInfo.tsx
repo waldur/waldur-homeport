@@ -19,6 +19,7 @@ import { formatDate, parseCalendarDate } from '@/core/dateUtils';
 import { defaultCurrency } from '@/core/formatCurrency';
 import { translate } from '@/i18n';
 import { getFormLimitParser } from '@/marketplace/common/registry';
+import { useShouldConcealPrices } from '@/marketplace/common/useShouldConcealPrices';
 import { OrderDetailsQuickBody } from '@/marketplace/orders/details/OrderDetailsQuickBody';
 import { OrderStateField } from '@/marketplace/orders/details/OrderStateField';
 import { ChangesAmountBadge } from '@/marketplace/service-providers/dashboard/ChangesAmountBadge';
@@ -52,6 +53,12 @@ export const ResourceLimitChangeInfo = ({
 
   const userIsRequestor = user.username === order.created_by_username;
   const quoted = isQuotedLimitChangeOrder(order);
+  // The same rule as the order details page: no prices for users whose
+  // organization hides billing info, or while prices are concealed.
+  const shouldConcealPrices = useShouldConcealPrices(
+    order.project_uuid,
+    order.customer_uuid,
+  );
 
   const orderPlan = useMemo(
     () =>
@@ -175,10 +182,12 @@ export const ResourceLimitChangeInfo = ({
                 <TableHead>{translate('Current limit')}</TableHead>
                 <TableHead>{translate('Requested limit')}</TableHead>
                 <TableHead>{translate('Change')}</TableHead>
-                <TableHead className="sm:w-2/12 [&_svg]:-mt-0.75">
-                  {translate('Impact')}
-                  <PriceTooltip />
-                </TableHead>
+                {!shouldConcealPrices && (
+                  <TableHead className="sm:w-2/12 [&_svg]:-mt-0.75">
+                    {translate('Impact')}
+                    <PriceTooltip />
+                  </TableHead>
+                )}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -209,97 +218,102 @@ export const ResourceLimitChangeInfo = ({
                       DASH_ESCAPE_CODE
                     )}
                   </TableCell>
-                  <TableCell>
-                    {!component.changedLimit || component.unpriced ? (
-                      DASH_ESCAPE_CODE
-                    ) : quoted && component.chargeMode === 'prepaid' ? (
-                      component.movedEndDate ? (
-                        translate('End date moves to {date}', {
-                          date: formatDate(
-                            parseCalendarDate(component.movedEndDate),
-                          ),
-                        })
+                  {!shouldConcealPrices && (
+                    <TableCell>
+                      {!component.changedLimit || component.unpriced ? (
+                        DASH_ESCAPE_CODE
+                      ) : quoted && component.chargeMode === 'prepaid' ? (
+                        component.movedEndDate ? (
+                          translate('End date moves to {date}', {
+                            date: formatDate(
+                              parseCalendarDate(component.movedEndDate),
+                            ),
+                          })
+                        ) : (
+                          <>
+                            <ChangesAmountBadge
+                              changes={component.price}
+                              asPrice
+                              unit={null}
+                              badgeSm
+                              showSign
+                              reverseColor
+                            />
+                            <span className="text-quaternary ms-1">
+                              {component.priceSuffix}
+                            </span>
+                          </>
+                        )
                       ) : (
                         <>
                           <ChangesAmountBadge
-                            changes={component.price}
+                            changes={component.changedPrice}
                             asPrice
                             unit={null}
                             badgeSm
                             showSign
                             reverseColor
                           />
-                          <span className="text-quaternary ms-1">
-                            {component.priceSuffix}
-                          </span>
+                          {component.priceSuffix && (
+                            <span className="text-quaternary ms-1">
+                              {component.priceSuffix}
+                            </span>
+                          )}
                         </>
-                      )
-                    ) : (
-                      <>
-                        <ChangesAmountBadge
-                          changes={component.changedPrice}
-                          asPrice
-                          unit={null}
-                          badgeSm
-                          showSign
-                          reverseColor
-                        />
-                        {component.priceSuffix && (
-                          <span className="text-quaternary ms-1">
-                            {component.priceSuffix}
-                          </span>
-                        )}
-                      </>
-                    )}
-                  </TableCell>
+                      )}
+                    </TableCell>
+                  )}
                 </TableRow>
               ))}
-              {data.periodTotals.map((row) => (
-                <TableRow className="font-semibold" key={row.chargeMode}>
-                  <TableCell colSpan={4}>
-                    <span className="text-primary">
+              {!shouldConcealPrices &&
+                data.periodTotals.map((row) => (
+                  <TableRow className="font-semibold" key={row.chargeMode}>
+                    <TableCell colSpan={4}>
+                      <span className="text-primary">
+                        {quoted && row.chargeMode === 'prepaid'
+                          ? row.label
+                          : `${translate('Estimated impact')} (${row.label})`}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-primary">
                       {quoted && row.chargeMode === 'prepaid'
-                        ? row.label
-                        : `${translate('Estimated impact')} (${row.label})`}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-primary">
-                    {quoted && row.chargeMode === 'prepaid'
-                      ? defaultCurrency(row.total)
-                      : defaultCurrency(row.changedTotal, false, true) +
-                        row.priceSuffix}
-                  </TableCell>
-                </TableRow>
-              ))}
+                        ? defaultCurrency(row.total)
+                        : defaultCurrency(row.changedTotal, false, true) +
+                          row.priceSuffix}
+                    </TableCell>
+                  </TableRow>
+                ))}
             </TableBody>
           </Table>
         </CardContent>
       </Card>
 
-      <CostEstimatedChangeView
-        order={order}
-        chargeOnly={quoted}
-        change={oneTimeChange}
-        message={
-          quoted
-            ? translate('Cost of this change')
-            : oneTimeChange !== undefined
-              ? translate('Cost change')
-              : order.plan_unit === 'hour'
-                ? translate('New estimated hourly fee')
-                : order.plan_unit === 'day'
-                  ? translate('New estimated daily fee')
-                  : order.plan_unit === 'half_month'
-                    ? translate('New estimated half month fee')
-                    : order.plan_unit === 'month'
-                      ? translate('New estimated monthly fee')
-                      : order.plan_unit === 'quarter'
-                        ? translate('New estimated quarterly fee')
-                        : translate('New estimated {period} fee', {
-                            period: order.plan_unit,
-                          })
-        }
-      />
+      {!shouldConcealPrices && (
+        <CostEstimatedChangeView
+          order={order}
+          chargeOnly={quoted}
+          change={oneTimeChange}
+          message={
+            quoted
+              ? translate('Cost of this change')
+              : oneTimeChange !== undefined
+                ? translate('Cost change')
+                : order.plan_unit === 'hour'
+                  ? translate('New estimated hourly fee')
+                  : order.plan_unit === 'day'
+                    ? translate('New estimated daily fee')
+                    : order.plan_unit === 'half_month'
+                      ? translate('New estimated half month fee')
+                      : order.plan_unit === 'month'
+                        ? translate('New estimated monthly fee')
+                        : order.plan_unit === 'quarter'
+                          ? translate('New estimated quarterly fee')
+                          : translate('New estimated {period} fee', {
+                              period: order.plan_unit,
+                            })
+          }
+        />
+      )}
     </>
   );
 };

@@ -1,7 +1,12 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ResourceLimitChangeInfo } from './ResourceLimitChangeInfo';
+
+const conceal = vi.hoisted(() => ({ prices: false }));
+vi.mock('@/marketplace/common/useShouldConcealPrices', () => ({
+  useShouldConcealPrices: () => conceal.prices,
+}));
 
 // Stub heavy presentational dependencies — we want to assert on the period-aware
 // suffix wired into the table cells, not the surrounding order summary chrome.
@@ -257,5 +262,40 @@ describe('ResourceLimitChangeInfo for a prepaid order with a recorded quote', ()
     );
 
     expect(screen.getByText(/End date moves to/)).toBeInTheDocument();
+  });
+});
+
+describe('ResourceLimitChangeInfo with prices concealed', () => {
+  afterEach(() => {
+    conceal.prices = false;
+  });
+
+  it('shows the limits and their change but no prices', () => {
+    conceal.prices = true;
+    render(
+      <ResourceLimitChangeInfo
+        resource={buildResource()}
+        offering={buildOffering('total')}
+      />,
+    );
+
+    expect(screen.getByText('GPU hours')).toBeInTheDocument();
+    expect(screen.getByText(/100 h/)).toBeInTheDocument();
+    expect(screen.queryByText('Impact')).toBeNull();
+    expect(screen.queryByText(/Estimated impact/)).toBeNull();
+    expect(screen.queryByText(/one-time/)).toBeNull();
+    expect(screen.queryByTestId('cost-view')).toBeNull();
+  });
+
+  it('shows the prices when they are not concealed', () => {
+    render(
+      <ResourceLimitChangeInfo
+        resource={buildResource()}
+        offering={buildOffering('total')}
+      />,
+    );
+
+    expect(screen.getByText('Impact')).toBeInTheDocument();
+    expect(screen.getByTestId('cost-view')).toBeInTheDocument();
   });
 });
