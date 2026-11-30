@@ -1627,6 +1627,30 @@ export const SettingsDescription = [
     ],
   },
   {
+    description: translate('Operator report'),
+    items: [
+      {
+        key: 'OPERATOR_REPORT_EMAILS',
+        description: translate('Comma-separated list of email addresses that receive the weekly operator report, a summary of the previous 7 days. The purchase orders section attaches the purchase order PDFs of offerings with include_purchase_orders_in_operator_report. Leave empty to send none. The structure.operator_report notification must also be enabled.'),
+        default: '',
+        type: 'string',
+      },
+      {
+        key: 'OPERATOR_REPORT_DAY_OF_WEEK',
+        description: translate('Day the operator report is sent, at 10:00 UTC.'),
+        default: 'monday',
+        type: 'choice_field',
+        options: [{ value: 'monday', label: 'Monday' }, { value: 'tuesday', label: 'Tuesday' }, { value: 'wednesday', label: 'Wednesday' }, { value: 'thursday', label: 'Thursday' }, { value: 'friday', label: 'Friday' }, { value: 'saturday', label: 'Saturday' }, { value: 'sunday', label: 'Sunday' }],
+      },
+      {
+        key: 'OPERATOR_REPORT_MAX_EMAIL_SIZE_MB',
+        description: translate('Largest operator report email, in megabytes, counting the encoded attachments. Attachments that do not fit go into further numbered emails; a file larger than about 70% of this is listed, not attached.'),
+        default: 10,
+        type: 'integer',
+      },
+    ],
+  },
+  {
     description: translate('Onboarding settings'),
     items: [
       {

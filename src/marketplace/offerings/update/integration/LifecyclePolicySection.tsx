@@ -178,6 +178,14 @@ export const LifecyclePolicySection: FC<OfferingEditPanelProps> = (props) => {
             )}
           />
           <BooleanEditField
+            name="plugin_options.include_purchase_orders_in_operator_report"
+            label={translate('Include purchase orders in operator report')}
+            isStaffOnly
+            description={translate(
+              "Lists last week's orders with a purchase order in the weekly operator report and attaches the PDFs. Staff-only setting.",
+            )}
+          />
+          <BooleanEditField
             name="plugin_options.enable_provider_consumer_messaging"
             label={translate('Enable provider-customer messaging')}
             description={translate(

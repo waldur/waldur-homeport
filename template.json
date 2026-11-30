@@ -14105,6 +14105,7 @@
   },
   "Comma-separated list of columns for users table.": {},
   "Comma-separated list of email addresses that are told when a user submits an onboarding justification for manual review, and when an organization is created after passing automatic validation without review. The emails link to the relevant page and carry no details of the applicant or the organization. Leave empty to send none. The onboarding.justification_submitted and onboarding.customer_created_automatically notifications must also be enabled, as new notifications are disabled by default.": {},
+  "Comma-separated list of email addresses that receive the weekly operator report, a summary of the previous 7 days. The purchase orders section attaches the purchase order PDFs of offerings with include_purchase_orders_in_operator_report. Leave empty to send none. The structure.operator_report notification must also be enabled.": {},
   "Comma-separated list of email addresses to notify.": {
     "context": {
       "feature_area": "policies"
@@ -19246,6 +19247,7 @@
       "feature_area": "project-digest"
     }
   },
+  "Day the operator report is sent, at 10:00 UTC.": {},
   "Day {day}": {
     "context": {
       "variables": {
@@ -32765,6 +32767,11 @@
       "feature_area": "single-import"
     }
   },
+  "Include purchase orders in operator report": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "Include removed": {
     "context": {
       "feature_area": "generated"
@@ -35087,6 +35094,7 @@
   },
   "Largest OTLP metrics body accepted, after decompression, in bytes.": {},
   "Largest file the S3 bucket browser uploads through Waldur, in MB. Larger files are left to S3 clients, whose instructions the browser shows.": {},
+  "Largest operator report email, in megabytes, counting the encoded attachments. Attachments that do not fit go into further numbered emails; a file larger than about 70% of this is listed, not attached.": {},
   "Largest tables": {
     "context": {
       "feature_area": "database-stats"
@@ -36533,6 +36541,11 @@
   "Lists active resources in the project with their offering and current state.": {
     "context": {
       "feature_area": "project-digest"
+    }
+  },
+  "Lists last week's orders with a purchase order in the weekly operator report and attaches the PDFs. Staff-only setting.": {
+    "context": {
+      "feature_area": "integration"
     }
   },
   "Lists only rounds whose submission window overlaps these days.": {},
@@ -48094,6 +48107,11 @@
   "Operations on its resources are currently blocked.": {
     "context": {
       "feature_area": "offerings"
+    }
+  },
+  "Operator report": {
+    "context": {
+      "feature_area": "reporting"
     }
   },
   "Operators can force this off at deploy time with WALDUR_TELEMETRY_ENABLED=false, which overrides this setting.": {
