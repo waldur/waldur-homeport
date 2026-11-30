@@ -12,14 +12,15 @@ const UpdateUserExpirationDialog = lazyComponent(() =>
   })),
 );
 
-export const UpdateUserExpirationAction: FC<{ row; refetch(): void }> = ({
-  row,
-  refetch,
-}) => {
+export const UpdateUserExpirationAction: FC<{
+  row;
+  refetch(): void;
+  title?: string;
+}> = ({ row, refetch, title }) => {
   const { openDialog } = useModal();
   return (
     <ActionItem
-      title={translate('Update expiration')}
+      title={title ?? translate('Update expiration')}
       iconNode={<ClockIcon weight="bold" />}
       action={() =>
         openDialog(UpdateUserExpirationDialog, {

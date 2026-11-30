@@ -15,8 +15,6 @@ import { renderRoleExpirationDate } from '@/customer/team/TeamTableComponent';
 import { isFeatureVisible } from '@/features/connect';
 import { UserFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
-import { PermissionEnum } from '@/permissions/enums';
-import { hasPermission } from '@/permissions/hasPermission';
 import { ActionsDropdown, ActionsMenu } from '@/table/ActionsDropdown';
 import { createFetcher } from '@/table/api';
 import { DASH_ESCAPE_CODE } from '@/table/constants';
@@ -27,6 +25,10 @@ import { useTable } from '@/table/useTable';
 import { RoleField } from '@/user/affiliations/RoleField';
 import { useUser } from '@/workspace/hooks';
 
+import {
+  canManageResourceTeam,
+  getTeamRoleActions,
+} from '../users/canManageResourceTeam';
 import { DeleteUserAction } from '../users/DeleteUserAction';
 import { ResourcePermissionsLogButton } from '../users/ResourcePermissionsLogButton';
 import { ResourceTeamAddDropdown } from '../users/ResourceTeamAddDropdown';
@@ -46,10 +48,11 @@ export const ResourceProjectExpandable: FC<ResourceProjectExpandableProps> = ({
   offering,
 }) => {
   const user = useUser();
-  const canManage = hasPermission(user, {
-    permission: PermissionEnum.CREATE_RESOURCE_PROJECT_PERMISSION,
-    projectId: resource?.project_uuid,
-    customerId: resource?.customer_uuid,
+  const canManage = canManageResourceTeam(user, {
+    scope: 'resource_project',
+    scopeUuid: project.uuid,
+    projectUuid: resource?.project_uuid,
+    customerUuid: resource?.customer_uuid,
   });
   const projectScopeUrl = fixURL(
     `/marketplace-resource-projects/${project.uuid}/`,
@@ -165,7 +168,14 @@ export const ResourceProjectExpandable: FC<ResourceProjectExpandableProps> = ({
                 initialPageSize={5}
                 minHeight="auto"
                 rowActions={({ row }) => {
-                  if (!canManage) return null;
+                  const { canUpdate, canDelete } = getTeamRoleActions(user, {
+                    scope: 'resource_project',
+                    scopeUuid: project.uuid,
+                    projectUuid: resource?.project_uuid,
+                    customerUuid: resource?.customer_uuid,
+                    memberUuid: row.user_uuid,
+                  });
+                  if (!canUpdate && !canDelete) return null;
                   const actionRow = {
                     ...row,
                     scope_type: 'resource_project' as const,
@@ -177,14 +187,18 @@ export const ResourceProjectExpandable: FC<ResourceProjectExpandableProps> = ({
                       refetch={tableProps.fetch}
                       size="sm"
                     >
-                      <UpdateUserExpirationAction
-                        row={actionRow}
-                        refetch={tableProps.fetch}
-                      />
-                      <DeleteUserAction
-                        row={actionRow}
-                        refetch={tableProps.fetch}
-                      />
+                      {canUpdate && (
+                        <UpdateUserExpirationAction
+                          row={actionRow}
+                          refetch={tableProps.fetch}
+                        />
+                      )}
+                      {canDelete && (
+                        <DeleteUserAction
+                          row={actionRow}
+                          refetch={tableProps.fetch}
+                        />
+                      )}
                     </ActionsDropdown>
                   );
                 }}

@@ -10,13 +10,21 @@ import {
 } from 'waldur-js-client';
 
 import { required } from '@/core/validators';
-import { SubmitButton, SelectGroup, AsyncSelectGroup } from '@/form';
+import { useTieredUsersLoader } from '@/customer/team/useTieredUsersLoader';
+import {
+  SubmitButton,
+  SelectGroup,
+  AsyncSelectGroup,
+  BooleanGroup,
+} from '@/form';
 import { FormGroup } from '@/form';
 import { createLoadOptions } from '@/form/select';
 import { translate } from '@/i18n';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
+import { hasCurrentCustomerPermission } from '@/project/team/utils';
+import { useUser } from '@/workspace/hooks';
 
 type Scope = 'resource' | 'resource_project';
 
@@ -24,6 +32,7 @@ interface AddUserResolve {
   scope: Scope;
   scopeUuid: string;
   projectUuid: string;
+  customerUuid: string;
   offering: { uuid?: string };
   refetch(): void;
 }
@@ -68,7 +77,11 @@ export const AddUserDialog: FC<{ resolve: AddUserResolve }> = ({ resolve }) => {
     refetch: resolve.refetch,
   });
 
-  const loadUsers = useMemo(
+  const currentUser = useUser();
+  // The project team is the default pool; organization roles widen it to the
+  // organization's users, and staff may search everyone. A resource role does
+  // not require a project role, so any of these users can be assigned.
+  const projectLoader = useMemo(
     () =>
       createLoadOptions(usersList, 'full_name', {
         project_uuid: resolve.projectUuid,
@@ -77,6 +90,13 @@ export const AddUserDialog: FC<{ resolve: AddUserResolve }> = ({ resolve }) => {
       }),
     [resolve.projectUuid],
   );
+  const loadUsers = useTieredUsersLoader({
+    canSeeCustomerUsers: Boolean(
+      hasCurrentCustomerPermission(currentUser, { uuid: resolve.customerUuid }),
+    ),
+    customerUuid: resolve.customerUuid,
+    fallbackLoader: projectLoader,
+  });
 
   return (
     <Form
@@ -86,7 +106,7 @@ export const AddUserDialog: FC<{ resolve: AddUserResolve }> = ({ resolve }) => {
         })
       }
     >
-      {({ handleSubmit, submitting, invalid }) => (
+      {({ handleSubmit, submitting, invalid, values }) => (
         <form onSubmit={handleSubmit}>
           <ModalDialog
             title={translate('Assign user')}
@@ -108,14 +128,30 @@ export const AddUserDialog: FC<{ resolve: AddUserResolve }> = ({ resolve }) => {
               label={translate('User')}
               required
               name="user"
+              key={values.showAllUsers ? 'showAllUsers' : 'notShowAllUsers'}
               placeholder={translate('Select user...')}
-              loadOptions={loadUsers}
-              getOptionLabel={({ full_name, email }) =>
-                `${full_name} (${email})`
+              loadOptions={(query, prevOptions, page) =>
+                loadUsers(
+                  query,
+                  prevOptions,
+                  page,
+                  values.showAllUsers || false,
+                )
+              }
+              getOptionLabel={(option) =>
+                option.email
+                  ? `${option.full_name || option.username} (${option.email})`
+                  : option.full_name || option.username
               }
               getOptionValue={({ uuid }) => uuid}
               validate={required}
             />
+            {currentUser?.is_staff && (
+              <BooleanGroup
+                name="showAllUsers"
+                label={translate('Show users outside organization')}
+              />
+            )}
             {filteredRoles.length > 0 ? (
               <SelectGroup
                 name="role"
@@ -150,7 +186,7 @@ export const AddUserDialog: FC<{ resolve: AddUserResolve }> = ({ resolve }) => {
                 <p className="text-quaternary mb-0">
                   {resolve.scope === 'resource_project'
                     ? translate(
-                        'No roles have been set up for project members yet. The service provider needs to add at least one role before users can be invited.',
+                        'No roles have been set up for this resource project yet. The service provider needs to add at least one role before users can be assigned.',
                       )
                     : translate(
                         'No roles have been set up for this resource yet. Ask the service provider to add a role, or grant access at the project level on the Resource projects tab.',
