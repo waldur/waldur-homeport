@@ -34,9 +34,7 @@ export const MaintenanceExpandableRow: FC<{
         columns={[
           {
             title: translate('Offering name'),
-            render: ({ row }) => (
-              <span className="text-primary">{row.offering_name}</span>
-            ),
+            render: ({ row }) => <>{row.offering_name}</>,
           },
           {
             title: translate('Impact'),

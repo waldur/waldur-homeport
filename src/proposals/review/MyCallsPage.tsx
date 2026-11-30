@@ -49,7 +49,7 @@ export const MyCallsPage: FC = () => {
         id: 'call',
         title: translate('Call'),
         render: ({ row }: { row: CallReviewerPoolExtended }) => (
-          <span className="font-medium text-primary">{row.call_name}</span>
+          <span className="font-medium">{row.call_name}</span>
         ),
         keys: ['call_name'],
       },

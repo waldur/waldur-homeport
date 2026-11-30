@@ -53,9 +53,7 @@ export const VendorOfferingMappingsList: FunctionComponent<
         {
           title: translate('Arrow Vendor'),
           render: ({ row }) => (
-            <span className="font-medium text-primary">
-              {row.arrow_vendor_name}
-            </span>
+            <span className="font-medium">{row.arrow_vendor_name}</span>
           ),
         },
         {

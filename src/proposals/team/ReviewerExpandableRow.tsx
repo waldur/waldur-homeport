@@ -51,9 +51,7 @@ const AffiliationsTable: FC<{ affiliations: ReviewerAffiliation[] }> = ({
         {
           title: translate('Organization'),
           render: ({ row }) => (
-            <span className="font-medium text-primary">
-              {row.organization_name_display}
-            </span>
+            <span className="font-medium">{row.organization_name_display}</span>
           ),
         },
         {

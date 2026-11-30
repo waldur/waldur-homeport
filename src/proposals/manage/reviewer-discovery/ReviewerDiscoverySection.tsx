@@ -245,7 +245,7 @@ const ReviewerDiscoverySectionTable: FC<ReviewerDiscoverySectionProps> = ({
         id: 'reviewer',
         title: translate('Reviewer'),
         render: ({ row }: { row: ReviewerSuggestion }) => (
-          <span className="font-medium text-primary">{row.reviewer_name}</span>
+          <span className="font-medium">{row.reviewer_name}</span>
         ),
         keys: ['reviewer_name'],
       },
