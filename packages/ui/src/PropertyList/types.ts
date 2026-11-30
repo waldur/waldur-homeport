@@ -224,6 +224,8 @@ export interface CopyableValueProps {
 
 export interface PropertyCardProps {
   title?: ReactNode;
+  /** Secondary text under the title, inside the header. */
+  description?: ReactNode;
   className?: string;
   headerClassName?: string;
   /** Outline the card instead of relying on the theme shadow. */
