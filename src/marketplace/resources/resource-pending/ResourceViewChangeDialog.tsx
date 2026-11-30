@@ -79,7 +79,9 @@ export const ResourceViewChangeDialog: FC<ResourceViewChangeDialogProps> = ({
         value={order.uuid}
       />
 
-      {hasChangePlanRequest && <ResourcePlanChangeInfo resource={resource} />}
+      {hasChangePlanRequest && (
+        <ResourcePlanChangeInfo resource={resource} offering={offering} />
+      )}
       {hasChangePlanRequest && hasLimitChangeRequest && <hr />}
       {hasLimitChangeRequest && (
         <ResourceLimitChangeInfo resource={resource} offering={offering} />

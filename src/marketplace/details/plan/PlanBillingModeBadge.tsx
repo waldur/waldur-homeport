@@ -2,7 +2,11 @@ import { FC } from 'react';
 
 import { Badge } from 'waldur-ui';
 
-import { getPlanBillingModeLabel, PlanBilling } from './billingMode';
+import {
+  getPlanBillingModeLabel,
+  PlanBilling,
+  PlanLimitPeriod,
+} from './billingMode';
 
 const VARIANTS: Record<
   PlanBilling,
@@ -17,9 +21,11 @@ const VARIANTS: Record<
 
 export const PlanBillingModeBadge: FC<{
   mode: PlanBilling | null | undefined;
+  /** For a limit-based plan, the period it bills its limits for. */
+  limitPeriod?: PlanLimitPeriod;
   size?: 'sm' | 'lg';
   className?: string;
-}> = ({ mode, size, className }) =>
+}> = ({ mode, limitPeriod, size, className }) =>
   mode ? (
     <Badge
       variant={VARIANTS[mode]}
@@ -28,6 +34,6 @@ export const PlanBillingModeBadge: FC<{
       tone="outline"
       className={className}
     >
-      {getPlanBillingModeLabel(mode)}
+      {getPlanBillingModeLabel(mode, limitPeriod)}
     </Badge>
   ) : null;

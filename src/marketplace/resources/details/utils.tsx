@@ -1,3 +1,4 @@
+import { ComponentProps } from 'react';
 import { Resource } from 'waldur-js-client';
 
 import { formatDate } from '@/core/dateUtils';
@@ -42,11 +43,14 @@ export const getProjectEndGraceNote = (
 export const getResourceSummaryFields = ({
   resource,
   scope,
+  offering,
   include,
   exclude,
 }: {
   resource: Resource;
   scope?;
+  /** The resource's offering, when the page has it loaded. */
+  offering?: ComponentProps<typeof PlanDetailsField>['offering'];
   include?: string[];
   exclude?: string[];
 }) => {
@@ -92,7 +96,7 @@ export const getResourceSummaryFields = ({
       name: 'plan_name',
       label: null,
       value: null,
-      custom: <PlanDetailsField resource={resource} />,
+      custom: <PlanDetailsField resource={resource} offering={offering} />,
     },
     {
       name: 'status',
