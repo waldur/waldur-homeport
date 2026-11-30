@@ -5,6 +5,7 @@
   "A rule that does not create a project must grant an organization role.": "A rule that does not create a project must grant an organisation role.",
   "A site-wide role cannot manage an organization's team.": "A site-wide role cannot manage an organisation's team.",
   "A user matches when every group of criteria you fill in matches: listed users, organizations, roles and identity attributes": "A user matches when every group of criteria you fill in matches: listed users, organisations, roles and identity attributes",
+  "A volume discount on your organization's total allocation is applied on the invoice": "A volume discount on your organisation's total allocation is applied on the invoice",
   "API accounts for automation at organization and project level.": "API accounts for automation at organisation and project level.",
   "Access policies cannot be configured because no organization groups are defined.": "Access policies cannot be configured because no organisation groups are defined.",
   "Access subnets by organization": "Access subnets by organisation",

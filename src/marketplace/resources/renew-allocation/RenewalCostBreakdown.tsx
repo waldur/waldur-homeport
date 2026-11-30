@@ -32,15 +32,11 @@ interface RenewalCostBreakdownProps {
   extensionMonths: number;
 }
 
-const daysBetween = (start: string, end: string) =>
-  Math.round((Date.parse(end) - Date.parse(start)) / 86_400_000);
-
 const CurrentTermRow: FC<{ item: RenewalEstimateComponent }> = ({ item }) => {
   const increase = getLimitIncrease(item.current_limit, item.new_limit);
-  const days =
-    item.period_start && item.period_end
-      ? daysBetween(item.period_start, item.period_end)
-      : 0;
+  // The backend charges the rise for whole months, a partial one counted as
+  // a whole: its quantity is the increase x those months.
+  const months = increase ? Math.round(Number(item.quantity) / increase) : 0;
   return (
     <TableRow>
       <TableCell>
@@ -55,9 +51,8 @@ const CurrentTermRow: FC<{ item: RenewalEstimateComponent }> = ({ item }) => {
         {defaultCurrency(item.unit_price)}/{translate('mo')}
         {' × '}
         {increase} {item.measured_unit}
-        {' × 12 × '}
-        {translate('{days} days', { days })}
-        {' / 365'}
+        {' × '}
+        {translate('{count} months', { count: months })}
       </TableCell>
       <TableCell className="text-end whitespace-nowrap">
         {defaultCurrency(item.total)}

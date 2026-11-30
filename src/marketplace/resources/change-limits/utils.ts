@@ -1,6 +1,8 @@
 import { DateTime } from 'luxon';
 import {
   BasePublicPlan,
+  LimitChangeEstimateResponse,
+  LimitChangeEstimateLine,
   LimitPeriodEnum,
   marketplacePublicOfferingsPlansRetrieve,
   marketplaceResourcesOfferingRetrieve,
@@ -64,6 +66,16 @@ export interface ComponentRowType {
   chargeMode: ChargeMode;
   /** Localized suffix appended to the formatted price, e.g. "/mo", " /year", " one-time". */
   priceSuffix: string;
+  /**
+   * For a prepaid component: the backend's priced line for the change, once
+   * quoted. `price` is then what is charged now (negative for a credit).
+   */
+  estimate?: LimitChangeEstimateLine;
+  /**
+   * For a lowered prepaid limit the offering carries over rather than
+   * credits: the end date the paid-up value now lasts to.
+   */
+  movedEndDate?: string;
 }
 
 export interface PeriodTotalRow {
@@ -471,4 +483,70 @@ export const getLimitChangeData = (
     shouldConcealPrices,
     newLimits,
   };
+};
+
+/**
+ * A prepaid component is charged once, for the months left, on the
+ * difference: that charge is the figure to show, not the cost of the whole
+ * new limit over the term. With the backend's quote, the charge is its line
+ * net of the volume discount; until it arrives, the difference priced here,
+ * without the discount.
+ */
+export const applyLimitChangeEstimate = (
+  state: StateProps,
+  estimate: LimitChangeEstimateResponse | undefined,
+  /** Counted here, for the label until the quote arrives. */
+  remainingMonths: number,
+): StateProps => {
+  const linesByType = Object.fromEntries(
+    (estimate?.lines ?? []).map((line) => [line.component_type, line]),
+  );
+  const components = state.components.map((component) => {
+    if (component.chargeMode !== 'prepaid') {
+      return component;
+    }
+    const line = linesByType[component.type];
+    const price = estimate
+      ? line
+        ? Number(line.total) - Number(line.discount_total)
+        : 0
+      : component.changedPrice;
+    return {
+      ...component,
+      price,
+      changedPrice: 0,
+      estimate: line,
+      movedEndDate:
+        estimate &&
+        !line &&
+        component.changedLimit < 0 &&
+        estimate.new_end_date &&
+        estimate.new_end_date !== estimate.end_date
+          ? estimate.new_end_date
+          : undefined,
+    };
+  });
+  const periodTotals = state.periodTotals.map((total) => {
+    if (total.chargeMode !== 'prepaid') {
+      return total;
+    }
+    const sum = estimate
+      ? Number(estimate.total)
+      : components
+          .filter((c) => c.chargeMode === 'prepaid')
+          .reduce((acc, c) => acc + c.price, 0);
+    const count = estimate?.remaining_months ?? remainingMonths;
+    return {
+      ...total,
+      label:
+        estimate && estimate.remaining_months <= 0
+          ? translate('Prepaid period expired')
+          : sum < 0
+            ? translate('Credit for remaining {count} months', { count })
+            : translate('Charge for remaining {count} months', { count }),
+      total: sum,
+      changedTotal: 0,
+    };
+  });
+  return { ...state, components, periodTotals };
 };
