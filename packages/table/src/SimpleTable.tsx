@@ -13,7 +13,7 @@ import { Column } from './types';
 // The main Table's cell box: 44px rows, 10px gutters. A cell's height is a
 // minimum, so a one-line row stays 44px while the vertical padding keeps
 // wrapped text and tall controls off the row lines.
-const cell = 'h-[44px] px-2.5 py-2.5 align-middle';
+const cell = 'h-[44px] px-2.5 py-1.5 align-middle';
 
 /**
  * A short list of rows already in memory, with the main table's look but none
@@ -23,10 +23,13 @@ export const SimpleTable = <T = any,>({
   columns,
   rows,
   rowKey = 'uuid',
+  rowClassName,
 }: {
   columns: Column<T>[];
   rows: T[];
   rowKey?: string;
+  /** Extra classes for a row, e.g. the band of a group heading row. */
+  rowClassName?: (row: T) => string | undefined;
 }) => (
   <Table>
     <TableHeader>
@@ -49,7 +52,10 @@ export const SimpleTable = <T = any,>({
       {(rows || []).map((row, rowIndex) => (
         <TableRow
           key={row[rowKey as string] || rowIndex}
-          className="border-divider hover:bg-transparent"
+          className={cn(
+            'border-divider hover:bg-transparent',
+            rowClassName?.(row),
+          )}
         >
           {columns.map((column, colIndex) => (
             <TableCell

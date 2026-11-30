@@ -13,7 +13,7 @@ import {
   proposalProtectedCallsNotificationPreviewDraft,
 } from 'waldur-js-client';
 
-import { AlertItem, BaseButton, Code } from 'waldur-ui';
+import { AlertItem, BaseButton, BusyIndicator, Code } from 'waldur-ui';
 
 import { Link } from '@/core/Link';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
@@ -130,11 +130,11 @@ const DraftPreview: FC<{ callUuid: string; target: MailTarget }> = ({
   const errors = error ? wordingErrors(error) : null;
   return (
     <div data-testid="mail-draft-preview">
-      {isFetching && (
-        <p className="text-sm text-quaternary mb-1.5">
-          {translate('Rendering…')}
-        </p>
-      )}
+      <BusyIndicator
+        active={isFetching}
+        label={translate('Rendering…')}
+        className="mb-1.5"
+      />
       {errors ? (
         <AlertItem
           variant="error"

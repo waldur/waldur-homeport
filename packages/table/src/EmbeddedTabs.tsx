@@ -90,7 +90,8 @@ export const EmbeddedTabs: FC<EmbeddedTabsProps> = ({
     // underline's 1px overhang, so the frame needs no extra padding.
     scrollClassName: 'pb-0',
     className: cn(
-      'pt-[0.93rem]',
+      // Room under a frame's edge or a header; in a bare row the row pads it.
+      (framed || header) && 'pt-[0.93rem]',
       framed &&
         !header &&
         // Rounded top and border for the framed tab bar.

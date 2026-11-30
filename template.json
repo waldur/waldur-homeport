@@ -1080,22 +1080,6 @@
       "action_type": "read"
     }
   },
-  "A new person would get {username}, home directory {home} and login shell {shell}.": {
-    "context": {
-      "variables": {
-        "username": {
-          "type": "string"
-        },
-        "home": {
-          "type": "unknown"
-        },
-        "shell": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "accounts"
-    }
-  },
   "A newer preview replaced this one. Ask the assistant to prepare it again.": {
     "context": {
       "feature_area": "blocks"
@@ -1723,11 +1707,6 @@
     }
   },
   "Accepted consents over time": {
-    "context": {
-      "feature_area": "tos"
-    }
-  },
-  "Accepted consents trend": {
     "context": {
       "feature_area": "tos"
     }
@@ -4927,6 +4906,16 @@
       "feature_area": "openportal-remote"
     }
   },
+  "Allocation: {allocation} units": {
+    "context": {
+      "variables": {
+        "allocation": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "policies"
+    }
+  },
   "Allow": {
     "context": {
       "feature_area": "oauth"
@@ -5226,11 +5215,7 @@
       "feature_area": "workflow-steps"
     }
   },
-  "Already exceeded": {
-    "context": {
-      "feature_area": "policies"
-    }
-  },
+  "Already exceeded": {},
   "Already imported licenses": {
     "context": {
       "feature_area": "import"
@@ -8271,6 +8256,7 @@
   },
   "Aspect": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "policies"
     }
   },
@@ -10126,6 +10112,7 @@
   },
   "Behavior": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "policies"
     }
   },
@@ -14899,6 +14886,7 @@
   },
   "Condition": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "policies"
     }
   },
@@ -15412,11 +15400,6 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "coi-review"
-    }
-  },
-  "Conflict of interest policy": {
-    "context": {
-      "feature_area": "invitations"
     }
   },
   "Conflict of interest recorded: replace the holder": {},
@@ -16163,11 +16146,6 @@
       "feature_area": "reviewer-pool"
     }
   },
-  "Copy it now: it will not be shown again.": {
-    "context": {
-      "feature_area": "matrix"
-    }
-  },
   "Copy mermaid source": {
     "context": {
       "feature_area": "TenantTopology"
@@ -16221,6 +16199,11 @@
   "Copy round schedule and configuration only; no proposals follow.": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "Copy the password now: it will not be shown again.": {
+    "context": {
+      "feature_area": "matrix"
     }
   },
   "Copy the proposal evaluation step definitions.": {
@@ -18364,16 +18347,6 @@
   "Current type": {
     "context": {
       "feature_area": "actions"
-    }
-  },
-  "Current usage: {usage}": {
-    "context": {
-      "variables": {
-        "usage": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "policies"
     }
   },
   "Current version": {
@@ -34747,6 +34720,11 @@
       "feature_area": "roles"
     }
   },
+  "Keep their home and shell": {
+    "context": {
+      "feature_area": "accounts"
+    }
+  },
   "Keep this key secret. You can reveal it again anytime, or rotate it if it is ever exposed.": {
     "context": {
       "feature_area": "api-keys"
@@ -41357,11 +41335,7 @@
       "feature_area": "roles"
     }
   },
-  "Never at current rate": {
-    "context": {
-      "feature_area": "policies"
-    }
-  },
+  "Never at current rate": {},
   "Never listed, and opening it shows that it is not available": {},
   "Never reported": {
     "context": {
@@ -41387,6 +41361,11 @@
     }
   },
   "New Zealand": {},
+  "New account": {
+    "context": {
+      "feature_area": "accounts"
+    }
+  },
   "New announcement has been created.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -41521,8 +41500,7 @@
   },
   "New home directory": {
     "context": {
-      "primary_ui_type": "title",
-      "feature_area": "accounts"
+      "primary_ui_type": "title"
     }
   },
   "New hourly plan fee": {
@@ -41729,8 +41707,7 @@
   },
   "New username": {
     "context": {
-      "primary_ui_type": "title",
-      "feature_area": "accounts"
+      "primary_ui_type": "title"
     }
   },
   "New value": {
@@ -55382,6 +55359,11 @@
       "feature_area": "accounts"
     }
   },
+  "Provider accounts unchanged": {
+    "context": {
+      "feature_area": "accounts"
+    }
+  },
   "Provider actions": {
     "context": {
       "primary_ui_type": "label",
@@ -62221,6 +62203,7 @@
   },
   "Revoked": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "tos"
     }
   },
@@ -62230,11 +62213,6 @@
     }
   },
   "Revoked consents over time": {
-    "context": {
-      "feature_area": "tos"
-    }
-  },
-  "Revoked consents trend": {
     "context": {
       "feature_area": "tos"
     }
@@ -67448,6 +67426,7 @@
   },
   "Shell command": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "policies"
     }
   },
@@ -68526,6 +68505,7 @@
   },
   "Skipped": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "views"
     }
   },
@@ -76906,11 +76886,6 @@
       "feature_area": "reports"
     }
   },
-  "This call has a conflict of interest policy. No proposals are shared with you yet: when specific proposals are assigned to you, decline any you have a conflict with and give the conflict as the reason.": {
-    "context": {
-      "feature_area": "invitations"
-    }
-  },
   "This call has no resource pools, so there is nothing to measure awards against. Requests and awards are listed below.": {
     "context": {
       "feature_area": "reports"
@@ -78303,6 +78278,7 @@
   },
   "Threshold": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "policies"
     }
   },
@@ -93910,6 +93886,17 @@
       "feature_area": "offering-merges"
     }
   },
+  "below {value}": {
+    "context": {
+      "primary_ui_type": "text_content",
+      "variables": {
+        "value": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "policies"
+    }
+  },
   "beyond connected and default routes": {
     "context": {
       "feature_area": "openstack-tenant"
@@ -94883,6 +94870,17 @@
       "feature_area": "diagram"
     }
   },
+  "from {value}": {
+    "context": {
+      "primary_ui_type": "text_content",
+      "variables": {
+        "value": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "policies"
+    }
+  },
   "global": {
     "context": {
       "feature_area": "openstack-tenant"
@@ -95449,11 +95447,6 @@
       "feature_area": "diagram"
     }
   },
-  "of allocation": {
-    "context": {
-      "feature_area": "policies"
-    }
-  },
   "of expected": {
     "context": {
       "feature_area": "policy-watch"
@@ -96005,11 +95998,6 @@
         }
       },
       "feature_area": "workflow-check"
-    }
-  },
-  "renames": {
-    "context": {
-      "feature_area": "accounts"
     }
   },
   "replications": {
@@ -96775,7 +96763,7 @@
   "unit": {},
   "units": {
     "context": {
-      "feature_area": "policies"
+      "feature_area": "offerings"
     }
   },
   "unmark {count} resources as downscaled": {
@@ -98008,16 +97996,6 @@
       }
     }
   },
-  "{count} existing account(s) keep their home directory and login shell; the change applies to accounts created later.": {
-    "context": {
-      "variables": {
-        "count": {
-          "type": "number"
-        }
-      },
-      "feature_area": "accounts"
-    }
-  },
   "{count} expired": {
     "context": {
       "variables": {
@@ -99055,16 +99033,6 @@
         }
       },
       "feature_area": "reviewer-discovery"
-    }
-  },
-  "{count} provider account(s) keep their username, home directory and login shell.": {
-    "context": {
-      "variables": {
-        "count": {
-          "type": "number"
-        }
-      },
-      "feature_area": "accounts"
     }
   },
   "{count} queries running": {
@@ -102538,21 +102506,6 @@
       }
     }
   },
-  "{renamed} offering account(s) renamed, {kept} provider account(s) unchanged, {homes} account(s) keeping their home directory and login shell.": {
-    "context": {
-      "variables": {
-        "renamed": {
-          "type": "string"
-        },
-        "kept": {
-          "type": "unknown"
-        },
-        "homes": {
-          "type": "unknown"
-        }
-      }
-    }
-  },
   "{resourceName} resource has been moved to {projectName} project.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -103804,6 +103757,22 @@
         }
       },
       "feature_area": "details"
+    }
+  },
+  "{used} of {allocation} units used ({percent}%).": {
+    "context": {
+      "variables": {
+        "used": {
+          "type": "unknown"
+        },
+        "allocation": {
+          "type": "unknown"
+        },
+        "percent": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "policies"
     }
   },
   "{used} of {capacity} ids in use; range [{min}–{max}], next {next}.": {

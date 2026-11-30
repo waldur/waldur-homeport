@@ -10,7 +10,7 @@ import {
   Resource,
 } from 'waldur-js-client';
 
-import { BaseButton, PropertyItem, PropertyList } from 'waldur-ui';
+import { BaseButton, PropertyItem, PropertyList, TagList } from 'waldur-ui';
 
 import { LONG_STALE_TIME } from '@/core/constants';
 import { Link } from '@/core/Link';
@@ -195,31 +195,41 @@ export const ResourceQuickInfo: FC<ResourceQuickInfoProps> = ({ resource }) => {
                   </span>
                 ) : (
                   components.length > 0 && (
-                    <span className="flex flex-wrap gap-x-4 gap-y-1">
-                      {components
-                        .slice(0, MAX_COMPONENTS_DISPLAY)
-                        .map((component) => (
-                          <span key={component.type}>
-                            <span className="font-medium">
-                              {component.limit
-                                ? `${component.usage}/${component.limit}`
-                                : component.usage}
-                              {component.isTotal &&
-                                ` ${formatQuotaUnits(undefined, true)}`}
-                            </span>{' '}
-                            <span className="text-quaternary">
-                              {component.title}
+                    // The card ignores a press on the "+N" button (it is
+                    // the list's own); the components still open the resource.
+                    <TagList
+                      items={components.map((component) => {
+                        const usage = component.limit
+                          ? `${component.usage}/${component.limit}`
+                          : String(component.usage);
+                        const unit = component.isTotal
+                          ? ` ${formatQuotaUnits(undefined, true)}`
+                          : '';
+                        return {
+                          key: component.type,
+                          label: (
+                            <span>
+                              <span className="font-medium">
+                                {usage}
+                                {unit}
+                              </span>{' '}
+                              <span className="text-quaternary">
+                                {component.title}
+                              </span>
                             </span>
-                          </span>
-                        ))}
-                      {components.length > MAX_COMPONENTS_DISPLAY && (
-                        <span className="text-quaternary">
-                          {translate('+{count} more', {
-                            count: components.length - MAX_COMPONENTS_DISPLAY,
-                          })}
-                        </span>
-                      )}
-                    </span>
+                          ),
+                          text: `${usage}${unit} ${component.title}`,
+                        };
+                      })}
+                      max={MAX_COMPONENTS_DISPLAY}
+                      moreLabel={(count) =>
+                        translate('+{count} more', { count })
+                      }
+                      // Plain-text items: the "+N" is a text link, not a tag.
+                      moreAs="link"
+                      renderItem={(item) => item.label}
+                      className="gap-x-4 gap-y-1"
+                    />
                   )
                 )
               }

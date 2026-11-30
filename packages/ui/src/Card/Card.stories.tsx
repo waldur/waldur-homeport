@@ -1,6 +1,6 @@
 import { ArrowsClockwiseIcon, PlusIcon } from '@phosphor-icons/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { FC, ReactNode } from 'react';
+import { FC, ReactNode, useState } from 'react';
 import { expect, within } from 'storybook/test';
 
 import { Badge } from '../Badge';
@@ -236,6 +236,53 @@ export const DefaultAndBordered: Story = {
     const bordered = canvasElement.querySelector('[data-testid="bordered"]');
     await expect(getComputedStyle(bordered as Element).borderTopWidth).toBe(
       '1px',
+    );
+  },
+};
+
+const SelectableCards = () => {
+  const [selected, setSelected] = useState('db');
+  const items = [
+    { key: 'app', label: 'web-01 to app-01' },
+    { key: 'db', label: 'app-01 to db-01' },
+    { key: 'cache', label: 'app-01 to cache-01' },
+  ];
+  return (
+    <ul className="mb-0 flex max-w-xl list-none flex-col gap-2 bg-page p-5">
+      {items.map((item) => (
+        <Card
+          key={item.key}
+          bordered
+          asChild
+          selected={item.key === selected}
+          className="flex-row items-center p-3"
+        >
+          <li>
+            <BaseButton
+              variant="text-primary"
+              label={item.label}
+              aria-pressed={item.key === selected}
+              onClick={() => setSelected(item.key)}
+            />
+          </li>
+        </Card>
+      ))}
+    </ul>
+  );
+};
+
+export const Selected: Story = {
+  parameters: story(
+    '`selected` marks the chosen card of a set with a brand border and ring. It is visual only: the control inside carries the state (`aria-pressed` here).',
+  ),
+  render: () => <SelectableCards />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const pressed = canvas.getByRole('button', { name: 'app-01 to db-01' });
+    await expect(pressed).toHaveAttribute('aria-pressed', 'true');
+    await expect(pressed.closest('[data-slot="card"]')).toHaveAttribute(
+      'data-selected',
+      '',
     );
   },
 };

@@ -1,14 +1,8 @@
 import { WarningCircleIcon } from '@phosphor-icons/react';
-import {
-  CSSProperties,
-  HTMLAttributes,
-  ReactNode,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
+import { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 
 import { cn } from '../cn';
+import { useElementWidth } from '../useElementWidth';
 
 export interface InputGroupProps extends HTMLAttributes<HTMLDivElement> {
   /** Drawn inside the field's left edge, e.g. a search icon. */
@@ -29,25 +23,6 @@ export interface InputGroupProps extends HTMLAttributes<HTMLDivElement> {
 const START_GAP = 8;
 const END_GAP = 4;
 
-const useWidth = (present: boolean) => {
-  const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!present || !el) {
-      setWidth(0);
-      return undefined;
-    }
-    const measure = () => setWidth(el.offsetWidth);
-    measure();
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [present]);
-  return [ref, width] as const;
-};
-
 /**
  * Puts adornments inside an Input's borders. The input stays the real field
  * (every prop, the ref, the state styles); the group measures `start` and
@@ -67,9 +42,11 @@ export const InputGroup = ({
   style,
   ...props
 }: InputGroupProps) => {
-  const [startRef, startWidth] = useWidth(Boolean(start));
+  const [startRef, startWidth] = useElementWidth<HTMLDivElement>(
+    Boolean(start),
+  );
   const hasEnd = Boolean(end) || Boolean(invalid);
-  const [endRef, endWidth] = useWidth(hasEnd);
+  const [endRef, endWidth] = useElementWidth<HTMLDivElement>(hasEnd);
   const vars = {
     '--input-start': start ? `${startWidth + START_GAP}px` : undefined,
     '--input-end': hasEnd ? `${endWidth + END_GAP}px` : undefined,

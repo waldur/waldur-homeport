@@ -11,7 +11,7 @@ import {
   RoundStepProposalResult,
 } from 'waldur-js-client';
 
-import { AlertItem } from 'waldur-ui';
+import { AlertItem, Badge, BadgeVariant, Card } from 'waldur-ui';
 
 import { formatDateTime } from '@/core/dateUtils';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
@@ -29,6 +29,7 @@ import {
 } from '@/proposals/budgets';
 import { Call } from '@/proposals/types';
 import { useNotify } from '@/store/notify';
+import { SimpleTable } from '@/table/SimpleTable';
 import Table from '@/table/Table';
 import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
@@ -172,22 +173,63 @@ const PlanTables: FC<{
   );
 };
 
-const ResultList: FC<{ title: string; entries: RoundStepProposalResult[] }> = ({
-  title,
-  entries,
-}) =>
-  entries.length ? (
-    <div className="mt-3">
-      <p className="font-medium mb-1">{title}</p>
-      <ul className="mb-0">
-        {entries.map((entry) => (
-          <li key={entry.proposal_uuid}>
-            {entry.proposal_name}: {entry.detail}
-          </li>
-        ))}
-      </ul>
-    </div>
-  ) : null;
+type ResultStatus = 'decided' | 'skipped' | 'failed';
+
+interface ResultRow {
+  key: string;
+  name: string;
+  status: ResultStatus;
+  detail: string;
+}
+
+const toResultRows = (
+  entries: RoundStepProposalResult[],
+  status: ResultStatus,
+): ResultRow[] =>
+  entries.map((entry) => ({
+    key: `${status}-${entry.proposal_uuid}`,
+    name: entry.proposal_name,
+    status,
+    detail: entry.detail,
+  }));
+
+const RESULT_BADGES: Record<
+  ResultStatus,
+  { variant: BadgeVariant; label: () => string }
+> = {
+  decided: { variant: 'success', label: () => translate('Decided') },
+  skipped: { variant: 'neutral', label: () => translate('Skipped') },
+  failed: { variant: 'danger', label: () => translate('Failed') },
+};
+
+const resultColumns: Column<ResultRow>[] = [
+  {
+    title: translate('Proposal'),
+    // The first column names the row: primary text.
+    render: ({ row }) => <span className="text-primary">{row.name}</span>,
+  },
+  {
+    title: translate('Result'),
+    render: ({ row }) => (
+      <Badge variant={RESULT_BADGES[row.status].variant}>
+        {RESULT_BADGES[row.status].label()}
+      </Badge>
+    ),
+  },
+  {
+    title: translate('Reason'),
+    render: ({ row }) => renderFieldOrDash(row.detail),
+  },
+];
+
+/** What the allocation did, proposal by proposal: a read-only list in a
+ * dialog, so a SimpleTable. It shares the dialog with the summary line, so
+ * it has one border of its own, as ApproveByProviderDialog's table does. */
+const ResultTable: FC<{ rows: ResultRow[] }> = ({ rows }) => (
+  <Card variant="table" bordered>
+    <SimpleTable<ResultRow> rows={rows} rowKey="key" columns={resultColumns} />
+  </Card>
+);
 
 /** Reloads the preview whenever the choice for depleted budgets changes. */
 const PreviewOnChange: FC<{ load(values: AllocateFormValues): void }> = ({
@@ -272,21 +314,27 @@ export const AllocateInSubmissionOrderDialog: FC<
     return (
       <ModalDialog
         title={translate('Round allocated')}
-        footer={<CloseDialogButton variant="tertiary" />}
+        subtitle={
+          <span data-testid="allocation-summary">
+            {translate(
+              '{completed} decided, {skipped} skipped, {failed} failed.',
+              {
+                completed: result.completed.length,
+                skipped: result.skipped.length,
+                failed: result.failed.length,
+              },
+            )}
+          </span>
+        }
+        footer={<CloseDialogButton label={translate('Done')} />}
       >
-        <p data-testid="allocation-summary">
-          {translate(
-            '{completed} decided, {skipped} skipped, {failed} failed.',
-            {
-              completed: result.completed.length,
-              skipped: result.skipped.length,
-              failed: result.failed.length,
-            },
-          )}
-        </p>
-        <ResultList title={translate('Decided')} entries={result.completed} />
-        <ResultList title={translate('Skipped')} entries={result.skipped} />
-        <ResultList title={translate('Failed')} entries={result.failed} />
+        <ResultTable
+          rows={[
+            ...toResultRows(result.completed, 'decided'),
+            ...toResultRows(result.skipped, 'skipped'),
+            ...toResultRows(result.failed, 'failed'),
+          ]}
+        />
       </ModalDialog>
     );
   }

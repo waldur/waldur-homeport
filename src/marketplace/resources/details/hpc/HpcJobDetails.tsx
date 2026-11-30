@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { FC, ReactNode, useState } from 'react';
+import { FC, useState } from 'react';
 import {
   HpcJob,
   HpcJobOutput,
@@ -47,26 +47,18 @@ const formatPercent = (ratio: number) => `${Math.round(ratio * 100)}%`;
 
 /** Low efficiency is wasted allocation, not an error: warn below a third. */
 const efficiencyVariant = (ratio: number): ProgressVariant =>
-  ratio < 0.33 ? 'warning' : ratio < 0.66 ? 'info' : 'success';
+  ratio < 0.33 ? 'warning' : 'primary';
 
-const Ratio: FC<{ value?: number | null; detail?: ReactNode }> = ({
-  value,
-  detail,
-}) =>
+const Ratio: FC<{ value?: number | null }> = ({ value }) =>
   value === null || value === undefined ? null : (
-    <div className="flex items-center gap-3 max-w-105">
-      <Progress
-        value={value * 100}
-        variant={efficiencyVariant(value)}
-        size="sm"
-        className="flex-1"
-        label={formatPercent(value)}
-      />
-      <span className="whitespace-nowrap">
-        {formatPercent(value)}
-        {detail ? <span className="text-tertiary"> · {detail}</span> : null}
-      </span>
-    </div>
+    <Progress
+      value={value * 100}
+      variant={efficiencyVariant(value)}
+      size="sm"
+      showValue="inline"
+      className="inline-flex w-105 max-w-full align-middle"
+      label={formatPercent(value)}
+    />
   );
 
 const DetailsPane: FC<{ job: HpcJob }> = ({ job }) => {

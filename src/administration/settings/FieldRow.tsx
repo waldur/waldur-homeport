@@ -1,7 +1,7 @@
 import { FC, ReactNode } from 'react';
 import { SettingSource } from 'waldur-js-client';
 
-import { Badge, PropertyItem, Tooltip } from 'waldur-ui';
+import { Badge, PropertyItem } from 'waldur-ui';
 
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { TruncatedMarkdown } from '@/core/TruncatedMarkdown';
@@ -344,23 +344,16 @@ export const SettingItemRow: FC<FieldRowProps> = ({
       key={item.key}
       id={`setting-${item.key}`}
       className={isHighlighted ? 'bg-warning-subtle' : undefined}
-      label={
-        isModified ? (
-          <span className="inline-flex items-center gap-2">
-            <span>{title}</span>
-            <Tooltip
-              label={translate('Default: {default}', {
-                default: formatDefaultValue(item),
-              })}
-            >
-              <Badge variant="warning" size="sm" tone="outline">
-                {translate('Modified')}
-              </Badge>
-            </Tooltip>
-          </span>
-        ) : (
-          title
-        )
+      label={title}
+      // Marked beside the value it is about, with the default on hover.
+      changed={isModified}
+      changedLabel={translate('Modified')}
+      changedTooltip={
+        isModified
+          ? translate('Default: {default}', {
+              default: formatDefaultValue(item),
+            })
+          : undefined
       }
       description={item.description}
       descriptionClass="text-tertiary"

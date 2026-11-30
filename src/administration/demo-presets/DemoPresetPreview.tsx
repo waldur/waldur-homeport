@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { FC, ReactNode } from 'react';
+import { FC } from 'react';
 import {
   DemoPresetPreview as Preview,
   DemoPresetPreviewFeatureChange,
@@ -14,6 +14,7 @@ import {
   AlertItem,
   Badge,
   Code,
+  DialogSection,
   EmptyState,
   PropertyItem,
   PropertyList,
@@ -37,17 +38,6 @@ const demoPresetPreviewQueryKey = (name: string) => [
   'demo-preset-preview',
   name,
 ];
-
-const Section: FC<{
-  title: ReactNode;
-  children: ReactNode;
-  className?: string;
-}> = ({ title, children, className }) => (
-  <section className={className ?? 'mb-6'}>
-    <h3 className="mb-2 text-sm font-semibold text-primary">{title}</h3>
-    {children}
-  </section>
-);
 
 const OverlayTitle: FC<{ overlay: string }> = ({ overlay }) => (
   <>{translate('From the deployment’s overlay {name}', { name: overlay })}</>
@@ -328,13 +318,13 @@ const Overview: FC<{ preview: Preview }> = ({ preview }) => (
         ))}
     </PropertyList>
     {preview.scenarios.length > 0 && (
-      <Section title={translate('Scenarios')}>
+      <DialogSection className="mb-6" title={translate('Scenarios')}>
         <ul className="ml-4 list-disc space-y-1 text-secondary">
           {preview.scenarios.map((scenario) => (
             <li key={scenario}>{scenario}</li>
           ))}
         </ul>
-      </Section>
+      </DialogSection>
     )}
   </>
 );
@@ -367,34 +357,34 @@ const PreviewTabs: FC<{ preview: Preview }> = ({ preview }) => {
         </p>
         <UsersTable users={preview.users} />
         {overlay && overlay.users.length > 0 && (
-          <Section
+          <DialogSection
             className="mt-6"
             title={<OverlayTitle overlay={preview.overlay} />}
           >
             <UsersTable users={overlay.users} withPasswords={false} />
-          </Section>
+          </DialogSection>
         )}
       </TabsContent>
       <TabsContent value="structure">
         <Organizations organizations={preview.organizations} />
         {overlay && overlay.organizations.length > 0 && (
-          <Section
+          <DialogSection
             className="mt-6"
             title={<OverlayTitle overlay={preview.overlay} />}
           >
             <Organizations organizations={overlay.organizations} />
-          </Section>
+          </DialogSection>
         )}
       </TabsContent>
       <TabsContent value="offerings">
         <Offerings offerings={preview.offerings} />
         {overlay && overlay.offerings.length > 0 && (
-          <Section
+          <DialogSection
             className="mt-6"
             title={<OverlayTitle overlay={preview.overlay} />}
           >
             <Offerings offerings={overlay.offerings} />
-          </Section>
+          </DialogSection>
         )}
       </TabsContent>
       <TabsContent value="settings">
@@ -403,7 +393,7 @@ const PreviewTabs: FC<{ preview: Preview }> = ({ preview }) => {
             'A load returns every feature and every setting the deployment does not own to its default, then applies the preset’s values and the overlay’s. Settings the deployment owns keep their value.',
           )}
         </p>
-        <Section title={translate('Features')}>
+        <DialogSection className="mb-6" title={translate('Features')}>
           {changedFeatures ? (
             <SimpleTable<DemoPresetPreviewFeatureChange>
               columns={featureColumns}
@@ -413,8 +403,8 @@ const PreviewTabs: FC<{ preview: Preview }> = ({ preview }) => {
           ) : (
             <EmptyState size="sm" message={translate('No feature changes.')} />
           )}
-        </Section>
-        <Section title={translate('Settings')}>
+        </DialogSection>
+        <DialogSection className="mb-6" title={translate('Settings')}>
           {changedSettings ? (
             <SimpleTable<DemoPresetPreviewSettingChange>
               columns={settingColumns}
@@ -424,7 +414,7 @@ const PreviewTabs: FC<{ preview: Preview }> = ({ preview }) => {
           ) : (
             <EmptyState size="sm" message={translate('No setting changes.')} />
           )}
-        </Section>
+        </DialogSection>
       </TabsContent>
     </Tabs>
   );

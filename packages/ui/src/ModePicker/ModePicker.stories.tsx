@@ -14,7 +14,7 @@ import { useEffect, useState } from 'react';
 import { BaseButton } from '../Button';
 import { ModalProvider, ModalRoot, useModal } from '../Dialog';
 
-import { ModeOption, ModePickerDialog } from './ModePicker';
+import { ModeOption, ModeOptionGroup, ModePickerDialog } from './ModePicker';
 
 const meta: Meta<typeof ModePickerDialog> = {
   title: 'Navigation/ModePicker',
@@ -134,4 +134,38 @@ export const AllModes: Story = {
       <ModalRoot />
     </ModalProvider>
   ),
+};
+
+const OptionGroup = ({
+  size,
+  columns,
+  count,
+}: {
+  size?: 'sm' | 'md';
+  columns?: 1 | 2;
+  count: number;
+}) => {
+  const [value, setValue] = useState('end-user');
+  return (
+    <div className={columns === 1 ? 'max-w-105 p-5' : 'max-w-200 p-5'}>
+      <ModeOptionGroup
+        options={modes.slice(0, count)}
+        value={value}
+        onSelect={setValue}
+        ariaLabel="Workspace"
+        size={size}
+        columns={columns}
+      />
+    </div>
+  );
+};
+
+/** ModeOptionGroup on its own, outside the dialog: a page or a wizard step. */
+export const OptionGroupInline: Story = {
+  render: () => <OptionGroup size="md" count={4} />,
+};
+
+/** The dialog's dense cards (`size="sm"`), in one column. */
+export const OptionGroupSingleColumn: Story = {
+  render: () => <OptionGroup columns={1} count={3} />,
 };

@@ -3,9 +3,9 @@ import {
   CaretRightIcon,
   LightbulbIcon,
 } from '@phosphor-icons/react';
-import { FC, useLayoutEffect, useState } from 'react';
+import { FC, useState } from 'react';
 
-import { cn } from 'waldur-ui';
+import { cn, useNow } from 'waldur-ui';
 
 import {
   SHIMMER,
@@ -28,16 +28,7 @@ const REASONING_TEXT =
 const toSeconds = (ms: number) => Math.max(1, Math.round(ms / 1000));
 
 const useElapsedMs = (startedAt: number | undefined, running: boolean) => {
-  const [now, setNow] = useState(() => Date.now());
-  // A layout effect, so the first frame after a pause is not drawn with the
-  // time from before it.
-  useLayoutEffect(() => {
-    if (!running) return;
-    // A grouped block can start thinking again after a pause.
-    setNow(Date.now());
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, [running]);
+  const now = useNow({ live: running });
   return startedAt ? now - startedAt : 0;
 };
 
