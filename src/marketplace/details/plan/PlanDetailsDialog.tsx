@@ -20,7 +20,7 @@ import { ModalDialog } from '@/modal/ModalDialog';
 import { propVal } from '@/property/propertyFields';
 import { VersionHistoryButton } from '@/version-history';
 
-import { getPlanBillingMode, getPlanBillingModeLabel } from './billingMode';
+import { getPlanBillingLabel } from './billingMode';
 import { PureDetailsTable } from './PlanDetailsTable';
 import { combinePrices } from './utils';
 
@@ -136,9 +136,7 @@ export const PlanDetailsDialog: React.FC<PlanDetailsDialogProps> = (props) => {
             />
             <PropertyItem
               label={translate('Billing mode')}
-              value={getPlanBillingModeLabel(
-                getPlanBillingMode(data.offering, data.plan),
-              )}
+              value={getPlanBillingLabel(data.offering, data.plan)}
             />
             {data.plan.unit_price > 0 && !concealBillingInfo && (
               <>

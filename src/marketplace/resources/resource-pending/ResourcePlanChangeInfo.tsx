@@ -1,10 +1,13 @@
 import { ArrowRightIcon } from '@phosphor-icons/react';
-import { Resource } from 'waldur-js-client';
+import { Offering, Resource } from 'waldur-js-client';
 
 import { Badge, PropertyItem, PropertyList } from 'waldur-ui';
 
 import { translate } from '@/i18n';
-import { toPlanBilling } from '@/marketplace/details/plan/billingMode';
+import {
+  getOfferingPlanLimitPeriod,
+  toPlanBilling,
+} from '@/marketplace/details/plan/billingMode';
 import { PlanBillingModeBadge } from '@/marketplace/details/plan/PlanBillingModeBadge';
 import { OrderDetailsQuickBody } from '@/marketplace/orders/details/OrderDetailsQuickBody';
 import { propVal } from '@/property/propertyFields';
@@ -13,8 +16,11 @@ import { CostEstimatedChangeView } from './CostEstimatedChangeView';
 
 export const ResourcePlanChangeInfo = ({
   resource,
+  offering,
 }: {
   resource: Resource;
+  /** To name the period a limit plan bills for. */
+  offering?: Offering;
 }) => {
   const order = resource.order_in_progress;
 
@@ -43,6 +49,10 @@ export const ResourcePlanChangeInfo = ({
               </Badge>
               <PlanBillingModeBadge
                 mode={toPlanBilling(order.old_plan_billing_mode)}
+                limitPeriod={getOfferingPlanLimitPeriod(
+                  offering,
+                  order.old_plan_uuid,
+                )}
               />
               <ArrowRightIcon weight="bold" />
               <Badge variant="warning" shape="pill" tone="outline">
@@ -50,6 +60,10 @@ export const ResourcePlanChangeInfo = ({
               </Badge>
               <PlanBillingModeBadge
                 mode={toPlanBilling(order.new_plan_billing_mode)}
+                limitPeriod={getOfferingPlanLimitPeriod(
+                  offering,
+                  order.plan_uuid,
+                )}
               />
             </>
           }

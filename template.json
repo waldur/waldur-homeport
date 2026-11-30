@@ -36067,9 +36067,24 @@
       "feature_area": "usage-views"
     }
   },
+  "Limit-based (annual)": {
+    "context": {
+      "feature_area": "plan"
+    }
+  },
   "Limit-based (monthly)": {
     "context": {
       "primary_ui_type": "label",
+      "feature_area": "plan"
+    }
+  },
+  "Limit-based (one-time)": {
+    "context": {
+      "feature_area": "plan"
+    }
+  },
+  "Limit-based (quarterly)": {
+    "context": {
       "feature_area": "plan"
     }
   },

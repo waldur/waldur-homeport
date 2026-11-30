@@ -7,7 +7,10 @@ import {
 import { StateIndicator } from '@/core/StateIndicator';
 import { FilteredEventsButton } from '@/events/FilteredEventsButton';
 import { translate } from '@/i18n';
-import { getPlanBillingMode } from '@/marketplace/details/plan/billingMode';
+import {
+  getPlanBillingMode,
+  getPlanLimitPeriod,
+} from '@/marketplace/details/plan/billingMode';
 import { PlanBillingModeBadge } from '@/marketplace/details/plan/PlanBillingModeBadge';
 import { PermissionEnum } from '@/permissions/enums';
 import { hasPermission } from '@/permissions/hasPermission';
@@ -54,6 +57,7 @@ export const PlansSection: FC<OfferingSectionProps> = (props) => {
       render: ({ row }) => (
         <PlanBillingModeBadge
           mode={getPlanBillingMode(props.offering, row)}
+          limitPeriod={getPlanLimitPeriod(props.offering, row)}
           size="sm"
         />
       ),
