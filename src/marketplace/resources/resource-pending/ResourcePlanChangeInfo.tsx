@@ -4,6 +4,7 @@ import { Offering, Resource } from 'waldur-js-client';
 import { Badge, PropertyItem, PropertyList } from 'waldur-ui';
 
 import { translate } from '@/i18n';
+import { useShouldConcealPrices } from '@/marketplace/common/useShouldConcealPrices';
 import {
   getOfferingPlanLimitPeriod,
   toPlanBilling,
@@ -23,6 +24,12 @@ export const ResourcePlanChangeInfo = ({
   offering?: Offering;
 }) => {
   const order = resource.order_in_progress;
+  // The same rule as the order details page: no fees for users whose
+  // organization hides billing info, or while prices are concealed.
+  const shouldConcealPrices = useShouldConcealPrices(
+    order.project_uuid,
+    order.customer_uuid,
+  );
 
   return (
     <>
@@ -70,17 +77,21 @@ export const ResourcePlanChangeInfo = ({
         />
       </PropertyList>
 
-      <p className="text-quaternary my-5">
-        {order.new_plan_billing_mode === 'usage'
-          ? translate(
-              'The new plan is billed by usage: the current plan is charged for its current billing period and consumption is invoiced from the switch. Quotas are unchanged by a plan switch.',
-            )
-          : translate(
-              'Estimated cost impact depends on pricing model of the new plan',
-            )}
-      </p>
+      {order.new_plan_billing_mode === 'usage' ? (
+        <p className="text-quaternary my-5">
+          {translate(
+            'The new plan is billed by usage: the current plan is charged for its current billing period and consumption is invoiced from the switch. Quotas are unchanged by a plan switch.',
+          )}
+        </p>
+      ) : shouldConcealPrices ? null : (
+        <p className="text-quaternary my-5">
+          {translate(
+            'Estimated cost impact depends on pricing model of the new plan',
+          )}
+        </p>
+      )}
 
-      {order.new_plan_billing_mode === 'usage' ? null : (
+      {order.new_plan_billing_mode === 'usage' || shouldConcealPrices ? null : (
         <CostEstimatedChangeView
           order={order}
           message={
