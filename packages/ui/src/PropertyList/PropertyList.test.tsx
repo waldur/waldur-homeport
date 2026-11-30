@@ -514,6 +514,19 @@ describe('PropertyList', () => {
     expect(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument();
   });
 
+  it('shows the PropertyCard description under its title', () => {
+    render(
+      <PropertyCard
+        title="Account settings"
+        description="How accounts are set up"
+      >
+        <PropertyList />
+      </PropertyCard>,
+    );
+
+    expect(screen.getByText('How accounts are set up')).toBeInTheDocument();
+  });
+
   it('reports a copy, named by the row, to the CopyFeedbackProvider', async () => {
     const user = userEvent.setup();
     const writeText = vi.fn().mockResolvedValue(undefined);

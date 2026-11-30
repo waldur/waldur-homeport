@@ -117,6 +117,20 @@ export const ProviderAccountSettings: FC<ProviderAccountSettingsProps> = ({
     <PropertyCard
       bordered
       title={translate('Account settings')}
+      description={
+        <>
+          {translate(
+            'How the accounts people get on your offerings are named and set up.',
+          )}{' '}
+          <LinkButton
+            onClick={() =>
+              openDialog(AccountSettingsIntroDialog, { size: 'lg' })
+            }
+          >
+            {translate('Show more')}
+          </LinkButton>
+        </>
+      }
       actions={
         canUpdate && (
           <BaseButton
@@ -128,16 +142,6 @@ export const ProviderAccountSettings: FC<ProviderAccountSettingsProps> = ({
         )
       }
     >
-      <p className="text-quaternary mb-5">
-        {translate(
-          'How the accounts people get on your offerings are named and set up.',
-        )}{' '}
-        <LinkButton
-          onClick={() => openDialog(AccountSettingsIntroDialog, { size: 'lg' })}
-        >
-          {translate('Show more')}
-        </LinkButton>
-      </p>
       <EditFieldProvider scope={serviceProvider} callback={update}>
         <PropertyList hideActions={!canUpdate}>
           <SelectEditField

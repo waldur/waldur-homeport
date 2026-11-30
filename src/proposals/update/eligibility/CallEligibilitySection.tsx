@@ -56,13 +56,11 @@ export const CallEligibilitySection: FC<CallEligibilitySectionProps> = ({
           />
         </>
       }
+      description={translate(
+        'Drafts started before a rule was added are not re-checked, and the rules do not limit who may join the project once the proposal is granted.',
+      )}
       className="mb-4"
     >
-      <p className="text-quaternary pt-4 mb-0">
-        {translate(
-          'Drafts started before a rule was added are not re-checked, and the rules do not limit who may join the project once the proposal is granted.',
-        )}
-      </p>
       <EditFieldProvider
         scope={call}
         callback={updateCall}

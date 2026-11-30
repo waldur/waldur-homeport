@@ -51,13 +51,11 @@ export const ReviewerEligibilitySection: FC<
           />
         </>
       }
+      description={translate(
+        'Reviewers already in the pool are not removed when these rules change.',
+      )}
       className="mb-4"
     >
-      <p className="text-quaternary pt-4 mb-0">
-        {translate(
-          'Reviewers already in the pool are not removed when these rules change.',
-        )}
-      </p>
       <EditFieldProvider
         scope={call.reviewer_eligibility ?? {}}
         callback={updateCall}
