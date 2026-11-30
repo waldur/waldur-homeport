@@ -212,6 +212,18 @@
       }
     }
   },
+  "(+{days}d project grace → {graceEnd})": {
+    "context": {
+      "variables": {
+        "days": {
+          "type": "unknown"
+        },
+        "graceEnd": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "(1 day left)": {
     "context": {
       "feature_area": "project"
@@ -553,6 +565,11 @@
     }
   },
   "0 B": {},
+  "0 — terminate on the end date": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "0.0.0.0/0": {
     "context": {
       "feature_area": "common"
@@ -19276,6 +19293,11 @@
       "feature_area": "details"
     }
   },
+  "Days after a project or resource end date before this offering's resources are terminated. Empty follows the organization and project grace period, and keeps a resource's own end date as a hard stop. 0 terminates on the raw end date. A number above 0 is that many days past either end date, instead of the organization and project length. Clear the field to inherit again. Staff-only setting.": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "Days after allocation date": {
     "context": {
       "primary_ui_type": "title",
@@ -21428,11 +21450,6 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "actions"
-    }
-  },
-  "Disable grace period": {
-    "context": {
-      "feature_area": "integration"
     }
   },
   "Disable only resource update events.": {},
@@ -24882,6 +24899,7 @@
   "Enter a value besides the prefix and suffix.": {},
   "Enter a whole number of days, 1 or more.": {},
   "Enter a whole number of days, at least 1.": {},
+  "Enter a whole number of days.": {},
   "Enter a whole number of seconds, 1 or more.": {
     "context": {
       "feature_area": "common"
@@ -29986,7 +30004,7 @@
   },
   "Grace period (days)": {
     "context": {
-      "feature_area": "tos"
+      "feature_area": "integration"
     }
   },
   "Grace period active": {
@@ -29997,7 +30015,7 @@
   "Grace period ends": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "policy-watch"
+      "feature_area": "details"
     }
   },
   "Grace period ratio (0.2 = 20% overconsumption allowed)": {
@@ -32521,7 +32539,8 @@
   },
   "In grace period": {
     "context": {
-      "feature_area": "reports"
+      "primary_ui_type": "label",
+      "feature_area": "details"
     }
   },
   "In grace, last day": {
@@ -33024,6 +33043,11 @@
   "Inherit from components": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Inherited": {
+    "context": {
+      "feature_area": "integration"
     }
   },
   "Inherited from service provider": {
@@ -50336,6 +50360,11 @@
     }
   },
   "Paused at limit": {},
+  "Paused because this resource is in its grace period.": {
+    "context": {
+      "feature_area": "details"
+    }
+  },
   "Paused by a limit": {
     "context": {
       "primary_ui_type": "label",
@@ -50346,11 +50375,6 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "api-keys"
-    }
-  },
-  "Paused due to project grace period": {
-    "context": {
-      "feature_area": "details"
     }
   },
   "Paused on reaching a limit.": {
@@ -54147,16 +54171,6 @@
       "feature_area": "project"
     }
   },
-  "Project expired on {date}. Resource is scheduled for termination.": {
-    "context": {
-      "variables": {
-        "date": {
-          "type": "date"
-        }
-      },
-      "feature_area": "details"
-    }
-  },
   "Project extended": {
     "context": {
       "primary_ui_type": "label",
@@ -54323,16 +54337,6 @@
   "Project info": {
     "context": {
       "primary_ui_type": "label"
-    }
-  },
-  "Project is in its grace period. Resource will be terminated on {date}.": {
-    "context": {
-      "variables": {
-        "date": {
-          "type": "date"
-        }
-      },
-      "feature_area": "details"
     }
   },
   "Project key": {
@@ -75979,6 +75983,16 @@
       "feature_area": "workflow-check"
     }
   },
+  "The termination date ({date}) has passed. This resource is scheduled for termination.": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "details"
+    }
+  },
   "The text of this mail was not kept.": {
     "context": {
       "feature_area": "diagram"
@@ -77832,6 +77846,16 @@
   "This resource has no buckets yet.": {
     "context": {
       "feature_area": "s3-browser"
+    }
+  },
+  "This resource is in its grace period. It will be terminated on {date}.": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "details"
     }
   },
   "This resource is not linked to an Arrow license": {
@@ -91159,11 +91183,6 @@
     }
   },
   "When enabled, the site agent turns published maintenance announcements for this offering into SLURM maintenance reservations, so the scheduler holds back jobs that would run into them: a full outage reserves all nodes, a partial outage the partitions it names. Maintenance reservations made on the cluster come back as draft announcements to review.": {
-    "context": {
-      "feature_area": "integration"
-    }
-  },
-  "When enabled, this offering's resources ignore the project grace period and are terminated on the project end date. Staff-only setting.": {
     "context": {
       "feature_area": "integration"
     }

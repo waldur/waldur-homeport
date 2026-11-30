@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { formatDate, formatDateTime, formatRelative } from '@/core/dateUtils';
 
-import { getResourceSummaryFields } from './utils';
+import { getProjectEndGraceNote, getResourceSummaryFields } from './utils';
 
 const buildResource = (overrides = {}) =>
   ({
@@ -29,6 +29,64 @@ describe('getResourceSummaryFields — Scheduled termination', () => {
   it('renders the effective (with-grace) end date for a normal offering', () => {
     const field = scheduledTermination(buildResource());
     expect(field?.value).toBe(formatDate('2026-10-06'));
+  });
+});
+
+describe('getResourceSummaryFields — offering grace', () => {
+  const fieldValue = (resource: any, name: string) =>
+    getResourceSummaryFields({ resource }).find((f) => f.name === name)?.value;
+
+  it('shows the offering-resolved window', () => {
+    const resource = buildResource({
+      is_in_grace_period: true,
+      grace_period_end_date: '2026-10-16',
+    });
+    expect(fieldValue(resource, 'is_in_grace_period')).toBe('Yes');
+    expect(fieldValue(resource, 'grace_period_end_date')).toBe(
+      formatDate('2026-10-16'),
+    );
+  });
+
+  it('annotates the project end date when the resource terminates with the project grace', () => {
+    const value = fieldValue(
+      buildResource({
+        project_end_date: '2026-09-06',
+        project_effective_end_date: '2026-10-06',
+        resource_effective_end_date: '2026-10-06',
+      }),
+      'project_end_date',
+    );
+    expect(value).toBe(
+      `${formatDate('2026-09-06')} ${getProjectEndGraceNote(
+        '2026-09-06',
+        '2026-10-06',
+        '2026-10-06',
+      )}`,
+    );
+  });
+
+  it('leaves the project grace off when the offering terminates on another day', () => {
+    const value = fieldValue(
+      buildResource({
+        project_end_date: '2026-09-06',
+        project_effective_end_date: '2026-10-06',
+        resource_effective_end_date: '2026-10-21',
+      }),
+      'project_end_date',
+    );
+    expect(value).toBe(formatDate('2026-09-06'));
+    expect(
+      getProjectEndGraceNote('2026-09-06', '2026-10-06', '2026-10-21'),
+    ).toBeNull();
+  });
+
+  it('leaves the rows out when the offering sets no grace window', () => {
+    const resource = buildResource({
+      is_in_grace_period: false,
+      grace_period_end_date: null,
+    });
+    expect(fieldValue(resource, 'is_in_grace_period')).toBeNull();
+    expect(fieldValue(resource, 'grace_period_end_date')).toBeNull();
   });
 });
 

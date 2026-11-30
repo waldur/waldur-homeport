@@ -38,6 +38,20 @@ describe('LifecyclePolicySection', () => {
     },
   );
 
+  it('edits the offering grace length and no longer offers the old toggle', async () => {
+    await openResourceLifecycle('Marketplace.Basic', { grace_period_days: 0 });
+    expect(screen.getByText('Grace period (days)')).toBeInTheDocument();
+    expect(
+      screen.getByText('0 — terminate on the end date'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Disable grace period')).not.toBeInTheDocument();
+  });
+
+  it('reads an unset offering grace length as inherited', async () => {
+    await openResourceLifecycle('Marketplace.Basic');
+    expect(screen.getByText('Inherited')).toBeInTheDocument();
+  });
+
   it.each(['Marketplace.Basic', 'OpenStack.Tenant', 'Marketplace.Script'])(
     'does not offer them on a %s offering, even when stored on',
     async (type) => {

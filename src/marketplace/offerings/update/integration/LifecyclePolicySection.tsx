@@ -1,6 +1,6 @@
 import { FC, useMemo } from 'react';
 
-import { maxItems } from '@/core/validators';
+import { atLeast, maxItems } from '@/core/validators';
 import {
   BooleanEditField,
   CommaSeparatedListEditField,
@@ -59,6 +59,16 @@ const RENEWAL_LIMIT_DECREASE_POLICY_OPTIONS = [
 // Mirrors MAX_ORDER_NOTIFICATION_EMAILS / MAX_ORDER_NOTIFICATION_ROLES in the
 // marketplace serializers, which reject a longer list with a 400.
 const MAX_ORDER_NOTIFICATION_RECIPIENTS = 10;
+
+// Empty is allowed: it clears the offering length so the project clock is
+// inherited again. A fraction is not a day count the API will store.
+const gracePeriodDays = (value?: number | string | null) => {
+  if (value === undefined || value === null || value === '') return;
+  if (!Number.isInteger(Number(value))) {
+    return translate('Enter a whole number of days.');
+  }
+  return atLeast(0)(value);
+};
 
 const ACTION_ON_USAGE_LIMIT_OPTIONS = [
   {
@@ -315,12 +325,21 @@ export const LifecyclePolicySection: FC<OfferingEditPanelProps> = (props) => {
               'When set, resources are automatically paused or downscaled once reported usage in the current period reaches a limit-based component’s limit, and the restriction is lifted when usage drops below it again. Leave empty to disable.',
             )}
           />
-          <BooleanEditField
-            name="plugin_options.disable_grace_period"
-            label={translate('Disable grace period')}
+          <NumberEditField
+            name="plugin_options.grace_period_days"
+            label={translate('Grace period (days)')}
+            min={0}
+            validate={gracePeriodDays}
             isStaffOnly
+            renderValue={(value) =>
+              value == null
+                ? translate('Inherited')
+                : Number(value) === 0
+                  ? translate('0 — terminate on the end date')
+                  : translate('{days} days', { days: value })
+            }
             description={translate(
-              "When enabled, this offering's resources ignore the project grace period and are terminated on the project end date. Staff-only setting.",
+              "Days after a project or resource end date before this offering's resources are terminated. Empty follows the organization and project grace period, and keeps a resource's own end date as a hard stop. 0 terminates on the raw end date. A number above 0 is that many days past either end date, instead of the organization and project length. Clear the field to inherit again. Staff-only setting.",
             )}
           />
           <BooleanEditField
