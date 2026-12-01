@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { HelpIcon, PropertyList } from 'waldur-ui';
+import { HelpIcon, PropertyList, TableCell, TableRow } from 'waldur-ui';
 
 import { formatDate, parseCalendarDate } from '@/core/dateUtils';
 import { defaultCurrency } from '@/core/formatCurrency';
@@ -13,7 +13,7 @@ import {
   getLimitChangeRequirements,
   getRecordedLimitChangeQuote,
   getLimitChangeData,
-  getRemainingMonths,
+  getRemainingCalendarMonths,
 } from '@/marketplace/resources/change-limits/utils';
 import { PriceTooltip } from '@/price/PriceTooltip';
 import { renderFieldOrDash } from '@/table/utils';
@@ -77,7 +77,7 @@ export const LimitsUpdate = ({ order, offering }: OrderTypeBasedProps) => {
       // order was placed. The resource's end date may have moved since, so
       // this is a fallback only: priced lines carry their own months.
       const monthsAtOrder = order.resource_end_date
-        ? getRemainingMonths(
+        ? getRemainingCalendarMonths(
             order.resource_end_date,
             order.start_date ?? order.created,
           )
@@ -226,22 +226,22 @@ export const LimitsUpdate = ({ order, offering }: OrderTypeBasedProps) => {
           shouldConcealPrices || data.periodTotals.length === 0 ? null : (
             <>
               {data.periodTotals.map((row) => (
-                <tr className="font-semibold" key={row.chargeMode}>
-                  <td
+                <TableRow className="font-semibold" key={row.chargeMode}>
+                  <TableCell
                     colSpan={columnCount - 1}
                     className="text-primary text-end"
                   >
                     {quotedPrepaid(row.chargeMode)
                       ? row.label
                       : translate('{label} change', { label: row.label })}
-                  </td>
-                  <td className="text-primary">
+                  </TableCell>
+                  <TableCell className="text-primary">
                     {quotedPrepaid(row.chargeMode)
                       ? defaultCurrency(row.total)
                       : defaultCurrency(row.changedTotal, false, true) +
                         row.priceSuffix}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
             </>
           )

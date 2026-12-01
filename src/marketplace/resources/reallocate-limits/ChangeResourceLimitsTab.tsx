@@ -6,7 +6,11 @@ import { Table, TableBody, TableHead, TableHeader, TableRow } from 'waldur-ui';
 import { translate } from '@/i18n';
 import { getBillingPeriods } from '@/marketplace/common/utils';
 
-import { FetchedData, getRemainingMonths } from '../change-limits/utils';
+import {
+  FetchedData,
+  formatMonths,
+  getRemainingCalendarMonths,
+} from '../change-limits/utils';
 
 import { ComponentRow } from './ComponentRow';
 import { ComponentTotalRow } from './ComponentTotalRow';
@@ -73,12 +77,12 @@ export const ChangeResourceLimitsTab: FC<ChangeResourceLimitsTabProps> = ({
     let mult = 12;
     const hasPrepaid = offering?.components?.some((c) => c.is_prepaid);
     if (hasPrepaid && resource?.end_date && plan.unit === 'month') {
-      mult = getRemainingMonths(resource.end_date);
+      mult = getRemainingCalendarMonths(resource.end_date);
       periods = [
         periods[0],
         mult > 0
           ? translate('Price for remaining {count} months', {
-              count: mult,
+              count: formatMonths(mult),
             })
           : translate('Prepaid period expired'),
       ];

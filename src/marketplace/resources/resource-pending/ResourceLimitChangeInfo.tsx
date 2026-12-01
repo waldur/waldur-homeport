@@ -35,7 +35,7 @@ import {
   getLimitChangeRequirements,
   getOneTimeLimitChangeCost,
   getRecordedLimitChangeQuote,
-  getRemainingMonths,
+  getRemainingCalendarMonths,
   isQuotedLimitChangeOrder,
 } from '../change-limits/utils';
 
@@ -101,7 +101,10 @@ export const ResourceLimitChangeInfo = ({
       );
       // What the order charges, as recorded when it was placed.
       const monthsAtOrder = resource.end_date
-        ? getRemainingMonths(resource.end_date, order.created)
+        ? getRemainingCalendarMonths(
+            resource.end_date,
+            order.start_date ?? order.created,
+          )
         : 0;
       const quote = getRecordedLimitChangeQuote(
         order.attributes as Record<string, any>,

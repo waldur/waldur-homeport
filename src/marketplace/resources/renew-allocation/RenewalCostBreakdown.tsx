@@ -24,6 +24,8 @@ import { isFeatureVisible } from '@/features/connect';
 import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 
+import { formatMonths } from '../change-limits/utils';
+
 import { getLimitIncrease } from './getLimitIncrease';
 import { useRenewalEstimate } from './useRenewalEstimate';
 
@@ -32,11 +34,18 @@ interface RenewalCostBreakdownProps {
   extensionMonths: number;
 }
 
+/** "1 month", "7.23 months": a prepaid line's months, in the user's language. */
+const formatMonthPhrase = (months: number): string =>
+  months === 1
+    ? translate('1 month')
+    : translate('{count} months', { count: formatMonths(months) });
+
 const CurrentTermRow: FC<{ item: RenewalEstimateComponent }> = ({ item }) => {
   const increase = getLimitIncrease(item.current_limit, item.new_limit);
-  // The backend charges the rise for whole months, a partial one counted as
-  // a whole: its quantity is the increase x those months.
-  const months = increase ? Math.round(Number(item.quantity) / increase) : 0;
+  // The calendar months the backend priced the rise for; older estimates
+  // carry only the quantity, the increase x those months.
+  const months =
+    item.months_exact ?? (increase ? Number(item.quantity) / increase : 0);
   return (
     <TableRow>
       <TableCell>
@@ -52,7 +61,7 @@ const CurrentTermRow: FC<{ item: RenewalEstimateComponent }> = ({ item }) => {
         {' × '}
         {increase} {item.measured_unit}
         {' × '}
-        {translate('{count} months', { count: months })}
+        {formatMonthPhrase(Number(months))}
       </TableCell>
       <TableCell className="text-end whitespace-nowrap">
         {defaultCurrency(item.total)}
@@ -121,7 +130,10 @@ const ComponentPriceRow: FC<{ item: RenewalEstimateComponent }> = ({
         {' × '}
         {item.new_limit} {item.measured_unit}
         {' × '}
-        {item.period_description}
+        {item.billing_type === 'prepaid' && item.months_exact
+          ? // The backend's own description is not translated.
+            formatMonthPhrase(Number(item.months_exact))
+          : item.period_description}
       </TableCell>
       <TableCell className="text-end whitespace-nowrap">
         {defaultCurrency(item.total)}
