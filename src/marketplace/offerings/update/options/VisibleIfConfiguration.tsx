@@ -9,6 +9,7 @@ import { FormGroup } from '@/form';
 import { FieldError } from '@/form/FieldError';
 import { Select } from '@/form/select';
 import { translate } from '@/i18n';
+import { getVisibleIfSource } from '@/marketplace/common/optionVisibility';
 import { RemovalActionButton } from '@/table/RemovalActionButton';
 
 import { getVisibleIfCandidates } from './validation';
@@ -102,7 +103,7 @@ export const VisibleIfConfiguration: FC<VisibleIfConfigurationProps> = ({
     () =>
       candidates.map((key) => ({
         value: key,
-        label: options.options[key]?.label || key,
+        label: getVisibleIfSource(key, options?.options)?.label || key,
       })),
     [candidates, options],
   );
@@ -111,7 +112,7 @@ export const VisibleIfConfiguration: FC<VisibleIfConfigurationProps> = ({
     return null;
   }
 
-  const parent = rule?.field ? options?.options?.[rule.field] : undefined;
+  const parent = getVisibleIfSource(rule?.field, options?.options);
 
   return (
     <FormGroup
