@@ -94,9 +94,12 @@ describe('UpdateSecurityGroupsDialog', () => {
       expect(screen.getByText('Security groups')).toBeInTheDocument();
     });
 
-    // Initial values from resource.security_groups
-    expect(screen.getByText('default')).toBeInTheDocument();
-    expect(screen.getByText('web')).toBeInTheDocument();
+    // Initial values from resource.security_groups, as the chips show them:
+    // not the select's hidden copy of its chips, which it measures to fit
+    // them to its width.
+    const shown = { ignore: 'script, style, [aria-hidden] *' };
+    expect(screen.getByText('default', shown)).toBeInTheDocument();
+    expect(screen.getByText('web', shown)).toBeInTheDocument();
   });
 
   it('shows error state when loading fails', async () => {
