@@ -156,7 +156,12 @@ const getK8sValidator = (option) => (value) => {
   return errors.length ? errors : undefined;
 };
 
-const getK8sParams = (option, key: string, offeringUuid?: string) => ({
+const getK8sParams = (
+  option,
+  key: string,
+  offeringUuid?: string,
+  projectUuid?: string,
+) => ({
   hideLabel: true,
   // The generic `FormFieldError` only renders once a field is touched, and
   // these forms never blur an input; `K8sOptionCard` renders `meta.error`.
@@ -171,6 +176,8 @@ const getK8sParams = (option, key: string, offeringUuid?: string) => ({
   // Where the sites a provider fixed are looked up.
   optionName: key,
   offeringUuid,
+  // Whose VPCs are offered when the customer picks existing ones.
+  projectUuid,
 });
 
 /**
@@ -312,6 +319,8 @@ export const getComponentAndParams = (
     optionLabels?: Record<string, string>;
     // The offering whose options these are.
     offeringUuid?: string;
+    // The project ordered for, on the order form.
+    projectUuid?: string;
   } = {},
 ) => {
   let OptionField: FC<Partial<FormGroupProps>> = StringField;
@@ -448,7 +457,12 @@ export const getComponentAndParams = (
     // The topology comes from default_configs.topology_mode.
     case 'k8s_cluster_config':
       OptionField = K8sClusterConfigurationForm;
-      params = getK8sParams(option, key, context.offeringUuid);
+      params = getK8sParams(
+        option,
+        key,
+        context.offeringUuid,
+        context.projectUuid,
+      );
       break;
     // A resource option: the egress rules of an existing cluster.
     case 'k8s_egress_rules':
@@ -531,6 +545,7 @@ export const OptionsForm = ({
   secretInputs,
   optionLabels,
   offeringUuid,
+  projectUuid,
 }: {
   options: OfferingOptions;
   customer?: DeployFormData['customer'];
@@ -553,6 +568,9 @@ export const OptionsForm = ({
   // The offering whose options these are; the order form also holds it as
   // the `offering` value.
   offeringUuid?: string;
+  // The project of the order or resource, where the form holds none (a
+  // resource's options, a provider's approval): a cluster's VPCs are its.
+  projectUuid?: string;
 }) => {
   const { values } = useFormState({ subscription: { values: true } });
   const form = useForm();
@@ -613,6 +631,7 @@ export const OptionsForm = ({
               options,
               optionLabels,
               offeringUuid: offeringUuid ?? values?.offering?.uuid,
+              projectUuid: projectUuid ?? values?.project?.uuid,
             },
           );
 

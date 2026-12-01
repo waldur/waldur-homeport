@@ -28,9 +28,11 @@ import {
   getDefaultDatacenterDiskConfig,
   getNewNodeGroupId,
   K8sDefaultConfiguration,
+  isCustomerVpc,
   getNodeGroupProfileLabel,
 } from './k8s-types';
 import { K8sNodeGroupCard } from './K8sNodeGroupCard';
+import { K8sVpcPicker } from './K8sVpcPicker';
 
 interface DatacenterCardProps {
   datacenter: DatacenterConfiguration;
@@ -39,6 +41,9 @@ interface DatacenterCardProps {
   onUpdate?: (updatedDatacenter: DatacenterConfiguration) => void;
   availableInfrastructures?: any[];
   loadingInfrastructures?: boolean;
+  // The customer picks one of the project's VPCs (customer_vpc).
+  projectUuid?: string;
+  usedVpcUuids?: string[];
   defaultConfigs?: K8sDefaultConfiguration;
   loadBalancer: boolean;
   // The provider fixed the site: its name is shown instead of a selector.
@@ -124,6 +129,8 @@ export const K8sDatacenterCard: React.FC<DatacenterCardProps> = ({
   onUpdate,
   availableInfrastructures = [],
   loadingInfrastructures,
+  projectUuid,
+  usedVpcUuids = [],
   defaultConfigs,
   loadBalancer,
   fixedSite,
@@ -228,12 +235,20 @@ export const K8sDatacenterCard: React.FC<DatacenterCardProps> = ({
       defaultOpen
       className="mb-4 bg-secondary"
     >
-      {/* OpenStack Infrastructure Selection; a fixed site is not picked. */}
-      {!fixedSite && (
+      {/* The site, or the project's VPC on it; a fixed site is not picked. */}
+      {!fixedSite && isCustomerVpc(defaultConfigs) && onUpdate && (
+        <K8sVpcPicker
+          datacenter={datacenter}
+          projectUuid={projectUuid}
+          usedVpcUuids={usedVpcUuids}
+          onUpdate={onUpdate}
+        />
+      )}
+      {!fixedSite && !isCustomerVpc(defaultConfigs) && (
         <FormGroup
-          label={translate('OpenStack infrastructure')}
+          label={translate('Site')}
           description={translate(
-            'Choose the OpenStack tenant that will provide infrastructure for this datacenter',
+            'The OpenStack site of this datacenter; the provider creates a VPC there for the cluster',
           )}
           required
           space={4}
@@ -244,7 +259,7 @@ export const K8sDatacenterCard: React.FC<DatacenterCardProps> = ({
               onChange: handleInfrastructureChange,
               onBlur: () => {},
             }}
-            placeholder={translate('Select OpenStack infrastructure...')}
+            placeholder={translate('Select site...')}
             simpleValue
             isLoading={loadingInfrastructures}
             isDisabled={loadingInfrastructures}

@@ -67,14 +67,12 @@ describe('K8sClusterConfigurationForm', () => {
 
       expect(screen.getByText('Datacenter 1')).toBeInTheDocument();
       expect(screen.queryByText('Datacenter 2')).not.toBeInTheDocument();
-      expect(screen.getByText('OpenStack infrastructure')).toBeInTheDocument();
+      expect(screen.getByText('Site')).toBeInTheDocument();
       expect(screen.getByText(/Controller nodes/)).toBeInTheDocument();
       expect(screen.getByText('3 controllers')).toBeInTheDocument();
       expect(screen.queryByText('Cluster topology')).not.toBeInTheDocument();
 
-      await userEvent.click(
-        screen.getByText('Select OpenStack infrastructure...'),
-      );
+      await userEvent.click(screen.getByText('Select site...'));
       await userEvent.click(screen.getByText('OpenStack A (Customer A)'));
 
       expect(mockOnChange).toHaveBeenLastCalledWith(
@@ -104,9 +102,7 @@ describe('K8sClusterConfigurationForm', () => {
         expect(marketplacePublicOfferingsList).toHaveBeenCalled();
       });
 
-      await userEvent.click(
-        screen.getByText('Select OpenStack infrastructure...'),
-      );
+      await userEvent.click(screen.getByText('Select site...'));
       await userEvent.click(screen.getByText('OpenStack A (Customer A)'));
 
       const addBtn = await screen.findByRole('button', {
@@ -207,9 +203,7 @@ describe('K8sClusterConfigurationForm', () => {
       expect(screen.getByText('Datacenter 3')).toBeInTheDocument();
       expect(screen.queryByText('Cluster topology')).not.toBeInTheDocument();
 
-      const placeholders = screen.getAllByText(
-        'Select OpenStack infrastructure...',
-      );
+      const placeholders = screen.getAllByText('Select site...');
       await userEvent.click(placeholders[0]);
       await userEvent.click(screen.getByText('OpenStack DC1 (Customer 1)'));
 
@@ -412,9 +406,7 @@ describe('K8sClusterConfigurationForm', () => {
       await chooseTopology('Three sites, 1 controller each');
       expect(screen.getByText('Datacenter 3')).toBeInTheDocument();
 
-      await userEvent.click(
-        screen.getAllByText('Select OpenStack infrastructure...')[0],
-      );
+      await userEvent.click(screen.getAllByText('Select site...')[0]);
       await userEvent.click(screen.getByText('OpenStack A (Customer A)'));
       expect(lastValue().datacenters[0].openstack_infrastructure).toBeDefined();
 
@@ -624,11 +616,9 @@ describe('K8sClusterConfigurationForm', () => {
       expect(screen.getByText('Narva')).toBeInTheDocument();
       expect(screen.getAllByText('Site:')).toHaveLength(3);
       expect(
-        screen.queryByText('OpenStack infrastructure'),
+        screen.queryByText(/the provider creates a VPC there/),
       ).not.toBeInTheDocument();
-      expect(
-        screen.queryByText('Select OpenStack infrastructure...'),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText('Select site...')).not.toBeInTheDocument();
       expect(marketplacePublicOfferingsList).not.toHaveBeenCalled();
       expect(marketplacePublicOfferingsK8sSitesRetrieve).toHaveBeenCalledWith({
         path: { uuid: 'k8s-offering' },

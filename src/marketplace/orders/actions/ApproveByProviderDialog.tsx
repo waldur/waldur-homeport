@@ -65,6 +65,7 @@ const OptionRow: FC<{
   resourceOptions: any;
   hiddenKeys: ReadonlySet<string>;
   offeringUuid?: string;
+  projectUuid?: string;
 }> = ({
   optionKey,
   option,
@@ -72,6 +73,7 @@ const OptionRow: FC<{
   resourceOptions,
   hiddenKeys,
   offeringUuid,
+  projectUuid,
 }) => {
   const { values } = useFormState({ subscription: { values: true } });
   const { OptionField, params } = getComponentAndParams(
@@ -80,7 +82,7 @@ const OptionRow: FC<{
     null,
     undefined,
     getAllModelsOption(resourceOptions),
-    { offeringUuid },
+    { offeringUuid, projectUuid },
   );
   const validateFn = buildOptionValidator(
     option,
@@ -137,11 +139,13 @@ const SubmittedOptionRows: FC<{
   currentOptions: Record<string, any>;
   userSubmittedOptions: Record<string, any>;
   offeringUuid?: string;
+  projectUuid?: string;
 }> = ({
   resourceOptions,
   currentOptions,
   userSubmittedOptions,
   offeringUuid,
+  projectUuid,
 }) => {
   const { values } = useFormState({ subscription: { values: true } });
   const hiddenKeys = useMemo(
@@ -168,6 +172,7 @@ const SubmittedOptionRows: FC<{
             resourceOptions={resourceOptions}
             hiddenKeys={hiddenKeys}
             offeringUuid={offeringUuid}
+            projectUuid={projectUuid}
           />
         );
       })}
@@ -324,6 +329,7 @@ export const ApproveByProviderDialog: FC<ApproveByProviderDialogProps> = ({
                           currentOptions={currentOptions}
                           userSubmittedOptions={userSubmittedOptions}
                           offeringUuid={offeringQuery.data?.uuid}
+                          projectUuid={resolve.order.project_uuid}
                         />
                       </TableBody>
                     </Table>
@@ -332,6 +338,7 @@ export const ApproveByProviderDialog: FC<ApproveByProviderDialogProps> = ({
                   <OptionsForm
                     options={resourceOptions}
                     offeringUuid={offeringQuery.data?.uuid}
+                    projectUuid={resolve.order.project_uuid}
                     allModelsOption={getAllModelsOption(resourceOptions)}
                   />
                 )}

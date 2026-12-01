@@ -19,6 +19,7 @@ import {
   getInitialTopology,
   getTopologyMode,
   hasSiteChoices,
+  isCustomerVpc,
   isProviderFixed,
   isTopologyAllowed,
   hasLoadBalancer,
@@ -43,6 +44,8 @@ interface K8sClusterConfigurationFormProps extends FormField {
   // are looked up (infrastructure_mode provider_fixed).
   optionName?: string;
   offeringUuid?: string;
+  // The project ordered for: its VPCs are offered (customer_vpc).
+  projectUuid?: string;
 }
 
 /**
@@ -51,7 +54,7 @@ interface K8sClusterConfigurationFormProps extends FormField {
  */
 export const K8sClusterConfigurationForm: React.FC<
   K8sClusterConfigurationFormProps
-> = ({ field, input, meta, optionName, offeringUuid }) => {
+> = ({ field, input, meta, optionName, offeringUuid, projectUuid }) => {
   const customer = useCustomer();
 
   // Extract default configurations from the field (set via EditOptionDialog)
@@ -60,6 +63,8 @@ export const K8sClusterConfigurationForm: React.FC<
   const topologyMode = getTopologyMode(defaultConfigs);
   // The provider fixed the sites: the customer picks none.
   const providerFixed = isProviderFixed(defaultConfigs);
+  // The customer picks one of the project's VPCs for each site.
+  const customerVpc = isCustomerVpc(defaultConfigs);
 
   // The value is stored directly as the cluster config
   const fieldValue = input?.value as MultiDatacenterK8sClusterConfig;
@@ -102,10 +107,10 @@ export const K8sClusterConfigurationForm: React.FC<
   // Load OpenStack infrastructures only once, and only for the customer to
   // pick from.
   useEffect(() => {
-    if (!providerFixed) {
+    if (!providerFixed && !customerVpc) {
       loadInfrastructures();
     }
-  }, [loadInfrastructures, providerFixed]);
+  }, [loadInfrastructures, providerFixed, customerVpc]);
 
   // Update parent form when config changes (memoized to prevent infinite loops)
   const inputRef = useRef(input);
@@ -253,6 +258,11 @@ export const K8sClusterConfigurationForm: React.FC<
               }
               availableInfrastructures={availableInfrastructures}
               loadingInfrastructures={loadingInfrastructures}
+              projectUuid={projectUuid}
+              usedVpcUuids={clusterConfig.datacenters
+                .filter((other) => other.id !== datacenter.id)
+                .map((other) => other.vpc?.uuid)
+                .filter(Boolean)}
               defaultConfigs={defaultConfigs}
               loadBalancer={loadBalancer}
             />

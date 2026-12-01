@@ -63,8 +63,18 @@ const getInfrastructureModeOptions = (): Array<{
   value: InfrastructureModeEnum;
   label: string;
 }> => [
-  { value: 'customer_choice', label: translate('Customer picks') },
+  {
+    value: 'customer_choice',
+    label: translate(
+      'Customer picks the site; the VPC is created with the order',
+    ),
+  },
   { value: 'provider_fixed', label: translate('Provider fixes the sites') },
+  {
+    // Not in SDKs published before the mode existed.
+    value: 'customer_vpc' as InfrastructureModeEnum,
+    label: translate("Customer picks one of the project's existing VPCs"),
+  },
 ];
 
 type FixedSites = K8sDefaultConfiguration['fixed_openstack_offerings'];
