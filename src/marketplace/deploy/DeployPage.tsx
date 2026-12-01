@@ -55,6 +55,7 @@ import { DeployPageSidebar } from './DeployPageSidebar';
 import { resolveCustomer, resolveProject } from './initUtils';
 import { useOrderFormData } from './selectors';
 import { isPartitionQosRequired } from './steps/FormQoSSelectionStep';
+import { isOrderStartDateRequired } from './steps/useOrderStartDateBounds';
 import { OfferingConfigurationFormStep } from './types';
 import { useDefaultLimits } from './useDefaultLimits';
 import { useDefaultPlan } from './useDefaultPlan';
@@ -162,6 +163,23 @@ export const BaseDeployPage = ({
                 (key) => `attributes.${key}`,
               ),
             };
+          }
+          // A required start date is shown with the prepaid duration in the
+          // plan step when there are prepaid components, and in the final
+          // configuration step otherwise; that step is complete only once
+          // the date is set.
+          if (isOrderStartDateRequired(selectedOffering)) {
+            const startDateStepId = selectedOffering.components?.some(
+              (c) => c.is_prepaid,
+            )
+              ? 'step-plan'
+              : 'step-final-configuration';
+            if (step.id === startDateStepId) {
+              return {
+                ...step,
+                requiredFields: [...(step.requiredFields ?? []), 'start_date'],
+              };
+            }
           }
           // QoS requiredness depends on the selected partition's allow-list.
           if (step.id === 'step-qos-selection') {

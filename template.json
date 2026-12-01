@@ -48626,6 +48626,11 @@
     }
   },
   "Order start date": {},
+  "Order start date is required": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "Order statistics and trends for provider": {
     "context": {
       "feature_area": "reporting"
@@ -73424,6 +73429,11 @@
       "feature_area": "steps"
     }
   },
+  "The date when the resource provisioning will be initiated. This offering requires a start date.": {
+    "context": {
+      "feature_area": "steps"
+    }
+  },
   "The deadline must be in the future.": {},
   "The deadline of the step for every proposal of the round, whenever it reaches the step. Left empty, the step's duration counts from when it starts.": {
     "context": {
@@ -77742,6 +77752,11 @@
   "This offering requires a purchase order. The request cannot be submitted until one is attached.": {
     "context": {
       "feature_area": "proposals"
+    }
+  },
+  "This offering requires a start date.": {
+    "context": {
+      "feature_area": "plan"
     }
   },
   "This offering shares accounts across the provider’s offerings: the username comes from the person’s provider account.": {
@@ -91323,6 +91338,11 @@
     }
   },
   "When enabled, offering cannot be deleted while it has non-terminated resources. Applies to all users including staff.": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
+  "When enabled, orders for new resources must specify the date when provisioning starts.": {
     "context": {
       "feature_area": "integration"
     }

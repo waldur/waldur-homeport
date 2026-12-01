@@ -23,6 +23,8 @@ interface DateFieldProps extends FormField {
   solid?: boolean;
   /** Open the calendar on mount — set by the table's date filters. */
   autoOpen?: boolean;
+  /** Offer a button that removes the date. Defaults to true. */
+  isClearable?: boolean;
 }
 
 /** A calendar date, stored in form state as an ISO date (`yyyy-MM-dd`). */
@@ -37,6 +39,7 @@ export const DateField: FunctionComponent<DateFieldProps> = ({
   solid,
   disabled,
   autoOpen,
+  isClearable,
   id,
   meta,
   isInvalid,
@@ -53,6 +56,7 @@ export const DateField: FunctionComponent<DateFieldProps> = ({
         input.onChange(date ? DateTime.fromJSDate(date).toISODate() : null)
       }
       onClose={() => input.onBlur?.()}
+      clearable={isClearable}
       minDate={minDate}
       maxDate={maxDate}
       enable={enable}
