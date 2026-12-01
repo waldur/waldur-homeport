@@ -49,6 +49,19 @@
       "feature_area": "proposals"
     }
   },
+  " for {count} months, to {date}": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        },
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "change-limits"
+    }
+  },
   " one-time": {
     "context": {
       "feature_area": "change-limits"

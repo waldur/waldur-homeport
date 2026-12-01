@@ -103,7 +103,7 @@ describe('LimitsUpdate', () => {
       screen.queryByText(/Total for remaining 0 months/),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByText(/Total for remaining [1-9]\d* months/),
+      screen.getByText(/Total for remaining [1-9][\d.]* months/),
     ).toBeInTheDocument();
   });
 
@@ -233,7 +233,7 @@ describe('LimitsUpdate for a prepaid order with a recorded quote', () => {
       screen.queryByText('Prepaid period expired'),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByText(/Charge for remaining \d+ months/),
+      screen.getByText(/Charge for remaining [\d.]+ months/),
     ).toBeInTheDocument();
   });
 
@@ -249,9 +249,7 @@ describe('LimitsUpdate for a prepaid order with a recorded quote', () => {
       />,
     );
 
-    expect(
-      screen.getAllByText(/for remaining 8 months/).length,
-    ).toBeGreaterThan(0);
+    expect(screen.getAllByText(/for 8 months, to /).length).toBeGreaterThan(0);
     expect(
       screen.queryByText(/for remaining 20 months/),
     ).not.toBeInTheDocument();
@@ -277,7 +275,7 @@ describe('LimitsUpdate for a prepaid order with a recorded quote', () => {
     expect(screen.queryByText(/allocation:/)).not.toBeInTheDocument();
     // Still priced from the plan, with the old and new prices and their change.
     expect(
-      screen.getAllByText(/Total for remaining \d+ months change/).length,
+      screen.getAllByText(/Total for remaining [\d.]+ months change/).length,
     ).toBe(1);
   });
 });

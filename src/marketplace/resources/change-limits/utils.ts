@@ -15,7 +15,9 @@ import {
   User,
 } from 'waldur-js-client';
 
+import { formatDate, parseCalendarDate } from '@/core/dateUtils';
 import { defaultCurrency } from '@/core/formatCurrency';
+import { formatUsageValue } from '@/core/formatNumber';
 import { isFeatureVisible } from '@/features/connect';
 import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
@@ -193,14 +195,45 @@ export const applyLimitFloors = (
   return result;
 };
 
-export const getRemainingMonths = (
+/**
+ * The calendar months from `start` to `end`, as the backend prices a prepaid
+ * period: whole months counted back from the end date, and the days left over
+ * at the start as a fraction of the month they fall in. 0 for an ended period.
+ */
+const getCalendarMonths = (start: DateTime, end: DateTime): number => {
+  const from = start.startOf('day');
+  const to = end.startOf('day');
+  if (to <= from) {
+    return 0;
+  }
+  let whole = 0;
+  while (to.minus({ months: whole + 1 }) >= from) {
+    whole += 1;
+  }
+  const monthEnd = to.minus({ months: whole });
+  const monthStart = to.minus({ months: whole + 1 });
+  const days = monthEnd.diff(from, 'days').days;
+  const monthDays = monthEnd.diff(monthStart, 'days').days;
+  return whole + days / monthDays;
+};
+
+/**
+ * The calendar months left of a term ending `endDate`, from `fromDate` or
+ * today. Days are the backend's, which counts them in UTC: an order placed
+ * late in the evening east of Greenwich is placed on the UTC day.
+ */
+export const getRemainingCalendarMonths = (
   endDate: string,
   fromDate?: string,
-): number => {
-  const from = fromDate ? DateTime.fromISO(fromDate) : DateTime.now();
-  const end = DateTime.fromISO(endDate);
-  return Math.max(0, Math.ceil(end.diff(from, 'months').months));
-};
+): number =>
+  getCalendarMonths(
+    fromDate ? DateTime.fromISO(fromDate, { zone: 'utc' }) : DateTime.utc(),
+    DateTime.fromISO(endDate, { zone: 'utc' }),
+  );
+
+/** A month count for the `{count}` of a label: "7.23", "7,23" in German. */
+export const formatMonths = (months: number | string): string =>
+  formatUsageValue(months, false, 2);
 
 export const getLimitChangeRequirements = (
   resource: Pick<Resource, 'limits' | 'current_usages'> &
@@ -336,7 +369,7 @@ const getPeriodTotalLabel = (
       return remainingMonths !== undefined && remainingMonths <= 0
         ? translate('Prepaid period expired')
         : translate('Total for remaining {count} months', {
-            count: remainingMonths ?? 0,
+            count: formatMonths(remainingMonths ?? 0),
           });
   }
 };
@@ -404,8 +437,9 @@ export const getLimitChangeData = (
     (component) => component.billing_type === 'limit' || component.is_prepaid,
   );
 
+  // Calendar months, as the backend prices a prepaid change.
   const remainingMonths = resourceEndDate
-    ? getRemainingMonths(resourceEndDate, remainingMonthsFrom)
+    ? getRemainingCalendarMonths(resourceEndDate, remainingMonthsFrom)
     : undefined;
 
   const components: ComponentRowType[] = offeringComponents.map((component) => {
@@ -444,7 +478,7 @@ export const getLimitChangeData = (
         chargeMode === 'prepaid'
           ? remainingMonths !== undefined && remainingMonths > 0
             ? translate(' for remaining {count} months', {
-                count: remainingMonths,
+                count: formatMonths(remainingMonths),
               })
             : ''
           : getPriceSuffix(chargeMode),
@@ -537,7 +571,10 @@ export const applyLimitChangeEstimate = (
       // The months the line was priced for, which a recorded quote keeps
       // even after the resource's end date has moved since.
       priceSuffix: line
-        ? translate(' for remaining {count} months', { count: line.months })
+        ? translate(' for {count} months, to {date}', {
+            count: formatMonths(line.months_exact ?? line.months),
+            date: formatDate(parseCalendarDate(line.period_end)),
+          })
         : component.priceSuffix,
     };
   });
@@ -550,11 +587,17 @@ export const applyLimitChangeEstimate = (
       : components
           .filter((c) => c.chargeMode === 'prepaid')
           .reduce((acc, c) => acc + c.price, 0);
-    const count = estimate?.remaining_months ?? remainingMonths;
+    const count = formatMonths(
+      estimate?.remaining_months_exact ??
+        estimate?.remaining_months ??
+        remainingMonths,
+    );
     return {
       ...total,
       label:
-        estimate && estimate.remaining_months <= 0
+        estimate &&
+        Number(estimate.remaining_months_exact ?? estimate.remaining_months) <=
+          0
           ? translate('Prepaid period expired')
           : sum < 0
             ? translate('Credit for remaining {count} months', { count })
@@ -571,6 +614,9 @@ interface RecordedCostLine {
   start: string;
   end: string;
   months: number;
+  /** Calendar months the line was priced for; absent on older orders. */
+  months_exact?: string;
+  days?: number;
   current_limit: string;
   new_limit: string;
   quantity: string;
@@ -580,6 +626,17 @@ interface RecordedCostLine {
   discount_total: string;
   discount_deferred: boolean;
 }
+
+/** Days from one calendar date to another; an older recorded line has none. */
+const daysBetween = (start: string, end: string): number =>
+  Math.max(
+    0,
+    Math.round(
+      DateTime.fromISO(end, { zone: 'utc' })
+        .diff(DateTime.fromISO(start, { zone: 'utc' }), 'days')
+        .as('days'),
+    ),
+  );
 
 /**
  * The quote a prepaid limit-change order recorded when it was placed, in the
@@ -616,13 +673,21 @@ export const getRecordedLimitChangeQuote = (
       period_start: line.start,
       period_end: line.end,
       months: line.months,
+      months_exact: line.months_exact ?? String(line.months),
+      days: line.days ?? daysBetween(line.start, line.end),
       quantity: line.quantity,
       total: line.total,
       discount_percent: line.discount_percent,
       discount_total: line.discount_total,
       discount_deferred: line.discount_deferred,
     })),
-    remaining_months: lines[0]?.months ?? monthsAtOrder,
+    remaining_months: lines[0]?.months ?? Math.ceil(monthsAtOrder),
+    remaining_months_exact: String(
+      lines[0]?.months_exact ?? lines[0]?.months ?? monthsAtOrder,
+    ),
+    remaining_days: lines[0]
+      ? (lines[0].days ?? daysBetween(lines[0].start, lines[0].end))
+      : 0,
     // The resource may already carry the new end date once the order is done,
     // so a moved end date is read from the order alone.
     end_date: null,

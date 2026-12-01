@@ -11,7 +11,11 @@ import { renderWithProviders } from '@/test/harness';
 
 import { ChangeLimitsComponent } from './ChangeLimitsComponent';
 import { PrepaidPriceField } from './PrepaidPriceField';
-import { applyLimitChangeEstimate, getLimitChangeData } from './utils';
+import {
+  applyLimitChangeEstimate,
+  getLimitChangeData,
+  getRemainingCalendarMonths,
+} from './utils';
 
 // 50 TB of prepaid storage at 2.56 per TB per month, raised to 200 TB with
 // 8 months left (the case reported from the portal).
@@ -45,6 +49,8 @@ const line = (overrides: Partial<LimitChangeEstimateLine> = {}) =>
     period_start: '2026-11-26',
     period_end: '2027-07-03',
     months: 8,
+    months_exact: '7.2333333333',
+    days: 219,
     quantity: '1200',
     total: '3072.00',
     discount_percent: '30',
@@ -58,6 +64,8 @@ const estimate = (
 ): LimitChangeEstimateResponse => ({
   lines: [line()],
   remaining_months: 8,
+  remaining_months_exact: '7.2333333333',
+  remaining_days: 219,
   end_date: '2027-07-03',
   new_end_date: '2027-07-03',
   discount_total: '921.60',
@@ -80,13 +88,19 @@ const baseState = () =>
 
 describe('Pricing a prepaid limit change', () => {
   it('shows the charge for the difference, not the whole new limit', () => {
-    const state = applyLimitChangeEstimate(baseState(), undefined, 8);
+    const state = applyLimitChangeEstimate(
+      baseState(),
+      undefined,
+      getRemainingCalendarMonths('2027-07-03', '2026-11-26'),
+    );
 
-    // 150 x 2.56 x 8, not 200 x 2.56 x 8 = 4096.
-    expect(state.components[0].price).toBeCloseTo(3072);
+    // 150 x 2.56 x 7 7/30 calendar months, not 200 x 2.56 for the term.
+    expect(state.components[0].price).toBeCloseTo(2777.6);
     expect(state.components[0].changedPrice).toBe(0);
-    expect(state.periodTotals[0].total).toBeCloseTo(3072);
-    expect(state.periodTotals[0].label).toBe('Charge for remaining 8 months');
+    expect(state.periodTotals[0].total).toBeCloseTo(2777.6);
+    expect(state.periodTotals[0].label).toBe(
+      'Charge for remaining 7.23 months',
+    );
   });
 
   it('shows the quoted charge net of the volume discount', () => {
@@ -128,7 +142,9 @@ describe('Pricing a prepaid limit change', () => {
     );
 
     expect(state.components[0].price).toBeCloseTo(-3072);
-    expect(state.periodTotals[0].label).toBe('Credit for remaining 8 months');
+    expect(state.periodTotals[0].label).toBe(
+      'Credit for remaining 7.23 months',
+    );
   });
 
   it('shows where a lowered limit moves the end date', () => {
@@ -174,12 +190,34 @@ describe('Pricing a prepaid limit change', () => {
   });
 });
 
+describe('getRemainingCalendarMonths', () => {
+  it('counts whole months back from the end and a fraction at the start', () => {
+    // 3 Dec 2026 to 3 Jul 2027 is 7 months, plus 7 of the 30 days from
+    // 3 Nov to 3 Dec.
+    expect(getRemainingCalendarMonths('2027-07-03', '2026-11-26')).toBeCloseTo(
+      7 + 7 / 30,
+    );
+    expect(getRemainingCalendarMonths('2027-11-25', '2026-11-26')).toBeCloseTo(
+      11 + 29 / 30,
+    );
+    // A 31-day month and a leap year are whole.
+    expect(getRemainingCalendarMonths('2027-02-01', '2027-01-01')).toBe(1);
+    expect(getRemainingCalendarMonths('2028-11-25', '2027-11-25')).toBe(12);
+    // A clamped month end counts the calendar fraction: 28/31.
+    expect(getRemainingCalendarMonths('2027-02-28', '2027-01-31')).toBeCloseTo(
+      28 / 31,
+    );
+    // An ended period is nothing.
+    expect(getRemainingCalendarMonths('2026-01-01', '2026-02-01')).toBe(0);
+  });
+});
+
 describe('PrepaidPriceField', () => {
   it('names the allocation that sets the discount tier', () => {
     renderWithProviders(
       <PrepaidPriceField
         price={2150.4}
-        suffix=" for remaining 8 months"
+        suffix=" for 7.23 months, to 3 Jul 2027"
         line={line()}
       />,
     );
@@ -193,7 +231,7 @@ describe('PrepaidPriceField', () => {
     renderWithProviders(
       <PrepaidPriceField
         price={-2150.4}
-        suffix=" for remaining 8 months"
+        suffix=" for 7.23 months, to 3 Jul 2027"
         line={line({
           current_limit: 200,
           new_limit: 50,

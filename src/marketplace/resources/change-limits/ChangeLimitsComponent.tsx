@@ -24,7 +24,7 @@ import {
   FetchedData,
   getIncreaseOnlyFloors,
   getLimitChangeData,
-  getRemainingMonths,
+  getRemainingCalendarMonths,
   mayLowerIncreaseOnlyLimits,
 } from './utils';
 
@@ -131,7 +131,7 @@ export const ChangeLimitsComponent: React.FC<ChangeLimitsComponentProps> = ({
             baseLimitChangeData,
             prepaidChanged ? estimate : undefined,
             data.resource.end_date
-              ? getRemainingMonths(data.resource.end_date)
+              ? getRemainingCalendarMonths(data.resource.end_date)
               : 0,
           ),
     [
