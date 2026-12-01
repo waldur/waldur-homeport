@@ -105,6 +105,12 @@ export default defineConfig({
         changeOrigin: true,
         ws: true,
       },
+      // apps/my-infrastructure, same arrangement.
+      '/my-infrastructure': {
+        target: 'http://localhost:5182',
+        changeOrigin: true,
+        ws: true,
+      },
       // apps/ai-inference, same arrangement (its dev:subpath script).
       '/ai-inference': {
         target: 'http://localhost:5183',
