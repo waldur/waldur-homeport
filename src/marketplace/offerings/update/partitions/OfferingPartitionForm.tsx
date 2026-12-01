@@ -2,6 +2,7 @@ import { FC } from 'react';
 
 import { required } from '@/core/validators';
 import { NumberGroup, StringGroup, BooleanGroup } from '@/form';
+import { clearToBlank, clearToNull } from '@/form/utils';
 import { translate } from '@/i18n';
 import { validateNonNegative } from '@/marketplace/common/utils';
 
@@ -14,6 +15,7 @@ const NonNegativeField = ({ label, name }) => (
     name={name}
     min={0}
     validate={validateNonNegative}
+    parse={clearToNull}
     label={label}
   />
 );
@@ -32,10 +34,12 @@ export const OfferingPartitionForm: FC = () => {
       <StringGroup
         name="cpu_arch"
         label={translate('CPU architecture (e.g., x86_64/amd/zen3)')}
+        parse={clearToBlank}
       />
       <StringGroup
         name="gpu_arch"
         label={translate('GPU architecture (e.g., nvidia/cc90)')}
+        parse={clearToBlank}
       />
       {/* CPU Configuration */}
       <GroupHeader>{translate('CPU configuration')}</GroupHeader>

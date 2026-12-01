@@ -29,6 +29,28 @@ describe('OfferingQoSForm', () => {
     cleanup();
   });
 
+  it('submits a cleared description, flags, and number limit', async () => {
+    const onSubmit = renderForm({
+      name: 'standard',
+      description: 'General access',
+      flags: 'DenyOnLimit',
+      max_nodes: 8,
+    });
+    await userEvent.clear(screen.getByLabelText('Description'));
+    await userEvent.clear(
+      screen.getByLabelText('QOS flags (comma-separated, e.g. DenyOnLimit)'),
+    );
+    await userEvent.clear(screen.getByLabelText('Maximum nodes per job'));
+    await userEvent.click(screen.getByText('Submit'));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({
+      description: '',
+      flags: '',
+      max_nodes: null,
+    });
+  });
+
   it('submits a cleared TRES limit as blank so the PATCH resets it', async () => {
     const onSubmit = renderForm({
       name: 'standard',

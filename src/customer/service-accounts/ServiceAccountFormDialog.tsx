@@ -13,6 +13,7 @@ import {
 import { lazyComponent } from '@/core/lazyComponent';
 import { required, email } from '@/core/validators';
 import { SubmitButton, StringGroup, EmailGroup, TextGroup } from '@/form';
+import { clearToBlank } from '@/form/utils';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
@@ -178,6 +179,7 @@ export const ServiceAccountFormDialog: FC<OwnProps> = ({
                 label={translate('Notification email')}
                 placeholder={translate('e.g. serviceaccount@example.com')}
                 validate={email}
+                parse={clearToBlank}
                 description={translate(
                   'Email for receiving notifications about events connected with the service account.',
                 )}
@@ -188,6 +190,7 @@ export const ServiceAccountFormDialog: FC<OwnProps> = ({
                 name="description"
                 label={translate('Description')}
                 placeholder={translate('e.g. Used for automated backups')}
+                parse={clearToBlank}
                 disabled={submitting}
               />
             </div>
