@@ -31892,6 +31892,11 @@
       "feature_area": "activity"
     }
   },
+  "How the service desk ticket for a new order describes the request. YAML puts the order, organization, project, resource and every option in one document, and names the sites of a Kubernetes cluster.": {
+    "context": {
+      "feature_area": "support"
+    }
+  },
   "How the user registered (e.g. eduTEAMS, local)": {},
   "How this page reads to the applicant, as far as your role lets you read it. Your own work on the proposal is on its own tab.": {
     "context": {
@@ -73019,6 +73024,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Text: one line per option": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Thank you for your feedback.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -79342,6 +79352,11 @@
   "Ticket created.": {
     "context": {
       "feature_area": "ticketDraft"
+    }
+  },
+  "Ticket description format": {
+    "context": {
+      "feature_area": "support"
     }
   },
   "Ticket escalated to the operator.": {
@@ -93334,6 +93349,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "cluster"
+    }
+  },
+  "YAML: the whole request as one document": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "YYYY-MM-DD": {
