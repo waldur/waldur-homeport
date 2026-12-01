@@ -18,6 +18,7 @@ import {
   SelectEditField,
   StringEditField,
 } from '@/form/editFields';
+import { clearToBlank } from '@/form/utils';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { propVal } from '@/property/propertyFields';
@@ -66,9 +67,6 @@ const renderOptionOrFallback =
     value
       ? getOptionLabel(options, value)
       : renderNotSet(getOptionLabel(options, fallback));
-
-// A cleared select yields null; the backend removes a setting sent blank.
-const parseCleared = (value) => value ?? '';
 
 // The full explanation opens in a dialog, as TruncatedMarkdown shows long
 // text: one line on the card and a Show more link to the rest.
@@ -153,7 +151,8 @@ export const ProviderAccountSettings: FC<ProviderAccountSettingsProps> = ({
             options={ACCOUNT_SCOPE_OPTIONS}
             simpleValue
             isClearable
-            parse={parseCleared}
+            // A cleared select yields null; the backend removes a setting sent blank.
+            parse={clearToBlank}
             renderValue={renderOptionOrFallback(
               ACCOUNT_SCOPE_OPTIONS,
               DEFAULT_ACCOUNT_SCOPE,
@@ -168,7 +167,7 @@ export const ProviderAccountSettings: FC<ProviderAccountSettingsProps> = ({
             options={USERNAME_GENERATION_POLICY_OPTIONS}
             simpleValue
             isClearable
-            parse={parseCleared}
+            parse={clearToBlank}
             renderValue={renderOptionOrFallback(
               USERNAME_GENERATION_POLICY_OPTIONS,
               DEFAULT_USERNAME_GENERATION_POLICY,

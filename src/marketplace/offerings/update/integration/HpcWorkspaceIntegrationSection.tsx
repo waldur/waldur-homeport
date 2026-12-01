@@ -3,6 +3,7 @@ import { FC } from 'react';
 import { PropertyCard, PropertyList } from 'waldur-ui';
 
 import { EditFieldProvider, StringEditField } from '@/form/editFields';
+import { clearToBlank } from '@/form/utils';
 import { translate } from '@/i18n';
 
 import { OfferingEditPanelProps } from './types';
@@ -36,7 +37,7 @@ export const HpcWorkspaceIntegrationSection: FC<OfferingEditPanelProps> = (
               description={translate(
                 'FirecREST v2 API URL, e.g. https://firecrest.example.org. Leave empty to turn the HPC workspace off.',
               )}
-              parse={(value) => value ?? ''}
+              parse={clearToBlank}
             />
             <StringEditField
               name="plugin_options.firecrest_system_name"
@@ -44,7 +45,7 @@ export const HpcWorkspaceIntegrationSection: FC<OfferingEditPanelProps> = (
               description={translate(
                 "The cluster's name in FirecREST's systems list.",
               )}
-              parse={(value) => value ?? ''}
+              parse={clearToBlank}
             />
           </PropertyList>
         </EditFieldProvider>
@@ -58,13 +59,13 @@ export const HpcWorkspaceIntegrationSection: FC<OfferingEditPanelProps> = (
               description={translate(
                 'slurm-monitor URL ending in /api/v2, for per-job GPU, CPU and memory over time. Must be allowed by staff in Marketplace settings → HPC workspace. Leave empty to hide job performance.',
               )}
-              parse={(value) => value ?? ''}
+              parse={clearToBlank}
             />
             <StringEditField
               name="plugin_options.slurm_monitor_cluster_name"
               label={translate('slurm-monitor cluster name')}
               description={translate("The cluster's name in slurm-monitor.")}
-              parse={(value) => value ?? ''}
+              parse={clearToBlank}
             />
           </PropertyList>
         </EditFieldProvider>

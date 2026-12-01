@@ -17,6 +17,7 @@ import {
   SelectGroup,
   TextGroup,
 } from '@/form';
+import { clearToBlank } from '@/form/utils';
 import { translate } from '@/i18n';
 import { organizationAutocomplete } from '@/marketplace/common/autocompletes';
 import { isExperimentalUiComponentsVisible } from '@/marketplace/utils';
@@ -158,6 +159,7 @@ export const ChecklistFormDialog: FC<ChecklistFormDialogProps> = ({
               name="description"
               placeholder={translate('Brief description of this checklist...')}
               label={translate('Description')}
+              parse={clearToBlank}
               space={4}
             />
           </ModalDialog>

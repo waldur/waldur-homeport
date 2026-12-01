@@ -134,4 +134,43 @@ describe('ServiceAccountFormDialog', () => {
       );
     });
   });
+
+  it('sends blank strings when the email and description are cleared', async () => {
+    const user = userEvent.setup();
+    const row = {
+      uuid: 'row-uuid',
+      username: 'old-user',
+      email: 'old@example.com',
+      description: 'Backups account',
+    };
+    vi.mocked(
+      marketplaceCustomerServiceAccountsPartialUpdate,
+    ).mockResolvedValue({} as any);
+
+    renderDialog({
+      resolve: {
+        row,
+        context: 'customer',
+        scope: fakeScope,
+        refetch: vi.fn(),
+      },
+    });
+
+    await user.clear(screen.getByLabelText(/Notification email/i));
+    await user.clear(screen.getByLabelText(/Description/i));
+    await user.click(screen.getByRole('button', { name: /Save/i }));
+
+    await waitFor(() => {
+      expect(
+        marketplaceCustomerServiceAccountsPartialUpdate,
+      ).toHaveBeenCalledWith(
+        expect.objectContaining({
+          body: expect.objectContaining({
+            email: '',
+            description: '',
+          }),
+        }),
+      );
+    });
+  });
 });
