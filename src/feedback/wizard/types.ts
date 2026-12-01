@@ -1,13 +1,14 @@
 import {
   ChecklistOperators,
   DependencyLogicOperatorEnum,
-  IdNamePair,
   LikertScaleLengthEnum,
   QuestionTypeEnum,
   RichTextToolbarLevelEnum,
 } from 'waldur-js-client';
 
 export type { VisibilityQuestion } from '@/marketplace-checklist/types';
+
+import type { RuleRow } from '../audience/rules';
 
 interface LocalQuestionOption {
   key: string;
@@ -51,7 +52,5 @@ export interface SurveyWizardValues {
   is_active: boolean;
   max_prompts: number;
   snooze_days: number;
-  all_users?: boolean;
-  customers?: IdNamePair[];
-  offerings?: IdNamePair[];
+  audience_rules: RuleRow[];
 }

@@ -37,6 +37,8 @@ export const SecretInput = forwardRef<HTMLInputElement, SecretInputProps>(
       >
         <Input
           ref={ref}
+          // Blacked out in feedback screenshots, shown or not.
+          data-feedback-mask=""
           type={shown ? 'text' : 'password'}
           autoComplete={autoComplete}
           {...props}

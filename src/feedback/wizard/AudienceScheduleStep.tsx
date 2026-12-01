@@ -1,29 +1,17 @@
 import { FC } from 'react';
-import { useField } from 'react-final-form';
 
 import { WizardModal, WizardStepProps } from 'waldur-wizard';
 
-import { AudienceFields } from '@/broadcasts/AudienceFields';
 import { required } from '@/core/validators';
-import { BooleanGroup, DateTimeGroup, NumberGroup } from '@/form';
+import { BooleanGroup, DateTimeGroup, FormGroup, NumberGroup } from '@/form';
 import { translate } from '@/i18n';
 
-import {
-  getDisabledReason,
-  positive,
-  validateAudience,
-  validateEndsAt,
-} from './validation';
+import { AudiencePreview } from '../audience/AudiencePreview';
+import { AudienceRulesField } from '../audience/AudienceRulesField';
 
-const validateCustomers = (_value, values) =>
-  validateAudience(values).customers;
+import { getDisabledReason, positive, validateEndsAt } from './validation';
 
 export const AudienceScheduleStep: FC<WizardStepProps> = (props) => {
-  // A field-level check, not the wizard's validate: that one runs on every
-  // step and would block the steps before this one. Registered here so it
-  // still runs while "Ask all users" hides the organization picker.
-  useField('customers', { validate: validateCustomers, subscription: {} });
-
   return (
     <WizardModal
       {...props}
@@ -45,12 +33,14 @@ export const AudienceScheduleStep: FC<WizardStepProps> = (props) => {
           validate={validateEndsAt}
         />
       </div>
-      <AudienceFields
-        allUsersLabel={translate('Ask all users')}
-        hint={translate(
-          'With both organizations and offerings selected, only users of those offerings in those organizations are asked.',
+      <AudienceRulesField
+        description={translate(
+          'A user who matches any rule is asked. A rule matches when all of its conditions do.',
         )}
       />
+      <FormGroup group label={translate('Audience preview')}>
+        <AudiencePreview />
+      </FormGroup>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5">
         <NumberGroup
           name="max_prompts"

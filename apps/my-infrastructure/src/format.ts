@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { getDateLocale } from 'waldur-i18n-runtime';
 import { fetchRuntimeConfig } from 'waldur-runtime-config';
 
 import { QUERY_KEY } from './queries';
@@ -49,7 +50,7 @@ export const useFormatMoney = () => {
 /** "17 Nov 2026, 02:03" in the viewer's language. */
 export const formatWhen = (iso?: string | null) =>
   iso
-    ? new Date(iso).toLocaleString(undefined, {
+    ? new Date(iso).toLocaleString(getDateLocale(), {
         dateStyle: 'medium',
         timeStyle: 'short',
       })

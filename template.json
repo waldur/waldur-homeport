@@ -686,6 +686,7 @@
       "feature_area": "changelog"
     }
   },
+  "1 rule": {},
   "1 scenario": {},
   "1 security fix pending, {urgency} urgency.": {
     "context": {
@@ -882,6 +883,7 @@
       "feature_area": "configuration"
     }
   },
+  "A bug, an error or something confusing.": {},
   "A call cannot word this mail itself.": {
     "context": {
       "feature_area": "mail"
@@ -957,6 +959,11 @@
   "A cloud-init script will run on this VM when it first starts. Check it before you create the VM.": {
     "context": {
       "feature_area": "blocks"
+    }
+  },
+  "A collector decides who can send feedback from any page.": {
+    "context": {
+      "feature_area": "collectors"
     }
   },
   "A config drive is a small read-only disk attached to the instance at boot, used by cloud-init to deliver metadata, SSH keys and user data without going through the network metadata service (http://169.254.169.254). Enable this when guests cannot reach the metadata service — for example, when the tenant network has no DHCP or sits on an isolated segment. Leave it off when the metadata service is reachable, which is the usual case. Users can override per-instance at order time.": {
@@ -1285,6 +1292,12 @@
       "feature_area": "ticketDraft"
     }
   },
+  "A support request has been created.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "inbox"
+    }
+  },
   "A survey can have at most {count} questions.": {
     "context": {
       "variables": {
@@ -1311,6 +1324,16 @@
           "type": "unknown"
         }
       },
+      "feature_area": "wizard"
+    }
+  },
+  "A user who matches any rule can send feedback. A rule matches when all of its conditions do.": {
+    "context": {
+      "feature_area": "collectors"
+    }
+  },
+  "A user who matches any rule is asked. A rule matches when all of its conditions do.": {
+    "context": {
       "feature_area": "wizard"
     }
   },
@@ -2700,6 +2723,7 @@
       "feature_area": "mail"
     }
   },
+  "Add a rule, or nobody is in the audience.": {},
   "Add a second passkey": {
     "context": {
       "feature_area": "passkeys"
@@ -2849,7 +2873,7 @@
   },
   "Add condition": {
     "context": {
-      "feature_area": "questions"
+      "feature_area": "audience"
     }
   },
   "Add credit": {},
@@ -5010,6 +5034,11 @@
       "feature_area": "integration"
     }
   },
+  "Allow screenshots": {
+    "context": {
+      "feature_area": "collectors"
+    }
+  },
   "Allow setting start date to control when resource creation order is processed.": {},
   "Allow to enable/disable component only": {
     "context": {
@@ -5231,6 +5260,16 @@
   "Alongside the previous step": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "Already escalated as {key}.": {
+    "context": {
+      "variables": {
+        "key": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "inbox"
     }
   },
   "Already exceeded": {},
@@ -7973,6 +8012,11 @@
       "feature_area": "celery"
     }
   },
+  "Arrow": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "Arrow API Credentials": {
     "context": {
       "feature_area": "setup"
@@ -8202,11 +8246,6 @@
       "feature_area": "anonymous"
     }
   },
-  "Ask all users": {
-    "context": {
-      "feature_area": "wizard"
-    }
-  },
   "Ask an administrator, or {applyLink}.": {
     "context": {
       "variables": {
@@ -8421,7 +8460,7 @@
   "Assignee": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "api-keys"
+      "feature_area": "inbox"
     }
   },
   "Assignment accepted.": {
@@ -8931,6 +8970,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "wizard"
+    }
+  },
+  "Audience preview": {
+    "context": {
+      "feature_area": "collectors"
     }
   },
   "Audio": {
@@ -10794,6 +10838,7 @@
       "feature_area": "s3-browser"
     }
   },
+  "Browser": {},
   "Bucket activity": {
     "context": {
       "feature_area": "s3-browser"
@@ -11896,6 +11941,11 @@
     }
   },
   "Cancel all selected invitations.": {},
+  "Cancel and choose a PNG, JPEG or WebP image.": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "Cancel assignment batch": {
     "context": {
       "primary_ui_type": "title",
@@ -12072,6 +12122,16 @@
       "feature_area": "personal-access-tokens"
     }
   },
+  "Cannot count matching users: {error}": {
+    "context": {
+      "variables": {
+        "error": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "audience"
+    }
+  },
   "Cannot create floating IP if tenant external network is not defined.": {},
   "Cannot delete a round that has proposals": {
     "context": {
@@ -12098,6 +12158,16 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "reporting"
+    }
+  },
+  "Capture": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
+  "Capture the page": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "Carousel": {
@@ -12864,6 +12934,11 @@
       "feature_area": "hygiene"
     }
   },
+  "Check a user": {
+    "context": {
+      "feature_area": "audience"
+    }
+  },
   "Check again": {
     "context": {
       "feature_area": "from-template"
@@ -12903,6 +12978,11 @@
   "Check the configuration again with your values and choices first.": {
     "context": {
       "feature_area": "agent-import"
+    }
+  },
+  "Check the image for personal or secret data before sending.": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "Check user access": {
@@ -13235,7 +13315,6 @@
       "feature_area": "wizard"
     }
   },
-  "Choose all users, organizations or offerings.": {},
   "Choose an Arrow billing action, preview what it changes on invoices, then apply it.": {
     "context": {
       "feature_area": "billing"
@@ -13374,6 +13453,11 @@
   "Choose what to do when the peer is lost.": {
     "context": {
       "feature_area": "common"
+    }
+  },
+  "Choose what your feedback is about.": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "Choose when the token expires.": {
@@ -13638,6 +13722,11 @@
       "feature_area": "settings"
     }
   },
+  "Click a mark on the picture to select it": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "Click or type to open this conversation here": {
     "context": {
       "feature_area": "chat"
@@ -13646,6 +13735,21 @@
   "Click the actions menu and select \"Sync consumption history\"": {
     "context": {
       "feature_area": "settings"
+    }
+  },
+  "Click the part of the page you mean.": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
+  "Click the part of the page you mean. Press Esc to cancel.": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
+  "Click the part you mean; we attach a screenshot with it highlighted.": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "Click to approve this project.": {
@@ -13782,6 +13886,7 @@
       "primary_ui_type": "label"
     }
   },
+  "Close with a reply": {},
   "Closed": {
     "context": {
       "primary_ui_type": "title",
@@ -14028,6 +14133,29 @@
     }
   },
   "Collective panel evaluation consolidating expert reviews.": {},
+  "Collector": {
+    "context": {
+      "feature_area": "generated"
+    }
+  },
+  "Collector has been created.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "collectors"
+    }
+  },
+  "Collector has been deleted.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "collectors"
+    }
+  },
+  "Collector has been updated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "collectors"
+    }
+  },
   "Collects reviewer suggestions": {},
   "Colombia": {},
   "Color by": {
@@ -14911,7 +15039,7 @@
   "Condition": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "policies"
+      "feature_area": "audience"
     }
   },
   "Condition {index}": {
@@ -16733,6 +16861,11 @@
       "feature_area": "chat"
     }
   },
+  "Couldn't capture the page.": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
   "Couldn't load this draft.": {
     "context": {
       "feature_area": "ticketDraft"
@@ -16778,6 +16911,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "metrics"
+    }
+  },
+  "Counting matching users…": {
+    "context": {
+      "feature_area": "audience"
     }
   },
   "Countries": {
@@ -17175,6 +17313,11 @@
   "Create event subscription": {
     "context": {
       "feature_area": "event-subscriptions"
+    }
+  },
+  "Create feedback collector": {
+    "context": {
+      "feature_area": "collectors"
     }
   },
   "Create floating IP": {
@@ -17675,6 +17818,11 @@
       "feature_area": "actions"
     }
   },
+  "Creates a support request with the author as caller, and the comment, page details and screenshot attached.": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "Creates project": {
     "context": {
       "feature_area": "auto-provisioning-rules"
@@ -17993,6 +18141,11 @@
     }
   },
   "Croatia": {},
+  "Crop": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "Cross-field validators": {
     "context": {
       "feature_area": "options"
@@ -20610,6 +20763,11 @@
       "feature_area": "roles"
     }
   },
+  "Delete selected": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "Delete selected logs": {
     "context": {
       "primary_ui_type": "title",
@@ -20645,6 +20803,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "reviewer-discovery"
+    }
+  },
+  "Delete the collector? Reports already sent through it are kept.": {
+    "context": {
+      "feature_area": "collectors"
     }
   },
   "Delete the credit of {name}?": {
@@ -21028,6 +21191,11 @@
   "Describe what this profile covers": {
     "context": {
       "feature_area": "profiles"
+    }
+  },
+  "Describe what you noticed.": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "Describe your purpose and finalize the registration": {
@@ -22100,6 +22268,16 @@
       "feature_area": "feedback"
     }
   },
+  "Don't send {field}": {
+    "context": {
+      "variables": {
+        "field": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "widget"
+    }
+  },
   "Done": {
     "context": {
       "primary_ui_type": "label",
@@ -22504,6 +22682,7 @@
   },
   "Duplicate": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "auto-provisioning-rules"
     }
   },
@@ -22520,6 +22699,11 @@
   "Duplicate call": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "Duplicate of": {
+    "context": {
+      "feature_area": "inbox"
     }
   },
   "Duplicate offerings": {
@@ -23097,6 +23281,11 @@
       "feature_area": "service-providers"
     }
   },
+  "Edit feedback collector": {
+    "context": {
+      "feature_area": "collectors"
+    }
+  },
   "Edit group invitation": {
     "context": {
       "feature_area": "actions"
@@ -23480,6 +23669,11 @@
       "feature_area": "manage"
     }
   },
+  "Edit screenshot": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "Edit section": {
     "context": {
       "feature_area": "structure"
@@ -23531,6 +23725,7 @@
       "feature_area": "overview"
     }
   },
+  "Edit tags and note": {},
   "Edit team member": {
     "context": {
       "feature_area": "team"
@@ -23759,6 +23954,21 @@
   "Electrical engineering, electronic engineering, information engineering": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Element": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
+  "Element: {element}": {
+    "context": {
+      "variables": {
+        "element": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "widget"
     }
   },
   "Eligibility and completeness validation before evaluation.": {},
@@ -24583,7 +24793,7 @@
   "Ended": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "hpc"
+      "feature_area": "collectors"
     }
   },
   "Ended as {outcome}": {
@@ -25484,6 +25694,17 @@
       "feature_area": "issues"
     }
   },
+  "Escalate to a support request": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "inbox"
+    }
+  },
+  "Escalate to support request": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "Escalated": {
     "context": {
       "primary_ui_type": "label",
@@ -25930,6 +26151,11 @@
   "Every click replays the whole path from the submission.": {
     "context": {
       "feature_area": "workflow-description"
+    }
+  },
+  "Every condition is already in this rule.": {
+    "context": {
+      "feature_area": "audience"
     }
   },
   "Every conflict, detected or declared, starts as Pending. A call manager then dismisses it, waives it with a management plan, or recuses the reviewer.": {
@@ -27748,7 +27974,13 @@
   },
   "Feedback": {
     "context": {
-      "primary_ui_type": "title"
+      "primary_ui_type": "title",
+      "feature_area": "mine"
+    }
+  },
+  "Feedback collectors": {
+    "context": {
+      "feature_area": "issues"
     }
   },
   "Feedback for this proposal": {
@@ -27760,6 +27992,12 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "hooks"
+    }
+  },
+  "Feedback has been updated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "inbox"
     }
   },
   "Feedback is optional. It is stored with that proposal's outcome for the step, as when the step is completed on the proposal: where the step's report is released to the applicant, it waits for that release.": {
@@ -27790,6 +28028,16 @@
   "Feedback to the applicant": {
     "context": {
       "feature_area": "inputs"
+    }
+  },
+  "Feedback users send from any page shows up here.": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
+  "Feedback you send from any page shows up here, with our reply.": {
+    "context": {
+      "feature_area": "mine"
     }
   },
   "Female": {
@@ -28947,6 +29195,11 @@
       "feature_area": "metrics"
     }
   },
+  "For staff and support only.": {
+    "context": {
+      "feature_area": "collectors"
+    }
+  },
   "For your security, never share the following types of information:": {
     "context": {
       "feature_area": "ai-assistant"
@@ -29231,6 +29484,7 @@
   },
   "From": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "booking"
     }
   },
@@ -29354,6 +29608,7 @@
       "feature_area": "plans"
     }
   },
+  "Frontend version": {},
   "Full": {
     "context": {
       "primary_ui_type": "label"
@@ -29869,6 +30124,13 @@
   "Go back": {
     "context": {
       "feature_area": "error"
+    }
+  },
+  "Go back and fill in the required steps.": {
+    "context": {
+      "primary_ui_type": "submit_button",
+      "feature_area": "widget",
+      "action_type": "create"
     }
   },
   "Go back to": {
@@ -30657,6 +30919,11 @@
       "primary_ui_type": "title"
     }
   },
+  "Has screenshot": {
+    "context": {
+      "feature_area": "generated"
+    }
+  },
   "Health": {
     "context": {
       "primary_ui_type": "title",
@@ -30904,7 +31171,7 @@
   },
   "Hide": {
     "context": {
-      "feature_area": "marketplace"
+      "feature_area": "screenshot"
     }
   },
   "Hide API keys tab": {
@@ -31051,6 +31318,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "metrics"
+    }
+  },
+  "Highlight": {
+    "context": {
+      "feature_area": "screenshot"
     }
   },
   "Highlight backend ID display": {
@@ -31635,6 +31907,11 @@
       "feature_area": "create-review"
     }
   },
+  "I have an idea": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "I understand": {
     "context": {
       "feature_area": "ai-assistant"
@@ -31815,6 +32092,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "admin"
+    }
+  },
+  "Idea": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Ideal for today": {
@@ -33447,6 +33729,11 @@
       "feature_area": "actions"
     }
   },
+  "Internal note": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "Internal notes": {
     "context": {
       "feature_area": "maintenance"
@@ -33482,7 +33769,7 @@
   },
   "Intro": {
     "context": {
-      "feature_area": "wizard"
+      "feature_area": "collectors"
     }
   },
   "Invalid": {
@@ -34343,6 +34630,11 @@
       "feature_area": "sram"
     }
   },
+  "It helps us find what you saw. Remove anything you would rather not share.": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
   "It is in {count} of your open access requests. Check them under My access requests before asking again.": {
     "context": {
       "variables": {
@@ -35120,6 +35412,11 @@
   },
   "Label for link in hero section of HomePort landing page. It can be lead to support site or blog post.": {},
   "Label for the username field in Rancher external user resource access management.": {},
+  "Label text": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "Label that is visible to users in Marketplace.": {
     "context": {
       "feature_area": "offerings"
@@ -35287,6 +35584,7 @@
       "feature_area": "pubsub"
     }
   },
+  "Last error ID": {},
   "Last evaluation": {
     "context": {
       "feature_area": "policies"
@@ -35621,6 +35919,11 @@
       "feature_area": "billing"
     }
   },
+  "Leave empty to keep it open.": {
+    "context": {
+      "feature_area": "collectors"
+    }
+  },
   "Leave empty to keep the current URL ({destination}).": {
     "context": {
       "variables": {
@@ -35659,6 +35962,11 @@
   "Leave empty to show all of them.": {
     "context": {
       "feature_area": "openstack"
+    }
+  },
+  "Leave empty to start now.": {
+    "context": {
+      "feature_area": "collectors"
     }
   },
   "Leave empty to take the offerings out of their group.": {
@@ -38312,6 +38620,7 @@
       "feature_area": "actions"
     }
   },
+  "Mark as duplicate": {},
   "Mark as erred": {
     "context": {
       "primary_ui_type": "title",
@@ -38340,6 +38649,11 @@
     }
   },
   "Mark terms of services as approved for new users.": {},
+  "Mark what your feedback is about, and hide anything you would rather not share.": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "Markdown": {
     "context": {
       "primary_ui_type": "label"
@@ -38491,6 +38805,11 @@
         }
       },
       "feature_area": "reviewer-pool"
+    }
+  },
+  "Matches": {
+    "context": {
+      "feature_area": "audience"
     }
   },
   "Matches at least {count} of the first {checked} active users checked": {
@@ -40956,6 +41275,11 @@
       "feature_area": "marketplace"
     }
   },
+  "My feedback": {
+    "context": {
+      "feature_area": "mine"
+    }
+  },
   "My invoices": {
     "context": {
       "primary_ui_type": "label",
@@ -41275,6 +41599,11 @@
   "Needs the integration to report usage per day.": {
     "context": {
       "feature_area": "update"
+    }
+  },
+  "Negative": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Negative feedback": {
@@ -41851,7 +42180,7 @@
   "Next": {
     "context": {
       "primary_ui_type": "submit_button",
-      "feature_area": "wizard",
+      "feature_area": "widget",
       "action_type": "create"
     }
   },
@@ -43072,6 +43401,11 @@
   "No mappings added yet.": {
     "context": {
       "feature_area": "project-templates"
+    }
+  },
+  "No match": {
+    "context": {
+      "feature_area": "audience"
     }
   },
   "No matches": {
@@ -45436,6 +45770,11 @@
       "feature_area": "inputs"
     }
   },
+  "Nothing to redo": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "Nothing to rename": {
     "context": {
       "feature_area": "wizard"
@@ -45454,6 +45793,11 @@
   "Nothing to show here": {
     "context": {
       "feature_area": "list"
+    }
+  },
+  "Nothing to undo": {
+    "context": {
+      "feature_area": "screenshot"
     }
   },
   "Nothing to undo yet: make a decision first.": {
@@ -47641,6 +47985,11 @@
       "feature_area": "generated"
     }
   },
+  "Open page": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "Open playground": {
     "context": {
       "feature_area": "inference"
@@ -48395,6 +48744,11 @@
     }
   },
   "Optional. Reserves GIDs for the one POSIX group each project gets at this service provider. Without it, project groups take GIDs from the GID range shared with users’ primary groups. Set it before enabling project groups in the account settings.": {},
+  "Optional. Show us the part of the page you mean.": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
   "Optional. The applicant reads this text in place of the report as written.": {
     "context": {
       "feature_area": "inputs"
@@ -49343,7 +49697,7 @@
   "Outcome": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "manage"
+      "feature_area": "inbox"
     }
   },
   "Outcome and review": {},
@@ -49798,6 +50152,11 @@
       "feature_area": "core"
     }
   },
+  "PNG, JPEG or WebP. You can also paste an image with Ctrl+V or ⌘V.": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
   "PO reference": {
     "context": {
       "feature_area": "details"
@@ -49908,7 +50267,8 @@
   },
   "Page": {
     "context": {
-      "feature_area": "search"
+      "primary_ui_type": "title",
+      "feature_area": "inbox"
     }
   },
   "Page faults (major)": {
@@ -49922,6 +50282,7 @@
     }
   },
   "Page is not found": {},
+  "Page parameters": {},
   "Page sections": {
     "context": {
       "feature_area": "ScrollSpy"
@@ -50117,6 +50478,7 @@
       "feature_area": "reports"
     }
   },
+  "Part of the page": {},
   "Part of {resource}": {
     "context": {
       "variables": {
@@ -50285,6 +50647,11 @@
   "Passwords of staff and support users are never shown. Staff sign in with the password the deployment sets, when it sets one.": {
     "context": {
       "feature_area": "demo-presets"
+    }
+  },
+  "Passwords, tokens and keys are blacked out.": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "Past its deadline": {
@@ -52450,6 +52817,16 @@
       "feature_area": "dashboard"
     }
   },
+  "Point": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
+  "Point at an element": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
   "Poland": {},
   "Policies": {
     "context": {
@@ -52838,6 +53215,11 @@
   "Position title": {
     "context": {
       "feature_area": "reviewer"
+    }
+  },
+  "Positive": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Positive feedback": {
@@ -57538,6 +57920,11 @@
       "feature_area": "steps"
     }
   },
+  "Redo": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "Reference": {
     "context": {
       "feature_area": "mappings"
@@ -57781,7 +58168,7 @@
   },
   "Regular user": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "audience"
     }
   },
   "Reject": {
@@ -58399,6 +58786,11 @@
       "feature_area": "options"
     }
   },
+  "Remove condition": {
+    "context": {
+      "feature_area": "audience"
+    }
+  },
   "Remove documents": {
     "context": {
       "feature_area": "meeting-notes"
@@ -58553,7 +58945,12 @@
   "Remove rule": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "options"
+      "feature_area": "audience"
+    }
+  },
+  "Remove screenshot": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "Remove section": {
@@ -59185,7 +59582,12 @@
   },
   "Reply": {
     "context": {
-      "feature_area": "chat"
+      "feature_area": "mine"
+    }
+  },
+  "Reply to the author": {
+    "context": {
+      "feature_area": "inbox"
     }
   },
   "Reply-to address": {
@@ -61449,7 +61851,7 @@
   "Result": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "offering-merges"
+      "feature_area": "audience"
     }
   },
   "Result of last run": {
@@ -61678,7 +62080,7 @@
   "Review": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "invitations"
+      "feature_area": "widget"
     }
   },
   "Review & confirm": {
@@ -63106,6 +63508,7 @@
       "feature_area": "rounds"
     }
   },
+  "Route": {},
   "Route support tickets for this provider to your own helpdesk. Configure a backend to get started.": {
     "context": {
       "feature_area": "common"
@@ -63209,6 +63612,12 @@
       "feature_area": "offering-merges"
     }
   },
+  "Rule": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "audience"
+    }
+  },
   "Rule added.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -63283,6 +63692,25 @@
   "Rule value": {
     "context": {
       "feature_area": "rules"
+    }
+  },
+  "Rule {index} has no condition with a value.": {
+    "context": {
+      "variables": {
+        "index": {
+          "type": "number"
+        }
+      }
+    }
+  },
+  "Rule {index}: all of these conditions": {
+    "context": {
+      "variables": {
+        "index": {
+          "type": "number"
+        }
+      },
+      "feature_area": "audience"
     }
   },
   "Rules": {
@@ -64453,6 +64881,21 @@
       "action_type": "read"
     }
   },
+  "Screenshot": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
+  "Screenshot to send": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
+  "Screenshot. Drag to mark an area, click a mark to select it, Delete removes it. With the keyboard, Enter adds a mark in the middle, arrow keys move it, Shift with an arrow key resizes it.": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "Screenshots": {
     "context": {
       "primary_ui_type": "label",
@@ -65163,6 +65606,11 @@
       "feature_area": "team"
     }
   },
+  "Select a user...": {
+    "context": {
+      "feature_area": "audience"
+    }
+  },
   "Select a verification method": {
     "context": {
       "feature_area": "organization-create"
@@ -65350,10 +65798,20 @@
       "feature_area": "options"
     }
   },
+  "Select condition...": {
+    "context": {
+      "feature_area": "audience"
+    }
+  },
   "Select connected subnet": {
     "context": {
       "primary_ui_type": "label",
       "feature_area": "actions"
+    }
+  },
+  "Select countries...": {
+    "context": {
+      "feature_area": "audience"
     }
   },
   "Select date and time": {
@@ -65744,6 +66202,11 @@
       "feature_area": "invitations"
     }
   },
+  "Select roles...": {
+    "context": {
+      "feature_area": "audience"
+    }
+  },
   "Select router...": {
     "context": {
       "feature_area": "modal"
@@ -65974,9 +66437,19 @@
       "feature_area": "project-templates"
     }
   },
+  "Select user kinds...": {
+    "context": {
+      "feature_area": "audience"
+    }
+  },
   "Select user...": {
     "context": {
       "feature_area": "support-users"
+    }
+  },
+  "Select users...": {
+    "context": {
+      "feature_area": "audience"
     }
   },
   "Select value...": {
@@ -66097,6 +66570,7 @@
       "feature_area": "checklists"
     }
   },
+  "Selected element": {},
   "Selected expertise keywords have been successfully removed.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -66251,6 +66725,16 @@
       "feature_area": "integration"
     }
   },
+  "Send feedback": {
+    "context": {
+      "feature_area": "mine"
+    }
+  },
+  "Send feedback (Alt+Shift+F)": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
   "Send for Approval": {
     "context": {
       "primary_ui_type": "submit_button",
@@ -66345,6 +66829,16 @@
     }
   },
   "Send your ticket draft to the helpdesk (reply to it if you have several)": {},
+  "Send {field} again": {
+    "context": {
+      "variables": {
+        "field": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "widget"
+    }
+  },
   "Sender address": {
     "context": {
       "feature_area": "email"
@@ -66388,7 +66882,12 @@
   "Sent": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "chat"
+      "feature_area": "inbox"
+    }
+  },
+  "Sent along with your feedback": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "Sent at": {
@@ -66473,6 +66972,12 @@
         }
       },
       "feature_area": "assignments"
+    }
+  },
+  "Sentiment": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "inbox"
     }
   },
   "Separate tab": {
@@ -67264,6 +67769,7 @@
       "feature_area": "reviewer-registry"
     }
   },
+  "Set state": {},
   "Set state for resource": {
     "context": {
       "primary_ui_type": "label",
@@ -67377,6 +67883,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "demo-presets"
+    }
+  },
+  "Settings & schedule": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Settings UUID is required": {
@@ -68062,6 +68573,11 @@
       "feature_area": "offering-templates"
     }
   },
+  "Show the floating feedback button": {
+    "context": {
+      "feature_area": "collectors"
+    }
+  },
   "Show the full script": {
     "context": {
       "feature_area": "blocks"
@@ -68139,6 +68655,11 @@
   "Show users outside organization": {
     "context": {
       "feature_area": "users"
+    }
+  },
+  "Show where": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "Show with running accounting": {
@@ -68244,6 +68765,11 @@
       "feature_area": "wizard"
     }
   },
+  "Shown at the top of the feedback form, such as what you are testing.": {
+    "context": {
+      "feature_area": "collectors"
+    }
+  },
   "Shown based on: {questions}": {
     "context": {
       "variables": {
@@ -68262,6 +68788,11 @@
   "Shown depending on other answers.": {
     "context": {
       "feature_area": "wizard"
+    }
+  },
+  "Shown in their “My feedback” list.": {
+    "context": {
+      "feature_area": "inbox"
     }
   },
   "Shown on the call card in place of the initials of its name.": {},
@@ -68954,6 +69485,11 @@
       "feature_area": "provider-calls"
     }
   },
+  "Something is wrong": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Something went wrong": {
     "context": {
       "primary_ui_type": "error_message",
@@ -68965,6 +69501,12 @@
       "feature_area": "error"
     }
   },
+  "Something works well": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
+  "Something you would like Waldur to do.": {},
   "Somewhat agree": {
     "context": {
       "feature_area": "marketplace-checklist"
@@ -69252,6 +69794,11 @@
       "feature_area": "support"
     }
   },
+  "Staff and support only.": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "Staff and support: approve staff or support access when the consent page asks for it, or use a token with the STAFF.ACCESS or SUPPORT.ACCESS permission.": {
     "context": {
       "feature_area": "connected-apps"
@@ -69277,6 +69824,11 @@
   "Staff publish offering templates under Administration → Offerings → Offering templates.": {
     "context": {
       "feature_area": "from-template"
+    }
+  },
+  "Staff will only see what is inside the crop. Move the mark or widen the crop to keep it.": {
+    "context": {
+      "feature_area": "screenshot"
     }
   },
   "Staffing": {
@@ -70800,6 +71352,11 @@
       "feature_area": "administration"
     }
   },
+  "Support request": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "Support request events": {
     "context": {
       "primary_ui_type": "title"
@@ -71470,7 +72027,7 @@
   "Tags": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "overview"
+      "feature_area": "inbox"
     }
   },
   "Tags have been updated.": {
@@ -71803,6 +72360,7 @@
       "feature_area": "shared"
     }
   },
+  "Tell us what you like, so we keep it.": {},
   "Tells this key apart from the resource's other keys, for example the environment that uses it. The provider can read it, so keep secrets out.": {},
   "Template": {
     "context": {
@@ -72270,6 +72828,12 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "feedback"
+    }
+  },
+  "Thank you! Your feedback has been sent.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "widget"
     }
   },
   "Thank you. The proposal is now open to you.": {
@@ -73396,6 +73960,16 @@
       "feature_area": "diagram"
     }
   },
+  "The crop cuts off a mark you added.": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
+  "The crop leaves out the element you pointed at.": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "The current allowed domains are not known.": {
     "context": {
       "primary_ui_type": "submit_button",
@@ -73982,6 +74556,11 @@
       "feature_area": "callbacks"
     }
   },
+  "The image could not be opened.": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "The image rendered at hero section of Call Management landing page. Please, use a wide image (min. 1920×600px) with no text or logos. Keep the center area clean, and choose a darker image for dark mode or a brighter image for light mode.": {},
   "The image rendered at hero section of HomePort landing page.": {},
   "The image rendered at hero section of Marketplace landing page. Please, use a wide image (min. 1920×600px) with no text or logos. Keep the center area clean, and choose a darker image for dark mode or a brighter image for light mode.": {},
@@ -74268,6 +74847,11 @@
   "The members of the proposal's panel join the room, besides the step's contributors and completers.": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "The menu entry in the user menu is always there.": {
+    "context": {
+      "feature_area": "collectors"
     }
   },
   "The merge draft has been created.": {
@@ -75332,6 +75916,11 @@
       "feature_area": "reports"
     }
   },
+  "The report is closed as a duplicate of the one you pick.": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "The report month has ended, so the billing is treated as validated (checked every 12 hours). Later syncs leave it unchanged.": {},
   "The request failed": {
     "context": {
@@ -75709,6 +76298,11 @@
   "The scope of this role has been deleted.": {
     "context": {
       "feature_area": "affiliations"
+    }
+  },
+  "The screenshot is still loading.": {
+    "context": {
+      "feature_area": "screenshot"
     }
   },
   "The script contains invisible or text-direction characters, shown as ⟨U+…⟩. They can make it read differently from what runs.": {
@@ -77280,6 +77874,11 @@
       "feature_area": "restrictions"
     }
   },
+  "This deployment does not collect this attribute, so nobody can match these values. Remove the condition to stop it excluding everyone.": {
+    "context": {
+      "feature_area": "audience"
+    }
+  },
   "This deployment offers no demo presets to load.": {
     "context": {
       "feature_area": "demo-presets"
@@ -78759,6 +79358,11 @@
       "feature_area": "matrix"
     }
   },
+  "To close it, use “Close with a reply” or “Mark as duplicate”.": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "To correct details of your organization, please send an email to {supportEmail} highlighting the errors in current details. Thank you!": {
     "context": {
       "variables": {
@@ -79173,6 +79777,11 @@
       "feature_area": "generated"
     }
   },
+  "Tools": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "Top 5 offerings": {
     "context": {
       "feature_area": "growth"
@@ -79249,6 +79858,11 @@
   "Top-level rectangles — one per offering": {
     "context": {
       "feature_area": "views"
+    }
+  },
+  "Topic": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "Topology": {
@@ -79810,6 +80424,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Triaged": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Trigger": {
     "context": {
       "primary_ui_type": "title",
@@ -79844,7 +80463,7 @@
   },
   "Try again": {
     "context": {
-      "feature_area": "upload"
+      "feature_area": "widget"
     }
   },
   "Try again in a moment.": {
@@ -79855,6 +80474,11 @@
   "Try again later, or create a token with custom permissions from your profile.": {
     "context": {
       "feature_area": "personal-access-tokens"
+    }
+  },
+  "Try again, or upload an image instead.": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "Try other calls, another round or other dates.": {
@@ -79958,6 +80582,11 @@
   "Type a pattern and press Enter": {
     "context": {
       "feature_area": "restrictions"
+    }
+  },
+  "Type a pattern, such as @university\\.example$": {
+    "context": {
+      "feature_area": "audience"
     }
   },
   "Type a value and press Enter": {
@@ -81013,6 +81642,12 @@
       "feature_area": "role-mapping"
     }
   },
+  "Unable to create a support request.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "inbox"
+    }
+  },
   "Unable to create a user agreement.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -81093,6 +81728,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "matrix"
+    }
+  },
+  "Unable to create collector.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "collectors"
     }
   },
   "Unable to create compensation.": {
@@ -81596,6 +82237,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "checklists"
+    }
+  },
+  "Unable to delete collector.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "collectors"
     }
   },
   "Unable to delete comment.": {
@@ -84485,6 +85132,12 @@
       "feature_area": "manage"
     }
   },
+  "Unable to send your feedback.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "widget"
+    }
+  },
   "Unable to set backend ID.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -85160,6 +85813,12 @@
       "feature_area": "checklists"
     }
   },
+  "Unable to update collector.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "collectors"
+    }
+  },
   "Unable to update configuration.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -85211,6 +85870,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "administration"
+    }
+  },
+  "Unable to update feedback.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "inbox"
     }
   },
   "Unable to update floating IPs.": {
@@ -86058,7 +86723,7 @@
   "Under way, so far": {},
   "Undo": {
     "context": {
-      "feature_area": "offering-merges"
+      "feature_area": "screenshot"
     }
   },
   "Undo has been queued.": {
@@ -86235,6 +86900,11 @@
     }
   },
   "Unknown Type": {},
+  "Unknown browser": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
   "Unknown command /{command}. Type / for the list, or start with // to send it as text.": {
     "context": {
       "variables": {
@@ -87281,7 +87951,7 @@
   },
   "Upload an image": {
     "context": {
-      "feature_area": "form"
+      "feature_area": "widget"
     }
   },
   "Upload an image JPG or PNG": {
@@ -88406,6 +89076,7 @@
       "feature_area": "affiliations"
     }
   },
+  "User kind": {},
   "User management": {
     "context": {
       "primary_ui_type": "title",
@@ -89097,6 +89768,11 @@
   "Users matched by any active rule get it, in addition to everyone it is switched on for": {
     "context": {
       "feature_area": "feature-rules"
+    }
+  },
+  "Users matching any of these rules": {
+    "context": {
+      "feature_area": "audience"
     }
   },
   "Users must have ALL of these assurance levels to be allowed.": {
@@ -90716,6 +91392,11 @@
       "feature_area": "NoResult"
     }
   },
+  "We will still know which element you meant, but the picture will not show it.": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "We'll email them instructions and a link to accept the invitation.": {
     "context": {
       "feature_area": "create"
@@ -90913,6 +91594,11 @@
       "feature_area": "lifecycle"
     }
   },
+  "What did you expect, and what happened instead?": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
   "What do you want to achieve by using Waldur? Please describe your main objectives or expected outcomes.": {},
   "What each audience sees as this step's status. Leave empty to keep the default.": {
     "context": {
@@ -91011,6 +91697,11 @@
   "What is the token for?": {
     "context": {
       "feature_area": "wizard"
+    }
+  },
+  "What is your feedback about?": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "What it grants": {
@@ -91419,6 +92110,11 @@
       "feature_area": "integration"
     }
   },
+  "When several collectors match a user, the highest priority wins; on a tie, the newest.": {
+    "context": {
+      "feature_area": "collectors"
+    }
+  },
   "When the actions are reset": {
     "context": {
       "feature_area": "cost-policies"
@@ -91809,7 +92505,7 @@
   "Why": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "policy-watch"
+      "feature_area": "audience"
     }
   },
   "Why do we need this?": {
@@ -91931,6 +92627,7 @@
       "feature_area": "create"
     }
   },
+  "Window size": {},
   "Window: {hours} h {minutes} m": {
     "context": {
       "variables": {
@@ -91960,11 +92657,6 @@
   "WirtschaftsCompass API token": {},
   "With MATRIX_EXTERNAL_LOGIN_METHOD 'oidc': the registration method of the Waldur users who sign in to Waldur through the identity provider the homeserver's single sign-on uses, i.e. that identity provider's name in Waldur, such as 'keycloak'. Waldur gives a Matrix account only to those users, because the homeserver signs in any subject of that provider to the account its claim names. While blank, no user is given a Matrix account.": {},
   "With STOMP events off, the agent does not sync memberships at all. Turn on Receive events over STOMP, or choose another option.": {},
-  "With both organizations and offerings selected, only users of those offerings in those organizations are asked.": {
-    "context": {
-      "feature_area": "wizard"
-    }
-  },
   "With errors": {
     "context": {
       "primary_ui_type": "label",
@@ -92101,6 +92793,17 @@
     }
   },
   "Wizard": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
+  "Won't fix": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "inbox"
+    }
+  },
+  "Wont fix": {
     "context": {
       "primary_ui_type": "label"
     }
@@ -93458,6 +94161,11 @@
     }
   },
   "Your chat session has ended. Close this dialog and open the chat again.": {},
+  "Your comment": {
+    "context": {
+      "feature_area": "mine"
+    }
+  },
   "Your comment...": {
     "context": {
       "feature_area": "service-providers"
@@ -93510,6 +94218,11 @@
   "Your feedback helps us improve.": {
     "context": {
       "feature_area": "shared"
+    }
+  },
+  "Your feedback…": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "Your first and last name are checked against the company's signatories in Dun & Bradstreet's Nordic Right to Sign service. If you can't be matched automatically, the request is sent for manual review.": {},
@@ -94991,6 +95704,16 @@
       "feature_area": "reviewer-suggestions"
     }
   },
+  "feedback": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
+  "feedback collectors": {
+    "context": {
+      "feature_area": "collectors"
+    }
+  },
   "feedback logs": {
     "context": {
       "feature_area": "feedback"
@@ -95777,6 +96500,11 @@
   "or": {
     "context": {
       "feature_area": "reauthentication"
+    }
+  },
+  "or just add a picture": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "order queues": {
@@ -96817,6 +97545,11 @@
         }
       },
       "feature_area": "workflow-steps"
+    }
+  },
+  "the server refused these rules.": {
+    "context": {
+      "feature_area": "audience"
     }
   },
   "the service provider": {
@@ -99496,6 +100229,15 @@
       "feature_area": "create"
     }
   },
+  "{count} rules": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
+    }
+  },
   "{count} rules decide": {
     "context": {
       "variables": {
@@ -99845,6 +100587,16 @@
         }
       },
       "feature_area": "roles"
+    }
+  },
+  "{count} users match these rules.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "audience"
     }
   },
   "{count} versions behind": {
@@ -104264,6 +105016,26 @@
       }
     }
   },
+  "{user} is in the audience.": {
+    "context": {
+      "variables": {
+        "user": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "audience"
+    }
+  },
+  "{user} is not in the audience.": {
+    "context": {
+      "variables": {
+        "user": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "audience"
+    }
+  },
   "{user} is typing...": {
     "context": {
       "variables": {
@@ -104545,6 +105317,70 @@
   "“% of limit” is disabled because no limits exist on these offerings.": {
     "context": {
       "feature_area": "views"
+    }
+  },
+  "“{name}” button": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "“{name}” field": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "“{name}” heading": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "“{name}” image": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "“{name}” link": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "“{name}” section": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "widget"
+    }
+  },
+  "“{name}” table": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
     }
   },
   "… and {count} more": {

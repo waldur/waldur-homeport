@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { translate } from 'waldur-i18n-runtime';
+import { getDateLocale, translate } from 'waldur-i18n-runtime';
 import { InvoiceItemDetail, Project, Resource } from 'waldur-js-client';
 import { Column, renderFieldOrDash, SimpleTable } from 'waldur-table';
 import {
@@ -155,7 +155,7 @@ export const UsagePage = ({ project }: { project: Project }) => {
     [formatMoney],
   );
 
-  const monthName = month.toLocaleDateString(undefined, {
+  const monthName = month.toLocaleDateString(getDateLocale(), {
     month: 'long',
     year: 'numeric',
   });

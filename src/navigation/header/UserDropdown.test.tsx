@@ -14,6 +14,9 @@ vi.mock('./UserDropdownMenuItems', () => ({
   UserDropdownMenuItems: () => null,
 }));
 vi.mock('./LogoutMenuItem', () => ({ LogoutMenuItem: () => null }));
+vi.mock('@/feedback/widget/SendFeedbackMenuItem', () => ({
+  SendFeedbackMenuItem: () => null,
+}));
 
 vi.mock('@/i18n/useLanguageSelector', () => ({
   useLanguageSelector: () => ({

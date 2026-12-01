@@ -177,6 +177,36 @@ export const states: StateDeclaration[] = [
   },
 
   {
+    name: 'support-feedback-collectors',
+    url: 'feedback-collectors/',
+    parent: 'support-communication',
+    component: lazyComponent(() =>
+      import('@/feedback/collectors/FeedbackCollectorsList').then((module) => ({
+        default: module.FeedbackCollectorsList,
+      })),
+    ),
+    data: {
+      breadcrumb: () => translate('Feedback collectors'),
+      permissions: [isStaffOrSupport],
+    },
+  },
+
+  {
+    name: 'support-feedback-inbox',
+    url: 'feedback-reports/',
+    parent: 'support-communication',
+    component: lazyComponent(() =>
+      import('@/feedback/inbox/FeedbackInbox').then((module) => ({
+        default: module.FeedbackInbox,
+      })),
+    ),
+    data: {
+      breadcrumb: () => translate('Feedback'),
+      permissions: [isStaffOrSupport],
+    },
+  },
+
+  {
     name: 'support-audit-logs',
     url: 'audit-logs/',
     parent: 'support-logs',
