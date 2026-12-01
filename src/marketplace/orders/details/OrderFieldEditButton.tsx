@@ -8,7 +8,8 @@ import { EditOrderFieldDialog } from './EditOrderFieldDialog';
 
 interface OrderFieldEditButtonProps {
   order: OrderDetails;
-  offering: Pick<PublicOfferingDetails, 'components'>;
+  offering: Pick<PublicOfferingDetails, 'components'> &
+    Partial<Pick<PublicOfferingDetails, 'plugin_options'>>;
   name: 'start_date' | 'limits';
   component?: string;
   title?: string;

@@ -8,7 +8,7 @@ import {
 
 import { BaseButton, FormField, FormLabel, Switch } from 'waldur-ui';
 
-import { composeValidators } from '@/core/validators';
+import { composeValidators, required } from '@/core/validators';
 import { FieldError } from '@/form';
 import { DateField } from '@/form/DateField';
 import { BaseNumberField } from '@/form/NumberField';
@@ -18,7 +18,10 @@ import {
   getLimitParser,
   getLimitStep,
 } from '@/marketplace/common/utils';
-import { useOrderStartDateBounds } from '@/marketplace/deploy/steps/useOrderStartDateBounds';
+import {
+  isOrderStartDateRequired,
+  useOrderStartDateBounds,
+} from '@/marketplace/deploy/steps/useOrderStartDateBounds';
 import { getLimitFieldError } from '@/marketplace/details/plan/MeasuredUnitInput';
 import { getOfferingComponentValidator } from '@/marketplace/offerings/store/limits';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
@@ -29,7 +32,8 @@ import { useManagedMutation } from '@/modal/useManagedMutation';
 interface EditOrderFieldDialogProps {
   resolve: {
     order: OrderDetails;
-    offering: Pick<PublicOfferingDetails, 'components'>;
+    offering: Pick<PublicOfferingDetails, 'components'> &
+      Partial<Pick<PublicOfferingDetails, 'plugin_options'>>;
     name: 'start_date' | 'limits';
     component?: string;
     selectedComponents?: string[];
@@ -107,7 +111,12 @@ export const EditOrderFieldDialog = (props: EditOrderFieldDialogProps) => {
       : resolve.offering.components
     : [];
 
-  const dateFieldProps = useOrderStartDateBounds(undefined);
+  const isStartDateRequired = isOrderStartDateRequired(resolve.offering);
+
+  const dateFieldProps = useOrderStartDateBounds(
+    undefined,
+    isStartDateRequired,
+  );
 
   const renderComponentField = (c) =>
     c.is_boolean ? (
@@ -183,7 +192,10 @@ export const EditOrderFieldDialog = (props: EditOrderFieldDialogProps) => {
             }
           >
             {resolve.name === 'start_date' ? (
-              <Field name="start_date">
+              <Field
+                name="start_date"
+                validate={isStartDateRequired ? required : undefined}
+              >
                 {({ input, meta }) => (
                   <DateField
                     input={input}

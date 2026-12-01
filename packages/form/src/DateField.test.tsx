@@ -56,6 +56,33 @@ describe('DateField in a FormGroup', () => {
   });
 });
 
+describe('DateField clear button', () => {
+  const renderWith = (isClearable?: boolean) =>
+    render(
+      <Form
+        onSubmit={() => undefined}
+        initialValues={{ end_date: '2026-06-15' }}
+        render={() => (
+          <DateGroup
+            name="end_date"
+            label="End date"
+            isClearable={isClearable}
+          />
+        )}
+      />,
+    );
+
+  it('is offered by default while there is a date', () => {
+    renderWith();
+    expect(screen.getByRole('button', { name: 'Clear' })).toBeInTheDocument();
+  });
+
+  it('is not offered when the field is not clearable', () => {
+    renderWith(false);
+    expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
+  });
+});
+
 describe('DateField refusing an entry', () => {
   const renderOptional = (onSubmit: (values: any) => void) =>
     render(

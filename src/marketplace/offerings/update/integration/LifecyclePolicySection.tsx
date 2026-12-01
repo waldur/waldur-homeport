@@ -1,5 +1,6 @@
 import { FC, useMemo } from 'react';
 
+import { ENV } from '@/core/config';
 import { atLeast, maxItems } from '@/core/validators';
 import {
   BooleanEditField,
@@ -267,6 +268,15 @@ export const LifecyclePolicySection: FC<OfferingEditPanelProps> = (props) => {
           id="lifecycle"
           title={translate('Resource lifecycle')}
         >
+          {ENV.plugins.WALDUR_CORE.ENABLE_ORDER_START_DATE && (
+            <BooleanEditField
+              name="plugin_options.is_order_start_date_required"
+              label={translate('Order start date is required')}
+              description={translate(
+                'When enabled, orders for new resources must specify the date when provisioning starts.',
+              )}
+            />
+          )}
           <BooleanEditField
             name="plugin_options.is_resource_termination_date_required"
             label={translate('Resource termination date is required')}

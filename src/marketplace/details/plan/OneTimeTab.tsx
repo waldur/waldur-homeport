@@ -4,12 +4,16 @@ import { Field } from 'react-final-form';
 import { PropertyItem, PropertyList } from 'waldur-ui';
 
 import { ENV } from '@/core/config';
+import { required } from '@/core/validators';
 import { isFeatureVisible } from '@/features/connect';
 import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { DateField } from '@/form/DateField';
 import { translate } from '@/i18n';
 import { useOrderFormData } from '@/marketplace/deploy/selectors';
-import { useOrderStartDateBounds } from '@/marketplace/deploy/steps/useOrderStartDateBounds';
+import {
+  isOrderStartDateRequired,
+  useOrderStartDateBounds,
+} from '@/marketplace/deploy/steps/useOrderStartDateBounds';
 
 import { ComponentRowTotal } from './ComponentRowTotal';
 import { ControlRows } from './ControlRows';
@@ -28,7 +32,9 @@ export const OneTimeTab = ({
     isFeatureVisible(MarketplaceFeatures.conceal_prices) || concealBillingInfo;
   const { project } = useOrderFormData();
 
-  const dateFieldProps = useOrderStartDateBounds(project);
+  const isStartDateRequired = isOrderStartDateRequired(offering);
+
+  const dateFieldProps = useOrderStartDateBounds(project, isStartDateRequired);
 
   const prepaidConstraints = useMemo(
     () => mergePrepaidConstraints(oneTime.prepaidRows),
@@ -83,12 +89,19 @@ export const OneTimeTab = ({
         {showStartDateHere && (
           <PropertyItem
             label={translate('Start date')}
-            tooltip={translate(
-              'If not set, the order is processed immediately after approval.',
-            )}
+            tooltip={
+              isStartDateRequired
+                ? translate('This offering requires a start date.')
+                : translate(
+                    'If not set, the order is processed immediately after approval.',
+                  )
+            }
             value={
               <div className="max-w-[200px]">
-                <Field name="start_date">
+                <Field
+                  name="start_date"
+                  validate={isStartDateRequired ? required : undefined}
+                >
                   {({ input, meta }) => (
                     <DateField input={input} meta={meta} {...dateFieldProps} />
                   )}
