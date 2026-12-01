@@ -42,9 +42,30 @@ interface DatacenterDiskConfiguration {
   virtual_san_disk_size_gb?: number; // Only for storage groups
 }
 
+/**
+ * A node group's profile. A combined group runs application workloads and
+ * serves Longhorn storage on the same nodes.
+ */
+export type K8sNodeGroupType = 'worker' | 'storage' | 'combined';
+
+/** Whether a group runs application pods, and so meets the worker minimums. */
+export const runsWorkloads = (type: K8sNodeGroupType | undefined) =>
+  type === 'worker' || type === 'combined';
+
+/** Whether a group serves Longhorn storage, and so carries a virtual SAN disk. */
+export const servesStorage = (type: K8sNodeGroupType | undefined) =>
+  type === 'storage' || type === 'combined';
+
+export const getNodeGroupProfileLabel = (type: K8sNodeGroupType) =>
+  ({
+    worker: translate('Dedicated worker'),
+    storage: translate('Dedicated storage'),
+    combined: translate('Combined worker + storage'),
+  })[type] ?? type;
+
 export interface DatacenterNodeGroup {
   id: string;
-  type: 'worker' | 'storage';
+  type: K8sNodeGroupType;
   node_count: number;
   openstack_flavor?: LocalOpenStackFlavor;
   disk_config: DatacenterDiskConfiguration;
@@ -249,13 +270,35 @@ export const getDefaultDatacenterDiskConfig = (
   data_disk_size_gb: defaultConfigs?.default_worker_data_disk_gb || 100,
 });
 
-export const getDefaultStorageDiskConfig = (
+const getDefaultStorageDiskConfig = (
   defaultConfigs?: K8sDefaultConfiguration,
 ): DatacenterDiskConfiguration => ({
   system_disk_size_gb: 20, // Always pre-configured
   data_disk_size_gb: defaultConfigs?.default_storage_data_disk_gb || 100,
   virtual_san_disk_size_gb: defaultConfigs?.default_storage_san_disk_gb || 500,
 });
+
+/**
+ * A combined group holds application data like a worker and serves Longhorn
+ * like a storage node: the worker's data disk and the storage SAN disk.
+ */
+const getDefaultCombinedDiskConfig = (
+  defaultConfigs?: K8sDefaultConfiguration,
+): DatacenterDiskConfiguration => ({
+  ...getDefaultDatacenterDiskConfig(defaultConfigs),
+  virtual_san_disk_size_gb:
+    getDefaultStorageDiskConfig(defaultConfigs).virtual_san_disk_size_gb,
+});
+
+export const getDefaultNodeGroupDiskConfig = (
+  type: K8sNodeGroupType,
+  defaultConfigs?: K8sDefaultConfiguration,
+): DatacenterDiskConfiguration =>
+  type === 'combined'
+    ? getDefaultCombinedDiskConfig(defaultConfigs)
+    : type === 'storage'
+      ? getDefaultStorageDiskConfig(defaultConfigs)
+      : getDefaultDatacenterDiskConfig(defaultConfigs);
 
 export const getDatacenterCount = (topology: K8sClusterTopology): number =>
   topology === '1-datacenter' ? 1 : 3;
@@ -484,7 +527,7 @@ export const filterCommonFlavors = (
   nodeGroupType: DatacenterNodeGroup['type'],
   defaultConfigs?: K8sDefaultConfiguration,
 ): K8sCommonFlavor[] =>
-  nodeGroupType === 'worker'
+  runsWorkloads(nodeGroupType)
     ? flavors.filter((flavor) =>
         meetsMinimums(flavor.cores, flavor.ram, defaultConfigs),
       )
@@ -651,6 +694,7 @@ export const calculateDatacenterResources = (
 ) => {
   let workerNodes = 0;
   let storageNodes = 0;
+  let combinedNodes = 0;
   let totalVCpus = 0;
   let totalRam = 0; // in GB
   let totalSystemStorage = 0;
@@ -663,6 +707,8 @@ export const calculateDatacenterResources = (
       workerNodes += group.node_count;
     } else if (group.type === 'storage') {
       storageNodes += group.node_count;
+    } else if (group.type === 'combined') {
+      combinedNodes += group.node_count;
     }
 
     if (group.openstack_flavor) {
@@ -690,7 +736,11 @@ export const calculateDatacenterResources = (
     loadBalancer,
   );
   const totalNodes =
-    workerNodes + storageNodes + controllerNodes + loadBalancerNodes;
+    workerNodes +
+    storageNodes +
+    combinedNodes +
+    controllerNodes +
+    loadBalancerNodes;
 
   // Controller nodes use configured default resources
   const controllerVCpus =
@@ -713,6 +763,7 @@ export const calculateDatacenterResources = (
   return {
     workerNodes,
     storageNodes,
+    combinedNodes,
     controllerNodes,
     loadBalancerNodes,
     totalNodes,
@@ -743,6 +794,8 @@ export const calculateTotalClusterResources = (
         totalNodes: totals.totalNodes + dcResources.totalNodes,
         totalWorkerNodes: totals.totalWorkerNodes + dcResources.workerNodes,
         totalStorageNodes: totals.totalStorageNodes + dcResources.storageNodes,
+        totalCombinedNodes:
+          totals.totalCombinedNodes + dcResources.combinedNodes,
         totalControllerNodes:
           totals.totalControllerNodes + dcResources.controllerNodes,
         totalLoadBalancerNodes:
@@ -760,6 +813,7 @@ export const calculateTotalClusterResources = (
       totalNodes: 0,
       totalWorkerNodes: 0,
       totalStorageNodes: 0,
+      totalCombinedNodes: 0,
       totalControllerNodes: 0,
       totalLoadBalancerNodes: 0,
       totalVCpus: 0,
@@ -790,11 +844,13 @@ const validateDatacenterConfiguration = (
     errors.push(`${datacenter.name}: At least one node group is required`);
   }
 
-  const hasWorkerGroup = datacenter.node_groups.some(
-    (group) => group.type === 'worker',
+  const hasWorkerGroup = datacenter.node_groups.some((group) =>
+    runsWorkloads(group.type),
   );
   if (!hasWorkerGroup) {
-    errors.push(`${datacenter.name}: At least one worker group is required`);
+    errors.push(
+      `${datacenter.name}: At least one worker or combined group is required`,
+    );
   }
 
   datacenter.node_groups.forEach((group, index) => {
@@ -804,7 +860,7 @@ const validateDatacenterConfiguration = (
       );
     } else if (
       providerFixed &&
-      group.type === 'worker' &&
+      runsWorkloads(group.type) &&
       !meetsWorkerMinimums(group.openstack_flavor, defaultConfigs)
     ) {
       // The server refuses such a worker flavor on fixed sites.
@@ -826,7 +882,7 @@ const validateDatacenterConfiguration = (
     }
 
     if (
-      group.type === 'storage' &&
+      servesStorage(group.type) &&
       (!group.disk_config.virtual_san_disk_size_gb ||
         group.disk_config.virtual_san_disk_size_gb < 100)
     ) {
@@ -887,24 +943,24 @@ export const validateMultiDatacenterConfiguration = (
       return (
         total +
         datacenter.node_groups
-          .filter((group) => group.type === 'storage')
+          .filter((group) => servesStorage(group.type))
           .reduce((sum, group) => sum + group.node_count, 0)
       );
     }, 0);
 
     if (totalStorageNodes < 3) {
       errors.push(
-        'Longhorn installation requires at least 3 storage nodes across all datacenters',
+        'Longhorn installation requires at least 3 storage or combined nodes across all datacenters',
       );
     }
 
     const hasStorageGroup = config.datacenters.some((datacenter) =>
-      datacenter.node_groups.some((group) => group.type === 'storage'),
+      datacenter.node_groups.some((group) => servesStorage(group.type)),
     );
 
     if (!hasStorageGroup) {
       errors.push(
-        'Longhorn installation requires at least one storage node group',
+        'Longhorn installation requires at least one storage or combined node group',
       );
     }
   }

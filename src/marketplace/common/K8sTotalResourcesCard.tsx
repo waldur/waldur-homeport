@@ -18,6 +18,7 @@ interface ClusterResources {
   totalNodes: number;
   totalWorkerNodes: number;
   totalStorageNodes: number;
+  totalCombinedNodes?: number;
   totalControllerNodes: number;
   totalLoadBalancerNodes: number;
   totalVCpus: number;
@@ -141,6 +142,12 @@ export const K8sTotalResourcesCard: React.FC<K8sTotalResourcesCardProps> = ({
                 label={translate('Storage nodes')}
                 value={propVal.count(totalResources.totalStorageNodes)}
               />
+              {totalResources.totalCombinedNodes ? (
+                <PropertyItem
+                  label={translate('Worker + storage nodes')}
+                  value={propVal.count(totalResources.totalCombinedNodes)}
+                />
+              ) : null}
             </PropertyList>
           </Breakdown>
           <Breakdown title={translate('Disks')}>

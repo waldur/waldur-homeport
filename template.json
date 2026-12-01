@@ -14238,6 +14238,11 @@
     }
   },
   "Combined (keyword + TF-IDF)": {},
+  "Combined worker + storage": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Comma separated values that trigger this question": {
     "context": {
       "feature_area": "questions"
@@ -19917,6 +19922,16 @@
   "Decrease value": {
     "context": {
       "feature_area": "Input"
+    }
+  },
+  "Dedicated storage": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
+  "Dedicated worker": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Default": {
@@ -56027,11 +56042,6 @@
     }
   },
   "Provider’s own projects": {},
-  "Provides distributed storage for the cluster": {
-    "context": {
-      "feature_area": "common"
-    }
-  },
   "Providing a reason helps document the decision process.": {
     "context": {
       "feature_area": "reviewer-discovery"
@@ -63887,11 +63897,8 @@
       "feature_area": "workflow-steps"
     }
   },
-  "Runs application pods and services": {
-    "context": {
-      "feature_area": "common"
-    }
-  },
+  "Runs application pods and serves Longhorn storage on the same nodes": {},
+  "Runs application pods and services only": {},
   "Runs in parallel": {
     "context": {
       "feature_area": "workflow-steps"
@@ -67035,6 +67042,7 @@
       "feature_area": "deploy"
     }
   },
+  "Serves Longhorn distributed storage only": {},
   "Service": {
     "context": {
       "primary_ui_type": "title",
@@ -70527,11 +70535,6 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "common"
-    }
-  },
-  "Storage - Distributed storage and persistence": {
-    "context": {
-      "primary_ui_type": "label"
     }
   },
   "Storage Data Disk (GB)": {
@@ -92835,9 +92838,14 @@
       "feature_area": "common"
     }
   },
-  "Worker - Application workloads": {
+  "Worker + storage": {
     "context": {
-      "primary_ui_type": "label"
+      "feature_area": "common"
+    }
+  },
+  "Worker + storage nodes": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Worker Data Disk (GB)": {

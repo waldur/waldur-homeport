@@ -11,11 +11,14 @@ import { translate } from '@/i18n';
 import {
   CommonFlavorSource,
   DatacenterNodeGroup,
-  getDefaultDatacenterDiskConfig,
-  getDefaultStorageDiskConfig,
+  getDefaultNodeGroupDiskConfig,
   K8sDefaultConfiguration,
   LocalOpenStackFlavor,
+  getNodeGroupProfileLabel,
+  K8sNodeGroupType,
   meetsWorkerMinimums,
+  runsWorkloads,
+  servesStorage,
 } from './k8s-types';
 import { K8sFlavorSelectionTable } from './K8sFlavorSelectionTable';
 
@@ -34,13 +37,27 @@ interface NodeGroupCardProps {
   allSites?: boolean;
 }
 
-const nodeProfileOptions = [
-  { label: translate('Worker - Application workloads'), value: 'worker' },
-  {
-    label: translate('Storage - Distributed storage and persistence'),
-    value: 'storage',
-  },
-];
+const getNodeProfileOptions = () =>
+  (['worker', 'storage', 'combined'] as const).map((value) => ({
+    value,
+    label: getNodeGroupProfileLabel(value),
+  }));
+
+const getProfileBadge = (type: K8sNodeGroupType) =>
+  ({
+    worker: translate('Worker'),
+    storage: translate('Storage'),
+    combined: translate('Worker + storage'),
+  })[type] ?? type;
+
+const getProfileHelp = (type: K8sNodeGroupType) =>
+  ({
+    worker: translate('Runs application pods and services only'),
+    storage: translate('Serves Longhorn distributed storage only'),
+    combined: translate(
+      'Runs application pods and serves Longhorn storage on the same nodes',
+    ),
+  })[type];
 
 export const K8sNodeGroupCard: React.FC<NodeGroupCardProps> = ({
   nodeGroup,
@@ -54,23 +71,23 @@ export const K8sNodeGroupCard: React.FC<NodeGroupCardProps> = ({
   commonFlavors,
   allSites,
 }) => {
-  const isStorageGroup = nodeGroup.type === 'storage';
+  const isStorageGroup = servesStorage(nodeGroup.type);
   const selectedFlavor = nodeGroup.openstack_flavor;
 
   const handleFlavorSelect = (flavor: LocalOpenStackFlavor) => {
     onUpdate({ openstack_flavor: flavor });
   };
 
-  const handleProfileChange = (newType: 'worker' | 'storage') => {
-    const newDiskConfig =
-      newType === 'storage'
-        ? getDefaultStorageDiskConfig(defaultConfigs)
-        : getDefaultDatacenterDiskConfig(defaultConfigs);
+  const handleProfileChange = (newType: K8sNodeGroupType) => {
+    const newDiskConfig = getDefaultNodeGroupDiskConfig(
+      newType,
+      defaultConfigs,
+    );
 
     // A flavor picked for storage nodes may be too small for workers, which
     // the flavor picker would not have offered.
     const keepsFlavor =
-      newType !== 'worker' ||
+      !runsWorkloads(newType) ||
       !nodeGroup.openstack_flavor ||
       meetsWorkerMinimums(nodeGroup.openstack_flavor, defaultConfigs);
 
@@ -113,7 +130,7 @@ export const K8sNodeGroupCard: React.FC<NodeGroupCardProps> = ({
           shape="pill"
           tone="outline"
         >
-          {isStorageGroup ? translate('Storage') : translate('Worker')}
+          {getProfileBadge(nodeGroup.type)}
         </Badge>
         {canRemove && (
           <BaseButton
@@ -132,11 +149,7 @@ export const K8sNodeGroupCard: React.FC<NodeGroupCardProps> = ({
           <FormGroup
             label={translate('Node group profile')}
             required
-            help={
-              nodeGroup.type === 'worker'
-                ? translate('Runs application pods and services')
-                : translate('Provides distributed storage for the cluster')
-            }
+            help={getProfileHelp(nodeGroup.type)}
             helpEnd
             space={4}
           >
@@ -146,7 +159,7 @@ export const K8sNodeGroupCard: React.FC<NodeGroupCardProps> = ({
                 onChange: handleProfileChange,
                 onBlur: () => {},
               }}
-              options={nodeProfileOptions}
+              options={getNodeProfileOptions()}
               simpleValue
             />
           </FormGroup>
@@ -211,7 +224,7 @@ export const K8sNodeGroupCard: React.FC<NodeGroupCardProps> = ({
           <FormGroup
             label={translate('Data disk')}
             help={
-              nodeGroup.type === 'worker'
+              runsWorkloads(nodeGroup.type)
                 ? translate('Application data and container storage')
                 : translate('Local storage cache and temporary data')
             }
