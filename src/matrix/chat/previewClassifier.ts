@@ -46,6 +46,12 @@ const MEDIA_MSGTYPES: Record<string, PreviewKind> = {
   'm.file': 'file',
 };
 
+/** A message that carries a file rather than text. */
+export const isMediaMsgtype = (msgtype: unknown): boolean =>
+  // Own keys only: an indexed lookup would accept "constructor".
+  typeof msgtype === 'string' &&
+  Object.prototype.hasOwnProperty.call(MEDIA_MSGTYPES, msgtype);
+
 function classifyMessage(content: any): PreviewInfo {
   const msgtype: string = content.msgtype ?? 'm.text';
   const mediaKind = MEDIA_MSGTYPES[msgtype];

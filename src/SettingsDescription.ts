@@ -2404,6 +2404,12 @@ export const SettingsDescription = [
         type: 'boolean',
       },
       {
+        key: 'MATRIX_CHAT_NOTIFICATIONS_ENABLED',
+        description: translate('Notify members of chat activity: in-app toasts, desktop notifications and the chat mail. The mail also needs its notification type (matrix_chat.chat_digest) enabled. Nothing is recorded for the mail while this is off.'),
+        default: false,
+        type: 'boolean',
+      },
+      {
         key: 'MATRIX_AUTO_CREATE_PROJECT_ROOMS',
         description: translate('Automatically create a Matrix room for every newly created project. Off by default; existing projects are backfilled with the provision_matrix_rooms management command.'),
         default: false,
@@ -2479,6 +2485,12 @@ export const SettingsDescription = [
         key: 'MATRIX_TICKET_DRAFT_TTL_MINUTES',
         description: translate('Minutes a support ticket draft made by the !ticket bot command can be sent before it expires; its content is then erased.'),
         default: 15,
+        type: 'integer',
+      },
+      {
+        key: 'MATRIX_CHAT_MAIL_MORNING_HOUR',
+        description: translate('Hour of the day, 0 to 23 in UTC, of the daily chat mail check for members at email level All: unread messages alone are mailed then.'),
+        default: 8,
         type: 'integer',
       },
       {

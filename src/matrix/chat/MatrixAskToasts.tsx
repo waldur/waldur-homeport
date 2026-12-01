@@ -1,4 +1,4 @@
-import type { IRoomTimelineData, MatrixEvent, Room } from 'matrix-js-sdk';
+import type { MatrixEvent } from 'matrix-js-sdk';
 import { FunctionComponent, useEffect, useMemo, useRef } from 'react';
 import type { MatrixRoom } from 'waldur-js-client';
 
@@ -9,31 +9,53 @@ import { translate } from '@/i18n';
 import { openSupportDrawer } from '@/support/openSupportDrawer';
 
 import {
-  ASK_DELAY_MS,
-  ASK_MAX_EVENT_AGE_MS,
   ASK_TOAST_DURATION_MS,
   AskKind,
   askToastId,
-  getAskKind,
-  isNewMessage,
-  isWelcome,
+  isCallGoing,
   WELCOME_SUMMARY_TOAST_ID,
   WELCOME_TOAST_LIMIT,
 } from './askEvents';
 import {
-  getRoomNotificationLevel,
-  RoomNotificationLevel,
-} from './notificationLevel';
+  AskNotice,
+  AskPipeline,
+  AskSink,
+  levelAllows,
+  startAskPipeline,
+} from './askPipeline';
+import {
+  isLocalScreenSharing,
+  useLocalScreenSharing,
+} from './call/localScreenShare';
+import {
+  getShowMessageText,
+  markHiddenAsk,
+} from './desktopNotificationPreferences';
+import {
+  appUrl,
+  closeDesktopNotifications,
+  notifyDesktop,
+  roomTag,
+} from './desktopNotifications';
+import { messagePreview } from './messagePreview';
+import { getRoomNotificationLevel } from './notificationLevel';
 import { isDiscussionRoom } from './roomKind';
+import {
+  isChatEmailPaused,
+  useChatEmailSettings,
+} from './useChatEmailSettings';
 import { useMatrixClient } from './useMatrixClient';
 import { useMemberMatrixRooms } from './useMemberMatrixRooms';
-import { resolveMemberName } from './utils';
 
 interface RoomAsks {
   count: number;
   // Plain messages, toasted in a room set to All.
   messages: number;
   lastEventId: string;
+  // The event the title is about, previewed with it: a plain message after an
+  // ask keeps the ask's, as it keeps the ask's wording. A welcome and a call
+  // start have none.
+  titleEvent?: MatrixEvent;
   // A plain message after an ask keeps the ask's wording.
   askTitle?: string;
   // Set while the tab is hidden. Radix pauses a toast's timer on window blur
@@ -42,33 +64,15 @@ interface RoomAsks {
   // The bot's welcome, until a mention or message replaces it. It shows at
   // Mentions only, as an ask does, without counting as one.
   welcome?: boolean;
+  // The title is a call start, until something else replaces it: stale once
+  // the call is over.
+  call?: boolean;
 }
-
-// Still encrypted, or failed for now: a failed attempt is retried when the
-// room key arrives later, and the SDK emits Event.decrypted again.
-const isUndecrypted = (event: MatrixEvent) =>
-  event.getType() === 'm.room.encrypted' || event.isDecryptionFailure();
 
 // Closed on its timeout, X, swipe or action; a timer paused by hover or window
 // blur keeps it open.
 const isToastOpen = (id: string) =>
   toastStore.getSnapshot().some((toast) => toast.id === id && toast.open);
-
-type ToastKind = AskKind | 'message';
-
-// The Waldur name, as in the timeline: any member can change their Matrix
-// display name. Rooms over the member embed cap list only some members.
-const senderName = (event: MatrixEvent, waldurRoom: MatrixRoom) =>
-  resolveMemberName(
-    event.getSender() ?? '',
-    new Map(
-      (waldurRoom.members ?? []).map((m) => [
-        m.matrix_user_id,
-        m.user_full_name,
-      ]),
-    ),
-    event.sender?.name,
-  );
 
 const askTitle = (kind: AskKind, name: string, count: number) => {
   if (count > 1) return translate('{count} mentions', { count });
@@ -77,15 +81,20 @@ const askTitle = (kind: AskKind, name: string, count: number) => {
     : translate('{name} mentioned you', { name });
 };
 
-// Mute silences everything; a plain message is toasted only in a room set
-// to All.
-const levelAllows = (level: RoomNotificationLevel, isAsk: boolean) =>
-  level === 'all' || (level === 'mentions' && isAsk);
+const callTitle = (name: string) =>
+  translate('{name} started a call', { name });
 
 const messageTitle = (name: string, count: number) =>
   count > 1
     ? translate('{count} new messages', { count })
     : translate('New message from {name}', { name });
+
+// Hidden at once when sharing starts, not only from the next toast: one paused
+// by the window blur of the screen picker would stay on the shared screen.
+const AskPreview: FunctionComponent<{ text: string }> = ({ text }) =>
+  useLocalScreenSharing() ? null : (
+    <span className="line-clamp-1 wrap-anywhere">{text}</span>
+  );
 
 const welcomeTitle = (count = 1, discussion = false) =>
   count > 1
@@ -94,15 +103,48 @@ const welcomeTitle = (count = 1, discussion = false) =>
       ? translate('You were added to a discussion')
       : translate('You were added to a team chat');
 
+// Posted by every hidden tab; the worker shows it only while no Waldur tab is
+// visible, and the shared tag folds the copies into one. A welcome is the
+// bot's, and the bot's events never alert.
+const notifyHidden = (
+  { roomId, kind, waldurRoom }: AskNotice,
+  title: string,
+  titleEvent: MatrixEvent,
+) => {
+  const projectName = waldurRoom.scope_name ?? waldurRoom.room_name ?? '';
+  // Read when posted: either can change while the ask waits. A call
+  // membership has no text.
+  const text =
+    kind !== 'call' && getShowMessageText() && !isLocalScreenSharing()
+      ? messagePreview(titleEvent)
+      : '';
+  void notifyDesktop({
+    tag: roomTag(roomId),
+    title,
+    // The title names the sender only; the project says where.
+    body: [projectName, text].filter(Boolean).join(': '),
+    silent: kind === 'room',
+    // A discussion's scope is a workflow step, which has no communication tab.
+    url:
+      waldurRoom.scope_uuid && !isDiscussionRoom(waldurRoom.scope_type)
+        ? appUrl(`projects/${waldurRoom.scope_uuid}/communication/`)
+        : appUrl(),
+    roomUuid: waldurRoom.uuid,
+  });
+  // Missed while away: the moment to offer desktop notifications.
+  if (kind === 'mention' || kind === 'room') markHiddenAsk();
+};
+
 /**
- * Toasts a mention, a reply or an admin's `@room` in a Waldur room that is
- * still unread a moment later, wherever the user is in the app, and every
- * other message in a room set to All. Renders nothing: the toast goes through
- * the app's notification store.
+ * Toasts what the ask pipeline lets through: a mention, a reply or an admin's
+ * `@room` in a Waldur room that is still unread a moment later, wherever the
+ * user is in the app, and every other message in a room set to All. Renders
+ * nothing: the toast goes through the app's notification store.
  */
 export const MatrixAskToasts: FunctionComponent = () => {
   const { client, connectionState, userId } = useMatrixClient();
   const { data: rooms } = useMemberMatrixRooms();
+  const { data: emailSettings } = useChatEmailSettings();
   const { openDrawer } = useDrawer();
   const asksRef = useRef(new Map<string, RoomAsks>());
   // Welcome event ids handled this session, so a reconnect does not toast one
@@ -110,7 +152,7 @@ export const MatrixAskToasts: FunctionComponent = () => {
   const welcomedRef = useRef(new Set<string>());
   // The rooms the collapsed welcome toast counts.
   const summaryRoomsRef = useRef(new Set<string>());
-  const scanWelcomesRef = useRef<(() => void) | null>(null);
+  const pipelineRef = useRef<AskPipeline | null>(null);
   const connected = connectionState === 'connected';
 
   const waldurRooms = useMemo(
@@ -124,6 +166,20 @@ export const MatrixAskToasts: FunctionComponent = () => {
   // drops the asks waiting out their delay.
   const waldurRoomsRef = useRef(waldurRooms);
   waldurRoomsRef.current = waldurRooms;
+  // The settings, not a flag: a pause ends by itself, with no refetch, so it
+  // is checked against the clock when each ask arrives.
+  const emailSettingsRef = useRef(emailSettings);
+  emailSettingsRef.current = emailSettings;
+  const pauseUntil = emailSettings?.pause_until;
+
+  // A pause holds OS notifications as well as toasts, including those already
+  // posted. Keyed on the end time, not a paused flag: nothing re-renders when
+  // a pause runs out, so the flag would still be true when the next starts.
+  useEffect(() => {
+    if (isChatEmailPaused(emailSettingsRef.current)) {
+      void closeDesktopNotifications();
+    }
+  }, [pauseUntil]);
 
   // Counts belong to one Matrix user: after a logout or impersonation they
   // would land in someone else's toast. Kept apart from the subscription
@@ -132,7 +188,10 @@ export const MatrixAskToasts: FunctionComponent = () => {
     const asks = asksRef.current;
     const welcomed = welcomedRef.current;
     return () => {
-      asks.forEach((_ask, roomId) => dismiss(askToastId(roomId)));
+      asks.forEach((_ask, roomId) => {
+        dismiss(askToastId(roomId));
+        void closeDesktopNotifications(roomTag(roomId));
+      });
       asks.clear();
       welcomed.clear();
       dismiss(WELCOME_SUMMARY_TOAST_ID);
@@ -142,18 +201,26 @@ export const MatrixAskToasts: FunctionComponent = () => {
   useEffect(() => {
     if (!client || !connected || !userId) return;
     const asks = asksRef.current;
-    const timers = new Set<ReturnType<typeof setTimeout>>();
-    const awaitingDecryption = new Map<MatrixEvent, () => void>();
-    const welcomed = welcomedRef.current;
     const summaryRooms = summaryRoomsRef.current;
-    // Welcomes share one delay, so a burst collapses before any of them shows.
-    const welcomeBatch = new Map<MatrixEvent, Room>();
-    let welcomeTimer: ReturnType<typeof setTimeout> | undefined;
+    // The welcomes of one batch that show now, once the batch is complete.
+    let shownWelcomes: string[] = [];
 
-    const showToast = (roomId: string, title: string) => {
+    const showToast = (roomId: string, title: string, event?: MatrixEvent) => {
       const waldurRoom = waldurRoomsRef.current.get(roomId);
       if (!waldurRoom) return;
-      show('info', title, waldurRoom.scope_name ?? waldurRoom.room_name, {
+      const projectName = waldurRoom.scope_name ?? waldurRoom.room_name;
+      // Decided when shown: a toast parked before sharing started shows none.
+      const preview =
+        event && !isLocalScreenSharing() ? messagePreview(event) : '';
+      const message = preview ? (
+        <>
+          {projectName}
+          <AskPreview text={preview} />
+        </>
+      ) : (
+        projectName
+      );
+      show('info', title, message, {
         id: askToastId(roomId),
         duration: ASK_TOAST_DURATION_MS,
         actions: [
@@ -213,194 +280,34 @@ export const MatrixAskToasts: FunctionComponent = () => {
       showWelcomeSummary();
     };
 
-    // showAsk's checks that apply to the welcome; showWelcomes shows it.
-    const addWelcome = (event: MatrixEvent, room: Room) => {
-      const eventId = event.getId();
-      const waldurRoom = waldurRoomsRef.current.get(room.roomId);
-      if (!waldurRoom || welcomed.has(eventId)) return false;
-      welcomed.add(eventId);
+    const addWelcome = (roomId: string, eventId: string) => {
       // A room with a toast of its own needs no welcome.
-      if (
-        !isWelcome(event, waldurRoom.bot_user_id, userId) ||
-        asks.has(room.roomId)
-      ) {
-        return false;
-      }
-      if (room.hasUserReadEvent(userId, eventId)) return false;
-      if (getRoomNotificationLevel(client, room.roomId) === 'mute')
-        return false;
+      if (asks.has(roomId)) return;
       const visible = document.visibilityState === 'visible';
-      asks.set(room.roomId, {
+      asks.set(roomId, {
         count: 0,
         messages: 0,
         lastEventId: eventId,
         welcome: true,
         parkedTitle: visible
           ? undefined
-          : welcomeTitle(1, isDiscussionRoom(waldurRoom.scope_type)),
+          : welcomeTitle(
+              1,
+              isDiscussionRoom(waldurRoomsRef.current.get(roomId)?.scope_type),
+            ),
       });
-      return visible;
+      if (visible) shownWelcomes.push(roomId);
     };
 
-    const flushWelcomes = () => {
-      timers.delete(welcomeTimer);
-      welcomeTimer = undefined;
-      const shown = [...welcomeBatch]
-        .filter(([event, room]) => addWelcome(event, room))
-        .map(([, room]) => room.roomId);
-      welcomeBatch.clear();
-      showWelcomes(shown);
-    };
-
-    const showAsk = (event: MatrixEvent, room: Room, kind: ToastKind) => {
-      const eventId = event.getId();
-      // Checked here rather than on arrival: a room joined moments ago is
-      // listed only once the room list refetch lands.
-      const waldurRoom = waldurRoomsRef.current.get(room.roomId);
-      if (!eventId || !waldurRoom) return;
-      // isBotUser goes by the default localpart, which operators can change.
-      if (event.getSender() === waldurRoom.bot_user_id) return;
-      if (event.isRedacted() || room.hasUserReadEvent(userId, eventId)) return;
-      // The level may have changed while the event waited for its key or
-      // the delay.
-      const level = getRoomNotificationLevel(client, room.roomId);
-      if (!levelAllows(level, kind !== 'message')) return;
-      const prev = asks.get(room.roomId);
-      const ask: RoomAsks = {
-        count: prev?.count ?? 0,
-        messages: prev?.messages ?? 0,
-        lastEventId: eventId,
-        askTitle: prev?.askTitle,
-      };
-      const name = senderName(event, waldurRoom);
-      let title: string;
-      if (kind === 'message') {
-        ask.messages += 1;
-        title = ask.askTitle ?? messageTitle(name, ask.messages);
-      } else {
-        ask.count += 1;
-        title = ask.askTitle = askTitle(kind, name, ask.count);
-      }
-      if (document.visibilityState === 'visible') {
-        asks.set(room.roomId, ask);
-        showToast(room.roomId, title);
-      } else {
-        asks.set(room.roomId, { ...ask, parkedTitle: title });
-      }
-    };
-
-    const scheduleAsk = (
-      event: MatrixEvent,
-      room: Room,
-      level: RoomNotificationLevel,
-    ) => {
-      const kind: ToastKind | null =
-        getAskKind(client, event, userId) ??
-        (level === 'all' && isNewMessage(event, userId) ? 'message' : null);
-      if (!kind) return;
-      const timer = setTimeout(() => {
-        timers.delete(timer);
-        showAsk(event, room, kind);
-      }, ASK_DELAY_MS);
-      timers.add(timer);
-    };
-
-    // Without waitMs, until the key arrives or the connection ends.
-    const awaitDecryption = (
-      event: MatrixEvent,
-      waitMs: number | undefined,
-      onReady: () => void,
-    ) => {
-      const stopWaiting = () => {
-        clearTimeout(expiry);
-        timers.delete(expiry);
-        awaitingDecryption.delete(event);
-        event.removeListener('Event.decrypted' as any, onDecrypted);
-      };
-      const onDecrypted = () => {
-        if (isUndecrypted(event)) return;
-        stopWaiting();
-        onReady();
-      };
-      const expiry =
-        waitMs === undefined ? undefined : setTimeout(stopWaiting, waitMs);
-      if (expiry) timers.add(expiry);
-      awaitingDecryption.set(event, onDecrypted);
-      event.on('Event.decrypted' as any, onDecrypted);
-    };
-
-    // The welcome skips the age cap and the initial sync rule: it tells a
-    // member about a chat however long ago the chat started.
-    const considerWelcome = (event: MatrixEvent, room: Room) => {
-      const eventId = event.getId();
-      if (!eventId || welcomed.has(eventId)) return;
-      if (welcomeBatch.has(event) || awaitingDecryption.has(event)) return;
-      if (isUndecrypted(event)) {
-        // A key restored from backup after the login can take a while.
-        awaitDecryption(event, undefined, () => considerWelcome(event, room));
-        return;
-      }
-      const botUserId = waldurRoomsRef.current.get(room.roomId)?.bot_user_id;
-      if (!isWelcome(event, botUserId, userId)) return;
-      welcomeBatch.set(event, room);
-      if (!welcomeTimer) {
-        welcomeTimer = setTimeout(flushWelcomes, ASK_DELAY_MS);
-        timers.add(welcomeTimer);
-      }
-    };
-
-    // After the login, and for a room listed only after its events arrived.
-    const scanWelcomes = () => {
-      if (!client.isInitialSyncComplete()) return;
-      waldurRoomsRef.current.forEach((waldurRoom, roomId) => {
-        const room = client.getRoom(roomId);
-        if (!room) return;
-        room
-          .getLiveTimeline()
-          .getEvents()
-          .filter((event) => event.getSender() === waldurRoom.bot_user_id)
-          .forEach((event) => considerWelcome(event, room));
-      });
-    };
-    scanWelcomesRef.current = scanWelcomes;
-
-    const onTimeline = (
-      event: MatrixEvent,
-      room: Room | undefined,
-      toStartOfTimeline: boolean | undefined,
-      removed: boolean,
-      data: IRoomTimelineData,
-    ) => {
-      // The initial sync, and the catch-up after a sync error, replay history
-      // as live events.
-      if (!client.isInitialSyncComplete()) return;
-      if (!room || toStartOfTimeline || removed || !data?.liveEvent) return;
-      const level = getRoomNotificationLevel(client, room.roomId);
-      if (level === 'mute') return;
-      const botUserId = waldurRoomsRef.current.get(room.roomId)?.bot_user_id;
-      if (event.getSender() === botUserId) {
-        considerWelcome(event, room);
-        return;
-      }
-      // Server-relative, so a client clock that is off does not matter.
-      if (event.getLocalAge() > ASK_MAX_EVENT_AGE_MS) return;
-      // Rooms are encrypted: the mention is only visible once decrypted.
-      if (isUndecrypted(event)) {
-        // A key that arrives later than this is for an ask too old to toast.
-        awaitDecryption(event, ASK_MAX_EVENT_AGE_MS - event.getLocalAge(), () =>
-          // The room may have been listed while the key was on its way.
-          event.getSender() ===
-          waldurRoomsRef.current.get(room.roomId)?.bot_user_id
-            ? considerWelcome(event, room)
-            : scheduleAsk(event, room, level),
-        );
-      } else {
-        scheduleAsk(event, room, level);
-      }
+    // Closes its OS notification on every path, even one that leaves the toast
+    // to time out: with the ask gone, no later receipt or redaction would.
+    const dropAsk = (roomId: string) => {
+      asks.delete(roomId);
+      void closeDesktopNotifications(roomTag(roomId));
     };
 
     const clearAsk = (roomId: string) => {
-      asks.delete(roomId);
+      dropAsk(roomId);
       dismiss(askToastId(roomId));
       // Only while it is open: an update would bring back a closed toast.
       if (
@@ -412,85 +319,135 @@ export const MatrixAskToasts: FunctionComponent = () => {
       }
     };
 
-    const onReceipt = (_event: MatrixEvent, room: Room) => {
-      const ask = asks.get(room.roomId);
-      if (!ask) return;
-      // A gappy sync resets the live timeline, after which the ask's read
-      // state can no longer be told.
-      if (!room.findEventById(ask.lastEventId)) {
-        asks.delete(room.roomId);
-      } else if (room.hasUserReadEvent(userId, ask.lastEventId)) {
-        clearAsk(room.roomId);
-      }
-    };
-
-    const onRedaction = (redaction: MatrixEvent, room: Room) => {
-      const ask = asks.get(room.roomId);
-      if (ask && redaction.getAssociatedId() === ask.lastEventId) {
-        clearAsk(room.roomId);
-      }
-    };
-
-    const onVisibilityChange = () => {
-      if (document.visibilityState !== 'visible') return;
-      const welcomes: string[] = [];
-      asks.forEach((ask, roomId) => {
-        const title = ask.parkedTitle;
-        if (!title) return;
-        const room = client.getRoom(roomId);
-        if (
-          room?.findEventById(ask.lastEventId) &&
-          !room.hasUserReadEvent(userId, ask.lastEventId) &&
-          levelAllows(
-            getRoomNotificationLevel(client, roomId),
-            ask.count > 0 || Boolean(ask.welcome),
-          )
-        ) {
-          ask.parkedTitle = undefined;
-          if (ask.welcome) welcomes.push(roomId);
-          else showToast(roomId, title);
-        } else {
-          asks.delete(roomId);
+    const sink: AskSink = {
+      notice: (notice) => {
+        // Dropped, not held: the unread counts still show it.
+        if (isChatEmailPaused(emailSettingsRef.current)) return;
+        const { roomId, event, kind, senderName } = notice;
+        if (kind === 'welcome') {
+          addWelcome(roomId, event.getId());
+          return;
         }
-      });
-      showWelcomes(welcomes);
-    };
+        const prev = asks.get(roomId);
+        const ask: RoomAsks = {
+          count: prev?.count ?? 0,
+          messages: prev?.messages ?? 0,
+          lastEventId: event.getId(),
+          askTitle: prev?.askTitle,
+          call: kind === 'call',
+        };
+        let title: string;
+        if (kind === 'call') {
+          // Shown over a pending mention: the call is what can't wait. Not
+          // kept as the room's title, so the next message goes back to it.
+          title = callTitle(senderName);
+        } else if (kind === 'message') {
+          ask.messages += 1;
+          title = ask.askTitle ?? messageTitle(senderName, ask.messages);
+        } else {
+          ask.count += 1;
+          title = ask.askTitle = askTitle(kind, senderName, ask.count);
+        }
+        const titleEvent =
+          (kind === 'message' && ask.askTitle && prev?.titleEvent) || event;
+        // A membership has no text to preview.
+        const previewEvent = kind === 'call' ? undefined : titleEvent;
+        ask.titleEvent = previewEvent;
+        if (document.visibilityState === 'visible') {
+          asks.set(roomId, ask);
+          showToast(roomId, title, previewEvent);
+        } else {
+          asks.set(roomId, { ...ask, parkedTitle: title });
+          notifyHidden(notice, title, titleEvent);
+        }
+      },
 
-    // Push rules arrive as global account data: muting a room closes its
-    // toast.
-    const onAccountData = () => {
-      asks.forEach((_ask, roomId) => {
-        if (getRoomNotificationLevel(client, roomId) === 'mute') {
+      welcomesDone: () => {
+        const roomIds = shownWelcomes;
+        shownWelcomes = [];
+        showWelcomes(roomIds);
+      },
+
+      read: (roomId, room) => {
+        const ask = asks.get(roomId);
+        if (!ask) return;
+        // A gappy sync resets the live timeline, after which the ask's read
+        // state can no longer be told.
+        if (!room.findEventById(ask.lastEventId)) {
+          dropAsk(roomId);
+        } else if (room.hasUserReadEvent(userId, ask.lastEventId)) {
           clearAsk(roomId);
         }
-      });
+      },
+
+      // Also the event the title is about: its text is what the toast and the
+      // OS notification preview.
+      redacted: (roomId, redactedEventId) => {
+        const ask = asks.get(roomId);
+        if (
+          ask &&
+          (ask.lastEventId === redactedEventId ||
+            ask.titleEvent?.getId() === redactedEventId)
+        ) {
+          clearAsk(roomId);
+        }
+      },
+
+      visible: () => {
+        const welcomes: string[] = [];
+        const pausedNow = isChatEmailPaused(emailSettingsRef.current);
+        asks.forEach((ask, roomId) => {
+          const title = ask.parkedTitle;
+          if (!title) return;
+          const room = client.getRoom(roomId);
+          if (
+            !pausedNow &&
+            room?.findEventById(ask.lastEventId) &&
+            !room.hasUserReadEvent(userId, ask.lastEventId) &&
+            (!ask.call || isCallGoing(room, Date.now())) &&
+            levelAllows(
+              getRoomNotificationLevel(client, roomId),
+              ask.count > 0 || Boolean(ask.welcome),
+            )
+          ) {
+            ask.parkedTitle = undefined;
+            if (ask.welcome) welcomes.push(roomId);
+            else showToast(roomId, title, ask.titleEvent);
+          } else {
+            dropAsk(roomId);
+          }
+        });
+        showWelcomes(welcomes);
+      },
+
+      // Muting a room closes its toast.
+      levelsChanged: () => {
+        asks.forEach((_ask, roomId) => {
+          if (getRoomNotificationLevel(client, roomId) === 'mute') {
+            clearAsk(roomId);
+          }
+        });
+      },
     };
 
-    client.on('Room.timeline' as any, onTimeline);
-    client.on('Room.receipt' as any, onReceipt);
-    client.on('Room.redaction' as any, onRedaction);
-    client.on('accountData' as any, onAccountData);
-    document.addEventListener('visibilitychange', onVisibilityChange);
-    // The tab may have turned visible while disconnected, with no listener.
-    onVisibilityChange();
+    const pipeline = startAskPipeline(
+      client,
+      userId,
+      (roomId) => waldurRoomsRef.current.get(roomId),
+      sink,
+      welcomedRef.current,
+    );
+    pipelineRef.current = pipeline;
     return () => {
-      scanWelcomesRef.current = null;
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-      client.removeListener('Room.timeline' as any, onTimeline);
-      client.removeListener('Room.receipt' as any, onReceipt);
-      client.removeListener('Room.redaction' as any, onRedaction);
-      client.removeListener('accountData' as any, onAccountData);
-      timers.forEach(clearTimeout);
-      awaitingDecryption.forEach((onDecrypted, event) =>
-        event.removeListener('Event.decrypted' as any, onDecrypted),
-      );
+      pipelineRef.current = null;
+      pipeline();
     };
   }, [client, connected, userId, openDrawer]);
 
   // The rooms are listed only after the sync, and a room joined since only
   // after its events arrived.
   useEffect(() => {
-    scanWelcomesRef.current?.();
+    pipelineRef.current?.scanWelcomes(waldurRooms.keys());
   }, [waldurRooms, client, connected, userId]);
 
   return null;

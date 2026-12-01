@@ -49,6 +49,7 @@ import { getCallDeviceId } from './callMembership';
 import { CallSettingsMenu } from './CallSettingsMenu';
 import { CallTrackToggle } from './CallTrackToggle';
 import { computeLiveKitIdentities } from './liveKitIdentity';
+import { LocalScreenShareReporter } from './LocalScreenShareReporter';
 import { MatrixCallPortalContext } from './MatrixCallPortalContext';
 import { CallMemberInfo } from './types';
 import { useEncryptedRoom } from './useEncryptedRoom';
@@ -539,6 +540,7 @@ const MatrixCallView: FC<{
           </LayoutContextProvider>
           {encrypted && <CallEncryptionNotice identityMap={identityMap} />}
           <RoomAudioRenderer />
+          <LocalScreenShareReporter />
           <NameOverrider
             containerRef={containerRef}
             identityMap={identityMap}

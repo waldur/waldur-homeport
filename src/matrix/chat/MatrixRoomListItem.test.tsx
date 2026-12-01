@@ -44,10 +44,80 @@ describe('MatrixRoomListItem', () => {
     expect(screen.getByText('99+')).toBeInTheDocument();
   });
 
-  it('renders muted icon instead of badge when muted', () => {
-    render(<MatrixRoomListItem {...defaultProps} unreadCount={5} isMuted />);
+  it('a muted room shows the muted icon and no unread badge', () => {
+    render(
+      <MatrixRoomListItem
+        {...defaultProps}
+        unreadCount={5}
+        notificationLevel="mute"
+      />,
+    );
 
     expect(screen.queryByText('5')).not.toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Muted' })).toBeInTheDocument();
+  });
+
+  it('a room at All shows its icon beside the unread badge', () => {
+    render(
+      <MatrixRoomListItem
+        {...defaultProps}
+        unreadCount={5}
+        notificationLevel="all"
+      />,
+    );
+
+    expect(screen.getByText('5')).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: 'All messages' }),
+    ).toBeInTheDocument();
+  });
+
+  // A room at the user's default carries no icon: Mentions unless set.
+  it('a room at Mentions shows no level icon', () => {
+    render(<MatrixRoomListItem {...defaultProps} unreadCount={5} />);
+
+    expect(screen.queryByRole('img', { name: 'Muted' })).toBeNull();
+    expect(screen.queryByRole('img', { name: 'All messages' })).toBeNull();
+  });
+
+  describe('with All as the default for all rooms', () => {
+    it('a room at All shows no level icon', () => {
+      render(
+        <MatrixRoomListItem
+          {...defaultProps}
+          notificationLevel="all"
+          defaultNotificationLevel="all"
+        />,
+      );
+
+      expect(screen.queryByRole('img')).toBeNull();
+    });
+
+    it('a room at Mentions shows its icon', () => {
+      render(
+        <MatrixRoomListItem
+          {...defaultProps}
+          notificationLevel="mentions"
+          defaultNotificationLevel="all"
+        />,
+      );
+
+      expect(
+        screen.getByRole('img', { name: 'Mentions only' }),
+      ).toBeInTheDocument();
+    });
+
+    it('a muted room still shows the muted icon', () => {
+      render(
+        <MatrixRoomListItem
+          {...defaultProps}
+          notificationLevel="mute"
+          defaultNotificationLevel="all"
+        />,
+      );
+
+      expect(screen.getByRole('img', { name: 'Muted' })).toBeInTheDocument();
+    });
   });
 
   describe('visual states & classes', () => {

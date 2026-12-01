@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { FC, useLayoutEffect } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ENV } from '@/core/config';
 import { useUser } from '@/workspace/hooks';
 
 const h = vi.hoisted(() => ({
@@ -81,6 +82,10 @@ vi.mock('./voice/useVoiceRecorder', () => ({
   }),
 }));
 
+vi.mock('./MatrixDesktopNotificationsNotice', () => ({
+  MatrixDesktopNotificationsNotice: () => <div data-testid="desktop-notice" />,
+}));
+
 vi.mock('./call/CallInProgressBanner', () => ({
   CallInProgressBanner: () => <div data-testid="call-banner" />,
 }));
@@ -88,6 +93,7 @@ vi.mock('./call/CallInProgressBanner', () => ({
 import { MatrixChatDrawer } from './MatrixChatDrawer';
 
 beforeEach(() => {
+  ENV.plugins.WALDUR_CORE.MATRIX_CHAT_NOTIFICATIONS_ENABLED = true;
   vi.mocked(useUser).mockReturnValue({ full_name: 'Test User' } as any);
   h.callState = 'idle';
   h.callRoomId = null;
@@ -387,5 +393,19 @@ describe('MatrixChatDrawer — ended session', () => {
     h.matrixClient.connect.mockClear();
     await userEvent.click(screen.getByRole('button', { name: 'Reload' }));
     expect(h.matrixClient.connect).toHaveBeenCalledWith('room-1');
+  });
+});
+
+describe('MatrixChatDrawer — desktop notifications offer', () => {
+  it('sits above the composer while staff have chat notifications on', () => {
+    render(<MatrixChatDrawer roomUuid="room-1" />);
+    expect(screen.getByTestId('desktop-notice')).toBeInTheDocument();
+  });
+
+  it('is not offered while they are off', () => {
+    ENV.plugins.WALDUR_CORE.MATRIX_CHAT_NOTIFICATIONS_ENABLED = false;
+    render(<MatrixChatDrawer roomUuid="room-1" />);
+    expect(screen.getByTestId('message-input')).toBeInTheDocument();
+    expect(screen.queryByTestId('desktop-notice')).not.toBeInTheDocument();
   });
 });

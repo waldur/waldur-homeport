@@ -1,4 +1,4 @@
-import { waitFor } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { matrixRoomsList } from 'waldur-js-client';
 
@@ -12,13 +12,14 @@ const h = vi.hoisted(() => ({
   useAllRoomMemberNames: vi.fn<(...args: unknown[]) => Map<string, string>>(
     () => new Map(),
   ),
+  matrixClient: { client: null, connectionState: 'idle' } as any,
 }));
 
 // waldur-js-client is auto-mocked globally (test/mocks/modal.js); just give the
 // shared list call a resolved value here.
 vi.mock('@/matrix/utils', () => ({ isMatrixChatEnabled: () => true }));
 vi.mock('./useMatrixClient', () => ({
-  useMatrixClient: () => ({ client: null, connectionState: 'idle' }),
+  useMatrixClient: () => h.matrixClient,
 }));
 vi.mock('./call/useAllRoomCallStates', () => ({
   useAllRoomCallStates: () => new Map(),
@@ -93,6 +94,65 @@ describe('useAllMatrixRooms — rosters of large rooms', () => {
       ['large'],
       STALE_TIME,
     );
+  });
+});
+
+describe("useAllMatrixRooms — the user's default level", () => {
+  beforeEach(() => {
+    vi.mocked(useUser).mockReturnValue({ uuid: 'user-1' } as any);
+    vi.mocked(matrixRoomsList).mockResolvedValue({ data: [] } as any);
+  });
+
+  afterEach(() => {
+    vi.mocked(matrixRoomsList).mockReset();
+    h.matrixClient = { client: null, connectionState: 'idle' };
+  });
+
+  // The room list marks a room only where it differs from this.
+  it('follows the default level as account data changes it', () => {
+    let level = 'all';
+    const listeners = new Map<string, () => void>();
+    h.matrixClient = {
+      connectionState: 'connected',
+      client: {
+        getRooms: () => [],
+        getAccountData: (type: string) =>
+          type === 'com.waldur.notification_level_default'
+            ? { getContent: () => ({ level }) }
+            : undefined,
+        on: (event: string, fn: () => void) => listeners.set(event, fn),
+        removeListener: vi.fn(),
+      },
+    };
+
+    const { result } = renderHookWithProviders(() => useAllMatrixRooms());
+    expect(result.current.defaultNotificationLevel).toBe('all');
+
+    level = 'mentions';
+    act(() => listeners.get('accountData')());
+    expect(result.current.defaultNotificationLevel).toBe('mentions');
+  });
+
+  // Just invited, or not synced yet: it has no level of its own.
+  it('gives a room the client has not got yet the default level', async () => {
+    vi.mocked(matrixRoomsList).mockResolvedValue({
+      data: [{ uuid: 'new', room_id: '!new:s' }],
+      response: { headers: new Headers() },
+    } as any);
+    h.matrixClient = {
+      connectionState: 'connected',
+      client: {
+        getRooms: () => [],
+        getAccountData: () => ({ getContent: () => ({ level: 'all' }) }),
+        on: vi.fn(),
+        removeListener: vi.fn(),
+      },
+    };
+
+    const { result } = renderHookWithProviders(() => useAllMatrixRooms());
+
+    await waitFor(() => expect(result.current.rooms).toHaveLength(1));
+    expect(result.current.rooms[0].notificationLevel).toBe('all');
   });
 });
 

@@ -166,6 +166,7 @@ interface CoreConfiguration {
     'disabled' | 'staff' | 'staff_and_support' | 'all' | 'anonymous';
   DOCS_SEARCH_ENABLED?: boolean;
   MATRIX_ENABLED: boolean;
+  MATRIX_CHAT_NOTIFICATIONS_ENABLED?: boolean;
   MATRIX_EXTERNAL_LOGIN_METHOD?: MatrixExternalLoginMethod;
   SRAM_INTEGRATION_ENABLED?: boolean;
 }
