@@ -1,6 +1,8 @@
 import { DateTime } from 'luxon';
 import {
   BasePublicPlan,
+  LimitChangeEstimateResponse,
+  LimitChangeEstimateLine,
   LimitPeriodEnum,
   marketplacePublicOfferingsPlansRetrieve,
   marketplaceResourcesOfferingRetrieve,
@@ -13,6 +15,9 @@ import {
   User,
 } from 'waldur-js-client';
 
+import { formatDate, parseCalendarDate } from '@/core/dateUtils';
+import { defaultCurrency } from '@/core/formatCurrency';
+import { formatUsageValue } from '@/core/formatNumber';
 import { isFeatureVisible } from '@/features/connect';
 import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
@@ -64,6 +69,21 @@ export interface ComponentRowType {
   chargeMode: ChargeMode;
   /** Localized suffix appended to the formatted price, e.g. "/mo", " /year", " one-time". */
   priceSuffix: string;
+  /**
+   * For a prepaid component: the backend's priced line for the change, once
+   * quoted. `price` is then what is charged now (negative for a credit).
+   */
+  estimate?: LimitChangeEstimateLine;
+  /**
+   * For a lowered prepaid limit the offering carries over rather than
+   * credits: the end date the paid-up value now lasts to.
+   */
+  movedEndDate?: string;
+  /**
+   * A changed prepaid limit the quote neither charges nor credits, and that
+   * moves no end date: a decrease forfeited alongside a raise.
+   */
+  unpriced?: boolean;
 }
 
 export interface PeriodTotalRow {
@@ -175,14 +195,45 @@ export const applyLimitFloors = (
   return result;
 };
 
-export const getRemainingMonths = (
+/**
+ * The calendar months from `start` to `end`, as the backend prices a prepaid
+ * period: whole months counted back from the end date, and the days left over
+ * at the start as a fraction of the month they fall in. 0 for an ended period.
+ */
+const getCalendarMonths = (start: DateTime, end: DateTime): number => {
+  const from = start.startOf('day');
+  const to = end.startOf('day');
+  if (to <= from) {
+    return 0;
+  }
+  let whole = 0;
+  while (to.minus({ months: whole + 1 }) >= from) {
+    whole += 1;
+  }
+  const monthEnd = to.minus({ months: whole });
+  const monthStart = to.minus({ months: whole + 1 });
+  const days = monthEnd.diff(from, 'days').days;
+  const monthDays = monthEnd.diff(monthStart, 'days').days;
+  return whole + days / monthDays;
+};
+
+/**
+ * The calendar months left of a term ending `endDate`, from `fromDate` or
+ * today. Days are the backend's, which counts them in UTC: an order placed
+ * late in the evening east of Greenwich is placed on the UTC day.
+ */
+export const getRemainingCalendarMonths = (
   endDate: string,
   fromDate?: string,
-): number => {
-  const from = fromDate ? DateTime.fromISO(fromDate) : DateTime.now();
-  const end = DateTime.fromISO(endDate);
-  return Math.max(0, Math.ceil(end.diff(from, 'months').months));
-};
+): number =>
+  getCalendarMonths(
+    fromDate ? DateTime.fromISO(fromDate, { zone: 'utc' }) : DateTime.utc(),
+    DateTime.fromISO(endDate, { zone: 'utc' }),
+  );
+
+/** A month count for the `{count}` of a label: "7.23", "7,23" in German. */
+export const formatMonths = (months: number | string): string =>
+  formatUsageValue(months, false, 2);
 
 export const getLimitChangeRequirements = (
   resource: Pick<Resource, 'limits' | 'current_usages'> &
@@ -318,7 +369,7 @@ const getPeriodTotalLabel = (
       return remainingMonths !== undefined && remainingMonths <= 0
         ? translate('Prepaid period expired')
         : translate('Total for remaining {count} months', {
-            count: remainingMonths ?? 0,
+            count: formatMonths(remainingMonths ?? 0),
           });
   }
 };
@@ -386,8 +437,9 @@ export const getLimitChangeData = (
     (component) => component.billing_type === 'limit' || component.is_prepaid,
   );
 
+  // Calendar months, as the backend prices a prepaid change.
   const remainingMonths = resourceEndDate
-    ? getRemainingMonths(resourceEndDate, remainingMonthsFrom)
+    ? getRemainingCalendarMonths(resourceEndDate, remainingMonthsFrom)
     : undefined;
 
   const components: ComponentRowType[] = offeringComponents.map((component) => {
@@ -426,7 +478,7 @@ export const getLimitChangeData = (
         chargeMode === 'prepaid'
           ? remainingMonths !== undefined && remainingMonths > 0
             ? translate(' for remaining {count} months', {
-                count: remainingMonths,
+                count: formatMonths(remainingMonths),
               })
             : ''
           : getPriceSuffix(chargeMode),
@@ -471,4 +523,225 @@ export const getLimitChangeData = (
     shouldConcealPrices,
     newLimits,
   };
+};
+
+/**
+ * A prepaid component is charged once, for the months left, on the
+ * difference: that charge is the figure to show, not the cost of the whole
+ * new limit over the term. With the backend's quote, the charge is its line
+ * net of the volume discount; until it arrives, the difference priced here,
+ * without the discount.
+ */
+export const applyLimitChangeEstimate = (
+  state: StateProps,
+  estimate: LimitChangeEstimateResponse | undefined,
+  /** Counted here, for the label until the quote arrives. */
+  remainingMonths: number,
+): StateProps => {
+  const linesByType = Object.fromEntries(
+    (estimate?.lines ?? []).map((line) => [line.component_type, line]),
+  );
+  const components = state.components.map((component) => {
+    if (component.chargeMode !== 'prepaid') {
+      return component;
+    }
+    const line = linesByType[component.type];
+    const price = estimate
+      ? line
+        ? Number(line.total) - Number(line.discount_total)
+        : 0
+      : component.changedPrice;
+    const movedEndDate =
+      estimate &&
+      !line &&
+      component.changedLimit < 0 &&
+      estimate.new_end_date &&
+      estimate.new_end_date !== estimate.end_date
+        ? estimate.new_end_date
+        : undefined;
+    return {
+      ...component,
+      price,
+      changedPrice: 0,
+      estimate: line,
+      movedEndDate,
+      unpriced: Boolean(
+        estimate && !line && !movedEndDate && component.changedLimit !== 0,
+      ),
+      // The months the line was priced for, which a recorded quote keeps
+      // even after the resource's end date has moved since.
+      priceSuffix: line
+        ? translate(' for {count} months, to {date}', {
+            count: formatMonths(line.months_exact ?? line.months),
+            date: formatDate(parseCalendarDate(line.period_end)),
+          })
+        : component.priceSuffix,
+    };
+  });
+  const periodTotals = state.periodTotals.map((total) => {
+    if (total.chargeMode !== 'prepaid') {
+      return total;
+    }
+    const sum = estimate
+      ? Number(estimate.total)
+      : components
+          .filter((c) => c.chargeMode === 'prepaid')
+          .reduce((acc, c) => acc + c.price, 0);
+    const count = formatMonths(
+      estimate?.remaining_months_exact ??
+        estimate?.remaining_months ??
+        remainingMonths,
+    );
+    return {
+      ...total,
+      label:
+        estimate &&
+        Number(estimate.remaining_months_exact ?? estimate.remaining_months) <=
+          0
+          ? translate('Prepaid period expired')
+          : sum < 0
+            ? translate('Credit for remaining {count} months', { count })
+            : translate('Charge for remaining {count} months', { count }),
+      total: sum,
+      changedTotal: 0,
+    };
+  });
+  return { ...state, components, periodTotals };
+};
+
+interface RecordedCostLine {
+  component_type: string;
+  start: string;
+  end: string;
+  months: number;
+  /** Calendar months the line was priced for; absent on older orders. */
+  months_exact?: string;
+  days?: number;
+  current_limit: string;
+  new_limit: string;
+  quantity: string;
+  unit_price: string;
+  total: string;
+  discount_percent: string;
+  discount_total: string;
+  discount_deferred: boolean;
+}
+
+/** Days from one calendar date to another; an older recorded line has none. */
+const daysBetween = (start: string, end: string): number =>
+  Math.max(
+    0,
+    Math.round(
+      DateTime.fromISO(end, { zone: 'utc' })
+        .diff(DateTime.fromISO(start, { zone: 'utc' }), 'days')
+        .as('days'),
+    ),
+  );
+
+/**
+ * The quote a prepaid limit-change order recorded when it was placed, in the
+ * shape the change-limits dialog reads, or undefined for an order without one
+ * (placed before orders recorded it, or with no prepaid components).
+ */
+export const getRecordedLimitChangeQuote = (
+  attributes: Record<string, any>,
+  components: ReadonlyArray<{
+    type: string;
+    name?: string;
+    measured_unit?: string;
+  }>,
+  /** The months left when the order was placed, for a quote with no lines. */
+  monthsAtOrder: number,
+): LimitChangeEstimateResponse | undefined => {
+  const byType = Object.fromEntries(components.map((c) => [c.type, c]));
+  const lines = attributes?.cost_lines as RecordedCostLine[] | undefined;
+  if (!Array.isArray(lines) || attributes.action === 'renew') {
+    return undefined;
+  }
+  const net = lines.reduce(
+    (sum, line) => sum + Number(line.total) - Number(line.discount_total),
+    0,
+  );
+  return {
+    lines: lines.map((line) => ({
+      component_type: line.component_type,
+      component_name: byType[line.component_type]?.name ?? '',
+      current_limit: Number(line.current_limit),
+      new_limit: Number(line.new_limit),
+      unit_price: line.unit_price,
+      measured_unit: byType[line.component_type]?.measured_unit ?? '',
+      period_start: line.start,
+      period_end: line.end,
+      months: line.months,
+      months_exact: line.months_exact ?? String(line.months),
+      days: line.days ?? daysBetween(line.start, line.end),
+      quantity: line.quantity,
+      total: line.total,
+      discount_percent: line.discount_percent,
+      discount_total: line.discount_total,
+      discount_deferred: line.discount_deferred,
+    })),
+    remaining_months: lines[0]?.months ?? Math.ceil(monthsAtOrder),
+    remaining_months_exact: String(
+      lines[0]?.months_exact ?? lines[0]?.months ?? monthsAtOrder,
+    ),
+    remaining_days: lines[0]
+      ? (lines[0].days ?? daysBetween(lines[0].start, lines[0].end))
+      : 0,
+    // The resource may already carry the new end date once the order is done,
+    // so a moved end date is read from the order alone.
+    end_date: null,
+    new_end_date: attributes.new_end_date ?? null,
+    discount_total: String(
+      lines.reduce((sum, line) => sum + Number(line.discount_total), 0),
+    ),
+    total: String(net),
+  };
+};
+
+/**
+ * Whether an order is a prepaid limit change that recorded what it charges:
+ * its cost is then that charge, not a per-period fee.
+ */
+export const isQuotedLimitChangeOrder = (order: {
+  attributes?: unknown;
+}): boolean => {
+  const attributes = (order.attributes ?? {}) as Record<string, any>;
+  return Array.isArray(attributes.cost_lines) && attributes.action !== 'renew';
+};
+
+/**
+ * The cost change of a limit-change order that changes a one-time (TOTAL)
+ * limit, labelled the way the change-limits dialog labels it: "+€5.00
+ * one-time". An order that also changes a periodic limit shows one figure per
+ * charge mode, as the dialog's totals group them, since one-time money and a
+ * recurring fee do not add up to a single per-period figure.
+ *
+ * Undefined when the order changes no one-time limit: it keeps its figure per
+ * plan unit. `costChange` is the order's own estimate of the change, shown
+ * as is when every changed limit is one-time.
+ */
+export const getOneTimeLimitChangeCost = (
+  state: Pick<StateProps, 'components' | 'periodTotals'>,
+  costChange: number,
+): string | undefined => {
+  const modes = new Set(
+    state.components
+      .filter((component) => component.changedLimit !== 0)
+      .map((component) => component.chargeMode),
+  );
+  if (!modes.has('total')) {
+    return undefined;
+  }
+  if (modes.size === 1) {
+    return defaultCurrency(costChange, false, true) + getPriceSuffix('total');
+  }
+  return state.periodTotals
+    .filter((row) => modes.has(row.chargeMode))
+    .map((row) =>
+      row.chargeMode === 'prepaid'
+        ? `${defaultCurrency(row.changedTotal, false, true)} (${row.label})`
+        : defaultCurrency(row.changedTotal, false, true) + row.priceSuffix,
+    )
+    .join(', ');
 };

@@ -451,6 +451,11 @@ export const getSettingGroupLocations = (): Record<
       category: configCategory,
       pageTitle: translate('Reporting settings'),
     },
+    [translate('Operator report')]: {
+      state: 'admin-reporting-settings',
+      category: configCategory,
+      pageTitle: translate('Reporting settings'),
+    },
     [translate('Matrix chat')]: {
       state: 'admin-matrix-chat',
       params: { tab: 'settings' },

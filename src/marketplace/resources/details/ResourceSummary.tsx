@@ -8,19 +8,21 @@ import { getResourceSummaryFields } from './utils';
 interface ResourceSummaryProps {
   resource: Resource;
   scope: { error_message?; error_traceback? };
+  offering?: Parameters<typeof getResourceSummaryFields>[0]['offering'];
 }
 
 export const ResourceSummary: FunctionComponent<
   PropsWithChildren<ResourceSummaryProps>
-> = ({ resource, scope, children }) => {
+> = ({ resource, scope, offering, children }) => {
   const fields = useMemo(
     () =>
       getResourceSummaryFields({
         resource,
         scope,
+        offering,
         exclude: ['name', 'status'],
       }),
-    [resource],
+    [resource, offering],
   );
 
   return (

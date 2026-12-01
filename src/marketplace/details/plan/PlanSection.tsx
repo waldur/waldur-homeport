@@ -9,7 +9,9 @@ import { Panel } from '@/core/Panel';
 import { translate } from '@/i18n';
 import { useShouldConcealPrices } from '@/marketplace/common/useShouldConcealPrices';
 import {
+  getOfferingPlanLimitPeriod,
   PlanBilling,
+  PlanLimitPeriod,
   toPlanBilling,
 } from '@/marketplace/details/plan/billingMode';
 import { PlanBillingModeBadge } from '@/marketplace/details/plan/PlanBillingModeBadge';
@@ -32,6 +34,7 @@ const PlanCard = ({
   planName,
   planDescription,
   planBillingMode,
+  planLimitPeriod,
   concealBillingInfo,
   ...pricesProps
 }: {
@@ -39,6 +42,7 @@ const PlanCard = ({
   planName: string;
   planDescription?: string;
   planBillingMode?: PlanBilling | null;
+  planLimitPeriod?: PlanLimitPeriod;
   concealBillingInfo?: boolean;
   offering: Offering;
   order?: OrderDetails;
@@ -66,7 +70,10 @@ const PlanCard = ({
           value={
             <span className="inline-flex items-center gap-1.5">
               {renderValue(planName)}
-              <PlanBillingModeBadge mode={planBillingMode} />
+              <PlanBillingModeBadge
+                mode={planBillingMode}
+                limitPeriod={planLimitPeriod}
+              />
             </span>
           }
         />
@@ -185,6 +192,10 @@ export const PlanSection = (props: PlanDetailsProps) => {
               )?.description
             }
             planBillingMode={toPlanBilling(props.order.old_plan_billing_mode)}
+            planLimitPeriod={getOfferingPlanLimitPeriod(
+              props.offering,
+              props.order.old_plan_uuid,
+            )}
             order={props.order}
             offering={props.offering}
             viewMode
@@ -197,6 +208,10 @@ export const PlanSection = (props: PlanDetailsProps) => {
             planName={plan_name}
             planDescription={plan_description}
             planBillingMode={toPlanBilling(props.order.new_plan_billing_mode)}
+            planLimitPeriod={getOfferingPlanLimitPeriod(
+              props.offering,
+              props.order.plan_uuid,
+            )}
             order={props.order}
             offering={props.offering}
             viewMode

@@ -1,6 +1,14 @@
-import { Children, FC, isValidElement, PropsWithChildren, useId } from 'react';
+import {
+  Children,
+  FC,
+  isValidElement,
+  PropsWithChildren,
+  ReactNode,
+  useId,
+} from 'react';
 import { translate } from 'waldur-i18n-runtime';
 
+import { Badge } from '../Badge';
 import { cn } from '../cn';
 import { CopyButton } from '../CopyButton';
 import { FieldScope, useFieldLabelFor } from '../Form';
@@ -75,6 +83,35 @@ const PropertyItemBody: FC<PropertyItemProps> = (allProps) => {
     // A row whose value cannot be changed right now: a hook for styling and
     // tests, while the controls in `actions` carry their own disabled state.
     'data-disabled': props.disabled || undefined,
+    // A value the user changed, e.g. in a review step.
+    'data-changed': props.changed ? '' : undefined,
+  };
+  // The "Changed" badge sits after the first value; the caller names it.
+  const changedBadge =
+    props.changed && props.changedLabel ? (
+      <Badge
+        variant="warning"
+        size="sm"
+        tooltip={props.changedTooltip}
+        data-slot="property-changed"
+      >
+        {props.changedLabel}
+      </Badge>
+    ) : null;
+  // With an ellipsis the value keeps its own truncating box and the badge
+  // stays whole beside it; otherwise the two wrap together.
+  const markChanged = (shown: ReactNode, index: number) => {
+    if (!changedBadge || index !== 0) return shown;
+    return hasEllipsis ? (
+      <span className="flex w-full min-w-0 items-start gap-2">
+        <span className="min-w-0 truncate">{shown}</span>
+        <span className="shrink-0">{changedBadge}</span>
+      </span>
+    ) : (
+      <span className="inline-flex flex-wrap items-start gap-2">
+        {shown} {changedBadge}
+      </span>
+    );
   };
   const hasActions = hasContent(actions);
   const showActions = !ctx.hideActions && hasActions;
@@ -149,7 +186,7 @@ const PropertyItemBody: FC<PropertyItemProps> = (allProps) => {
                 props.valueClass,
               )}
             >
-              {itemShown}
+              {markChanged(itemShown, i)}
               {itemEffectiveCopyValue && (
                 <CopyButton
                   value={itemEffectiveCopyValue}
@@ -245,7 +282,7 @@ const PropertyItemBody: FC<PropertyItemProps> = (allProps) => {
                 copiedLabel={copiedLabel}
                 ellipsis={hasEllipsis}
               >
-                {itemShown}
+                {markChanged(itemShown, i)}
                 {i === 0 && (
                   <Tips
                     tooltip={props.tooltip}
@@ -362,7 +399,7 @@ const PropertyItemBody: FC<PropertyItemProps> = (allProps) => {
               >
                 {/* A property sheet shows every property, so an empty
                     value reads as a dash rather than a blank cell. */}
-                {itemShown}
+                {markChanged(itemShown, i)}
               </ValueWithCopy>
             </div>
             {i === 0 && hasActions && (

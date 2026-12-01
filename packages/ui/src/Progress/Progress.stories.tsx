@@ -109,3 +109,30 @@ export const Indeterminate: Story = {
     </div>
   ),
 };
+
+/**
+ * `showValue` prints the filled share in the user's locale, `inline` after
+ * the bar or `below` it; `caption` adds muted text underneath.
+ */
+export const WithValue: Story = {
+  render: () => (
+    <div className="flex max-w-md flex-col gap-6 p-5">
+      <Progress value={42} label="Replication" showValue="inline" />
+      <Progress
+        value={42}
+        label="Replication"
+        showValue="inline"
+        caption="Copying disk 2 of 5"
+      />
+      <Progress value={73.5} label="Quota" showValue="below" />
+      <Progress
+        value={18}
+        label="Efficiency"
+        variant="warning"
+        size="sm"
+        showValue="inline"
+        formatValue={(percent) => `${Math.round(percent)}% of allocation`}
+      />
+    </div>
+  ),
+};

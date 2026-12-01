@@ -1,6 +1,6 @@
 import { FC, useMemo } from 'react';
 
-import { maxItems } from '@/core/validators';
+import { atLeast, maxItems } from '@/core/validators';
 import {
   BooleanEditField,
   CommaSeparatedListEditField,
@@ -41,9 +41,47 @@ const RESOURCE_PROJECTS_LIMIT_POLICY_OPTIONS = [
   },
 ];
 
+const LIMIT_DECREASE_POLICY_OPTIONS = [
+  {
+    value: 'credit',
+    label: translate('Credit — the difference is credited for the months left'),
+  },
+  {
+    value: 'stretch_paid_term',
+    label: translate(
+      'Move the end date — the value left is spread over the lower limits',
+    ),
+  },
+];
+
+const RENEWAL_LIMIT_DECREASE_POLICY_OPTIONS = [
+  {
+    value: 'no_credit',
+    label: translate(
+      'No credit — lower limits apply at once, the extension starts at the current end date',
+    ),
+  },
+  {
+    value: 'stretch_paid_term',
+    label: translate(
+      'Stretch paid-up term — the value left is spread over the lower limits',
+    ),
+  },
+];
+
 // Mirrors MAX_ORDER_NOTIFICATION_EMAILS / MAX_ORDER_NOTIFICATION_ROLES in the
 // marketplace serializers, which reject a longer list with a 400.
 const MAX_ORDER_NOTIFICATION_RECIPIENTS = 10;
+
+// Empty is allowed: it clears the offering length so the project clock is
+// inherited again. A fraction is not a day count the API will store.
+const gracePeriodDays = (value?: number | string | null) => {
+  if (value === undefined || value === null || value === '') return;
+  if (!Number.isInteger(Number(value))) {
+    return translate('Enter a whole number of days.');
+  }
+  return atLeast(0)(value);
+};
 
 const ACTION_ON_USAGE_LIMIT_OPTIONS = [
   {
@@ -160,6 +198,14 @@ export const LifecyclePolicySection: FC<OfferingEditPanelProps> = (props) => {
             label={translate('Require purchase order upload')}
             description={translate(
               'Makes purchase order upload mandatory during order approval. Also enables the upload dialog if not already enabled.',
+            )}
+          />
+          <BooleanEditField
+            name="plugin_options.include_purchase_orders_in_operator_report"
+            label={translate('Include purchase orders in operator report')}
+            isStaffOnly
+            description={translate(
+              "Lists last week's orders with a purchase order in the weekly operator report and attaches the PDFs. Staff-only setting.",
             )}
           />
           <BooleanEditField
@@ -292,12 +338,21 @@ export const LifecyclePolicySection: FC<OfferingEditPanelProps> = (props) => {
               'When set, resources are automatically paused or downscaled once reported usage in the current period reaches a limit-based component’s limit, and the restriction is lifted when usage drops below it again. Leave empty to disable.',
             )}
           />
-          <BooleanEditField
-            name="plugin_options.disable_grace_period"
-            label={translate('Disable grace period')}
+          <NumberEditField
+            name="plugin_options.grace_period_days"
+            label={translate('Grace period (days)')}
+            min={0}
+            validate={gracePeriodDays}
             isStaffOnly
+            renderValue={(value) =>
+              value == null
+                ? translate('Inherited')
+                : Number(value) === 0
+                  ? translate('0 — terminate on the end date')
+                  : translate('{days} days', { days: value })
+            }
             description={translate(
-              "When enabled, this offering's resources ignore the project grace period and are terminated on the project end date. Staff-only setting.",
+              "Days after a project or resource end date before this offering's resources are terminated. Empty follows the organization and project grace period, and keeps a resource's own end date as a hard stop. 0 terminates on the raw end date. A number above 0 is that many days past either end date, instead of the organization and project length. Clear the field to inherit again. Staff-only setting.",
             )}
           />
           <BooleanEditField
@@ -451,6 +506,27 @@ export const LifecyclePolicySection: FC<OfferingEditPanelProps> = (props) => {
             label={translate('Conceal billing data')}
             description={translate(
               'Hides pricing and components tabs in offering details to conceal billing information',
+            )}
+          />
+          <SelectEditField
+            name="plugin_options.renewal_limit_decrease_policy"
+            label={translate('Renewal with lower prepaid limits')}
+            options={RENEWAL_LIMIT_DECREASE_POLICY_OPTIONS}
+            simpleValue
+            isClearable
+            description={translate(
+              'What a renewal that only lowers prepaid limits does with the value already paid for the rest of the current term. Neither option refunds or credits it; stretching spreads it over the lower limits, so the paid-up period lasts longer and the extension starts when it runs out. Default is no credit.',
+            )}
+          />
+          <SelectEditField
+            name="plugin_options.limit_decrease_policy"
+            label={translate('Lowering prepaid limits')}
+            options={LIMIT_DECREASE_POLICY_OPTIONS}
+            simpleValue
+            isClearable
+            isStaffOnly
+            description={translate(
+              'What lowering a prepaid limit outside a renewal does with the value already paid for the rest of the term: credit the difference for the months left, or move the end date out by the days that value lasts at the lower limits. Default is credit. Staff-only setting.',
             )}
           />
         </TabbedSection.Tab>

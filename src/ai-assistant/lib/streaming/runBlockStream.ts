@@ -36,6 +36,7 @@ interface RunBlockStreamParams {
 // them to the target message with a 'running' status, maps a failure to an
 // 'incomplete' status, and marks the blocks complete in a finally. The
 // authenticated and anonymous threads differ only at the injected seams.
+// Resolves to the blocks the stream produced, however it ended.
 export async function runBlockStream({
   stream,
   assistantId,
@@ -46,7 +47,7 @@ export async function runBlockStream({
   mapError,
   onError,
   onComplete,
-}: RunBlockStreamParams): Promise<void> {
+}: RunBlockStreamParams): Promise<UIBlock[]> {
   let currentBlocks: UIBlock[] = [];
   let hadError = false;
   let warning: string | undefined;
@@ -161,4 +162,5 @@ export async function runBlockStream({
     );
     if (!signal.aborted && !hadError && onComplete) onComplete();
   }
+  return currentBlocks;
 }

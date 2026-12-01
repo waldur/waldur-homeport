@@ -38,6 +38,17 @@ export const SubtitleAndActions: Story = {
   },
 };
 
+/** `count`: a small neutral badge after the title. */
+export const WithCount: Story = {
+  args: {
+    title: 'Possible connections not suggested',
+    count: 4,
+    secondary: true,
+    defaultOpen: true,
+    children: 'Card body content.',
+  },
+};
+
 export const Secondary: Story = {
   args: {
     title: 'Datacenter A',

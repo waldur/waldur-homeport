@@ -35,6 +35,12 @@ const WORKFLOW_EVENT_TYPES = [
 
 const ACTIVITY_TEAM_EVENT_TYPES = [
   ...TEAM_EVENT_TYPES,
+  UsersEnum.user_invitation_created,
+  UsersEnum.user_invitation_resent,
+  UsersEnum.user_invitation_approved,
+  UsersEnum.user_invitation_rejected,
+  UsersEnum.user_invitation_canceled,
+  UsersEnum.user_invitation_accepted,
   UsersEnum.user_invitation_updated,
   UsersEnum.user_invitation_deleted,
   UsersEnum.user_group_invitation_updated,

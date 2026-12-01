@@ -224,12 +224,9 @@ describe('OAuthConsentPage', () => {
     await screen.findByText('Read your Waldur data');
     expect(screen.queryByText(/staff access/)).not.toBeInTheDocument();
     expect(screen.queryByText(/support access/)).not.toBeInTheDocument();
-    expect(
-      screen.queryByText('This app will not work for your account yet'),
-    ).not.toBeInTheDocument();
   });
 
-  it('warns when the request asks for staff access', async () => {
+  it('warns when the app gets staff access', async () => {
     mockDetails(
       details({
         elevated_access: 'staff',
@@ -242,11 +239,11 @@ describe('OAuthConsentPage', () => {
     renderPage();
 
     expect(
-      await screen.findByText('This app asks for staff access'),
+      await screen.findByText('This app gets your staff access'),
     ).toBeInTheDocument();
   });
 
-  it('warns when the request asks for support access', async () => {
+  it('warns when the app gets support access', async () => {
     mockDetails(
       details({
         elevated_access: 'support',
@@ -259,7 +256,7 @@ describe('OAuthConsentPage', () => {
     renderPage();
 
     expect(
-      await screen.findByText('This app asks for support access'),
+      await screen.findByText('This app gets your support access'),
     ).toBeInTheDocument();
   });
 
@@ -277,10 +274,10 @@ describe('OAuthConsentPage', () => {
     renderPage();
 
     expect(
-      await screen.findByText('This app asks for staff access'),
+      await screen.findByText('This app gets your staff access'),
     ).toBeInTheDocument();
     expect(
-      screen.queryByText('This app asks for support access'),
+      screen.queryByText('This app gets your support access'),
     ).not.toBeInTheDocument();
   });
 
@@ -296,44 +293,17 @@ describe('OAuthConsentPage', () => {
     renderPage();
 
     await screen.findByText('Read your Waldur data');
-    expect(screen.queryByText(/This app asks for/)).not.toBeInTheDocument();
-    expect(
-      screen.queryByText('This app will not work for your account yet'),
-    ).not.toBeInTheDocument();
-  });
-
-  it('tells a staff user that support access alone will not work', async () => {
-    mockDetails(
-      details({
-        elevated_access: 'staff',
-        scopes: [
-          { name: 'mcp:read', description: 'Read your Waldur data' },
-          { name: 'mcp:support', description: 'Use your support access' },
-        ],
-      }),
-    );
-    renderPage();
-
-    expect(
-      await screen.findByText('This app will not work for your account yet'),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByText('This app asks for support access'),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/This app gets/)).not.toBeInTheDocument();
   });
 
   it.each(['staff', 'support'] as const)(
-    'tells a %s user approving regular access that the app must ask for more',
+    'does not claim %s access that the grant does not list',
     async (elevated) => {
       mockDetails(details({ elevated_access: elevated }));
       renderPage();
 
-      expect(
-        await screen.findByText('This app will not work for your account yet'),
-      ).toBeInTheDocument();
-      expect(
-        screen.queryByText(`This app asks for ${elevated} access`),
-      ).not.toBeInTheDocument();
+      await screen.findByText('Read your Waldur data');
+      expect(screen.queryByText(/This app gets/)).not.toBeInTheDocument();
     },
   );
 

@@ -23,6 +23,9 @@ export const AdministrationReporting = () => {
     );
 
   return data ? (
-    <SettingsCard groupNames={[translate('Reporting')]} settingsSource={data} />
+    <SettingsCard
+      groupNames={[translate('Reporting'), translate('Operator report')]}
+      settingsSource={data}
+    />
   ) : null;
 };

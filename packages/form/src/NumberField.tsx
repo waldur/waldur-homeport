@@ -14,6 +14,8 @@ interface BaseNumberFieldProps {
   min?: number | string;
   max?: number | string;
   unit?: string;
+  /** The control height; `sm` fits a field into a table row. */
+  size?: 'sm' | 'md' | 'lg';
   placeholder?: string;
   solid?: boolean;
   disabled?: boolean;

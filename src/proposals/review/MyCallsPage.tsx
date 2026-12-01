@@ -11,6 +11,7 @@ import { createFetcher } from '@/table/api';
 import Table from '@/table/Table';
 import { useTable } from '@/table/useTable';
 
+import { MyPanelsTable } from './MyPanelsTable';
 import { MyReviewsLayout } from './MyReviewsLayout';
 import { useMyWorkTitle } from './myWorkTitle';
 import { useMyReviewsTabs } from './tabs';
@@ -48,7 +49,7 @@ export const MyCallsPage: FC = () => {
         id: 'call',
         title: translate('Call'),
         render: ({ row }: { row: CallReviewerPoolExtended }) => (
-          <span className="font-medium text-primary">{row.call_name}</span>
+          <span className="font-medium">{row.call_name}</span>
         ),
         keys: ['call_name'],
       },
@@ -166,6 +167,7 @@ export const MyCallsPage: FC = () => {
         hasOptionalColumns
         hasQuery
       />
+      <MyPanelsTable />
     </MyReviewsLayout>
   );
 };

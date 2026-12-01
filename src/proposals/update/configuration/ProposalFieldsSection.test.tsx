@@ -52,8 +52,16 @@ describe('ProposalFieldsSection', () => {
 
   it('names the hidden usages to the keyboard and screen readers', () => {
     renderSection('optional');
-    const more = screen.getByRole('img', { name: 'Applicant form, Export' });
-    expect(more).toHaveAttribute('tabindex', '0');
+    // A real button named after them, so it takes focus, shows its tooltip
+    // there, and says what is hidden.
+    const more = screen.getByRole('button', {
+      name: 'Applicant form and Export',
+    });
+    expect(more).toBeEnabled();
+    expect(more).toHaveTextContent('+2 more');
+    expect(screen.getByText('Applicant form and Export')).toHaveClass(
+      'sr-only',
+    );
   });
 
   it('warns only when the field is not asked', () => {

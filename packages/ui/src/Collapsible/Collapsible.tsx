@@ -14,6 +14,7 @@ import {
   useState,
 } from 'react';
 
+import { BaseButton, type BaseButtonProps, ButtonCaret } from '../Button';
 import { cn } from '../cn';
 import { unscrollPanel } from '../unscrollPanel';
 
@@ -37,6 +38,16 @@ interface CollapsibleContextValue {
 }
 
 const CollapsibleContext = createContext<CollapsibleContextValue>(null);
+
+/** The enclosing Collapsible's state; a clear error instead of a crash on
+ * `null` when a trigger, toggle or panel is rendered outside one. */
+const useCollapsibleContext = (part: string) => {
+  const context = useContext(CollapsibleContext);
+  if (!context) {
+    throw new Error(`${part} must be used inside a Collapsible.`);
+  }
+  return context;
+};
 
 export interface CollapsibleProps extends ComponentPropsWithoutRef<
   typeof CollapsiblePrimitive.Root
@@ -86,7 +97,8 @@ export const CollapsibleTrigger = forwardRef<
   ElementRef<typeof CollapsiblePrimitive.Trigger>,
   ComponentPropsWithoutRef<typeof CollapsiblePrimitive.Trigger>
 >((props, ref) => {
-  const { open, keepMounted, contentId } = useContext(CollapsibleContext);
+  const { open, keepMounted, contentId } =
+    useCollapsibleContext('CollapsibleTrigger');
   return (
     <CollapsiblePrimitive.Trigger
       ref={ref}
@@ -99,11 +111,65 @@ export const CollapsibleTrigger = forwardRef<
 });
 CollapsibleTrigger.displayName = 'CollapsibleTrigger';
 
+export interface CollapsibleToggleProps extends Omit<
+  BaseButtonProps,
+  'label' | 'iconNode' | 'iconRight'
+> {
+  /** The text in both states, unless `showLabel` / `hideLabel` replace it. */
+  label?: ReactNode;
+  /** The text while the panel is closed ("Show fields"). */
+  showLabel?: ReactNode;
+  /** The text while the panel is open ("Hide fields"). */
+  hideLabel?: ReactNode;
+}
+
+/**
+ * The usual trigger: a small text button with a caret after its label that
+ * flips while the panel is open. Open state comes from the enclosing
+ * Collapsible, so the caller keeps no state of its own for it. Defaults to
+ * `variant="text-primary"` and `size="sm"`; every other BaseButton prop
+ * passes through.
+ */
+export const CollapsibleToggle = forwardRef<
+  HTMLButtonElement,
+  CollapsibleToggleProps
+>(
+  (
+    {
+      label,
+      showLabel,
+      hideLabel,
+      variant = 'text-primary',
+      size = 'sm',
+      ...props
+    },
+    ref,
+  ) => {
+    const { open } = useCollapsibleContext('CollapsibleToggle');
+    const text = (open ? hideLabel : showLabel) ?? label;
+    return (
+      <CollapsibleTrigger asChild>
+        <BaseButton
+          ref={ref}
+          variant={variant}
+          size={size}
+          label={text}
+          iconNode={<ButtonCaret size={size} isOpen={open} />}
+          iconRight
+          {...props}
+        />
+      </CollapsibleTrigger>
+    );
+  },
+);
+CollapsibleToggle.displayName = 'CollapsibleToggle';
+
 export const CollapsibleContent = forwardRef<
   ElementRef<typeof CollapsiblePrimitive.Content>,
   ComponentPropsWithoutRef<typeof CollapsiblePrimitive.Content>
 >(({ className, children, onScroll, ...props }, ref) => {
-  const { open, keepMounted, contentId } = useContext(CollapsibleContext);
+  const { open, keepMounted, contentId } =
+    useCollapsibleContext('CollapsibleContent');
 
   if (keepMounted) {
     return (

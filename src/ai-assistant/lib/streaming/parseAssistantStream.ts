@@ -1,6 +1,6 @@
 import { runBlockStream } from '@/ai-assistant/lib/streaming/runBlockStream';
 import { streamChat } from '@/ai-assistant/lib/streaming/streamChat';
-import { MessageHandlerDependencies } from '@/ai-assistant/lib/types';
+import { MessageHandlerDependencies, UIBlock } from '@/ai-assistant/lib/types';
 import { translate } from '@/i18n';
 
 interface ParseAssistantStreamParams extends Pick<
@@ -14,9 +14,13 @@ interface ParseAssistantStreamParams extends Pick<
   threadUuid?: string;
   mode?: 'reload' | 'edit';
   edit_message_uuid?: string;
+  // The token of a VM order preview the user confirmed with its Create
+  // button: the server then places the previewed order without the model.
+  confirmationToken?: string;
 }
 
 interface ParseAssistantStreamResult {
+  blocks: UIBlock[];
   threadUuid?: string;
   userMessageUuid?: string;
   assistantMessageUuid?: string;
@@ -34,13 +38,21 @@ export async function parseAssistantStream(
     threadUuid,
     mode,
     edit_message_uuid,
+    confirmationToken,
   } = params;
   let receivedThreadUuid: string | undefined;
   let userMessageUuid: string | undefined;
   let assistantMessageUuid: string | undefined;
 
-  await runBlockStream({
-    stream: streamChat(input, signal, threadUuid, mode, edit_message_uuid),
+  const blocks = await runBlockStream({
+    stream: streamChat(
+      input,
+      signal,
+      threadUuid,
+      mode,
+      edit_message_uuid,
+      confirmationToken,
+    ),
     assistantId,
     signal,
     setMessages,
@@ -65,6 +77,7 @@ export async function parseAssistantStream(
   });
 
   return {
+    blocks,
     threadUuid: receivedThreadUuid,
     userMessageUuid,
     assistantMessageUuid,

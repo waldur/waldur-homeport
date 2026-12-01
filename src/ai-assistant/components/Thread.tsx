@@ -485,7 +485,7 @@ const AssistantMessage: FC = () => {
 
   return (
     <AssistantMessageContext.Provider value={contextValue}>
-      <VMOrderFormProvider>
+      <VMOrderFormProvider viewingHistory={selector.isViewingHistory}>
         <MessagePrimitive.Root asChild>
           <div className="aui-assistant-message-root" data-role="assistant">
             <div className="aui-assistant-message-content">

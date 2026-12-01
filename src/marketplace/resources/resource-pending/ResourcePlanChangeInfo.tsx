@@ -1,10 +1,14 @@
 import { ArrowRightIcon } from '@phosphor-icons/react';
-import { Resource } from 'waldur-js-client';
+import { Offering, Resource } from 'waldur-js-client';
 
 import { Badge, PropertyItem, PropertyList } from 'waldur-ui';
 
 import { translate } from '@/i18n';
-import { toPlanBilling } from '@/marketplace/details/plan/billingMode';
+import { useShouldConcealPrices } from '@/marketplace/common/useShouldConcealPrices';
+import {
+  getOfferingPlanLimitPeriod,
+  toPlanBilling,
+} from '@/marketplace/details/plan/billingMode';
 import { PlanBillingModeBadge } from '@/marketplace/details/plan/PlanBillingModeBadge';
 import { OrderDetailsQuickBody } from '@/marketplace/orders/details/OrderDetailsQuickBody';
 import { propVal } from '@/property/propertyFields';
@@ -13,10 +17,19 @@ import { CostEstimatedChangeView } from './CostEstimatedChangeView';
 
 export const ResourcePlanChangeInfo = ({
   resource,
+  offering,
 }: {
   resource: Resource;
+  /** To name the period a limit plan bills for. */
+  offering?: Offering;
 }) => {
   const order = resource.order_in_progress;
+  // The same rule as the order details page: no fees for users whose
+  // organization hides billing info, or while prices are concealed.
+  const shouldConcealPrices = useShouldConcealPrices(
+    order.project_uuid,
+    order.customer_uuid,
+  );
 
   return (
     <>
@@ -43,6 +56,10 @@ export const ResourcePlanChangeInfo = ({
               </Badge>
               <PlanBillingModeBadge
                 mode={toPlanBilling(order.old_plan_billing_mode)}
+                limitPeriod={getOfferingPlanLimitPeriod(
+                  offering,
+                  order.old_plan_uuid,
+                )}
               />
               <ArrowRightIcon weight="bold" />
               <Badge variant="warning" shape="pill" tone="outline">
@@ -50,23 +67,31 @@ export const ResourcePlanChangeInfo = ({
               </Badge>
               <PlanBillingModeBadge
                 mode={toPlanBilling(order.new_plan_billing_mode)}
+                limitPeriod={getOfferingPlanLimitPeriod(
+                  offering,
+                  order.plan_uuid,
+                )}
               />
             </>
           }
         />
       </PropertyList>
 
-      <p className="text-quaternary my-5">
-        {order.new_plan_billing_mode === 'usage'
-          ? translate(
-              'The new plan is billed by usage: the current plan is charged for its current billing period and consumption is invoiced from the switch. Quotas are unchanged by a plan switch.',
-            )
-          : translate(
-              'Estimated cost impact depends on pricing model of the new plan',
-            )}
-      </p>
+      {order.new_plan_billing_mode === 'usage' ? (
+        <p className="text-quaternary my-5">
+          {translate(
+            'The new plan is billed by usage: the current plan is charged for its current billing period and consumption is invoiced from the switch. Quotas are unchanged by a plan switch.',
+          )}
+        </p>
+      ) : shouldConcealPrices ? null : (
+        <p className="text-quaternary my-5">
+          {translate(
+            'Estimated cost impact depends on pricing model of the new plan',
+          )}
+        </p>
+      )}
 
-      {order.new_plan_billing_mode === 'usage' ? null : (
+      {order.new_plan_billing_mode === 'usage' || shouldConcealPrices ? null : (
         <CostEstimatedChangeView
           order={order}
           message={

@@ -1,2 +1,12 @@
-export { ModePickerDialog } from './ModePicker';
-export type { ModeOption, ModePickerDialogProps } from './ModePicker';
+export {
+  ModeOptionCard,
+  ModeOptionGroup,
+  ModePickerDialog,
+} from './ModePicker';
+export type {
+  ModeOption,
+  ModeOptionCardProps,
+  ModeOptionGroupProps,
+  ModeOptionSize,
+  ModePickerDialogProps,
+} from './ModePicker';

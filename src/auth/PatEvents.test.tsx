@@ -64,8 +64,21 @@ describe('PatEvents', () => {
     ['revoked', 'the token has been revoked'],
     ['user_inactive', 'the owner account is inactive'],
     [
+      'pats_disabled',
+      'personal access tokens are turned off and the owner is not allowed them',
+    ],
+    [
       'permission_revoked',
       'the owner may no longer use personal access tokens',
+    ],
+    ['mcp_entity_bound', 'the MCP server does not accept entity-bound tokens'],
+    [
+      'mcp_staff_access_missing',
+      "the MCP server requires STAFF.ACCESS on a staff account's token",
+    ],
+    [
+      'mcp_support_access_missing',
+      "the MCP server requires SUPPORT.ACCESS on a support account's token",
     ],
   ])('renders a readable label for reason=%s', (reason, label) => {
     const text = asText({

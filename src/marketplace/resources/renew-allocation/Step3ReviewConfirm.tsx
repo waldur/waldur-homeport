@@ -1,3 +1,4 @@
+import { uniqBy } from 'es-toolkit';
 import { FC, useMemo } from 'react';
 import { useFormState } from 'react-final-form';
 import { Resource } from 'waldur-js-client';
@@ -14,7 +15,6 @@ import {
 } from 'waldur-ui';
 import { WizardModal, WizardStepProps } from 'waldur-wizard';
 
-import { formatDate, parseDate } from '@/core/dateUtils';
 import { StringGroup } from '@/form';
 import { FormGroup } from '@/form';
 import { translate } from '@/i18n';
@@ -25,7 +25,9 @@ import { getPurchaseOrderConfig } from '@/marketplace/resources/common/purchaseO
 import { getMarketplaceResourceUuid } from '../actions/utils';
 
 import { RenewalCostBreakdown } from './RenewalCostBreakdown';
+import { RenewalSupplierDetails } from './RenewalSupplierDetails';
 import { RenewAllocationFormData } from './types';
+import { useRenewedEndDates } from './useRenewedEndDates';
 
 const LimitChangesSummary: FC<{
   resource: Resource;
@@ -93,11 +95,10 @@ export const Step3ReviewConfirm: FC<WizardStepProps> = (props) => {
 
   const extensionMonths = Number(values.extension_months) || 0;
 
-  const newEndDate = resource?.end_date
-    ? formatDate(parseDate(resource.end_date).plus({ months: extensionMonths }))
-    : extensionMonths
-      ? translate('{count} months from now', { count: extensionMonths })
-      : 'N/A';
+  const { newEndDate, paidUpEndDate } = useRenewedEndDates(
+    resource,
+    extensionMonths,
+  );
 
   const departmentToInvoice = [resource?.customer_name, resource?.project_name]
     .filter(Boolean)
@@ -128,6 +129,12 @@ export const Step3ReviewConfirm: FC<WizardStepProps> = (props) => {
                   : translate('{count} months', { count: extensionMonths })
               }
             />
+            {paidUpEndDate ? (
+              <PropertyItem
+                label={translate('Paid-up period at the new limits')}
+                value={translate('Until {date}', { date: paidUpEndDate })}
+              />
+            ) : null}
             <PropertyItem
               label={translate('New end date')}
               value={newEndDate}
@@ -142,8 +149,22 @@ export const Step3ReviewConfirm: FC<WizardStepProps> = (props) => {
             resource={resource}
             extensionMonths={extensionMonths}
           />
+
+          <RenewalSupplierDetails resource={resource} />
         </div>
       )}
+
+      {isMulti
+        ? // One block per provider offering: the purchase order names them.
+          uniqBy(resources as Resource[], (item) => item.offering_uuid).map(
+            (item) => (
+              <RenewalSupplierDetails
+                key={item.offering_uuid}
+                resource={item}
+              />
+            ),
+          )
+        : null}
 
       {showPurchaseOrder && (
         <>

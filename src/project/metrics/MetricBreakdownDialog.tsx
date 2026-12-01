@@ -102,7 +102,7 @@ export const MetricBreakdownDialog: FC<{
                   className="text-primary"
                 />
               ) : (
-                <span className="text-primary">{row.label}</span>
+                <>{row.label}</>
               ),
           },
           {

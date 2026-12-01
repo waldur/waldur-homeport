@@ -1248,7 +1248,7 @@ export const SettingsDescription = [
       },
       {
         key: 'OIDC_BLOCK_CREATION_OF_UNINVITED_USERS_RESPONSE_MESSAGE',
-        description: translate('The message to show when OIDC account creation is blocked for uninvited users. URLs are rendered as clickable links; include the scheme (e.g. https://example.com) so bare URLs are linked.'),
+        description: translate('The message to show when OIDC account creation is blocked for uninvited users. URLs are rendered as clickable links; include the scheme (e.g. https://example.com) so bare URLs are linked. Public: the login-failed page reads it from the configuration for the oidc_uninvited code.'),
         default: 'Account creation is blocked for uninvited users.',
         type: 'text_field',
       },
@@ -1260,7 +1260,7 @@ export const SettingsDescription = [
       },
       {
         key: 'OIDC_BLOCKED_LOGIN_RESPONSE_MESSAGE',
-        description: translate('The message to show when an existing account is refused at login because its email no longer matches OIDC_ALLOWED_USER_EMAIL_PATTERNS. Kept separate from the account creation message so a long-standing user is not told their account cannot be created. URLs are rendered as clickable links; include the scheme (e.g. https://example.com) so bare URLs are linked.'),
+        description: translate('The message to show when an existing account is refused at login because its email no longer matches OIDC_ALLOWED_USER_EMAIL_PATTERNS. Kept separate from the account creation message so a long-standing user is not told their account cannot be created. URLs are rendered as clickable links; include the scheme (e.g. https://example.com) so bare URLs are linked. Public: the login-failed page reads it from the configuration for the oidc_blocked code.'),
         default: 'Access to this deployment is restricted.',
         type: 'text_field',
       },
@@ -1623,6 +1623,30 @@ export const SettingsDescription = [
         description: translate('OAuth/OIDC token claim name containing user roles for automatic staff/support assignment. If the claim contains \'staff\', user gets is_staff=True. If it contains \'support\', user gets is_support=True. Leave empty to disable role synchronization from identity provider.'),
         default: '',
         type: 'string',
+      },
+    ],
+  },
+  {
+    description: translate('Operator report'),
+    items: [
+      {
+        key: 'OPERATOR_REPORT_EMAILS',
+        description: translate('Comma-separated list of email addresses that receive the weekly operator report, a summary of the previous 7 days. The purchase orders section attaches the purchase order PDFs of offerings with include_purchase_orders_in_operator_report. Leave empty to send none. The structure.operator_report notification must also be enabled.'),
+        default: '',
+        type: 'string',
+      },
+      {
+        key: 'OPERATOR_REPORT_DAY_OF_WEEK',
+        description: translate('Day the operator report is sent, at 10:00 UTC.'),
+        default: 'monday',
+        type: 'choice_field',
+        options: [{ value: 'monday', label: 'Monday' }, { value: 'tuesday', label: 'Tuesday' }, { value: 'wednesday', label: 'Wednesday' }, { value: 'thursday', label: 'Thursday' }, { value: 'friday', label: 'Friday' }, { value: 'saturday', label: 'Saturday' }, { value: 'sunday', label: 'Sunday' }],
+      },
+      {
+        key: 'OPERATOR_REPORT_MAX_EMAIL_SIZE_MB',
+        description: translate('Largest operator report email, in megabytes, counting the encoded attachments. Attachments that do not fit go into further numbered emails; a file larger than about 70% of this is listed, not attached.'),
+        default: 10,
+        type: 'integer',
       },
     ],
   },
@@ -2513,7 +2537,7 @@ export const SettingsDescription = [
     items: [
       {
         key: 'PAT_ENABLED',
-        description: translate('Enable Personal Access Token authentication.'),
+        description: translate('Give personal access tokens to every user. While off, only users with the per-user personal access tokens flag can create and use them.'),
         default: false,
         type: 'boolean',
       },

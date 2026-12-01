@@ -82,9 +82,7 @@ export const AssignmentBatchExpandableRow: FC<
             title: translate('Proposal'),
             render: ({ row: item }) => (
               <div>
-                <div className="font-medium text-primary">
-                  {item.proposal_name}
-                </div>
+                <div className="font-medium">{item.proposal_name}</div>
                 <span className="text-quaternary">{item.proposal_slug}</span>
               </div>
             ),

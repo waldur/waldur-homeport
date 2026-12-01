@@ -1631,10 +1631,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@googlemaps/js-api-loader@npm:^1.16.6":
-  version: 1.16.10
-  resolution: "@googlemaps/js-api-loader@npm:1.16.10"
-  checksum: 10c0/0b8eb8de6aeb7473df3ca044638356486a711910518ee4439b8c703e8b6db4b273b464b08fa5a9255cc9e96df45fc74c4b4de94de427c92d3f5f59ab60b211cb
+"@googlemaps/js-api-loader@npm:^2.1.3":
+  version: 2.1.3
+  resolution: "@googlemaps/js-api-loader@npm:2.1.3"
+  dependencies:
+    "@types/google.maps": "npm:^3.65.3"
+  checksum: 10c0/332cddce733684d568a0643a4b6a80f91c3fbaa19a6857263c1c10862d1bbacfecbbc400d22f5f44c1a77d953a126ee25c7d42b8cb876a270ae2c10bfcbac209
   languageName: node
   linkType: hard
 
@@ -1706,10 +1708,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@isaacs/nonrecursive-glob-match@npm:^1.0.3":
-  version: 1.0.3
-  resolution: "@isaacs/nonrecursive-glob-match@npm:1.0.3"
-  checksum: 10c0/dc2eb2b9cffc8d4b22b0de8beb8ecdc903b7bef1cb094d83fe0a7e454f0c7e1a8bcb4a168f66299eb17e1620fdf3c8cdf69545d11933845a122a10393b86c40a
+"@isaacs/nonrecursive-glob-match@npm:^1.1.0":
+  version: 1.1.0
+  resolution: "@isaacs/nonrecursive-glob-match@npm:1.1.0"
+  checksum: 10c0/89f8535f3d8147649360de992f58fba2b0e97b687e18cdc16c5b34a6c52afff4f474d05c5a0b6411708614f368cf19c41b037d3a1c6c6821e02aee967d888e98
   languageName: node
   linkType: hard
 
@@ -5901,6 +5903,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/google.maps@npm:^3.53.1, @types/google.maps@npm:^3.65.3":
+  version: 3.67.0
+  resolution: "@types/google.maps@npm:3.67.0"
+  checksum: 10c0/27cf7b250ce665bb670bdfdda2b4efbe78756350aaf79ae19a875283cd64b942300acc156034665de82ce28e1d0c474521bfd2cbbd68615797ce8fc1d3eacfa5
+  languageName: node
+  linkType: hard
+
 "@types/hast@npm:^3.0.0":
   version: 3.0.4
   resolution: "@types/hast@npm:3.0.4"
@@ -7725,13 +7734,13 @@ __metadata:
   linkType: hard
 
 "cross-spawn@npm:^7.0.6":
-  version: 7.0.6
-  resolution: "cross-spawn@npm:7.0.6"
+  version: 7.1.2
+  resolution: "cross-spawn@npm:7.1.2"
   dependencies:
     path-key: "npm:^3.1.0"
     shebang-command: "npm:^2.0.0"
     which: "npm:^2.0.1"
-  checksum: 10c0/053ea8b2135caff68a9e81470e845613e374e7309a47731e81639de3eaeb90c3d01af0e0b44d2ab9d50b43467223b88567dfeb3262db942dc063b9976718ffc1
+  checksum: 10c0/cecdc14aceff68436dd7472d0a64dc26c7e60bdd976089380c0ec2fccb8fe6ac31a9c4832f573f28b4b6e4c8c091baae8ea93ce4254ad26934b590cad26680d1
   languageName: node
   linkType: hard
 
@@ -9942,14 +9951,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"glob@npm:^14.0.2":
-  version: 14.0.3
-  resolution: "glob@npm:14.0.3"
+"glob@npm:^14.0.6":
+  version: 14.0.7
+  resolution: "glob@npm:14.0.7"
   dependencies:
-    minimatch: "npm:^11.0.2"
+    minimatch: "npm:^11.0.5"
     minipass: "npm:^7.1.3"
     path-scurry: "npm:^3.0.0"
-  checksum: 10c0/762d4b6e2dc3648e7dbc7f7aa4264fe62cce85014d004c0d0690f9e64471d898ba828c69d2dcd449ac949908fdf02934a9d2c51e444a84171a8f4158a42ef496
+  checksum: 10c0/fc95b248627a46b1f142a82f1b95c23a3b38be60ffe788a8c08aa6b34edb730660b023df50e759d932a99970a70fe6546beb2ebd603e1d4daf2cfe36887474e9
   languageName: node
   linkType: hard
 
@@ -11044,22 +11053,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"leaflet-geosearch@npm:^3.11.1":
-  version: 3.11.1
-  resolution: "leaflet-geosearch@npm:3.11.1"
+"leaflet-geosearch@npm:^5.3.0":
+  version: 5.3.0
+  resolution: "leaflet-geosearch@npm:5.3.0"
   dependencies:
-    "@googlemaps/js-api-loader": "npm:^1.16.6"
-    leaflet: "npm:^1.6.0"
+    "@googlemaps/js-api-loader": "npm:^2.1.3"
+    "@types/google.maps": "npm:^3.53.1"
+    leaflet: "npm:^1.6.0 || ^2.0.0-alpha.1"
   dependenciesMeta:
     "@googlemaps/js-api-loader":
       optional: true
     leaflet:
       optional: true
-  checksum: 10c0/cc68263de9f6ba83300b0e50c79e379a1e9ea023c362b9db57b5a7a69d3691fba9312d24b577d1303796db49ba65c076a8967a6063d8654d1c75ae6f3af6e8bd
+  checksum: 10c0/a483542d757e4d2765a03aa87ebf7487d278ad120670e7aac05518d5c8bb524901c772250a110b9d6fb01578d713ba00b6fb855a6d7afbef94902b6c748924db
   languageName: node
   linkType: hard
 
-"leaflet@npm:^1.6.0, leaflet@npm:^1.9.4":
+"leaflet@npm:^1.9.4":
   version: 1.9.4
   resolution: "leaflet@npm:1.9.4"
   checksum: 10c0/f639441dbb7eb9ae3fcd29ffd7d3508f6c6106892441634b0232fafb9ffb1588b05a8244ec7085de2c98b5ed703894df246898477836cfd0ce5b96d4717b5ca1
@@ -12398,13 +12408,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:^11.0.1, minimatch@npm:^11.0.2":
-  version: 11.0.3
-  resolution: "minimatch@npm:11.0.3"
+"minimatch@npm:^11.0.1, minimatch@npm:^11.0.5":
+  version: 11.0.10
+  resolution: "minimatch@npm:11.0.10"
   dependencies:
-    "@isaacs/nonrecursive-glob-match": "npm:^1.0.3"
+    "@isaacs/nonrecursive-glob-match": "npm:^1.1.0"
     brace-expansion: "npm:^5.0.12"
-  checksum: 10c0/5e8f192102251981872d3c117b3804d4b2759a20b5d788e65af2263a7679d96692f00ca8784b245e38476d042472c818f10ceac06085dec23a22136931b76053
+  checksum: 10c0/076259fbe3668047a9ca9ac46aac1eccf3cf2e2ffa6df3ff1fab0f0d628cd197b5d30576639b7e3c7e99a1966a5a5eb6eb5260108f76877c1a73339eabf7c70c
   languageName: node
   linkType: hard
 
@@ -16336,11 +16346,12 @@ __metadata:
     jszip: "npm:^3.10.1"
     knip: "npm:^6.5.0"
     leaflet: "npm:^1.9.4"
-    leaflet-geosearch: "npm:^3.11.1"
+    leaflet-geosearch: "npm:^5.3.0"
     lint-staged: "npm:^17.0.8"
     livekit-client: "npm:2.20.0"
     loglevel: "npm:^1.9.2"
     luxon: "npm:^3.7.2"
+    magic-string: "npm:^0.30.21"
     markdown-to-jsx: "npm:^7.7.4"
     marked: "npm:^18.0.3"
     matrix-js-sdk: "npm:~43.0.0"
@@ -16390,7 +16401,7 @@ __metadata:
     waldur-design-tokens: "workspace:*"
     waldur-form: "workspace:*"
     waldur-i18n-runtime: "workspace:*"
-    waldur-js-client: "npm:8.1.5-rc.3.dev.20261123161929.714"
+    waldur-js-client: "npm:8.1.5-rc.6.dev.20261201043053.770"
     waldur-notifications: "workspace:*"
     waldur-proposals: "workspace:*"
     waldur-runtime-config: "workspace:*"
@@ -16413,10 +16424,10 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"waldur-js-client@npm:8.1.5-rc.3.dev.20261123161929.714":
-  version: 8.1.5-rc.3.dev.20261123161929.714
-  resolution: "waldur-js-client@npm:8.1.5-rc.3.dev.20261123161929.714"
-  checksum: 10c0/26bc623a825c9fd1db8bd11ef5de4f5c65c53873427f3dfe2019e6a68ca1b06b37499063eab01327303673b01e6527e7d4a5e5f89288f1d4033a1fbfd236b576
+"waldur-js-client@npm:8.1.5-rc.6.dev.20261201043053.770":
+  version: 8.1.5-rc.6.dev.20261201043053.770
+  resolution: "waldur-js-client@npm:8.1.5-rc.6.dev.20261201043053.770"
+  checksum: 10c0/03d2691655e9c5297f6d0775d52e1adbc22be6450303300ee3ef068fd6fca4268911c5a97afe8ed34377850be230971b8b6f314d2f6378a8fe52ef2af4775e05
   languageName: node
   linkType: hard
 

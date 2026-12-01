@@ -46,9 +46,7 @@ export const RemoteOfferingSyncList: FunctionComponent = () => {
       columns={[
         {
           title: translate('Remote server URL'),
-          render: ({ row }) => (
-            <span className="text-primary">{row.api_url}</span>
-          ),
+          render: ({ row }) => <>{row.api_url}</>,
         },
         {
           title: translate('Remote organization'),

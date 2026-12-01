@@ -6,8 +6,9 @@ import {
   feedbackSurveysSummaryRetrieve,
 } from 'waldur-js-client';
 
+import { createStatusBadge } from 'waldur-ui';
+
 import { formatDateTime } from '@/core/dateUtils';
-import { StateIndicator } from '@/core/StateIndicator';
 import { translate } from '@/i18n';
 import { createFetcher } from '@/table/api';
 import {
@@ -35,16 +36,22 @@ const STATE_VARIANTS = {
   pending: 'warning',
 } as const;
 
+// The generated filter's options are translated when they are defined, so the
+// map is built once; the badge and the export both read their labels from it.
+const STATE_MAP = Object.fromEntries(
+  FeedbackStateOptions.map((option) => [
+    option.value,
+    { variant: STATE_VARIANTS[option.value], label: option.label },
+  ]),
+);
+
 const stateLabel = (state: FeedbackRequest['state']) =>
-  FeedbackStateOptions.find((option) => option.value === state)?.label ?? state;
+  STATE_MAP[state]?.label ?? state;
+
+const FeedbackStateBadge = createStatusBadge(STATE_MAP);
 
 const renderState = ({ row }: { row: FeedbackRequest }) => (
-  <StateIndicator
-    variant={STATE_VARIANTS[row.state]}
-    label={stateLabel(row.state)}
-    tone="outline"
-    shape="pill"
-  />
+  <FeedbackStateBadge status={row.state} tone="outline" shape="pill" />
 );
 
 export const FeedbackLogsList = () => {

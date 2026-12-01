@@ -9,20 +9,22 @@ import {
   AlertItem,
   Badge,
   BadgeVariant,
+  Card,
   Code,
+  DeltaValue,
+  DialogSection,
+  FormText,
   Progress,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+  PropertyItem,
+  PropertyList,
 } from 'waldur-ui';
 
 import { SECOND } from '@/core/constants';
 import { formatDate, formatDateTime } from '@/core/dateUtils';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
+import { propVal } from '@/property/propertyFields';
+import { SimpleTable } from '@/table/SimpleTable';
 
 interface ThresholdVisualizationProps {
   allocation: number;
@@ -33,6 +35,10 @@ interface ThresholdVisualizationProps {
   currentUsage?: number;
 }
 
+/**
+ * Usage on a bar up to the blocked threshold, coloured by the zone it is in,
+ * and the zones named by a badge each under it.
+ */
 const ThresholdVisualization: FC<ThresholdVisualizationProps> = ({
   allocation,
   notificationThreshold,
@@ -41,87 +47,95 @@ const ThresholdVisualization: FC<ThresholdVisualizationProps> = ({
   graceRatio,
   currentUsage,
 }) => {
-  // Calculate percentages relative to blocked threshold (max)
-  const max = blockedThreshold;
-  const notificationPct = (notificationThreshold / max) * 100;
-  const slowdownPct = ((slowdownThreshold - notificationThreshold) / max) * 100;
-  const gracePct = ((blockedThreshold - slowdownThreshold) / max) * 100;
-  const currentUsagePct = currentUsage
-    ? Math.min((currentUsage / max) * 100, 100)
-    : undefined;
-
+  // One badge per zone of the bar, in the zone's colour, as Resources &
+  // users names its segments; the thresholds and their QoS are in the text.
+  const thresholds = [
+    {
+      key: 'normal',
+      label: translate('Normal'),
+      text: translate('below {value}', {
+        value: `${notificationThreshold.toLocaleString()} (80%)`,
+      }),
+      variant: 'success' as const,
+    },
+    {
+      key: 'notification',
+      label: translate('Notification'),
+      text: translate('from {value}', {
+        value: `${notificationThreshold.toLocaleString()} (80%)`,
+      }),
+      variant: 'warning' as const,
+    },
+    {
+      key: 'grace',
+      label: `${translate('Grace')} · ${translate('Slowdown QoS')}`,
+      text: translate('from {value}', {
+        value: `${slowdownThreshold.toLocaleString()} (100%)`,
+      }),
+      variant: 'danger' as const,
+    },
+    {
+      key: 'blocked',
+      label: translate('Blocked QoS'),
+      text: translate('from {value}', {
+        value: `${blockedThreshold.toLocaleString()} (${((1 + graceRatio) * 100).toFixed(0)}%)`,
+      }),
+      variant: 'danger' as const,
+    },
+  ];
+  const zones = [
+    { value: notificationThreshold, variant: 'success' as const },
+    {
+      value: slowdownThreshold - notificationThreshold,
+      variant: 'warning' as const,
+    },
+    { value: blockedThreshold - slowdownThreshold, variant: 'danger' as const },
+  ];
+  // The zone the usage is in colours the bar, so it shows where it stands.
+  const usageVariant =
+    currentUsage === undefined || currentUsage < notificationThreshold
+      ? 'success'
+      : currentUsage < slowdownThreshold
+        ? 'warning'
+        : 'danger';
   return (
-    <div className="mb-5">
-      <h6 className="font-semibold mb-2.5">
-        {translate('Threshold Visualization')}
-      </h6>
-      <div className="relative">
+    <DialogSection title={translate('Threshold Visualization')}>
+      {currentUsage !== undefined ? (
         <Progress
-          size="lg"
-          label={translate('Threshold Visualization')}
-          segments={[
+          max={blockedThreshold}
+          value={Math.min(currentUsage, blockedThreshold)}
+          variant={usageVariant}
+          label={translate('Current Usage')}
+          caption={translate(
+            '{used} of {allocation} units used ({percent}%).',
             {
-              variant: 'success',
-              value: notificationPct,
-              label: translate('Normal'),
+              used: currentUsage.toLocaleString(),
+              allocation: allocation.toLocaleString(),
+              percent: ((currentUsage / allocation) * 100).toFixed(0),
             },
-            {
-              variant: 'warning',
-              value: slowdownPct,
-              label: translate('Notification'),
-            },
-            {
-              variant: 'danger',
-              value: gracePct,
-              label: translate('Grace'),
-            },
-          ]}
+          )}
         />
-        {currentUsagePct !== undefined && (
-          <div
-            className="absolute top-0 bottom-0 w-[3px] z-10 bg-current text-primary"
-            style={{ left: `${currentUsagePct}%` }}
-            title={translate('Current usage: {usage}', {
-              usage: currentUsage?.toLocaleString(),
-            })}
-          >
-            <div className="absolute font-bold text-xs text-center w-15 -top-5 -start-7.5">
-              {translate('Current')}
-            </div>
-          </div>
-        )}
+      ) : (
+        <Progress
+          max={blockedThreshold}
+          label={translate('Threshold Visualization')}
+          caption={translate('Allocation: {allocation} units', {
+            allocation: allocation.toLocaleString(),
+          })}
+          segments={zones.map((zone) => ({
+            value: zone.value,
+            variant: zone.variant,
+          }))}
+        />
+      )}
+      <div className="flex flex-wrap gap-1.5">
+        {thresholds.map(({ key, label, text, variant }) => (
+          <Badge key={key} variant={variant}>
+            {label}: {text}
+          </Badge>
+        ))}
       </div>
-      <div className="flex justify-between mt-1.5 small text-quaternary">
-        <span>0</span>
-        <span>
-          {notificationThreshold.toLocaleString()} (80%)
-          <br />
-          <span className="text-warning">{translate('Notification')}</span>
-        </span>
-        <span>
-          {slowdownThreshold.toLocaleString()} (100%)
-          <br />
-          <span className="text-warning">{translate('Slowdown QoS')}</span>
-        </span>
-        <span>
-          {blockedThreshold.toLocaleString()} (
-          {((1 + graceRatio) * 100).toFixed(0)}%)
-          <br />
-          <span className="text-danger">{translate('Blocked QoS')}</span>
-        </span>
-      </div>
-      <div className="mt-2.5 small">
-        <strong>{translate('Allocation')}: </strong>
-        {allocation.toLocaleString()} {translate('units')}
-        {currentUsage !== undefined && (
-          <>
-            {' | '}
-            <strong>{translate('Current Usage')}: </strong>
-            {currentUsage.toLocaleString()} {translate('units')}
-          </>
-        )}
-      </div>
-    </div>
+    </DialogSection>
   );
 };
 
@@ -139,58 +153,43 @@ const CarryoverDetails: FC<CarryoverDetailsProps> = ({
   unused,
   carryoverCap,
   carryover,
-}) => {
-  return (
-    <div className="mb-5">
-      <h6 className="font-semibold mb-2.5">
-        {translate('Carryover Calculation')}
-      </h6>
-      <div className="border border-secondary rounded-lg p-2.5">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5">
-          <div>
-            <div className="mb-1.5">
-              <span className="text-quaternary">
-                {translate('Previous Usage')}:{' '}
-              </span>
-              <strong>{previousUsage.toLocaleString()}</strong>
-            </div>
-            <div className="mb-1.5">
-              <span className="text-quaternary">
-                {translate('Carryover Factor')}:{' '}
-              </span>
-              <strong>{carryoverFactor}%</strong>
-            </div>
-          </div>
-          <div>
-            <div className="mb-1.5">
-              <span className="text-quaternary">{translate('Unused')}: </span>
-              <strong>{unused.toLocaleString()}</strong>
-            </div>
-            <div className="mb-1.5">
-              <span className="text-quaternary">
-                {translate('Carryover Cap')}:{' '}
-              </span>
-              <strong>{carryoverCap.toLocaleString()}</strong>
-            </div>
-            <div className="mb-1.5">
-              <span className="text-quaternary">
-                {translate('Carryover')}:{' '}
-              </span>
-              <strong className="text-success">
-                +{carryover.toLocaleString()}
-              </strong>
-            </div>
-          </div>
-        </div>
-        <div className="mt-1.5 small text-quaternary">
-          {translate('Formula: carryover = min(unused, {pct}% × base)', {
-            pct: carryoverFactor,
-          })}
-        </div>
-      </div>
-    </div>
-  );
-};
+}) => (
+  <DialogSection
+    title={translate('Carryover Calculation')}
+    description={translate('Formula: carryover = min(unused, {pct}% × base)', {
+      pct: carryoverFactor,
+    })}
+  >
+    <PropertyList>
+      <PropertyItem
+        label={translate('Previous Usage')}
+        value={propVal.number(previousUsage)}
+      />
+      <PropertyItem
+        label={translate('Carryover Factor')}
+        value={<Badge variant="neutral">{carryoverFactor}%</Badge>}
+      />
+      <PropertyItem
+        label={translate('Unused')}
+        value={propVal.number(unused)}
+      />
+      <PropertyItem
+        label={translate('Carryover Cap')}
+        value={propVal.number(carryoverCap)}
+      />
+      <PropertyItem
+        label={translate('Carryover')}
+        value={
+          <DeltaValue
+            value={carryover}
+            format={(abs) => abs.toLocaleString()}
+            as="badge"
+          />
+        }
+      />
+    </PropertyList>
+  </DialogSection>
+);
 
 interface CarryoverInfoProps {
   baseAllocation: number;
@@ -207,44 +206,40 @@ const CarryoverInfo: FC<CarryoverInfoProps> = ({
 }) => {
   if (!carryoverEnabled) {
     return (
-      <div className="mb-5">
-        <h6 className="font-semibold mb-2.5">{translate('Carryover')}</h6>
-        <div className="text-quaternary">
-          {translate(
-            'Carryover is disabled. Unused allocation will not carry over to the next period.',
-          )}
-        </div>
-      </div>
+      <DialogSection
+        title={translate('Carryover')}
+        description={translate(
+          'Carryover is disabled. Unused allocation will not carry over to the next period.',
+        )}
+      />
     );
   }
 
   return (
-    <div className="mb-5">
-      <h6 className="font-semibold mb-2.5">
-        {translate('Carryover Calculation')}
-      </h6>
-      <div className="border border-secondary rounded-lg p-2.5">
-        <div className="flex items-center mb-1.5">
-          <span className="me-1.5">{translate('Base Allocation')}</span>
-          <span className="font-medium">{baseAllocation.toLocaleString()}</span>
-        </div>
+    <DialogSection title={translate('Allocation')}>
+      <PropertyList>
+        <PropertyItem
+          label={translate('Base Allocation')}
+          value={propVal.number(baseAllocation)}
+        />
         {unusedCarryover > 0 && (
-          <div className="flex items-center mb-1.5">
-            <span className="me-1.5">+ {translate('Unused Carryover')}</span>
-            <span className="font-medium text-success">
-              +{unusedCarryover.toLocaleString()}
-            </span>
-          </div>
+          <PropertyItem
+            label={translate('Unused Carryover')}
+            value={
+              <DeltaValue
+                value={unusedCarryover}
+                format={(abs) => abs.toLocaleString()}
+                as="badge"
+              />
+            }
+          />
         )}
-        <hr />
-        <div className="flex items-center">
-          <span className="me-1.5">{translate('Total Allocation')}</span>
-          <span className="font-medium text-base">
-            {totalAllocation.toLocaleString()}
-          </span>
-        </div>
-      </div>
-    </div>
+        <PropertyItem
+          label={translate('Total Allocation')}
+          value={propVal.number(totalAllocation)}
+        />
+      </PropertyList>
+    </DialogSection>
   );
 };
 
@@ -254,12 +249,6 @@ interface DateProjection {
   status: 'never' | 'exceeded' | 'projected';
 }
 
-const PROJECTION_CLASSES = {
-  warning: 'text-warning',
-  info: 'text-info',
-  danger: 'text-danger',
-};
-
 interface DateProjectionsProps {
   projections: {
     notification: DateProjection;
@@ -267,103 +256,80 @@ interface DateProjectionsProps {
     blocked: DateProjection;
   };
   currentQosStatus?: string;
-  usagePercentage?: number;
 }
+
+const getProjectionText = (projection: DateProjection) => {
+  if (projection.status === 'exceeded') {
+    return translate('Already exceeded');
+  }
+  if (projection.status === 'never') {
+    return translate('Never at current rate');
+  }
+  return projection.date
+    ? `${formatDate(projection.date)} (${translate('{days} days', { days: projection.days })})`
+    : translate('Unknown');
+};
+
+const getQosStatusBadge = (
+  status: string,
+): { label: string; variant: BadgeVariant } => {
+  const badges: Record<string, { label: string; variant: BadgeVariant }> = {
+    normal: { label: translate('Normal'), variant: 'success' },
+    notification: {
+      label: translate('Notification Sent'),
+      variant: 'warning',
+    },
+    downscaled: { label: translate('Slowdown QoS'), variant: 'warning' },
+    paused: { label: translate('Blocked QoS'), variant: 'danger' },
+    slowdown: { label: translate('Slowdown QoS'), variant: 'warning' },
+    blocked: { label: translate('Blocked QoS'), variant: 'danger' },
+  };
+  return badges[status] || { label: status, variant: 'neutral' };
+};
 
 const DateProjections: FC<DateProjectionsProps> = ({
   projections,
   currentQosStatus,
-  usagePercentage,
-}) => {
-  const renderProjection = (
-    label: string,
-    projection: DateProjection,
-    variant: keyof typeof PROJECTION_CLASSES,
-  ) => {
-    let statusText: string;
-    let statusClass: string;
-
-    if (projection.status === 'exceeded') {
-      statusText = translate('Already exceeded');
-      statusClass = 'text-danger font-medium';
-    } else if (projection.status === 'never') {
-      statusText = translate('Never at current rate');
-      statusClass = 'text-success';
-    } else {
-      statusText = projection.date
-        ? `${formatDate(projection.date)} (${translate('{days} days', { days: projection.days })})`
-        : translate('Unknown');
-      statusClass = PROJECTION_CLASSES[variant];
-    }
-
-    return (
-      <div className="mb-1.5">
-        <span className="text-quaternary">{label}: </span>
-        <span className={statusClass}>{statusText}</span>
-      </div>
-    );
-  };
-
-  const getQosStatusBadge = (
-    status: string,
-  ): { label: string; variant: BadgeVariant } => {
-    const badges: Record<string, { label: string; variant: BadgeVariant }> = {
-      normal: { label: translate('Normal'), variant: 'success' },
-      notification: {
-        label: translate('Notification Sent'),
-        variant: 'warning',
-      },
-      downscaled: { label: translate('Slowdown QoS'), variant: 'warning' },
-      paused: { label: translate('Blocked QoS'), variant: 'danger' },
-      slowdown: { label: translate('Slowdown QoS'), variant: 'warning' },
-      blocked: { label: translate('Blocked QoS'), variant: 'danger' },
-    };
-    return badges[status] || { label: status, variant: 'secondary' };
-  };
-
-  return (
-    <div className="mb-5">
-      <h6 className="font-semibold mb-2.5">{translate('Date Projections')}</h6>
-      <div className="border border-secondary rounded-lg p-2.5">
-        {currentQosStatus && (
-          <div className="mb-2.5">
-            <span className="text-quaternary">
-              {translate('Current QoS Status')}:{' '}
-            </span>
+}) => (
+  <DialogSection
+    title={translate('Date Projections')}
+    description={translate(
+      'Projections are based on average daily usage rate. Actual dates may vary.',
+    )}
+  >
+    <PropertyList>
+      {currentQosStatus && (
+        <PropertyItem
+          label={translate('Current QoS Status')}
+          // One badge: the share of the allocation is under the usage bar.
+          value={
             <Badge variant={getQosStatusBadge(currentQosStatus).variant}>
               {getQosStatusBadge(currentQosStatus).label}
             </Badge>
-            {usagePercentage !== undefined && (
-              <span className="ms-1.5 text-quaternary">
-                ({usagePercentage.toFixed(1)}% {translate('of allocation')})
-              </span>
-            )}
-          </div>
-        )}
-        {renderProjection(
-          translate('Notification threshold'),
-          projections.notification,
-          'info',
-        )}
-        {renderProjection(
-          translate('Slowdown threshold'),
-          projections.slowdown,
-          'warning',
-        )}
-        {renderProjection(
-          translate('Blocked threshold'),
-          projections.blocked,
-          'danger',
-        )}
-        <div className="mt-2.5 small text-quaternary">
-          {translate(
-            'Projections are based on average daily usage rate. Actual dates may vary.',
-          )}
-        </div>
-      </div>
-    </div>
-  );
-};
+          }
+        />
+      )}
+      <PropertyItem
+        label={translate('Notification threshold')}
+        value={getProjectionText(projections.notification)}
+      />
+      <PropertyItem
+        label={translate('Slowdown threshold')}
+        value={getProjectionText(projections.slowdown)}
+      />
+      <PropertyItem
+        label={translate('Blocked threshold')}
+        value={getProjectionText(projections.blocked)}
+      />
+    </PropertyList>
+  </DialogSection>
+);
+
+type PreviewData = Awaited<
+  ReturnType<typeof marketplaceSlurmPeriodicUsagePoliciesPreviewImpact>
+>['data'];
+type PreviewCommand = NonNullable<PreviewData['preview_commands']>[number];
+type CommandHistoryEntry = NonNullable<PreviewData['command_history']>[number];
 
 interface SlurmPolicyFormValues {
   grace_ratio?: number;
@@ -433,12 +399,11 @@ export const SlurmPolicyPreview: FC<SlurmPolicyPreviewProps> = ({
   }
 
   return (
-    <div>
+    <div className="flex flex-col gap-5">
       {resource && (
         <AlertItem
           variant="info"
           type="floating"
-          className="mb-3"
           title={
             <>
               {translate('Resource')}: {resource.name || resource.uuid}
@@ -447,16 +412,11 @@ export const SlurmPolicyPreview: FC<SlurmPolicyPreviewProps> = ({
           body={
             preview.current_usage !== undefined && (
               <>
-                <strong>{translate('Current Usage')}: </strong>
+                {translate('Current Usage')}:{' '}
                 {preview.current_usage.toLocaleString()}
                 {preview.daily_usage_rate !== undefined &&
-                  preview.daily_usage_rate > 0 && (
-                    <span className="text-quaternary">
-                      {' '}
-                      ({preview.daily_usage_rate.toFixed(2)}{' '}
-                      {translate('per day avg')})
-                    </span>
-                  )}
+                  preview.daily_usage_rate > 0 &&
+                  ` (${preview.daily_usage_rate.toFixed(2)} ${translate('per day avg')})`}
               </>
             )
           }
@@ -484,7 +444,6 @@ export const SlurmPolicyPreview: FC<SlurmPolicyPreviewProps> = ({
                   : 'normal'
               : preview.current_qos_status
           }
-          usagePercentage={preview.usage_percentage}
         />
       )}
 
@@ -510,114 +469,90 @@ export const SlurmPolicyPreview: FC<SlurmPolicyPreviewProps> = ({
       )}
 
       {preview.preview_commands && preview.preview_commands.length > 0 && (
-        <div className="mt-3">
-          <h6>{translate('Preview commands')}</h6>
-          <Table density="compact">
-            <TableHeader>
-              <TableRow>
-                <TableHead>{translate('Type')}</TableHead>
-                <TableHead>{translate('Description')}</TableHead>
-                <TableHead>{translate('Command')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {preview.preview_commands.map((cmd, idx) => (
-                <TableRow key={idx}>
-                  <TableCell>
-                    <Badge
-                      variant="secondary"
-                      size="sm"
-                      shape="pill"
-                      tone="outline"
-                    >
-                      {cmd.type}
+        <DialogSection title={translate('Preview commands')}>
+          {/* A table sharing the dialog with other sections: one border. */}
+          <Card variant="table" bordered>
+            <SimpleTable<PreviewCommand>
+              rows={preview.preview_commands}
+              rowKey="command"
+              columns={[
+                {
+                  title: translate('Type'),
+                  render: ({ row }) => (
+                    <Badge variant="neutral" size="sm">
+                      {row.type}
                     </Badge>
-                  </TableCell>
-                  <TableCell>{cmd.description}</TableCell>
-                  <TableCell>
-                    <Code className="small">{cmd.command}</Code>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+                  ),
+                },
+                {
+                  title: translate('Description'),
+                  render: ({ row }) => row.description,
+                },
+                {
+                  title: translate('Command'),
+                  render: ({ row }) => <Code>{row.command}</Code>,
+                },
+              ]}
+            />
+          </Card>
+        </DialogSection>
       )}
 
       {preview.command_history && preview.command_history.length > 0 && (
-        <div className="mt-3">
-          <h6>{translate('Recent command history')}</h6>
-          <Table density="compact">
-            <TableHeader>
-              <TableRow>
-                <TableHead>{translate('Timestamp')}</TableHead>
-                <TableHead>{translate('Type')}</TableHead>
-                <TableHead>{translate('Command')}</TableHead>
-                <TableHead>{translate('Mode')}</TableHead>
-                <TableHead>{translate('Status')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {preview.command_history.map((cmd) => (
-                <TableRow key={cmd.uuid}>
-                  <TableCell className="whitespace-nowrap">
-                    {formatDateTime(cmd.executed_at)}
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant="secondary"
-                      size="sm"
-                      shape="pill"
-                      tone="outline"
-                    >
-                      {cmd.command_type}
+        <DialogSection title={translate('Recent command history')}>
+          <Card variant="table" bordered>
+            <SimpleTable<CommandHistoryEntry>
+              rows={preview.command_history}
+              columns={[
+                {
+                  title: translate('Timestamp'),
+                  render: ({ row }) => formatDateTime(row.executed_at),
+                },
+                {
+                  title: translate('Type'),
+                  render: ({ row }) => (
+                    <Badge variant="neutral" size="sm">
+                      {row.command_type}
                     </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Code className="small">{cmd.shell_command}</Code>
-                  </TableCell>
-                  <TableCell>
+                  ),
+                },
+                {
+                  title: translate('Command'),
+                  render: ({ row }) => <Code>{row.shell_command}</Code>,
+                },
+                {
+                  title: translate('Mode'),
+                  render: ({ row }) => (
                     <Badge
                       variant={
-                        cmd.execution_mode === 'production' ? 'primary' : 'info'
+                        row.execution_mode === 'production' ? 'primary' : 'info'
                       }
                       size="sm"
-                      shape="pill"
-                      tone="outline"
                     >
-                      {cmd.execution_mode}
+                      {row.execution_mode}
                     </Badge>
-                  </TableCell>
-                  <TableCell>
-                    {cmd.success ? (
-                      <Badge
-                        variant="success"
-                        size="sm"
-                        shape="pill"
-                        tone="outline"
-                      >
+                  ),
+                },
+                {
+                  title: translate('Status'),
+                  render: ({ row }) =>
+                    row.success ? (
+                      <Badge variant="success" size="sm">
                         {translate('OK')}
                       </Badge>
                     ) : (
-                      <Badge
-                        variant="danger"
-                        size="sm"
-                        shape="pill"
-                        tone="outline"
-                      >
+                      <Badge variant="danger" size="sm">
                         {translate('Failed')}
                       </Badge>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+                    ),
+                },
+              ]}
+            />
+          </Card>
+        </DialogSection>
       )}
 
-      <div className="small text-quaternary mt-3">
-        <strong>{translate('Note')}: </strong>
+      <FormText variant="muted" className="mt-0">
         {resource
           ? translate(
               'This preview uses actual usage data from the selected resource.',
@@ -625,7 +560,7 @@ export const SlurmPolicyPreview: FC<SlurmPolicyPreviewProps> = ({
           : translate(
               'This preview shows policy impact based on example values. Select a resource to see projections based on real usage.',
             )}
-      </div>
+      </FormText>
     </div>
   );
 };

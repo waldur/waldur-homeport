@@ -3,6 +3,8 @@ import { forwardRef, HTMLAttributes } from 'react';
 
 import { cn } from '../cn';
 
+import { SELECTED_CARD_CLASSES } from './selectedClasses';
+
 /**
  * shadcn's Card recipe (Card/CardHeader/CardTitle/CardToolbar/CardContent/
  * CardFooter as composable div wrappers — see
@@ -51,6 +53,14 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
    */
   size?: 'sm';
   /**
+   * Mark the card as the chosen one of a set (a selected row of cards): a
+   * brand border and a subtle brand ring, and `data-selected`. Visual only:
+   * the control that selects it carries the state for assistive technology
+   * (`aria-pressed`, a checked radio or checkbox), since a plain card or
+   * list item takes no `aria-selected`.
+   */
+  selected?: boolean;
+  /**
    * Draw the card on its only child (a link, a form) instead of a div
    * (Radix Slot), the way `.card` went on any element.
    */
@@ -58,7 +68,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
-  { className, bordered, variant, size, asChild, ...props },
+  { className, bordered, variant, size, selected, asChild, ...props },
   ref,
 ) {
   const Element = asChild ? Slot : 'div';
@@ -69,12 +79,19 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
       data-variant={variant}
       data-size={size}
       data-bordered={bordered ? '' : undefined}
+      data-selected={selected ? '' : undefined}
       className={cn(
         'relative flex min-w-[var(--card-min-width,0px)] flex-col break-words bg-[var(--card-surface-bg,var(--bg-primary))] bg-clip-border',
         'rounded-[var(--card-radius,var(--radius-lg))] border-solid border-secondary',
         bordered
           ? 'border-[length:var(--card-border-width,1px)] shadow-[var(--card-box-shadow,none)]'
           : 'border-[length:var(--card-border-width,var(--card-edge-width))] shadow-[var(--card-box-shadow,var(--card-shadow))]',
+        // After the edge width, so an unbordered card shows the brand edge.
+        selected &&
+          cn(
+            'border-[length:var(--card-border-width,1px)]',
+            SELECTED_CARD_CLASSES,
+          ),
         className,
       )}
       {...props}

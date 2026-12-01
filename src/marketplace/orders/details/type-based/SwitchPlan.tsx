@@ -5,7 +5,10 @@ import { Badge, HelpIcon, PropertyItem, PropertyList } from 'waldur-ui';
 import { defaultCurrency } from '@/core/formatCurrency';
 import { translate } from '@/i18n';
 import { useShouldConcealPrices } from '@/marketplace/common/useShouldConcealPrices';
-import { toPlanBilling } from '@/marketplace/details/plan/billingMode';
+import {
+  getOfferingPlanLimitPeriod,
+  toPlanBilling,
+} from '@/marketplace/details/plan/billingMode';
 import { PlanBillingModeBadge } from '@/marketplace/details/plan/PlanBillingModeBadge';
 import { getPlanSwitchData } from '@/marketplace/resources/change-plan/utils';
 import { ChangesAmountBadge } from '@/marketplace/service-providers/dashboard/ChangesAmountBadge';
@@ -47,6 +50,10 @@ export const SwitchPlan = ({ order, offering }: OrderTypeBasedProps) => {
               </Badge>
               <PlanBillingModeBadge
                 mode={toPlanBilling(order.old_plan_billing_mode)}
+                limitPeriod={getOfferingPlanLimitPeriod(
+                  offering,
+                  order.old_plan_uuid,
+                )}
               />
             </span>
           }
@@ -60,6 +67,10 @@ export const SwitchPlan = ({ order, offering }: OrderTypeBasedProps) => {
               </Badge>
               <PlanBillingModeBadge
                 mode={toPlanBilling(order.new_plan_billing_mode)}
+                limitPeriod={getOfferingPlanLimitPeriod(
+                  offering,
+                  order.plan_uuid,
+                )}
               />
             </span>
           }

@@ -20,8 +20,8 @@ import {
 } from '@/marketplace/common/registry';
 import { getBillingPeriods } from '@/marketplace/common/utils';
 import {
+  getPlanBillingLabel,
   getPlanBillingMode,
-  getPlanBillingModeLabel,
   PlanBilling,
 } from '@/marketplace/details/plan/billingMode';
 import { getEffectiveComponents } from '@/marketplace/details/plan/effectiveComponents';
@@ -103,7 +103,7 @@ const getChoices = (
       url: plan.url,
       uuid: plan.uuid,
       name: plan.name,
-      billing_mode: getPlanBillingModeLabel(getPlanBillingMode(offering, plan)),
+      billing_mode: getPlanBillingLabel(offering, plan),
       ...plan.quotas,
       archived: plan.archived,
       // @ts-ignore

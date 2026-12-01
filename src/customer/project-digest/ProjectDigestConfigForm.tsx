@@ -119,7 +119,7 @@ export const ProjectDigestConfigForm: FC<ProjectDigestConfigFormProps> = ({
       onSubmit={(values) => onSubmitMutation.mutateAsync(values)}
       initialValues={initialValues}
       render={({ handleSubmit, values }) => (
-        <form id={DIGEST_FORM_ID} onSubmit={handleSubmit}>
+        <form id={DIGEST_FORM_ID} onSubmit={handleSubmit} className="pt-4">
           {onFormStateChange && (
             <FormStateNotifier onChange={onFormStateChange} />
           )}

@@ -1,6 +1,7 @@
 import { FC, PropsWithChildren, ReactNode, useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 
+import { Badge } from '../Badge';
 import { ButtonCaret } from '../Button';
 import { cn } from '../cn';
 import {
@@ -11,6 +12,11 @@ import {
 
 export interface AccordionCardProps extends PropsWithChildren {
   title: ReactNode;
+  /**
+   * A count shown after the title as a small neutral badge, e.g. the number
+   * of items in the body. `0` shows; leave it out for no badge.
+   */
+  count?: number;
   subtitle?: string;
   actions?: ReactNode;
   id?: string;
@@ -105,7 +111,22 @@ export const AccordionCard: FC<AccordionCardProps> = (props) => {
                 props.titleClassName,
               )}
             >
-              {props.title}
+              {props.count !== undefined ? (
+                <span className="inline-flex items-center gap-2">
+                  {props.title}
+                  {/* Collapsed away by the flex layout, but keeps the
+                      title and count apart in the accessible name. */}{' '}
+                  <Badge
+                    variant="neutral"
+                    size="sm"
+                    data-slot="accordion-card-count"
+                  >
+                    {props.count}
+                  </Badge>
+                </span>
+              ) : (
+                props.title
+              )}
             </span>
             {props.subtitle && (
               <small className="mt-[0.5rem] block text-sm font-normal text-quaternary">

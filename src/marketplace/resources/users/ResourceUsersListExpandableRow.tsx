@@ -11,7 +11,9 @@ import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 import { MemberSyncStateIndicator } from '@/user/affiliations/MemberSyncStateIndicator';
 import { RoleField } from '@/user/affiliations/RoleField';
+import { useUser } from '@/workspace/hooks';
 
+import { getTeamRoleActions } from './canManageResourceTeam';
 import { DeleteUserAction } from './DeleteUserAction';
 import { UpdateUserExpirationAction } from './UpdateUserExpirationAction';
 
@@ -53,11 +55,25 @@ const RowActions: FunctionComponent<{
   // grant.uuid is the synthetic composite key; grant.rp_uuid is the
   // real RP uuid that the action API calls need.
   grant: ResourceProjectGrant & { rp_uuid?: string };
+  projectUuid?: string;
+  customerUuid?: string;
   refetch: () => void;
-}> = ({ member, grant, refetch }) => {
+}> = ({ member, grant, projectUuid, customerUuid, refetch }) => {
+  const user = useUser();
+  const rpUuid = grant.rp_uuid ?? grant.uuid;
+  // A role on the resource does not reach its resource projects (see
+  // canManageResourceTeam), so the check names this grant's resource project.
+  const { canUpdate, canDelete } = getTeamRoleActions(user, {
+    scope: 'resource_project',
+    scopeUuid: rpUuid,
+    projectUuid,
+    customerUuid,
+    memberUuid: member.uuid,
+  });
+  if (!canUpdate && !canDelete) return null;
   const syntheticRow = {
     scope_type: 'resource_project' as const,
-    scope_uuid: grant.rp_uuid ?? grant.uuid,
+    scope_uuid: rpUuid,
     scope_url: grant.url,
     scope_name: grant.name,
     role_name: grant.role_name,
@@ -69,8 +85,10 @@ const RowActions: FunctionComponent<{
   } as any;
   return (
     <ActionsMenu>
-      <UpdateUserExpirationAction row={syntheticRow} refetch={refetch} />
-      <DeleteUserAction row={syntheticRow} refetch={refetch} />
+      {canUpdate && (
+        <UpdateUserExpirationAction row={syntheticRow} refetch={refetch} />
+      )}
+      {canDelete && <DeleteUserAction row={syntheticRow} refetch={refetch} />}
     </ActionsMenu>
   );
 };
@@ -78,8 +96,10 @@ const RowActions: FunctionComponent<{
 export const ResourceUsersListExpandableRow: FunctionComponent<{
   row: ResourceTeamMember;
   resourceUuid: string;
+  projectUuid?: string;
+  customerUuid?: string;
   refetch: () => void;
-}> = ({ row, resourceUuid, refetch }) => {
+}> = ({ row, resourceUuid, projectUuid, customerUuid, refetch }) => {
   // Composite uuid (rp_uuid + role_uuid): the table keys per-row state
   // such as the expanded toggle by uuid (`getId` in src/table/utils.tsx),
   // so without it two grants on the same RP with different roles would
@@ -145,7 +165,13 @@ export const ResourceUsersListExpandableRow: FunctionComponent<{
           },
         ]}
         rowActions={({ row: grant }) => (
-          <RowActions member={row} grant={grant} refetch={refetch} />
+          <RowActions
+            member={row}
+            grant={grant}
+            projectUuid={projectUuid}
+            customerUuid={customerUuid}
+            refetch={refetch}
+          />
         )}
         verboseName={translate('Project grants')}
         hasActionBar={false}

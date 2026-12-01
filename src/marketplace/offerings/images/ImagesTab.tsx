@@ -16,7 +16,7 @@ export const ImagesTab: FunctionComponent<ImagesTabProps> = (props) => {
       {props.images.map((item, index) => (
         <div key={index} className="text-center">
           <img
-            src={item.thumbnail}
+            src={item.thumbnail || item.image}
             alt="thumb"
             className="max-w-full h-auto p-1 bg-primary border border-primary rounded-lg shadow-raised cursor-pointer"
             onClick={() =>

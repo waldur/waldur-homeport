@@ -14,6 +14,10 @@ export const AdminEnum = {
   admin_object_created: 'admin_object_created',
   admin_object_deleted: 'admin_object_deleted',
   admin_object_updated: 'admin_object_updated',
+  feature_rule_created: 'feature_rule_created',
+  feature_rule_deleted: 'feature_rule_deleted',
+  feature_rule_updated: 'feature_rule_updated',
+  micro_app_setting_updated: 'micro_app_setting_updated',
 };
 
 export const AuthEnum = {
@@ -72,11 +76,13 @@ export const CallEnum = {
 };
 
 export const ChatEnum = {
+  chat_access_explained: 'chat_access_explained',
   chat_feedback_submitted: 'chat_feedback_submitted',
   chat_injection_detected: 'chat_injection_detected',
   chat_pii_detected: 'chat_pii_detected',
   chat_session_accessed: 'chat_session_accessed',
   chat_thread_accessed: 'chat_thread_accessed',
+  chat_user_footprint_viewed: 'chat_user_footprint_viewed',
 };
 
 export const CreditsEnum = {
@@ -388,6 +394,7 @@ export const ProposalEnum = {
   proposal_step_skipped: 'proposal_step_skipped',
   proposal_step_started: 'proposal_step_started',
   proposal_step_withdrawn: 'proposal_step_withdrawn',
+  proposal_steps_decided_in_bulk: 'proposal_steps_decided_in_bulk',
   proposal_submitted: 'proposal_submitted',
   proposal_workflow_advanced: 'proposal_workflow_advanced',
   proposal_workflow_notification_sent: 'proposal_workflow_notification_sent',
@@ -422,6 +429,9 @@ export const ProvidersEnum = {
   marketplace_resource_end_date_change_request_canceled: 'marketplace_resource_end_date_change_request_canceled',
   marketplace_resource_end_date_change_request_created: 'marketplace_resource_end_date_change_request_created',
   marketplace_resource_end_date_change_request_rejected: 'marketplace_resource_end_date_change_request_rejected',
+  marketplace_resource_grace_period_cancelled: 'marketplace_resource_grace_period_cancelled',
+  marketplace_resource_grace_period_ended: 'marketplace_resource_grace_period_ended',
+  marketplace_resource_grace_period_started: 'marketplace_resource_grace_period_started',
   marketplace_resource_limit_change_request_approved: 'marketplace_resource_limit_change_request_approved',
   marketplace_resource_limit_change_request_created: 'marketplace_resource_limit_change_request_created',
   marketplace_resource_limit_change_request_rejected: 'marketplace_resource_limit_change_request_rejected',
@@ -468,9 +478,14 @@ export const ResourcesEnum = {
   marketplace_resource_end_date_change_request_created: 'marketplace_resource_end_date_change_request_created',
   marketplace_resource_end_date_change_request_rejected: 'marketplace_resource_end_date_change_request_rejected',
   marketplace_resource_erred_on_backend: 'marketplace_resource_erred_on_backend',
+  marketplace_resource_grace_period_cancelled: 'marketplace_resource_grace_period_cancelled',
+  marketplace_resource_grace_period_ended: 'marketplace_resource_grace_period_ended',
+  marketplace_resource_grace_period_started: 'marketplace_resource_grace_period_started',
   marketplace_resource_limit_change_request_approved: 'marketplace_resource_limit_change_request_approved',
   marketplace_resource_limit_change_request_created: 'marketplace_resource_limit_change_request_created',
   marketplace_resource_limit_change_request_rejected: 'marketplace_resource_limit_change_request_rejected',
+  marketplace_resource_option_secret_revealed: 'marketplace_resource_option_secret_revealed',
+  marketplace_resource_option_secret_set: 'marketplace_resource_option_secret_set',
   marketplace_resource_paused: 'marketplace_resource_paused',
   marketplace_resource_project_created: 'marketplace_resource_project_created',
   marketplace_resource_project_recovered: 'marketplace_resource_project_recovered',
@@ -631,6 +646,9 @@ export const UsersEnum = {
   freeipa_profile_enabled: 'freeipa_profile_enabled',
   marketplace_offering_user_created: 'marketplace_offering_user_created',
   marketplace_offering_user_deleted: 'marketplace_offering_user_deleted',
+  marketplace_offering_user_initial_password_cleared: 'marketplace_offering_user_initial_password_cleared',
+  marketplace_offering_user_initial_password_revealed: 'marketplace_offering_user_initial_password_revealed',
+  marketplace_offering_user_initial_password_set: 'marketplace_offering_user_initial_password_set',
   marketplace_offering_user_restriction_updated: 'marketplace_offering_user_restriction_updated',
   matrix_encryption_reset_started: 'matrix_encryption_reset_started',
   matrix_password_generated: 'matrix_password_generated',
@@ -675,7 +693,13 @@ export const UsersEnum = {
   user_details_update_succeeded: 'user_details_update_succeeded',
   user_group_invitation_updated: 'user_group_invitation_updated',
   user_has_been_created_by_staff: 'user_has_been_created_by_staff',
+  user_invitation_accepted: 'user_invitation_accepted',
+  user_invitation_approved: 'user_invitation_approved',
+  user_invitation_canceled: 'user_invitation_canceled',
+  user_invitation_created: 'user_invitation_created',
   user_invitation_deleted: 'user_invitation_deleted',
+  user_invitation_rejected: 'user_invitation_rejected',
+  user_invitation_resent: 'user_invitation_resent',
   user_invitation_updated: 'user_invitation_updated',
   user_password_removed_by_staff: 'user_password_removed_by_staff',
   user_password_updated: 'user_password_updated',

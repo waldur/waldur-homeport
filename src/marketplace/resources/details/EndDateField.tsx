@@ -20,8 +20,7 @@ export const EndDateField = ({ resource }) => {
   const ownEndDate = resource.end_date;
   const projectEndDate = resource.project_end_date;
   // Backend-computed: the earliest of the resource's own end date and the
-  // project-driven termination date, already grace-aware (incl. the offering's
-  // disable-grace-period flag).
+  // project end date, each plus the grace length the offering resolves.
   const effectiveDate = resource.resource_effective_end_date;
 
   if (!effectiveDate) {

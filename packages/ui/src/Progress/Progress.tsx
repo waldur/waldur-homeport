@@ -1,4 +1,5 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
+import { getDateLocale } from 'waldur-i18n-runtime';
 
 import { cn } from '../cn';
 
@@ -28,6 +29,18 @@ interface ProgressBaseProps extends Omit<
   max?: number;
   /** Accessible name of the progress bar. */
   label?: string;
+  /**
+   * Print the filled share as a percent: `inline` after the bar, or `below`
+   * it, right-aligned. Ignored while `indeterminate`. With this or `caption`
+   * the bar sits in a wrapper, which then takes `className`; `ref` and the
+   * other props stay on the bar.
+   */
+  showValue?: 'inline' | 'below';
+  /** Formats the printed share (0–100). Defaults to a whole percent in the
+   * user's locale ("42%", "42 %"). */
+  formatValue?: (percent: number) => ReactNode;
+  /** Small muted text under the bar, such as the current step. */
+  caption?: ReactNode;
 }
 
 type ProgressMode =
@@ -63,6 +76,27 @@ export function progressPercent(value: number, max = 100): number {
   return Math.min(100, Math.max(0, (value / max) * 100));
 }
 
+// One formatter per locale: a bar that updates often (an upload, a running
+// task) should not build a new one on every render.
+const percentFormats = new Map<string, Intl.NumberFormat>();
+
+/**
+ * A 0–100 share as a whole percent in the UI locale, the one the other
+ * numbers and lists of the package use.
+ */
+const formatPercent = (percent: number) => {
+  const locale = getDateLocale();
+  let format = percentFormats.get(locale);
+  if (!format) {
+    format = new Intl.NumberFormat(locale, {
+      style: 'percent',
+      maximumFractionDigits: 0,
+    });
+    percentFormats.set(locale, format);
+  }
+  return format.format(percent / 100);
+};
+
 /** Segment widths in percent; together they never exceed the track. */
 function segmentWidths(segments: ProgressSegmentData[], max: number) {
   let remaining = 100;
@@ -91,6 +125,9 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
       size = 'md',
       max = 100,
       label,
+      showValue,
+      formatValue = formatPercent,
+      caption,
       className,
       ...props
     },
@@ -101,8 +138,10 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
       : (segments ?? [{ value: value ?? 0, variant }]);
     const widths = segmentWidths(parts, max);
     const total = widths.reduce((sum, width) => sum + width, 0);
+    const printedValue = showValue && !indeterminate;
+    const wrapped = Boolean(printedValue || caption);
 
-    return (
+    const bar = (
       <div
         ref={ref}
         role="progressbar"
@@ -114,7 +153,8 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
         className={cn(
           'relative flex w-full overflow-hidden bg-[var(--progress-track)]',
           PROGRESS_SIZE[size],
-          className,
+          showValue === 'inline' && printedValue && 'min-w-0 flex-1',
+          !wrapped && className,
         )}
         {...props}
       >
@@ -148,6 +188,46 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(
               {part.label}
             </div>
           ) : null,
+        )}
+      </div>
+    );
+
+    if (!wrapped) return bar;
+
+    // The bar already announces its value; the printed one is for the eye.
+    const valueText = printedValue && (
+      <span
+        aria-hidden="true"
+        data-slot="progress-value"
+        className={cn(
+          'text-sm whitespace-nowrap text-secondary tabular-nums',
+          showValue === 'below' && 'mt-1.5 block text-end',
+        )}
+      >
+        {formatValue(total)}
+      </span>
+    );
+
+    return (
+      <div className={cn('flex min-w-0 flex-col', className)}>
+        {showValue === 'inline' && printedValue ? (
+          <div className="flex items-center gap-2">
+            {bar}
+            {valueText}
+          </div>
+        ) : (
+          <>
+            {bar}
+            {valueText}
+          </>
+        )}
+        {caption && (
+          <div
+            data-slot="progress-caption"
+            className="mt-1 text-xs text-tertiary"
+          >
+            {caption}
+          </div>
         )}
       </div>
     );

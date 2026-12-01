@@ -40,9 +40,7 @@ export const RemoteSyncExpandableRow: FC<{
           {
             title: translate('Remote category name'),
             render: ({ row }) => (
-              <span className="text-primary">
-                <FieldWithCopy value={row.remote_category_name} />
-              </span>
+              <FieldWithCopy value={row.remote_category_name} />
             ),
           },
           {

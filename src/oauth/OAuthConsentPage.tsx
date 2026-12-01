@@ -145,52 +145,41 @@ const describeInvalidRequest = (error?: string) => {
   }
 };
 
-/** The scope an app needs before it can work for a staff or support account. */
+/** The scope that gives an app a staff or support account's access. */
 const ROLE_SCOPES = {
   staff: 'mcp:staff',
   support: 'mcp:support',
 } as const;
 
-/** Only for staff and support: a regular user's token never exceeds their own access. */
+/**
+ * Only for staff and support: a regular user's token never exceeds their own access.
+ * The backend grants the role's scope whatever the app asked for, as the app would
+ * not work without it.
+ */
 const ElevatedAccessNotice: FC<{ details: ConsentDetails }> = ({ details }) => {
   const role = details.elevated_access;
-  if (!role) {
+  if (
+    !role ||
+    !details.scopes.some((scope) => scope.name === ROLE_SCOPES[role])
+  ) {
     return null;
-  }
-  if (details.scopes.some((scope) => scope.name === ROLE_SCOPES[role])) {
-    return (
-      <AlertItem
-        type="floating"
-        variant="warning"
-        title={
-          role === 'staff'
-            ? translate('This app asks for staff access')
-            : translate('This app asks for support access')
-        }
-        body={
-          role === 'staff'
-            ? translate(
-                'It will be able to do what your staff account can do anywhere in this portal, not only in your own organizations and projects. Allow it only if you trust it with that.',
-              )
-            : translate(
-                'It will be able to see what your support account can see anywhere in this portal, not only in your own organizations and projects. Allow it only if you trust it with that.',
-              )
-        }
-      />
-    );
   }
   return (
     <AlertItem
       type="floating"
-      variant="info"
-      title={translate('This app will not work for your account yet')}
+      variant="warning"
+      title={
+        role === 'staff'
+          ? translate('This app gets your staff access')
+          : translate('This app gets your support access')
+      }
       body={
         role === 'staff'
           ? translate(
-              'Your account has staff access, so an app has to ask for staff access before it can work for you. This app did not ask for it.',
+              'It will be able to see what your staff account can see anywhere in this portal, not only in your own organizations and projects. Allow it only if you trust it with that.',
             )
           : translate(
-              'Your account has support access, so an app has to ask for support access before it can work for you. This app did not ask for it.',
+              'It will be able to see what your support account can see anywhere in this portal, not only in your own organizations and projects. Allow it only if you trust it with that.',
             )
       }
     />

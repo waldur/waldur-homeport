@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { PublicOfferingDetails } from 'waldur-js-client';
 
 import {
+  getOfferingPlanLimitPeriod,
+  getPlanBillingLabel,
   getPlanBillingMode,
   getPlanBillingModeLabel,
+  getPlanLimitPeriod,
   getResourceBillingMode,
   offeringHasBuiltinComponents,
   toPlanBilling,
@@ -95,9 +98,100 @@ describe('getPlanBillingMode', () => {
   });
 });
 
+describe('limit period of a plan', () => {
+  /** A tenant offering whose builtin limits bill for the given periods. */
+  const tenant = (cores: string | null, ram: string | null = cores) =>
+    ({
+      type: 'OpenStack.Tenant',
+      components: [
+        {
+          type: 'cores',
+          billing_type: 'limit',
+          limit_period: cores,
+          is_builtin: true,
+        },
+        {
+          type: 'ram',
+          billing_type: 'limit',
+          limit_period: ram,
+          is_builtin: true,
+        },
+      ],
+    }) as unknown as PublicOfferingDetails;
+  const inherited = { billing_mode: 'inherit', components: [] } as any;
+
+  it.each([
+    ['total', 'Limit-based (one-time)'],
+    ['quarterly', 'Limit-based (quarterly)'],
+    ['annual', 'Limit-based (annual)'],
+    ['month', 'Limit-based (monthly)'],
+    [null, 'Limit-based (monthly)'],
+  ])('names the %s period of an inherited plan', (period, label) => {
+    expect(getPlanBillingLabel(tenant(period), inherited)).toBe(label);
+  });
+
+  it('reads a plan without a billing mode as inherited', () => {
+    expect(getPlanBillingLabel(tenant('total'), { components: [] })).toBe(
+      'Limit-based (one-time)',
+    );
+  });
+
+  it('names no period when the limits bill for different ones', () => {
+    expect(getPlanLimitPeriod(tenant('total', 'month'), inherited)).toBe(
+      'mixed',
+    );
+    expect(getPlanBillingLabel(tenant('total', 'month'), inherited)).toBe(
+      'Limit-based',
+    );
+  });
+
+  it('counts an unset period as monthly', () => {
+    expect(getPlanLimitPeriod(tenant(null, 'month'), inherited)).toBe('month');
+  });
+
+  it('reads the period resolved for the plan', () => {
+    expect(
+      getPlanLimitPeriod(tenant('month'), {
+        billing_mode: 'inherit',
+        components: [
+          { type: 'cores', limit_period: 'total' },
+          { type: 'ram', limit_period: 'total' },
+        ],
+      } as any),
+    ).toBe('total');
+  });
+
+  it('keeps an explicit limit-based plan monthly', () => {
+    const explicit = { billing_mode: 'limit', components: [] } as any;
+    expect(getPlanLimitPeriod(tenant('total'), explicit)).toBe('month');
+    expect(getPlanBillingLabel(tenant('total'), explicit)).toBe(
+      'Limit-based (monthly)',
+    );
+  });
+
+  it("finds an offering's plan by uuid, with or without dashes", () => {
+    const offeringWithPlans = {
+      ...tenant('total'),
+      plans: [{ uuid: 'abcd1234', ...inherited }],
+    } as any;
+    expect(getOfferingPlanLimitPeriod(offeringWithPlans, 'abcd-1234')).toBe(
+      'total',
+    );
+    expect(getOfferingPlanLimitPeriod(offeringWithPlans, 'missing')).toBe(
+      'unknown',
+    );
+    expect(getPlanBillingModeLabel('limit', 'unknown')).toBe('Limit-based');
+    expect(getOfferingPlanLimitPeriod(undefined, 'abcd1234')).toBeUndefined();
+  });
+});
+
 describe('helpers', () => {
   it('labels every mode', () => {
     expect(getPlanBillingModeLabel('limit')).toBe('Limit-based (monthly)');
+    expect(getPlanBillingModeLabel('limit', 'total')).toBe(
+      'Limit-based (one-time)',
+    );
+    expect(getPlanBillingModeLabel('usage', 'total')).toBe('Usage-based');
     expect(getPlanBillingModeLabel('usage')).toBe('Usage-based');
     expect(getPlanBillingModeLabel('fixed')).toBe('Fixed price');
     expect(getPlanBillingModeLabel(null)).toBe('');

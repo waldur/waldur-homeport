@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
@@ -193,12 +193,22 @@ describe('AllocateInSubmissionOrderDialog', () => {
     expect(await screen.findByTestId('allocation-summary')).toHaveTextContent(
       '1 decided, 1 skipped, 1 failed.',
     );
-    expect(
-      screen.getByText(/Late: The award exceeds what remains of the budget\./),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Mine: You are on the applicant team/),
-    ).toBeInTheDocument();
+    // One row per proposal: its name, the result and the backend's reason.
+    await screen.findByText('Late');
+    const rows = screen.getAllByRole('row');
+    const rowOf = (name: string) =>
+      rows.find((row) => within(row).queryByText(name));
+    expect(rowOf('Early')).toHaveTextContent('Decided');
+    const skipped = rowOf('Mine');
+    expect(skipped).toHaveTextContent('Skipped');
+    expect(skipped).toHaveTextContent(
+      'You are on the applicant team of this proposal.',
+    );
+    const failed = rowOf('Late');
+    expect(failed).toHaveTextContent('Failed');
+    expect(failed).toHaveTextContent(
+      'The award exceeds what remains of the budget.',
+    );
   });
 
   it('says when the round has no budget', async () => {

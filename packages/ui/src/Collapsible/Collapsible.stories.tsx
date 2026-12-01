@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   Collapsible,
   CollapsibleContent,
+  CollapsibleToggle,
   CollapsibleTrigger,
 } from './Collapsible';
 
@@ -66,4 +67,30 @@ export const Default: Story = {
  */
 export const KeepMounted: Story = {
   render: () => <Panel keepMounted />,
+};
+
+/**
+ * `CollapsibleToggle`: a small text button whose caret, and optionally its
+ * label, follow the panel's open state, read from the Collapsible.
+ */
+export const Toggle: Story = {
+  render: () => (
+    <div className="flex max-w-sm flex-col gap-4 bg-page p-5 text-sm">
+      <Collapsible>
+        <CollapsibleToggle label="+ 4 volumes" className="px-0" />
+        <CollapsibleContent>
+          <ul className="mt-1 mb-0 list-none ps-0">
+            <li>data-01</li>
+            <li>data-02</li>
+          </ul>
+        </CollapsibleContent>
+      </Collapsible>
+      <Collapsible>
+        <CollapsibleToggle showLabel="Show fields" hideLabel="Hide fields" />
+        <CollapsibleContent>
+          <p className="mb-0">Every field the target is missing.</p>
+        </CollapsibleContent>
+      </Collapsible>
+    </div>
+  ),
 };

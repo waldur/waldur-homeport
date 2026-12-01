@@ -8,7 +8,7 @@ import {
   PropertyCard,
   PropertyItem,
   PropertyList,
-  Tooltip,
+  TagList,
 } from 'waldur-ui';
 import { Badge } from 'waldur-ui';
 
@@ -67,47 +67,35 @@ const UsageBadge: FC<{
 
 /** The consumers a field feeds, so the cost of switching it off is visible here
  * rather than only in the backend it silently affects. The first one shows
- * and the rest sit behind "+N", unless `all` lists every one, as the edit
- * dialog does. */
+ * and the rest sit behind a focusable "+N" that names them, so they reach the
+ * keyboard and screen readers when the call is read-only, unless `all` lists
+ * every one, as the edit dialog does. */
 const UsageList: FC<{
   usage: ProposalFieldUsage[];
   state: ProposalFieldState;
   all?: boolean;
 }> = ({ usage, state, all }) => {
-  if (!usage.length) {
-    return null;
-  }
   const sorted = [
     ...usage.filter(isConsequential),
     ...usage.filter((item) => !isConsequential(item)),
   ];
-  if (all) {
-    return (
-      <div className="flex flex-wrap gap-1.5">
-        {sorted.map((item) => (
-          <UsageBadge key={item} usage={item} state={state} />
-        ))}
-      </div>
-    );
-  }
-  const [first, ...rest] = sorted;
-  const hiddenLabels = rest.map(getUsageLabel).join(', ');
   return (
-    <div className="flex flex-wrap gap-1.5">
-      <UsageBadge usage={first} state={state} />
-      {rest.length > 0 && (
-        <Tooltip label={hiddenLabels}>
-          {/* Focusable, so the hidden usages reach the keyboard and screen
-              readers too: when the call is read-only nothing else lists them. */}
-          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
-          <span tabIndex={0} role="img" aria-label={hiddenLabels}>
-            <Badge variant="neutral" tone="outline">
-              {translate('+{count} more', { count: rest.length })}
-            </Badge>
-          </span>
-        </Tooltip>
+    <TagList
+      items={sorted.map((item) => ({
+        key: item,
+        label: getUsageLabel(item),
+        text: getUsageLabel(item),
+      }))}
+      max={all ? sorted.length : 1}
+      moreLabel={(count) => translate('+{count} more', { count })}
+      // Named after the hidden usages: read-only, nothing else lists them.
+      moreAriaLabel={(_count, hidden) => hidden}
+      moreAs="badge"
+      renderItem={(item) => (
+        <UsageBadge usage={item.key as ProposalFieldUsage} state={state} />
       )}
-    </div>
+      className="gap-1.5"
+    />
   );
 };
 

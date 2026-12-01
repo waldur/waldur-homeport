@@ -5,12 +5,12 @@ import {
   OfferingAccountPreview,
 } from 'waldur-js-client';
 
-import { AlertItem } from 'waldur-ui';
+import { AlertItem, Card, PropertyItem, PropertyList } from 'waldur-ui';
 
 import { translate } from '@/i18n';
-import { createClientPaginatedFetcher } from '@/table/api';
-import Table from '@/table/Table';
-import { useTable } from '@/table/useTable';
+import { propVal } from '@/property/propertyFields';
+import { SimpleTable } from '@/table/SimpleTable';
+import { Column } from '@/table/types';
 import { renderFieldOrDash } from '@/table/utils';
 
 const SETTING_LABELS = {
@@ -21,96 +21,88 @@ const SETTING_LABELS = {
   login_shell: () => translate('Login shell'),
 };
 
-const RenamesTable: FC<{ offering: OfferingAccountPreview }> = ({
-  offering,
-}) => {
-  const rows = offering.renames;
-  const tableProps = useTable({
-    table: `account-options-preview-renames-${offering.uuid}`,
-    fetchData: createClientPaginatedFetcher(rows),
-  });
-  return (
-    <Table<AccountRename>
-      {...tableProps}
-      hideTitle
-      hasActionBar={false}
-      placeholderHasRetry={false}
-      verboseName={translate('renames')}
-      columns={[
-        {
-          title: translate('Username'),
-          render: ({ row }) => renderFieldOrDash(row.username),
-        },
-        {
-          title: translate('New username'),
-          render: ({ row }) =>
-            row.new_username === null
-              ? translate('Allocated with a new UID')
-              : renderFieldOrDash(row.new_username),
-        },
-        {
-          title: translate('New home directory'),
-          render: ({ row }) => renderFieldOrDash(row.new_home_directory),
-        },
-      ]}
-    />
-  );
-};
+const getRenameColumns = (): Column<AccountRename>[] => [
+  {
+    title: translate('Username'),
+    render: ({ row }) => <>{renderFieldOrDash(row.username)}</>,
+  },
+  {
+    title: translate('New username'),
+    render: ({ row }) => (
+      <>
+        {row.new_username === null
+          ? translate('Allocated with a new UID')
+          : renderFieldOrDash(row.new_username)}
+      </>
+    ),
+  },
+  {
+    title: translate('New home directory'),
+    render: ({ row }) => <>{renderFieldOrDash(row.new_home_directory)}</>,
+  },
+];
 
 const OfferingPreview: FC<{ offering: OfferingAccountPreview }> = ({
   offering,
 }) => (
-  <div className="border border-secondary rounded-lg p-4 mb-3">
+  <div className="border-t border-divider pt-4 mb-4">
     <h5 className="mb-2.5">{offering.name}</h5>
     {offering.changed.length === 0 ? (
-      <p className="text-quaternary mb-0">
+      <p className="mb-0">
         {translate(
           'Nothing changes: the offering sets these values itself or they stay the same.',
         )}
       </p>
     ) : (
       <>
-        <ul className="mb-2.5">
+        <PropertyList variant="summary" termWidth="xl" space={1.5}>
           {offering.changed.map((name) => {
             const setting = offering.settings[name];
             return (
-              <li key={name}>
-                {SETTING_LABELS[name]?.() ?? name}:{' '}
-                <span className="text-quaternary">
-                  {renderFieldOrDash(setting.before.value)}
-                </span>{' '}
-                → <strong>{renderFieldOrDash(setting.after.value)}</strong>
-              </li>
+              <PropertyItem
+                key={name}
+                label={SETTING_LABELS[name]?.() ?? name}
+                value={
+                  <>
+                    <span className="text-quaternary">
+                      {renderFieldOrDash(setting.before.value)}
+                    </span>{' '}
+                    → <strong>{renderFieldOrDash(setting.after.value)}</strong>
+                  </>
+                }
+              />
             );
           })}
-        </ul>
-        <p className="mb-2.5">
-          {translate(
-            'A new person would get {username}, home directory {home} and login shell {shell}.',
-            {
-              username: offering.example.username || '—',
-              home: offering.example.home_directory,
-              shell: offering.example.login_shell,
-            },
+          <PropertyItem
+            label={translate('New account')}
+            value={propVal.list([
+              renderFieldOrDash(offering.example.username),
+              offering.example.home_directory,
+              offering.example.login_shell,
+            ])}
+          />
+          {offering.provider_accounts_kept > 0 && (
+            <PropertyItem
+              label={translate('Provider accounts unchanged')}
+              value={propVal.count(offering.provider_accounts_kept)}
+            />
           )}
-        </p>
-        {offering.provider_accounts_kept > 0 && (
-          <p className="text-quaternary">
-            {translate(
-              '{count} provider account(s) keep their username, home directory and login shell.',
-              { count: offering.provider_accounts_kept },
-            )}
-          </p>
+          {offering.accounts_keeping_home_or_shell > 0 && (
+            <PropertyItem
+              label={translate('Keep their home and shell')}
+              value={propVal.count(offering.accounts_keeping_home_or_shell)}
+            />
+          )}
+        </PropertyList>
+        {offering.renames.length > 0 && (
+          <Card bordered className="overflow-hidden mt-3">
+            <SimpleTable
+              columns={getRenameColumns()}
+              rows={offering.renames}
+              rowKey="username"
+            />
+          </Card>
         )}
-        {offering.accounts_keeping_home_or_shell > 0 && (
-          <p className="text-quaternary">
-            {translate(
-              '{count} existing account(s) keep their home directory and login shell; the change applies to accounts created later.',
-              { count: offering.accounts_keeping_home_or_shell },
-            )}
-          </p>
-        )}
-        {offering.renames.length > 0 && <RenamesTable offering={offering} />}
       </>
     )}
   </div>
@@ -139,16 +131,6 @@ export const AccountOptionsPreviewResult: FC<{
         )}
       />
     )}
-    <p>
-      {translate(
-        '{renamed} offering account(s) renamed, {kept} provider account(s) unchanged, {homes} account(s) keeping their home directory and login shell.',
-        {
-          renamed: preview.renamed,
-          kept: preview.provider_accounts_kept,
-          homes: preview.accounts_keeping_home_or_shell,
-        },
-      )}
-    </p>
     {preview.offerings.map((offering) => (
       <OfferingPreview key={offering.uuid} offering={offering} />
     ))}

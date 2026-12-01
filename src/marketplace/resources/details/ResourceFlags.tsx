@@ -136,31 +136,43 @@ export const ResourceFlags = ({ resource }: { resource: Resource }) => {
   const supportsDownscaling = pluginOptions?.supports_downscaling === true;
 
   const today = new Date();
-  const projectEffectiveEnd = resource.project_effective_end_date
-    ? new Date(resource.project_effective_end_date)
-    : null;
-  // Grace-aware, per-resource termination date (the raw project end for
-  // grace-disabled offerings). Drives the resource-scoped conflict badge; the
-  // project's own effective end (projectEffectiveEnd) still drives "Expired".
+  // Grace-aware termination date: the earliest of the resource end date and
+  // the project end date, each plus the length the offering resolves.
   const resourceEffectiveEnd = resource.resource_effective_end_date
     ? new Date(resource.resource_effective_end_date)
     : null;
   const resourceEnd = resource.end_date ? new Date(resource.end_date) : null;
   const isTerminal = isResourceTerminal(resource.state);
+  const inGrace = resource.is_in_grace_period === true;
 
-  const showInGrace =
-    resource.project_is_in_grace_period === true && !isTerminal;
+  const showInGrace = inGrace && !isTerminal;
+  // The termination date the offering resolves, including an explicit 0 that
+  // ignores the project grace. A resource whose own end date is that date
+  // keeps the Overdue badge.
+  const expiredOn = resource.resource_effective_end_date;
+  const expiredDate = expiredOn ? new Date(expiredOn) : null;
   const showExpired =
     !showInGrace &&
     !isTerminal &&
-    projectEffectiveEnd &&
-    projectEffectiveEnd < today;
+    !!expiredDate &&
+    expiredDate < today &&
+    resource.end_date !== expiredOn;
   const showConflict =
     !isTerminal &&
     resourceEnd &&
     resourceEffectiveEnd &&
     resourceEnd > resourceEffectiveEnd;
-  const showOverdue = resourceEnd && resourceEnd < today && !isTerminal;
+  // Overdue is the remaining case: the resource's own end date is the
+  // termination date and it has passed. Once Expired applies, that badge
+  // already says the resource is waiting to be terminated.
+  const showOverdue =
+    !showExpired &&
+    !inGrace &&
+    !!resourceEnd &&
+    resourceEnd < today &&
+    !isTerminal;
+  const graceEndsOn =
+    resource.grace_period_end_date || resource.resource_effective_end_date;
 
   return (
     <>
@@ -200,12 +212,8 @@ export const ResourceFlags = ({ resource }: { resource: Resource }) => {
           icon={<ClockCountdownIcon weight="bold" />}
           label={translate('In grace')}
           tooltip={translate(
-            'Project is in its grace period. Resource will be terminated on {date}.',
-            {
-              date: resource.resource_effective_end_date
-                ? formatDate(resource.resource_effective_end_date)
-                : '',
-            },
+            'This resource is in its grace period. It will be terminated on {date}.',
+            { date: graceEndsOn ? formatDate(graceEndsOn) : '' },
           )}
           tipId="flag-in-grace"
         />
@@ -216,8 +224,8 @@ export const ResourceFlags = ({ resource }: { resource: Resource }) => {
           icon={<WarningCircleIcon weight="bold" />}
           label={translate('Expired')}
           tooltip={translate(
-            'Project expired on {date}. Resource is scheduled for termination.',
-            { date: formatDate(resource.project_effective_end_date) },
+            'The termination date ({date}) has passed. This resource is scheduled for termination.',
+            { date: formatDate(expiredOn) },
           )}
           tipId="flag-expired"
         />

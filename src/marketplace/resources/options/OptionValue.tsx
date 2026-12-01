@@ -1,12 +1,20 @@
 import { ReactNode } from 'react';
-import { OptionField, OptionFieldTypeEnum } from 'waldur-js-client';
+import {
+  OptionField,
+  OptionFieldTypeEnum,
+  ResourceOptionSecretStatus,
+} from 'waldur-js-client';
 
 import { formatDate, formatTime } from '@/core/dateUtils';
 import { defaultCurrency } from '@/core/formatCurrency';
 import { FormattedHtml } from '@/core/FormattedHtml';
 import { translate } from '@/i18n';
+import { formatCidrValue } from '@/marketplace/common/cidrOptions';
+import { formatIpsecValue } from '@/marketplace/common/ipsecVpn';
+import { formatEgressRules } from '@/marketplace/common/k8sEgressRules';
 import { isAllModels } from '@/marketplace/common/modelSelection';
 import { isEmptyOptionValue } from '@/marketplace/common/requiredOptions';
+import { formatSecretStatus } from '@/marketplace/common/secretOptions';
 
 // OpenStack tenant/instance selectors submit the backend_id string (or an
 // array of them). Legacy records may still hold the full option object, so
@@ -15,6 +23,53 @@ const toBackendId = (value) =>
   value && typeof value === 'object'
     ? (value.backend_id ?? value.value)
     : value;
+
+const countRules = (value, key: string) =>
+  Array.isArray(value?.[key]) ? value[key].length : 0;
+
+/**
+ * A cluster configuration in one line: version, topology, sites, the number
+ * of inbound rules, and the outbound destinations in full, as those decide
+ * what the cluster can reach.
+ */
+const formatK8sConfig = (value) => {
+  if (!value || typeof value !== 'object') {
+    return value;
+  }
+  const parts: string[] = [];
+  if (value.kubernetes_version) {
+    parts.push(
+      translate('Kubernetes {version}', { version: value.kubernetes_version }),
+    );
+  }
+  if (value.topology) {
+    parts.push(
+      value.topology === '3-datacenter'
+        ? translate('Three sites')
+        : value.topology === '1-datacenter'
+          ? translate('Single site')
+          : value.topology,
+    );
+  }
+  if (Array.isArray(value.datacenters)) {
+    parts.push(
+      translate('Datacenters: {count}', { count: value.datacenters.length }),
+    );
+  }
+  parts.push(
+    translate('Inbound rules: {count}', {
+      count:
+        countRules(value, 'public_access_rules') +
+        countRules(value, 'administrative_access_rules'),
+    }),
+  );
+  parts.push(
+    translate('Egress: {rules}', {
+      rules: formatEgressRules(value.egress_rules),
+    }),
+  );
+  return parts.join(' · ');
+};
 
 const OptionValueRenders: Record<OptionFieldTypeEnum, (value) => ReactNode> = {
   integer: (value) => value,
@@ -51,8 +106,13 @@ const OptionValueRenders: Record<OptionFieldTypeEnum, (value) => ReactNode> = {
     }
     return value;
   },
-  single_datacenter_k8s_config: (value) => JSON.stringify(value),
-  multi_datacenter_k8s_config: (value) => JSON.stringify(value),
+  k8s_cluster_config: formatK8sConfig,
+  k8s_egress_rules: (value) =>
+    formatEgressRules(Array.isArray(value) ? value : []),
+  cidr: (value) => formatCidrValue(value),
+  ipsec_vpn_config: (value) => formatIpsecValue(value),
+  // Never the value: a typed secret, as in an order's summary, reads "Set".
+  secret: () => formatSecretStatus({ is_set: true }),
 };
 
 // Ends of blocks and lines become spaces first, so "<p>Line one</p><p>Line
@@ -111,10 +171,19 @@ export const formatOptionValue = (
 export const OptionValue = ({
   option,
   value,
+  secretStatus,
 }: {
   option: OptionField;
   value;
+  /** Whether a secret option is set, from the resource's option_secrets. */
+  secretStatus?: ResourceOptionSecretStatus;
 }) => {
+  // A stored secret has no value to show; its status says whether it is set.
+  if (option.type === 'secret') {
+    return formatSecretStatus(
+      secretStatus ?? { is_set: !isEmptyOptionValue(value) },
+    );
+  }
   if (isEmptyOptionValue(value)) {
     return 'N/A';
   }

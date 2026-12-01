@@ -88,47 +88,28 @@ export function getMaxImpactLevel(
 }
 
 /**
- * Format a duration in minutes as a localised, sign-prefixed string.
- * Examples: `+12 min`, `+1 h 5 min`, `-8 min`, or DASH when null.
+ * Format a length of time in minutes, without a sign: `12 min`, `1 h 5 min`.
  */
-function formatSignedDuration(deltaMinutes: number): string {
-  const sign = deltaMinutes >= 0 ? '+' : '-';
-  const absMinutes = Math.abs(deltaMinutes);
+export function formatDuration(absMinutes: number): string {
   if (absMinutes < 60) {
-    return `${sign}${absMinutes} ${translate('min')}`;
+    return `${absMinutes} ${translate('min')}`;
   }
   const hours = Math.floor(absMinutes / 60);
   const minutes = absMinutes % 60;
   if (minutes === 0) {
-    return `${sign}${hours} ${translate('h')}`;
+    return `${hours} ${translate('h')}`;
   }
-  return `${sign}${hours} ${translate('h')} ${minutes} ${translate('min')}`;
+  return `${hours} ${translate('h')} ${minutes} ${translate('min')}`;
 }
 
 /**
- * Format the backend-computed overrun (actual_end - scheduled_end, in minutes)
- * for table/UI rendering. Returns text and a text-* className.
+ * Format a duration in minutes as a localised, signed string, the way
+ * `DeltaValue` signs the overrun column: `+12 min`, `+1 h 5 min`, `−8 min`
+ * (a real minus sign), and `0 min` unsigned.
  */
-export function formatDelta(overrunMinutes: number | null | undefined): {
-  text: string;
-  className: string;
-} {
-  if (overrunMinutes === null || overrunMinutes === undefined) {
-    return { text: DASH_ESCAPE_CODE, className: 'text-quaternary' };
-  }
-  if (overrunMinutes > 0) {
-    return {
-      text: formatSignedDuration(overrunMinutes),
-      className: 'text-danger',
-    };
-  }
-  if (overrunMinutes < 0) {
-    return {
-      text: formatSignedDuration(overrunMinutes),
-      className: 'text-success',
-    };
-  }
-  return { text: formatSignedDuration(0), className: 'text-quaternary' };
+function formatSignedDuration(deltaMinutes: number): string {
+  const sign = deltaMinutes > 0 ? '+' : deltaMinutes < 0 ? '\u2212' : '';
+  return `${sign}${formatDuration(Math.abs(deltaMinutes))}`;
 }
 
 /**

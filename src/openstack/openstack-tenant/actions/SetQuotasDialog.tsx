@@ -5,23 +5,12 @@ import {
   OpenstackTenantsSetQuotasData,
 } from 'waldur-js-client';
 
-import {
-  Card,
-  CardContent,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  Tooltip,
-  WarningTip,
-} from 'waldur-ui';
+import { Card, Tooltip, WarningTip } from 'waldur-ui';
 
 import { DirtyStateReporter } from '@/core/DirtyFormContext';
 import { NumberField, SubmitButton } from '@/form';
 import { translate } from '@/i18n';
-import { ChangesAmountBadge } from '@/marketplace/service-providers/dashboard/ChangesAmountBadge';
+import { ChangedLimitField } from '@/marketplace/resources/change-limits/ChangedLimitField';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { ScopeSubtitle } from '@/modal/ScopeSubtitle';
@@ -30,6 +19,8 @@ import { QUOTA_CATEGORIES } from '@/quotas/constants';
 import { Quota } from '@/quotas/types';
 import { formatQuotaValue, formatQuotaName } from '@/quotas/utils';
 import { ActionDialogProps } from '@/resource/actions/types';
+import { SimpleTable } from '@/table/SimpleTable';
+import type { Column } from '@/table/types';
 import { renderFieldOrDash } from '@/table/utils';
 
 import { OpenStackTenant } from '../types';
@@ -270,11 +261,39 @@ const formatUsage = (usage: number | undefined, name: string): ReactNode => {
   return String(formatQuotaValue(usage, name) ?? usage);
 };
 
-interface QuotaTableRowProps {
-  row: QuotaRowData;
-}
+/** A quota row, or the heading of the category it belongs to. */
+type QuotaTableItem =
+  | { uuid: string; quota: QuotaRowData; category?: never }
+  | { uuid: string; category: string; quota?: never };
 
-const QuotaTableRow: FC<QuotaTableRowProps> = ({ row }) => {
+const QuotaLabel: FC<{ row: QuotaRowData }> = ({ row }) => {
+  // Derived-size tooltip: dotted underline on the label itself
+  const labelContent = row.tooltip ? (
+    <Tooltip label={row.tooltip}>
+      <span className="whitespace-nowrap underline decoration-dotted cursor-help">
+        {row.label}
+      </span>
+    </Tooltip>
+  ) : (
+    <span className="whitespace-nowrap">{row.label}</span>
+  );
+
+  // Marketplace-managed badge: canonical WarnTip after the label
+  const marketplaceIcon = row.marketplaceManaged ? (
+    <span data-testid={`marketplace-managed-${row.name}`}>
+      <WarningTip label={MARKETPLACE_MANAGED_TOOLTIP} className="ms-1" />
+    </span>
+  ) : null;
+
+  return (
+    <span className="inline-flex items-center">
+      {labelContent}
+      {marketplaceIcon}
+    </span>
+  );
+};
+
+const QuotaDifference: FC<{ row: QuotaRowData }> = ({ row }) => {
   const { values } = useFormState({ subscription: { values: true } });
 
   const newValueRaw: number | undefined = row.fieldName
@@ -302,72 +321,67 @@ const QuotaTableRow: FC<QuotaTableRowProps> = ({ row }) => {
     }
   }
 
-  // Derived-size tooltip: dotted underline on the label itself
-  const labelContent = row.tooltip ? (
-    <Tooltip label={row.tooltip}>
-      <span className="whitespace-nowrap underline decoration-dotted cursor-help">
-        {row.label}
-      </span>
-    </Tooltip>
+  return difference !== undefined ? (
+    <ChangedLimitField changedLimit={difference} unit={row.unit} />
   ) : (
-    <span className="whitespace-nowrap">{row.label}</span>
-  );
-
-  // Marketplace-managed badge: canonical WarnTip after the label
-  const marketplaceIcon = row.marketplaceManaged ? (
-    <span data-testid={`marketplace-managed-${row.name}`}>
-      <WarningTip label={MARKETPLACE_MANAGED_TOOLTIP} className="ms-1" />
-    </span>
-  ) : null;
-
-  const labelCell = (
-    <span className="inline-flex items-center">
-      {labelContent}
-      {marketplaceIcon}
-    </span>
-  );
-
-  return (
-    <TableRow>
-      <TableCell className="whitespace-nowrap">{labelCell}</TableCell>
-      <TableCell>
-        {renderFieldOrDash(formatUsage(row.usage, row.name))}
-      </TableCell>
-      <TableCell>{renderFieldOrDash(row.limitDisplay)}</TableCell>
-      <TableCell onClick={(e) => e.stopPropagation()}>
-        {row.settable && row.fieldName ? (
-          <Field
-            name={row.fieldName}
-            render={({ input, meta }) => (
-              <NumberField
-                input={input}
-                meta={meta}
-                unit={row.unit}
-                min={row.minValue ?? 0}
-                data-testid={`quota-${row.name}`}
-              />
-            )}
-          />
-        ) : (
-          <span className="text-quaternary">{row.limitDisplay}</span>
-        )}
-      </TableCell>
-      <TableCell>
-        {difference !== undefined ? (
-          <ChangesAmountBadge
-            changes={difference}
-            unit={row.unit ? ` ${row.unit}` : ''}
-            keepDecimals
-            badgeSm
-            showSign
-          />
-        ) : (
-          <span className="text-quaternary">—</span>
-        )}
-      </TableCell>
-    </TableRow>
+    <>{renderFieldOrDash(null)}</>
   );
 };
+
+const QuotaNewLimit: FC<{ row: QuotaRowData }> = ({ row }) =>
+  row.settable && row.fieldName ? (
+    <Field
+      name={row.fieldName}
+      render={({ input, meta }) => (
+        <NumberField
+          input={input}
+          meta={meta}
+          unit={row.unit}
+          size="sm"
+          min={row.minValue ?? 0}
+          data-testid={`quota-${row.name}`}
+        />
+      )}
+    />
+  ) : (
+    <>{row.limitDisplay}</>
+  );
+
+const getQuotaColumns = (): Column<QuotaTableItem>[] => [
+  {
+    title: translate('Component'),
+    className: 'whitespace-nowrap',
+    render: ({ row }) =>
+      row.category ? (
+        <span className="text-xs font-medium text-quaternary">
+          {row.category}
+        </span>
+      ) : (
+        <QuotaLabel row={row.quota} />
+      ),
+  },
+  {
+    title: translate('Usage'),
+    render: ({ row }) =>
+      row.quota ? (
+        <>{renderFieldOrDash(formatUsage(row.quota.usage, row.quota.name))}</>
+      ) : null,
+  },
+  {
+    title: translate('Current limit'),
+    render: ({ row }) =>
+      row.quota ? <>{renderFieldOrDash(row.quota.limitDisplay)}</> : null,
+  },
+  {
+    title: translate('New limit'),
+    render: ({ row }) => (row.quota ? <QuotaNewLimit row={row.quota} /> : null),
+  },
+  {
+    title: translate('Difference'),
+    render: ({ row }) =>
+      row.quota ? <QuotaDifference row={row.quota} /> : null,
+  },
+];
 
 interface SetQuotasFormValues {
   [key: string]: number | undefined;
@@ -385,6 +399,13 @@ export const SetQuotasDialog: FC<SetQuotasDialogProps> = ({
 }) => {
   const { quotas } = resource;
   const categoryRows = buildCategoryRows(quotas);
+  const columns = getQuotaColumns();
+  const tableRows: QuotaTableItem[] = categoryRows.flatMap(
+    ({ categoryLabel, rows }) => [
+      { uuid: `category-${categoryLabel}`, category: categoryLabel },
+      ...rows.map((quota) => ({ uuid: quota.name, quota })),
+    ],
+  );
 
   // Build initialValues from all settable quotas
   const initialValues: SetQuotasFormValues = {};
@@ -455,37 +476,17 @@ export const SetQuotasDialog: FC<SetQuotasDialogProps> = ({
               </>
             }
           >
-            <Card variant="table" bordered className="full-width">
-              <CardContent className="p-0">
-                <Table className="align-middle">
-                  <TableHeader>
-                    <TableRow className="align-middle">
-                      <TableHead>{translate('Component')}</TableHead>
-                      <TableHead>{translate('Usage')}</TableHead>
-                      <TableHead>{translate('Current limit')}</TableHead>
-                      <TableHead>{translate('New limit')}</TableHead>
-                      <TableHead>{translate('Difference')}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {categoryRows.map(({ categoryLabel, rows }) => (
-                      <React.Fragment key={categoryLabel}>
-                        <TableRow className="bg-secondary" hoverable={false}>
-                          <TableCell
-                            colSpan={5}
-                            className="font-medium text-quaternary text-xs"
-                          >
-                            {categoryLabel}
-                          </TableCell>
-                        </TableRow>
-                        {rows.map((row) => (
-                          <QuotaTableRow key={row.name} row={row} />
-                        ))}
-                      </React.Fragment>
-                    ))}
-                  </TableBody>
-                </Table>
-              </CardContent>
+            {/* A table with a header in a dialog: one border. */}
+            <Card variant="table" bordered>
+              <SimpleTable<QuotaTableItem>
+                columns={columns}
+                rows={tableRows}
+                rowClassName={(row) =>
+                  row.category
+                    ? 'bg-tertiary dark:bg-quaternary [&>td]:h-auto [&>td]:py-1.5'
+                    : undefined
+                }
+              />
             </Card>
           </ModalDialog>
         </form>

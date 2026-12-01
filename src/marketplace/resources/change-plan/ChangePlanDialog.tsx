@@ -7,7 +7,10 @@ import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { FormFooter } from '@/form';
 import { ChoicesTable } from '@/form/ChoicesTable';
 import { translate } from '@/i18n';
-import { getPlanBillingMode } from '@/marketplace/details/plan/billingMode';
+import {
+  getPlanBillingMode,
+  getPlanLimitPeriod,
+} from '@/marketplace/details/plan/billingMode';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { ScopeSubtitle } from '@/modal/ScopeSubtitle';
 import { useManagedMutation } from '@/modal/useManagedMutation';
@@ -44,6 +47,8 @@ const SelectedPlanExplanation = (props: FetchedData) => {
     <PlanSwitchModeExplanation
       currentMode={props.currentMode}
       targetMode={targetMode}
+      currentLimitPeriod={getPlanLimitPeriod(props.offering, props.currentPlan)}
+      targetLimitPeriod={getPlanLimitPeriod(props.offering, selectedPlan)}
       currentPlanName={props.currentPlan.name}
       targetPlanName={selectedPlan.name}
       billedLimits={billedLimits}

@@ -7,6 +7,7 @@ import { translate } from '@/i18n';
 import {
   getPlanBillingModeLabel,
   PlanBilling,
+  PlanLimitPeriod,
 } from '@/marketplace/details/plan/billingMode';
 
 export interface BilledLimit {
@@ -20,6 +21,9 @@ export interface BilledLimit {
 interface PlanSwitchModeExplanationProps {
   currentMode: PlanBilling | null;
   targetMode: PlanBilling | null;
+  /** For a limit-based plan, the period it bills its limits for. */
+  currentLimitPeriod?: PlanLimitPeriod;
+  targetLimitPeriod?: PlanLimitPeriod;
   currentPlanName: string;
   targetPlanName: string;
   /** Limits the target plan will bill, shown for a switch onto a limit plan. */
@@ -35,6 +39,8 @@ interface PlanSwitchModeExplanationProps {
 export const PlanSwitchModeExplanation: FC<PlanSwitchModeExplanationProps> = ({
   currentMode,
   targetMode,
+  currentLimitPeriod,
+  targetLimitPeriod,
   currentPlanName,
   targetPlanName,
   billedLimits = [],
@@ -60,8 +66,8 @@ export const PlanSwitchModeExplanation: FC<PlanSwitchModeExplanationProps> = ({
       : translate(
           'The billing model changes from {current} to {target} on the day of the switch.',
           {
-            current: getPlanBillingModeLabel(currentMode),
-            target: getPlanBillingModeLabel(targetMode),
+            current: getPlanBillingModeLabel(currentMode, currentLimitPeriod),
+            target: getPlanBillingModeLabel(targetMode, targetLimitPeriod),
           },
         );
   return (

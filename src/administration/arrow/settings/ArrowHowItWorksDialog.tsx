@@ -1006,7 +1006,7 @@ export const ArrowHowItWorksDialog: FC = () => {
               {
                 title: translate('State'),
                 render: ({ row }) => <>{row.state}</>,
-                className: 'font-medium text-primary',
+                className: 'font-medium',
                 headerClassName: 'w-1/5',
               },
               {

@@ -8,9 +8,10 @@ import { translate, formatJsxTemplate } from '@/i18n';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { RemovalActionItem } from '@/resource/actions/RemovalActionItem';
 
-export const DeleteUserAction: FC<{ row; refetch(): void }> = ({
+export const DeleteUserAction: FC<{ row; refetch(): void; title?: string }> = ({
   row,
   refetch,
+  title,
 }) => {
   const deleteMutation = useManagedMutation<any, any, void>({
     mutationFn: () => {
@@ -41,7 +42,7 @@ export const DeleteUserAction: FC<{ row; refetch(): void }> = ({
 
   return (
     <RemovalActionItem
-      title={translate('Remove')}
+      title={title ?? translate('Remove')}
       action={() => deleteMutation.mutate()}
       disabled={deleteMutation.isPending}
     />

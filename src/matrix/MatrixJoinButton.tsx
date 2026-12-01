@@ -8,7 +8,13 @@ import {
   matrixCredentialsRetrieve,
 } from 'waldur-js-client';
 
-import { BaseButton, PropertyItem, PropertyList } from 'waldur-ui';
+import {
+  AlertItem,
+  BaseButton,
+  FormText,
+  PropertyItem,
+  PropertyList,
+} from 'waldur-ui';
 
 import { ExternalLink } from '@/core/ExternalLink';
 import { LoadingErred } from '@/core/LoadingErred';
@@ -30,7 +36,7 @@ interface MatrixCredentialsDialogProps {
 
 // Waldur keeps no Matrix password, so the user generates one and sees it only
 // here; generating again replaces it on the homeserver.
-const GeneratedPassword: FC = () => {
+const GeneratedPassword: FC<{ onGenerated(): void }> = ({ onGenerated }) => {
   // Each mutate starts a fresh mutation with no data yet, so the last password
   // is held here to stay visible while regenerating or if that fails.
   const [password, setPassword] = useState<string>();
@@ -40,6 +46,7 @@ const GeneratedPassword: FC = () => {
     onSuccess: (generated) => {
       setPassword(generated);
       setGeneration((count) => count + 1);
+      onGenerated();
     },
     errorMessage: translate('Unable to generate a Matrix password.'),
     closeModal: false,
@@ -53,16 +60,11 @@ const GeneratedPassword: FC = () => {
           announced too. */}
       <div aria-live="polite">
         {password && (
-          <>
-            <MaskedValue
-              key={generation}
-              value={password}
-              name={translate('Password')}
-            />
-            <small className="text-quaternary block">
-              {translate('Copy it now: it will not be shown again.')}
-            </small>
-          </>
+          <MaskedValue
+            key={generation}
+            value={password}
+            name={translate('Password')}
+          />
         )}
       </div>
       {/* One button in one place, so focus stays on it when the label changes. */}
@@ -79,11 +81,11 @@ const GeneratedPassword: FC = () => {
         className={password ? 'mt-1.5' : undefined}
       />
       {!password && (
-        <small className="text-quaternary block mt-1.5">
+        <FormText variant="muted">
           {translate(
             'Generating a password replaces any Matrix password set before.',
           )}
-        </small>
+        </FormText>
       )}
     </>
   );
@@ -112,11 +114,11 @@ const RecoveryKey: FC = () => {
           variant="secondary"
           size="sm"
         />
-        <small className="text-quaternary block mt-1.5">
+        <FormText variant="muted">
           {translate(
             'Your Matrix client asks for it to read your encrypted messages.',
           )}
-        </small>
+        </FormText>
       </>
     );
   }
@@ -132,11 +134,11 @@ const RecoveryKey: FC = () => {
   return (
     <>
       <MaskedValue value={recoveryKey} name={translate('Recovery key')} />
-      <small className="text-quaternary block">
+      <FormText variant="muted">
         {translate(
           'Enter it when your Matrix client asks for a recovery key or security key. Anyone who has it can read your encrypted messages, so do not share it.',
         )}
-      </small>
+      </FormText>
     </>
   );
 };
@@ -145,6 +147,7 @@ const CredentialsContent: FC<{
   credentials: MatrixCredentials;
   roomAlias: string;
 }> = ({ credentials, roomAlias }) => {
+  const [generated, setGenerated] = useState(false);
   // An admin may have switched external clients off since this page loaded.
   if (credentials.method === 'none') {
     return (
@@ -157,33 +160,52 @@ const CredentialsContent: FC<{
   // Sign-in details first, in the order a client asks for them; the room
   // last, next to the footer button that opens it.
   return (
-    <PropertyList hideActions detailsMode>
-      <PropertyItem
-        label={translate('Homeserver')}
-        value={credentials.homeserver_url}
-        hasCopy
-      />
-      {credentials.method === 'password' && (
-        <>
-          <PropertyItem
-            label={translate('Matrix user ID')}
-            value={credentials.matrix_user_id}
-            hasCopy
-          />
-          <PropertyItem
-            label={translate('Password')}
-            value={<GeneratedPassword />}
-          />
-        </>
+    <>
+      {/* The dialog's warning, as dialogs show one: above the details, once
+          there is a password that will not be shown again. */}
+      {generated && (
+        <AlertItem
+          type="floating"
+          variant="warning"
+          title={translate(
+            'Copy the password now: it will not be shown again.',
+          )}
+          className="mb-3"
+        />
       )}
-      <PropertyItem label={translate('Recovery key')} value={<RecoveryKey />} />
-      <PropertyItem
-        label={translate('Room alias')}
-        value={roomAlias}
-        hasCopy
-        hideIfEmpty
-      />
-    </PropertyList>
+      <PropertyList hideActions detailsMode>
+        <PropertyItem
+          label={translate('Homeserver')}
+          value={credentials.homeserver_url}
+          hasCopy
+        />
+        {credentials.method === 'password' && (
+          <>
+            <PropertyItem
+              label={translate('Matrix user ID')}
+              value={credentials.matrix_user_id}
+              hasCopy
+            />
+            <PropertyItem
+              label={translate('Password')}
+              value={
+                <GeneratedPassword onGenerated={() => setGenerated(true)} />
+              }
+            />
+          </>
+        )}
+        <PropertyItem
+          label={translate('Recovery key')}
+          value={<RecoveryKey />}
+        />
+        <PropertyItem
+          label={translate('Room alias')}
+          value={roomAlias}
+          hasCopy
+          hideIfEmpty
+        />
+      </PropertyList>
+    </>
   );
 };
 

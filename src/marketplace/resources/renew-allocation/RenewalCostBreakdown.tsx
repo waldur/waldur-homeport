@@ -1,10 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { FC, useMemo } from 'react';
-import { useFormState } from 'react-final-form';
+import { FC } from 'react';
 import {
   RenewalEstimateComponent,
   Resource,
-  marketplaceResourcesEstimateRenewal,
   projectsRetrieve,
 } from 'waldur-js-client';
 
@@ -18,33 +16,107 @@ import {
   TableRow,
 } from 'waldur-ui';
 
-import { FAST_STALE_TIME, STALE_TIME } from '@/core/constants';
+import { STALE_TIME } from '@/core/constants';
+import { formatDate, parseCalendarDate } from '@/core/dateUtils';
 import { defaultCurrency } from '@/core/formatCurrency';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { isFeatureVisible } from '@/features/connect';
 import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
-import { getFormLimitSerializer } from '@/marketplace/common/registry';
 
-import { getMarketplaceResourceUuid } from '../actions/utils';
+import { formatMonths } from '../change-limits/utils';
 
-import { RenewAllocationFormData } from './types';
+import { getLimitIncrease } from './getLimitIncrease';
+import { useRenewalEstimate } from './useRenewalEstimate';
 
 interface RenewalCostBreakdownProps {
   resource: Resource;
   extensionMonths: number;
 }
 
-const ComponentRow: FC<{ item: RenewalEstimateComponent }> = ({ item }) => {
+/** "1 month", "7.23 months": a prepaid line's months, in the user's language. */
+const formatMonthPhrase = (months: number): string =>
+  months === 1
+    ? translate('1 month')
+    : translate('{count} months', { count: formatMonths(months) });
+
+const CurrentTermRow: FC<{ item: RenewalEstimateComponent }> = ({ item }) => {
+  const increase = getLimitIncrease(item.current_limit, item.new_limit);
+  // The calendar months the backend priced the rise for; older estimates
+  // carry only the quantity, the increase x those months.
+  const months =
+    item.months_exact ?? (increase ? Number(item.quantity) / increase : 0);
+  return (
+    <TableRow>
+      <TableCell>
+        {item.component_name} (+{increase})
+        <div className="text-quaternary small">
+          {translate('Rest of current term, until {date}', {
+            date: formatDate(parseCalendarDate(item.period_end)),
+          })}
+        </div>
+      </TableCell>
+      <TableCell className="text-quaternary">
+        {defaultCurrency(item.unit_price)}/{translate('mo')}
+        {' × '}
+        {increase} {item.measured_unit}
+        {' × '}
+        {formatMonthPhrase(Number(months))}
+      </TableCell>
+      <TableCell className="text-end whitespace-nowrap">
+        {defaultCurrency(item.total)}
+      </TableCell>
+    </TableRow>
+  );
+};
+
+// Up to two decimals: the backend keeps the formula's exact result.
+export const formatDiscountPercent = (percent: string | number) =>
+  Number(Number(percent).toFixed(2));
+
+// The volume discount the invoice will give the line above it, as the backend
+// priced it for the new limit.
+const DiscountRow: FC<{ item: RenewalEstimateComponent }> = ({ item }) =>
+  Number(item.discount_total) > 0 ? (
+    <TableRow>
+      <TableCell colSpan={2} className="text-success">
+        <span className="ps-4">
+          {'↳ '}
+          {translate('{percent}% volume discount', {
+            percent: formatDiscountPercent(item.discount_percent),
+          })}
+        </span>
+      </TableCell>
+      <TableCell className="text-end whitespace-nowrap text-success">
+        {'− '}
+        {defaultCurrency(item.discount_total)}
+      </TableCell>
+    </TableRow>
+  ) : null;
+
+const ComponentPriceRow: FC<{ item: RenewalEstimateComponent }> = ({
+  item,
+}) => {
+  if (item.term === 'current_term') {
+    return <CurrentTermRow item={item} />;
+  }
   const delta =
     item.billing_type === 'limit'
-      ? ` (+${item.new_limit - item.current_limit})`
+      ? ` (+${getLimitIncrease(item.current_limit, item.new_limit)})`
       : '';
   return (
     <TableRow>
       <TableCell>
         {item.component_name}
         {delta}
+        {item.term === 'extension' && item.period_start && item.period_end ? (
+          <div className="text-quaternary small">
+            {translate('Extension, {start} to {end}', {
+              start: formatDate(parseCalendarDate(item.period_start)),
+              end: formatDate(parseCalendarDate(item.period_end)),
+            })}
+          </div>
+        ) : null}
       </TableCell>
       <TableCell className="text-quaternary">
         {defaultCurrency(item.unit_price)}/
@@ -58,7 +130,10 @@ const ComponentRow: FC<{ item: RenewalEstimateComponent }> = ({ item }) => {
         {' × '}
         {item.new_limit} {item.measured_unit}
         {' × '}
-        {item.period_description}
+        {item.billing_type === 'prepaid' && item.months_exact
+          ? // The backend's own description is not translated.
+            formatMonthPhrase(Number(item.months_exact))
+          : item.period_description}
       </TableCell>
       <TableCell className="text-end whitespace-nowrap">
         {defaultCurrency(item.total)}
@@ -66,6 +141,13 @@ const ComponentRow: FC<{ item: RenewalEstimateComponent }> = ({ item }) => {
     </TableRow>
   );
 };
+
+const ComponentRow: FC<{ item: RenewalEstimateComponent }> = ({ item }) => (
+  <>
+    <ComponentPriceRow item={item} />
+    <DiscountRow item={item} />
+  </>
+);
 
 export const RenewalCostBreakdown: FC<RenewalCostBreakdownProps> = ({
   resource,
@@ -87,42 +169,18 @@ export const RenewalCostBreakdown: FC<RenewalCostBreakdownProps> = ({
   const shouldConcealPrices =
     isFeatureVisible(MarketplaceFeatures.conceal_prices) ||
     project?.customer_display_billing_info_in_projects === false;
-  const { values } = useFormState<RenewAllocationFormData>({
-    subscription: { values: true },
-  });
-
-  const resourceUuid = getMarketplaceResourceUuid(resource);
-
-  const serializedLimits = useMemo(() => {
-    const formLimits = values[resourceUuid]?.limits || {};
-    const limitSerializer = getFormLimitSerializer(
-      resource.offering_type || '',
-    );
-    return limitSerializer(formLimits);
-  }, [values, resourceUuid, resource.offering_type]);
-
-  const { data, isLoading } = useQuery({
-    queryKey: [
-      'RenewalEstimate',
-      resource.uuid,
-      extensionMonths,
-      JSON.stringify(serializedLimits),
-    ],
-    queryFn: () =>
-      marketplaceResourcesEstimateRenewal({
-        path: { uuid: resourceUuid },
-        body: {
-          extension_months: extensionMonths,
-          limits: serializedLimits,
-        },
-      }).then((res) => res.data),
-    enabled: extensionMonths >= 1 && Boolean(resourceUuid),
-    staleTime: FAST_STALE_TIME,
-  });
+  const { data, isLoading } = useRenewalEstimate(resource, extensionMonths);
 
   if (shouldConcealPrices) return null;
   if (isLoading) return <LoadingSpinner />;
-  if (!data || parseFloat(data.total) === 0) return null;
+  // Before discounts: a renewal discounted to nothing still shows its lines.
+  if (
+    !data ||
+    parseFloat(data.subscription_total) +
+      parseFloat(data.limit_change_total) ===
+      0
+  )
+    return null;
 
   const subscriptionItems = data.components.filter(
     (c) => c.billing_type === 'prepaid',
@@ -142,7 +200,10 @@ export const RenewalCostBreakdown: FC<RenewalCostBreakdownProps> = ({
         </TableHeader>
         <TableBody>
           {subscriptionItems.map((item) => (
-            <ComponentRow key={item.component_type} item={item} />
+            <ComponentRow
+              key={`${item.component_type}-${item.term ?? ''}`}
+              item={item}
+            />
           ))}
           {subscriptionItems.length > 0 && limitItems.length > 0 && (
             <TableRow className="border-t border-t-secondary">
@@ -150,7 +211,11 @@ export const RenewalCostBreakdown: FC<RenewalCostBreakdownProps> = ({
                 {translate('Subscription subtotal')}
               </TableCell>
               <TableCell className="text-end whitespace-nowrap">
-                {defaultCurrency(data.subscription_total)}
+                {/* The discounts are on prepaid lines, so they come off here. */}
+                {defaultCurrency(
+                  parseFloat(data.subscription_total) -
+                    parseFloat(data.discount_total),
+                )}
               </TableCell>
             </TableRow>
           )}
@@ -177,6 +242,15 @@ export const RenewalCostBreakdown: FC<RenewalCostBreakdownProps> = ({
               {defaultCurrency(data.total)}
             </TableCell>
           </TableRow>
+          {data.discount_deferred ? (
+            // Aggregated over the organization's resources, so only the month's
+            // invoice can price it.
+            <TableRow>
+              <TableCell colSpan={3} className="text-end text-quaternary small">
+                {translate('Volume discount applied on your invoice')}
+              </TableCell>
+            </TableRow>
+          ) : null}
         </TableFooter>
       </Table>
     </div>

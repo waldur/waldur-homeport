@@ -18,6 +18,8 @@ import { ExpandableContainer } from '@/table/ExpandableContainer';
 import Table from '@/table/Table';
 import { useTable } from '@/table/useTable';
 
+import { ArchivedCallContext, isRowOfArchivedCall } from '../archivedCall';
+
 import { AcceptAssignmentAction } from './AcceptAssignmentAction';
 import { DeclineAssignmentAction } from './DeclineAssignmentAction';
 import { fetchMyAssignmentBatches } from './fetchMyAssignmentBatches';
@@ -177,7 +179,10 @@ const BatchExpandableRow: FC<BatchExpandableRowProps> = ({ row }) => {
         </div>
       )}
 
-      <AssignmentItemsTable items={batch.items} batchUuid={row.uuid} />
+      {/* An archived call takes no answer: Accept and Decline say why. */}
+      <ArchivedCallContext.Provider value={isRowOfArchivedCall(row)}>
+        <AssignmentItemsTable items={batch.items} batchUuid={row.uuid} />
+      </ArchivedCallContext.Provider>
     </ExpandableContainer>
   );
 };
@@ -213,7 +218,7 @@ export const MyAssignmentsPage: FC = () => {
             id: 'call',
             title: translate('Call'),
             render: ({ row }) => (
-              <span className="font-medium text-primary">{row.call_name}</span>
+              <span className="font-medium">{row.call_name}</span>
             ),
             keys: ['call_name'],
           },

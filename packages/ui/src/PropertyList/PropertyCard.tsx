@@ -3,7 +3,13 @@ import { FC } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 
 import { BaseButton } from '../Button';
-import { Card, CardContent, CardHeader, CardTitle } from '../Card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '../Card';
 import { cn } from '../cn';
 
 import type { PropertyCardProps } from './types';
@@ -27,7 +33,13 @@ export const PropertyCard: FC<PropertyCardProps> = ({
             props.headerClassName,
           )}
         >
-          <div className="my-[0.5rem] mr-[0.5rem] ml-0 flex items-center gap-2">
+          <div
+            className={cn(
+              'my-[0.5rem] mr-[0.5rem] ml-0 flex items-center gap-2',
+              // Beside the actions, the description wraps under the title.
+              Boolean(props.description) && 'min-w-60 flex-1 flex-wrap gap-y-0',
+            )}
+          >
             <CardTitle size="lg" className="my-0 mr-0">
               {props.title}
             </CardTitle>
@@ -53,9 +65,19 @@ export const PropertyCard: FC<PropertyCardProps> = ({
                   iconNode={<ArrowsClockwiseIcon size={20} weight="bold" />}
                 />
               ))}
+            {Boolean(props.description) && (
+              <CardDescription className="mt-1 basis-full">
+                {props.description}
+              </CardDescription>
+            )}
           </div>
           {Boolean(props.actions) && (
-            <div className="my-[0.5rem] flex grow flex-wrap items-center justify-end gap-2.5">
+            <div
+              className={cn(
+                'my-[0.5rem] flex grow flex-wrap items-center justify-end gap-2.5',
+                Boolean(props.description) && 'grow-0',
+              )}
+            >
               {props.actions}
             </div>
           )}

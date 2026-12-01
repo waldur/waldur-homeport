@@ -1,4 +1,4 @@
-import { Badge, BadgeVariant } from 'waldur-ui';
+import { BadgeVariant, StatusBadge } from 'waldur-ui';
 
 import { renderFieldOrDash } from '@/table/utils';
 
@@ -13,19 +13,26 @@ const STATUS_COLORS: Record<string, BadgeVariant> = {
   Canceled: 'danger',
 };
 
+// The statuses are operator-named and shown as they are, untranslated.
+const STATUS_MAP = Object.fromEntries(
+  Object.entries(STATUS_COLORS).map(([status, variant]) => [
+    status,
+    { variant, label: status },
+  ]),
+);
+
 export const IssueStatus = ({ status }) => {
   if (!status) {
     return <>{renderFieldOrDash(status)}</>;
   }
   return (
-    <Badge
-      variant={STATUS_COLORS[status] || 'neutral'}
+    <StatusBadge
+      status={status}
+      map={STATUS_MAP}
       size="sm"
       shape="pill"
       tone="outline"
       className="shrink-0"
-    >
-      {status}
-    </Badge>
+    />
   );
 };

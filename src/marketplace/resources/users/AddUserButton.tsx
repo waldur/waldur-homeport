@@ -16,6 +16,7 @@ interface AddUserButtonProps {
   scope: 'resource' | 'resource_project';
   scopeUuid: string;
   projectUuid: string;
+  customerUuid: string;
   offering;
   refetch();
   /**
@@ -35,6 +36,7 @@ export const AddUserButton: FunctionComponent<AddUserButtonProps> = ({
   scope,
   scopeUuid,
   projectUuid,
+  customerUuid,
   offering,
   refetch,
   disabled,
@@ -43,7 +45,14 @@ export const AddUserButton: FunctionComponent<AddUserButtonProps> = ({
   const { openDialog } = useModal();
   const callback = () => {
     openDialog(AddUserDialog, {
-      resolve: { scope, scopeUuid, projectUuid, offering, refetch },
+      resolve: {
+        scope,
+        scopeUuid,
+        projectUuid,
+        customerUuid,
+        offering,
+        refetch,
+      },
     });
   };
   return (

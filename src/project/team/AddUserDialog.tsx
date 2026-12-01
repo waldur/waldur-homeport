@@ -1,10 +1,9 @@
 import { UserPlusIcon } from '@phosphor-icons/react';
-import { FC, useCallback } from 'react';
+import { FC, useCallback, useMemo } from 'react';
 import { Form } from 'react-final-form';
 import {
   callManagingOrganisationsAddUser,
   customersAddUser,
-  customersUsersList,
   marketplaceServiceProvidersAddUser,
   projectsAddUser,
   projectsOtherUsersList,
@@ -12,7 +11,7 @@ import {
 
 import { required } from '@/core/validators';
 import { OrganizationProjectSelectField } from '@/customer/team/OrganizationProjectSelectField';
-import { usersAutocomplete } from '@/customer/team/utils';
+import { useTieredUsersLoader } from '@/customer/team/useTieredUsersLoader';
 import { AsyncSelectGroup, BooleanGroup, SubmitButton } from '@/form';
 import { FieldError } from '@/form/FieldError';
 import { FieldWarning } from '@/form/FieldWarning';
@@ -61,14 +60,6 @@ interface AddUserDialogProps {
   customer?;
 }
 
-const customerUsersAutocomplete = (customerUuid: string) =>
-  createLoadOptions(
-    customersUsersList,
-    'user_keyword',
-    { o: 'concatenated_name' },
-    { customer_uuid: customerUuid },
-  );
-
 const projectUsersAutocomplete = (projectUuid: string) =>
   createLoadOptions(
     projectsOtherUsersList,
@@ -101,37 +92,16 @@ export const AddUserDialog: FC<AddUserDialogProps> = ({
   const resolvedCustomer = customer || currentCustomer;
   const resolvedCustomerUuid = customerUuid || resolvedCustomer?.uuid;
 
-  const loadUsers = useCallback(
-    async (query, prevOptions, page, showAllUsers: boolean) => {
-      try {
-        if (showAllUsers) {
-          return await usersAutocomplete(query, prevOptions, page);
-        }
-
-        if (hasCustomerPermission || !resolvedProject) {
-          return await customerUsersAutocomplete(resolvedCustomerUuid)(
-            query,
-            prevOptions,
-            page,
-          );
-        }
-
-        return await projectUsersAutocomplete(resolvedProject.uuid)(
-          query,
-          prevOptions,
-          page,
-        );
-      } catch (error) {
-        showErrorResponse(error, translate('Unable to load users.'));
-        return {
-          options: [],
-          hasMore: false,
-          additional: { page: 1 },
-        };
-      }
-    },
-    [hasCustomerPermission, resolvedProject, resolvedCustomerUuid],
+  const projectUuid = resolvedProject?.uuid;
+  const projectLoader = useMemo(
+    () => (projectUuid ? projectUsersAutocomplete(projectUuid) : undefined),
+    [projectUuid],
   );
+  const loadUsers = useTieredUsersLoader({
+    canSeeCustomerUsers: Boolean(hasCustomerPermission),
+    customerUuid: resolvedCustomerUuid,
+    fallbackLoader: projectLoader,
+  });
 
   const getOptionLabel = (option) =>
     option.email

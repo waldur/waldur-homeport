@@ -1,5 +1,6 @@
 import { Offering, OrderCreateRequest } from 'waldur-js-client';
 
+import { isK8sConfigFieldType } from '@/marketplace/common/k8s-types';
 import { getHiddenOptionKeys } from '@/marketplace/common/optionVisibility';
 import {
   getFormLimitSerializer,
@@ -76,13 +77,13 @@ const formatAttributes = (
       // Submitted as entered; the server stores it as an attribute and does
       // not derive a limit from it (component_formula options do that).
       newAttributes[key] = value;
-    } else if (optionConfig?.type === 'storage_folder_manager') {
-      // For storage folder manager, keep the whole object structure
-      newAttributes[key] = value;
     } else if (
-      optionConfig?.type === 'single_datacenter_k8s_config' ||
-      optionConfig?.type === 'multi_datacenter_k8s_config'
+      optionConfig?.type === 'storage_folder_manager' ||
+      optionConfig?.type === 'ipsec_vpn_config'
     ) {
+      // Keep the whole object structure.
+      newAttributes[key] = value;
+    } else if (isK8sConfigFieldType(optionConfig?.type)) {
       // For K8s config, parse JSON string if needed
       newAttributes[key] =
         typeof value === 'string' ? JSON.parse(value) : value;

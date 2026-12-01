@@ -88,6 +88,9 @@ export const ProjectDigestConfigPage: FC = () => {
       <PropertyCard
         bordered
         title={translate('Project digest emails')}
+        description={translate(
+          'Configure periodic email digests sent to project members, summarizing project status including resources, timelines, and team information.',
+        )}
         className="mb-4"
         actions={
           <>
@@ -116,11 +119,6 @@ export const ProjectDigestConfigPage: FC = () => {
           </>
         }
       >
-        <p className="text-quaternary mb-4">
-          {translate(
-            'Configure periodic email digests sent to project members, summarizing project status including resources, timelines, and team information.',
-          )}
-        </p>
         <ProjectDigestConfigForm
           config={config}
           customerUuid={customer.uuid}

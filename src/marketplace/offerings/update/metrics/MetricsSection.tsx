@@ -54,9 +54,7 @@ export const MetricsSection: FC<OfferingSectionProps> = (props) => {
         columns={[
           {
             title: translate('Metric'),
-            render: ({ row }) => (
-              <span className="text-primary">{row.name}</span>
-            ),
+            render: ({ row }) => <>{row.name}</>,
           },
           {
             title: translate('Key'),

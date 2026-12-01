@@ -119,9 +119,7 @@ export const CallRoundsList: FC<CallRoundsListProps> = ({
       columns={[
         {
           title: translate('Round ID'),
-          render: ({ row }) => (
-            <span className="font-medium text-primary">{row.slug}</span>
-          ),
+          render: ({ row }) => <span className="font-medium">{row.slug}</span>,
           copyField: (row) => row.slug,
         },
         {

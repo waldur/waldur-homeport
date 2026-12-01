@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import { FC, ReactNode } from 'react';
+import { FC, MouseEvent, ReactNode } from 'react';
 
 import { Card, CardContent, CardFooter } from 'waldur-ui';
 
@@ -9,6 +9,20 @@ import { ImagePlaceholder } from './ImagePlaceholder';
 import { getAbbreviation } from './utils';
 
 const LINE_CLAMP = { 1: 'line-clamp-1', 2: 'line-clamp-2', 3: 'line-clamp-3' };
+
+// A click on a control inside the card (a "+N" button, a link) is that
+// control's own; only a click elsewhere on the card opens it.
+const INNER_CONTROL =
+  'a, button, input, select, textarea, [role="button"], [role="link"]';
+
+const isFromInnerControl = (event: MouseEvent<HTMLElement>) => {
+  const control = (event.target as Element).closest(INNER_CONTROL);
+  return (
+    control !== null &&
+    control !== event.currentTarget &&
+    event.currentTarget.contains(control)
+  );
+};
 
 interface ModelCard1Props {
   title: string;
@@ -36,7 +50,13 @@ export const ModelCard1: FC<ModelCard1Props> = ({
       props.clickable && CLICKABLE_CARD_CLASSNAME,
     )}
     data-testid="model-card"
-    onClick={props.onClick}
+    onClick={
+      props.onClick
+        ? (event: MouseEvent<HTMLDivElement>) => {
+            if (!isFromInnerControl(event)) props.onClick();
+          }
+        : undefined
+    }
   >
     {(props.image || props.placeholder) && (
       <div className="h-[85px] flex items-center justify-center border-b border-b-secondary">

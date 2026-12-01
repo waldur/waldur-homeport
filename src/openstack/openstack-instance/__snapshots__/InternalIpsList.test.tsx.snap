@@ -255,22 +255,22 @@ exports[`InternalIpsList > renders list 1`] = `
                 data-slot="table-row"
               >
                 <td
-                  class="group/cell h-[44px] py-0 align-middle text-quaternary [&>*]:align-middle px-2 first:ps-[var(--table-edge-px,9.75px)] last:pe-[var(--table-edge-px,9.75px)] max-w-[300px] overflow-x-hidden text-ellipsis whitespace-nowrap [&>*]:overflow-x-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap"
+                  class="group/cell h-[44px] py-0 align-middle [&>*]:align-middle text-primary px-2 first:ps-[var(--table-edge-px,9.75px)] last:pe-[var(--table-edge-px,9.75px)] max-w-[300px] overflow-x-hidden text-ellipsis whitespace-nowrap [&>*]:overflow-x-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap"
                 >
                   192.168.42.14
                 </td>
                 <td
-                  class="group/cell h-[44px] py-0 align-middle text-quaternary [&>*]:align-middle px-2 first:ps-[var(--table-edge-px,9.75px)] last:pe-[var(--table-edge-px,9.75px)] max-w-[300px] overflow-x-hidden text-ellipsis whitespace-nowrap [&>*]:overflow-x-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap"
+                  class="group/cell h-[44px] py-0 align-middle [&>*]:align-middle text-quaternary px-2 first:ps-[var(--table-edge-px,9.75px)] last:pe-[var(--table-edge-px,9.75px)] max-w-[300px] overflow-x-hidden text-ellipsis whitespace-nowrap [&>*]:overflow-x-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap"
                 >
                   fa:16:3e:93:f0:7d
                 </td>
                 <td
-                  class="group/cell h-[44px] py-0 align-middle text-quaternary [&>*]:align-middle px-2 first:ps-[var(--table-edge-px,9.75px)] last:pe-[var(--table-edge-px,9.75px)] max-w-[300px] overflow-x-hidden text-ellipsis whitespace-nowrap [&>*]:overflow-x-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap"
+                  class="group/cell h-[44px] py-0 align-middle [&>*]:align-middle text-quaternary px-2 first:ps-[var(--table-edge-px,9.75px)] last:pe-[var(--table-edge-px,9.75px)] max-w-[300px] overflow-x-hidden text-ellipsis whitespace-nowrap [&>*]:overflow-x-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap"
                 >
                   theses-and-papers-on-mach-sub-net
                 </td>
                 <td
-                  class="group/cell h-[44px] py-0 align-middle text-quaternary [&>*]:align-middle px-2 first:ps-[var(--table-edge-px,9.75px)] last:pe-[var(--table-edge-px,9.75px)] max-w-[300px] overflow-x-hidden text-ellipsis whitespace-nowrap [&>*]:overflow-x-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap"
+                  class="group/cell h-[44px] py-0 align-middle [&>*]:align-middle text-quaternary px-2 first:ps-[var(--table-edge-px,9.75px)] last:pe-[var(--table-edge-px,9.75px)] max-w-[300px] overflow-x-hidden text-ellipsis whitespace-nowrap [&>*]:overflow-x-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap"
                 >
                   192.168.42.0/24
                 </td>

@@ -360,9 +360,7 @@ export const BaseQuestionsTable: FC<BaseQuestionsTableProps> = ({
       title: translate('Question'),
       render: ({ row }) => (
         <div className="flex flex-col">
-          <span className="text-primary font-medium text-sm mb-1">
-            {row.description}
-          </span>
+          <span className="font-medium text-sm mb-1">{row.description}</span>
           {row.user_guidance && (
             <span className="text-tertiary text-xs">{row.user_guidance}</span>
           )}

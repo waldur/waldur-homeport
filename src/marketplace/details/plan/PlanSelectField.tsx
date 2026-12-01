@@ -6,7 +6,11 @@ import { required } from '@/core/validators';
 import { FieldError } from '@/form';
 import { Select } from '@/form/select';
 
-import { getPlanBillingMode } from './billingMode';
+import {
+  getPlanBillingLabel,
+  getPlanBillingMode,
+  getPlanLimitPeriod,
+} from './billingMode';
 import { PlanBillingModeBadge } from './PlanBillingModeBadge';
 
 interface PlanSelectFieldProps {
@@ -29,7 +33,7 @@ export const PlanSelectField: FunctionComponent<PlanSelectFieldProps> = (
   const distinctModes = new Set(
     props.offering
       ? (props.plans ?? []).map((plan) =>
-          getPlanBillingMode(props.offering, plan),
+          getPlanBillingLabel(props.offering, plan),
         )
       : [],
   );
@@ -40,6 +44,7 @@ export const PlanSelectField: FunctionComponent<PlanSelectFieldProps> = (
             {plan.name}
             <PlanBillingModeBadge
               mode={getPlanBillingMode(props.offering, plan)}
+              limitPeriod={getPlanLimitPeriod(props.offering, plan)}
             />
           </span>
         )

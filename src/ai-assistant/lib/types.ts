@@ -51,6 +51,20 @@ export interface UIBlock {
   network?: string; // Network name or "default"
   ssh_key_name?: string; // SSH key name for VM access
   system_volume_size?: number | string; // System volume size in GB
+  offering?: string; // Offering the VM is ordered from
+  security_groups?: string[];
+  // Cloud-init script: flagged, folded start and the full text. Shown as
+  // plain text only: it is up to 64 KB and partly written by the model.
+  has_user_data?: boolean;
+  user_data?: string;
+  user_data_excerpt?: string;
+  price?: string; // "10.00 EUR per day" or "No charge"; absent when prices are hidden
+  price_components?: string[]; // "Cores: 1.00 EUR per core"
+  // Only on a live preview frame, never on a stored block: the Create button
+  // sends it back to have the server place the previewed order.
+  confirmation_token?: string;
+  confirmation_expires_at?: string; // ISO 8601; also on the stored block
+  preview_id?: string; // Stable preview identity, stored and live
   // HPC job card fields (when key === 'hpc_job'). `name` is the job name.
   // The card's own state travels as `job_status` ("preview" | "error" |
   // "submitted"), like vm_order's `order_status`: `status` is the block

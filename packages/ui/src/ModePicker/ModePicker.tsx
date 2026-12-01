@@ -1,6 +1,7 @@
-import { ReactNode } from 'react';
+import { ButtonHTMLAttributes, ReactNode } from 'react';
 
 import { BADGE_STYLES, type BadgeVariant } from '../Badge';
+import { SELECTED_CARD_CLASSES } from '../Card/selectedClasses';
 import { cn } from '../cn';
 import { ModalDialog, useModalHide } from '../Dialog/Modal';
 
@@ -14,6 +15,120 @@ export interface ModeOption {
    * swatches. */
   variant?: BadgeVariant;
 }
+
+/** `sm`: the dialog's dense cards; `md`: roomier cards for a page or step. */
+export type ModeOptionSize = 'sm' | 'md';
+
+const CARD_SIZE_CLASSES: Record<ModeOptionSize, string> = {
+  sm: 'gap-2.5 p-3',
+  md: 'gap-3 p-4',
+};
+
+export interface ModeOptionCardProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'onSelect' | 'onClick' | 'type' | 'children' | 'title'
+> {
+  option: ModeOption;
+  selected: boolean;
+  onSelect: (key: string) => void;
+  /** Defaults to `sm`, the ModePickerDialog's cards. */
+  size?: ModeOptionSize;
+}
+
+/**
+ * One option card: an icon tile, a title and a description, as a toggle
+ * button (aria-pressed) whose pressed state draws the brand border and ring.
+ * Usually laid out by ModeOptionGroup.
+ */
+export const ModeOptionCard = ({
+  option,
+  selected,
+  onSelect,
+  size = 'sm',
+  className,
+  ...props
+}: ModeOptionCardProps) => (
+  <button
+    type="button"
+    aria-pressed={selected}
+    onClick={() => onSelect(option.key)}
+    className={cn(
+      'flex items-start rounded-xl border text-left transition-colors',
+      CARD_SIZE_CLASSES[size],
+      selected
+        ? SELECTED_CARD_CLASSES
+        : 'border-secondary hover:bg-primary-hover',
+      className,
+    )}
+    {...props}
+  >
+    {option.icon && (
+      <span
+        className={cn(
+          'flex size-10 shrink-0 items-center justify-center rounded-lg',
+          BADGE_STYLES[option.variant ?? 'primary'].light,
+        )}
+      >
+        {option.icon}
+      </span>
+    )}
+    <span className="flex min-w-0 flex-col gap-1">
+      <span className="font-semibold text-primary">{option.title}</span>
+      <span className="text-sm text-quaternary">{option.description}</span>
+    </span>
+  </button>
+);
+
+export interface ModeOptionGroupProps {
+  options: ModeOption[];
+  /** `key` of the option currently pressed. */
+  value?: string;
+  onSelect: (key: string) => void;
+  /** Columns from the `sm` breakpoint up; one column below it. Defaults to 2. */
+  columns?: 1 | 2;
+  /** Accessible name of the group. */
+  ariaLabel: string;
+  size?: ModeOptionSize;
+  className?: string;
+  /** A `data-testid` for each card, from its option's key. */
+  optionTestId?: (key: string) => string;
+}
+
+/**
+ * A grid of ModeOptionCards, one of them pressed.
+ *
+ * The options are toggle buttons (aria-pressed), not a role="radiogroup":
+ * each is an action that happens to carry pressed state, and every card stays
+ * individually Tab-reachable rather than needing the roving-tabindex
+ * arrow-key handling a real radio group would owe its users.
+ */
+export const ModeOptionGroup = ({
+  options,
+  value,
+  onSelect,
+  columns = 2,
+  ariaLabel,
+  size,
+  className,
+  optionTestId,
+}: ModeOptionGroupProps) => (
+  <div
+    role="group"
+    aria-label={ariaLabel}
+    className={cn('grid gap-3', columns === 2 && 'sm:grid-cols-2', className)}
+  >
+    {options.map((option) => (
+      <ModeOptionCard
+        key={option.key}
+        option={option}
+        selected={option.key === value}
+        onSelect={onSelect}
+        size={size}
+        data-testid={optionTestId?.(option.key)}
+      />
+    ))}
+  </div>
+);
 
 export interface ModePickerDialogProps {
   resolve: {
@@ -38,13 +153,8 @@ export interface ModePickerDialogProps {
  * treatment.
  *
  * A dialog like any other: open it with openDialog / ModalService.open
- * (`size: 'lg'`), and it closes itself once a mode is picked.
- *
- * The options are toggle buttons (aria-pressed), not a role="radiogroup":
- * activating one applies the mode and closes the dialog, so each is an
- * action that happens to carry pressed state, and every card stays
- * individually Tab-reachable rather than needing the roving-tabindex
- * arrow-key handling a real radio group would owe its users.
+ * (`size: 'lg'`), and it closes itself once a mode is picked. Activating a
+ * card applies the mode and closes the dialog (see ModeOptionGroup).
  */
 export const ModePickerDialog = ({
   resolve: { title, description, modes, value, onSelect },
@@ -52,58 +162,15 @@ export const ModePickerDialog = ({
   const hide = useModalHide();
   return (
     <ModalDialog title={title} subtitle={description}>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {modes.map((mode) => (
-          <ModePickerOption
-            key={mode.key}
-            mode={mode}
-            selected={mode.key === value}
-            onSelect={(key) => {
-              onSelect(key);
-              hide?.();
-            }}
-          />
-        ))}
-      </div>
+      <ModeOptionGroup
+        options={modes}
+        value={value}
+        ariaLabel={title}
+        onSelect={(key) => {
+          onSelect(key);
+          hide?.();
+        }}
+      />
     </ModalDialog>
   );
 };
-
-interface ModePickerOptionProps {
-  mode: ModeOption;
-  selected: boolean;
-  onSelect: (key: string) => void;
-}
-
-const ModePickerOption = ({
-  mode,
-  selected,
-  onSelect,
-}: ModePickerOptionProps) => (
-  <button
-    type="button"
-    aria-pressed={selected}
-    onClick={() => onSelect(mode.key)}
-    className={cn(
-      'flex items-start gap-2.5 rounded-xl border p-3 text-left transition-colors',
-      selected
-        ? 'border-brand ring-2 ring-[var(--bg-brand-subtle)]'
-        : 'border-secondary hover:bg-primary-hover',
-    )}
-  >
-    {mode.icon && (
-      <span
-        className={cn(
-          'flex size-10 shrink-0 items-center justify-center rounded-lg',
-          BADGE_STYLES[mode.variant ?? 'primary'].light,
-        )}
-      >
-        {mode.icon}
-      </span>
-    )}
-    <span className="flex min-w-0 flex-col gap-1">
-      <span className="font-semibold text-primary">{mode.title}</span>
-      <span className="text-sm text-quaternary">{mode.description}</span>
-    </span>
-  </button>
-);

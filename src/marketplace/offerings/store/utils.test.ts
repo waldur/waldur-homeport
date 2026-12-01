@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { dropHiddenPrepaidSettings, formatOption } from './utils';
 
 describe('formatOption', () => {
-  it.each(['single_datacenter_k8s_config', 'multi_datacenter_k8s_config'])(
+  it.each(['k8s_cluster_config'])(
     'drops cleared Kubernetes settings from a %s option',
     (type) => {
       const item = formatOption({
@@ -30,11 +30,72 @@ describe('formatOption', () => {
     const item = formatOption({
       name: 'cluster',
       label: 'Cluster',
-      type: { value: 'single_datacenter_k8s_config', label: '' },
+      type: { value: 'k8s_cluster_config', label: '' },
       default_configs: { topology_mode: 'customer_choice' },
     } as any);
 
     expect(item.default_configs).toEqual({ topology_mode: 'customer_choice' });
+  });
+
+  describe('fixed sites', () => {
+    const format = (defaultConfigs) =>
+      formatOption({
+        name: 'cluster',
+        label: 'Cluster',
+        type: { value: 'k8s_cluster_config', label: '' },
+        default_configs: defaultConfigs,
+      } as any).default_configs;
+
+    it('keeps the sites of every allowed topology with provider_fixed', () => {
+      expect(
+        format({
+          infrastructure_mode: 'provider_fixed',
+          fixed_openstack_offerings: {
+            '1-datacenter': ['a'],
+            '3-datacenter': ['a', 'b', 'c'],
+          },
+        }),
+      ).toEqual({
+        infrastructure_mode: 'provider_fixed',
+        fixed_openstack_offerings: {
+          '1-datacenter': ['a'],
+          '3-datacenter': ['a', 'b', 'c'],
+        },
+      });
+    });
+
+    it('drops the sites of a topology the option no longer allows', () => {
+      expect(
+        format({
+          infrastructure_mode: 'provider_fixed',
+          topology_mode: '3-datacenter',
+          fixed_openstack_offerings: {
+            '1-datacenter': ['a'],
+            '3-datacenter': ['a', 'b', 'c'],
+          },
+        }).fixed_openstack_offerings,
+      ).toEqual({ '3-datacenter': ['a', 'b', 'c'] });
+    });
+
+    it.each([undefined, null, 'customer_choice'])(
+      'drops the sites when the mode is %s',
+      (mode) => {
+        const item = format({
+          infrastructure_mode: mode,
+          fixed_openstack_offerings: { '1-datacenter': ['a'] },
+          available_kubernetes_versions: '1.30.0',
+        });
+        expect(item).not.toHaveProperty('fixed_openstack_offerings');
+        expect(item).toEqual(
+          mode === 'customer_choice'
+            ? {
+                infrastructure_mode: 'customer_choice',
+                available_kubernetes_versions: '1.30.0',
+              }
+            : { available_kubernetes_versions: '1.30.0' },
+        );
+      },
+    );
   });
 });
 
@@ -259,5 +320,87 @@ describe('dropHiddenPrepaidSettings', () => {
     expect(
       dropHiddenPrepaidSettings({ billing_type: 'limit', is_prepaid: true }),
     ).toMatchObject({ is_prepaid: false });
+  });
+});
+
+describe('formatOption for network options', () => {
+  it('keeps only the cidr policy keys, without cleared fields', () => {
+    expect(
+      formatOption({
+        name: 'net',
+        label: 'Network',
+        type: { value: 'cidr', label: 'Network (CIDR)' },
+        default_configs: {
+          ip_version: 'ipv4',
+          prefix_length_min: 16,
+          prefix_length_max: undefined,
+          allowed_ranges: [],
+          excluded_ranges: ['10.96.0.0/12'],
+          // Left behind by a type change.
+          egress_rules_enabled: true,
+        },
+      } as any).default_configs,
+    ).toEqual({
+      ip_version: 'ipv4',
+      prefix_length_min: 16,
+      excluded_ranges: ['10.96.0.0/12'],
+    });
+  });
+
+  it('keeps "no PFS" in an IPsec policy and drops empty sections', () => {
+    expect(
+      formatOption({
+        name: 'vpn',
+        label: 'VPN',
+        type: { value: 'ipsec_vpn_config', label: 'IPsec VPN' },
+        default_configs: {
+          ikev1_allowed: false,
+          provider_gateway_ip: '',
+          remote_subnets: { ip_version: undefined },
+          phase1: { encryption: [], defaults: { lifetime: undefined } },
+          phase2: { pfs_groups: [14, null], defaults: { pfs_group: null } },
+        },
+      } as any).default_configs,
+    ).toEqual({
+      ikev1_allowed: false,
+      phase2: { pfs_groups: [14, null], defaults: { pfs_group: null } },
+    });
+  });
+
+  it('sends no default_configs for an empty policy', () => {
+    expect(
+      formatOption({
+        name: 'net',
+        label: 'Network',
+        type: { value: 'cidr', label: 'Network (CIDR)' },
+        default_configs: { allowed_ranges: [] },
+      } as any),
+    ).not.toHaveProperty('default_configs');
+  });
+});
+
+describe('formatOption for secret options', () => {
+  it('keeps the secret policy and never sends a default value', () => {
+    const item = formatOption({
+      name: 'psk',
+      label: 'Key',
+      type: { value: 'secret', label: 'Secret' },
+      // Left behind by a change from a string option.
+      default: 'not-a-secret',
+      default_configs: {
+        secret_source: 'customer',
+        customer_can_reveal: undefined,
+        min_length: 8,
+        max_length: 255,
+        multiline: false,
+      },
+    } as any);
+    expect(item).not.toHaveProperty('default');
+    expect(item.default_configs).toEqual({
+      secret_source: 'customer',
+      min_length: 8,
+      max_length: 255,
+      multiline: false,
+    });
   });
 });

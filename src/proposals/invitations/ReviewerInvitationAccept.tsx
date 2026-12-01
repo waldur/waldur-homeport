@@ -1,9 +1,9 @@
-import { CheckCircleIcon, InfoIcon, XCircleIcon } from '@phosphor-icons/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useCurrentStateAndParams } from '@uirouter/react';
 import classNames from 'classnames';
 import { FC, useCallback } from 'react';
 import {
+  InvitationCoiConfiguration,
   reviewerInvitationsRetrieve,
   reviewerInvitationsAccept,
   reviewerInvitationsDecline,
@@ -11,7 +11,7 @@ import {
   reviewerProfilesPublish,
 } from 'waldur-js-client';
 
-import { BaseButton, Card, CardContent } from 'waldur-ui';
+import { BaseButton, Card, CardContent, StickyActionBar } from 'waldur-ui';
 
 import { getLandingState } from '@/auth/landingState';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
@@ -23,11 +23,18 @@ import { router } from '@/router';
 import { useNotify } from '@/store/notify';
 import { useUser } from '@/workspace/hooks';
 
-import { COIPolicyCard, hasCOIPolicy } from './COIPolicyCard';
 import { InvitationDetailsCard } from './InvitationDetailsCard';
 import { InvitationFAQCard } from './InvitationFAQCard';
 import { ProfileRequiredMessage } from './ProfileRequiredMessage';
 import { TwoStageWorkflowCard } from './TwoStageWorkflowCard';
+
+// A call can carry a COI configuration with no conflict types set.
+const hasCOIPolicy = (config?: InvitationCoiConfiguration | null) =>
+  Boolean(
+    config?.recusal_required_types?.length ||
+    config?.management_allowed_types?.length ||
+    config?.disclosure_only_types?.length,
+  );
 
 interface ProfileStatus {
   has_profile: boolean;
@@ -267,49 +274,50 @@ export const ReviewerInvitationAccept: FC = () => {
       <InvitationFAQCard />
 
       {/* COI Policy (informational - disclosure happens at assignment stage) */}
-      <COIPolicyCard config={invitation.coi_configuration} />
-
-      <div className="sticky bottom-0 z-2 flex max-md:flex-wrap items-center justify-between gap-3 border border-secondary rounded-lg bg-primary px-5 py-3">
-        <div className="hidden md:flex items-center gap-1.5 flex-1 text-quaternary">
-          {hasCOIPolicy(invitation.coi_configuration) && (
-            <>
-              <InfoIcon size={18} weight="bold" className="shrink-0" />
+      <StickyActionBar
+        // Below the page cards' popovers (z-2, not the bar's z-10).
+        className="z-2"
+        status={
+          hasCOIPolicy(invitation.coi_configuration) ? (
+            <div className="hidden md:block">
               {translate(
                 'When you are assigned specific proposals to review, decline any you have a conflict of interest with and give the conflict as the reason. Conflicts the platform detects are marked on your assignments.',
               )}
-            </>
-          )}
-        </div>
-        <div className="flex gap-2.5 ms-auto shrink-0">
-          <BaseButton
-            variant="success"
-            onClick={() => acceptMutation.mutate()}
-            disabled={Boolean(acceptBlockedReason) || declineMutation.isPending}
-            disabledReason={
-              acceptBlockedReason ??
-              (declineMutation.isPending
-                ? translate('The invitation is being declined.')
-                : undefined)
-            }
-            pending={acceptMutation.isPending}
-            label={translate('Accept')}
-            iconNode={<CheckCircleIcon weight="bold" />}
-          />
-          <BaseButton
-            variant="danger"
-            onClick={handleDecline}
-            disabled={acceptMutation.isPending}
-            disabledReason={
-              acceptMutation.isPending
-                ? translate('The invitation is being accepted.')
-                : undefined
-            }
-            pending={declineMutation.isPending}
-            label={translate('Decline')}
-            iconNode={<XCircleIcon weight="bold" />}
-          />
-        </div>
-      </div>
+            </div>
+          ) : null
+        }
+        actions={
+          <>
+            <BaseButton
+              variant="danger"
+              onClick={handleDecline}
+              disabled={acceptMutation.isPending}
+              disabledReason={
+                acceptMutation.isPending
+                  ? translate('The invitation is being accepted.')
+                  : undefined
+              }
+              pending={declineMutation.isPending}
+              label={translate('Decline')}
+            />
+            <BaseButton
+              variant="primary"
+              onClick={() => acceptMutation.mutate()}
+              disabled={
+                Boolean(acceptBlockedReason) || declineMutation.isPending
+              }
+              disabledReason={
+                acceptBlockedReason ??
+                (declineMutation.isPending
+                  ? translate('The invitation is being declined.')
+                  : undefined)
+              }
+              pending={acceptMutation.isPending}
+              label={translate('Accept')}
+            />
+          </>
+        }
+      />
     </div>
   );
 };

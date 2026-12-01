@@ -11,6 +11,7 @@ import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { SubmitButton, StringGroup } from '@/form';
 import { FormGroup } from '@/form';
 import { translate } from '@/i18n';
+import { SupplierDetailsBlock } from '@/marketplace/common/SupplierDetailsBlock';
 import { checkOrderCanBeApproved } from '@/marketplace/orders/actions/selectors';
 import { AttachmentRow } from '@/marketplace/resources/common/AttachmentRow';
 import { getPurchaseOrderConfig } from '@/marketplace/resources/common/purchaseOrderConfig';
@@ -129,6 +130,10 @@ export const ChangeLimitsDialog: React.FC<ChangeLimitsDialogProps> = (
                   <ChangeLimitsComponent
                     data={asyncState.data}
                     orderCanBeApproved={orderCanBeApproved}
+                  />
+                  <SupplierDetailsBlock
+                    details={asyncState.data.offering?.supplier_details}
+                    className="mt-5"
                   />
                   {showPurchaseOrder && (
                     <div className="mt-3">

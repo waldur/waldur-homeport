@@ -11,6 +11,7 @@ import { Column } from '@/table/types';
 import { renderFieldOrDash } from '@/table/utils';
 
 import { RESOURCE_QUOTA_FIELDS } from '../details/ResourceComponentItem';
+import { getProjectEndGraceNote } from '../details/utils';
 
 import { NON_TERMINATED_STATES } from './constants';
 import { ResourceNameField } from './ResourceNameField';
@@ -97,9 +98,10 @@ export const resourcesListRequiredFields = (hasExpandableView = true) =>
     'paused', // ResourceFlags inline badge
     'downscaled', // ResourceFlags inline badge
     'restrict_member_access', // ResourceFlags inline badge
-    'project_is_in_grace_period', // ResourceFlags inline badge
+    'is_in_grace_period', // ResourceFlags inline badge
+    'grace_period_end_date', // ResourceFlags in-grace tooltip
     'project_end_date', // Project end date column + resource details popup
-    'project_effective_end_date', // ResourceFlags inline badge (expired/conflict)
+    'project_effective_end_date', // Project end date column
     'resource_effective_end_date', // ResourceFlags in-grace/conflict + Termination date column
 
     'project_uuid', // rowActions permissions check
@@ -253,28 +255,29 @@ export const getResourceAllListColumns = (
         : []),
       {
         title: translate('Project end date'),
-        render: ({ row }) => (
-          <>
-            {row.project_end_date
-              ? formatDate(row.project_end_date)
-              : DASH_ESCAPE_CODE}
-            {row.project_effective_end_date &&
-              row.project_end_date &&
-              row.project_effective_end_date !== row.project_end_date && (
-                <span className="text-quaternary ms-1">
-                  (+
-                  {Math.round(
-                    (new Date(row.project_effective_end_date).getTime() -
-                      new Date(row.project_end_date).getTime()) /
-                      86400000,
-                  )}
-                  d)
-                </span>
+        render: ({ row }) => {
+          const graceNote = getProjectEndGraceNote(
+            row.project_end_date,
+            row.project_effective_end_date,
+            row.resource_effective_end_date,
+          );
+          return (
+            <>
+              {row.project_end_date
+                ? formatDate(row.project_end_date)
+                : DASH_ESCAPE_CODE}
+              {graceNote && (
+                <span className="text-quaternary ms-1">{graceNote}</span>
               )}
-          </>
-        ),
+            </>
+          );
+        },
         id: 'project_end_date',
-        keys: ['project_end_date', 'project_effective_end_date'],
+        keys: [
+          'project_end_date',
+          'project_effective_end_date',
+          'resource_effective_end_date',
+        ],
         optional: true,
       },
       {

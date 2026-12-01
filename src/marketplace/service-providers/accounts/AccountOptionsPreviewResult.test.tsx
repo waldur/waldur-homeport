@@ -1,17 +1,9 @@
 import { screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { renderWithProviders } from '@/test/harness';
 
 import { AccountOptionsPreviewResult } from './AccountOptionsPreviewResult';
-
-// The renames list is a standard table; its rendering is covered elsewhere.
-vi.mock('waldur-table/src/useTable', () => ({
-  useTable: () => ({ rows: [], fetch: vi.fn() }),
-}));
-vi.mock('@/table/Table', () => ({
-  default: () => <div data-testid="renames-table" />,
-}));
 
 const unchanged = (value: string) => ({
   before: { value, source: 'default' },
@@ -69,12 +61,9 @@ describe('AccountOptionsPreviewResult', () => {
     expect(screen.getByText(/Username generation policy/)).toBeInTheDocument();
     expect(screen.getByText('waldur_username')).toBeInTheDocument();
     expect(
-      screen.getByText(/A new person would get <Waldur username>/),
+      screen.getByText(/<Waldur username>, \/home\/<Waldur username>/),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/1 offering account\(s\) renamed/),
-    ).toBeInTheDocument();
-    expect(screen.getByTestId('renames-table')).toBeInTheDocument();
+    expect(screen.getByText('old_name')).toBeInTheDocument();
   });
 
   it('warns that username conflicts block provider accounts', () => {
@@ -116,6 +105,6 @@ describe('AccountOptionsPreviewResult', () => {
     );
 
     expect(screen.getByText(/Nothing changes/)).toBeInTheDocument();
-    expect(screen.queryByTestId('renames-table')).not.toBeInTheDocument();
+    expect(screen.queryByText('old_name')).not.toBeInTheDocument();
   });
 });

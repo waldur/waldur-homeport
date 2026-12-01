@@ -6,6 +6,7 @@ import { PropertyItem, PropertyList } from 'waldur-ui';
 import { Link } from '@/core/Link';
 import { Panel } from '@/core/Panel';
 import { translate } from '@/i18n';
+import { SupplierDetailsBlock } from '@/marketplace/common/SupplierDetailsBlock';
 import { propVal } from '@/property/propertyFields';
 import { SUPPORT_OFFERING_TYPE } from '@/support/constants';
 import { useUser } from '@/workspace/hooks';
@@ -78,6 +79,14 @@ export const OrderSummaryTab = ({
           offering={offering}
           editable={canEdit}
         />
+
+        {/* Where a purchase order is raised: buying, changing or renewing. */}
+        {order.type === 'Create' || order.type === 'Update' ? (
+          <SupplierDetailsBlock
+            details={offering?.supplier_details}
+            className="mt-5"
+          />
+        ) : null}
       </div>
     </Panel>
   );

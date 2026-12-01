@@ -2,6 +2,8 @@ import { TagIcon } from '@phosphor-icons/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 
+import { Popover, PopoverContent, PopoverTrigger } from '../Popover';
+
 import { Tag } from './Tag';
 
 const meta: Meta<typeof Tag> = {
@@ -89,6 +91,29 @@ export const WithIcon: Story = {
         <TagIcon size={14} weight="bold" />
         Category
       </Tag>
+    </div>
+  ),
+};
+
+/**
+ * `as="button"`: a native button with the tag's look, which forwards its ref
+ * and props so it can be a Popover or Tooltip trigger.
+ */
+export const AsButton: Story = {
+  render: () => (
+    <div className="flex items-center gap-2.5">
+      <Tag size="sm">Billing</Tag>
+      <Popover>
+        <PopoverTrigger asChild>
+          <Tag as="button" size="sm" aria-label="2 more infosystems">
+            +2
+          </Tag>
+        </PopoverTrigger>
+        <PopoverContent align="start" className="flex flex-col gap-2 p-3">
+          <Tag size="sm">Payroll</Tag>
+          <Tag size="sm">Archive</Tag>
+        </PopoverContent>
+      </Popover>
     </div>
   ),
 };

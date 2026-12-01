@@ -35,9 +35,7 @@ export const ComplianceExpandableRow: FC<{
         columns={[
           {
             title: translate('Offering'),
-            render: ({ row }) => (
-              <span className="text-primary">{row.offering_name}</span>
-            ),
+            render: ({ row }) => <>{row.offering_name}</>,
           },
           {
             title: translate('Overall score'),

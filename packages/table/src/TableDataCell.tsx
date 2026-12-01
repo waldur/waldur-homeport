@@ -137,7 +137,10 @@ export const TableDataCell = memo(
     const isFirstExpandable = Boolean(isFirstColumn && expander);
 
     const cellClassName = classNames(
-      'group/cell h-[44px] py-0 align-middle text-quaternary [&>*]:align-middle',
+      'group/cell h-[44px] py-0 align-middle [&>*]:align-middle',
+      // The first column names the row: primary text, the rest muted. Not
+      // `first:`, which a selection checkbox cell would take.
+      isFirstColumn ? 'text-primary' : 'text-quaternary',
       isFirstExpandable
         ? 'px-0'
         : 'px-2 first:ps-[var(--table-edge-px,9.75px)] last:pe-[var(--table-edge-px,9.75px)]',

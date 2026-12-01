@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 
 import { Code, Kbd } from './Code';
+import { CopyableCode } from './CopyableCode';
 
 /**
  * `Code` is inline code: an identifier, a value, a command or a path inside
@@ -106,4 +107,34 @@ export const Keys: StoryObj<typeof Kbd> = {
       <Kbd className="border border-secondary bg-transparent">Ctrl+K</Kbd>
     </p>
   ),
+};
+
+/**
+ * `CopyableCode`: a long machine value (a checksum, a token) as code, cut in
+ * the middle when it has no room, with an icon button that copies it whole.
+ * `empty` stands in when there is no value.
+ */
+export const Copyable: StoryObj<typeof CopyableCode> = {
+  render: () => (
+    <div className="flex max-w-80 flex-col gap-3 text-sm">
+      <CopyableCode
+        value="9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+        name="SHA-256"
+        copyLabel="Copy SHA-256"
+        copiedLabel="Copied"
+      />
+      <CopyableCode
+        value={null}
+        copyLabel="Copy SHA-256"
+        copiedLabel="Copied"
+        empty={<span className="text-quaternary">Not computed yet</span>}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole('button', { name: 'Copy SHA-256' }),
+    ).toBeInTheDocument();
+  },
 };

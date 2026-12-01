@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   Collapsible,
   CollapsibleContent,
+  CollapsibleToggle,
   CollapsibleTrigger,
 } from './Collapsible';
 
@@ -134,6 +135,75 @@ describe('Collapsible', () => {
         'aria-controls',
         screen.getByTestId('panel').id,
       );
+    });
+  });
+
+  describe('CollapsibleToggle', () => {
+    it('opens the panel and flips its caret, with no state of its own', async () => {
+      render(
+        <Collapsible>
+          <CollapsibleToggle label="4 volumes" />
+          <CollapsibleContent data-testid="panel">Volumes</CollapsibleContent>
+        </Collapsible>,
+      );
+      const toggle = screen.getByRole('button', { name: '4 volumes' });
+      const caret = within(toggle).getByTestId('CaretDownIcon');
+
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      expect(caret).not.toHaveClass('rotate-180');
+
+      await userEvent.click(toggle);
+
+      expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      expect(toggle).toHaveAttribute(
+        'aria-controls',
+        screen.getByTestId('panel').id,
+      );
+      expect(caret).toHaveClass('rotate-180');
+      expect(screen.getByText('Volumes')).toBeVisible();
+    });
+
+    it('swaps between showLabel and hideLabel', async () => {
+      render(
+        <Collapsible>
+          <CollapsibleToggle showLabel="Show fields" hideLabel="Hide fields" />
+          <CollapsibleContent>Fields</CollapsibleContent>
+        </Collapsible>,
+      );
+
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Show fields' }),
+      );
+
+      expect(
+        screen.getByRole('button', { name: 'Hide fields' }),
+      ).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    it('follows a controlled Collapsible and takes a className', async () => {
+      const onOpenChange = vi.fn();
+      render(
+        <Collapsible open onOpenChange={onOpenChange}>
+          <CollapsibleToggle label="Details" className="px-0" />
+          <CollapsibleContent>Body</CollapsibleContent>
+        </Collapsible>,
+      );
+      const toggle = screen.getByRole('button', { name: 'Details' });
+
+      expect(toggle).toHaveClass('px-0');
+      expect(within(toggle).getByTestId('CaretDownIcon')).toHaveClass(
+        'rotate-180',
+      );
+      await userEvent.click(toggle);
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it('says what is wrong when used outside a Collapsible', () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      expect(() => render(<CollapsibleToggle label="Details" />)).toThrow(
+        'CollapsibleToggle must be used inside a Collapsible.',
+      );
+      error.mockRestore();
     });
   });
 });

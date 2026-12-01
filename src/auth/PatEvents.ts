@@ -14,8 +14,26 @@ const getRejectionReasonLabel = (reason: string) => {
       return translate('the token has been revoked');
     case 'user_inactive':
       return translate('the owner account is inactive');
+    case 'pats_disabled':
+      return translate(
+        'personal access tokens are turned off and the owner is not allowed them',
+      );
+    // Events from before waldur/waldur-mastermind#1315 carry this reason for
+    // the same check.
     case 'permission_revoked':
       return translate('the owner may no longer use personal access tokens');
+    // Refusals from the MCP server, which takes a narrower set of tokens than
+    // the REST API (waldur/waldur-mastermind#803).
+    case 'mcp_entity_bound':
+      return translate('the MCP server does not accept entity-bound tokens');
+    case 'mcp_staff_access_missing':
+      return translate(
+        "the MCP server requires STAFF.ACCESS on a staff account's token",
+      );
+    case 'mcp_support_access_missing':
+      return translate(
+        "the MCP server requires SUPPORT.ACCESS on a support account's token",
+      );
     default:
       return reason || '';
   }

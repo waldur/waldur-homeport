@@ -5,6 +5,7 @@ import { Offering, OrderDetails, OfferingComponent } from 'waldur-js-client';
 import { formatTime } from '@/core/dateUtils';
 import { defaultCurrency } from '@/core/formatCurrency';
 import { translate } from '@/i18n';
+import { isQuotedLimitChangeOrder } from '@/marketplace/resources/change-limits/utils';
 
 interface OrderSummaryProps {
   order: OrderDetails;
@@ -118,6 +119,23 @@ export const getUpdateSummary = (ctx: Context) => {
             },
           );
     return msg + ' ' + usageMessage;
+  } else if (isQuotedLimitChangeOrder(ctx.order)) {
+    // A prepaid limit change is charged, or credited, once for the rest of
+    // the term.
+    const cost = Number(ctx.order.new_cost_estimate || 0);
+    return (
+      msg +
+      ' ' +
+      (cost < 0
+        ? translate(
+            'This change is credited {amount} for the rest of the term. VAT is not included.',
+            { amount: defaultCurrency(Math.abs(cost)) },
+          )
+        : translate(
+            'This change costs {amount} for the rest of the term. VAT is not included.',
+            { amount: defaultCurrency(cost) },
+          ))
+    );
   } else {
     const EstimatedMessage = translate(
       'Estimated monthly fee will change from {old_estimate} to {new_estimate}. VAT is not included.',

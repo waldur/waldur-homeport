@@ -1,6 +1,4 @@
-import { QuestionIcon } from '@phosphor-icons/react';
-
-import { BaseButton } from 'waldur-ui';
+import { ExplainerButton } from 'waldur-ui';
 
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
@@ -15,11 +13,9 @@ const MatrixHowItWorksDialog = lazyComponent(() =>
 export const MatrixHowItWorksButton = () => {
   const { openDialog } = useModal();
   return (
-    <BaseButton
+    <ExplainerButton
       onClick={() => openDialog(MatrixHowItWorksDialog, { size: 'xl' })}
       label={translate('How it works')}
-      iconNode={<QuestionIcon weight="bold" />}
-      variant="tertiary"
       size="lg"
     />
   );

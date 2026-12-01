@@ -234,7 +234,7 @@ export const EVENT_GROUP_LABELS: Record<EventGroupsEnum, EventGroupLabel> = {
     title: () => translate('AI assistant'),
     description: () =>
       translate(
-        'Assistant chats being accessed, flagged for personal data or prompt injection, and feedback.',
+        'Assistant chats being accessed and feedback, and assistant or MCP tool calls flagged for personal data or prompt injection.',
       ),
   },
 };

@@ -1,6 +1,11 @@
-import { DefaultPermissionEnum, OptionFieldTypeEnum } from 'waldur-js-client';
+import {
+  DefaultPermissionEnum,
+  OfferingOptions,
+  OptionFieldTypeEnum,
+} from 'waldur-js-client';
 
 import { translate } from '@/i18n';
+import { isK8sConfigFieldType } from '@/marketplace/common/k8s-types';
 
 // Storage folder permission choices - values from SDK DefaultPermissionEnum
 export const STORAGE_FOLDER_PERMISSIONS: Array<{
@@ -110,21 +115,81 @@ export const FIELD_TYPES: Array<{
     ),
   },
   {
-    value: 'single_datacenter_k8s_config',
-    label: translate('Single-Datacenter Kubernetes Configuration'),
+    value: 'k8s_cluster_config',
+    label: translate('Kubernetes Cluster Configuration'),
+    description: translate(
+      'A Kubernetes cluster: version, one or three sites, node groups and access rules. You set the node sizes, the versions, the topology and the load balancer.',
+    ),
   },
   {
-    value: 'multi_datacenter_k8s_config',
-    label: translate('Multi-Datacenter Kubernetes Configuration'),
+    value: 'k8s_egress_rules',
+    label: translate('Kubernetes Egress Rules'),
+    description: translate(
+      'Lets customers change the egress rules of a cluster after ordering. It pairs with the Kubernetes configuration order option and follows its egress settings and baseline destinations.',
+    ),
   },
   {
     value: 'storage_folder_manager',
     label: translate('Storage Folder Manager'),
   },
+  {
+    value: 'cidr',
+    label: translate('Network (CIDR)'),
+    description: translate(
+      'A network in CIDR form, such as 10.20.0.0/16, or a list of them. You set the IP version, the prefix lengths and the ranges it must lie inside or keep out of.',
+    ),
+  },
+  {
+    value: 'ipsec_vpn_config',
+    label: translate('IPsec VPN'),
+    description: translate(
+      'A site-to-site IPsec tunnel: the customer enters their gateway and the networks behind it. You set the allowed proposals, the defaults and your end of the tunnel.',
+    ),
+  },
+  {
+    value: 'secret',
+    label: translate('Secret'),
+    description: translate(
+      'A value kept encrypted, such as a VPN pre-shared key, an API token or a private key. The customer enters it, or you set it on the resource; it is never shown with the other settings.',
+    ),
+  },
 ];
 
 // A sum has no value of its own to change after ordering.
 export const ORDER_ONLY_FIELD_TYPES: OptionFieldTypeEnum[] = ['component_sum'];
+
+// Egress rules are ordered in the Kubernetes configuration; this type only
+// changes them on an existing resource.
+export const RESOURCE_ONLY_FIELD_TYPES: OptionFieldTypeEnum[] = [
+  'k8s_egress_rules',
+];
+
+/** The offering's Kubernetes configuration order options. */
+export const getK8sConfigOrderOptions = (offering) =>
+  Object.entries(offering?.options?.options || {}).filter(
+    ([, option]: [string, any]) => isK8sConfigFieldType(option?.type),
+  );
+
+/**
+ * The cidr options an IPsec option's remote subnets can be kept apart from:
+ * those of its own options set and, for a resource option, the order options,
+ * whose values the resource's attributes hold.
+ */
+export const getCidrOptionCandidates = (
+  options?: OfferingOptions,
+  orderOptions?: OfferingOptions,
+) => {
+  const seen = new Set<string>();
+  return [options, orderOptions].flatMap((set) =>
+    Object.entries(set?.options || {}).flatMap(([key, option]) => {
+      if (option?.type !== 'cidr' || seen.has(key)) {
+        return [];
+      }
+      seen.add(key);
+      return [{ value: key, label: `${option.label || key} (${key})` }];
+    }),
+  );
+};
 
 /** Description of Component Formula on the resource options tab. */
 export const getPairedFormulaDescription = () =>
