@@ -69,9 +69,10 @@ export const MatrixChatPanel: FC<MatrixChatPanelProps> = ({
 }) => {
   const { connect, connectionState, deniedRoomUuids, activeRoomUuid } =
     useMatrixClient();
-  const { rooms, totalUnread, isLoading, error } = useAllMatrixRooms({
-    resolveSenders: true,
-  });
+  const { rooms, totalUnread, defaultNotificationLevel, isLoading, error } =
+    useAllMatrixRooms({
+      resolveSenders: true,
+    });
 
   // The conversation-list sidebar shows only in a wide drawer (expanded, or
   // dragged wide) or the standalone Communication page — matching the AI
@@ -322,6 +323,7 @@ export const MatrixChatPanel: FC<MatrixChatPanelProps> = ({
       isLoading={isLoading}
       onSelect={handleRoomSelect}
       activeRoomUuid={undefined}
+      defaultNotificationLevel={defaultNotificationLevel}
       kind={kind}
     />
   ) : (
@@ -347,6 +349,7 @@ export const MatrixChatPanel: FC<MatrixChatPanelProps> = ({
             collapsed={sidebarCollapsed}
             onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
             kind={kind}
+            defaultNotificationLevel={defaultNotificationLevel}
           />
         </div>
       )}

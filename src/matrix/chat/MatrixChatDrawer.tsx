@@ -20,6 +20,7 @@ import { BaseButton, Tooltip } from 'waldur-ui';
 
 import { LoadingErred } from '@/core/LoadingErred';
 import { translate } from '@/i18n';
+import { isChatNotificationsEnabled } from '@/matrix/utils';
 import { NoResult } from '@/navigation/header/search/NoResult';
 import { useUser } from '@/workspace/hooks';
 
@@ -28,6 +29,7 @@ import { MatrixCallDockSlot } from './call/MatrixCallDockSlot';
 import { MatrixCallPortalContext } from './call/MatrixCallPortalContext';
 import { useMatrixCall } from './call/useMatrixCall';
 import { MatrixChatHeader } from './MatrixChatHeader';
+import { MatrixDesktopNotificationsNotice } from './MatrixDesktopNotificationsNotice';
 import {
   MatrixMessageActionsProvider,
   useMatrixMessageActionsValue,
@@ -364,6 +366,10 @@ export const MatrixChatDrawer: FC<MatrixChatDrawerProps> = ({
             )}
             {showChat && !showConnectionError && (
               <div className="tc-composer-dock">
+                {/* Beside the composer: the offer follows a message sent. */}
+                {isChatNotificationsEnabled() && (
+                  <MatrixDesktopNotificationsNotice />
+                )}
                 <MatrixMessageInput
                   roomUuid={roomUuid}
                   uploadFile={uploadFile}

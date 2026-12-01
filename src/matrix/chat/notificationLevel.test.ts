@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import {
+  getDefaultRoomNotificationLevel,
   getRoomNotificationLevel,
+  NOTIFICATION_DEFAULT_EVENT_TYPE,
   NOTIFICATION_LEVEL_EVENT_TYPE,
+  setDefaultRoomNotificationLevel,
   setRoomNotificationLevel,
 } from './notificationLevel';
 
@@ -30,6 +33,7 @@ const makeClient = ({
   override = [] as any[],
   roomRule = undefined as any,
   level = undefined as string | undefined,
+  defaultLevel = undefined as string | undefined,
   // What the server holds, which a reload brings into the client.
   serverRules = undefined as any,
 } = {}) => {
@@ -45,6 +49,12 @@ const makeClient = ({
     pushRules: { global: { override } },
     getRoomPushRule: vi.fn(() => roomRule),
     getRoom: vi.fn(() => room),
+    getAccountData: vi.fn((type: string) =>
+      type === NOTIFICATION_DEFAULT_EVENT_TYPE && defaultLevel
+        ? { getContent: () => ({ level: defaultLevel }) }
+        : undefined,
+    ),
+    setAccountData: vi.fn().mockResolvedValue({}),
     addPushRule: vi.fn().mockResolvedValue({}),
     deletePushRule: vi.fn().mockResolvedValue({}),
     setRoomAccountData: vi.fn().mockResolvedValue({}),
@@ -103,7 +113,56 @@ describe('getRoomNotificationLevel', () => {
   });
 });
 
+describe('the default level', () => {
+  it('is mentions until one is picked', () => {
+    expect(getDefaultRoomNotificationLevel(makeClient())).toBe('mentions');
+  });
+
+  it('is what the account data holds', () => {
+    const client = makeClient({ defaultLevel: 'all' });
+    expect(getDefaultRoomNotificationLevel(client)).toBe('all');
+  });
+
+  it('is what a room without its own level reads', () => {
+    const client = makeClient({ defaultLevel: 'all' });
+    expect(getRoomNotificationLevel(client, ROOM)).toBe('all');
+  });
+
+  it("gives way to the room's own level", () => {
+    const client = makeClient({ defaultLevel: 'all', level: 'mentions' });
+    expect(getRoomNotificationLevel(client, ROOM)).toBe('mentions');
+  });
+
+  it('gives way to a muted room', () => {
+    const client = makeClient({
+      defaultLevel: 'all',
+      override: [MUTE_OVERRIDE],
+    });
+    expect(getRoomNotificationLevel(client, ROOM)).toBe('mute');
+  });
+
+  it('is stored as global account data', async () => {
+    const client = makeClient();
+    await setDefaultRoomNotificationLevel(client, 'all');
+    expect(client.setAccountData).toHaveBeenCalledWith(
+      'com.waldur.notification_level_default',
+      { level: 'all' },
+    );
+  });
+});
+
 describe('setRoomNotificationLevel', () => {
+  // So the room moves with the default when it changes next.
+  it('picking the default level leaves the room following it', async () => {
+    const client = makeClient({ defaultLevel: 'all', level: 'mentions' });
+    await setRoomNotificationLevel(client, ROOM, 'all');
+    expect(client.setRoomAccountData).toHaveBeenCalledWith(
+      ROOM,
+      'com.waldur.notification_level',
+      {},
+    );
+  });
+
   it('muting adds an override rule and removes the legacy room rule', async () => {
     const client = makeClient({ roomRule: LEGACY_MUTE });
     await setRoomNotificationLevel(client, ROOM, 'mute');
@@ -180,10 +239,11 @@ describe('setRoomNotificationLevel', () => {
     await setRoomNotificationLevel(client, ROOM, 'mentions');
     expect(client.deletePushRule).toHaveBeenCalledWith('global', 'room', ROOM);
     expect(client.deletePushRule).toHaveBeenCalledTimes(1);
+    // Mentions is the default, so the room follows it.
     expect(client.setRoomAccountData).toHaveBeenCalledWith(
       ROOM,
       'com.waldur.notification_level',
-      { level: 'mentions' },
+      {},
     );
   });
 });

@@ -1,5 +1,7 @@
-import type { MatrixClient, MatrixEvent } from 'matrix-js-sdk';
+import type { MatrixClient, MatrixEvent, Room } from 'matrix-js-sdk';
 
+import { CALL_MEMBER_EVENT } from './call/callMembership';
+import { parseCallMemberEvents } from './call/parseCallMembers';
 import { getReplacedEventId } from './messageRelations';
 import { isBotUser } from './utils';
 
@@ -61,6 +63,35 @@ const isOthersMessage = (event: MatrixEvent, ownUserId: string) => {
 export const isNewMessage = (event: MatrixEvent, ownUserId: string) =>
   // An edit changes a message the user was already told about.
   isOthersMessage(event, ownUserId) && !getReplacedEventId(event);
+
+/**
+ * Whether someone else's call membership started the room's call: nobody was
+ * on it before, as for the timeline's "started a call" row. Read from the room
+ * state, which already holds the event, leaving out the event's own key.
+ */
+export const isCallStart = (
+  event: MatrixEvent,
+  room: Room,
+  ownUserId: string,
+) => {
+  if (event.getType() !== CALL_MEMBER_EVENT) return false;
+  const sender = event.getSender();
+  if (!sender || sender === ownUserId) return false;
+  const ts = event.getTs();
+  if (!parseCallMemberEvents([event], ts).length) return false;
+  const stateKey = event.getStateKey();
+  const others = (
+    (room.currentState as any).getStateEvents(CALL_MEMBER_EVENT) ?? []
+  ).filter((other: MatrixEvent) => other.getStateKey() !== stateKey);
+  return parseCallMemberEvents(others, ts).length === 0;
+};
+
+/** Whether the room's call still has anyone on it. */
+export const isCallGoing = (room: Room, now: number) =>
+  parseCallMemberEvents(
+    (room.currentState as any).getStateEvents(CALL_MEMBER_EVENT) ?? [],
+    now,
+  ).length > 0;
 
 /**
  * Whether the event asks for my attention. The homeserver's push rules decide

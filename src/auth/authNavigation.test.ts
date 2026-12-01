@@ -1,7 +1,9 @@
 import { StateParams } from '@uirouter/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ENV } from '@/core/config';
 import { router } from '@/router';
+import { FakeBroadcastChannel } from '@/test/broadcastChannel';
 
 const {
   clearImpersonationDataMock,
@@ -10,6 +12,7 @@ const {
   needsPasskeyEnrollmentMock,
   rememberBlockedNavigationMock,
   getUserMock,
+  initApiClientMock,
 } = vi.hoisted(() => ({
   clearImpersonationDataMock: vi.fn(),
   isUserValidMock: vi.fn(() => true),
@@ -17,6 +20,12 @@ const {
   needsPasskeyEnrollmentMock: vi.fn(() => false),
   rememberBlockedNavigationMock: vi.fn(),
   getUserMock: vi.fn(() => undefined),
+  initApiClientMock: vi.fn(),
+}));
+
+vi.mock('@/core/api', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  initApiClient: initApiClientMock,
 }));
 
 vi.mock('@/user/UsersService', () => ({
@@ -45,6 +54,7 @@ import { setupAuthCore } from '../core/authCoreSetup';
 import {
   AuthMethodStorage,
   AuthTokenStorage,
+  ImpersonationStorage,
   RedirectStorage,
 } from '../core/StorageManager';
 
@@ -58,6 +68,7 @@ import {
   explicitLogout,
   rememberReturnUrl,
   safeReturnUrl,
+  followSessionEndInOtherTabs,
 } from './authNavigation';
 
 // clearAuthTokens (called by clearAuthCache) now lives in waldur-auth-core
@@ -340,6 +351,130 @@ describe('authNavigation', () => {
       expect(clearImpersonationDataMock).toHaveBeenCalled();
       expect(AuthTokenStorage.get()).toBeNull();
       expect(AuthMethodStorage.get()).toBeNull();
+    });
+  });
+
+  describe('a session ending in another tab', () => {
+    const SESSION_CHANNEL = 'waldur/auth/session-ended';
+    let stopFollowing: () => void;
+    let otherTab: FakeBroadcastChannel;
+    let heardByOtherTab: unknown[];
+
+    beforeEach(() => {
+      vi.stubGlobal('BroadcastChannel', FakeBroadcastChannel);
+      stopFollowing = followSessionEndInOtherTabs();
+      heardByOtherTab = [];
+      otherTab = new FakeBroadcastChannel(SESSION_CHANNEL);
+      otherTab.onmessage = (event) => heardByOtherTab.push(event.data);
+    });
+
+    afterEach(() => {
+      stopFollowing();
+      otherTab.close();
+      ENV.authStorage = 'localStorage';
+    });
+
+    it('tells the other tabs whose session ended', () => {
+      getUserMock.mockReturnValue({ uuid: 'user-1' });
+      clearAuthCache();
+      expect(heardByOtherTab).toEqual([{ userUuid: 'user-1' }]);
+    });
+
+    it('tells nobody when there was no session', () => {
+      clearAuthCache();
+      expect(heardByOtherTab).toEqual([]);
+    });
+
+    // A stored token that has died before the user loaded (a 401 at boot)
+    // ended the session every tab shares.
+    it('tells the other tabs when only a token was left', () => {
+      AuthTokenStorage.set('dead-token');
+      clearAuthCache();
+      expect(heardByOtherTab).toEqual([{}]);
+    });
+
+    // The Matrix client, the toasts and the desktop notifications all follow
+    // the signed-in user, so resetting the session stops them in this tab.
+    it("leaves the session when it is this tab's user", () => {
+      getUserMock.mockReturnValue({ uuid: 'user-1' });
+
+      otherTab.postMessage({ userUuid: 'user-1' });
+
+      expect(resetSessionStateMock).toHaveBeenCalledWith({ queries: false });
+      expect(initApiClientMock).toHaveBeenCalled();
+      expect(router.stateService.go).toHaveBeenCalledWith('login');
+      // Answering would make the two tabs end each other's session forever.
+      expect(heardByOtherTab).toEqual([]);
+    });
+
+    // A frozen tab hears it late, maybe after the next person has signed in
+    // in the other tab: the shared keys are theirs by then.
+    it('leaves the shared storage to the tab that ended the session', () => {
+      getUserMock.mockReturnValue({ uuid: 'user-1' });
+      AuthTokenStorage.set('next-users-token');
+      ImpersonationStorage.set('next-users-impersonation');
+      RedirectStorage.set({ toState: 'project.details', toParams: {} });
+
+      otherTab.postMessage({ userUuid: 'user-1' });
+
+      expect(router.stateService.go).toHaveBeenCalledWith('login');
+      expect(AuthTokenStorage.get()).toBe('next-users-token');
+      expect(ImpersonationStorage.get()).toBe('next-users-impersonation');
+      expect(RedirectStorage.get()).not.toBeNull();
+      expect(clearImpersonationDataMock).not.toHaveBeenCalled();
+    });
+
+    // With per-tab storage this tab holds its own copy of the token.
+    it("drops this tab's own token where every tab has its own storage", () => {
+      ENV.authStorage = 'sessionStorage';
+      vi.stubGlobal('sessionStorage', localStorage);
+      getUserMock.mockReturnValue({ uuid: 'user-1' });
+      AuthTokenStorage.set('this-tabs-token');
+
+      otherTab.postMessage({ userUuid: 'user-1' });
+
+      expect(AuthTokenStorage.get()).toBeNull();
+      expect(clearImpersonationDataMock).toHaveBeenCalled();
+      expect(heardByOtherTab).toEqual([]);
+    });
+
+    // Every tab shares one session: a tab opened before an impersonation
+    // still holds the staff user, the impersonating tab the other user.
+    it('leaves a shared session whoever this tab shows', () => {
+      getUserMock.mockReturnValue({ uuid: 'staff-user' });
+
+      otherTab.postMessage({ userUuid: 'impersonated-user' });
+
+      expect(resetSessionStateMock).toHaveBeenCalledWith({ queries: false });
+      expect(router.stateService.go).toHaveBeenCalledWith('login');
+    });
+
+    it('leaves a shared session that ended before its user loaded', () => {
+      getUserMock.mockReturnValue({ uuid: 'user-1' });
+
+      otherTab.postMessage({});
+
+      expect(router.stateService.go).toHaveBeenCalledWith('login');
+    });
+
+    // With per-tab storage the other tab may be someone else's session.
+    it("ignores another user's session where every tab has its own storage", () => {
+      ENV.authStorage = 'sessionStorage';
+      vi.stubGlobal('sessionStorage', localStorage);
+      getUserMock.mockReturnValue({ uuid: 'user-2' });
+
+      otherTab.postMessage({ userUuid: 'user-1' });
+      otherTab.postMessage({});
+
+      expect(resetSessionStateMock).not.toHaveBeenCalled();
+      expect(router.stateService.go).not.toHaveBeenCalled();
+    });
+
+    it('ignores it while signed out', () => {
+      otherTab.postMessage({ userUuid: 'user-1' });
+
+      expect(resetSessionStateMock).not.toHaveBeenCalled();
+      expect(router.stateService.go).not.toHaveBeenCalled();
     });
   });
 

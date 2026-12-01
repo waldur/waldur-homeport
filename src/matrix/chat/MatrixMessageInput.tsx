@@ -40,6 +40,7 @@ import {
   handleComposerPopupKey,
   useComposerPopupList,
 } from './composerPopupKeys';
+import { markOwnMessageSent } from './desktopNotificationPreferences';
 import { useMatrixComposerDraft } from './MatrixComposerDraftContext';
 import { useMatrixMessageActions } from './MatrixMessageActionsContext';
 import { MatrixComposerReplyBar } from './MatrixReplyQuote';
@@ -270,7 +271,10 @@ export const MatrixMessageInput: FC<MatrixMessageInputProps> = ({
     const offerRoom =
       canMentionRoom &&
       !!q &&
-      ['room', 'everyone'].some((word) => word.startsWith(q));
+      // The words other chat tools use for the same thing.
+      ['room', 'everyone', 'channel', 'here'].some((word) =>
+        word.startsWith(q),
+      );
     return [
       ...(offerRoom ? [ROOM_ENTRY] : []),
       ...members.filter(
@@ -546,6 +550,7 @@ export const MatrixMessageInput: FC<MatrixMessageInputProps> = ({
             return;
           }
           clearPending();
+          markOwnMessageSent();
         }
         if (!text) return;
 
@@ -565,6 +570,7 @@ export const MatrixMessageInput: FC<MatrixMessageInputProps> = ({
         } else {
           await client.sendTextMessage(activeRoomId, text);
         }
+        markOwnMessageSent();
         setMessage('');
       } catch {
         // Message will be retried by the SDK
@@ -785,7 +791,13 @@ export const MatrixMessageInput: FC<MatrixMessageInputProps> = ({
                       {ROOM_MENTION}
                     </span>
                     <span className="tc-command-item__description">
-                      {translate('Notify everyone in this room')}
+                      {/* Matrix has no mention of only the people online. */}
+                      {mentionQuery &&
+                      'here'.startsWith(mentionQuery.query.toLowerCase())
+                        ? translate(
+                            'Notify everyone in this room, online or not',
+                          )
+                        : translate('Notify everyone in this room')}
                     </span>
                   </span>
                 ) : (

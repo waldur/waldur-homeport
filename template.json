@@ -649,6 +649,12 @@
       "feature_area": "offering-templates"
     }
   },
+  "1 hour": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "chat"
+    }
+  },
   "1 member": {
     "context": {
       "feature_area": "dashboard"
@@ -735,6 +741,12 @@
   "1 warning": {
     "context": {
       "feature_area": "offering-templates"
+    }
+  },
+  "1 week": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "chat"
     }
   },
   "10 - Very positive": {
@@ -4518,6 +4530,7 @@
   },
   "All messages": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "chat"
     }
   },
@@ -4670,6 +4683,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "workflow-description"
+    }
+  },
+  "All rooms": {
+    "context": {
+      "feature_area": "chat"
     }
   },
   "All rounds": {
@@ -12879,9 +12897,35 @@
       "feature_area": "chat"
     }
   },
+  "Chat email": {},
+  "Chat email is off for the address this mail went to.": {
+    "context": {
+      "feature_area": "matrix"
+    }
+  },
+  "Chat email isn't available": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
+  "Chat email level updated.": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "Chat history can be exported as JSON files with optional media attachments. Rooms are encrypted, so the Matrix bot reads and decrypts every export; exports wait while it is not running. Exports can be triggered manually (up to 10 per room a day), run on a daily schedule, or happen automatically when a room is disabled or a project is deleted. The daily, disable and project deletion exports run only while MATRIX_HISTORY_EXPORT_ENABLED is on; MATRIX_EXPORT_MEDIA adds media.": {
     "context": {
       "feature_area": "matrix"
+    }
+  },
+  "Chat notifications paused.": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
+  "Chat notifications resumed.": {
+    "context": {
+      "feature_area": "chat"
     }
   },
   "Chat room": {
@@ -21296,6 +21340,21 @@
       "feature_area": "hpas"
     }
   },
+  "Desktop notifications": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
+  "Desktop notifications are off in this browser.": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
+  "Desktop notifications are on in this browser.": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "Destination": {
     "context": {
       "primary_ui_type": "title",
@@ -22281,6 +22340,11 @@
   "Don't ask again": {
     "context": {
       "feature_area": "feedback"
+    }
+  },
+  "Don't miss replies": {
+    "context": {
+      "feature_area": "chat"
     }
   },
   "Don't send {field}": {
@@ -26275,6 +26339,11 @@
       "feature_area": "manage"
     }
   },
+  "Every room you haven't set on its own follows this.": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "Every saved version of the workflow.": {
     "context": {
       "feature_area": "workflow-check"
@@ -30029,6 +30098,11 @@
       "feature_area": "layouts"
     }
   },
+  "Get a desktop notification when someone mentions you while Waldur is in the background.": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "Getting Started with Your Resources": {
     "context": {
       "feature_area": "UserResourcesWidget"
@@ -31553,6 +31627,7 @@
       "feature_area": "DatePicker"
     }
   },
+  "Hour of the day, 0 to 23 in UTC, of the daily chat mail check for members at email level All: unread messages alone are mailed then.": {},
   "Hourly roll-ups": {
     "context": {
       "primary_ui_type": "title",
@@ -31609,6 +31684,11 @@
   "How SLURM periodic usage policy works": {
     "context": {
       "feature_area": "policies"
+    }
+  },
+  "How chat reaches you when someone mentions you or writes in a room.": {
+    "context": {
+      "feature_area": "chat"
     }
   },
   "How do I": {
@@ -34699,6 +34779,11 @@
     }
   },
   "It matters once offerings share accounts. With accounts per service provider, a person has one account, with one username, POSIX UID and home directory, on all of them, so one of the usernames has to be kept. Until then, switching the account scope to per service provider is refused.": {},
+  "It may come from a mail sent before you last changed your chat email settings. You can turn chat email off there.": {
+    "context": {
+      "feature_area": "matrix"
+    }
+  },
   "It replaces the current value, if there is one.": {
     "context": {
       "feature_area": "options"
@@ -36159,6 +36244,21 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "dashboard"
+    }
+  },
+  "Level for all rooms": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
+  "Level for {room}": {
+    "context": {
+      "variables": {
+        "room": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "chat"
     }
   },
   "Levels": {
@@ -39841,11 +39941,18 @@
       "feature_area": "chat"
     }
   },
+  "Mentions and a daily summary": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Mentions only": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "chat"
     }
   },
+  "Mentions, and each morning the other messages you haven't read.": {},
   "Mentor/mentee relationship": {
     "context": {
       "primary_ui_type": "label"
@@ -41275,6 +41382,12 @@
     }
   },
   "Mute": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "chat"
+    }
+  },
+  "Muted": {
     "context": {
       "feature_area": "chat"
     }
@@ -42711,6 +42824,7 @@
       "feature_area": "details"
     }
   },
+  "No chat email.": {},
   "No chat history yet": {
     "context": {
       "feature_area": "ai-assistant"
@@ -44327,6 +44441,11 @@
       "feature_area": "auth"
     }
   },
+  "No rooms match your search": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "No round is open for submissions: the last one closed on {date}.": {
     "context": {
       "variables": {
@@ -45926,6 +46045,11 @@
       "feature_area": "chat"
     }
   },
+  "Notification levels can be set once you are a member of a chat room.": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "Notification method": {
     "context": {
       "feature_area": "hooks"
@@ -45955,6 +46079,16 @@
       "feature_area": "workflow-description"
     }
   },
+  "Notification settings": {
+    "context": {
+      "feature_area": "matrix"
+    }
+  },
+  "Notification settings (paused)": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "Notification template": {
     "context": {
       "feature_area": "notifications"
@@ -45971,6 +46105,9 @@
       "feature_area": "settings"
     }
   },
+  "Notifications are blocked for this site. To allow them, click the icon at the start of the address bar and open Site settings.": {},
+  "Notifications are blocked for this site. To allow them, click the permissions icon in the address bar.": {},
+  "Notifications are blocked for this site. To allow them, open Safari Settings, then Websites, then Notifications.": {},
   "Notified": {},
   "Notified on": {},
   "Notify addresses about new orders": {
@@ -45988,6 +46125,11 @@
       "feature_area": "chat"
     }
   },
+  "Notify everyone in this room, online or not": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "Notify everyone?": {
     "context": {
       "feature_area": "chat"
@@ -45999,6 +46141,7 @@
       "feature_area": "cost-policies"
     }
   },
+  "Notify members of chat activity: in-app toasts, desktop notifications and the chat mail. The mail also needs its notification type (matrix_chat.chat_digest) enabled. Nothing is recorded for the mail while this is off.": {},
   "Notify on SLA warning": {
     "context": {
       "primary_ui_type": "label",
@@ -49685,6 +49828,11 @@
       "action_type": "read"
     }
   },
+  "Otherwise a notification names only the sender and the project. Text is never shown while you share your screen.": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "Otherwise customers can choose IKEv2 only.": {
     "context": {
       "feature_area": "options"
@@ -50873,6 +51021,16 @@
   "Paused resources": {
     "context": {
       "feature_area": "policies"
+    }
+  },
+  "Paused until {time}.": {
+    "context": {
+      "variables": {
+        "time": {
+          "type": "date"
+        }
+      },
+      "feature_area": "chat"
     }
   },
   "Paused: the contributor no longer holds the role or has a conflict of interest.": {
@@ -65117,6 +65275,11 @@
       "feature_area": "async"
     }
   },
+  "Search rooms...": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "Search settings": {
     "context": {
       "feature_area": "integration"
@@ -68373,6 +68536,11 @@
   "Show log": {
     "context": {
       "feature_area": "issues"
+    }
+  },
+  "Show message text in desktop notifications": {
+    "context": {
+      "feature_area": "chat"
     }
   },
   "Show more": {
@@ -75238,6 +75406,11 @@
       "feature_area": "offering-users"
     }
   },
+  "The operator of this portal hasn't switched chat email on, so no level sends any email.": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "The option must be an earlier boolean or select option.": {
     "context": {
       "feature_area": "options"
@@ -77606,11 +77779,21 @@
       "feature_area": "assignments"
     }
   },
+  "This browser": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "This browser can't take part in encrypted calls.": {
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "call",
       "action_type": "read"
+    }
+  },
+  "This browser cannot show desktop notifications.": {
+    "context": {
+      "feature_area": "chat"
     }
   },
   "This browser does not support passkeys. Try a recent version of Chrome, Safari, Edge or Firefox.": {
@@ -78160,6 +78343,11 @@
   "This key has reached its yearly limit. A manager can rotate it.": {
     "context": {
       "feature_area": "api-keys"
+    }
+  },
+  "This link has expired or isn't valid.": {
+    "context": {
+      "feature_area": "matrix"
     }
   },
   "This mail": {
@@ -80518,6 +80706,16 @@
   "Tuple statistics": {
     "context": {
       "feature_area": "database-stats"
+    }
+  },
+  "Turn off chat email": {
+    "context": {
+      "feature_area": "matrix"
+    }
+  },
+  "Turn on": {
+    "context": {
+      "feature_area": "chat"
     }
   },
   "Turning project groups off": {
@@ -85554,6 +85752,12 @@
       "feature_area": "credits"
     }
   },
+  "Unable to turn off chat email.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "matrix"
+    }
+  },
   "Unable to undo the merge.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -85808,6 +86012,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "admin"
+    }
+  },
+  "Unable to update chat email settings.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "chat"
     }
   },
   "Unable to update checklist status.": {
@@ -87216,6 +87426,11 @@
       "feature_area": "rounds"
     }
   },
+  "Unsubscribe from chat email": {
+    "context": {
+      "feature_area": "matrix"
+    }
+  },
   "Unsupported JSON format - expected export format with \"data\" property": {
     "context": {
       "feature_area": "single-import"
@@ -87227,6 +87442,12 @@
     }
   },
   "Until a PO is attached": {},
+  "Until tomorrow morning": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "chat"
+    }
+  },
   "Until {date}": {
     "context": {
       "variables": {
@@ -92124,6 +92345,7 @@
       "feature_area": "collectors"
     }
   },
+  "When someone mentions you or adds you to a project chat, and you haven't read it within an hour.": {},
   "When the actions are reset": {
     "context": {
       "feature_area": "cost-policies"
@@ -92165,6 +92387,11 @@
     }
   },
   "When to deactivate a federated user.": {},
+  "When to email me": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "When you are assigned specific proposals to review, decline any you have a conflict of interest with and give the conflict as the reason. Conflicts the platform detects are marked on your assignments.": {
     "context": {
       "feature_area": "invitations"
@@ -92307,6 +92534,11 @@
   "While changes are requested": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "While paused, you get no chat email and Waldur shows no chat notifications. Unread messages wait until the pause ends.": {
+    "context": {
+      "feature_area": "chat"
     }
   },
   "While the proposal is a draft, the role is revoked on {date} and the member drops out of the team. Once the proposal is submitted, team roles no longer expire.": {
@@ -94043,6 +94275,11 @@
       "feature_area": "invitations"
     }
   },
+  "You'll stop getting email about chat messages you haven't read.": {
+    "context": {
+      "feature_area": "matrix"
+    }
+  },
   "You're switching to the {name} organization. This will discard any entered data. Do you want to proceed?": {
     "context": {
       "variables": {
@@ -94108,6 +94345,11 @@
   "Your OpenStack project — the scope that owns all the networks, routers, and instances below.": {},
   "Your Waldur installation needs to be upgraded. For upgrade instructions, please visit:": {},
   "Your access lasts as long as the longest subscription requested.": {},
+  "Your account": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "Your account cannot confirm it is you": {
     "context": {
       "feature_area": "reauthentication"
@@ -97191,6 +97433,11 @@
   "sent": {
     "context": {
       "feature_area": "pubsub"
+    }
+  },
+  "sent a file": {
+    "context": {
+      "action_type": "read"
     }
   },
   "sent to the reviewer": {

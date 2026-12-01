@@ -32,6 +32,7 @@ import { ActionsMenu } from '@/table/ActionsDropdown';
 import { useCallAvailability } from './call/useCallAvailability';
 import { useMatrixCall } from './call/useMatrixCall';
 import { getChatAvatarClass } from './chatColors';
+import { ChatNotificationSettingsDialog } from './ChatNotificationSettingsDialog';
 import { ComposerCommand } from './commands/composerCommands';
 import { MatrixCommandsDialog } from './commands/MatrixCommandsDialog';
 import { useComposerCommands } from './commands/useComposerCommands';
@@ -213,6 +214,9 @@ export const MatrixChatHeader: FC<MatrixChatHeaderProps> = ({
       size: 'lg',
     });
 
+  const handleNotificationSettings = () =>
+    openDialog(ChatNotificationSettingsDialog, { size: 'lg' });
+
   const handleLevel = async (value: string) => {
     const next = value as RoomNotificationLevel;
     if (!levelReady || !client || !activeRoomId || next === level) return;
@@ -270,6 +274,10 @@ export const MatrixChatHeader: FC<MatrixChatHeaderProps> = ({
               {translate('Mute')}
             </Menu.RadioItem>
           </Menu.RadioGroup>
+          <Menu.Separator />
+          <Menu.Item onSelect={handleNotificationSettings}>
+            {translate('Notification settings')}
+          </Menu.Item>
         </Menu.SubContent>
       </Menu.Sub>
       {commands.length > 0 &&
