@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   calculateDatacenterResources,
   calculateTotalClusterResources,
+  isCustomerVpc,
+  K8sClusterTopology,
   getDefaultNodeGroupDiskConfig,
   getNodeGroupProfileLabel,
   K8sNodeGroupType,
@@ -656,6 +658,78 @@ describe('validateMultiDatacenterConfiguration on fixed sites', () => {
         fixed,
       ),
     ).toEqual(["The provider's sites of the cluster are not set"]);
+  });
+});
+
+describe('validateMultiDatacenterConfiguration in the project VPCs', () => {
+  const customerVpc = { infrastructure_mode: 'customer_vpc' } as any;
+  const datacenter = (id: string, vpc?: string) => ({
+    id,
+    name: id,
+    openstack_infrastructure: vpc ? { uuid: 'site', name: 'Site' } : undefined,
+    vpc: vpc ? { uuid: vpc, name: vpc } : undefined,
+    node_groups: [
+      {
+        id: 'w',
+        type: 'worker' as const,
+        node_count: 1,
+        openstack_flavor: {
+          uuid: 'f',
+          name: 'f',
+          vcpus: 4,
+          ram: 8192,
+          disk: 20,
+        },
+        disk_config: { system_disk_size_gb: 20, data_disk_size_gb: 100 },
+      },
+    ],
+  });
+  const cluster = (...datacenters) => ({
+    kubernetes_version: '1.30.0',
+    topology: (datacenters.length === 1
+      ? '1-datacenter'
+      : '3-datacenter') as K8sClusterTopology,
+    datacenters,
+  });
+
+  it('is a mode of its own', () => {
+    expect(isCustomerVpc(customerVpc)).toBe(true);
+    expect(isCustomerVpc({})).toBe(false);
+  });
+
+  it('asks for a VPC rather than a site', () => {
+    expect(
+      validateMultiDatacenterConfiguration(
+        cluster(datacenter('DC1')),
+        customerVpc,
+      ),
+    ).toEqual(['DC1: VPC must be selected']);
+  });
+
+  it('accepts a VPC per datacenter', () => {
+    expect(
+      validateMultiDatacenterConfiguration(
+        cluster(
+          datacenter('DC1', 'a'),
+          datacenter('DC2', 'b'),
+          datacenter('DC3', 'c'),
+        ),
+        customerVpc,
+      ),
+    ).toEqual([]);
+  });
+
+  it('refuses one VPC for two datacenters', () => {
+    expect(
+      validateMultiDatacenterConfiguration(
+        cluster(
+          datacenter('DC1', 'a'),
+          datacenter('DC2', 'a'),
+          datacenter('DC3', 'c'),
+        ),
+        customerVpc,
+      ),
+    ).toContain('Each datacenter must use a different VPC');
   });
 });
 

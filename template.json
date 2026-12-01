@@ -13405,11 +13405,6 @@
   },
   "Choose per service provider when your offerings share one user directory: a person then has a single account, with the same username and POSIX UID, on all of them.": {},
   "Choose specific proposals to find matching reviewers.": {},
-  "Choose the OpenStack tenant that will provide infrastructure for this datacenter": {
-    "context": {
-      "feature_area": "common"
-    }
-  },
   "Choose the date range (defaults to last 12 months)": {
     "context": {
       "feature_area": "settings"
@@ -18882,8 +18877,17 @@
   },
   "Customer picks": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "options"
+    }
+  },
+  "Customer picks one of the project's existing VPCs": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
+  "Customer picks the site; the VPC is created with the order": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Customer project roles": {
@@ -47399,6 +47403,11 @@
       "feature_area": "panels"
     }
   },
+  "One of the project's VPCs; its site hosts this datacenter": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "One outcome and reason for every selected proposal standing on the step. You see first which proposals will be decided and which refused, and why.": {
     "context": {
       "feature_area": "manage"
@@ -48265,11 +48274,6 @@
     }
   },
   "OpenStack floating IPs being attached, detached or updated.": {},
-  "OpenStack infrastructure": {
-    "context": {
-      "feature_area": "common"
-    }
-  },
   "OpenStack instance": {
     "context": {
       "primary_ui_type": "label",
@@ -48790,9 +48794,19 @@
       "feature_area": "workflow"
     }
   },
+  "Optional: a subnet of that network": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Optional: specify a different category for the imported offering. If not set, uses the category from the export data.": {
     "context": {
       "feature_area": "single-import"
+    }
+  },
+  "Optional: the VPC network for the nodes": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Optionally customize the name and description of the project that will be created for you.": {
@@ -65413,11 +65427,6 @@
       "feature_area": "common"
     }
   },
-  "Select OpenStack infrastructure...": {
-    "context": {
-      "feature_area": "common"
-    }
-  },
   "Select OpenStack instance": {
     "context": {
       "primary_ui_type": "label"
@@ -65456,6 +65465,11 @@
   "Select Service Desk Project": {
     "context": {
       "feature_area": "steps"
+    }
+  },
+  "Select VPC...": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Select a category": {
@@ -65541,6 +65555,11 @@
   "Select a project": {
     "context": {
       "feature_area": "import"
+    }
+  },
+  "Select a project first": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Select a project first.": {
@@ -65961,7 +65980,7 @@
   },
   "Select network...": {
     "context": {
-      "feature_area": "actions"
+      "feature_area": "common"
     }
   },
   "Select offering": {
@@ -66270,6 +66289,11 @@
       "feature_area": "site-agent"
     }
   },
+  "Select site...": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Select software catalog...": {
     "context": {
       "feature_area": "software-catalogs"
@@ -66327,7 +66351,7 @@
   },
   "Select subnet...": {
     "context": {
-      "feature_area": "actions"
+      "feature_area": "common"
     }
   },
   "Select tag...": {
@@ -70959,7 +70983,7 @@
   "Subnet": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "actions"
+      "feature_area": "common"
     }
   },
   "Subnet CIDR": {
@@ -72916,6 +72940,11 @@
   "The OIDC discovery endpoint URL. You can enter either the full .well-known/openid-configuration URL or the issuer base URL.": {
     "context": {
       "feature_area": "steps"
+    }
+  },
+  "The OpenStack site of this datacenter; the provider creates a VPC there for the cluster": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "The PubSub debug API is not responding. Please check that the backend service is running.": {
@@ -75731,6 +75760,11 @@
   "The project has ended or the offering no longer allows a termination date for this resource. The date can only be cleared.": {
     "context": {
       "feature_area": "actions"
+    }
+  },
+  "The project has no VPCs": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "The project is expected to run for at least {duration}.": {
@@ -89980,6 +90014,11 @@
   "VMware Tools": {
     "context": {
       "feature_area": "vmware"
+    }
+  },
+  "VPC": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "VPC RAM": {

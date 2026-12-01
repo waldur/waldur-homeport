@@ -81,6 +81,14 @@ export interface DatacenterConfiguration {
     customer_name?: string;
   };
   node_groups: DatacenterNodeGroup[];
+  // A cluster in the project's existing VPCs (infrastructure_mode
+  // customer_vpc): the VPC of this site, and optionally its network and
+  // subnet. The server fills in the names and the VPC's own offerings.
+  vpc?: { uuid: string; name: string; backend_id?: string };
+  network?: { uuid: string; name: string };
+  subnet?: { uuid: string; name: string; cidr?: string };
+  instance_offering?: { uuid: string; name: string } | null;
+  volume_offering?: { uuid: string; name: string } | null;
 }
 
 export type K8sClusterTopology = '1-datacenter' | '3-datacenter';
@@ -440,6 +448,15 @@ export const getInfrastructureMode = (
 
 export const isProviderFixed = (defaultConfigs?: K8sDefaultConfiguration) =>
   getInfrastructureMode(defaultConfigs) === 'provider_fixed';
+
+/**
+ * The customer picks an existing VPC of the project for each site. Compared
+ * as a string: SDKs published before the mode existed do not list it.
+ */
+const CUSTOMER_VPC_MODE = 'customer_vpc';
+
+export const isCustomerVpc = (defaultConfigs?: K8sDefaultConfiguration) =>
+  (getInfrastructureMode(defaultConfigs) as string) === CUSTOMER_VPC_MODE;
 
 /** The topologies the offering's topology_mode lets a cluster have. */
 export const getAllowedTopologies = (
@@ -833,8 +850,13 @@ const validateDatacenterConfiguration = (
   const providerFixed = isProviderFixed(defaultConfigs);
 
   // On fixed sites the customer picks no infrastructure; a missing site is
-  // reported once for the whole cluster.
-  if (!providerFixed && !datacenter.openstack_infrastructure) {
+  // reported once for the whole cluster. In the project's VPCs, the VPC
+  // picked gives the site.
+  if (isCustomerVpc(defaultConfigs)) {
+    if (!datacenter.vpc) {
+      errors.push(`${datacenter.name}: VPC must be selected`);
+    }
+  } else if (!providerFixed && !datacenter.openstack_infrastructure) {
     errors.push(
       `${datacenter.name}: OpenStack infrastructure must be selected`,
     );
@@ -933,8 +955,19 @@ export const validateMultiDatacenterConfiguration = (
     });
   } else {
     config.datacenters.forEach((datacenter) => {
-      errors.push(...validateDatacenterConfiguration(datacenter));
+      errors.push(
+        ...validateDatacenterConfiguration(datacenter, defaultConfigs),
+      );
     });
+  }
+
+  if (isCustomerVpc(defaultConfigs)) {
+    const vpcs = config.datacenters
+      .map((datacenter) => datacenter.vpc?.uuid)
+      .filter(Boolean);
+    if (new Set(vpcs).size < vpcs.length) {
+      errors.push('Each datacenter must use a different VPC');
+    }
   }
 
   // Validate Longhorn storage requirements
