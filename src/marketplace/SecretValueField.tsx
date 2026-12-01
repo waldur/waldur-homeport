@@ -41,6 +41,8 @@ export const SecretValueField: React.FC<SecretValueFieldProps> = (props) => {
     >
       <Input
         readOnly
+        // Blacked out in feedback screenshots, shown or not.
+        data-feedback-mask=""
         value={props.value}
         style={showSecret ? undefined : { fontFamily: 'text-security-disc' }}
       />

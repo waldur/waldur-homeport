@@ -9,6 +9,8 @@ import { BooleanField } from '@/table/BooleanField';
 import { SimpleTable } from '@/table/SimpleTable';
 import { Column } from '@/table/types';
 
+import { formatRuleCount, toAudienceRules } from '../audience/rules';
+
 import { getTypeLabel } from './localQuestions';
 import { LocalQuestion, SurveyWizardValues } from './types';
 import { getSubmitReason } from './validation';
@@ -29,8 +31,6 @@ const columns: Column<LocalQuestion>[] = [
     render: ({ row }) => <BooleanField value={row.required} />,
   },
 ];
-
-const names = (items?: { name?: string }[]) => items?.map((item) => item.name);
 
 export const ReviewStep: FC<WizardStepProps> = (props) => {
   const values: SurveyWizardValues = props.values;
@@ -69,16 +69,10 @@ export const ReviewStep: FC<WizardStepProps> = (props) => {
             value={propVal.date(values.ends_at, { precision: 'datetime' })}
           />
           <PropertyItem
-            label={translate('Ask all users')}
-            value={propVal.boolean(values.all_users)}
-          />
-          <PropertyItem
-            label={translate('Organizations')}
-            value={propVal.list(names(values.customers))}
-          />
-          <PropertyItem
-            label={translate('Offerings')}
-            value={propVal.list(names(values.offerings))}
+            label={translate('Audience')}
+            value={formatRuleCount(
+              toAudienceRules(values.audience_rules).length,
+            )}
           />
           <PropertyItem
             label={translate('Max prompts')}

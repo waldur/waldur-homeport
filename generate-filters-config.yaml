@@ -385,6 +385,34 @@ overrides:
     answered_after:
       rangeLabel: Answered
 
+  feedback_reports:
+    filters:
+      - state
+      - sentiment
+      - collector_uuid
+      - customer_uuid
+      - assignee_uuid
+      - tag
+      - route_name
+      - created_after
+      - created_before
+      - has_screenshot
+    collector_uuid:
+      label: Collector
+      operationId: feedback_collectors_list
+    customer_uuid:
+      label: Organization
+    assignee_uuid:
+      label: Assignee
+    tag:
+      label: Tag
+    route_name:
+      label: Page
+    created_after:
+      rangeLabel: Sent
+    has_screenshot:
+      label: Has screenshot
+
   support_feedbacks:
     filters:
       - evaluation

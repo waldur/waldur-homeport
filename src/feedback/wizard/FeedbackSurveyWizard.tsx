@@ -20,6 +20,8 @@ import { translate } from '@/i18n';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 
+import { fromAudienceRules, toAudienceRules } from '../audience/rules';
+
 import { AudienceScheduleStep } from './AudienceScheduleStep';
 import { DetailsStep } from './DetailsStep';
 import { fromSurveyQuestion, toSurveyQuestionRequest } from './localQuestions';
@@ -56,6 +58,7 @@ const createValues: Partial<SurveyWizardValues> = {
   is_active: true,
   max_prompts: 3,
   snooze_days: 3,
+  audience_rules: [{ conditions: [{}] }],
 };
 
 // Read once per opening: a refetch while the wizard is open would reset the
@@ -76,11 +79,7 @@ export const serializeSurvey = (
   is_active: values.is_active,
   max_prompts: values.max_prompts,
   snooze_days: values.snooze_days,
-  audience_query: {
-    all_users: Boolean(values.all_users),
-    customers: values.customers?.map((item) => item.uuid) ?? [],
-    offerings: values.offerings?.map((item) => item.uuid) ?? [],
-  },
+  audience_rules: toAudienceRules(values.audience_rules),
   // A prompted survey refuses any questions value, even an unchanged one.
   ...(locked
     ? {}
@@ -129,9 +128,7 @@ export const FeedbackSurveyWizard: FC<FeedbackSurveyWizardProps> = ({
             is_active: detail.is_active,
             max_prompts: detail.max_prompts,
             snooze_days: detail.snooze_days,
-            all_users: detail.audience?.all_users,
-            customers: detail.audience?.customers,
-            offerings: detail.audience?.offerings,
+            audience_rules: fromAudienceRules(detail.audience_rules),
           }
         : createValues,
     [detail],

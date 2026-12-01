@@ -12450,6 +12450,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"modern-screenshot@npm:4.7.0":
+  version: 4.7.0
+  resolution: "modern-screenshot@npm:4.7.0"
+  checksum: 10c0/9c5fbe4f4c73d3dcf0ba7fb76c1671ad148fdedffc84700e0b8ca1c1640a6ab1930718ae1424b0a6517b98d8f18c898ea0e62ee0ca57a25bfce7b914df721a63
+  languageName: node
+  linkType: hard
+
 "monaco-editor@npm:^0.52.2":
   version: 0.52.2
   resolution: "monaco-editor@npm:0.52.2"
@@ -16356,6 +16363,7 @@ __metadata:
     marked: "npm:^18.0.3"
     matrix-js-sdk: "npm:~43.0.0"
     mermaid: "npm:^11.16.1"
+    modern-screenshot: "npm:4.7.0"
     monaco-editor: "npm:^0.52.2"
     oxlint: "npm:^1.67.0"
     papaparse: "npm:^5.4.0"
@@ -16401,7 +16409,7 @@ __metadata:
     waldur-design-tokens: "workspace:*"
     waldur-form: "workspace:*"
     waldur-i18n-runtime: "workspace:*"
-    waldur-js-client: "npm:8.1.5-rc.6.dev.20261201043053.770"
+    waldur-js-client: "npm:8.1.5-rc.7.dev.20261201162712.772"
     waldur-notifications: "workspace:*"
     waldur-proposals: "workspace:*"
     waldur-runtime-config: "workspace:*"
@@ -16424,10 +16432,10 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"waldur-js-client@npm:8.1.5-rc.6.dev.20261201043053.770":
-  version: 8.1.5-rc.6.dev.20261201043053.770
-  resolution: "waldur-js-client@npm:8.1.5-rc.6.dev.20261201043053.770"
-  checksum: 10c0/03d2691655e9c5297f6d0775d52e1adbc22be6450303300ee3ef068fd6fca4268911c5a97afe8ed34377850be230971b8b6f314d2f6378a8fe52ef2af4775e05
+"waldur-js-client@npm:8.1.5-rc.7.dev.20261201162712.772":
+  version: 8.1.5-rc.7.dev.20261201162712.772
+  resolution: "waldur-js-client@npm:8.1.5-rc.7.dev.20261201162712.772"
+  checksum: 10c0/5a11a119dabe00f74ae15e201fe7e8660faaacfb00177da6ff0a7be198913d79283b8010103bee00fbdc3eb5cab4cf596efb9bbeef40d094eb1150e64b6c1c4d
   languageName: node
   linkType: hard
 

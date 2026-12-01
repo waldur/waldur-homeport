@@ -1,4 +1,9 @@
-import { FileIcon, TrashIcon, WarningIcon } from '@phosphor-icons/react';
+import {
+  DownloadSimpleIcon,
+  FileIcon,
+  TrashIcon,
+  WarningIcon,
+} from '@phosphor-icons/react';
 import { FC } from 'react';
 
 import { BaseButton } from 'waldur-ui';
@@ -9,9 +14,10 @@ import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { decodeFileName, formatFilesize } from '@/core/utils';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
+import { useNotify } from '@/store/notify';
 
 import { AttachmentCard } from './AttachmentCard';
-import { FileDownloader } from './FileDownloader';
+import { downloadFile, FileDownloader } from './FileDownloader';
 import { ImageFetcher } from './ImageFetcher';
 import { Attachment } from './types';
 
@@ -27,6 +33,8 @@ interface AttachmentItemProps {
   onDelete?(attachment): void;
   isDeleting?: boolean;
   iconSize?: number;
+  /** A download button, as on the import template card, for a read-only file. */
+  downloadable?: boolean;
 }
 
 export const AttachmentItem: FC<AttachmentItemProps> = ({
@@ -35,8 +43,10 @@ export const AttachmentItem: FC<AttachmentItemProps> = ({
   onDelete,
   isDeleting,
   iconSize = 22,
+  downloadable,
 }) => {
   const { openDialog } = useModal();
+  const { showErrorResponse } = useNotify();
   const openModal = () =>
     openDialog(AttachmentModal, {
       resolve: { attachment },
@@ -87,6 +97,18 @@ export const AttachmentItem: FC<AttachmentItemProps> = ({
             tooltip={translate('Delete attachment')}
             onClick={() => onDelete(attachment)}
             variant="text-danger"
+            size="sm"
+          />
+        ) : downloadable && typeof attachment.file === 'string' ? (
+          <BaseButton
+            iconNode={<DownloadSimpleIcon weight="bold" />}
+            tooltip={translate('Download')}
+            onClick={() =>
+              downloadFile(attachment.file as string, fileName).catch((error) =>
+                showErrorResponse(error, translate('File download failed')),
+              )
+            }
+            variant="text-primary"
             size="sm"
           />
         ) : null
