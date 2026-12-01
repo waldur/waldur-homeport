@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import {
   getHiddenOptionKeys,
+  getVisibleIfSource,
   omitHiddenOptionValues,
   optionValueMatches,
+  splitVisibleIfField,
 } from './optionVisibility';
 
 const ACCOUNT_CHOICES = [
@@ -167,5 +169,69 @@ describe('omitHiddenOptionValues', () => {
     expect(omitHiddenOptionValues({ plain: options.plain }, values)).toBe(
       values,
     );
+  });
+});
+
+describe('rules on a key inside a cluster option', () => {
+  const options = {
+    k8s_cluster: { type: 'k8s_cluster_config', label: 'Cluster' },
+    longhorn_backups: {
+      type: 'boolean',
+      label: 'Longhorn backups',
+      visible_if: { field: 'k8s_cluster.install_longhorn', values: [true] },
+    },
+  } as any;
+
+  it('shows the option while the key matches', () => {
+    expect(
+      getHiddenOptionKeys(options, {
+        k8s_cluster: { install_longhorn: true },
+      }),
+    ).toEqual(new Set());
+  });
+
+  it('hides it when the key is false or absent, or the cluster missing', () => {
+    [
+      { k8s_cluster: { install_longhorn: false } },
+      { k8s_cluster: {} },
+      {},
+    ].forEach((values) =>
+      expect(getHiddenOptionKeys(options, values)).toEqual(
+        new Set(['longhorn_backups']),
+      ),
+    );
+  });
+
+  it('reads a flag sent as text or a number', () => {
+    expect(
+      getHiddenOptionKeys(options, {
+        k8s_cluster: { install_longhorn: 'true' },
+      }),
+    ).toEqual(new Set());
+    expect(
+      getHiddenOptionKeys(options, { k8s_cluster: { install_longhorn: 0 } }),
+    ).toEqual(new Set(['longhorn_backups']));
+  });
+
+  it('splits a dotted field unless an option has that name', () => {
+    expect(
+      splitVisibleIfField('k8s_cluster.install_longhorn', options),
+    ).toEqual({ name: 'k8s_cluster', keys: ['install_longhorn'] });
+    expect(splitVisibleIfField('a.b', { 'a.b': {} } as any)).toEqual({
+      name: 'a.b',
+      keys: [],
+    });
+    expect(splitVisibleIfField('nope.key', options)).toEqual({ keys: [] });
+  });
+
+  it('reads the key as its own option for the rule editor', () => {
+    expect(getVisibleIfSource('k8s_cluster.install_longhorn', options)).toEqual(
+      { type: 'boolean', label: 'Cluster: Longhorn installed' },
+    );
+    expect(getVisibleIfSource('k8s_cluster.topology', options)).toMatchObject({
+      type: 'select_string',
+      choices: ['1-datacenter', '3-datacenter'],
+    });
+    expect(getVisibleIfSource('k8s_cluster.unknown', options)).toBeUndefined();
   });
 });

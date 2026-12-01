@@ -37642,6 +37642,12 @@
       "feature_area": "details"
     }
   },
+  "Longhorn installed": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "common"
+    }
+  },
   "Longhorn is a lightweight, reliable, and powerful distributed block storage system for Kubernetes.": {
     "context": {
       "feature_area": "create"
@@ -79868,7 +79874,7 @@
   "Topology": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "TenantTopology"
+      "feature_area": "common"
     }
   },
   "Total": {
