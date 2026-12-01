@@ -23,13 +23,15 @@ import {
   LocalOpenStackFlavor,
   K8sDefaultConfiguration,
   filterCommonFlavors,
+  K8sNodeGroupType,
+  runsWorkloads,
 } from './k8s-types';
 
 interface K8sFlavorSelectionTableProps {
   offeringUuid: string;
   selectedFlavor?: LocalOpenStackFlavor;
   onFlavorSelect: (flavor: LocalOpenStackFlavor) => void;
-  nodeGroupType: 'worker' | 'storage';
+  nodeGroupType: K8sNodeGroupType;
   datacenterName: string;
   minimalSettings?: K8sDefaultConfiguration;
   // On sites the provider fixed: the flavors every site has, listed instead
@@ -43,7 +45,7 @@ interface FlavorSelectionModalProps {
   resolve: {
     offeringUuid: string;
     onFlavorSelect: (flavor: LocalOpenStackFlavor) => void;
-    nodeGroupType: 'worker' | 'storage';
+    nodeGroupType: K8sNodeGroupType;
     datacenterName: string;
     minimalSettings?: K8sDefaultConfiguration;
     commonFlavors?: CommonFlavorSource;
@@ -100,7 +102,7 @@ const FlavorSelectionModal: React.FC<FlavorSelectionModalProps> = ({
     };
 
     // Apply minimal requirements filter for worker nodes
-    if (nodeGroupType === 'worker' && minimalSettings) {
+    if (runsWorkloads(nodeGroupType) && minimalSettings) {
       if (minimalSettings.minimal_worker_vcpus) {
         baseFilter.cores__gte = minimalSettings.minimal_worker_vcpus;
       }
@@ -141,7 +143,7 @@ const FlavorSelectionModal: React.FC<FlavorSelectionModalProps> = ({
   };
 
   const showMinimalSettingsLabels =
-    nodeGroupType === 'worker' &&
+    runsWorkloads(nodeGroupType) &&
     minimalSettings &&
     (minimalSettings.minimal_worker_vcpus ||
       minimalSettings.minimal_worker_ram_gb);

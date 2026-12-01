@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  calculateDatacenterResources,
   calculateTotalClusterResources,
+  getDefaultNodeGroupDiskConfig,
+  getNodeGroupProfileLabel,
+  K8sNodeGroupType,
+  runsWorkloads,
+  servesStorage,
   changeClusterTopology,
   cleanFixedSitesPolicy,
   createDefaultClusterConfig,
@@ -396,6 +402,12 @@ describe('filterCommonFlavors', () => {
     expect(filterCommonFlavors(FLAVORS, 'storage', minimums)).toEqual(FLAVORS);
   });
 
+  it('holds combined flavors to the worker minimums', () => {
+    expect(
+      filterCommonFlavors(FLAVORS, 'combined', minimums).map((f) => f.name),
+    ).toEqual(['medium', 'large']);
+  });
+
   it('keeps every flavor when no minimum is set', () => {
     expect(filterCommonFlavors(FLAVORS, 'worker', {})).toEqual(FLAVORS);
   });
@@ -644,5 +656,107 @@ describe('validateMultiDatacenterConfiguration on fixed sites', () => {
         fixed,
       ),
     ).toEqual(["The provider's sites of the cluster are not set"]);
+  });
+});
+
+describe('combined node groups', () => {
+  const flavor = { uuid: 'f', name: 'large', vcpus: 8, ram: 16384, disk: 20 };
+  const group = (type: K8sNodeGroupType, node_count = 1) => ({
+    id: `${type}-1`,
+    type,
+    node_count,
+    openstack_flavor: flavor,
+    disk_config: {
+      system_disk_size_gb: 20,
+      data_disk_size_gb: 100,
+      virtual_san_disk_size_gb: 500,
+    },
+  });
+  const cluster = (nodeGroups, install_longhorn = true) => ({
+    kubernetes_version: '1.30.0',
+    topology: '1-datacenter' as const,
+    install_longhorn,
+    datacenters: [
+      {
+        id: 'datacenter-1',
+        name: 'Datacenter 1',
+        openstack_infrastructure: { uuid: 'site', name: 'Site' },
+        node_groups: nodeGroups,
+      },
+    ],
+  });
+
+  it('runs workloads and serves storage', () => {
+    expect(runsWorkloads('combined')).toBe(true);
+    expect(servesStorage('combined')).toBe(true);
+    expect(runsWorkloads('storage')).toBe(false);
+    expect(servesStorage('worker')).toBe(false);
+  });
+
+  it('satisfies the worker and Longhorn storage requirements alone', () => {
+    expect(
+      validateMultiDatacenterConfiguration(cluster([group('combined', 3)])),
+    ).toEqual([]);
+  });
+
+  it('counts toward the three Longhorn storage nodes', () => {
+    expect(
+      validateMultiDatacenterConfiguration(
+        cluster([group('combined', 2), group('storage', 1)]),
+      ),
+    ).toEqual([]);
+    expect(
+      validateMultiDatacenterConfiguration(cluster([group('combined', 2)])),
+    ).toContain(
+      'Longhorn installation requires at least 3 storage or combined nodes across all datacenters',
+    );
+  });
+
+  it('needs a worker or combined group', () => {
+    expect(
+      validateMultiDatacenterConfiguration(cluster([group('storage', 3)])),
+    ).toContain(
+      'Datacenter 1: At least one worker or combined group is required',
+    );
+  });
+
+  it('is counted once in the node total', () => {
+    const resources = calculateDatacenterResources(
+      cluster([group('combined', 3)]).datacenters[0],
+      '1-datacenter',
+      0,
+      {},
+      false,
+    );
+    expect(resources.combinedNodes).toBe(3);
+    expect(resources.totalNodes).toBe(3 + resources.controllerNodes);
+  });
+
+  it('shows in the cluster totals as their own row', () => {
+    const totals = calculateTotalClusterResources(
+      cluster([group('combined', 3), group('worker', 2)]),
+    );
+    expect(totals.totalCombinedNodes).toBe(3);
+    expect(totals.totalWorkerNodes).toBe(2);
+    expect(totals.totalStorageNodes).toBe(0);
+  });
+
+  it('gets the worker data disk and the storage SAN disk', () => {
+    const configs = {
+      default_worker_data_disk_gb: 200,
+      default_storage_data_disk_gb: 500,
+      default_storage_san_disk_gb: 1000,
+    };
+    expect(getDefaultNodeGroupDiskConfig('combined', configs)).toEqual({
+      system_disk_size_gb: 20,
+      data_disk_size_gb: 200,
+      virtual_san_disk_size_gb: 1000,
+    });
+  });
+
+  it('has a profile label', () => {
+    expect(getNodeGroupProfileLabel('combined')).toBe(
+      'Combined worker + storage',
+    );
   });
 });

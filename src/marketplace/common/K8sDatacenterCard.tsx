@@ -28,6 +28,7 @@ import {
   getDefaultDatacenterDiskConfig,
   getNewNodeGroupId,
   K8sDefaultConfiguration,
+  getNodeGroupProfileLabel,
 } from './k8s-types';
 import { K8sNodeGroupCard } from './K8sNodeGroupCard';
 
@@ -62,7 +63,7 @@ const getNodeGroupColumns = () => [
   {
     title: translate('Profile'),
     render: ({ row }: { row: DatacenterNodeGroup }) => (
-      <>{row.type === 'storage' ? translate('Storage') : translate('Worker')}</>
+      <>{getNodeGroupProfileLabel(row.type)}</>
     ),
   },
   {
