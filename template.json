@@ -2163,6 +2163,12 @@
       "feature_area": "invoices"
     }
   },
+  "Accounting records": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "issues"
+    }
+  },
   "Accounting start date": {
     "context": {
       "primary_ui_type": "title",
@@ -24134,6 +24140,7 @@
       "primary_ui_type": "title"
     }
   },
+  "Email each invoice to the organization's invoice recipients once it is finalized at month end. Invoices with a zero total are not sent; a failed send is retried hourly for a week after finalization.": {},
   "Email field": {
     "context": {
       "primary_ui_type": "label"
@@ -34445,6 +34452,7 @@
   },
   "Invoice items": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "resources"
     }
   },

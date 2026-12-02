@@ -17,6 +17,8 @@ import { useFilterValues } from '@/table/useFilterValues';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
+import { getSupportInvoicesTabs } from './tabs';
+
 interface SupportInvoiceItemsListProps {
   initialValues: { accounting_period: { label: string; value: PeriodOption } };
   accountingPeriods: { label: string; value: PeriodOption }[];
@@ -44,6 +46,7 @@ export const SupportInvoiceItemsList: FunctionComponent<
       {...tableProps}
       formId={InvoiceItemsFilterFormId}
       filters={<InvoiceItemsFilter accountingPeriods={accountingPeriods} />}
+      tabs={getSupportInvoicesTabs()}
       columns={[
         {
           title: translate('Name'),

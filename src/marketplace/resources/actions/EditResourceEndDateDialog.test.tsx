@@ -1,6 +1,14 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
 import { useModal } from '@/modal/actions';
 import { useNotify } from '@/store/notify';
@@ -21,6 +29,16 @@ describe('EditResourceEndDateDialog', () => {
     refetch: vi.fn(),
     updateEndDate: vi.fn(),
   };
+
+  // The dates above must stay in the future: the picker refuses past ones.
+  beforeAll(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-09-01T12:00:00Z'));
+  });
+
+  afterAll(() => {
+    vi.useRealTimers();
+  });
 
   beforeEach(() => {
     vi.clearAllMocks();
