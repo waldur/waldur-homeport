@@ -162,6 +162,7 @@ const getK8sParams = (
   key: string,
   offeringUuid?: string,
   projectUuid?: string,
+  customerUuid?: string,
 ) => ({
   hideLabel: true,
   // The generic `FormFieldError` only renders once a field is touched, and
@@ -179,6 +180,8 @@ const getK8sParams = (
   offeringUuid,
   // Whose VPCs are offered when the customer picks existing ones.
   projectUuid,
+  // The organisation ordering, whose sites it may order.
+  customerUuid,
 });
 
 /**
@@ -463,6 +466,7 @@ export const getComponentAndParams = (
         key,
         context.offeringUuid,
         context.projectUuid,
+        customer?.uuid,
       );
       break;
     // A resource option: the egress rules of an existing cluster.

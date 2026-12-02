@@ -828,6 +828,7 @@
   "{count} offering(s) have been moved to {organizationName} organization.": "{count} offering(s) have been moved to {organizationName} organisation.",
   "{count} organization": "{count} organisation",
   "{count} organizations": "{count} organisations",
+  "{datacenters}: the organization cannot order this site. Pick another one.": "{datacenters}: the organisation cannot order this site. Pick another one.",
   "{name} (organization)": "{name} (organisation)",
   "{name} (the referred organization)": "{name} (the referred organisation)",
   "{n} invitations could not be canceled.": "{n} invitations could not be cancelled.",

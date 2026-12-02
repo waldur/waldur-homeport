@@ -62,6 +62,26 @@ describe('K8sDefaultsConfiguration load balancer mode', () => {
   });
 });
 
+describe('K8sDefaultsConfiguration node configuration', () => {
+  it('defaults to node groups without the worker bounds', () => {
+    renderComponent({ default_configs: {} });
+
+    expect(screen.getByText('Node Configuration')).toBeInTheDocument();
+    expect(
+      screen.queryByText('Minimal workers per site'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('asks for the bounds of workers per site', () => {
+    renderComponent({
+      default_configs: { node_configuration_mode: 'workers_per_site' },
+    });
+
+    expect(screen.getByText('Minimal workers per site')).toBeInTheDocument();
+    expect(screen.getByText('Maximal workers per site')).toBeInTheDocument();
+  });
+});
+
 describe('K8sDefaultsConfiguration firewall', () => {
   it('offers no firewall and hides its sizing by default', () => {
     renderComponent({ default_configs: {} });

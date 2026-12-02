@@ -55,6 +55,8 @@ interface DatacenterCardProps {
   commonFlavors?: CommonFlavorSource;
   // The node groups are edited on every site at once (fixed sites, several).
   sharedNodeGroups?: boolean;
+  // Workers per site: the form's own section sets the nodes.
+  hideNodeGroups?: boolean;
   // The datacenter whose node groups this one repeats; shown read-only.
   mirrorOf?: string;
   // The node groups are shown but cannot be changed here.
@@ -195,6 +197,7 @@ export const K8sDatacenterCard: React.FC<DatacenterCardProps> = ({
   fixedSite,
   commonFlavors,
   sharedNodeGroups,
+  hideNodeGroups,
   mirrorOf,
   readOnly,
 }) => {
@@ -266,6 +269,7 @@ export const K8sDatacenterCard: React.FC<DatacenterCardProps> = ({
     firewall,
   );
   const controllerNodes = getControllerNodesCount(topology, index);
+  const workerGroup = datacenter.node_groups?.[0];
   const loadBalancerNodes = getLoadBalancerNodesCount(
     topology,
     index,
@@ -352,6 +356,48 @@ export const K8sDatacenterCard: React.FC<DatacenterCardProps> = ({
             value={datacenter.openstack_infrastructure?.name}
           />
         )}
+        {/* Workers per site: the section above sets them, the card lists
+            them with the site's other nodes. */}
+        {hideNodeGroups && workerGroup && (
+          <PropertyItem
+            className="sm:gap-0"
+            space={datacenter?.openstack_infrastructure ? 4 : 0}
+            label={
+              <>
+                {translate('Worker nodes')}:
+                <span className="text-quaternary font-normal block">
+                  {translate('Run the cluster workloads')}
+                </span>
+              </>
+            }
+            value={
+              <>
+                <span className="block">
+                  {workerGroup.node_count}{' '}
+                  {workerGroup.node_count === 1
+                    ? translate('worker')
+                    : translate('workers')}
+                  {workerGroup.openstack_flavor
+                    ? `, ${workerGroup.openstack_flavor.name}`
+                    : ''}
+                </span>
+                {workerGroup.openstack_flavor && (
+                  <span className="block">
+                    {workerGroup.node_count *
+                      workerGroup.openstack_flavor.vcpus}{' '}
+                    vCPU,{' '}
+                    {Math.round(
+                      (workerGroup.node_count *
+                        workerGroup.openstack_flavor.ram) /
+                        1024,
+                    )}
+                    GB RAM
+                  </span>
+                )}
+              </>
+            }
+          />
+        )}
         {controllerNodes > 0 && (
           <PropertyItem
             className="sm:gap-0"
@@ -429,6 +475,7 @@ export const K8sDatacenterCard: React.FC<DatacenterCardProps> = ({
 
       {/* Node Groups Configuration */}
       {datacenter.openstack_infrastructure &&
+        !hideNodeGroups &&
         (mirrorOf || readOnly ? (
           <ReadOnlyNodeGroups
             nodeGroups={datacenter.node_groups}

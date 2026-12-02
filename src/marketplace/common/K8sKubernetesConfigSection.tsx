@@ -23,6 +23,8 @@ interface K8sKubernetesConfigSectionProps {
   kubernetesVersion: string;
   onKubernetesVersionChange: (version: string) => void;
   installLonghorn: boolean;
+  // Workers per site: no Longhorn.
+  hideLonghorn?: boolean;
   onLonghornChange: (value: boolean) => void;
   longhornDescription?: string;
   loadBalancer?: boolean;
@@ -42,6 +44,7 @@ export const K8sKubernetesConfigSection: React.FC<
   kubernetesVersion,
   onKubernetesVersionChange,
   installLonghorn,
+  hideLonghorn,
   onLonghornChange,
   longhornDescription,
   loadBalancer,
@@ -126,20 +129,22 @@ export const K8sKubernetesConfigSection: React.FC<
           </FormGroup>
         )}
 
-        <FormGroup space={4}>
-          <Checkbox
-            label={translate('Install Longhorn distributed storage')}
-            description={
-              longhornDescription ||
-              translate(
-                'Automatically install Longhorn for cloud-native distributed block storage.',
-              )
-            }
-            id="install-longhorn"
-            checked={installLonghorn}
-            onCheckedChange={onLonghornChange}
-          />
-        </FormGroup>
+        {!hideLonghorn && (
+          <FormGroup space={4}>
+            <Checkbox
+              label={translate('Install Longhorn distributed storage')}
+              description={
+                longhornDescription ||
+                translate(
+                  'Automatically install Longhorn for cloud-native distributed block storage.',
+                )
+              }
+              id="install-longhorn"
+              checked={installLonghorn}
+              onCheckedChange={onLonghornChange}
+            />
+          </FormGroup>
+        )}
 
         {getLoadBalancerMode(defaultConfigs) === 'optional' &&
           onLoadBalancerChange && (

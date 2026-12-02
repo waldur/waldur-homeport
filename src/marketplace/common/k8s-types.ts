@@ -14,6 +14,7 @@ import type {
   K8sCommonFlavor,
   K8sSite,
   LoadBalancerModeEnum,
+  NodeConfigurationModeEnum,
   OptionDefaultConfigs,
   TopologyModeEnum,
 } from 'waldur-js-client';
@@ -109,6 +110,9 @@ export interface MultiDatacenterK8sClusterConfig {
   // before the provider could make the load balancer optional, which always
   // had one.
   load_balancer?: boolean;
+  // Ordered as a number of workers on every site with one flavor, rather
+  // than node groups (the offering's node_configuration_mode).
+  node_configuration?: NodeConfigurationModeEnum;
   // Whether the cluster gets firewall nodes. Absent in orders placed
   // before providers could offer firewalls, which had none.
   firewall?: boolean;
@@ -349,6 +353,7 @@ export const createDefaultClusterConfig = (
   topology: K8sClusterTopology,
   defaultConfigs?: K8sDefaultConfiguration,
 ): MultiDatacenterK8sClusterConfig => {
+  const workersPerSite = isWorkersPerSite(defaultConfigs);
   const datacenters = Array.from(
     { length: getDatacenterCount(topology) },
     (_, i) => ({
@@ -358,7 +363,9 @@ export const createDefaultClusterConfig = (
         {
           id: `dc${i + 1}-worker-1`,
           type: 'worker' as const,
-          node_count: 3,
+          node_count: workersPerSite
+            ? getWorkersPerSiteBounds(defaultConfigs).minimum
+            : 3,
           disk_config: getDefaultDatacenterDiskConfig(defaultConfigs),
         },
       ],
@@ -377,6 +384,12 @@ export const createDefaultClusterConfig = (
     topology,
     datacenters,
     load_balancer: getLoadBalancerMode(defaultConfigs) !== 'disabled',
+    ...(workersPerSite
+      ? {
+          node_configuration: 'workers_per_site' as const,
+          install_longhorn: false,
+        }
+      : {}),
     ...firewallKey(defaultConfigs),
   };
 };
@@ -460,6 +473,14 @@ export const getInitialClusterConfig = (
       topology,
       datacenters: fresh.datacenters,
       load_balancer: hasLoadBalancer(value, defaultConfigs),
+      // New sites are made as the offering asks: workers per site take no
+      // Longhorn, whatever the partial value said.
+      ...(fresh.node_configuration
+        ? {
+            node_configuration: fresh.node_configuration,
+            install_longhorn: false,
+          }
+        : {}),
       ...withoutRefusedFirewall(value, defaultConfigs),
     };
   }
@@ -499,6 +520,176 @@ export interface CommonFlavorSource {
   key: string;
   flavors: K8sCommonFlavor[];
 }
+
+/** How the customer orders nodes; node groups unless the provider says. */
+const getNodeConfigurationMode = (
+  defaultConfigs?: K8sDefaultConfiguration,
+): NodeConfigurationModeEnum =>
+  defaultConfigs?.node_configuration_mode || 'node_groups';
+
+export const isWorkersPerSite = (defaultConfigs?: K8sDefaultConfiguration) =>
+  getNodeConfigurationMode(defaultConfigs) === 'workers_per_site';
+
+/** The workers per site the offering allows: at least one. */
+export const getWorkersPerSiteBounds = (
+  defaultConfigs?: K8sDefaultConfiguration,
+): { minimum: number; maximum?: number } => ({
+  minimum: defaultConfigs?.min_workers_per_site || 1,
+  maximum: defaultConfigs?.max_workers_per_site || undefined,
+});
+
+/** A cluster's workers per site and their flavor's name, from its first
+ * site's worker group. */
+export const getWorkersPerSite = (
+  config: Pick<MultiDatacenterK8sClusterConfig, 'datacenters'>,
+): { count?: number; flavorName?: string } => {
+  // A site picked again loses its flavor: take the name from any site.
+  const groups = (config.datacenters || []).map(
+    (datacenter) => datacenter.node_groups?.[0],
+  );
+  return {
+    count: groups[0]?.node_count,
+    flavorName: groups.find((group) => group?.openstack_flavor?.name)
+      ?.openstack_flavor.name,
+  };
+};
+
+/**
+ * The node configuration a stored cluster must be switched to, when it was
+ * ordered in another than the offering asks for now; it is not switched
+ * unasked, as that would change what the customer ordered.
+ */
+export const getNodeConfigurationMismatch = (
+  config: Pick<MultiDatacenterK8sClusterConfig, 'node_configuration'>,
+  defaultConfigs?: K8sDefaultConfiguration,
+): NodeConfigurationModeEnum | undefined =>
+  (config.node_configuration === 'workers_per_site') ===
+  isWorkersPerSite(defaultConfigs)
+    ? undefined
+    : getNodeConfigurationMode(defaultConfigs);
+
+/**
+ * A cluster switched to the offering's node configuration. To workers per
+ * site: one worker group per site, its count from the first group within the
+ * bounds, no flavor yet and no Longhorn. To node groups: the groups as they
+ * are, without the marker.
+ */
+export const switchNodeConfiguration = (
+  config: MultiDatacenterK8sClusterConfig,
+  defaultConfigs?: K8sDefaultConfiguration,
+): MultiDatacenterK8sClusterConfig => {
+  if (!isWorkersPerSite(defaultConfigs)) {
+    const { node_configuration: _marker, ...rest } = config;
+    return rest;
+  }
+  const { minimum, maximum } = getWorkersPerSiteBounds(defaultConfigs);
+  const count = Math.min(
+    Math.max(getWorkersPerSite(config).count || minimum, minimum),
+    maximum || Infinity,
+  );
+  return {
+    ...config,
+    node_configuration: 'workers_per_site',
+    install_longhorn: false,
+    datacenters: buildWorkersPerSiteNodeGroups(
+      config.datacenters,
+      count,
+      [],
+      undefined,
+      defaultConfigs,
+    ),
+  };
+};
+
+/**
+ * Every site's one worker group: the same count, and that site's own flavor
+ * of the picked name (left unset where the site lacks it).
+ */
+export const buildWorkersPerSiteNodeGroups = (
+  datacenters: DatacenterConfiguration[],
+  count: number,
+  flavors: K8sCommonFlavor[],
+  flavorName: string | undefined,
+  defaultConfigs?: K8sDefaultConfiguration,
+): DatacenterConfiguration[] =>
+  datacenters.map((datacenter, index) => ({
+    ...datacenter,
+    node_groups: [
+      {
+        id: `dc${index + 1}-worker-1`,
+        type: 'worker',
+        node_count: count,
+        // While the sites' flavors are not known, a site keeps its own
+        // flavor of the name.
+        openstack_flavor:
+          getSiteFlavor(flavors, flavorName, index) ??
+          (datacenter.node_groups?.[0]?.openstack_flavor?.name === flavorName
+            ? datacenter.node_groups[0].openstack_flavor
+            : undefined),
+        disk_config:
+          datacenter.node_groups?.[0]?.disk_config ??
+          getDefaultDatacenterDiskConfig(defaultConfigs),
+      },
+    ],
+  }));
+
+/**
+ * The flavors every site has under one name with the same vCPUs and RAM, in
+ * the shape the provider's fixed sites are served in. Mirrors
+ * `common_flavors` in waldur-mastermind; a name used twice on a site is left
+ * out, as it is not clear which one is meant.
+ */
+export const intersectSiteFlavors = (
+  siteOfferingUuids: string[],
+  flavorsPerSite: Array<
+    Array<{
+      uuid: string;
+      name: string;
+      cores: number;
+      ram: number;
+      disk: number;
+    }>
+  >,
+): K8sCommonFlavor[] => {
+  if (!flavorsPerSite.length) {
+    return [];
+  }
+  const byNamePerSite = flavorsPerSite.map((flavors) => {
+    const byName = new Map<string, (typeof flavors)[number]>();
+    const repeated = new Set<string>();
+    flavors.forEach((flavor) => {
+      if (byName.has(flavor.name)) {
+        repeated.add(flavor.name);
+      }
+      byName.set(flavor.name, flavor);
+    });
+    repeated.forEach((name) => byName.delete(name));
+    return byName;
+  });
+  const [first, ...others] = byNamePerSite;
+  return [...first.values()]
+    .filter((flavor) =>
+      others.every((byName) => {
+        const other = byName.get(flavor.name);
+        return (
+          other && other.cores === flavor.cores && other.ram === flavor.ram
+        );
+      }),
+    )
+    .map((flavor) => ({
+      name: flavor.name,
+      cores: flavor.cores,
+      ram: flavor.ram,
+      disk: Math.min(
+        ...byNamePerSite.map((byName) => byName.get(flavor.name).disk),
+      ),
+      sites: byNamePerSite.map((byName, index) => ({
+        offering_uuid: siteOfferingUuids[index],
+        flavor_uuid: byName.get(flavor.name).uuid,
+      })),
+    }))
+    .sort((a, b) => a.cores - b.cores || a.ram - b.ram);
+};
 
 /** Who picks the OpenStack infrastructure of each site; unset, the customer. */
 export const getInfrastructureMode = (
@@ -662,7 +853,7 @@ export const filterCommonFlavors = (
       )
     : flavors;
 
-const normalizeUuid = (uuid: string | undefined) =>
+export const normalizeUuid = (uuid: string | undefined) =>
   (uuid || '').replace(/-/g, '').toLowerCase();
 
 /**
@@ -992,8 +1183,15 @@ export const calculateTotalClusterResources = (
 const validateDatacenterConfiguration = (
   datacenter: DatacenterConfiguration,
   defaultConfigs?: K8sDefaultConfiguration,
+  // Workers per site: the one worker group is the site's workers, and a
+  // missing flavor is reported once for the cluster.
+  workersPerSite = false,
 ): string[] => {
   const errors: string[] = [];
+  const groupLabel = (group: DatacenterNodeGroup, index: number) =>
+    workersPerSite
+      ? `${datacenter.name} workers`
+      : `${datacenter.name} ${group.type} group ${index + 1}`;
   const providerFixed = isProviderFixed(defaultConfigs);
 
   // On fixed sites the customer picks no infrastructure; a missing site is
@@ -1024,9 +1222,11 @@ const validateDatacenterConfiguration = (
 
   datacenter.node_groups.forEach((group, index) => {
     if (!group.openstack_flavor) {
-      errors.push(
-        `${datacenter.name} ${group.type} group ${index + 1}: OpenStack flavor must be selected`,
-      );
+      if (!workersPerSite) {
+        errors.push(
+          `${groupLabel(group, index)}: OpenStack flavor must be selected`,
+        );
+      }
     } else if (runsWorkloads(group.type)) {
       // Nodes running workloads keep to the worker requirements, as the
       // server checks them on fixed sites and in the project's VPCs.
@@ -1037,20 +1237,18 @@ const validateDatacenterConfiguration = (
       );
       if (status !== 'fits') {
         errors.push(
-          `${datacenter.name} ${group.type} group ${index + 1}: Flavor ${group.openstack_flavor.name} is ${status} the ${status === 'below' ? 'minimum' : 'maximum'} for worker nodes`,
+          `${groupLabel(group, index)}: Flavor ${group.openstack_flavor.name} is ${status} the ${status === 'below' ? 'minimum' : 'maximum'} for worker nodes`,
         );
       }
     }
 
     if (group.node_count < 1) {
-      errors.push(
-        `${datacenter.name} ${group.type} group ${index + 1}: Node count must be at least 1`,
-      );
+      errors.push(`${groupLabel(group, index)}: Node count must be at least 1`);
     }
 
     if (group.disk_config.data_disk_size_gb < 10) {
       errors.push(
-        `${datacenter.name} ${group.type} group ${index + 1}: Data disk must be at least 10GB`,
+        `${groupLabel(group, index)}: Data disk must be at least 10GB`,
       );
     }
 
@@ -1060,7 +1258,7 @@ const validateDatacenterConfiguration = (
         group.disk_config.virtual_san_disk_size_gb < 100)
     ) {
       errors.push(
-        `${datacenter.name} ${group.type} group ${index + 1}: Virtual SAN disk must be at least 100GB`,
+        `${groupLabel(group, index)}: Virtual SAN disk must be at least 100GB`,
       );
     }
   });
@@ -1082,6 +1280,12 @@ export const validateMultiDatacenterConfiguration = (
     errors.push('Cluster topology must be selected');
   }
 
+  // Checked as workers per site only when the cluster is one; one ordered
+  // otherwise is reported below until switched.
+  const workersPerSite =
+    isWorkersPerSite(defaultConfigs) &&
+    config.node_configuration === 'workers_per_site';
+
   const expectedDatacenters = getDatacenterCount(config.topology);
   if (config.datacenters.length !== expectedDatacenters) {
     errors.push(
@@ -1101,15 +1305,31 @@ export const validateMultiDatacenterConfiguration = (
     // would only repeat its own.
     config.datacenters.slice(0, 1).forEach((datacenter) => {
       errors.push(
-        ...validateDatacenterConfiguration(datacenter, defaultConfigs),
+        ...validateDatacenterConfiguration(
+          datacenter,
+          defaultConfigs,
+          workersPerSite,
+        ),
       );
     });
   } else {
     config.datacenters.forEach((datacenter) => {
       errors.push(
-        ...validateDatacenterConfiguration(datacenter, defaultConfigs),
+        ...validateDatacenterConfiguration(
+          datacenter,
+          defaultConfigs,
+          workersPerSite,
+        ),
       );
     });
+  }
+  if (
+    workersPerSite &&
+    config.datacenters.some(
+      (datacenter) => !datacenter.node_groups?.[0]?.openstack_flavor,
+    )
+  ) {
+    errors.push('Worker flavor must be selected');
   }
 
   if (isCustomerVpc(defaultConfigs)) {
@@ -1118,6 +1338,33 @@ export const validateMultiDatacenterConfiguration = (
       .filter(Boolean);
     if (new Set(vpcs).size < vpcs.length) {
       errors.push('Each datacenter must use a different VPC');
+    }
+  } else if (
+    !isProviderFixed(defaultConfigs) &&
+    config.node_configuration === 'workers_per_site'
+  ) {
+    // Workers per site run on as many sites as the cluster has datacenters.
+    const sites = config.datacenters
+      .map((datacenter) => datacenter.openstack_infrastructure?.uuid)
+      .filter(Boolean);
+    if (new Set(sites).size < sites.length) {
+      errors.push('Each datacenter must use a different site');
+    }
+  }
+
+  if (getNodeConfigurationMismatch(config, defaultConfigs)) {
+    errors.push(
+      "The cluster's node configuration differs from the offering's: switch it first",
+    );
+  } else if (isWorkersPerSite(defaultConfigs)) {
+    const { count } = getWorkersPerSite(config);
+    const { minimum, maximum } = getWorkersPerSiteBounds(defaultConfigs);
+    if (!count || count < minimum || (maximum && count > maximum)) {
+      errors.push(
+        maximum
+          ? `Workers per site must be between ${minimum} and ${maximum}`
+          : `Workers per site must be at least ${minimum}`,
+      );
     }
   }
 

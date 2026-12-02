@@ -18,6 +18,7 @@ import {
   mirrorFixedSiteDatacenters,
 } from './k8s-types';
 import { K8sDatacenterCard } from './K8sDatacenterCard';
+import { K8sWorkersPerSiteSection } from './K8sWorkersPerSiteSection';
 
 interface K8sFixedSiteDatacentersProps {
   offeringUuid?: string;
@@ -30,6 +31,7 @@ interface K8sFixedSiteDatacentersProps {
   onChange: (datacenters: DatacenterConfiguration[]) => void;
   defaultConfigs?: K8sDefaultConfiguration;
   loadBalancer: boolean;
+  workersPerSite?: boolean;
   firewall?: boolean;
 }
 
@@ -55,6 +57,7 @@ export const K8sFixedSiteDatacenters: React.FC<
   onChange,
   defaultConfigs,
   loadBalancer,
+  workersPerSite,
   firewall,
 }) => {
   const { data, error, isLoading, refetch } = useQuery({
@@ -112,6 +115,7 @@ export const K8sFixedSiteDatacenters: React.FC<
         fixedSite
         commonFlavors={commonFlavors}
         sharedNodeGroups={editable && shared}
+        hideNodeGroups={workersPerSite}
         mirrorOf={editable && index > 0 ? first.name : undefined}
         readOnly={!editable}
         onUpdate={
@@ -216,6 +220,14 @@ export const K8sFixedSiteDatacenters: React.FC<
 
   return (
     <>
+      {workersPerSite && (
+        <K8sWorkersPerSiteSection
+          datacenters={datacenters}
+          defaultConfigs={defaultConfigs}
+          commonFlavors={data.flavors}
+          onChange={onChange}
+        />
+      )}
       {renderCards(true, {
         key: `${offeringUuid}-${optionName}-${topology}`,
         flavors: data.flavors,
