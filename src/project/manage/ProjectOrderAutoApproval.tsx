@@ -1,10 +1,9 @@
 import { PencilSimpleIcon } from '@phosphor-icons/react';
-import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
 import {
+  CustomerOrderAutoApproval,
   Project,
   ProjectOrderAutoApproval as Rule,
-  marketplaceProjectOrderAutoApprovalsList,
 } from 'waldur-js-client';
 
 import {
@@ -16,13 +15,16 @@ import {
 } from 'waldur-ui';
 
 import { ENV } from '@/core/config';
-import { SHORT_STALE_TIME } from '@/core/constants';
 import { formatDateTime } from '@/core/dateUtils';
 import { defaultCurrency } from '@/core/formatCurrency';
 import { lazyComponent } from '@/core/lazyComponent';
 import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
+import {
+  useCustomerRule,
+  useProjectRule,
+} from '@/marketplace/order-auto-approval/useEffectiveAutoApprovalRule';
 import { useModal } from '@/modal/actions';
 import { PermissionEnum } from '@/permissions/enums';
 import { hasConsumerPermission } from '@/permissions/hasPermission';
@@ -35,7 +37,7 @@ const ProjectOrderAutoApprovalEditDialog = lazyComponent(() =>
   })),
 );
 
-const formatLimit = (rule?: Rule | null) =>
+const formatLimit = (rule?: Rule | CustomerOrderAutoApproval | null) =>
   rule
     ? `${defaultCurrency(parseFloat(rule.monthly_cost_limit))} / ${translate('month')}`
     : null;
@@ -50,15 +52,10 @@ export const ProjectOrderAutoApproval: FC<ProjectOrderAutoApprovalProps> = ({
   const user = useUser();
   const { openDialog } = useModal();
 
-  const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ['ProjectOrderAutoApproval', project?.uuid],
-    queryFn: () =>
-      marketplaceProjectOrderAutoApprovalsList({
-        query: { project_uuid: project?.uuid },
-      }).then((response) => response.data?.[0] ?? null),
-    refetchOnWindowFocus: false,
-    staleTime: SHORT_STALE_TIME,
-  });
+  const { data, isLoading, error, refetch } = useProjectRule(project?.uuid);
+  // Without a rule of its own, the project follows its organization's.
+  const { data: organizationRule, isLoading: isOrganizationRuleLoading } =
+    useCustomerRule(data === null ? project?.customer_uuid : undefined);
 
   const canManage = useMemo(() => {
     if (project?.is_removed) return false;
@@ -77,17 +74,25 @@ export const ProjectOrderAutoApproval: FC<ProjectOrderAutoApprovalProps> = ({
       resolve: { project, rule: data },
     });
 
-  if (isLoading) return <LoadingSpinner />;
+  if (isLoading || isOrganizationRuleLoading) return <LoadingSpinner />;
   if (error) return <LoadingErred loadData={refetch} />;
 
   const rule = data;
   const enabled = !!rule?.enabled;
+  const inherited =
+    !rule && organizationRule && organizationRule.enabled !== false
+      ? organizationRule
+      : null;
 
   const rows = [
     {
       key: 'status',
       label: translate('Status'),
-      value: !rule ? (
+      value: inherited ? (
+        <Badge variant="success" tone="outline">
+          {translate("Organization's rule applies")}
+        </Badge>
+      ) : !rule ? (
         <Badge variant="neutral" tone="outline">
           {translate('Not configured')}
         </Badge>
@@ -106,7 +111,21 @@ export const ProjectOrderAutoApproval: FC<ProjectOrderAutoApprovalProps> = ({
       label: translate('Monthly cost limit ({currency})', {
         currency: ENV.plugins.WALDUR_CORE.CURRENCY_NAME,
       }),
-      value: renderFieldOrDash(formatLimit(rule)),
+      value: renderFieldOrDash(formatLimit(rule ?? inherited)),
+    },
+    inherited && {
+      key: 'inherited',
+      label: translate('Set by'),
+      value: translate(
+        'The organization. A project rule replaces it; a disabled project rule turns auto-approval off in this project.',
+      ),
+    },
+    {
+      key: 'terminations',
+      label: translate('Terminations'),
+      value: translate(
+        'Always auto-approved while a rule is enabled, whatever its limit: a termination counts as costing nothing.',
+      ),
     },
     {
       key: 'predictability',
@@ -127,7 +146,7 @@ export const ProjectOrderAutoApproval: FC<ProjectOrderAutoApprovalProps> = ({
       label: translate('Configured at'),
       value: renderFieldOrDash(rule?.created && formatDateTime(rule.created)),
     },
-  ];
+  ].filter(Boolean);
 
   return (
     <PropertyCard
@@ -136,7 +155,13 @@ export const ProjectOrderAutoApproval: FC<ProjectOrderAutoApprovalProps> = ({
       actions={
         canManage ? (
           <BaseButton
-            label={rule ? translate('Edit') : translate('Configure')}
+            label={
+              rule
+                ? translate('Edit')
+                : inherited
+                  ? translate('Set a project rule')
+                  : translate('Configure')
+            }
             iconNode={<PencilSimpleIcon weight="bold" />}
             onClick={openEditor}
             variant="tertiary"
