@@ -19,6 +19,7 @@ import {
   getInitialTopology,
   getTopologyMode,
   hasSiteChoices,
+  isAccessRuleKindEnabled,
   isCustomerVpc,
   isProviderFixed,
   isTopologyAllowed,
@@ -288,6 +289,14 @@ export const K8sClusterConfigurationForm: React.FC<
       </K8sFormSection>
 
       <K8sSecurityConfigSection
+        publicAccessRulesEnabled={isAccessRuleKindEnabled(
+          defaultConfigs,
+          'public_access_rules',
+        )}
+        administrativeAccessRulesEnabled={isAccessRuleKindEnabled(
+          defaultConfigs,
+          'administrative_access_rules',
+        )}
         publicAccessRules={clusterConfig.public_access_rules || []}
         onPublicAccessRulesChange={(rules) =>
           setClusterConfig({

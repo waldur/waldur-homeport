@@ -1980,6 +1980,11 @@
       }
     }
   },
+  "Access rules": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Access staff": {
     "context": {
       "primary_ui_type": "label",
@@ -19047,7 +19052,17 @@
       "feature_area": "options"
     }
   },
+  "Customers may set administrative access rules": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Customers may set egress rules": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
+  "Customers may set public access rules": {
     "context": {
       "feature_area": "options"
     }
@@ -33106,6 +33121,21 @@
   "Inbound SCIM is disabled": {
     "context": {
       "feature_area": "sram"
+    }
+  },
+  "Inbound SSH and Kubernetes API access.": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
+  "Inbound access to the services the cluster exposes.": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
+  "Inbound rules customers give for their clusters. Turn a kind off when your automation manages that access itself.": {
+    "context": {
+      "feature_area": "options"
     }
   },
   "Inbound rules: {count}": {
@@ -78631,6 +78661,16 @@
   "This offering is unavailable.": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "This offering no longer accepts administrative access rules. Remove them to save the cluster.": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
+  "This offering no longer accepts public access rules. Remove them to save the cluster.": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "This offering requires a purchase order. Give its reference, attach the document, or both. You can save the request now and add it before submitting the access request.": {
