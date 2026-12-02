@@ -44,7 +44,13 @@ describe('K8sDefaultsConfiguration load balancer mode', () => {
   });
 
   it('hides load balancer sizing when not offered', () => {
-    renderComponent({ default_configs: { load_balancer_mode: 'disabled' } });
+    // The firewall offered, so that "Not offered" is the load balancer's.
+    renderComponent({
+      default_configs: {
+        load_balancer_mode: 'disabled',
+        firewall_mode: 'optional',
+      },
+    });
 
     expect(screen.getByText('Not offered')).toBeInTheDocument();
     expect(
@@ -53,6 +59,22 @@ describe('K8sDefaultsConfiguration load balancer mode', () => {
     expect(
       screen.queryByText('Data Disk per Load Balancer (GB)'),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('K8sDefaultsConfiguration firewall', () => {
+  it('offers no firewall and hides its sizing by default', () => {
+    renderComponent({ default_configs: {} });
+
+    expect(screen.getByText('Firewall Defaults')).toBeInTheDocument();
+    expect(screen.queryByText('vCPUs per Firewall')).not.toBeInTheDocument();
+  });
+
+  it('shows the sizing once firewalls are offered', () => {
+    renderComponent({ default_configs: { firewall_mode: 'optional' } });
+
+    expect(screen.getByText('vCPUs per Firewall')).toBeInTheDocument();
+    expect(screen.getByText('Logs Disk per Firewall (GB)')).toBeInTheDocument();
   });
 });
 

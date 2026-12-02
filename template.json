@@ -2920,6 +2920,11 @@
       "feature_area": "create"
     }
   },
+  "Add dedicated firewall nodes in front of the cluster.": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Add dedicated load balancer nodes for ingress and service exposure.": {
     "context": {
       "feature_area": "common"
@@ -5483,6 +5488,7 @@
       "feature_area": "options"
     }
   },
+  "Amount of RAM in GB allocated to each firewall node": {},
   "Amount of RAM in GB allocated to each load balancer node": {
     "context": {
       "feature_area": "options"
@@ -28823,9 +28829,34 @@
       "feature_area": "policy-watch"
     }
   },
+  "Firewall Defaults": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Firewall allow-list": {
     "context": {
       "feature_area": "access-subnets"
+    }
+  },
+  "Firewall nodes": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
+  "Firewall nodes (Mandatory)": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
+  "Firewalls": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
+  "Firewalls in front of the cluster": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "First GID of the pool (inclusive).": {
@@ -33192,6 +33223,11 @@
   "Include files": {
     "context": {
       "feature_area": "list"
+    }
+  },
+  "Include firewall nodes": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Include load balancer nodes": {
@@ -37801,6 +37837,11 @@
   "Logs": {
     "context": {
       "feature_area": "issues"
+    }
+  },
+  "Logs Disk per Firewall (GB)": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Long text": {
@@ -45515,7 +45556,8 @@
   },
   "Not offered": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "label",
+      "feature_area": "options"
     }
   },
   "Not opened": {
@@ -46404,6 +46446,7 @@
       "feature_area": "options"
     }
   },
+  "Number of vCPUs allocated to each firewall node": {},
   "Number of vCPUs allocated to each load balancer node": {
     "context": {
       "feature_area": "options"
@@ -57242,6 +57285,11 @@
   "RAM per Controller (GB)": {
     "context": {
       "feature_area": "options"
+    }
+  },
+  "RAM per Firewall (GB)": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "RAM per Load Balancer (GB)": {
@@ -69421,11 +69469,13 @@
       "feature_area": "options"
     }
   },
+  "Size of logs disk in GB for each firewall node": {},
   "Size of system disk in GB for each controller node": {
     "context": {
       "feature_area": "options"
     }
   },
+  "Size of system disk in GB for each firewall node": {},
   "Size of system disk in GB for each load balancer node": {
     "context": {
       "feature_area": "options"
@@ -72081,6 +72131,11 @@
   "System Disk per Controller (GB)": {
     "context": {
       "feature_area": "options"
+    }
+  },
+  "System Disk per Firewall (GB)": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "System Disk per Load Balancer (GB)": {
@@ -92618,6 +92673,11 @@
       "feature_area": "wizard"
     }
   },
+  "Whether clusters get dedicated firewall nodes, one per site. Defaults to not offered.": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Whether clusters get dedicated load balancer nodes. Defaults to always included.": {
     "context": {
       "feature_area": "options"
@@ -96197,6 +96257,16 @@
       "feature_area": "hygiene"
     }
   },
+  "firewall": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
+  "firewalls": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "flavors": {
     "context": {
       "feature_area": "common"
@@ -96501,12 +96571,12 @@
   },
   "load balancer": {
     "context": {
-      "feature_area": "openstack"
+      "feature_area": "common"
     }
   },
   "load balancers": {
     "context": {
-      "feature_area": "openstack-lbaas"
+      "feature_area": "common"
     }
   },
   "machine learning, climate science, AI": {
@@ -98292,6 +98362,11 @@
   "vCPUs per Controller": {
     "context": {
       "feature_area": "options"
+    }
+  },
+  "vCPUs per Firewall": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "vCPUs per Load Balancer": {

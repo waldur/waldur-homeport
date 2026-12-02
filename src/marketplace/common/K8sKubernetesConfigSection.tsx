@@ -11,6 +11,7 @@ import {
   K8sDefaultConfiguration,
   getAvailableKubernetesVersions,
   getTopologyOptions,
+  getFirewallMode,
   getLoadBalancerMode,
   validateK8sConfiguration,
   isK8sConfigurationComplete,
@@ -26,6 +27,8 @@ interface K8sKubernetesConfigSectionProps {
   longhornDescription?: string;
   loadBalancer?: boolean;
   onLoadBalancerChange?: (value: boolean) => void;
+  firewall?: boolean;
+  onFirewallChange?: (value: boolean) => void;
   topology?: K8sClusterTopology;
   // Given only when the offering lets the customer pick the topology.
   onTopologyChange?: (value: K8sClusterTopology) => void;
@@ -43,6 +46,8 @@ export const K8sKubernetesConfigSection: React.FC<
   longhornDescription,
   loadBalancer,
   onLoadBalancerChange,
+  firewall,
+  onFirewallChange,
   topology,
   onTopologyChange,
   topologyNotice,
@@ -150,6 +155,20 @@ export const K8sKubernetesConfigSection: React.FC<
               />
             </FormGroup>
           )}
+
+        {getFirewallMode(defaultConfigs) === 'optional' && onFirewallChange && (
+          <FormGroup space={4}>
+            <Checkbox
+              label={translate('Include firewall nodes')}
+              description={translate(
+                'Add dedicated firewall nodes in front of the cluster.',
+              )}
+              id="include-firewall"
+              checked={Boolean(firewall)}
+              onCheckedChange={onFirewallChange}
+            />
+          </FormGroup>
+        )}
       </K8sFormSection>
     </>
   );
