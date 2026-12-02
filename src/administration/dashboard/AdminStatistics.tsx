@@ -78,6 +78,7 @@ export const AdminStatistics = () => {
   }
   return (
     <StatCardGrid
+      className="lg:grid-cols-3"
       stats={[
         {
           label: translate('Organizations'),

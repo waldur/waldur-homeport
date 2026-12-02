@@ -31041,7 +31041,7 @@
       "primary_ui_type": "label"
     }
   },
-  "Health checks": {
+  "Health check": {
     "context": {
       "feature_area": "dashboard"
     }
@@ -48741,6 +48741,11 @@
   "Operations on its resources are currently blocked.": {
     "context": {
       "feature_area": "offerings"
+    }
+  },
+  "Operator": {
+    "context": {
+      "feature_area": "dashboard"
     }
   },
   "Operator report": {

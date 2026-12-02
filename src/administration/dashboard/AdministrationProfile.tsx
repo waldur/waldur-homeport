@@ -3,14 +3,21 @@ import { useRouter } from '@uirouter/react';
 import { useCallback } from 'react';
 import { usersList, versionRetrieve } from 'waldur-js-client';
 
-import { FormField, FormLabel, Card, CardContent } from 'waldur-ui';
+import {
+  Avatar,
+  Badge,
+  BadgeVariant,
+  Card,
+  CardContent,
+  PropertyItem,
+  PropertyList,
+} from 'waldur-ui';
 
 import { useLoginLogoUrl } from '@/auth/useLoginLogoUrl';
 import { parseSelectData } from '@/core/api';
 import { ENV } from '@/core/config';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { SymbolsGroup } from '@/customer/dashboard/SymbolsGroup';
-import { DashboardHeroLogo } from '@/dashboard/hero/DashboardHeroLogo';
 import { translate } from '@/i18n';
 import { getRoleFilterOptions } from '@/user/support/utils';
 
@@ -31,20 +38,14 @@ export const AdministrationProfile = ({
   const phone = ENV.plugins.WALDUR_CORE.SITE_PHONE;
 
   // Determine health display state
-  const getHealthStatus = () => {
+  const getHealthStatus = (): { label: string; variant: BadgeVariant } => {
     if (healthy === undefined) {
       // Health check is still loading
-      return {
-        label: translate('Checking...'),
-        className: 'border border-warning text-warning',
-      };
+      return { label: translate('Checking...'), variant: 'warning' };
     }
-    return {
-      label: healthy ? translate('Healthy') : translate('Error'),
-      className: healthy
-        ? 'border border-success text-success'
-        : 'border border-danger text-danger',
-    };
+    return healthy
+      ? { label: translate('Healthy'), variant: 'success' }
+      : { label: translate('Error'), variant: 'danger' };
   };
 
   const healthStatus = getHealthStatus();
@@ -61,10 +62,10 @@ export const AdministrationProfile = ({
     queryFn: () => {
       const promises = [
         !supportOnly &&
-          usersList({ query: { page: 1, page_size: 6, is_staff: true } }).then(
+          usersList({ query: { page: 1, page_size: 10, is_staff: true } }).then(
             parseSelectData,
           ),
-        usersList({ query: { page: 1, page_size: 6, is_support: true } }).then(
+        usersList({ query: { page: 1, page_size: 10, is_support: true } }).then(
           parseSelectData,
         ),
       ];
@@ -101,71 +102,81 @@ export const AdministrationProfile = ({
 
   return (
     <Card bordered className="mb-4">
-      <CardContent>
-        <div className="flex flex-wrap gap-x-5">
-          <div className="flex-none mb-3">
-            <DashboardHeroLogo
-              logo={image}
-              logoAlt={ENV.plugins.WALDUR_CORE.SITE_NAME}
-              logoTopLabel={healthStatus.label}
-              logoBottomLabel="Operator"
-              logoTopClass={healthStatus.className}
-              logoBottomClass="bg-neutral-subtle text-neutral"
+      <CardContent className="flex gap-4">
+        <Avatar
+          src={image}
+          name={ENV.plugins.WALDUR_CORE.SITE_NAME}
+          size={48}
+          isContain
+          bordered
+          className="flex-none"
+        />
+        <div className="flex-1 min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="mb-0 text-lg font-semibold">
+              {ENV.plugins.WALDUR_CORE.SITE_NAME}
+            </h2>
+            <Badge variant="neutral" size="sm">
+              {translate('Operator')}
+            </Badge>
+            <Badge variant={healthStatus.variant} size="sm" hasBullet>
+              {healthStatus.label}
+            </Badge>
+          </div>
+          <div className="flex flex-wrap gap-x-5 text-xs text-tertiary">
+            {!supportOnly && website && <span>{website}</span>}
+            {supportOnly && email && <span>{email}</span>}
+            {supportOnly && phone && <span>{phone}</span>}
+          </div>
+          <PropertyList
+            variant="summary"
+            termWidth="auto"
+            className="mt-2 flex flex-wrap items-center gap-x-8"
+          >
+            <PropertyItem
+              label={translate('Version')}
+              value={version?.version}
+              className="basis-full"
             />
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="my-5 md:mt-0">
-              <h2>{ENV.plugins.WALDUR_CORE.SITE_NAME}</h2>
-              <div className="flex items-center self-stretch gap-5 text-quaternary">
-                {version?.version && (
-                  <span>
-                    {translate('Version')}&nbsp;{version.version}
-                  </span>
-                )}
-                {!supportOnly && website && <span>{website}</span>}
-                {supportOnly && email && <span>{email}</span>}
-                {supportOnly && phone && <span>{phone}</span>}
-              </div>
-            </div>
-            <div>
-              {loading ? (
-                <LoadingSpinner />
-              ) : (
-                <div>
-                  {!supportOnly && staff.options.length ? (
-                    <FormField className="flex flex-wrap gap-x-5 mb-1">
-                      <FormLabel className="flex-none mb-0 py-[10px]">
-                        {translate('Staff')}:
-                      </FormLabel>
-                      <div className="flex-1 min-w-0">
-                        <SymbolsGroup
-                          items={staff.options}
-                          max={6}
-                          length={staff.totalItems}
-                          onClick={() => goToUsers(true)}
-                        />
-                      </div>
-                    </FormField>
-                  ) : null}
-                  {supports.options.length ? (
-                    <FormField className="flex flex-wrap gap-x-5 mb-1">
-                      <FormLabel className="flex-none mb-0 py-[10px]">
-                        {translate('Support')}:
-                      </FormLabel>
-                      <div className="flex-1 min-w-0">
-                        <SymbolsGroup
-                          items={supports.options}
-                          max={6}
-                          length={supports.totalItems}
-                          onClick={() => goToUsers(false, true)}
-                        />
-                      </div>
-                    </FormField>
-                  ) : null}
-                </div>
-              )}
-            </div>
-          </div>
+            {loading ? (
+              <LoadingSpinner />
+            ) : (
+              <>
+                {!supportOnly && staff.options.length ? (
+                  <PropertyItem
+                    label={translate('Staff')}
+                    value={
+                      <SymbolsGroup
+                        items={staff.options}
+                        max={10}
+                        length={staff.totalItems}
+                        size={24}
+                        space="xs"
+                        onClick={() => goToUsers(true)}
+                      />
+                    }
+                    className="items-center"
+                  />
+                ) : null}
+                {supports.options.length ? (
+                  <PropertyItem
+                    label={translate('Support')}
+                    value={
+                      <SymbolsGroup
+                        items={supports.options}
+                        max={10}
+                        length={supports.totalItems}
+                        size={24}
+                        space="xs"
+                        onClick={() => goToUsers(false, true)}
+                      />
+                    }
+                    className="items-center"
+                  />
+                ) : null}
+              </>
+            )}
+          </PropertyList>
         </div>
       </CardContent>
     </Card>
