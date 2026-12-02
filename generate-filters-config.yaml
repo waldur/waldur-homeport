@@ -755,6 +755,24 @@ overrides:
         created: Created
         paid: Paid
 
+  support_invoices:
+    componentName: SupportInvoicesFilter
+    operationId: invoices_list
+    filters:
+      - customer_uuid
+      - state
+    customer_uuid:
+      label: Organization
+      name: customer_uuid
+    state:
+      isMulti: true
+      enumOverrides:
+        pending: Pending
+        pending_finalization: Pending finalization
+        canceled: Canceled
+        created: Created
+        paid: Paid
+
   marketplace_provider_offerings:
     initialValues:
       state:

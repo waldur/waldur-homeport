@@ -68,6 +68,20 @@ describe('CustomerContactPanel', () => {
       expect(screen.getByText('Invoice emails')).toBeInTheDocument();
     });
 
+    it('is shown when staff enabled sending invoices on finalization', () => {
+      const original = ENV.plugins.WALDUR_CORE;
+      ENV.plugins.WALDUR_CORE = {
+        ...original,
+        SEND_INVOICES_ON_FINALIZATION: true,
+      };
+      try {
+        renderPanel();
+        expect(screen.getByText('Invoice emails')).toBeInTheDocument();
+      } finally {
+        ENV.plugins.WALDUR_CORE = original;
+      }
+    });
+
     it('is hidden when invoices are not sent by email', () => {
       renderPanel();
 

@@ -128,6 +128,7 @@ interface CoreConfiguration {
   FREEIPA_ENABLED?: boolean;
   AFFILIATES_ENABLED?: boolean;
   VAT_TAXATION_ENABLED?: boolean;
+  SEND_INVOICES_ON_FINALIZATION?: boolean;
   PAT_ENABLED?: boolean;
   MCP_ENABLED?: boolean;
   /** Whitespace-separated public URLs of the MCP server; the first is shown to users. */

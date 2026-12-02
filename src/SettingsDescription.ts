@@ -188,6 +188,12 @@ export const SettingsDescription = [
         default: false,
         type: 'boolean',
       },
+      {
+        key: 'SEND_INVOICES_ON_FINALIZATION',
+        description: translate('Email each invoice to the organization\'s invoice recipients once it is finalized at month end. Invoices with a zero total are not sent; a failed send is retried hourly for a week after finalization.'),
+        default: false,
+        type: 'boolean',
+      },
     ],
   },
   {

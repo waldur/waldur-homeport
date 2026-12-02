@@ -167,6 +167,7 @@
   "Edit remote synchronization": "Edit remote synchronisation",
   "Edit software catalog": "Edit software catalogue",
   "Email change request has been canceled.": "Email change request has been cancelled.",
+  "Email each invoice to the organization's invoice recipients once it is finalized at month end. Invoices with a zero total are not sent; a failed send is retried hourly for a week after finalization.": "Email each invoice to the organisation's invoice recipients once it is finalised at month end. Invoices with a zero total are not sent; a failed send is retried hourly for a week after finalisation.",
   "Empty shows the catalog's name.": "Empty shows the catalogue's name.",
   "Enable SCIM entitlement synchronization to external identity provider.": "Enable SCIM entitlement synchronisation to external identity provider.",
   "Enable automated daily updates for EESSI software catalog": "Enable automated daily updates for EESSI software catalogue",

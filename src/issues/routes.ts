@@ -10,6 +10,7 @@ import {
   SupportFeatures,
 } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
+import { isAccountingMode } from '@/invoices/accountingMode';
 import { isStaff, isStaffOrSupport } from '@/workspace/selectors';
 
 import { hasSupport } from './hooks';
@@ -573,15 +574,19 @@ export const states: StateDeclaration[] = [
 
   {
     name: 'support-invoices',
-    url: 'invoices/',
+    url: 'invoices/?tab',
+    params: { tab: { dynamic: true } },
     parent: 'support-customer-support',
     component: lazyComponent(() =>
       import('@/support/invoices').then((module) => ({
-        default: module.SupportInvoiceItemsContainer,
+        default: module.SupportInvoicesPage,
       })),
     ),
     data: {
-      breadcrumb: () => translate('Invoice items'),
+      breadcrumb: () =>
+        isAccountingMode()
+          ? translate('Accounting records')
+          : translate('Invoices'),
     },
   },
 ];
