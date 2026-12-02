@@ -24,6 +24,7 @@ export const FormAdditionalConfigurationStep = (props: FormStepProps) => {
         allModelsOption={getAllModelsOption(props.offering.resource_options)}
         orderForm
         secretInputs
+        group={props.params?.group}
       />
     </StepAccordionCard>
   );

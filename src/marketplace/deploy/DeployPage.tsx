@@ -33,6 +33,11 @@ import { NavigationBlocker } from '@/form/NavigationBlocker';
 import { SidebarLayout } from '@/form/SidebarLayout';
 import { translate } from '@/i18n';
 import { splitOptionErrors } from '@/marketplace/common/optionErrors';
+import {
+  getOptionGroupKeys,
+  getOptionGroupLabel,
+} from '@/marketplace/common/optionGroups';
+import { getHiddenOptionKeys } from '@/marketplace/common/optionVisibility';
 import { getDefaultSpendingLimits } from '@/marketplace/common/spendingLimits';
 import { useModal } from '@/modal/actions';
 import { INSTANCE_TYPE } from '@/openstack/constants';
@@ -145,24 +150,60 @@ export const BaseDeployPage = ({
     hasNoOrderablePlan,
   ]);
 
+  // Inputs hidden by their `visible_if` rules, as a stable key: a group whose
+  // inputs are all hidden gets no step.
+  const hiddenOptionKey = useMemo(
+    () =>
+      [
+        ...getHiddenOptionKeys(
+          selectedOffering?.options?.options,
+          formData?.attributes,
+        ),
+      ]
+        .sort()
+        .join('\n'),
+    [selectedOffering?.options?.options, formData?.attributes],
+  );
+
   const formSteps = useMemo(
     () =>
       inputFormSteps
         .filter(
           (step) => (step.isActive && step.isActive(selectedOffering)) ?? true,
         )
-        .map((step) => {
-          // Add dynamic fields for Additional configuration step
+        .flatMap((step) => {
+          // The offering's inputs: a step for each group that holds some,
+          // in the groups' order, each with its inputs' fields.
           if (
             step.id === 'step-additional-configuration' &&
             selectedOffering.options?.order?.length
           ) {
-            return {
+            const hidden = new Set(hiddenOptionKey.split('\n'));
+            const groups = getOptionGroupKeys(selectedOffering.options).filter(
+              ({ keys }) =>
+                keys.some(
+                  (key) =>
+                    selectedOffering.options.options?.[key] && !hidden.has(key),
+                ),
+            );
+            // Inputs all in Main: the one step offerings always had.
+            if (groups.length === 1 && groups[0].group === 'main') {
+              return [
+                {
+                  ...step,
+                  fields: groups[0].keys.map((key) => `attributes.${key}`),
+                },
+              ];
+            }
+            return groups.map(({ group, keys }) => ({
               ...step,
-              fields: selectedOffering.options.order.map(
-                (key) => `attributes.${key}`,
-              ),
-            };
+              // Main keeps the step's id however many groups are shown, so
+              // that showing another group does not remount the step in use.
+              id: group === 'main' ? step.id : `step-options-${group}`,
+              label: getOptionGroupLabel(group),
+              params: { ...(step.params || {}), group },
+              fields: keys.map((key) => `attributes.${key}`),
+            }));
           }
           // A required start date is shown with the prepaid duration in the
           // plan step when there are prepaid components, and in the final
@@ -195,7 +236,7 @@ export const BaseDeployPage = ({
           }
           return step;
         }),
-    [selectedOffering, formData?.attributes?.partition],
+    [selectedOffering, formData?.attributes?.partition, hiddenOptionKey],
   );
 
   const stepRefs = useRef([]);
@@ -241,10 +282,37 @@ export const BaseDeployPage = ({
     skip: isEdit || !hasStepWithField(formSteps, 'plan'),
   });
 
+  // A hidden input keeps no value. Its group's step clears it while shown;
+  // this covers a step that went away with its last visible input.
+  const hiddenWithValues = hiddenOptionKey
+    .split('\n')
+    .filter((key) => key && formData?.attributes?.[key] !== undefined)
+    .join('\n');
+  useEffect(() => {
+    if (!hiddenWithValues) {
+      return;
+    }
+    form.batch(() => {
+      hiddenWithValues.split('\n').forEach((key) => {
+        form.change(`attributes.${key}`, undefined);
+      });
+    });
+  }, [form, hiddenWithValues]);
+
   const [lastY, setLastY] = useState(0);
   const [completedSteps, setCompletedSteps] = useState<boolean[]>(
     formSteps.map(() => false),
   );
+  // Completion is kept by step position: another offering can bring other
+  // input groups, and so other steps.
+  const stepIds = formSteps.map((step) => step.id).join('\n');
+  const previousStepIds = useRef(stepIds);
+  useEffect(() => {
+    if (previousStepIds.current !== stepIds) {
+      previousStepIds.current = stepIds;
+      setCompletedSteps(formSteps.map(() => false));
+    }
+  }, [stepIds]);
 
   const disabledSteps = useMemo(
     () =>

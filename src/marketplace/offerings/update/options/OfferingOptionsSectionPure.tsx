@@ -2,6 +2,10 @@ import { FC, useRef } from 'react';
 import { Offering } from 'waldur-js-client';
 
 import { translate } from '@/i18n';
+import {
+  getOptionGroup,
+  getOptionGroupLabel,
+} from '@/marketplace/common/optionGroups';
 import { ActionsDropdown } from '@/table/ActionsDropdown';
 import { createClientPaginatedFetcher } from '@/table/api';
 import Table from '@/table/Table';
@@ -89,6 +93,14 @@ export const OfferingOptionsSectionPure: FC<
           title: translate('Description'),
           render: ({ row }) => renderFieldOrDash(row.help_text),
         },
+        ...(props.type === 'options'
+          ? [
+              {
+                title: translate('Group'),
+                render: ({ row }) => getOptionGroupLabel(getOptionGroup(row)),
+              },
+            ]
+          : []),
       ]}
       tableActions={addButton}
       placeholderActions={addButton}

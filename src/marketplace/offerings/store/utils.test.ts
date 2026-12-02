@@ -3,6 +3,21 @@ import { describe, expect, it } from 'vitest';
 import { dropHiddenPrepaidSettings, formatOption } from './utils';
 
 describe('formatOption', () => {
+  it('writes a group other than main, and leaves main out', () => {
+    const option = (group) =>
+      formatOption({
+        name: 'key',
+        label: 'Key',
+        type: { value: 'string', label: 'String' },
+        group,
+      } as any);
+
+    expect(option('credentials').group).toBe('credentials');
+    expect(option('main')).not.toHaveProperty('group');
+    expect(option(null)).not.toHaveProperty('group');
+    expect(option(undefined)).not.toHaveProperty('group');
+  });
+
   it.each(['k8s_cluster_config'])(
     'drops cleared Kubernetes settings from a %s option',
     (type) => {
