@@ -31,6 +31,7 @@ import {
   mirrorFixedSiteDatacenters,
   validateFixedSites,
   validateMultiDatacenterConfiguration,
+  isAccessRuleKindEnabled,
 } from './k8s-types';
 
 describe('createDefaultClusterConfig', () => {
@@ -832,5 +833,45 @@ describe('combined node groups', () => {
     expect(getNodeGroupProfileLabel('combined')).toBe(
       'Combined worker + storage',
     );
+  });
+});
+
+describe('access rule kinds', () => {
+  const rule = { id: 'https', cidr: '0.0.0.0/0' };
+
+  it('are on unless the offering turns them off', () => {
+    expect(isAccessRuleKindEnabled(undefined, 'public_access_rules')).toBe(
+      true,
+    );
+    expect(
+      isAccessRuleKindEnabled(
+        { public_access_rules_enabled: true } as any,
+        'public_access_rules',
+      ),
+    ).toBe(true);
+    expect(
+      isAccessRuleKindEnabled(
+        { public_access_rules_enabled: false } as any,
+        'public_access_rules',
+      ),
+    ).toBe(false);
+  });
+
+  it('are kept in a reopened cluster when turned off, to be removed', () => {
+    const config = getInitialClusterConfig(
+      '1-datacenter',
+      {
+        kubernetes_version: '1.30.0',
+        topology: '1-datacenter',
+        datacenters: [],
+        public_access_rules: [rule],
+        administrative_access_rules: [rule],
+      },
+      { public_access_rules_enabled: false } as any,
+    );
+
+    // The form shows them with a warning instead of dropping them unseen.
+    expect(config.public_access_rules).toEqual([rule]);
+    expect(config.administrative_access_rules).toEqual([rule]);
   });
 });

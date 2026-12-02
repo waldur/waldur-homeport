@@ -375,6 +375,16 @@ const inferTopology = (
   return fallback;
 };
 
+/** The kinds of inbound rules a provider can turn off, by order-value key. */
+export type K8sAccessRuleKind =
+  'public_access_rules' | 'administrative_access_rules';
+
+/** A kind of access rules is on unless the offering turned it off. */
+export const isAccessRuleKindEnabled = (
+  defaultConfigs: K8sDefaultConfiguration | undefined,
+  kind: K8sAccessRuleKind,
+): boolean => defaultConfigs?.[`${kind}_enabled`] !== false;
+
 /**
  * Initial form value: the stored config (or a fresh one) with the load
  * balancer flag settled against the offering's mode, so the submitted order

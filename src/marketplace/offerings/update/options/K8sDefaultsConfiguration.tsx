@@ -8,7 +8,7 @@ import {
   TopologyModeEnum,
 } from 'waldur-js-client';
 
-import { AlertItem } from 'waldur-ui';
+import { AlertItem, Switch } from 'waldur-ui';
 
 import { MAX_PAGE_SIZE } from '@/core/api';
 import { UI_STALE_TIME } from '@/core/constants';
@@ -286,6 +286,55 @@ const BaselineRulesField = ({ input, meta }) => (
       </div>
     )}
   </>
+);
+
+/** A switch that is on unless the setting is false: it was on before
+ * providers could turn it off. */
+const OnUnlessFalseSwitch = ({
+  name,
+  label,
+  description,
+}: {
+  name: string;
+  label: string;
+  description: string;
+}) => {
+  const { input } = useField<boolean | undefined>(name, {
+    subscription: { value: true },
+  });
+  return (
+    <div className="mb-4">
+      <Switch
+        checked={input.value !== false}
+        onCheckedChange={(checked) => input.onChange(checked)}
+        label={label}
+        description={description}
+      />
+    </div>
+  );
+};
+
+const AccessRulesPolicySection = ({ name }: { name: string }) => (
+  <K8sFormSection
+    title={translate('Access rules')}
+    subtitle={translate(
+      'Inbound rules customers give for their clusters. Turn a kind off when your automation manages that access itself.',
+    )}
+    topSeparator
+  >
+    <OnUnlessFalseSwitch
+      name={`${name}.public_access_rules_enabled`}
+      label={translate('Customers may set public access rules')}
+      description={translate(
+        'Inbound access to the services the cluster exposes.',
+      )}
+    />
+    <OnUnlessFalseSwitch
+      name={`${name}.administrative_access_rules_enabled`}
+      label={translate('Customers may set administrative access rules')}
+      description={translate('Inbound SSH and Kubernetes API access.')}
+    />
+  </K8sFormSection>
 );
 
 /** Whether customers may restrict outbound traffic, and to what. */
@@ -669,6 +718,7 @@ export const K8sDefaultsConfiguration: React.FC<{
         </div>
       </K8sFormSection>
 
+      <AccessRulesPolicySection name={name} />
       <EgressPolicySection name={name} />
     </>
   );
