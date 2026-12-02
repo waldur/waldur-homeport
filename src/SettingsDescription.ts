@@ -2614,6 +2614,17 @@ export const SettingsDescription = [
     ],
   },
   {
+    description: translate('Feedback'),
+    items: [
+      {
+        key: 'FEEDBACK_SCREENSHOT_RETENTION_DAYS',
+        description: translate('Days to keep the screenshot of a closed feedback report. Set to 0 to keep them.'),
+        default: 180,
+        type: 'integer',
+      },
+    ],
+  },
+  {
     description: translate('Event consumers'),
     items: [
       {
