@@ -150,6 +150,20 @@ export const Shapes: Story = {
 };
 
 /**
+ * `bordered` frames the avatar in a thin border with a gap around the
+ * picture, as the staff and support strips draw it.
+ */
+export const Bordered: Story = {
+  render: () => (
+    <div className="flex items-center gap-6 p-5">
+      <Avatar name="Olivia Rhye" size={64} bordered />
+      <Avatar size={64} bordered tone="subtle" initials="OR" />
+      <Avatar name="Square Project" size={64} shape="square" bordered />
+    </div>
+  ),
+};
+
+/**
  * Scale matrix showing dynamic proportional typography across standard pixel sizes,
  * as well as Tailwind className sizing overrides (e.g. Shell UserMenu size-9 and size-[50px]).
  */

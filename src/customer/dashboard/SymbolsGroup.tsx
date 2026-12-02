@@ -27,7 +27,7 @@ export const SymbolsGroup: FC<SymbolsGroupProps> = ({
   space,
   onClick,
 }) => {
-  const spacing = space === 'sm' ? 'sm' : space === 'xs' ? 'xs' : 'lg';
+  const spacing = space === 'xs' ? 'xs' : 'sm';
 
   return (
     <div
@@ -40,17 +40,34 @@ export const SymbolsGroup: FC<SymbolsGroupProps> = ({
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
     >
-      <AvatarGroup spacing={spacing} size={size} max={max} totalCount={length}>
-        {items.map((item: User, index: number) => (
-          <Tooltip key={index} label={item[nameKey]}>
-            <Avatar
-              size={size}
-              src={item[imageKey]}
-              name={item[nameKey] || item[emailKey] || '?'}
-            />
-          </Tooltip>
-        ))}
-      </AvatarGroup>
+      {/* One person stands alone, framed; several stack in a group. */}
+      {items.length === 1 && (length ?? 1) <= 1 ? (
+        <Tooltip label={items[0][nameKey]}>
+          <Avatar
+            size={size}
+            src={items[0][imageKey]}
+            name={items[0][nameKey] || items[0][emailKey] || '?'}
+            bordered
+          />
+        </Tooltip>
+      ) : (
+        <AvatarGroup
+          spacing={spacing}
+          size={size}
+          max={max}
+          totalCount={length}
+        >
+          {items.map((item: User, index: number) => (
+            <Tooltip key={index} label={item[nameKey]}>
+              <Avatar
+                size={size}
+                src={item[imageKey]}
+                name={item[nameKey] || item[emailKey] || '?'}
+              />
+            </Tooltip>
+          ))}
+        </AvatarGroup>
+      )}
     </div>
   );
 };
