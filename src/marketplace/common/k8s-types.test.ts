@@ -18,7 +18,7 @@ import {
   getFixedSitesState,
   getNewNodeGroupId,
   hasSiteChoices,
-  meetsWorkerMinimums,
+  fitsWorkerLimits,
   getInfrastructureMode,
   getInitialClusterConfig,
   getInitialTopology,
@@ -31,6 +31,7 @@ import {
   mirrorFixedSiteDatacenters,
   validateFixedSites,
   validateMultiDatacenterConfiguration,
+  formatWorkerRequirements,
   isAccessRuleKindEnabled,
 } from './k8s-types';
 
@@ -568,14 +569,25 @@ describe('getNewNodeGroupId', () => {
   });
 });
 
-describe('meetsWorkerMinimums', () => {
+describe('fitsWorkerLimits', () => {
   const minimums = { minimal_worker_vcpus: 2, minimal_worker_ram_gb: 4 };
 
   it('checks vCPUs and RAM', () => {
-    expect(meetsWorkerMinimums({ vcpus: 2, ram: 4096 }, minimums)).toBe(true);
-    expect(meetsWorkerMinimums({ vcpus: 1, ram: 4096 }, minimums)).toBe(false);
-    expect(meetsWorkerMinimums({ vcpus: 2, ram: 2048 }, minimums)).toBe(false);
-    expect(meetsWorkerMinimums({ vcpus: 1, ram: 1 }, {})).toBe(true);
+    expect(fitsWorkerLimits({ vcpus: 2, ram: 4096 }, minimums)).toBe(true);
+    expect(fitsWorkerLimits({ vcpus: 1, ram: 4096 }, minimums)).toBe(false);
+    expect(fitsWorkerLimits({ vcpus: 2, ram: 2048 }, minimums)).toBe(false);
+    expect(fitsWorkerLimits({ vcpus: 1, ram: 1 }, {})).toBe(true);
+  });
+
+  it('keeps to the maximums too', () => {
+    const limits = {
+      minimal_worker_vcpus: 2,
+      maximal_worker_vcpus: 8,
+      maximal_worker_ram_gb: 32,
+    } as any;
+    expect(fitsWorkerLimits({ vcpus: 8, ram: 32768 }, limits)).toBe(true);
+    expect(fitsWorkerLimits({ vcpus: 16, ram: 32768 }, limits)).toBe(false);
+    expect(fitsWorkerLimits({ vcpus: 8, ram: 65536 }, limits)).toBe(false);
   });
 });
 
@@ -833,6 +845,61 @@ describe('combined node groups', () => {
     expect(getNodeGroupProfileLabel('combined')).toBe(
       'Combined worker + storage',
     );
+  });
+});
+
+describe('formatWorkerRequirements', () => {
+  it('describes the offering worker requirements', () => {
+    expect(formatWorkerRequirements({})).toBeNull();
+    expect(
+      formatWorkerRequirements({
+        minimal_worker_vcpus: 4,
+        maximal_worker_vcpus: 16,
+        minimal_worker_ram_gb: 8,
+      } as any),
+    ).toBe('4–16 vCPUs, 8+ GB RAM');
+    expect(formatWorkerRequirements({ maximal_worker_ram_gb: 64 } as any)).toBe(
+      'at most 64 GB RAM',
+    );
+  });
+});
+
+describe('worker requirements on sites the customer picks', () => {
+  it('refuses a worker flavor above the maximum', () => {
+    const config = {
+      kubernetes_version: '1.30.0',
+      topology: '1-datacenter' as const,
+      datacenters: [
+        {
+          id: 'datacenter-1',
+          name: 'Datacenter 1',
+          openstack_infrastructure: { uuid: 'site', name: 'Site' },
+          node_groups: [
+            {
+              id: 'w',
+              type: 'worker' as const,
+              node_count: 3,
+              openstack_flavor: {
+                uuid: 'f',
+                name: 'huge',
+                vcpus: 64,
+                ram: 262144,
+                disk: 20,
+              },
+              disk_config: { system_disk_size_gb: 20, data_disk_size_gb: 100 },
+            },
+          ],
+        },
+      ],
+    };
+
+    expect(
+      validateMultiDatacenterConfiguration(config, {
+        maximal_worker_vcpus: 16,
+      } as any),
+    ).toEqual([
+      'Datacenter 1 worker group 1: Flavor huge is above the maximum for worker nodes',
+    ]);
   });
 });
 

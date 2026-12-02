@@ -526,24 +526,74 @@ export const cleanFixedSitesPolicy = <T extends K8sDefaultConfiguration>(
   } as T;
 };
 
-const meetsMinimums = (
+/** Where a flavor stands against the offering's worker requirements. */
+const getWorkerLimitStatus = (
   cores: number,
   ramMb: number,
   defaultConfigs?: K8sDefaultConfiguration,
-) => {
+): 'fits' | 'below' | 'above' => {
   const minimalVcpus = defaultConfigs?.minimal_worker_vcpus;
   const minimalRamGb = defaultConfigs?.minimal_worker_ram_gb;
-  return (
-    (!minimalVcpus || cores >= minimalVcpus) &&
-    (!minimalRamGb || ramMb >= minimalRamGb * 1024)
-  );
+  const maximalVcpus = defaultConfigs?.maximal_worker_vcpus;
+  const maximalRamGb = defaultConfigs?.maximal_worker_ram_gb;
+  if (
+    (minimalVcpus && cores < minimalVcpus) ||
+    (minimalRamGb && ramMb < minimalRamGb * 1024)
+  ) {
+    return 'below';
+  }
+  if (
+    (maximalVcpus && cores > maximalVcpus) ||
+    (maximalRamGb && ramMb > maximalRamGb * 1024)
+  ) {
+    return 'above';
+  }
+  return 'fits';
 };
 
-/** Whether a flavor may run worker nodes: the offering's worker minimums. */
-export const meetsWorkerMinimums = (
+/**
+ * Whether a flavor may run worker nodes: within the offering's worker
+ * requirements, its minimums and maximums.
+ */
+export const fitsWorkerLimits = (
   flavor: Pick<LocalOpenStackFlavor, 'vcpus' | 'ram'>,
   defaultConfigs?: K8sDefaultConfiguration,
-) => meetsMinimums(flavor.vcpus, flavor.ram, defaultConfigs);
+) => getWorkerLimitStatus(flavor.vcpus, flavor.ram, defaultConfigs) === 'fits';
+
+const formatRange = (
+  minimum: number | undefined,
+  maximum: number | undefined,
+  unit: string,
+) => {
+  if (minimum && maximum) {
+    return `${minimum}–${maximum} ${unit}`;
+  }
+  if (minimum) {
+    return `${minimum}+ ${unit}`;
+  }
+  return maximum
+    ? translate('at most {amount}', { amount: `${maximum} ${unit}` })
+    : null;
+};
+
+/** The offering's worker requirements as text, or null when it sets none. */
+export const formatWorkerRequirements = (
+  defaultConfigs?: K8sDefaultConfiguration,
+): string | null => {
+  const parts = [
+    formatRange(
+      defaultConfigs?.minimal_worker_vcpus,
+      defaultConfigs?.maximal_worker_vcpus,
+      'vCPUs',
+    ),
+    formatRange(
+      defaultConfigs?.minimal_worker_ram_gb,
+      defaultConfigs?.maximal_worker_ram_gb,
+      'GB RAM',
+    ),
+  ].filter(Boolean);
+  return parts.length ? parts.join(', ') : null;
+};
 
 /**
  * Common flavors a node group may use: worker groups only those meeting the
@@ -555,8 +605,10 @@ export const filterCommonFlavors = (
   defaultConfigs?: K8sDefaultConfiguration,
 ): K8sCommonFlavor[] =>
   runsWorkloads(nodeGroupType)
-    ? flavors.filter((flavor) =>
-        meetsMinimums(flavor.cores, flavor.ram, defaultConfigs),
+    ? flavors.filter(
+        (flavor) =>
+          getWorkerLimitStatus(flavor.cores, flavor.ram, defaultConfigs) ===
+          'fits',
       )
     : flavors;
 
@@ -890,15 +942,19 @@ const validateDatacenterConfiguration = (
       errors.push(
         `${datacenter.name} ${group.type} group ${index + 1}: OpenStack flavor must be selected`,
       );
-    } else if (
-      providerFixed &&
-      runsWorkloads(group.type) &&
-      !meetsWorkerMinimums(group.openstack_flavor, defaultConfigs)
-    ) {
-      // The server refuses such a worker flavor on fixed sites.
-      errors.push(
-        `${datacenter.name} ${group.type} group ${index + 1}: Flavor ${group.openstack_flavor.name} is below the minimum for worker nodes`,
+    } else if (runsWorkloads(group.type)) {
+      // Nodes running workloads keep to the worker requirements, as the
+      // server checks them on fixed sites and in the project's VPCs.
+      const status = getWorkerLimitStatus(
+        group.openstack_flavor.vcpus,
+        group.openstack_flavor.ram,
+        defaultConfigs,
       );
+      if (status !== 'fits') {
+        errors.push(
+          `${datacenter.name} ${group.type} group ${index + 1}: Flavor ${group.openstack_flavor.name} is ${status} the ${status === 'below' ? 'minimum' : 'maximum'} for worker nodes`,
+        );
+      }
     }
 
     if (group.node_count < 1) {

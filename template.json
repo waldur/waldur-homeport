@@ -35642,7 +35642,17 @@
     }
   },
   "Largest OTLP metrics body accepted, after decompression, in bytes.": {},
+  "Largest amount of RAM in GB a worker flavor may have; no limit when empty": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Largest file the S3 bucket browser uploads through Waldur, in MB. Larger files are left to S3 clients, whose instructions the browser shows.": {},
+  "Largest number of vCPUs a worker flavor may have; no limit when empty": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Largest operator report email, in megabytes, counting the encoded attachments. Attachments that do not fit go into further numbered emails; a file larger than about 70% of this is listed, not attached.": {},
   "Largest tables": {
     "context": {
@@ -39394,6 +39404,11 @@
       "feature_area": "invitations"
     }
   },
+  "Maximal RAM per Worker (GB)": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Maximal resource count per project": {
     "context": {
       "feature_area": "integration"
@@ -39402,6 +39417,11 @@
   "Maximal resource termination offset in days": {
     "context": {
       "feature_area": "integration"
+    }
+  },
+  "Maximal vCPUs per Worker": {
+    "context": {
+      "feature_area": "options"
     }
   },
   "Maximal value": {
@@ -40470,11 +40490,6 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "openstack-tenant"
-    }
-  },
-  "Minimal requirements:": {
-    "context": {
-      "feature_area": "common"
     }
   },
   "Minimal set of CIDRs covering all access subnets of this offering (per-resource subnets merged with the provider defaults), ready to feed an external firewall allow-list.": {
@@ -93261,6 +93276,16 @@
       "feature_area": "create"
     }
   },
+  "Worker requirements: {requirements}": {
+    "context": {
+      "variables": {
+        "requirements": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "common"
+    }
+  },
   "Workers": {
     "context": {
       "feature_area": "common"
@@ -95142,6 +95167,15 @@
     }
   },
   "at activation and on every plan switch": {},
+  "at most {amount}": {
+    "context": {
+      "variables": {
+        "amount": {
+          "type": "number"
+        }
+      }
+    }
+  },
   "at most {n} objects": {
     "context": {
       "variables": {

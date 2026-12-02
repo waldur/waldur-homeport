@@ -16,7 +16,7 @@ import {
   LocalOpenStackFlavor,
   getNodeGroupProfileLabel,
   K8sNodeGroupType,
-  meetsWorkerMinimums,
+  fitsWorkerLimits,
   runsWorkloads,
   servesStorage,
 } from './k8s-types';
@@ -89,7 +89,7 @@ export const K8sNodeGroupCard: React.FC<NodeGroupCardProps> = ({
     const keepsFlavor =
       !runsWorkloads(newType) ||
       !nodeGroup.openstack_flavor ||
-      meetsWorkerMinimums(nodeGroup.openstack_flavor, defaultConfigs);
+      fitsWorkerLimits(nodeGroup.openstack_flavor, defaultConfigs);
 
     onUpdate({
       type: newType,

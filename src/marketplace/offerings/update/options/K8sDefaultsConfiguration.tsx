@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { get } from 'es-toolkit/compat';
 import React from 'react';
 import { Field, FieldRenderProps, useField } from 'react-final-form';
 import {
@@ -288,6 +289,15 @@ const BaselineRulesField = ({ input, meta }) => (
   </>
 );
 
+/** A maximum may not be below the minimum it pairs with, as on the server. */
+const validateNotBelow =
+  (minimumPath: string) => (value: number | undefined, allValues: object) => {
+    const minimum = get(allValues, minimumPath);
+    return value && minimum && value < minimum
+      ? translate('The maximum must not be below the minimum.')
+      : undefined;
+  };
+
 /** A switch that is on unless the setting is false: it was on before
  * providers could turn it off. */
 const OnUnlessFalseSwitch = ({
@@ -550,7 +560,7 @@ export const K8sDefaultsConfiguration: React.FC<{
                   name={`${name}.default_lb_vcpus`}
                   type="number"
                   min="1"
-                  max="16"
+                  max="32"
                   parse={(value) => (value ? parseInt(value, 10) : undefined)}
                 />
               </div>
@@ -565,7 +575,7 @@ export const K8sDefaultsConfiguration: React.FC<{
                   name={`${name}.default_lb_ram_gb`}
                   type="number"
                   min="1"
-                  max="64"
+                  max="256"
                   parse={(value) => (value ? parseInt(value, 10) : undefined)}
                 />
               </div>
@@ -598,7 +608,7 @@ export const K8sDefaultsConfiguration: React.FC<{
                   name={`${name}.default_lb_logs_disk_gb`}
                   type="number"
                   min="1"
-                  max="1000"
+                  max="2000"
                   parse={(value) => (value ? parseInt(value, 10) : undefined)}
                 />
               </div>
@@ -623,7 +633,7 @@ export const K8sDefaultsConfiguration: React.FC<{
               name={`${name}.minimal_worker_vcpus`}
               type="number"
               min="1"
-              max="16"
+              max="32"
               parse={(value) => (value ? parseInt(value, 10) : undefined)}
             />
           </div>
@@ -640,6 +650,38 @@ export const K8sDefaultsConfiguration: React.FC<{
               min="1"
               max="64"
               parse={(value) => (value ? parseInt(value, 10) : undefined)}
+            />
+          </div>
+          <div>
+            <NumberGroup
+              space={4}
+              label={translate('Maximal vCPUs per Worker')}
+              tooltipEnd
+              help={translate(
+                'Largest number of vCPUs a worker flavor may have; no limit when empty',
+              )}
+              name={`${name}.maximal_worker_vcpus`}
+              type="number"
+              min="1"
+              max="512"
+              parse={(value) => (value ? parseInt(value, 10) : undefined)}
+              validate={validateNotBelow(`${name}.minimal_worker_vcpus`)}
+            />
+          </div>
+          <div>
+            <NumberGroup
+              space={4}
+              label={translate('Maximal RAM per Worker (GB)')}
+              tooltipEnd
+              help={translate(
+                'Largest amount of RAM in GB a worker flavor may have; no limit when empty',
+              )}
+              name={`${name}.maximal_worker_ram_gb`}
+              type="number"
+              min="1"
+              max="4096"
+              parse={(value) => (value ? parseInt(value, 10) : undefined)}
+              validate={validateNotBelow(`${name}.minimal_worker_ram_gb`)}
             />
           </div>
         </div>
