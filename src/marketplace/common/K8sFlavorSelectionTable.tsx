@@ -24,6 +24,7 @@ import {
   K8sDefaultConfiguration,
   filterCommonFlavors,
   K8sNodeGroupType,
+  formatWorkerRequirements,
   runsWorkloads,
 } from './k8s-types';
 
@@ -110,6 +111,12 @@ const FlavorSelectionModal: React.FC<FlavorSelectionModalProps> = ({
         // Convert GB to MB for the API
         baseFilter.ram__gte = minimalSettings.minimal_worker_ram_gb * 1024;
       }
+      if (minimalSettings.maximal_worker_vcpus) {
+        baseFilter.cores__lte = minimalSettings.maximal_worker_vcpus;
+      }
+      if (minimalSettings.maximal_worker_ram_gb) {
+        baseFilter.ram__lte = minimalSettings.maximal_worker_ram_gb * 1024;
+      }
     }
 
     return baseFilter;
@@ -142,11 +149,9 @@ const FlavorSelectionModal: React.FC<FlavorSelectionModalProps> = ({
     closeDialog();
   };
 
-  const showMinimalSettingsLabels =
-    runsWorkloads(nodeGroupType) &&
-    minimalSettings &&
-    (minimalSettings.minimal_worker_vcpus ||
-      minimalSettings.minimal_worker_ram_gb);
+  const workerRequirements = runsWorkloads(nodeGroupType)
+    ? formatWorkerRequirements(minimalSettings)
+    : null;
 
   return (
     <Form onSubmit={handleConfirmSelection} initialValues={initialValues}>
@@ -168,15 +173,11 @@ const FlavorSelectionModal: React.FC<FlavorSelectionModalProps> = ({
                   )
             }
             subtitle={
-              showMinimalSettingsLabels && (
+              workerRequirements && (
                 <span className="text-quaternary">
-                  {translate('Minimal requirements:')}
-                  {minimalSettings.minimal_worker_vcpus && (
-                    <> {minimalSettings.minimal_worker_vcpus}+ vCPUs</>
-                  )}
-                  {minimalSettings.minimal_worker_ram_gb && (
-                    <>, {minimalSettings.minimal_worker_ram_gb}+ GB RAM</>
-                  )}
+                  {translate('Worker requirements: {requirements}', {
+                    requirements: workerRequirements,
+                  })}
                 </span>
               )
             }
