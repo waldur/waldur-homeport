@@ -30,6 +30,7 @@ interface K8sFixedSiteDatacentersProps {
   onChange: (datacenters: DatacenterConfiguration[]) => void;
   defaultConfigs?: K8sDefaultConfiguration;
   loadBalancer: boolean;
+  firewall?: boolean;
 }
 
 /**
@@ -54,6 +55,7 @@ export const K8sFixedSiteDatacenters: React.FC<
   onChange,
   defaultConfigs,
   loadBalancer,
+  firewall,
 }) => {
   const { data, error, isLoading, refetch } = useQuery({
     queryKey: ['k8s-sites', offeringUuid, optionName, topology],
@@ -106,6 +108,7 @@ export const K8sFixedSiteDatacenters: React.FC<
         topology={topology}
         defaultConfigs={defaultConfigs}
         loadBalancer={loadBalancer}
+        firewall={firewall}
         fixedSite
         commonFlavors={commonFlavors}
         sharedNodeGroups={editable && shared}

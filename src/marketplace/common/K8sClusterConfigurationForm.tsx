@@ -23,6 +23,7 @@ import {
   isCustomerVpc,
   isProviderFixed,
   isTopologyAllowed,
+  hasFirewall,
   hasLoadBalancer,
   K8sDefaultConfiguration,
 } from './k8s-types';
@@ -149,6 +150,13 @@ export const K8sClusterConfigurationForm: React.FC<
     });
   };
 
+  const handleFirewallChange = (value: boolean) => {
+    setClusterConfig({
+      ...clusterConfig,
+      firewall: value,
+    });
+  };
+
   const handleTopologyChange = (value: K8sClusterTopology) => {
     if (!value || value === topology) {
       return;
@@ -179,6 +187,13 @@ export const K8sClusterConfigurationForm: React.FC<
     defaultConfigs,
   );
   const loadBalancer = hasLoadBalancer(clusterConfig, defaultConfigs);
+  const firewall = hasFirewall(clusterConfig, defaultConfigs);
+  const edgeTooltip = (present: boolean) =>
+    !present
+      ? undefined
+      : topology === '1-datacenter'
+        ? translate('{n} in DC1', { n: 1 })
+        : translate('{n} per DC', { n: 1 });
 
   return (
     <K8sOptionCard
@@ -212,6 +227,8 @@ export const K8sClusterConfigurationForm: React.FC<
         }
         loadBalancer={clusterConfig.load_balancer}
         onLoadBalancerChange={handleLoadBalancerChange}
+        firewall={clusterConfig.firewall}
+        onFirewallChange={handleFirewallChange}
         topology={topology}
         onTopologyChange={
           topologyMode === 'customer_choice' ? handleTopologyChange : undefined
@@ -246,6 +263,7 @@ export const K8sClusterConfigurationForm: React.FC<
             }
             defaultConfigs={defaultConfigs}
             loadBalancer={loadBalancer}
+            firewall={firewall}
           />
         ) : (
           clusterConfig.datacenters.map((datacenter, index) => (
@@ -266,6 +284,7 @@ export const K8sClusterConfigurationForm: React.FC<
                 .filter(Boolean)}
               defaultConfigs={defaultConfigs}
               loadBalancer={loadBalancer}
+              firewall={firewall}
             />
           ))
         )}
@@ -278,13 +297,8 @@ export const K8sClusterConfigurationForm: React.FC<
               ? translate('{n} in DC1', { n: 3 })
               : translate('{n} per DC', { n: 1 })
           }
-          loadBalancerTooltip={
-            !loadBalancer
-              ? undefined
-              : topology === '1-datacenter'
-                ? translate('{n} in DC1', { n: 1 })
-                : translate('{n} per DC', { n: 1 })
-          }
+          loadBalancerTooltip={edgeTooltip(loadBalancer)}
+          firewallTooltip={edgeTooltip(firewall)}
         />
       </K8sFormSection>
 

@@ -289,6 +289,79 @@ const BaselineRulesField = ({ input, meta }) => (
   </>
 );
 
+const FIREWALL_SIZES = [
+  {
+    key: 'default_firewall_vcpus',
+    label: () => translate('vCPUs per Firewall'),
+    help: () => translate('Number of vCPUs allocated to each firewall node'),
+    max: 32,
+  },
+  {
+    key: 'default_firewall_ram_gb',
+    label: () => translate('RAM per Firewall (GB)'),
+    help: () =>
+      translate('Amount of RAM in GB allocated to each firewall node'),
+    max: 256,
+  },
+  {
+    key: 'default_firewall_system_disk_gb',
+    label: () => translate('System Disk per Firewall (GB)'),
+    help: () => translate('Size of system disk in GB for each firewall node'),
+    max: 500,
+  },
+  {
+    key: 'default_firewall_logs_disk_gb',
+    label: () => translate('Logs Disk per Firewall (GB)'),
+    help: () => translate('Size of logs disk in GB for each firewall node'),
+    max: 2000,
+  },
+];
+
+/** Firewall nodes in front of clusters, offered and sized like load
+ * balancer nodes; none unless the provider offers them. */
+const FirewallDefaultsSection = ({ name }: { name: string }) => {
+  const {
+    input: { value: firewallMode },
+  } = useField<LoadBalancerModeEnum>(`${name}.firewall_mode`, {
+    subscription: { value: true },
+  });
+  return (
+    <K8sFormSection title={translate('Firewall Defaults')} topSeparator>
+      <SelectGroup
+        space={4}
+        name={`${name}.firewall_mode`}
+        label={translate('Firewall nodes')}
+        description={translate(
+          'Whether clusters get dedicated firewall nodes, one per site. Defaults to not offered.',
+        )}
+        options={getLoadBalancerModeOptions()}
+        placeholder={translate('Not offered')}
+        isClearable={false}
+        simpleValue
+      />
+      {firewallMode && firewallMode !== 'disabled' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5">
+          {FIREWALL_SIZES.map((size) => (
+            <div key={size.key}>
+              <NumberGroup
+                space={4}
+                label={size.label()}
+                tooltipEnd
+                help={size.help()}
+                name={`${name}.${size.key}`}
+                type="number"
+                min="1"
+                max={String(size.max)}
+                parse={(value) => (value ? parseInt(value, 10) : undefined)}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+    </K8sFormSection>
+  );
+};
+
 /** A maximum may not be below the minimum it pairs with, as on the server. */
 const validateNotBelow =
   (minimumPath: string) => (value: number | undefined, allValues: object) => {
@@ -616,6 +689,8 @@ export const K8sDefaultsConfiguration: React.FC<{
           </>
         )}
       </K8sFormSection>
+
+      <FirewallDefaultsSection name={name} />
 
       <K8sFormSection
         title={translate('Worker Node Requirements')}

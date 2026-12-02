@@ -23,6 +23,8 @@ import {
   K8sClusterTopology,
   calculateDatacenterResources,
   getControllerNodesCount,
+  getFirewallMode,
+  getFirewallNodesCount,
   getLoadBalancerMode,
   getLoadBalancerNodesCount,
   getDefaultDatacenterDiskConfig,
@@ -46,6 +48,7 @@ interface DatacenterCardProps {
   usedVpcUuids?: string[];
   defaultConfigs?: K8sDefaultConfiguration;
   loadBalancer: boolean;
+  firewall?: boolean;
   // The provider fixed the site: its name is shown instead of a selector.
   fixedSite?: boolean;
   // On fixed sites: the flavors every site has, the only ones to pick from.
@@ -122,6 +125,61 @@ const ReadOnlyNodeGroups = ({
   </>
 );
 
+/** Nodes of a role at the cluster's edge (load balancer, firewall), sized
+ * by the offering's defaults. */
+const EdgeNodesRow: React.FC<{
+  count: number;
+  mandatory: boolean;
+  label: string;
+  mandatoryLabel: string;
+  description: string;
+  noun: (count: number) => string;
+  vcpus: number;
+  ramGb: number;
+  systemDiskGb: number;
+  logsDiskGb: number;
+  space: 0 | 4;
+}> = ({
+  count,
+  mandatory,
+  label,
+  mandatoryLabel,
+  description,
+  noun,
+  vcpus,
+  ramGb,
+  systemDiskGb,
+  logsDiskGb,
+  space,
+}) =>
+  count > 0 ? (
+    <PropertyItem
+      className="sm:gap-0"
+      space={space}
+      label={
+        <>
+          {mandatory ? mandatoryLabel : label}:
+          <span className="text-quaternary font-normal block">
+            {description}
+          </span>
+        </>
+      }
+      value={
+        <>
+          <span className="block">
+            {count} {noun(count)}
+          </span>
+          <span className="block">
+            {count * vcpus} vCPU, {count * ramGb}GB RAM
+          </span>
+          <span className="block">
+            {count * systemDiskGb}GB system + {count * logsDiskGb}GB logs
+          </span>
+        </>
+      }
+    />
+  ) : null;
+
 export const K8sDatacenterCard: React.FC<DatacenterCardProps> = ({
   datacenter,
   index,
@@ -133,6 +191,7 @@ export const K8sDatacenterCard: React.FC<DatacenterCardProps> = ({
   usedVpcUuids = [],
   defaultConfigs,
   loadBalancer,
+  firewall = false,
   fixedSite,
   commonFlavors,
   sharedNodeGroups,
@@ -204,6 +263,7 @@ export const K8sDatacenterCard: React.FC<DatacenterCardProps> = ({
     index,
     defaultConfigs,
     loadBalancer,
+    firewall,
   );
   const controllerNodes = getControllerNodesCount(topology, index);
   const loadBalancerNodes = getLoadBalancerNodesCount(
@@ -213,6 +273,8 @@ export const K8sDatacenterCard: React.FC<DatacenterCardProps> = ({
   );
   const loadBalancerRequired =
     getLoadBalancerMode(defaultConfigs) === 'required';
+  const firewallNodes = getFirewallNodesCount(topology, index, firewall);
+  const firewallRequired = getFirewallMode(defaultConfigs) === 'required';
 
   return (
     <AccordionCard
@@ -331,47 +393,38 @@ export const K8sDatacenterCard: React.FC<DatacenterCardProps> = ({
           />
         )}
 
-        {loadBalancerNodes > 0 && (
-          <PropertyItem
-            className="sm:gap-0"
-            space={datacenter?.openstack_infrastructure ? 4 : 0}
-            label={
-              <>
-                {loadBalancerRequired
-                  ? translate('Load balancer nodes (Mandatory)')
-                  : translate('Load balancer nodes')}
-                :
-                <span className="text-quaternary font-normal block">
-                  {translate(
-                    'External load balancers for ingress and service exposure',
-                  )}
-                </span>
-              </>
-            }
-            value={
-              <>
-                <span className="block">
-                  {loadBalancerNodes} load{' '}
-                  {loadBalancerNodes === 1 ? 'balancer' : 'balancers'}
-                </span>
-                <span className="block">
-                  {loadBalancerNodes * (defaultConfigs?.default_lb_vcpus || 2)}{' '}
-                  vCPU,{' '}
-                  {loadBalancerNodes * (defaultConfigs?.default_lb_ram_gb || 8)}
-                  GB RAM
-                </span>
-                <span className="block">
-                  {loadBalancerNodes *
-                    (defaultConfigs?.default_lb_system_disk_gb || 20)}
-                  GB system +{' '}
-                  {loadBalancerNodes *
-                    (defaultConfigs?.default_lb_logs_disk_gb || 20)}
-                  GB logs
-                </span>
-              </>
-            }
-          />
-        )}
+        <EdgeNodesRow
+          count={loadBalancerNodes}
+          mandatory={loadBalancerRequired}
+          label={translate('Load balancer nodes')}
+          mandatoryLabel={translate('Load balancer nodes (Mandatory)')}
+          description={translate(
+            'External load balancers for ingress and service exposure',
+          )}
+          noun={(n) =>
+            n === 1 ? translate('load balancer') : translate('load balancers')
+          }
+          vcpus={defaultConfigs?.default_lb_vcpus || 2}
+          ramGb={defaultConfigs?.default_lb_ram_gb || 8}
+          systemDiskGb={defaultConfigs?.default_lb_system_disk_gb || 20}
+          logsDiskGb={defaultConfigs?.default_lb_logs_disk_gb || 20}
+          space={datacenter?.openstack_infrastructure ? 4 : 0}
+        />
+        <EdgeNodesRow
+          count={firewallNodes}
+          mandatory={firewallRequired}
+          label={translate('Firewall nodes')}
+          mandatoryLabel={translate('Firewall nodes (Mandatory)')}
+          description={translate('Firewalls in front of the cluster')}
+          noun={(n) =>
+            n === 1 ? translate('firewall') : translate('firewalls')
+          }
+          vcpus={defaultConfigs?.default_firewall_vcpus || 2}
+          ramGb={defaultConfigs?.default_firewall_ram_gb || 4}
+          systemDiskGb={defaultConfigs?.default_firewall_system_disk_gb || 20}
+          logsDiskGb={defaultConfigs?.default_firewall_logs_disk_gb || 20}
+          space={datacenter?.openstack_infrastructure ? 4 : 0}
+        />
       </PropertyList>
 
       {/* Node Groups Configuration */}

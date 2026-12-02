@@ -109,6 +109,9 @@ export interface MultiDatacenterK8sClusterConfig {
   // before the provider could make the load balancer optional, which always
   // had one.
   load_balancer?: boolean;
+  // Whether the cluster gets firewall nodes. Absent in orders placed
+  // before providers could offer firewalls, which had none.
+  firewall?: boolean;
 }
 
 // Default configurations - used internally
@@ -271,6 +274,37 @@ export const hasLoadBalancer = (
   }
 };
 
+/** The provider's firewall setting; when it is not set, none is offered. */
+export const getFirewallMode = (
+  defaultConfigs?: K8sDefaultConfiguration,
+): LoadBalancerModeEnum => defaultConfigs?.firewall_mode || 'disabled';
+
+/** Whether the cluster gets firewall nodes; the customer opts in. */
+export const hasFirewall = (
+  config: Pick<MultiDatacenterK8sClusterConfig, 'firewall'>,
+  defaultConfigs?: K8sDefaultConfiguration,
+): boolean => {
+  switch (getFirewallMode(defaultConfigs)) {
+    case 'required':
+      return true;
+    case 'optional':
+      return config.firewall === true;
+    default:
+      return false;
+  }
+};
+
+/**
+ * The firewall key of a new cluster: present when the offering offers
+ * firewalls. A stored value is left as it is; the customer's toggle sets it.
+ */
+const firewallKey = (
+  defaultConfigs?: K8sDefaultConfiguration,
+): Pick<MultiDatacenterK8sClusterConfig, 'firewall'> =>
+  getFirewallMode(defaultConfigs) !== 'disabled'
+    ? { firewall: hasFirewall({}, defaultConfigs) }
+    : {};
+
 export const getDefaultDatacenterDiskConfig = (
   defaultConfigs?: K8sDefaultConfiguration,
 ): DatacenterDiskConfiguration => ({
@@ -343,6 +377,7 @@ export const createDefaultClusterConfig = (
     topology,
     datacenters,
     load_balancer: getLoadBalancerMode(defaultConfigs) !== 'disabled',
+    ...firewallKey(defaultConfigs),
   };
 };
 
@@ -395,6 +430,19 @@ export const isAccessRuleKindEnabled = (
  * resource's real cluster with empty default sites. The form warns about the
  * mismatch instead (see isTopologyAllowed).
  */
+/**
+ * A stored firewall the offering no longer offers: turned off, as the form
+ * has no checkbox for it and the server refuses it. Otherwise the stored key
+ * is left as it is.
+ */
+const withoutRefusedFirewall = (
+  value: Pick<MultiDatacenterK8sClusterConfig, 'firewall'>,
+  defaultConfigs?: K8sDefaultConfiguration,
+): Pick<MultiDatacenterK8sClusterConfig, 'firewall'> =>
+  value.firewall === true && getFirewallMode(defaultConfigs) === 'disabled'
+    ? { firewall: false }
+    : {};
+
 export const getInitialClusterConfig = (
   topology: K8sClusterTopology,
   value: MultiDatacenterK8sClusterConfig | undefined,
@@ -412,6 +460,7 @@ export const getInitialClusterConfig = (
       topology,
       datacenters: fresh.datacenters,
       load_balancer: hasLoadBalancer(value, defaultConfigs),
+      ...withoutRefusedFirewall(value, defaultConfigs),
     };
   }
   return {
@@ -421,6 +470,7 @@ export const getInitialClusterConfig = (
       ? value.topology
       : inferTopology(value.datacenters, topology),
     load_balancer: hasLoadBalancer(value, defaultConfigs),
+    ...withoutRefusedFirewall(value, defaultConfigs),
   };
 };
 
@@ -747,22 +797,32 @@ export const getControllerNodesCount = (
   }
 };
 
+/**
+ * Nodes of a role at the cluster's edge (load balancer, firewall) in a
+ * datacenter: one in the single datacenter, or one in each of three.
+ */
+const getEdgeNodesCount = (
+  topology: K8sClusterTopology,
+  datacenterIndex: number,
+  present: boolean,
+): number => {
+  if (!present) {
+    return 0;
+  }
+  return topology === '1-datacenter' ? (datacenterIndex === 0 ? 1 : 0) : 1;
+};
+
 export const getLoadBalancerNodesCount = (
   topology: K8sClusterTopology,
   datacenterIndex: number,
   loadBalancer = true,
-): number => {
-  if (!loadBalancer) {
-    return 0;
-  }
-  if (topology === '1-datacenter') {
-    // For single datacenter: 1 load balancer in the single datacenter
-    return datacenterIndex === 0 ? 1 : 0;
-  } else {
-    // For 3-datacenter: 1 load balancer per datacenter
-    return 1;
-  }
-};
+): number => getEdgeNodesCount(topology, datacenterIndex, loadBalancer);
+
+export const getFirewallNodesCount = (
+  topology: K8sClusterTopology,
+  datacenterIndex: number,
+  firewall = false,
+): number => getEdgeNodesCount(topology, datacenterIndex, firewall);
 
 export const calculateDatacenterResources = (
   datacenter: DatacenterConfiguration,
@@ -770,6 +830,7 @@ export const calculateDatacenterResources = (
   datacenterIndex: number,
   defaultConfigs: K8sDefaultConfiguration = DEFAULT_K8S_CONFIGURATION,
   loadBalancer = true,
+  firewall = false,
 ) => {
   let workerNodes = 0;
   let storageNodes = 0;
@@ -814,12 +875,18 @@ export const calculateDatacenterResources = (
     datacenterIndex,
     loadBalancer,
   );
+  const firewallNodes = getFirewallNodesCount(
+    topology,
+    datacenterIndex,
+    firewall,
+  );
   const totalNodes =
     workerNodes +
     storageNodes +
     combinedNodes +
     controllerNodes +
-    loadBalancerNodes;
+    loadBalancerNodes +
+    firewallNodes;
 
   // Controller nodes use configured default resources
   const controllerVCpus =
@@ -839,18 +906,31 @@ export const calculateDatacenterResources = (
   const lbDataStorage =
     loadBalancerNodes * (defaultConfigs.default_lb_logs_disk_gb || 20);
 
+  // Firewall nodes too
+  const fwVCpus = firewallNodes * (defaultConfigs.default_firewall_vcpus || 2);
+  const fwRam = firewallNodes * (defaultConfigs.default_firewall_ram_gb || 4);
+  const fwSystemStorage =
+    firewallNodes * (defaultConfigs.default_firewall_system_disk_gb || 20);
+  const fwDataStorage =
+    firewallNodes * (defaultConfigs.default_firewall_logs_disk_gb || 20);
+
   return {
     workerNodes,
     storageNodes,
     combinedNodes,
     controllerNodes,
     loadBalancerNodes,
+    firewallNodes,
     totalNodes,
-    totalVCpus: totalVCpus + controllerVCpus + lbVCpus,
-    totalRam: totalRam + controllerRam + lbRam,
+    totalVCpus: totalVCpus + controllerVCpus + lbVCpus + fwVCpus,
+    totalRam: totalRam + controllerRam + lbRam + fwRam,
     totalSystemStorage:
-      totalSystemStorage + controllerSystemStorage + lbSystemStorage,
-    totalDataStorage: totalDataStorage + controllerDataStorage + lbDataStorage,
+      totalSystemStorage +
+      controllerSystemStorage +
+      lbSystemStorage +
+      fwSystemStorage,
+    totalDataStorage:
+      totalDataStorage + controllerDataStorage + lbDataStorage + fwDataStorage,
     totalSanStorage,
   };
 };
@@ -860,6 +940,7 @@ export const calculateTotalClusterResources = (
   defaultConfigs?: K8sDefaultConfiguration,
 ) => {
   const loadBalancer = hasLoadBalancer(config, defaultConfigs);
+  const firewall = hasFirewall(config, defaultConfigs);
   return config.datacenters.reduce(
     (totals, datacenter, index) => {
       const dcResources = calculateDatacenterResources(
@@ -868,6 +949,7 @@ export const calculateTotalClusterResources = (
         index,
         defaultConfigs,
         loadBalancer,
+        firewall,
       );
       return {
         totalNodes: totals.totalNodes + dcResources.totalNodes,
@@ -879,6 +961,8 @@ export const calculateTotalClusterResources = (
           totals.totalControllerNodes + dcResources.controllerNodes,
         totalLoadBalancerNodes:
           totals.totalLoadBalancerNodes + dcResources.loadBalancerNodes,
+        totalFirewallNodes:
+          totals.totalFirewallNodes + dcResources.firewallNodes,
         totalVCpus: totals.totalVCpus + dcResources.totalVCpus,
         totalRam: totals.totalRam + dcResources.totalRam,
         totalSystemStorage:
@@ -895,6 +979,7 @@ export const calculateTotalClusterResources = (
       totalCombinedNodes: 0,
       totalControllerNodes: 0,
       totalLoadBalancerNodes: 0,
+      totalFirewallNodes: 0,
       totalVCpus: 0,
       totalRam: 0,
       totalSystemStorage: 0,

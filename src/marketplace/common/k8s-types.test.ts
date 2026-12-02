@@ -31,6 +31,7 @@ import {
   mirrorFixedSiteDatacenters,
   validateFixedSites,
   validateMultiDatacenterConfiguration,
+  hasFirewall,
   formatWorkerRequirements,
   isAccessRuleKindEnabled,
 } from './k8s-types';
@@ -845,6 +846,98 @@ describe('combined node groups', () => {
     expect(getNodeGroupProfileLabel('combined')).toBe(
       'Combined worker + storage',
     );
+  });
+});
+
+describe('firewall nodes', () => {
+  const datacenter = {
+    id: 'datacenter-1',
+    name: 'Datacenter 1',
+    node_groups: [],
+  };
+  const cluster = (firewall?: boolean, topology = '3-datacenter' as const) => ({
+    kubernetes_version: '1.30.0',
+    topology,
+    firewall,
+    load_balancer: false,
+    datacenters: [datacenter, datacenter, datacenter],
+  });
+
+  it('follows the offering: none unless offered, opt-in when optional', () => {
+    expect(hasFirewall({ firewall: true }, {})).toBe(false);
+    expect(
+      hasFirewall({ firewall: true }, { firewall_mode: 'disabled' } as any),
+    ).toBe(false);
+    expect(hasFirewall({}, { firewall_mode: 'optional' } as any)).toBe(false);
+    expect(
+      hasFirewall({ firewall: true }, { firewall_mode: 'optional' } as any),
+    ).toBe(true);
+    expect(hasFirewall({}, { firewall_mode: 'required' } as any)).toBe(true);
+  });
+
+  it('adds one node per site to the totals', () => {
+    const totals = calculateTotalClusterResources(cluster(true), {
+      firewall_mode: 'optional',
+      load_balancer_mode: 'disabled',
+      default_firewall_vcpus: 2,
+      default_firewall_ram_gb: 4,
+    } as any);
+
+    expect(totals.totalFirewallNodes).toBe(3);
+  });
+
+  it('leaves a stored value without the key as it was', () => {
+    const value = {
+      kubernetes_version: '1.30.0',
+      topology: '1-datacenter' as const,
+      datacenters: [datacenter],
+    };
+
+    expect(
+      getInitialClusterConfig('1-datacenter', value, {
+        firewall_mode: 'optional',
+      } as any),
+    ).not.toHaveProperty('firewall');
+  });
+
+  it('turns off a stored firewall the offering no longer offers', () => {
+    const value = {
+      kubernetes_version: '1.30.0',
+      topology: '1-datacenter' as const,
+      datacenters: [datacenter],
+      firewall: true,
+    };
+
+    expect(
+      getInitialClusterConfig('1-datacenter', value, {
+        firewall_mode: 'disabled',
+      } as any).firewall,
+    ).toBe(false);
+    expect(
+      getInitialClusterConfig('1-datacenter', value, {
+        firewall_mode: 'optional',
+      } as any).firewall,
+    ).toBe(true);
+  });
+
+  it('asks a new cluster of an offering with firewalls', () => {
+    expect(
+      createDefaultClusterConfig('1-datacenter', {
+        firewall_mode: 'required',
+      } as any).firewall,
+    ).toBe(true);
+  });
+
+  it('leaves a stored value of an offering without firewalls as it was', () => {
+    const value = {
+      kubernetes_version: '1.30.0',
+      topology: '1-datacenter' as const,
+      datacenters: [datacenter],
+    };
+
+    expect(
+      getInitialClusterConfig('1-datacenter', value, {}),
+    ).not.toHaveProperty('firewall');
   });
 });
 
