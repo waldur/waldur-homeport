@@ -5403,6 +5403,16 @@
       "feature_area": "options"
     }
   },
+  "Always auto-approved while a rule is enabled, whatever its limit: a termination counts as costing nothing.": {
+    "context": {
+      "feature_area": "manage"
+    }
+  },
+  "Always auto-approved while a rule is enabled, whatever its limit: a termination counts as costing nothing. With this rule, that holds in every project without its own rule.": {
+    "context": {
+      "feature_area": "details"
+    }
+  },
   "Always happens": {
     "context": {
       "feature_area": "order-flow"
@@ -11131,6 +11141,16 @@
     }
   },
   "By submitting the form you are agreeing to the <tos>Terms of Service</tos> and <pp>Privacy policy</pp>.": {},
+  "By the organization's auto-approval rule": {
+    "context": {
+      "feature_area": "list"
+    }
+  },
+  "By the project's auto-approval rule": {
+    "context": {
+      "feature_area": "list"
+    }
+  },
   "By user": {
     "context": {
       "primary_ui_type": "label",
@@ -15283,7 +15303,7 @@
   },
   "Configure": {
     "context": {
-      "feature_area": "update-internal-ips"
+      "feature_area": "details"
     }
   },
   "Configure OIDC identity provider settings": {
@@ -15405,13 +15425,13 @@
   "Configured at": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "manage"
+      "feature_area": "details"
     }
   },
   "Configured by": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "manage"
+      "feature_area": "details"
     }
   },
   "Configuring the workflow": {
@@ -24394,7 +24414,7 @@
   },
   "Enable auto-approval": {
     "context": {
-      "feature_area": "manage"
+      "feature_area": "order-auto-approval"
     }
   },
   "Enable automated daily updates for EESSI software catalog": {},
@@ -25908,7 +25928,33 @@
       "feature_area": "create"
     }
   },
+  "Estimated monthly cost ({monthly}) exceeds the organization auto-approval limit ({limit}).": {
+    "context": {
+      "variables": {
+        "monthly": {
+          "type": "unknown"
+        },
+        "limit": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "deploy"
+    }
+  },
   "Estimated monthly cost ({monthly}) exceeds the project auto-approval limit ({limit}).": {
+    "context": {
+      "variables": {
+        "monthly": {
+          "type": "unknown"
+        },
+        "limit": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "deploy"
+    }
+  },
+  "Estimated monthly cost ({monthly}) is at or below the organization limit ({limit}).": {
     "context": {
       "variables": {
         "monthly": {
@@ -26328,6 +26374,11 @@
   "Every point and roll-up this metric collected is deleted, then the metric itself. This cannot be undone.": {
     "context": {
       "feature_area": "metrics"
+    }
+  },
+  "Every project of the organization without its own rule. A project's rule, enabled or not, replaces this one.": {
+    "context": {
+      "feature_area": "details"
     }
   },
   "Every proposal": {
@@ -40885,7 +40936,7 @@
   },
   "Monthly cost limit": {
     "context": {
-      "feature_area": "manage"
+      "feature_area": "order-auto-approval"
     }
   },
   "Monthly cost limit ({currency})": {
@@ -40896,7 +40947,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "manage"
+      "feature_area": "details"
     }
   },
   "Monthly invoices": {
@@ -47840,7 +47891,7 @@
   },
   "Only orders for plans without usage-based components are eligible.": {
     "context": {
-      "feature_area": "manage"
+      "feature_area": "details"
     }
   },
   "Only part of the allocation can be drawn": {
@@ -49076,24 +49127,24 @@
   "Order approval": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "project"
+      "feature_area": "details"
     }
   },
   "Order auto-approval": {
     "context": {
-      "feature_area": "manage"
+      "feature_area": "details"
     }
   },
   "Order auto-approval has been removed.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "manage"
+      "feature_area": "order-auto-approval"
     }
   },
   "Order auto-approval has been saved.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "manage"
+      "feature_area": "order-auto-approval"
     }
   },
   "Order created": {
@@ -49718,6 +49769,11 @@
   "Organization's country": {},
   "Organization's postal address": {},
   "Organization's registry code": {},
+  "Organization's rule applies": {
+    "context": {
+      "feature_area": "manage"
+    }
+  },
   "Organization-aggregated usage": {
     "context": {
       "feature_area": "details"
@@ -53542,7 +53598,7 @@
   "Predictability": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "manage"
+      "feature_area": "details"
     }
   },
   "Predicted allocation burn-down": {
@@ -67626,6 +67682,11 @@
     }
   },
   "Set a project group GID range on the service provider’s POSIX ID pool.": {},
+  "Set a project rule": {
+    "context": {
+      "feature_area": "manage"
+    }
+  },
   "Set a start date first": {
     "context": {
       "feature_area": "create"
@@ -72910,6 +72971,12 @@
       "feature_area": "UserPendingActionsList"
     }
   },
+  "Terminations": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "details"
+    }
+  },
   "Terms of Service": {
     "context": {
       "primary_ui_type": "title",
@@ -75577,6 +75644,11 @@
         }
       },
       "feature_area": "resources"
+    }
+  },
+  "The organization. A project rule replaces it; a disabled project rule turns auto-approval off in this project.": {
+    "context": {
+      "feature_area": "manage"
     }
   },
   "The outcome you record stands in for the work the step is still waiting for.": {
@@ -78580,6 +78652,16 @@
   "This offering has not been activated by the operator yet.": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "This offering has usage-based components, which makes its cost unpredictable. The organization auto-approval rule does not apply (limit: {limit}).": {
+    "context": {
+      "variables": {
+        "limit": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "deploy"
     }
   },
   "This offering has usage-based components, which makes its cost unpredictable. The project auto-approval rule does not apply (limit: {limit}).": {
@@ -84616,7 +84698,7 @@
   "Unable to remove order auto-approval settings.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "manage"
+      "feature_area": "order-auto-approval"
     }
   },
   "Unable to remove organization group.": {
@@ -85170,7 +85252,7 @@
   "Unable to save order auto-approval settings.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "manage"
+      "feature_area": "order-auto-approval"
     }
   },
   "Unable to save provider info.": {
@@ -92386,7 +92468,12 @@
       "feature_area": "integration"
     }
   },
-  "When enabled, qualifying orders below the monthly cost limit are auto-approved on the consumer side. Only plans without usage-based components qualify.": {
+  "When enabled, qualifying orders below the monthly cost limit are auto-approved on the consumer side in every project of the organization that has no rule of its own. Only plans without usage-based components qualify. A project's own rule replaces this one. Terminations are always auto-approved while the rule is enabled, whatever the limit, in every project it applies to.": {
+    "context": {
+      "feature_area": "details"
+    }
+  },
+  "When enabled, qualifying orders below the monthly cost limit are auto-approved on the consumer side. Only plans without usage-based components qualify. A project rule replaces the organization's: turned off, it stops auto-approval in this project. Terminations are always auto-approved while the rule is enabled, whatever the limit.": {
     "context": {
       "feature_area": "manage"
     }
@@ -94147,7 +94234,7 @@
   },
   "You don't hold order-approval permission on this scope. Saving this rule will let orders be auto-approved without further review.": {
     "context": {
-      "feature_area": "manage"
+      "feature_area": "order-auto-approval"
     }
   },
   "You have access to {count} resources. Click to learn how to get started.": {

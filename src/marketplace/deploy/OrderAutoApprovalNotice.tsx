@@ -2,17 +2,13 @@ import {
   CheckCircleIcon,
   ClockCounterClockwiseIcon,
 } from '@phosphor-icons/react';
-import { useQuery } from '@tanstack/react-query';
 import { FC } from 'react';
-import {
-  PublicOfferingDetails,
-  marketplaceProjectOrderAutoApprovalsList,
-} from 'waldur-js-client';
+import { PublicOfferingDetails } from 'waldur-js-client';
 
-import { SHORT_STALE_TIME } from '@/core/constants';
 import { defaultCurrency } from '@/core/formatCurrency';
 import { translate } from '@/i18n';
 import { getEffectiveComponents } from '@/marketplace/details/plan/effectiveComponents';
+import { useEffectiveAutoApprovalRule } from '@/marketplace/order-auto-approval/useEffectiveAutoApprovalRule';
 
 import { useOrderFormData } from './selectors';
 
@@ -25,20 +21,14 @@ export const OrderAutoApprovalNotice: FC<OrderAutoApprovalNoticeProps> = ({
   offering,
   monthlyCost,
 }) => {
-  const { project, plan } = useOrderFormData();
+  const { project, customer, plan } = useOrderFormData();
+  // The project's rule or, for a project without one, its organization's.
+  const { rule, scope } = useEffectiveAutoApprovalRule(
+    project?.uuid,
+    customer?.uuid,
+  );
 
-  const { data: rule } = useQuery({
-    queryKey: ['ProjectOrderAutoApproval', project?.uuid],
-    queryFn: () =>
-      marketplaceProjectOrderAutoApprovalsList({
-        query: { project_uuid: project?.uuid },
-      }).then((response) => response.data?.[0] ?? null),
-    refetchOnWindowFocus: false,
-    staleTime: SHORT_STALE_TIME,
-    enabled: !!project?.uuid,
-  });
-
-  if (!rule || rule.enabled === false) return null;
+  if (!rule) return null;
 
   // Resolve through the selected plan: a limit plan on an offering that also
   // has a usage plan is still eligible for auto-approval.
@@ -50,6 +40,7 @@ export const OrderAutoApprovalNotice: FC<OrderAutoApprovalNoticeProps> = ({
 
   const limitLabel = defaultCurrency(limit);
   const monthlyLabel = defaultCurrency(monthlyCost);
+  const isOrganizationRule = scope === 'customer';
 
   return willAutoApprove ? (
     <div className="flex items-start gap-1.5 mt-3 mb-3 text-success text-xs">
@@ -57,10 +48,15 @@ export const OrderAutoApprovalNotice: FC<OrderAutoApprovalNoticeProps> = ({
       <span>
         <span>{translate('Order will be auto-approved')}</span>
         <br />
-        {translate(
-          'Estimated monthly cost ({monthly}) is at or below the project limit ({limit}).',
-          { monthly: monthlyLabel, limit: limitLabel },
-        )}
+        {isOrganizationRule
+          ? translate(
+              'Estimated monthly cost ({monthly}) is at or below the organization limit ({limit}).',
+              { monthly: monthlyLabel, limit: limitLabel },
+            )
+          : translate(
+              'Estimated monthly cost ({monthly}) is at or below the project limit ({limit}).',
+              { monthly: monthlyLabel, limit: limitLabel },
+            )}
       </span>
     </div>
   ) : (
@@ -74,14 +70,24 @@ export const OrderAutoApprovalNotice: FC<OrderAutoApprovalNoticeProps> = ({
         <span>{translate('Order will need consumer approval')}</span>
         <br />
         {hasUsageComponent
-          ? translate(
-              'This offering has usage-based components, which makes its cost unpredictable. The project auto-approval rule does not apply (limit: {limit}).',
-              { limit: limitLabel },
-            )
-          : translate(
-              'Estimated monthly cost ({monthly}) exceeds the project auto-approval limit ({limit}).',
-              { monthly: monthlyLabel, limit: limitLabel },
-            )}
+          ? isOrganizationRule
+            ? translate(
+                'This offering has usage-based components, which makes its cost unpredictable. The organization auto-approval rule does not apply (limit: {limit}).',
+                { limit: limitLabel },
+              )
+            : translate(
+                'This offering has usage-based components, which makes its cost unpredictable. The project auto-approval rule does not apply (limit: {limit}).',
+                { limit: limitLabel },
+              )
+          : isOrganizationRule
+            ? translate(
+                'Estimated monthly cost ({monthly}) exceeds the organization auto-approval limit ({limit}).',
+                { monthly: monthlyLabel, limit: limitLabel },
+              )
+            : translate(
+                'Estimated monthly cost ({monthly}) exceeds the project auto-approval limit ({limit}).',
+                { monthly: monthlyLabel, limit: limitLabel },
+              )}
       </span>
     </div>
   );

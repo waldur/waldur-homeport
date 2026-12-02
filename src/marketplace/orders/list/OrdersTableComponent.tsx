@@ -6,7 +6,7 @@ import {
   OrderDetails,
 } from 'waldur-js-client';
 
-import { Badge } from 'waldur-ui';
+import { Badge, Tooltip } from 'waldur-ui';
 
 import { formatDateTime } from '@/core/dateUtils';
 import { Link } from '@/core/Link';
@@ -232,9 +232,17 @@ export const OrdersTableComponent: FC<OrdersTableComponentProps> = ({
           <span className="inline-flex items-center gap-1.5">
             {name}
             {row.auto_approved ? (
-              <Badge variant="purple" shape="pill" tone="outline">
-                {translate('Auto-approved')}
-              </Badge>
+              <Tooltip
+                label={
+                  row.auto_approved_by_rule_scope === 'customer'
+                    ? translate("By the organization's auto-approval rule")
+                    : translate("By the project's auto-approval rule")
+                }
+              >
+                <Badge variant="purple" shape="pill" tone="outline">
+                  {translate('Auto-approved')}
+                </Badge>
+              </Tooltip>
             ) : null}
           </span>
         );
@@ -243,6 +251,7 @@ export const OrdersTableComponent: FC<OrdersTableComponentProps> = ({
         'consumer_reviewed_by_full_name',
         'consumer_reviewed_by_username',
         'auto_approved',
+        'auto_approved_by_rule_scope',
       ],
       id: 'approved_by',
       optional: true,
