@@ -1828,6 +1828,11 @@
       "feature_area": "overview"
     }
   },
+  "Access configuration": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Access control": {
     "context": {
       "primary_ui_type": "title",
@@ -3507,6 +3512,11 @@
       "feature_area": "restrictions"
     }
   },
+  "Add-ons": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Added": {
     "context": {
       "primary_ui_type": "title",
@@ -3846,7 +3856,7 @@
   "Advanced": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "offerings"
+      "feature_area": "common"
     }
   },
   "Advanced (JSON)": {
@@ -10314,6 +10324,11 @@
       "feature_area": "details"
     }
   },
+  "Billing & contract": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Billing Sync": {
     "context": {
       "primary_ui_type": "title"
@@ -14016,6 +14031,11 @@
       "feature_area": "rabbitmq"
     }
   },
+  "Cluster / Compute": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Cluster IP": {
     "context": {
       "primary_ui_type": "title",
@@ -16087,6 +16107,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "roles"
+    }
+  },
+  "Contacts & support": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Containment or a logical association (floating-IP, RBAC share).": {},
@@ -37962,6 +37987,11 @@
       "feature_area": "workflow-description"
     }
   },
+  "Main": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Main research field of the project.": {
     "context": {
       "feature_area": "create"
@@ -41898,7 +41928,8 @@
   },
   "Networking": {
     "context": {
-      "primary_ui_type": "title"
+      "primary_ui_type": "title",
+      "feature_area": "common"
     }
   },
   "Networks": {
@@ -65402,6 +65433,11 @@
       "feature_area": "changelog"
     }
   },
+  "Security & compliance": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Security alert": {
     "context": {
       "feature_area": "changelog"
@@ -70750,6 +70786,11 @@
   "Storage": {
     "context": {
       "primary_ui_type": "title",
+      "feature_area": "common"
+    }
+  },
+  "Storage & backups": {
+    "context": {
       "feature_area": "common"
     }
   },
@@ -76754,6 +76795,11 @@
   "The step is waiting for a lead": {
     "context": {
       "feature_area": "workflow"
+    }
+  },
+  "The step of the order form the input is shown in. Without a group it is in Main.": {
+    "context": {
+      "feature_area": "options"
     }
   },
   "The step runs only when the highest and the lowest score that step's reviews or contributions gave the proposal differ by more than this. With fewer than two scores the proposal skips it.": {
