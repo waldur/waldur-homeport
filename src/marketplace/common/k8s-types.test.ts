@@ -31,8 +31,13 @@ import {
   mirrorFixedSiteDatacenters,
   validateFixedSites,
   validateMultiDatacenterConfiguration,
-  hasFirewall,
   formatWorkerRequirements,
+  buildWorkersPerSiteNodeGroups,
+  getWorkersPerSite,
+  intersectSiteFlavors,
+  getNodeConfigurationMismatch,
+  switchNodeConfiguration,
+  hasFirewall,
   isAccessRuleKindEnabled,
 } from './k8s-types';
 
@@ -993,6 +998,213 @@ describe('worker requirements on sites the customer picks', () => {
     ).toEqual([
       'Datacenter 1 worker group 1: Flavor huge is above the maximum for worker nodes',
     ]);
+  });
+});
+
+describe('workers per site', () => {
+  const perSite = {
+    node_configuration_mode: 'workers_per_site',
+    min_workers_per_site: 2,
+    max_workers_per_site: 5,
+  } as any;
+
+  const site = (offering: string, flavors: Array<[string, number, number]>) =>
+    flavors.map(([name, cores, ram], index) => ({
+      uuid: `${offering}-${name}-${index}`,
+      name,
+      cores,
+      ram,
+      disk: 10240 * (index + 1),
+    }));
+
+  it('keeps the flavors every site has under one name with one size', () => {
+    const flavors = intersectSiteFlavors(
+      ['tallinn', 'tartu'],
+      [
+        site('tallinn', [
+          ['m1.large', 4, 8192],
+          ['m1.small', 2, 4096],
+          ['gpu', 8, 32768],
+        ]),
+        site('tartu', [
+          ['m1.small', 2, 4096],
+          ['m1.large', 8, 8192],
+        ]),
+      ],
+    );
+
+    expect(flavors.map((flavor) => flavor.name)).toEqual(['m1.small']);
+    expect(flavors[0].sites).toEqual([
+      { offering_uuid: 'tallinn', flavor_uuid: 'tallinn-m1.small-1' },
+      { offering_uuid: 'tartu', flavor_uuid: 'tartu-m1.small-0' },
+    ]);
+    expect(flavors[0].disk).toBe(10240);
+  });
+
+  it('leaves out a name a site uses twice', () => {
+    expect(
+      intersectSiteFlavors(
+        ['tallinn'],
+        [
+          site('tallinn', [
+            ['m1.small', 2, 4096],
+            ['m1.small', 2, 4096],
+          ]),
+        ],
+      ),
+    ).toEqual([]);
+  });
+
+  it('gives every site one worker group with its own flavor', () => {
+    const flavors = intersectSiteFlavors(
+      ['tallinn', 'tartu', 'narva'],
+      ['tallinn', 'tartu', 'narva'].map((offering) =>
+        site(offering, [['m1.small', 2, 4096]]),
+      ),
+    );
+    const datacenters = [1, 2, 3].map((n) => ({
+      id: `datacenter-${n}`,
+      name: `Datacenter ${n}`,
+      node_groups: [],
+    }));
+
+    const built = buildWorkersPerSiteNodeGroups(
+      datacenters,
+      2,
+      flavors,
+      'm1.small',
+      perSite,
+    );
+
+    expect(built.map((dc) => dc.node_groups.length)).toEqual([1, 1, 1]);
+    expect(built.map((dc) => dc.node_groups[0].node_count)).toEqual([2, 2, 2]);
+    expect(built.map((dc) => dc.node_groups[0].openstack_flavor.uuid)).toEqual([
+      'tallinn-m1.small-0',
+      'tartu-m1.small-0',
+      'narva-m1.small-0',
+    ]);
+    expect(getWorkersPerSite({ datacenters: built })).toEqual({
+      count: 2,
+      flavorName: 'm1.small',
+    });
+  });
+
+  it('starts a new cluster at the minimum, marked, without Longhorn', () => {
+    const config = createDefaultClusterConfig('3-datacenter', perSite);
+
+    expect(config.node_configuration).toBe('workers_per_site');
+    expect(config.install_longhorn).toBe(false);
+    expect(
+      config.datacenters.map((dc) => dc.node_groups[0].node_count),
+    ).toEqual([2, 2, 2]);
+  });
+
+  it('refuses a count outside the bounds', () => {
+    const config = createDefaultClusterConfig('1-datacenter', perSite);
+    config.datacenters[0].node_groups[0].node_count = 6;
+
+    expect(validateMultiDatacenterConfiguration(config, perSite)).toContain(
+      'Workers per site must be between 2 and 5',
+    );
+  });
+
+  it('leaves a stored node-group cluster as it was, flagged', () => {
+    const stored = createDefaultClusterConfig('1-datacenter', {});
+    stored.install_longhorn = true;
+
+    const config = getInitialClusterConfig('1-datacenter', stored, perSite);
+
+    expect(config).not.toHaveProperty('node_configuration');
+    expect(config.install_longhorn).toBe(true);
+    expect(getNodeConfigurationMismatch(config, perSite)).toBe(
+      'workers_per_site',
+    );
+    expect(validateMultiDatacenterConfiguration(config, perSite)).toContain(
+      "The cluster's node configuration differs from the offering's: switch it first",
+    );
+  });
+
+  it('switches a node-group cluster to workers per site on request', () => {
+    const stored = createDefaultClusterConfig('1-datacenter', {});
+    stored.install_longhorn = true;
+
+    const switched = switchNodeConfiguration(stored, perSite);
+
+    expect(switched.node_configuration).toBe('workers_per_site');
+    expect(switched.install_longhorn).toBe(false);
+    // 3 workers is within the bounds of 2 to 5.
+    expect(switched.datacenters[0].node_groups).toEqual([
+      expect.objectContaining({ type: 'worker', node_count: 3 }),
+    ]);
+    expect(getNodeConfigurationMismatch(switched, perSite)).toBeUndefined();
+  });
+
+  it('switches back to node groups by dropping the marker', () => {
+    const stored = createDefaultClusterConfig('1-datacenter', perSite);
+
+    expect(getNodeConfigurationMismatch(stored, {})).toBe('node_groups');
+    expect(switchNodeConfiguration(stored, {})).not.toHaveProperty(
+      'node_configuration',
+    );
+  });
+
+  it('asks once for the worker flavor, not per node group', () => {
+    const config = createDefaultClusterConfig('3-datacenter', perSite);
+
+    const errors = validateMultiDatacenterConfiguration(config, perSite);
+
+    expect(errors).toContain('Worker flavor must be selected');
+    expect(errors.join('\n')).not.toMatch(/group 1/);
+  });
+
+  it('refuses the same site twice', () => {
+    const config = createDefaultClusterConfig('3-datacenter', perSite);
+    config.datacenters.forEach((datacenter) => {
+      datacenter.openstack_infrastructure = { uuid: 'tallinn', name: 'T' };
+    });
+
+    expect(validateMultiDatacenterConfiguration(config, perSite)).toContain(
+      'Each datacenter must use a different site',
+    );
+  });
+
+  it('leaves node group offerings unmarked', () => {
+    expect(createDefaultClusterConfig('1-datacenter', {})).not.toHaveProperty(
+      'node_configuration',
+    );
+  });
+});
+
+describe('workers per site while the flavors load', () => {
+  it('keeps each site its own flavor of the name', () => {
+    const flavor = {
+      uuid: 'tallinn-small',
+      name: 'm1.small',
+      vcpus: 2,
+      ram: 4096,
+      disk: 10240,
+    };
+    const datacenters = [
+      {
+        id: 'datacenter-1',
+        name: 'Datacenter 1',
+        node_groups: [
+          {
+            id: 'dc1-worker-1',
+            type: 'worker' as const,
+            node_count: 2,
+            openstack_flavor: flavor,
+            disk_config: { system_disk_size_gb: 20 } as any,
+          },
+        ],
+      },
+    ];
+
+    const built = buildWorkersPerSiteNodeGroups(datacenters, 3, [], 'm1.small');
+
+    expect(built[0].node_groups[0]).toEqual(
+      expect.objectContaining({ node_count: 3, openstack_flavor: flavor }),
+    );
   });
 });
 

@@ -8684,6 +8684,16 @@
       }
     }
   },
+  "At least {minimum} on every site.": {
+    "context": {
+      "variables": {
+        "minimum": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "common"
+    }
+  },
   "At least {min}": {
     "context": {
       "variables": {
@@ -10260,6 +10270,19 @@
           "type": "unknown"
         }
       }
+    }
+  },
+  "Between {minimum} and {maximum} on every site.": {
+    "context": {
+      "variables": {
+        "minimum": {
+          "type": "unknown"
+        },
+        "maximum": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "common"
     }
   },
   "Bi-weekly": {
@@ -26421,6 +26444,11 @@
       "feature_area": "options"
     }
   },
+  "Every site runs its own flavor of this name.": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Every step contribution (CSV)": {
     "context": {
       "feature_area": "manage"
@@ -28243,6 +28271,11 @@
   "Fewer cores": {
     "context": {
       "feature_area": "hpc"
+    }
+  },
+  "Fewest workers on each site; 1 when empty": {
+    "context": {
+      "feature_area": "options"
     }
   },
   "Field": {
@@ -39470,6 +39503,11 @@
       "feature_area": "options"
     }
   },
+  "Maximal workers per site": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Maximum": {
     "context": {
       "primary_ui_type": "title",
@@ -40553,6 +40591,11 @@
       "feature_area": "options"
     }
   },
+  "Minimal workers per site": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Minimal — bold/italic/lists only": {
     "context": {
       "primary_ui_type": "label"
@@ -41136,6 +41179,11 @@
   "Most used checklists": {
     "context": {
       "primary_ui_type": "title"
+    }
+  },
+  "Most workers on each site; no limit when empty": {
+    "context": {
+      "feature_area": "options"
     }
   },
   "Mount": {
@@ -45050,6 +45098,11 @@
       "feature_area": "rabbitmq"
     }
   },
+  "Node Configuration": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Node Hour": {
     "context": {
       "primary_ui_type": "label"
@@ -45057,7 +45110,7 @@
   },
   "Node configuration": {
     "context": {
-      "feature_area": "partitions"
+      "feature_area": "options"
     }
   },
   "Node disk driver type": {
@@ -45087,12 +45140,18 @@
   },
   "Node groups": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "common"
     }
   },
   "Node groups (all sites)": {
     "context": {
       "feature_area": "common"
+    }
+  },
+  "Node groups let the customer define worker, storage and combined groups per site. Workers per site asks only for a number of workers on every site and one flavor, without Longhorn. Defaults to node groups.": {
+    "context": {
+      "feature_area": "options"
     }
   },
   "Node has been created.": {
@@ -52358,6 +52417,11 @@
     }
   },
   "Pick the site of the single-site layout.": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
+  "Pick the sites first.": {
     "context": {
       "feature_area": "common"
     }
@@ -64124,6 +64188,11 @@
       "action_type": "create"
     }
   },
+  "Run the cluster workloads": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Run the marketplace as a catalog: offerings can be browsed but not ordered, order lists and pricing are hidden, and anonymous visitors land on the marketplace instead of the login page.": {
     "context": {
       "feature_area": "features"
@@ -66215,7 +66284,7 @@
   },
   "Select flavor...": {
     "context": {
-      "feature_area": "actions"
+      "feature_area": "common"
     }
   },
   "Select floating IP...": {
@@ -71860,9 +71929,19 @@
       "feature_area": "theme"
     }
   },
+  "Switch to node groups": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Switch to one month": {
     "context": {
       "feature_area": "cost-policies"
+    }
+  },
+  "Switch to workers per site": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Switched off on this portal": {
@@ -76825,6 +76904,11 @@
       "feature_area": "site-agent"
     }
   },
+  "The sites have no flavor in common": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "The sites of this cluster are set by the service provider and cannot be shown here.": {
     "context": {
       "feature_area": "common"
@@ -78186,7 +78270,17 @@
       "feature_area": "common"
     }
   },
+  "This cluster was configured as workers per site, but the offering now takes node groups.": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "This cluster was configured with a different topology than the offering now allows.": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
+  "This cluster was configured with node groups, but the offering now asks for a number of workers per site.": {
     "context": {
       "feature_area": "common"
     }
@@ -84013,6 +84107,11 @@
   "Unable to load the features of this user.": {
     "context": {
       "feature_area": "support"
+    }
+  },
+  "Unable to load the flavors of the sites.": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Unable to load the invoice items.": {
@@ -93330,6 +93429,16 @@
       "feature_area": "celery"
     }
   },
+  "Worker flavor": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
+  "Worker nodes": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Worker nodes hardware configuration": {
     "context": {
       "primary_ui_type": "label",
@@ -93354,6 +93463,12 @@
   "Workers & messaging": {
     "context": {
       "feature_area": "administration"
+    }
+  },
+  "Workers per site": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "common"
     }
   },
   "Workflow": {
@@ -98467,6 +98582,16 @@
       "feature_area": "diagram"
     }
   },
+  "worker": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
+  "workers": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "workloads": {
     "context": {
       "feature_area": "cluster"
@@ -101286,6 +101411,16 @@
         }
       },
       "feature_area": "reports"
+    }
+  },
+  "{datacenters}: the organization cannot order this site. Pick another one.": {
+    "context": {
+      "variables": {
+        "datacenters": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "common"
     }
   },
   "{date} balance": {

@@ -6,6 +6,7 @@ import {
   InfrastructureModeEnum,
   LoadBalancerModeEnum,
   marketplacePublicOfferingsList,
+  NodeConfigurationModeEnum,
   TopologyModeEnum,
 } from 'waldur-js-client';
 
@@ -371,6 +372,71 @@ const validateNotBelow =
       : undefined;
   };
 
+const getNodeConfigurationModeOptions = (): Array<{
+  value: NodeConfigurationModeEnum;
+  label: string;
+}> => [
+  { value: 'node_groups', label: translate('Node groups') },
+  { value: 'workers_per_site', label: translate('Workers per site') },
+];
+
+/** How the customer orders nodes: node groups per site, or one number of
+ * workers on every site with one flavor. */
+const NodeConfigurationSection = ({ name }: { name: string }) => {
+  const {
+    input: { value: mode },
+  } = useField<NodeConfigurationModeEnum>(`${name}.node_configuration_mode`, {
+    subscription: { value: true },
+  });
+  return (
+    <K8sFormSection title={translate('Node Configuration')} topSeparator>
+      <SelectGroup
+        space={4}
+        name={`${name}.node_configuration_mode`}
+        label={translate('Node configuration')}
+        description={translate(
+          'Node groups let the customer define worker, storage and combined groups per site. Workers per site asks only for a number of workers on every site and one flavor, without Longhorn. Defaults to node groups.',
+        )}
+        options={getNodeConfigurationModeOptions()}
+        placeholder={translate('Node groups')}
+        isClearable={false}
+        simpleValue
+      />
+      {mode === 'workers_per_site' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5">
+          <div>
+            <NumberGroup
+              space={4}
+              label={translate('Minimal workers per site')}
+              tooltipEnd
+              help={translate('Fewest workers on each site; 1 when empty')}
+              name={`${name}.min_workers_per_site`}
+              type="number"
+              min="1"
+              max="100"
+              parse={(value) => (value ? parseInt(value, 10) : undefined)}
+            />
+          </div>
+          <div>
+            <NumberGroup
+              space={4}
+              label={translate('Maximal workers per site')}
+              tooltipEnd
+              help={translate('Most workers on each site; no limit when empty')}
+              name={`${name}.max_workers_per_site`}
+              type="number"
+              min="1"
+              max="100"
+              parse={(value) => (value ? parseInt(value, 10) : undefined)}
+              validate={validateNotBelow(`${name}.min_workers_per_site`)}
+            />
+          </div>
+        </div>
+      )}
+    </K8sFormSection>
+  );
+};
+
 /** A switch that is on unless the setting is false: it was on before
  * providers could turn it off. */
 const OnUnlessFalseSwitch = ({
@@ -691,6 +757,7 @@ export const K8sDefaultsConfiguration: React.FC<{
       </K8sFormSection>
 
       <FirewallDefaultsSection name={name} />
+      <NodeConfigurationSection name={name} />
 
       <K8sFormSection
         title={translate('Worker Node Requirements')}
