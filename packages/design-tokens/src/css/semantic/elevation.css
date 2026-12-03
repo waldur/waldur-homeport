@@ -24,7 +24,7 @@
  * A translucent colour here is a ramp step mixed with transparent
  * (color-mix(in srgb, var(--color-gray-900) 10%, transparent)), so the
  * palette lives in colorRamps.css. The exceptions are the few legacy shadow
- * tints on no ramp step (--overlay-shadow here, --card-shadow,
+ * tints on no ramp step (--overlay-shadow here,
  * --sidebar-hover-shadow), kept at their exact colour so the shadows do not
  * shift.
  *

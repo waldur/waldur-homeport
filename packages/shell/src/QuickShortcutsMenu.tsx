@@ -4,9 +4,8 @@ import { translate } from 'waldur-i18n-runtime';
 import { ExternalLink } from 'waldur-js-client';
 import {
   Avatar,
-  BADGE_STYLES,
-  cn,
   IconButton,
+  IconSquare,
   Menu,
   SIDEBAR_ICON_BUTTON_CLASSNAME,
 } from 'waldur-ui';
@@ -83,7 +82,7 @@ export const useAppShortcuts = ({
 
 // The menu's own row padding, text size and weight (MenuItem); only the
 // layout of an avatar beside two lines of text is added.
-const ROW_CLASSNAME = 'relative flex items-center gap-3';
+const ROW_CLASSNAME = 'relative flex items-start gap-3';
 
 const ShortcutRow = ({
   title,
@@ -102,15 +101,9 @@ const ShortcutRow = ({
 }) => (
   <>
     {appIcon(icon) ? (
-      <span
-        aria-hidden="true"
-        className={cn(
-          'flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4.5',
-          BADGE_STYLES.primary.light,
-        )}
-      >
+      <IconSquare size="sm" aria-hidden="true" className="shrink-0">
         {appIcon(icon)}
-      </span>
+      </IconSquare>
     ) : (
       <Avatar name={title} src={image ?? undefined} size={32} />
     )}
