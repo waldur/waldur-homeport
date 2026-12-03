@@ -1,6 +1,5 @@
 import {
   CalculatorIcon,
-  DownloadSimpleIcon,
   FilePdfIcon,
   PlusCircleIcon,
 } from '@phosphor-icons/react';
@@ -61,7 +60,6 @@ import { useManagedMutation } from '@/modal/useManagedMutation';
 import { PAGE_CONTAINER_CLASSNAME } from '@/navigation/pageContainer';
 import { useTitle } from '@/navigation/title';
 import { useNotify } from '@/store/notify';
-import { toCsv } from '@/table/exporters/csv';
 import Table from '@/table/Table';
 import { Column } from '@/table/types';
 import { useRowsTable } from '@/table/useRowsTable';
@@ -231,6 +229,8 @@ const ResourcesTable: FC<{
   categoryComponents: Record<string, CategoryComponentRef[]>;
   onChoose(component: string, offering: string): void;
   onToggle(phase: Phase, component: string, included: boolean): void;
+  /** The cost plan as the export writes it: a header, then its rows. */
+  exportRows(): string[][];
   actions: ReactNode;
 }> = ({
   quotes,
@@ -239,18 +239,26 @@ const ResourcesTable: FC<{
   categoryComponents,
   onChoose,
   onToggle,
+  exportRows,
   actions,
 }) => {
   const rows = quotes.production.components;
   // The page passes new handlers on every render; the columns read the
   // latest through a ref, so they are not rebuilt (and their cells
   // remounted, a select losing focus) each time.
-  const handlers = useRef({ onChoose, onToggle });
-  handlers.current = { onChoose, onToggle };
+  const handlers = useRef({ onChoose, onToggle, exportRows });
+  handlers.current = { onChoose, onToggle, exportRows };
+  // The table keeps its export options from its first render, so they read
+  // the current choices through the ref too.
   const tableProps = useRowsTable<QuoteComponent>(
     'InfosystemCalculatorResources',
     rows,
     rows,
+    {
+      exportTitle: translate('Cost plan'),
+      exportFields: () => handlers.current.exportRows()[0],
+      exportData: () => handlers.current.exportRows().slice(1),
+    },
   );
   // Rebuilt only when a choice or an exclusion changes, so a cell is not
   // remounted on every render of the page.
@@ -352,6 +360,7 @@ const ResourcesTable: FC<{
       hasPagination={false}
       placeholderHasRetry={false}
       rowVariant={({ row }) => (getBlockedReason(row) ? 'danger' : undefined)}
+      enableExport
       tableActions={actions}
     />
   );
@@ -621,8 +630,8 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
   const categoryComponents = template.data?.category_components || {};
   const sizingText = (row: QuoteComponent) =>
     formatSizing(row.sizing, categoryComponents[row.category_uuid || '']);
-  const exportCsv = () => {
-    const rows = costPlanRows({
+  const exportRows = () =>
+    costPlanRows({
       production: production.data,
       quotes,
       excluded,
@@ -645,11 +654,6 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
         productionYearly: translate('Production running cost per year'),
       },
     });
-    saveFile(
-      new Blob([toCsv(rows)], { type: 'text/csv;charset=utf-8' }),
-      `${fileSlug(templateName)}-cost-plan-${formatISODate(new Date())}.csv`,
-    );
-  };
   const exportPdf = async () => {
     setExporting(true);
     try {
@@ -732,17 +736,12 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
             [excludedKey(phase, component)]: !included,
           }))
         }
+        exportRows={exportRows}
         actions={
           <div className="flex flex-wrap gap-2">
             <BaseButton
               variant="tertiary"
-              label={translate('Export CSV')}
-              iconNode={<DownloadSimpleIcon weight="bold" />}
-              onClick={exportCsv}
-            />
-            <BaseButton
-              variant="tertiary"
-              label={translate('Export PDF')}
+              label={translate('Cost plan PDF')}
               iconNode={<FilePdfIcon weight="bold" />}
               onClick={exportPdf}
               pending={exporting}

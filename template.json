@@ -18055,6 +18055,16 @@
       "feature_area": "estimate"
     }
   },
+  "Cost plan": {
+    "context": {
+      "feature_area": "templates"
+    }
+  },
+  "Cost plan PDF": {
+    "context": {
+      "feature_area": "templates"
+    }
+  },
   "Cost policies": {
     "context": {
       "primary_ui_type": "title",
@@ -29039,11 +29049,6 @@
   "Export JSON": {
     "context": {
       "feature_area": "estimate"
-    }
-  },
-  "Export PDF": {
-    "context": {
-      "feature_area": "templates"
     }
   },
   "Export Type": {
