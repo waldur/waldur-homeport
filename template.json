@@ -48254,6 +48254,16 @@
       "feature_area": "wizard"
     }
   },
+  "Only the first {count} rows can be exported. Narrow the filters to export the rest.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "table"
+    }
+  },
   "Only the lead contributes": {},
   "Only the lead of this role contributes": {
     "context": {
@@ -50869,6 +50879,19 @@
   "Page tabs": {
     "context": {
       "feature_area": "navigation"
+    }
+  },
+  "Page {page} of more than {total}": {
+    "context": {
+      "variables": {
+        "page": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        }
+      },
+      "feature_area": "pagination"
     }
   },
   "Page {page} of {total}": {
@@ -102302,6 +102325,22 @@
         }
       },
       "feature_area": "setup"
+    }
+  },
+  "{from}-{to} of more than {all} items": {
+    "context": {
+      "variables": {
+        "from": {
+          "type": "unknown"
+        },
+        "to": {
+          "type": "unknown"
+        },
+        "all": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "pagination"
     }
   },
   "{from}-{to} of {all} items": {

@@ -50,6 +50,29 @@ export const fetchResultCount = (result: Awaited<RequestResult>): number =>
   parseInt(result.response.headers.get('x-result-count'), 10);
 
 /**
+ * Whether 'x-result-count' is a cap rather than the total. A list over a very
+ * large table (the event log) stops counting there, serves no pages past it,
+ * and says so on its last link: `<…>; rel="last"; capped="true"`.
+ * @param result The API request result object.
+ */
+export const fetchResultCountCapped = (
+  result: Awaited<RequestResult>,
+): boolean => {
+  const link = result.response.headers.get('link');
+  if (!link) {
+    return false;
+  }
+  // RFC 8288 allows any spacing around separators and an unquoted value.
+  return link
+    .split(/,\s*(?=<)/)
+    .some(
+      (entry) =>
+        /;\s*rel="?last"?(\s*;|\s*$)/i.test(entry) &&
+        /;\s*capped="?true"?(\s*;|\s*$)/i.test(entry),
+    );
+};
+
+/**
  * Transforms an API response into a format suitable for selection components.
  * @param result The API request result containing data and response headers.
  * @returns An object with 'options' (the raw items) and 'totalItems' (count from headers).

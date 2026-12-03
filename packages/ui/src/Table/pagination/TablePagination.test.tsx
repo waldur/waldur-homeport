@@ -93,6 +93,25 @@ describe('TablePagination', () => {
     expect(screen.getByText('4991-5000 of 15000 items')).toBeInTheDocument();
   });
 
+  it('says a capped total is a lower bound, on desktop and mobile', () => {
+    // The list stopped counting at 10000: there are more than that.
+    renderPagination({
+      currentPage: 1,
+      resultCount: 10000,
+      resultCountCapped: true,
+    });
+    expect(
+      screen.getByText('1-10 of more than 10000 items'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Page 1 of more than 1000')).toBeInTheDocument();
+  });
+
+  it('reads an exact total as before', () => {
+    renderPagination({ currentPage: 1, resultCount: 10000 });
+    expect(screen.getByText('1-10 of 10000 items')).toBeInTheDocument();
+    expect(screen.getByText('Page 1 of 1000')).toBeInTheDocument();
+  });
+
   it('changes the page size', async () => {
     const { updatePageSize } = renderPagination();
     await userEvent.selectOptions(

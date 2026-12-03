@@ -2,7 +2,11 @@
 // see the comment in requestHelpers.ts.
 import { RequestResult } from 'waldur-js-client';
 
-import { fetchResultCount, parseNextPage } from './requestHelpers';
+import {
+  fetchResultCount,
+  fetchResultCountCapped,
+  parseNextPage,
+} from './requestHelpers';
 import { Fetcher, FetcherOptions, TableRequest } from './types';
 
 /** Default page size for client-side-paginated (in-memory) tables. */
@@ -23,10 +27,12 @@ export const processApiResponse = <TData = any>(
   }
   const rows = parser ? parser(result.data, query) : (result.data as any[]);
   const resultCount = fetchResultCount(result);
+  const resultCountCapped = fetchResultCountCapped(result);
   const nextPage = parseNextPage(result);
   return {
     rows,
     resultCount,
+    resultCountCapped,
     nextPage,
   };
 };

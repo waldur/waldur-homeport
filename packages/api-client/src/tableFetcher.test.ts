@@ -3,10 +3,15 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 // Mock dependencies
 vi.mock('./requestHelpers', () => ({
   fetchResultCount: vi.fn(),
+  fetchResultCountCapped: vi.fn(() => false),
   parseNextPage: vi.fn(),
 }));
 
-import { fetchResultCount, parseNextPage } from './requestHelpers';
+import {
+  fetchResultCount,
+  fetchResultCountCapped,
+  parseNextPage,
+} from './requestHelpers';
 import {
   processApiResponse,
   createFetcher,
@@ -37,13 +42,28 @@ describe('api', () => {
       const result = createMockResult(mockData);
 
       vi.mocked(fetchResultCount).mockReturnValue(1);
+      vi.mocked(fetchResultCountCapped).mockReturnValue(false);
       vi.mocked(parseNextPage).mockReturnValue(null);
 
       const processed = processApiResponse(result as any);
 
       expect(processed.rows).toEqual(mockData);
       expect(processed.resultCount).toBe(1);
+      expect(processed.resultCountCapped).toBe(false);
       expect(processed.nextPage).toBeNull();
+    });
+
+    it('passes on that the total is capped', () => {
+      const result = createMockResult([{ uuid: '1' }]);
+
+      vi.mocked(fetchResultCount).mockReturnValue(10000);
+      vi.mocked(fetchResultCountCapped).mockReturnValue(true);
+      vi.mocked(parseNextPage).mockReturnValue(2);
+
+      const processed = processApiResponse(result as any);
+
+      expect(processed.resultCount).toBe(10000);
+      expect(processed.resultCountCapped).toBe(true);
     });
 
     it('applies custom parser when provided', () => {

@@ -25,6 +25,7 @@ interface UseTableQueryOptions {
 
 interface TableQueryData<RowType = any> {
   resultCount: number;
+  resultCountCapped?: boolean;
   rows: RowType[];
   invalidPage?: boolean;
 }
@@ -171,6 +172,7 @@ export function useTableQuery<RowType = any>(
         const response = await fetchData(request);
         return {
           resultCount: response.resultCount ?? response.rows.length,
+          resultCountCapped: response.resultCountCapped ?? false,
           rows: response.rows,
         };
       } catch (err) {
