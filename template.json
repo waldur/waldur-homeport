@@ -18334,7 +18334,7 @@
   "Count": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "templates"
+      "feature_area": "admin"
     }
   },
   "Count only the current month": {
@@ -24570,6 +24570,16 @@
       "feature_area": "workflow-steps"
     }
   },
+  "Duration (months)": {
+    "context": {
+      "feature_area": "templates"
+    }
+  },
+  "Duration and cost per phase": {
+    "context": {
+      "feature_area": "templates"
+    }
+  },
   "Duration in seconds of delay between pull user attempts.": {},
   "Duration step": {
     "context": {
@@ -27471,6 +27481,16 @@
       "feature_area": "infosystem"
     }
   },
+  "Environments: {environments}.": {
+    "context": {
+      "variables": {
+        "environments": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "templates"
+    }
+  },
   "Erlang version": {
     "context": {
       "feature_area": "rabbitmq"
@@ -28973,6 +28993,11 @@
   "Export JSON": {
     "context": {
       "feature_area": "estimate"
+    }
+  },
+  "Export PDF": {
+    "context": {
+      "feature_area": "templates"
     }
   },
   "Export Type": {
@@ -32605,6 +32630,21 @@
       "feature_area": "chat"
     }
   },
+  "Go-live": {
+    "context": {
+      "feature_area": "templates"
+    }
+  },
+  "Go-live on {date}": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "templates"
+    }
+  },
   "Goal": {
     "context": {
       "feature_area": "estimate"
@@ -35778,6 +35818,19 @@
   "Include weekends": {
     "context": {
       "feature_area": "booking"
+    }
+  },
+  "Include {name} in {phase}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        },
+        "phase": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "templates"
     }
   },
   "Included": {
@@ -46828,7 +46881,7 @@
     }
   },
   "No offering accepted into the call has an offering manager yet.": {},
-  "No offering covers some functions: the total leaves them out.": {
+  "No offering covers some functions: the totals leave them out.": {
     "context": {
       "feature_area": "templates"
     }
@@ -48543,6 +48596,16 @@
     }
   },
   "Not allowed": {},
+  "Not allowed: {reason}": {
+    "context": {
+      "variables": {
+        "reason": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "templates"
+    }
+  },
   "Not applicable": {
     "context": {
       "feature_area": "PropertyList"
@@ -48602,6 +48665,7 @@
       "feature_area": "managed-projects"
     }
   },
+  "Not available": {},
   "Not available here ({count})": {
     "context": {
       "variables": {
@@ -48615,6 +48679,16 @@
   "Not available while the token carries global staff or support access.": {
     "context": {
       "feature_area": "wizard"
+    }
+  },
+  "Not available: {reason}": {
+    "context": {
+      "variables": {
+        "reason": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "templates"
     }
   },
   "Not awarded": {},
@@ -58015,6 +58089,16 @@
       "feature_area": "reporting"
     }
   },
+  "Prices from the marketplace as of {date}, net (excluding VAT).": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "templates"
+    }
+  },
   "Prices have been updated successfully.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -58226,6 +58310,22 @@
   "Production": {
     "context": {
       "feature_area": "infosystem"
+    }
+  },
+  "Production running cost": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "templates"
+    }
+  },
+  "Production running cost per month": {
+    "context": {
+      "feature_area": "templates"
+    }
+  },
+  "Production running cost per year": {
+    "context": {
+      "feature_area": "templates"
     }
   },
   "Production, staging, test or development: an infosystem runs one or more.": {
@@ -65726,6 +65826,11 @@
       "feature_area": "infosystem"
     }
   },
+  "Resources from the marketplace": {
+    "context": {
+      "feature_area": "templates"
+    }
+  },
   "Resources have been set to erred.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -68401,6 +68506,11 @@
   },
   "Runs application pods and serves Longhorn storage on the same nodes": {},
   "Runs application pods and services only": {},
+  "Runs for good after go-live.": {
+    "context": {
+      "feature_area": "templates"
+    }
+  },
   "Runs in parallel": {
     "context": {
       "feature_area": "workflow-steps"
@@ -77889,6 +77999,16 @@
       "feature_area": "infosystem"
     }
   },
+  "Test and staging, {months} months": {
+    "context": {
+      "variables": {
+        "months": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "templates"
+    }
+  },
   "Test connection": {
     "context": {
       "feature_area": "email"
@@ -77938,6 +78058,11 @@
         }
       },
       "feature_area": "feature-rules"
+    }
+  },
+  "Test starts on": {
+    "context": {
+      "feature_area": "templates"
     }
   },
   "Text": {
@@ -85065,6 +85190,12 @@
       "feature_area": "booking"
     }
   },
+  "Time to go-live": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "templates"
+    }
+  },
   "Time waited at the gate": {
     "context": {
       "feature_area": "dr"
@@ -86080,6 +86211,12 @@
       "feature_area": "create"
     }
   },
+  "Total to go-live": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "templates"
+    }
+  },
   "Total tokens": {
     "context": {
       "primary_ui_type": "title",
@@ -87037,6 +87174,17 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "structure"
+    }
+  },
+  "Unable to add the {phase} environment.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "variables": {
+        "phase": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "templates"
     }
   },
   "Unable to add user.": {
@@ -88890,6 +89038,12 @@
       "primary_ui_type": "error_message",
       "feature_area": "table",
       "action_type": "export"
+    }
+  },
+  "Unable to export the cost plan.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "templates"
     }
   },
   "Unable to export the proposal.": {
@@ -102954,6 +103108,11 @@
       "feature_area": "dr"
     }
   },
+  "included": {
+    "context": {
+      "feature_area": "templates"
+    }
+  },
   "index SHA-256": {
     "context": {
       "feature_area": "dr"
@@ -103359,7 +103518,7 @@
   },
   "months": {
     "context": {
-      "feature_area": "reports"
+      "feature_area": "templates"
     }
   },
   "more": {
@@ -103809,7 +103968,7 @@
   },
   "per month": {
     "context": {
-      "feature_area": "proposals"
+      "feature_area": "templates"
     }
   },
   "per quarter": {
@@ -108761,6 +108920,16 @@
       "feature_area": "diagram"
     }
   },
+  "{count} × in production": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "templates"
+    }
+  },
   "{count}d": {
     "context": {
       "variables": {
@@ -109812,6 +109981,16 @@
           "type": "unknown"
         }
       }
+    }
+  },
+  "{months} months": {
+    "context": {
+      "variables": {
+        "months": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "templates"
     }
   },
   "{month} invoice": {
@@ -111497,6 +111676,16 @@
       "feature_area": "estimate"
     }
   },
+  "{price} / month": {
+    "context": {
+      "variables": {
+        "price": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "templates"
+    }
+  },
   "{price} / {period}": {
     "context": {
       "primary_ui_type": "text_content",
@@ -111554,6 +111743,16 @@
         }
       },
       "feature_area": "plans"
+    }
+  },
+  "{price} per year": {
+    "context": {
+      "variables": {
+        "price": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "templates"
     }
   },
   "{price} per {period}": {
