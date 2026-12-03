@@ -1,38 +1,63 @@
 import { FC, ReactNode, useMemo } from 'react';
-import { Infosystem } from 'waldur-js-client';
+import { Infosystem, InfosystemEnvironmentSummary } from 'waldur-js-client';
 
 import { formatDateTime } from '@/core/dateUtils';
 import { Link } from '@/core/Link';
 import { OrganizationLink } from '@/customer/list/OrganizationLink';
 import { translate } from '@/i18n';
+import { SimpleTable } from '@/table/SimpleTable';
 import Table from '@/table/Table';
 import { Column, TableProps } from '@/table/types';
 import { renderFieldOrDash } from '@/table/utils';
 
-import { EnvironmentKindBadge, getKindLabel } from './environments';
+import { EnvironmentKindBadge } from './environments';
+import { InfosystemStateBadge } from './InfosystemsTable';
 
-/** An infosystem's environments, each a link to its workspace. */
-const EnvironmentChips: FC<{ row: Infosystem }> = ({ row }) =>
-  row.environments?.length ? (
-    <span className="inline-flex flex-wrap items-center gap-2">
-      {row.environments.map((environment) => (
-        <Link
-          key={environment.uuid}
-          state="infosystem.dashboard"
-          params={{ infosystem_uuid: environment.uuid }}
-          className="inline-flex items-center gap-1"
-          aria-label={environment.name}
-        >
-          <EnvironmentKindBadge kind={environment.kind} />
-          {environment.name !== getKindLabel(environment.kind) && (
-            <span className="text-sm">{environment.name}</span>
-          )}
-        </Link>
-      ))}
-    </span>
-  ) : (
-    translate('No environments')
+const KIND_RANK = ['production', 'staging', 'test', 'development'];
+
+const environmentColumns: Column<InfosystemEnvironmentSummary>[] = [
+  {
+    title: translate('Environment'),
+    render: ({ row }) => (
+      <Link
+        state="infosystem.dashboard"
+        params={{ infosystem_uuid: row.uuid }}
+        label={row.name}
+      />
+    ),
+  },
+  {
+    title: translate('Kind'),
+    render: ({ row }) => <EnvironmentKindBadge kind={row.kind} />,
+  },
+  {
+    title: translate('State'),
+    render: ({ row }) => <InfosystemStateBadge state={row.state} />,
+  },
+  {
+    title: translate('Project'),
+    render: ({ row }) => row.project_name || translate('Whole organization'),
+  },
+  {
+    title: translate('Components'),
+    render: ({ row }) => row.components_count,
+  },
+];
+
+/** An infosystem's environments, production first, each a link to its workspace. */
+const EnvironmentsRow: FC<{ row: Infosystem }> = ({ row }) => {
+  const environments = [...(row.environments || [])].sort(
+    (a, b) => KIND_RANK.indexOf(a.kind) - KIND_RANK.indexOf(b.kind),
   );
+  return environments.length ? (
+    <SimpleTable<InfosystemEnvironmentSummary>
+      rows={environments}
+      columns={environmentColumns}
+    />
+  ) : (
+    <span className="text-tertiary">{translate('No environments')}</span>
+  );
+};
 
 /**
  * Infosystems as they are registered, with their environments: the
@@ -77,7 +102,7 @@ export const SystemsTable: FC<
           title: translate('Environments'),
           id: 'environments',
           keys: ['environments'],
-          render: ({ row }) => <EnvironmentChips row={row} />,
+          render: ({ row }) => row.environments?.length ?? 0,
           export: (row) =>
             (row.environments || [])
               .map((environment) => environment.name)
@@ -118,6 +143,7 @@ export const SystemsTable: FC<
       hasQuery
       enableExport
       hasOptionalColumns
+      expandableRow={EnvironmentsRow}
       standalone={standalone}
       showPageSizeSelector={standalone}
     />
