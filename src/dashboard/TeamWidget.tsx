@@ -114,7 +114,7 @@ export const TeamWidget: FC<TeamWidgetProps> = ({
               items={data.options}
               max={5}
               onClick={onBadgeClick}
-              size={40}
+              size={isPhone ? 32 : 40}
               length={data.totalItems}
               nameKey={nameKey}
               emailKey={emailKey}
@@ -129,7 +129,7 @@ export const TeamWidget: FC<TeamWidgetProps> = ({
                 iconNode={<PlusIcon size={16} weight="bold" />}
                 tooltip={translate('Add user')}
                 variant="tertiary"
-                className="border-dashed size-10 rounded-full"
+                className="border-dashed size-8 md:size-10 rounded-full"
                 onClick={onAddClick}
                 size="lg"
               />
@@ -138,7 +138,7 @@ export const TeamWidget: FC<TeamWidgetProps> = ({
       }
     >
       {showChart && Boolean(chartData) && (
-        <EChart options={chartOptions} height="64px" />
+        <EChart options={chartOptions} height={isPhone ? '40px' : '64px'} />
       )}
     </WidgetCard>
   );
