@@ -10,9 +10,8 @@ import { SELECTED_CARD_CLASSES } from './selectedClasses';
  * CardFooter as composable div wrappers — see
  * https://ui.shadcn.com/docs/components/card).
  *
- * - Card: a flex column, `--bg-primary`, 8px radius. Light: no border, the
- *   `--card-shadow`; dark: a 1px `--border-secondary` border, no shadow.
- *   `bordered` draws the border in both themes, without the shadow.
+ * - Card: a flex column, `--bg-primary`, 8px radius, a 1px
+ *   `--border-secondary` border in every theme, no shadow.
  * - CardHeader: a 70px-high wrapping flex row, inset by the card's
  *   horizontal padding (a margin, so its bottom rule stops short of the
  *   edges), 14px bold `--text-secondary` text.
