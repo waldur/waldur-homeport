@@ -122,7 +122,11 @@ export const TeamWidget: FC<TeamWidgetProps> = ({
       }
     >
       {showChart && Boolean(chartData) && (
-        <EChart options={chartData.options} height="64px" />
+        <EChart
+          options={chartData.options}
+          height="64px"
+          className="hidden md:block"
+        />
       )}
     </WidgetCard>
   );

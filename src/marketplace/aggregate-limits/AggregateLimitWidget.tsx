@@ -1,5 +1,5 @@
 import { EyeIcon } from '@phosphor-icons/react';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { ComponentsUsageStats } from 'waldur-js-client';
 import { Project } from 'waldur-js-client';
 
@@ -59,6 +59,26 @@ export const AggregateLimitWidget = ({
     data || { components: [] },
     isMonthly,
     6,
+  );
+
+  // On a narrow card the category labels have no room side by side:
+  // rotate them and cut long names (the tooltip shows the full one).
+  const responsiveOptions = useMemo(
+    () =>
+      options && {
+        baseOption: options,
+        media: [
+          {
+            query: { maxWidth: 480 },
+            option: {
+              xAxis: {
+                axisLabel: { rotate: 45, overflow: 'truncate', width: 56 },
+              },
+            },
+          },
+        ],
+      },
+    [options],
   );
 
   const viewDetails = useCallback(
@@ -164,7 +184,7 @@ export const AggregateLimitWidget = ({
       actions={actions}
       cardAction={cardAction()}
     >
-      <EChart options={options} />
+      <EChart options={responsiveOptions} />
     </WidgetCard>
   );
 };
