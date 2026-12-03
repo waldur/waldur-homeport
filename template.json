@@ -77490,6 +77490,7 @@
       }
     }
   },
+  "The token belongs to the new user, not to you. It stops working if that user loses the offering manager role or is deactivated.": {},
   "The token belongs to this user, who manages only the offerings the token serves and has no password.": {
     "context": {
       "feature_area": "personal-access-tokens"
