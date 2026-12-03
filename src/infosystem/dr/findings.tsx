@@ -1,6 +1,6 @@
 import { WarningOctagonIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
-import { DrPolicy, Infosystem } from 'waldur-js-client';
+import { DrPolicy, InfosystemEnvironment } from 'waldur-js-client';
 
 import { Badge, BadgeVariant, BaseButton, Card } from 'waldur-ui';
 
@@ -85,7 +85,7 @@ const getBlockedText = (operation: DrPlanOperation) =>
  * way to read them all; nothing when there is none.
  */
 export const FindingsSummary: FC<{
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   policy?: DrPolicy;
   operation: DrPlanOperation;
   counts: FindingCounts;

@@ -13,11 +13,11 @@ import {
   DrOperation,
   DrPolicy,
   DrRecoveryPlan,
-  Infosystem,
+  InfosystemEnvironment,
   infosystemDrOperationsGateApprove,
   infosystemDrOperationsGateComplete,
   infosystemDrOperationsGateConfirm,
-  infosystemsListUsersList,
+  infosystemEnvironmentsListUsersList,
 } from 'waldur-js-client';
 
 import {
@@ -93,7 +93,7 @@ export const useApprovers = (infosystemUuid: string) =>
     queryKey: [DR_QUERY_KEY, 'approvers', infosystemUuid],
     queryFn: () =>
       getAllPages((page) =>
-        infosystemsListUsersList({
+        infosystemEnvironmentsListUsersList({
           path: { uuid: infosystemUuid },
           query: { page, page_size: MAX_PAGE_SIZE },
         }),
@@ -140,7 +140,7 @@ export const getRecoverReason = ({
  * the request. Disabled, with the reason, while a recovery cannot start.
  */
 const RecoverButton: FC<{
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   canManage: boolean;
 }> = ({ infosystem, canManage }) => {
   const { openDialog } = useModal();
@@ -628,7 +628,7 @@ export const ApproverShortage: FC<{
  * table or the banner over the page while it runs.
  */
 export const RecoveryTab: FC<{
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   canManage: boolean;
   canRequest: boolean;
 }> = ({ infosystem, canManage, canRequest }) => {

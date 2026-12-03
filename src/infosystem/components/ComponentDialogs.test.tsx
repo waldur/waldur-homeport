@@ -11,7 +11,7 @@ import {
   infosystemComponentsRetrieve,
   infosystemDependenciesCreate,
   infosystemDependenciesList,
-  infosystemsPreviewSelector,
+  infosystemEnvironmentsPreviewSelector,
   marketplacePublicOfferingsList,
 } from 'waldur-js-client';
 
@@ -66,7 +66,7 @@ const resource = (name: string) => ({
 
 const dependency = (uuid: string, from: string, to: string, port: number) => ({
   uuid,
-  infosystem: 'is-1',
+  environment: 'is-1',
   from_component: `c-${from}`,
   from_component_name: from,
   to_component: `c-${to}`,
@@ -92,7 +92,7 @@ beforeEach(() => {
   vi.mocked(marketplacePublicOfferingsList).mockResolvedValue(
     mockListResponse([]),
   );
-  vi.mocked(infosystemsPreviewSelector).mockResolvedValue({
+  vi.mocked(infosystemEnvironmentsPreviewSelector).mockResolvedValue({
     data: {
       would_bind: [resource('kv-1')],
       kept: [],
@@ -102,8 +102,8 @@ beforeEach(() => {
           ...resource('kv-2'),
           component_uuid: 'c-old',
           component_name: 'old cache',
-          infosystem_uuid: 'is-2',
-          infosystem_name: 'Tickets',
+          environment_uuid: 'is-2',
+          environment_name: 'Tickets',
         },
       ],
     },
@@ -137,7 +137,7 @@ describe('Adding a component', () => {
       'kv-*',
     );
     await waitFor(() =>
-      expect(infosystemsPreviewSelector).toHaveBeenLastCalledWith({
+      expect(infosystemEnvironmentsPreviewSelector).toHaveBeenLastCalledWith({
         path: { uuid: 'is-1' },
         body: {
           selector: { type: 'resource', name_glob: 'kv-*' },
@@ -187,7 +187,7 @@ describe('Adding a component', () => {
       expect(infosystemComponentsCreate).toHaveBeenCalledWith({
         body: expect.objectContaining({
           name: 'cache',
-          infosystem: 'is-1',
+          environment: 'is-1',
           kind: 'bound',
           role: 'application',
           selector: { type: 'resource', name_glob: 'kv-*' },
@@ -365,7 +365,7 @@ describe('Editing a component', () => {
   });
 
   it('lists the bindings and previews a selector change before it is saved', async () => {
-    vi.mocked(infosystemsPreviewSelector).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsPreviewSelector).mockResolvedValue({
       data: {
         would_bind: [],
         kept: [resource('api-1')],
@@ -386,7 +386,7 @@ describe('Editing a component', () => {
     await userEvent.clear(pattern);
     await userEvent.type(pattern, 'api-[[0-9]');
     await waitFor(() =>
-      expect(infosystemsPreviewSelector).toHaveBeenLastCalledWith({
+      expect(infosystemEnvironmentsPreviewSelector).toHaveBeenLastCalledWith({
         path: { uuid: 'is-1' },
         body: {
           selector: { type: 'resource', name_glob: 'api-[0-9]' },

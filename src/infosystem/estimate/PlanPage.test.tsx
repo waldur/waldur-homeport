@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   infosystemComponentsList,
-  infosystemsEstimate,
-  infosystemsSuggestionsList,
+  infosystemEnvironmentsEstimate,
+  infosystemEnvironmentsSuggestionsList,
 } from 'waldur-js-client';
 
 import { renderWithProviders } from '@/test/harness';
@@ -100,9 +100,9 @@ const estimate = (overrides = {}) => ({
   monthly: total('3000.00', '3000.00'),
   yearly: total('36000.00', '36000.00'),
   one_off: '0.00',
-  infosystem_current_monthly: '1970.00',
-  infosystem_monthly: total('1970.00', '1970.00'),
-  infosystem_yearly: total('23640.00', '23640.00'),
+  environment_current_monthly: '1970.00',
+  environment_monthly: total('1970.00', '1970.00'),
+  environment_yearly: total('23640.00', '23640.00'),
   other_resources_monthly_difference: '0.00',
   resources: [DB, XROAD],
   lines: [],
@@ -112,8 +112,8 @@ const estimate = (overrides = {}) => ({
 });
 
 const SWITCHED = estimate({
-  infosystem_monthly: total('1970.00', '378.00'),
-  infosystem_yearly: total('23640.00', '4536.00'),
+  environment_monthly: total('1970.00', '378.00'),
+  environment_yearly: total('23640.00', '4536.00'),
   resources: [
     DB,
     {
@@ -175,10 +175,11 @@ const SUGGESTIONS = [
 ];
 
 const answerEstimate = (data: unknown) =>
-  vi.mocked(infosystemsEstimate).mockResolvedValue({ data } as any);
+  vi.mocked(infosystemEnvironmentsEstimate).mockResolvedValue({ data } as any);
 
 const lastChanges = () =>
-  (vi.mocked(infosystemsEstimate).mock.calls.at(-1)[0] as any).body.changes;
+  (vi.mocked(infosystemEnvironmentsEstimate).mock.calls.at(-1)[0] as any).body
+    .changes;
 
 const settle = () =>
   act(() => vi.advanceTimersByTimeAsync(RECALCULATE_DELAY + 50));
@@ -197,7 +198,7 @@ beforeEach(() => {
   vi.mocked(infosystemComponentsList).mockResolvedValue({
     data: COMPONENTS,
   } as any);
-  vi.mocked(infosystemsSuggestionsList).mockResolvedValue({
+  vi.mocked(infosystemEnvironmentsSuggestionsList).mockResolvedValue({
     data: SUGGESTIONS,
   } as any);
   answerEstimate(estimate());
@@ -286,7 +287,7 @@ describe('What could change', () => {
   });
 
   it('says so when there is nothing to suggest', async () => {
-    vi.mocked(infosystemsSuggestionsList).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsSuggestionsList).mockResolvedValue({
       data: [],
     } as any);
     withScenario(<SuggestionsView infosystem={INFOSYSTEM} />);
@@ -298,11 +299,11 @@ describe('What could change', () => {
 
   it('shows the refusal instead of the costs', async () => {
     const reason = 'The organization does not show billing in its projects.';
-    vi.mocked(infosystemsEstimate).mockRejectedValue({
+    vi.mocked(infosystemEnvironmentsEstimate).mockRejectedValue({
       status: 403,
       detail: reason,
     });
-    vi.mocked(infosystemsSuggestionsList).mockRejectedValue({
+    vi.mocked(infosystemEnvironmentsSuggestionsList).mockRejectedValue({
       status: 403,
       detail: reason,
     });
@@ -317,9 +318,9 @@ describe('What could change', () => {
       estimate({
         monthly: null,
         yearly: null,
-        infosystem_current_monthly: null,
-        infosystem_monthly: null,
-        infosystem_yearly: null,
+        environment_current_monthly: null,
+        environment_monthly: null,
+        environment_yearly: null,
         other_resources_monthly_difference: null,
       }),
     );

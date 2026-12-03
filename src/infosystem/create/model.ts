@@ -351,7 +351,7 @@ export const canShareHere = (
   Boolean(
     row?.can_reference &&
     row.component_uuid &&
-    normalizeUuid(row.infosystem_uuid) !== normalizeUuid(infosystemUuid),
+    normalizeUuid(row.environment_uuid) !== normalizeUuid(infosystemUuid),
   );
 
 /** The held rows of a component of another infosystem, by its uuid. */
@@ -405,8 +405,8 @@ export const syncReferences = (
       reference: {
         componentUuid: first.component_uuid,
         componentName,
-        infosystemUuid: first.infosystem_uuid,
-        infosystemName: first.infosystem_name,
+        infosystemUuid: first.environment_uuid,
+        infosystemName: first.environment_name,
       },
     });
     present.add(key);

@@ -5,10 +5,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   infosystemDrPackagesList,
   infosystemDrProfilesList,
-  infosystemsDrManifestRetrieve,
-  infosystemsDrOperation,
-  infosystemsDrPreflightRetrieve,
-  infosystemsDrRecoveryPlanRetrieve,
+  infosystemEnvironmentsDrManifestRetrieve,
+  infosystemEnvironmentsDrOperation,
+  infosystemEnvironmentsDrPreflightRetrieve,
+  infosystemEnvironmentsDrRecoveryPlanRetrieve,
 } from 'waldur-js-client';
 
 import { ENV } from '@/core/config';
@@ -107,7 +107,9 @@ const DR_PLAN = {
 };
 
 const mockPlans = (recoveryPlan: object = RECOVERY_PLAN) =>
-  vi.mocked(infosystemsDrRecoveryPlanRetrieve).mockImplementation(((options) =>
+  vi.mocked(infosystemEnvironmentsDrRecoveryPlanRetrieve).mockImplementation(((
+    options,
+  ) =>
     Promise.resolve({
       data: options.url ? DR_PLAN : recoveryPlan,
     })) as any);
@@ -133,10 +135,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   ENV.roles = [] as any;
   mockPlans();
-  vi.mocked(infosystemsDrManifestRetrieve).mockResolvedValue({
+  vi.mocked(infosystemEnvironmentsDrManifestRetrieve).mockResolvedValue({
     data: { manifest: {}, errors: [] },
   } as any);
-  vi.mocked(infosystemsDrPreflightRetrieve).mockResolvedValue({
+  vi.mocked(infosystemEnvironmentsDrPreflightRetrieve).mockResolvedValue({
     data: { target: 'rhosp17', rows: [], unverified: 0 },
   } as any);
   vi.mocked(infosystemDrPackagesList).mockResolvedValue(
@@ -218,7 +220,7 @@ describe('Recover wizard', () => {
   });
 
   it('cannot go past a target that cannot restore part of the system', async () => {
-    vi.mocked(infosystemsDrPreflightRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsDrPreflightRetrieve).mockResolvedValue({
       data: {
         target: 'rhosp17',
         rows: [
@@ -245,14 +247,16 @@ describe('Recover wizard', () => {
     await waitFor(() =>
       expect(screen.getByRole('button', { name: /Next/ })).toBeDisabled(),
     );
-    expect(infosystemsDrPreflightRetrieve).toHaveBeenCalledWith({
+    expect(infosystemEnvironmentsDrPreflightRetrieve).toHaveBeenCalledWith({
       path: { uuid: 'is-1' },
       query: { profile_uuid: 'p-1' },
     });
   });
 
   it('confirms and requests the recovery of the chosen package onto the chosen profile', async () => {
-    vi.mocked(infosystemsDrOperation).mockResolvedValue({ data: {} } as any);
+    vi.mocked(infosystemEnvironmentsDrOperation).mockResolvedValue({
+      data: {},
+    } as any);
     const user = userEvent.setup();
     renderWizard();
     await screen.findByTestId('recover-wizard-target');
@@ -267,10 +271,10 @@ describe('Recover wizard', () => {
     expect(screen.getByTestId('recover-wizard-confirmation')).toHaveTextContent(
       'Recover the infosystem onto rhosp17 from revision 2026-11-24T00-35-55Z?',
     );
-    expect(infosystemsDrOperation).not.toHaveBeenCalled();
+    expect(infosystemEnvironmentsDrOperation).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: 'Recover' }));
     await waitFor(() =>
-      expect(infosystemsDrOperation).toHaveBeenCalledWith({
+      expect(infosystemEnvironmentsDrOperation).toHaveBeenCalledWith({
         path: { uuid: 'is-1' },
         body: {
           operation: 'recover',
@@ -280,7 +284,7 @@ describe('Recover wizard', () => {
       }),
     );
     // The plan is worked out for the chosen profile.
-    expect(infosystemsDrRecoveryPlanRetrieve).toHaveBeenCalledWith({
+    expect(infosystemEnvironmentsDrRecoveryPlanRetrieve).toHaveBeenCalledWith({
       path: { uuid: 'is-1' },
       query: { profile_uuid: 'p-2' },
     });

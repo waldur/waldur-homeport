@@ -1,7 +1,7 @@
 import { UIView, useCurrentStateAndParams } from '@uirouter/react';
 import classNames from 'classnames';
 import { FC, useEffect, useMemo } from 'react';
-import { Infosystem } from 'waldur-js-client';
+import { InfosystemEnvironment } from 'waldur-js-client';
 
 import { IBreadcrumbItem, TabNav, useBreadcrumbs } from 'waldur-ui';
 
@@ -25,7 +25,9 @@ import { useCurrentInfosystem } from './useCurrentInfosystem';
 /** The state the Edit view is: every other page of the workspace is View. */
 export const INFOSYSTEM_EDIT_STATE = 'infosystem.manage';
 
-const InfosystemHero: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
+const InfosystemHero: FC<{ infosystem: InfosystemEnvironment }> = ({
+  infosystem,
+}) => {
   const { state } = useCurrentStateAndParams();
   // Only a role on the organization changes an infosystem: a project member
   // reads it, and gets no Edit view, as a project's reader gets none.
@@ -76,7 +78,7 @@ const InfosystemWorkspace = ({ infosystem, ...props }) => {
   const { getOrganizationsBreadcrumbItem, getOrganizationBreadcrumbItem } =
     usePresetBreadcrumbItems();
 
-  useTitle(infosystem.name, '', 'browser');
+  useTitle(`${infosystem.infosystem_name} – ${infosystem.name}`, '', 'browser');
 
   const breadcrumbItems = useMemo<IBreadcrumbItem[]>(() => {
     // Without the organization read, its crumbs stay text.
@@ -98,6 +100,13 @@ const InfosystemWorkspace = ({ infosystem, ...props }) => {
               params: { uuid: infosystem.customer },
             }
           : {}),
+      },
+      {
+        key: 'infosystem-system',
+        text: infosystem.infosystem_name,
+        truncate: true,
+        to: 'infosystem-overview',
+        params: { uuid: infosystem.infosystem },
       },
       {
         key: 'infosystem',

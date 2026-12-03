@@ -9,8 +9,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { FC, useCallback } from 'react';
 import {
   DrOperation,
-  Infosystem,
-  infosystemsDrOperation,
+  InfosystemEnvironment,
+  infosystemEnvironmentsDrOperation,
 } from 'waldur-js-client';
 
 import { lazyComponent } from '@/core/lazyComponent';
@@ -67,13 +67,13 @@ export const useOpenOperation = () => {
 
 /** Starts a backup or a validation, and refreshes what shows them. */
 const useRequestOperation = (
-  infosystem: Infosystem,
+  infosystem: InfosystemEnvironment,
   operation: 'backup' | 'validate',
 ) => {
   const queryClient = useQueryClient();
   return useManagedMutation<unknown, unknown, void>({
     mutationFn: () =>
-      infosystemsDrOperation({
+      infosystemEnvironmentsDrOperation({
         path: { uuid: infosystem.uuid },
         body: { operation },
       }),
@@ -95,13 +95,13 @@ const useRequestOperation = (
 };
 
 /** Why an operation cannot start now, or nothing when it can. */
-const useBusyReason = (infosystem: Infosystem) =>
+const useBusyReason = (infosystem: InfosystemEnvironment) =>
   useActiveOperation(infosystem.uuid).data
     ? translate('An operation is still going: wait for it, or abort it.')
     : undefined;
 
 /** Starts a backup: an item of the Operations table's Actions. */
-export const BackUpNowAction: FC<{ infosystem: Infosystem }> = ({
+export const BackUpNowAction: FC<{ infosystem: InfosystemEnvironment }> = ({
   infosystem,
 }) => {
   const policy = useDrPolicy(infosystem);
@@ -126,7 +126,7 @@ export const BackUpNowAction: FC<{ infosystem: Infosystem }> = ({
 };
 
 /** Starts a validation of the newest package. */
-export const ValidateNowAction: FC<{ infosystem: Infosystem }> = ({
+export const ValidateNowAction: FC<{ infosystem: InfosystemEnvironment }> = ({
   infosystem,
 }) => {
   const policy = useDrPolicy(infosystem);
@@ -152,7 +152,7 @@ export const ValidateNowAction: FC<{ infosystem: Infosystem }> = ({
 };
 
 /** The links that share the DR status outside the portal. */
-export const ShareStatusAction: FC<{ infosystem: Infosystem }> = ({
+export const ShareStatusAction: FC<{ infosystem: InfosystemEnvironment }> = ({
   infosystem,
 }) => {
   const { openDialog } = useModal();
@@ -168,9 +168,9 @@ export const ShareStatusAction: FC<{ infosystem: Infosystem }> = ({
 };
 
 /** The signed validation report of a period. */
-export const ValidationReportAction: FC<{ infosystem: Infosystem }> = ({
-  infosystem,
-}) => {
+export const ValidationReportAction: FC<{
+  infosystem: InfosystemEnvironment;
+}> = ({ infosystem }) => {
   const { openDialog } = useModal();
   return (
     <ActionItem
@@ -187,7 +187,7 @@ export const ValidationReportAction: FC<{ infosystem: Infosystem }> = ({
 };
 
 /** What a backup would freeze now, as the DRIM manifest. */
-export const ShowManifestAction: FC<{ infosystem: Infosystem }> = ({
+export const ShowManifestAction: FC<{ infosystem: InfosystemEnvironment }> = ({
   infosystem,
 }) => {
   const { openDialog } = useModal();

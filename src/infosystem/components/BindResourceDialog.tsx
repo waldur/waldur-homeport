@@ -3,7 +3,7 @@ import { FC, useId, useMemo } from 'react';
 import { Form } from 'react-final-form';
 import {
   Component,
-  Infosystem,
+  InfosystemEnvironment,
   infosystemComponentsBind,
 } from 'waldur-js-client';
 
@@ -26,13 +26,13 @@ interface FormValues {
 
 interface OwnProps {
   resolve: {
-    infosystem: Infosystem;
+    infosystem: InfosystemEnvironment;
     component: Component;
     refetch?(): void;
   };
 }
 
-const useResourceOptions = (infosystem: Infosystem) =>
+const useResourceOptions = (infosystem: InfosystemEnvironment) =>
   useMemo(
     () =>
       resourceAutocomplete({
@@ -66,7 +66,9 @@ const useBind = (
     closeModal,
   });
 
-const BindFields: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
+const BindFields: FC<{ infosystem: InfosystemEnvironment }> = ({
+  infosystem,
+}) => {
   const loadResources = useResourceOptions(infosystem);
   return (
     <>
@@ -162,7 +164,7 @@ export const BindResourceDialog: FC<OwnProps> = ({
  * dialog would replace it. The form is emptied once the resource is bound.
  */
 export const BindResourceForm: FC<{
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   component: Component;
   onBound(): void;
   onCancel(): void;

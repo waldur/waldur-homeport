@@ -1,7 +1,10 @@
 import { useRouter } from '@uirouter/react';
 import { FC, useMemo } from 'react';
 import { Form } from 'react-final-form';
-import { Infosystem, infosystemsPartialUpdate } from 'waldur-js-client';
+import {
+  InfosystemEnvironment,
+  infosystemEnvironmentsPartialUpdate,
+} from 'waldur-js-client';
 
 import { Card, CardContent, CardHeader, CardTitle } from 'waldur-ui';
 
@@ -29,7 +32,7 @@ import { InfosystemTeam } from '../team/InfosystemTeam';
 import { useCurrentInfosystem } from './useCurrentInfosystem';
 
 interface TabProps {
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
 }
 
 /** The infosystem's details, edited in place. */
@@ -40,7 +43,7 @@ const InfosystemGeneral: FC<TabProps> = ({ infosystem }) => {
   );
   const update = useManagedMutation<unknown, unknown, InfosystemFormValues>({
     mutationFn: (values) =>
-      infosystemsPartialUpdate({
+      infosystemEnvironmentsPartialUpdate({
         path: { uuid: infosystem.uuid },
         body: toInfosystemBody(values),
       }),
@@ -120,7 +123,9 @@ const InfosystemRemove: FC<TabProps> = ({ infosystem }) => {
   );
 };
 
-const ManageTabs: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
+const ManageTabs: FC<{ infosystem: InfosystemEnvironment }> = ({
+  infosystem,
+}) => {
   // Deleting takes its own permission, which a role may lack while it may
   // change the infosystem.
   // Whoever may change the team sees it: an owner, or a manager of the

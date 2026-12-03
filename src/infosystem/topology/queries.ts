@@ -5,7 +5,7 @@ import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
 import { getErrorBody } from '@/core/ErrorMessageFormatter';
 import { translate } from '@/i18n';
 
-import { getConfidence } from './detection';
+import { detailOf, getConfidence } from './detection';
 import { TopologyEdge } from './graph';
 
 export const DEPENDENCIES_QUERY_KEY = 'InfosystemDependencies';
@@ -22,7 +22,7 @@ export const useDependencies = (infosystemUuid: string) =>
       getAllPages((page) =>
         infosystemDependenciesList({
           query: {
-            infosystem_uuid: infosystemUuid,
+            environment_uuid: infosystemUuid,
             page,
             page_size: MAX_PAGE_SIZE,
           },
@@ -44,7 +44,7 @@ export const toEdge = (dependency: Dependency): TopologyEdge => ({
   port: dependency.port,
   type: dependency.type,
   criticality: dependency.criticality,
-  confidence: getConfidence(dependency.detail),
+  confidence: getConfidence(detailOf(dependency)),
   status: getDependencyStatus(dependency),
 });
 

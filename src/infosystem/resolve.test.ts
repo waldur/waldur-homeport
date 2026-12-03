@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { infosystemsRetrieve } from 'waldur-js-client';
+import { infosystemEnvironmentsRetrieve } from 'waldur-js-client';
 
 import { queryClient } from '@/core/queryClient';
 import { goToErrorPage } from '@/error/utils';
@@ -28,7 +28,7 @@ describe('loadInfosystem', () => {
     async (status) => {
       const dispatch = vi.spyOn(store, 'dispatch');
       const error = Object.assign(new Error('refused'), { status });
-      vi.mocked(infosystemsRetrieve).mockRejectedValue(error);
+      vi.mocked(infosystemEnvironmentsRetrieve).mockRejectedValue(error);
       await loadInfosystem(transition);
       expect(goToErrorPage).toHaveBeenCalledWith(error);
       expect(dispatch).toHaveBeenCalledWith(setCurrentCustomer(null));

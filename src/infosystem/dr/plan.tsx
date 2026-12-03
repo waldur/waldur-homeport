@@ -11,7 +11,7 @@ import classNames from 'classnames';
 import { FC, ReactNode, useMemo, useRef } from 'react';
 import {
   DrPolicy,
-  Infosystem,
+  InfosystemEnvironment,
   infosystemDrGatesPartialUpdate,
   infosystemDrGatesReorder,
 } from 'waldur-js-client';
@@ -478,7 +478,7 @@ const EMPTY_ROWS: DrPlanRow[] = [];
  * locked; a manager adds, configures, moves, disables and deletes the gates.
  */
 export const StepsSettings: FC<{
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   policy?: DrPolicy;
   canManage: boolean;
   /** Toolbar actions of an operation's plan, beside Add gate. */
@@ -525,7 +525,7 @@ export const StepsSettings: FC<{
     );
     try {
       await infosystemDrGatesReorder({
-        body: { infosystem: infosystem.uuid, gates: order },
+        body: { environment: infosystem.uuid, gates: order },
       });
       await refetch();
     } catch (error) {

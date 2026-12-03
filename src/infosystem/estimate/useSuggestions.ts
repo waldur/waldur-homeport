@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import {
-  infosystemsCopyTargetsList,
-  infosystemsSuggestionsList,
+  infosystemEnvironmentsCopyTargetsList,
+  infosystemEnvironmentsSuggestionsList,
 } from 'waldur-js-client';
 
 import { getErrorStatus } from '@/error/utils';
@@ -19,7 +19,7 @@ export const useSuggestions = (infosystemUuid: string, month: string) =>
     // Under the bound resources' key: re-evaluating the bindings refreshes it.
     queryKey: [BOUND_RESOURCES_QUERY_KEY, 'suggestions', infosystemUuid, month],
     queryFn: ({ signal }) =>
-      infosystemsSuggestionsList({
+      infosystemEnvironmentsSuggestionsList({
         path: { uuid: infosystemUuid },
         query: { month },
         signal,
@@ -36,7 +36,7 @@ export const useCopyTargets = (
   useQuery({
     queryKey: ['InfosystemCopyTargets', infosystemUuid, resourceUuid],
     queryFn: ({ signal }) =>
-      infosystemsCopyTargetsList({
+      infosystemEnvironmentsCopyTargetsList({
         path: { uuid: infosystemUuid },
         query: { resource: resourceUuid },
         signal,

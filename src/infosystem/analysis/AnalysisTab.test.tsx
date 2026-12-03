@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { infosystemsAnalysisRetrieve } from 'waldur-js-client';
+import { infosystemEnvironmentsAnalysisRetrieve } from 'waldur-js-client';
 
 import { useModal } from '@/modal/actions';
 import store from '@/store/store';
@@ -65,7 +65,7 @@ const ANALYSIS = {
 describe('AnalysisTab', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(infosystemsAnalysisRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsAnalysisRetrieve).mockResolvedValue({
       data: ANALYSIS,
     } as any);
   });
@@ -99,9 +99,9 @@ describe('AnalysisTab', () => {
       resource_uuid: 'r-db',
       resource_name: 'db-1',
       component_name,
-      infosystem_name: 'Archive',
+      environment_name: 'Archive',
     });
-    vi.mocked(infosystemsAnalysisRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsAnalysisRetrieve).mockResolvedValue({
       data: {
         ...ANALYSIS,
         components: [
@@ -122,7 +122,7 @@ describe('AnalysisTab', () => {
   });
 
   it('says nothing about hidden components when there are none', async () => {
-    vi.mocked(infosystemsAnalysisRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsAnalysisRetrieve).mockResolvedValue({
       data: { ...ANALYSIS, components: [SHOWN] },
     } as any);
     renderWithProviders(
@@ -161,7 +161,7 @@ describe('AnalysisTab', () => {
         },
       ],
     };
-    vi.mocked(infosystemsAnalysisRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsAnalysisRetrieve).mockResolvedValue({
       data: {
         ...ANALYSIS,
         components: [machine, volumes],
@@ -194,12 +194,12 @@ describe('AnalysisTab', () => {
       referenced: {
         component_uuid: 'owner-lb',
         component_name: 'registry-lb',
-        infosystem_uuid: 'is-7',
-        infosystem_name: 'Population registry',
+        environment_uuid: 'is-7',
+        environment_name: 'Population registry',
       },
       broken: false,
     };
-    vi.mocked(infosystemsAnalysisRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsAnalysisRetrieve).mockResolvedValue({
       data: {
         ...ANALYSIS,
         components: [SHOWN, reference],
@@ -229,7 +229,7 @@ describe('AnalysisTab', () => {
       );
 
     beforeEach(() => {
-      vi.mocked(infosystemsAnalysisRetrieve).mockResolvedValue({
+      vi.mocked(infosystemEnvironmentsAnalysisRetrieve).mockResolvedValue({
         data: { ...LAB_ANALYSIS, components: [SHOWN] },
       } as any);
     });
@@ -291,7 +291,7 @@ describe('AnalysisTab', () => {
     });
 
     it('has no calculation table for the older analysis', async () => {
-      vi.mocked(infosystemsAnalysisRetrieve).mockResolvedValue({
+      vi.mocked(infosystemEnvironmentsAnalysisRetrieve).mockResolvedValue({
         data: ANALYSIS,
       } as any);
       renderTab();

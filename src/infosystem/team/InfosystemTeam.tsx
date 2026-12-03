@@ -7,10 +7,10 @@ import {
 import { useCurrentStateAndParams } from '@uirouter/react';
 import { FC, useCallback, useMemo } from 'react';
 import {
-  Infosystem,
-  infosystemsDeleteUser,
-  infosystemsListUsersList,
-  InfosystemsListUsersListData,
+  InfosystemEnvironment,
+  infosystemEnvironmentsDeleteUser,
+  infosystemEnvironmentsListUsersList,
+  InfosystemEnvironmentsListUsersListData,
   Invitation,
   userInvitationsCancel,
   userInvitationsList,
@@ -67,7 +67,10 @@ const InvitationCreateDialog = lazyComponent(() =>
  * the infosystem (a manager runs its own team) or on its organization (an
  * owner runs every team), as the backend checks them.
  */
-const useTeamPermission = (infosystem: Infosystem, permission: string) =>
+const useTeamPermission = (
+  infosystem: InfosystemEnvironment,
+  permission: string,
+) =>
   canWriteInfosystems(
     useUser(),
     infosystem.customer,
@@ -76,10 +79,10 @@ const useTeamPermission = (infosystem: Infosystem, permission: string) =>
   );
 
 /** The toolbar's Add menu: invite by email, or give an existing user a role. */
-const TeamAddDropdown: FC<{ infosystem: Infosystem; refetch(): void }> = ({
-  infosystem,
-  refetch,
-}) => {
+const TeamAddDropdown: FC<{
+  infosystem: InfosystemEnvironment;
+  refetch(): void;
+}> = ({ infosystem, refetch }) => {
   const { openDialog } = useModal();
   const user = useUser();
   const { data: roles = [], isLoading: rolesLoading } = useInfosystemRoles(
@@ -130,7 +133,7 @@ const TeamAddDropdown: FC<{ infosystem: Infosystem; refetch(): void }> = ({
 };
 
 /** The role.* events of the infosystem, from the toolbar's Actions menu. */
-const TeamPermissionLogButton: FC<{ infosystem: Infosystem }> = ({
+const TeamPermissionLogButton: FC<{ infosystem: InfosystemEnvironment }> = ({
   infosystem,
 }) => (
   <FilteredEventsButton
@@ -144,13 +147,13 @@ const TeamPermissionLogButton: FC<{ infosystem: Infosystem }> = ({
 
 const RevokeAction: FC<{
   row;
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   refetch(): void;
   disabledReason?: string;
 }> = ({ row, infosystem, refetch, disabledReason }) => {
   const revoke = useManagedMutation<unknown, unknown, void>({
     mutationFn: () =>
-      infosystemsDeleteUser({
+      infosystemEnvironmentsDeleteUser({
         path: { uuid: infosystem.uuid },
         body: { user: row.user_uuid, role: row.role_name } as any,
       }),
@@ -179,7 +182,7 @@ const RevokeAction: FC<{
 
 const MemberRowActions: FC<{
   row;
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   refetch(): void;
 }> = ({ row, infosystem, refetch }) => {
   const { openDialog } = useModal();
@@ -237,7 +240,7 @@ const MemberRowActions: FC<{
 };
 
 interface ListProps {
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   tableTabs: any[];
 }
 
@@ -245,10 +248,10 @@ interface ListProps {
 const MembersList: FC<ListProps> = ({ infosystem, tableTabs }) => {
   const tableProps = useTable({
     table: `InfosystemTeam-${infosystem.uuid}`,
-    fetchData: createFetcher(infosystemsListUsersList, {
+    fetchData: createFetcher(infosystemEnvironmentsListUsersList, {
       path: {
         uuid: infosystem.uuid,
-      } satisfies InfosystemsListUsersListData['path'],
+      } satisfies InfosystemEnvironmentsListUsersListData['path'],
     }),
     queryField: 'search_string',
     // The row actions need the user and role, which no visible column asks
@@ -377,7 +380,7 @@ const InvitationsList: FC<ListProps> = ({ infosystem, tableTabs }) => {
  * The Team tab of the infosystem's Edit view: its members and its
  * invitations, a sub-tab each (`?team_tab=`), as an offering's Team tab.
  */
-export const InfosystemTeam: FC<{ infosystem: Infosystem }> = ({
+export const InfosystemTeam: FC<{ infosystem: InfosystemEnvironment }> = ({
   infosystem,
 }) => {
   const { params } = useCurrentStateAndParams();

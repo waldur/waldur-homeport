@@ -4,8 +4,8 @@ import {
   infosystemBindingsCount,
   infosystemBindingsList,
   infosystemDependenciesList,
-  infosystemsAnalysisRetrieve,
-  infosystemsEstimate,
+  infosystemEnvironmentsAnalysisRetrieve,
+  infosystemEnvironmentsEstimate,
 } from 'waldur-js-client';
 
 import { ENV } from '@/core/config';
@@ -65,10 +65,15 @@ describe('ProjectInfosystemExpandableRow', () => {
         },
       ],
     } as any);
-    vi.mocked(infosystemsAnalysisRetrieve).mockResolvedValue({
-      data: { single_points_of_failure: ['db', 'api'] },
+    vi.mocked(infosystemEnvironmentsAnalysisRetrieve).mockResolvedValue({
+      data: {
+        single_points_of_failure: [
+          { name: 'db', reason: 'single-copy' },
+          { name: 'api', reason: 'single-copy' },
+        ],
+      },
     } as any);
-    vi.mocked(infosystemsEstimate).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsEstimate).mockResolvedValue({
       data: {
         resources: [
           { project_uuid: 'p-1', current: '10.00' },
@@ -108,8 +113,8 @@ describe('ProjectInfosystemExpandableRow', () => {
     ENV.FEATURES = { infosystem: { enabled: true } } as any;
     renderWithProviders(<ProjectInfosystemExpandableRow row={ROW} />);
     expect(await screen.findByText('Resources (3)')).toBeInTheDocument();
-    expect(infosystemsAnalysisRetrieve).not.toHaveBeenCalled();
-    expect(infosystemsEstimate).not.toHaveBeenCalled();
+    expect(infosystemEnvironmentsAnalysisRetrieve).not.toHaveBeenCalled();
+    expect(infosystemEnvironmentsEstimate).not.toHaveBeenCalled();
     expect(
       screen.queryByText('Single point of failure'),
     ).not.toBeInTheDocument();

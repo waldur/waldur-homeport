@@ -2,8 +2,8 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  infosystemsDrManifestRetrieve,
-  infosystemsDrPreflightRetrieve,
+  infosystemEnvironmentsDrManifestRetrieve,
+  infosystemEnvironmentsDrPreflightRetrieve,
 } from 'waldur-js-client';
 
 import { renderWithProviders } from '@/test/harness';
@@ -29,10 +29,10 @@ const ROWS = [
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(infosystemsDrManifestRetrieve).mockResolvedValue({
+  vi.mocked(infosystemEnvironmentsDrManifestRetrieve).mockResolvedValue({
     data: { manifest: {}, errors: [] },
   } as any);
-  vi.mocked(infosystemsDrPreflightRetrieve).mockResolvedValue({
+  vi.mocked(infosystemEnvironmentsDrPreflightRetrieve).mockResolvedValue({
     data: { target: 'rhosp17', rows: ROWS, unverified: 21 },
   } as any);
 });
@@ -99,14 +99,14 @@ describe('Target fit', () => {
     expect(screen.getByTestId('dr-target-fit-unverified')).toHaveTextContent(
       '21 claims of rhosp17 are declared but not yet verified by a validation run.',
     );
-    expect(infosystemsDrPreflightRetrieve).toHaveBeenCalledWith({
+    expect(infosystemEnvironmentsDrPreflightRetrieve).toHaveBeenCalledWith({
       path: { uuid: 'is-1' },
       query: { profile_uuid: 'p-2' },
     });
   });
 
   it('puts the manifest errors first', async () => {
-    vi.mocked(infosystemsDrManifestRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsDrManifestRetrieve).mockResolvedValue({
       data: { manifest: null, errors: ['is-db-1 has no disk.'] },
     } as any);
     renderWithProviders(<TargetFit infosystemUuid="is-1" />);
@@ -116,7 +116,7 @@ describe('Target fit', () => {
   });
 
   it('shows nothing when the target restores every field as it is', async () => {
-    vi.mocked(infosystemsDrPreflightRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsDrPreflightRetrieve).mockResolvedValue({
       data: {
         target: 'rhosp17',
         rows: [row('compute', 'flavor', 'faithful')],

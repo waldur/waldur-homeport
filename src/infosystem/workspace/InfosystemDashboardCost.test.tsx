@@ -2,9 +2,9 @@ import { screen } from '@testing-library/react';
 import { useCurrentStateAndParams } from '@uirouter/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  infosystemsAnalysisRetrieve,
-  infosystemsEstimate,
-  infosystemsRetrieve,
+  infosystemEnvironmentsAnalysisRetrieve,
+  infosystemEnvironmentsEstimate,
+  infosystemEnvironmentsRetrieve,
 } from 'waldur-js-client';
 
 import { ENV } from '@/core/config';
@@ -55,7 +55,7 @@ const ESTIMATE = {
   monthly: null,
   yearly: null,
   one_off: '0.00',
-  infosystem_current_monthly: '40.00',
+  environment_current_monthly: '40.00',
   lines: [],
   one_off_lines: [],
   not_estimated: [],
@@ -74,16 +74,16 @@ describe('InfosystemDashboard cost card', () => {
       state: { name: 'infosystem.dashboard' },
       params: { infosystem_uuid: 'is-1' },
     } as any);
-    vi.mocked(infosystemsRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsRetrieve).mockResolvedValue({
       data: INFOSYSTEM,
     } as any);
-    vi.mocked(infosystemsAnalysisRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsAnalysisRetrieve).mockResolvedValue({
       data: ANALYSIS,
     } as any);
   });
 
   it('shows the current monthly cost', async () => {
-    vi.mocked(infosystemsEstimate).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsEstimate).mockResolvedValue({
       data: ESTIMATE,
     } as any);
     renderWithProviders(<InfosystemDashboard />);
@@ -93,8 +93,8 @@ describe('InfosystemDashboard cost card', () => {
   });
 
   it('says the cost is not shown when resources are in other projects', async () => {
-    vi.mocked(infosystemsEstimate).mockResolvedValue({
-      data: { ...ESTIMATE, infosystem_current_monthly: null },
+    vi.mocked(infosystemEnvironmentsEstimate).mockResolvedValue({
+      data: { ...ESTIMATE, environment_current_monthly: null },
     } as any);
     renderWithProviders(<InfosystemDashboard />);
     expect(
@@ -106,10 +106,10 @@ describe('InfosystemDashboard cost card', () => {
   });
 
   it('counts only what the narrowed analysis shows', async () => {
-    vi.mocked(infosystemsEstimate).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsEstimate).mockResolvedValue({
       data: ESTIMATE,
     } as any);
-    vi.mocked(infosystemsAnalysisRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsAnalysisRetrieve).mockResolvedValue({
       data: {
         ...ANALYSIS,
         components: [
@@ -138,7 +138,7 @@ describe('InfosystemDashboard cost card', () => {
   });
 
   it('hides the cost card when the estimate is refused', async () => {
-    vi.mocked(infosystemsEstimate).mockRejectedValue({
+    vi.mocked(infosystemEnvironmentsEstimate).mockRejectedValue({
       status: 403,
       detail: 'The organization does not show billing in its projects.',
     });
@@ -150,14 +150,14 @@ describe('InfosystemDashboard cost card', () => {
       ).not.toBeInTheDocument(),
     );
     // A refusal is final: no retries.
-    expect(infosystemsEstimate).toHaveBeenCalledTimes(1);
+    expect(infosystemEnvironmentsEstimate).toHaveBeenCalledTimes(1);
   });
 
   it('offers to discover components while there are none', async () => {
-    vi.mocked(infosystemsEstimate).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsEstimate).mockResolvedValue({
       data: ESTIMATE,
     } as any);
-    vi.mocked(infosystemsAnalysisRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsAnalysisRetrieve).mockResolvedValue({
       data: { ...ANALYSIS, components: [] },
     } as any);
     renderWithProviders(<InfosystemDashboard />);
@@ -172,7 +172,7 @@ describe('InfosystemDashboard cost card', () => {
     renderWithProviders(<InfosystemDashboard />);
     expect(await screen.findByText(/^Live bindings:/)).toBeInTheDocument();
     expect(screen.queryByText(/Current monthly cost/)).not.toBeInTheDocument();
-    expect(infosystemsEstimate).not.toHaveBeenCalled();
+    expect(infosystemEnvironmentsEstimate).not.toHaveBeenCalled();
   });
 
   it('shows no cost card while prices are concealed', async () => {
@@ -183,20 +183,20 @@ describe('InfosystemDashboard cost card', () => {
     renderWithProviders(<InfosystemDashboard />);
     expect(await screen.findByText(/^Live bindings:/)).toBeInTheDocument();
     expect(screen.queryByText(/Current monthly cost/)).not.toBeInTheDocument();
-    expect(infosystemsEstimate).not.toHaveBeenCalled();
+    expect(infosystemEnvironmentsEstimate).not.toHaveBeenCalled();
   });
 
   it('counts the components from the infosystem while resilience is off', async () => {
     ENV.FEATURES = {
       infosystem: { ...ALL_MODULES, resilience: false },
     } as any;
-    vi.mocked(infosystemsEstimate).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsEstimate).mockResolvedValue({
       data: ESTIMATE,
     } as any);
     renderWithProviders(<InfosystemDashboard />);
     expect(await screen.findByText(/^Components: 3 /)).toBeInTheDocument();
     expect(screen.queryByText(/^Live bindings/)).not.toBeInTheDocument();
     expect(screen.queryByText(/^Sites spanned/)).not.toBeInTheDocument();
-    expect(infosystemsAnalysisRetrieve).not.toHaveBeenCalled();
+    expect(infosystemEnvironmentsAnalysisRetrieve).not.toHaveBeenCalled();
   });
 });

@@ -1,7 +1,7 @@
 import { PencilSimpleIcon, ShieldCheckIcon } from '@phosphor-icons/react';
 import { useCurrentStateAndParams } from '@uirouter/react';
 import { FC, useEffect, useRef } from 'react';
-import { Infosystem } from 'waldur-js-client';
+import { InfosystemEnvironment } from 'waldur-js-client';
 
 import {
   AlertItem,
@@ -91,7 +91,7 @@ const SettingsLink: FC<{
  * there is none.
  */
 const ProtectionTab: FC<{
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   canManage: boolean;
   canManageTeam: boolean;
 }> = ({ infosystem, canManage, canManageTeam }) => {
@@ -243,14 +243,6 @@ const ProtectionTab: FC<{
                 )
               }
             />
-            {data.runbook && (
-              <PropertyItem
-                label={translate('Runbook')}
-                value={translate(
-                  'Now the manual "Runbook" gate of the recovery, on the Recovery tab.',
-                )}
-              />
-            )}
           </PropertyList>
           {!data.dr_services?.length && (
             <DrServicesSummary

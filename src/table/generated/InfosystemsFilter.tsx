@@ -4,7 +4,7 @@ import { FunctionComponent } from 'react';
 import {
   Customer,
   InfosystemStateEnum,
-  InfosystemsListData,
+  InfosystemEnvironmentsListData,
   customersList,
 } from 'waldur-js-client';
 
@@ -65,7 +65,7 @@ export interface InfosystemsFilterFormData {
   state: InfosystemStateOption[];
 }
 
-type InfosystemsFilterQuery = InfosystemsListData['query'];
+type InfosystemsFilterQuery = InfosystemEnvironmentsListData['query'];
 
 export const selectInfosystemsFilter = (
   values?: Partial<InfosystemsFilterFormData>,

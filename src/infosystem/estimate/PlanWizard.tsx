@@ -10,7 +10,12 @@ import {
 } from '@phosphor-icons/react';
 import { useCurrentStateAndParams, useRouter } from '@uirouter/react';
 import { FC, ReactNode, useEffect, useState } from 'react';
-import { Component, Estimate, Infosystem, Suggestion } from 'waldur-js-client';
+import {
+  Component,
+  Estimate,
+  InfosystemEnvironment,
+  Suggestion,
+} from 'waldur-js-client';
 
 import {
   AlertItem,
@@ -83,7 +88,7 @@ const GOAL_ICONS: Record<GoalKey, ReactNode> = {
 type ScenarioEstimate = ReturnType<typeof useScenarioEstimate>;
 
 interface StepProps {
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   estimate: Estimate;
   result: ScenarioEstimate;
   components: Component[];
@@ -96,7 +101,7 @@ const MiniSummary: FC<{
   changes: number;
   isRecalculating: boolean;
 }> = ({ estimate, changes, isRecalculating }) => {
-  const figures = estimate.infosystem_monthly || sumOf(estimate);
+  const figures = estimate.environment_monthly || sumOf(estimate);
   return (
     <div
       className="flex flex-wrap items-center gap-3 text-sm"
@@ -389,7 +394,7 @@ const initialStep = (step: string | undefined) => {
   return index < 0 ? 0 : index;
 };
 
-export const PlanWizardView: FC<{ infosystem: Infosystem }> = ({
+export const PlanWizardView: FC<{ infosystem: InfosystemEnvironment }> = ({
   infosystem,
 }) => {
   const router = useRouter();
@@ -437,10 +442,10 @@ export const PlanWizardView: FC<{ infosystem: Infosystem }> = ({
         ? translate('Pick a resource or add a suggestion first.')
         : '';
   const name = infosystem.name.replace(/[^\w-]+/g, '-').toLowerCase();
-  const totals = estimate.infosystem_monthly
+  const totals = estimate.environment_monthly
     ? {
-        monthly: estimate.infosystem_monthly,
-        yearly: estimate.infosystem_yearly,
+        monthly: estimate.environment_monthly,
+        yearly: estimate.environment_yearly,
         one_off: estimate.one_off,
       }
     : { monthly: sumOf(estimate), one_off: estimate.one_off };

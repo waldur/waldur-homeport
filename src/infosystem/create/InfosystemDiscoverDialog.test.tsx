@@ -9,9 +9,9 @@ import {
   infosystemComponentsList,
   infosystemDependenciesCreate,
   infosystemDependenciesList,
-  infosystemsDetectDependencies,
-  infosystemsDetectProposedDependencies,
-  infosystemsDiscover,
+  infosystemEnvironmentsDetectDependencies,
+  infosystemEnvironmentsDetectProposedDependencies,
+  infosystemEnvironmentsDiscover,
   marketplaceResourcesList,
 } from 'waldur-js-client';
 
@@ -75,8 +75,8 @@ const held = [
     project_name: 'e-services',
     plan_name: '',
     component_name: 'app',
-    infosystem_name: 'e-Customs',
-    infosystem_uuid: 'is-9',
+    environment_name: 'e-Customs',
+    environment_uuid: 'is-9',
   },
 ];
 
@@ -168,19 +168,23 @@ describe('InfosystemDiscoverDialog', () => {
     vi.mocked(infosystemComponentsList).mockResolvedValue({
       data: [],
     } as any);
-    vi.mocked(infosystemsDetectDependencies).mockResolvedValue({} as any);
+    vi.mocked(infosystemEnvironmentsDetectDependencies).mockResolvedValue(
+      {} as any,
+    );
     vi.mocked(infosystemDependenciesList).mockResolvedValue({
       data: [],
     } as any);
     vi.mocked(marketplaceResourcesList).mockResolvedValue({
       data: resources,
     } as any);
-    vi.mocked(infosystemsDiscover).mockImplementation(({ body }) =>
+    vi.mocked(infosystemEnvironmentsDiscover).mockImplementation(({ body }) =>
       Promise.resolve({
         data: body.resources ? discovery : { suggestions: [], held },
       } as any),
     );
-    vi.mocked(infosystemsDetectProposedDependencies).mockResolvedValue({
+    vi.mocked(
+      infosystemEnvironmentsDetectProposedDependencies,
+    ).mockResolvedValue({
       data: {
         dependencies: [
           {
@@ -289,14 +293,16 @@ describe('InfosystemDiscoverDialog', () => {
   it('discovers for an infosystem of the whole organization, with no project', async () => {
     renderPage({ ...infosystem, project: null, project_name: null });
     await toTopology();
-    expect(infosystemsDiscover).toHaveBeenCalledWith({
+    expect(infosystemEnvironmentsDiscover).toHaveBeenCalledWith({
       body: {
         customer: 'org-1',
         project: undefined,
         resources: ['r-api', 'r-db', 'r-vol'],
       },
     });
-    expect(infosystemsDetectProposedDependencies).toHaveBeenCalledWith({
+    expect(
+      infosystemEnvironmentsDetectProposedDependencies,
+    ).toHaveBeenCalledWith({
       body: expect.objectContaining({ customer: 'org-1', project: undefined }),
     });
   });
@@ -310,7 +316,7 @@ describe('InfosystemDiscoverDialog', () => {
     // Components: the volume joins its machine's side, not one of its own.
     expect(await screen.findAllByTestId('draft-component')).toHaveLength(3);
     expect(screen.getByDisplayValue('db volumes')).toBeInTheDocument();
-    expect(infosystemsDiscover).toHaveBeenCalledWith({
+    expect(infosystemEnvironmentsDiscover).toHaveBeenCalledWith({
       body: {
         customer: 'org-1',
         project: 'p-1',
@@ -384,7 +390,7 @@ describe('InfosystemDiscoverDialog', () => {
     );
     expect(infosystemComponentsCreate).toHaveBeenCalledTimes(3);
     expect(infosystemComponentsCreate).toHaveBeenCalledWith({
-      body: expect.objectContaining({ infosystem: 'is-1', name: 'api' }),
+      body: expect.objectContaining({ environment: 'is-1', name: 'api' }),
     });
     expect(infosystemComponentsBind).toHaveBeenCalledWith({
       path: { uuid: 'c-db volumes' },
@@ -402,7 +408,7 @@ describe('InfosystemDiscoverDialog', () => {
     });
     // Detected ones go through detection on the infosystem, to keep their
     // path and rules.
-    expect(infosystemsDetectDependencies).toHaveBeenCalledWith({
+    expect(infosystemEnvironmentsDetectDependencies).toHaveBeenCalledWith({
       path: { uuid: 'is-1' },
     });
   });
@@ -515,7 +521,9 @@ describe('InfosystemDiscoverDialog', () => {
   });
   it('marks weak connections, their path, and the notices of detection', async () => {
     const via = { network: 'app-net', subnet: 'app-subnet' };
-    vi.mocked(infosystemsDetectProposedDependencies).mockResolvedValue({
+    vi.mocked(
+      infosystemEnvironmentsDetectProposedDependencies,
+    ).mockResolvedValue({
       data: {
         dependencies: [
           {
@@ -698,7 +706,7 @@ describe('InfosystemDiscoverDialog', () => {
         tenant,
       ],
     } as any);
-    vi.mocked(infosystemsDiscover).mockImplementation(({ body }) =>
+    vi.mocked(infosystemEnvironmentsDiscover).mockImplementation(({ body }) =>
       Promise.resolve({
         data: body.resources
           ? { ...discovery, containers: [container] }
@@ -752,12 +760,12 @@ describe('InfosystemDiscoverDialog', () => {
       project_name: 'e-services',
       plan_name: '',
       component_name: 'registry-lb',
-      infosystem_name: 'Population registry',
-      infosystem_uuid: 'is-7',
+      environment_name: 'Population registry',
+      environment_uuid: 'is-7',
       component_uuid: 'owner-lb',
       can_reference: true,
     };
-    vi.mocked(infosystemsDiscover).mockImplementation(({ body }) =>
+    vi.mocked(infosystemEnvironmentsDiscover).mockImplementation(({ body }) =>
       Promise.resolve({
         data: body.resources
           ? discovery
@@ -785,7 +793,7 @@ describe('InfosystemDiscoverDialog', () => {
     );
     expect(screen.getByDisplayValue('registry-lb')).toBeInTheDocument();
     // Not suggested as a component of its own: the resource is not chosen.
-    expect(infosystemsDiscover).toHaveBeenCalledWith({
+    expect(infosystemEnvironmentsDiscover).toHaveBeenCalledWith({
       body: {
         customer: 'org-1',
         project: 'p-1',
@@ -796,7 +804,9 @@ describe('InfosystemDiscoverDialog', () => {
 
     // Detection sees the owner's resource as the reference's.
     await screen.findByTestId('topology-summary');
-    expect(infosystemsDetectProposedDependencies).toHaveBeenCalledWith({
+    expect(
+      infosystemEnvironmentsDetectProposedDependencies,
+    ).toHaveBeenCalledWith({
       body: expect.objectContaining({
         components: expect.arrayContaining([
           { name: 'registry-lb', resources: ['r-lb'] },
@@ -817,7 +827,7 @@ describe('InfosystemDiscoverDialog', () => {
     await waitFor(() => expect(refetch).toHaveBeenCalled());
     expect(infosystemComponentsCreate).toHaveBeenCalledWith({
       body: {
-        infosystem: 'is-1',
+        environment: 'is-1',
         name: 'registry-lb',
         role: 'other',
         kind: 'reference',

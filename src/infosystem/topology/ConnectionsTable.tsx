@@ -3,7 +3,7 @@ import { FC, ReactNode, useEffect, useMemo } from 'react';
 import {
   Component,
   Dependency,
-  Infosystem,
+  InfosystemEnvironment,
   infosystemDependenciesDestroy,
   infosystemDependenciesPartialUpdate,
 } from 'waldur-js-client';
@@ -27,7 +27,13 @@ import { renderFieldOrDash } from '@/table/utils';
 
 import { exportDependencyRow, getDependencyExportFields } from '../exports';
 
-import { ConnectionEvidence, formatVia, isWeak, WeakBadge } from './detection';
+import {
+  ConnectionEvidence,
+  detailOf,
+  formatVia,
+  isWeak,
+  WeakBadge,
+} from './detection';
 import { getCriticalityLabel, getTypeLabel } from './labels';
 import { describeDependency, getCycleMessage } from './queries';
 
@@ -156,18 +162,18 @@ const StatusCell: FC<{
   row.confirmed ? (
     <span className="inline-flex flex-wrap items-center gap-2">
       <Badge variant="success">{translate('Confirmed')}</Badge>
-      {isWeak(row.detail) && <WeakBadge reason={row.detail?.reason} />}
+      {isWeak(detailOf(row)) && <WeakBadge reason={detailOf(row)?.reason} />}
     </span>
   ) : (
     <span className="inline-flex flex-wrap items-center gap-2">
       <Badge variant="warning">{translate('Suggestion')}</Badge>
-      {isWeak(row.detail) && <WeakBadge reason={row.detail?.reason} />}
+      {isWeak(detailOf(row)) && <WeakBadge reason={detailOf(row)?.reason} />}
       {canManage && <ReviewButtons row={row} refetch={refetch} />}
     </span>
   );
 
 export const ConnectionsTable: FC<{
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   rows: Dependency[];
   components: Component[];
   canManage: boolean;
@@ -211,7 +217,7 @@ export const ConnectionsTable: FC<{
       {
         title: translate('Port'),
         render: ({ row }) => {
-          const via = formatVia(row.detail?.via);
+          const via = formatVia(detailOf(row)?.via);
           return (
             <span className="inline-flex flex-col">
               {renderFieldOrDash(
@@ -254,8 +260,8 @@ export const ConnectionsTable: FC<{
       placeholderHasRetry={false}
       expandableRow={({ row }) => (
         <div className="p-4">
-          {Array.isArray(row.detail?.rules) || row.detail?.via ? (
-            <ConnectionEvidence detail={row.detail} />
+          {Array.isArray(detailOf(row)?.rules) || detailOf(row)?.via ? (
+            <ConnectionEvidence detail={detailOf(row)} />
           ) : (
             <p className="mb-0 text-sm text-tertiary">
               {translate('Added by hand: no rule is recorded for it.')}

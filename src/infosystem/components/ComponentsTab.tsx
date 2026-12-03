@@ -2,7 +2,7 @@ import { LinkIcon } from '@phosphor-icons/react';
 import { FC, useCallback, useMemo, useState } from 'react';
 import {
   Component,
-  Infosystem,
+  InfosystemEnvironment,
   infosystemComponentsDestroy,
   infosystemComponentsList,
 } from 'waldur-js-client';
@@ -59,7 +59,7 @@ const BindResourceDialog = lazyComponent(() =>
 interface RowActionProps {
   row: Component;
   refetch(): void;
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
 }
 
 const EditComponentAction: FC<RowActionProps> = ({
@@ -138,12 +138,12 @@ const DeleteComponentAction: FC<RowActionProps> = ({ row, refetch }) => {
 };
 
 export const ComponentsTab: FC<{
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   canManage: boolean;
   onChange?(): void;
 }> = ({ infosystem, canManage, onChange }) => {
   const filter = useMemo(
-    () => ({ infosystem_uuid: infosystem.uuid }),
+    () => ({ environment_uuid: infosystem.uuid }),
     [infosystem.uuid],
   );
   const tableProps = useTable({
@@ -211,8 +211,8 @@ export const ComponentsTab: FC<{
         render: ({ row }) =>
           row.kind === 'reference' ? (
             <SharedFrom
-              infosystemUuid={row.referenced_infosystem_uuid}
-              infosystemName={row.referenced_infosystem_name}
+              infosystemUuid={row.referenced_environment_uuid}
+              infosystemName={row.referenced_environment_name}
               componentName={row.referenced_component_name}
               broken={row.broken}
               showComponent

@@ -7,7 +7,7 @@ import {
   infosystemDependenciesList,
   infosystemDrGatesList,
   infosystemDrProfilesList,
-  infosystemsRetrieve,
+  infosystemEnvironmentsRetrieve,
 } from 'waldur-js-client';
 
 import { ENV } from '@/core/config';
@@ -93,13 +93,13 @@ describe('Lists read past their first page', () => {
   it('names every infosystem a resource is part of', async () => {
     const features = ENV.FEATURES;
     ENV.FEATURES = { infosystem: { enabled: true } } as any;
-    vi.mocked(infosystemsRetrieve).mockImplementation(({ path }) =>
+    vi.mocked(infosystemEnvironmentsRetrieve).mockImplementation(({ path }) =>
       Promise.resolve({ data: { uuid: path.uuid, name: path.uuid } } as any),
     );
     vi.mocked(infosystemBindingsList).mockImplementation(
       twoPages(
-        [{ uuid: 'b-1', infosystem: 'is-1', component_name: 'db' }],
-        [{ uuid: 'b-2', infosystem: 'is-2', component_name: 'web' }],
+        [{ uuid: 'b-1', environment: 'is-1', component_name: 'db' }],
+        [{ uuid: 'b-2', environment: 'is-2', component_name: 'web' }],
       ),
     );
     renderWithProviders(<ResourceInfosystems resourceUuid="r-1" />);

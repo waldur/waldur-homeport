@@ -6,7 +6,7 @@ import {
   DrGate,
   DrGateKindEnum,
   DrPolicy,
-  Infosystem,
+  InfosystemEnvironment,
   infosystemDrGatesCreate,
   infosystemDrGatesDestroy,
   infosystemDrGatesList,
@@ -164,7 +164,7 @@ export const useGates = (infosystemUuid: string) =>
       getAllPages((page) =>
         infosystemDrGatesList({
           query: {
-            infosystem_uuid: infosystemUuid,
+            environment_uuid: infosystemUuid,
             page,
             page_size: MAX_PAGE_SIZE,
           },
@@ -197,7 +197,7 @@ interface GateValues {
  */
 export const GateDialog: FC<{
   resolve: {
-    infosystem: Infosystem;
+    infosystem: InfosystemEnvironment;
     policy?: DrPolicy;
     gate?: PlanGate;
     /** The operation a new gate belongs to; a recovery by default. */
@@ -287,7 +287,7 @@ export const GateDialog: FC<{
       return infosystemDrGatesCreate({
         body: {
           ...body,
-          infosystem: infosystem.uuid,
+          environment: infosystem.uuid,
           operation: gateOperation,
           position: slot?.position,
           level: slot?.position === 'before-level' ? slot.level : null,

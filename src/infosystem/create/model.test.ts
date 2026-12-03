@@ -160,8 +160,8 @@ const heldRow = (
   project_name: 'Registry',
   plan_name: '',
   component_name: 'registry-lb',
-  infosystem_name: 'Population registry',
-  infosystem_uuid: 'is-1',
+  environment_name: 'Population registry',
+  environment_uuid: 'is-1',
   component_uuid: 'owner-lb',
   can_reference: true,
   ...change,
@@ -179,7 +179,7 @@ describe('shared components in the wizard', () => {
     heldRow('own-1', 'analytics-1', {
       component_name: 'analytics',
       component_uuid: 'own',
-      infosystem_uuid: 'is-2',
+      environment_uuid: 'is-2',
     }),
   ]);
 

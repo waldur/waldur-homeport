@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo, useState } from 'react';
 import {
   DrPackage,
-  Infosystem,
+  InfosystemEnvironment,
   infosystemDrPackagesList,
   infosystemDrPackagesRetrieve,
 } from 'waldur-js-client';
@@ -136,11 +136,11 @@ const getColumns = (): Column<DrPackage>[] => [
 ];
 
 /** The stored packages of the infosystem; a row opens to what it holds. */
-export const DrPackagesTable: FC<{ infosystem: Infosystem }> = ({
+export const DrPackagesTable: FC<{ infosystem: InfosystemEnvironment }> = ({
   infosystem,
 }) => {
   const filter = useMemo(
-    () => ({ infosystem_uuid: infosystem.uuid }),
+    () => ({ environment_uuid: infosystem.uuid }),
     [infosystem.uuid],
   );
   const tableProps = useTable({

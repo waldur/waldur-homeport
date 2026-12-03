@@ -2,9 +2,9 @@ import { ClockIcon, UserCirclePlusIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
 import { Form } from 'react-final-form';
 import {
-  Infosystem,
-  infosystemsAddUser,
-  infosystemsUpdateUser,
+  InfosystemEnvironment,
+  infosystemEnvironmentsAddUser,
+  infosystemEnvironmentsUpdateUser,
 } from 'waldur-js-client';
 
 import { required } from '@/core/validators';
@@ -47,14 +47,14 @@ const formatRoleOption = (role: Role, { context }) =>
 
 /** Gives an existing user a role on the infosystem. */
 export const AssignInfosystemUserDialog: FC<{
-  resolve: { infosystem: Infosystem; refetch(): void };
+  resolve: { infosystem: InfosystemEnvironment; refetch(): void };
 }> = ({ resolve: { infosystem, refetch } }) => {
   const { data: roles = [], isLoading } = useInfosystemRoles(
     infosystem.customer,
   );
   const assign = useManagedMutation<unknown, unknown, AssignValues>({
     mutationFn: (values) =>
-      infosystemsAddUser({
+      infosystemEnvironmentsAddUser({
         path: { uuid: infosystem.uuid },
         body: {
           user: values.user.uuid,
@@ -143,7 +143,7 @@ export const UpdateInfosystemUserExpirationDialog: FC<{
     { expiration_time: string }
   >({
     mutationFn: (values) =>
-      infosystemsUpdateUser({
+      infosystemEnvironmentsUpdateUser({
         path: { uuid: resolve.infosystemUuid },
         body: {
           user: resolve.row.user_uuid,

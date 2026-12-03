@@ -1,5 +1,5 @@
 import { FC, useMemo } from 'react';
-import { infosystemsList } from 'waldur-js-client';
+import { infosystemEnvironmentsList } from 'waldur-js-client';
 
 import { translate } from '@/i18n';
 import { createFetcher } from '@/table/api';
@@ -23,7 +23,7 @@ export const ProjectInfosystemsList: FC = () => {
   );
   const tableProps = useTable({
     table: 'ProjectInfosystemsList',
-    fetchData: createFetcher(infosystemsList),
+    fetchData: createFetcher(infosystemEnvironmentsList),
     filter,
     queryField: 'name',
   });

@@ -8,7 +8,7 @@ import {
   infosystemDrGatesList,
   infosystemDrGatesPartialUpdate,
   infosystemDrGatesReorder,
-  infosystemsDrRecoveryPlanRetrieve,
+  infosystemEnvironmentsDrRecoveryPlanRetrieve,
 } from 'waldur-js-client';
 
 import { ENV } from '@/core/config';
@@ -30,7 +30,7 @@ const INFOSYSTEM = {
 
 const gate = (overrides: object) => ({
   uuid: 'g-release',
-  infosystem: 'is-1',
+  environment: 'is-1',
   operation: 'recover',
   position: 'before-transfer',
   level: null,
@@ -228,7 +228,9 @@ const openRowAction = async (text: string, action: string) => {
 beforeEach(() => {
   vi.clearAllMocks();
   ENV.roles = [] as any;
-  vi.mocked(infosystemsDrRecoveryPlanRetrieve).mockImplementation(((options) =>
+  vi.mocked(infosystemEnvironmentsDrRecoveryPlanRetrieve).mockImplementation(((
+    options,
+  ) =>
     Promise.resolve({
       data: PLANS[options.query.operation],
     })) as any);
@@ -241,7 +243,7 @@ describe('Steps & settings', () => {
   it('lists the recovery in run order under a header per stage', async () => {
     renderSection();
     await rowOf('Boot level 2');
-    expect(infosystemsDrRecoveryPlanRetrieve).toHaveBeenCalledWith({
+    expect(infosystemEnvironmentsDrRecoveryPlanRetrieve).toHaveBeenCalledWith({
       path: { uuid: 'is-1' },
       url: '/api/infosystems/{uuid}/dr_plan/',
       query: { operation: 'recover' },
@@ -288,7 +290,7 @@ describe('Steps & settings', () => {
   });
 
   it('shows a dash for checks with nothing to check, and lets every row expand', async () => {
-    vi.mocked(infosystemsDrRecoveryPlanRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsDrRecoveryPlanRetrieve).mockResolvedValue({
       data: {
         ...RECOVER_PLAN,
         rows: [
@@ -323,7 +325,7 @@ describe('Steps & settings', () => {
         level: index + 1,
       }),
     );
-    vi.mocked(infosystemsDrRecoveryPlanRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsDrRecoveryPlanRetrieve).mockResolvedValue({
       data: { ...RECOVER_PLAN, rows: levels },
     } as any);
     renderSection();
@@ -422,7 +424,7 @@ describe('Steps & settings', () => {
     await waitFor(() =>
       expect(infosystemDrGatesReorder).toHaveBeenCalledWith({
         body: {
-          infosystem: 'is-1',
+          environment: 'is-1',
           gates: ['g-signoff', 'g-release', 'g-unseal', 'g-validate'],
         },
       }),
@@ -456,7 +458,7 @@ describe('Steps & settings', () => {
     await rowOf('Boot level 2');
     await userEvent.click(screen.getByRole('tab', { name: /DR validation/ }));
     await rowOf('Look around');
-    expect(infosystemsDrRecoveryPlanRetrieve).toHaveBeenCalledWith(
+    expect(infosystemEnvironmentsDrRecoveryPlanRetrieve).toHaveBeenCalledWith(
       expect.objectContaining({ query: { operation: 'validate' } }),
     );
     expect(
@@ -555,7 +557,7 @@ describe('Gate dialog: insert point', () => {
     await waitFor(() =>
       expect(infosystemDrGatesCreate).toHaveBeenCalledWith({
         body: expect.objectContaining({
-          infosystem: 'is-1',
+          environment: 'is-1',
           operation: 'validate',
           title: 'App owner go-ahead',
           position: 'before-level',

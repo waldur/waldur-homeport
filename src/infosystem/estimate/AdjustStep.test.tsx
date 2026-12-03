@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   infosystemComponentsList,
-  infosystemsEstimate,
+  infosystemEnvironmentsEstimate,
   marketplacePlanComponentsList,
 } from 'waldur-js-client';
 
@@ -102,9 +102,9 @@ const estimate = (overrides = {}) => ({
   monthly: total('1000.00', '1000.00'),
   yearly: total('12000.00', '12000.00'),
   one_off: '0.00',
-  infosystem_current_monthly: '248.00',
-  infosystem_monthly: total('248.00', '248.00'),
-  infosystem_yearly: total('2920.00', '2920.00'),
+  environment_current_monthly: '248.00',
+  environment_monthly: total('248.00', '248.00'),
+  environment_yearly: total('2920.00', '2920.00'),
   other_resources_monthly_difference: '0.00',
   resources: [DB],
   lines: [],
@@ -114,7 +114,7 @@ const estimate = (overrides = {}) => ({
 });
 
 const RESIZED = estimate({
-  infosystem_monthly: total('248.00', '297.60'),
+  environment_monthly: total('248.00', '297.60'),
   resources: [
     {
       ...DB,
@@ -136,13 +136,13 @@ const RESIZED = estimate({
 
 const sentChanges = () =>
   vi
-    .mocked(infosystemsEstimate)
+    .mocked(infosystemEnvironmentsEstimate)
     .mock.calls.map(([options]) => (options as any).body.changes);
 
 const lastChanges = () => sentChanges().at(-1);
 
 const answer = (data: unknown) =>
-  vi.mocked(infosystemsEstimate).mockResolvedValue({ data } as any);
+  vi.mocked(infosystemEnvironmentsEstimate).mockResolvedValue({ data } as any);
 
 let globals;
 
@@ -271,7 +271,7 @@ describe('Adjust step', () => {
     const row = await screen.findByTestId('estimate-resource-row');
     answer(
       estimate({
-        infosystem_monthly: total('248.00', '0.00'),
+        environment_monthly: total('248.00', '0.00'),
         resources: [
           {
             ...DB,
@@ -345,7 +345,7 @@ describe('Adjust step', () => {
     'Prices are not shown in this portal.',
     'The organization does not show billing in its projects.',
   ])('shows the refusal "%s" instead of the plan', async (reason) => {
-    vi.mocked(infosystemsEstimate).mockRejectedValue({
+    vi.mocked(infosystemEnvironmentsEstimate).mockRejectedValue({
       status: 403,
       detail: reason,
     });
@@ -361,9 +361,9 @@ describe('Adjust step', () => {
       estimate({
         monthly: null,
         yearly: null,
-        infosystem_current_monthly: null,
-        infosystem_monthly: null,
-        infosystem_yearly: null,
+        environment_current_monthly: null,
+        environment_monthly: null,
+        environment_yearly: null,
         other_resources_monthly_difference: null,
       }),
     );
@@ -398,7 +398,7 @@ describe('Adjust step', () => {
     ).toBeInTheDocument();
     answer(
       estimate({
-        infosystem_monthly: total('248.00', '348.00'),
+        environment_monthly: total('248.00', '348.00'),
         resources: [
           DB,
           {
@@ -431,7 +431,7 @@ describe('Adjust step', () => {
     render();
     const u = user();
     const row = await screen.findByTestId('estimate-resource-row');
-    vi.mocked(infosystemsEstimate).mockRejectedValue({
+    vi.mocked(infosystemEnvironmentsEstimate).mockRejectedValue({
       status: 400,
       changes: ['The resource is already being removed.'],
       change_index: '0',

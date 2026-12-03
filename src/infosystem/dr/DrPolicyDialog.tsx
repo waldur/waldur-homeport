@@ -3,8 +3,8 @@ import { FC, ReactNode, useMemo } from 'react';
 import {
   DrPolicy,
   DrPolicyRequest,
-  Infosystem,
-  infosystemsDrPolicyUpdate,
+  InfosystemEnvironment,
+  infosystemEnvironmentsDrPolicyUpdate,
 } from 'waldur-js-client';
 
 import {
@@ -78,10 +78,13 @@ export const toPolicyRequest = (policy: {
 });
 
 /** Saves the policy as a whole; what shows it is refreshed. */
-export const useSavePolicy = (infosystem: Infosystem) =>
+export const useSavePolicy = (infosystem: InfosystemEnvironment) =>
   useManagedMutation<unknown, unknown, DrPolicyRequest>({
     mutationFn: (body) =>
-      infosystemsDrPolicyUpdate({ path: { uuid: infosystem.uuid }, body }),
+      infosystemEnvironmentsDrPolicyUpdate({
+        path: { uuid: infosystem.uuid },
+        body,
+      }),
     successMessage: translate('The DR policy has been saved.'),
     errorMessage: translate('Unable to save the DR policy.'),
     // The plan, its gaps and the pre-flight report follow the policy.
@@ -145,7 +148,7 @@ export const toWizardRequest = (
 };
 
 interface PolicyData {
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   policy: DrPolicy;
   canManageTeam: boolean;
   /** Reopens the wizard where it was left, with the values given. */
@@ -485,7 +488,7 @@ const WIZARD_FORMS = [
  */
 export const DrPolicyDialog: FC<{
   resolve: {
-    infosystem: Infosystem;
+    infosystem: InfosystemEnvironment;
     policy: DrPolicy;
     canManageTeam?: boolean;
     /** Values to reopen with, after a store or target was created. */

@@ -3,9 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  infosystemsDrManifestRetrieve,
-  infosystemsDrPreflightRetrieve,
-  infosystemsDrRecoveryPlanRetrieve,
+  infosystemEnvironmentsDrManifestRetrieve,
+  infosystemEnvironmentsDrPreflightRetrieve,
+  infosystemEnvironmentsDrRecoveryPlanRetrieve,
 } from 'waldur-js-client';
 
 import { useModal } from '@/modal/actions';
@@ -74,13 +74,13 @@ const PREFLIGHT = {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(infosystemsDrRecoveryPlanRetrieve).mockResolvedValue({
+  vi.mocked(infosystemEnvironmentsDrRecoveryPlanRetrieve).mockResolvedValue({
     data: PLAN,
   } as any);
-  vi.mocked(infosystemsDrPreflightRetrieve).mockResolvedValue({
+  vi.mocked(infosystemEnvironmentsDrPreflightRetrieve).mockResolvedValue({
     data: PREFLIGHT,
   } as any);
-  vi.mocked(infosystemsDrManifestRetrieve).mockResolvedValue({
+  vi.mocked(infosystemEnvironmentsDrManifestRetrieve).mockResolvedValue({
     data: { manifest: {}, errors: ['is-db-1 has no disk.'] },
   } as any);
 });

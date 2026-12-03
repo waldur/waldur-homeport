@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import type { InfosystemRef } from 'waldur-js-client';
+import type { InfosystemEnvironmentRef } from 'waldur-js-client';
 
 import { getDateLocale } from 'waldur-i18n-runtime';
 import { Badge } from 'waldur-ui';
@@ -26,7 +26,7 @@ const formatMoreCount = (count: number) => translate('{count} more', { count });
  * or "2 other infosystems" when none of them may be named to the user.
  */
 export const formatInfosystemNames = (
-  refs: InfosystemRef[] = [],
+  refs: InfosystemEnvironmentRef[] = [],
   hiddenCount = 0,
 ): string => {
   const names = refs.map((ref) => ref.name);
@@ -45,7 +45,7 @@ export const formatInfosystemNames = (
  * nothing refers to it.
  */
 export const getBrokenReferencesWarning = (
-  refs: InfosystemRef[] = [],
+  refs: InfosystemEnvironmentRef[] = [],
   hiddenCount = 0,
   of: 'component' | 'infosystem' = 'component',
 ): string | null => {
@@ -71,13 +71,19 @@ export const getBrokenReferencesWarning = (
 };
 
 /** "Used by A, B and 2 more", for a component others refer to. */
-export const formatUsedBy = (refs: InfosystemRef[] = [], hiddenCount = 0) => {
+export const formatUsedBy = (
+  refs: InfosystemEnvironmentRef[] = [],
+  hiddenCount = 0,
+) => {
   const names = formatInfosystemNames(refs, hiddenCount);
   return names ? translate('Used by {names}', { names }) : null;
 };
 
 /** "Also used by A and B", for a shared component in its owner's estimate. */
-export const formatAlsoUsedBy = (refs: InfosystemRef[] = [], hiddenCount = 0) =>
+export const formatAlsoUsedBy = (
+  refs: InfosystemEnvironmentRef[] = [],
+  hiddenCount = 0,
+) =>
   translate('Also used by {names}', {
     names: formatInfosystemNames(refs, hiddenCount),
   });

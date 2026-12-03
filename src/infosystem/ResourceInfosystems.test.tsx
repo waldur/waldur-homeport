@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   infosystemBindingsList,
   infosystemComponentsRetrieve,
-  infosystemsRetrieve,
+  infosystemEnvironmentsRetrieve,
 } from 'waldur-js-client';
 
 import { ENV } from '@/core/config';
@@ -17,7 +17,7 @@ const binding = (component_name: string, infosystem = 'is-1') =>
     uuid: `b-${component_name}`,
     component: `c-${component_name}`,
     component_name,
-    infosystem,
+    environment: infosystem,
     resource_uuid: 'r1',
     resource_name: 'etax-db',
     is_live: true,
@@ -29,7 +29,7 @@ describe('ResourceInfosystems', () => {
     vi.clearAllMocks();
     features = ENV.FEATURES;
     ENV.FEATURES = { infosystem: { enabled: true } } as any;
-    vi.mocked(infosystemsRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsRetrieve).mockResolvedValue({
       data: { uuid: 'is-1', name: 'e-Tax' },
     } as any);
   });
@@ -72,7 +72,7 @@ describe('ResourceInfosystems', () => {
     vi.mocked(infosystemBindingsList).mockResolvedValue({
       data: [binding('database'), binding('archive', 'is-2')],
     } as any);
-    vi.mocked(infosystemsRetrieve).mockImplementation(({ path }) =>
+    vi.mocked(infosystemEnvironmentsRetrieve).mockImplementation(({ path }) =>
       Promise.resolve({
         data: {
           uuid: path.uuid,
@@ -100,7 +100,7 @@ describe('ResourceInfosystems', () => {
     );
     await vi.waitFor(() => expect(infosystemBindingsList).toHaveBeenCalled());
     expect(container).toBeEmptyDOMElement();
-    expect(infosystemsRetrieve).not.toHaveBeenCalled();
+    expect(infosystemEnvironmentsRetrieve).not.toHaveBeenCalled();
   });
 
   it('asks nothing while infosystems are off', () => {

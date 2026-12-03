@@ -29,8 +29,8 @@ interface ResourceMembership {
 const groupByInfosystem = (bindings: Binding[]): ResourceMembership[] => {
   const byInfosystem = new Map<string, ResourceMembership>();
   bindings.forEach((binding) => {
-    const entry = byInfosystem.get(binding.infosystem) || {
-      infosystem: binding.infosystem,
+    const entry = byInfosystem.get(binding.environment) || {
+      infosystem: binding.environment,
       components: [],
     };
     if (!entry.components.some((item) => item.uuid === binding.component)) {
@@ -39,7 +39,7 @@ const groupByInfosystem = (bindings: Binding[]): ResourceMembership[] => {
         name: binding.component_name,
       });
     }
-    byInfosystem.set(binding.infosystem, entry);
+    byInfosystem.set(binding.environment, entry);
   });
   return [...byInfosystem.values()];
 };

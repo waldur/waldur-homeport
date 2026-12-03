@@ -4,7 +4,7 @@ import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   infosystemComponentsList,
-  infosystemsDrPolicyUpdate,
+  infosystemEnvironmentsDrPolicyUpdate,
 } from 'waldur-js-client';
 
 import { useModal } from '@/modal/actions';
@@ -67,7 +67,9 @@ beforeEach(() => {
   vi.mocked(infosystemComponentsList).mockResolvedValue(
     mockListResponse([{ name: 'is-app-1' }, { name: 'is-db-1' }]),
   );
-  vi.mocked(infosystemsDrPolicyUpdate).mockResolvedValue({ data: {} } as any);
+  vi.mocked(infosystemEnvironmentsDrPolicyUpdate).mockResolvedValue({
+    data: {},
+  } as any);
 });
 
 describe('Application checks', () => {
@@ -91,7 +93,7 @@ describe('Application checks', () => {
     await user.type(screen.getByLabelText(/Port/), '8080');
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() =>
-      expect(infosystemsDrPolicyUpdate).toHaveBeenCalledWith({
+      expect(infosystemEnvironmentsDrPolicyUpdate).toHaveBeenCalledWith({
         path: { uuid: 'is-1' },
         body: {
           store: 's-1',
@@ -129,7 +131,7 @@ describe('Application checks', () => {
   });
 
   it('shows the server refusal on the dialog field', async () => {
-    vi.mocked(infosystemsDrPolicyUpdate).mockRejectedValue({
+    vi.mocked(infosystemEnvironmentsDrPolicyUpdate).mockRejectedValue({
       response: { status: 400, data: {} },
       data: {
         application_checks: ['2/target: is-gone is not a component'],
@@ -179,7 +181,7 @@ describe('Application checks', () => {
     await user.click(rows[0]);
     await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
     await waitFor(() =>
-      expect(infosystemsDrPolicyUpdate).toHaveBeenCalledWith({
+      expect(infosystemEnvironmentsDrPolicyUpdate).toHaveBeenCalledWith({
         path: { uuid: 'is-1' },
         body: expect.objectContaining({ application_checks: [SCRIPT] }),
       }),

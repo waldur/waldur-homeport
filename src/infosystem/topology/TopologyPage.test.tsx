@@ -7,7 +7,7 @@ import {
   infosystemDependenciesCreate,
   infosystemDependenciesList,
   infosystemDependenciesPartialUpdate,
-  infosystemsDetectDependencies,
+  infosystemEnvironmentsDetectDependencies,
 } from 'waldur-js-client';
 
 import { useModal } from '@/modal/actions';
@@ -50,7 +50,7 @@ const dependency = (
   change: Record<string, unknown> = {},
 ) => ({
   uuid,
-  infosystem: 'is-1',
+  environment: 'is-1',
   from_component: `c-${from}`,
   from_component_name: from,
   to_component: `c-${to}`,
@@ -191,7 +191,7 @@ describe('Topology tab', () => {
 
   it('offers a manager detection from the empty state, and refreshes', async () => {
     answer([]);
-    vi.mocked(infosystemsDetectDependencies).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsDetectDependencies).mockResolvedValue({
       data: { created: [SUGGESTED] },
     } as any);
     renderView(true);
@@ -200,7 +200,7 @@ describe('Topology tab', () => {
     await userEvent.click(
       within(empty).getByRole('button', { name: 'Detect connections' }),
     );
-    expect(infosystemsDetectDependencies).toHaveBeenCalledWith({
+    expect(infosystemEnvironmentsDetectDependencies).toHaveBeenCalledWith({
       path: { uuid: 'is-1' },
     });
     await waitFor(() =>
@@ -366,7 +366,7 @@ describe('Topology tab: confidence and detection notes', () => {
 
   it('shows what detection said beside the connections, and adds a hint', async () => {
     answer([...CONFIRMED]);
-    vi.mocked(infosystemsDetectDependencies).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsDetectDependencies).mockResolvedValue({
       data: {
         created: [],
         hints: [

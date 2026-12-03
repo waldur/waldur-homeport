@@ -4,8 +4,8 @@ import { useCurrentStateAndParams } from '@uirouter/react';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  infosystemsDeleteUser,
-  infosystemsListUsersList,
+  infosystemEnvironmentsDeleteUser,
+  infosystemEnvironmentsListUsersList,
   rolesList,
 } from 'waldur-js-client';
 
@@ -79,7 +79,7 @@ describe('Infosystem team', () => {
       state: { name: 'infosystem.manage' },
       params: { infosystem_uuid: 'is-1', tab: 'team' },
     } as any);
-    vi.mocked(infosystemsListUsersList).mockResolvedValue(
+    vi.mocked(infosystemEnvironmentsListUsersList).mockResolvedValue(
       mockListResponse([MEMBER]),
     );
     vi.mocked(rolesList).mockResolvedValue(mockListResponse([]));
@@ -99,10 +99,10 @@ describe('Infosystem team', () => {
   it("lists the infosystem's members, and lets a manager of it revoke one", async () => {
     asUser('INFOSYSTEM.MANAGER', 'infosystem', 'is-1');
     vi.mocked(useModal().confirm).mockResolvedValue(undefined);
-    vi.mocked(infosystemsDeleteUser).mockResolvedValue({} as any);
+    vi.mocked(infosystemEnvironmentsDeleteUser).mockResolvedValue({} as any);
     renderTeam();
     expect(await screen.findByText('Project Member')).toBeInTheDocument();
-    expect(infosystemsListUsersList).toHaveBeenCalledWith(
+    expect(infosystemEnvironmentsListUsersList).toHaveBeenCalledWith(
       expect.objectContaining({ path: { uuid: 'is-1' } }),
     );
     await userEvent.click(
@@ -113,7 +113,7 @@ describe('Infosystem team', () => {
       await screen.findByRole('menuitem', { name: 'Revoke' }),
     );
     await waitFor(() =>
-      expect(infosystemsDeleteUser).toHaveBeenCalledWith({
+      expect(infosystemEnvironmentsDeleteUser).toHaveBeenCalledWith({
         path: { uuid: 'is-1' },
         body: { user: 'u-1', role: 'INFOSYSTEM.VIEWER' },
       }),

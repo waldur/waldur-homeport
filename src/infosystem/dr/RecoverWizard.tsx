@@ -4,8 +4,8 @@ import {
   DrPolicy,
   DrRecoveryGap,
   DrRecoveryPlan,
-  Infosystem,
-  infosystemsDrOperation,
+  InfosystemEnvironment,
+  infosystemEnvironmentsDrOperation,
 } from 'waldur-js-client';
 
 import {
@@ -46,7 +46,7 @@ interface RecoverValues {
 }
 
 interface RecoverData {
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   policy?: DrPolicy;
   canManage: boolean;
 }
@@ -82,7 +82,7 @@ export const groupGaps = (gaps: DrRecoveryGap[]): DrRecoveryGap[] => {
 /** The gaps of the plan, each with where it is fixed. */
 const GapList: FC<{
   gaps: DrRecoveryGap[];
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   policy?: DrPolicy;
   canManage: boolean;
 }> = ({ gaps, infosystem, policy, canManage }) => {
@@ -472,7 +472,7 @@ export const RecoverWizard: FC<{
 }> = ({ resolve: { infosystem, policy, canManage, revision } }) => {
   const recover = useManagedMutation<unknown, unknown, RecoverValues>({
     mutationFn: (values) =>
-      infosystemsDrOperation({
+      infosystemEnvironmentsDrOperation({
         path: { uuid: infosystem.uuid },
         body: {
           operation: 'recover',

@@ -3,7 +3,7 @@ import { FC, useId, useMemo, useState } from 'react';
 import { useForm, useFormState } from 'react-final-form';
 import {
   Component,
-  Infosystem,
+  InfosystemEnvironment,
   infosystemComponentsCreate,
   infosystemDependenciesCreate,
 } from 'waldur-js-client';
@@ -75,7 +75,7 @@ interface ComponentWizardValues extends ComponentFormValues {
 
 interface OwnProps {
   resolve: {
-    infosystem: Infosystem;
+    infosystem: InfosystemEnvironment;
     refetch?(): void;
   };
 }
@@ -120,7 +120,7 @@ const BasicsStep: FC<WizardStepProps> = (props) => {
 
 const ResourcesStep: FC<WizardStepProps> = (props) => {
   const { values } = useFormState<ComponentWizardValues>();
-  const infosystem: Infosystem = props.data.infosystem;
+  const infosystem: InfosystemEnvironment = props.data.infosystem;
   return (
     <WizardModal {...props}>
       <KindFields infosystem={infosystem} />
@@ -293,7 +293,7 @@ const ConnectionPicker: FC<{
 const ConnectionsStep: FC<WizardStepProps> = (props) => {
   const form = useForm<ComponentWizardValues>();
   const { values } = useFormState<ComponentWizardValues>();
-  const infosystem: Infosystem = props.data.infosystem;
+  const infosystem: InfosystemEnvironment = props.data.infosystem;
   const components = useAllComponents(infosystem.uuid);
   const connections = values.connections || [];
   const columns = useMemo(
@@ -397,7 +397,7 @@ const describeResources = (values: ComponentWizardValues) => {
 
 const ReviewStep: FC<WizardStepProps> = (props) => {
   const { values } = useFormState<ComponentWizardValues>();
-  const infosystem: Infosystem = props.data.infosystem;
+  const infosystem: InfosystemEnvironment = props.data.infosystem;
   const connections = values.connections || [];
   const columns = useMemo(() => getConnectionColumns(), []);
   return (
@@ -493,7 +493,7 @@ export const ComponentWizardDialog: FC<OwnProps> = ({
         body: {
           ...toComponentPayload(values),
           name: values.name,
-          infosystem: infosystem.uuid,
+          environment: infosystem.uuid,
         },
       }).then((response) => response.data);
       for (const connection of values.connections || []) {

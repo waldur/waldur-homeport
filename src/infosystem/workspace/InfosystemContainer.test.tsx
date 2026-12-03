@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import { useCurrentStateAndParams } from '@uirouter/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { infosystemsRetrieve } from 'waldur-js-client';
+import { infosystemEnvironmentsRetrieve } from 'waldur-js-client';
 
 import { ENV } from '@/core/config';
 import { PermissionEnum } from '@/permissions/enums';
@@ -53,7 +53,7 @@ describe('InfosystemContainer', () => {
   // A direct visit: nothing in the cache, and UIView hands the resolve's
   // (empty) result in as a prop, which must not stand in for the infosystem.
   it('loads the infosystem itself on a cold cache', async () => {
-    vi.mocked(infosystemsRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsRetrieve).mockResolvedValue({
       data: INFOSYSTEM,
     } as any);
     // The crash: a resolve named "infosystem" arrived as undefined and
@@ -67,14 +67,14 @@ describe('InfosystemContainer', () => {
     expect(await screen.findByText('e-Tax')).toBeInTheDocument();
     expect(screen.getByText(/External reference: RIHA-42/)).toBeInTheDocument();
     expect(screen.getByText('Tax filing')).toBeInTheDocument();
-    expect(infosystemsRetrieve).toHaveBeenCalledWith({
+    expect(infosystemEnvironmentsRetrieve).toHaveBeenCalledWith({
       path: { uuid: 'is-1' },
     });
   });
 
   describe('header subline', () => {
     it('names the project, not the organization the breadcrumb shows', async () => {
-      vi.mocked(infosystemsRetrieve).mockResolvedValue({
+      vi.mocked(infosystemEnvironmentsRetrieve).mockResolvedValue({
         data: INFOSYSTEM,
       } as any);
       renderWithProviders(<InfosystemContainer infosystemLoaded={undefined} />);
@@ -87,7 +87,7 @@ describe('InfosystemContainer', () => {
     });
 
     it('says "Whole organization" for an infosystem without a project', async () => {
-      vi.mocked(infosystemsRetrieve).mockResolvedValue({
+      vi.mocked(infosystemEnvironmentsRetrieve).mockResolvedValue({
         data: { ...INFOSYSTEM, project: null, project_name: null },
       } as any);
       renderWithProviders(<InfosystemContainer infosystemLoaded={undefined} />);
@@ -105,11 +105,13 @@ describe('InfosystemContainer', () => {
       },
       params: { infosystem_uuid: 'is-1' },
     } as any);
-    vi.mocked(infosystemsRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsRetrieve).mockResolvedValue({
       data: INFOSYSTEM,
     } as any);
     renderWithProviders(<InfosystemContainer infosystemLoaded={undefined} />);
-    await waitFor(() => expect(infosystemsRetrieve).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(infosystemEnvironmentsRetrieve).toHaveBeenCalled(),
+    );
     await waitFor(() =>
       expect(screen.queryByText('Filing')).not.toBeInTheDocument(),
     );
@@ -118,7 +120,9 @@ describe('InfosystemContainer', () => {
   });
 
   it('offers a retry when the infosystem cannot be read', async () => {
-    vi.mocked(infosystemsRetrieve).mockRejectedValue({ status: 500 });
+    vi.mocked(infosystemEnvironmentsRetrieve).mockRejectedValue({
+      status: 500,
+    });
     renderWithProviders(<InfosystemContainer infosystemLoaded={undefined} />);
     expect(
       await screen.findByRole('button', { name: /reload|retry/i }),
@@ -139,7 +143,7 @@ describe('InfosystemContainer', () => {
         },
         { name: 'PROJECT.ADMIN', permissions: [] },
       ] as any;
-      vi.mocked(infosystemsRetrieve).mockResolvedValue({
+      vi.mocked(infosystemEnvironmentsRetrieve).mockResolvedValue({
         data: INFOSYSTEM,
       } as any);
     });

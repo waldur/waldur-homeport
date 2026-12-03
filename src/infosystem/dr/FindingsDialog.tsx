@@ -1,6 +1,6 @@
 import { ListChecksIcon, PencilSimpleIcon } from '@phosphor-icons/react';
 import { FC, ReactNode } from 'react';
-import { DrPolicy, Infosystem } from 'waldur-js-client';
+import { DrPolicy, InfosystemEnvironment } from 'waldur-js-client';
 
 import { Badge, BaseButton } from 'waldur-ui';
 
@@ -39,7 +39,7 @@ const Section: FC<{
  */
 export const FindingsDialog: FC<{
   resolve: {
-    infosystem: Infosystem;
+    infosystem: InfosystemEnvironment;
     policy?: DrPolicy;
     operation: DrPlanOperation;
   };

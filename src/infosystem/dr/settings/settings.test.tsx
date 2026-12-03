@@ -9,8 +9,8 @@ import {
   infosystemDrStoresDestroy,
   infosystemDrStoresList,
   infosystemDrStoresPartialUpdate,
-  infosystemsDrPolicyRetrieve,
-  infosystemsList,
+  infosystemEnvironmentsDrPolicyRetrieve,
+  infosystemEnvironmentsList,
 } from 'waldur-js-client';
 
 import { useModal } from '@/modal/actions';
@@ -63,10 +63,10 @@ beforeEach(() => {
   vi.mocked(infosystemDrProfilesList).mockResolvedValue(
     mockListResponse([TARGET]),
   );
-  vi.mocked(infosystemsList).mockResolvedValue(
+  vi.mocked(infosystemEnvironmentsList).mockResolvedValue(
     mockListResponse([{ uuid: 'is-1', name: 'Lab three-tier' }]),
   );
-  vi.mocked(infosystemsDrPolicyRetrieve).mockResolvedValue({
+  vi.mocked(infosystemEnvironmentsDrPolicyRetrieve).mockResolvedValue({
     data: {
       created: '2026-11-24T00:00:00Z',
       store: 's-1',

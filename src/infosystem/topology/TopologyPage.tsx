@@ -11,9 +11,9 @@ import { FC, useCallback, useMemo, useState } from 'react';
 import {
   Dependency,
   DetectionHint,
-  Infosystem,
+  InfosystemEnvironment,
   infosystemDependenciesCreate,
-  infosystemsDetectDependencies,
+  infosystemEnvironmentsDetectDependencies,
 } from 'waldur-js-client';
 
 import { BaseButton, Card, CardContent, EmptyState } from 'waldur-ui';
@@ -39,6 +39,7 @@ import { ConnectionsTable } from './ConnectionsTable';
 import { DependencyEditor } from './DependencyDialog';
 import { getGraphLegend } from './describeTopology';
 import {
+  detailOf,
   DetectionNotices,
   DetectionReport,
   isWeak,
@@ -69,19 +70,19 @@ const DependencyDialog = lazyComponent(() =>
 /** Detects connections from security-group rules; ``onDetected`` gets
  * what detection said beside the connections it stored. */
 const useDetect = (
-  infosystem: Infosystem,
+  infosystem: InfosystemEnvironment,
   refetch: () => void,
   onDetected?: (report: DetectionReport) => void,
 ) => {
   const { showSuccess, showInfo } = useNotify();
   return useManagedMutation<number, unknown, void>({
     mutationFn: () =>
-      infosystemsDetectDependencies({ path: { uuid: infosystem.uuid } }).then(
-        (response) => {
-          onDetected?.(toDetectionReport(response.data));
-          return response.data.created?.length || 0;
-        },
-      ),
+      infosystemEnvironmentsDetectDependencies({
+        path: { uuid: infosystem.uuid },
+      }).then((response) => {
+        onDetected?.(toDetectionReport(response.data));
+        return response.data.created?.length || 0;
+      }),
     errorMessage: translate('Unable to detect connections.'),
     refetch,
     closeModal: false,
@@ -100,7 +101,7 @@ const useDetect = (
 
 /** The connections as a list, opened from the topology's Actions. */
 export const ConnectionsDialog: FC<{
-  resolve: { infosystem: Infosystem; canManage: boolean };
+  resolve: { infosystem: InfosystemEnvironment; canManage: boolean };
 }> = ({ resolve: { infosystem, canManage } }) => {
   const queryClient = useQueryClient();
   const components = useAllComponents(infosystem.uuid);
@@ -159,7 +160,7 @@ export const ConnectionsDialog: FC<{
 };
 
 export const TopologyView: FC<{
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   canManage: boolean;
 }> = ({ infosystem, canManage }) => {
   const queryClient = useQueryClient();
@@ -264,7 +265,7 @@ export const TopologyView: FC<{
         ...(component.kind === 'reference'
           ? {
               reference: {
-                infosystemName: component.referenced_infosystem_name,
+                infosystemName: component.referenced_environment_name,
                 broken: component.broken,
               },
             }
@@ -291,7 +292,7 @@ export const TopologyView: FC<{
 
   const suggested = rows.filter((row) => !row.confirmed).length;
   const weak = rows.filter(
-    (row) => !row.confirmed && isWeak(row.detail),
+    (row) => !row.confirmed && isWeak(detailOf(row)),
   ).length;
   const confirmed = rows.length - suggested;
   const notices = report

@@ -10,9 +10,9 @@ import {
   infosystemDrOperationsGateConfirm,
   infosystemDrOperationsList,
   infosystemDrOperationsRetrieve,
-  infosystemsDrPolicyRetrieve,
-  infosystemsDrRecoveryPlanRetrieve,
-  infosystemsListUsersList,
+  infosystemEnvironmentsDrPolicyRetrieve,
+  infosystemEnvironmentsDrRecoveryPlanRetrieve,
+  infosystemEnvironmentsListUsersList,
 } from 'waldur-js-client';
 
 import { ENV } from '@/core/config';
@@ -146,7 +146,7 @@ const DR_PLAN = {
 
 const gate = (overrides: object) => ({
   uuid: 'g-runbook',
-  infosystem: 'is-1',
+  environment: 'is-1',
   position: 'before-handover',
   order: 0,
   kind: 'manual',
@@ -221,7 +221,7 @@ const recovery = (state: string, gates: object[], stage = '') => ({
  */
 const renderRun = async () => {
   const { data } = await (infosystemDrOperationsList as any)();
-  const op = { infosystem: 'is-1', ...data[0] };
+  const op = { environment: 'is-1', ...data[0] };
   vi.mocked(infosystemDrOperationsRetrieve).mockResolvedValue({
     data: op,
   } as any);
@@ -254,12 +254,14 @@ beforeEach(() => {
     { name: 'ORG.GATEKEEPER', permissions: [PermissionEnum.APPROVE_DR_GATE] },
     { name: 'INFOSYSTEM.MANAGER', permissions: [] },
   ] as any;
-  vi.mocked(infosystemsDrPolicyRetrieve).mockResolvedValue({
+  vi.mocked(infosystemEnvironmentsDrPolicyRetrieve).mockResolvedValue({
     data: POLICY,
   } as any);
   // The plan of an operation (dr_plan) is asked through the same SDK
   // function, pointed at its URL.
-  vi.mocked(infosystemsDrRecoveryPlanRetrieve).mockImplementation(((options) =>
+  vi.mocked(infosystemEnvironmentsDrRecoveryPlanRetrieve).mockImplementation(((
+    options,
+  ) =>
     Promise.resolve({
       data: options.url ? DR_PLAN : PLAN,
     })) as any);
@@ -267,7 +269,9 @@ beforeEach(() => {
     mockListResponse([RUNBOOK]),
   );
   vi.mocked(infosystemDrOperationsList).mockResolvedValue(mockListResponse([]));
-  vi.mocked(infosystemsListUsersList).mockResolvedValue(mockListResponse([]));
+  vi.mocked(infosystemEnvironmentsListUsersList).mockResolvedValue(
+    mockListResponse([]),
+  );
 });
 
 describe('Recovery: plan', () => {
@@ -305,24 +309,26 @@ describe('Recovery: plan', () => {
   });
 
   it('keeps Recover disabled while there is no package', async () => {
-    vi.mocked(infosystemsDrRecoveryPlanRetrieve).mockImplementation(((
-      options,
-    ) =>
-      Promise.resolve({
-        data: options.url
-          ? DR_PLAN
-          : {
-              ...PLAN,
-              revision: null,
-              gaps: [{ kind: 'no-package', subject: '', detail: '' }],
-            },
-      })) as any);
+    vi.mocked(infosystemEnvironmentsDrRecoveryPlanRetrieve).mockImplementation(
+      ((options) =>
+        Promise.resolve({
+          data: options.url
+            ? DR_PLAN
+            : {
+                ...PLAN,
+                revision: null,
+                gaps: [{ kind: 'no-package', subject: '', detail: '' }],
+              },
+        })) as any,
+    );
     renderTab();
     await screen.findByText('Transfer the package');
     await waitFor(() =>
-      expect(infosystemsDrRecoveryPlanRetrieve).toHaveBeenCalledWith({
-        path: { uuid: 'is-1' },
-      }),
+      expect(infosystemEnvironmentsDrRecoveryPlanRetrieve).toHaveBeenCalledWith(
+        {
+          path: { uuid: 'is-1' },
+        },
+      ),
     );
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(screen.getByRole('button', { name: 'Recover' })).toBeDisabled();
@@ -395,7 +401,7 @@ describe('Recovery: gate dialog', () => {
     await waitFor(() =>
       expect(infosystemDrGatesCreate).toHaveBeenCalledWith({
         body: {
-          infosystem: 'is-1',
+          environment: 'is-1',
           operation: 'recover',
           title: 'Manual unseal',
           position: 'after-restore',
@@ -563,7 +569,7 @@ describe('Recovery: approvers of a running recovery', () => {
     vi.mocked(infosystemDrGatesList).mockResolvedValue(
       mockListResponse([RELEASE]),
     );
-    vi.mocked(infosystemsListUsersList).mockResolvedValue(
+    vi.mocked(infosystemEnvironmentsListUsersList).mockResolvedValue(
       mockListResponse([
         { user_uuid: 'u-rita', role_name: 'INFOSYSTEM.DR_APPROVER' },
         { user_uuid: 'u-bob', role_name: 'INFOSYSTEM.DR_APPROVER' },
@@ -599,7 +605,9 @@ describe('Recovery: approvers of a running recovery', () => {
       'link',
       '<http://example.com/?page=2>; rel="next"',
     );
-    vi.mocked(infosystemsListUsersList).mockImplementation((({ query }) =>
+    vi.mocked(infosystemEnvironmentsListUsersList).mockImplementation((({
+      query,
+    }) =>
       Promise.resolve(
         query.page === 2
           ? mockListResponse(

@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { load } from 'js-yaml';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { infosystemsDrManifestRetrieve } from 'waldur-js-client';
+import { infosystemEnvironmentsDrManifestRetrieve } from 'waldur-js-client';
 
 import { saveFile } from '@/core/saveFile';
 import { renderWithProviders } from '@/test/harness';
@@ -32,7 +32,7 @@ beforeEach(() => {
 
 describe('ManifestDialog', () => {
   it('shows the manifest as YAML, as the endpoint gives it', async () => {
-    vi.mocked(infosystemsDrManifestRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsDrManifestRetrieve).mockResolvedValue({
       data: { manifest: MANIFEST, errors: [] },
     } as any);
     renderDialog();
@@ -44,7 +44,7 @@ describe('ManifestDialog', () => {
   });
 
   it('downloads it as a YAML file', async () => {
-    vi.mocked(infosystemsDrManifestRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsDrManifestRetrieve).mockResolvedValue({
       data: { manifest: MANIFEST, errors: [] },
     } as any);
     renderDialog();
@@ -58,7 +58,7 @@ describe('ManifestDialog', () => {
   });
 
   it('lists the errors over the manifest', async () => {
-    vi.mocked(infosystemsDrManifestRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsDrManifestRetrieve).mockResolvedValue({
       data: {
         manifest: MANIFEST,
         errors: ['spec/components/0: is-db-1 has no disk.'],
@@ -72,7 +72,7 @@ describe('ManifestDialog', () => {
   });
 
   it('shows only the errors when no manifest can be derived', async () => {
-    vi.mocked(infosystemsDrManifestRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsDrManifestRetrieve).mockResolvedValue({
       data: { manifest: null, errors: ['The infosystem has no component.'] },
     } as any);
     renderDialog();

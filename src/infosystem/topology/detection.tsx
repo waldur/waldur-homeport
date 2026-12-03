@@ -50,6 +50,13 @@ const hasDetectionNotes = (report?: DetectionReport) =>
 
 type Detail = Record<string, unknown> | undefined | null;
 
+/** A dependency's evidence: free-form in the schema, a record in practice. */
+
+export const detailOf = (row: {
+  detail?: unknown;
+}): Record<string, any> | undefined =>
+  (row.detail ?? undefined) as Record<string, any> | undefined;
+
 /** "high", "low", or undefined when detection did not say. */
 export const getConfidence = (detail: Detail) =>
   detail?.confidence === 'low'

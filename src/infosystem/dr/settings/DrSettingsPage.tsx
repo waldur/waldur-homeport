@@ -6,8 +6,8 @@ import {
   DrStore,
   infosystemDrProfilesDestroy,
   infosystemDrStoresDestroy,
-  infosystemsDrPolicyRetrieve,
-  infosystemsList,
+  infosystemEnvironmentsDrPolicyRetrieve,
+  infosystemEnvironmentsList,
   marketplacePublicOfferingsRetrieve,
   projectsRetrieve,
 } from 'waldur-js-client';
@@ -53,7 +53,7 @@ export const useSettingsUsage = (customerUuid: string) =>
     queryKey: [DR_QUERY_KEY, 'settings-usage', customerUuid],
     queryFn: async (): Promise<Usage> => {
       const infosystems = await getAllPages((page) =>
-        infosystemsList({
+        infosystemEnvironmentsList({
           query: {
             customer_uuid: customerUuid,
             page,
@@ -64,7 +64,9 @@ export const useSettingsUsage = (customerUuid: string) =>
       const usage: Usage = { stores: new Map(), profiles: new Map() };
       const policies = await Promise.all(
         infosystems.map((infosystem) =>
-          infosystemsDrPolicyRetrieve({ path: { uuid: infosystem.uuid } })
+          infosystemEnvironmentsDrPolicyRetrieve({
+            path: { uuid: infosystem.uuid },
+          })
             .then((response) => ({ infosystem, policy: response.data }))
             .catch(() => null),
         ),

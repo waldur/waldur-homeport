@@ -1,5 +1,5 @@
 import { FC, ReactNode, useMemo } from 'react';
-import { Infosystem } from 'waldur-js-client';
+import { InfosystemEnvironment } from 'waldur-js-client';
 
 import { Badge } from 'waldur-ui';
 
@@ -47,12 +47,12 @@ const useInfosystemActions = (
         canUpdate && InfosystemEditAction,
         canUpdate && InfosystemDiscoverAction,
         canDelete && InfosystemDeleteAction,
-      ].filter(Boolean) as DropdownActionItemType<Infosystem>[],
+      ].filter(Boolean) as DropdownActionItemType<InfosystemEnvironment>[],
     [canUpdate, canDelete],
   );
 };
 
-const RowActions: FC<{ row: Infosystem; refetch(): void }> = ({
+const RowActions: FC<{ row: InfosystemEnvironment; refetch(): void }> = ({
   row,
   refetch,
 }) => {
@@ -78,7 +78,7 @@ export const InfosystemsTable: FC<
     filters?: ReactNode;
   }
 > = ({ showOrganization, standalone, ...tableProps }) => {
-  const columns = useMemo<Column<Infosystem>[]>(
+  const columns = useMemo<Column<InfosystemEnvironment>[]>(
     () =>
       [
         {
@@ -165,12 +165,12 @@ export const InfosystemsTable: FC<
           optional: true,
           export: (row) => formatDateTime(row.modified),
         },
-      ].filter(Boolean) as Column<Infosystem>[],
+      ].filter(Boolean) as Column<InfosystemEnvironment>[],
     [showOrganization],
   );
 
   return (
-    <Table<Infosystem>
+    <Table<InfosystemEnvironment>
       {...tableProps}
       columns={columns}
       title={translate('Infosystems')}

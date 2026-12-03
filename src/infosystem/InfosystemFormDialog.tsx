@@ -4,9 +4,9 @@ import { FC, useMemo } from 'react';
 import { Form } from 'react-final-form';
 import {
   Customer,
-  Infosystem,
-  infosystemsCreate,
-  infosystemsPartialUpdate,
+  InfosystemEnvironment,
+  infosystemEnvironmentsCreate,
+  infosystemEnvironmentsPartialUpdate,
 } from 'waldur-js-client';
 
 import { SubmitButton } from '@/form';
@@ -26,7 +26,7 @@ interface OwnProps {
   resolve: {
     /** Left out on the global list: the form then asks for one. */
     customer?: Pick<Customer, 'uuid'>;
-    row?: Infosystem;
+    row?: InfosystemEnvironment;
     refetch?(): void;
   };
 }
@@ -40,7 +40,7 @@ export const InfosystemFormDialog: FC<OwnProps> = ({
   const initialValues = useMemo(() => toInfosystemFormValues(row), [row]);
 
   const mutation = useManagedMutation<
-    Infosystem,
+    InfosystemEnvironment,
     unknown,
     InfosystemFormValues
   >({
@@ -48,8 +48,11 @@ export const InfosystemFormDialog: FC<OwnProps> = ({
       const body = toInfosystemBody(values);
       return (
         isEdit
-          ? infosystemsPartialUpdate({ path: { uuid: row.uuid }, body })
-          : infosystemsCreate({
+          ? infosystemEnvironmentsPartialUpdate({
+              path: { uuid: row.uuid },
+              body,
+            })
+          : infosystemEnvironmentsCreate({
               body: {
                 ...body,
                 customer: customerUuid || values.customer?.uuid,

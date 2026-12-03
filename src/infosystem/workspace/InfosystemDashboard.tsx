@@ -3,8 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { FC } from 'react';
 import {
   Estimate,
-  Infosystem,
-  infosystemsAnalysisRetrieve,
+  InfosystemEnvironment,
+  infosystemEnvironmentsAnalysisRetrieve,
 } from 'waldur-js-client';
 
 import {
@@ -55,13 +55,13 @@ const getCostValue = (cost: ReturnType<typeof useCurrentCost>) => {
   if (!cost.data) return translate('Unknown');
   // Null for a project member while some of the bound resources are in
   // projects they have no role in.
-  return cost.data.infosystem_current_monthly === null
+  return cost.data.environment_current_monthly === null
     ? translate('Not shown')
-    : defaultCurrency(cost.data.infosystem_current_monthly);
+    : defaultCurrency(cost.data.environment_current_monthly);
 };
 
 const getCostFooter = (data: Estimate | undefined) => {
-  if (data && data.infosystem_current_monthly === null) {
+  if (data && data.environment_current_monthly === null) {
     return translate(
       'Some of its resources are in projects you have no role in.',
     );
@@ -75,10 +75,10 @@ const getCostFooter = (data: Estimate | undefined) => {
 };
 
 /** A new infosystem has nothing to show yet: where its components come from. */
-const NoComponents: FC<{ infosystem: Infosystem; refetch(): void }> = ({
-  infosystem,
-  refetch,
-}) => {
+const NoComponents: FC<{
+  infosystem: InfosystemEnvironment;
+  refetch(): void;
+}> = ({ infosystem, refetch }) => {
   const discover = useDiscoverComponents();
   const canManage = useCanManageInfosystems(
     infosystem.customer,
@@ -113,10 +113,10 @@ const NoComponents: FC<{ infosystem: Infosystem; refetch(): void }> = ({
   );
 };
 
-const DashboardCards: FC<{ infosystem: Infosystem; refetch(): void }> = ({
-  infosystem,
-  refetch,
-}) => {
+const DashboardCards: FC<{
+  infosystem: InfosystemEnvironment;
+  refetch(): void;
+}> = ({ infosystem, refetch }) => {
   const params = { infosystem_uuid: infosystem.uuid };
   // Each module's cards show only while the module is enabled: without the
   // resilience analysis, the components are counted from the infosystem.
@@ -125,9 +125,9 @@ const DashboardCards: FC<{ infosystem: Infosystem; refetch(): void }> = ({
   const analysis = useQuery({
     queryKey: [ANALYSIS_QUERY_KEY, infosystem.uuid],
     queryFn: () =>
-      infosystemsAnalysisRetrieve({ path: { uuid: infosystem.uuid } }).then(
-        (response) => response.data,
-      ),
+      infosystemEnvironmentsAnalysisRetrieve({
+        path: { uuid: infosystem.uuid },
+      }).then((response) => response.data),
     enabled: showResilience,
   });
   const cost = useCurrentCost(infosystem.uuid, showCost);

@@ -9,9 +9,9 @@ import { FC, useMemo } from 'react';
 import { Form } from 'react-final-form';
 import {
   DrPolicy,
-  Infosystem,
+  InfosystemEnvironment,
   infosystemComponentsList,
-  infosystemsDrPolicyUpdate,
+  infosystemEnvironmentsDrPolicyUpdate,
 } from 'waldur-js-client';
 
 import { AlertItem, BaseButton } from 'waldur-ui';
@@ -116,7 +116,7 @@ const isScript = (check: ApplicationCheck) =>
   check.type === 'script' || 'script' in check;
 
 /** May the user add or change script checks? The organization, or staff. */
-const useCanSetScripts = (infosystem: Infosystem) => {
+const useCanSetScripts = (infosystem: InfosystemEnvironment) => {
   const user = useUser();
   return (
     Boolean(user?.is_staff) || canWriteInfosystems(user, infosystem.customer)
@@ -131,7 +131,7 @@ const useComponentNames = (infosystemUuid: string) =>
       getAllPages((page) =>
         infosystemComponentsList({
           query: {
-            infosystem_uuid: infosystemUuid,
+            environment_uuid: infosystemUuid,
             page,
             page_size: MAX_PAGE_SIZE,
           },
@@ -242,7 +242,7 @@ export const refusalToErrors = (
 
 const CheckDialog: FC<{
   resolve: {
-    infosystem: Infosystem;
+    infosystem: InfosystemEnvironment;
     policy: DrPolicy;
     /** The place of the check edited; none for a new one. */
     index?: number;
@@ -435,12 +435,12 @@ interface CheckRow {
 
 const DeleteCheckAction: FC<{
   row: CheckRow;
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   policy: DrPolicy;
 }> = ({ row, infosystem, policy }) => {
   const remove = useManagedMutation<unknown, unknown, void>({
     mutationFn: () =>
-      infosystemsDrPolicyUpdate({
+      infosystemEnvironmentsDrPolicyUpdate({
         path: { uuid: infosystem.uuid },
         body: {
           ...toPolicyRequest(policy),
@@ -485,7 +485,7 @@ const DeleteCheckAction: FC<{
  * recovery before its handover, check on the restored copy.
  */
 export const ApplicationChecksTable: FC<{
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   policy: DrPolicy;
   canManage: boolean;
 }> = ({ infosystem, policy, canManage }) => {

@@ -8,7 +8,7 @@ import { FC, useMemo, useState } from 'react';
 import {
   DrStatusLink,
   DrStatusLinkCreated,
-  Infosystem,
+  InfosystemEnvironment,
   infosystemDrStatusLinksCreate,
   infosystemDrStatusLinksList,
   infosystemDrStatusLinksRevoke,
@@ -138,7 +138,7 @@ const CreatedLink: FC<{ link: DrStatusLinkCreated }> = ({ link }) => (
 );
 
 const NewLinkForm: FC<{
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   onCreated(link: DrStatusLinkCreated): void;
   onCancel(): void;
 }> = ({ infosystem, onCreated, onCancel }) => {
@@ -150,7 +150,7 @@ const NewLinkForm: FC<{
     mutationFn: () =>
       infosystemDrStatusLinksCreate({
         body: {
-          infosystem: infosystem.uuid,
+          environment: infosystem.uuid,
           note,
           expires_at: DateTime.fromJSDate(expires).endOf('day').toISO(),
         },
@@ -206,11 +206,11 @@ const NewLinkForm: FC<{
  * an account: who made each, when it expires, and revoking one. A new
  * link's public URL is shown once, when it is created.
  */
-export const StatusLinksDialog: FC<{ resolve: { infosystem: Infosystem } }> = ({
-  resolve: { infosystem },
-}) => {
+export const StatusLinksDialog: FC<{
+  resolve: { infosystem: InfosystemEnvironment };
+}> = ({ resolve: { infosystem } }) => {
   const filter = useMemo(
-    () => ({ infosystem_uuid: infosystem.uuid }),
+    () => ({ environment_uuid: infosystem.uuid }),
     [infosystem.uuid],
   );
   const tableProps = useTable({
@@ -285,7 +285,7 @@ export const StatusLinksDialog: FC<{ resolve: { infosystem: Infosystem } }> = ({
  * months: opened in a new tab, or downloaded as HTML.
  */
 export const ValidationReportDialog: FC<{
-  resolve: { infosystem: Infosystem };
+  resolve: { infosystem: InfosystemEnvironment };
 }> = ({ resolve: { infosystem } }) => {
   const { showErrorResponse } = useNotify();
   const [from, setFrom] = useState<string>(

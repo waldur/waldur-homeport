@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
 import { useFormState } from 'react-final-form';
 import {
-  Infosystem,
-  infosystemsPreviewSelector,
+  InfosystemEnvironment,
+  infosystemEnvironmentsPreviewSelector,
   PreviewHeldResource,
   PreviewResource,
   PreviewUnboundResource,
@@ -61,7 +61,7 @@ const useSelectorPreview = (
   return useQuery({
     queryKey: [PREVIEW_QUERY_KEY, infosystemUuid, componentUuid, key],
     queryFn: () =>
-      infosystemsPreviewSelector({
+      infosystemEnvironmentsPreviewSelector({
         path: { uuid: infosystemUuid },
         body: { selector: JSON.parse(key), component: componentUuid },
       }).then((response) => response.data),
@@ -87,7 +87,7 @@ const ChangeBadge: FC<{ row: PreviewRow }> = ({ row }) => {
         {held.component_name
           ? translate('By {component} of {infosystem}', {
               component: held.component_name,
-              infosystem: held.infosystem_name,
+              infosystem: held.environment_name,
             })
           : translate('By an infosystem not shown to you')}
       </span>
@@ -142,7 +142,7 @@ const summarizePreview = (result: SelectorPreviewResult) => {
  * while the component is bound and its resources are found by a selector.
  */
 export const SelectorPreview: FC<{
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   componentUuid?: string;
 }> = ({ infosystem, componentUuid }) => {
   const { values } = useFormState<ComponentFormValues>();

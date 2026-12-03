@@ -1,6 +1,10 @@
 import { FC, useMemo } from 'react';
 import { useForm, useFormState } from 'react-final-form';
-import { Infosystem, InfosystemStateEnum } from 'waldur-js-client';
+import {
+  EnvironmentKindEnum,
+  InfosystemEnvironment,
+  InfosystemStateEnum,
+} from 'waldur-js-client';
 
 import { required } from '@/core/validators';
 import {
@@ -16,6 +20,7 @@ import {
   projectAutocomplete,
 } from '@/marketplace/common/autocompletes';
 
+import { getKindOptions } from './environments';
 import { getStateOptions } from './utils';
 
 interface NamedRef {
@@ -29,14 +34,14 @@ export interface InfosystemFormValues {
   name: string;
   description?: string;
   project?: NamedRef | null;
-  external_ref?: string;
+  kind?: EnvironmentKindEnum;
   state?: InfosystemStateEnum;
   /** In percent, as the API takes it: 99.9. */
   availability_target?: number | string | null;
 }
 
 /** Not in the SDK yet: a decimal string in percent, or null for none. */
-type InfosystemWithTarget = Infosystem & {
+type InfosystemWithTarget = InfosystemEnvironment & {
   availability_target?: string | null;
 };
 
@@ -54,7 +59,7 @@ const validateAvailabilityTarget = (value?: number | string | null) => {
 };
 
 export const toInfosystemFormValues = (
-  row?: Infosystem,
+  row?: InfosystemEnvironment,
 ): InfosystemFormValues =>
   row
     ? {
@@ -63,19 +68,19 @@ export const toInfosystemFormValues = (
         project: row.project
           ? { uuid: row.project, name: row.project_name }
           : null,
-        external_ref: row.external_ref,
+        kind: row.kind,
         state: row.state,
         availability_target:
           (row as InfosystemWithTarget).availability_target ?? null,
       }
-    : { name: '', state: 'draft' };
+    : { name: '', state: 'draft', kind: 'production' };
 
 /** The body of a create or a partial update; the organization is added on create. */
 export const toInfosystemBody = (values: InfosystemFormValues) => ({
   name: values.name,
   description: values.description || '',
   project: values.project?.uuid || null,
-  external_ref: values.external_ref || '',
+  kind: values.kind,
   state: values.state,
   availability_target:
     values.availability_target === undefined ||
@@ -170,13 +175,16 @@ export const InfosystemFormFields: FC<{
         disabled={disabled}
       />
       <ProjectField customerUuid={organizationUuid} disabled={disabled} />
-      <StringGroup
-        name="external_ref"
-        label={translate('External reference')}
+      <SelectGroup
+        name="kind"
+        label={translate('Environment')}
         description={translate(
-          'Identifier of the system in an external register.',
+          'Production, staging, test or development: an infosystem runs one or more.',
         )}
-        disabled={disabled}
+        options={getKindOptions()}
+        simpleValue
+        isClearable={false}
+        isDisabled={disabled}
       />
       <NumberGroup
         name="availability_target"

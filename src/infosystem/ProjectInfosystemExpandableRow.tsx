@@ -3,12 +3,12 @@ import { FC, useMemo } from 'react';
 import {
   Binding,
   Dependency,
-  Infosystem,
+  InfosystemEnvironment,
   infosystemBindingsCount,
   infosystemBindingsList,
   infosystemDependenciesList,
-  infosystemsAnalysisRetrieve,
-  infosystemsEstimate,
+  infosystemEnvironmentsAnalysisRetrieve,
+  infosystemEnvironmentsEstimate,
 } from 'waldur-js-client';
 
 import { Badge, NoResult, PropertyItem, PropertyList } from 'waldur-ui';
@@ -32,9 +32,9 @@ import { isCostEstimationVisible, isResilienceVisible } from './features';
  * dependencies reaching those components, and, where the modules are on,
  * their single points of failure and what they cost.
  */
-export const ProjectInfosystemExpandableRow: FC<{ row: Infosystem }> = ({
-  row,
-}) => {
+export const ProjectInfosystemExpandableRow: FC<{
+  row: InfosystemEnvironment;
+}> = ({ row }) => {
   const project = useProject();
   const projectUuid = project?.uuid;
   const showResilience = isResilienceVisible();
@@ -46,7 +46,7 @@ export const ProjectInfosystemExpandableRow: FC<{ row: Infosystem }> = ({
       getAllPages((page) =>
         infosystemBindingsList({
           query: {
-            infosystem_uuid: row.uuid,
+            environment_uuid: row.uuid,
             resource_project_uuid: projectUuid,
             is_live: true,
             page,
@@ -60,7 +60,7 @@ export const ProjectInfosystemExpandableRow: FC<{ row: Infosystem }> = ({
     queryKey: ['InfosystemLiveBindingsCount', row.uuid],
     queryFn: () =>
       infosystemBindingsCount({
-        query: { infosystem_uuid: row.uuid, is_live: true },
+        query: { environment_uuid: row.uuid, is_live: true },
       }).then((result) => fetchResultCount(result) || 0),
   });
   const dependencies = useQuery({
@@ -69,7 +69,7 @@ export const ProjectInfosystemExpandableRow: FC<{ row: Infosystem }> = ({
       getAllPages((page) =>
         infosystemDependenciesList({
           query: {
-            infosystem_uuid: row.uuid,
+            environment_uuid: row.uuid,
             page,
             page_size: MAX_PAGE_SIZE,
           },
@@ -79,7 +79,7 @@ export const ProjectInfosystemExpandableRow: FC<{ row: Infosystem }> = ({
   const analysis = useQuery({
     queryKey: ['InfosystemAnalysis', row.uuid],
     queryFn: () =>
-      infosystemsAnalysisRetrieve({ path: { uuid: row.uuid } }).then(
+      infosystemEnvironmentsAnalysisRetrieve({ path: { uuid: row.uuid } }).then(
         (response) => response.data,
       ),
     enabled: showResilience,
@@ -87,7 +87,7 @@ export const ProjectInfosystemExpandableRow: FC<{ row: Infosystem }> = ({
   const estimate = useQuery({
     queryKey: ['ProjectInfosystemCost', row.uuid],
     queryFn: () =>
-      infosystemsEstimate({
+      infosystemEnvironmentsEstimate({
         path: { uuid: row.uuid },
         body: { changes: [] },
       }).then((response) => response.data),
@@ -111,7 +111,12 @@ export const ProjectInfosystemExpandableRow: FC<{ row: Infosystem }> = ({
     [dependencies.data, components],
   );
   const singlePoints = useMemo(
-    () => new Set(analysis.data?.single_points_of_failure || []),
+    () =>
+      new Set(
+        (analysis.data?.single_points_of_failure || []).map(
+          (point) => point.name,
+        ),
+      ),
     [analysis.data],
   );
   const bindings = useMemo(

@@ -7,7 +7,7 @@ import {
   infosystemDependenciesDestroy,
   infosystemDependenciesList,
   infosystemDependenciesPartialUpdate,
-  infosystemsDetectDependencies,
+  infosystemEnvironmentsDetectDependencies,
 } from 'waldur-js-client';
 
 import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
@@ -52,7 +52,7 @@ const saveComponent = async (
     // and binds none of its own.
     const { data } = await infosystemComponentsCreate({
       body: {
-        infosystem: infosystemUuid,
+        environment: infosystemUuid,
         name: component.name.trim(),
         role: component.role,
         kind: 'reference',
@@ -64,7 +64,7 @@ const saveComponent = async (
     const manual = isManualSelector(component);
     const { data } = await infosystemComponentsCreate({
       body: {
-        infosystem: infosystemUuid,
+        environment: infosystemUuid,
         name: component.name.trim(),
         role: component.role,
         kind: 'bound',
@@ -116,7 +116,9 @@ const loadStored = async (
 ): Promise<Dependency[]> => {
   if (connections.some((connection) => connection.origin === 'detected')) {
     try {
-      await infosystemsDetectDependencies({ path: { uuid: infosystemUuid } });
+      await infosystemEnvironmentsDetectDependencies({
+        path: { uuid: infosystemUuid },
+      });
     } catch {
       // Saved below as the user's own.
     }
@@ -124,7 +126,7 @@ const loadStored = async (
   return getAllPages((page) =>
     infosystemDependenciesList({
       query: {
-        infosystem_uuid: infosystemUuid,
+        environment_uuid: infosystemUuid,
         page,
         page_size: MAX_PAGE_SIZE,
       },

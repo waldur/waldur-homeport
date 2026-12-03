@@ -1,5 +1,9 @@
 import { FC } from 'react';
-import { DrGateRun, DrOperation, Infosystem } from 'waldur-js-client';
+import {
+  DrGateRun,
+  DrOperation,
+  InfosystemEnvironment,
+} from 'waldur-js-client';
 
 import { AlertItem, BaseButton } from 'waldur-ui';
 
@@ -79,9 +83,9 @@ const describeActiveOperation = (op: DrOperation) => {
  * does or waits for, whether the viewer is the one it waits for, and the
  * way to its details, where its gate is cleared.
  */
-export const ActiveOperationBanner: FC<{ infosystem: Infosystem }> = ({
-  infosystem,
-}) => {
+export const ActiveOperationBanner: FC<{
+  infosystem: InfosystemEnvironment;
+}> = ({ infosystem }) => {
   const active = useActiveOperation(infosystem.uuid);
   const openOperation = useOpenOperation();
   const op = active.data;

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import {
-  infosystemsDetectProposedDependencies,
-  infosystemsDiscover,
+  infosystemEnvironmentsDetectProposedDependencies,
+  infosystemEnvironmentsDiscover,
   marketplaceResourcesList,
 } from 'waldur-js-client';
 
@@ -54,7 +54,7 @@ export const useHeldResources = (
   useQuery({
     queryKey: ['InfosystemCreateHeld', customerUuid, projectUuid],
     queryFn: () =>
-      infosystemsDiscover({
+      infosystemEnvironmentsDiscover({
         body: { customer: customerUuid, project: projectUuid },
       }).then((response) => ({
         held: response.data.held,
@@ -80,7 +80,7 @@ export const useSuggestions = (
       resources,
     ],
     queryFn: () =>
-      infosystemsDiscover({
+      infosystemEnvironmentsDiscover({
         body: { customer: customerUuid, project: projectUuid, resources },
       }).then((response) => response.data),
     // The project is optional: an organization-wide infosystem has none.
@@ -103,7 +103,7 @@ export const useDetectedConnections = (
   useQuery({
     queryKey: ['InfosystemCreateDetect', customerUuid, projectUuid, signature],
     queryFn: () =>
-      infosystemsDetectProposedDependencies({
+      infosystemEnvironmentsDetectProposedDependencies({
         body: {
           customer: customerUuid,
           project: projectUuid,

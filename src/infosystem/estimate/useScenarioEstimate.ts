@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
-import { Estimate, infosystemsEstimate } from 'waldur-js-client';
+import { Estimate, infosystemEnvironmentsEstimate } from 'waldur-js-client';
 
 import { useDebouncedValue } from 'waldur-ui';
 
@@ -57,7 +57,7 @@ export const useScenarioEstimate = (
     // Under the bound resources' key: re-evaluating the bindings refreshes it.
     queryKey: [BOUND_RESOURCES_QUERY_KEY, 'estimate', infosystemUuid, body],
     queryFn: ({ signal }) =>
-      infosystemsEstimate({
+      infosystemEnvironmentsEstimate({
         path: { uuid: infosystemUuid },
         body: JSON.parse(body),
         signal,

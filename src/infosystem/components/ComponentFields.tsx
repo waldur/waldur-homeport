@@ -4,8 +4,8 @@ import { useForm, useFormState } from 'react-final-form';
 import {
   Component,
   infosystemComponentsList,
-  Infosystem,
-  infosystemsList,
+  InfosystemEnvironment,
+  infosystemEnvironmentsList,
 } from 'waldur-js-client';
 
 import { FormText } from 'waldur-ui';
@@ -96,7 +96,9 @@ const OfferingField: FC<{ customerUuid: string; isRequired?: boolean }> = ({
   );
 };
 
-const BoundFields: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
+const BoundFields: FC<{ infosystem: InfosystemEnvironment }> = ({
+  infosystem,
+}) => {
   const { values } = useFormState<ComponentFormValues>();
   const loadProjects = useMemo(
     () => projectAutocomplete(infosystem.customer),
@@ -165,7 +167,9 @@ const BoundFields: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
   );
 };
 
-const PlannedFields: FC<{ infosystem: Infosystem }> = ({ infosystem }) => (
+const PlannedFields: FC<{ infosystem: InfosystemEnvironment }> = ({
+  infosystem,
+}) => (
   <>
     <OfferingField customerUuid={infosystem.customer} isRequired />
     <PlanField label={translate('Intended plan')} isRequired />
@@ -204,7 +208,7 @@ const ExternalFields: FC = () => (
  * one of them.
  */
 const otherInfosystemsAutocomplete = (customerUuid: string, own: string) => {
-  const load = createLoadOptions(infosystemsList, 'name', {
+  const load = createLoadOptions(infosystemEnvironmentsList, 'name', {
     customer_uuid: customerUuid,
     o: ['name'],
   });
@@ -225,7 +229,7 @@ const useReferenceableComponents = (infosystemUuid: string | undefined) =>
       getAllPages((page) =>
         infosystemComponentsList({
           query: {
-            infosystem_uuid: infosystemUuid,
+            environment_uuid: infosystemUuid,
             kind: ['bound', 'planned', 'external'],
             page,
             page_size: MAX_PAGE_SIZE,
@@ -240,7 +244,9 @@ const useReferenceableComponents = (infosystemUuid: string | undefined) =>
  * infosystem, then its component. The name and role follow the component
  * until they are changed.
  */
-const ReferenceFields: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
+const ReferenceFields: FC<{ infosystem: InfosystemEnvironment }> = ({
+  infosystem,
+}) => {
   const form = useForm<ComponentFormValues>();
   const { values } = useFormState<ComponentFormValues>();
   const loadInfosystems = useMemo(
@@ -337,10 +343,10 @@ export const getKindDescription = (kind: ComponentFormValues['kind']) =>
         : translate('Backed by resources of this portal.');
 
 /** The fields that decide the component's resources, for its kind. */
-export const KindFields: FC<{ infosystem: Infosystem; isEdit?: boolean }> = ({
-  infosystem,
-  isEdit,
-}) => {
+export const KindFields: FC<{
+  infosystem: InfosystemEnvironment;
+  isEdit?: boolean;
+}> = ({ infosystem, isEdit }) => {
   const { values } = useFormState<ComponentFormValues>();
   return (
     <>

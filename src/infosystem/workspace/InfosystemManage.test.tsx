@@ -2,7 +2,10 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useCurrentStateAndParams, useRouter } from '@uirouter/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { infosystemsDestroy, infosystemsPartialUpdate } from 'waldur-js-client';
+import {
+  infosystemEnvironmentsDestroy,
+  infosystemEnvironmentsPartialUpdate,
+} from 'waldur-js-client';
 
 import { ENV } from '@/core/config';
 import { useModal } from '@/modal/actions';
@@ -73,19 +76,18 @@ describe('Infosystem Edit view', () => {
   it('saves an availability target as a decimal string', async () => {
     owner([PermissionEnum.UPDATE_INFOSYSTEM]);
     openTab();
-    vi.mocked(infosystemsPartialUpdate).mockResolvedValue({} as any);
+    vi.mocked(infosystemEnvironmentsPartialUpdate).mockResolvedValue({} as any);
     renderWithProviders(<InfosystemManage />);
     const target = await screen.findByLabelText(/^Availability target/);
     await userEvent.type(target, '99.9');
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() =>
-      expect(infosystemsPartialUpdate).toHaveBeenCalledWith({
+      expect(infosystemEnvironmentsPartialUpdate).toHaveBeenCalledWith({
         path: { uuid: 'is-1' },
         body: {
           name: 'e-Tax',
           description: 'Tax filing',
           project: null,
-          external_ref: '',
           state: 'active',
           availability_target: '99.9',
         },
@@ -97,12 +99,12 @@ describe('Infosystem Edit view', () => {
     owner([PermissionEnum.UPDATE_INFOSYSTEM, PermissionEnum.DELETE_INFOSYSTEM]);
     openTab('remove');
     vi.mocked(useModal().confirm).mockResolvedValue(undefined);
-    vi.mocked(infosystemsDestroy).mockResolvedValue({} as any);
+    vi.mocked(infosystemEnvironmentsDestroy).mockResolvedValue({} as any);
     renderWithProviders(<InfosystemManage />);
     expect(await screen.findByText('Delete infosystem')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
     await waitFor(() =>
-      expect(infosystemsDestroy).toHaveBeenCalledWith({
+      expect(infosystemEnvironmentsDestroy).toHaveBeenCalledWith({
         path: { uuid: 'is-1' },
       }),
     );

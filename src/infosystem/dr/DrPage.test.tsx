@@ -14,11 +14,11 @@ import {
   infosystemDrProfilesList,
   infosystemDrStoresList,
   infosystemDrValidationsCount,
-  infosystemsDrManifestRetrieve,
-  infosystemsDrOperation,
-  infosystemsDrPolicyRetrieve,
-  infosystemsDrPolicyUpdate,
-  infosystemsDrPreflightRetrieve,
+  infosystemEnvironmentsDrManifestRetrieve,
+  infosystemEnvironmentsDrOperation,
+  infosystemEnvironmentsDrPolicyRetrieve,
+  infosystemEnvironmentsDrPolicyUpdate,
+  infosystemEnvironmentsDrPreflightRetrieve,
 } from 'waldur-js-client';
 
 import { useModal } from '@/modal/actions';
@@ -186,7 +186,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   canManage.value = true;
   canRequest.value = null;
-  vi.mocked(infosystemsDrPolicyRetrieve).mockResolvedValue({
+  vi.mocked(infosystemEnvironmentsDrPolicyRetrieve).mockResolvedValue({
     data: POLICY,
   } as any);
   vi.mocked(infosystemDrStoresList).mockResolvedValue({
@@ -195,17 +195,17 @@ beforeEach(() => {
   vi.mocked(infosystemDrProfilesList).mockResolvedValue({
     data: [{ uuid: 'p-1', name: 'Lab DR tenant' }],
   } as any);
-  vi.mocked(infosystemsDrManifestRetrieve).mockResolvedValue({
+  vi.mocked(infosystemEnvironmentsDrManifestRetrieve).mockResolvedValue({
     data: { errors: [] },
   } as any);
-  vi.mocked(infosystemsDrPreflightRetrieve).mockResolvedValue({
+  vi.mocked(infosystemEnvironmentsDrPreflightRetrieve).mockResolvedValue({
     data: { target: 'rhosp17', rows: [], blocking: 0, degraded: 0 },
   } as any);
 });
 
 describe('Disaster recovery: protection', () => {
   it('offers to set up protection while there is no policy', async () => {
-    vi.mocked(infosystemsDrPolicyRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsDrPolicyRetrieve).mockResolvedValue({
       data: { profiles: [], created: null },
     } as any);
     openTab();
@@ -222,7 +222,7 @@ describe('Disaster recovery: protection', () => {
 
   it('tells a reader there is no policy, with nothing to click', async () => {
     canManage.value = false;
-    vi.mocked(infosystemsDrPolicyRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsDrPolicyRetrieve).mockResolvedValue({
       data: { profiles: [], created: null },
     } as any);
     openTab();
@@ -244,7 +244,6 @@ describe('Disaster recovery: protection', () => {
     );
     await waitFor(() => expect(summary).toHaveTextContent('DR agent'));
     expect(summary).toHaveTextContent('Lab DR tenant');
-    expect(summary).toHaveTextContent('the manual "Runbook" gate');
     await userEvent.click(await panelAction('Edit'));
     expect(vi.mocked(useModal().openDialog).mock.calls[0][1].resolve).toEqual(
       expect.objectContaining({ policy: POLICY }),
@@ -281,7 +280,7 @@ const saveFromObjectives = async () => {
 
 describe('Disaster recovery: policy dialog', () => {
   it('saves the fields it edits, the objectives as a number and a unit', async () => {
-    vi.mocked(infosystemsDrPolicyUpdate).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsDrPolicyUpdate).mockResolvedValue({
       data: POLICY,
     } as any);
     renderPolicyWizard();
@@ -294,7 +293,7 @@ describe('Disaster recovery: policy dialog', () => {
     // The old dialog's body for the same values, with the schedule and the
     // retention the wizard edits too.
     await waitFor(() =>
-      expect(infosystemsDrPolicyUpdate).toHaveBeenCalledWith({
+      expect(infosystemEnvironmentsDrPolicyUpdate).toHaveBeenCalledWith({
         path: { uuid: 'is-1' },
         body: {
           store: 's-1',
@@ -313,7 +312,7 @@ describe('Disaster recovery: policy dialog', () => {
 
 describe('Disaster recovery: restore targets', () => {
   it('keeps every restore target when saving another field', async () => {
-    vi.mocked(infosystemsDrPolicyUpdate).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsDrPolicyUpdate).mockResolvedValue({
       data: POLICY,
     } as any);
     renderPolicyWizard({ ...POLICY, profiles: ['p-1', 'p-2'] });
@@ -323,7 +322,7 @@ describe('Disaster recovery: restore targets', () => {
     await userEvent.type(rto, '4');
     await saveFromObjectives();
     await waitFor(() =>
-      expect(infosystemsDrPolicyUpdate).toHaveBeenCalledWith({
+      expect(infosystemEnvironmentsDrPolicyUpdate).toHaveBeenCalledWith({
         path: { uuid: 'is-1' },
         body: expect.objectContaining({ profiles: ['p-1', 'p-2'], rto: '4h' }),
       }),
@@ -333,7 +332,7 @@ describe('Disaster recovery: restore targets', () => {
 
 describe('Disaster recovery: duration fields', () => {
   it('keeps the unit picked while the amount is still empty', async () => {
-    vi.mocked(infosystemsDrPolicyUpdate).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsDrPolicyUpdate).mockResolvedValue({
       data: POLICY,
     } as any);
     renderPolicyWizard({ ...POLICY, validate_every: null });
@@ -345,7 +344,7 @@ describe('Disaster recovery: duration fields', () => {
     await userEvent.type(screen.getByLabelText('Validate every'), '2');
     await saveFromObjectives();
     await waitFor(() =>
-      expect(infosystemsDrPolicyUpdate).toHaveBeenCalledWith({
+      expect(infosystemEnvironmentsDrPolicyUpdate).toHaveBeenCalledWith({
         path: { uuid: 'is-1' },
         body: expect.objectContaining({ validate_every: '2d' }),
       }),
@@ -355,7 +354,7 @@ describe('Disaster recovery: duration fields', () => {
 
 describe('Disaster recovery: objectives and protection status', () => {
   it('saves another unit, and shows the refusal on the field', async () => {
-    vi.mocked(infosystemsDrPolicyUpdate).mockRejectedValue({
+    vi.mocked(infosystemEnvironmentsDrPolicyUpdate).mockRejectedValue({
       status: 400,
       rto: ['Give a duration such as 30m, 4h or 2d.'],
     });
@@ -369,7 +368,7 @@ describe('Disaster recovery: objectives and protection status', () => {
     );
     await saveFromObjectives();
     await waitFor(() =>
-      expect(infosystemsDrPolicyUpdate).toHaveBeenCalledWith(
+      expect(infosystemEnvironmentsDrPolicyUpdate).toHaveBeenCalledWith(
         expect.objectContaining({
           body: expect.objectContaining({ rpo: '24h', rto: '8d' }),
         }),
@@ -385,7 +384,7 @@ describe('Disaster recovery: objectives and protection status', () => {
   });
 
   it('marks a stale backup red, with when the RPO was exceeded', async () => {
-    vi.mocked(infosystemsDrPolicyRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsDrPolicyRetrieve).mockResolvedValue({
       data: {
         ...POLICY,
         protection_status: {
@@ -407,7 +406,7 @@ describe('Disaster recovery: objectives and protection status', () => {
   });
 
   it('sums up the last backup, the objectives and the last validation', async () => {
-    vi.mocked(infosystemsDrPolicyRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsDrPolicyRetrieve).mockResolvedValue({
       data: {
         ...POLICY,
         last_validation: {
@@ -432,7 +431,7 @@ describe('Disaster recovery: objectives and protection status', () => {
   it('points at the team when it has no DR service', async () => {
     // Who may change the team gets the link.
     vi.mocked(useUser).mockReturnValue({ is_staff: true } as any);
-    vi.mocked(infosystemsDrPolicyRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsDrPolicyRetrieve).mockResolvedValue({
       data: { ...POLICY, dr_services: [] },
     } as any);
     openTab('protection');
@@ -1010,14 +1009,16 @@ describe('Disaster recovery: actions where they belong', () => {
     vi.mocked(infosystemDrOperationsList).mockResolvedValue(
       mockListResponse([]),
     );
-    vi.mocked(infosystemsDrOperation).mockResolvedValue({ data: {} } as any);
+    vi.mocked(infosystemEnvironmentsDrOperation).mockResolvedValue({
+      data: {},
+    } as any);
     openTab('operations');
     renderPage();
     const item = await panelAction('Back up now');
     expect(item).not.toHaveAttribute('aria-disabled');
     await userEvent.click(item);
     await waitFor(() =>
-      expect(infosystemsDrOperation).toHaveBeenCalledWith({
+      expect(infosystemEnvironmentsDrOperation).toHaveBeenCalledWith({
         path: { uuid: 'is-1' },
         body: { operation: 'backup' },
       }),
@@ -1025,7 +1026,7 @@ describe('Disaster recovery: actions where they belong', () => {
   });
 
   it('cannot back up without a package store, and says so', async () => {
-    vi.mocked(infosystemsDrPolicyRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsDrPolicyRetrieve).mockResolvedValue({
       data: { ...POLICY, store: null },
     } as any);
     vi.mocked(infosystemDrOperationsList).mockResolvedValue(

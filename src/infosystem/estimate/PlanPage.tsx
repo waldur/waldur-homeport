@@ -8,7 +8,7 @@ import { FC } from 'react';
 import {
   Estimate,
   EstimateResource,
-  Infosystem,
+  InfosystemEnvironment,
   Suggestion,
 } from 'waldur-js-client';
 
@@ -49,7 +49,7 @@ const CostHeader: FC<{
   month: string;
   onPlan(): void;
 }> = ({ estimate, month, onPlan }) => {
-  const own = estimate.infosystem_monthly;
+  const own = estimate.environment_monthly;
   const current = own ? own.current : sumOf(estimate).current;
   return (
     <Card>
@@ -84,9 +84,9 @@ const CostHeader: FC<{
                 month: formatMonthOf(month),
               }),
             },
-            estimate.infosystem_yearly && {
+            estimate.environment_yearly && {
               label: translate('Yearly cost'),
-              value: defaultCurrency(estimate.infosystem_yearly.current),
+              value: defaultCurrency(estimate.environment_yearly.current),
               footer: translate('Recurring charges over a year'),
             },
           ].filter(Boolean)}
@@ -182,7 +182,7 @@ const SuggestionList: FC<{
   );
 };
 
-export const SuggestionsView: FC<{ infosystem: Infosystem }> = ({
+export const SuggestionsView: FC<{ infosystem: InfosystemEnvironment }> = ({
   infosystem,
 }) => {
   const router = useRouter();
@@ -201,8 +201,8 @@ export const SuggestionsView: FC<{ infosystem: Infosystem }> = ({
     return <LoadingErred loadData={result.refetch} />;
   }
   const changes = countChanges(plan.scenario, estimate.resources);
-  const difference = estimate.infosystem_monthly
-    ? estimate.infosystem_monthly.difference
+  const difference = estimate.environment_monthly
+    ? estimate.environment_monthly.difference
     : sumOf(estimate).difference;
   const goWizard = (step?: string) =>
     router.stateService.go('infosystem.plan-new', {

@@ -66,7 +66,7 @@ const Section: FC<{ title: string; testId: string; children }> = ({
 
 /** A recovery's steps as it ran, the gates it has still to reach among them. */
 const RecoveryFlow: FC<{ op: DrOperation }> = ({ op }) => {
-  const gates = useGates(op.infosystem);
+  const gates = useGates(op.environment);
   // Only a recovery still going stops at gates it has not reached yet.
   const planned = useMemo(
     () =>
@@ -83,7 +83,7 @@ const RecoveryFlow: FC<{ op: DrOperation }> = ({ op }) => {
 /** The gates the operation cleared, and the one it waits at, to act on. */
 const GateRuns: FC<{ op: DrOperation }> = ({ op }) => {
   const active = isActive(op);
-  const approvers = useApprovers(op.infosystem);
+  const approvers = useApprovers(op.environment);
   const runs = op.gates || [];
   if (!runs.length) return null;
   const cleared = runs.filter((run) => run.state === 'cleared');
@@ -141,7 +141,7 @@ const Failure: FC<{ op: DrOperation }> = ({ op }) => {
 
 /** A validation's run: its verdict, levels and signed report. */
 const ValidationResult: FC<{ op: DrOperation }> = ({ op }) => {
-  const runs = useValidationRuns(op.infosystem);
+  const runs = useValidationRuns(op.environment);
   const run = (runs.data || []).find(
     (item) => normalizeUuid(item.operation) === normalizeUuid(op.uuid),
   );
@@ -177,7 +177,7 @@ const ValidationResult: FC<{ op: DrOperation }> = ({ op }) => {
 /** The package a backup stored. */
 const BackupPackage: FC<{ op: DrOperation }> = ({ op }) => {
   const { closeDialog } = useModal();
-  const packages = usePackages(op.infosystem);
+  const packages = usePackages(op.environment);
   const item = (packages.data || []).find(
     (row) =>
       row.operation && normalizeUuid(row.operation) === normalizeUuid(op.uuid),
@@ -193,7 +193,7 @@ const BackupPackage: FC<{ op: DrOperation }> = ({ op }) => {
             value={
               <Link
                 state="infosystem.dr"
-                params={{ infosystem_uuid: op.infosystem, tab: 'packages' }}
+                params={{ infosystem_uuid: op.environment, tab: 'packages' }}
                 onClick={() => closeDialog()}
                 role="link"
               >

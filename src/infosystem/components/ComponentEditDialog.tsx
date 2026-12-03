@@ -10,7 +10,7 @@ import { Form } from 'react-final-form';
 import {
   Component,
   Dependency,
-  Infosystem,
+  InfosystemEnvironment,
   infosystemComponentsPartialUpdate,
   infosystemComponentsRetrieve,
 } from 'waldur-js-client';
@@ -61,7 +61,7 @@ type TabKey = 'details' | 'resources' | 'connections';
 
 interface OwnProps {
   resolve: {
-    infosystem: Infosystem;
+    infosystem: InfosystemEnvironment;
     component: Component;
     refetch?(): void;
     /** The tab to open on. */
@@ -233,8 +233,8 @@ const DetailsTab: FC<{
             <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
               <span className="text-secondary">{translate('Shared from')}</span>
               <SharedFrom
-                infosystemUuid={component.referenced_infosystem_uuid}
-                infosystemName={component.referenced_infosystem_name}
+                infosystemUuid={component.referenced_environment_uuid}
+                infosystemName={component.referenced_environment_name}
                 componentName={component.referenced_component_name}
                 broken={component.broken}
                 showComponent
@@ -272,7 +272,7 @@ const toResourcesPayload = (values: ComponentFormValues) => {
 };
 
 const ResourcesForm: FC<{
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   component: Component;
   onSaved(component: Component): void;
 }> = ({ infosystem, component, onSaved }) => {
@@ -339,7 +339,7 @@ const ResourcesForm: FC<{
  * then what decides them: the selector, the plan or the declared values.
  */
 const ResourcesTab: FC<{
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   component: Component;
   onSaved(component: Component): void;
   onBindingsChanged(): void;
@@ -422,7 +422,7 @@ type Editing =
 
 /** The component's connections in both directions, edited in place. */
 const ConnectionsTab: FC<{
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   component: Component;
   rows: Dependency[];
   components: Component[];

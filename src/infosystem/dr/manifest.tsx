@@ -2,7 +2,10 @@ import { DownloadSimpleIcon, FileCodeIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { dump } from 'js-yaml';
 import { FC, useMemo } from 'react';
-import { Infosystem, infosystemsDrManifestRetrieve } from 'waldur-js-client';
+import {
+  InfosystemEnvironment,
+  infosystemEnvironmentsDrManifestRetrieve,
+} from 'waldur-js-client';
 
 import { AlertItem, BaseButton, CopyButton } from 'waldur-ui';
 
@@ -26,15 +29,15 @@ export const manifestToYaml = (manifest: Record<string, unknown>) =>
  * the API derives it, exactly as it comes, with the reasons it cannot be
  * derived when it cannot.
  */
-export const ManifestDialog: FC<{ resolve: { infosystem: Infosystem } }> = ({
-  resolve: { infosystem },
-}) => {
+export const ManifestDialog: FC<{
+  resolve: { infosystem: InfosystemEnvironment };
+}> = ({ resolve: { infosystem } }) => {
   const query = useQuery({
     queryKey: [DR_QUERY_KEY, 'manifest', infosystem.uuid],
     queryFn: () =>
-      infosystemsDrManifestRetrieve({ path: { uuid: infosystem.uuid } }).then(
-        (response) => response.data,
-      ),
+      infosystemEnvironmentsDrManifestRetrieve({
+        path: { uuid: infosystem.uuid },
+      }).then((response) => response.data),
   });
   const manifest = query.data?.manifest;
   const text = useMemo(

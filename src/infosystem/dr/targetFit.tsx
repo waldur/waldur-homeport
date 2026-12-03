@@ -3,8 +3,8 @@ import { FC, useMemo, useState } from 'react';
 import {
   DrPreflight,
   DrPreflightRow,
-  infosystemsDrManifestRetrieve,
-  infosystemsDrPreflightRetrieve,
+  infosystemEnvironmentsDrManifestRetrieve,
+  infosystemEnvironmentsDrPreflightRetrieve,
 } from 'waldur-js-client';
 
 import { AlertItem, AlertItemVariant, BaseButton, FormText } from 'waldur-ui';
@@ -25,7 +25,7 @@ export const usePreflight = (
     queryKey: [DR_QUERY_KEY, 'preflight', infosystemUuid, profile],
     enabled,
     queryFn: () =>
-      infosystemsDrPreflightRetrieve({
+      infosystemEnvironmentsDrPreflightRetrieve({
         path: { uuid: infosystemUuid },
         ...(profile ? { query: { profile_uuid: profile } } : {}),
       } as any).then((response) => response.data as DrPreflight),
@@ -38,9 +38,9 @@ const useManifestErrors = (infosystemUuid: string, enabled = true) =>
     enabled,
     // The whole response, as the manifest dialog caches it under this key.
     queryFn: () =>
-      infosystemsDrManifestRetrieve({ path: { uuid: infosystemUuid } }).then(
-        (response) => response.data,
-      ),
+      infosystemEnvironmentsDrManifestRetrieve({
+        path: { uuid: infosystemUuid },
+      }).then((response) => response.data),
     select: (data) => data?.errors || [],
   });
 

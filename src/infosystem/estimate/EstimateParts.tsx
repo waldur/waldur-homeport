@@ -46,7 +46,7 @@ export const useAllComponents = (infosystemUuid: string) =>
       getAllPages((page) =>
         infosystemComponentsList({
           query: {
-            infosystem_uuid: infosystemUuid,
+            environment_uuid: infosystemUuid,
             page,
             page_size: MAX_PAGE_SIZE,
           },
@@ -156,7 +156,7 @@ export const sumOf = (estimate: Estimate): Figures => {
 /** The infosystem's monthly and yearly cost after the changes, and the
  * one-off charges; a project member sees the part in their projects. */
 export const getCostTiles = (estimate: Estimate, month: string) => {
-  const own = estimate.infosystem_monthly;
+  const own = estimate.environment_monthly;
   const plusUsage = getUsageAdded(estimate.resources).length > 0;
   return [
     figureTile(
@@ -170,8 +170,8 @@ export const getCostTiles = (estimate: Estimate, month: string) => {
       own || sumOf(estimate),
       plusUsage,
     ),
-    estimate.infosystem_yearly &&
-      figureTile(translate('Yearly'), estimate.infosystem_yearly, plusUsage),
+    estimate.environment_yearly &&
+      figureTile(translate('Yearly'), estimate.environment_yearly, plusUsage),
     {
       label: translate('One-off'),
       value: defaultCurrency(estimate.one_off),
@@ -348,8 +348,8 @@ export const SharedComponents: FC<{ estimate: Estimate }> = ({ estimate }) => {
         title: translate('Included in'),
         render: ({ row }) => (
           <SharedFrom
-            infosystemUuid={row.owner_infosystem_uuid}
-            infosystemName={row.owner_infosystem_name}
+            infosystemUuid={row.owner_environment_uuid}
+            infosystemName={row.owner_environment_name}
             componentName={row.owner_component_name}
             broken={row.broken}
             showComponent

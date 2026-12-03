@@ -5,7 +5,10 @@ import {
 } from '@phosphor-icons/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
-import { Infosystem, infosystemComponentsList } from 'waldur-js-client';
+import {
+  InfosystemEnvironment,
+  infosystemComponentsList,
+} from 'waldur-js-client';
 
 import { BaseButton, ProgressStep } from 'waldur-ui';
 import {
@@ -77,7 +80,7 @@ const useComponentNames = (infosystemUuid: string) =>
       getAllPages((page) =>
         infosystemComponentsList({
           query: {
-            infosystem_uuid: infosystemUuid,
+            environment_uuid: infosystemUuid,
             page,
             page_size: MAX_PAGE_SIZE,
           },
@@ -92,7 +95,7 @@ const useComponentNames = (infosystemUuid: string) =>
  * between them, and review what will be added.
  */
 export const InfosystemDiscoverDialog: FC<{
-  resolve: { infosystem: Infosystem; refetch?(): void };
+  resolve: { infosystem: InfosystemEnvironment; refetch?(): void };
 }> = ({ resolve: { infosystem, refetch } }) => {
   const { closeDialog, openDialog } = useModal();
   const { showSuccess } = useNotify();

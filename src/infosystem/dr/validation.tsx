@@ -13,10 +13,10 @@ import {
   DrValidationLevel,
   DrValidationRun,
   DrValidationVerdictEnum,
-  Infosystem,
+  InfosystemEnvironment,
   infosystemDrValidationsCount,
   infosystemDrValidationsList,
-  infosystemsDrValidationReportRetrieve,
+  infosystemEnvironmentsDrValidationReportRetrieve,
 } from 'waldur-js-client';
 
 import {
@@ -266,11 +266,11 @@ const getColumns = (): Column<DrValidationRun>[] => [
 ];
 
 /** The validation history as a CSV file, as the API writes it. */
-const useDownloadValidationsCsv = (infosystem: Infosystem) => {
+const useDownloadValidationsCsv = (infosystem: InfosystemEnvironment) => {
   const { showErrorResponse } = useNotify();
   return () =>
     infosystemDrValidationsList({
-      query: { infosystem_uuid: infosystem.uuid, format: 'csv' },
+      query: { environment_uuid: infosystem.uuid, format: 'csv' },
       parseAs: 'text',
     })
       .then((response) =>
@@ -295,11 +295,11 @@ const useDownloadValidationsCsv = (infosystem: Infosystem) => {
  * (`download`). It is never opened as a page of the portal's own origin.
  */
 export const openValidationReport = async (
-  infosystem: Infosystem,
+  infosystem: InfosystemEnvironment,
   period: { from?: string; to?: string },
   mode: 'open' | 'download',
 ): Promise<string | undefined> => {
-  const response = await infosystemsDrValidationReportRetrieve({
+  const response = await infosystemEnvironmentsDrValidationReportRetrieve({
     path: { uuid: infosystem.uuid },
     query: period,
     parseAs: 'text',
@@ -321,7 +321,7 @@ export const useValidationRuns = (infosystemUuid: string) =>
       getAllPages((page) =>
         infosystemDrValidationsList({
           query: {
-            infosystem_uuid: infosystemUuid,
+            environment_uuid: infosystemUuid,
             page,
             page_size: MAX_PAGE_SIZE,
           },
@@ -335,18 +335,18 @@ export const useValidationCount = (infosystemUuid: string) =>
     queryKey: [DR_QUERY_KEY, VALIDATIONS_QUERY_KEY, 'count', infosystemUuid],
     queryFn: () =>
       infosystemDrValidationsCount({
-        query: { infosystem_uuid: infosystemUuid },
+        query: { environment_uuid: infosystemUuid },
       }).then(fetchResultCount),
     enabled: Boolean(infosystemUuid),
   });
 
 /** The validation runs of the infosystem, newest first; a run opens to its levels. */
 export const ValidationsTable: FC<{
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   canRequest?: boolean;
 }> = ({ infosystem, canRequest }) => {
   const filter = useMemo(
-    () => ({ infosystem_uuid: infosystem.uuid }),
+    () => ({ environment_uuid: infosystem.uuid }),
     [infosystem.uuid],
   );
   const tableProps = useTable({

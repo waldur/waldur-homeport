@@ -6,7 +6,7 @@ import {
 import { FC, useEffect, useMemo, useRef } from 'react';
 import {
   DrOperation,
-  Infosystem,
+  InfosystemEnvironment,
   infosystemDrOperationsAbort,
   infosystemDrOperationsList,
 } from 'waldur-js-client';
@@ -186,11 +186,11 @@ const getColumns = (
  * from the page's header.
  */
 export const DrOperationsTable: FC<{
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   canManage: boolean;
 }> = ({ infosystem, canManage }) => {
   const filter = useMemo(
-    () => ({ infosystem_uuid: infosystem.uuid }),
+    () => ({ environment_uuid: infosystem.uuid }),
     [infosystem.uuid],
   );
   const tableProps = useTable({

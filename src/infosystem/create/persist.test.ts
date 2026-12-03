@@ -5,7 +5,7 @@ import {
   infosystemDependenciesCreate,
   infosystemDependenciesList,
   infosystemDependenciesPartialUpdate,
-  infosystemsDetectDependencies,
+  infosystemEnvironmentsDetectDependencies,
 } from 'waldur-js-client';
 
 import { DraftConnection, emptyDraft, WizardDraft } from './model';
@@ -71,7 +71,9 @@ describe('saveDiscoveredComponents connections', () => {
     vi.mocked(infosystemDependenciesCreate).mockResolvedValue({
       data: { uuid: 'dep-new' },
     } as any);
-    vi.mocked(infosystemsDetectDependencies).mockResolvedValue({} as any);
+    vi.mocked(infosystemEnvironmentsDetectDependencies).mockResolvedValue(
+      {} as any,
+    );
   });
 
   it('confirms the detected connection the server stored instead of drawing a new one', async () => {
@@ -83,7 +85,7 @@ describe('saveDiscoveredComponents connections', () => {
       draft([connection('k1', 'web', 'api', 8443, 'detected', 'confirmed')]),
     );
 
-    expect(infosystemsDetectDependencies).toHaveBeenCalledWith({
+    expect(infosystemEnvironmentsDetectDependencies).toHaveBeenCalledWith({
       path: { uuid: 'is-1' },
     });
     expect(infosystemDependenciesPartialUpdate).toHaveBeenCalledWith({
@@ -138,7 +140,7 @@ describe('saveDiscoveredComponents connections', () => {
       draft([connection('k4', 'web', 'db', null, 'user', 'confirmed')]),
     );
 
-    expect(infosystemsDetectDependencies).not.toHaveBeenCalled();
+    expect(infosystemEnvironmentsDetectDependencies).not.toHaveBeenCalled();
     expect(infosystemDependenciesCreate).toHaveBeenCalledWith({
       body: expect.objectContaining({
         from_component: 'c-web',
@@ -150,7 +152,7 @@ describe('saveDiscoveredComponents connections', () => {
   });
 
   it('saves a confirmed detected connection as the user’s own when detection finds nothing', async () => {
-    vi.mocked(infosystemsDetectDependencies).mockRejectedValue(
+    vi.mocked(infosystemEnvironmentsDetectDependencies).mockRejectedValue(
       new Error('down'),
     );
     vi.mocked(infosystemDependenciesList).mockResolvedValue({
@@ -203,7 +205,7 @@ describe('saveDiscoveredComponents shared components', () => {
 
     expect(infosystemComponentsCreate).toHaveBeenCalledWith({
       body: {
-        infosystem: 'is-2',
+        environment: 'is-2',
         name: 'shared lb',
         role: 'load-balancer',
         kind: 'reference',

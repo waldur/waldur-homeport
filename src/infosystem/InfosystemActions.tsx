@@ -1,6 +1,9 @@
 import { MagnifyingGlassIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
-import { Infosystem, infosystemsDestroy } from 'waldur-js-client';
+import {
+  InfosystemEnvironment,
+  infosystemEnvironmentsDestroy,
+} from 'waldur-js-client';
 
 import { lazyComponent } from '@/core/lazyComponent';
 import { EditAction } from '@/form/EditAction';
@@ -24,7 +27,7 @@ const InfosystemDiscoverDialog = lazyComponent(() =>
  */
 export const useDiscoverComponents = () => {
   const { openDialog } = useModal();
-  return (infosystem: Infosystem, refetch?: () => void) =>
+  return (infosystem: InfosystemEnvironment, refetch?: () => void) =>
     openDialog(InfosystemDiscoverDialog, {
       resolve: { infosystem, refetch },
       size: 'xl',
@@ -39,7 +42,7 @@ const InfosystemFormDialog = lazyComponent(() =>
 );
 
 interface ActionProps {
-  row: Infosystem;
+  row: InfosystemEnvironment;
   refetch(): void;
 }
 
@@ -70,7 +73,7 @@ export const InfosystemDiscoverAction: FC<ActionProps> = ({ row, refetch }) => {
 
 /** Deletes an infosystem after a confirmation naming what goes with it. */
 export const useInfosystemDelete = (
-  row: Infosystem,
+  row: InfosystemEnvironment,
   { refetch, onDeleted }: { refetch?(): void; onDeleted?(): void },
 ) => {
   // Other infosystems lose the components they share from this one.
@@ -80,7 +83,8 @@ export const useInfosystemDelete = (
     'infosystem',
   );
   return useManagedMutation<unknown, unknown, void>({
-    mutationFn: () => infosystemsDestroy({ path: { uuid: row.uuid } }),
+    mutationFn: () =>
+      infosystemEnvironmentsDestroy({ path: { uuid: row.uuid } }),
     successMessage: translate('Infosystem has been deleted.'),
     errorMessage: translate('Unable to delete infosystem.'),
     // Gone after a delete: a page about it leaves instead of refetching it.

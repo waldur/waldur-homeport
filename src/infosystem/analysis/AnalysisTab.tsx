@@ -7,9 +7,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { FC, useMemo, useState } from 'react';
 import {
   AnalysisComponent,
-  Infosystem,
-  infosystemsAnalysisRetrieve,
-  infosystemsReevaluate,
+  InfosystemEnvironment,
+  infosystemEnvironmentsAnalysisRetrieve,
+  infosystemEnvironmentsReevaluate,
 } from 'waldur-js-client';
 
 import {
@@ -180,7 +180,7 @@ const VolumeDetails: FC<{ volumes: AnalysisComponent[] }> = ({ volumes }) => {
 };
 
 export const AnalysisTab: FC<{
-  infosystem: Infosystem;
+  infosystem: InfosystemEnvironment;
   canManage: boolean;
 }> = ({ infosystem, canManage }) => {
   const queryClient = useQueryClient();
@@ -188,7 +188,9 @@ export const AnalysisTab: FC<{
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: [ANALYSIS_QUERY_KEY, infosystem.uuid],
     queryFn: () =>
-      infosystemsAnalysisRetrieve({ path: { uuid: infosystem.uuid } }).then(
+      infosystemEnvironmentsAnalysisRetrieve({
+        path: { uuid: infosystem.uuid },
+      }).then(
         // The calculated availability is not in the SDK yet.
         (response) => response.data as unknown as AnalysisData,
       ),
@@ -196,9 +198,9 @@ export const AnalysisTab: FC<{
 
   const reevaluate = useManagedMutation({
     mutationFn: () =>
-      infosystemsReevaluate({ path: { uuid: infosystem.uuid } }).then(
-        (response) => response.data,
-      ),
+      infosystemEnvironmentsReevaluate({
+        path: { uuid: infosystem.uuid },
+      }).then((response) => response.data),
     errorMessage: translate('Unable to re-evaluate bindings.'),
     closeModal: false,
     onSuccess: (result) => {
@@ -231,8 +233,8 @@ export const AnalysisTab: FC<{
               // of the component it uses.
               <div className="mt-1 text-sm">
                 <SharedFrom
-                  infosystemUuid={row.referenced?.infosystem_uuid}
-                  infosystemName={row.referenced?.infosystem_name}
+                  infosystemUuid={row.referenced?.environment_uuid}
+                  infosystemName={row.referenced?.environment_name}
                   componentName={row.referenced?.component_name}
                   broken={row.broken}
                   showComponent
@@ -289,13 +291,13 @@ export const AnalysisTab: FC<{
                 // A resource may be held by several components.
                 <li key={`${item.resource_uuid}-${index}`}>
                   {/* Null for an infosystem the user may not see. */}
-                  {item.component_name && item.infosystem_name
+                  {item.component_name && item.environment_name
                     ? translate(
                         '{resource} is bound to {component} of {infosystem}',
                         {
                           resource: item.resource_name,
                           component: item.component_name,
-                          infosystem: item.infosystem_name,
+                          infosystem: item.environment_name,
                         },
                       )
                     : translate('{resource} is bound to another infosystem', {

@@ -2,14 +2,14 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import {
   DrGate,
-  Infosystem,
+  InfosystemEnvironment,
   infosystemDrOperationsList,
   infosystemDrPackagesCount,
   infosystemDrPackagesList,
   infosystemDrProfilesList,
   infosystemDrStoresList,
-  infosystemsDrPolicyRetrieve,
-  infosystemsDrRecoveryPlanRetrieve,
+  infosystemEnvironmentsDrPolicyRetrieve,
+  infosystemEnvironmentsDrRecoveryPlanRetrieve,
 } from 'waldur-js-client';
 
 import { fetchResultCount, getAllPages, MAX_PAGE_SIZE } from '@/core/api';
@@ -93,7 +93,7 @@ export const useDrPlan = (
     // The SDK has no function for the endpoint yet: a sibling detail
     // action's, pointed at it, keeps the client's auth and base URL.
     queryFn: () =>
-      infosystemsDrRecoveryPlanRetrieve({
+      infosystemEnvironmentsDrRecoveryPlanRetrieve({
         path: { uuid: infosystemUuid },
         url: '/api/infosystems/{uuid}/dr_plan/',
         query: profile ? { operation, profile_uuid: profile } : { operation },
@@ -105,20 +105,20 @@ export const useRecoveryPlan = (infosystemUuid: string, profile?: string) =>
   useQuery({
     queryKey: [DR_QUERY_KEY, 'recovery-plan', infosystemUuid, profile],
     queryFn: () =>
-      infosystemsDrRecoveryPlanRetrieve({
+      infosystemEnvironmentsDrRecoveryPlanRetrieve({
         path: { uuid: infosystemUuid },
         ...(profile ? { query: { profile_uuid: profile } } : {}),
       }).then((response) => response.data),
   });
 
 /** The infosystem's policy: defaults, without `created`, until one is saved. */
-export const useDrPolicy = (infosystem: Infosystem) =>
+export const useDrPolicy = (infosystem: InfosystemEnvironment) =>
   useQuery({
     queryKey: [DR_QUERY_KEY, 'policy', infosystem.uuid],
     queryFn: () =>
-      infosystemsDrPolicyRetrieve({ path: { uuid: infosystem.uuid } }).then(
-        (response) => response.data,
-      ),
+      infosystemEnvironmentsDrPolicyRetrieve({
+        path: { uuid: infosystem.uuid },
+      }).then((response) => response.data),
   });
 
 /** The organization's package stores. */
@@ -163,7 +163,7 @@ export const useActiveOperation = (infosystemUuid: string) =>
     queryFn: () =>
       infosystemDrOperationsList({
         query: {
-          infosystem_uuid: infosystemUuid,
+          environment_uuid: infosystemUuid,
           state: ACTIVE_STATES as any,
           page_size: 1,
         },
@@ -181,7 +181,7 @@ export const usePackages = (infosystemUuid: string) =>
       getAllPages((page) =>
         infosystemDrPackagesList({
           query: {
-            infosystem_uuid: infosystemUuid,
+            environment_uuid: infosystemUuid,
             page,
             page_size: MAX_PAGE_SIZE,
           },
@@ -221,6 +221,6 @@ export const usePackageCount = (infosystemUuid: string) =>
     queryKey: [DR_QUERY_KEY, 'packages-count', infosystemUuid],
     queryFn: () =>
       infosystemDrPackagesCount({
-        query: { infosystem_uuid: infosystemUuid },
+        query: { environment_uuid: infosystemUuid },
       }).then(fetchResultCount),
   });

@@ -8,9 +8,9 @@ import {
   infosystemDrStatusLinksCreate,
   infosystemDrStatusLinksList,
   infosystemDrValidationsList,
-  infosystemsDrOperation,
-  infosystemsDrPolicyRetrieve,
-  infosystemsDrValidationReportRetrieve,
+  infosystemEnvironmentsDrOperation,
+  infosystemEnvironmentsDrPolicyRetrieve,
+  infosystemEnvironmentsDrValidationReportRetrieve,
 } from 'waldur-js-client';
 
 import store from '@/store/store';
@@ -165,7 +165,7 @@ describe('Validation runs', () => {
     ]);
     expect(infosystemDrValidationsList).toHaveBeenCalledWith(
       expect.objectContaining({
-        query: expect.objectContaining({ infosystem_uuid: 'is-1' }),
+        query: expect.objectContaining({ environment_uuid: 'is-1' }),
       }),
     );
   });
@@ -242,7 +242,7 @@ describe('Validation runs', () => {
 
 describe('DR actions in their panels', () => {
   beforeEach(() => {
-    vi.mocked(infosystemsDrPolicyRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsDrPolicyRetrieve).mockResolvedValue({
       data: POLICY,
     } as any);
     vi.mocked(infosystemDrOperationsList).mockResolvedValue(
@@ -278,7 +278,9 @@ describe('DR actions in their panels', () => {
   });
 
   it('starts a validation from the Validations Actions', async () => {
-    vi.mocked(infosystemsDrOperation).mockResolvedValue({ data: {} } as any);
+    vi.mocked(infosystemEnvironmentsDrOperation).mockResolvedValue({
+      data: {},
+    } as any);
     validationsToolbar();
     const item = await panelAction('Validate now');
     expect(item).not.toHaveAttribute('aria-disabled');
@@ -291,7 +293,7 @@ describe('DR actions in their panels', () => {
     ).toBeInTheDocument();
     await userEvent.click(item);
     await waitFor(() =>
-      expect(infosystemsDrOperation).toHaveBeenCalledWith({
+      expect(infosystemEnvironmentsDrOperation).toHaveBeenCalledWith({
         path: { uuid: 'is-1' },
         body: { operation: 'validate' },
       }),
@@ -358,7 +360,7 @@ describe('Sharing the DR status', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Create link' }));
     await waitFor(() =>
       expect(infosystemDrStatusLinksCreate).toHaveBeenCalledWith({
-        body: expect.objectContaining({ infosystem: 'is-1', note: 'Board' }),
+        body: expect.objectContaining({ environment: 'is-1', note: 'Board' }),
       }),
     );
     const created = await screen.findByTestId('dr-created-link');
@@ -373,7 +375,9 @@ describe('The validation report', () => {
   const REPORT = '<html><body><h1>Signed report</h1></body></html>';
 
   beforeEach(() => {
-    vi.mocked(infosystemsDrValidationReportRetrieve).mockResolvedValue({
+    vi.mocked(
+      infosystemEnvironmentsDrValidationReportRetrieve,
+    ).mockResolvedValue({
       data: REPORT,
     } as any);
   });
@@ -384,7 +388,9 @@ describe('The validation report', () => {
       openValidationReport(INFOSYSTEM, { from: '2026-01-01' }, 'open'),
     ).resolves.toBe(REPORT);
     expect(open).not.toHaveBeenCalled();
-    expect(infosystemsDrValidationReportRetrieve).toHaveBeenCalledWith({
+    expect(
+      infosystemEnvironmentsDrValidationReportRetrieve,
+    ).toHaveBeenCalledWith({
       path: { uuid: 'is-1' },
       query: { from: '2026-01-01' },
       parseAs: 'text',

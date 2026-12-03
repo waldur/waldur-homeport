@@ -7,7 +7,7 @@ import {
   infosystemDrOperationsRetrieve,
   infosystemDrPackagesList,
   infosystemDrValidationsList,
-  infosystemsListUsersList,
+  infosystemEnvironmentsListUsersList,
 } from 'waldur-js-client';
 
 import { ENV } from '@/core/config';
@@ -19,7 +19,7 @@ import { OperationDialog } from './OperationDialog';
 
 const operation = (overrides: object) => ({
   uuid: 'op-1',
-  infosystem: 'is-1',
+  environment: 'is-1',
   operation: 'backup',
   state: 'COMPLETED',
   stage: '',
@@ -78,7 +78,9 @@ beforeEach(() => {
     data: { manifest: { spec: { components: [] } } },
   } as any);
   vi.mocked(infosystemDrGatesList).mockResolvedValue(mockListResponse([]));
-  vi.mocked(infosystemsListUsersList).mockResolvedValue(mockListResponse([]));
+  vi.mocked(infosystemEnvironmentsListUsersList).mockResolvedValue(
+    mockListResponse([]),
+  );
   vi.mocked(infosystemDrPackagesList).mockResolvedValue(
     mockListResponse([
       {

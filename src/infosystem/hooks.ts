@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import {
-  infosystemsEstimate,
-  infosystemsRetrieve,
+  infosystemEnvironmentsEstimate,
+  infosystemEnvironmentsRetrieve,
   marketplacePlanComponentsList,
   marketplacePublicOfferingsRetrieve,
   projectsRetrieve,
@@ -23,7 +23,9 @@ export const useInfosystem = (uuid: string) =>
   useQuery({
     queryKey: [INFOSYSTEM_QUERY_KEY, uuid],
     queryFn: () =>
-      infosystemsRetrieve({ path: { uuid } }).then((response) => response.data),
+      infosystemEnvironmentsRetrieve({ path: { uuid } }).then(
+        (response) => response.data,
+      ),
     enabled: Boolean(uuid),
   });
 
@@ -135,7 +137,7 @@ export const useCurrentCost = (infosystemUuid: string, enabled = true) => {
     enabled,
     queryKey: [CURRENT_COST_QUERY_KEY, infosystemUuid],
     queryFn: () =>
-      infosystemsEstimate({
+      infosystemEnvironmentsEstimate({
         path: { uuid: infosystemUuid },
         body: { changes: [] },
       }).then((response) => response.data),

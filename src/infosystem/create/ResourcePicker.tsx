@@ -40,8 +40,8 @@ import {
 } from './model';
 
 const heldLabel = (row: HeldResource) =>
-  row.infosystem_name
-    ? translate('In {name}', { name: row.infosystem_name })
+  row.environment_name
+    ? translate('In {name}', { name: row.environment_name })
     : translate('In another infosystem');
 
 /** The badge of a resource whose component can be shared here. */
@@ -49,10 +49,10 @@ const sharedLabel = (row: HeldResource, used: boolean) =>
   used
     ? translate('Shared: {component} from {infosystem}', {
         component: row.component_name,
-        infosystem: row.infosystem_name,
+        infosystem: row.environment_name,
       })
     : translate('Can be used from {infosystem}', {
-        infosystem: row.infosystem_name,
+        infosystem: row.environment_name,
       });
 
 /** A resource as a row: what the search looks through, and its details. */

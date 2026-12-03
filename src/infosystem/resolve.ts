@@ -1,5 +1,5 @@
 import { Transition } from '@uirouter/react';
-import { infosystemsRetrieve } from 'waldur-js-client';
+import { infosystemEnvironmentsRetrieve } from 'waldur-js-client';
 
 import { queryClient } from '@/core/queryClient';
 import { getCustomer } from '@/customer/utils';
@@ -25,7 +25,7 @@ export function loadInfosystem(transition: Transition) {
       const infosystem = await queryClient.fetchQuery({
         queryKey: [INFOSYSTEM_QUERY_KEY, uuid],
         queryFn: () =>
-          infosystemsRetrieve({ path: { uuid } }).then(
+          infosystemEnvironmentsRetrieve({ path: { uuid } }).then(
             (response) => response.data,
           ),
       });
