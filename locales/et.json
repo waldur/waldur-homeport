@@ -5374,7 +5374,6 @@
   "Include offering options in export": "Kaasa eksporti pakkumise valikud",
   "Include resource options": "Kaasa ressursi valikud",
   "Include resource options in export": "Kaasa eksporti ressursi valikud",
-<<<<<<< HEAD
   "+ 1 volume": "+ 1 ketas",
   "+ volumes": "+ ketast",
   "+ {count} volumes": "+ {count} ketast",
@@ -7233,8 +7232,7 @@
   "Available in": "Kasutatav",
   "Copy link": "Kopeeri link",
   "Status link": "Olekulink",
-  "An agent signed in as a DR service of the infosystem's team runs every backup, validation and recovery.": "Iga varunduse, taastetesti ja taastamise käivitab agent, olles sisse logitud infosüsteemi meeskonna DR-teenusena."
-=======
+  "An agent signed in as a DR service of the infosystem's team runs every backup, validation and recovery.": "Iga varunduse, taastetesti ja taastamise käivitab agent, olles sisse logitud infosüsteemi meeskonna DR-teenusena.",
   "(Optional - improves user experience)": "(Valikuline – parandab kasutajakogemust)",
   "(Required - see section below)": "(Nõutud – vt allolevat jaotist)",
   "0.0.0.0/0": "0.0.0.0/0",
@@ -7244,7 +7242,6 @@
   "Add dedicated firewall nodes in front of the cluster.": "Lisa klastri ette eraldi tulemüürisõlmed.",
   "Add dedicated load balancer nodes for ingress and service exposure.": "Lisage ingressi ja teenuste avaldamiseks eraldi koormusjaoturisõlmed.",
   "Add default rules or create custom ones.": "Lisage vaikereeglid või looge kohandatud reeglid.",
-  "Add description": "Lisa kirjeldus",
   "Add egress rule": "Lisa väljuva liikluse reegel",
   "Add name": "Lisa nimi",
   "Add node group": "Lisa sõlmegrupp",
@@ -7259,7 +7256,6 @@
   "Amount of RAM in GB allocated to each firewall node": "Igale tulemüürisõlmele eraldatud muutmälu GB-des",
   "Amount of RAM in GB allocated to each load balancer node": "Igale koormusjaoturisõlmele eraldatud RAM-i maht (GB)",
   "any port": "mis tahes port",
-  "any protocol": "mis tahes protokoll",
   "any traffic": "kogu liiklus",
   "Application data and container storage": "Rakenduste andmed ja konteinerite salvestusruum",
   "At least {minimum} on every site.": "Igas asukohas vähemalt {minimum}.",
@@ -7402,7 +7398,6 @@
   "Pick the site of the single-site layout.": "Valige ühe asukohaga paigutuse asukoht.",
   "Pick the sites first.": "Valige esmalt asukohad.",
   "Ports go from 1 to 65535.": "Pordid on vahemikus 1–65535.",
-  "Protocol": "Protokoll",
   "Provider fixes the sites": "Teenusepakkuja määrab asukohad",
   "Public access": "Avalik juurdepääs",
   "Public access rules": "Avaliku juurdepääsu reeglid",
@@ -7503,5 +7498,4 @@
   "{field} of egress rule {position}": "Väljuva liikluse reegli {position} väli {field}",
   "{n} in DC1": "{n} andmekeskuses DC1",
   "{n} per DC": "{n} andmekeskuse kohta"
->>>>>>> origin/develop
 }

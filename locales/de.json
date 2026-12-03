@@ -4914,7 +4914,6 @@
   "Include offering options in export": "Angebotsoptionen in den Export einschließen",
   "Include resource options": "Ressourcenoptionen einschließen",
   "Include resource options in export": "Ressourcenoptionen in den Export einschließen",
-<<<<<<< HEAD
   "≈ {duration} down a year": "≈ {duration} Ausfallzeit pro Jahr",
   "≈ {estimate}": "≈ {estimate}",
   "≤ {value} (partial)": "≤ {value} (unvollständig)",
@@ -4923,8 +4922,7 @@
   "Available in": "Gültigkeitsbereich",
   "Copy link": "Link kopieren",
   "Status link": "Statuslink",
-  "An agent signed in as a DR service of the infosystem's team runs every backup, validation and recovery.": "Ein Agent, angemeldet als DR-Dienst des Teams des Informationssystems, führt jede Sicherung, Validierung und Wiederherstellung aus."
-=======
+  "An agent signed in as a DR service of the infosystem's team runs every backup, validation and recovery.": "Ein Agent, angemeldet als DR-Dienst des Teams des Informationssystems, führt jede Sicherung, Validierung und Wiederherstellung aus.",
   "(Optional - improves user experience)": "(Optional – verbessert die Benutzerfreundlichkeit)",
   "(Required - see section below)": "(Erforderlich – siehe Abschnitt unten)",
   "0.0.0.0/0": "0.0.0.0/0",
@@ -4948,7 +4946,6 @@
   "Amount of RAM in GB allocated to each firewall node": "Jedem Firewall-Knoten zugewiesener Arbeitsspeicher in GB",
   "Amount of RAM in GB allocated to each load balancer node": "RAM in GB pro Load-Balancer-Knoten",
   "any port": "beliebiger Port",
-  "any protocol": "beliebiges Protokoll",
   "any traffic": "jeglicher Datenverkehr",
   "Application data and container storage": "Anwendungsdaten und Container-Speicher",
   "At least {minimum} on every site.": "Mindestens {minimum} an jedem Standort.",
@@ -5092,7 +5089,6 @@
   "Pick the site of the single-site layout.": "Wählen Sie den Standort des Ein-Standort-Layouts.",
   "Pick the sites first.": "Wählen Sie zuerst die Standorte.",
   "Ports go from 1 to 65535.": "Ports reichen von 1 bis 65535.",
-  "Protocol": "Protokoll",
   "Provider fixes the sites": "Anbieter legt die Standorte fest",
   "Public access": "Öffentlicher Zugriff",
   "Public access rules": "Öffentliche Zugriffsregeln",
@@ -5197,5 +5193,4 @@
   "{field} of egress rule {position}": "{field} der Egress-Regel {position}",
   "{n} in DC1": "{n} in DC1",
   "{n} per DC": "{n} pro DC"
->>>>>>> origin/develop
 }
