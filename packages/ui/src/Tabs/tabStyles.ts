@@ -25,7 +25,7 @@ export const tabListVariants = ({
   className,
 }: TabStyleProps & { bordered?: boolean; scrollable?: boolean } = {}) =>
   cn(
-    'flex items-end gap-[1.23rem] border-b border-[var(--tabs-border)]',
+    'flex items-end gap-3 border-b border-[var(--tabs-border)]',
     !scrollable && 'flex-wrap',
     !bordered && 'border-b-0',
     className,

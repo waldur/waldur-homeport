@@ -4,7 +4,7 @@ import { StatCard, type StatCardProps } from './StatCard';
 
 export type StatCardGridItem = Pick<
   StatCardProps,
-  'label' | 'value' | 'footer' | 'link' | 'icon' | 'tone'
+  'label' | 'value' | 'footer' | 'link' | 'icon' | 'tone' | 'badge' | 'action'
 >;
 
 // One column on phones. Two or three tiles share a row from `sm`; four or
@@ -45,7 +45,8 @@ export const StatCardGrid = ({
 }: StatCardGridProps) => (
   <div
     className={cn(
-      'grid gap-3',
+      // The design's 16px between cards.
+      'grid gap-4',
       getLayoutClassName(stats.length),
       !spaceless && 'mb-4',
       className,

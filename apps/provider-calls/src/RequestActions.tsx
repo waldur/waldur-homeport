@@ -1,3 +1,4 @@
+import { CheckIcon, XIcon } from '@phosphor-icons/react';
 import { translate } from 'waldur-i18n-runtime';
 import {
   ProviderRequestedOffering,
@@ -5,7 +6,8 @@ import {
   proposalRequestedOfferingsCancel,
 } from 'waldur-js-client';
 import { useManagedMutation } from 'waldur-shell';
-import { BaseButton } from 'waldur-ui';
+import { ActionsDropdown } from 'waldur-table';
+import { MenuActionItem } from 'waldur-ui';
 
 import { formatAmount } from './format';
 import { ACCEPT_CALL_REQUEST, can, useGrants } from './permissions';
@@ -120,20 +122,21 @@ export const RequestActions = ({ row }: { row: ProviderRequestedOffering }) => {
   ) {
     return null;
   }
+  // The table's row actions: the 3-dots menu, as every table in the portal.
   return (
-    <div className="flex justify-end gap-2">
-      <BaseButton
-        size="sm"
-        variant="tertiary"
-        label={translate('Decline')}
-        onClick={() => decline.mutate()}
-      />
-      <BaseButton
-        size="sm"
-        variant="primary"
+    <ActionsDropdown row={row}>
+      <MenuActionItem
         label={translate('Accept')}
-        onClick={() => accept.mutate()}
+        iconNode={<CheckIcon weight="bold" />}
+        action={() => accept.mutate()}
       />
-    </div>
+      <MenuActionItem
+        label={translate('Decline')}
+        iconNode={<XIcon weight="bold" />}
+        iconColor="danger"
+        className="text-danger"
+        action={() => decline.mutate()}
+      />
+    </ActionsDropdown>
   );
 };

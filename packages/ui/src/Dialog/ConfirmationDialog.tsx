@@ -57,7 +57,8 @@ export const ConfirmationDialog: FC<ConfirmationDialogProps> = ({
     deferred,
     type = 'warning',
     positiveButton = translate('Yes'),
-    negativeButton = translate('No'),
+    // The portal's own label for backing out; never a bare "No".
+    negativeButton = translate('Cancel'),
     positiveButtonVariant,
     onlyPositiveButton,
     iconNode,

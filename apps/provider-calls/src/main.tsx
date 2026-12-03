@@ -10,7 +10,7 @@ import { bootstrapMicroApp } from 'waldur-shell';
 import { createTablesStore } from 'waldur-table';
 
 import { App } from './App';
-import { ROOT_APP_URL } from './links';
+import { portalPageUrl } from './links';
 import { PROVIDER_CALLS_QUERY_KEY } from './queries';
 import './tailwind.css';
 import 'waldur-design-tokens/fonts.css';
@@ -21,7 +21,7 @@ bootstrapMicroApp({
   // Back to the same page after logging in, not the portal's front page.
   onSessionExpired: () => {
     const next = encodeURIComponent(window.location.href);
-    window.location.href = `${ROOT_APP_URL.replace(/\/$/, '')}/login/?next=${next}`;
+    window.location.href = portalPageUrl(`/login/?next=${next}`);
   },
 });
 

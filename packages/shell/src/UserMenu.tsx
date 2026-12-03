@@ -15,18 +15,6 @@ import { useShellTheme } from './useShellTheme';
 
 export type { CurrentUser };
 
-// Same acronym derivation as waldur-ui's real Avatar component —
-// not a fabricated placeholder, so a two-letter initials fallback is never
-// shown for a real name it doesn't actually match.
-function getInitials(name: string): string {
-  return name
-    .split(' ')
-    .map((part) => part.charAt(0))
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
-}
-
 /**
  * UserDropdownMenu.tsx's real component — TopBar's avatar trigger plus
  * its full dropdown content (header block, language switcher, dark-theme
@@ -92,12 +80,13 @@ export function UserMenu({
   return (
     <Menu>
       <Menu.Trigger asChild>
-        <button type="button" className="flex items-center gap-2">
+        <button type="button" className="flex items-center gap-3">
           <Avatar
             // size-9 (36px), not AvatarRoot's own size-8 default — splits
             // the difference of responsive 30px / 40px sizes.
             className="size-9"
-            initials={currentUser ? getInitials(currentUser.fullName) : 'MS'}
+            // A name, not initials: the portal's grey avatar, not brand pink.
+            name={currentUser?.fullName}
             src={currentUser?.imageSrc}
           />
           {currentUser && (
@@ -144,7 +133,7 @@ export function UserMenu({
             <div className="flex items-center px-[16.25px] py-[8px]">
               <Avatar
                 className="me-[16.25px] size-[50px]"
-                initials={getInitials(currentUser.fullName)}
+                name={currentUser.fullName}
                 src={currentUser.imageSrc}
               />
               <div className="flex min-w-0 flex-col">

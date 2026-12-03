@@ -23,3 +23,31 @@ export type { LanguageOption, MessageTransform, Translate } from './types';
 export { useLanguageSelector } from './useLanguageSelector';
 
 export { loadSharedLocale, toCanonicalLocale } from './loadSharedLocale';
+
+export {
+  daysUntilAccessEnds,
+  formatDate,
+  formatDateTime,
+  formatDateTimeWithSeconds,
+  formatDayMonth,
+  formatDayMonthTime,
+  formatDaysUntil,
+  formatISODate,
+  formatISOWithoutZone,
+  formatLongDate,
+  formatMediumDateTime,
+  formatMonth,
+  formatMonthName,
+  formatRelative,
+  formatRelativeWithHour,
+  formatShortDateTime,
+  formatShortMonth,
+  formatTime,
+  formatUptime,
+  lastAccessDate,
+  parseCalendarDate,
+  parseDate,
+} from './dates';
+export type { DateInput } from './dates';
+
+export { formatUsageValue } from './numbers';

@@ -62,7 +62,8 @@ const ALERT_ICON: Record<
  *   (e.g. Toast, which uses the smaller 'md' default) override either.
  * - Title: text-sm (14px) font-medium (500) leading-5 (20px) text-primary
  * - Body: text-sm (14px) font-normal (400) leading-5 (20px) text-quaternary
- * - Actions: flex items-start pr-[2px] gap-[12px]
+ * - Actions: under the text for `floating` (mt-3, gap 12px); on the right
+ *   for `full-width` (flex items-start pr-[2px] gap-[12px])
  */
 export const AlertItem = forwardRef<HTMLDivElement, AlertItemProps>(
   (
@@ -120,8 +121,15 @@ export const AlertItem = forwardRef<HTMLDivElement, AlertItemProps>(
               {body}
             </div>
           )}
+          {/* Floating: the actions read as a row under the text, as in the
+              design ("Dismiss  Reply"); full-width keeps them on the right. */}
+          {isFloating && Boolean(actions) && (
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              {actions}
+            </div>
+          )}
         </div>
-        {Boolean(actions) && (
+        {!isFloating && Boolean(actions) && (
           <div className="flex items-start pr-[2px] gap-[0.924rem]">
             {actions}
           </div>

@@ -14,7 +14,7 @@ exports[`InternalIpsList > renders list 1`] = `
       data-testid="table-toolbar"
     >
       <div
-        class="my-[var(--card-toolbar-my)] flex flex-wrap items-center gap-3 w-full"
+        class="font-normal my-[var(--card-toolbar-my)] flex flex-wrap items-center gap-3 w-full"
         data-slot="card-toolbar"
       >
         <div
@@ -76,7 +76,7 @@ exports[`InternalIpsList > renders list 1`] = `
       </div>
     </div>
     <div
-      class="flex-[var(--card-content-flex,1_1_auto)] px-[var(--card-content-px,var(--card-padding-x))] pt-[var(--card-content-pt,var(--card-padding-y))] pb-[var(--card-content-pb,var(--card-padding-y))]"
+      class="flex-[var(--card-content-flex,1_1_auto)] px-[var(--card-content-px,var(--card-padding-x))] pt-[var(--card-content-pt,var(--card-padding-y))] pb-[var(--card-content-pb,var(--card-padding-y))] first:pt-[var(--card-padding-y)]"
       data-slot="card-content"
     >
       <div

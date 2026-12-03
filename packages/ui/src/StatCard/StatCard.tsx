@@ -2,7 +2,7 @@ import { ReactNode, useId } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 
 import { AppLink } from '../AppLink';
-import { Card, CardContent } from '../Card';
+import { Card, CardContent, CardFooter } from '../Card';
 import { cn } from '../cn';
 import { Tooltip } from '../Tooltip';
 
@@ -46,8 +46,19 @@ export interface StatCardProps {
   /** A glyph in the top-right corner, naming what the figure measures. */
   icon?: ReactNode;
   /**
+   * The design's metric item badge: an outline pill on the value's row, at
+   * its right end.
+   */
+  badge?: ReactNode;
+  /**
+   * The design's metric item action row ("View report"): a text button at
+   * the right of a ruled footer. Use it instead of `link` when the way on
+   * should be visible; the two are not combined.
+   */
+  action?: ReactNode;
+  /**
    * The row under the value: a delta badge, a comparison, a caption.
-   * Plain text in it is muted; a Badge keeps its colours.
+   * Plain text in it is tertiary and medium; a Badge keeps its colours.
    */
   footer?: ReactNode;
   /**
@@ -76,6 +87,8 @@ export const StatCard = ({
   label,
   value,
   icon,
+  badge,
+  action,
   footer,
   link,
   tone,
@@ -89,7 +102,7 @@ export const StatCard = ({
     <Card
       bordered
       className={cn(
-        'relative h-full',
+        'relative flex h-full flex-col',
         // The clickable card's hover, pressed and keyboard-focus states,
         // driven by the overlay link.
         link &&
@@ -122,40 +135,60 @@ export const StatCard = ({
       )}
       <CardContent
         className={cn(
-          'flex flex-col',
+          'flex grow flex-col',
           size === 'sm' ? 'min-w-0 p-[1rem]' : 'py-4',
         )}
       >
         <div className="flex items-start justify-between gap-1.5">
           <div
             id={labelId}
+            // The design's metric item: the title semibold, tertiary.
             className={cn(
-              'font-medium',
-              size === 'sm'
-                ? 'text-xs text-tertiary'
-                : 'text-sm text-quaternary',
+              'font-semibold text-tertiary',
+              size === 'sm' ? 'text-xs' : 'text-sm',
             )}
           >
             {label}
           </div>
           {icon}
         </div>
+        {/* Grows so the footer lines up along the row's bottom; the value
+            stays at the top, the badge centred on it. */}
         <div
-          data-testid="stat-card-value"
           className={cn(
-            'grow',
-            tone ? TONE_CLASSES[tone] : 'text-primary',
-            size === 'sm'
-              ? 'mt-[0.25rem] text-lg font-semibold break-words'
-              : 'mt-2.5 text-3xl font-bold',
+            'flex grow items-start justify-between gap-3',
+            size === 'sm' ? 'mt-[0.25rem]' : 'mt-2.5',
           )}
         >
-          {value}
+          <div
+            data-testid="stat-card-value"
+            className={cn(
+              'min-w-0',
+              tone ? TONE_CLASSES[tone] : 'text-primary',
+              size === 'sm'
+                ? 'text-lg font-semibold break-words'
+                : 'text-3xl font-bold',
+            )}
+          >
+            {value}
+          </div>
+          {badge ? (
+            <div
+              className={cn(
+                'flex shrink-0 items-center',
+                // The value's line height, so the badge sits on its middle.
+                size === 'sm' ? 'h-7' : 'h-9',
+              )}
+            >
+              {badge}
+            </div>
+          ) : null}
         </div>
         {footer && (
           <div
             className={cn(
-              'flex flex-wrap items-center gap-1.5 text-tertiary',
+              // The design's metric item: medium, tertiary, under the value.
+              'flex flex-wrap items-center gap-1.5 font-medium text-tertiary',
               size === 'sm' ? 'mt-[0.25rem] text-xs' : 'mt-1.5 text-sm',
             )}
           >
@@ -163,6 +196,9 @@ export const StatCard = ({
           </div>
         )}
       </CardContent>
+      {action ? (
+        <CardFooter className="flex justify-end py-3">{action}</CardFooter>
+      ) : null}
     </Card>
   );
 };

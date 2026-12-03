@@ -20,7 +20,7 @@ import {
   FormText,
   Input,
   LoadingSpinner,
-  NativeSelect,
+  Select,
 } from 'waldur-ui';
 
 import { nameList } from './approval';
@@ -34,6 +34,34 @@ import {
   useInstanceOffering,
 } from './queries';
 import { navigate, requestedVmHref, sectionHref } from './router';
+
+interface Choice {
+  value: string;
+  label: string;
+}
+
+/**
+ * One of a fixed list, as waldur-ui's Select: not searchable and not
+ * clearable, like the browser's own list it replaces. Inside a FormField it
+ * takes the field's id, so the label points at it.
+ */
+const ChoiceSelect = ({
+  value,
+  onChange,
+  options,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  options: Choice[];
+}) => (
+  <Select
+    isSearchable={false}
+    isClearable={false}
+    value={options.find((option) => option.value === value) ?? null}
+    onChange={(option: Choice | null) => onChange(option?.value ?? '')}
+    options={options}
+  />
+);
 
 /** 20 GB, the smallest system disk offered when neither image nor flavor asks for more. */
 const MIN_SYSTEM_VOLUME_MB = 20 * 1024;
@@ -210,16 +238,14 @@ export const CreateVmForm = ({
           {tenants.length > 1 ? (
             <FormField controlId="vm-quota" className="md:w-1/2 md:pr-2.5">
               <FormLabel required>{translate('Compute quota')}</FormLabel>
-              <NativeSelect
+              <ChoiceSelect
                 value={tenantUuid}
-                onChange={(event) => selectTenant(event.target.value)}
-              >
-                {tenants.map((item) => (
-                  <option key={item.uuid} value={item.uuid}>
-                    {item.name}
-                  </option>
-                ))}
-              </NativeSelect>
+                onChange={selectTenant}
+                options={tenants.map((item) => ({
+                  value: item.uuid,
+                  label: item.name,
+                }))}
+              />
             </FormField>
           ) : null}
           {offering.isLoading || (offering.data && options.isLoading) ? (
@@ -241,16 +267,14 @@ export const CreateVmForm = ({
               </FormField>
               <FormField controlId="vm-size">
                 <FormLabel required>{translate('Size')}</FormLabel>
-                <NativeSelect
+                <ChoiceSelect
                   value={flavorUrl}
-                  onChange={(event) => setFlavorUrl(event.target.value)}
-                >
-                  {options.data.flavors.map((item) => (
-                    <option key={item.url} value={item.url}>
-                      {`${item.name} · ${formatSize(item.cores, item.ram)}`}
-                    </option>
-                  ))}
-                </NativeSelect>
+                  onChange={setFlavorUrl}
+                  options={options.data.flavors.map((item) => ({
+                    value: item.url,
+                    label: `${item.name} · ${formatSize(item.cores, item.ram)}`,
+                  }))}
+                />
                 {flavor ? (
                   <FormText
                     variant={impact?.fits === false ? 'danger' : undefined}
@@ -270,16 +294,14 @@ export const CreateVmForm = ({
               </FormField>
               <FormField controlId="vm-image">
                 <FormLabel required>{translate('Operating system')}</FormLabel>
-                <NativeSelect
+                <ChoiceSelect
                   value={imageUrl}
-                  onChange={(event) => setImageUrl(event.target.value)}
-                >
-                  {options.data.images.map((item) => (
-                    <option key={item.url} value={item.url}>
-                      {item.name}
-                    </option>
-                  ))}
-                </NativeSelect>
+                  onChange={setImageUrl}
+                  options={options.data.images.map((item) => ({
+                    value: item.url,
+                    label: item.name,
+                  }))}
+                />
                 <FormText>
                   {translate('System disk: {size}', {
                     size: formatGb(systemVolumeSize),
@@ -288,30 +310,30 @@ export const CreateVmForm = ({
               </FormField>
               <FormField controlId="vm-network">
                 <FormLabel required>{translate('Network')}</FormLabel>
-                <NativeSelect
+                <ChoiceSelect
                   value={subnetUrl}
-                  onChange={(event) => setSubnetUrl(event.target.value)}
-                >
-                  {options.data.subnets.map((item) => (
-                    <option key={item.url} value={item.url}>
-                      {item.cidr ? `${item.name} (${item.cidr})` : item.name}
-                    </option>
-                  ))}
-                </NativeSelect>
+                  onChange={setSubnetUrl}
+                  options={options.data.subnets.map((item) => ({
+                    value: item.url,
+                    label: item.cidr
+                      ? `${item.name} (${item.cidr})`
+                      : item.name,
+                  }))}
+                />
               </FormField>
               <FormField controlId="vm-key">
                 <FormLabel>{translate('SSH key')}</FormLabel>
-                <NativeSelect
+                <ChoiceSelect
                   value={keyUrl}
-                  onChange={(event) => setKeyUrl(event.target.value)}
-                >
-                  <option value="">{translate('No key')}</option>
-                  {options.data.keys.map((item) => (
-                    <option key={item.url} value={item.url}>
-                      {item.name || item.fingerprint_md5}
-                    </option>
-                  ))}
-                </NativeSelect>
+                  onChange={setKeyUrl}
+                  options={[
+                    { value: '', label: translate('No key') },
+                    ...options.data.keys.map((item) => ({
+                      value: item.url,
+                      label: item.name || item.fingerprint_md5,
+                    })),
+                  ]}
+                />
                 <FormText>
                   <a
                     className="text-brand hover:underline"

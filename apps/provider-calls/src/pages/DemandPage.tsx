@@ -1,9 +1,9 @@
 import { translate } from 'waldur-i18n-runtime';
 import { OfferingDemand } from 'waldur-js-client';
-import { Column } from 'waldur-table';
+import { Page, PageHeader } from 'waldur-layout';
+import { Column, QueryTable, withRows } from 'waldur-table';
 
-import { PageHeader, QueryTable, withRows } from '../components';
-import { DASH, formatAmount, formatDate } from '../format';
+import { DASH, formatAmount } from '../format';
 import { Provider } from '../providers';
 import { useOfferingDemand } from '../queries';
 
@@ -74,18 +74,13 @@ export const DemandPage = ({ provider }: { provider?: Provider }) => {
     },
     {
       id: 'call',
-      title: translate('Call and round'),
-      render: ({ row }) => (
-        <div className="flex flex-col">
-          <span>{row.call}</span>
-          <span className="text-xs text-quaternary">
-            {row.round}
-            {row.cutoff
-              ? ` · ${translate('cut-off {date}', { date: formatDate(row.cutoff) })}`
-              : ''}
-          </span>
-        </div>
-      ),
+      title: translate('Call'),
+      render: ({ row }) => row.call,
+    },
+    {
+      id: 'round',
+      title: translate('Round'),
+      render: ({ row }) => row.round,
     },
     {
       id: 'proposals',
@@ -101,24 +96,19 @@ export const DemandPage = ({ provider }: { provider?: Provider }) => {
       id: 'components',
       title: translate('Requested / awarded'),
       render: ({ row }) =>
-        row.components.size === 0 ? (
-          DASH
-        ) : (
-          <div className="flex flex-col">
-            {[...row.components.values()].map((component) => (
-              <span key={component.name}>
-                {component.name}:{' '}
-                {formatAmount(component.requested, component.unit)} /{' '}
-                {formatAmount(component.awarded, component.unit)}
-              </span>
-            ))}
-          </div>
-        ),
+        row.components.size === 0
+          ? DASH
+          : [...row.components.values()]
+              .map(
+                (component) =>
+                  `${component.name}: ${formatAmount(component.requested, component.unit)} / ${formatAmount(component.awarded, component.unit)}`,
+              )
+              .join(', '),
     },
   ];
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <Page>
       <PageHeader
         title={translate('Demand')}
         description={translate(
@@ -134,6 +124,6 @@ export const DemandPage = ({ provider }: { provider?: Provider }) => {
           'No call has proposals for your offerings yet.',
         )}
       />
-    </div>
+    </Page>
   );
 };

@@ -13,6 +13,9 @@ export interface MicroAppEntry {
   name: string;
   title: string;
   description: string;
+  /** One of `APP_ICONS`' names, from the app's `waldur.icon`; empty or
+   * unknown for none. */
+  icon?: string;
   visibleTo: {
     /** Feature flags ("section.key") that must all be on. */
     features: string[];

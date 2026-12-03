@@ -28,3 +28,13 @@
 @import '@fontsource/maven-pro/500.css';
 @import '@fontsource/maven-pro/600.css';
 @import '@fontsource/maven-pro/700.css';
+
+/* Draw text as the portal does (src/tailwind.css): grayscale smoothing on
+   macOS, so a micro-app's medium weight does not read as bold beside the
+   portal's. */
+@layer base {
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}

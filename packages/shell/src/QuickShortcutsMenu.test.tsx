@@ -3,14 +3,22 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { ExternalLink } from 'waldur-js-client';
 
-import { QuickShortcutsMenu } from './QuickShortcutsMenu';
+import { AppShortcut, QuickShortcutsMenu } from './QuickShortcutsMenu';
 
-const apps = [
+const apps: AppShortcut[] = [
   {
     key: 'provider-calls',
     title: 'Calls for providers',
     description: 'Requests and assessments in calls',
     href: '/provider-calls/',
+    icon: 'megaphone',
+  },
+  {
+    key: 'unknown-icon',
+    title: 'Some tool',
+    description: '',
+    href: '/some-tool/',
+    icon: 'no-such-icon',
   },
 ];
 
@@ -62,5 +70,20 @@ describe('QuickShortcutsMenu', () => {
     expect(screen.getByRole('menuitem', { name: /Status page/ })).toBeVisible();
     expect(screen.queryByText('Apps')).not.toBeInTheDocument();
     expect(screen.queryByText('Links')).not.toBeInTheDocument();
+  });
+
+  it('shows an app by its icon, and by its initials without a known one', async () => {
+    const user = userEvent.setup();
+    renderMenu({ apps });
+    await user.click(screen.getByRole('button', { name: 'Quick shortcuts' }));
+
+    // An icon tile adds no text: the row reads as the title alone. The
+    // initials avatar of an app without a known icon comes first.
+    expect(
+      screen.getByRole('menuitem', { name: /Calls for providers/ }),
+    ).toHaveTextContent(/^Calls for providers/);
+    expect(
+      screen.getByRole('menuitem', { name: /Some tool/ }),
+    ).toHaveTextContent(/^ST\s*Some tool/);
   });
 });

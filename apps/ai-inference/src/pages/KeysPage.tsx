@@ -2,7 +2,7 @@ import {
   ArrowsClockwiseIcon,
   ArrowSquareOutIcon,
   EyeIcon,
-  PlusIcon,
+  PlusCircleIcon,
 } from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
@@ -11,31 +11,28 @@ import {
   Project,
   ResourceApiKeyStatus,
 } from 'waldur-js-client';
+import { Page } from 'waldur-layout';
 import { useManagedMutation } from 'waldur-shell';
 import {
   ActionsDropdown,
+  CellHint,
   Column,
   renderFieldOrDash,
   Table,
   useRowsTable,
 } from 'waldur-table';
-import {
-  AlertItem,
-  BaseButton,
-  MenuActionItem,
-  SegmentedControl,
-} from 'waldur-ui';
+import { AlertItem, BaseButton, MenuActionItem, TabNav } from 'waldur-ui';
 
 import {
   KeyStateBadge,
   keyStateNote,
-  LimitMeter,
-  PAGE_CLASS,
-  PageHeader,
+  LimitInline,
+  ProjectPageHeader,
+  useLimitsText,
 } from '../components';
 import { IssueKeyDialog } from '../IssueKeyDialog';
 import { portalResourceUrl } from '../links';
-import { pageStatus } from '../PageStatus';
+import { ServicesState } from '../PageStatus';
 import {
   canManageKeys,
   canRotate,
@@ -45,7 +42,7 @@ import {
 import { useGrants } from '../queries';
 import { RevealKeyDialog } from '../RevealKeyDialog';
 import { sectionHref } from '../router';
-import { ALL_MODELS, keyName } from '../services';
+import { ALL_MODELS, headlineLimit, keyName } from '../services';
 import { useInferenceData } from '../useInferenceData';
 
 type Scope = 'mine' | 'all';
@@ -57,73 +54,68 @@ const modelsText = (key: ResourceApiKeyStatus) => {
   return models.join(', ');
 };
 
-const getColumns = (showAssignee: boolean): Column<ResourceApiKeyStatus>[] => [
-  {
-    title: translate('Key'),
-    render: ({ row }) => (
-      <div className="flex min-w-0 flex-col">
-        <span className="font-medium text-primary">
-          {renderFieldOrDash(keyName(row))}
-        </span>
-        <span className="text-xs text-tertiary">{row.offering_name}</span>
-      </div>
-    ),
-  },
-  ...(showAssignee
-    ? [
-        {
-          title: translate('Assigned to'),
-          render: ({ row }: { row: ResourceApiKeyStatus }) => (
-            <>{row.user_full_name || translate('Shared')}</>
-          ),
+// Each cell reads as one line, as provider-calls' tables: what people scan
+// for has its own column, the rest sits behind an info icon.
+const useColumns = (showAssignee: boolean): Column<ResourceApiKeyStatus>[] => {
+  const limitsText = useLimitsText();
+  return useMemo(
+    () => [
+      {
+        title: translate('Key'),
+        render: ({ row }) => <>{renderFieldOrDash(keyName(row))}</>,
+      },
+      {
+        title: translate('Service'),
+        render: ({ row }) => <>{renderFieldOrDash(row.offering_name)}</>,
+      },
+      ...(showAssignee
+        ? [
+            {
+              title: translate('Assigned to'),
+              render: ({ row }: { row: ResourceApiKeyStatus }) => (
+                <>{row.user_full_name || translate('Shared')}</>
+              ),
+            },
+          ]
+        : []),
+      {
+        title: translate('Models'),
+        render: ({ row }) => (
+          <span className="block max-w-60 truncate" title={modelsText(row)}>
+            {modelsText(row)}
+          </span>
+        ),
+      },
+      {
+        title: translate('Spending limit'),
+        render: ({ row }) => {
+          const limit = headlineLimit(row.spending_limit_status);
+          if (!limit) return <>{translate('No limit')}</>;
+          return (
+            <CellHint
+              hint={
+                row.spending_limit_status.length > 1
+                  ? limitsText(row.spending_limit_status)
+                  : undefined
+              }
+            >
+              <LimitInline status={limit} />
+            </CellHint>
+          );
         },
-      ]
-    : []),
-  {
-    title: translate('Models'),
-    render: ({ row }) => (
-      <span
-        className="line-clamp-2 max-w-60 !whitespace-normal text-sm"
-        title={modelsText(row)}
-      >
-        {modelsText(row)}
-      </span>
-    ),
-  },
-  {
-    title: translate('Spending limits'),
-    width: '240px',
-    render: ({ row }) =>
-      row.spending_limit_status?.length ? (
-        // Table cells have no vertical padding of their own: a stack of
-        // meters needs its own, or it touches the row lines.
-        <div className="flex flex-col gap-2 py-3">
-          {row.spending_limit_status.map((status) => (
-            <LimitMeter
-              key={`${status.component_type}-${status.period}`}
-              status={status}
-            />
-          ))}
-        </div>
-      ) : (
-        <span className="text-sm text-tertiary">{translate('No limit')}</span>
-      ),
-  },
-  {
-    title: translate('Status'),
-    width: '190px',
-    render: ({ row }) => {
-      const note = keyStateNote(row);
-      return (
-        // The note wraps under the state instead of widening the column.
-        <div className="flex flex-col items-start gap-1 py-3 !whitespace-normal">
-          <KeyStateBadge keyStatus={row} />
-          {note ? <span className="text-xs text-tertiary">{note}</span> : null}
-        </div>
-      );
-    },
-  },
-];
+      },
+      {
+        title: translate('Status'),
+        render: ({ row }) => (
+          <CellHint hint={keyStateNote(row)}>
+            <KeyStateBadge keyStatus={row} />
+          </CellHint>
+        ),
+      },
+    ],
+    [showAssignee, limitsText],
+  );
+};
 
 /** A key's menu: reveal and replace where the user may, then the portal. */
 const KeyActions = ({
@@ -145,6 +137,7 @@ const KeyActions = ({
       body: translate(
         'The service issues a new value and the current one stops working. Anything using it needs the new value.',
       ),
+      options: { positiveButton: translate('Replace key') },
     },
     successMessage: translate('Replacement requested'),
     successDescription: translate('Reveal the key again once it is active.'),
@@ -192,17 +185,13 @@ export const KeysPage = ({ project }: { project: Project }) => {
   const pausedMine = data.myKeys.filter(
     (key) => key.state === 'Paused' && key.paused_by_limit,
   );
-  const status = pageStatus({
-    ...data,
-    addHref: sectionHref(project.uuid, 'add'),
-  });
   const rows = scope === 'mine' ? data.myKeys : data.keys;
   const tableProps = useRowsTable(
     `ai-inference-keys-${project.uuid}`,
     rows,
     `${scope}-${rows.map((key) => `${key.uuid}:${key.state}:${key.modified}`).join()}`,
   );
-  const columns = useMemo(() => getColumns(scope === 'all'), [scope]);
+  const columns = useColumns(scope === 'all');
   const rowActions = useMemo(
     () =>
       ({ row }: { row: ResourceApiKeyStatus }) => (
@@ -221,8 +210,8 @@ export const KeysPage = ({ project }: { project: Project }) => {
   );
 
   return (
-    <div className={PAGE_CLASS}>
-      <PageHeader
+    <Page>
+      <ProjectPageHeader
         project={project}
         title={translate('API keys')}
         description={
@@ -238,7 +227,8 @@ export const KeysPage = ({ project }: { project: Project }) => {
           mayIssue && activeServices.length ? (
             <BaseButton
               variant="primary"
-              iconNode={<PlusIcon weight="bold" />}
+              size="lg"
+              iconNode={<PlusCircleIcon weight="bold" />}
               label={translate('Issue a key')}
               onClick={() => setIssuing(true)}
             />
@@ -260,64 +250,83 @@ export const KeysPage = ({ project }: { project: Project }) => {
         }
         onClose={() => setRevealing(null)}
       />
-      {status ?? (
-        <section className="flex flex-col gap-4">
-          {/* A paused key is the one thing here that needs doing something
+      <ServicesState data={data} addHref={sectionHref(project.uuid, 'add')}>
+        {() => (
+          <section className="flex flex-col gap-6">
+            {/* A paused key is the one thing here that needs doing something
               about: say which, until when, and who can raise its limit. */}
-          {pausedMine.length ? (
-            <AlertItem
-              variant="warning"
-              title={
-                pausedMine.length === 1
-                  ? translate('{name} is paused: it reached a spending limit', {
-                      name: keyName(pausedMine[0]) ?? '',
-                    })
-                  : translate('{count} of your keys are paused at a limit', {
-                      count: pausedMine.length,
-                    })
+            {pausedMine.length ? (
+              <AlertItem
+                type="floating"
+                variant="warning"
+                title={
+                  pausedMine.length === 1
+                    ? translate(
+                        '{name} is paused: it reached a spending limit',
+                        {
+                          name: keyName(pausedMine[0]) ?? '',
+                        },
+                      )
+                    : translate('{count} of your keys are paused at a limit', {
+                        count: pausedMine.length,
+                      })
+                }
+                body={translate(
+                  'A paused key resumes by itself when its limit resets. A project manager can raise the limit if it cannot wait.',
+                )}
+              />
+            ) : null}
+            <Table
+              {...tableProps}
+              // The portal's table tabs (TableNav: waldur-ui's TabNav with
+              // counts), as in its role hygiene table: the user's own keys,
+              // or every key in the project.
+              nav={
+                <TabNav
+                  activeKey={scope}
+                  className="min-w-0 grow pt-3"
+                  scrollable
+                  bordered={false}
+                  items={[
+                    {
+                      key: 'mine',
+                      title: translate('Mine'),
+                      count: data.myKeys.length,
+                      onClick: () => setScope('mine'),
+                    },
+                    {
+                      key: 'all',
+                      title: translate('Everyone’s'),
+                      count: data.keys.length,
+                      onClick: () => setScope('all'),
+                    },
+                  ]}
+                />
               }
-              body={translate(
-                'A paused key resumes by itself when its limit resets. A project manager can raise the limit if it cannot wait.',
-              )}
+              toggleColumnPin={undefined}
+              columns={columns}
+              rowActions={rowActions}
+              // The table writes "No {verboseName} found" and lowercases it.
+              verboseName={translate('keys')}
+              // An empty list here is not a failed search: nothing to retry.
+              placeholderHasRetry={false}
+              fullWidth
+              hideTitle
+              hasActionBar={false}
+              minHeight="auto"
+              // A project's keys are a short list: all of them, no pager.
+              hasPagination={false}
+              emptyMessage={
+                scope === 'mine'
+                  ? translate(
+                      'You have no key in this project. A project manager can issue you one.',
+                    )
+                  : translate('No keys in this project yet.')
+              }
             />
-          ) : null}
-          <SegmentedControl
-            value={scope}
-            onValueChange={(value: string) => setScope(value as Scope)}
-            options={[
-              {
-                value: 'mine',
-                label: `${translate('Mine')} ${data.myKeys.length}`,
-              },
-              {
-                value: 'all',
-                label: `${translate('Everyone’s')} ${data.keys.length}`,
-              },
-            ]}
-          />
-          <Table
-            {...tableProps}
-            toggleColumnPin={undefined}
-            columns={columns}
-            rowActions={rowActions}
-            // The table writes "No {verboseName} found" and lowercases it.
-            verboseName={translate('keys')}
-            // An empty list here is not a failed search: nothing to retry.
-            placeholderHasRetry={false}
-            fullWidth
-            hideTitle
-            hasActionBar={false}
-            minHeight="auto"
-            emptyMessage={
-              scope === 'mine'
-                ? translate(
-                    'You have no key in this project. A project manager can issue you one.',
-                  )
-                : translate('No keys in this project yet.')
-            }
-          />
-        </section>
-      )}
-    </div>
+          </section>
+        )}
+      </ServicesState>
+    </Page>
   );
 };

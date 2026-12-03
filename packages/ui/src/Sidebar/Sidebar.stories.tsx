@@ -39,6 +39,7 @@ import {
   SidebarMenuSeparator,
   SidebarMenuTree,
   SidebarMenuTreeItem,
+  SidebarAppHeader,
   SidebarModeCard,
   SidebarNavItem,
   SidebarProvider,
@@ -192,6 +193,35 @@ export const FullNavigation: Story = {
  * matching the real per-level accordion indention step, not a full
  * extra icon-width column.
  */
+/** A micro-app's sidebar: which app it is and what it is for, as a heading
+ * (`SidebarAppHeader`, or `AppShell`'s `app` prop), then its nav. Collapse
+ * the sidebar to see it shrink to its icon. */
+export const AppHeader: Story = {
+  render: () => (
+    <SidebarProvider className="h-[500px]">
+      <Sidebar>
+        <SidebarHeader className="gap-4">
+          <SidebarBrand logo={<WaldurLogo />} />
+          <SidebarAppHeader
+            icon={<SquaresFourIcon weight="bold" />}
+            title="My infrastructure"
+            description="Your projects' compute quota and virtual machines."
+          />
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarSection label="PROJECTS">
+            <SidebarNavItem
+              icon={<SquaresFourIcon size={20} weight="bold" />}
+              label="Overview"
+              active
+            />
+          </SidebarSection>
+        </SidebarContent>
+      </Sidebar>
+    </SidebarProvider>
+  ),
+};
+
 export const AccordionHierarchy: Story = {
   render: () => (
     <SidebarProvider className="h-[650px]">

@@ -67,7 +67,7 @@ export async function fetchCustomer(
   store.dispatch(setCurrentCustomer(currentCustomer));
 }
 
-export function fetchCustomerProjects(customerUuid) {
+function fetchCustomerProjects(customerUuid) {
   return getAllPages((page) =>
     projectsList({
       query: {

@@ -1,7 +1,6 @@
 import {
   ArrowSquareOutIcon,
   KeyIcon,
-  MagnifyingGlassIcon,
   PlayIcon,
   PlusIcon,
   StopIcon,
@@ -9,8 +8,10 @@ import {
 import { useMemo, useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { OpenStackInstance, Project, Resource } from 'waldur-js-client';
+import { Page } from 'waldur-layout';
 import {
   ActionsDropdown,
+  CellHint,
   Column,
   renderFieldOrDash,
   Table,
@@ -23,16 +24,14 @@ import {
   Card,
   CardContent,
   CopyButton,
-  EmptyState,
-  Input,
-  InputGroup,
   LoadingSpinner,
   MenuActionItem,
-  SegmentedControl,
+  NoResult,
+  TabNav,
 } from 'waldur-ui';
 
 import { can, MANAGE_POWER } from '../approval';
-import { PageHeader } from '../components';
+import { ProjectPageHeader } from '../components';
 import { formatGb, formatSize } from '../format';
 import { portalResourceUrl } from '../links';
 import {
@@ -121,26 +120,20 @@ const VmActions = ({
   );
 };
 
-/** A row's state: the VM's, or what a request waits for. */
-const RowStatus = ({ row }: { row: VmListRow }) =>
-  row.kind === 'vm' ? (
-    <VmStatusBadge vm={row.vm} />
-  ) : (
-    <Badge
-      variant={
-        row.request.order_in_progress?.state === 'executing'
-          ? 'info'
-          : 'warning'
-      }
-      shape="pill"
-      hasBullet
-      className="shrink-0 whitespace-nowrap"
-    >
-      {waitingFor(row.request.order_in_progress?.state)}
-    </Badge>
-  );
+/** A request's state: what it waits for. */
+const RequestStatus = ({ request }: { request: Resource }) => (
+  <Badge
+    variant={
+      request.order_in_progress?.state === 'executing' ? 'info' : 'warning'
+    }
+    shape="pill"
+    className="shrink-0 whitespace-nowrap"
+  >
+    {waitingFor(request.order_in_progress?.state)}
+  </Badge>
+);
 
-/** The second line under a request's name. */
+/** Who asked for a request, for the hint beside its state. */
 const requestedBy = (request: Resource) => {
   const by =
     request.order_in_progress?.created_by_full_name ||
@@ -148,43 +141,47 @@ const requestedBy = (request: Resource) => {
   return by ? translate('Requested by {name}', { name: by }) : undefined;
 };
 
+/** A row's state: the VM's, or what a request waits for. An error's reason
+ * and who asked for a request sit behind the info icon. */
+const RowStatus = ({ row }: { row: VmListRow }) =>
+  row.kind === 'vm' ? (
+    <CellHint hint={vmProblem(row.vm)}>
+      <VmStatusBadge vm={row.vm} />
+    </CellHint>
+  ) : (
+    <CellHint hint={requestedBy(row.request)}>
+      <RequestStatus request={row.request} />
+    </CellHint>
+  );
+
 const getColumns = (showQuota: boolean): Column<VmListRow>[] => [
   {
     title: translate('Name'),
-    render: ({ row }) => {
-      const problem = row.kind === 'vm' ? vmProblem(row.vm) : undefined;
-      return (
-        <div className="flex min-w-0 flex-col">
-          <AppLink
-            to={
-              row.kind === 'vm'
-                ? vmHref(row.vm.project_uuid, row.vm.uuid)
-                : requestedVmHref(row.request.project_uuid, row.request.uuid)
-            }
-            className="font-medium text-primary hover:underline"
-          >
-            {row.name}
-          </AppLink>
-          <span className="text-xs text-tertiary">
-            {row.kind === 'vm' ? row.vm.image_name : requestedBy(row.request)}
-          </span>
-          {/* An error is a dead end without its reason: show it here. */}
-          {problem ? (
-            <span
-              className="max-w-80 truncate text-xs text-danger"
-              title={problem}
-            >
-              {problem}
-            </span>
-          ) : null}
-          {/* On a phone the Status column is off to the right: the state is
-              what people scan for, so it rides along with the name. */}
-          <span className="mt-1 md:hidden">
-            <RowStatus row={row} />
-          </span>
-        </div>
-      );
-    },
+    render: ({ row }) => (
+      <div className="flex min-w-0 flex-col">
+        <AppLink
+          to={
+            row.kind === 'vm'
+              ? vmHref(row.vm.project_uuid, row.vm.uuid)
+              : requestedVmHref(row.request.project_uuid, row.request.uuid)
+          }
+          className="truncate text-primary hover:underline"
+        >
+          {row.name}
+        </AppLink>
+        {/* On a phone the Status column is off to the right: the state is
+            what people scan for, so it rides along with the name. */}
+        <span className="mt-1 md:hidden">
+          <RowStatus row={row} />
+        </span>
+      </div>
+    ),
+  },
+  {
+    title: translate('Operating system'),
+    render: ({ row }) => (
+      <>{renderFieldOrDash(row.kind === 'vm' ? row.vm.image_name : null)}</>
+    ),
   },
   ...(showQuota
     ? [
@@ -200,53 +197,55 @@ const getColumns = (showQuota: boolean): Column<VmListRow>[] => [
     title: translate('Size'),
     render: ({ row }) =>
       row.kind === 'vm' ? (
-        <div className="flex flex-col">
-          <span>{formatSize(row.vm.cores, row.vm.ram)}</span>
-          <span className="text-xs text-tertiary">
-            {[
+        <CellHint
+          hint={
+            [
               row.vm.flavor_name,
               row.vm.disk
                 ? translate('{size} disk', { size: formatGb(row.vm.disk) })
                 : null,
             ]
               .filter(Boolean)
-              .join(' · ')}
-          </span>
-        </div>
+              .join(' · ') || undefined
+          }
+        >
+          {formatSize(row.vm.cores, row.vm.ram)}
+        </CellHint>
       ) : (
         <>{renderFieldOrDash(null)}</>
       ),
   },
   {
     title: translate('Address'),
-    width: '170px',
+    width: '190px',
     render: ({ row }) => {
       if (row.kind !== 'vm') return <>{renderFieldOrDash(null)}</>;
       const publicAddress = row.vm.external_ips?.[0];
       const address = publicAddress ?? row.vm.internal_ips?.[0];
       if (!address) return <>{renderFieldOrDash(null)}</>;
       return (
-        <div className="flex flex-col">
-          <span className="inline-flex items-center gap-1">
+        <span className="inline-flex items-center gap-1">
+          <CellHint
+            hint={
+              publicAddress ? translate('Public') : translate('Private only')
+            }
+          >
             {address}
-            <CopyButton
-              value={address}
-              name={translate('Address')}
-              label={translate('Copy address')}
-              copiedLabel={translate('Copied')}
-              iconOnly
-            />
-          </span>
-          <span className="text-xs text-tertiary">
-            {publicAddress ? translate('Public') : translate('Private only')}
-          </span>
-        </div>
+          </CellHint>
+          <CopyButton
+            value={address}
+            name={translate('Address')}
+            label={translate('Copy address')}
+            copiedLabel={translate('Copied')}
+            iconOnly
+          />
+        </span>
       );
     },
   },
   {
     title: translate('Status'),
-    width: '150px',
+    width: '190px',
     render: ({ row }) => <RowStatus row={row} />,
   },
 ];
@@ -310,40 +309,22 @@ const ProjectVms = ({
 
   // A status with nothing in it is not worth a button, unless it is the one
   // selected.
-  const groupOptions = [
-    { value: 'all', label: `${GROUP_LABELS.all()} ${allRows.length}` },
+  const groupTabs = [
+    { key: 'all' as const, count: allRows.length },
     ...STATUS_GROUPS.filter((item) => counts[item] > 0 || item === group).map(
-      (item) => ({
-        value: item,
-        label: `${GROUP_LABELS[item]()} ${counts[item]}`,
-      }),
+      (item) => ({ key: item, count: counts[item] }),
     ),
-  ];
+  ].map((tab) => ({
+    key: tab.key,
+    title: GROUP_LABELS[tab.key](),
+    count: tab.count,
+    active: group === tab.key,
+    onClick: () => setGroup(tab.key),
+  }));
   const filtering = Boolean(search.trim()) || group !== 'all';
 
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <InputGroup
-          className="w-full sm:w-80"
-          start={<MagnifyingGlassIcon aria-hidden="true" weight="bold" />}
-        >
-          <Input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={translate('Search by name, address or OS')}
-            aria-label={translate('Search virtual machines')}
-          />
-        </InputGroup>
-        <SegmentedControl
-          value={group}
-          onValueChange={(value: string) =>
-            setGroup(value as StatusGroup | 'all')
-          }
-          options={groupOptions}
-        />
-      </div>
       <Table
         {...tableProps}
         // Column pinning is for wide data tables; here it is noise.
@@ -357,7 +338,23 @@ const ProjectVms = ({
         // Columns run to the card's edges: no side padding inside the card.
         fullWidth
         hideTitle
-        hasActionBar={false}
+        // The table's own search, in its toolbar inside the card, as every
+        // portal list has it; the page filters the rows it holds.
+        hasQuery
+        query={search}
+        setQuery={setSearch}
+        showPageSizeSelector={false}
+        // The status groups: lists of one table, as tabs in its card.
+        nav={
+          // As the portal's TableNav draws a table's tabs: the card header
+          // draws the line under them.
+          <TabNav
+            items={groupTabs}
+            className="min-w-0 grow pt-3"
+            scrollable
+            bordered={false}
+          />
+        }
         minHeight="auto"
         emptyMessage={
           filtering
@@ -378,8 +375,8 @@ export const VirtualMachinesPage = ({ project }: { project: Project }) => {
   const tenants = useTenants(project.uuid);
   const hasQuota = !!tenants.data?.length;
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
-      <PageHeader
+    <Page>
+      <ProjectPageHeader
         project={project}
         title={translate('Virtual machines')}
         description={translate(
@@ -394,6 +391,7 @@ export const VirtualMachinesPage = ({ project }: { project: Project }) => {
               variant="primary"
               iconNode={<PlusIcon weight="bold" />}
               label={translate('New virtual machine')}
+              size="lg"
               onClick={() => navigate(newVmHref(project.uuid))}
             />
           ) : null
@@ -406,15 +404,16 @@ export const VirtualMachinesPage = ({ project }: { project: Project }) => {
       ) : (
         <Card>
           <CardContent>
-            <EmptyState
+            <NoResult
               title={translate('No compute quota yet')}
               message={translate(
                 'Virtual machines run on a compute quota, and this project has none. Ask your service provider to add it.',
               )}
+              noAction
             />
           </CardContent>
         </Card>
       )}
-    </div>
+    </Page>
   );
 };

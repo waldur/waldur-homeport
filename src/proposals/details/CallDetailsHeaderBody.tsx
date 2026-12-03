@@ -1,9 +1,10 @@
-import { Table, TableBody, TableCell, TableHead, TableRow } from 'waldur-ui';
+import { PropertyItem, PropertyList } from 'waldur-ui';
 
-import { formatDate, formatDateTime } from '@/core/dateUtils';
+import { formatDate } from '@/core/dateUtils';
 import { isFeatureVisible } from '@/features/connect';
 import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
+import { propVal } from '@/property/propertyFields';
 import { formatRoundCutoff } from '@/proposals/roundCutoff';
 
 import { CallDurationPolicy } from '../CallDurationPolicy';
@@ -58,34 +59,26 @@ export const CallDetailsHeaderBody = (props: CallDetailsHeaderBodyProps) => {
   return (
     <>
       {nextRound.status?.value === 'open' && (
-        <Table scrollable={false} className="mb-0 px-0 h-auto w-auto">
-          <TableBody>
-            <TableRow divided={false} hoverable={false}>
-              <TableHead className="text-[length:inherit] text-inherit font-medium w-[125px] p-0 pe-2.5 pb-1 whitespace-nowrap">
-                {translate('Open round started')}:
-              </TableHead>
-              <TableCell className="text-[length:inherit] text-quaternary p-0 pb-1">
-                {formatDateTime(nextRound.start_time)}
-              </TableCell>
-            </TableRow>
-            <TableRow divided={false} hoverable={false}>
-              <TableHead className="text-[length:inherit] text-inherit font-medium w-[125px] p-0 pe-2.5 whitespace-nowrap">
-                {translate('Open round ends')}:
-              </TableHead>
-              <TableCell className="text-[length:inherit] text-quaternary p-0">
-                {formatRoundCutoff(nextRound)}
-              </TableCell>
-            </TableRow>
-            <TableRow divided={false} hoverable={false}>
-              <TableHead className="text-[length:inherit] text-inherit font-medium w-[125px] p-0 pe-2.5 pt-1 whitespace-nowrap">
-                {translate('Project duration')}:
-              </TableHead>
-              <TableCell className="text-[length:inherit] text-quaternary p-0 pt-1">
-                <CallDurationPolicy call={props.call} />
-              </TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
+        <PropertyList variant="summary">
+          <PropertyItem
+            label={translate('Open round started')}
+            value={propVal.date(nextRound.start_time, {
+              precision: 'datetime',
+            })}
+          />
+          <PropertyItem
+            label={translate('Open round ends')}
+            value={
+              nextRound.cutoff_time
+                ? propVal.date(nextRound.cutoff_time, { precision: 'datetime' })
+                : formatRoundCutoff(nextRound)
+            }
+          />
+          <PropertyItem
+            label={translate('Project duration')}
+            value={<CallDurationPolicy call={props.call} />}
+          />
+        </PropertyList>
       )}
       {/* The call itself may well be active: only its submissions are
           over, until another round is scheduled. */}
@@ -99,34 +92,26 @@ export const CallDetailsHeaderBody = (props: CallDetailsHeaderBodyProps) => {
         </p>
       )}
       {nextRound.status?.value === 'scheduled' && (
-        <Table scrollable={false} className="mb-0 px-0 h-auto w-auto">
-          <TableBody>
-            <TableRow divided={false} hoverable={false}>
-              <TableHead className="text-[length:inherit] text-inherit font-medium w-[125px] p-0 pe-2.5 pb-1 whitespace-nowrap">
-                {translate('Next round starts')}:
-              </TableHead>
-              <TableCell className="text-[length:inherit] text-quaternary p-0 pb-1">
-                {formatDateTime(nextRound.start_time)}
-              </TableCell>
-            </TableRow>
-            <TableRow divided={false} hoverable={false}>
-              <TableHead className="text-[length:inherit] text-inherit font-medium w-[125px] p-0 pe-2.5 whitespace-nowrap">
-                {translate('Next round ends')}:
-              </TableHead>
-              <TableCell className="text-[length:inherit] text-quaternary p-0">
-                {formatRoundCutoff(nextRound)}
-              </TableCell>
-            </TableRow>
-            <TableRow divided={false} hoverable={false}>
-              <TableHead className="text-[length:inherit] text-inherit font-medium w-[125px] p-0 pe-2.5 pt-1 whitespace-nowrap">
-                {translate('Project duration')}:
-              </TableHead>
-              <TableCell className="text-[length:inherit] text-quaternary p-0 pt-1">
-                <CallDurationPolicy call={props.call} />
-              </TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
+        <PropertyList variant="summary">
+          <PropertyItem
+            label={translate('Next round starts')}
+            value={propVal.date(nextRound.start_time, {
+              precision: 'datetime',
+            })}
+          />
+          <PropertyItem
+            label={translate('Next round ends')}
+            value={
+              nextRound.cutoff_time
+                ? propVal.date(nextRound.cutoff_time, { precision: 'datetime' })
+                : formatRoundCutoff(nextRound)
+            }
+          />
+          <PropertyItem
+            label={translate('Project duration')}
+            value={<CallDurationPolicy call={props.call} />}
+          />
+        </PropertyList>
       )}
     </>
   );

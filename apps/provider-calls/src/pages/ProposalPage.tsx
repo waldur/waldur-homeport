@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
-import { translate } from 'waldur-i18n-runtime';
+import { CSSProperties, useMemo } from 'react';
+import { formatDate, translate } from 'waldur-i18n-runtime';
 import {
   ProposalWorkflowStepInstance,
   proposalProposalsRetrieve,
@@ -9,40 +9,129 @@ import {
   StepContribution,
   usersMeRetrieve,
 } from 'waldur-js-client';
+import { Page, PageHeader, SectionCard } from 'waldur-layout';
 import {
-  ContributionCard,
   fetchProposalWorkflowStates,
   latestInstanceOfEachStep,
   proposalWorkflowStatesKey,
   useProposalContributions,
 } from 'waldur-proposals';
 import {
-  AppLink,
+  AccordionCard,
   Badge,
-  BreadcrumbTrail,
-  Card,
-  CardContent,
-  CardHeader,
+  ExternalTextLink,
+  formatDateValue,
   EmptyState,
+  IBreadcrumbItem,
   LoadingSpinner,
+  NoResult,
+  Panel,
   PropertyList,
+  ProgressStep,
+  ProgressSteps,
+  SingleProperty,
+  StepCard,
+  StepNav,
+  StepperLayout,
+  useBreadcrumbs,
 } from 'waldur-ui';
 
-import { DASH, formatAmount, formatDate, proposalStateBadge } from '../format';
+import { callsCrumb } from '../components';
+import { ContributionsTable } from '../ContributionsTable';
+import { proposalStateBadge } from '../format';
 import { offeringTeamProposalUrl } from '../links';
 import { Provider } from '../providers';
-import { navigate, pageHref, useScrollToHash } from '../router';
+import { pageHref, useScrollToHash } from '../router';
 
-const STEP_STATUS_BADGES: Record<
-  string,
-  { label: () => string; variant: 'neutral' | 'blue' | 'success' | 'warning' }
-> = {
-  pending: { label: () => translate('Not started'), variant: 'neutral' },
-  active: { label: () => translate('Running'), variant: 'blue' },
-  completed: { label: () => translate('Done'), variant: 'success' },
-  skipped: { label: () => translate('Skipped'), variant: 'neutral' },
-  expired: { label: () => translate('Expired'), variant: 'warning' },
-  withdrawn: { label: () => translate('Withdrawn'), variant: 'neutral' },
+/**
+ * The workflow as the portal's proposal page draws it (WorkflowTimeline): a
+ * step the call disabled is left out; one whose condition did not hold reads
+ * "Not needed" and counts as passed; the step a rejected proposal stopped
+ * at reads "Rejected", every step after it "Not reached". Steps of one stage
+ * run at the same time and share a checkpoint. Submission comes first.
+ */
+const isConditionSkipped = (step: ProposalWorkflowStepInstance) =>
+  step.status === 'skipped' && step.skipped_reason === 'condition_not_met';
+
+const STATUS_LABELS: Record<string, () => string> = {
+  completed: () => translate('Completed'),
+  active: () => translate('In progress'),
+  expired: () => translate('Overdue'),
+  pending: () => translate('Pending'),
+  withdrawn: () => translate('Withdrawn'),
+};
+
+const workflowCheckpoints = (
+  all: ProposalWorkflowStepInstance[],
+  proposalState: string,
+): ProgressStep[] => {
+  const steps = all.filter(
+    (step) => step.status !== 'skipped' || isConditionSkipped(step),
+  );
+  let failure = steps.findIndex((step) => step.rejection_reason !== null);
+  if (failure === -1 && proposalState === 'rejected') {
+    failure = steps.findIndex(
+      (step) => step.status !== 'completed' && !isConditionSkipped(step),
+    );
+  }
+  const read = (step: ProposalWorkflowStepInstance, index: number) => ({
+    step,
+    failed: index === failure,
+    line:
+      failure !== -1 && index > failure
+        ? translate('Not reached')
+        : index === failure
+          ? translate('Rejected')
+          : isConditionSkipped(step)
+            ? translate('Not needed')
+            : (STATUS_LABELS[step.status]?.() ?? step.status),
+    done:
+      step.status === 'completed' ||
+      index === failure ||
+      isConditionSkipped(step),
+  });
+  const groups: ReturnType<typeof read>[][] = [];
+  steps.forEach((step, index) => {
+    const last = groups[groups.length - 1];
+    const stage = step.stage ?? step.order;
+    if (last && (last[0].step.stage ?? last[0].step.order) === stage) {
+      last.push(read(step, index));
+    } else {
+      groups.push([read(step, index)]);
+    }
+  });
+  return [
+    { key: 'submission', label: translate('Submission'), completed: true },
+    ...groups.map((group) => ({
+      key: group[0].step.uuid,
+      label: (
+        <div className="flex flex-col gap-1">
+          {group.map(({ step }) => (
+            <span key={step.uuid}>{step.status_label || step.step_name}</span>
+          ))}
+        </div>
+      ),
+      description: group.map(({ step, line }) => (
+        <span key={step.uuid} className="block px-1.5">
+          {line}
+        </span>
+      )),
+      completed: group.every(({ done }) => done),
+      variant: group.some(({ failed }) => failed)
+        ? ('danger' as const)
+        : undefined,
+    })),
+  ];
+};
+
+/** A checkpoint keeps this width; past what the card holds, the row scrolls. */
+const STEP_MIN_WIDTH = 120;
+
+/** The page's sections, for the "Progress" links. */
+const SECTIONS = {
+  work: 'team-work',
+  summary: 'project-summary',
+  details: 'details',
 };
 
 const PHASE_LABELS: Record<string, () => string> = {
@@ -82,32 +171,6 @@ const useOwnRequests = (proposalUuid: string, providerUuid?: string) =>
       ).data ?? []) as ProviderRequestedResource[],
   });
 
-const RequestedLimits = ({ rows }: { rows: ProviderRequestedResource[] }) => {
-  const lines = rows.flatMap((row) =>
-    Object.entries(row.limits ?? {}).map(([key, value]) => ({
-      key: `${row.uuid}-${key}`,
-      label: key,
-      value,
-    })),
-  );
-  if (!lines.length) {
-    return null;
-  }
-  return (
-    <div>
-      <div className="font-semibold">{translate('Requested')}</div>
-      <ul className="mb-0">
-        {lines.map((line) => (
-          <li key={line.key}>
-            <span className="text-quaternary">{line.label}: </span>
-            {formatAmount(line.value)}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-};
-
 /**
  * One proposal as the provider's offering team sees it: what it asks of the
  * provider's offerings, the steps it walks, and the team's contributions,
@@ -134,6 +197,21 @@ export const ProposalPage = ({
   const contributions = useProposalContributions(proposalUuid);
   const requests = useOwnRequests(proposalUuid, provider?.uuid);
   useScrollToHash();
+
+  const name = proposal.data?.slug || proposal.data?.name;
+  const breadcrumbs = useMemo<IBreadcrumbItem[]>(
+    () => [
+      callsCrumb(),
+      {
+        key: 'proposals',
+        text: translate('Proposals'),
+        to: pageHref('proposals'),
+      },
+      ...(name ? [{ key: 'proposal', text: name, active: true }] : []),
+    ],
+    [name],
+  );
+  useBreadcrumbs(breadcrumbs);
 
   const steps = useMemo(
     () => latestInstanceOfEachStep(states.data ?? []),
@@ -178,226 +256,221 @@ export const ProposalPage = ({
   }
   if (!proposal.data) {
     return (
-      <div className="p-6">
+      <Page>
         <EmptyState
           title={translate('Proposal not found')}
           message={translate(
             'It does not exist, or it requests none of your offerings.',
           )}
         />
-      </div>
+      </Page>
     );
   }
 
   const data = proposal.data;
+  const checkpoints = workflowCheckpoints(steps, data.state);
   const state = proposalStateBadge(data.state);
   const stepsWithWork = steps.filter((step) => byStep.has(step.uuid));
-  // Formatted here: the portal's typed date formatter (propVal.date) is not
-  // in a package this app can use yet.
-  const submitted = data.submitted_at ? formatDate(data.submitted_at) : null;
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <BreadcrumbTrail
-            items={[
-              {
-                key: 'app',
-                text: translate('Calls'),
-                onClick: () => navigate(pageHref('inbox')),
-              },
-              {
-                key: 'proposals',
-                text: translate('Proposals'),
-                onClick: () => navigate(pageHref('proposals')),
-              },
-              { key: 'page', text: data.slug || data.name, active: true },
-            ]}
-          />
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold">{data.name}</h1>
-            <Badge variant={state.variant} shape="pill" hasBullet>
-              {state.label}
-            </Badge>
-          </div>
-          <p className="mt-1 text-sm text-quaternary">
-            {provider
-              ? translate(
-                  'You see this proposal as the offering team of {provider}: what it asks of your offerings and the steps your team works on.',
-                  { provider: provider.name },
-                )
-              : null}
-          </p>
-        </div>
-        {portalUrl ? (
-          <AppLink to={portalUrl} className="text-brand hover:underline">
-            {translate('Open the full proposal in the portal')}
-          </AppLink>
-        ) : null}
-      </div>
+    <Page>
+      <PageHeader
+        title={data.name}
+        badge={
+          <Badge variant={state.variant} shape="pill">
+            {state.label}
+          </Badge>
+        }
+        description={
+          provider
+            ? translate(
+                'You see this proposal as the offering team of {provider}: what it asks of your offerings and the steps your team works on.',
+                { provider: provider.name },
+              )
+            : null
+        }
+        actions={
+          portalUrl ? (
+            <ExternalTextLink href={portalUrl}>
+              {translate('Open the full proposal in the portal')}
+            </ExternalTextLink>
+          ) : null
+        }
+      />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="flex flex-col gap-6 lg:col-span-2">
-          <Card>
-            <CardHeader className="p-4 pb-0 text-sm font-semibold text-primary">
-              {translate('Your team’s work')}
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4 p-4">
-              {contributions.isLoading || states.isLoading ? (
-                <LoadingSpinner />
-              ) : stepsWithWork.length === 0 ? (
-                <EmptyState
-                  message={translate(
-                    'No step of this proposal asks anything of your team yet.',
-                  )}
-                />
-              ) : (
-                stepsWithWork.map((step) => (
-                  <section
-                    key={step.uuid}
-                    id={stepSection(step)}
-                    className="flex flex-col gap-3"
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-base font-semibold">
-                        {step.step_name}
-                      </h2>
+      {/* The workflow as the portal's proposal page shows it. */}
+      {/* As the portal's proposal page (WorkflowTimeline): the tracker in a
+          bordered Panel, scrolling when its steps outgrow it. */}
+      <Panel cardBordered className="overflow-hidden">
+        <div className="overflow-x-auto py-1.5">
+          <div
+            className="min-w-[var(--steps-width)]"
+            style={
+              {
+                '--steps-width': `${checkpoints.length * STEP_MIN_WIDTH}px`,
+              } as CSSProperties
+            }
+          >
+            <ProgressSteps steps={checkpoints} bgClass="bg-primary" />
+          </div>
+        </div>
+      </Panel>
+
+      {/* The portal's proposal page layout (SidebarLayout): the body, and a
+          fixed-width side column from xl. */}
+      <StepperLayout.Container className="pb-0">
+        <StepperLayout.Body>
+          {/* As the portal's "Details overview" (ProposalDetailsOverviewStep):
+              a StepCard, its rows in two columns where there is room. */}
+          <StepCard id={SECTIONS.details} title={translate('Details overview')}>
+            <PropertyList
+              variant="summary"
+              termWidth="md"
+              className="grid grid-cols-[repeat(auto-fit,minmax(max(min(380px,100%),calc((100%_-_20px)/2)),1fr))] gap-x-5 text-sm"
+            >
+              <PropertyList.Item
+                label={translate('Call')}
+                value={data.call_name}
+              />
+              <PropertyList.Item
+                label={translate('Round')}
+                value={data.round?.name}
+              />
+              <PropertyList.Item
+                label={translate('Applicant')}
+                value={data.created_by_name}
+              />
+              <PropertyList.Item
+                label={translate('Science domain')}
+                value={data.science_domain_name}
+              />
+              <PropertyList.Item
+                label={translate('Submitted')}
+                value={formatDateValue(data.submitted_at)}
+              />
+              <PropertyList.Item
+                label={translate('Duration')}
+                value={
+                  data.requested_duration_months
+                    ? translate('{count} months', {
+                        count: data.requested_duration_months,
+                      })
+                    : null
+                }
+              />
+            </PropertyList>
+          </StepCard>
+
+          {/* As the portal's proposal page (StepContributionsSection): one
+              collapsible card per step, "{step}: contributions", with the
+              step's contribution cards in it. */}
+          {contributions.isLoading || states.isLoading ? (
+            <LoadingSpinner />
+          ) : stepsWithWork.length === 0 ? (
+            <SectionCard id={SECTIONS.work} title={translate('Contributions')}>
+              <NoResult
+                noAction
+                title={translate('No work for your team yet')}
+                message={translate(
+                  'No step of this proposal asks anything of your team yet.',
+                )}
+              />
+            </SectionCard>
+          ) : (
+            stepsWithWork.map((step) => {
+              const stepContributions = byStep.get(step.uuid) ?? [];
+              return (
+                <AccordionCard
+                  key={step.uuid}
+                  id={stepSection(step)}
+                  title={
+                    <span className="flex flex-wrap items-center gap-2">
+                      {translate('{step}: contributions', {
+                        step: step.step_name,
+                      })}
+                      {/* A post-award step, so it does not read as evaluation. */}
                       {PHASE_LABELS[step.phase] ? (
                         <Badge variant="purple" shape="pill">
                           {PHASE_LABELS[step.phase]()}
                         </Badge>
                       ) : null}
-                      {step.deadline ? (
-                        <span className="text-xs text-quaternary">
-                          {translate('Step due {date}', {
-                            date: formatDate(step.deadline),
-                          })}
-                        </span>
-                      ) : null}
-                    </div>
-                    {(byStep.get(step.uuid) ?? []).map((contribution) => (
-                      <ContributionCard
-                        key={contribution.uuid}
-                        proposal={data}
-                        step={step}
-                        contribution={contribution}
-                        currentUserUuid={me.data?.uuid}
-                        formHref={
-                          provider
-                            ? offeringTeamProposalUrl(
-                                provider.uuid,
-                                proposalUuid,
-                                stepSection(step),
-                              )
-                            : undefined
-                        }
-                        refetch={refetch}
-                      >
-                        {contribution.requested_offering_uuid ? (
-                          <RequestedLimits
-                            rows={
-                              requestsByOffering.get(
-                                contribution.requested_offering_uuid,
-                              ) ?? []
-                            }
-                          />
-                        ) : null}
-                      </ContributionCard>
-                    ))}
-                  </section>
-                ))
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="p-4 pb-0 text-sm font-semibold text-primary">
-              {translate('Project summary')}
-            </CardHeader>
-            <CardContent className="p-4">
-              <p className="mb-0 whitespace-pre-line">
-                {data.project_summary || DASH}
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="flex flex-col gap-6">
-          <Card>
-            <CardHeader className="p-4 pb-0 text-sm font-semibold text-primary">
-              {translate('Details')}
-            </CardHeader>
-            <CardContent className="p-4 pt-0">
-              <PropertyList variant="summary">
-                <PropertyList.Item
-                  label={translate('Call')}
-                  value={data.call_name}
-                />
-                <PropertyList.Item
-                  label={translate('Round')}
-                  value={data.round?.name}
-                />
-                <PropertyList.Item
-                  label={translate('Applicant')}
-                  value={data.created_by_name}
-                />
-                <PropertyList.Item
-                  label={translate('Science domain')}
-                  value={data.science_domain_name}
-                />
-                <PropertyList.Item
-                  label={translate('Submitted')}
-                  value={submitted}
-                />
-                <PropertyList.Item
-                  label={translate('Duration')}
-                  value={
-                    data.requested_duration_months
-                      ? translate('{count} months', {
-                          count: data.requested_duration_months,
-                        })
-                      : null
+                    </span>
                   }
-                />
-              </PropertyList>
-            </CardContent>
-          </Card>
+                  // The step's deadline, once: it is every row's.
+                  subtitle={
+                    step.deadline
+                      ? translate('Due {date}', {
+                          date: formatDate(step.deadline),
+                        })
+                      : undefined
+                  }
+                  defaultOpen
+                  // The table starts right under the header's line.
+                  bodyClassName="pt-0"
+                >
+                  <ContributionsTable
+                    query={contributions}
+                    rows={stepContributions}
+                    requestsByOffering={requestsByOffering}
+                    proposal={data}
+                    step={step}
+                    viewer={me.data}
+                    formHref={
+                      provider
+                        ? offeringTeamProposalUrl(
+                            provider.uuid,
+                            proposalUuid,
+                            stepSection(step),
+                          )
+                        : undefined
+                    }
+                    refetch={refetch}
+                  />
+                </AccordionCard>
+              );
+            })
+          )}
 
-          <Card>
-            <CardHeader className="p-4 pb-0 text-sm font-semibold text-primary">
-              {translate('Steps')}
-            </CardHeader>
-            <CardContent className="p-4">
-              <ol className="mb-0 flex flex-col gap-2">
-                {steps.map((step) => {
-                  const badge = STEP_STATUS_BADGES[step.status] ?? {
-                    label: () => step.status,
-                    variant: 'neutral' as const,
-                  };
-                  return (
-                    <li
-                      key={step.uuid}
-                      className="flex items-center justify-between gap-2"
-                    >
-                      <span
-                        className={
-                          byStep.has(step.uuid) ? 'font-semibold' : undefined
-                        }
-                      >
-                        {step.status_label || step.step_name}
-                      </span>
-                      <Badge variant={badge.variant} shape="pill">
-                        {badge.label()}
-                      </Badge>
-                    </li>
-                  );
-                })}
-              </ol>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    </div>
+          {/* As the portal's proposal page (ProjectDetailsSummary): the
+              applicant's project, its fields labelled. */}
+          <AccordionCard
+            id={SECTIONS.summary}
+            title={translate('Project details')}
+            subtitle={translate(
+              'Basic information about the research project.',
+            )}
+            defaultOpen
+          >
+            <SingleProperty
+              label={translate('Summary')}
+              value={data.project_summary}
+            />
+          </AccordionCard>
+        </StepperLayout.Body>
+
+        <StepperLayout.Aside>
+          {/* The portal's "Progress" side nav (its form sidebars): a link to
+              each section of the main column, the one in view barred. */}
+          <Panel title={translate('Progress')} cardBordered>
+            <StepNav
+              hideStatusIcons
+              container="[data-slot=shell-scroll]"
+              steps={[
+                { id: SECTIONS.details, label: translate('Details overview') },
+                ...(stepsWithWork.length
+                  ? stepsWithWork.map((step) => ({
+                      id: stepSection(step),
+                      label: translate('{step}: contributions', {
+                        step: step.step_name,
+                      }),
+                    }))
+                  : [{ id: SECTIONS.work, label: translate('Contributions') }]),
+                { id: SECTIONS.summary, label: translate('Project details') },
+              ]}
+            />
+          </Panel>
+        </StepperLayout.Aside>
+      </StepperLayout.Container>
+    </Page>
   );
 };
