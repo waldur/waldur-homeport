@@ -52,6 +52,11 @@ command instead of a hand-maintained script pair per app.
 
 ### Testing the subpath locally, with HMR
 
+The micro-app dev servers listen on `MICRO_APPS_PORT_BASE` plus a fixed
+offset per app (5180–5183 by default), and the root app's proxy reads the
+same variable. A second checkout on the machine sets its own base, e.g.
+`MICRO_APPS_PORT_BASE=11156`, for both its root dev server and its apps.
+
 The root app's own `vite.config.ts` can proxy a micro-app's subpath to its
 dev server, mirroring the production nginx routing below without a full
 Docker build — see `apps/micro-app-poc/README.md` for the exact commands.

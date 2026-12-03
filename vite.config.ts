@@ -13,6 +13,12 @@ import reactDisplayNamePlugin from './vite-plugin-react-displayname.js';
 
 // Tailwind is imported by src/index.tsx for the real app bundle;
 // .storybook/main.ts registers its own instance for Storybook.
+// Where each micro-app's own dev server listens (its vite.config.ts): from
+// MICRO_APPS_PORT_BASE, 5180 by default, so that two checkouts on one
+// machine can each run their own set.
+const microAppPort = (offset: number) =>
+  Number(process.env.MICRO_APPS_PORT_BASE || 5180) + offset;
+
 // The micro-apps registry the quick shortcuts menu reads. The image writes
 // it at build time from the apps it holds (Dockerfile); the dev server lists
 // every apps/* member, read again on each request so a package.json edit
@@ -95,25 +101,25 @@ export default defineConfig({
       // would need a small discoverable ports registry, not worth it
       // until there's a second real one.
       '/micro-app-poc': {
-        target: 'http://localhost:5180',
+        target: `http://localhost:${microAppPort(0)}`,
         changeOrigin: true,
         ws: true,
       },
       // apps/provider-calls, same arrangement (its dev:subpath script).
       '/provider-calls': {
-        target: 'http://localhost:5181',
+        target: `http://localhost:${microAppPort(1)}`,
         changeOrigin: true,
         ws: true,
       },
       // apps/my-infrastructure, same arrangement.
       '/my-infrastructure': {
-        target: 'http://localhost:5182',
+        target: `http://localhost:${microAppPort(2)}`,
         changeOrigin: true,
         ws: true,
       },
       // apps/ai-inference, same arrangement (its dev:subpath script).
       '/ai-inference': {
-        target: 'http://localhost:5183',
+        target: `http://localhost:${microAppPort(3)}`,
         changeOrigin: true,
         ws: true,
       },
