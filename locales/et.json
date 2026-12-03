@@ -5665,5 +5665,22 @@
   "The order's project": "Tellimuse projekt",
   "This offering needs an existing resource of the following offerings in this project.": "Selle pakkumise tellimiseks on selles projektis vaja järgmiste pakkumiste olemasolevat ressurssi.",
   "This offering needs an existing resource of the following offerings in your organization.": "Selle pakkumise tellimiseks on teie asutuses vaja järgmiste pakkumiste olemasolevat ressurssi.",
-  "Where the resources must be": "Kus ressursid peavad asuma"
+  "Where the resources must be": "Kus ressursid peavad asuma",
+  "1 private cloud": "1 privaatpilv",
+  "Charged as part of the private cloud you choose.": "Arvestatakse valitud privaatpilve osana.",
+  "Choose a project to see its private clouds in {cloud}.": "Valige projekt, et näha selle privaatpilvi teenuses {cloud}.",
+  "Choose the private cloud to create this in.": "Valige privaatpilv, kuhu see luua.",
+  "Created in the project’s only private cloud in {cloud}:": "Luuakse projekti ainsasse privaatpilve teenuses {cloud}:",
+  "No private cloud matches “{search}”.": "Otsingule „{search}“ ei vasta ükski privaatpilv.",
+  "No private cloud yet": "Privaatpilve veel pole",
+  "Order a private cloud": "Telli privaatpilv",
+  "Order a private cloud first, or choose a project that already has one.": "Tellige kõigepealt privaatpilv või valige projekt, millel see juba on.",
+  "Order a private cloud in {cloud} first.": "Tellige kõigepealt privaatpilv teenuses {cloud}.",
+  "Search private clouds": "Otsi privaatpilvi",
+  "The project’s only private cloud in {cloud} cannot take new resources:": "Projekti ainus privaatpilv teenuses {cloud} ei saa uusi ressursse vastu võtta:",
+  "This private cloud cannot take new resources.": "See privaatpilv ei saa uusi ressursse vastu võtta.",
+  "This project has no private cloud in {cloud}.": "Sellel projektil pole teenuses {cloud} privaatpilve.",
+  "This project has {count} private clouds in {cloud}.": "Sellel projektil on teenuses {cloud} privaatpilvi: {count}.",
+  "You choose the private cloud in {cloud} to create it in when ordering.": "Privaatpilve teenuses {cloud}, kuhu see luuakse, valite tellimisel.",
+  "{count} private clouds": "Privaatpilvi: {count}"
 }

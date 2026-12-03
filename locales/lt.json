@@ -5450,5 +5450,22 @@
   "{names} and {count} more": "{names} ir dar {count}",
   "…and {count} more.": "…ir dar {count}.",
   "Resume": "Tęsti",
-  "Select a group or leave empty…": "Pasirinkite grupę arba palikite tuščią…"
+  "Select a group or leave empty…": "Pasirinkite grupę arba palikite tuščią…",
+  "1 private cloud": "1 privatus debesis",
+  "Charged as part of the private cloud you choose.": "Skaičiuojama kaip pasirinkto privataus debesies dalis.",
+  "Choose a project to see its private clouds in {cloud}.": "Pasirinkite projektą, kad matytumėte jo privačius debesis paslaugoje {cloud}.",
+  "Choose the private cloud to create this in.": "Pasirinkite privatų debesį, kuriame tai sukurti.",
+  "Created in the project’s only private cloud in {cloud}:": "Bus sukurta vieninteliame projekto privačiame debesyje paslaugoje {cloud}:",
+  "No private cloud matches “{search}”.": "Nė vienas privatus debesis neatitinka „{search}“.",
+  "No private cloud yet": "Privataus debesies dar nėra",
+  "Order a private cloud": "Užsakyti privatų debesį",
+  "Order a private cloud first, or choose a project that already has one.": "Pirmiausia užsakykite privatų debesį arba pasirinkite projektą, kuris jį jau turi.",
+  "Order a private cloud in {cloud} first.": "Pirmiausia užsakykite privatų debesį paslaugoje {cloud}.",
+  "Search private clouds": "Ieškoti privačių debesų",
+  "The project’s only private cloud in {cloud} cannot take new resources:": "Vienintelis projekto privatus debesis paslaugoje {cloud} negali priimti naujų išteklių:",
+  "This private cloud cannot take new resources.": "Šis privatus debesis negali priimti naujų išteklių.",
+  "This project has no private cloud in {cloud}.": "Šis projektas neturi privataus debesies paslaugoje {cloud}.",
+  "This project has {count} private clouds in {cloud}.": "Šis projektas turi privačių debesų paslaugoje {cloud}: {count}.",
+  "You choose the private cloud in {cloud} to create it in when ordering.": "Privatų debesį paslaugoje {cloud}, kuriame tai bus sukurta, pasirinksite užsakydami.",
+  "{count} private clouds": "Privačių debesų: {count}"
 }

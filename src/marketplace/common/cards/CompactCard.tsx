@@ -11,6 +11,7 @@ import { translate } from '@/i18n';
 import { OfferingDetailsLink } from '@/marketplace/links/OfferingDetailsLink';
 import { TagBadges } from '@/marketplace/tags/TagBadges';
 
+import { TenantCountBadge } from './TenantCountBadge';
 import { OfferingCardVariantProps } from './types';
 import { useOfferingAccessibility } from './useOfferingAccessibility';
 
@@ -27,6 +28,11 @@ export const CompactCard: FC<OfferingCardVariantProps> = ({
     <div>
       <strong>{offering.name}</strong>
       <div className="text-quaternary small">{offering.customer_name}</div>
+      {offering.aggregated_offering_count != null && (
+        <div className="mt-1.5">
+          <TenantCountBadge offering={offering} />
+        </div>
+      )}
       {offering.description && (
         <div className="mt-1.5 small">
           {markdownToPlainText(offering.description)}

@@ -45,7 +45,11 @@ export const ProviderOfferingsList = (props) => {
   ];
 
   const filter = useMemo(
-    () => ({ customer_uuid: props.provider_uuid }),
+    () => ({
+      customer_uuid: props.provider_uuid,
+      // One entry per cloud for its tenants' VMs and volumes.
+      collapse_child_offerings: true,
+    }),
     [props.provider_uuid],
   );
 

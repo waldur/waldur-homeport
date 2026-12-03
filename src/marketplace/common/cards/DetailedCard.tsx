@@ -18,6 +18,7 @@ import { TagBadges } from '@/marketplace/tags/TagBadges';
 import { getOfferingImage } from '../getOfferingImage';
 import { ViewOfferingButton } from '../ViewOfferingButton';
 
+import { TenantCountBadge } from './TenantCountBadge';
 import { OfferingCardVariantProps } from './types';
 import { useOfferingAccessibility } from './useOfferingAccessibility';
 
@@ -108,6 +109,7 @@ export const DetailedCard: FC<OfferingCardVariantProps> = ({
                 {offering.category_title}
               </Badge>
             )}
+            <TenantCountBadge offering={offering} />
             {isRestricted && (
               <Tooltip
                 label={

@@ -23,6 +23,8 @@ import {
   ProviderPlanDetails as Plan,
 } from 'waldur-js-client';
 
+import { StepCard } from 'waldur-ui';
+
 import { fileSerializer, formDataOptions } from '@/core/api';
 import { parseDate } from '@/core/dateUtils';
 import { getErrorBody } from '@/core/ErrorMessageFormatter';
@@ -55,6 +57,11 @@ import { getMarketplaceFilters } from '../landing/filter/store/selectors';
 import { scrollToSectionById } from '../offerings/utils';
 import { isExperimentalUiComponentsVisible } from '../utils';
 
+import {
+  CLOUD_REGION_STEP_ID,
+  getOfferingChoiceError,
+  isAggregateOffering,
+} from './aggregateOffering';
 import { DeployPageActions } from './DeployPageActions';
 import { DeployPageSidebar } from './DeployPageSidebar';
 import { resolveCustomer, resolveProject } from './initUtils';
@@ -116,8 +123,15 @@ export const BaseDeployPage = ({
   );
   // New orders only: an edit carries the plan the order was placed with, and an
   // offering that has since lost its last orderable plan must not lock the form.
+  // Not for the entry an order form was opened from: the order goes to the
+  // tenant's own offering chosen in it, which is checked once chosen. The
+  // entry shows its cloud's plans, and a cloud whose plans the user cannot see
+  // must not lock the picker for tenants the user can order into.
   const hasNoOrderablePlan = useMemo(
-    () => !isEdit && isMissingRequiredPlan(selectedOffering),
+    () =>
+      !isEdit &&
+      !isAggregateOffering(selectedOffering) &&
+      isMissingRequiredPlan(selectedOffering),
     [isEdit, selectedOffering],
   );
 
@@ -168,8 +182,10 @@ export const BaseDeployPage = ({
   const formSteps = useMemo(
     () =>
       inputFormSteps
-        .filter(
-          (step) => (step.isActive && step.isActive(selectedOffering)) ?? true,
+        .filter((step) =>
+          step.isActiveForEntry
+            ? step.isActiveForEntry(props.offering ?? selectedOffering)
+            : ((step.isActive && step.isActive(selectedOffering)) ?? true),
         )
         .flatMap((step) => {
           // The offering's inputs: a step for each group that holds some,
@@ -236,7 +252,12 @@ export const BaseDeployPage = ({
           }
           return step;
         }),
-    [selectedOffering, formData?.attributes?.partition, hiddenOptionKey],
+    [
+      selectedOffering,
+      props.offering,
+      formData?.attributes?.partition,
+      hiddenOptionKey,
+    ],
   );
 
   const stepRefs = useRef([]);
@@ -314,12 +335,39 @@ export const BaseDeployPage = ({
     }
   }, [stepIds]);
 
+  // An aggregate stands for every tenant of a cloud and cannot be ordered:
+  // until the Cloud region step has chosen one tenant's offering, the steps
+  // after it would ask that tenant's flavors, images and networks of nobody.
+  const choiceReason = useMemo(
+    () => getOfferingChoiceError(selectedOffering) ?? null,
+    [selectedOffering],
+  );
+
+  const getStepDisabledReason = useCallback(
+    (stepId: string) => {
+      if (stepId === 'step-general') return null;
+      if (blockedReason) return blockedReason;
+      if (stepId === CLOUD_REGION_STEP_ID) return null;
+      return choiceReason;
+    },
+    [blockedReason, choiceReason],
+  );
+
+  // Until a tenant is chosen there is no tenant to ask for flavors, images,
+  // networks or security groups: a step would list every tenant's, unfiltered
+  // (FlavorTable did). Such a step is drawn as its locked card alone, and
+  // its content -- and its requests -- wait for the tenant.
+  const isWaitingForChoice = useCallback(
+    (stepId: string) =>
+      Boolean(choiceReason) &&
+      stepId !== 'step-general' &&
+      stepId !== CLOUD_REGION_STEP_ID,
+    [choiceReason],
+  );
+
   const disabledSteps = useMemo(
-    () =>
-      formSteps.map(
-        (step) => step.id !== 'step-general' && Boolean(blockedReason),
-      ),
-    [formSteps, blockedReason],
+    () => formSteps.map((step) => Boolean(getStepDisabledReason(step.id))),
+    [formSteps, getStepDisabledReason],
   );
 
   const setScroll = useCallback(() => {
@@ -343,7 +391,12 @@ export const BaseDeployPage = ({
       let completed = false;
       if (formSteps[i].required && formSteps[i].requiredFields?.length) {
         completed = formSteps[i].requiredFields.every((fieldName) =>
-          Boolean(get(formData, fieldName)),
+          // The entry an order form was opened from holds the offering
+          // field, but is not a choice until a tenant replaces it.
+          fieldName === 'offering'
+            ? Boolean(formData?.offering) &&
+              !getOfferingChoiceError(formData.offering)
+            : Boolean(get(formData, fieldName)),
         );
       } else if (
         lastY >=
@@ -424,15 +477,24 @@ export const BaseDeployPage = ({
         <div className="flex flex-col lg:flex-auto lg:min-w-0 gap-4 lg:gap-5.5">
           {formSteps.map((step, i) => (
             <div ref={stepRefs.current[i]} key={step.id}>
-              <step.component
-                id={step.id}
-                title={step.label}
-                offering={selectedOffering}
-                params={step.params}
-                disabled={step.id !== 'step-general' && Boolean(blockedReason)}
-                disabledReason={blockedReason}
-                previewMode
-              />
+              {isWaitingForChoice(step.id) ? (
+                <StepCard
+                  id={step.id}
+                  title={step.label}
+                  disabled
+                  disabledReason={getStepDisabledReason(step.id)}
+                />
+              ) : (
+                <step.component
+                  id={step.id}
+                  title={step.label}
+                  offering={selectedOffering}
+                  params={step.params}
+                  disabled={Boolean(getStepDisabledReason(step.id))}
+                  disabledReason={getStepDisabledReason(step.id)}
+                  previewMode
+                />
+              )}
             </div>
           ))}
         </div>
@@ -455,14 +517,23 @@ export const BaseDeployPage = ({
         <SidebarLayout.Body>
           {formSteps.map((step, i) => (
             <div ref={stepRefs.current[i]} key={step.id}>
-              <step.component
-                id={step.id}
-                title={step.label}
-                offering={selectedOffering}
-                params={step.params}
-                disabled={step.id !== 'step-general' && Boolean(blockedReason)}
-                disabledReason={blockedReason}
-              />
+              {isWaitingForChoice(step.id) ? (
+                <StepCard
+                  id={step.id}
+                  title={step.label}
+                  disabled
+                  disabledReason={getStepDisabledReason(step.id)}
+                />
+              ) : (
+                <step.component
+                  id={step.id}
+                  title={step.label}
+                  offering={selectedOffering}
+                  params={step.params}
+                  disabled={Boolean(getStepDisabledReason(step.id))}
+                  disabledReason={getStepDisabledReason(step.id)}
+                />
+              )}
             </div>
           ))}
         </SidebarLayout.Body>
@@ -480,6 +551,11 @@ export const BaseDeployPage = ({
       </SidebarLayout.Container>
     </>
   );
+};
+
+const validateDeployForm = (values: DeployFormData) => {
+  const offering = getOfferingChoiceError(values?.offering);
+  return offering ? { offering } : undefined;
 };
 
 export const DeployPage: FC<DeployPageProps> = (props) => {
@@ -563,7 +639,9 @@ export const DeployPage: FC<DeployPageProps> = (props) => {
       );
       try {
         const order = await marketplaceOrdersCreate({
-          body: formatOrderForCreate(props.offering, values),
+          // The Cloud region step may have switched the offering: the order
+          // goes to the one chosen in the form, not the one it was opened for.
+          body: formatOrderForCreate(values.offering || props.offering, values),
         });
         if (values.attachment instanceof File) {
           await marketplaceOrdersUpdateAttachment({
@@ -586,10 +664,13 @@ export const DeployPage: FC<DeployPageProps> = (props) => {
         // top -- there is no `data`. Reading `response.data` therefore always
         // came up empty, so no field error ever reached the form and the
         // sidebar and submit button had nothing to show.
+        // The options of the offering ordered, which the Cloud region step
+        // may have switched to.
+        const orderedOffering = values.offering || props.offering;
         const { attributes: optionErrors, rest: _errorData } =
           splitOptionErrors(getErrorBody(error), [
-            ...Object.keys(props.offering?.options?.options || {}),
-            ...Object.keys(props.offering?.resource_options?.options || {}),
+            ...Object.keys(orderedOffering?.options?.options || {}),
+            ...Object.keys(orderedOffering?.resource_options?.options || {}),
           ]);
         if (Object.keys(optionErrors).length > 0) {
           Object.assign(errorData, { attributes: optionErrors });
@@ -621,6 +702,7 @@ export const DeployPage: FC<DeployPageProps> = (props) => {
       key={props.offering?.uuid}
       mutators={{ ...arrayMutators }}
       onSubmit={handleMutate}
+      validate={validateDeployForm}
       initialValues={initialValues}
       // Choosing the project re-runs initializeFormValues (it depends on
       // currentProject) and hands the form new initial values. Without this,
