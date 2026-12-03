@@ -4,6 +4,7 @@ import {
   ComponentMultiplierConfig,
   ComponentSumConfig,
   OptionDefaultConfigs,
+  ResourceReferenceConfig,
 } from 'waldur-js-client';
 
 import { OptionTransform } from '@/marketplace/common/optionTransform';
@@ -32,6 +33,7 @@ export interface OptionFormData {
   component_formula_config?: ComponentFormulaConfig;
   component_sum_config?: ComponentSumConfig;
   default_configs?: OptionDefaultConfigs;
+  resource_reference_config?: ResourceReferenceConfig;
   validators?: Array<{
     type: Option | string;
     target_field: Option | string;

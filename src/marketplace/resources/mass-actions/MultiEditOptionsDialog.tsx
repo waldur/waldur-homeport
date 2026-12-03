@@ -139,6 +139,7 @@ export const MultiEditOptionsDialog: FC<MultiEditOptionsDialogOwnProps> = ({
                 options={editableOptions}
                 offeringUuid={offeringQuery.data?.uuid}
                 allModelsOption={getAllModelsOption(editableOptions)}
+                referenceInputs={false}
               />
             ) : (
               translate(

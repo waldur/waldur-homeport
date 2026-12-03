@@ -13,6 +13,15 @@ describe('OptionValue', () => {
 });
 
 describe('formatOptionValue', () => {
+  it('names referenced resources with their projects', () => {
+    expect(
+      formatOptionValue({ type: 'resource_reference' }, [
+        { uuid: 'a', name: 'prod', project_name: 'Web' },
+        { uuid: 'b', name: 'test', project_name: 'QA' },
+      ]),
+    ).toBe('prod (Web), test (QA)');
+  });
+
   it('spells a value as plain text', () => {
     expect(
       formatOptionValue({ type: 'select_string' } as any, 'parallel'),

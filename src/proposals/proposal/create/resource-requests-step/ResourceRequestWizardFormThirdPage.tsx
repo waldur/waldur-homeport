@@ -49,6 +49,7 @@ export const ResourceRequestWizardFormThirdPage: FunctionComponent<
           offeringUuid={_offering.uuid}
           allModelsOption={getAllModelsOption(_offering.resource_options)}
           orderForm
+          referenceInputs={false}
         />
       ) : null}
       {cost.known && !pricesConcealed() ? (

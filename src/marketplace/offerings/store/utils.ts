@@ -100,6 +100,7 @@ export const formatOption = (option: OptionFormData) => {
     component_formula_config,
     component_sum_config,
     default_configs,
+    resource_reference_config,
     visible_if,
     unique,
     pattern,
@@ -152,6 +153,17 @@ export const formatOption = (option: OptionFormData) => {
 
   if (component_sum_config && item.type === 'component_sum') {
     item.component_sum_config = component_sum_config;
+  }
+
+  // Unset settings are left to the server's defaults (project, OK, one).
+  if (resource_reference_config && item.type === 'resource_reference') {
+    item.resource_reference_config = omitBy(
+      resource_reference_config,
+      (value) =>
+        value === null ||
+        value === undefined ||
+        (Array.isArray(value) && value.length === 0),
+    );
   }
 
   // A secret has no default value; the server refuses one, which a type

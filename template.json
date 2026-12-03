@@ -5935,6 +5935,11 @@
       "feature_area": "credits"
     }
   },
+  "Any project of the customer's organization": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Any role": {
     "context": {
       "feature_area": "pubsub"
@@ -6222,6 +6227,11 @@
   "Applies to this deployment": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Applies when any is selected; empty means 1": {
+    "context": {
+      "feature_area": "options"
     }
   },
   "Applies: {outcome}": {
@@ -8339,6 +8349,11 @@
   "Ask the offering agent to re-apply role grants on the provider side.": {
     "context": {
       "feature_area": "users"
+    }
+  },
+  "Ask the service provider which resource is needed.": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Ask the team for the final report now, ahead of the end of the allocation?": {
@@ -19686,6 +19701,7 @@
     }
   },
   "Days to keep Matrix room history exports, files included, before they are deleted. Each room's newest completed export is kept regardless of age. Set to 0 or less to keep them forever.": {},
+  "Days to keep the screenshot of a closed feedback report. Set to 0 to keep them.": {},
   "Days to respond": {
     "context": {
       "feature_area": "matching"
@@ -24330,6 +24346,11 @@
   "Empty list": {
     "context": {
       "feature_area": "offering-merges"
+    }
+  },
+  "Empty means 1": {
+    "context": {
+      "feature_area": "options"
     }
   },
   "Empty shows the catalog's name.": {
@@ -39544,6 +39565,11 @@
       "feature_area": "integration"
     }
   },
+  "Maximal resources to select": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Maximal vCPUs per Worker": {
     "context": {
       "feature_area": "options"
@@ -40620,6 +40646,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "openstack-tenant"
+    }
+  },
+  "Minimal resources to select": {
+    "context": {
+      "feature_area": "options"
     }
   },
   "Minimal set of CIDRs covering all access subnets of this offering (per-resource subnets merged with the provider defaults), ready to feed an external firewall allow-list.": {
@@ -43807,6 +43838,11 @@
       "feature_area": "form"
     }
   },
+  "No matching resources": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "No matching settings found": {
     "context": {
       "feature_area": "settings"
@@ -46635,6 +46671,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "providers"
+    }
+  },
+  "OK when none is selected.": {
+    "context": {
+      "feature_area": "options"
     }
   },
   "ORCID": {},
@@ -58386,6 +58427,11 @@
     }
   },
   "Reference code, else call slug": {},
+  "Referenced resources": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Referral count": {
     "context": {
       "feature_area": "details"
@@ -61514,6 +61560,11 @@
     }
   },
   "Resource pull has been scheduled.": {},
+  "Resource reference": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Resource request": {
     "context": {
       "primary_ui_type": "title",
@@ -61570,6 +61621,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "provider-calls"
+    }
+  },
+  "Resource states that count": {
+    "context": {
+      "feature_area": "options"
     }
   },
   "Resource statistics by state and offering": {
@@ -66000,7 +66056,7 @@
   "Select a project first.": {
     "context": {
       "primary_ui_type": "submit_button",
-      "feature_area": "matrix",
+      "feature_area": "common",
       "action_type": "create"
     }
   },
@@ -66178,6 +66234,11 @@
       "feature_area": "marketplace-popup"
     }
   },
+  "Select an organization first.": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Select an organization to join and request access.": {
     "context": {
       "feature_area": "join-organization"
@@ -66198,6 +66259,7 @@
       "feature_area": "mappings"
     }
   },
+  "Select at least one offering.": {},
   "Select at least one permission.": {
     "context": {
       "feature_area": "roles"
@@ -66210,6 +66272,11 @@
       "action_type": "create"
     }
   },
+  "Select at least one resource.": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Select at least one source offering.": {
     "context": {
       "feature_area": "wizard"
@@ -66218,6 +66285,26 @@
   "Select at least one value.": {
     "context": {
       "feature_area": "options"
+    }
+  },
+  "Select at least {count} resources.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "common"
+    }
+  },
+  "Select at most {count} resources.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "common"
     }
   },
   "Select available weekdays": {
@@ -66449,6 +66536,11 @@
       "feature_area": "assignments"
     }
   },
+  "Select only one resource.": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Select option...": {
     "context": {
       "feature_area": "options"
@@ -66647,6 +66739,11 @@
         }
       },
       "feature_area": "import"
+    }
+  },
+  "Select resources...": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Select reviewer...": {
@@ -74509,6 +74606,12 @@
       "feature_area": "details"
     }
   },
+  "The customer picks existing resources of these offerings of yours. A required input makes ordering possible only with such a resource.": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
+  "The customer picks existing resources of your other offerings, in the order's project or organization. Required, it allows ordering only with such a resource.": {},
   "The date the user has joined": {
     "context": {
       "feature_area": "support"
@@ -75690,6 +75793,11 @@
       "feature_area": "change-limits"
     }
   },
+  "The offering has no active plans.": {
+    "context": {
+      "feature_area": "offerings"
+    }
+  },
   "The offering has no components!": {
     "context": {
       "feature_area": "import"
@@ -75763,6 +75871,12 @@
         }
       },
       "feature_area": "mass-actions"
+    }
+  },
+  "The order's project": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "options"
     }
   },
   "The organization UUID is not specified in one or more records.": {
@@ -78837,6 +78951,11 @@
       "feature_area": "actions"
     }
   },
+  "This offering has no active plans, so it cannot be added to the call. Ask the service provider to add a plan first.": {
+    "context": {
+      "feature_area": "offerings"
+    }
+  },
   "This offering has no adjustable limits. Continue to extend the allocation period.": {
     "context": {
       "feature_area": "renew-allocation"
@@ -78907,6 +79026,16 @@
   "This offering is unavailable.": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "This offering needs an existing resource of the following offerings in this project.": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
+  "This offering needs an existing resource of the following offerings in your organization.": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "This offering no longer accepts administrative access rules. Remove them to save the cluster.": {
@@ -92851,6 +92980,11 @@
   "Where the path ended: the proposal state, every step reached and the mail each role received.": {
     "context": {
       "feature_area": "scenarios"
+    }
+  },
+  "Where the resources must be": {
+    "context": {
+      "feature_area": "options"
     }
   },
   "Where usage and resources land": {},
