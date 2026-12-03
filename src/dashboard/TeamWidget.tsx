@@ -93,7 +93,6 @@ export const TeamWidget: FC<TeamWidgetProps> = ({
                     changes={chartData.chart.changes}
                     showOnInfinity
                     showOnZero
-                    asBadge={false}
                   />
                 ),
               },
