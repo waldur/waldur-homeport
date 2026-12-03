@@ -3,6 +3,7 @@ import { EventsListData } from 'waldur-js-client';
 
 import { isEmpty } from '@/core/utils';
 import { BaseEventsList } from '@/events/BaseEventsList';
+import { eventPeriodFilter } from '@/events/eventPeriodFilter';
 import {
   CustomerEventsFilter,
   CustomerEventsFilterFormId,
@@ -24,6 +25,7 @@ export const CustomerEventsList = () => {
     if (!customer) return undefined;
     const result: EventsListData['query'] = {
       ...userFilter,
+      ...eventPeriodFilter(values),
       scope: customer.url,
     };
     if (isEmpty(userFilter.feature)) {
@@ -37,7 +39,7 @@ export const CustomerEventsList = () => {
       ];
     }
     return result;
-  }, [customer, userFilter]);
+  }, [customer, userFilter, values]);
 
   if (!customer) return null;
 

@@ -104,6 +104,7 @@ describe('useTable', () => {
       expect(result.current.pagination).toEqual({
         pageSize: 10,
         resultCount: 0,
+        resultCountCapped: false,
         currentPage: 1,
       });
       expect(result.current.sorting).toEqual({

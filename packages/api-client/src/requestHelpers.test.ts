@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { getAllPages } from './requestHelpers';
+import {
+  fetchResultCount,
+  fetchResultCountCapped,
+  getAllPages,
+} from './requestHelpers';
 
 describe('getAllPages', () => {
   const createMockResponse = (
@@ -103,5 +107,58 @@ describe('getAllPages', () => {
 
     expect(onProgress).toHaveBeenCalledTimes(1);
     expect(onProgress).toHaveBeenCalledWith(1, undefined);
+  });
+});
+
+describe('result count headers', () => {
+  const resultWith = (headers: Record<string, string>) =>
+    ({
+      response: { headers: new Headers(headers) },
+    }) as any;
+
+  it('reads the total', () => {
+    expect(fetchResultCount(resultWith({ 'x-result-count': '42' }))).toBe(42);
+  });
+
+  it('reads whether the total is a cap from the last link', () => {
+    const base = 'https://example.com/api/events/';
+    expect(
+      fetchResultCountCapped(
+        resultWith({
+          'x-result-count': '10000',
+          link: `<${base}>; rel="first", <${base}?page=2>; rel="next", <${base}?page=1000>; rel="last"; capped="true"`,
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      fetchResultCountCapped(
+        resultWith({
+          'x-result-count': '42',
+          link: `<${base}>; rel="first", <${base}?page=2>; rel="next", <${base}?page=5>; rel="last"`,
+        }),
+      ),
+    ).toBe(false);
+    expect(fetchResultCountCapped(resultWith({ 'x-result-count': '42' }))).toBe(
+      false,
+    );
+  });
+
+  it('reads the cap however the link is spaced or quoted', () => {
+    const base = 'https://example.com/api/events/';
+    expect(
+      fetchResultCountCapped(
+        resultWith({
+          link: `<${base}>;rel=first,<${base}?page=1000>;rel=last;capped=true`,
+        }),
+      ),
+    ).toBe(true);
+    // Only the last link carries it.
+    expect(
+      fetchResultCountCapped(
+        resultWith({
+          link: `<${base}?page=2>; rel="next"; capped="true", <${base}?page=5>; rel="last"`,
+        }),
+      ),
+    ).toBe(false);
   });
 });

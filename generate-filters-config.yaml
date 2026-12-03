@@ -610,6 +610,16 @@ overrides:
       - project_uuid
       - user_uuid
       - feature
+      - start_date
+      - end_date
+    # A day range, sent as created_from/created_to (Unix seconds) by
+    # eventPeriodFilter: the backend takes timestamps, not dates.
+    start_date:
+      component: DateField
+      mapTo: false
+    end_date:
+      component: DateField
+      mapTo: false
     customer_uuid:
       label: Organization
       name: customer_uuid
@@ -724,6 +734,8 @@ overrides:
           value: customers
     filters:
       - feature
+      - start_date
+      - end_date
     feature:
       label: Type
       isMulti: true
@@ -732,6 +744,12 @@ overrides:
         projects: Project events
         resources: Resource events
         openstack_resources: OpenStack resource events
+    start_date:
+      component: DateField
+      mapTo: false
+    end_date:
+      component: DateField
+      mapTo: false
 
   user_group_invitations:
     filters:

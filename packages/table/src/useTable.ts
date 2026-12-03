@@ -170,7 +170,9 @@ export const useTable = <RowType = any>(options: TableOptionsType<RowType>) => {
         dispatch(actions.resetPagination(table));
         return;
       }
-      dispatch(actions.fetchListDone(table, data.resultCount));
+      dispatch(
+        actions.fetchListDone(table, data.resultCount, data.resultCountCapped),
+      );
       // Reset sorting loading state if it was active
       if (sorting.loading) {
         dispatch(actions.sortListDone(table));
@@ -303,12 +305,15 @@ export const useTable = <RowType = any>(options: TableOptionsType<RowType>) => {
   // Memoize pagination to prevent infinite re-renders in Table's useEffect
   // that depends on props.pagination
   const resultCount = data?.resultCount ?? pagination.resultCount;
+  const resultCountCapped =
+    data?.resultCountCapped ?? pagination.resultCountCapped ?? false;
   const memoizedPagination = useMemo(
     () => ({
       ...pagination,
       resultCount,
+      resultCountCapped,
     }),
-    [pagination, resultCount],
+    [pagination, resultCount, resultCountCapped],
   );
 
   const facetsOptions = options.facets;

@@ -32,11 +32,16 @@ export const REGISTER_FILTER_NAME = 'waldur/table/REGISTER_FILTER_NAME';
 export const CLEAR_REGISTERED_FILTER_NAMES =
   'waldur/table/CLEAR_REGISTERED_FILTER_NAMES';
 
-export const fetchListDone = (table: string, resultCount: number) => ({
+export const fetchListDone = (
+  table: string,
+  resultCount: number,
+  resultCountCapped = false,
+) => ({
   type: FETCH_LIST_DONE,
   payload: {
     table,
     resultCount,
+    resultCountCapped,
   },
 });
 

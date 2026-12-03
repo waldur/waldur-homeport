@@ -48,6 +48,7 @@ export const TablePagination = ({
   currentPage,
   pageSize,
   resultCount,
+  resultCountCapped = false,
   gotoPage,
   updatePageSize,
   showPageSizeSelector,
@@ -101,11 +102,17 @@ export const TablePagination = ({
         <div className="flex shrink-0 items-center gap-[2px]">
           {hasRows && (
             <div className="mr-[22px] whitespace-nowrap text-xs text-[var(--pagination-text)]">
-              {translate('{from}-{to} of {all} items', {
-                from,
-                to,
-                all: resultCount,
-              })}
+              {resultCountCapped
+                ? translate('{from}-{to} of more than {all} items', {
+                    from,
+                    to,
+                    all: resultCount,
+                  })
+                : translate('{from}-{to} of {all} items', {
+                    from,
+                    to,
+                    all: resultCount,
+                  })}
             </div>
           )}
           <button
@@ -143,10 +150,15 @@ export const TablePagination = ({
         />
         {hasRows && (
           <div className="mx-[6px] whitespace-nowrap text-sm font-medium text-[var(--pagination-text-current)]">
-            {translate('Page {page} of {total}', {
-              page: currentPage,
-              total: totalPages,
-            })}
+            {resultCountCapped
+              ? translate('Page {page} of more than {total}', {
+                  page: currentPage,
+                  total: totalPages,
+                })
+              : translate('Page {page} of {total}', {
+                  page: currentPage,
+                  total: totalPages,
+                })}
           </div>
         )}
         <BaseButton
