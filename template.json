@@ -1149,6 +1149,16 @@
       "feature_area": "infosystem"
     }
   },
+  "A connection joins two components, and this infosystem has {count}. Add components, by hand, from a template or by discovering its resources, then connect them here.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "topology"
+    }
+  },
   "A copy of another environment": {
     "context": {
       "primary_ui_type": "label",
@@ -3209,6 +3219,16 @@
       "feature_area": "create"
     }
   },
+  "Add components first": {
+    "context": {
+      "feature_area": "topology"
+    }
+  },
+  "Add components from a template": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Add condition": {
     "context": {
       "feature_area": "audience"
@@ -3324,6 +3344,11 @@
   "Add fixed IP": {
     "context": {
       "feature_area": "openstack-tenant"
+    }
+  },
+  "Add from template": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Add function": {
@@ -5746,6 +5771,11 @@
   "Alongside the previous step": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "Already a component: its connections attach to it.": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Already escalated as {key}.": {
@@ -32048,7 +32078,7 @@
   },
   "Function": {
     "context": {
-      "feature_area": "templates"
+      "feature_area": "infosystem"
     }
   },
   "Functional cookies": {
@@ -32567,6 +32597,11 @@
   "Go to Vendor Offerings": {
     "context": {
       "feature_area": "resources"
+    }
+  },
+  "Go to components": {
+    "context": {
+      "feature_area": "topology"
     }
   },
   "Go to configuration": {
@@ -46881,6 +46916,11 @@
     }
   },
   "No offering accepted into the call has an offering manager yet.": {},
+  "No offering covers it": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "No offering covers some functions: the totals leave them out.": {
     "context": {
       "feature_area": "templates"
@@ -55294,7 +55334,8 @@
   },
   "Per month": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "label",
+      "feature_area": "infosystem"
     }
   },
   "Per month, for the resources bound now.": {},
@@ -56319,6 +56360,11 @@
   "Planned component": {
     "context": {
       "feature_area": "estimate"
+    }
+  },
+  "Planned components, sized for this environment, on the cheapest offering that covers each. Change the offering later on the component.": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Planned days": {
@@ -79001,6 +79047,12 @@
       "feature_area": "options"
     }
   },
+  "The components have been added.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "infosystem"
+    }
+  },
   "The conditions under which the offering can serve the proposal": {
     "context": {
       "feature_area": "contributions"
@@ -87132,6 +87184,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "workflow-steps"
+    }
+  },
+  "Unable to add the components.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "infosystem"
     }
   },
   "Unable to add the connection.": {

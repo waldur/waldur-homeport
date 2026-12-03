@@ -20,6 +20,7 @@ import { BaseButton, Card, CardContent, EmptyState } from 'waldur-ui';
 
 import { CreateModalButton } from '@/core/buttons';
 import { lazyComponent } from '@/core/lazyComponent';
+import { Link } from '@/core/Link';
 import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
@@ -276,6 +277,10 @@ export const TopologyView: FC<{
     return { nodes, edges };
   }, [rows, components.data]);
 
+  // A connection joins two components: with fewer there is nothing to
+  // detect or add.
+  const componentCount = (components.data || []).length;
+  const canConnect = componentCount >= 2;
   if (components.isLoading || dependencies.isLoading) {
     return <LoadingSpinner />;
   }
@@ -340,52 +345,58 @@ export const TopologyView: FC<{
                   )}
             </p>
           </div>
-          <ActionsMenu label={translate('Actions')} toggle="labeled">
-            {rows.length > 0 && (
-              <ActionItem
-                title={translate('Show connections')}
-                iconNode={<ListIcon weight="bold" />}
-                action={showConnections}
-              />
-            )}
-            {canManage && (
-              <ActionItem
-                title={translate('Add connection')}
-                iconNode={<PlusIcon weight="bold" />}
-                action={addConnection}
-              />
-            )}
-            {rows.length > 0 && (
-              <ActionItem
-                title={translate('Download SVG')}
-                iconNode={<FileSvgIcon weight="bold" />}
-                action={() =>
-                  downloadTopologySvg(infosystem.name, graph.nodes, graph.edges)
-                }
-              />
-            )}
-            {rows.length > 0 && (
-              <ActionItem
-                title={translate('Download PNG')}
-                iconNode={<ImageIcon weight="bold" />}
-                action={() =>
-                  downloadTopologyPng(
-                    infosystem.name,
-                    graph.nodes,
-                    graph.edges,
-                  ).catch((error) => showError(error.message))
-                }
-              />
-            )}
-            {canManage && (
-              <ActionItem
-                title={translate('Detect connections')}
-                iconNode={<MagnifyingGlassIcon weight="bold" />}
-                action={() => detection.mutate()}
-                disabled={detection.isPending}
-              />
-            )}
-          </ActionsMenu>
+          {(rows.length > 0 || (canManage && canConnect)) && (
+            <ActionsMenu label={translate('Actions')} toggle="labeled">
+              {rows.length > 0 && (
+                <ActionItem
+                  title={translate('Show connections')}
+                  iconNode={<ListIcon weight="bold" />}
+                  action={showConnections}
+                />
+              )}
+              {canManage && canConnect && (
+                <ActionItem
+                  title={translate('Add connection')}
+                  iconNode={<PlusIcon weight="bold" />}
+                  action={addConnection}
+                />
+              )}
+              {rows.length > 0 && (
+                <ActionItem
+                  title={translate('Download SVG')}
+                  iconNode={<FileSvgIcon weight="bold" />}
+                  action={() =>
+                    downloadTopologySvg(
+                      infosystem.name,
+                      graph.nodes,
+                      graph.edges,
+                    )
+                  }
+                />
+              )}
+              {rows.length > 0 && (
+                <ActionItem
+                  title={translate('Download PNG')}
+                  iconNode={<ImageIcon weight="bold" />}
+                  action={() =>
+                    downloadTopologyPng(
+                      infosystem.name,
+                      graph.nodes,
+                      graph.edges,
+                    ).catch((error) => showError(error.message))
+                  }
+                />
+              )}
+              {canManage && canConnect && (
+                <ActionItem
+                  title={translate('Detect connections')}
+                  iconNode={<MagnifyingGlassIcon weight="bold" />}
+                  action={() => detection.mutate()}
+                  disabled={detection.isPending}
+                />
+              )}
+            </ActionsMenu>
+          )}
         </CardContent>
         {/* The components are drawn before any connection is known, so a
             new infosystem shows its parts. */}
@@ -416,7 +427,25 @@ export const TopologyView: FC<{
         />
       )}
 
-      {rows.length ? null : (
+      {rows.length ? null : !canConnect ? (
+        <EmptyState
+          title={translate('Add components first')}
+          message={translate(
+            'A connection joins two components, and this infosystem has {count}. Add components, by hand, from a template or by discovering its resources, then connect them here.',
+            { count: componentCount },
+          )}
+          action={
+            canManage ? (
+              <Link
+                state="infosystem.components"
+                params={{ infosystem_uuid: infosystem.uuid }}
+                label={translate('Go to components')}
+              />
+            ) : undefined
+          }
+          data-testid="topology-needs-components"
+        />
+      ) : (
         <EmptyState
           title={translate('No connections yet')}
           message={

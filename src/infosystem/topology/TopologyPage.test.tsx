@@ -212,6 +212,24 @@ describe('Topology tab', () => {
     expect(infosystemDependenciesList).toHaveBeenCalledTimes(2);
   });
 
+  it('asks for a second component before offering any connection', async () => {
+    answer([]);
+    vi.mocked(infosystemComponentsList).mockResolvedValue({
+      data: COMPONENTS.slice(0, 1),
+    } as any);
+    renderView(true);
+    const empty = await screen.findByTestId('topology-needs-components');
+    expect(empty).toHaveTextContent('Add components first');
+    expect(
+      within(empty).getByRole('link', { name: 'Go to components' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('topology-empty')).not.toBeInTheDocument();
+    // Nothing to show, detect or add: no Actions menu at all.
+    expect(
+      screen.queryByRole('button', { name: 'Actions' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('lets a manager confirm and dismiss a suggestion', async () => {
     answer([...CONFIRMED, SUGGESTED]);
     vi.mocked(infosystemDependenciesPartialUpdate).mockResolvedValue({

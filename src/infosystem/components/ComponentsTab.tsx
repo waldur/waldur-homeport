@@ -1,4 +1,4 @@
-import { LinkIcon } from '@phosphor-icons/react';
+import { LinkIcon, StackPlusIcon } from '@phosphor-icons/react';
 import { FC, useCallback, useMemo, useState } from 'react';
 import {
   Component,
@@ -47,6 +47,12 @@ const ComponentEditDialog = lazyComponent(() =>
 const InfosystemDiscoverDialog = lazyComponent(() =>
   import('../create/InfosystemDiscoverDialog').then((module) => ({
     default: module.InfosystemDiscoverDialog,
+  })),
+);
+
+const AddFromTemplateDialog = lazyComponent(() =>
+  import('./AddFromTemplateDialog').then((module) => ({
+    default: module.AddFromTemplateDialog,
   })),
 );
 
@@ -305,6 +311,16 @@ export const ComponentsTab: FC<{
             checked={showHistory}
             onCheckedChange={setShowHistory}
           />
+          {canManage && (
+            <CreateModalButton
+              dialog={AddFromTemplateDialog}
+              resolve={{ infosystem, refetch }}
+              size="lg"
+              title={translate('Add from template')}
+              iconNode={<StackPlusIcon weight="bold" />}
+              variant="secondary"
+            />
+          )}
           {canManage && (
             <CreateModalButton
               dialog={InfosystemDiscoverDialog}
