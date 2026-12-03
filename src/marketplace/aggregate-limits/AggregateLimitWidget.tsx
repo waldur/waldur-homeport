@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import { ComponentsUsageStats } from 'waldur-js-client';
 import { Project } from 'waldur-js-client';
 
-import { BaseButton, HelpIcon } from 'waldur-ui';
+import { BaseButton, HelpIcon, useBreakpointDown } from 'waldur-ui';
 
 import { EChart } from '@/core/EChart';
 import { lazyComponent } from '@/core/lazyComponent';
@@ -53,12 +53,14 @@ export const AggregateLimitWidget = ({
   const { openDialog } = useModal();
   const isProject = !!project;
   const isMonthly = type === 'monthly';
+  const isPhone = useBreakpointDown('md');
 
   // Limit to 6 components for the dashboard view
   const { options } = useAggregateLimitChart(
     data || { components: [] },
     isMonthly,
     6,
+    isPhone,
   );
 
   const viewDetails = useCallback(
