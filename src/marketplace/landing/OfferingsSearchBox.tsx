@@ -149,6 +149,8 @@ export const OfferingsSearchBox = () => {
       field,
       allowed_customer_uuid: customer?.uuid,
       project_uuid: project?.uuid,
+      // One entry per cloud for its tenants' VMs and volumes.
+      collapse_child_offerings: true,
     } satisfies MarketplacePublicOfferingsListData['query'];
   }, [customer, project]);
 

@@ -686,6 +686,7 @@
       "feature_area": "software-catalogs"
     }
   },
+  "1 private cloud": {},
   "1 proposal": {},
   "1 release with breaking changes": {
     "context": {
@@ -12972,6 +12973,11 @@
       "feature_area": "change-limits"
     }
   },
+  "Charged as part of the private cloud you choose.": {
+    "context": {
+      "feature_area": "deploy"
+    }
+  },
   "Charged as part of {name}.": {
     "context": {
       "variables": {
@@ -13406,6 +13412,16 @@
       "feature_area": "managed-projects"
     }
   },
+  "Choose a project to see its private clouds in {cloud}.": {
+    "context": {
+      "variables": {
+        "cloud": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "steps"
+    }
+  },
   "Choose a provider from the dropdown above to view customer statistics.": {
     "context": {
       "feature_area": "provider"
@@ -13586,6 +13602,7 @@
       "feature_area": "wizard"
     }
   },
+  "Choose the private cloud to create this in.": {},
   "Choose the service provider this maintenance announcement applies to": {
     "context": {
       "feature_area": "create"
@@ -14108,7 +14125,8 @@
   },
   "Cloud region": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "label",
+      "feature_area": "steps"
     }
   },
   "Cloud vCPU": {
@@ -17969,6 +17987,16 @@
   "Created from version": {
     "context": {
       "feature_area": "integration"
+    }
+  },
+  "Created in the project’s only private cloud in {cloud}:": {
+    "context": {
+      "variables": {
+        "cloud": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "steps"
     }
   },
   "Created when final billing export arrives and differs from provisional amount by 0.01 or more. Added to current month invoice.": {},
@@ -44279,6 +44307,18 @@
       "feature_area": "call-templates"
     }
   },
+  "No private cloud matches “{search}”.": {
+    "context": {
+      "variables": {
+        "search": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "steps",
+      "action_type": "filter"
+    }
+  },
+  "No private cloud yet": {},
   "No problems detected": {
     "context": {
       "feature_area": "email"
@@ -49351,6 +49391,26 @@
   "Order UUID": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "Order a private cloud": {
+    "context": {
+      "feature_area": "steps"
+    }
+  },
+  "Order a private cloud first, or choose a project that already has one.": {
+    "context": {
+      "feature_area": "steps"
+    }
+  },
+  "Order a private cloud in {cloud} first.": {
+    "context": {
+      "variables": {
+        "cloud": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "cards"
     }
   },
   "Order answer keys": {
@@ -54603,7 +54663,8 @@
   },
   "Private cloud": {
     "context": {
-      "primary_ui_type": "title"
+      "primary_ui_type": "title",
+      "feature_area": "steps"
     }
   },
   "Private comment": {
@@ -65681,6 +65742,11 @@
       "feature_area": "call-templates"
     }
   },
+  "Search private clouds": {
+    "context": {
+      "feature_area": "steps"
+    }
+  },
   "Search results": {
     "context": {
       "feature_area": "async"
@@ -69348,7 +69414,7 @@
           "type": "number"
         }
       },
-      "feature_area": "sidebar"
+      "feature_area": "steps"
     }
   },
   "Show {label} ({count})": {
@@ -76473,6 +76539,16 @@
       "feature_area": "groups"
     }
   },
+  "The project’s only private cloud in {cloud} cannot take new resources:": {
+    "context": {
+      "variables": {
+        "cloud": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "steps"
+    }
+  },
   "The proposal ends {state}": {
     "context": {
       "variables": {
@@ -79315,6 +79391,11 @@
       "feature_area": "policies"
     }
   },
+  "This private cloud cannot take new resources.": {
+    "context": {
+      "feature_area": "steps"
+    }
+  },
   "This project already has an active {role}. Only one {role} per project is allowed.": {
     "context": {
       "variables": {
@@ -79383,9 +79464,32 @@
       "feature_area": "project"
     }
   },
+  "This project has no private cloud in {cloud}.": {
+    "context": {
+      "variables": {
+        "cloud": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "steps"
+    }
+  },
   "This project has no resources with allocated limits.": {
     "context": {
       "feature_area": "project-detail"
+    }
+  },
+  "This project has {count} private clouds in {cloud}.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        },
+        "cloud": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "steps"
     }
   },
   "This project was deleted before team member metadata was captured. Only basic project recovery is available. Team members will need to be manually added after recovery.": {
@@ -94626,6 +94730,16 @@
       "feature_area": "details"
     }
   },
+  "You choose the private cloud in {cloud} to create it in when ordering.": {
+    "context": {
+      "variables": {
+        "cloud": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "cards"
+    }
+  },
   "You do not have a reviewer profile yet.": {
     "context": {
       "feature_area": "reviewer"
@@ -100747,6 +100861,15 @@
         }
       },
       "feature_area": "accounts"
+    }
+  },
+  "{count} private clouds": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
     }
   },
   "{count} problems detected": {

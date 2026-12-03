@@ -15,6 +15,9 @@ export const useOfferingCategories = () => {
             page,
             page_size: MAX_PAGE_SIZE,
             field: ['uuid', 'offering_count', 'group', 'icon', 'title'],
+            // Count one entry per cloud for its tenants' VMs and volumes, as
+            // the offering list shows them.
+            collapse_child_offerings: true,
           },
         }),
       ),
