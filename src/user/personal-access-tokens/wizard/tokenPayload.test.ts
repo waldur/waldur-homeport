@@ -10,6 +10,7 @@ import {
   canUseDedicatedUser,
   getTokenFor,
   getDefaultExpiry,
+  getGrantableFeatures,
   getTokenWizardSteps,
   isGeneratedName,
   TokenWizardValues,
@@ -441,5 +442,20 @@ describe('dedicated agent user', () => {
         template,
       ).username,
     ).toBe('hpc-agent');
+  });
+});
+
+describe('getGrantableFeatures', () => {
+  const target = (uuid: string, features: string[]) =>
+    ({ type: 'offering', uuid, name: uuid, features }) as any;
+
+  it('keeps only the features every chosen offering grants', () => {
+    const values = {
+      target: target('a', ['sync', 'keys']),
+      extraTargets: [target('b', ['sync'])],
+    };
+    expect([...getGrantableFeatures(values, true)]).toEqual(['sync']);
+    // The further offerings only count for a dedicated user.
+    expect([...getGrantableFeatures(values, false)]).toEqual(['sync', 'keys']);
   });
 });

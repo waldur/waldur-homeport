@@ -539,6 +539,59 @@ describe('PersonalAccessTokenCreateDialog', () => {
       );
     });
 
+    it('lets staff add more offerings that the same token serves', async () => {
+      const user = userEvent.setup();
+      mockApi([siteAgent]);
+      vi.mocked(personalAccessTokensTemplateTargetsList).mockResolvedValue({
+        data: [
+          staffTarget,
+          { ...staffTarget, uuid: 'gpu-uuid', name: 'GPU' },
+          { ...staffTarget, type: 'customer', uuid: 'org-uuid', name: 'Org' },
+        ],
+        response: { headers: new Headers({ 'x-result-count': '3' }) },
+      } as any);
+      vi.mocked(personalAccessTokensAgentUser).mockResolvedValue({
+        data: {
+          token: 'waldur_pat_secret',
+          name: 'Site agent: HPC',
+          username: 'agent-hpc',
+        },
+      } as any);
+      renderPreset();
+
+      await screen.findByText('What can the token do?');
+      await openAndSelectOptionInContainer(
+        user,
+        screen.getByTestId('token-for-choice'),
+        /GPU/,
+      );
+      await user.click(screen.getByRole('button', { name: /Next/ }));
+      await screen.findByText('Name and limits');
+      await user.click(screen.getByRole('button', { name: /Next/ }));
+
+      await screen.findByText('Review', { selector: 'h4' });
+      expect(
+        screen.getByText(
+          'new user site-agent-hpc-0ff3a1, offering manager of HPC, GPU',
+        ),
+      ).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Create token' }));
+
+      await waitFor(() =>
+        expect(personalAccessTokensAgentUser).toHaveBeenCalledWith({
+          body: expect.objectContaining({
+            target_uuid: 'offering-uuid',
+            target_uuids: ['gpu-uuid'],
+          }),
+        }),
+      );
+      const { resolve } = vi.mocked(useModal().openDialog).mock.calls[0][1];
+      expect(resolve.agentConfig).toContain(
+        'waldur_offering_uuid: "offeringuuid"',
+      );
+      expect(resolve.agentConfig).toContain('waldur_offering_uuid: "gpuuuid"');
+    });
+
     it('lets staff choose themselves with full staff access, behind the warning', async () => {
       const user = userEvent.setup();
       mockApi([siteAgent]);

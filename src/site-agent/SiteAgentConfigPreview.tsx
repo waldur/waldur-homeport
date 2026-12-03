@@ -92,12 +92,17 @@ interface SiteAgentConfigViewProps {
   config: string;
   /** What the editor shows, when it differs from the config: a masked token. */
   displayedConfig?: string;
+  /** Steps for a part of a configuration, in place of saving a whole file. */
+  nextSteps?: string[];
+  height?: number;
 }
 
 /** The configuration in a read-only editor, with what is left to do. */
 export const SiteAgentConfigView: FC<SiteAgentConfigViewProps> = ({
   config,
   displayedConfig,
+  nextSteps,
+  height = 400,
 }) => {
   // Check if config contains placeholder secrets
   const hasPlaceholders =
@@ -124,7 +129,7 @@ export const SiteAgentConfigView: FC<SiteAgentConfigViewProps> = ({
           onChange={() => {}}
           language="yaml"
           theme="vs-dark"
-          height={400}
+          height={height}
           readOnly
         />
       </div>
@@ -134,23 +139,29 @@ export const SiteAgentConfigView: FC<SiteAgentConfigViewProps> = ({
           <strong>{translate('Next steps:')}</strong>
         </p>
         <ol className="mb-0 ps-2.5">
-          {hasPlaceholders && (
-            <li>
-              {translate(
-                'Replace placeholder values with actual credentials and settings.',
+          {nextSteps ? (
+            nextSteps.map((step) => <li key={step}>{step}</li>)
+          ) : (
+            <>
+              {hasPlaceholders && (
+                <li>
+                  {translate(
+                    'Replace placeholder values with actual credentials and settings.',
+                  )}
+                </li>
               )}
-            </li>
+              <li>
+                {translate(
+                  'Save this file as config.yaml in your waldur-site-agent installation directory.',
+                )}
+              </li>
+              <li>
+                {translate(
+                  'Restart the waldur-site-agent service to apply the new configuration.',
+                )}
+              </li>
+            </>
           )}
-          <li>
-            {translate(
-              'Save this file as config.yaml in your waldur-site-agent installation directory.',
-            )}
-          </li>
-          <li>
-            {translate(
-              'Restart the waldur-site-agent service to apply the new configuration.',
-            )}
-          </li>
         </ol>
       </div>
     </>

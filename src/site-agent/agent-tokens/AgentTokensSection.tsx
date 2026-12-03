@@ -12,7 +12,7 @@ export const getOfferingAgentTokensTable = (offeringUuid: string) =>
   `offering-agent-tokens-${offeringUuid}`;
 
 interface AgentTokensSectionProps {
-  offering: { uuid: string };
+  offering: { uuid: string; name: string };
 }
 
 /**
@@ -43,6 +43,7 @@ export const AgentTokensSection: FC<AgentTokensSectionProps> = ({
         table={getOfferingAgentTokensTable(offering.uuid)}
         filter={filter}
         embedded
+        offering={offering}
       />
     </PropertyCard>
   );

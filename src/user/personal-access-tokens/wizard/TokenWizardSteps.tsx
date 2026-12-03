@@ -39,6 +39,8 @@ import {
   BindingRow,
   CUSTOM_PURPOSE,
   getCustomBindings,
+  getExtraTargets,
+  getGrantableFeatures,
   getDefaultExpiry,
   getTemplateScopes,
   hasGlobalScope,
@@ -170,6 +172,7 @@ const PurposeStep: FC<WizardStepProps> = (props) => {
                 form.change('features', []);
                 form.change('tokenFor', undefined);
                 form.change('agentUsername', undefined);
+                form.change('extraTargets', []);
                 form.change('scopes', []);
                 form.change('allowed_scopes', []);
                 form.change(
@@ -224,6 +227,7 @@ const TemplateTargetField: FC<{ template: PatTemplate }> = ({ template }) => {
                 form.change('features', []);
                 form.change('tokenFor', undefined);
                 form.change('agentUsername', undefined);
+                form.change('extraTargets', []);
                 if (selected && isGeneratedName(current)) {
                   const name = `${template.name}: ${selected.name}`;
                   form.change('name', name);
@@ -281,10 +285,66 @@ const TargetStep: FC<WizardStepProps> = (props) => {
   );
 };
 
-const TokenForChoice: FC<{ target: PatTemplateTarget; tokenFor: TokenFor }> = ({
-  target,
-  tokenFor,
-}) => (
+/** Further targets a dedicated user's token serves: one site agent can run
+ * for several offerings with one token. */
+const ExtraTargetsField: FC<{
+  template: PatTemplate;
+  target: PatTemplateTarget;
+}> = ({ template, target }) => {
+  const loadOptions = useMemo(() => {
+    const load = createLoadOptions(
+      personalAccessTokensTemplateTargetsList,
+      'name',
+      { template: template.key },
+    );
+    return async (...args: Parameters<typeof load>) => {
+      const result = await load(...args);
+      return {
+        ...result,
+        options: (result.options as PatTemplateTarget[]).filter(
+          (option) =>
+            option.type === target.type && option.uuid !== target.uuid,
+        ),
+      };
+    };
+  }, [template.key, target.type, target.uuid]);
+
+  return (
+    <Field<PatTemplateTarget[]> name="extraTargets">
+      {({ input }) => (
+        <FormGroup
+          label={translate('Also serve these offerings')}
+          description={translate(
+            'Optional. The new user also manages these, and the same token works for all of them, so one site agent can serve them together. Optional features must be available on each of them.',
+          )}
+        >
+          <AsyncSelect
+            aria-label={translate('Also serve these offerings')}
+            value={input.value || []}
+            onChange={(selected: readonly PatTemplateTarget[] | null) =>
+              input.onChange(selected ? [...selected] : [])
+            }
+            loadOptions={loadOptions}
+            defaultOptions
+            isMulti
+            getOptionValue={(option: PatTemplateTarget) =>
+              `${option.type}:${option.uuid}`
+            }
+            getOptionLabel={getTargetLabel}
+            placeholder={translate('Search...')}
+            noOptionsMessage={() => translate('No matches')}
+          />
+        </FormGroup>
+      )}
+    </Field>
+  );
+};
+
+const TokenForChoice: FC<{
+  template: PatTemplate;
+  target: PatTemplateTarget;
+  tokenFor: TokenFor;
+}> = ({ template, target, tokenFor }) => (
   // Form groups, so the choice and the username get the form's spacing.
   <div data-testid="token-for-choice">
     <RadioFieldGroup
@@ -297,7 +357,7 @@ const TokenForChoice: FC<{ target: PatTemplateTarget; tokenFor: TokenFor }> = ({
           value: 'agent_user',
           label: translate('A new dedicated agent user (recommended)'),
           description: translate(
-            'A user that only manages {offering}, with a token restricted to it.',
+            'A user that only manages {offering}, and any offerings you add below, with a token restricted to them.',
             { offering: target.name },
           ),
         },
@@ -326,6 +386,9 @@ const TokenForChoice: FC<{ target: PatTemplateTarget; tokenFor: TokenFor }> = ({
         }
       />
     )}
+    {tokenFor === 'agent_user' && (
+      <ExtraTargetsField template={template} target={target} />
+    )}
   </div>
 );
 
@@ -338,7 +401,7 @@ const TemplatePermissions: FC<{ template: PatTemplate; isStaff: boolean }> = ({
   const showChoice = canUseDedicatedUser(template, values.target, isStaff);
   const tokenFor = getTokenFor(values, template, isStaff);
   const staffAccess = !!values.target?.staff_access && tokenFor === 'me';
-  const grantable = new Set(values.target?.features ?? []);
+  const grantable = getGrantableFeatures(values, tokenFor === 'agent_user');
   const features = template.optional_features.filter((feature) =>
     grantable.has(feature.key),
   );
@@ -354,7 +417,11 @@ const TemplatePermissions: FC<{ template: PatTemplate; isStaff: boolean }> = ({
         </p>
       )}
       {showChoice && values.target && (
-        <TokenForChoice target={values.target} tokenFor={tokenFor} />
+        <TokenForChoice
+          template={template}
+          target={values.target}
+          tokenFor={tokenFor}
+        />
       )}
       {staffAccess && <StaffAccessWarning />}
       <FormHeading as="p">{translate('Always included')}</FormHeading>
@@ -526,7 +593,9 @@ const ReviewStep: FC<WizardStepProps> = (props) => {
     ? getTemplateScopes(
         template,
         values.target,
-        values.features ?? [],
+        (values.features ?? []).filter((key) =>
+          getGrantableFeatures(values, forAgentUser).has(key),
+        ),
         staffAccess,
       )
     : (values.scopes ?? []);
@@ -538,9 +607,10 @@ const ReviewStep: FC<WizardStepProps> = (props) => {
       row.entity?.name,
     ]),
   );
+  const extraTargets = forAgentUser ? getExtraTargets(values) : [];
   const bindingLabels = template
     ? values.target && !staffAccess
-      ? [getTargetLabel(values.target)]
+      ? [values.target, ...extraTargets].map(getTargetLabel)
       : []
     : bindings.map(
         (b) => `${entityNames.get(b.uuid) ?? b.uuid} (${labelForType(b.type)})`,
@@ -581,7 +651,9 @@ const ReviewStep: FC<WizardStepProps> = (props) => {
                   values.agentUsername?.trim() ||
                   values.target.suggested_username ||
                   translate('derived from the offering'),
-                offering: values.target.name,
+                offering: [values.target, ...extraTargets]
+                  .map((target) => target.name)
+                  .join(', '),
               },
             )}
           />
