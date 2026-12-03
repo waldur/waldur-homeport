@@ -82,6 +82,13 @@ export const FIELD_TYPES: Array<{
     label: translate('Select multiple OpenStack instances'),
   },
   {
+    value: 'resource_reference',
+    label: translate('Resource reference'),
+    description: translate(
+      "The customer picks existing resources of your other offerings, in the order's project or organization. Required, it allows ordering only with such a resource.",
+    ),
+  },
+  {
     value: 'date',
     label: translate('Date'),
   },

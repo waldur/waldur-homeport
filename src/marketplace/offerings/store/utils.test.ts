@@ -3,6 +3,28 @@ import { describe, expect, it } from 'vitest';
 import { dropHiddenPrepaidSettings, formatOption } from './utils';
 
 describe('formatOption', () => {
+  it('sends the resource reference settings of that type only, without empty ones', () => {
+    const base = {
+      name: 'platform',
+      label: 'Platform',
+      choices: '',
+      resource_reference_config: {
+        offering_uuids: ['b'],
+        allowed_states: [],
+        min_count: null,
+        scope: 'organization',
+      },
+    } as any;
+
+    expect(
+      formatOption({ ...base, type: { value: 'resource_reference' } })
+        .resource_reference_config,
+    ).toEqual({ offering_uuids: ['b'], scope: 'organization' });
+    expect(
+      formatOption({ ...base, type: { value: 'string' } }),
+    ).not.toHaveProperty('resource_reference_config');
+  });
+
   it('writes a group other than main, and leaves main out', () => {
     const option = (group) =>
       formatOption({
