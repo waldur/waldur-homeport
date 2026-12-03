@@ -28216,7 +28216,7 @@
   "Feedback": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "mine"
+      "feature_area": "feedback"
     }
   },
   "Feedback collectors": {
@@ -28254,6 +28254,11 @@
   "Feedback of the committee or panel on the round's cut-off. Read by the call's managers and panel members, never by applicants or reviewers.": {
     "context": {
       "feature_area": "meeting-notes"
+    }
+  },
+  "Feedback settings": {
+    "context": {
+      "feature_area": "administration"
     }
   },
   "Feedback survey": {
@@ -83984,6 +83989,11 @@
   "Unable to load event consumer settings.": {
     "context": {
       "feature_area": "pubsub"
+    }
+  },
+  "Unable to load feedback settings.": {
+    "context": {
+      "feature_area": "feedback"
     }
   },
   "Unable to load financial overview.": {

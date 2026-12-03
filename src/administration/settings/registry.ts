@@ -430,6 +430,11 @@ export const getSettingGroupLocations = (): Record<
       pageTitle: translate('User actions'),
       feature: UserFeatures.pending_user_actions,
     },
+    [translate('Feedback')]: {
+      state: 'admin-feedback-settings',
+      category: configCategory,
+      pageTitle: translate('Feedback settings'),
+    },
     [translate('SSH keys')]: {
       state: 'admin-ssh-keys-settings',
       category: configCategory,
