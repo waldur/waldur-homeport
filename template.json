@@ -23057,11 +23057,6 @@
       "feature_area": "roles"
     }
   },
-  "Each policy sets fairshare on the accounts of its own resources. SLURM calculates level_fs = shares_norm / usage_efctv within sibling accounts under the same parent.": {
-    "context": {
-      "feature_area": "policies"
-    }
-  },
   "Each project can have one chat room. Rooms are created by organization owners (or any role with the \"Create matrix room\" permission), staff and support, or automatically for each new project when MATRIX_AUTO_CREATE_PROJECT_ROOMS is on. Project members and organization owners are added to the room, and removed when they lose their role. Every room is end-to-end encrypted and open only to users of this homeserver. Only staff can disable a room (kicking all members and exporting history) and later re-enable it or delete it entirely. A room is archived only once its history is exported; if the export fails, the room goes to error and can be disabled again.": {
     "context": {
       "feature_area": "matrix"
@@ -76263,6 +76258,11 @@
       "feature_area": "cost-policies"
     }
   },
+  "The policy does not set fairshare. Shares stay as the site configures them; SLURM compares them only between sibling accounts under the same parent.": {
+    "context": {
+      "feature_area": "policies"
+    }
+  },
   "The policy keeps counting earlier months.": {
     "context": {
       "feature_area": "cost-policies"
@@ -77086,7 +77086,7 @@
       "feature_area": "from-template"
     }
   },
-  "The site agent executes sacctmgr commands on the SLURM cluster to enforce the policy: it sets fairshare and the {limitType} limits on the resource account, and resets RawUsage on the first sync of a new period when usage reset is enabled (never for a total period). Settings that already match the cluster are skipped. The QoS is switched separately when the resource is paused, downscaled or restored.": {
+  "The site agent executes sacctmgr commands on the SLURM cluster to enforce the policy: it sets the {limitType} limits on the resource account, and resets RawUsage on the first sync of a new period when usage reset is enabled (never for a total period). Settings that already match the cluster are skipped. The QoS is switched separately when the resource is paused, downscaled or restored.": {
     "context": {
       "variables": {
         "limitType": {
@@ -92783,7 +92783,7 @@
       "feature_area": "policies"
     }
   },
-  "When enabled, allows configuring QoS-based threshold enforcement, carryover logic, and fairshare decay for site-agent managed SLURM offerings.": {
+  "When enabled, allows configuring QoS-based threshold enforcement, carryover logic, and raw usage resets for site-agent managed SLURM offerings.": {
     "context": {
       "feature_area": "integration"
     }
