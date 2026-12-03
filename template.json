@@ -10820,6 +10820,11 @@
       "feature_area": "create"
     }
   },
+  "Base sizing": {
+    "context": {
+      "primary_ui_type": "title"
+    }
+  },
   "Baseline destinations": {
     "context": {
       "feature_area": "options"
@@ -32093,6 +32098,7 @@
   },
   "Function": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "infosystem"
     }
   },
@@ -82636,6 +82642,11 @@
       "feature_area": "admin"
     }
   },
+  "The template has no functions yet.": {
+    "context": {
+      "feature_area": "templates"
+    }
+  },
   "The template has no versions yet.": {
     "context": {
       "feature_area": "offering-templates"
@@ -97081,6 +97092,16 @@
       "feature_area": "workflow-check"
     }
   },
+  "Version {version}": {
+    "context": {
+      "variables": {
+        "version": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "templates"
+    }
+  },
   "Version {version} will be deactivated": {
     "context": {
       "variables": {
@@ -98605,6 +98626,11 @@
   "What the target can reproduce, as a descriptor shipped with the portal: the target fit of a plan is read from it.": {
     "context": {
       "feature_area": "settings"
+    }
+  },
+  "What the template contains": {
+    "context": {
+      "feature_area": "templates"
     }
   },
   "What this proposal produced once it was accepted.": {
@@ -106473,6 +106499,19 @@
       "feature_area": "estimate"
     }
   },
+  "{count} (at least {required})": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        },
+        "required": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "templates"
+    }
+  },
   "{count} (expected {range})": {
     "context": {
       "variables": {
@@ -106808,6 +106847,16 @@
       "feature_area": "create"
     }
   },
+  "{count} connections": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "templates"
+    }
+  },
   "{count} could not run": {
     "context": {
       "primary_ui_type": "label",
@@ -106826,6 +106875,16 @@
           "type": "number"
         }
       }
+    }
+  },
+  "{count} critical": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "templates"
     }
   },
   "{count} customer mapping(s) have been deleted.": {
@@ -107110,6 +107169,16 @@
         }
       },
       "feature_area": "create"
+    }
+  },
+  "{count} functions": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "templates"
     }
   },
   "{count} h": {

@@ -21,6 +21,8 @@ import Table from '@/table/Table';
 import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
 
+import { TemplatePreview } from '../TemplatePreview';
+
 const TemplateFormDialog = lazyComponent(() =>
   import('./TemplateFormDialog').then((module) => ({
     default: module.TemplateFormDialog,
@@ -129,6 +131,7 @@ export const TemplatesAdminList: FC = () => {
       title={translate('Infosystem templates')}
       verboseName={translate('templates')}
       enableExport
+      expandableRow={({ row }) => <TemplatePreview template={row} />}
       tableActions={
         <CreateModalButton
           dialog={TemplateFormDialog}

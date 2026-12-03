@@ -32,6 +32,7 @@ import {
   getKindOptions,
   SYSTEM_QUERY_KEY,
 } from '../environments';
+import { TemplatePreview } from '../templates/TemplatePreview';
 import { getTierOptions } from '../templates/utils';
 
 type Mode = 'empty' | 'copy' | 'template';
@@ -56,6 +57,9 @@ const ModeFields: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
       ),
     enabled: values.mode === 'template',
   });
+  const selected = templates.data?.find(
+    (template) => template.uuid === values.template,
+  );
   const loadProjects = useMemo(
     () => projectAutocomplete(infosystem.customer),
     [infosystem.customer],
@@ -110,6 +114,11 @@ const ModeFields: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
             required
             validate={required}
           />
+          {selected && (
+            <div className="mb-5">
+              <TemplatePreview template={selected} />
+            </div>
+          )}
           <SelectGroup
             name="tier"
             label={translate('Size')}

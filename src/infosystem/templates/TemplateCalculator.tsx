@@ -13,6 +13,7 @@ import {
   customersRetrieve,
   EnvironmentKindEnum,
   InfosystemEnvironment,
+  InfosystemTemplate,
   infosystemTemplatesApply,
   infosystemTemplatesCostPlanPdf,
   infosystemTemplatesList,
@@ -23,6 +24,7 @@ import {
 } from 'waldur-js-client';
 
 import {
+  AccordionCard,
   BaseButton,
   Card,
   CardContent,
@@ -90,6 +92,7 @@ import {
   TIMED_PHASES,
   TimedPhase,
 } from './costPlan';
+import { TemplatePreview } from './TemplatePreview';
 import { CategoryComponentRef, formatSizing, getTierOptions } from './utils';
 
 interface NamedRef {
@@ -823,6 +826,24 @@ const InputFields: FC<{ templates: { uuid: string; name: string }[] }> = ({
   );
 };
 
+/** The chosen template's functions and connections, folded until asked for. */
+const TemplateContents: FC<{ templates: InfosystemTemplate[] }> = ({
+  templates,
+}) => {
+  const { values } = useFormState<Inputs>({ subscription: { values: true } });
+  const template = templates.find((item) => item.uuid === values.template);
+  if (!template) return null;
+  return (
+    <AccordionCard
+      title={translate('What the template contains')}
+      count={template.components?.length || 0}
+      size="sm"
+    >
+      <TemplatePreview template={template} />
+    </AccordionCard>
+  );
+};
+
 /**
  * Plans what a typical infosystem costs for an organization, phase by phase:
  * each function on the offerings that can provide it, one chosen per
@@ -882,6 +903,7 @@ export const TemplateCalculator: FC = () => {
               render={() => (
                 <div className="flex flex-col gap-5">
                   <InputFields templates={templates.data} />
+                  <TemplateContents templates={templates.data} />
                   <QuotePanel templates={templates.data} />
                 </div>
               )}
