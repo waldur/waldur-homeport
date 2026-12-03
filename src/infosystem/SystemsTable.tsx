@@ -13,8 +13,6 @@ import { renderFieldOrDash } from '@/table/utils';
 import { EnvironmentKindBadge } from './environments';
 import { InfosystemStateBadge } from './InfosystemsTable';
 
-const KIND_RANK = ['production', 'staging', 'test', 'development'];
-
 const environmentColumns: Column<InfosystemEnvironmentSummary>[] = [
   {
     title: translate('Environment'),
@@ -44,11 +42,10 @@ const environmentColumns: Column<InfosystemEnvironmentSummary>[] = [
   },
 ];
 
-/** An infosystem's environments, production first, each a link to its workspace. */
+/** An infosystem's environments, each a link to its workspace. */
 const EnvironmentsRow: FC<{ row: Infosystem }> = ({ row }) => {
-  const environments = [...(row.environments || [])].sort(
-    (a, b) => KIND_RANK.indexOf(a.kind) - KIND_RANK.indexOf(b.kind),
-  );
+  // In order already: production first.
+  const environments = row.environments || [];
   return environments.length ? (
     <SimpleTable<InfosystemEnvironmentSummary>
       rows={environments}
@@ -80,7 +77,7 @@ export const SystemsTable: FC<
           keys: ['name'],
           render: ({ row }) => (
             <Link
-              state="infosystem-overview"
+              state="infosystem-system.dashboard"
               params={{ uuid: row.uuid }}
               label={row.name}
             />

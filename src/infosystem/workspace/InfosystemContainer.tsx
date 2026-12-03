@@ -109,7 +109,7 @@ const InfosystemWorkspace = ({ infosystem, ...props }) => {
         key: 'infosystem-system',
         text: infosystem.infosystem_name,
         truncate: true,
-        to: 'infosystem-overview',
+        to: 'infosystem-system.dashboard',
         params: { uuid: infosystem.infosystem },
         dropdown: (close) => (
           <InfosystemBreadcrumbPopover

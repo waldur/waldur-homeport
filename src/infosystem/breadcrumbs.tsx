@@ -19,7 +19,7 @@ export const InfosystemBreadcrumbPopover: FC<{
     queryField="name"
     params={{ customer_uuid: customerUuid }}
     getItem={(row) => ({
-      to: 'infosystem-overview',
+      to: 'infosystem-system.dashboard',
       params: { uuid: row.uuid },
       title: row.name,
       subtitle: row.environments

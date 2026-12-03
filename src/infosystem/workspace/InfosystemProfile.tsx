@@ -57,7 +57,7 @@ export const InfosystemProfile: FC<{ infosystem: InfosystemEnvironment }> = ({
         <div>
           <h3 className="mb-1 flex items-center flex-wrap gap-1.5">
             <Link
-              state="infosystem-overview"
+              state="infosystem-system.dashboard"
               params={{ uuid: infosystem.infosystem }}
               label={infosystem.infosystem_name}
             />

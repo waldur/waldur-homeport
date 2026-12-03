@@ -74,19 +74,64 @@ export const states: StateDeclaration[] = [
   },
 
   {
-    // An infosystem as it is registered, with its environments.
-    name: 'infosystem-overview',
+    // An infosystem as it is registered, with its environments: a workspace
+    // of its own, as an environment's is.
+    name: 'infosystem-system',
     url: '/infosystems/:uuid/',
+    abstract: true,
     parent: 'layout',
     component: lazyComponent(() =>
-      import('./overview/InfosystemOverview').then((module) => ({
-        default: module.InfosystemOverview,
+      import('./system/SystemContainer').then((module) => ({
+        default: module.SystemContainer,
       })),
     ),
     data: {
       auth: true,
       feature: InfosystemFeatures.enabled,
       title: () => translate('Infosystem'),
+    },
+  },
+  {
+    name: 'infosystem-system.dashboard',
+    url: '',
+    component: lazyComponent(() =>
+      import('./system/SystemDashboard').then((module) => ({
+        default: module.SystemDashboard,
+      })),
+    ),
+    data: {
+      breadcrumb: () => translate('Dashboard'),
+      priority: 100,
+    },
+  },
+  {
+    name: 'infosystem-system.environments',
+    url: 'environments/',
+    component: lazyComponent(() =>
+      import('./system/SystemEnvironments').then((module) => ({
+        default: module.SystemEnvironments,
+      })),
+    ),
+    data: {
+      breadcrumb: () => translate('Environments'),
+      priority: 110,
+    },
+  },
+  {
+    name: 'infosystem-system.manage',
+    // The tab of the Edit view: General or Remove.
+    url: 'manage/?tab',
+    params: { tab: { dynamic: true } },
+    component: lazyComponent(() =>
+      import('./system/SystemManage').then((module) => ({
+        default: module.SystemManage,
+      })),
+    ),
+    data: {
+      breadcrumb: () => translate('Edit'),
+      // Opened from the View / Edit switch above the header, not a tab.
+      skipBreadcrumb: true,
+      hideHeaderMenu: true,
     },
   },
 

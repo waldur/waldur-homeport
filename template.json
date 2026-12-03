@@ -1162,7 +1162,7 @@
   "A copy of another environment": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "overview"
+      "feature_area": "system"
     }
   },
   "A cost policy": {
@@ -1195,7 +1195,7 @@
   },
   "A deleted infosystem cannot be restored.": {
     "context": {
-      "feature_area": "workspace"
+      "feature_area": "system"
     }
   },
   "A deleted key cannot be edited.": {
@@ -1544,7 +1544,7 @@
   "A template": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "overview"
+      "feature_area": "system"
     }
   },
   "A user matches when every group of criteria you fill in matches: listed users, organizations, roles and identity attributes": {
@@ -3318,7 +3318,7 @@
   },
   "Add environment": {
     "context": {
-      "feature_area": "overview"
+      "feature_area": "system"
     }
   },
   "Add evaluator role": {
@@ -3603,6 +3603,11 @@
   "Add policy": {
     "context": {
       "feature_area": "metrics"
+    }
+  },
+  "Add production, staging or test, empty, from a template or as a copy of another.": {
+    "context": {
+      "feature_area": "system"
     }
   },
   "Add project": {
@@ -17749,7 +17754,7 @@
   },
   "Copy of": {
     "context": {
-      "feature_area": "overview"
+      "feature_area": "system"
     }
   },
   "Copy options": {
@@ -22737,6 +22742,16 @@
       "feature_area": "workspace"
     }
   },
+  "Deletes the infosystem with its {count} environment(s), their components and bindings.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "system"
+    }
+  },
   "Deleting": {
     "context": {
       "primary_ui_type": "label",
@@ -22752,7 +22767,7 @@
   },
   "Deleting...": {
     "context": {
-      "feature_area": "workspace"
+      "feature_area": "system"
     }
   },
   "Deletion": {},
@@ -29359,7 +29374,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "workspace"
+      "feature_area": "system"
     }
   },
   "External user emails": {
@@ -34744,7 +34759,7 @@
   },
   "Identifier of the system in an external register.": {
     "context": {
-      "feature_area": "overview"
+      "feature_area": "system"
     }
   },
   "Identifier of this user in the helpdesk. Changing it re-links the record to a different helpdesk user.": {
@@ -35457,6 +35472,11 @@
       "feature_area": "cookies"
     }
   },
+  "In all environments.": {
+    "context": {
+      "feature_area": "system"
+    }
+  },
   "In an extension request": {
     "context": {
       "primary_ui_type": "label",
@@ -36089,7 +36109,7 @@
   },
   "Infosystem views": {
     "context": {
-      "feature_area": "workspace"
+      "feature_area": "system"
     }
   },
   "Infosystems": {
@@ -37594,7 +37614,7 @@
   },
   "Its components and connections are copied as planned ones, sized for the environment, so their cost shows before anything is ordered.": {
     "context": {
-      "feature_area": "overview"
+      "feature_area": "system"
     }
   },
   "Its evaluation is closed until the call is activated again. The award stage continues: the award response, provisioning, extensions and the final report.": {},
@@ -43863,6 +43883,7 @@
   "Monthly billing with hard limits and no grace period. Usage resets each month with no carryover. Best for environments requiring strict cost control.": {},
   "Monthly cost": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "estimate"
     }
   },
@@ -44746,7 +44767,7 @@
   },
   "Named after the environment if left empty.": {
     "context": {
-      "feature_area": "overview"
+      "feature_area": "system"
     }
   },
   "Named contact": {
@@ -46438,7 +46459,16 @@
       "feature_area": "personal-access-tokens"
     }
   },
-  "No environments": {},
+  "No environments": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
+  "No environments yet": {
+    "context": {
+      "feature_area": "system"
+    }
+  },
   "No error message reported.": {
     "context": {
       "feature_area": "resource-pending"
@@ -48989,6 +49019,11 @@
   "Not paused by a limit": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Not protected": {
+    "context": {
+      "feature_area": "system"
     }
   },
   "Not protected yet": {
@@ -58356,6 +58391,11 @@
   "Production": {
     "context": {
       "feature_area": "infosystem"
+    }
+  },
+  "Production resilience": {
+    "context": {
+      "feature_area": "system"
     }
   },
   "Production running cost": {
@@ -69141,7 +69181,7 @@
   "Save changes": {
     "context": {
       "primary_ui_type": "submit_button",
-      "feature_area": "workspace",
+      "feature_area": "system",
       "action_type": "create"
     }
   },
@@ -74462,6 +74502,11 @@
       "feature_area": "manage"
     }
   },
+  "Some environments are not shown.": {
+    "context": {
+      "feature_area": "system"
+    }
+  },
   "Some expertise keywords could not be removed.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -75184,7 +75229,7 @@
   },
   "Start with": {
     "context": {
-      "feature_area": "overview"
+      "feature_area": "system"
     }
   },
   "Start-end date": {
@@ -75216,9 +75261,14 @@
       "feature_area": "manage"
     }
   },
-  "Started from template": {
+  "Started from template: {template}": {
     "context": {
-      "feature_area": "overview"
+      "variables": {
+        "template": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "system"
     }
   },
   "Started ≥ {months} {month} ago but spent less than {percent}% of their allocation — may not have got going yet.": {
@@ -79701,7 +79751,7 @@
   "The environment has been added.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "overview"
+      "feature_area": "system"
     }
   },
   "The evaluator has been assigned.": {
@@ -81739,7 +81789,7 @@
   "The resources the merge moves to the target, with the orders, limits and order answers that follow them.": {},
   "The resources themselves are not changed.": {
     "context": {
-      "feature_area": "workspace"
+      "feature_area": "system"
     }
   },
   "The response has been submitted.": {
@@ -87201,7 +87251,7 @@
   "Unable to add the environment.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "overview"
+      "feature_area": "system"
     }
   },
   "Unable to add the evaluator role.": {
@@ -96628,7 +96678,7 @@
   "Validation": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "details"
+      "feature_area": "system"
     }
   },
   "Validation error message": {
@@ -104063,6 +104113,11 @@
       "feature_area": "auth"
     }
   },
+  "planned components not priced": {
+    "context": {
+      "feature_area": "system"
+    }
+  },
   "planned {days} days": {
     "context": {
       "variables": {
@@ -105298,6 +105353,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "usage-by-customer"
+    }
+  },
+  "usage not included": {
+    "context": {
+      "feature_area": "system"
     }
   },
   "usage-based": {
@@ -107882,6 +107942,16 @@
         }
       },
       "feature_area": "accounts"
+    }
+  },
+  "{count} planned included": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "system"
     }
   },
   "{count} problems detected": {

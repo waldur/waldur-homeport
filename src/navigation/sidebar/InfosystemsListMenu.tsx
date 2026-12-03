@@ -30,7 +30,8 @@ export const InfosystemsListMenu: FC<InfosystemsListMenuProps> = ({
       state="infosystems"
       activeState={
         isDescendantOf('infosystem', state) ||
-        ['infosystem-overview', 'infosystems-calculator'].includes(state.name)
+        isDescendantOf('infosystem-system', state) ||
+        state.name === 'infosystems-calculator'
           ? state.name
           : undefined
       }
