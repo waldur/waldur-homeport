@@ -35,6 +35,7 @@ import {
   getTokenFor,
   CUSTOM_PURPOSE,
   getDefaultExpiry,
+  getExtraTargets,
   getTokenWizardSteps,
   SITE_AGENT_TEMPLATE,
   TokenWizardValues,
@@ -71,8 +72,8 @@ interface PersonalAccessTokenCreateDialogProps {
 
 const STEP_FORMS = Array(5).fill(TokenWizardStep);
 
-/** The offering a site agent's configuration names: a site-agent token is
- * always bound to one offering. */
+/** An offering a site agent's configuration names: the main target, or
+ * one of a dedicated user's further targets. */
 const getAgentOffering = (
   target: PatTemplateTarget,
   preset?: PersonalAccessTokenPreset,
@@ -219,7 +220,14 @@ export const PersonalAccessTokenCreateDialog: React.FC<
             token: created.token,
             apiUrl: getAbsoluteApiUrl(),
             // The payload was refused above when there is no target.
-            offerings: [getAgentOffering(values.target!, preset)],
+            offerings: [
+              getAgentOffering(values.target!, preset),
+              ...(forAgentUser
+                ? getExtraTargets(values).map((target) =>
+                    getAgentOffering(target),
+                  )
+                : []),
+            ],
           });
         }
         if (refetch) {

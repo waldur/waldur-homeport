@@ -1,8 +1,10 @@
+import { screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   personalAccessTokensDestroy,
   personalAccessTokensRotate,
   serviceAccountTokensDestroy,
+  serviceAccountTokensRemoveTarget,
   serviceAccountTokensRotate,
 } from 'waldur-js-client';
 
@@ -11,6 +13,7 @@ import { inActionsMenu, renderWithProviders } from '@/test/harness';
 
 import {
   getAgentConfig,
+  RemoveTargetAction,
   RevokeAction,
   RotateAction,
 } from './ServiceAccountTokenActions';
@@ -79,5 +82,53 @@ describe('service account token actions', () => {
         allowed_scopes: [{ type: 'customer', uuid: 'c-1', name: 'Org' }],
       }),
     ).toBeUndefined();
+  });
+
+  it('takes this offering off the token through remove_target', () => {
+    const twoOfferings = {
+      ...row,
+      username: 'site-agent-hpc',
+      allowed_scopes: [
+        { type: 'offering', uuid: 'hpc-uuid', name: 'HPC' },
+        { type: 'offering', uuid: 'gpu-uuid', name: 'GPU' },
+      ],
+    };
+    renderWithProviders(
+      inActionsMenu(
+        <RemoveTargetAction
+          row={twoOfferings}
+          offering={{ uuid: 'gpu-uuid', name: 'GPU' }}
+        />,
+      ),
+    );
+    captured.value.mutationFn();
+    expect(serviceAccountTokensRemoveTarget).toHaveBeenCalledWith({
+      path: { uuid: 'token-1' },
+      body: {
+        template: 'site_agent',
+        target_type: 'offering',
+        target_uuid: 'gpu-uuid',
+      },
+    });
+    expect(captured.value.confirmation.body).toContain('GPU');
+    expect(captured.value.confirmation.body).toContain('site-agent-hpc');
+  });
+
+  it("does not offer to remove the token's only offering", () => {
+    const oneOffering = {
+      ...row,
+      allowed_scopes: [{ type: 'offering', uuid: 'hpc-uuid', name: 'HPC' }],
+    };
+    renderWithProviders(
+      inActionsMenu(
+        <RemoveTargetAction
+          row={oneOffering}
+          offering={{ uuid: 'hpc-uuid', name: 'HPC' }}
+        />,
+      ),
+    );
+    expect(
+      screen.getByRole('menuitem', { name: /Remove from this offering/ }),
+    ).toHaveAttribute('aria-disabled', 'true');
   });
 });

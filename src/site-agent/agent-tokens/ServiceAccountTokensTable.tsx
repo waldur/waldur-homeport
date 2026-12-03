@@ -1,4 +1,4 @@
-import { FC } from 'react';
+import { FC, useMemo } from 'react';
 import {
   ServiceAccountToken,
   serviceAccountTokensList,
@@ -15,7 +15,7 @@ import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 import { PersonalAccessTokenStatus } from '@/user/personal-access-tokens/PersonalAccessTokenStatus';
 
-import { ServiceAccountTokenActions } from './ServiceAccountTokenActions';
+import { getServiceAccountTokenActions } from './ServiceAccountTokenActions';
 
 const getBindingNames = (row: ServiceAccountToken) =>
   (row.allowed_scopes ?? []).map((binding) => binding.name);
@@ -26,6 +26,8 @@ interface ServiceAccountTokensTableProps {
   filter: Record<string, string | boolean>;
   /** Inside a card that already names the list. */
   embedded?: boolean;
+  /** The offering whose page this is: its tokens can be taken off it. */
+  offering?: { uuid: string; name: string };
 }
 
 /** The tokens of dedicated agent users and other service accounts: they are
@@ -34,7 +36,21 @@ export const ServiceAccountTokensTable: FC<ServiceAccountTokensTableProps> = ({
   table,
   filter,
   embedded,
+  offering,
 }) => {
+  // One component per offering: a new one each render would remount every
+  // row's menu.
+  const offeringUuid = offering?.uuid;
+  const offeringName = offering?.name;
+  const rowActions = useMemo(
+    () =>
+      getServiceAccountTokenActions(
+        offeringUuid
+          ? { uuid: offeringUuid, name: offeringName ?? '' }
+          : undefined,
+      ),
+    [offeringUuid, offeringName],
+  );
   const props = useTable({
     table,
     fetchData: createFetcher(serviceAccountTokensList),
@@ -106,7 +122,7 @@ export const ServiceAccountTokensTable: FC<ServiceAccountTokensTableProps> = ({
       columns={columns}
       title={translate('Agent tokens')}
       verboseName={translate('agent tokens')}
-      rowActions={ServiceAccountTokenActions}
+      rowActions={rowActions}
       hideTitle={embedded}
       hasActionBar={!embedded}
       placeholderHasRetry={false}

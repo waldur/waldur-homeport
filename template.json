@@ -1329,7 +1329,7 @@
       "feature_area": "feature-rules"
     }
   },
-  "A user that only manages {offering}, with a token restricted to it.": {
+  "A user that only manages {offering}, and any offerings you add below, with a token restricted to them.": {
     "context": {
       "variables": {
         "offering": {
@@ -3411,6 +3411,11 @@
       "feature_area": "common"
     }
   },
+  "Add the offering to the agent": {
+    "context": {
+      "feature_area": "agent-tokens"
+    }
+  },
   "Add the resource figures up": {
     "context": {
       "primary_ui_type": "label"
@@ -3419,6 +3424,11 @@
   "Add the server URL above in your client's MCP settings, or paste this configuration if it asks for JSON.": {
     "context": {
       "feature_area": "connected-apps"
+    }
+  },
+  "Add this entry to the list under offerings: in the agent's existing config.yaml, next to the offerings it already serves.": {
+    "context": {
+      "feature_area": "agent-tokens"
     }
   },
   "Add tier": {
@@ -3435,6 +3445,11 @@
   "Add to a new namespace": {
     "context": {
       "feature_area": "template"
+    }
+  },
+  "Add to another offering": {
+    "context": {
+      "feature_area": "agent-tokens"
     }
   },
   "Add to favorites": {
@@ -5389,6 +5404,11 @@
     }
   },
   "Also governed by the marketplace plan limits. Changing it here overrides the plan and may cause drift with billing — use \"Change limits\" to adjust the plan.": {},
+  "Also serve these offerings": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "Also show it to signed-out visitors, on the login page and public pages, while it is active.": {
     "context": {
       "feature_area": "announcements"
@@ -16442,6 +16462,11 @@
   "Copy applicant-data visibility settings.": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "Copy backend_settings and backend_components for this offering from its \"Generate Site Agent Config\".": {
+    "context": {
+      "feature_area": "agent-tokens"
     }
   },
   "Copy conflict-of-interest detection settings.": {
@@ -43826,7 +43851,7 @@
   },
   "No matches": {
     "context": {
-      "feature_area": "personal-access-tokens"
+      "feature_area": "agent-tokens"
     }
   },
   "No matching components found.": {
@@ -49225,6 +49250,11 @@
   "Optional. The applicant reads this text in place of the report as written.": {
     "context": {
       "feature_area": "inputs"
+    }
+  },
+  "Optional. The new user also manages these, and the same token works for all of them, so one site agent can serve them together. Optional features must be available on each of them.": {
+    "context": {
+      "feature_area": "wizard"
     }
   },
   "Optional. Used by browser clients when the homeserver URL above is Docker-internal or otherwise unreachable from the browser.": {
@@ -59356,6 +59386,12 @@
       "feature_area": "ranking"
     }
   },
+  "Remove from this offering": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "agent-tokens"
+    }
+  },
   "Remove goal": {
     "context": {
       "feature_area": "metrics"
@@ -62202,6 +62238,11 @@
   "Restart the waldur-site-agent service to apply the new configuration.": {
     "context": {
       "feature_area": "site-agent"
+    }
+  },
+  "Restart the waldur-site-agent service.": {
+    "context": {
+      "feature_area": "agent-tokens"
     }
   },
   "Restarting": {},
@@ -68467,6 +68508,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "roles"
+    }
+  },
+  "Set waldur_api_token to the token the agent already uses for them.": {
+    "context": {
+      "feature_area": "agent-tokens"
     }
   },
   "Set {offeringName} offering as down": {
@@ -77444,7 +77490,6 @@
       }
     }
   },
-  "The token belongs to the new user, not to you. It stops working if that user loses the offering manager role or is deactivated.": {},
   "The token belongs to this user, who manages only the offerings the token serves and has no password.": {
     "context": {
       "feature_area": "personal-access-tokens"
@@ -77458,6 +77503,31 @@
   "The token is shown once after it is created. Check what it can do before creating it.": {
     "context": {
       "feature_area": "wizard"
+    }
+  },
+  "The token no longer serves this offering.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "agent-tokens"
+    }
+  },
+  "The token now also serves this offering.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "agent-tokens"
+    }
+  },
+  "The token stops working for {offering}, and {username} stops being its manager unless another of its tokens still serves it. Remove the offering from the site agent's configuration too.": {
+    "context": {
+      "variables": {
+        "offering": {
+          "type": "unknown"
+        },
+        "username": {
+          "type": "string"
+        }
+      },
+      "feature_area": "agent-tokens"
     }
   },
   "The token will stop working after this date.": {
@@ -77498,6 +77568,16 @@
   "The user has no password and can only act through its tokens.": {
     "context": {
       "feature_area": "wizard"
+    }
+  },
+  "The user {username} becomes the manager of the offering, and this token works there too. Its secret does not change.": {
+    "context": {
+      "variables": {
+        "username": {
+          "type": "string"
+        }
+      },
+      "feature_area": "agent-tokens"
     }
   },
   "The user's current country of residence": {
@@ -78810,6 +78890,11 @@
   "This is the last step.": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "This is the only offering of the token. Revoke the token instead.": {
+    "context": {
+      "feature_area": "agent-tokens"
     }
   },
   "This is the primary database": {
@@ -81844,6 +81929,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "offering-groups"
+    }
+  },
+  "Unable to add the offering.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "agent-tokens"
     }
   },
   "Unable to add the panel.": {
@@ -85205,6 +85296,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "offering-groups"
+    }
+  },
+  "Unable to remove the offering.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "agent-tokens"
     }
   },
   "Unable to remove the ranking.": {

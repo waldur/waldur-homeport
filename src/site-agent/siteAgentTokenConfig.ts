@@ -51,6 +51,26 @@ export const buildSiteAgentTokenConfig = ({
     '',
   ].join('\n');
 
+/** One offering's entry, to add under the offerings: of an agent's existing
+ * configuration. */
+export const buildSiteAgentOfferingEntry = ({
+  token,
+  apiUrl,
+  offering,
+}: {
+  token: string;
+  apiUrl: string;
+  offering: SiteAgentOffering;
+}): string =>
+  [
+    // Indented as in buildSiteAgentTokenConfig, so it pastes under offerings:.
+    `  - name: ${quote(offering.name)}`,
+    `    waldur_api_url: ${quote(apiUrl)}`,
+    `    waldur_api_token: ${quote(token)}`,
+    `    waldur_offering_uuid: ${quote(offering.uuid)}`,
+    '',
+  ].join('\n');
+
 /** The offerings among a token's bindings, as the agent addresses them. */
 export const getBoundOfferings = (
   bindings: { type: string; uuid?: string | null; name?: string }[],
