@@ -27,7 +27,7 @@ const meta: Meta<typeof StatCard> = {
 Slots:
 - **label** — what the figure is. Keep it short; the unit goes here or in the value, not both.
 - **value** — the figure, already formatted (\`formatCurrency\`, \`toLocaleString\`, …). A unit in a smaller \`<span>\` is fine.
-- **footer** — one row under the value: a caption, a delta \`Badge\`, or a badge and a caption together. Plain text in it is muted; a Badge keeps its own colours.
+- **footer** — one row under the value: a caption, a delta \`Badge\`, or a badge and a caption together. Plain text in it is tertiary and medium, as the design's metric item draws it; a Badge keeps its own colours.
 - **link** — the list behind the figure, as data (\`{ to, params?, label? }\`). The whole tile links to it, through the app's \`LinkProvider\` (HomePort's turns \`to\` into a UI-Router state link; without a provider it is a plain href), named after the tile for screen readers: "View all Organizations".
 - **icon** — top-right corner, naming what the figure measures or explaining how it is worked out (\`HelpIcon\`).
 

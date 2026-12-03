@@ -1810,7 +1810,7 @@
   "Access": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "s3-browser"
+      "feature_area": "openstack-tenant"
     }
   },
   "Access & Discovery": {
@@ -3217,6 +3217,7 @@
   },
   "Add project": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "details"
     }
   },
@@ -4055,7 +4056,7 @@
   "Affiliation": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "create"
+      "feature_area": "manage"
     }
   },
   "Affiliation coverage": {
@@ -4399,7 +4400,7 @@
   },
   "Agree": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Agreement date": {
@@ -4832,7 +4833,7 @@
   },
   "Allocate credit to the project (optional)": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Allocate in submission order": {
@@ -13124,6 +13125,11 @@
       "feature_area": "openportal"
     }
   },
+  "Check your connection and try again.": {
+    "context": {
+      "feature_area": "layout"
+    }
+  },
   "Check your email for the invitation link to accept.": {
     "context": {
       "feature_area": "dashboard"
@@ -13426,7 +13432,7 @@
   },
   "Choose a science code identifying project activities.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Choose a submission deadline": {
@@ -21933,7 +21939,7 @@
   },
   "Disagree": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Discard": {
@@ -25831,7 +25837,7 @@
   "Error while assigning credit to the project.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "create"
+      "feature_area": "projects"
     }
   },
   "Error while deleting credit.": {
@@ -25866,7 +25872,7 @@
   "Error while submitting project metadata": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "create"
+      "feature_area": "projects"
     }
   },
   "Error: {message}": {
@@ -28444,7 +28450,7 @@
   },
   "File could not be uploaded.": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "File deleted.": {
@@ -28471,7 +28477,7 @@
           "type": "number"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "File location": {
@@ -28503,7 +28509,7 @@
   "File too large. Please select a smaller file.": {},
   "File type is not allowed.": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "File/Directory Quotas (Inodes)": {
@@ -28601,11 +28607,6 @@
   "Fill in the details to create a new user account.": {
     "context": {
       "feature_area": "support"
-    }
-  },
-  "Fill in the form": {
-    "context": {
-      "feature_area": "contributions"
     }
   },
   "Fill in the form, then submit one of:": {
@@ -32654,12 +32655,12 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "If left empty, the slug will be generated from the project name.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "If not set, the order is processed immediately after approval.": {
@@ -37625,7 +37626,7 @@
   },
   "Loading projects": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Loading proposals...": {
@@ -37820,7 +37821,7 @@
   },
   "Lock": {
     "context": {
-      "feature_area": "contributions"
+      "feature_area": "create"
     }
   },
   "Lock it again when you are done.": {
@@ -39745,7 +39746,7 @@
           "type": "number"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Maximum number of instances in a single tenant": {
@@ -41499,7 +41500,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Must be greater than or equal to {fieldLabel}.": {
@@ -41518,7 +41519,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Must be greater than zero": {},
@@ -41556,7 +41557,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Must be less than {fieldLabel}.": {
@@ -41823,7 +41824,7 @@
   },
   "Name is duplicated. Choose other name.": {
     "context": {
-      "feature_area": "project"
+      "feature_area": "projects"
     }
   },
   "Name is not a code": {
@@ -42026,7 +42027,7 @@
   },
   "Neither agree nor disagree": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Netherlands": {},
@@ -42890,7 +42891,7 @@
   },
   "No affiliations are configured for this organization.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "No affiliations enabled": {
@@ -42900,7 +42901,7 @@
   },
   "No affiliations found.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "No affinity scores computed": {
@@ -47762,7 +47763,7 @@
   },
   "Once start date is reached, invitations and orders are processed.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Once submitted, the report and its ranking can no longer be changed unless the call managers reopen it.": {
@@ -51744,7 +51745,7 @@
   },
   "Pending upload": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Pending — will update": {
@@ -52987,7 +52988,7 @@
   },
   "Please mark if project is aimed at industrial use": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Please match the requested format.": {},
@@ -54625,7 +54626,7 @@
   },
   "Processing files...": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Processing log": {
@@ -55243,7 +55244,7 @@
   "Project has been created.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "create"
+      "feature_area": "projects"
     }
   },
   "Project has been detached.": {
@@ -55311,7 +55312,7 @@
   "Project key (shared by the project)": {},
   "Project kind": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "manage"
     }
   },
   "Project manager": {
@@ -55340,7 +55341,7 @@
   "Project metadata submitted.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "create"
+      "feature_area": "projects"
     }
   },
   "Project name": {
@@ -55351,7 +55352,7 @@
   },
   "Project name does not match the required pattern.": {
     "context": {
-      "feature_area": "project"
+      "feature_area": "projects"
     }
   },
   "Project name is required.": {
@@ -55487,7 +55488,7 @@
   "Project slug": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Project slug template": {
@@ -55554,7 +55555,7 @@
   },
   "Project type": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Project updates": {
@@ -56292,7 +56293,7 @@
   },
   "Provide the required information to set up a new project.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "projects"
     }
   },
   "Provided by": {
@@ -58627,7 +58628,7 @@
   "Regular": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "project"
+      "feature_area": "projects"
     }
   },
   "Regular expression": {
@@ -58967,6 +58968,11 @@
   "Reload page": {
     "context": {
       "feature_area": "error"
+    }
+  },
+  "Reload the projects": {
+    "context": {
+      "feature_area": "groups"
     }
   },
   "Remaining": {
@@ -60014,6 +60020,11 @@
     }
   },
   "Replace the secret placeholder with the key revealed on the API keys tab. Buckets are addressed path-style, which every client above supports.": {
+    "context": {
+      "feature_area": "s3-browser"
+    }
+  },
+  "Replace the secret placeholder with the key revealed on the resource’s API keys tab in the portal. Buckets are addressed path-style, which every client above supports.": {
     "context": {
       "feature_area": "s3-browser"
     }
@@ -65244,7 +65255,7 @@
   "Science domain": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "create"
+      "feature_area": "manage"
     }
   },
   "Science domain has been updated.": {
@@ -65261,7 +65272,7 @@
   },
   "Science sub-domain": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Science sub-domains": {
@@ -65995,7 +66006,7 @@
   },
   "Select a domain first": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Select a duration...": {
@@ -66201,7 +66212,7 @@
   },
   "Select an affiliation...": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Select an image...": {
@@ -66793,7 +66804,7 @@
   },
   "Select science domain...": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Select scope first": {
@@ -66878,7 +66889,7 @@
   },
   "Select sub-domain...": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Select subnet": {
@@ -70096,12 +70107,12 @@
   "Something you would like Waldur to do.": {},
   "Somewhat agree": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Somewhat disagree": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Sort ascending": {
@@ -72037,7 +72048,7 @@
   "Suspended": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "s3-browser"
+      "feature_area": "reviewer"
     }
   },
   "Suspended or blocked": {
@@ -76396,7 +76407,7 @@
   },
   "The project's resources are scheduled for termination on this date plus the grace period, if one is configured. Offerings that disable the grace period terminate them on this date.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "The proposal ends {state}": {
@@ -77883,7 +77894,7 @@
   },
   "There is no checklist.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "projects"
     }
   },
   "There is no granted credit to reclassify.": {
@@ -84141,7 +84152,7 @@
   },
   "Unable to load project types.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Unable to load projects": {
@@ -84162,7 +84173,7 @@
   },
   "Unable to load questions.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "projects"
     }
   },
   "Unable to load reporting settings.": {
@@ -88822,7 +88833,7 @@
   },
   "Uploaded": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Uploaded at": {
@@ -96146,7 +96157,7 @@
   },
   "e.g. Community Health Outreach": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "manage"
     }
   },
   "e.g. Courseaccount@example.com": {
@@ -97003,7 +97014,7 @@
           "type": "number"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "max. {size} MB": {
@@ -97013,7 +97024,7 @@
           "type": "number"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "may send the proposal back to the applicant": {
@@ -98665,7 +98676,7 @@
   },
   "user": {
     "context": {
-      "feature_area": "s3-browser"
+      "feature_area": "reports"
     }
   },
   "user actions": {
@@ -100987,16 +100998,6 @@
         }
       },
       "feature_area": "steps"
-    }
-  },
-  "{count} required questions of the form are unanswered": {
-    "context": {
-      "variables": {
-        "count": {
-          "type": "number"
-        }
-      },
-      "feature_area": "contributions"
     }
   },
   "{count} resource": {
@@ -103634,7 +103635,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "s3-browser"
+      "feature_area": "coi-settings"
     }
   },
   "{n}+": {

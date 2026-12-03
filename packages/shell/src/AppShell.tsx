@@ -15,14 +15,20 @@ import {
   IconButton,
   ModalProvider,
   ModalRoot,
+  BreadcrumbsProvider,
+  BreadcrumbTrail,
   Sidebar,
+  SidebarAppHeader,
+  SidebarAppHeaderProps,
   SidebarBrand,
   SidebarContent,
   SidebarHeader,
   SidebarInset,
   SidebarProvider,
   TopBar,
+  useBreadcrumbItems,
   useSidebar,
+  cn,
 } from 'waldur-ui';
 
 import { whenMicroAppBootstrapped } from './bootstrap';
@@ -55,8 +61,13 @@ export interface AppShellProps {
   /** Replaces the quick shortcuts menu (micro-apps, then the staff-managed
    * links) with a plain button calling this. */
   onShortcutsClick?: () => void;
-  /** SidebarHeader content — e.g. a SidebarModeCard. App-specific: each
-   * micro-app names and describes its own "current mode". */
+  /** Which app this is and what it is for, at the top of the sidebar: the
+   * same heading in every micro-app (`SidebarAppHeader`). Its title and
+   * description read best as the app's `waldur.title` and
+   * `waldur.description`, which the quick shortcuts list it by. */
+  app?: SidebarAppHeaderProps;
+  /** More SidebarHeader content, under `app`: a picker such as a
+   * SidebarModeCard, for an app with modes to switch between. */
   sidebarHeader?: ReactNode;
   /** SidebarSection/SidebarNavItem tree — app-specific nav structure. */
   sidebarContent: ReactNode;
@@ -65,8 +76,8 @@ export interface AppShellProps {
    * finished element rather than raw data, the same way TopBar's own
    * left/center/right slots do. Omit for an app with no org switcher. */
   orgSwitcher?: ReactNode;
-  /** The top bar's middle: an app's own search or breadcrumbs. Empty by
-   * default; `null` is accepted for the same. */
+  /** The top bar's middle: an app's own search. By default the trail its
+   * pages set (PageHeader's `breadcrumbs`, or useBreadcrumbs). */
   topBarCenter?: ReactNode | null;
   /** Each top-bar button shows only for an app that passes its handler. */
   onAppsClick?: () => void;
@@ -178,6 +189,61 @@ function MobileSidebarToggle() {
   );
 }
 
+/**
+ * The org switcher, first in the bar beside the open sidebar: pulled back by
+ * its own padding so its badge lines up with the page below, as
+ * waldur-homeport's header items are. Behind the phone toggle it keeps it.
+ */
+function LeadingSwitcher({ children }: { children: ReactNode }) {
+  const { isMobile } = useSidebar();
+  return (
+    // data-slot: the breadcrumbs' divider shows only while this holds a
+    // switcher. ScopeSwitcher draws nothing without a scope (no provider, no
+    // organisation), and an empty wrapper then hides.
+    <div
+      data-slot="org-switcher"
+      className={cn('flex min-w-0 empty:hidden', !isMobile && '-ms-1.5')}
+    >
+      {children}
+    </div>
+  );
+}
+
+/**
+ * The trail pages set with useBreadcrumbs (PageHeader's `breadcrumbs`), in
+ * the top bar as in waldur-homeport's header (BreadcrumbMain). On a phone
+ * the bar has no room beside the switcher, so the trail gets a bar of its
+ * own under it (`phone`), as there.
+ */
+function ShellBreadcrumbs({ phone = false }: { phone?: boolean }) {
+  const { isMobile } = useSidebar();
+  if (!useBreadcrumbItems().length || phone !== isMobile) return null;
+  return (
+    <div
+      className={
+        phone
+          ? 'flex h-14 shrink-0 items-center overflow-hidden border-b border-secondary bg-primary px-4'
+          : cn(
+              'ms-4 flex min-w-0 grow items-center gap-4 overflow-hidden',
+              // Beside a shown switcher, whose own 6px padding is part of the
+              // space: 16px each side of the divider.
+              '[header:has([data-slot=org-switcher]:not(:empty))_&]:ms-2.5',
+            )
+      }
+    >
+      {phone ? null : (
+        // Between the organisation switcher and the trail, as the portal's
+        // header divides its own groups; only while a switcher is shown.
+        <span
+          aria-hidden="true"
+          className="hidden h-10 shrink-0 self-center border-r border-secondary [header:has([data-slot=org-switcher]:not(:empty))_&]:block"
+        />
+      )}
+      <BreadcrumbTrail />
+    </div>
+  );
+}
+
 /** Where the app is served (Vite's BASE_URL), read without assuming the
  * app's tsconfig has Vite's client types. */
 const appBaseUrl = () =>
@@ -188,6 +254,7 @@ function AppShellContent({
   appName,
   onShortcutsClick,
   runtimeConfig,
+  app,
   sidebarHeader,
   sidebarContent,
   orgSwitcher,
@@ -238,117 +305,130 @@ function AppShellContent({
     // ModalService and confirm(), as in waldur-homeport, and the two roots
     // render them, with a crash inside one caught like a page's.
     <ModalProvider>
-      {/* Standalone, not a wrapper — NotifyService/useNotify write to
+      <BreadcrumbsProvider>
+        {/* Standalone, not a wrapper — NotifyService/useNotify write to
           toastStore directly rather than through this subtree, the same
           way waldur-homeport's own NotificationContainer is a sibling of
           UIView rather than its ancestor. Every micro-app gets a working
           toast stack for free, matching ShellErrorBoundary below. */}
-      <NotificationProvider />
-      <SidebarProvider
-        className="h-svh w-full text-primary"
-        style={{ backgroundColor: 'var(--page-bg)' }}
-      >
-        <Sidebar>
-          <SidebarHeader className="gap-4">
-            {onShortcutsClick ? (
-              <SidebarBrand
-                logo={logo}
-                onShortcutsClick={onShortcutsClick}
-                shortcutsLabel={translate('Quick shortcuts')}
-              />
-            ) : (
-              <QuickShortcutsMenu
-                apps={appShortcuts}
-                links={links}
-                triggerClassName="group-data-[collapsible=icon]/panel:hidden"
-              >
-                {(trigger) => (
-                  <SidebarBrand
-                    logo={logo}
-                    shortcutsButton={trigger}
-                    shortcutsLabel={translate('Quick shortcuts')}
-                  />
-                )}
-              </QuickShortcutsMenu>
-            )}
-            {sidebarHeader}
-          </SidebarHeader>
-          <SidebarContent>{sidebarContent}</SidebarContent>
-        </Sidebar>
+        <NotificationProvider />
+        <SidebarProvider
+          // `page`, the whole window as in the portal (Layout.tsx): waldur-ui's
+          // page-* breakpoints (StepperLayout, tables) measure it.
+          className="@container/page h-svh w-full text-primary"
+          style={{ backgroundColor: 'var(--page-bg)' }}
+        >
+          <Sidebar>
+            <SidebarHeader className="gap-4">
+              {onShortcutsClick ? (
+                <SidebarBrand
+                  logo={logo}
+                  onShortcutsClick={onShortcutsClick}
+                  shortcutsLabel={translate('Quick shortcuts')}
+                />
+              ) : (
+                <QuickShortcutsMenu
+                  apps={appShortcuts}
+                  links={links}
+                  triggerClassName="group-data-[collapsible=icon]/panel:hidden"
+                >
+                  {(trigger) => (
+                    <SidebarBrand
+                      logo={logo}
+                      shortcutsButton={trigger}
+                      shortcutsLabel={translate('Quick shortcuts')}
+                    />
+                  )}
+                </QuickShortcutsMenu>
+              )}
+              {app ? <SidebarAppHeader {...app} /> : null}
+              {sidebarHeader}
+            </SidebarHeader>
+            <SidebarContent>{sidebarContent}</SidebarContent>
+          </Sidebar>
 
-        <SidebarInset className="min-h-0">
-          <TopBar
-            left={
-              <>
-                <MobileSidebarToggle />
-                {orgSwitcher}
-              </>
-            }
-            // Only what works: an app's own search or breadcrumbs here, and
-            // the Apps, Help and Notifications buttons only for an app that
-            // handles them. A search field that searches nothing, or a button
-            // that does nothing, is worse than none.
-            center={topBarCenter ?? undefined}
-            right={
-              // TopBar leaves spacing between actions to the caller.
-              <div className="flex items-center gap-2">
-                {onAppsClick ? (
-                  <IconButton
-                    icon={<SquaresFourIcon size={18} weight="bold" />}
-                    label={translate('Apps')}
-                    className="hidden sm:flex"
-                    onClick={onAppsClick}
-                  />
-                ) : null}
-                {onHelpClick ? (
-                  <IconButton
-                    icon={<QuestionIcon size={18} weight="bold" />}
-                    label={translate('Help')}
-                    className="hidden sm:flex"
-                    onClick={onHelpClick}
-                  />
-                ) : null}
-                {onNotificationsClick ? (
-                  <IconButton
-                    icon={<BellIcon size={18} weight="bold" />}
-                    label={translate('Notifications')}
-                    hasIndicator={hasNotifications}
-                    onClick={onNotificationsClick}
-                  />
-                ) : null}
-                <UserMenu logoutHref={logoutHref} />
-              </div>
-            }
-          />
+          <SidebarInset className="min-h-0">
+            <TopBar
+              left={
+                <>
+                  <MobileSidebarToggle />
+                  {orgSwitcher ? (
+                    <LeadingSwitcher>{orgSwitcher}</LeadingSwitcher>
+                  ) : null}
+                </>
+              }
+              // Only what works: an app's own search or breadcrumbs here, and
+              // the Apps, Help and Notifications buttons only for an app that
+              // handles them. A search field that searches nothing, or a button
+              // that does nothing, is worse than none.
+              center={topBarCenter ?? <ShellBreadcrumbs />}
+              right={
+                // TopBar leaves spacing between actions to the caller.
+                <div className="flex items-center gap-2">
+                  {onAppsClick ? (
+                    <IconButton
+                      icon={<SquaresFourIcon size={18} weight="bold" />}
+                      label={translate('Apps')}
+                      className="hidden sm:flex"
+                      onClick={onAppsClick}
+                    />
+                  ) : null}
+                  {onHelpClick ? (
+                    <IconButton
+                      icon={<QuestionIcon size={18} weight="bold" />}
+                      label={translate('Help')}
+                      className="hidden sm:flex"
+                      onClick={onHelpClick}
+                    />
+                  ) : null}
+                  {onNotificationsClick ? (
+                    <IconButton
+                      icon={<BellIcon size={18} weight="bold" />}
+                      label={translate('Notifications')}
+                      hasIndicator={hasNotifications}
+                      onClick={onNotificationsClick}
+                    />
+                  ) : null}
+                  <UserMenu logoutHref={logoutHref} />
+                </div>
+              }
+            />
 
-          {/* The page scrolls here, below the top bar, so sticky page
+            {/* The page scrolls here, below the top bar, so sticky page
               content (StepperLayout's column) sticks at this pane's top
               and is as tall as the pane: a size container, whose height
               `100cqh` then is. Size containment also makes the pane the
               containing block of `position: fixed` content inside it, so
               such content belongs in a portal (dialogs, menus and toasts
               already are). */}
-          <div className="flex flex-1 flex-col overflow-y-auto [container-type:size] [--layout-sticky-top:0px] [--layout-sticky-height:100cqh]">
-            <ShellErrorBoundary>
-              {waitingForUser ? null : offered ? (
-                children
-              ) : (
-                <EmptyState
-                  className="m-auto"
-                  title={translate('This app is not available to you')}
-                  message={translate(
-                    'Your administrator has not enabled it for your account.',
-                  )}
-                  data-testid="micro-app-not-available"
-                />
-              )}
-            </ShellErrorBoundary>
-          </div>
-          {footer}
-        </SidebarInset>
-      </SidebarProvider>
-      <ModalRoot errorBoundary={ShellErrorBoundary} />
-      <ConfirmModalRoot errorBoundary={ShellErrorBoundary} />
+            <ShellBreadcrumbs phone />
+            <div
+              // An in-page nav (StepNav, ScrollSpyNav) scrolls this pane, not
+              // the window: pass it as `container="[data-slot=shell-scroll]"`.
+              data-slot="shell-scroll"
+              className="flex flex-1 flex-col overflow-y-auto [container-type:size] [--layout-sticky-top:0px] [--layout-sticky-height:100cqh]"
+            >
+              <ShellErrorBoundary>
+                {waitingForUser ? null : offered ? (
+                  children
+                ) : (
+                  <EmptyState
+                    className="m-auto"
+                    title={translate('This app is not available to you')}
+                    message={translate(
+                      'Your administrator has not enabled it for your account.',
+                    )}
+                    data-testid="micro-app-not-available"
+                  />
+                )}
+              </ShellErrorBoundary>
+            </div>
+            {footer}
+          </SidebarInset>
+        </SidebarProvider>
+        <ModalRoot errorBoundary={ShellErrorBoundary} />
+        <ConfirmModalRoot errorBoundary={ShellErrorBoundary} />
+      </BreadcrumbsProvider>
     </ModalProvider>
   );
 }

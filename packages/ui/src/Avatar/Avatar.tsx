@@ -5,14 +5,17 @@ import React from 'react';
 import { cn } from '../cn';
 
 /**
- * Returns 1-2 character uppercase acronym/initials from a name or email.
+ * Returns 1-2 character uppercase acronym/initials from a name or email:
+ * each word's first letter or digit, so "Argonne (demo)" gives "AD". A name
+ * with no letter at all ("?") keeps its first characters.
  */
 export const getAcronym = (name?: string): string => {
   if (!name) return '';
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .map((item) => item.charAt(0))
+  const words = name.split(/\s+/).filter(Boolean);
+  const letters = words
+    .map((word) => word.match(/[\p{L}\p{N}]/u)?.[0])
+    .filter(Boolean);
+  return (letters.length ? letters : words.map((word) => word.charAt(0)))
     .join('')
     .toUpperCase()
     .slice(0, 2);
@@ -144,6 +147,9 @@ export interface AvatarGroupProps extends React.HTMLAttributes<HTMLDivElement> {
   size?: number | string;
 }
 
+/** Inside an AvatarGroup, whose ring already frames each avatar. */
+const AvatarGroupContext = React.createContext(false);
+
 /**
  * Stacked Avatar Group with overlapping items, automatic overflow badge,
  * and theme-aware surface borders.
@@ -170,30 +176,32 @@ export const AvatarGroup = React.forwardRef<HTMLDivElement, AvatarGroupProps>(
     const overflowCount = effectiveTotal - (max ?? 0);
 
     return (
-      <div
-        ref={ref}
-        className={cn('flex items-center', spacingClass, className)}
-        {...props}
-      >
-        {visibleChildren.map((child, index) => (
-          <span
-            key={index}
-            className="relative transition-transform hover:z-10 ring-2 ring-[var(--bg-primary)] rounded-full *:border *:border-secondary"
-          >
-            {child}
-          </span>
-        ))}
-        {hasOverflow && (
-          <span className="relative transition-transform hover:z-10 ring-2 ring-[var(--bg-primary)] rounded-full *:border *:border-secondary">
-            <Avatar
-              initials={`+${overflowCount}`}
-              tone="subtle"
-              size={size}
-              className="text-base font-medium"
-            />
-          </span>
-        )}
-      </div>
+      <AvatarGroupContext.Provider value={true}>
+        <div
+          ref={ref}
+          className={cn('flex items-center', spacingClass, className)}
+          {...props}
+        >
+          {visibleChildren.map((child, index) => (
+            <span
+              key={index}
+              className="relative transition-transform hover:z-10 ring-2 ring-[var(--bg-primary)] rounded-full *:border *:border-secondary"
+            >
+              {child}
+            </span>
+          ))}
+          {hasOverflow && (
+            <span className="relative transition-transform hover:z-10 ring-2 ring-[var(--bg-primary)] rounded-full *:border *:border-secondary">
+              <Avatar
+                initials={`+${overflowCount}`}
+                tone="subtle"
+                size={size}
+                className="text-base font-medium"
+              />
+            </span>
+          )}
+        </div>
+      </AvatarGroupContext.Provider>
     );
   },
 );
@@ -213,7 +221,8 @@ export interface AvatarProps extends Omit<
   isContain?: boolean;
   alt?: string;
   tone?: 'subtle' | 'brand' | 'primary' | 'success' | 'warning' | 'danger';
-  /** Frames the avatar in a thin border with a gap around the picture. */
+  /** The design's thin border with a gap around the picture: on by default
+   * for a lone avatar, off in an AvatarGroup, whose ring frames it. */
   bordered?: boolean;
   delayMs?: number;
   style?: React.CSSProperties;
@@ -260,6 +269,7 @@ export const Avatar = React.forwardRef<
     },
     ref,
   ) => {
+    const inGroup = React.useContext(AvatarGroupContext);
     const resolvedInitials = initials || (name ? getAcronym(name) : '');
     const hasFallbackContent = Boolean(children || resolvedInitials);
     const resolvedTone =
@@ -278,7 +288,7 @@ export const Avatar = React.forwardRef<
       <AvatarRoot
         ref={ref}
         shape={shape}
-        bordered={bordered}
+        bordered={bordered ?? !inGroup}
         className={className}
         style={{
           ...(sizeValue ? { width: sizeValue, height: sizeValue } : {}),

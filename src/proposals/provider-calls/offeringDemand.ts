@@ -4,9 +4,10 @@ import {
   OfferingDemandPool,
 } from 'waldur-js-client';
 
+import { componentLabel, componentUnit } from 'waldur-proposals';
+
 import { formatUsageValue } from '@/core/formatNumber';
 import { translate } from '@/i18n';
-import { formatComponentUnit } from '@/proposals/budgets';
 
 /**
  * One row of the Demand table: a round of a call on one of the provider's
@@ -43,18 +44,8 @@ export const formatDemandAmount = (
 };
 
 /** The component's unit and the period its amounts are per. */
-export const componentUnit = (component: {
-  measured_unit?: string | null;
-  limit_period?: string | null;
-}): string =>
-  formatComponentUnit(
-    component.measured_unit,
-    component.limit_period === 'total' ? '' : component.limit_period,
-  );
-
-export const componentLabel = (
-  component: Pick<OfferingDemandComponent, 'name' | 'type'>,
-): string => component.name || component.type;
+// Shared with the micro-apps (waldur-proposals).
+export { componentLabel, componentUnit };
 
 /** One component of a round row, its figures side by side. */
 export interface DemandComponentRow {

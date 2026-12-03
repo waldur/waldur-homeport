@@ -1,10 +1,11 @@
 import { translate } from 'waldur-i18n-runtime';
 import { Project, ResourceApiKeyStatus } from 'waldur-js-client';
+import { Page, SectionCard } from 'waldur-layout';
 import { Column, SimpleTable } from 'waldur-table';
-import { Card, CardContent, CardHeader, CardTitle, Code } from 'waldur-ui';
+import { Code } from 'waldur-ui';
 
-import { Chip, PAGE_CLASS, PageHeader, ServiceMark } from '../components';
-import { pageStatus } from '../PageStatus';
+import { ProjectPageHeader } from '../components';
+import { ServicesState } from '../PageStatus';
 import { sectionHref } from '../router';
 import { keyName, mayCall } from '../services';
 import { InferenceService, useInferenceData } from '../useInferenceData';
@@ -25,7 +26,7 @@ const columns: Column<ModelRow>[] = [
       row.keys.length ? (
         <>{row.keys.map(keyName).join(', ')}</>
       ) : (
-        <span className="text-warning">{translate('None of your keys')}</span>
+        <>{translate('None of your keys')}</>
       ),
   },
 ];
@@ -39,23 +40,16 @@ const ServiceModels = ({
 }) => {
   const myKeys = service.keys.filter((key) => key.user_uuid === userUuid);
   return (
-    <Card>
-      <CardHeader className="flex-nowrap gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <ServiceMark name={service.resource.offering_name} size="sm" />
-          <div className="min-w-0">
-            <CardTitle>{service.resource.offering_name}</CardTitle>
-            <p className="truncate text-xs text-tertiary">
-              {service.resource.provider_name}
-            </p>
-          </div>
-        </div>
-        {service.models ? (
-          <Chip>
-            {translate('{count} models', { count: service.models.length })}
-          </Chip>
-        ) : null}
-      </CardHeader>
+    <SectionCard
+      title={service.resource.offering_name}
+      description={
+        service.models
+          ? `${service.resource.provider_name} · ${translate('{count} models', {
+              count: service.models.length,
+            })}`
+          : service.resource.provider_name
+      }
+    >
       {service.models ? (
         <SimpleTable
           columns={columns}
@@ -66,41 +60,38 @@ const ServiceModels = ({
           }))}
         />
       ) : (
-        <CardContent>
-          <p className="text-sm text-tertiary">
-            {translate(
-              'This service does not list its models here. Your key lists them at the endpoint’s /models.',
-            )}
-          </p>
-        </CardContent>
+        <p className="mb-0 text-sm">
+          {translate(
+            'This service does not list its models here. Your key lists them at the endpoint’s /models.',
+          )}
+        </p>
       )}
-    </Card>
+    </SectionCard>
   );
 };
 
 export const ModelsPage = ({ project }: { project: Project }) => {
   const data = useInferenceData(project);
-  const status = pageStatus({
-    ...data,
-    addHref: sectionHref(project.uuid, 'add'),
-  });
   return (
-    <div className={PAGE_CLASS}>
-      <PageHeader
+    <Page>
+      <ProjectPageHeader
         project={project}
         title={translate('Models')}
         description={translate(
           'The models each service lists for this project, and which of your keys may call them.',
         )}
       />
-      {status ??
-        data.services.map((service) => (
-          <ServiceModels
-            key={service.resource.uuid}
-            service={service}
-            userUuid={data.me?.uuid}
-          />
-        ))}
-    </div>
+      <ServicesState data={data} addHref={sectionHref(project.uuid, 'add')}>
+        {() =>
+          data.services.map((service) => (
+            <ServiceModels
+              key={service.resource.uuid}
+              service={service}
+              userUuid={data.me?.uuid}
+            />
+          ))
+        }
+      </ServicesState>
+    </Page>
   );
 };

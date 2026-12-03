@@ -6,13 +6,15 @@
  * 2. Semantic: Theme-aware visual roles (backgrounds, borders, text, status, elevation, focus)
  * 3. Components: Component-scoped design tokens for waldur-ui
  *
- * Plus fonts.css (@font-face rules) and tailwind/: the Tailwind wiring that
+ * Plus fonts.css (@font-face rules), base.css (the 13px root every rem is
+ * measured against) and tailwind/: the Tailwind wiring that
  * is not a token -- the semantic utilities (theme.css), custom variants
  * (variants.css) and keyframes and motion utilities (animations.css) -- so
  * every consumer gets the same utilities, not only waldur-homeport.
  */
 
 @import './fonts.css';
+@import './base.css';
 @import './primitives/index.css';
 @import './semantic/index.css';
 @import './components/index.css';

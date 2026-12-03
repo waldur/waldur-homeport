@@ -11,12 +11,15 @@
     "es-toolkit": "^1.52.0"
   },
   "peerDependencies": {
+    "@tanstack/react-query": "^5.80.6",
     "final-form": "^4.20.10",
     "final-form-calculate": "1.3.2",
     "luxon": "^3.7.2",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
+    "react-dropzone": "^14.3.5",
     "react-final-form": "^6.5.9",
+    "react-select": "^5.10.0",
     "waldur-i18n-runtime": "workspace:*",
     "waldur-ui": "workspace:*"
   },

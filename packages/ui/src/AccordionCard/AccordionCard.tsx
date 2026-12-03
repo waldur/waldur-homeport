@@ -22,6 +22,8 @@ export interface AccordionCardProps extends PropsWithChildren {
   id?: string;
   className?: string;
   titleClassName?: string;
+  /** For the body, as Panel's: `pt-0` for a table that starts under the header. */
+  bodyClassName?: string;
   defaultOpen?: boolean;
   /** Controlled open state - when provided, component becomes controlled */
   isOpen?: boolean;
@@ -155,6 +157,7 @@ export const AccordionCard: FC<AccordionCardProps> = (props) => {
               props.secondary &&
                 'px-[1.23rem] pt-[1.23rem] pb-[calc(0.923rem-4px)]',
               props.size === 'sm' && 'p-[1.23rem] pb-[0.923rem]',
+              props.bodyClassName,
             )}
           >
             {props.children}

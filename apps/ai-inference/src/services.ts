@@ -241,11 +241,6 @@ export const headlineLimit = (
   )[0];
 };
 
-/** Used share of a limit, 0–100, for a bar. */
-export const limitShare = (
-  status: Pick<SpendingLimitUsage, 'used' | 'limit'>,
-) => (status.limit > 0 ? Math.min(100, (status.used / status.limit) * 100) : 0);
-
 /** This month's estimated cost of some keys. */
 export const totalCost = (
   keys: Pick<ResourceApiKeyStatus, 'estimated_cost'>[],

@@ -3,6 +3,8 @@ import { ReactNode } from 'react';
 
 import { ICON_BUTTON_BASE_CLASSNAME } from '../Button';
 import { cn } from '../cn';
+import { IconSquare } from '../IconSquare';
+import { Tooltip } from '../Tooltip';
 
 import { useSidebarSubDepth } from './context';
 import {
@@ -275,6 +277,8 @@ export interface SidebarCallToActionProps {
   disabledTooltip?: string;
   /** Optional data-testid attribute. */
   'data-testid'?: string;
+  /** For the item: its bottom margin when a group of its own follows it. */
+  className?: string;
 }
 
 /**
@@ -288,8 +292,9 @@ export const SidebarCallToAction = ({
   disabled,
   disabledTooltip,
   'data-testid': dataTestId,
+  className,
 }: SidebarCallToActionProps) => (
-  <SidebarMenuItem className="mb-5">
+  <SidebarMenuItem className={cn('mb-5', className)}>
     <SidebarMenuButton
       type="button"
       disabled={disabled}
@@ -330,6 +335,59 @@ export const SidebarSection = ({ label, children }: SidebarSectionProps) => (
 );
 
 /**
+ * Props for `SidebarAppHeader`.
+ */
+export interface SidebarAppHeaderProps {
+  /** The app's mark, in a tile; all that shows in the collapsed rail. */
+  icon?: ReactNode;
+  /** The app's name. */
+  title: string;
+  /** What the app is for, in a sentence; wraps rather than truncating. */
+  description?: string;
+}
+
+/**
+ * Which app the user is in and what it is for, at the top of the sidebar:
+ * a heading, not a control (for a picker, use `SidebarModeCard`). The
+ * design's sidebar card, in the sidebar's own colours (it is not a
+ * control, so it does not stand out): the app's icon in an outlined square, its name and one line of description. Collapses to the icon in
+ * the rail.
+ */
+export const SidebarAppHeader = ({
+  icon,
+  title,
+  description,
+}: SidebarAppHeaderProps) => (
+  // The description is cut to one line: the tooltip has all of it.
+  <Tooltip label={title} body={description}>
+    <div
+      data-slot="sidebar-app-header"
+      className="flex items-center gap-2.5 rounded-lg border border-[var(--nav-separator)] bg-[var(--nav-accordion-active)] p-2 group-data-[collapsible=icon]/panel:justify-center group-data-[collapsible=icon]/panel:border-0 group-data-[collapsible=icon]/panel:bg-transparent group-data-[collapsible=icon]/panel:p-0"
+    >
+      {icon ? (
+        <IconSquare
+          size="sm"
+          aria-hidden="true"
+          className="shrink-0 border-[var(--nav-separator)] text-[var(--nav-item-icon)]"
+        >
+          {icon}
+        </IconSquare>
+      ) : null}
+      <div className="flex min-w-0 flex-1 flex-col group-data-[collapsible=icon]/panel:hidden">
+        <h2 className="mb-0 truncate text-sm font-medium text-[var(--nav-item-text)]">
+          {title}
+        </h2>
+        {description ? (
+          <p className="mb-0 truncate text-xs text-[var(--nav-section-label)]">
+            {description}
+          </p>
+        ) : null}
+      </div>
+    </div>
+  </Tooltip>
+);
+
+/**
  * Props for `SidebarModeCard`.
  */
 export interface SidebarModeCardProps {
@@ -344,8 +402,9 @@ export interface SidebarModeCardProps {
 }
 
 /**
- * Interactive card displaying the current workspace context (e.g. Organization, Project, Administration).
- * Renders on a raised surface card background and collapses to an icon tile in rail mode.
+ * The current mode of an app with several (e.g. Finance & reporting), as a
+ * control that opens the mode picker: `SidebarAppHeader`'s look with a
+ * hover state and a caret. Collapses to its icon tile in rail mode.
  */
 export const SidebarModeCard = ({
   icon,
@@ -357,23 +416,29 @@ export const SidebarModeCard = ({
     type="button"
     onClick={onClick}
     aria-label={subtitle ? `${title}: ${subtitle}` : title}
-    className="flex w-full items-center gap-2.5 rounded-modal bg-card p-[9.75px] text-left group-data-[collapsible=icon]/panel:size-9 group-data-[collapsible=icon]/panel:justify-center group-data-[collapsible=icon]/panel:rounded-lg group-data-[collapsible=icon]/panel:p-0"
+    // The same heading as SidebarAppHeader, in the sidebar's own colours,
+    // made a control: a hover state and the picker's caret.
+    className="flex w-full items-start gap-3 rounded-lg p-1 text-left transition-colors hover:bg-[var(--nav-item-hover-bg)] focus-visible:outline-2 focus-visible:outline-brand group-data-[collapsible=icon]/panel:size-9 group-data-[collapsible=icon]/panel:justify-center group-data-[collapsible=icon]/panel:p-0"
   >
     {icon && (
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-solid border-secondary text-primary group-data-[collapsible=icon]/panel:size-full group-data-[collapsible=icon]/panel:rounded-lg group-data-[collapsible=icon]/panel:border-0">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[var(--nav-item-active-bg)] text-[var(--nav-item-text)] [&_svg]:size-5">
         {icon}
       </span>
     )}
-    <span className="flex min-w-0 flex-1 flex-col group-data-[collapsible=icon]/panel:hidden">
-      <span className="truncate font-semibold text-primary">{title}</span>
+    <span className="flex min-w-0 flex-1 flex-col gap-0.5 group-data-[collapsible=icon]/panel:hidden">
+      <span className="text-base leading-tight font-semibold text-[var(--nav-item-text)]">
+        {title}
+      </span>
       {subtitle && (
-        <span className="truncate text-sm text-quaternary">{subtitle}</span>
+        <span className="text-xs leading-snug text-[var(--nav-section-label)]">
+          {subtitle}
+        </span>
       )}
     </span>
     <CaretUpDownIcon
       size={18}
       weight="bold"
-      className="shrink-0 text-quinary group-data-[collapsible=icon]/panel:hidden"
+      className="mt-0.5 shrink-0 text-[var(--nav-item-icon)] group-data-[collapsible=icon]/panel:hidden"
     />
   </button>
 );

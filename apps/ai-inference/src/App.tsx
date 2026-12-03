@@ -4,21 +4,23 @@ import {
   KeyIcon,
   SquaresFourIcon,
 } from '@phosphor-icons/react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
-import { AppShell } from 'waldur-shell';
 import {
-  BaseButton,
-  EmptyState,
-  LinkProvider,
-  LoadingSpinner,
-  SidebarMenuTree,
-  SidebarNavItem,
-  SidebarSection,
-  WaldurLogo,
-} from 'waldur-ui';
+  organizationScopes,
+  QueryState,
+  ScopeSectionsNav,
+  ScopeSwitcher,
+} from 'waldur-layout';
+import {
+  AddProjectAction,
+  mergeOrganizations,
+  useCreatableCustomers,
+} from 'waldur-projects';
+import { appIcon, AppShell } from 'waldur-shell';
+import { BaseButton, LinkProvider, NoResult, WaldurLogo } from 'waldur-ui';
 
-import { ROOT_APP_URL } from './links';
+import { portalPageUrl } from './links';
 import { AddServicePage } from './pages/AddServicePage';
 import { KeysPage } from './pages/KeysPage';
 import { ModelsPage } from './pages/ModelsPage';
@@ -26,45 +28,38 @@ import { OverviewPage } from './pages/OverviewPage';
 import { UsagePage } from './pages/UsagePage';
 import { useProjects } from './queries';
 import {
-  isAppHref,
   navigate,
-  onLinkClick,
+  renderLink,
   replace,
   SectionKey,
   sectionHref,
   useRoute,
 } from './router';
 
-// LinkProvider contract: an empty link the caller fills. This app's pages
-// navigate client-side; the portal's are plain links.
-const renderLink = (to: string) => (
-  // eslint-disable-next-line jsx-a11y/anchor-has-content
-  <a href={to} onClick={isAppHref(to) ? onLinkClick(to) : undefined} />
-);
-
-const SECTIONS: { key: SectionKey; label: () => string; icon: JSX.Element }[] =
-  [
-    {
-      key: 'overview',
-      label: () => translate('Overview'),
-      icon: <SquaresFourIcon size={20} weight="bold" />,
-    },
-    {
-      key: 'models',
-      label: () => translate('Models'),
-      icon: <CubeIcon size={20} weight="bold" />,
-    },
-    {
-      key: 'keys',
-      label: () => translate('API keys'),
-      icon: <KeyIcon size={20} weight="bold" />,
-    },
-    {
-      key: 'usage',
-      label: () => translate('Usage & limits'),
-      icon: <ChartPieSliceIcon size={20} weight="bold" />,
-    },
-  ];
+/** The sections under each project in the sidebar; "Add a service" is
+ * reached from the pages, not listed. */
+const sections = () => [
+  {
+    key: 'overview' as const,
+    label: translate('Overview'),
+    icon: <SquaresFourIcon size={20} weight="bold" />,
+  },
+  {
+    key: 'models' as const,
+    label: translate('Models'),
+    icon: <CubeIcon size={20} weight="bold" />,
+  },
+  {
+    key: 'keys' as const,
+    label: translate('API keys'),
+    icon: <KeyIcon size={20} weight="bold" />,
+  },
+  {
+    key: 'usage' as const,
+    label: translate('Usage & limits'),
+    icon: <ChartPieSliceIcon size={20} weight="bold" />,
+  },
+];
 
 export const App = () => {
   const route = useRoute();
@@ -72,6 +67,35 @@ export const App = () => {
   const list = projects.data ?? [];
   const project =
     list.find((item) => item.uuid === route.projectUuid) ?? list[0];
+  // The organisations: those of the user's projects, and those they may
+  // create a project in, so an owner with no project yet can make the first.
+  // The sidebar lists the selected one's projects; switching organisation
+  // moves to its first project, on the same section.
+  const creatable = useCreatableCustomers();
+  const organizations = mergeOrganizations(organizationScopes(list), creatable);
+  const [pickedOrganization, setPickedOrganization] = useState<string>();
+  const organizationUuid =
+    project?.customer_uuid ?? pickedOrganization ?? organizations[0]?.id;
+  const organization = organizations.find(
+    (item) => item.id === organizationUuid,
+  );
+  const orgProjects = list.filter(
+    (item) => item.customer_uuid === organizationUuid,
+  );
+  const selectOrganization = (customerUuid: string) => {
+    const first = list.find((item) => item.customer_uuid === customerUuid);
+    if (first) {
+      navigate(sectionHref(first.uuid, route.section));
+    } else {
+      setPickedOrganization(customerUuid);
+    }
+  };
+  const addProjectProps = {
+    customer: organization ? { uuid: organization.id } : undefined,
+    refetch: () => projects.refetch(),
+    onCreated: (created: { uuid: string }) =>
+      navigate(sectionHref(created.uuid, 'overview')),
+  };
 
   // The app's root shows the first project: put it in the URL, so a link to
   // the page shows the same project.
@@ -85,89 +109,93 @@ export const App = () => {
     <LinkProvider renderLink={renderLink}>
       <AppShell
         appName="ai-inference"
-        logoutHref={`${ROOT_APP_URL.replace(/\/$/, '')}/logout/`}
+        app={{
+          icon: appIcon('sparkle'),
+          title: translate('AI inference'),
+          description: translate(
+            "Models, API keys and spend of your projects' inference services.",
+          ),
+        }}
+        logoutHref={portalPageUrl('/logout/')}
         logo={<WaldurLogo />}
+        orgSwitcher={
+          <ScopeSwitcher
+            label={translate('Organizations')}
+            scopes={organizations}
+            selectedId={organization?.id}
+            onSelect={selectOrganization}
+          />
+        }
         sidebarContent={
-          list.length ? (
-            <SidebarSection label={translate('PROJECTS')}>
-              <SidebarMenuTree
-                items={list.map((item) => ({
+          <AddProjectAction {...addProjectProps}>
+            {(addAction) => (
+              <ScopeSectionsNav<SectionKey>
+                label={translate('PROJECTS')}
+                scopes={orgProjects.map((item) => ({
                   id: item.uuid,
                   title: item.name,
-                  children: SECTIONS.map((section) => ({
-                    id: `${item.uuid}:${section.key}`,
-                    title: section.label(),
-                  })),
                 }))}
-                // The selected project stays open; opening another moves to it.
-                openId={project?.uuid}
-                onToggle={(id) => (open) => {
-                  if (open) navigate(sectionHref(id, 'overview'));
-                }}
-                maxVisibleItems={8}
-                moreLabel={(count) => translate('Show {count} more', { count })}
-                lessLabel={translate('Show less')}
-                renderItem={(item) => {
-                  const [projectUuid, key] = item.id.split(':') as [
-                    string,
-                    SectionKey,
-                  ];
-                  const section = SECTIONS.find((s) => s.key === key);
-                  return (
-                    <SidebarNavItem
-                      key={item.id}
-                      icon={section.icon}
-                      label={section.label()}
-                      active={
-                        projectUuid === project?.uuid && key === route.section
-                      }
-                      onClick={() => navigate(sectionHref(projectUuid, key))}
-                    />
-                  );
-                }}
+                sections={sections()}
+                activeScopeId={project?.uuid}
+                activeSection={route.section}
+                onSelect={(projectUuid, section) =>
+                  navigate(sectionHref(projectUuid, section))
+                }
+                addAction={addAction}
               />
-            </SidebarSection>
-          ) : null
+            )}
+          </AddProjectAction>
         }
       >
-        {projects.isLoading ? (
-          <div className="flex flex-1 items-center justify-center p-8">
-            <LoadingSpinner />
-          </div>
-        ) : projects.isError ? (
-          <div className="p-6">
-            <EmptyState
-              title={translate('Could not load your projects')}
-              message={translate('Check your connection and try again.')}
-              action={
-                <BaseButton
-                  variant="tertiary"
-                  label={translate('Try again')}
-                  onClick={() => projects.refetch()}
+        <QueryState
+          query={projects}
+          placement="fill"
+          errorTitle={translate('Could not load your projects')}
+          isEmpty={!project}
+          empty={
+            <AddProjectAction {...addProjectProps}>
+              {(addAction) => (
+                <NoResult
+                  title={translate('You are not in any project yet')}
+                  message={
+                    addAction
+                      ? translate(
+                          'Inference services are ordered for projects. Create one in {organization}, or ask to be added to one.',
+                          { organization: organization?.name },
+                        )
+                      : translate(
+                          'Inference services are ordered for projects. Ask your organisation to add you to one.',
+                        )
+                  }
+                  noAction={!addAction}
+                  actions={
+                    addAction ? (
+                      <BaseButton
+                        variant="primary"
+                        label={addAction.label}
+                        onClick={addAction.onClick}
+                      />
+                    ) : undefined
+                  }
                 />
-              }
-            />
-          </div>
-        ) : !project ? (
-          <div className="p-6">
-            <EmptyState
-              title={translate('You are not in any project yet')}
-              message={translate(
-                'Inference services are ordered for projects. Ask your organisation to add you to one.',
               )}
-            />
-          </div>
-        ) : route.section === 'models' ? (
-          <ModelsPage key={project.uuid} project={project} />
-        ) : route.section === 'keys' ? (
-          <KeysPage key={project.uuid} project={project} />
-        ) : route.section === 'add' ? (
-          <AddServicePage key={project.uuid} project={project} />
-        ) : route.section === 'usage' ? (
-          <UsagePage key={project.uuid} project={project} />
-        ) : (
-          <OverviewPage key={project.uuid} project={project} />
-        )}
+            </AddProjectAction>
+          }
+        >
+          {() =>
+            route.section === 'models' ? (
+              <ModelsPage key={project.uuid} project={project} />
+            ) : route.section === 'keys' ? (
+              <KeysPage key={project.uuid} project={project} />
+            ) : route.section === 'add' ? (
+              <AddServicePage key={project.uuid} project={project} />
+            ) : route.section === 'usage' ? (
+              <UsagePage key={project.uuid} project={project} />
+            ) : (
+              <OverviewPage key={project.uuid} project={project} />
+            )
+          }
+        </QueryState>
       </AppShell>
     </LinkProvider>
   );

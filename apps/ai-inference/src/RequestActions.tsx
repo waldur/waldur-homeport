@@ -109,16 +109,20 @@ export const RequestActions = ({
   if (!waiting) return null;
   if (canApprove.data) {
     return (
-      <div className="flex flex-wrap gap-2">
+      // The card footer's actions, as the portal's project card draws them:
+      // small text buttons.
+      <div className="flex items-center gap-1.5">
         <BaseButton
-          variant="primary"
+          variant="text-primary"
+          size="sm"
           iconNode={<CheckIcon weight="bold" />}
           label={translate('Approve')}
           pending={approve.isPending}
           onClick={() => approve.mutate(undefined)}
         />
         <BaseButton
-          variant="tertiary"
+          variant="text-primary"
+          size="sm"
           iconNode={<XIcon weight="bold" />}
           label={translate('Decline')}
           pending={decline.isPending}
@@ -130,7 +134,8 @@ export const RequestActions = ({
   if (canWithdrawRequest(order.state, isRequester, !!canSee.data)) {
     return (
       <BaseButton
-        variant="tertiary"
+        variant="text-primary"
+        size="sm"
         label={translate('Withdraw request')}
         pending={withdraw.isPending}
         onClick={() => withdraw.mutate(undefined)}

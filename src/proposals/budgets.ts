@@ -6,6 +6,8 @@ import {
   PlannedOutcomeEnum,
 } from 'waldur-js-client';
 
+import { formatComponentUnit } from 'waldur-proposals';
+
 import { getErrorBody } from '@/core/ErrorMessageFormatter';
 import { translate } from '@/i18n';
 
@@ -101,18 +103,8 @@ export const formatAmount = (
 };
 
 /** How a component is counted: its unit, per month or quarter where so. */
-export const formatComponentUnit = (
-  unit?: string | null,
-  limitPeriod?: string | null,
-) => {
-  const period =
-    {
-      month: translate('per month'),
-      quarterly: translate('per quarter'),
-      annual: translate('per year'),
-    }[limitPeriod ?? ''] ?? '';
-  return [unit, period].filter(Boolean).join(' ');
-};
+// Shared with the micro-apps (waldur-proposals).
+export { formatComponentUnit };
 
 /** The help text a request is held to by its component rule, or undefined. */
 export const formatRuleBounds = (

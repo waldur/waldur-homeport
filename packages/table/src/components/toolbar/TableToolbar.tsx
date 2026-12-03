@@ -232,7 +232,7 @@ export function TableToolbarTitle() {
                 (display.verboseName && titleCase(display.verboseName))}
             </span>
             {Boolean(display.subtitle) && (
-              <small className="text-sm font-normal block mt-1 leading-5">
+              <small className="text-sm font-normal text-quaternary block mt-1 leading-5">
                 {display.subtitle}
               </small>
             )}

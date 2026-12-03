@@ -4,11 +4,14 @@ import { translate } from 'waldur-i18n-runtime';
 import { ExternalLink } from 'waldur-js-client';
 import {
   Avatar,
+  BADGE_STYLES,
+  cn,
   IconButton,
   Menu,
   SIDEBAR_ICON_BUTTON_CLASSNAME,
 } from 'waldur-ui';
 
+import { appIcon } from './appIcons';
 import {
   FeatureFlags,
   isMicroAppVisible,
@@ -23,6 +26,8 @@ export interface AppShortcut {
   title: string;
   description: string;
   href: string;
+  /** One of `APP_ICONS`' names. */
+  icon?: string;
 }
 
 interface UseAppShortcutsOptions {
@@ -60,6 +65,7 @@ export const useAppShortcuts = ({
         title: app.title,
         description: app.description,
         href: `${base}${app.name}/`,
+        icon: app.icon,
       }));
     if (!currentApp) return apps;
     return [
@@ -68,36 +74,58 @@ export const useAppShortcuts = ({
         title: portalTitle || translate('Portal'),
         description: translate('Back to the full portal.'),
         href: base,
+        icon: 'house',
       },
       ...apps,
     ];
   }, [registry, viewer, features, currentApp, base, portalTitle]);
 };
 
-const ROW_CLASSNAME = 'relative flex items-center gap-4 py-4 ps-5 pe-1.5';
+// The menu's own row padding, text size and weight (MenuItem); only the
+// layout of an avatar beside two lines of text is added.
+const ROW_CLASSNAME = 'relative flex items-center gap-3';
 
 const ShortcutRow = ({
   title,
   description,
   image,
+  icon,
   trailing,
 }: {
   title: string;
   description?: string | null;
   image?: string | null;
+  /** An app's icon, in the tile the workspace picker draws them in; an
+   * avatar of the image or the initials without one. */
+  icon?: string;
   trailing: ReactNode;
 }) => (
   <>
-    <Avatar name={title} src={image ?? undefined} size={42} />
+    {appIcon(icon) ? (
+      <span
+        aria-hidden="true"
+        className={cn(
+          'flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4.5',
+          BADGE_STYLES.primary.light,
+        )}
+      >
+        {appIcon(icon)}
+      </span>
+    ) : (
+      <Avatar name={title} src={image ?? undefined} size={32} />
+    )}
     {/* A menu item does not wrap (whitespace-nowrap): a long description
-        would push the icon out. min-w-0 and whitespace-normal wrap it. */}
-    <div className="min-w-0 grow text-base whitespace-normal">
-      <div className="font-semibold">{title}</div>
+        would push the icon out. min-w-0 and whitespace-normal wrap it, to
+        two lines at most. */}
+    <div className="min-w-0 grow whitespace-normal">
+      <div className="leading-tight">{title}</div>
       {description ? (
-        <div className="mt-1 font-normal text-quaternary">{description}</div>
+        <div className="mt-0.5 line-clamp-2 text-xs leading-snug font-normal text-quaternary">
+          {description}
+        </div>
       ) : null}
     </div>
-    <div className="ms-1.5 shrink-0 text-brand">{trailing}</div>
+    <div className="shrink-0 text-quaternary">{trailing}</div>
   </>
 );
 
@@ -144,10 +172,10 @@ export const QuickShortcutsMenu = ({
       {children(trigger)}
       <Menu.Content
         look="actions"
-        // 400px, but on a phone the screen's width less a 16px margin on
+        // 320px, but on a phone the screen's width less a 16px margin on
         // each side, which collisionPadding keeps the menu inside.
         collisionPadding={16}
-        className="w-[min(400px,calc(100vw-32px))] overflow-hidden p-0"
+        className="w-[min(320px,calc(100vw-32px))] overflow-hidden"
       >
         {apps.length > 0 ? (
           <Menu.Group>
@@ -158,7 +186,8 @@ export const QuickShortcutsMenu = ({
                   <ShortcutRow
                     title={app.title}
                     description={app.description}
-                    trailing={<ArrowSquareOutIcon size={24} weight="bold" />}
+                    icon={app.icon}
+                    trailing={<ArrowSquareOutIcon size={16} weight="bold" />}
                   />
                 </a>
               </Menu.Item>
@@ -178,7 +207,7 @@ export const QuickShortcutsMenu = ({
                     title={link.name}
                     description={link.description}
                     image={link.image}
-                    trailing={<ArrowSquareOutIcon size={24} weight="bold" />}
+                    trailing={<ArrowSquareOutIcon size={16} weight="bold" />}
                   />
                 </a>
               </Menu.Item>

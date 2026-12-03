@@ -176,7 +176,7 @@ export const CardToolbar = forwardRef<
       ref={ref}
       data-slot="card-toolbar"
       className={cn(
-        'my-[var(--card-toolbar-my,var(--card-header-py))] flex flex-wrap items-center',
+        'my-[var(--card-toolbar-my,var(--card-header-py))] flex flex-wrap items-center font-normal',
         className,
       )}
       {...props}

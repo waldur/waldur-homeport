@@ -1,0 +1,24 @@
+{
+  "name": "waldur-layout",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Page layouts for Waldur frontend apps: page column, header, sections, load states and the scope/section sidebar, built on waldur-ui",
+  "type": "module",
+  "main": "src/index.ts",
+  "dependencies": {
+    "@phosphor-icons/react": "^2.1.7"
+  },
+  "peerDependencies": {
+    "@phosphor-icons/react": "^2.1.7",
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0",
+    "waldur-i18n-runtime": "workspace:*",
+    "waldur-ui": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.0",
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0"
+  },
+  "license": "MIT"
+}

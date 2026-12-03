@@ -7,6 +7,7 @@ import {
   Checkbox,
   CloseDialogButton,
   FormField,
+  FormHeading,
   FormLabel,
   FormText,
   Input,
@@ -140,6 +141,8 @@ const IssueKeyForm = ({
           <CloseDialogButton />
           <BaseButton
             variant="primary"
+            size="lg"
+            className="min-w-dialog-action"
             label={translate('Issue key')}
             pending={issue.isPending}
             disabled={invalid || issue.isPending}
@@ -249,9 +252,7 @@ const IssueKeyForm = ({
         ) : null}
         {limitFields.length ? (
           <div className="flex flex-col gap-2">
-            <span className="text-sm font-medium">
-              {translate('Spending limits')}
-            </span>
+            <FormHeading>{translate('Spending limits')}</FormHeading>
             <FormText>
               {translate(
                 'The key pauses at a limit and resumes by itself when it resets. Leave a period empty for no limit.',

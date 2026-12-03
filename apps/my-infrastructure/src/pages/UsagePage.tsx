@@ -1,17 +1,18 @@
 import { useMemo, useState } from 'react';
-import { getDateLocale, translate } from 'waldur-i18n-runtime';
+import { formatMonth, translate } from 'waldur-i18n-runtime';
 import { InvoiceItemDetail, Project, Resource } from 'waldur-js-client';
-import { Column, renderFieldOrDash, SimpleTable } from 'waldur-table';
+import { Page, SectionCard } from 'waldur-layout';
+import { CellHint, Column, renderFieldOrDash, SimpleTable } from 'waldur-table';
 import {
   Card,
   CardContent,
-  EmptyState,
   LoadingSpinner,
+  NoResult,
   SegmentedControl,
   StatCardGrid,
 } from 'waldur-ui';
 
-import { costFooter, PageHeader } from '../components';
+import { costFooter, ProjectPageHeader } from '../components';
 import { useFormatMoney } from '../format';
 import { monthCost } from '../pricing';
 import {
@@ -132,18 +133,25 @@ export const UsagePage = ({ project }: { project: Project }) => {
     () => [
       {
         title: translate('Resource'),
-        render: ({ row }) => <span className="font-medium">{row.name}</span>,
+        render: ({ row }) => <>{row.name}</>,
       },
       { title: translate('Type'), render: ({ row }) => <>{row.type}</> },
       {
         title: translate('What was billed'),
-        render: ({ row }) => (
-          <div className="flex flex-col text-sm text-tertiary">
-            {row.lines.map((line, index) => (
-              <span key={index}>{renderFieldOrDash(line)}</span>
-            ))}
-          </div>
-        ),
+        // One line: the billed components, each with its quantity in the
+        // hint when there are several.
+        render: ({ row }) => {
+          const lines = row.lines.filter(Boolean);
+          return (
+            <CellHint hint={lines.length > 1 ? lines.join('; ') : undefined}>
+              {renderFieldOrDash(
+                lines.length > 1
+                  ? lines.map((line) => line.split(' · ')[0]).join(', ')
+                  : lines[0],
+              )}
+            </CellHint>
+          );
+        },
       },
       {
         title: translate('Cost'),
@@ -155,15 +163,12 @@ export const UsagePage = ({ project }: { project: Project }) => {
     [formatMoney],
   );
 
-  const monthName = month.toLocaleDateString(getDateLocale(), {
-    month: 'long',
-    year: 'numeric',
-  });
+  const monthName = formatMonth(month);
   const loading = items.isLoading || resources.isLoading;
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
-      <PageHeader
+    <Page>
+      <ProjectPageHeader
         project={project}
         title={translate('Usage & billing')}
         description={translate(
@@ -183,20 +188,22 @@ export const UsagePage = ({ project }: { project: Project }) => {
       {loading ? (
         <LoadingSpinner />
       ) : items.isError ? (
-        <EmptyState
+        <NoResult
           title={translate('Could not load the costs')}
           message={translate('Check your connection and try again.')}
+          noAction
         />
       ) : rows.length === 0 ? (
         <Card>
           <CardContent>
-            <EmptyState
+            <NoResult
               title={translate('Nothing billed for {month}', {
                 month: monthName,
               })}
               message={translate(
                 'If you expected charges here, your organisation may not share billing details with project members. Ask an organisation owner.',
               )}
+              noAction
             />
           </CardContent>
         </Card>
@@ -222,13 +229,18 @@ export const UsagePage = ({ project }: { project: Project }) => {
               ...byType.slice(0, 3).map(([type, entry]) => ({
                 label: type,
                 value: formatMoney(entry.cost),
-                footer: translate('{count} resources', { count: entry.count }),
+                footer:
+                  entry.count === 1
+                    ? translate('1 resource')
+                    : translate('{count} resources', { count: entry.count }),
               })),
             ]}
           />
-          <SimpleTable rows={rows} rowKey="key" columns={columns} />
+          <SectionCard title={translate('By resource')}>
+            <SimpleTable rows={rows} rowKey="key" columns={columns} />
+          </SectionCard>
         </>
       )}
-    </div>
+    </Page>
   );
 };

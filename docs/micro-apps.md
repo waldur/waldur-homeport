@@ -31,6 +31,34 @@ a `LinkProvider` around the app turns a crumb's `to` (and a `StatCard`'s
 
 The boot splash is shared too: see [Boot splash](#boot-splash).
 
+Pages and routing are shared as well; don't copy them from another app:
+
+- **`waldur-layout`** (`packages/layout`) holds page-level layouts built on
+  `waldur-ui`. It knows no router, so the main app can use it too:
+  - `Page` is the page column, the same width on every page.
+  - `PageHeader` takes breadcrumbs or a `context` line, plus `title`,
+    `badge`, `description` and `actions`. A page about one object (a
+    resource, a project) uses the portal's hero card, not `PageHeader`.
+  - `PageSection` and `SectionCard` are a titled section and a titled card.
+  - `QueryState` covers loading, "could not load" with Reload, and empty.
+  - `ScopeSectionsNav` is the sidebar tree for an app scoped to projects:
+    every project, the active one open on the app's sections.
+
+  An app that uses it adds `@source '../../../packages/layout/src';` to
+  its `tailwind.css`.
+
+- **`waldur-shell`** holds the plumbing:
+  - `createAppRouter({ appName, parse })` is the History API router. It
+    gives `useRoute`, `navigate`, `replace`, and `renderLink` for
+    `LinkProvider`.
+  - `portalUrl(appName, path)` links back into the portal, both under it
+    and on a standalone dev server. Use it for `logoutHref` and the
+    session-expired redirect too.
+  - `useFormatMoney()` formats amounts in the deployment's currency.
+
+`apps/ai-inference` is the reference for a project-scoped app, and
+`apps/provider-calls` for a flat one.
+
 **The convention is directory presence, not a manifest.** Every `apps/*`
 member is picked up automatically — by `yarn install` (via the
 workspace glob), by the Dockerfile's build loop, by CI's typecheck/build
@@ -226,6 +254,7 @@ Whatever the setting, an app is only ever listed for the users its
   "waldur": {
     "title": "Calls for providers",
     "description": "Requests, assessments and awards in calls",
+    "icon": "megaphone",
     "visibleTo": {
       "features": ["marketplace.show_call_management_functionality"],
       "roles": ["OFFERING.MANAGER", "OFFERING.EVALUATOR"],
@@ -236,6 +265,11 @@ Whatever the setting, an app is only ever listed for the users its
 ```
 
 - **`title`** opts the app in: an app without one is never listed.
+- **`icon`** names one of `waldur-shell`'s app icons (`APP_ICONS` in
+  `packages/shell/src/appIcons.tsx`). The menu shows the app by it in a
+  tinted tile, and the app's sidebar heading carries it too (`appIcon(name)`).
+  Without one, or with a name the set lacks, the menu shows the title's
+  initials. A new icon is added to that set.
 - **`features`**: feature flags (`section.key`) that must all be on.
 - **`roles`**: the user must hold one of these roles (any scope); empty
   means every signed-in user. Staff and support always pass.
@@ -283,6 +317,8 @@ read every app's name, description and rules, `staffOnly` ones included.
    `vite.config.ts` plugins for the shared boot splash (see
    [Boot splash](#boot-splash)); `AppShell` takes it down once the app is
    bootstrapped.
+   Build the pages from `waldur-layout` and route with `createAppRouter`
+   (see above).
    `AppShell` also hosts dialogs: page content opens them with `useModal()`
    / `confirm()` from `waldur-ui`, as in the main app (see
    [modals.md](modals.md)). For `useManagedMutation` from `waldur-shell`,

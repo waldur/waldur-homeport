@@ -1,0 +1,149 @@
+import { ComponentType } from 'react';
+import { Field } from 'react-final-form';
+import {
+  CountrySelectField,
+  DateField,
+  DateTimeField,
+  EmailField,
+  NumberField,
+  PhoneNumberField,
+  required,
+  SelectField,
+  StringField,
+  SwitchField,
+  TextField,
+  YearField,
+} from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
+import { QuestionAdmin, QuestionTypeEnum } from 'waldur-js-client';
+
+import { composeValidators } from '../validators';
+
+import { ChecklistFileUpload } from './ChecklistFileUpload';
+import { LikertField } from './LikertField';
+import {
+  isQuestionFileType,
+  isQuestionLikertType,
+  isQuestionSelectType,
+  RANGE_QUESTION_TYPES,
+  useQuestionNumberValidator,
+} from './questionTypes';
+
+/** The field each question type is answered in. File questions have their
+ * own upload (ChecklistFileUpload). Rich text is a plain text area here: an
+ * app with a rich editor (the portal's) passes it in `components`. */
+const QUESTION_COMPONENTS: Partial<Record<QuestionTypeEnum, ComponentType>> = {
+  text_input: StringField,
+  text_area: TextField,
+  boolean: SwitchField,
+  number: NumberField,
+  date: DateField,
+  datetime: DateTimeField,
+  single_select: SelectField,
+  multi_select: SelectField,
+  url: StringField,
+  email: EmailField,
+  country: CountrySelectField,
+  phone_number: PhoneNumberField,
+  year: YearField,
+  rating: NumberField,
+  likert: LikertField as ComponentType,
+  rich_text: TextField,
+};
+
+type OwnProps = {
+  question: QuestionAdmin;
+  name: string;
+  /** Fields that replace the default for a question type: the portal's rich
+   * text editor for `rich_text`. */
+  components?: Partial<Record<QuestionTypeEnum, ComponentType<any>>>;
+} & Record<string, any>;
+
+/** One checklist question as a form field, by its type, with its required
+ * and range checks. */
+export const QuestionAnswerField = ({
+  question,
+  name,
+  components,
+  ...props
+}: OwnProps) => {
+  const type = question.question_type;
+  const isSelectType = isQuestionSelectType(type);
+  const numberValidator = useQuestionNumberValidator(question);
+
+  const validators = [];
+  if (question.required) validators.push(required);
+  if (RANGE_QUESTION_TYPES.includes(type)) validators.push(numberValidator);
+  const validate =
+    validators.length > 0 ? composeValidators(...validators) : undefined;
+
+  // File uploads need base64 conversion and multiple-file handling, so they use
+  // a dedicated component rather than the generic field map.
+  if (isQuestionFileType(type)) {
+    return (
+      <Field
+        name={name}
+        validate={question.required ? required : undefined}
+        render={({ input }) => (
+          <ChecklistFileUpload
+            input={input}
+            question={question}
+            onRejectionChange={props.onRejectionChange}
+          />
+        )}
+      />
+    );
+  }
+
+  return (
+    <Field
+      name={name}
+      placeholder={
+        ['text_input', 'text_area'].includes(type)
+          ? translate('Answer')
+          : type === 'number'
+            ? '0'
+            : undefined
+      }
+      component={
+        (components?.[type] || QUESTION_COMPONENTS[type] || StringField) as any
+      }
+      {...(isSelectType
+        ? {
+            options: question.question_options,
+            getOptionValue: (opt) => opt.uuid,
+            simpleValue: true,
+            isMulti: type === 'multi_select',
+            isClearable: !question.required,
+          }
+        : {})}
+      {...(isQuestionLikertType(type) ? { question } : {})}
+      {...(type === 'year'
+        ? {
+            minYear: question.min_value
+              ? Number(question.min_value)
+              : undefined,
+            maxYear: question.max_value
+              ? Number(question.max_value)
+              : undefined,
+          }
+        : {})}
+      validate={validate}
+      format={(value) => {
+        if (type === 'single_select' && value) return value[0];
+        if (type === 'multi_select' && !value?.length) return [];
+        return value;
+      }}
+      parse={(value) =>
+        [null, undefined, '', []].includes(value)
+          ? null
+          : type === 'number'
+            ? Number(value)
+            : type === 'single_select'
+              ? [value]
+              : value
+      }
+      {...props}
+    />
+  );
+};

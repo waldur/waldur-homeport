@@ -20,6 +20,7 @@
    auto-detection only worked for waldur-homeport's own Storybook config
    because it happens to share this same repository. */
 @source '../../../packages/ui/src';
+@source '../../../packages/layout/src';
 @source '../../../packages/shell/src';
 @source '../../../packages/form/src';
 @source '../../../packages/proposals/src';

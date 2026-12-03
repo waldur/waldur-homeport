@@ -1,100 +1,154 @@
-import { ReactNode } from 'react';
-import { translate } from 'waldur-i18n-runtime';
+import { ReactNode, useCallback } from 'react';
+import { formatDayMonth, translate } from 'waldur-i18n-runtime';
 import {
   Project,
   ResourceApiKeyStatus,
   SpendingLimitUsage,
 } from 'waldur-js-client';
-import { Badge, BadgeVariant, Progress } from 'waldur-ui';
+import {
+  abbreviation,
+  PageHeader,
+  PageHeaderProps,
+  UsageInline,
+  UsageMeter,
+} from 'waldur-layout';
+import { useFormatMoney } from 'waldur-shell';
+import {
+  Avatar,
+  Badge,
+  BadgeVariant,
+  Card,
+  CardContent,
+  CardFooter,
+  PropertyItem,
+} from 'waldur-ui';
 
-import { formatDay, periodLabel, useFormatMoney } from './format';
-import { onLinkClick, sectionHref } from './router';
-import { limitShare } from './services';
+import { periodLabel } from './format';
+import { sectionHref } from './router';
 
 /**
- * A page's column: centred, up to 1120px wide, as the design draws it,
- * rather than stretched across a wide screen.
+ * A page's title row, with breadcrumbs in the top bar: the project, then
+ * the page. The organisation is the top bar's switcher, not a crumb.
  */
-export const PAGE_CLASS =
-  'mx-auto flex w-full max-w-280 flex-1 flex-col gap-6 px-4 pt-7 pb-12 sm:px-8';
-
-/**
- * A page's title row: a context line (the organisation on the overview,
- * the project elsewhere, linking back to it), the title and what the page
- * is for, with the page's actions to the right.
- */
-export const PageHeader = ({
+export const ProjectPageHeader = ({
   project,
-  title,
-  description,
-  actions,
-}: {
-  project: Project;
-  title: string;
-  description: ReactNode;
-  actions?: ReactNode;
-}) => {
-  const isOverview = title === project.name;
+  ...props
+}: { project: Project } & Omit<PageHeaderProps, 'context' | 'breadcrumbs'>) => {
+  const isOverview = props.title === project.name;
   return (
-    <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="flex min-w-0 flex-col gap-1">
-        {isOverview ? (
-          <span className="text-sm text-tertiary">{project.customer_name}</span>
-        ) : (
-          <a
-            href={sectionHref(project.uuid, 'overview')}
-            onClick={onLinkClick(sectionHref(project.uuid, 'overview'))}
-            className="self-start text-sm text-tertiary hover:text-secondary hover:underline"
-          >
-            {project.name}
-          </a>
-        )}
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        <div className="max-w-180 text-sm text-tertiary">{description}</div>
-      </div>
-      {actions ? (
-        <div className="flex flex-wrap items-center gap-3 sm:shrink-0 sm:flex-nowrap">
-          {actions}
-        </div>
-      ) : null}
-    </header>
+    <PageHeader
+      {...props}
+      breadcrumbs={[
+        isOverview
+          ? { key: 'project', text: project.name, active: true }
+          : {
+              key: 'project',
+              text: project.name,
+              to: sectionHref(project.uuid, 'overview'),
+            },
+        ...(isOverview
+          ? []
+          : [{ key: 'page', text: String(props.title), active: true }]),
+      ]}
+    />
   );
 };
 
-/** One spending limit: "This month · $18.40 of $50" over a bar. */
-export const LimitMeter = ({
+/**
+ * One spending limit as the portal draws a meter (propVal.meter): "€18.40 /
+ * €50.00" over a bar that turns amber past 75% and red past 90%.
+ */
+const LimitMeter = ({
   status,
-  prefix,
+  caption,
 }: {
   status: SpendingLimitUsage;
-  /** Whose limit, before the period: "Your key · Today". */
-  prefix?: string;
+  /** Under the bar, muted: when the limit starts again. */
+  caption?: string;
 }) => {
   const formatMoney = useFormatMoney();
-  const share = limitShare(status);
-  const label = prefix
-    ? `${prefix} · ${periodLabel(status.period)}`
-    : periodLabel(status.period);
   return (
-    <div className="flex flex-col gap-1">
-      <div className="flex justify-between gap-3 text-xs">
-        <span className="text-tertiary">{label}</span>
-        <span className={status.reached ? 'text-warning' : 'text-secondary'}>
-          {translate('{used} of {limit}', {
-            used: formatMoney(status.used) ?? status.used,
-            limit: formatMoney(status.limit) ?? status.limit,
-          })}
-        </span>
-      </div>
-      <Progress
-        value={share}
-        size="sm"
-        variant={status.reached || share >= 80 ? 'warning' : undefined}
-        label={label}
-      />
-    </div>
+    <UsageMeter
+      used={status.used}
+      limit={status.limit}
+      format={formatMoney}
+      label={periodLabel(status.period)}
+      caption={caption}
+    />
   );
 };
+
+/**
+ * The limit closest to being reached, on one line, as the portal's inline
+ * meter (propVal.meter, display "inline"): a short bar, then "€18.40 /
+ * €50.00".
+ */
+export const LimitInline = ({ status }: { status: SpendingLimitUsage }) => {
+  const formatMoney = useFormatMoney();
+  return (
+    <UsageInline
+      used={status.used}
+      limit={status.limit}
+      format={formatMoney}
+      label={periodLabel(status.period)}
+    />
+  );
+};
+
+/** Every limit of a key, in words, for the hint beside its closest one. */
+export const useLimitsText = () => {
+  const formatMoney = useFormatMoney();
+  return useCallback(
+    (statuses: SpendingLimitUsage[]) =>
+      statuses
+        .map(
+          (status) =>
+            `${periodLabel(status.period)}: ${formatMoney(status.used) ?? status.used} / ${formatMoney(status.limit) ?? status.limit}`,
+        )
+        .join(' · '),
+    [formatMoney],
+  );
+};
+
+/**
+ * Spending limits as rows: the period, then its meter; `prefix` names whose
+ * limit it is ("Your key · This month").
+ */
+export const LimitRows = ({
+  statuses,
+  prefix,
+  withReset,
+}: {
+  statuses: SpendingLimitUsage[];
+  prefix?: string;
+  /** Say when each limit starts again, under its meter. */
+  withReset?: boolean;
+}) => (
+  <>
+    {statuses.map((status) => (
+      <PropertyItem
+        key={`${status.component_type}-${status.period}`}
+        label={
+          prefix
+            ? `${prefix} · ${periodLabel(status.period)}`
+            : periodLabel(status.period)
+        }
+        value={
+          <LimitMeter
+            status={status}
+            caption={
+              withReset && status.resets_at
+                ? translate('Resets {when}', {
+                    when: formatDayMonth(status.resets_at),
+                  })
+                : undefined
+            }
+          />
+        }
+      />
+    ))}
+  </>
+);
 
 const STATE_BADGES: Record<
   ResourceApiKeyStatus['state'],
@@ -116,12 +170,7 @@ export const KeyStateBadge = ({
 }) => {
   const badge = STATE_BADGES[keyStatus.state] ?? STATE_BADGES.OK;
   return (
-    <Badge
-      variant={badge.variant}
-      shape="pill"
-      hasBullet
-      className="shrink-0 whitespace-nowrap"
-    >
+    <Badge variant={badge.variant} shape="pill">
       {badge.label()}
     </Badge>
   );
@@ -132,7 +181,7 @@ export const keyStateNote = (key: ResourceApiKeyStatus): string | undefined => {
   if (key.state === 'Paused' && key.paused_by_limit) {
     return key.limit_resumes_at
       ? translate('Limit reached · resumes {when}', {
-          when: formatDay(key.limit_resumes_at),
+          when: formatDayMonth(key.limit_resumes_at),
         })
       : translate('Limit reached · resumes when the limit is raised');
   }
@@ -145,34 +194,54 @@ export const keyStateNote = (key: ResourceApiKeyStatus): string | undefined => {
   return undefined;
 };
 
-/** A small grey tag: a count or a fact about a service. */
-export const Chip = ({ children }: { children: ReactNode }) => (
-  <span className="rounded-md bg-secondary px-2 py-0.5 text-xs text-secondary">
-    {children}
-  </span>
-);
-
-/** A service's mark: its initials on a tile, as the design draws it. */
-export const ServiceMark = ({
+/**
+ * A service or an offering as the marketplace's offering card draws it
+ * (DetailedCard): its logo, name and provider, what it is about, badges,
+ * then its buttons in the footer.
+ */
+export const OfferingCard = ({
   name,
-  size = 'md',
+  provider,
+  thumbnail,
+  badges,
+  footer,
+  selected,
+  children,
 }: {
   name: string;
-  size?: 'sm' | 'md';
+  provider: string;
+  thumbnail?: string | null;
+  /** State and facts, in the marketplace card's badge row. */
+  badges?: ReactNode;
+  footer?: ReactNode;
+  selected?: boolean;
+  children?: ReactNode;
 }) => (
-  <span
-    aria-hidden="true"
-    className={
-      size === 'sm'
-        ? 'flex size-8 shrink-0 items-center justify-center rounded-md bg-brand-solid text-xs font-bold text-white'
-        : 'flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-solid text-xs font-bold text-white'
-    }
-  >
-    {name
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((word) => word[0].toUpperCase())
-      .join('')}
-  </span>
+  <Card bordered selected={selected} className="h-full overflow-hidden">
+    <CardContent className="p-4 flex flex-1 flex-col">
+      <div className="flex items-center gap-3 mb-3">
+        <Avatar
+          src={thumbnail ?? undefined}
+          initials={abbreviation(name)}
+          tone="subtle"
+          size={48}
+          isContain
+          aria-hidden="true"
+        />
+        <div className="overflow-hidden">
+          <div className="text-base font-medium line-clamp-2">{name}</div>
+          <div className="text-quaternary text-sm truncate">{provider}</div>
+        </div>
+      </div>
+      <div className="flex grow flex-col gap-3">{children}</div>
+      {badges ? (
+        <div className="flex flex-wrap gap-1.5 mt-3">{badges}</div>
+      ) : null}
+    </CardContent>
+    {footer ? (
+      <CardFooter className="py-3 px-4 flex justify-end gap-1.5">
+        {footer}
+      </CardFooter>
+    ) : null}
+  </Card>
 );
