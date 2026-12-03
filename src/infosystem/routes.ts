@@ -56,8 +56,46 @@ export const states: StateDeclaration[] = [
   },
 
   {
+    // The price calculator: a template priced for an organization. Before
+    // the infosystem's page, whose URL would take "calculator" for a uuid.
+    name: 'infosystems-calculator',
+    url: '/infosystems/calculator/?template&customer',
+    parent: 'layout',
+    component: lazyComponent(() =>
+      import('./templates/TemplateCalculator').then((module) => ({
+        default: module.TemplateCalculator,
+      })),
+    ),
+    data: {
+      auth: true,
+      feature: InfosystemFeatures.cost_estimation,
+      title: () => translate('Price calculator'),
+    },
+  },
+
+  {
+    // An infosystem as it is registered, with its environments.
+    name: 'infosystem-overview',
+    url: '/infosystems/:uuid/',
+    parent: 'layout',
+    component: lazyComponent(() =>
+      import('./overview/InfosystemOverview').then((module) => ({
+        default: module.InfosystemOverview,
+      })),
+    ),
+    data: {
+      auth: true,
+      feature: InfosystemFeatures.enabled,
+      title: () => translate('Infosystem'),
+    },
+  },
+
+  {
+    // The workspace of one environment of an infosystem. The state keeps
+    // its name and its infosystem_uuid parameter, which is the
+    // environment's uuid.
     name: 'infosystem',
-    url: '/infosystems/:infosystem_uuid/',
+    url: '/infosystem-environments/:infosystem_uuid/',
     abstract: true,
     parent: 'layout',
     component: lazyComponent(() =>

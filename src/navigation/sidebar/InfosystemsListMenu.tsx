@@ -28,7 +28,12 @@ export const InfosystemsListMenu: FC<InfosystemsListMenuProps> = ({
     <MenuItem
       title={translate('Infosystems')}
       state="infosystems"
-      activeState={isDescendantOf('infosystem', state) ? state.name : undefined}
+      activeState={
+        isDescendantOf('infosystem', state) ||
+        ['infosystem-overview', 'infosystems-calculator'].includes(state.name)
+          ? state.name
+          : undefined
+      }
       icon={<TreeStructureIcon weight="bold" />}
       disabled={disabled}
       disabledTooltip={disabledTooltip}

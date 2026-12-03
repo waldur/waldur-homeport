@@ -15,8 +15,9 @@ import { useFilterValues } from '@/table/useFilterValues';
 import { useTable } from '@/table/useTable';
 import { useUser } from '@/workspace/hooks';
 
-import { InfosystemsTable } from './InfosystemsTable';
 import { canCreateInfosystemsSomewhere } from './permissions';
+import { StartFromTemplateButton } from './StartFromTemplateButton';
+import { SystemsTable } from './SystemsTable';
 
 const InfosystemFormDialog = lazyComponent(() =>
   import('./InfosystemFormDialog').then((module) => ({
@@ -42,17 +43,20 @@ export const InfosystemsGlobalList: FC = () => {
   const canCreate = canCreateInfosystemsSomewhere(user);
 
   return (
-    <InfosystemsTable
+    <SystemsTable
       {...tableProps}
       showOrganization
       standalone
       filters={<InfosystemsFilter />}
       tableActions={
         canCreate ? (
-          <CreateModalButton
-            dialog={InfosystemFormDialog}
-            resolve={{ refetch: tableProps.fetch }}
-          />
+          <>
+            <StartFromTemplateButton />
+            <CreateModalButton
+              dialog={InfosystemFormDialog}
+              resolve={{ refetch: tableProps.fetch }}
+            />
+          </>
         ) : null
       }
     />

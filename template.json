@@ -1149,6 +1149,12 @@
       "feature_area": "infosystem"
     }
   },
+  "A copy of another environment": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "overview"
+    }
+  },
   "A cost policy": {
     "context": {
       "feature_area": "details"
@@ -1523,6 +1529,12 @@
   "A suspended or blocked reviewer is no longer invited or offered reviews and cannot accept pending ones. Work already accepted stays.": {
     "context": {
       "feature_area": "reviewer-registry"
+    }
+  },
+  "A template": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "overview"
     }
   },
   "A user matches when every group of criteria you fill in matches: listed users, organizations, roles and identity attributes": {
@@ -3204,7 +3216,7 @@
   },
   "Add connection": {
     "context": {
-      "feature_area": "topology"
+      "feature_area": "admin"
     }
   },
   "Add copy": {
@@ -3284,6 +3296,11 @@
       "feature_area": "roles"
     }
   },
+  "Add environment": {
+    "context": {
+      "feature_area": "overview"
+    }
+  },
   "Add evaluator role": {
     "context": {
       "feature_area": "proposal-roles"
@@ -3307,6 +3324,11 @@
   "Add fixed IP": {
     "context": {
       "feature_area": "openstack-tenant"
+    }
+  },
+  "Add function": {
+    "context": {
+      "feature_area": "admin"
     }
   },
   "Add gate": {
@@ -6400,6 +6422,11 @@
       "feature_area": "generated"
     }
   },
+  "Any project": {
+    "context": {
+      "feature_area": "templates"
+    }
+  },
   "Any project allocations funded by this credit will still be deleted.": {
     "context": {
       "feature_area": "credits"
@@ -6853,6 +6880,12 @@
   "Approve apps from your own sign-in": {
     "context": {
       "feature_area": "oauth"
+    }
+  },
+  "Approve dr gate for infosystem": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
     }
   },
   "Approve justification": {
@@ -14440,6 +14473,11 @@
     }
   },
   "Choose a target profile in the DR policy first.": {},
+  "Choose a template and an organization to see the price.": {
+    "context": {
+      "feature_area": "templates"
+    }
+  },
   "Choose a template first": {
     "context": {
       "feature_area": "resource-requests-step"
@@ -17679,6 +17717,11 @@
       "feature_area": "hygiene"
     }
   },
+  "Copy of": {
+    "context": {
+      "feature_area": "overview"
+    }
+  },
   "Copy options": {
     "context": {
       "feature_area": "details"
@@ -18291,7 +18334,7 @@
   "Count": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "tos"
+      "feature_area": "templates"
     }
   },
   "Count only the current month": {
@@ -18918,6 +18961,12 @@
     }
   },
   "Create permission customer": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
+  "Create permission for infosystem": {
     "context": {
       "primary_ui_type": "label",
       "feature_area": "roles"
@@ -22205,6 +22254,12 @@
       "feature_area": "roles"
     }
   },
+  "Delete permission for infosystem": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
   "Delete permission for resource": {
     "context": {
       "primary_ui_type": "label",
@@ -22393,6 +22448,12 @@
       "feature_area": "reviewer-discovery"
     }
   },
+  "Delete template": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "admin"
+    }
+  },
   "Delete the check {check}? Validations no longer run it.": {
     "context": {
       "variables": {
@@ -22506,6 +22567,16 @@
         }
       },
       "feature_area": "proposal-roles"
+    }
+  },
+  "Delete the template {name}? Infosystems started from it keep their components.": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "admin"
     }
   },
   "Delete the {count} rules for {keys}? They cannot be restored.": {
@@ -24226,7 +24297,7 @@
   "Draft": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "infosystem"
+      "feature_area": "admin"
     }
   },
   "Draft a support ticket from the conversation; send it as a reply or in a thread": {},
@@ -27367,6 +27438,12 @@
       "feature_area": "integration"
     }
   },
+  "Environment": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "infosystem"
+    }
+  },
   "Environment variables": {
     "context": {
       "feature_area": "integration"
@@ -27386,6 +27463,12 @@
   "Environmental engineering": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Environments": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "infosystem"
     }
   },
   "Erlang version": {
@@ -28499,6 +28582,12 @@
   "Exclusive user access required": {
     "context": {
       "feature_area": "partitions"
+    }
+  },
+  "Execute dr operation": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
     }
   },
   "Executing": {
@@ -31932,9 +32021,20 @@
       "primary_ui_type": "label"
     }
   },
+  "Function": {
+    "context": {
+      "feature_area": "templates"
+    }
+  },
   "Functional cookies": {
     "context": {
       "feature_area": "cookies"
+    }
+  },
+  "Functions": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "admin"
     }
   },
   "Funded allocations could not be listed": {
@@ -34569,7 +34669,7 @@
   },
   "Identifier of the system in an external register.": {
     "context": {
-      "feature_area": "infosystem"
+      "feature_area": "overview"
     }
   },
   "Identifier of this user in the helpdesk. Changing it re-links the record to a different helpdesk user.": {
@@ -35894,6 +35994,11 @@
     }
   },
   "Infosystem managers": {},
+  "Infosystem templates": {
+    "context": {
+      "feature_area": "administration"
+    }
+  },
   "Infosystem views": {
     "context": {
       "feature_area": "workspace"
@@ -37399,7 +37504,17 @@
       "feature_area": "cost-policies"
     }
   },
+  "Its components and connections are copied as planned ones, sized for the environment, so their cost shows before anything is ordered.": {
+    "context": {
+      "feature_area": "overview"
+    }
+  },
   "Its evaluation is closed until the call is activated again. The award stage continues: the award response, provisioning, extensions and the final report.": {},
+  "Its functions become planned components on the offerings chosen, with their connections. Nothing is ordered.": {
+    "context": {
+      "feature_area": "templates"
+    }
+  },
   "Its outcome": {
     "context": {
       "primary_ui_type": "label",
@@ -38136,6 +38251,11 @@
   "Lapsed": {
     "context": {
       "feature_area": "dry-run"
+    }
+  },
+  "Large": {
+    "context": {
+      "feature_area": "templates"
     }
   },
   "Large temp files indicate queries exceeding work_mem. Consider increasing it.": {
@@ -42513,7 +42633,8 @@
   },
   "Medium": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "label",
+      "feature_area": "templates"
     }
   },
   "Meeting notes": {
@@ -44535,6 +44656,11 @@
       "feature_area": "infosystem"
     }
   },
+  "Named after the environment if left empty.": {
+    "context": {
+      "feature_area": "overview"
+    }
+  },
   "Named contact": {
     "context": {
       "primary_ui_type": "label",
@@ -44615,6 +44741,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "provider-calls"
+    }
+  },
+  "Needed to serve": {
+    "context": {
+      "feature_area": "admin"
     }
   },
   "Needs review": {
@@ -45876,6 +46007,7 @@
   },
   "No components": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "create"
     }
   },
@@ -46218,6 +46350,7 @@
       "feature_area": "personal-access-tokens"
     }
   },
+  "No environments": {},
   "No error message reported.": {
     "context": {
       "feature_area": "resource-pending"
@@ -46695,6 +46828,21 @@
     }
   },
   "No offering accepted into the call has an offering manager yet.": {},
+  "No offering covers some functions: the total leaves them out.": {
+    "context": {
+      "feature_area": "templates"
+    }
+  },
+  "No offering covers the sizing": {
+    "context": {
+      "feature_area": "templates"
+    }
+  },
+  "No offering in this category can be ordered.": {
+    "context": {
+      "feature_area": "templates"
+    }
+  },
   "No offering is affected": {
     "context": {
       "feature_area": "create"
@@ -47787,6 +47935,11 @@
   "No templates found": {
     "context": {
       "feature_area": "steps"
+    }
+  },
+  "No templates have been published yet.": {
+    "context": {
+      "feature_area": "templates"
     }
   },
   "No termination date available": {
@@ -49499,11 +49652,6 @@
       "feature_area": "estimate"
     }
   },
-  "Now the manual \"Runbook\" gate of the recovery, on the Recovery tab.": {
-    "context": {
-      "feature_area": "dr"
-    }
-  },
   "Now {amount}": {
     "context": {
       "variables": {
@@ -50036,6 +50184,16 @@
     }
   },
   "Offering files": {},
+  "Offering for {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "templates"
+    }
+  },
   "Offering group": {
     "context": {
       "primary_ui_type": "title",
@@ -51226,6 +51384,11 @@
       "feature_area": "manage"
     }
   },
+  "Only published templates are offered to organizations.": {
+    "context": {
+      "feature_area": "admin"
+    }
+  },
   "Only resources of offerings mapped to an Arrow vendor are shown": {
     "context": {
       "feature_area": "consumption"
@@ -52388,6 +52551,11 @@
   "Optional: how the new component depends on the components the infosystem has. They can be added later too, on the Connections tab of the component or on the Topology tab.": {
     "context": {
       "feature_area": "infosystem"
+    }
+  },
+  "Optional: only offerings of this type, such as OpenStack.Instance.": {
+    "context": {
+      "feature_area": "admin"
     }
   },
   "Optional: specify a different category for the imported offering. If not set, uses the category from the export data.": {
@@ -56650,6 +56818,16 @@
       "feature_area": "from-template"
     }
   },
+  "Plus usage: {components}": {
+    "context": {
+      "variables": {
+        "components": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "templates"
+    }
+  },
   "Pods": {
     "context": {
       "feature_area": "dashboard"
@@ -57705,6 +57883,12 @@
       "action_type": "create"
     }
   },
+  "Price calculator": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "infosystem"
+    }
+  },
   "Price change": {
     "context": {
       "feature_area": "estimate"
@@ -58037,6 +58221,16 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "site-agents"
+    }
+  },
+  "Production": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
+  "Production, staging, test or development: an infosystem runs one or more.": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Prof": {
@@ -63923,6 +64117,12 @@
       "feature_area": "cost-policies"
     }
   },
+  "Request dr operation": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
   "Request editing": {
     "context": {
       "feature_area": "actions"
@@ -68141,11 +68341,6 @@
     "context": {
       "primary_ui_type": "text_content",
       "feature_area": "connected-apps"
-    }
-  },
-  "Runbook": {
-    "context": {
-      "feature_area": "dr"
     }
   },
   "Running": {
@@ -73818,6 +74013,20 @@
     }
   },
   "Size of the thumbnail to generate when screenshot is uploaded for an offering.": {},
+  "Sized in: {types}": {
+    "context": {
+      "variables": {
+        "types": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "Sizing": {
+    "context": {
+      "feature_area": "templates"
+    }
+  },
   "Skip": {
     "context": {
       "feature_area": "proposals"
@@ -73925,6 +74134,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "offerings"
+    }
+  },
+  "Small": {
+    "context": {
+      "feature_area": "templates"
     }
   },
   "Smallest value the customer may enter.": {
@@ -74607,6 +74821,11 @@
       "feature_area": "dr"
     }
   },
+  "Staging": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Stale": {
     "context": {
       "primary_ui_type": "label",
@@ -74779,6 +74998,11 @@
       "feature_area": "from-template"
     }
   },
+  "Start from template": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Start from the portal's wording": {
     "context": {
       "feature_area": "mail"
@@ -74805,6 +75029,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "deploy"
+    }
+  },
+  "Start with": {
+    "context": {
+      "feature_area": "overview"
     }
   },
   "Start-end date": {
@@ -74834,6 +75063,11 @@
         }
       },
       "feature_area": "manage"
+    }
+  },
+  "Started from template": {
+    "context": {
+      "feature_area": "overview"
     }
   },
   "Started ≥ {months} {month} ago but spent less than {percent}% of their allocation — may not have got going yet.": {
@@ -76342,6 +76576,11 @@
       "feature_area": "update"
     }
   },
+  "Switch environment": {
+    "context": {
+      "feature_area": "workspace"
+    }
+  },
   "Switch modes": {
     "context": {
       "feature_area": "update"
@@ -77655,6 +77894,11 @@
       "feature_area": "user"
     }
   },
+  "Test": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "Test connection": {
     "context": {
       "feature_area": "email"
@@ -78478,6 +78722,7 @@
       "feature_area": "admin"
     }
   },
+  "The category has no components: use the offering component types, such as cores, ram, storage.": {},
   "The chair of the proposal's panel": {
     "context": {
       "feature_area": "proposal-roles"
@@ -79286,6 +79531,12 @@
       }
     }
   },
+  "The environment has been added.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "overview"
+    }
+  },
   "The evaluator has been assigned.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -79715,6 +79966,12 @@
   "The infosystem has a component with this name already.": {
     "context": {
       "feature_area": "create"
+    }
+  },
+  "The infosystem has been created.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "templates"
     }
   },
   "The infosystem has no component to share": {
@@ -82144,6 +82401,24 @@
     }
   },
   "The template does not set these, and the backends cannot run without them.": {},
+  "The template has been created.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "admin"
+    }
+  },
+  "The template has been deleted.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "admin"
+    }
+  },
+  "The template has been updated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "admin"
+    }
+  },
   "The template has no versions yet.": {
     "context": {
       "feature_area": "offering-templates"
@@ -86718,6 +86993,12 @@
       "feature_area": "topology"
     }
   },
+  "Unable to add the environment.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "overview"
+    }
+  },
   "Unable to add the evaluator role.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -87696,6 +87977,12 @@
       "feature_area": "s3-browser"
     }
   },
+  "Unable to create the infosystem.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "templates"
+    }
+  },
   "Unable to create the merge.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -87735,6 +88022,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "ticketDraft"
+    }
+  },
+  "Unable to create the template.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "admin"
     }
   },
   "Unable to create token.": {
@@ -88336,6 +88629,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "feature-rules"
+    }
+  },
+  "Unable to delete the template.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "admin"
     }
   },
   "Unable to delete the user agreement.": {
@@ -92429,6 +92728,12 @@
       "feature_area": "structure"
     }
   },
+  "Unable to update the template.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "admin"
+    }
+  },
   "Unable to update token quota.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -93542,6 +93847,12 @@
     }
   },
   "Update permission customer": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
+  "Update permission for infosystem": {
     "context": {
       "primary_ui_type": "label",
       "feature_area": "roles"
@@ -96699,6 +97010,12 @@
       "feature_area": "posix-id-pools"
     }
   },
+  "View infosystem": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
   "View invoice items": {
     "context": {
       "feature_area": "resources"
@@ -99077,6 +99394,12 @@
       "feature_area": "options"
     }
   },
+  "Without a category": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "admin"
+    }
+  },
   "Wizard": {
     "context": {
       "primary_ui_type": "label"
@@ -99344,6 +99667,7 @@
       "feature_area": "cost-policies"
     }
   },
+  "Write the sizing as type=amount pairs, such as vcpu=4 ram=8.": {},
   "Written on": {
     "context": {
       "primary_ui_type": "title",
@@ -104361,6 +104685,11 @@
   "team members": {
     "context": {
       "feature_area": "team"
+    }
+  },
+  "templates": {
+    "context": {
+      "feature_area": "admin"
     }
   },
   "the MCP server does not accept entity-bound tokens": {

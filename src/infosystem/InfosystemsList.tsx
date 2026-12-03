@@ -8,7 +8,8 @@ import { useTable } from '@/table/useTable';
 import { useCustomer } from '@/workspace/hooks';
 
 import { useCanCreateInfosystems } from './hooks';
-import { InfosystemsTable } from './InfosystemsTable';
+import { StartFromTemplateButton } from './StartFromTemplateButton';
+import { SystemsTable } from './SystemsTable';
 
 const InfosystemFormDialog = lazyComponent(() =>
   import('./InfosystemFormDialog').then((module) => ({
@@ -32,14 +33,17 @@ export const InfosystemsList: FC = () => {
   });
 
   return (
-    <InfosystemsTable
+    <SystemsTable
       {...tableProps}
       tableActions={
         canCreate ? (
-          <CreateModalButton
-            dialog={InfosystemFormDialog}
-            resolve={{ customer, refetch: tableProps.fetch }}
-          />
+          <>
+            <StartFromTemplateButton customerUuid={customer?.uuid} />
+            <CreateModalButton
+              dialog={InfosystemFormDialog}
+              resolve={{ customer, refetch: tableProps.fetch }}
+            />
+          </>
         ) : null
       }
     />

@@ -25,7 +25,7 @@ describe('infosystem routes', () => {
   it('gives each infosystem a workspace of its own', () => {
     const workspace = get('infosystem');
     expect(workspace.abstract).toBe(true);
-    expect(workspace.url).toBe('/infosystems/:infosystem_uuid/');
+    expect(workspace.url).toBe('/infosystem-environments/:infosystem_uuid/');
     expect(workspace.parent).toBe('layout');
     expect(workspace.data.feature).toBe(InfosystemFeatures.enabled);
     // The layout draws the tabs of the state that has a title.
