@@ -7,7 +7,7 @@ import {
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useCurrentStateAndParams, useRouter } from '@uirouter/react';
 import classNames from 'classnames';
-import { FC, useEffect, useMemo, useState } from 'react';
+import { FC, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Form, useFormState } from 'react-final-form';
 import {
   customersRetrieve,
@@ -35,12 +35,6 @@ import {
   NumberInput,
   saveFile,
   StatCardGrid,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
   useDebouncedValue,
 } from 'waldur-ui';
 
@@ -68,6 +62,9 @@ import { PAGE_CONTAINER_CLASSNAME } from '@/navigation/pageContainer';
 import { useTitle } from '@/navigation/title';
 import { useNotify } from '@/store/notify';
 import { toCsv } from '@/table/exporters/csv';
+import Table from '@/table/Table';
+import { Column } from '@/table/types';
+import { useRowsTable } from '@/table/useRowsTable';
 import { renderFieldOrDash } from '@/table/utils';
 
 import { getKindLabel } from '../environments';
@@ -220,6 +217,13 @@ const PhaseCellView: FC<{
   </div>
 );
 
+/** Why no offering of a function's category can be ordered, if none can. */
+const getBlockedReason = (row: QuoteComponent) =>
+  row.candidates.some((candidate) => candidate.fits)
+    ? null
+    : row.candidates.find((candidate) => candidate.problem)?.problem ||
+      translate('No offering in this category can be ordered.');
+
 const ResourcesTable: FC<{
   quotes: Record<Phase, Quote | undefined>;
   chosen: Record<string, string>;
@@ -227,60 +231,78 @@ const ResourcesTable: FC<{
   categoryComponents: Record<string, CategoryComponentRef[]>;
   onChoose(component: string, offering: string): void;
   onToggle(phase: Phase, component: string, included: boolean): void;
-}> = ({ quotes, chosen, excluded, categoryComponents, onChoose, onToggle }) => (
-  <Table>
-    <TableHeader>
-      <TableRow>
-        <TableHead>{translate('Function')}</TableHead>
-        <TableHead>{translate('Sizing')}</TableHead>
-        <TableHead>{translate('Offering')}</TableHead>
-        {PHASES.map((phase) => (
-          <TableHead key={phase}>{getKindLabel(phase)}</TableHead>
-        ))}
-      </TableRow>
-    </TableHeader>
-    <TableBody>
-      {quotes.production.components.map((row) => {
-        const blocked = !row.candidates.some((candidate) => candidate.fits);
-        const reason =
-          row.candidates.find((candidate) => candidate.problem)?.problem ||
-          translate('No offering in this category can be ordered.');
-        const chosenCandidate = row.candidates.find(
-          (candidate) => candidate.offering_uuid === chosen[row.uuid],
-        );
-        return (
-          <TableRow
-            key={row.uuid}
-            className={classNames(blocked && 'bg-danger-subtle')}
-            data-state={blocked ? 'blocked' : undefined}
-          >
-            <TableCell>
-              <div className="font-medium">{row.name}</div>
-              <div className="text-sm text-tertiary">
-                {getRoleLabel(row.role)}
-                {row.category_title ? ` · ${row.category_title}` : ''}
-              </div>
-            </TableCell>
-            <TableCell>
-              <div>
-                {formatSizing(
-                  row.sizing,
-                  categoryComponents[row.category_uuid || ''],
-                )}
-              </div>
-              <div className="text-sm text-tertiary">
-                {translate('{count} × in production', { count: row.count })}
-              </div>
-            </TableCell>
-            <TableCell>
-              {blocked ? (
+  actions: ReactNode;
+}> = ({
+  quotes,
+  chosen,
+  excluded,
+  categoryComponents,
+  onChoose,
+  onToggle,
+  actions,
+}) => {
+  const rows = quotes.production.components;
+  // The page passes new handlers on every render; the columns read the
+  // latest through a ref, so they are not rebuilt (and their cells
+  // remounted, a select losing focus) each time.
+  const handlers = useRef({ onChoose, onToggle });
+  handlers.current = { onChoose, onToggle };
+  const tableProps = useRowsTable<QuoteComponent>(
+    'InfosystemCalculatorResources',
+    rows,
+    rows,
+  );
+  // Rebuilt only when a choice or an exclusion changes, so a cell is not
+  // remounted on every render of the page.
+  const columns = useMemo<Column<QuoteComponent>[]>(
+    () => [
+      {
+        title: translate('Function'),
+        render: ({ row }) => (
+          <div>
+            <div className="font-medium">{row.name}</div>
+            <div className="text-sm text-tertiary">
+              {getRoleLabel(row.role)}
+              {row.category_title ? ` · ${row.category_title}` : ''}
+            </div>
+          </div>
+        ),
+      },
+      {
+        title: translate('Sizing'),
+        render: ({ row }) => (
+          <div>
+            <div>
+              {formatSizing(
+                row.sizing,
+                categoryComponents[row.category_uuid || ''],
+              )}
+            </div>
+            <div className="text-sm text-tertiary">
+              {translate('{count} × in production', { count: row.count })}
+            </div>
+          </div>
+        ),
+      },
+      {
+        title: translate('Offering'),
+        render: ({ row }) => {
+          const reason = getBlockedReason(row);
+          const chosenCandidate = row.candidates.find(
+            (candidate) => candidate.offering_uuid === chosen[row.uuid],
+          );
+          return (
+            <div>
+              {reason ? (
                 <span className="text-sm text-danger">
                   {translate('Not allowed: {reason}', { reason })}
                 </span>
               ) : (
                 <OfferingSelect
                   row={row}
-                  onChoose={(offering) => onChoose(row.uuid, offering)}
+                  onChoose={(offering) =>
+                    handlers.current.onChoose(row.uuid, offering)
+                  }
                 />
               )}
               {chosenCandidate?.usage_components?.length ? (
@@ -290,33 +312,50 @@ const ResourcesTable: FC<{
                   })}
                 </div>
               ) : null}
-            </TableCell>
-            {PHASES.map((phase) => (
-              <TableCell key={phase}>
-                {blocked ? (
-                  renderFieldOrDash(null)
-                ) : (
-                  <PhaseCellView
-                    name={row.name}
-                    phase={phase}
-                    cell={phaseCell(
-                      quotes[phase]?.components.find(
-                        (item) => item.uuid === row.uuid,
-                      ),
-                      chosen[row.uuid],
-                    )}
-                    included={isIncluded(excluded, phase, row.uuid)}
-                    onToggle={(included) => onToggle(phase, row.uuid, included)}
-                  />
-                )}
-              </TableCell>
-            ))}
-          </TableRow>
-        );
-      })}
-    </TableBody>
-  </Table>
-);
+            </div>
+          );
+        },
+      },
+      ...PHASES.map((phase): Column<QuoteComponent> => ({
+        title: getKindLabel(phase),
+        render: ({ row }) =>
+          getBlockedReason(row) ? (
+            renderFieldOrDash(null)
+          ) : (
+            <PhaseCellView
+              name={row.name}
+              phase={phase}
+              cell={phaseCell(
+                quotes[phase]?.components.find(
+                  (item) => item.uuid === row.uuid,
+                ),
+                chosen[row.uuid],
+              )}
+              included={isIncluded(excluded, phase, row.uuid)}
+              onToggle={(included) =>
+                handlers.current.onToggle(phase, row.uuid, included)
+              }
+            />
+          ),
+      })),
+    ],
+    [quotes, chosen, excluded, categoryComponents],
+  );
+  return (
+    <Table<QuoteComponent>
+      {...tableProps}
+      columns={columns}
+      rowKey="uuid"
+      title={translate('Resources from the marketplace')}
+      verboseName={translate('functions')}
+      hasQuery={false}
+      hasPagination={false}
+      placeholderHasRetry={false}
+      rowVariant={({ row }) => (getBlockedReason(row) ? 'danger' : undefined)}
+      tableActions={actions}
+    />
+  );
+};
 
 const PhaseCards: FC<{
   monthly: Record<Phase, number>;
@@ -679,11 +718,21 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
           )}
         </p>
       )}
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="mb-0 text-lg font-semibold">
-            {translate('Resources from the marketplace')}
-          </h3>
+      <ResourcesTable
+        quotes={quotes}
+        chosen={chosen}
+        excluded={excluded}
+        categoryComponents={categoryComponents}
+        onChoose={(component, offering) =>
+          setChoices((current) => ({ ...current, [component]: offering }))
+        }
+        onToggle={(phase, component, included) =>
+          setExcluded((current) => ({
+            ...current,
+            [excludedKey(phase, component)]: !included,
+          }))
+        }
+        actions={
           <div className="flex flex-wrap gap-2">
             <BaseButton
               variant="tertiary"
@@ -699,23 +748,8 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
               pending={exporting}
             />
           </div>
-        </div>
-        <ResourcesTable
-          quotes={quotes}
-          chosen={chosen}
-          excluded={excluded}
-          categoryComponents={categoryComponents}
-          onChoose={(component, offering) =>
-            setChoices((current) => ({ ...current, [component]: offering }))
-          }
-          onToggle={(phase, component, included) =>
-            setExcluded((current) => ({
-              ...current,
-              [excludedKey(phase, component)]: !included,
-            }))
-          }
-        />
-      </div>
+        }
+      />
       <PhaseCards
         monthly={monthly}
         durations={durations}

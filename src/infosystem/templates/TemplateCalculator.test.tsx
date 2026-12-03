@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useCurrentStateAndParams } from '@uirouter/react';
+import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   customersRetrieve,
@@ -8,6 +9,7 @@ import {
   infosystemTemplatesQuote,
 } from 'waldur-js-client';
 
+import store from '@/store/store';
 import { renderWithProviders } from '@/test/harness';
 
 import { parseSizing } from './admin/TemplateFormDialog';
@@ -134,7 +136,11 @@ describe('TemplateCalculator', () => {
   });
 
   it('prices the template and re-prices on another offering', async () => {
-    renderWithProviders(<TemplateCalculator />);
+    renderWithProviders(
+      <Provider store={store}>
+        <TemplateCalculator />
+      </Provider>,
+    );
     const select = await screen.findByRole('combobox', {
       name: 'Offering for application',
     });

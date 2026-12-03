@@ -74207,6 +74207,7 @@
   },
   "Sizing": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "templates"
     }
   },
@@ -103022,6 +103023,11 @@
         }
       },
       "feature_area": "policies"
+    }
+  },
+  "functions": {
+    "context": {
+      "feature_area": "templates"
     }
   },
   "global": {
