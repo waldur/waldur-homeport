@@ -53,7 +53,9 @@ export const CallOfferingCreateDialog: FC<CallOfferingCreateDialogProps> = (
   >({
     mutationFn: (args) => {
       const { formData } = args;
-      const updated_plan_url = `${ENV.apiEndpoint}api/marketplace-plans/${formData.plan.uuid}/`;
+      const updated_plan_url = formData.plan
+        ? `${ENV.apiEndpoint}api/marketplace-plans/${formData.plan.uuid}/`
+        : undefined;
       return proposalProtectedCallsOfferingsSet({
         path: { uuid: props.resolve.call.uuid },
         body: {
