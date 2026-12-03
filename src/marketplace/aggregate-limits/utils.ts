@@ -178,8 +178,6 @@ export function useAggregateLimitChart(
     const barRadius = horizontal
       ? [0, CHART_BAR_ROUNDING, CHART_BAR_ROUNDING, 0]
       : [CHART_BAR_ROUNDING, CHART_BAR_ROUNDING, 0, 0];
-    // Sideways the segments meet flush; only the bar's outer end is round.
-    const innerRadius = horizontal ? 0 : barRadius;
 
     const options = {
       tooltip: {
@@ -282,8 +280,8 @@ export function useAggregateLimitChart(
             focus: 'series',
           },
           itemStyle: {
-            // NOTE: There is a gap between the stacks due to borderRadius. There is currently no solution for this for now.
-            borderRadius: innerRadius,
+            // Segments meet flush; only the bar's outer end (limit) is round.
+            borderRadius: 0,
           },
           data: usageData,
           color: brandColors[300],
@@ -298,7 +296,7 @@ export function useAggregateLimitChart(
                   focus: 'series',
                 },
                 itemStyle: {
-                  borderRadius: innerRadius,
+                  borderRadius: 0,
                 },
                 data: terminatedData,
                 color: getChartThemeColors().muted,
