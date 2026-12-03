@@ -437,7 +437,32 @@ const PermissionsStep: FC<WizardStepProps> = (props) => {
   );
 };
 
+/** Whose token it is, and what it depends on. */
+const getOwnershipNote = (
+  values: TokenWizardValues,
+  template: PatTemplate | undefined,
+  isStaff: boolean,
+) => {
+  if (!template || getTokenFor(values, template, isStaff) !== 'agent_user') {
+    return translate(
+      'The token acts as you. It stops working if you lose the role that grants its permissions.',
+    );
+  }
+  const username =
+    values.agentUsername?.trim() || values.target?.suggested_username;
+  return username
+    ? translate(
+        'The token belongs to the new user {username}, not to you. It stops working if that user loses the offering manager role or is deactivated.',
+        { username },
+      )
+    : translate(
+        'The token belongs to the new user, not to you. It stops working if that user loses the offering manager role or is deactivated.',
+      );
+};
+
 const LimitsStep: FC<WizardStepProps> = (props) => {
+  const data: TokenWizardData = props.data;
+  const { values } = useFormState<TokenWizardValues>();
   const minDate = useMemo(() => getDefaultExpiry(1), []);
   return (
     <WizardModal {...props}>
@@ -473,9 +498,12 @@ const LimitsStep: FC<WizardStepProps> = (props) => {
       <AlertItem
         type="floating"
         variant="info"
-        title={translate(
-          'The token acts as you. It stops working if you lose the role that grants its permissions.',
+        title={getOwnershipNote(
+          values,
+          getTemplate(data, values.purpose),
+          data.isStaff,
         )}
+        data-testid="token-ownership-note"
       />
     </WizardModal>
   );

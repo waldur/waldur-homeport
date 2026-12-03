@@ -19686,6 +19686,7 @@
     }
   },
   "Days to keep Matrix room history exports, files included, before they are deleted. Each room's newest completed export is kept regardless of age. Set to 0 or less to keep them forever.": {},
+  "Days to keep the screenshot of a closed feedback report. Set to 0 to keep them.": {},
   "Days to respond": {
     "context": {
       "feature_area": "matching"
@@ -77287,11 +77288,17 @@
       "feature_area": "common"
     }
   },
-  "The token acts as you. It stops working if you lose the role that grants its permissions.": {
+  "The token acts as you. It stops working if you lose the role that grants its permissions.": {},
+  "The token belongs to the new user {username}, not to you. It stops working if that user loses the offering manager role or is deactivated.": {
     "context": {
-      "feature_area": "wizard"
+      "variables": {
+        "username": {
+          "type": "string"
+        }
+      }
     }
   },
+  "The token belongs to the new user, not to you. It stops working if that user loses the offering manager role or is deactivated.": {},
   "The token belongs to this user, who manages only this offering and has no password.": {
     "context": {
       "feature_area": "personal-access-tokens"

@@ -502,6 +502,12 @@ describe('PersonalAccessTokenCreateDialog', () => {
       await user.click(screen.getByLabelText(/Sync offering components/));
       await user.click(screen.getByRole('button', { name: /Next/ }));
       await screen.findByText('Name and limits');
+      expect(screen.getByTestId('token-ownership-note')).toHaveTextContent(
+        'The token belongs to the new user site-agent-hpc-0ff3a1, not to you.',
+      );
+      expect(
+        screen.queryByText(/The token acts as you/),
+      ).not.toBeInTheDocument();
       await user.click(screen.getByRole('button', { name: /Next/ }));
 
       await screen.findByText('Review', { selector: 'h4' });
@@ -544,6 +550,11 @@ describe('PersonalAccessTokenCreateDialog', () => {
       expect(
         screen.queryByLabelText(/Username of the new user/),
       ).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: /Next/ }));
+      await screen.findByText('Name and limits');
+      expect(screen.getByTestId('token-ownership-note')).toHaveTextContent(
+        'The token acts as you.',
+      );
     });
   });
 });
