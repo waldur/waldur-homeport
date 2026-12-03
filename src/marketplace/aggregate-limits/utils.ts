@@ -142,7 +142,7 @@ export function useAggregateLimitChart(
       type: 'category',
       data: xAxisData,
       // Read top to bottom in the same order as left to right.
-      inverse: horizontal,
+      ...(horizontal ? { inverse: true } : {}),
       axisTick: {
         show: false,
       },
@@ -166,7 +166,7 @@ export function useAggregateLimitChart(
       logBase: 100,
       axisLabel: {
         // Sideways, the last two steps (1M, 10M) sit too close to read.
-        showMaxLabel: !horizontal,
+        ...(horizontal ? { showMaxLabel: false } : {}),
         formatter: function (value) {
           if (value >= 1000000) return value / 1000000 + 'M';
           if (value >= 1000) return value / 1000 + 'K';

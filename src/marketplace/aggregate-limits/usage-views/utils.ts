@@ -95,7 +95,7 @@ export function useAggregateLimitChart(
       type: 'category',
       data: xAxisData,
       // Read top to bottom in the same order as left to right.
-      inverse: horizontal,
+      ...(horizontal ? { inverse: true } : {}),
       axisTick: {
         show: false,
       },
