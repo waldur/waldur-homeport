@@ -1,9 +1,9 @@
 import { EyeIcon } from '@phosphor-icons/react';
-import { useCallback, useMemo } from 'react';
+import { useCallback } from 'react';
 import { ComponentsUsageStats } from 'waldur-js-client';
 import { Project } from 'waldur-js-client';
 
-import { BaseButton, HelpIcon } from 'waldur-ui';
+import { BaseButton, HelpIcon, useBreakpointDown } from 'waldur-ui';
 
 import { EChart } from '@/core/EChart';
 import { lazyComponent } from '@/core/lazyComponent';
@@ -53,32 +53,14 @@ export const AggregateLimitWidget = ({
   const { openDialog } = useModal();
   const isProject = !!project;
   const isMonthly = type === 'monthly';
+  const isPhone = useBreakpointDown('md');
 
   // Limit to 6 components for the dashboard view
   const { options } = useAggregateLimitChart(
     data || { components: [] },
     isMonthly,
     6,
-  );
-
-  // On a narrow card the category labels have no room side by side:
-  // rotate them and cut long names (the tooltip shows the full one).
-  const responsiveOptions = useMemo(
-    () =>
-      options && {
-        baseOption: options,
-        media: [
-          {
-            query: { maxWidth: 480 },
-            option: {
-              xAxis: {
-                axisLabel: { rotate: 45, overflow: 'truncate', width: 56 },
-              },
-            },
-          },
-        ],
-      },
-    [options],
+    isPhone,
   );
 
   const viewDetails = useCallback(
@@ -184,7 +166,7 @@ export const AggregateLimitWidget = ({
       actions={actions}
       cardAction={cardAction()}
     >
-      <EChart options={responsiveOptions} />
+      <EChart options={options} />
     </WidgetCard>
   );
 };

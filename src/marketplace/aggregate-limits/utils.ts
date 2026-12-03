@@ -67,6 +67,8 @@ export function useAggregateLimitChart(
   data: ComponentsUsageStats | undefined,
   isMonthly = false,
   limit = 0,
+  /** Bars run sideways with the names on the left, for a narrow screen. */
+  horizontal = false,
 ): ChartResult {
   const options = useMemo(() => {
     if (!data?.components?.length) {
@@ -136,6 +138,47 @@ export function useAggregateLimitChart(
     const limitName = translate('Limit');
     const terminatedName = TERMINATED_SERIES_NAME();
 
+    const categoryAxis = {
+      type: 'category',
+      data: xAxisData,
+      // Read top to bottom in the same order as left to right.
+      inverse: horizontal,
+      axisTick: {
+        show: false,
+      },
+      axisLabel: horizontal
+        ? { interval: 0, overflow: 'truncate', width: 96 }
+        : { interval: 0, overflow: 'break', width: 80 },
+    };
+    const valueAxis = {
+      type: 'log',
+      // The legend already says Usage; there is no room for it beside bars.
+      ...(horizontal
+        ? {}
+        : {
+            name: translate('Usage'),
+            nameGap: 45,
+            nameLocation: 'middle',
+            nameRotate: 90,
+          }),
+      min: 1,
+      max: 10000000,
+      logBase: 100,
+      axisLabel: {
+        // Sideways, the last two steps (1M, 10M) sit too close to read.
+        showMaxLabel: !horizontal,
+        formatter: function (value) {
+          if (value >= 1000000) return value / 1000000 + 'M';
+          if (value >= 1000) return value / 1000 + 'K';
+          return value;
+        },
+      },
+    };
+    // Round the free end of the bar.
+    const barRadius = horizontal
+      ? [0, CHART_BAR_ROUNDING, CHART_BAR_ROUNDING, 0]
+      : [CHART_BAR_ROUNDING, CHART_BAR_ROUNDING, 0, 0];
+
     const options = {
       tooltip: {
         trigger: 'axis',
@@ -195,41 +238,14 @@ export function useAggregateLimitChart(
         right: 0,
       },
       grid: {
-        left: 35,
-        right: '0%',
+        left: horizontal ? 8 : 35,
+        right: horizontal ? 16 : '0%',
         bottom: limit ? '0%' : '5%',
         top: 40,
         containLabel: true,
       },
-      xAxis: {
-        type: 'category',
-        data: xAxisData,
-        axisTick: {
-          show: false,
-        },
-        axisLabel: {
-          interval: 0,
-          overflow: 'break',
-          width: 80,
-        },
-      },
-      yAxis: {
-        type: 'log',
-        name: translate('Usage'),
-        nameGap: 45,
-        nameLocation: 'middle',
-        nameRotate: 90,
-        min: 1,
-        max: 10000000,
-        logBase: 100,
-        axisLabel: {
-          formatter: function (value) {
-            if (value >= 1000000) return value / 1000000 + 'M';
-            if (value >= 1000) return value / 1000 + 'K';
-            return value;
-          },
-        },
-      },
+      xAxis: horizontal ? valueAxis : categoryAxis,
+      yAxis: horizontal ? categoryAxis : valueAxis,
       dataZoom:
         components.length > 15
           ? [
@@ -260,7 +276,7 @@ export function useAggregateLimitChart(
           },
           itemStyle: {
             // NOTE: There is a gap between the stacks due to borderRadius. There is currently no solution for this for now.
-            borderRadius: [CHART_BAR_ROUNDING, CHART_BAR_ROUNDING, 0, 0],
+            borderRadius: barRadius,
           },
           data: usageData,
           color: brandColors[300],
@@ -275,7 +291,7 @@ export function useAggregateLimitChart(
                   focus: 'series',
                 },
                 itemStyle: {
-                  borderRadius: [CHART_BAR_ROUNDING, CHART_BAR_ROUNDING, 0, 0],
+                  borderRadius: barRadius,
                 },
                 data: terminatedData,
                 color: getChartThemeColors().muted,
@@ -290,7 +306,7 @@ export function useAggregateLimitChart(
             focus: 'series',
           },
           itemStyle: {
-            borderRadius: [CHART_BAR_ROUNDING, CHART_BAR_ROUNDING, 0, 0],
+            borderRadius: barRadius,
           },
           data: remainingData,
           color: getChartThemeColors().neutral,
@@ -298,6 +314,6 @@ export function useAggregateLimitChart(
       ],
     };
     return options;
-  }, [data, isMonthly, limit]);
+  }, [data, isMonthly, limit, horizontal]);
   return { options };
 }
