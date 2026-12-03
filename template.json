@@ -24625,11 +24625,7 @@
       "feature_area": "templates"
     }
   },
-  "Duration and cost per phase": {
-    "context": {
-      "feature_area": "templates"
-    }
-  },
+  "Duration and cost per phase": {},
   "Duration in seconds of delay between pull user attempts.": {},
   "Duration step": {
     "context": {
@@ -32684,21 +32680,6 @@
         }
       },
       "feature_area": "chat"
-    }
-  },
-  "Go-live": {
-    "context": {
-      "feature_area": "templates"
-    }
-  },
-  "Go-live on {date}": {
-    "context": {
-      "variables": {
-        "date": {
-          "type": "date"
-        }
-      },
-      "feature_area": "templates"
     }
   },
   "Goal": {
@@ -78162,11 +78143,6 @@
       "feature_area": "feature-rules"
     }
   },
-  "Test starts on": {
-    "context": {
-      "feature_area": "templates"
-    }
-  },
   "Text": {
     "context": {
       "primary_ui_type": "title",
@@ -85301,12 +85277,6 @@
   "Time slot": {
     "context": {
       "feature_area": "booking"
-    }
-  },
-  "Time to go-live": {
-    "context": {
-      "primary_ui_type": "label",
-      "feature_area": "templates"
     }
   },
   "Time waited at the gate": {
@@ -110178,16 +110148,6 @@
           "type": "unknown"
         }
       }
-    }
-  },
-  "{months} months": {
-    "context": {
-      "variables": {
-        "months": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "templates"
     }
   },
   "{month} invoice": {

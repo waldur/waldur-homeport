@@ -1,4 +1,3 @@
-import { DateTime } from 'luxon';
 import { Quote, QuoteCandidate, QuoteComponent } from 'waldur-js-client';
 
 /** The phases of a cost plan, in the order an infosystem goes through them. */
@@ -90,7 +89,6 @@ export interface PlanSummary {
   toGoLive: number;
   /** How many months the phases before production take. */
   months: number;
-  goLive: DateTime;
   productionMonthly: number;
   productionYearly: number;
 }
@@ -98,7 +96,6 @@ export interface PlanSummary {
 export const summarize = (
   monthly: Record<Phase, number>,
   durations: Durations,
-  start: Date,
 ): PlanSummary => {
   const months = TIMED_PHASES.reduce(
     (sum, phase) => sum + Math.max(0, durations[phase] || 0),
@@ -110,7 +107,6 @@ export const summarize = (
       0,
     ),
     months,
-    goLive: DateTime.fromJSDate(start).plus({ months }),
     productionMonthly: monthly.production,
     productionYearly: monthly.production * 12,
   };
@@ -121,7 +117,6 @@ export interface CsvInput {
   quotes: Record<Phase, Quote | undefined>;
   excluded: Excluded;
   durations: Durations;
-  start: Date;
   sizingText(row: QuoteComponent): string;
   phaseLabel(phase: Phase): string;
   labels: {
@@ -136,7 +131,6 @@ export interface CsvInput {
     phaseTotal: string;
     months: string;
     toGoLive: string;
-    goLive: string;
     productionMonthly: string;
     productionYearly: string;
   };
@@ -148,7 +142,6 @@ export const costPlanRows = ({
   quotes,
   excluded,
   durations,
-  start,
   sizingText,
   phaseLabel,
   labels,
@@ -193,7 +186,7 @@ export const costPlanRows = ({
       phaseMonthly(phase, quotes[phase], chosen, excluded),
     ]),
   ) as Record<Phase, number>;
-  const summary = summarize(monthly, durations, start);
+  const summary = summarize(monthly, durations);
   return [
     header,
     ...rows,
@@ -206,7 +199,6 @@ export const costPlanRows = ({
         : `${durations[phase as TimedPhase]} ${labels.months}`,
     ]),
     [labels.toGoLive, summary.toGoLive.toFixed(2)],
-    [labels.goLive, summary.goLive.toISODate()],
     [labels.productionMonthly, summary.productionMonthly.toFixed(2)],
     [labels.productionYearly, summary.productionYearly.toFixed(2)],
   ];

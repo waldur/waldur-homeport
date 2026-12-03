@@ -31,7 +31,6 @@ import {
   CardHeader,
   CardTitle,
   Checkbox,
-  DatePicker,
   NativeSelect,
   NumberInput,
   saveFile,
@@ -323,26 +322,11 @@ const PhaseCards: FC<{
   monthly: Record<Phase, number>;
   durations: Durations;
   onDuration(phase: TimedPhase, months: number): void;
-  start: Date;
-  onStart(date: Date): void;
-}> = ({ monthly, durations, onDuration, start, onStart }) => (
+}> = ({ monthly, durations, onDuration }) => (
   <div className="flex flex-col gap-3">
-    <div className="flex flex-wrap items-center gap-3">
-      <h3 className="mb-0 text-lg font-semibold">
-        {translate('Duration and cost per phase')}
-      </h3>
-      <div className="flex items-center gap-2">
-        <span className="text-sm text-tertiary">
-          {translate('Test starts on')}
-        </span>
-        <DatePicker
-          size="sm"
-          value={start}
-          clearable={false}
-          onChange={(date) => date && onStart(date)}
-        />
-      </div>
-    </div>
+    <h3 className="mb-0 text-lg font-semibold">
+      {translate('Duration and cost per phase')}
+    </h3>
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
       {PHASES.map((phase) => (
         <Card key={phase}>
@@ -512,7 +496,6 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
     test: 2,
     staging: 2,
   });
-  const [start, setStart] = useState<Date>(() => new Date());
   // A choice belongs to the template's components: another template starts
   // from the cheapest offerings again, with every function in every phase.
   useEffect(() => {
@@ -577,8 +560,8 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
     [quotes, chosen, excluded],
   );
   const summary = useMemo(
-    () => summarize(monthly, durations, start),
-    [monthly, durations, start],
+    () => summarize(monthly, durations),
+    [monthly, durations],
   );
 
   if (!request) {
@@ -605,7 +588,6 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
       quotes,
       excluded,
       durations,
-      start,
       sizingText,
       phaseLabel: getKindLabel,
       labels: {
@@ -620,7 +602,6 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
         phaseTotal: translate('per month'),
         months: translate('months'),
         toGoLive: translate('Total to go-live'),
-        goLive: translate('Go-live'),
         productionMonthly: translate('Production running cost per month'),
         productionYearly: translate('Production running cost per year'),
       },
@@ -642,7 +623,6 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
           choices: request.choices,
           test_months: durations.test,
           staging_months: durations.staging,
-          start: formatISODate(start),
           excluded: excludedByPhase(excluded),
         },
         parseAs: 'blob',
@@ -681,13 +661,6 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
               }),
               footer: translate('{price} per year', {
                 price: money(summary.productionYearly),
-              }),
-            },
-            {
-              label: translate('Time to go-live'),
-              value: translate('{months} months', { months: summary.months }),
-              footer: translate('Go-live on {date}', {
-                date: formatDate(summary.goLive),
               }),
             },
           ]}
@@ -749,8 +722,6 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
         onDuration={(phase, months) =>
           setDurations((current) => ({ ...current, [phase]: months }))
         }
-        start={start}
-        onStart={setStart}
       />
       <div className="flex justify-end">
         <BaseButton

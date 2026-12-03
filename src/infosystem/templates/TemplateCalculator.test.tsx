@@ -215,11 +215,9 @@ describe('cost plan', () => {
     const summary = summarize(
       { test: 30, staging: 60, production: 120 },
       { test: 2, staging: 3 },
-      new Date(2027, 0, 15),
     );
     expect(summary.toGoLive).toBe(30 * 2 + 60 * 3);
     expect(summary.months).toBe(5);
-    expect(summary.goLive.toISODate()).toBe('2027-06-15');
     expect(summary.productionYearly).toBe(1440);
   });
 
@@ -229,7 +227,6 @@ describe('cost plan', () => {
       quotes: { test: half, staging: half, production },
       excluded: {},
       durations: { test: 1, staging: 1 },
-      start: new Date(2027, 0, 1),
       sizingText: () => '4 vCPU',
       phaseLabel: (phase) => phase,
       labels: {
@@ -244,7 +241,6 @@ describe('cost plan', () => {
         phaseTotal: 'per month',
         months: 'months',
         toGoLive: 'Total to go-live',
-        goLive: 'Go-live',
         productionMonthly: 'Production monthly',
         productionYearly: 'Production yearly',
       },
