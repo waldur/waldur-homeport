@@ -31,7 +31,6 @@ import {
   CardTitle,
   Checkbox,
   NativeSelect,
-  NumberInput,
   saveFile,
   StatCardGrid,
   useDebouncedValue,
@@ -72,7 +71,6 @@ import {
   chosenOfferings,
   costPlanRows,
   fileSlug,
-  Durations,
   Excluded,
   excludedByPhase,
   excludedKey,
@@ -82,7 +80,6 @@ import {
   phaseCell,
   phaseMonthly,
   PHASES,
-  summarize,
   TIMED_PHASES,
   TimedPhase,
 } from './costPlan';
@@ -366,57 +363,6 @@ const ResourcesTable: FC<{
   );
 };
 
-const PhaseCards: FC<{
-  monthly: Record<Phase, number>;
-  durations: Durations;
-  onDuration(phase: TimedPhase, months: number): void;
-}> = ({ monthly, durations, onDuration }) => (
-  <div className="flex flex-col gap-3">
-    <h3 className="mb-0 text-lg font-semibold">
-      {translate('Duration and cost per phase')}
-    </h3>
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-      {PHASES.map((phase) => (
-        <Card key={phase}>
-          <CardHeader>
-            <CardTitle>{getKindLabel(phase)}</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
-            <div>
-              <div className="text-2xl font-semibold">
-                {money(monthly[phase])}
-              </div>
-              <div className="text-sm text-tertiary">
-                {translate('per month')}
-              </div>
-            </div>
-            {phase === 'production' ? (
-              <p className="mb-0 text-sm text-tertiary">
-                {translate('Runs for good after go-live.')}
-              </p>
-            ) : (
-              <label className="flex flex-col gap-1 text-sm">
-                <span className="text-tertiary">
-                  {translate('Duration (months)')}
-                </span>
-                <NumberInput
-                  size="sm"
-                  min={0}
-                  step={1}
-                  value={durations[phase]}
-                  onValueChange={(value) =>
-                    onDuration(phase, Math.max(0, Number(value) || 0))
-                  }
-                />
-              </label>
-            )}
-          </CardContent>
-        </Card>
-      ))}
-    </div>
-  </div>
-);
-
 interface CreateValues {
   name: string;
 }
@@ -540,10 +486,6 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
   const { openDialog } = useModal();
   const [choices, setChoices] = useState<Choices>({});
   const [excluded, setExcluded] = useState<Excluded>({});
-  const [durations, setDurations] = useState<Durations>({
-    test: 2,
-    staging: 2,
-  });
   // A choice belongs to the template's components: another template starts
   // from the cheapest offerings again, with every function in every phase.
   useEffect(() => {
@@ -607,10 +549,6 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
       ) as Record<Phase, number>,
     [quotes, chosen, excluded],
   );
-  const summary = useMemo(
-    () => summarize(monthly, durations),
-    [monthly, durations],
-  );
 
   if (!request) {
     return (
@@ -635,7 +573,6 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
       production: production.data,
       quotes,
       excluded,
-      durations,
       sizingText,
       phaseLabel: getKindLabel,
       labels: {
@@ -648,9 +585,6 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
         monthly: translate('per month'),
         notAvailable: NOT_AVAILABLE(),
         phaseTotal: translate('per month'),
-        months: translate('months'),
-        toGoLive: translate('Total to go-live'),
-        productionMonthly: translate('Production running cost per month'),
         productionYearly: translate('Production running cost per year'),
       },
     });
@@ -664,8 +598,6 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
           project: request.project,
           tier: request.tier,
           choices: request.choices,
-          test_months: durations.test,
-          staging_months: durations.staging,
           excluded: excludedByPhase(excluded),
         },
         parseAs: 'blob',
@@ -689,24 +621,18 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
         <StatCardGrid
-          stats={[
-            {
-              label: translate('Total to go-live'),
-              value: money(summary.toGoLive),
-              footer: translate('Test and staging, {months} months', {
-                months: summary.months,
-              }),
-            },
-            {
-              label: translate('Production running cost'),
-              value: translate('{price} / month', {
-                price: money(summary.productionMonthly),
-              }),
-              footer: translate('{price} per year', {
-                price: money(summary.productionYearly),
-              }),
-            },
-          ]}
+          stats={PHASES.map((phase) => ({
+            label: getKindLabel(phase),
+            value: translate('{price} / month', {
+              price: money(monthly[phase]),
+            }),
+            footer:
+              phase === 'production'
+                ? translate('{price} per year', {
+                    price: money(monthly.production * 12),
+                  })
+                : undefined,
+          }))}
         />
         <p className="mb-0 text-sm text-tertiary">
           {translate(
@@ -747,13 +673,6 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
               pending={exporting}
             />
           </div>
-        }
-      />
-      <PhaseCards
-        monthly={monthly}
-        durations={durations}
-        onDuration={(phase, months) =>
-          setDurations((current) => ({ ...current, [phase]: months }))
         }
       />
       <div className="flex justify-end">

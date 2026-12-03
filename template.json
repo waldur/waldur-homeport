@@ -24630,12 +24630,6 @@
       "feature_area": "workflow-steps"
     }
   },
-  "Duration (months)": {
-    "context": {
-      "feature_area": "templates"
-    }
-  },
-  "Duration and cost per phase": {},
   "Duration in seconds of delay between pull user attempts.": {},
   "Duration step": {
     "context": {
@@ -58390,17 +58384,6 @@
       "feature_area": "system"
     }
   },
-  "Production running cost": {
-    "context": {
-      "primary_ui_type": "label",
-      "feature_area": "templates"
-    }
-  },
-  "Production running cost per month": {
-    "context": {
-      "feature_area": "templates"
-    }
-  },
   "Production running cost per year": {
     "context": {
       "feature_area": "templates"
@@ -68584,11 +68567,6 @@
   },
   "Runs application pods and serves Longhorn storage on the same nodes": {},
   "Runs application pods and services only": {},
-  "Runs for good after go-live.": {
-    "context": {
-      "feature_area": "templates"
-    }
-  },
   "Runs in parallel": {
     "context": {
       "feature_area": "workflow-steps"
@@ -78088,16 +78066,6 @@
       "feature_area": "infosystem"
     }
   },
-  "Test and staging, {months} months": {
-    "context": {
-      "variables": {
-        "months": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "templates"
-    }
-  },
   "Test connection": {
     "context": {
       "feature_area": "email"
@@ -86298,12 +86266,6 @@
   "Total storage": {
     "context": {
       "feature_area": "create"
-    }
-  },
-  "Total to go-live": {
-    "context": {
-      "primary_ui_type": "label",
-      "feature_area": "templates"
     }
   },
   "Total tokens": {
@@ -103633,7 +103595,7 @@
   },
   "months": {
     "context": {
-      "feature_area": "templates"
+      "feature_area": "reports"
     }
   },
   "more": {

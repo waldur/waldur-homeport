@@ -20,7 +20,6 @@ import {
   fileSlug,
   phaseCell,
   phaseMonthly,
-  summarize,
 } from './costPlan';
 import { TemplateCalculator } from './TemplateCalculator';
 import { formatSizing } from './utils';
@@ -162,8 +161,9 @@ describe('TemplateCalculator', () => {
       );
     }
     // Each phase prices the chosen offering at its own size: test and
-    // staging at a quarter, production in full.
-    expect(screen.getAllByText('€30.00 / month')).toHaveLength(2);
+    // staging at a quarter, production in full: a stat card and a table
+    // cell each for test and staging.
+    expect(screen.getAllByText('€30.00 / month')).toHaveLength(4);
     expect(screen.getAllByText('€120.00 / month').length).toBeGreaterThan(0);
 
     await userEvent.selectOptions(select, 'off-b');
@@ -217,22 +217,11 @@ describe('cost plan', () => {
     );
   });
 
-  it('adds up the phases until go-live and the running cost after it', () => {
-    const summary = summarize(
-      { test: 30, staging: 60, production: 120 },
-      { test: 2, staging: 3 },
-    );
-    expect(summary.toGoLive).toBe(30 * 2 + 60 * 3);
-    expect(summary.months).toBe(5);
-    expect(summary.productionYearly).toBe(1440);
-  });
-
   it('exports the functions and the totals', () => {
     const rows = costPlanRows({
       production,
       quotes: { test: half, staging: half, production },
       excluded: {},
-      durations: { test: 1, staging: 1 },
       sizingText: () => '4 vCPU',
       phaseLabel: (phase) => phase,
       labels: {
@@ -245,9 +234,6 @@ describe('cost plan', () => {
         monthly: 'per month',
         notAvailable: 'n/a',
         phaseTotal: 'per month',
-        months: 'months',
-        toGoLive: 'Total to go-live',
-        productionMonthly: 'Production monthly',
         productionYearly: 'Production yearly',
       },
     });
@@ -264,7 +250,9 @@ describe('cost plan', () => {
       '1',
       '120.00',
     ]);
-    expect(rows).toContainEqual(['Total to go-live', '60.00']);
+    expect(rows).toContainEqual(['test: per month', '30.00']);
+    expect(rows).toContainEqual(['Production yearly', '1440.00']);
+    expect(rows.flat()).not.toContain('Total to go-live');
     expect(fileSlug('Three-tier web application')).toBe(
       'three-tier-web-application',
     );

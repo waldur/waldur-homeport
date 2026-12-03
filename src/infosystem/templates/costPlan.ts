@@ -8,8 +8,6 @@ export type Phase = (typeof PHASES)[number];
 export const TIMED_PHASES = ['test', 'staging'] as const;
 export type TimedPhase = (typeof TIMED_PHASES)[number];
 
-export type Durations = Record<TimedPhase, number>;
-
 /** Rows left out of a phase, by `${phase}:${component uuid}`. */
 export type Excluded = Record<string, boolean>;
 
@@ -84,39 +82,10 @@ export const phaseMonthly = (
     return sum + (monthly ?? 0);
   }, 0);
 
-export interface PlanSummary {
-  /** What the phases before production cost in all. */
-  toGoLive: number;
-  /** How many months the phases before production take. */
-  months: number;
-  productionMonthly: number;
-  productionYearly: number;
-}
-
-export const summarize = (
-  monthly: Record<Phase, number>,
-  durations: Durations,
-): PlanSummary => {
-  const months = TIMED_PHASES.reduce(
-    (sum, phase) => sum + Math.max(0, durations[phase] || 0),
-    0,
-  );
-  return {
-    toGoLive: TIMED_PHASES.reduce(
-      (sum, phase) => sum + monthly[phase] * Math.max(0, durations[phase] || 0),
-      0,
-    ),
-    months,
-    productionMonthly: monthly.production,
-    productionYearly: monthly.production * 12,
-  };
-};
-
 export interface CsvInput {
   production?: Quote;
   quotes: Record<Phase, Quote | undefined>;
   excluded: Excluded;
-  durations: Durations;
   sizingText(row: QuoteComponent): string;
   phaseLabel(phase: Phase): string;
   labels: {
@@ -129,9 +98,6 @@ export interface CsvInput {
     monthly: string;
     notAvailable: string;
     phaseTotal: string;
-    months: string;
-    toGoLive: string;
-    productionMonthly: string;
     productionYearly: string;
   };
 }
@@ -141,7 +107,6 @@ export const costPlanRows = ({
   production,
   quotes,
   excluded,
-  durations,
   sizingText,
   phaseLabel,
   labels,
@@ -186,7 +151,6 @@ export const costPlanRows = ({
       phaseMonthly(phase, quotes[phase], chosen, excluded),
     ]),
   ) as Record<Phase, number>;
-  const summary = summarize(monthly, durations);
   return [
     header,
     ...rows,
@@ -194,13 +158,8 @@ export const costPlanRows = ({
     ...PHASES.map((phase) => [
       `${phaseLabel(phase)}: ${labels.phaseTotal}`,
       monthly[phase].toFixed(2),
-      phase === 'production'
-        ? ''
-        : `${durations[phase as TimedPhase]} ${labels.months}`,
     ]),
-    [labels.toGoLive, summary.toGoLive.toFixed(2)],
-    [labels.productionMonthly, summary.productionMonthly.toFixed(2)],
-    [labels.productionYearly, summary.productionYearly.toFixed(2)],
+    [labels.productionYearly, (monthly.production * 12).toFixed(2)],
   ];
 };
 
