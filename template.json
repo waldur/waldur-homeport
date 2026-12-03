@@ -74998,11 +74998,6 @@
       "feature_area": "from-template"
     }
   },
-  "Start from template": {
-    "context": {
-      "feature_area": "infosystem"
-    }
-  },
   "Start from the portal's wording": {
     "context": {
       "feature_area": "mail"
@@ -76574,11 +76569,6 @@
   "Switch billing mode": {
     "context": {
       "feature_area": "update"
-    }
-  },
-  "Switch environment": {
-    "context": {
-      "feature_area": "workspace"
     }
   },
   "Switch modes": {
@@ -82817,6 +82807,16 @@
       "feature_area": "comments"
     }
   },
+  "There are no environments.": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
+  "There are no infosystems.": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
   "There are no instances in this tenant to display.": {
     "context": {
       "feature_area": "openstack-tenant"
@@ -86537,6 +86537,16 @@
   "Type handling": {
     "context": {
       "feature_area": "coi-settings"
+    }
+  },
+  "Type in name of environment...": {
+    "context": {
+      "feature_area": "infosystem"
+    }
+  },
+  "Type in name of infosystem...": {
+    "context": {
+      "feature_area": "infosystem"
     }
   },
   "Type in name of project...": {

@@ -16,6 +16,10 @@ import { LayoutSlot } from '@/navigation/slots';
 import { useTitle } from '@/navigation/title';
 import { useCustomer } from '@/workspace/hooks';
 
+import {
+  EnvironmentBreadcrumbPopover,
+  InfosystemBreadcrumbPopover,
+} from '../breadcrumbs';
 import { ScenarioProvider } from '../estimate/ScenarioContext';
 import { useCanManageInfosystems } from '../hooks';
 
@@ -107,11 +111,25 @@ const InfosystemWorkspace = ({ infosystem, ...props }) => {
         truncate: true,
         to: 'infosystem-overview',
         params: { uuid: infosystem.infosystem },
+        dropdown: (close) => (
+          <InfosystemBreadcrumbPopover
+            customerUuid={infosystem.customer}
+            currentUuid={infosystem.infosystem}
+            close={close}
+          />
+        ),
       },
       {
         key: 'infosystem',
         text: infosystem.name,
         truncate: true,
+        dropdown: (close) => (
+          <EnvironmentBreadcrumbPopover
+            infosystemUuid={infosystem.infosystem}
+            currentUuid={infosystem.uuid}
+            close={close}
+          />
+        ),
         ...(pageCrumb
           ? {
               to: 'infosystem.dashboard',

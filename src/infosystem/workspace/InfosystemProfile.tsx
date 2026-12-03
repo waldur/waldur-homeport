@@ -1,8 +1,5 @@
-import { useCurrentStateAndParams, useRouter } from '@uirouter/react';
 import { FC, useMemo } from 'react';
 import { InfosystemEnvironment } from 'waldur-js-client';
-
-import { NativeSelect } from 'waldur-ui';
 
 import { Link } from '@/core/Link';
 import { PublicDashboardHero } from '@/dashboard/hero/PublicDashboardHero';
@@ -10,7 +7,7 @@ import { translate } from '@/i18n';
 import { getItemAbbreviation } from '@/navigation/workspace/context-selector/utils';
 import { ProjectLink } from '@/project/ProjectLink';
 
-import { EnvironmentKindBadge, getKindLabel, useSystem } from '../environments';
+import { EnvironmentKindBadge } from '../environments';
 import { InfosystemStateBadge } from '../InfosystemsTable';
 
 /**
@@ -36,44 +33,6 @@ const InfosystemScope: FC<{ infosystem: InfosystemEnvironment }> = ({
       {translate('Whole organization')}
     </div>
   );
-
-/**
- * The other environments of the infosystem: switching keeps the page, so
- * staging's Topology opens from production's.
- */
-const EnvironmentSwitcher: FC<{ infosystem: InfosystemEnvironment }> = ({
-  infosystem,
-}) => {
-  const router = useRouter();
-  const { state, params } = useCurrentStateAndParams();
-  const { data: system } = useSystem(infosystem.infosystem);
-  const environments = system?.environments || [];
-  if (environments.length < 2) {
-    return null;
-  }
-  return (
-    <NativeSelect
-      size="sm"
-      fit
-      aria-label={translate('Switch environment')}
-      value={infosystem.uuid}
-      onChange={(event) =>
-        router.stateService.go(state.name, {
-          ...params,
-          infosystem_uuid: event.target.value,
-        })
-      }
-    >
-      {environments.map((environment) => (
-        <option key={environment.uuid} value={environment.uuid}>
-          {environment.name === getKindLabel(environment.kind)
-            ? environment.name
-            : `${environment.name} (${getKindLabel(environment.kind)})`}
-        </option>
-      ))}
-    </NativeSelect>
-  );
-};
 
 /**
  * The infosystem's card, drawn as the project page draws a project's. It has
@@ -108,7 +67,6 @@ export const InfosystemProfile: FC<{ infosystem: InfosystemEnvironment }> = ({
             <span>{infosystem.name}</span>
             <EnvironmentKindBadge kind={infosystem.kind} />
             <InfosystemStateBadge state={infosystem.state} />
-            <EnvironmentSwitcher infosystem={infosystem} />
           </h3>
           <InfosystemScope infosystem={infosystem} />
         </div>

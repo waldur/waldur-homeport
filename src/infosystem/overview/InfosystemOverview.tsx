@@ -39,6 +39,7 @@ import { useTitle } from '@/navigation/title';
 import { SimpleTable } from '@/table/SimpleTable';
 import { Column } from '@/table/types';
 
+import { InfosystemBreadcrumbPopover } from '../breadcrumbs';
 import {
   EnvironmentKindBadge,
   SYSTEM_QUERY_KEY,
@@ -211,7 +212,19 @@ const Overview: FC<{ infosystem: Infosystem }> = ({ infosystem }) => {
         to: 'organization-infosystems',
         params: { uuid: infosystem.customer },
       },
-      { key: 'infosystem-overview', text: infosystem.name, active: true },
+      {
+        key: 'infosystem-overview',
+        text: infosystem.name,
+        active: true,
+        truncate: true,
+        dropdown: (close) => (
+          <InfosystemBreadcrumbPopover
+            customerUuid={infosystem.customer}
+            currentUuid={infosystem.uuid}
+            close={close}
+          />
+        ),
+      },
     ],
     [infosystem],
   );

@@ -8,7 +8,7 @@ import { isFeatureVisible } from '@/features/connect';
 import { InfosystemFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 
-/** Opens the price calculator, where an infosystem starts from a template. */
+/** Opens the price calculator: a template priced on the offerings, from which an infosystem can start. */
 export const StartFromTemplateButton: FC<{ customerUuid?: string }> = ({
   customerUuid,
 }) => {
@@ -20,7 +20,7 @@ export const StartFromTemplateButton: FC<{ customerUuid?: string }> = ({
     <BaseButton
       variant="tertiary"
       size="lg"
-      label={translate('Start from template')}
+      label={translate('Price calculator')}
       iconNode={<CalculatorIcon weight="bold" />}
       onClick={() =>
         router.stateService.go('infosystems-calculator', {
