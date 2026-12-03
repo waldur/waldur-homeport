@@ -6,7 +6,7 @@ import {
 
 import { getErrorStatus } from '@/error/utils';
 
-export const ENVIRONMENT_COST_QUERY_KEY = 'InfosystemEnvironmentCost';
+const ENVIRONMENT_COST_QUERY_KEY = 'InfosystemEnvironmentCost';
 
 export interface EnvironmentCost {
   /** Per month, for the resources bound now; null when not shown. */
