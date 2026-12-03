@@ -77401,11 +77401,17 @@
       "feature_area": "common"
     }
   },
-  "The token acts as you. It stops working if you lose the role that grants its permissions.": {
+  "The token acts as you. It stops working if you lose the role that grants its permissions.": {},
+  "The token belongs to the new user {username}, not to you. It stops working if that user loses the offering manager role or is deactivated.": {
     "context": {
-      "feature_area": "wizard"
+      "variables": {
+        "username": {
+          "type": "string"
+        }
+      }
     }
   },
+  "The token belongs to the new user, not to you. It stops working if that user loses the offering manager role or is deactivated.": {},
   "The token belongs to this user, who manages only this offering and has no password.": {
     "context": {
       "feature_area": "personal-access-tokens"
