@@ -144,7 +144,7 @@ export const AppFooter: FunctionComponent = () => {
             'flex flex-col md:flex-row items-center justify-between text-sm',
           )}
         >
-          <div className="text-primary font-medium order-2 md:order-1 [&_svg]:-mt-0.75">
+          <div className="flex items-center text-primary font-medium order-2 md:order-1">
             {user && (
               <>
                 {translate('Version')}: {ENV.buildId}
@@ -157,7 +157,7 @@ export const AppFooter: FunctionComponent = () => {
                   type="button"
                   aria-label={badgeLabel}
                   onClick={openUpgradeDialog}
-                  className={`ms-2 inline-flex cursor-pointer border-0 bg-transparent p-0 align-middle ${badgeColorClass}`}
+                  className={`ms-2 inline-flex cursor-pointer border-0 bg-transparent p-0 ${badgeColorClass}`}
                 >
                   <ArrowCircleUpIcon size={20} weight="bold" />
                 </button>
