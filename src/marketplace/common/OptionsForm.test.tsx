@@ -48,6 +48,35 @@ describe('OptionsForm Integration', () => {
     );
   };
 
+  describe('groups', () => {
+    // Stored in an order unlike the provider's, as a database may return it.
+    const groupedOptions = {
+      order: ['zeta', 'alpha', 'mid'],
+      options: {
+        alpha: { type: 'string', label: 'Alpha', group: 'compute' },
+        mid: { type: 'string', label: 'Mid' },
+        zeta: { type: 'string', label: 'Zeta', group: 'compute' },
+      },
+    };
+
+    const labels = () =>
+      screen
+        .getAllByText(/^(Alpha|Mid|Zeta)$/)
+        .map((element) => element.textContent);
+
+    it("shows a group's inputs in the provider's order", () => {
+      renderForm(groupedOptions, {}, { group: 'compute' });
+
+      expect(labels()).toEqual(['Zeta', 'Alpha']);
+    });
+
+    it('shows every input in order without a group', () => {
+      renderForm(groupedOptions);
+
+      expect(labels()).toEqual(['Zeta', 'Alpha', 'Mid']);
+    });
+  });
+
   describe('visible_if rules', () => {
     const backupOptions = {
       order: ['velero_backups', 'velero_account'],

@@ -183,6 +183,18 @@ export const states: StateDeclaration[] = [
       permissions: [hasSupport],
     },
   },
+  {
+    name: 'profile.feedback',
+    url: 'feedback/',
+    component: lazyComponent(() =>
+      import('@/feedback/mine/MyFeedbackList').then((module) => ({
+        default: module.MyFeedbackList,
+      })),
+    ),
+    data: {
+      breadcrumb: () => translate('My feedback'),
+    },
+  },
 
   {
     name: 'profile-keys',

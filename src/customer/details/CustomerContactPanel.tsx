@@ -72,6 +72,7 @@ export const CustomerContactPanel: FC<CustomerEditPanelProps> = ({
   // used for those sends, so it must stay visible to whoever can clear it.
   const showInvoiceEmails =
     ENV.plugins?.WALDUR_INVOICES?.SEND_CUSTOMER_INVOICES ||
+    ENV.plugins?.WALDUR_CORE?.SEND_INVOICES_ON_FINALIZATION ||
     user?.is_staff ||
     Boolean(customer.invoice_emails);
 

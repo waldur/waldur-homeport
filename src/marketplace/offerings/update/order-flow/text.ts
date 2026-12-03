@@ -98,6 +98,7 @@ const SOURCE_KINDS: Record<OrderFlowSource['kind'], () => string> = {
   offering: () => translate('Offering'),
   constance: () => translate('Platform setting'),
   project: () => translate('Project'),
+  customer: () => translate('Organization'),
   orderer: () => translate('Orderer'),
   order: () => translate('Order'),
   role: () => translate('Role permission'),

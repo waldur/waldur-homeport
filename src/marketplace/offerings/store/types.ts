@@ -41,6 +41,8 @@ export interface OptionFormData {
     values?: Array<boolean | string>;
   };
   unique?: boolean;
+  // The order form's step the input is in; Main when unset.
+  group?: string;
   pattern?: string;
   pattern_error?: string;
   transform?: OptionTransform | null;

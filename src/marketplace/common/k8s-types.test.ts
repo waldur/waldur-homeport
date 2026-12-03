@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  calculateDatacenterResources,
   calculateTotalClusterResources,
+  isCustomerVpc,
+  K8sClusterTopology,
+  getDefaultNodeGroupDiskConfig,
+  getNodeGroupProfileLabel,
+  K8sNodeGroupType,
+  runsWorkloads,
+  servesStorage,
   changeClusterTopology,
   cleanFixedSitesPolicy,
   createDefaultClusterConfig,
@@ -10,7 +18,7 @@ import {
   getFixedSitesState,
   getNewNodeGroupId,
   hasSiteChoices,
-  meetsWorkerMinimums,
+  fitsWorkerLimits,
   getInfrastructureMode,
   getInitialClusterConfig,
   getInitialTopology,
@@ -23,6 +31,14 @@ import {
   mirrorFixedSiteDatacenters,
   validateFixedSites,
   validateMultiDatacenterConfiguration,
+  formatWorkerRequirements,
+  buildWorkersPerSiteNodeGroups,
+  getWorkersPerSite,
+  intersectSiteFlavors,
+  getNodeConfigurationMismatch,
+  switchNodeConfiguration,
+  hasFirewall,
+  isAccessRuleKindEnabled,
 } from './k8s-types';
 
 describe('createDefaultClusterConfig', () => {
@@ -396,6 +412,12 @@ describe('filterCommonFlavors', () => {
     expect(filterCommonFlavors(FLAVORS, 'storage', minimums)).toEqual(FLAVORS);
   });
 
+  it('holds combined flavors to the worker minimums', () => {
+    expect(
+      filterCommonFlavors(FLAVORS, 'combined', minimums).map((f) => f.name),
+    ).toEqual(['medium', 'large']);
+  });
+
   it('keeps every flavor when no minimum is set', () => {
     expect(filterCommonFlavors(FLAVORS, 'worker', {})).toEqual(FLAVORS);
   });
@@ -553,14 +575,25 @@ describe('getNewNodeGroupId', () => {
   });
 });
 
-describe('meetsWorkerMinimums', () => {
+describe('fitsWorkerLimits', () => {
   const minimums = { minimal_worker_vcpus: 2, minimal_worker_ram_gb: 4 };
 
   it('checks vCPUs and RAM', () => {
-    expect(meetsWorkerMinimums({ vcpus: 2, ram: 4096 }, minimums)).toBe(true);
-    expect(meetsWorkerMinimums({ vcpus: 1, ram: 4096 }, minimums)).toBe(false);
-    expect(meetsWorkerMinimums({ vcpus: 2, ram: 2048 }, minimums)).toBe(false);
-    expect(meetsWorkerMinimums({ vcpus: 1, ram: 1 }, {})).toBe(true);
+    expect(fitsWorkerLimits({ vcpus: 2, ram: 4096 }, minimums)).toBe(true);
+    expect(fitsWorkerLimits({ vcpus: 1, ram: 4096 }, minimums)).toBe(false);
+    expect(fitsWorkerLimits({ vcpus: 2, ram: 2048 }, minimums)).toBe(false);
+    expect(fitsWorkerLimits({ vcpus: 1, ram: 1 }, {})).toBe(true);
+  });
+
+  it('keeps to the maximums too', () => {
+    const limits = {
+      minimal_worker_vcpus: 2,
+      maximal_worker_vcpus: 8,
+      maximal_worker_ram_gb: 32,
+    } as any;
+    expect(fitsWorkerLimits({ vcpus: 8, ram: 32768 }, limits)).toBe(true);
+    expect(fitsWorkerLimits({ vcpus: 16, ram: 32768 }, limits)).toBe(false);
+    expect(fitsWorkerLimits({ vcpus: 8, ram: 65536 }, limits)).toBe(false);
   });
 });
 
@@ -644,5 +677,573 @@ describe('validateMultiDatacenterConfiguration on fixed sites', () => {
         fixed,
       ),
     ).toEqual(["The provider's sites of the cluster are not set"]);
+  });
+});
+
+describe('validateMultiDatacenterConfiguration in the project VPCs', () => {
+  const customerVpc = { infrastructure_mode: 'customer_vpc' } as any;
+  const datacenter = (id: string, vpc?: string) => ({
+    id,
+    name: id,
+    openstack_infrastructure: vpc ? { uuid: 'site', name: 'Site' } : undefined,
+    vpc: vpc ? { uuid: vpc, name: vpc } : undefined,
+    node_groups: [
+      {
+        id: 'w',
+        type: 'worker' as const,
+        node_count: 1,
+        openstack_flavor: {
+          uuid: 'f',
+          name: 'f',
+          vcpus: 4,
+          ram: 8192,
+          disk: 20,
+        },
+        disk_config: { system_disk_size_gb: 20, data_disk_size_gb: 100 },
+      },
+    ],
+  });
+  const cluster = (...datacenters) => ({
+    kubernetes_version: '1.30.0',
+    topology: (datacenters.length === 1
+      ? '1-datacenter'
+      : '3-datacenter') as K8sClusterTopology,
+    datacenters,
+  });
+
+  it('is a mode of its own', () => {
+    expect(isCustomerVpc(customerVpc)).toBe(true);
+    expect(isCustomerVpc({})).toBe(false);
+  });
+
+  it('asks for a VPC rather than a site', () => {
+    expect(
+      validateMultiDatacenterConfiguration(
+        cluster(datacenter('DC1')),
+        customerVpc,
+      ),
+    ).toEqual(['DC1: VPC must be selected']);
+  });
+
+  it('accepts a VPC per datacenter', () => {
+    expect(
+      validateMultiDatacenterConfiguration(
+        cluster(
+          datacenter('DC1', 'a'),
+          datacenter('DC2', 'b'),
+          datacenter('DC3', 'c'),
+        ),
+        customerVpc,
+      ),
+    ).toEqual([]);
+  });
+
+  it('refuses one VPC for two datacenters', () => {
+    expect(
+      validateMultiDatacenterConfiguration(
+        cluster(
+          datacenter('DC1', 'a'),
+          datacenter('DC2', 'a'),
+          datacenter('DC3', 'c'),
+        ),
+        customerVpc,
+      ),
+    ).toContain('Each datacenter must use a different VPC');
+  });
+});
+
+describe('combined node groups', () => {
+  const flavor = { uuid: 'f', name: 'large', vcpus: 8, ram: 16384, disk: 20 };
+  const group = (type: K8sNodeGroupType, node_count = 1) => ({
+    id: `${type}-1`,
+    type,
+    node_count,
+    openstack_flavor: flavor,
+    disk_config: {
+      system_disk_size_gb: 20,
+      data_disk_size_gb: 100,
+      virtual_san_disk_size_gb: 500,
+    },
+  });
+  const cluster = (nodeGroups, install_longhorn = true) => ({
+    kubernetes_version: '1.30.0',
+    topology: '1-datacenter' as const,
+    install_longhorn,
+    datacenters: [
+      {
+        id: 'datacenter-1',
+        name: 'Datacenter 1',
+        openstack_infrastructure: { uuid: 'site', name: 'Site' },
+        node_groups: nodeGroups,
+      },
+    ],
+  });
+
+  it('runs workloads and serves storage', () => {
+    expect(runsWorkloads('combined')).toBe(true);
+    expect(servesStorage('combined')).toBe(true);
+    expect(runsWorkloads('storage')).toBe(false);
+    expect(servesStorage('worker')).toBe(false);
+  });
+
+  it('satisfies the worker and Longhorn storage requirements alone', () => {
+    expect(
+      validateMultiDatacenterConfiguration(cluster([group('combined', 3)])),
+    ).toEqual([]);
+  });
+
+  it('counts toward the three Longhorn storage nodes', () => {
+    expect(
+      validateMultiDatacenterConfiguration(
+        cluster([group('combined', 2), group('storage', 1)]),
+      ),
+    ).toEqual([]);
+    expect(
+      validateMultiDatacenterConfiguration(cluster([group('combined', 2)])),
+    ).toContain(
+      'Longhorn installation requires at least 3 storage or combined nodes across all datacenters',
+    );
+  });
+
+  it('needs a worker or combined group', () => {
+    expect(
+      validateMultiDatacenterConfiguration(cluster([group('storage', 3)])),
+    ).toContain(
+      'Datacenter 1: At least one worker or combined group is required',
+    );
+  });
+
+  it('is counted once in the node total', () => {
+    const resources = calculateDatacenterResources(
+      cluster([group('combined', 3)]).datacenters[0],
+      '1-datacenter',
+      0,
+      {},
+      false,
+    );
+    expect(resources.combinedNodes).toBe(3);
+    expect(resources.totalNodes).toBe(3 + resources.controllerNodes);
+  });
+
+  it('shows in the cluster totals as their own row', () => {
+    const totals = calculateTotalClusterResources(
+      cluster([group('combined', 3), group('worker', 2)]),
+    );
+    expect(totals.totalCombinedNodes).toBe(3);
+    expect(totals.totalWorkerNodes).toBe(2);
+    expect(totals.totalStorageNodes).toBe(0);
+  });
+
+  it('gets the worker data disk and the storage SAN disk', () => {
+    const configs = {
+      default_worker_data_disk_gb: 200,
+      default_storage_data_disk_gb: 500,
+      default_storage_san_disk_gb: 1000,
+    };
+    expect(getDefaultNodeGroupDiskConfig('combined', configs)).toEqual({
+      system_disk_size_gb: 20,
+      data_disk_size_gb: 200,
+      virtual_san_disk_size_gb: 1000,
+    });
+  });
+
+  it('has a profile label', () => {
+    expect(getNodeGroupProfileLabel('combined')).toBe(
+      'Combined worker + storage',
+    );
+  });
+});
+
+describe('firewall nodes', () => {
+  const datacenter = {
+    id: 'datacenter-1',
+    name: 'Datacenter 1',
+    node_groups: [],
+  };
+  const cluster = (firewall?: boolean, topology = '3-datacenter' as const) => ({
+    kubernetes_version: '1.30.0',
+    topology,
+    firewall,
+    load_balancer: false,
+    datacenters: [datacenter, datacenter, datacenter],
+  });
+
+  it('follows the offering: none unless offered, opt-in when optional', () => {
+    expect(hasFirewall({ firewall: true }, {})).toBe(false);
+    expect(
+      hasFirewall({ firewall: true }, { firewall_mode: 'disabled' } as any),
+    ).toBe(false);
+    expect(hasFirewall({}, { firewall_mode: 'optional' } as any)).toBe(false);
+    expect(
+      hasFirewall({ firewall: true }, { firewall_mode: 'optional' } as any),
+    ).toBe(true);
+    expect(hasFirewall({}, { firewall_mode: 'required' } as any)).toBe(true);
+  });
+
+  it('adds one node per site to the totals', () => {
+    const totals = calculateTotalClusterResources(cluster(true), {
+      firewall_mode: 'optional',
+      load_balancer_mode: 'disabled',
+      default_firewall_vcpus: 2,
+      default_firewall_ram_gb: 4,
+    } as any);
+
+    expect(totals.totalFirewallNodes).toBe(3);
+  });
+
+  it('leaves a stored value without the key as it was', () => {
+    const value = {
+      kubernetes_version: '1.30.0',
+      topology: '1-datacenter' as const,
+      datacenters: [datacenter],
+    };
+
+    expect(
+      getInitialClusterConfig('1-datacenter', value, {
+        firewall_mode: 'optional',
+      } as any),
+    ).not.toHaveProperty('firewall');
+  });
+
+  it('turns off a stored firewall the offering no longer offers', () => {
+    const value = {
+      kubernetes_version: '1.30.0',
+      topology: '1-datacenter' as const,
+      datacenters: [datacenter],
+      firewall: true,
+    };
+
+    expect(
+      getInitialClusterConfig('1-datacenter', value, {
+        firewall_mode: 'disabled',
+      } as any).firewall,
+    ).toBe(false);
+    expect(
+      getInitialClusterConfig('1-datacenter', value, {
+        firewall_mode: 'optional',
+      } as any).firewall,
+    ).toBe(true);
+  });
+
+  it('asks a new cluster of an offering with firewalls', () => {
+    expect(
+      createDefaultClusterConfig('1-datacenter', {
+        firewall_mode: 'required',
+      } as any).firewall,
+    ).toBe(true);
+  });
+
+  it('leaves a stored value of an offering without firewalls as it was', () => {
+    const value = {
+      kubernetes_version: '1.30.0',
+      topology: '1-datacenter' as const,
+      datacenters: [datacenter],
+    };
+
+    expect(
+      getInitialClusterConfig('1-datacenter', value, {}),
+    ).not.toHaveProperty('firewall');
+  });
+});
+
+describe('formatWorkerRequirements', () => {
+  it('describes the offering worker requirements', () => {
+    expect(formatWorkerRequirements({})).toBeNull();
+    expect(
+      formatWorkerRequirements({
+        minimal_worker_vcpus: 4,
+        maximal_worker_vcpus: 16,
+        minimal_worker_ram_gb: 8,
+      } as any),
+    ).toBe('4–16 vCPUs, 8+ GB RAM');
+    expect(formatWorkerRequirements({ maximal_worker_ram_gb: 64 } as any)).toBe(
+      'at most 64 GB RAM',
+    );
+  });
+});
+
+describe('worker requirements on sites the customer picks', () => {
+  it('refuses a worker flavor above the maximum', () => {
+    const config = {
+      kubernetes_version: '1.30.0',
+      topology: '1-datacenter' as const,
+      datacenters: [
+        {
+          id: 'datacenter-1',
+          name: 'Datacenter 1',
+          openstack_infrastructure: { uuid: 'site', name: 'Site' },
+          node_groups: [
+            {
+              id: 'w',
+              type: 'worker' as const,
+              node_count: 3,
+              openstack_flavor: {
+                uuid: 'f',
+                name: 'huge',
+                vcpus: 64,
+                ram: 262144,
+                disk: 20,
+              },
+              disk_config: { system_disk_size_gb: 20, data_disk_size_gb: 100 },
+            },
+          ],
+        },
+      ],
+    };
+
+    expect(
+      validateMultiDatacenterConfiguration(config, {
+        maximal_worker_vcpus: 16,
+      } as any),
+    ).toEqual([
+      'Datacenter 1 worker group 1: Flavor huge is above the maximum for worker nodes',
+    ]);
+  });
+});
+
+describe('workers per site', () => {
+  const perSite = {
+    node_configuration_mode: 'workers_per_site',
+    min_workers_per_site: 2,
+    max_workers_per_site: 5,
+  } as any;
+
+  const site = (offering: string, flavors: Array<[string, number, number]>) =>
+    flavors.map(([name, cores, ram], index) => ({
+      uuid: `${offering}-${name}-${index}`,
+      name,
+      cores,
+      ram,
+      disk: 10240 * (index + 1),
+    }));
+
+  it('keeps the flavors every site has under one name with one size', () => {
+    const flavors = intersectSiteFlavors(
+      ['tallinn', 'tartu'],
+      [
+        site('tallinn', [
+          ['m1.large', 4, 8192],
+          ['m1.small', 2, 4096],
+          ['gpu', 8, 32768],
+        ]),
+        site('tartu', [
+          ['m1.small', 2, 4096],
+          ['m1.large', 8, 8192],
+        ]),
+      ],
+    );
+
+    expect(flavors.map((flavor) => flavor.name)).toEqual(['m1.small']);
+    expect(flavors[0].sites).toEqual([
+      { offering_uuid: 'tallinn', flavor_uuid: 'tallinn-m1.small-1' },
+      { offering_uuid: 'tartu', flavor_uuid: 'tartu-m1.small-0' },
+    ]);
+    expect(flavors[0].disk).toBe(10240);
+  });
+
+  it('leaves out a name a site uses twice', () => {
+    expect(
+      intersectSiteFlavors(
+        ['tallinn'],
+        [
+          site('tallinn', [
+            ['m1.small', 2, 4096],
+            ['m1.small', 2, 4096],
+          ]),
+        ],
+      ),
+    ).toEqual([]);
+  });
+
+  it('gives every site one worker group with its own flavor', () => {
+    const flavors = intersectSiteFlavors(
+      ['tallinn', 'tartu', 'narva'],
+      ['tallinn', 'tartu', 'narva'].map((offering) =>
+        site(offering, [['m1.small', 2, 4096]]),
+      ),
+    );
+    const datacenters = [1, 2, 3].map((n) => ({
+      id: `datacenter-${n}`,
+      name: `Datacenter ${n}`,
+      node_groups: [],
+    }));
+
+    const built = buildWorkersPerSiteNodeGroups(
+      datacenters,
+      2,
+      flavors,
+      'm1.small',
+      perSite,
+    );
+
+    expect(built.map((dc) => dc.node_groups.length)).toEqual([1, 1, 1]);
+    expect(built.map((dc) => dc.node_groups[0].node_count)).toEqual([2, 2, 2]);
+    expect(built.map((dc) => dc.node_groups[0].openstack_flavor.uuid)).toEqual([
+      'tallinn-m1.small-0',
+      'tartu-m1.small-0',
+      'narva-m1.small-0',
+    ]);
+    expect(getWorkersPerSite({ datacenters: built })).toEqual({
+      count: 2,
+      flavorName: 'm1.small',
+    });
+  });
+
+  it('starts a new cluster at the minimum, marked, without Longhorn', () => {
+    const config = createDefaultClusterConfig('3-datacenter', perSite);
+
+    expect(config.node_configuration).toBe('workers_per_site');
+    expect(config.install_longhorn).toBe(false);
+    expect(
+      config.datacenters.map((dc) => dc.node_groups[0].node_count),
+    ).toEqual([2, 2, 2]);
+  });
+
+  it('refuses a count outside the bounds', () => {
+    const config = createDefaultClusterConfig('1-datacenter', perSite);
+    config.datacenters[0].node_groups[0].node_count = 6;
+
+    expect(validateMultiDatacenterConfiguration(config, perSite)).toContain(
+      'Workers per site must be between 2 and 5',
+    );
+  });
+
+  it('leaves a stored node-group cluster as it was, flagged', () => {
+    const stored = createDefaultClusterConfig('1-datacenter', {});
+    stored.install_longhorn = true;
+
+    const config = getInitialClusterConfig('1-datacenter', stored, perSite);
+
+    expect(config).not.toHaveProperty('node_configuration');
+    expect(config.install_longhorn).toBe(true);
+    expect(getNodeConfigurationMismatch(config, perSite)).toBe(
+      'workers_per_site',
+    );
+    expect(validateMultiDatacenterConfiguration(config, perSite)).toContain(
+      "The cluster's node configuration differs from the offering's: switch it first",
+    );
+  });
+
+  it('switches a node-group cluster to workers per site on request', () => {
+    const stored = createDefaultClusterConfig('1-datacenter', {});
+    stored.install_longhorn = true;
+
+    const switched = switchNodeConfiguration(stored, perSite);
+
+    expect(switched.node_configuration).toBe('workers_per_site');
+    expect(switched.install_longhorn).toBe(false);
+    // 3 workers is within the bounds of 2 to 5.
+    expect(switched.datacenters[0].node_groups).toEqual([
+      expect.objectContaining({ type: 'worker', node_count: 3 }),
+    ]);
+    expect(getNodeConfigurationMismatch(switched, perSite)).toBeUndefined();
+  });
+
+  it('switches back to node groups by dropping the marker', () => {
+    const stored = createDefaultClusterConfig('1-datacenter', perSite);
+
+    expect(getNodeConfigurationMismatch(stored, {})).toBe('node_groups');
+    expect(switchNodeConfiguration(stored, {})).not.toHaveProperty(
+      'node_configuration',
+    );
+  });
+
+  it('asks once for the worker flavor, not per node group', () => {
+    const config = createDefaultClusterConfig('3-datacenter', perSite);
+
+    const errors = validateMultiDatacenterConfiguration(config, perSite);
+
+    expect(errors).toContain('Worker flavor must be selected');
+    expect(errors.join('\n')).not.toMatch(/group 1/);
+  });
+
+  it('refuses the same site twice', () => {
+    const config = createDefaultClusterConfig('3-datacenter', perSite);
+    config.datacenters.forEach((datacenter) => {
+      datacenter.openstack_infrastructure = { uuid: 'tallinn', name: 'T' };
+    });
+
+    expect(validateMultiDatacenterConfiguration(config, perSite)).toContain(
+      'Each datacenter must use a different site',
+    );
+  });
+
+  it('leaves node group offerings unmarked', () => {
+    expect(createDefaultClusterConfig('1-datacenter', {})).not.toHaveProperty(
+      'node_configuration',
+    );
+  });
+});
+
+describe('workers per site while the flavors load', () => {
+  it('keeps each site its own flavor of the name', () => {
+    const flavor = {
+      uuid: 'tallinn-small',
+      name: 'm1.small',
+      vcpus: 2,
+      ram: 4096,
+      disk: 10240,
+    };
+    const datacenters = [
+      {
+        id: 'datacenter-1',
+        name: 'Datacenter 1',
+        node_groups: [
+          {
+            id: 'dc1-worker-1',
+            type: 'worker' as const,
+            node_count: 2,
+            openstack_flavor: flavor,
+            disk_config: { system_disk_size_gb: 20 } as any,
+          },
+        ],
+      },
+    ];
+
+    const built = buildWorkersPerSiteNodeGroups(datacenters, 3, [], 'm1.small');
+
+    expect(built[0].node_groups[0]).toEqual(
+      expect.objectContaining({ node_count: 3, openstack_flavor: flavor }),
+    );
+  });
+});
+
+describe('access rule kinds', () => {
+  const rule = { id: 'https', cidr: '0.0.0.0/0' };
+
+  it('are on unless the offering turns them off', () => {
+    expect(isAccessRuleKindEnabled(undefined, 'public_access_rules')).toBe(
+      true,
+    );
+    expect(
+      isAccessRuleKindEnabled(
+        { public_access_rules_enabled: true } as any,
+        'public_access_rules',
+      ),
+    ).toBe(true);
+    expect(
+      isAccessRuleKindEnabled(
+        { public_access_rules_enabled: false } as any,
+        'public_access_rules',
+      ),
+    ).toBe(false);
+  });
+
+  it('are kept in a reopened cluster when turned off, to be removed', () => {
+    const config = getInitialClusterConfig(
+      '1-datacenter',
+      {
+        kubernetes_version: '1.30.0',
+        topology: '1-datacenter',
+        datacenters: [],
+        public_access_rules: [rule],
+        administrative_access_rules: [rule],
+      },
+      { public_access_rules_enabled: false } as any,
+    );
+
+    // The form shows them with a warning instead of dropping them unseen.
+    expect(config.public_access_rules).toEqual([rule]);
+    expect(config.administrative_access_rules).toEqual([rule]);
   });
 });

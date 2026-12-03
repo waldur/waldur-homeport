@@ -396,4 +396,82 @@ describe('Secret option policies', () => {
       }).default_configs,
     ).toEqual({ max_length: 'Enter at most 65536.' });
   });
+
+  describe('visible_if rule on a key inside a cluster option', () => {
+    const options: any = {
+      order: ['k8s_cluster', 'longhorn_backups'],
+      options: {
+        k8s_cluster: { type: 'k8s_cluster_config', label: 'Cluster' },
+        longhorn_backups: {
+          type: 'boolean',
+          label: 'Longhorn backups',
+          visible_if: {
+            field: 'k8s_cluster.install_longhorn',
+            values: [true],
+          },
+        },
+      },
+    };
+    const context = { options, optionKey: 'longhorn_backups' };
+    const validate = (visible_if) =>
+      validateOptionForm({ type: { value: 'boolean' }, visible_if }, context);
+
+    it('offers the keys of an earlier cluster option', () => {
+      expect(getVisibleIfCandidates(options, 'longhorn_backups')).toEqual([
+        'k8s_cluster.install_longhorn',
+        'k8s_cluster.topology',
+      ]);
+    });
+
+    it('accepts a flag or a choice of the key', () => {
+      expect(
+        validate({ field: 'k8s_cluster.install_longhorn', values: [true] }),
+      ).toEqual({});
+      expect(
+        validate({ field: 'k8s_cluster.topology', values: ['3-datacenter'] }),
+      ).toEqual({});
+    });
+
+    it('refuses values the key cannot hold', () => {
+      expect(
+        validate({ field: 'k8s_cluster.install_longhorn', values: ['yes'] }),
+      ).toHaveProperty('visible_if.values');
+      expect(
+        validate({ field: 'k8s_cluster.topology', values: ['2-datacenter'] }),
+      ).toHaveProperty('visible_if.values');
+    });
+
+    it('does not count a rule on an option named with a dot', () => {
+      const dotted: any = {
+        order: ['a', 'a.b', 'c'],
+        options: {
+          a: { type: 'k8s_cluster_config' },
+          'a.b': { type: 'boolean' },
+          c: { type: 'boolean', visible_if: { field: 'a.b', values: [true] } },
+        },
+      };
+      expect(getDependentOptions(dotted, 'a')).toEqual([]);
+      expect(getDependentOptions(dotted, 'a.b').map(({ key }) => key)).toEqual([
+        'c',
+      ]);
+    });
+
+    it('counts the rule as depending on the cluster option', () => {
+      expect(
+        getDependentOptions(options, 'k8s_cluster').map(({ key }) => key),
+      ).toEqual(['longhorn_backups']);
+    });
+
+    it('keeps the rule valid only while the option stays a cluster option', () => {
+      const editCluster = (type: string) =>
+        validateOptionForm(
+          { name: 'k8s_cluster', type: { value: type } },
+          { options, optionKey: 'k8s_cluster' },
+        );
+      expect(editCluster('k8s_cluster_config')).not.toHaveProperty(
+        'dependents',
+      );
+      expect(editCluster('boolean')).toHaveProperty('dependents');
+    });
+  });
 });

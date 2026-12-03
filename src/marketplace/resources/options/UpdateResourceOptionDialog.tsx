@@ -205,6 +205,7 @@ export const UpdateResourceOptionDialog: FC<UpdateResourceOptionDialogProps> = (
               <OptionsForm
                 options={options}
                 offeringUuid={offering?.uuid}
+                projectUuid={resource?.project_uuid}
                 allModelsOption={allModelsOption}
                 optionLabels={optionLabels}
               />

@@ -1,4 +1,6 @@
 import {
+  BellIcon,
+  BellRingingIcon,
   BellSlashIcon,
   ChatsCircleIcon,
   FileIcon,
@@ -16,6 +18,7 @@ import { formatFilesize } from '@/core/utils';
 import { translate } from '@/i18n';
 
 import { RoomCallState } from './call/useAllRoomCallStates';
+import { RoomNotificationLevel } from './notificationLevel';
 import { PreviewKind } from './previewClassifier';
 import { isDiscussionRoom, RoomAvatar, roomTitle } from './roomKind';
 import { formatRelativeTime } from './utils';
@@ -41,7 +44,9 @@ interface MatrixRoomListItemProps {
   previewSender?: string;
   unreadCount: number;
   mentionCount: number;
-  isMuted?: boolean;
+  notificationLevel?: RoomNotificationLevel;
+  /** The user's level for every room without one of its own. */
+  defaultNotificationLevel?: Exclude<RoomNotificationLevel, 'mute'>;
   membersCount?: number;
   lastActivity: number;
   activeCall: RoomCallState | null;
@@ -129,7 +134,8 @@ export const MatrixRoomListItem: FC<MatrixRoomListItemProps> = ({
   previewSender,
   unreadCount,
   mentionCount,
-  isMuted,
+  notificationLevel = 'mentions',
+  defaultNotificationLevel = 'mentions',
   membersCount,
   lastActivity,
   activeCall,
@@ -172,16 +178,48 @@ export const MatrixRoomListItem: FC<MatrixRoomListItemProps> = ({
       </div>
       <div className="min-w-0 flex flex-col gap-1">
         <div className="flex items-center gap-2">
-          <span
-            className={cn(
-              'grow min-w-0 truncate text-sm leading-[1.4]',
-              isUnread
-                ? 'text-primary font-semibold'
-                : 'text-secondary font-medium',
+          <div className="grow min-w-0 flex items-center gap-1">
+            <span
+              className={cn(
+                'min-w-0 truncate text-sm leading-[1.4]',
+                isUnread
+                  ? 'text-primary font-semibold'
+                  : 'text-secondary font-medium',
+              )}
+            >
+              {title}
+            </span>
+            {/* Only a level set apart from the user's default tells anything. */}
+            {notificationLevel === 'all' &&
+              defaultNotificationLevel !== 'all' && (
+                <BellRingingIcon
+                  size={14}
+                  weight="bold"
+                  className="shrink-0 text-quinary"
+                  aria-label={translate('All messages')}
+                  role="img"
+                />
+              )}
+            {notificationLevel === 'mentions' &&
+              defaultNotificationLevel !== 'mentions' && (
+                <BellIcon
+                  size={14}
+                  weight="bold"
+                  className="shrink-0 text-quinary"
+                  aria-label={translate('Mentions only')}
+                  role="img"
+                />
+              )}
+            {notificationLevel === 'mute' && (
+              <BellSlashIcon
+                size={14}
+                weight="bold"
+                className="shrink-0 text-quinary"
+                aria-label={translate('Muted')}
+                role="img"
+              />
             )}
-          >
-            {title}
-          </span>
+          </div>
           {lastActivity > 0 && (
             <span className="shrink-0 text-xs text-quaternary tabular-nums">
               {formatRelativeTime(lastActivity)}
@@ -242,13 +280,8 @@ export const MatrixRoomListItem: FC<MatrixRoomListItemProps> = ({
               fallback
             )}
           </div>
-          {isMuted ? (
-            <BellSlashIcon
-              size={14}
-              weight="bold"
-              className="shrink-0 text-quinary"
-            />
-          ) : isUnread ? (
+          {/* A muted room's unread waits unannounced. */}
+          {notificationLevel !== 'mute' && isUnread ? (
             <Badge
               variant={mentionCount > 0 ? 'danger' : 'primary'}
               size="sm"

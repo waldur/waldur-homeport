@@ -5,6 +5,7 @@ import { Avatar, Badge, Menu, MenuDisclosure } from 'waldur-ui';
 import { ENV } from '@/core/config';
 import { ImagePlaceholder } from '@/core/ImagePlaceholder';
 import { Link } from '@/core/Link';
+import { SendFeedbackMenuItem } from '@/feedback/widget/SendFeedbackMenuItem';
 import { translate } from '@/i18n';
 import { NavMenuLink } from '@/navigation/NavMenu';
 import { ThemeSwitcher } from '@/theme/ThemeSwitcher';
@@ -134,6 +135,8 @@ export const UserDropdownMenu: FunctionComponent = () => {
         <Menu.Separator />
 
         <LanguageSelectorDropdown />
+
+        <SendFeedbackMenuItem />
 
         <WebShellMenuItem />
 

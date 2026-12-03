@@ -87,7 +87,8 @@ export const MaskedValue: FC<{ value: string; name?: string }> = ({
   return (
     <CopyableValue value={value} name={name}>
       <span className="flex items-center">
-        <span className="wrap-anywhere">
+        {/* Blacked out in feedback screenshots, revealed or not. */}
+        <span className="wrap-anywhere" data-feedback-mask="">
           {revealed ? value : '•'.repeat(12)}
         </span>
         <BaseButton

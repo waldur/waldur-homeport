@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { StepCard } from 'waldur-ui';
 
 import { ENV } from '@/core/config';
+import { required } from '@/core/validators';
 import { DateGroup, TextGroup } from '@/form';
 import { translate } from '@/i18n';
 
@@ -11,7 +12,10 @@ import { FormStepProps } from '../types';
 
 import { ResourceNameGroup } from './ResourceNameGroup';
 import { TerminationDateField } from './TerminationDateField';
-import { useOrderStartDateBounds } from './useOrderStartDateBounds';
+import {
+  isOrderStartDateRequired,
+  useOrderStartDateBounds,
+} from './useOrderStartDateBounds';
 
 export const FormFinalConfigurationStep = (props: FormStepProps) => {
   const { project } = useOrderFormData();
@@ -27,7 +31,9 @@ export const FormFinalConfigurationStep = (props: FormStepProps) => {
   // is embedded in the PrepaidDurationSelector instead.
   const startDateEmbeddedInPrepaid = hasPrepaidComponents && isStartDateEnabled;
 
-  const dateFieldProps = useOrderStartDateBounds(project);
+  const isStartDateRequired = isOrderStartDateRequired(props.offering);
+
+  const dateFieldProps = useOrderStartDateBounds(project, isStartDateRequired);
 
   return (
     <StepCard
@@ -53,9 +59,17 @@ export const FormFinalConfigurationStep = (props: FormStepProps) => {
         <DateGroup
           name="start_date"
           label={translate('Start date')}
-          description={translate(
-            'The date when the resource provisioning will be initiated. If not set, the order is processed immediately after approval.',
-          )}
+          description={
+            isStartDateRequired
+              ? translate(
+                  'The date when the resource provisioning will be initiated. This offering requires a start date.',
+                )
+              : translate(
+                  'The date when the resource provisioning will be initiated. If not set, the order is processed immediately after approval.',
+                )
+          }
+          required={isStartDateRequired}
+          validate={isStartDateRequired ? required : undefined}
           {...dateFieldProps}
         />
       )}

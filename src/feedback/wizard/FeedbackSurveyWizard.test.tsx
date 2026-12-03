@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  feedbackCollectorsAudiencePreview,
   feedbackRequestsCount,
   FeedbackSurvey,
   feedbackSurveysCreate,
@@ -83,9 +84,13 @@ const values: SurveyWizardValues & { copy_questions_from?: unknown } = {
   is_active: true,
   max_prompts: 3,
   snooze_days: 5,
-  all_users: false,
-  customers: [{ uuid: 'c-1', name: 'Org' }],
-  offerings: [],
+  audience_rules: [
+    {
+      conditions: [
+        { kind: 'customers', value: [{ uuid: 'c-1', name: 'Org' }] },
+      ],
+    },
+  ],
   copy_questions_from: { uuid: 'survey-1' },
 };
 
@@ -99,7 +104,7 @@ const survey = {
   is_open: false,
   max_prompts: 2,
   snooze_days: 4,
-  audience: { all_users: true, customers: [], offerings: [] },
+  audience_rules: [{ uuid: 'r-1', user_kinds: ['regular'] }],
 } as FeedbackSurvey;
 
 // What the API takes for these two, and what it dumps back: only the fields
@@ -148,6 +153,21 @@ const refetch = vi.fn();
 
 const submitButton = () => screen.getByTestId('wizard-submit-btn');
 
+const pick = async (
+  user: ReturnType<typeof userEvent.setup>,
+  name: string,
+  option: string,
+) => {
+  await user.click(screen.getByRole('combobox', { name }));
+  await user.click(await screen.findByRole('option', { name: option }));
+};
+
+// Fills the new survey's empty rule.
+const askRegularUsers = async (user: ReturnType<typeof userEvent.setup>) => {
+  await pick(user, 'Condition', 'User kind');
+  await pick(user, 'User kind', 'Regular user');
+};
+
 const next = async (user: ReturnType<typeof userEvent.setup>) => {
   await waitFor(() => expect(submitButton()).toBeEnabled());
   await user.click(submitButton());
@@ -185,7 +205,7 @@ describe('serializeSurvey', () => {
       is_active: true,
       max_prompts: 3,
       snooze_days: 5,
-      audience_query: { all_users: false, customers: ['c-1'], offerings: [] },
+      audience_rules: [{ customers: [{ uuid: 'c-1', name: 'Org' }] }],
       questions: [parentRequest, dependantRequest],
     });
   });
@@ -200,6 +220,9 @@ describe('FeedbackSurveyWizard', () => {
     vi.clearAllMocks();
     vi.mocked(feedbackSurveysCreate).mockResolvedValue({ data: {} } as any);
     vi.mocked(feedbackSurveysUpdate).mockResolvedValue({ data: {} } as any);
+    vi.mocked(feedbackCollectorsAudiencePreview).mockResolvedValue({
+      data: { count: 3, check: null },
+    } as any);
   });
 
   it('creates a survey with its questions after walking every step', async () => {
@@ -238,7 +261,7 @@ describe('FeedbackSurveyWizard', () => {
 
     await user.type(screen.getByLabelText('starts_at'), '2026-12-01');
     await user.type(screen.getByLabelText('ends_at'), '2026-12-31');
-    await user.click(screen.getByLabelText('Ask all users'));
+    await askRegularUsers(user);
     await next(user);
 
     expect(submitButton()).toHaveTextContent('Create');
@@ -254,7 +277,7 @@ describe('FeedbackSurveyWizard', () => {
       is_active: true,
       max_prompts: 3,
       snooze_days: 3,
-      audience_query: { all_users: true, customers: [], offerings: [] },
+      audience_rules: [{ user_kinds: ['regular'] }],
     });
     expect(body).not.toHaveProperty('checklist');
     expect(body).not.toHaveProperty('copy_questions_from');
@@ -327,7 +350,7 @@ describe('FeedbackSurveyWizard', () => {
     await waitFor(() =>
       expect(
         screen.getAllByText(
-          'Fill in the required fields. Choose all users, organizations or offerings.',
+          'Fill in the required fields. Rule 1 has no condition with a value.',
         ).length,
       ).toBeGreaterThan(0),
     );
@@ -338,13 +361,12 @@ describe('FeedbackSurveyWizard', () => {
     await user.hover(submitButton());
     await waitFor(() =>
       expect(
-        screen.getAllByText('Choose all users, organizations or offerings.')
-          .length,
+        screen.getAllByText('Rule 1 has no condition with a value.').length,
       ).toBeGreaterThan(0),
     );
     expect(submitButton()).toBeDisabled();
 
-    await user.click(screen.getByLabelText('Ask all users'));
+    await askRegularUsers(user);
     await waitFor(() => expect(submitButton()).toBeEnabled());
   });
 
@@ -368,7 +390,7 @@ describe('FeedbackSurveyWizard', () => {
       intro: 'Hello',
       max_prompts: 2,
       snooze_days: 4,
-      audience_query: { all_users: true, customers: [], offerings: [] },
+      audience_rules: [{ uuid: 'r-1', user_kinds: ['regular'] }],
     });
     // An unchanged question set goes back exactly as the API dumped it.
     expect(call.body.questions).toEqual([parentRequest, dependantRequest]);
@@ -439,7 +461,7 @@ describe('FeedbackSurveyWizard', () => {
     await walkToReview(user);
 
     expect(screen.getByText('Autumn survey')).toBeInTheDocument();
-    expect(screen.getByText(/^Ask all users/)).toBeInTheDocument();
+    expect(screen.getByText('1 rule')).toBeInTheDocument();
     expect(screen.getByText(/^Snooze days/)).toBeInTheDocument();
     expect(screen.getByText('4')).toBeInTheDocument();
     const row = screen.getByRole('row', { name: /Which portal do you use\?/ });
@@ -457,7 +479,9 @@ describe('FeedbackSurveyWizard', () => {
 
     await walkToReview(user);
     await user.click(screen.getByTestId('wizard-back-btn'));
-    await user.click(await screen.findByLabelText('Ask all users'));
+    await user.click(
+      await screen.findByRole('button', { name: 'Remove rule' }),
+    );
     await waitFor(() => expect(submitButton()).toBeDisabled());
     await user.click(screen.getByTestId('wizard-back-btn'));
     await screen.findByRole('row', { name: /Why the old one\?/ });
@@ -473,8 +497,7 @@ describe('FeedbackSurveyWizard', () => {
     await user.hover(submitButton());
     await waitFor(() =>
       expect(
-        screen.getAllByText('Choose all users, organizations or offerings.')
-          .length,
+        screen.getAllByText('Add a rule, or nobody is in the audience.').length,
       ).toBeGreaterThan(0),
     );
     await user.click(submitButton());

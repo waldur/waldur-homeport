@@ -6,7 +6,17 @@ import {
   canOpenInExternalClient,
   getMatrixExternalLoginMethod,
   getMatrixRoomUrl,
+  isChatNotificationsEnabled,
 } from './utils';
+
+describe('isChatNotificationsEnabled', () => {
+  it('follows the staff switch, off when unset', () => {
+    ENV.plugins.WALDUR_CORE.MATRIX_CHAT_NOTIFICATIONS_ENABLED = undefined;
+    expect(isChatNotificationsEnabled()).toBe(false);
+    ENV.plugins.WALDUR_CORE.MATRIX_CHAT_NOTIFICATIONS_ENABLED = true;
+    expect(isChatNotificationsEnabled()).toBe(true);
+  });
+});
 
 describe('external Matrix client login', () => {
   it('matches the backend default when the deployment set no method', () => {

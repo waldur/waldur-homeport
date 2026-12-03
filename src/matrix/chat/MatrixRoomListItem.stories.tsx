@@ -74,9 +74,16 @@ export const HighUnreadCount: Story = {
   },
 };
 
+export const AllMessages: Story = {
+  args: {
+    notificationLevel: 'all',
+    unreadCount: 3,
+  },
+};
+
 export const Muted: Story = {
   args: {
-    isMuted: true,
+    notificationLevel: 'mute',
     unreadCount: 8,
   },
 };
@@ -194,7 +201,7 @@ export const ListSimulation: Story = {
         preview="System maintenance scheduled for Saturday."
         unreadCount={15}
         mentionCount={0}
-        isMuted={true}
+        notificationLevel="mute"
         lastActivity={yesterday}
         activeCall={null}
         onClick={fn()}

@@ -186,6 +186,7 @@ describe('Profile validity transition guard', () => {
       'invitation-accept',
       'invitation-approve',
       'invitation-reject',
+      'chat-email-unsubscribe',
       'supportFeedback',
       'user-email-change',
       'login',

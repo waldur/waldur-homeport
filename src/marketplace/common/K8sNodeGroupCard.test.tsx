@@ -23,7 +23,10 @@ const storageGroup = (vcpus: number, ramGb: number): DatacenterNodeGroup => ({
   },
 });
 
-const switchToWorker = async (nodeGroup: DatacenterNodeGroup) => {
+const switchProfile = async (
+  nodeGroup: DatacenterNodeGroup,
+  profile: string,
+) => {
   const onUpdate = vi.fn();
   render(
     <K8sNodeGroupCard
@@ -37,12 +40,13 @@ const switchToWorker = async (nodeGroup: DatacenterNodeGroup) => {
       defaultConfigs={{ minimal_worker_vcpus: 2, minimal_worker_ram_gb: 4 }}
     />,
   );
-  await userEvent.click(
-    screen.getByText('Storage - Distributed storage and persistence'),
-  );
-  await userEvent.click(screen.getByText('Worker - Application workloads'));
+  await userEvent.click(screen.getByText('Dedicated storage'));
+  await userEvent.click(screen.getByText(profile));
   return onUpdate.mock.calls[0][0];
 };
+
+const switchToWorker = (nodeGroup: DatacenterNodeGroup) =>
+  switchProfile(nodeGroup, 'Dedicated worker');
 
 describe('K8sNodeGroupCard profile switch', () => {
   it('drops a flavor too small for worker nodes', async () => {
@@ -57,5 +61,44 @@ describe('K8sNodeGroupCard profile switch', () => {
 
     expect(updates.type).toBe('worker');
     expect(updates).not.toHaveProperty('openstack_flavor');
+  });
+
+  it('offers the three profiles', async () => {
+    render(
+      <K8sNodeGroupCard
+        nodeGroup={storageGroup(4, 8)}
+        index={0}
+        datacenterName="Datacenter 1"
+        offeringUuid="tallinn"
+        onUpdate={vi.fn()}
+        onRemove={vi.fn()}
+        canRemove={false}
+      />,
+    );
+    await userEvent.click(screen.getByText('Dedicated storage'));
+
+    expect(screen.getByText('Dedicated worker')).toBeInTheDocument();
+    expect(screen.getByText('Combined worker + storage')).toBeInTheDocument();
+  });
+
+  it('holds a combined group to the worker minimums', async () => {
+    const updates = await switchProfile(
+      storageGroup(1, 2),
+      'Combined worker + storage',
+    );
+
+    expect(updates.type).toBe('combined');
+    expect(updates).toHaveProperty('openstack_flavor', undefined);
+  });
+
+  it('gives a combined group a virtual SAN disk', async () => {
+    const updates = await switchProfile(
+      storageGroup(4, 8),
+      'Combined worker + storage',
+    );
+
+    expect(updates.disk_config.virtual_san_disk_size_gb).toBeGreaterThan(0);
+    // The application data disk of a worker, not a storage node's.
+    expect(updates.disk_config.data_disk_size_gb).toBe(100);
   });
 });

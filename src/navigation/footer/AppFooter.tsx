@@ -123,7 +123,9 @@ export const AppFooter: FunctionComponent = () => {
       // The waldur-integration-testing suite selects the footer by this
       // (docs/e2e-locators.md).
       data-testid="app-footer"
-      className="flex flex-col bg-primary border-t border-t-secondary print:hidden"
+      data-slot="app-footer"
+      // Room for the floating feedback button above the footer.
+      className="flex flex-col bg-primary border-t border-t-secondary print:hidden [body[data-feedback-launcher]_&]:mt-16"
     >
       {/* The security alert shows at the top of the page, with the
           announcements. */}

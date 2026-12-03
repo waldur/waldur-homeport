@@ -3,7 +3,7 @@ import {
   MagnifyingGlassIcon,
   XIcon,
 } from '@phosphor-icons/react';
-import { useId } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import {
   ClearIndicatorProps,
   components,
@@ -122,7 +122,7 @@ export const getRemoveLabel = (optionLabel: unknown) =>
 export const MultiSelectValue = (props: MultiValueProps) => (
   // A Tag is a flex row, so a bare text child wraps onto a second line and
   // doubles the control's height in a narrow select. Truncate it instead; the
-  // values past the limit already collapse into a `+N` tag with a tooltip.
+  // values that do not fit already collapse into a `+N` tag with a tooltip.
   <Tag
     onClear={props.removeProps.onClick}
     clearLabel={getRemoveLabel(props.selectProps.getOptionLabel(props.data))}
@@ -135,24 +135,64 @@ export const MultiSelectValue = (props: MultiValueProps) => (
 );
 
 export const MultiSelectLimitedValueContainer = ({
-  valuesLimit = 2,
+  valuesLimit,
   ...props
 }: any) => {
   const tooltipId = useId();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
   // react-select passes [placeholder or values, input]. Render that same
   // shape whether or not anything is selected: if the input moves to another
   // child slot, React remounts it, and the focused <input> is removed without
   // react-select seeing a blur, so its menu stays open after focus has moved.
   const [values, ...otherChildren] = props.children;
-  const hiddenValues = Array.isArray(values) ? values.slice(valuesLimit) : [];
-  const displayValues = Array.isArray(values)
-    ? values.slice(0, valuesLimit)
-    : values;
+  const allValues = Array.isArray(values) ? values : [];
+  const [fitting, setFitting] = useState(allValues.length);
+
+  // As many chips as fit the control's width, measured on a hidden copy;
+  // the rest collapse into the `+N` tag (the copy's last child).
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    const measure = measureRef.current;
+    if (!container || !measure) return;
+    const update = () => {
+      const gap = parseFloat(getComputedStyle(container).columnGap) || 0;
+      const [plus, ...chips] = Array.from(
+        measure.children as HTMLCollectionOf<HTMLElement>,
+      ).reverse();
+      // 8px left for the input's caret; no layout (a test DOM) shows all.
+      const room = container.clientWidth - 8;
+      let count = chips.length;
+      let used = chips.reduce((sum, chip) => sum + chip.offsetWidth + gap, 0);
+      while (count > 1 && used > room) {
+        used -= chips[chips.length - count].offsetWidth + gap;
+        if (count === chips.length) used += plus.offsetWidth + gap;
+        count--;
+      }
+      setFitting(room > 0 ? count : chips.length);
+    };
+    update();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(update);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [allValues.length]);
+
+  const shown =
+    allValues.length < 2
+      ? allValues.length
+      : Math.min(fitting, valuesLimit ?? allValues.length);
+  const hiddenValues = allValues.slice(shown);
+  const displayValues = Array.isArray(values) ? values.slice(0, shown) : values;
 
   return (
     // `!`: react-select's own unlayered `flex-wrap: wrap` beats the plain
     // utility, and a wrapped row makes the control grow as values are picked.
-    <components.ValueContainer {...props} className="flex-nowrap!">
+    <components.ValueContainer
+      {...props}
+      innerProps={{ ...props.innerProps, ref: containerRef }}
+      className="flex-nowrap!"
+    >
       {displayValues}
 
       {hiddenValues.length > 0 && (
@@ -167,6 +207,17 @@ export const MultiSelectLimitedValueContainer = ({
       )}
 
       {otherChildren}
+
+      {allValues.length > 1 && (
+        <div
+          ref={measureRef}
+          aria-hidden
+          className="pointer-events-none invisible absolute top-0 left-0 flex w-max *:shrink-0"
+        >
+          {allValues}
+          <Tag>+{allValues.length}</Tag>
+        </div>
+      )}
     </components.ValueContainer>
   );
 };

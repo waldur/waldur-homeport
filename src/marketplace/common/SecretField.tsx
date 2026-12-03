@@ -23,7 +23,10 @@ export class SecretField extends Component<
             <EyeIcon size={20} weight="bold" />
           )}
         </button>{' '}
-        <span className="wrap-anywhere">{this.getValue()}</span>
+        {/* Blacked out in feedback screenshots, shown or not. */}
+        <span className="wrap-anywhere" data-feedback-mask="">
+          {this.getValue()}
+        </span>
       </>
     );
   }

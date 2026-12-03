@@ -184,8 +184,13 @@ describe('BackupRestoreDialog', () => {
       expect(
         // `[data-slot="tag"] > span`: the chip's label sits in a truncating
         // span, and the selector still has to tell a selected chip apart from
-        // the same name in the dropdown that was just opened.
-        screen.getByText(group.name, { selector: '[data-slot="tag"] > span' }),
+        // the same name in the dropdown that was just opened. The ignore
+        // leaves out the select's hidden copy of its chips, which it measures
+        // to fit them to its width.
+        screen.getByText(group.name, {
+          selector: '[data-slot="tag"] > span',
+          ignore: 'script, style, [aria-hidden] *',
+        }),
       ).toBeInTheDocument();
     });
   });

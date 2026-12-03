@@ -49,6 +49,11 @@ export const avatarRootVariants = cva(
         xl: 'size-12 text-base',
         '2xl': 'size-16 text-lg',
       },
+      // A 1px border and a 2px gap in the surface colour around the picture,
+      // which has a 1px border of its own and follows the frame's corners.
+      bordered: {
+        true: 'border border-secondary bg-primary p-0.5 shadow-xs [&>*]:rounded-[inherit] [&>*]:border [&>*]:border-secondary',
+      },
     },
     defaultVariants: {
       shape: 'circle',
@@ -84,10 +89,10 @@ export interface AvatarRootProps
 export const AvatarRoot = React.forwardRef<
   React.ElementRef<typeof AvatarPrimitive.Root>,
   AvatarRootProps
->(({ className, shape, size, ...props }, ref) => (
+>(({ className, shape, size, bordered, ...props }, ref) => (
   <AvatarPrimitive.Root
     ref={ref}
-    className={cn(avatarRootVariants({ shape, size }), className)}
+    className={cn(avatarRootVariants({ shape, size, bordered }), className)}
     {...props}
   />
 ));
@@ -173,13 +178,13 @@ export const AvatarGroup = React.forwardRef<HTMLDivElement, AvatarGroupProps>(
         {visibleChildren.map((child, index) => (
           <span
             key={index}
-            className="relative transition-transform hover:z-10 ring-2 ring-[var(--bg-primary)] rounded-full"
+            className="relative transition-transform hover:z-10 ring-2 ring-[var(--bg-primary)] rounded-full *:border *:border-secondary"
           >
             {child}
           </span>
         ))}
         {hasOverflow && (
-          <span className="relative transition-transform hover:z-10 ring-2 ring-[var(--bg-primary)] rounded-full">
+          <span className="relative transition-transform hover:z-10 ring-2 ring-[var(--bg-primary)] rounded-full *:border *:border-secondary">
             <Avatar
               initials={`+${overflowCount}`}
               tone="subtle"
@@ -208,6 +213,8 @@ export interface AvatarProps extends Omit<
   isContain?: boolean;
   alt?: string;
   tone?: 'subtle' | 'brand' | 'primary' | 'success' | 'warning' | 'danger';
+  /** Frames the avatar in a thin border with a gap around the picture. */
+  bordered?: boolean;
   delayMs?: number;
   style?: React.CSSProperties;
   children?: React.ReactNode;
@@ -245,6 +252,7 @@ export const Avatar = React.forwardRef<
       isContain = false,
       alt,
       tone,
+      bordered,
       delayMs,
       style,
       children,
@@ -270,6 +278,7 @@ export const Avatar = React.forwardRef<
       <AvatarRoot
         ref={ref}
         shape={shape}
+        bordered={bordered}
         className={className}
         style={{
           ...(sizeValue ? { width: sizeValue, height: sizeValue } : {}),

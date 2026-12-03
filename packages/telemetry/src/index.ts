@@ -14,7 +14,7 @@ export type { SentryInitOptions } from './sentry';
 // error boundary regardless of whether initSentry() was ever called (it
 // only reports if the SDK is actually initialized; catching + rendering
 // the fallback happens either way), so nothing needs to gate its use.
-export { ErrorBoundary } from '@sentry/react';
+export { ErrorBoundary, lastEventId } from '@sentry/react';
 export type { FallbackRender } from '@sentry/react';
 
 export { initMatomoTracker, MatomoInstance } from './matomo';

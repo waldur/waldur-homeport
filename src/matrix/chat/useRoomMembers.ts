@@ -33,11 +33,6 @@ export function useRoomMembers(): RoomMember[] {
   const room = client.getRoom(activeRoomId);
   if (!room) return [];
 
-  const powerLevels =
-    (room.currentState as any)
-      ?.getStateEvents?.('m.room.power_levels', '')
-      ?.getContent?.()?.users ?? {};
-
   const allMembers = [
     ...room.getJoinedMembers(),
     ...room.getMembersWithMembership('invite'),
@@ -49,7 +44,9 @@ export function useRoomMembers(): RoomMember[] {
       name: resolveMemberName(m.userId, memberNames, m.name),
       image: memberImages.get(m.userId),
       membership: m.membership as string,
-      powerLevel: (powerLevels[m.userId] ?? 0) as number,
+      // The SDK's level, not the power-level table: from room version 12 the
+      // room's creators are left out of the table and outrank every level.
+      powerLevel: (m.powerLevel ?? 0) as number,
       roleLabel: memberRoles.get(m.userId),
     }))
     .sort((a, b) => {
@@ -57,6 +54,10 @@ export function useRoomMembers(): RoomMember[] {
       if (a.membership !== b.membership) {
         return a.membership === 'join' ? -1 : 1;
       }
-      return b.powerLevel - a.powerLevel;
+      // Compared, not subtracted: Infinity - Infinity is NaN.
+      return (
+        Number(b.powerLevel > a.powerLevel) -
+        Number(b.powerLevel < a.powerLevel)
+      );
     });
 }

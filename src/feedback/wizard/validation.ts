@@ -3,6 +3,9 @@ import { pickBy } from 'es-toolkit';
 import { composeValidators, greaterThan, required } from '@/core/validators';
 import { translate } from '@/i18n';
 
+import { validateRules } from '../audience/AudienceRulesField';
+import { getArrayError } from '../audience/rules';
+
 import { duplicateDescriptions } from './localQuestions';
 import { LocalQuestion, SurveyWizardValues } from './types';
 
@@ -24,20 +27,13 @@ export const validateEndsAt = composeValidators(required, endsAfterStart);
 // The server caps the questions a survey can carry.
 export const MAX_SURVEY_QUESTIONS = 100;
 
-export const validateAudience = (values) =>
-  values.all_users || values.customers?.length || values.offerings?.length
-    ? {}
-    : {
-        customers: translate('Choose all users, organizations or offerings.'),
-      };
-
-// The audience error sits on a field that shows it only once touched, so the
+// The rules' own error shows below them only once there are any, so the
 // button names it too.
-export const getDisabledReason = (errors: Record<string, string>) =>
+export const getDisabledReason = (errors: Record<string, unknown>) =>
   [
-    Object.keys(errors).some((name) => name !== 'customers') &&
+    Object.keys(errors).some((name) => name !== 'audience_rules') &&
       translate('Fill in the required fields.'),
-    errors.customers,
+    getArrayError(errors.audience_rules),
   ]
     .filter(Boolean)
     .join(' ');
@@ -66,7 +62,7 @@ export const getSubmitReason = (
       ends_at: validateEndsAt(values.ends_at, values),
       max_prompts: positive(values.max_prompts),
       snooze_days: positive(values.snooze_days),
-      ...validateAudience(values),
+      audience_rules: validateRules(values.audience_rules),
     },
     Boolean,
   );

@@ -20,6 +20,7 @@ const PLUGIN_OPTION_SECTIONS: Record<string, string> = {
   enable_purchase_order_upload: 'orders',
   require_purchase_order_upload: 'orders',
   enable_provider_consumer_messaging: 'orders',
+  is_order_start_date_required: 'lifecycle',
   is_resource_termination_date_required: 'lifecycle',
   default_resource_termination_offset_in_days: 'lifecycle',
   max_resource_termination_offset_in_days: 'lifecycle',

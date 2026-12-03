@@ -128,6 +128,7 @@ interface CoreConfiguration {
   FREEIPA_ENABLED?: boolean;
   AFFILIATES_ENABLED?: boolean;
   VAT_TAXATION_ENABLED?: boolean;
+  SEND_INVOICES_ON_FINALIZATION?: boolean;
   PAT_ENABLED?: boolean;
   MCP_ENABLED?: boolean;
   /** Whitespace-separated public URLs of the MCP server; the first is shown to users. */
@@ -166,6 +167,7 @@ interface CoreConfiguration {
     'disabled' | 'staff' | 'staff_and_support' | 'all' | 'anonymous';
   DOCS_SEARCH_ENABLED?: boolean;
   MATRIX_ENABLED: boolean;
+  MATRIX_CHAT_NOTIFICATIONS_ENABLED?: boolean;
   MATRIX_EXTERNAL_LOGIN_METHOD?: MatrixExternalLoginMethod;
   SRAM_INTEGRATION_ENABLED?: boolean;
 }

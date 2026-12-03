@@ -13,8 +13,10 @@ import { translate } from '@/i18n';
 import { NoResult } from '@/navigation/header/search/NoResult';
 
 import { RoomCallState } from './call/useAllRoomCallStates';
+import { ChatNotificationSettingsButton } from './ChatNotificationSettingsButton';
 import { MatrixRoomListItem } from './MatrixRoomListItem';
 import { MatrixRoomRailItem } from './MatrixRoomRailItem';
+import { RoomNotificationLevel } from './notificationLevel';
 import { PreviewKind } from './previewClassifier';
 import {
   buildRoomSections,
@@ -34,7 +36,7 @@ interface EnrichedRoom {
   room_alias?: string;
   unreadCount: number;
   mentionCount: number;
-  isMuted: boolean;
+  notificationLevel: RoomNotificationLevel;
   preview: string;
   previewKind: PreviewKind;
   previewFileName?: string;
@@ -57,6 +59,8 @@ interface MatrixRoomListProps {
    * discussions; every room by default, as on the Communication page.
    */
   kind?: RoomKindFilter;
+  /** The user's level for every room without one of its own. */
+  defaultNotificationLevel?: Exclude<RoomNotificationLevel, 'mute'>;
 }
 
 export const MatrixRoomList: FC<MatrixRoomListProps> = ({
@@ -67,6 +71,7 @@ export const MatrixRoomList: FC<MatrixRoomListProps> = ({
   collapsed,
   onToggleCollapse,
   kind = 'all',
+  defaultNotificationLevel,
 }) => {
   const [filter, setFilter] = useState<RoomFilter>('all');
   const [search, setSearch] = useState('');
@@ -191,13 +196,15 @@ export const MatrixRoomList: FC<MatrixRoomListProps> = ({
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <SegmentedControl<RoomFilter>
-          aria-label={translate('Filter conversations')}
-          options={filterOptions}
-          value={filter}
-          onValueChange={setFilter}
-          className="self-start"
-        />
+        <div className="flex items-center justify-between gap-2">
+          <SegmentedControl<RoomFilter>
+            aria-label={translate('Filter conversations')}
+            options={filterOptions}
+            value={filter}
+            onValueChange={setFilter}
+          />
+          <ChatNotificationSettingsButton />
+        </div>
       </div>
 
       {isEmpty ? (
@@ -252,7 +259,8 @@ export const MatrixRoomList: FC<MatrixRoomListProps> = ({
                 previewSender={room.previewSender}
                 unreadCount={room.unreadCount}
                 mentionCount={room.mentionCount}
-                isMuted={room.isMuted}
+                notificationLevel={room.notificationLevel}
+                defaultNotificationLevel={defaultNotificationLevel}
                 membersCount={room.members_count}
                 lastActivity={room.lastActivity}
                 activeCall={room.activeCall}

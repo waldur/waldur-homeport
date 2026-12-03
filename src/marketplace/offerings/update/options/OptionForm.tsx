@@ -6,6 +6,10 @@ import { BooleanGroup, SelectGroup, StringGroup } from '@/form';
 import { FieldError } from '@/form/FieldError';
 import { translate } from '@/i18n';
 import { isUniqueOptionFieldType } from '@/marketplace/common/optionErrors';
+import {
+  getOptionGroupLabel,
+  OPTION_GROUPS,
+} from '@/marketplace/common/optionGroups';
 
 import { InternalNamePrefill } from '../../InternalNamePrefill';
 
@@ -197,6 +201,22 @@ export const OptionBasicsForm = ({
     />
     <StringGroup label={translate('Description')} name="help_text" />
     <OptionTypeGroup resourceType={resourceType} offering={offering} />
+    {resourceType === 'options' ? (
+      <SelectGroup
+        name="group"
+        label={translate('Group')}
+        description={translate(
+          'The step of the order form the input is shown in. Without a group it is in Main.',
+        )}
+        options={OPTION_GROUPS.map((group) => ({
+          value: group,
+          label: getOptionGroupLabel(group),
+        }))}
+        simpleValue
+        isClearable
+        placeholder={getOptionGroupLabel('main')}
+      />
+    ) : null}
     <VisibleIfConfiguration
       options={offering?.[resourceType]}
       optionKey={optionKey}

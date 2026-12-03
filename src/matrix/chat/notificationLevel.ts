@@ -17,10 +17,45 @@ export type RoomNotificationLevel = 'all' | 'mentions' | 'mute';
  */
 export const NOTIFICATION_LEVEL_EVENT_TYPE = 'com.waldur.notification_level';
 
+/**
+ * Global account data: the level of every room without one of its own. Mute
+ * has no default; pausing is the way to silence every room.
+ */
+export const NOTIFICATION_DEFAULT_EVENT_TYPE =
+  'com.waldur.notification_level_default';
+
+type StoredLevel = 'all' | 'mentions';
+
 declare module 'matrix-js-sdk' {
   interface RoomAccountDataEvents {
-    [NOTIFICATION_LEVEL_EVENT_TYPE]: { level: 'all' | 'mentions' };
+    // No level: the room follows the default.
+    [NOTIFICATION_LEVEL_EVENT_TYPE]: { level?: StoredLevel };
   }
+  interface AccountDataEvents {
+    [NOTIFICATION_DEFAULT_EVENT_TYPE]: { level: StoredLevel };
+  }
+}
+
+const readStoredLevel = (content: { level?: string } | undefined) =>
+  content?.level === 'all' || content?.level === 'mentions'
+    ? content.level
+    : undefined;
+
+export function getDefaultRoomNotificationLevel(
+  client: MatrixClient | null,
+): StoredLevel {
+  return (
+    readStoredLevel(
+      client?.getAccountData(NOTIFICATION_DEFAULT_EVENT_TYPE)?.getContent(),
+    ) ?? 'mentions'
+  );
+}
+
+export async function setDefaultRoomNotificationLevel(
+  client: MatrixClient,
+  level: StoredLevel,
+): Promise<void> {
+  await client.setAccountData(NOTIFICATION_DEFAULT_EVENT_TYPE, { level });
 }
 
 // Element's mute: an override rule named after the room that does nothing,
@@ -52,19 +87,13 @@ export function getRoomNotificationLevel(
   if (findMuteOverride(client, roomId) || findLegacyMute(client, roomId)) {
     return 'mute';
   }
-  const stored = client
-    .getRoom(roomId)
-    ?.getAccountData(NOTIFICATION_LEVEL_EVENT_TYPE)
-    ?.getContent();
-  return stored?.level === 'all' ? 'all' : 'mentions';
-}
-
-/** Kept for the room list's muted icon. */
-export function isRoomMuted(
-  client: MatrixClient | null,
-  roomId: string | null,
-): boolean {
-  return getRoomNotificationLevel(client, roomId) === 'mute';
+  const stored = readStoredLevel(
+    client
+      .getRoom(roomId)
+      ?.getAccountData(NOTIFICATION_LEVEL_EVENT_TYPE)
+      ?.getContent(),
+  );
+  return stored ?? getDefaultRoomNotificationLevel(client);
 }
 
 export async function setRoomNotificationLevel(
@@ -101,8 +130,12 @@ export async function setRoomNotificationLevel(
     }
   }
   if (level !== 'mute') {
-    await client.setRoomAccountData(roomId, NOTIFICATION_LEVEL_EVENT_TYPE, {
-      level,
-    });
+    // A pick of the default stores none, so the room keeps following the
+    // default when it changes.
+    await client.setRoomAccountData(
+      roomId,
+      NOTIFICATION_LEVEL_EVENT_TYPE,
+      level === getDefaultRoomNotificationLevel(client) ? {} : { level },
+    );
   }
 }

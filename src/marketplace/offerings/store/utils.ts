@@ -106,12 +106,18 @@ export const formatOption = (option: OptionFormData) => {
     pattern_error,
     transform,
     display_limit_config,
+    group,
     ...rest
   } = option;
   const item: any = {
     type: type.value,
     ...rest,
   };
+
+  // An input without a group is in Main, so Main is not written out.
+  if (group && group !== 'main') {
+    item.group = group;
+  }
 
   // Split comma-separated list, strip spaces, omit empty items
   if (choices) {

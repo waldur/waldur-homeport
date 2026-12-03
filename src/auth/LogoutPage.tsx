@@ -18,6 +18,7 @@ import { apiAuthLogout } from 'waldur-js-client';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { RedirectStorage } from '@/core/StorageManager';
 import { translate } from '@/i18n';
+import { closeDesktopNotifications } from '@/matrix/chat/desktopNotifications';
 import { teardownRealtimeConsumers } from '@/realtime/useRealtimeConnection';
 
 import { clearAuthCache } from './authNavigation';
@@ -42,6 +43,9 @@ export const LogoutPage: FunctionComponent = () => {
       apiAuthLogout().then((response) => {
         RedirectStorage.remove();
         clearAuthCache();
+        // The redirect below can unload the page before the chat's own close
+        // on user change runs; this posts to the worker at once.
+        void closeDesktopNotifications();
         if (typeof response.data === 'object' && response.data.logout_url) {
           document.location.href = response.data.logout_url;
         } else {

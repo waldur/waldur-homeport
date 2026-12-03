@@ -2,6 +2,7 @@ import { FC } from 'react';
 
 import { composeValidators, required } from '@/core/validators';
 import { NumberGroup, StringGroup } from '@/form';
+import { clearToBlank, clearToNull } from '@/form/utils';
 import { translate } from '@/i18n';
 import { validateNonNegative } from '@/marketplace/common/utils';
 
@@ -14,6 +15,7 @@ const NonNegativeField = ({ label, name }) => (
     name={name}
     min={0}
     validate={validateNonNegative}
+    parse={clearToNull}
     label={label}
   />
 );
@@ -36,15 +38,11 @@ const validateTRES = (value: string) =>
       )
     : undefined;
 
-// Keep '' instead of final-form's default undefined, so clearing a limit is
-// sent in the PATCH rather than dropped from it.
-const keepBlank = (value: string) => value ?? '';
-
 const TRESField = ({ label, name }) => (
   <StringGroup
     name={name}
     validate={validateTRES}
-    parse={keepBlank}
+    parse={clearToBlank}
     label={label}
   />
 );
@@ -58,7 +56,11 @@ export const OfferingQoSForm: FC = () => {
         label={translate('QOS name')}
         required
       />
-      <StringGroup name="description" label={translate('Description')} />
+      <StringGroup
+        name="description"
+        label={translate('Description')}
+        parse={clearToBlank}
+      />
       {/* Limits */}
       <GroupHeader>{translate('Limits')}</GroupHeader>
       <NonNegativeField
@@ -114,6 +116,7 @@ export const OfferingQoSForm: FC = () => {
       <StringGroup
         name="flags"
         label={translate('QOS flags (comma-separated, e.g. DenyOnLimit)')}
+        parse={clearToBlank}
       />
     </>
   );

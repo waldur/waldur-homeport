@@ -705,6 +705,12 @@
       "feature_area": "offering-templates"
     }
   },
+  "1 hour": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "chat"
+    }
+  },
   "1 infosystem": {
     "context": {
       "feature_area": "settings"
@@ -770,6 +776,7 @@
     }
   },
   "1 resource": {},
+  "1 rule": {},
   "1 scenario": {},
   "1 security fix pending, {urgency} urgency.": {
     "context": {
@@ -831,6 +838,12 @@
     }
   },
   "1 weak one": {},
+  "1 week": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "chat"
+    }
+  },
   "1. Where the numbers come from": {
     "context": {
       "feature_area": "analysis"
@@ -1007,6 +1020,7 @@
       "feature_area": "configuration"
     }
   },
+  "A bug, an error or something confusing.": {},
   "A call cannot word this mail itself.": {
     "context": {
       "feature_area": "mail"
@@ -1082,6 +1096,11 @@
   "A cloud-init script will run on this VM when it first starts. Check it before you create the VM.": {
     "context": {
       "feature_area": "blocks"
+    }
+  },
+  "A collector decides who can send feedback from any page.": {
+    "context": {
+      "feature_area": "collectors"
     }
   },
   "A component cannot depend on itself.": {
@@ -1486,6 +1505,12 @@
       "feature_area": "ticketDraft"
     }
   },
+  "A support request has been created.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "inbox"
+    }
+  },
   "A survey can have at most {count} questions.": {
     "context": {
       "variables": {
@@ -1512,6 +1537,16 @@
           "type": "unknown"
         }
       },
+      "feature_area": "wizard"
+    }
+  },
+  "A user who matches any rule can send feedback. A rule matches when all of its conditions do.": {
+    "context": {
+      "feature_area": "collectors"
+    }
+  },
+  "A user who matches any rule is asked. A rule matches when all of its conditions do.": {
+    "context": {
       "feature_area": "wizard"
     }
   },
@@ -2040,6 +2075,11 @@
       "feature_area": "overview"
     }
   },
+  "Access configuration": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Access control": {
     "context": {
       "primary_ui_type": "title",
@@ -2190,6 +2230,11 @@
           "type": "date"
         }
       }
+    }
+  },
+  "Access rules": {
+    "context": {
+      "feature_area": "options"
     }
   },
   "Access staff": {
@@ -2378,6 +2423,12 @@
   "Accounting record": {
     "context": {
       "feature_area": "invoices"
+    }
+  },
+  "Accounting records": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "issues"
     }
   },
   "Accounting start date": {
@@ -2968,6 +3019,7 @@
       "feature_area": "mail"
     }
   },
+  "Add a rule, or nobody is in the audience.": {},
   "Add a second passkey": {
     "context": {
       "feature_area": "passkeys"
@@ -3147,7 +3199,7 @@
   },
   "Add condition": {
     "context": {
-      "feature_area": "questions"
+      "feature_area": "audience"
     }
   },
   "Add connection": {
@@ -3174,6 +3226,11 @@
   "Add data volume": {
     "context": {
       "feature_area": "create"
+    }
+  },
+  "Add dedicated firewall nodes in front of the cluster.": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Add dedicated load balancer nodes for ingress and service exposure.": {
@@ -3854,6 +3911,11 @@
       "feature_area": "restrictions"
     }
   },
+  "Add-ons": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Added": {
     "context": {
       "primary_ui_type": "title",
@@ -4214,7 +4276,7 @@
   "Advanced": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "offerings"
+      "feature_area": "common"
     }
   },
   "Advanced (JSON)": {
@@ -4914,6 +4976,7 @@
   },
   "All messages": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "chat"
     }
   },
@@ -5066,6 +5129,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "workflow-description"
+    }
+  },
+  "All rooms": {
+    "context": {
+      "feature_area": "chat"
     }
   },
   "All rounds": {
@@ -5430,6 +5498,11 @@
       "feature_area": "integration"
     }
   },
+  "Allow screenshots": {
+    "context": {
+      "feature_area": "collectors"
+    }
+  },
   "Allow setting start date to control when resource creation order is processed.": {},
   "Allow to enable/disable component only": {
     "context": {
@@ -5653,6 +5726,16 @@
       "feature_area": "workflow-steps"
     }
   },
+  "Already escalated as {key}.": {
+    "context": {
+      "variables": {
+        "key": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "inbox"
+    }
+  },
   "Already exceeded": {},
   "Already imported licenses": {
     "context": {
@@ -5759,6 +5842,16 @@
       "feature_area": "options"
     }
   },
+  "Always auto-approved while a rule is enabled, whatever its limit: a termination counts as costing nothing.": {
+    "context": {
+      "feature_area": "manage"
+    }
+  },
+  "Always auto-approved while a rule is enabled, whatever its limit: a termination counts as costing nothing. With this rule, that holds in every project without its own rule.": {
+    "context": {
+      "feature_area": "details"
+    }
+  },
   "Always happens": {
     "context": {
       "feature_area": "order-flow"
@@ -5834,6 +5927,7 @@
       "feature_area": "options"
     }
   },
+  "Amount of RAM in GB allocated to each firewall node": {},
   "Amount of RAM in GB allocated to each load balancer node": {
     "context": {
       "feature_area": "options"
@@ -8526,6 +8620,11 @@
       "feature_area": "celery"
     }
   },
+  "Arrow": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "Arrow API Credentials": {
     "context": {
       "feature_area": "setup"
@@ -8772,11 +8871,6 @@
       "feature_area": "anonymous"
     }
   },
-  "Ask all users": {
-    "context": {
-      "feature_area": "wizard"
-    }
-  },
   "Ask an administrator, or {applyLink}.": {
     "context": {
       "variables": {
@@ -8991,7 +9085,7 @@
   "Assignee": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "api-keys"
+      "feature_area": "inbox"
     }
   },
   "Assignment accepted.": {
@@ -9169,6 +9263,16 @@
           "type": "unknown"
         }
       }
+    }
+  },
+  "At least {minimum} on every site.": {
+    "context": {
+      "variables": {
+        "minimum": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "common"
     }
   },
   "At least {min}": {
@@ -9502,6 +9606,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "wizard"
+    }
+  },
+  "Audience preview": {
+    "context": {
+      "feature_area": "collectors"
     }
   },
   "Audio": {
@@ -10888,6 +10997,19 @@
       }
     }
   },
+  "Between {minimum} and {maximum} on every site.": {
+    "context": {
+      "variables": {
+        "minimum": {
+          "type": "unknown"
+        },
+        "maximum": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "common"
+    }
+  },
   "Bi-weekly": {
     "context": {
       "primary_ui_type": "label",
@@ -10959,6 +11081,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "details"
+    }
+  },
+  "Billing & contract": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Billing Sync": {
@@ -11624,6 +11751,7 @@
       "feature_area": "s3-browser"
     }
   },
+  "Browser": {},
   "Bucket": {
     "context": {
       "primary_ui_type": "title",
@@ -11913,6 +12041,16 @@
   "By the names components use as their target: the provider and region of each, as a JSON object. Empty for an OpenStack zone named vm.": {
     "context": {
       "feature_area": "settings"
+    }
+  },
+  "By the organization's auto-approval rule": {
+    "context": {
+      "feature_area": "list"
+    }
+  },
+  "By the project's auto-approval rule": {
+    "context": {
+      "feature_area": "list"
     }
   },
   "By user": {
@@ -12806,6 +12944,11 @@
     }
   },
   "Cancel all selected invitations.": {},
+  "Cancel and choose a PNG, JPEG or WebP image.": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "Cancel assignment batch": {
     "context": {
       "primary_ui_type": "title",
@@ -12982,6 +13125,16 @@
       "feature_area": "personal-access-tokens"
     }
   },
+  "Cannot count matching users: {error}": {
+    "context": {
+      "variables": {
+        "error": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "audience"
+    }
+  },
   "Cannot create floating IP if tenant external network is not defined.": {},
   "Cannot delete a round that has proposals": {
     "context": {
@@ -13017,7 +13170,12 @@
   },
   "Capture": {
     "context": {
-      "feature_area": "dr"
+      "feature_area": "widget"
+    }
+  },
+  "Capture the page": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "Captures the running system into a package.": {
@@ -13770,9 +13928,35 @@
       "feature_area": "chat"
     }
   },
+  "Chat email": {},
+  "Chat email is off for the address this mail went to.": {
+    "context": {
+      "feature_area": "matrix"
+    }
+  },
+  "Chat email isn't available": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
+  "Chat email level updated.": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "Chat history can be exported as JSON files with optional media attachments. Rooms are encrypted, so the Matrix bot reads and decrypts every export; exports wait while it is not running. Exports can be triggered manually (up to 10 per room a day), run on a daily schedule, or happen automatically when a room is disabled or a project is deleted. The daily, disable and project deletion exports run only while MATRIX_HISTORY_EXPORT_ENABLED is on; MATRIX_EXPORT_MEDIA adds media.": {
     "context": {
       "feature_area": "matrix"
+    }
+  },
+  "Chat notifications paused.": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
+  "Chat notifications resumed.": {
+    "context": {
+      "feature_area": "chat"
     }
   },
   "Chat room": {
@@ -13830,6 +14014,11 @@
       "feature_area": "hygiene"
     }
   },
+  "Check a user": {
+    "context": {
+      "feature_area": "audience"
+    }
+  },
   "Check again": {
     "context": {
       "feature_area": "from-template"
@@ -13874,6 +14063,11 @@
   "Check the data of an offering for its provider: prices, units, billing types, site, and promises stated only in its descriptions.": {
     "context": {
       "feature_area": "features"
+    }
+  },
+  "Check the image for personal or secret data before sending.": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "Check user access": {
@@ -14261,7 +14455,6 @@
       "feature_area": "wizard"
     }
   },
-  "Choose all users, organizations or offerings.": {},
   "Choose an Arrow billing action, preview what it changes on invoices, then apply it.": {
     "context": {
       "feature_area": "billing"
@@ -14362,11 +14555,6 @@
     }
   },
   "Choose specific proposals to find matching reviewers.": {},
-  "Choose the OpenStack tenant that will provide infrastructure for this datacenter": {
-    "context": {
-      "feature_area": "common"
-    }
-  },
   "Choose the date range (defaults to last 12 months)": {
     "context": {
       "feature_area": "settings"
@@ -14410,6 +14598,11 @@
   "Choose what to do when the peer is lost.": {
     "context": {
       "feature_area": "common"
+    }
+  },
+  "Choose what your feedback is about.": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "Choose when the link expires.": {
@@ -14699,6 +14892,11 @@
       "feature_area": "topology"
     }
   },
+  "Click a mark on the picture to select it": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "Click or type to open this conversation here": {
     "context": {
       "feature_area": "chat"
@@ -14707,6 +14905,21 @@
   "Click the actions menu and select \"Sync consumption history\"": {
     "context": {
       "feature_area": "settings"
+    }
+  },
+  "Click the part of the page you mean.": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
+  "Click the part of the page you mean. Press Esc to cancel.": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
+  "Click the part you mean; we attach a screenshot with it highlighted.": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "Click to approve this project.": {
@@ -14848,6 +15061,7 @@
       "primary_ui_type": "label"
     }
   },
+  "Close with a reply": {},
   "Closed": {
     "context": {
       "primary_ui_type": "title",
@@ -14930,6 +15144,11 @@
   "Cluster & runtime": {
     "context": {
       "feature_area": "rabbitmq"
+    }
+  },
+  "Cluster / Compute": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Cluster IP": {
@@ -15094,6 +15313,29 @@
     }
   },
   "Collective panel evaluation consolidating expert reviews.": {},
+  "Collector": {
+    "context": {
+      "feature_area": "generated"
+    }
+  },
+  "Collector has been created.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "collectors"
+    }
+  },
+  "Collector has been deleted.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "collectors"
+    }
+  },
+  "Collector has been updated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "collectors"
+    }
+  },
   "Collects reviewer suggestions": {},
   "Colombia": {},
   "Color by": {
@@ -15176,6 +15418,11 @@
     }
   },
   "Combined (keyword + TF-IDF)": {},
+  "Combined worker + storage": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Comma separated values that trigger this question": {
     "context": {
       "feature_area": "questions"
@@ -16040,7 +16287,7 @@
   "Condition": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "dr"
+      "feature_area": "audience"
     }
   },
   "Condition {index}": {
@@ -16214,7 +16461,7 @@
   },
   "Configure": {
     "context": {
-      "feature_area": "dr"
+      "feature_area": "details"
     }
   },
   "Configure OIDC identity provider settings": {
@@ -16341,13 +16588,13 @@
   "Configured at": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "manage"
+      "feature_area": "details"
     }
   },
   "Configured by": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "manage"
+      "feature_area": "details"
     }
   },
   "Configuring the workflow": {
@@ -17110,6 +17357,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "roles"
+    }
+  },
+  "Contacts & support": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Containment or a logical association (floating-IP, RBAC share).": {},
@@ -18017,6 +18269,11 @@
       "feature_area": "chat"
     }
   },
+  "Couldn't capture the page.": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
   "Couldn't load this draft.": {
     "context": {
       "feature_area": "ticketDraft"
@@ -18062,6 +18319,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "metrics"
+    }
+  },
+  "Counting matching users…": {
+    "context": {
+      "feature_area": "audience"
     }
   },
   "Countries": {
@@ -18464,6 +18726,11 @@
   "Create event subscription": {
     "context": {
       "feature_area": "event-subscriptions"
+    }
+  },
+  "Create feedback collector": {
+    "context": {
+      "feature_area": "collectors"
     }
   },
   "Create floating IP": {
@@ -18985,6 +19252,11 @@
       "feature_area": "actions"
     }
   },
+  "Creates a support request with the author as caller, and the comment, page details and screenshot attached.": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "Creates project": {
     "context": {
       "feature_area": "auto-provisioning-rules"
@@ -19314,6 +19586,11 @@
     }
   },
   "Croatia": {},
+  "Crop": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "Cross-field validators": {
     "context": {
       "feature_area": "options"
@@ -20065,8 +20342,17 @@
   },
   "Customer picks": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "options"
+    }
+  },
+  "Customer picks one of the project's existing VPCs": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
+  "Customer picks the site; the VPC is created with the order": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Customer project roles": {
@@ -20151,7 +20437,17 @@
       "feature_area": "options"
     }
   },
+  "Customers may set administrative access rules": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Customers may set egress rules": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
+  "Customers may set public access rules": {
     "context": {
       "feature_area": "options"
     }
@@ -20781,6 +21077,7 @@
     }
   },
   "Days to keep Matrix room history exports, files included, before they are deleted. Each room's newest completed export is kept regardless of age. Set to 0 or less to keep them forever.": {},
+  "Days to keep the screenshot of a closed feedback report. Set to 0 to keep them.": {},
   "Days to respond": {
     "context": {
       "feature_area": "matching"
@@ -21170,6 +21467,16 @@
   "Decrease value": {
     "context": {
       "feature_area": "Input"
+    }
+  },
+  "Dedicated storage": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
+  "Dedicated worker": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Default": {
@@ -22044,6 +22351,11 @@
       "feature_area": "roles"
     }
   },
+  "Delete selected": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "Delete selected logs": {
     "context": {
       "primary_ui_type": "title",
@@ -22089,6 +22401,11 @@
         }
       },
       "feature_area": "dr"
+    }
+  },
+  "Delete the collector? Reports already sent through it are kept.": {
+    "context": {
+      "feature_area": "collectors"
     }
   },
   "Delete the connection {connection}? A detected one may be suggested again when connections are detected.": {
@@ -22548,6 +22865,11 @@
       "feature_area": "profiles"
     }
   },
+  "Describe what you noticed.": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
   "Describe your purpose and finalize the registration": {
     "context": {
       "feature_area": "organization-create"
@@ -22630,6 +22952,21 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "hpas"
+    }
+  },
+  "Desktop notifications": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
+  "Desktop notifications are off in this browser.": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
+  "Desktop notifications are on in this browser.": {
+    "context": {
+      "feature_area": "chat"
     }
   },
   "Destination": {
@@ -23664,6 +24001,21 @@
       "feature_area": "feedback"
     }
   },
+  "Don't miss replies": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
+  "Don't send {field}": {
+    "context": {
+      "variables": {
+        "field": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "widget"
+    }
+  },
   "Done": {
     "context": {
       "primary_ui_type": "label",
@@ -24090,6 +24442,7 @@
   },
   "Duplicate": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "auto-provisioning-rules"
     }
   },
@@ -24106,6 +24459,11 @@
   "Duplicate call": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "Duplicate of": {
+    "context": {
+      "feature_area": "inbox"
     }
   },
   "Duplicate offerings": {
@@ -24708,6 +25066,11 @@
       "feature_area": "service-providers"
     }
   },
+  "Edit feedback collector": {
+    "context": {
+      "feature_area": "collectors"
+    }
+  },
   "Edit gate": {
     "context": {
       "feature_area": "dr"
@@ -25116,6 +25479,11 @@
       "feature_area": "manage"
     }
   },
+  "Edit screenshot": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "Edit section": {
     "context": {
       "feature_area": "structure"
@@ -25167,6 +25535,7 @@
       "feature_area": "overview"
     }
   },
+  "Edit tags and note": {},
   "Edit team member": {
     "context": {
       "feature_area": "team"
@@ -25435,6 +25804,21 @@
       "primary_ui_type": "label"
     }
   },
+  "Element": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
+  "Element: {element}": {
+    "context": {
+      "variables": {
+        "element": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "widget"
+    }
+  },
   "Eligibility and completeness validation before evaluation.": {},
   "Eligible": {
     "context": {
@@ -25515,6 +25899,7 @@
       "primary_ui_type": "title"
     }
   },
+  "Email each invoice to the organization's invoice recipients once it is finalized at month end. Invoices with a zero total are not sent; a failed send is retried hourly for a week after finalization.": {},
   "Email field": {
     "context": {
       "primary_ui_type": "label"
@@ -25753,7 +26138,7 @@
   },
   "Enable auto-approval": {
     "context": {
-      "feature_area": "manage"
+      "feature_area": "order-auto-approval"
     }
   },
   "Enable automated daily updates for EESSI software catalog": {},
@@ -26278,7 +26663,7 @@
   "Ended": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "hpc"
+      "feature_area": "collectors"
     }
   },
   "Ended as {outcome}": {
@@ -27206,6 +27591,17 @@
       "feature_area": "issues"
     }
   },
+  "Escalate to a support request": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "inbox"
+    }
+  },
+  "Escalate to support request": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "Escalated": {
     "context": {
       "primary_ui_type": "label",
@@ -27304,7 +27700,33 @@
       "feature_area": "create"
     }
   },
+  "Estimated monthly cost ({monthly}) exceeds the organization auto-approval limit ({limit}).": {
+    "context": {
+      "variables": {
+        "monthly": {
+          "type": "unknown"
+        },
+        "limit": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "deploy"
+    }
+  },
   "Estimated monthly cost ({monthly}) exceeds the project auto-approval limit ({limit}).": {
+    "context": {
+      "variables": {
+        "monthly": {
+          "type": "unknown"
+        },
+        "limit": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "deploy"
+    }
+  },
+  "Estimated monthly cost ({monthly}) is at or below the organization limit ({limit}).": {
     "context": {
       "variables": {
         "monthly": {
@@ -27726,6 +28148,11 @@
       "feature_area": "analysis"
     }
   },
+  "Every condition is already in this rule.": {
+    "context": {
+      "feature_area": "audience"
+    }
+  },
   "Every conflict, detected or declared, starts as Pending. A call manager then dismisses it, waives it with a management plan, or recuses the reviewer.": {
     "context": {
       "feature_area": "coi-settings"
@@ -27793,6 +28220,11 @@
       "feature_area": "metrics"
     }
   },
+  "Every project of the organization without its own rule. A project's rule, enabled or not, replaces this one.": {
+    "context": {
+      "feature_area": "details"
+    }
+  },
   "Every proposal": {
     "context": {
       "feature_area": "workflow-steps"
@@ -27852,6 +28284,11 @@
       "feature_area": "manage"
     }
   },
+  "Every room you haven't set on its own follows this.": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "Every saved version of the workflow.": {
     "context": {
       "feature_area": "workflow-check"
@@ -27870,6 +28307,11 @@
   "Every setting is optional; without any, customers may enter any IPv4 or IPv6 network.": {
     "context": {
       "feature_area": "options"
+    }
+  },
+  "Every site runs its own flavor of this name.": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Every step contribution (CSV)": {
@@ -29642,7 +30084,13 @@
   },
   "Feedback": {
     "context": {
-      "primary_ui_type": "title"
+      "primary_ui_type": "title",
+      "feature_area": "mine"
+    }
+  },
+  "Feedback collectors": {
+    "context": {
+      "feature_area": "issues"
     }
   },
   "Feedback for this proposal": {
@@ -29654,6 +30102,12 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "hooks"
+    }
+  },
+  "Feedback has been updated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "inbox"
     }
   },
   "Feedback is optional. It is stored with that proposal's outcome for the step, as when the step is completed on the proposal: where the step's report is released to the applicant, it waits for that release.": {
@@ -29684,6 +30138,16 @@
   "Feedback to the applicant": {
     "context": {
       "feature_area": "inputs"
+    }
+  },
+  "Feedback users send from any page shows up here.": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
+  "Feedback you send from any page shows up here, with our reply.": {
+    "context": {
+      "feature_area": "mine"
     }
   },
   "Female": {
@@ -29751,6 +30215,11 @@
     }
   },
   "Fewer resources are bound than the expected minimum.": {},
+  "Fewest workers on each site; 1 when empty": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Field": {
     "context": {
       "primary_ui_type": "title",
@@ -30342,9 +30811,34 @@
       "feature_area": "policy-watch"
     }
   },
+  "Firewall Defaults": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Firewall allow-list": {
     "context": {
       "feature_area": "access-subnets"
+    }
+  },
+  "Firewall nodes": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
+  "Firewall nodes (Mandatory)": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
+  "Firewalls": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
+  "Firewalls in front of the cluster": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "First GID of the pool (inclusive).": {
@@ -30859,6 +31353,11 @@
       "feature_area": "metrics"
     }
   },
+  "For staff and support only.": {
+    "context": {
+      "feature_area": "collectors"
+    }
+  },
   "For the DR agent's account; it may claim and report DR operations only.": {
     "context": {
       "feature_area": "team"
@@ -31192,6 +31691,7 @@
   },
   "From": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "booking"
     }
   },
@@ -31358,6 +31858,7 @@
       "feature_area": "plans"
     }
   },
+  "Frontend version": {},
   "Full": {
     "context": {
       "primary_ui_type": "label",
@@ -31789,6 +32290,11 @@
       "feature_area": "layouts"
     }
   },
+  "Get a desktop notification when someone mentions you while Waldur is in the background.": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "Getting Started with Your Resources": {
     "context": {
       "feature_area": "UserResourcesWidget"
@@ -31904,6 +32410,13 @@
   "Go back": {
     "context": {
       "feature_area": "error"
+    }
+  },
+  "Go back and fill in the required steps.": {
+    "context": {
+      "primary_ui_type": "submit_button",
+      "feature_area": "widget",
+      "action_type": "create"
     }
   },
   "Go back to": {
@@ -32729,6 +33242,11 @@
       "primary_ui_type": "title"
     }
   },
+  "Has screenshot": {
+    "context": {
+      "feature_area": "generated"
+    }
+  },
   "Health": {
     "context": {
       "primary_ui_type": "title",
@@ -32746,7 +33264,7 @@
       "primary_ui_type": "label"
     }
   },
-  "Health checks": {
+  "Health check": {
     "context": {
       "feature_area": "dashboard"
     }
@@ -32997,7 +33515,7 @@
   },
   "Hide": {
     "context": {
-      "feature_area": "marketplace"
+      "feature_area": "screenshot"
     }
   },
   "Hide API keys tab": {
@@ -33154,6 +33672,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "metrics"
+    }
+  },
+  "Highlight": {
+    "context": {
+      "feature_area": "screenshot"
     }
   },
   "Highlight backend ID display": {
@@ -33378,6 +33901,7 @@
       "feature_area": "DatePicker"
     }
   },
+  "Hour of the day, 0 to 23 in UTC, of the daily chat mail check for members at email level All: unread messages alone are mailed then.": {},
   "Hourly": {
     "context": {
       "feature_area": "dr"
@@ -33449,6 +33973,11 @@
   "How backups are taken": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "How chat reaches you when someone mentions you or writes in a room.": {
+    "context": {
+      "feature_area": "chat"
     }
   },
   "How do I": {
@@ -33694,6 +34223,11 @@
       "feature_area": "activity"
     }
   },
+  "How the service desk ticket for a new order describes the request. YAML puts the order, organization, project, resource and every option in one document, and names the sites of a Kubernetes cluster.": {
+    "context": {
+      "feature_area": "support"
+    }
+  },
   "How the user registered (e.g. eduTEAMS, local)": {},
   "How this page reads to the applicant, as far as your role lets you read it. Your own work on the proposal is on its own tab.": {
     "context": {
@@ -33811,6 +34345,11 @@
   "I confirm the declaration above": {
     "context": {
       "feature_area": "create-review"
+    }
+  },
+  "I have an idea": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "I understand": {
@@ -33993,6 +34532,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "admin"
+    }
+  },
+  "Idea": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Ideal for today": {
@@ -34888,6 +35432,21 @@
       "feature_area": "sram"
     }
   },
+  "Inbound SSH and Kubernetes API access.": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
+  "Inbound access to the services the cluster exposes.": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
+  "Inbound rules customers give for their clusters. Turn a kind off when your automation manages that access itself.": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Inbound rules: {count}": {
     "context": {
       "variables": {
@@ -34947,6 +35506,11 @@
   "Include files": {
     "context": {
       "feature_area": "list"
+    }
+  },
+  "Include firewall nodes": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Include load balancer nodes": {
@@ -35735,6 +36299,11 @@
       "feature_area": "actions"
     }
   },
+  "Internal note": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "Internal notes": {
     "context": {
       "feature_area": "maintenance"
@@ -35770,7 +36339,7 @@
   },
   "Intro": {
     "context": {
-      "feature_area": "wizard"
+      "feature_area": "collectors"
     }
   },
   "Invalid": {
@@ -36342,6 +36911,7 @@
   },
   "Invoice items": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "resources"
     }
   },
@@ -36638,6 +37208,11 @@
       "feature_area": "create"
     }
   },
+  "It helps us find what you saw. Remove anything you would rather not share.": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
   "It is in {count} of your open access requests. Check them under My access requests before asking again.": {
     "context": {
       "variables": {
@@ -36692,6 +37267,11 @@
     }
   },
   "It matters once offerings share accounts. With accounts per service provider, a person has one account, with one username, POSIX UID and home directory, on all of them, so one of the usernames has to be kept. Until then, switching the account scope to per service provider is refused.": {},
+  "It may come from a mail sent before you last changed your chat email settings. You can turn chat email off there.": {
+    "context": {
+      "feature_area": "matrix"
+    }
+  },
   "It replaces the current value, if there is one.": {
     "context": {
       "feature_area": "options"
@@ -37501,6 +38081,11 @@
   },
   "Label for link in hero section of HomePort landing page. It can be lead to support site or blog post.": {},
   "Label for the username field in Rancher external user resource access management.": {},
+  "Label text": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "Label that is visible to users in Marketplace.": {
     "context": {
       "feature_area": "offerings"
@@ -37559,7 +38144,17 @@
     }
   },
   "Largest OTLP metrics body accepted, after decompression, in bytes.": {},
+  "Largest amount of RAM in GB a worker flavor may have; no limit when empty": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Largest file the S3 bucket browser uploads through Waldur, in MB. Larger files are left to S3 clients, whose instructions the browser shows.": {},
+  "Largest number of vCPUs a worker flavor may have; no limit when empty": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Largest operator report email, in megabytes, counting the encoded attachments. Attachments that do not fit go into further numbered emails; a file larger than about 70% of this is listed, not attached.": {},
   "Largest tables": {
     "context": {
@@ -37698,6 +38293,7 @@
       "feature_area": "pubsub"
     }
   },
+  "Last error ID": {},
   "Last evaluation": {
     "context": {
       "feature_area": "policies"
@@ -38065,6 +38661,11 @@
       "feature_area": "billing"
     }
   },
+  "Leave empty to keep it open.": {
+    "context": {
+      "feature_area": "collectors"
+    }
+  },
   "Leave empty to keep the current URL ({destination}).": {
     "context": {
       "variables": {
@@ -38108,6 +38709,11 @@
   "Leave empty to show all of them.": {
     "context": {
       "feature_area": "openstack"
+    }
+  },
+  "Leave empty to start now.": {
+    "context": {
+      "feature_area": "collectors"
     }
   },
   "Leave empty to take the offerings out of their group.": {
@@ -38285,6 +38891,21 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "dashboard"
+    }
+  },
+  "Level for all rooms": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
+  "Level for {room}": {
+    "context": {
+      "variables": {
+        "room": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "chat"
     }
   },
   "Levels": {
@@ -39778,6 +40399,11 @@
       "feature_area": "issues"
     }
   },
+  "Logs Disk per Firewall (GB)": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Long text": {
     "context": {
       "primary_ui_type": "label"
@@ -39812,6 +40438,12 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "details"
+    }
+  },
+  "Longhorn installed": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "common"
     }
   },
   "Longhorn is a lightweight, reliable, and powerful distributed block storage system for Kubernetes.": {
@@ -39999,6 +40631,11 @@
   "Mails": {
     "context": {
       "feature_area": "workflow-description"
+    }
+  },
+  "Main": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Main research field of the project.": {
@@ -40837,6 +41474,7 @@
       "feature_area": "actions"
     }
   },
+  "Mark as duplicate": {},
   "Mark as erred": {
     "context": {
       "primary_ui_type": "title",
@@ -40871,6 +41509,11 @@
     }
   },
   "Mark terms of services as approved for new users.": {},
+  "Mark what your feedback is about, and hide anything you would rather not share.": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "Mark {title} done? The recovery goes on at once.": {
     "context": {
       "variables": {
@@ -41032,6 +41675,11 @@
         }
       },
       "feature_area": "reviewer-pool"
+    }
+  },
+  "Matches": {
+    "context": {
+      "feature_area": "audience"
     }
   },
   "Matches at least {count} of the first {checked} active users checked": {
@@ -41418,6 +42066,11 @@
       "feature_area": "invitations"
     }
   },
+  "Maximal RAM per Worker (GB)": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Maximal resource count per project": {
     "context": {
       "feature_area": "integration"
@@ -41428,7 +42081,17 @@
       "feature_area": "integration"
     }
   },
+  "Maximal vCPUs per Worker": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Maximal value": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
+  "Maximal workers per site": {
     "context": {
       "feature_area": "options"
     }
@@ -42063,11 +42726,18 @@
       "feature_area": "chat"
     }
   },
+  "Mentions and a daily summary": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Mentions only": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "chat"
     }
   },
+  "Mentions, and each morning the other messages you haven't read.": {},
   "Mentor/mentee relationship": {
     "context": {
       "primary_ui_type": "label"
@@ -42520,11 +43190,6 @@
       "feature_area": "openstack-tenant"
     }
   },
-  "Minimal requirements:": {
-    "context": {
-      "feature_area": "common"
-    }
-  },
   "Minimal set of CIDRs covering all access subnets of this offering (per-resource subnets merged with the provider defaults), ready to feed an external firewall allow-list.": {
     "context": {
       "feature_area": "details"
@@ -42541,6 +43206,11 @@
     }
   },
   "Minimal value": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
+  "Minimal workers per site": {
     "context": {
       "feature_area": "options"
     }
@@ -43001,7 +43671,7 @@
   },
   "Monthly cost limit": {
     "context": {
-      "feature_area": "manage"
+      "feature_area": "order-auto-approval"
     }
   },
   "Monthly cost limit ({currency})": {
@@ -43012,7 +43682,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "manage"
+      "feature_area": "details"
     }
   },
   "Monthly cost of this infosystem": {
@@ -43188,6 +43858,11 @@
   "Most used checklists": {
     "context": {
       "primary_ui_type": "title"
+    }
+  },
+  "Most workers on each site; no limit when empty": {
+    "context": {
+      "feature_area": "options"
     }
   },
   "Mount": {
@@ -43579,6 +44254,12 @@
   },
   "Mute": {
     "context": {
+      "primary_ui_type": "label",
+      "feature_area": "chat"
+    }
+  },
+  "Muted": {
+    "context": {
       "feature_area": "chat"
     }
   },
@@ -43597,6 +44278,11 @@
   "My call tasks": {
     "context": {
       "feature_area": "marketplace"
+    }
+  },
+  "My feedback": {
+    "context": {
+      "feature_area": "mine"
     }
   },
   "My invoices": {
@@ -43942,6 +44628,11 @@
       "feature_area": "update"
     }
   },
+  "Negative": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Negative feedback": {
     "context": {
       "feature_area": "ai-assistant"
@@ -44088,7 +44779,8 @@
   },
   "Networking": {
     "context": {
-      "primary_ui_type": "title"
+      "primary_ui_type": "title",
+      "feature_area": "common"
     }
   },
   "Networks": {
@@ -44536,7 +45228,7 @@
   "Next": {
     "context": {
       "primary_ui_type": "submit_button",
-      "feature_area": "settings",
+      "feature_area": "widget",
       "action_type": "create"
     }
   },
@@ -45076,6 +45768,7 @@
       "feature_area": "details"
     }
   },
+  "No chat email.": {},
   "No chat history yet": {
     "context": {
       "feature_area": "ai-assistant"
@@ -45853,6 +46546,11 @@
   "No mappings added yet.": {
     "context": {
       "feature_area": "project-templates"
+    }
+  },
+  "No match": {
+    "context": {
+      "feature_area": "audience"
     }
   },
   "No matches": {
@@ -46849,6 +47547,11 @@
       "feature_area": "auth"
     }
   },
+  "No rooms match your search": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "No round is open for submissions: the last one closed on {date}.": {
     "context": {
       "variables": {
@@ -47364,6 +48067,11 @@
       "feature_area": "rabbitmq"
     }
   },
+  "Node Configuration": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Node Hour": {
     "context": {
       "primary_ui_type": "label"
@@ -47371,7 +48079,7 @@
   },
   "Node configuration": {
     "context": {
-      "feature_area": "partitions"
+      "feature_area": "options"
     }
   },
   "Node disk driver type": {
@@ -47401,12 +48109,18 @@
   },
   "Node groups": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "common"
     }
   },
   "Node groups (all sites)": {
     "context": {
       "feature_area": "common"
+    }
+  },
+  "Node groups let the customer define worker, storage and combined groups per site. Workers per site asks only for a number of workers on every site and one flavor, without Longhorn. Defaults to node groups.": {
+    "context": {
+      "feature_area": "options"
     }
   },
   "Node has been created.": {
@@ -47951,7 +48665,8 @@
   },
   "Not offered": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "label",
+      "feature_area": "options"
     }
   },
   "Not on the service path": {
@@ -48490,6 +49205,11 @@
       "feature_area": "inputs"
     }
   },
+  "Nothing to redo": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "Nothing to rename": {
     "context": {
       "feature_area": "wizard"
@@ -48513,6 +49233,11 @@
   "Nothing to suggest": {
     "context": {
       "feature_area": "estimate"
+    }
+  },
+  "Nothing to undo": {
+    "context": {
+      "feature_area": "screenshot"
     }
   },
   "Nothing to undo yet: make a decision first.": {
@@ -48620,6 +49345,11 @@
       "feature_area": "chat"
     }
   },
+  "Notification levels can be set once you are a member of a chat room.": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "Notification method": {
     "context": {
       "feature_area": "hooks"
@@ -48649,6 +49379,16 @@
       "feature_area": "workflow-description"
     }
   },
+  "Notification settings": {
+    "context": {
+      "feature_area": "matrix"
+    }
+  },
+  "Notification settings (paused)": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "Notification template": {
     "context": {
       "feature_area": "notifications"
@@ -48665,6 +49405,9 @@
       "feature_area": "settings"
     }
   },
+  "Notifications are blocked for this site. To allow them, click the icon at the start of the address bar and open Site settings.": {},
+  "Notifications are blocked for this site. To allow them, click the permissions icon in the address bar.": {},
+  "Notifications are blocked for this site. To allow them, open Safari Settings, then Websites, then Notifications.": {},
   "Notified": {},
   "Notified on": {},
   "Notify addresses about new orders": {
@@ -48682,6 +49425,11 @@
       "feature_area": "chat"
     }
   },
+  "Notify everyone in this room, online or not": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "Notify everyone?": {
     "context": {
       "feature_area": "chat"
@@ -48693,6 +49441,7 @@
       "feature_area": "cost-policies"
     }
   },
+  "Notify members of chat activity: in-app toasts, desktop notifications and the chat mail. The mail also needs its notification type (matrix_chat.chat_digest) enabled. Nothing is recorded for the mail while this is off.": {},
   "Notify on SLA warning": {
     "context": {
       "primary_ui_type": "label",
@@ -48877,6 +49626,7 @@
       "feature_area": "options"
     }
   },
+  "Number of vCPUs allocated to each firewall node": {},
   "Number of vCPUs allocated to each load balancer node": {
     "context": {
       "feature_area": "options"
@@ -50171,6 +50921,11 @@
       "feature_area": "panels"
     }
   },
+  "One of the project's VPCs; its site hosts this datacenter": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "One outcome and reason for every selected proposal standing on the step. You see first which proposals will be decided and which refused, and why.": {
     "context": {
       "feature_area": "manage"
@@ -50442,7 +51197,7 @@
   },
   "Only orders for plans without usage-based components are eligible.": {
     "context": {
-      "feature_area": "manage"
+      "feature_area": "details"
     }
   },
   "Only part of the allocation can be drawn": {
@@ -50814,6 +51569,11 @@
       "feature_area": "generated"
     }
   },
+  "Open page": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "Open playground": {
     "context": {
       "feature_area": "inference"
@@ -51079,11 +51839,6 @@
     }
   },
   "OpenStack floating IPs being attached, detached or updated.": {},
-  "OpenStack infrastructure": {
-    "context": {
-      "feature_area": "common"
-    }
-  },
   "OpenStack instance": {
     "context": {
       "primary_ui_type": "label",
@@ -51403,6 +52158,11 @@
       "feature_area": "offerings"
     }
   },
+  "Operator": {
+    "context": {
+      "feature_area": "dashboard"
+    }
+  },
   "Operator access, counted on its own": {
     "context": {
       "feature_area": "analysis"
@@ -51590,6 +52350,11 @@
     }
   },
   "Optional. Reserves GIDs for the one POSIX group each project gets at this service provider. Without it, project groups take GIDs from the GID range shared with users’ primary groups. Set it before enabling project groups in the account settings.": {},
+  "Optional. Show us the part of the page you mean.": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
   "Optional. The applicant reads this text in place of the report as written.": {
     "context": {
       "feature_area": "inputs"
@@ -51610,6 +52375,11 @@
       "feature_area": "workflow"
     }
   },
+  "Optional: a subnet of that network": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Optional: bind an object inside the resource rather than the whole resource.": {
     "context": {
       "feature_area": "infosystem"
@@ -51623,6 +52393,11 @@
   "Optional: specify a different category for the imported offering. If not set, uses the category from the export data.": {
     "context": {
       "feature_area": "single-import"
+    }
+  },
+  "Optional: the VPC network for the nodes": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Optionally customize the name and description of the project that will be created for you.": {
@@ -51705,24 +52480,24 @@
   "Order approval": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "project"
+      "feature_area": "details"
     }
   },
   "Order auto-approval": {
     "context": {
-      "feature_area": "manage"
+      "feature_area": "details"
     }
   },
   "Order auto-approval has been removed.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "manage"
+      "feature_area": "order-auto-approval"
     }
   },
   "Order auto-approval has been saved.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "manage"
+      "feature_area": "order-auto-approval"
     }
   },
   "Order created": {
@@ -51836,6 +52611,11 @@
     }
   },
   "Order start date": {},
+  "Order start date is required": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "Order statistics and trends for provider": {
     "context": {
       "feature_area": "reporting"
@@ -52342,6 +53122,11 @@
   "Organization's country": {},
   "Organization's postal address": {},
   "Organization's registry code": {},
+  "Organization's rule applies": {
+    "context": {
+      "feature_area": "manage"
+    }
+  },
   "Organization-aggregated usage": {
     "context": {
       "feature_area": "details"
@@ -52525,6 +53310,11 @@
       "action_type": "read"
     }
   },
+  "Otherwise a notification names only the sender and the project. Text is never shown while you share your screen.": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "Otherwise customers can choose IKEv2 only.": {
     "context": {
       "feature_area": "options"
@@ -52558,7 +53348,7 @@
   "Outcome": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "manage"
+      "feature_area": "inbox"
     }
   },
   "Outcome and review": {},
@@ -53050,6 +53840,11 @@
       "feature_area": "core"
     }
   },
+  "PNG, JPEG or WebP. You can also paste an image with Ctrl+V or ⌘V.": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
   "PO reference": {
     "context": {
       "feature_area": "details"
@@ -53190,7 +53985,8 @@
   },
   "Page": {
     "context": {
-      "feature_area": "search"
+      "primary_ui_type": "title",
+      "feature_area": "inbox"
     }
   },
   "Page faults (major)": {
@@ -53204,6 +54000,7 @@
     }
   },
   "Page is not found": {},
+  "Page parameters": {},
   "Page sections": {
     "context": {
       "feature_area": "ScrollSpy"
@@ -53404,6 +54201,7 @@
       "feature_area": "reports"
     }
   },
+  "Part of the page": {},
   "Part of {resource}": {
     "context": {
       "variables": {
@@ -53572,6 +54370,11 @@
   "Passwords of staff and support users are never shown. Staff sign in with the password the deployment sets, when it sets one.": {
     "context": {
       "feature_area": "demo-presets"
+    }
+  },
+  "Passwords, tokens and keys are blacked out.": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "Past its deadline": {
@@ -53772,6 +54575,16 @@
   "Paused resources": {
     "context": {
       "feature_area": "policies"
+    }
+  },
+  "Paused until {time}.": {
+    "context": {
+      "variables": {
+        "time": {
+          "type": "date"
+        }
+      },
+      "feature_area": "chat"
     }
   },
   "Paused: the contributor no longer holds the role or has a conflict of interest.": {
@@ -54958,6 +55771,11 @@
       "feature_area": "common"
     }
   },
+  "Pick the sites first.": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Pick the virtual machines, volumes and other resources the infosystem is made of: they are grouped into components, and the connections between them are detected from their security groups.": {
     "context": {
       "feature_area": "workspace"
@@ -55837,6 +56655,16 @@
       "feature_area": "dashboard"
     }
   },
+  "Point": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
+  "Point at an element": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
   "Points users at the recovered system.": {
     "context": {
       "feature_area": "dr"
@@ -56253,6 +57081,11 @@
       "feature_area": "reviewer"
     }
   },
+  "Positive": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Positive feedback": {
     "context": {
       "feature_area": "ai-assistant"
@@ -56336,7 +57169,7 @@
   "Predictability": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "manage"
+      "feature_area": "details"
     }
   },
   "Predicted allocation burn-down": {
@@ -59112,11 +59945,6 @@
     }
   },
   "Provider’s own projects": {},
-  "Provides distributed storage for the cluster": {
-    "context": {
-      "feature_area": "common"
-    }
-  },
   "Providing a reason helps document the decision process.": {
     "context": {
       "feature_area": "reviewer-discovery"
@@ -60056,6 +60884,11 @@
   "RAM per Controller (GB)": {
     "context": {
       "feature_area": "options"
+    }
+  },
+  "RAM per Firewall (GB)": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "RAM per Load Balancer (GB)": {
@@ -61129,6 +61962,11 @@
       "feature_area": "steps"
     }
   },
+  "Redo": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "Reduce cost": {
     "context": {
       "primary_ui_type": "title",
@@ -61389,7 +62227,7 @@
   },
   "Regular user": {
     "context": {
-      "feature_area": "support"
+      "feature_area": "audience"
     }
   },
   "Reject": {
@@ -62007,6 +62845,11 @@
       "feature_area": "create"
     }
   },
+  "Remove condition": {
+    "context": {
+      "feature_area": "audience"
+    }
+  },
   "Remove documents": {
     "context": {
       "feature_area": "meeting-notes"
@@ -62166,7 +63009,12 @@
   "Remove rule": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "options"
+      "feature_area": "audience"
+    }
+  },
+  "Remove screenshot": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "Remove section": {
@@ -62824,7 +63672,12 @@
   },
   "Reply": {
     "context": {
-      "feature_area": "chat"
+      "feature_area": "mine"
+    }
+  },
+  "Reply to the author": {
+    "context": {
+      "feature_area": "inbox"
     }
   },
   "Reply-to address": {
@@ -65208,7 +66061,7 @@
   "Result": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "offering-merges"
+      "feature_area": "audience"
     }
   },
   "Result of last run": {
@@ -65463,7 +66316,7 @@
   "Review": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "estimate"
+      "feature_area": "widget"
     }
   },
   "Review & confirm": {
@@ -66933,6 +67786,7 @@
       "feature_area": "rounds"
     }
   },
+  "Route": {},
   "Route support tickets for this provider to your own helpdesk. Configure a backend to get started.": {
     "context": {
       "feature_area": "common"
@@ -67036,6 +67890,12 @@
       "feature_area": "offering-merges"
     }
   },
+  "Rule": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "audience"
+    }
+  },
   "Rule added.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -67123,6 +67983,25 @@
   "Rule value": {
     "context": {
       "feature_area": "rules"
+    }
+  },
+  "Rule {index} has no condition with a value.": {
+    "context": {
+      "variables": {
+        "index": {
+          "type": "number"
+        }
+      }
+    }
+  },
+  "Rule {index}: all of these conditions": {
+    "context": {
+      "variables": {
+        "index": {
+          "type": "number"
+        }
+      },
+      "feature_area": "audience"
     }
   },
   "Rules": {
@@ -67220,6 +68099,11 @@
       "primary_ui_type": "submit_button",
       "feature_area": "auto-provisioning-rules",
       "action_type": "create"
+    }
+  },
+  "Run the cluster workloads": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Run the marketplace as a catalog: offerings can be browsed but not ordered, order lists and pricing are hidden, and anonymous visitors land on the marketplace instead of the login page.": {
@@ -67320,11 +68204,8 @@
       "feature_area": "workflow-steps"
     }
   },
-  "Runs application pods and services": {
-    "context": {
-      "feature_area": "common"
-    }
-  },
+  "Runs application pods and serves Longhorn storage on the same nodes": {},
+  "Runs application pods and services only": {},
   "Runs in parallel": {
     "context": {
       "feature_area": "workflow-steps"
@@ -68415,6 +69296,21 @@
       "action_type": "read"
     }
   },
+  "Screenshot": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
+  "Screenshot to send": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
+  "Screenshot. Drag to mark an area, click a mark to select it, Delete removes it. With the keyboard, Enter adds a mark in the middle, arrow keys move it, Shift with an arrow key resizes it.": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "Screenshots": {
     "context": {
       "primary_ui_type": "label",
@@ -68623,6 +69519,11 @@
       "feature_area": "async"
     }
   },
+  "Search rooms...": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "Search settings": {
     "context": {
       "feature_area": "integration"
@@ -68727,6 +69628,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "changelog"
+    }
+  },
+  "Security & compliance": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Security alert": {
@@ -68940,11 +69846,6 @@
       "feature_area": "common"
     }
   },
-  "Select OpenStack infrastructure...": {
-    "context": {
-      "feature_area": "common"
-    }
-  },
   "Select OpenStack instance": {
     "context": {
       "primary_ui_type": "label"
@@ -68983,6 +69884,11 @@
   "Select Service Desk Project": {
     "context": {
       "feature_area": "steps"
+    }
+  },
+  "Select VPC...": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Select a category": {
@@ -69080,6 +69986,11 @@
       "feature_area": "import"
     }
   },
+  "Select a project first": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Select a project first.": {
     "context": {
       "primary_ui_type": "submit_button",
@@ -69154,6 +70065,11 @@
   "Select a user and assign a role.": {
     "context": {
       "feature_area": "team"
+    }
+  },
+  "Select a user...": {
+    "context": {
+      "feature_area": "audience"
     }
   },
   "Select a verification method": {
@@ -69353,10 +70269,20 @@
       "feature_area": "options"
     }
   },
+  "Select condition...": {
+    "context": {
+      "feature_area": "audience"
+    }
+  },
   "Select connected subnet": {
     "context": {
       "primary_ui_type": "label",
       "feature_area": "actions"
+    }
+  },
+  "Select countries...": {
+    "context": {
+      "feature_area": "audience"
     }
   },
   "Select date and time": {
@@ -69418,7 +70344,7 @@
   },
   "Select flavor...": {
     "context": {
-      "feature_area": "actions"
+      "feature_area": "common"
     }
   },
   "Select floating IP...": {
@@ -69493,7 +70419,7 @@
   },
   "Select network...": {
     "context": {
-      "feature_area": "actions"
+      "feature_area": "common"
     }
   },
   "Select offering": {
@@ -69747,6 +70673,11 @@
       "feature_area": "invitations"
     }
   },
+  "Select roles...": {
+    "context": {
+      "feature_area": "audience"
+    }
+  },
   "Select router...": {
     "context": {
       "feature_area": "modal"
@@ -69795,6 +70726,11 @@
   "Select site agent offerings": {
     "context": {
       "feature_area": "site-agent"
+    }
+  },
+  "Select site...": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Select software catalog...": {
@@ -69854,7 +70790,7 @@
   },
   "Select subnet...": {
     "context": {
-      "feature_area": "actions"
+      "feature_area": "common"
     }
   },
   "Select tag...": {
@@ -69977,9 +70913,19 @@
       "feature_area": "project-templates"
     }
   },
+  "Select user kinds...": {
+    "context": {
+      "feature_area": "audience"
+    }
+  },
   "Select user...": {
     "context": {
       "feature_area": "support-users"
+    }
+  },
+  "Select users...": {
+    "context": {
+      "feature_area": "audience"
     }
   },
   "Select value...": {
@@ -70100,6 +71046,7 @@
       "feature_area": "checklists"
     }
   },
+  "Selected element": {},
   "Selected expertise keywords have been successfully removed.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -70254,6 +71201,16 @@
       "feature_area": "integration"
     }
   },
+  "Send feedback": {
+    "context": {
+      "feature_area": "mine"
+    }
+  },
+  "Send feedback (Alt+Shift+F)": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
   "Send for Approval": {
     "context": {
       "primary_ui_type": "submit_button",
@@ -70348,6 +71305,16 @@
     }
   },
   "Send your ticket draft to the helpdesk (reply to it if you have several)": {},
+  "Send {field} again": {
+    "context": {
+      "variables": {
+        "field": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "widget"
+    }
+  },
   "Sender address": {
     "context": {
       "feature_area": "email"
@@ -70391,7 +71358,12 @@
   "Sent": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "chat"
+      "feature_area": "inbox"
+    }
+  },
+  "Sent along with your feedback": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "Sent at": {
@@ -70478,6 +71450,12 @@
       "feature_area": "assignments"
     }
   },
+  "Sentiment": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "inbox"
+    }
+  },
   "Separate tab": {
     "context": {
       "primary_ui_type": "title",
@@ -70538,6 +71516,7 @@
       "feature_area": "settings"
     }
   },
+  "Serves Longhorn distributed storage only": {},
   "Service": {
     "context": {
       "primary_ui_type": "title",
@@ -70874,6 +71853,11 @@
     }
   },
   "Set a project group GID range on the service provider’s POSIX ID pool.": {},
+  "Set a project rule": {
+    "context": {
+      "feature_area": "manage"
+    }
+  },
   "Set a start date first": {
     "context": {
       "feature_area": "create"
@@ -71277,6 +72261,7 @@
       "feature_area": "reviewer-registry"
     }
   },
+  "Set state": {},
   "Set state for resource": {
     "context": {
       "primary_ui_type": "label",
@@ -71400,6 +72385,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "demo-presets"
+    }
+  },
+  "Settings & schedule": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Settings UUID is required": {
@@ -71982,6 +72972,11 @@
       "feature_area": "issues"
     }
   },
+  "Show message text in desktop notifications": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "Show more": {
     "context": {
       "feature_area": "core"
@@ -72204,6 +73199,11 @@
       "feature_area": "offering-templates"
     }
   },
+  "Show the floating feedback button": {
+    "context": {
+      "feature_area": "collectors"
+    }
+  },
   "Show the full script": {
     "context": {
       "feature_area": "blocks"
@@ -72286,6 +73286,11 @@
   "Show users outside organization": {
     "context": {
       "feature_area": "users"
+    }
+  },
+  "Show where": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "Show with running accounting": {
@@ -72396,6 +73401,11 @@
       "feature_area": "dr"
     }
   },
+  "Shown at the top of the feedback form, such as what you are testing.": {
+    "context": {
+      "feature_area": "collectors"
+    }
+  },
   "Shown based on: {questions}": {
     "context": {
       "variables": {
@@ -72414,6 +73424,11 @@
   "Shown depending on other answers.": {
     "context": {
       "feature_area": "wizard"
+    }
+  },
+  "Shown in their “My feedback” list.": {
+    "context": {
+      "feature_area": "inbox"
     }
   },
   "Shown on the call card in place of the initials of its name.": {},
@@ -72790,11 +73805,13 @@
       "feature_area": "options"
     }
   },
+  "Size of logs disk in GB for each firewall node": {},
   "Size of system disk in GB for each controller node": {
     "context": {
       "feature_area": "options"
     }
   },
+  "Size of system disk in GB for each firewall node": {},
   "Size of system disk in GB for each load balancer node": {
     "context": {
       "feature_area": "options"
@@ -73181,6 +74198,11 @@
       "feature_area": "provider-calls"
     }
   },
+  "Something is wrong": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Something went wrong": {
     "context": {
       "primary_ui_type": "error_message",
@@ -73192,6 +74214,12 @@
       "feature_area": "error"
     }
   },
+  "Something works well": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
+  "Something you would like Waldur to do.": {},
   "Somewhat agree": {
     "context": {
       "feature_area": "marketplace-checklist"
@@ -73484,6 +74512,11 @@
       "feature_area": "support"
     }
   },
+  "Staff and support only.": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "Staff and support: approve staff or support access when the consent page asks for it, or use a token with the STAFF.ACCESS or SUPPORT.ACCESS permission.": {
     "context": {
       "feature_area": "connected-apps"
@@ -73514,6 +74547,11 @@
   "Staff publish offering templates under Administration → Offerings → Offering templates.": {
     "context": {
       "feature_area": "from-template"
+    }
+  },
+  "Staff will only see what is inside the crop. Move the mark or widen the crop to keep it.": {
+    "context": {
+      "feature_area": "screenshot"
     }
   },
   "Staffing": {
@@ -74302,9 +75340,9 @@
       "feature_area": "common"
     }
   },
-  "Storage - Distributed storage and persistence": {
+  "Storage & backups": {
     "context": {
-      "primary_ui_type": "label"
+      "feature_area": "common"
     }
   },
   "Storage Data Disk (GB)": {
@@ -74735,7 +75773,7 @@
   "Subnet": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "actions"
+      "feature_area": "common"
     }
   },
   "Subnet CIDR": {
@@ -75177,6 +76215,11 @@
       "feature_area": "data-quality"
     }
   },
+  "Support request": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "Support request events": {
     "context": {
       "primary_ui_type": "title"
@@ -75325,9 +76368,19 @@
       "feature_area": "theme"
     }
   },
+  "Switch to node groups": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Switch to one month": {
     "context": {
       "feature_area": "cost-policies"
+    }
+  },
+  "Switch to workers per site": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Switched off on this portal": {
@@ -75608,6 +76661,11 @@
       "feature_area": "options"
     }
   },
+  "System Disk per Firewall (GB)": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "System Disk per Load Balancer (GB)": {
     "context": {
       "feature_area": "options"
@@ -75863,7 +76921,7 @@
   "Tags": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "overview"
+      "feature_area": "inbox"
     }
   },
   "Tags have been updated.": {
@@ -76229,6 +77287,7 @@
       "feature_area": "shared"
     }
   },
+  "Tell us what you like, so we keep it.": {},
   "Tells this key apart from the resource's other keys, for example the environment that uses it. The provider can read it, so keep secrets out.": {},
   "Template": {
     "context": {
@@ -76518,6 +77577,12 @@
       "feature_area": "UserPendingActionsList"
     }
   },
+  "Terminations": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "details"
+    }
+  },
   "Terms of Service": {
     "context": {
       "primary_ui_type": "title",
@@ -76686,6 +77751,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Text: one line per option": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Thank you for your feedback.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -76696,6 +77766,12 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "feedback"
+    }
+  },
+  "Thank you! Your feedback has been sent.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "widget"
     }
   },
   "Thank you. The proposal is now open to you.": {
@@ -76784,6 +77860,11 @@
   "The OIDC discovery endpoint URL. You can enter either the full .well-known/openid-configuration URL or the issuer base URL.": {
     "context": {
       "feature_area": "steps"
+    }
+  },
+  "The OpenStack site of this datacenter; the provider creates a VPC there for the cluster": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "The PubSub debug API is not responding. Please check that the backend service is running.": {
@@ -77928,6 +79009,16 @@
       "feature_area": "diagram"
     }
   },
+  "The crop cuts off a mark you added.": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
+  "The crop leaves out the element you pointed at.": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "The current allowed domains are not known.": {
     "context": {
       "primary_ui_type": "submit_button",
@@ -77957,6 +79048,11 @@
     }
   },
   "The date when the resource provisioning will be initiated. If not set, the order is processed immediately after approval.": {
+    "context": {
+      "feature_area": "steps"
+    }
+  },
+  "The date when the resource provisioning will be initiated. This offering requires a start date.": {
     "context": {
       "feature_area": "steps"
     }
@@ -78579,6 +79675,11 @@
       "feature_area": "callbacks"
     }
   },
+  "The image could not be opened.": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "The image rendered at hero section of Call Management landing page. Please, use a wide image (min. 1920×600px) with no text or logos. Keep the center area clean, and choose a darker image for dark mode or a brighter image for light mode.": {},
   "The image rendered at hero section of HomePort landing page.": {},
   "The image rendered at hero section of Marketplace landing page. Please, use a wide image (min. 1920×600px) with no text or logos. Keep the center area clean, and choose a darker image for dark mode or a brighter image for light mode.": {},
@@ -78905,6 +80006,11 @@
   "The members of the proposal's panel join the room, besides the step's contributors and completers.": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "The menu entry in the user menu is always there.": {
+    "context": {
+      "feature_area": "collectors"
     }
   },
   "The merge draft has been created.": {
@@ -79313,6 +80419,11 @@
       "feature_area": "dr"
     }
   },
+  "The operator of this portal hasn't switched chat email on, so no level sends any email.": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "The option must be an earlier boolean or select option.": {
     "context": {
       "feature_area": "options"
@@ -79396,6 +80507,11 @@
         }
       },
       "feature_area": "resources"
+    }
+  },
+  "The organization. A project rule replaces it; a disabled project rule turns auto-approval off in this project.": {
+    "context": {
+      "feature_area": "manage"
     }
   },
   "The outcome you record stands in for the work the step is still waiting for.": {
@@ -79870,6 +80986,11 @@
       "feature_area": "actions"
     }
   },
+  "The project has no VPCs": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "The project has no resources yet.": {
     "context": {
       "feature_area": "create"
@@ -80101,6 +81222,11 @@
   "The report is being made.": {
     "context": {
       "feature_area": "dr"
+    }
+  },
+  "The report is closed as a duplicate of the one you pick.": {
+    "context": {
+      "feature_area": "inbox"
     }
   },
   "The report month has ended, so the billing is treated as validated (checked every 12 hours). Later syncs leave it unchanged.": {},
@@ -80524,6 +81650,11 @@
       "feature_area": "affiliations"
     }
   },
+  "The screenshot is still loading.": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "The script contains invisible or text-direction characters, shown as ⟨U+…⟩. They can make it read differently from what runs.": {
     "context": {
       "feature_area": "blocks"
@@ -80719,6 +81850,11 @@
       "feature_area": "analysis"
     }
   },
+  "The sites have no flavor in common": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "The sites of this cluster are set by the service provider and cannot be shown here.": {
     "context": {
       "feature_area": "common"
@@ -80807,6 +81943,11 @@
   "The step is waiting for a lead": {
     "context": {
       "feature_area": "workflow"
+    }
+  },
+  "The step of the order form the input is shown in. Without a group it is in Main.": {
+    "context": {
+      "feature_area": "options"
     }
   },
   "The step runs only when the highest and the lowest score that step's reviews or contributions gave the proposal differ by more than this. With fewer than two scores the proposal skips it.": {
@@ -81941,11 +83082,21 @@
       "feature_area": "assignments"
     }
   },
+  "This browser": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "This browser can't take part in encrypted calls.": {
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "call",
       "action_type": "read"
+    }
+  },
+  "This browser cannot show desktop notifications.": {
+    "context": {
+      "feature_area": "chat"
     }
   },
   "This browser does not support passkeys. Try a recent version of Chrome, Safari, Edge or Firefox.": {
@@ -82140,7 +83291,17 @@
       "feature_area": "common"
     }
   },
+  "This cluster was configured as workers per site, but the offering now takes node groups.": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "This cluster was configured with a different topology than the offering now allows.": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
+  "This cluster was configured with node groups, but the offering now asks for a number of workers per site.": {
     "context": {
       "feature_area": "common"
     }
@@ -82235,6 +83396,11 @@
   "This deployment does not collect this attribute, so no applicant can match these values. Clear them to stop turning every applicant away.": {
     "context": {
       "feature_area": "restrictions"
+    }
+  },
+  "This deployment does not collect this attribute, so nobody can match these values. Remove the condition to stop it excluding everyone.": {
+    "context": {
+      "feature_area": "audience"
     }
   },
   "This deployment offers no demo presets to load.": {
@@ -82516,6 +83682,11 @@
       "feature_area": "api-keys"
     }
   },
+  "This link has expired or isn't valid.": {
+    "context": {
+      "feature_area": "matrix"
+    }
+  },
   "This mail": {
     "context": {
       "feature_area": "mail"
@@ -82645,6 +83816,16 @@
       "feature_area": "details"
     }
   },
+  "This offering has usage-based components, which makes its cost unpredictable. The organization auto-approval rule does not apply (limit: {limit}).": {
+    "context": {
+      "variables": {
+        "limit": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "deploy"
+    }
+  },
   "This offering has usage-based components, which makes its cost unpredictable. The project auto-approval rule does not apply (limit: {limit}).": {
     "context": {
       "variables": {
@@ -82696,6 +83877,16 @@
       "feature_area": "details"
     }
   },
+  "This offering no longer accepts administrative access rules. Remove them to save the cluster.": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
+  "This offering no longer accepts public access rules. Remove them to save the cluster.": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "This offering promises no availability yet.": {
     "context": {
       "feature_area": "promises"
@@ -82719,6 +83910,11 @@
   "This offering requires a purchase order. The request cannot be submitted until one is attached.": {
     "context": {
       "feature_area": "proposals"
+    }
+  },
+  "This offering requires a start date.": {
+    "context": {
+      "feature_area": "plan"
     }
   },
   "This offering shares accounts across the provider’s offerings: the username comes from the person’s provider account.": {
@@ -83492,6 +84688,11 @@
       "feature_area": "ticketDraft"
     }
   },
+  "Ticket description format": {
+    "context": {
+      "feature_area": "support"
+    }
+  },
   "Ticket escalated to the operator.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -83751,6 +84952,11 @@
   "To change them or rotate the appservice tokens, change them where the deployment keeps them and redeploy: for Helm, in the values and Secrets; for Docker Compose, in .env, with the appservice tokens in secrets.env on the secrets volume (see Token rotation in the Matrix chat add-on docs). A change made here some other way is reverted at the next deploy. Clear \"Matrix tokens managed by\" only if the deployment no longer sets up Matrix.": {
     "context": {
       "feature_area": "matrix"
+    }
+  },
+  "To close it, use “Close with a reply” or “Mark as duplicate”.": {
+    "context": {
+      "feature_area": "inbox"
     }
   },
   "To correct details of your organization, please send an email to {supportEmail} highlighting the errors in current details. Thank you!": {
@@ -84168,6 +85374,11 @@
       "feature_area": "generated"
     }
   },
+  "Tools": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "Top 5 offerings": {
     "context": {
       "feature_area": "growth"
@@ -84244,6 +85455,11 @@
   "Top-level rectangles — one per offering": {
     "context": {
       "feature_area": "views"
+    }
+  },
+  "Topic": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "Topology": {
@@ -84833,6 +86049,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Triaged": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Trigger": {
     "context": {
       "primary_ui_type": "title",
@@ -84867,7 +86088,7 @@
   },
   "Try again": {
     "context": {
-      "feature_area": "upload"
+      "feature_area": "widget"
     }
   },
   "Try again in a moment.": {
@@ -84878,6 +86099,11 @@
   "Try again later, or create a token with custom permissions from your profile.": {
     "context": {
       "feature_area": "personal-access-tokens"
+    }
+  },
+  "Try again, or upload an image instead.": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "Try other calls, another round or other dates.": {
@@ -84910,9 +86136,19 @@
       "feature_area": "database-stats"
     }
   },
+  "Turn off chat email": {
+    "context": {
+      "feature_area": "matrix"
+    }
+  },
   "Turn off only for a store with a self-signed certificate.": {
     "context": {
       "feature_area": "settings"
+    }
+  },
+  "Turn on": {
+    "context": {
+      "feature_area": "chat"
     }
   },
   "Turning project groups off": {
@@ -84986,6 +86222,11 @@
   "Type a pattern and press Enter": {
     "context": {
       "feature_area": "restrictions"
+    }
+  },
+  "Type a pattern, such as @university\\.example$": {
+    "context": {
+      "feature_area": "audience"
     }
   },
   "Type a value and press Enter": {
@@ -86070,6 +87311,12 @@
       "feature_area": "role-mapping"
     }
   },
+  "Unable to create a support request.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "inbox"
+    }
+  },
   "Unable to create a user agreement.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -86150,6 +87397,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "matrix"
+    }
+  },
+  "Unable to create collector.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "collectors"
     }
   },
   "Unable to create compensation.": {
@@ -86665,6 +87918,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "checklists"
+    }
+  },
+  "Unable to delete collector.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "collectors"
     }
   },
   "Unable to delete comment.": {
@@ -88065,6 +89324,11 @@
       "feature_area": "support"
     }
   },
+  "Unable to load the flavors of the sites.": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Unable to load the invoice items.": {
     "context": {
       "feature_area": "resources"
@@ -88809,7 +90073,7 @@
   "Unable to remove order auto-approval settings.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "manage"
+      "feature_area": "order-auto-approval"
     }
   },
   "Unable to remove organization group.": {
@@ -89381,7 +90645,7 @@
   "Unable to save order auto-approval settings.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "manage"
+      "feature_area": "order-auto-approval"
     }
   },
   "Unable to save provider info.": {
@@ -89691,6 +90955,12 @@
   "Unable to send the message.": {
     "context": {
       "feature_area": "manage"
+    }
+  },
+  "Unable to send your feedback.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "widget"
     }
   },
   "Unable to set backend ID.": {
@@ -90123,6 +91393,12 @@
       "feature_area": "credits"
     }
   },
+  "Unable to turn off chat email.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "matrix"
+    }
+  },
   "Unable to unbind resource.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -90385,6 +91661,12 @@
       "feature_area": "admin"
     }
   },
+  "Unable to update chat email settings.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "chat"
+    }
+  },
   "Unable to update checklist status.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -90395,6 +91677,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "checklists"
+    }
+  },
+  "Unable to update collector.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "collectors"
     }
   },
   "Unable to update component.": {
@@ -90454,6 +91742,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "administration"
+    }
+  },
+  "Unable to update feedback.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "inbox"
     }
   },
   "Unable to update floating IPs.": {
@@ -91342,7 +92636,7 @@
   "Under way, so far": {},
   "Undo": {
     "context": {
-      "feature_area": "offering-merges"
+      "feature_area": "screenshot"
     }
   },
   "Undo has been queued.": {
@@ -91529,6 +92823,11 @@
     }
   },
   "Unknown Type": {},
+  "Unknown browser": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
   "Unknown command /{command}. Type / for the list, or start with // to send it as text.": {
     "context": {
       "variables": {
@@ -91836,6 +93135,11 @@
       "feature_area": "rounds"
     }
   },
+  "Unsubscribe from chat email": {
+    "context": {
+      "feature_area": "matrix"
+    }
+  },
   "Unsupported JSON format - expected export format with \"data\" property": {
     "context": {
       "feature_area": "single-import"
@@ -91847,6 +93151,12 @@
     }
   },
   "Until a PO is attached": {},
+  "Until tomorrow morning": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "chat"
+    }
+  },
   "Until {date}": {
     "context": {
       "variables": {
@@ -92586,7 +93896,7 @@
   },
   "Upload an image": {
     "context": {
-      "feature_area": "form"
+      "feature_area": "widget"
     }
   },
   "Upload an image JPG or PNG": {
@@ -93750,6 +95060,7 @@
       "feature_area": "affiliations"
     }
   },
+  "User kind": {},
   "User management": {
     "context": {
       "primary_ui_type": "title",
@@ -94443,6 +95754,11 @@
       "feature_area": "feature-rules"
     }
   },
+  "Users matching any of these rules": {
+    "context": {
+      "feature_area": "audience"
+    }
+  },
   "Users must have ALL of these assurance levels to be allowed.": {
     "context": {
       "feature_area": "restrictions"
@@ -94649,6 +95965,11 @@
   "VMware Tools": {
     "context": {
       "feature_area": "vmware"
+    }
+  },
+  "VPC": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "VPC RAM": {
@@ -96192,6 +97513,11 @@
       "feature_area": "NoResult"
     }
   },
+  "We will still know which element you meant, but the picture will not show it.": {
+    "context": {
+      "feature_area": "screenshot"
+    }
+  },
   "We'll email them instructions and a link to accept the invitation.": {
     "context": {
       "feature_area": "create"
@@ -96416,6 +97742,11 @@
       "feature_area": "estimate"
     }
   },
+  "What did you expect, and what happened instead?": {
+    "context": {
+      "feature_area": "widget"
+    }
+  },
   "What do you want to achieve by using Waldur? Please describe your main objectives or expected outcomes.": {},
   "What do you want to achieve?": {
     "context": {
@@ -96519,6 +97850,11 @@
   "What is the token for?": {
     "context": {
       "feature_area": "wizard"
+    }
+  },
+  "What is your feedback about?": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "What it does": {
@@ -96870,12 +98206,22 @@
       "feature_area": "integration"
     }
   },
+  "When enabled, orders for new resources must specify the date when provisioning starts.": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "When enabled, orders for this offering will always require manual approval, overriding the auto-approval setting above": {
     "context": {
       "feature_area": "integration"
     }
   },
-  "When enabled, qualifying orders below the monthly cost limit are auto-approved on the consumer side. Only plans without usage-based components qualify.": {
+  "When enabled, qualifying orders below the monthly cost limit are auto-approved on the consumer side in every project of the organization that has no rule of its own. Only plans without usage-based components qualify. A project's own rule replaces this one. Terminations are always auto-approved while the rule is enabled, whatever the limit, in every project it applies to.": {
+    "context": {
+      "feature_area": "details"
+    }
+  },
+  "When enabled, qualifying orders below the monthly cost limit are auto-approved on the consumer side. Only plans without usage-based components qualify. A project rule replaces the organization's: turned off, it stops auto-approval in this project. Terminations are always auto-approved while the rule is enabled, whatever the limit.": {
     "context": {
       "feature_area": "manage"
     }
@@ -96942,6 +98288,12 @@
       "feature_area": "integration"
     }
   },
+  "When several collectors match a user, the highest priority wins; on a tie, the newest.": {
+    "context": {
+      "feature_area": "collectors"
+    }
+  },
+  "When someone mentions you or adds you to a project chat, and you haven't read it within an hour.": {},
   "When the DR service backs up, as a cron expression. Empty to back up on request only.": {
     "context": {
       "feature_area": "dr"
@@ -96988,6 +98340,11 @@
     }
   },
   "When to deactivate a federated user.": {},
+  "When to email me": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "When you are assigned specific proposals to review, decline any you have a conflict of interest with and give the conflict as the reason. Conflicts the platform detects are marked on your assignments.": {
     "context": {
       "feature_area": "invitations"
@@ -97074,6 +98431,11 @@
   "Where will the token be used?": {
     "context": {
       "feature_area": "wizard"
+    }
+  },
+  "Whether clusters get dedicated firewall nodes, one per site. Defaults to not offered.": {
+    "context": {
+      "feature_area": "options"
     }
   },
   "Whether clusters get dedicated load balancer nodes. Defaults to always included.": {
@@ -97165,6 +98527,11 @@
   "While changes are requested": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "While paused, you get no chat email and Waldur shows no chat notifications. Unread messages wait until the pause ends.": {
+    "context": {
+      "feature_area": "chat"
     }
   },
   "While the proposal is a draft, the role is revoked on {date} and the member drops out of the team. Once the proposal is submitted, team roles no longer expire.": {
@@ -97388,7 +98755,7 @@
   "Why": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "policy-watch"
+      "feature_area": "audience"
     }
   },
   "Why do we need this?": {
@@ -97525,6 +98892,7 @@
       "feature_area": "create"
     }
   },
+  "Window size": {},
   "Window: {hours} h {minutes} m": {
     "context": {
       "variables": {
@@ -97564,11 +98932,6 @@
   "WirtschaftsCompass API token": {},
   "With MATRIX_EXTERNAL_LOGIN_METHOD 'oidc': the registration method of the Waldur users who sign in to Waldur through the identity provider the homeserver's single sign-on uses, i.e. that identity provider's name in Waldur, such as 'keycloak'. Waldur gives a Matrix account only to those users, because the homeserver signs in any subject of that provider to the account its claim names. While blank, no user is given a Matrix account.": {},
   "With STOMP events off, the agent does not sync memberships at all. Turn on Receive events over STOMP, or choose another option.": {},
-  "With both organizations and offerings selected, only users of those offerings in those organizations are asked.": {
-    "context": {
-      "feature_area": "wizard"
-    }
-  },
   "With errors": {
     "context": {
       "primary_ui_type": "label",
@@ -97719,6 +99082,17 @@
       "primary_ui_type": "label"
     }
   },
+  "Won't fix": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "inbox"
+    }
+  },
+  "Wont fix": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Worded by the portal": {
     "context": {
       "feature_area": "workflow-description"
@@ -97746,9 +99120,14 @@
       "feature_area": "common"
     }
   },
-  "Worker - Application workloads": {
+  "Worker + storage": {
     "context": {
-      "primary_ui_type": "label"
+      "feature_area": "common"
+    }
+  },
+  "Worker + storage nodes": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Worker Data Disk (GB)": {
@@ -97767,10 +99146,30 @@
       "feature_area": "celery"
     }
   },
+  "Worker flavor": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
+  "Worker nodes": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Worker nodes hardware configuration": {
     "context": {
       "primary_ui_type": "label",
       "feature_area": "create"
+    }
+  },
+  "Worker requirements: {requirements}": {
+    "context": {
+      "variables": {
+        "requirements": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "common"
     }
   },
   "Workers": {
@@ -97781,6 +99180,12 @@
   "Workers & messaging": {
     "context": {
       "feature_area": "administration"
+    }
+  },
+  "Workers per site": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "common"
     }
   },
   "Workflow": {
@@ -97965,6 +99370,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "cluster"
+    }
+  },
+  "YAML: the whole request as one document": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "YYYY-MM": {
@@ -98726,7 +100136,7 @@
   },
   "You don't hold order-approval permission on this scope. Saving this rule will let orders be auto-approved without further review.": {
     "context": {
-      "feature_area": "manage"
+      "feature_area": "order-auto-approval"
     }
   },
   "You have access to {count} resources. Click to learn how to get started.": {
@@ -98972,6 +100382,11 @@
       "feature_area": "invitations"
     }
   },
+  "You'll stop getting email about chat messages you haven't read.": {
+    "context": {
+      "feature_area": "matrix"
+    }
+  },
   "You're switching to the {name} organization. This will discard any entered data. Do you want to proceed?": {
     "context": {
       "variables": {
@@ -99037,6 +100452,11 @@
   "Your OpenStack project — the scope that owns all the networks, routers, and instances below.": {},
   "Your Waldur installation needs to be upgraded. For upgrade instructions, please visit:": {},
   "Your access lasts as long as the longest subscription requested.": {},
+  "Your account": {
+    "context": {
+      "feature_area": "chat"
+    }
+  },
   "Your account cannot confirm it is you": {
     "context": {
       "feature_area": "reauthentication"
@@ -99111,6 +100531,11 @@
     }
   },
   "Your chat session has ended. Close this dialog and open the chat again.": {},
+  "Your comment": {
+    "context": {
+      "feature_area": "mine"
+    }
+  },
   "Your comment...": {
     "context": {
       "feature_area": "service-providers"
@@ -99170,6 +100595,11 @@
   "Your feedback helps us improve.": {
     "context": {
       "feature_area": "shared"
+    }
+  },
+  "Your feedback…": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "Your first and last name are checked against the company's signatories in Dun & Bradstreet's Nordic Right to Sign service. If you can't be matched automatically, the request is sent for manual review.": {},
@@ -99743,6 +101173,15 @@
     }
   },
   "at activation and on every plan switch": {},
+  "at most {amount}": {
+    "context": {
+      "variables": {
+        "amount": {
+          "type": "number"
+        }
+      }
+    }
+  },
   "at most {n} objects": {
     "context": {
       "variables": {
@@ -100869,6 +102308,16 @@
       "feature_area": "reviewer-suggestions"
     }
   },
+  "feedback": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
+  "feedback collectors": {
+    "context": {
+      "feature_area": "collectors"
+    }
+  },
   "feedback logs": {
     "context": {
       "feature_area": "feedback"
@@ -100907,6 +102356,16 @@
   "findings": {
     "context": {
       "feature_area": "hygiene"
+    }
+  },
+  "firewall": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
+  "firewalls": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "flavors": {
@@ -101354,12 +102813,12 @@
   },
   "load balancer": {
     "context": {
-      "feature_area": "openstack"
+      "feature_area": "common"
     }
   },
   "load balancers": {
     "context": {
-      "feature_area": "openstack-lbaas"
+      "feature_area": "common"
     }
   },
   "low confidence": {
@@ -101850,6 +103309,11 @@
   "or": {
     "context": {
       "feature_area": "reauthentication"
+    }
+  },
+  "or just add a picture": {
+    "context": {
+      "feature_area": "widget"
     }
   },
   "order queues": {
@@ -102610,6 +104074,11 @@
       "feature_area": "pubsub"
     }
   },
+  "sent a file": {
+    "context": {
+      "action_type": "read"
+    }
+  },
   "sent to the reviewer": {
     "context": {
       "feature_area": "reviewer-suggestions"
@@ -103028,6 +104497,11 @@
       "feature_area": "workflow-steps"
     }
   },
+  "the server refused these rules.": {
+    "context": {
+      "feature_area": "audience"
+    }
+  },
   "the service provider": {
     "context": {
       "feature_area": "posix-id-pools"
@@ -103347,6 +104821,11 @@
       "feature_area": "options"
     }
   },
+  "vCPUs per Firewall": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "vCPUs per Load Balancer": {
     "context": {
       "feature_area": "options"
@@ -103518,6 +104997,16 @@
   "withdrawn": {
     "context": {
       "feature_area": "diagram"
+    }
+  },
+  "worker": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
+  "workers": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "workloads": {
@@ -106360,6 +107849,15 @@
       "feature_area": "create"
     }
   },
+  "{count} rules": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
+    }
+  },
   "{count} rules decide": {
     "context": {
       "variables": {
@@ -106751,6 +108249,16 @@
       "feature_area": "roles"
     }
   },
+  "{count} users match these rules.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "audience"
+    }
+  },
   "{count} vCPU": {
     "context": {
       "variables": {
@@ -106952,6 +108460,16 @@
         }
       },
       "feature_area": "reports"
+    }
+  },
+  "{datacenters}: the organization cannot order this site. Pick another one.": {
+    "context": {
+      "variables": {
+        "datacenters": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "common"
     }
   },
   "{date} balance": {
@@ -111899,6 +113417,26 @@
       }
     }
   },
+  "{user} is in the audience.": {
+    "context": {
+      "variables": {
+        "user": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "audience"
+    }
+  },
+  "{user} is not in the audience.": {
+    "context": {
+      "variables": {
+        "user": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "audience"
+    }
+  },
   "{user} is typing...": {
     "context": {
       "variables": {
@@ -112180,6 +113718,70 @@
   "“% of limit” is disabled because no limits exist on these offerings.": {
     "context": {
       "feature_area": "views"
+    }
+  },
+  "“{name}” button": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "“{name}” field": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "“{name}” heading": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "“{name}” image": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "“{name}” link": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "“{name}” section": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "widget"
+    }
+  },
+  "“{name}” table": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
     }
   },
   "… and {count} more": {

@@ -1,6 +1,7 @@
 import { saveSplashBranding } from 'waldur-boot-splash';
 import { initBrandTokens, initFontFamily } from 'waldur-design-tokens';
 
+import { followSessionEndInOtherTabs } from './auth/authNavigation';
 import { ENV } from './core/config';
 import { initMatomoTracker } from './core/matomo';
 import { initSentry } from './core/sentry';
@@ -43,6 +44,8 @@ export function afterBootstrap() {
   initSentry();
   initI18n();
   attachTransitions();
+  // In every tab, chat or not: a sign-out in one tab ends the session here.
+  followSessionEndInOtherTabs();
   configureHomeportTableHost(homeportTableComponents);
   initCssVariables();
   // Fire and forget: only the next visit's splash depends on it. Once the

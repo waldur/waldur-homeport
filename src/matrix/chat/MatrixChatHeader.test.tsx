@@ -17,6 +17,7 @@ import { MatrixCredentialsDialog } from '@/matrix/MatrixJoinButton';
 import { useModal } from '@/modal/actions';
 import { useNotify } from '@/store/notify';
 
+import { ChatNotificationSettingsDialog } from './ChatNotificationSettingsDialog';
 import { MatrixChatHeader } from './MatrixChatHeader';
 
 const h = vi.hoisted(() => ({
@@ -522,5 +523,22 @@ describe('MatrixChatHeader', () => {
       ),
     );
     expect(useNotify().showSuccess).not.toHaveBeenCalled();
+  });
+
+  // Every setting is there, whatever this browser can do.
+  it('opens the notification settings from the notifications menu', async () => {
+    const user = userEvent.setup();
+    syncedClient();
+    const { container } = renderHeader();
+    await openNotifications(user, container);
+    const item = await screen.findByRole('menuitem', {
+      name: 'Notification settings',
+    });
+    act(() => item.focus());
+    await user.keyboard('{Enter}');
+    expect(useModal().openDialog).toHaveBeenCalledWith(
+      ChatNotificationSettingsDialog,
+      { size: 'lg' },
+    );
   });
 });

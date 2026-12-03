@@ -13,6 +13,7 @@ import {
   SelectGroup,
   StringGroup,
 } from '@/form';
+import { clearToBlank } from '@/form/utils';
 import { translate } from '@/i18n';
 import {
   AGENT_ROLE_FIELDS,
@@ -205,7 +206,7 @@ export const AgentRolesStep: FC<WizardStepProps> = (props) => {
               isClearable={false}
               // final-form drops a blank value to undefined; "Off" is
               // kept as the blank it is.
-              parse={(value) => value ?? ''}
+              parse={clearToBlank}
               data-testid={`agent-role-${field}`}
             />
           ))}

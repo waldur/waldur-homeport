@@ -30,6 +30,7 @@ import { GRID_BREAKPOINTS } from '@/core/constants';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { useIsFloatingDrawerOpen } from '@/drawer/actions';
 import { FeedbackPromptCheck } from '@/feedback/FeedbackPromptCheck';
+import { FeedbackWidget } from '@/feedback/widget/FeedbackWidget';
 import { InvitationCheck } from '@/invitations/InvitationCheck';
 import { PAGE_CONTAINER_CLASSNAME } from '@/navigation/pageContainer';
 import { GracePeriodWarningBar } from '@/project/GracePeriodWarningBar';
@@ -172,6 +173,7 @@ const LayoutContent: React.FC<PropsWithChildren> = ({ children }) => {
         <PermissionDataProvider>
           <ProfileCompletenessProvider>
             <FeedbackPromptCheck />
+            <FeedbackWidget />
             <div
               // Printing shows the page without its controls: every button in
               // it is hidden.

@@ -9,10 +9,6 @@ import { useUser } from '@/workspace/hooks';
 
 export const SendNotificationButton: FunctionComponent<{ row }> = ({ row }) => {
   const user = useUser();
-  if (!user.is_staff) {
-    return null;
-  }
-
   const { mutate, isPending = false } = useManagedMutation<any, any, void>({
     mutationFn: () => invoicesSendNotification({ path: { uuid: row.uuid } }),
     successMessage: translate(
@@ -20,6 +16,10 @@ export const SendNotificationButton: FunctionComponent<{ row }> = ({ row }) => {
     ),
     errorMessage: translate('Unable to send record notification.'),
   });
+
+  if (!user.is_staff) {
+    return null;
+  }
 
   return (
     <ActionItem

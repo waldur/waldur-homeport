@@ -16,8 +16,9 @@ export const KeysListExpandableRow: FunctionComponent<{ row: SshKey }> = ({
       <PropertyList variant="summary" valueClass="ellipsis">
         <PropertyItem
           label={translate('Public key')}
-          value={row.public_key}
-          hasCopy
+          // Blacked out in feedback screenshots.
+          value={<span data-feedback-mask="">{row.public_key}</span>}
+          copyValue={row.public_key}
         />
         <PropertyItem
           label={translate('Fingerprint (SHA512)')}

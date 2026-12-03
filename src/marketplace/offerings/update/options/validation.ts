@@ -9,7 +9,12 @@ import {
   isValidOptionPattern,
   MAX_PATTERN_LENGTH,
 } from '@/marketplace/common/optionPattern';
-import { isVisibleIfFieldType } from '@/marketplace/common/optionVisibility';
+import {
+  getStructuredVisibleIfFields,
+  getVisibleIfSource,
+  isVisibleIfFieldType,
+  splitVisibleIfField,
+} from '@/marketplace/common/optionVisibility';
 import { validateSecretPolicy } from '@/marketplace/common/secretOptions';
 
 import { getCidrOptionCandidates } from './constants';
@@ -37,11 +42,16 @@ export const getVisibleIfCandidates = (
 ): string[] => {
   const order = options?.order || [];
   const position = optionKey === undefined ? -1 : order.indexOf(optionKey);
-  const earlier = position === -1 ? order : order.slice(0, position);
-  return earlier.filter(
-    (key) =>
-      key !== optionKey && isVisibleIfFieldType(options?.options?.[key]?.type),
+  const earlier = (position === -1 ? order : order.slice(0, position)).filter(
+    (key) => key !== optionKey,
   );
+  return [
+    ...earlier.filter((key) =>
+      isVisibleIfFieldType(options?.options?.[key]?.type),
+    ),
+    // Keys inside an earlier cluster option, such as its Longhorn flag.
+    ...getStructuredVisibleIfFields(options?.options, earlier),
+  ];
 };
 
 /** Options whose "Show only when" rule refers to `optionKey`. */
@@ -50,7 +60,12 @@ export const getDependentOptions = (
   optionKey: string,
 ) =>
   Object.entries(options?.options || {})
-    .filter(([, option]) => option?.visible_if?.field === optionKey)
+    .filter(
+      ([, option]) =>
+        option?.visible_if &&
+        splitVisibleIfField(option.visible_if.field, options?.options).name ===
+          optionKey,
+    )
     .map(([key, option]) => ({ key, option }));
 
 export const formatDependentOptionsError = (
@@ -82,6 +97,10 @@ const getBrokenDependents = (values, context: OptionFormContext) => {
   const choices = parseChoices(values.choices);
   return getDependentOptions(context.options, context.optionKey).filter(
     ({ option }) => {
+      // A rule on a key inside this option needs it to stay a cluster option.
+      if (option.visible_if.field !== context.optionKey) {
+        return type !== 'k8s_cluster_config';
+      }
       const ruleValues = option.visible_if.values || [];
       if (type === 'boolean') {
         return !ruleValues.every((value) => typeof value === 'boolean');
@@ -122,7 +141,7 @@ const validateVisibleIf = (
   if (values.length === 0) {
     return { values: translate('Select at least one value.') };
   }
-  const parent = context.options.options[rule.field];
+  const parent = getVisibleIfSource(rule.field, context.options.options);
   const valid =
     parent.type === 'boolean'
       ? values.every((value) => typeof value === 'boolean')

@@ -1,6 +1,6 @@
-import { FC, useEffect, useMemo } from 'react';
+import { FC, useCallback, useEffect, useMemo } from 'react';
 import { Field, useForm, useFormState } from 'react-final-form';
-import { OfferingOptions } from 'waldur-js-client';
+import { OfferingOptions, OptionGroupEnum } from 'waldur-js-client';
 
 import {
   AttributeValidator,
@@ -53,6 +53,7 @@ import { validateEgressRules } from './k8sEgressRules';
 import { K8sEgressRulesOptionField } from './K8sEgressRulesOptionField';
 import { ALL_MODELS } from './modelSelection';
 import { ModelSelectionField } from './ModelSelectionField';
+import { getOptionGroup } from './optionGroups';
 import { getOptionPatternValidator } from './optionPattern';
 import { getOptionTransformValidator } from './optionTransform';
 import { OptionTransformPreview } from './OptionTransformPreview';
@@ -156,7 +157,13 @@ const getK8sValidator = (option) => (value) => {
   return errors.length ? errors : undefined;
 };
 
-const getK8sParams = (option, key: string, offeringUuid?: string) => ({
+const getK8sParams = (
+  option,
+  key: string,
+  offeringUuid?: string,
+  projectUuid?: string,
+  customerUuid?: string,
+) => ({
   hideLabel: true,
   // The generic `FormFieldError` only renders once a field is touched, and
   // these forms never blur an input; `K8sOptionCard` renders `meta.error`.
@@ -171,6 +178,10 @@ const getK8sParams = (option, key: string, offeringUuid?: string) => ({
   // Where the sites a provider fixed are looked up.
   optionName: key,
   offeringUuid,
+  // Whose VPCs are offered when the customer picks existing ones.
+  projectUuid,
+  // The organisation ordering, whose sites it may order.
+  customerUuid,
 });
 
 /**
@@ -312,6 +323,8 @@ export const getComponentAndParams = (
     optionLabels?: Record<string, string>;
     // The offering whose options these are.
     offeringUuid?: string;
+    // The project ordered for, on the order form.
+    projectUuid?: string;
   } = {},
 ) => {
   let OptionField: FC<Partial<FormGroupProps>> = StringField;
@@ -448,7 +461,13 @@ export const getComponentAndParams = (
     // The topology comes from default_configs.topology_mode.
     case 'k8s_cluster_config':
       OptionField = K8sClusterConfigurationForm;
-      params = getK8sParams(option, key, context.offeringUuid);
+      params = getK8sParams(
+        option,
+        key,
+        context.offeringUuid,
+        context.projectUuid,
+        customer?.uuid,
+      );
       break;
     // A resource option: the egress rules of an existing cluster.
     case 'k8s_egress_rules':
@@ -531,6 +550,8 @@ export const OptionsForm = ({
   secretInputs,
   optionLabels,
   offeringUuid,
+  projectUuid,
+  group,
 }: {
   options: OfferingOptions;
   customer?: DeployFormData['customer'];
@@ -553,6 +574,13 @@ export const OptionsForm = ({
   // The offering whose options these are; the order form also holds it as
   // the `offering` value.
   offeringUuid?: string;
+  // The project of the order or resource, where the form holds none (a
+  // resource's options, a provider's approval): a cluster's VPCs are its.
+  projectUuid?: string;
+  // Only the inputs of this group, on the order form's step for it. Which
+  // inputs are hidden is still worked out over all of them, as a rule may
+  // refer to an input of another group.
+  group?: OptionGroupEnum;
 }) => {
   const { values } = useFormState({ subscription: { values: true } });
   const form = useForm();
@@ -577,7 +605,23 @@ export const OptionsForm = ({
   // Hidden options must not keep a value: clear it as soon as the option is
   // hidden, so that ticking a box back on starts from an empty follow-up.
   // The key is a string so that the effect only re-runs when the set changes.
+  const inGroup = useCallback(
+    (key: string) => !group || getOptionGroup(options.options?.[key]) === group,
+    [options.options, group],
+  );
+  // Cleared: every input of the group, also one missing from the order.
+  const ownKeys = useMemo(
+    () => Object.keys(options.options || {}).filter(inGroup),
+    [options.options, inGroup],
+  );
+  // Shown: the group's inputs in the provider's order.
+  const shownKeys = useMemo(
+    () => (options.order || []).filter(inGroup),
+    [options.order, inGroup],
+  );
+  // Each group's step clears its own inputs only.
   const hiddenWithValues = [...hiddenKeys]
+    .filter((key) => ownKeys.includes(key))
     .filter((key) => values?.attributes?.[key] !== undefined)
     .sort()
     .join('\n');
@@ -595,7 +639,7 @@ export const OptionsForm = ({
   return (
     <>
       {options.order &&
-        options.order.map((key) => {
+        shownKeys.map((key) => {
           const option = options.options[key];
           if (!option || hiddenKeys.has(key)) {
             return null;
@@ -613,6 +657,7 @@ export const OptionsForm = ({
               options,
               optionLabels,
               offeringUuid: offeringUuid ?? values?.offering?.uuid,
+              projectUuid: projectUuid ?? values?.project?.uuid,
             },
           );
 

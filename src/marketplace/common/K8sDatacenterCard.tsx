@@ -23,13 +23,18 @@ import {
   K8sClusterTopology,
   calculateDatacenterResources,
   getControllerNodesCount,
+  getFirewallMode,
+  getFirewallNodesCount,
   getLoadBalancerMode,
   getLoadBalancerNodesCount,
   getDefaultDatacenterDiskConfig,
   getNewNodeGroupId,
   K8sDefaultConfiguration,
+  isCustomerVpc,
+  getNodeGroupProfileLabel,
 } from './k8s-types';
 import { K8sNodeGroupCard } from './K8sNodeGroupCard';
+import { K8sVpcPicker } from './K8sVpcPicker';
 
 interface DatacenterCardProps {
   datacenter: DatacenterConfiguration;
@@ -38,14 +43,20 @@ interface DatacenterCardProps {
   onUpdate?: (updatedDatacenter: DatacenterConfiguration) => void;
   availableInfrastructures?: any[];
   loadingInfrastructures?: boolean;
+  // The customer picks one of the project's VPCs (customer_vpc).
+  projectUuid?: string;
+  usedVpcUuids?: string[];
   defaultConfigs?: K8sDefaultConfiguration;
   loadBalancer: boolean;
+  firewall?: boolean;
   // The provider fixed the site: its name is shown instead of a selector.
   fixedSite?: boolean;
   // On fixed sites: the flavors every site has, the only ones to pick from.
   commonFlavors?: CommonFlavorSource;
   // The node groups are edited on every site at once (fixed sites, several).
   sharedNodeGroups?: boolean;
+  // Workers per site: the form's own section sets the nodes.
+  hideNodeGroups?: boolean;
   // The datacenter whose node groups this one repeats; shown read-only.
   mirrorOf?: string;
   // The node groups are shown but cannot be changed here.
@@ -62,7 +73,7 @@ const getNodeGroupColumns = () => [
   {
     title: translate('Profile'),
     render: ({ row }: { row: DatacenterNodeGroup }) => (
-      <>{row.type === 'storage' ? translate('Storage') : translate('Worker')}</>
+      <>{getNodeGroupProfileLabel(row.type)}</>
     ),
   },
   {
@@ -116,6 +127,61 @@ const ReadOnlyNodeGroups = ({
   </>
 );
 
+/** Nodes of a role at the cluster's edge (load balancer, firewall), sized
+ * by the offering's defaults. */
+const EdgeNodesRow: React.FC<{
+  count: number;
+  mandatory: boolean;
+  label: string;
+  mandatoryLabel: string;
+  description: string;
+  noun: (count: number) => string;
+  vcpus: number;
+  ramGb: number;
+  systemDiskGb: number;
+  logsDiskGb: number;
+  space: 0 | 4;
+}> = ({
+  count,
+  mandatory,
+  label,
+  mandatoryLabel,
+  description,
+  noun,
+  vcpus,
+  ramGb,
+  systemDiskGb,
+  logsDiskGb,
+  space,
+}) =>
+  count > 0 ? (
+    <PropertyItem
+      className="sm:gap-0"
+      space={space}
+      label={
+        <>
+          {mandatory ? mandatoryLabel : label}:
+          <span className="text-quaternary font-normal block">
+            {description}
+          </span>
+        </>
+      }
+      value={
+        <>
+          <span className="block">
+            {count} {noun(count)}
+          </span>
+          <span className="block">
+            {count * vcpus} vCPU, {count * ramGb}GB RAM
+          </span>
+          <span className="block">
+            {count * systemDiskGb}GB system + {count * logsDiskGb}GB logs
+          </span>
+        </>
+      }
+    />
+  ) : null;
+
 export const K8sDatacenterCard: React.FC<DatacenterCardProps> = ({
   datacenter,
   index,
@@ -123,11 +189,15 @@ export const K8sDatacenterCard: React.FC<DatacenterCardProps> = ({
   onUpdate,
   availableInfrastructures = [],
   loadingInfrastructures,
+  projectUuid,
+  usedVpcUuids = [],
   defaultConfigs,
   loadBalancer,
+  firewall = false,
   fixedSite,
   commonFlavors,
   sharedNodeGroups,
+  hideNodeGroups,
   mirrorOf,
   readOnly,
 }) => {
@@ -196,8 +266,10 @@ export const K8sDatacenterCard: React.FC<DatacenterCardProps> = ({
     index,
     defaultConfigs,
     loadBalancer,
+    firewall,
   );
   const controllerNodes = getControllerNodesCount(topology, index);
+  const workerGroup = datacenter.node_groups?.[0];
   const loadBalancerNodes = getLoadBalancerNodesCount(
     topology,
     index,
@@ -205,6 +277,8 @@ export const K8sDatacenterCard: React.FC<DatacenterCardProps> = ({
   );
   const loadBalancerRequired =
     getLoadBalancerMode(defaultConfigs) === 'required';
+  const firewallNodes = getFirewallNodesCount(topology, index, firewall);
+  const firewallRequired = getFirewallMode(defaultConfigs) === 'required';
 
   return (
     <AccordionCard
@@ -227,12 +301,20 @@ export const K8sDatacenterCard: React.FC<DatacenterCardProps> = ({
       defaultOpen
       className="mb-4 bg-secondary"
     >
-      {/* OpenStack Infrastructure Selection; a fixed site is not picked. */}
-      {!fixedSite && (
+      {/* The site, or the project's VPC on it; a fixed site is not picked. */}
+      {!fixedSite && isCustomerVpc(defaultConfigs) && onUpdate && (
+        <K8sVpcPicker
+          datacenter={datacenter}
+          projectUuid={projectUuid}
+          usedVpcUuids={usedVpcUuids}
+          onUpdate={onUpdate}
+        />
+      )}
+      {!fixedSite && !isCustomerVpc(defaultConfigs) && (
         <FormGroup
-          label={translate('OpenStack infrastructure')}
+          label={translate('Site')}
           description={translate(
-            'Choose the OpenStack tenant that will provide infrastructure for this datacenter',
+            'The OpenStack site of this datacenter; the provider creates a VPC there for the cluster',
           )}
           required
           space={4}
@@ -243,7 +325,7 @@ export const K8sDatacenterCard: React.FC<DatacenterCardProps> = ({
               onChange: handleInfrastructureChange,
               onBlur: () => {},
             }}
-            placeholder={translate('Select OpenStack infrastructure...')}
+            placeholder={translate('Select site...')}
             simpleValue
             isLoading={loadingInfrastructures}
             isDisabled={loadingInfrastructures}
@@ -272,6 +354,48 @@ export const K8sDatacenterCard: React.FC<DatacenterCardProps> = ({
               </>
             }
             value={datacenter.openstack_infrastructure?.name}
+          />
+        )}
+        {/* Workers per site: the section above sets them, the card lists
+            them with the site's other nodes. */}
+        {hideNodeGroups && workerGroup && (
+          <PropertyItem
+            className="sm:gap-0"
+            space={datacenter?.openstack_infrastructure ? 4 : 0}
+            label={
+              <>
+                {translate('Worker nodes')}:
+                <span className="text-quaternary font-normal block">
+                  {translate('Run the cluster workloads')}
+                </span>
+              </>
+            }
+            value={
+              <>
+                <span className="block">
+                  {workerGroup.node_count}{' '}
+                  {workerGroup.node_count === 1
+                    ? translate('worker')
+                    : translate('workers')}
+                  {workerGroup.openstack_flavor
+                    ? `, ${workerGroup.openstack_flavor.name}`
+                    : ''}
+                </span>
+                {workerGroup.openstack_flavor && (
+                  <span className="block">
+                    {workerGroup.node_count *
+                      workerGroup.openstack_flavor.vcpus}{' '}
+                    vCPU,{' '}
+                    {Math.round(
+                      (workerGroup.node_count *
+                        workerGroup.openstack_flavor.ram) /
+                        1024,
+                    )}
+                    GB RAM
+                  </span>
+                )}
+              </>
+            }
           />
         )}
         {controllerNodes > 0 && (
@@ -315,51 +439,43 @@ export const K8sDatacenterCard: React.FC<DatacenterCardProps> = ({
           />
         )}
 
-        {loadBalancerNodes > 0 && (
-          <PropertyItem
-            className="sm:gap-0"
-            space={datacenter?.openstack_infrastructure ? 4 : 0}
-            label={
-              <>
-                {loadBalancerRequired
-                  ? translate('Load balancer nodes (Mandatory)')
-                  : translate('Load balancer nodes')}
-                :
-                <span className="text-quaternary font-normal block">
-                  {translate(
-                    'External load balancers for ingress and service exposure',
-                  )}
-                </span>
-              </>
-            }
-            value={
-              <>
-                <span className="block">
-                  {loadBalancerNodes} load{' '}
-                  {loadBalancerNodes === 1 ? 'balancer' : 'balancers'}
-                </span>
-                <span className="block">
-                  {loadBalancerNodes * (defaultConfigs?.default_lb_vcpus || 2)}{' '}
-                  vCPU,{' '}
-                  {loadBalancerNodes * (defaultConfigs?.default_lb_ram_gb || 8)}
-                  GB RAM
-                </span>
-                <span className="block">
-                  {loadBalancerNodes *
-                    (defaultConfigs?.default_lb_system_disk_gb || 20)}
-                  GB system +{' '}
-                  {loadBalancerNodes *
-                    (defaultConfigs?.default_lb_logs_disk_gb || 20)}
-                  GB logs
-                </span>
-              </>
-            }
-          />
-        )}
+        <EdgeNodesRow
+          count={loadBalancerNodes}
+          mandatory={loadBalancerRequired}
+          label={translate('Load balancer nodes')}
+          mandatoryLabel={translate('Load balancer nodes (Mandatory)')}
+          description={translate(
+            'External load balancers for ingress and service exposure',
+          )}
+          noun={(n) =>
+            n === 1 ? translate('load balancer') : translate('load balancers')
+          }
+          vcpus={defaultConfigs?.default_lb_vcpus || 2}
+          ramGb={defaultConfigs?.default_lb_ram_gb || 8}
+          systemDiskGb={defaultConfigs?.default_lb_system_disk_gb || 20}
+          logsDiskGb={defaultConfigs?.default_lb_logs_disk_gb || 20}
+          space={datacenter?.openstack_infrastructure ? 4 : 0}
+        />
+        <EdgeNodesRow
+          count={firewallNodes}
+          mandatory={firewallRequired}
+          label={translate('Firewall nodes')}
+          mandatoryLabel={translate('Firewall nodes (Mandatory)')}
+          description={translate('Firewalls in front of the cluster')}
+          noun={(n) =>
+            n === 1 ? translate('firewall') : translate('firewalls')
+          }
+          vcpus={defaultConfigs?.default_firewall_vcpus || 2}
+          ramGb={defaultConfigs?.default_firewall_ram_gb || 4}
+          systemDiskGb={defaultConfigs?.default_firewall_system_disk_gb || 20}
+          logsDiskGb={defaultConfigs?.default_firewall_logs_disk_gb || 20}
+          space={datacenter?.openstack_infrastructure ? 4 : 0}
+        />
       </PropertyList>
 
       {/* Node Groups Configuration */}
       {datacenter.openstack_infrastructure &&
+        !hideNodeGroups &&
         (mirrorOf || readOnly ? (
           <ReadOnlyNodeGroups
             nodeGroups={datacenter.node_groups}

@@ -7,8 +7,10 @@ import { MatrixAskToasts } from '@/matrix/chat/MatrixAskToasts';
 import { MatrixAutoConnect } from '@/matrix/chat/MatrixAutoConnect';
 import { MatrixChatProvider } from '@/matrix/chat/MatrixChatProvider';
 import { MatrixComposerDraftProvider } from '@/matrix/chat/MatrixComposerDraftContext';
+import { MatrixDesktopNotifications } from '@/matrix/chat/MatrixDesktopNotifications';
 import { MatrixRoomListSync } from '@/matrix/chat/MatrixRoomListSync';
 import { MatrixUnreadTitle } from '@/matrix/chat/MatrixUnreadTitle';
+import { isChatNotificationsEnabled } from '@/matrix/utils';
 
 // The provider chain for tenants with Matrix chat enabled. Loaded lazily by
 // MatrixRoot: this is the only static entry point to matrix-js-sdk, so tenants
@@ -18,7 +20,12 @@ const MatrixProviders: FunctionComponent<PropsWithChildren> = ({
 }) => (
   <MatrixChatProvider>
     <MatrixAutoConnect />
-    <MatrixAskToasts />
+    {isChatNotificationsEnabled() && (
+      <>
+        <MatrixAskToasts />
+        <MatrixDesktopNotifications />
+      </>
+    )}
     <MatrixUnreadTitle />
     <MatrixRoomListSync />
     <MatrixCallProvider>

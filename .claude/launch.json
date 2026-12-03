@@ -26,6 +26,12 @@
       "port": 5181
     },
     {
+      "name": "my-infrastructure",
+      "runtimeExecutable": "yarn",
+      "runtimeArgs": ["workspace", "waldur-my-infrastructure", "dev:subpath"],
+      "port": 5182
+    },
+    {
       "name": "ai-inference",
       "runtimeExecutable": "yarn",
       "runtimeArgs": ["workspace", "waldur-ai-inference", "dev:subpath"],

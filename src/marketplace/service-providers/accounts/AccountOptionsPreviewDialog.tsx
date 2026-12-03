@@ -11,6 +11,7 @@ import {
 import { AlertItem, BaseButton } from 'waldur-ui';
 
 import { BooleanGroup, SelectGroup, StringGroup, SubmitButton } from '@/form';
+import { clearToBlank } from '@/form/utils';
 import { translate } from '@/i18n';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
@@ -173,7 +174,7 @@ export const AccountOptionsPreviewDialog: FC<
                     options={ACCOUNT_SCOPE_OPTIONS}
                     simpleValue
                     isClearable
-                    parse={(value) => value ?? ''}
+                    parse={clearToBlank}
                   />
                   <SelectGroup
                     name="username_generation_policy"
@@ -181,7 +182,7 @@ export const AccountOptionsPreviewDialog: FC<
                     options={USERNAME_GENERATION_POLICY_OPTIONS}
                     simpleValue
                     isClearable
-                    parse={(value) => value ?? ''}
+                    parse={clearToBlank}
                   />
                   <StringGroup
                     name="username_anonymized_prefix"

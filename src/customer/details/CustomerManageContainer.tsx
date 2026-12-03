@@ -58,6 +58,11 @@ const CustomerRemovePanel = lazyComponent(() =>
     default: module.CustomerRemovePanel,
   })),
 );
+const CustomerOrderAutoApproval = lazyComponent(() =>
+  import('./CustomerOrderAutoApproval').then((module) => ({
+    default: module.CustomerOrderAutoApproval,
+  })),
+);
 const ProjectDigestConfigPage = lazyComponent(() =>
   import('../project-digest/ProjectDigestConfigPage').then((module) => ({
     default: module.ProjectDigestConfigPage,
@@ -89,6 +94,18 @@ export const CustomerManageContainer = () => {
       ].some((permission) =>
         hasPermission(user, { permission, customerId: customer?.uuid }),
       ),
+    [customer, user],
+  );
+  // As on the project's Order approval tab: who may approve the
+  // organization's orders, and staff and support, who read it.
+  const canSeeOrderApproval = useMemo(
+    () =>
+      Boolean(user?.is_staff) ||
+      Boolean(user?.is_support) ||
+      hasPermission(user, {
+        permission: PermissionEnum.APPROVE_ORDER,
+        customerId: customer?.uuid,
+      }),
     [customer, user],
   );
 
@@ -147,6 +164,13 @@ export const CustomerManageContainer = () => {
               title: translate('Credit management'),
             }
           : null,
+        canSeeOrderApproval
+          ? {
+              key: 'order-approval',
+              component: CustomerOrderAutoApproval,
+              title: translate('Order approval'),
+            }
+          : null,
         userIsOwnerOrStaff &&
         isFeatureVisible(CustomerFeatures.show_project_digest)
           ? {
@@ -163,7 +187,13 @@ export const CustomerManageContainer = () => {
             }
           : null,
       ].filter(Boolean),
-    [user, customer, canRegisterServiceProvider, canManageAccessControl],
+    [
+      user,
+      customer,
+      canRegisterServiceProvider,
+      canManageAccessControl,
+      canSeeOrderApproval,
+    ],
   );
 
   const { tabSpec } = usePageTabsTransmitter(tabs);

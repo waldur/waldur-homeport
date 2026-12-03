@@ -9,7 +9,11 @@ import {
   useAllRoomCallStates,
 } from './call/useAllRoomCallStates';
 import { getDisplayedContent, getReplacedEventId } from './messageRelations';
-import { isRoomMuted } from './notificationLevel';
+import {
+  getDefaultRoomNotificationLevel,
+  getRoomNotificationLevel,
+  RoomNotificationLevel,
+} from './notificationLevel';
 import {
   classifyPreviewEvent,
   PreviewKind,
@@ -38,7 +42,7 @@ interface RoomLiveState {
   previewFileSize?: number;
   previewSender: string;
   lastActivity: number;
-  isMuted: boolean;
+  notificationLevel: RoomNotificationLevel;
 }
 
 // Event types that can surface as a conversation-list preview. Anything else
@@ -145,7 +149,7 @@ export function readRoomLiveState(
     previewFileSize,
     previewSender,
     lastActivity,
-    isMuted: isRoomMuted(client, room.roomId),
+    notificationLevel: getRoomNotificationLevel(client, room.roomId),
   };
 }
 
@@ -159,6 +163,8 @@ export function useAllMatrixRooms({ resolveSenders = false } = {}) {
   const { client, connectionState } = useMatrixClient();
   const currentUser = useUser();
   const [liveMap, setLiveMap] = useState<RoomLiveMap>({});
+  const [defaultNotificationLevel, setDefaultNotificationLevel] =
+    useState<Exclude<RoomNotificationLevel, 'mute'>>('mentions');
 
   const query = useMemberMatrixRooms();
 
@@ -225,6 +231,7 @@ export function useAllMatrixRooms({ resolveSenders = false } = {}) {
       if (live) map[room.roomId] = live;
     }
     setLiveMap(map);
+    setDefaultNotificationLevel(getDefaultRoomNotificationLevel(client));
   }, [client, connectionState, readRoom]);
 
   useEffect(() => {
@@ -244,7 +251,8 @@ export function useAllMatrixRooms({ resolveSenders = false } = {}) {
         setLiveMap((prev) => ({ ...prev, [room.roomId]: live }));
       }
     };
-    // accountData (e.g. push-rule/mute changes) is global — full refresh.
+    // accountData (push rules, the default level) is global — full refresh;
+    // a room's own level comes as its account data.
     const onAccountData = () => refreshLiveState();
     // The preview of an encrypted room changes once its last event decrypts.
     const onDecrypted = (event: any) => {
@@ -256,12 +264,14 @@ export function useAllMatrixRooms({ resolveSenders = false } = {}) {
     client.on('Event.decrypted' as any, onDecrypted);
     client.on('Room.receipt' as any, onRoomEvent);
     client.on('accountData' as any, onAccountData);
+    client.on('Room.accountData' as any, onRoomEvent);
 
     return () => {
       client.removeListener('Room.timeline' as any, onRoomEvent);
       client.removeListener('Event.decrypted' as any, onDecrypted);
       client.removeListener('Room.receipt' as any, onRoomEvent);
       client.removeListener('accountData' as any, onAccountData);
+      client.removeListener('Room.accountData' as any, onRoomEvent);
     };
   }, [client, connectionState, refreshLiveState, readRoom]);
 
@@ -337,11 +347,11 @@ export function useAllMatrixRooms({ resolveSenders = false } = {}) {
         previewFileSize: live?.previewFileSize,
         previewSender: live?.previewSender ?? '',
         lastActivity: live?.lastActivity ?? 0,
-        isMuted: live?.isMuted ?? false,
+        notificationLevel: live?.notificationLevel ?? defaultNotificationLevel,
         activeCall,
       };
     });
-  }, [query.data, liveMap, callStates]);
+  }, [query.data, liveMap, callStates, defaultNotificationLevel]);
 
   const totalUnread = useMemo(
     () => enrichedRooms.reduce((sum, r) => sum + r.unreadCount, 0),
@@ -351,6 +361,7 @@ export function useAllMatrixRooms({ resolveSenders = false } = {}) {
   return {
     rooms: enrichedRooms,
     totalUnread,
+    defaultNotificationLevel,
     isLoading: query.isLoading,
     error: query.error,
     refetch: query.refetch,

@@ -1,11 +1,18 @@
 import { EventEmitter } from 'events';
 
-import { render } from '@testing-library/react';
+import { act, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  MatrixEmailSettings,
+  matrixEmailSettingsRetrieve,
+} from 'waldur-js-client';
 
 import { dismiss, show, toastStore } from 'waldur-notifications';
 
 import { openSupportDrawer } from '@/support/openSupportDrawer';
+import { FakeBroadcastChannel } from '@/test/broadcastChannel';
+import { renderWithProviders } from '@/test/harness';
+import { useUser } from '@/workspace/hooks';
 
 import {
   ASK_DELAY_MS,
@@ -14,6 +21,17 @@ import {
   askToastId,
   WELCOME_SUMMARY_TOAST_ID,
 } from './askEvents';
+import { CALL_MEMBER_EVENT } from './call/callMembership';
+import { setLocalScreenShare } from './call/localScreenShare';
+import {
+  hadHiddenAsk,
+  resetDesktopNotificationPreferences,
+  setShowMessageText,
+} from './desktopNotificationPreferences';
+import {
+  closeDesktopNotifications,
+  notifyDesktop,
+} from './desktopNotifications';
 import { MatrixAskToasts } from './MatrixAskToasts';
 
 const ME = '@me:x';
@@ -25,11 +43,17 @@ const h = vi.hoisted(() => ({
   userId: '',
   openDrawer: () => undefined,
   rooms: [] as any[],
+  // What the settings hook answers; null is its answer to a 404.
+  emailSettings: null as MatrixEmailSettings | null,
+  // Lets the real hook answer, with its query and the cross-tab channel.
+  realEmailSettings: false,
+  chatEnabled: false,
 }));
 
 const makeWaldurRoom = (scope_name = 'Project X') => ({
   uuid: 'room-uuid',
   room_id: '!r:x',
+  scope_uuid: 'project-uuid',
   scope_name,
   room_name: 'Project X chat',
   bot_user_id: BOT,
@@ -54,15 +78,39 @@ vi.mock('./useMatrixClient', () => ({
 vi.mock('./useMemberMatrixRooms', () => ({
   useMemberMatrixRooms: () => ({ data: h.rooms }),
 }));
+vi.mock('./useChatEmailSettings', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('./useChatEmailSettings')>();
+  return {
+    ...actual,
+    useChatEmailSettings: () => {
+      const settings = actual.useChatEmailSettings();
+      return h.realEmailSettings
+        ? settings
+        : { ...settings, data: h.emailSettings };
+    },
+  };
+});
+vi.mock('@/matrix/utils', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  isMatrixChatEnabled: () => h.chatEnabled,
+}));
 vi.mock('@/drawer/actions', () => ({
   useDrawer: () => ({ openDrawer: h.openDrawer }),
 }));
 vi.mock('@/support/openSupportDrawer', () => ({
   openSupportDrawer: vi.fn(),
 }));
+// The worker decides whether to show it; see desktopNotifications.test.ts.
+vi.mock('./desktopNotifications', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./desktopNotifications')>()),
+  notifyDesktop: vi.fn(() => Promise.resolve()),
+  closeDesktopNotifications: vi.fn(() => Promise.resolve()),
+}));
 
 const makeRoom = (roomId = '!r:x') => {
   const events: any[] = [];
+  const callMembers: any[] = [];
   return {
     roomId,
     // The live timeline as loaded by the sync, for the welcome after login.
@@ -73,6 +121,12 @@ const makeRoom = (roomId = '!r:x') => {
     ),
     findEventById: vi.fn((): unknown => ({})),
     getAccountData: vi.fn((): unknown => undefined),
+    // The room's call member state.
+    callMembers,
+    currentState: {
+      getStateEvents: (type: string): any[] =>
+        type === CALL_MEMBER_EVENT ? callMembers : [],
+    },
   };
 };
 
@@ -117,7 +171,7 @@ const makeEvent = (
 describe('MatrixAskToasts', () => {
   let room: ReturnType<typeof makeRoom>;
 
-  const renderToasts = () => render(<MatrixAskToasts />);
+  const renderToasts = () => renderWithProviders(<MatrixAskToasts />);
 
   const emitTimeline = (
     event: any,
@@ -143,12 +197,17 @@ describe('MatrixAskToasts', () => {
     vi.mocked(show).mockClear();
     vi.mocked(dismiss).mockClear();
     vi.mocked(openSupportDrawer).mockClear();
+    vi.mocked(notifyDesktop).mockClear();
+    vi.mocked(closeDesktopNotifications).mockClear();
     room = makeRoom();
     h.rooms = [makeWaldurRoom()];
+    h.emailSettings = null;
     h.connectionState = 'connected';
     h.userId = ME;
     h.client = Object.assign(new EventEmitter(), {
       isInitialSyncComplete: () => true,
+      // No level for all rooms picked: rooms follow Mentions.
+      getAccountData: vi.fn(() => undefined),
       getPushActionsForEvent: vi.fn(() => ({
         notify: true,
         tweaks: { highlight: true },
@@ -163,6 +222,8 @@ describe('MatrixAskToasts', () => {
     vi.useRealTimers();
     // The stub shadows jsdom's prototype getter; deleting it restores it.
     Reflect.deleteProperty(document, 'visibilityState');
+    localStorage.clear();
+    resetDesktopNotificationPreferences();
   });
 
   it('shows one toast per room after the delay', () => {
@@ -829,6 +890,671 @@ describe('MatrixAskToasts', () => {
     removeListener.mockRestore();
   });
 
+  describe('call start', () => {
+    // Someone's first call membership, as the room state holds it once the
+    // event arrives.
+    const emitCallStart = (id: string) => {
+      const event = makeEvent(id, {
+        type: CALL_MEMBER_EVENT,
+        content: { device_id: 'DEV', application: 'm.call' },
+      });
+      event.getStateKey = () => '_@alice:x_DEV_m.call';
+      room.callMembers.push(event);
+      emitTimeline(event);
+      return event;
+    };
+
+    it('toasts a call started in a room set to All', () => {
+      setLevel(room, 'all');
+      renderToasts();
+      emitCallStart('$c1');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(show).toHaveBeenCalledWith(
+        'info',
+        'Alice started a call',
+        'Project X',
+        expect.objectContaining({ id: askToastId('!r:x') }),
+      );
+    });
+
+    it('shows nothing at the default level', () => {
+      renderToasts();
+      emitCallStart('$c1');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(show).not.toHaveBeenCalled();
+    });
+
+    // Parked while hidden: by the time the tab is back the call may be over.
+    it('drops a parked call start once the call has ended', () => {
+      setLevel(room, 'all');
+      renderToasts();
+      setVisibility('hidden');
+      emitCallStart('$c1');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      room.callMembers.length = 0;
+      setVisibility('visible');
+      expect(show).not.toHaveBeenCalled();
+    });
+
+    it('shows a parked call start while the call goes on', () => {
+      setLevel(room, 'all');
+      renderToasts();
+      setVisibility('hidden');
+      emitCallStart('$c1');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      setVisibility('visible');
+      expect(show).toHaveBeenCalledWith(
+        'info',
+        'Alice started a call',
+        'Project X',
+        expect.anything(),
+      );
+    });
+
+    // A membership has no text to preview, whatever the setting says.
+    it('tells a hidden tab with the sender and project only', () => {
+      setLevel(room, 'all');
+      setShowMessageText(true);
+      renderToasts();
+      setVisibility('hidden');
+      emitCallStart('$c1');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(notifyDesktop).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'Alice started a call',
+          body: 'Project X',
+          silent: false,
+        }),
+      );
+    });
+  });
+
+  describe('preview', () => {
+    const emitText = (id: string, body: string) => {
+      const event = makeEvent(id, {
+        content: { msgtype: 'm.text', body, 'm.mentions': { user_ids: [ME] } },
+      });
+      emitTimeline(event);
+      return event;
+    };
+
+    // The last toast's message, rendered as the toast renders it.
+    const renderLastMessage = () => {
+      const { calls } = vi.mocked(show).mock;
+      return render(<>{calls[calls.length - 1][2]}</>).container;
+    };
+
+    afterEach(() => setLocalScreenShare(false));
+
+    it('toast shows a preview', () => {
+      renderToasts();
+      emitText('$e1', 'Can you check\n  the quota?');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(show).toHaveBeenCalledWith(
+        'info',
+        'Alice mentioned you',
+        expect.anything(),
+        expect.objectContaining({ id: askToastId('!r:x') }),
+      );
+      const message = within(renderLastMessage());
+      expect(message.getByText('Project X')).toBeInTheDocument();
+      expect(message.getByText('Can you check the quota?')).toBeInTheDocument();
+    });
+
+    it('no preview while screen-sharing', () => {
+      setLocalScreenShare(true);
+      renderToasts();
+      emitText('$e1', 'Can you check the quota?');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(show).toHaveBeenCalledWith(
+        'info',
+        'Alice mentioned you',
+        'Project X',
+        expect.anything(),
+      );
+    });
+
+    // A toast paused by the window blur of the screen picker would otherwise
+    // stay on the shared screen.
+    it('hides the preview of an open toast once sharing starts', () => {
+      renderToasts();
+      emitText('$e1', 'Can you check the quota?');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      const message = renderLastMessage();
+      expect(message).toHaveTextContent('Can you check the quota?');
+
+      act(() => setLocalScreenShare(true));
+      expect(message).not.toHaveTextContent('Can you check the quota?');
+      expect(message).toHaveTextContent('Project X');
+    });
+
+    it('decides on the preview when a parked toast shows', () => {
+      renderToasts();
+      setVisibility('hidden');
+      emitText('$e1', 'Can you check the quota?');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      setLocalScreenShare(true);
+
+      setVisibility('visible');
+      expect(show).toHaveBeenCalledWith(
+        'info',
+        'Alice mentioned you',
+        'Project X',
+        expect.anything(),
+      );
+    });
+
+    it('previews the latest ask of a parked toast', () => {
+      renderToasts();
+      setVisibility('hidden');
+      emitText('$e1', 'First');
+      emitText('$e2', 'Second');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+
+      setVisibility('visible');
+      expect(show).toHaveBeenCalledTimes(1);
+      expect(show).toHaveBeenCalledWith(
+        'info',
+        '2 mentions',
+        expect.anything(),
+        expect.anything(),
+      );
+      expect(renderLastMessage()).toHaveTextContent('Second');
+      expect(renderLastMessage()).not.toHaveTextContent('First');
+    });
+
+    it('a plain-message toast previews the latest message', () => {
+      h.client.getPushActionsForEvent.mockReturnValue({
+        notify: true,
+        tweaks: {},
+      });
+      setLevel(room, 'all');
+      renderToasts();
+      const text = (body: string) => ({ msgtype: 'm.text', body });
+      emitTimeline(makeEvent('$e1', { content: text('First') }));
+      emitTimeline(makeEvent('$e2', { content: text('Second') }));
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(show).toHaveBeenLastCalledWith(
+        'info',
+        '2 new messages',
+        expect.anything(),
+        expect.anything(),
+      );
+      expect(renderLastMessage()).toHaveTextContent('Second');
+    });
+
+    it('shows markup in the message as text', () => {
+      renderToasts();
+      emitText('$e1', '<b>bold</b> <img src=x>');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      const message = within(renderLastMessage());
+      expect(message.queryByRole('img')).not.toBeInTheDocument();
+      expect(message.getByText('<b>bold</b> <img src=x>')).toBeInTheDocument();
+    });
+  });
+
+  describe('desktop notifications', () => {
+    // A function: vitest-location-mock swaps window.location before each test.
+    const projectUrl = () =>
+      `${window.location.origin}/projects/project-uuid/communication/`;
+
+    const makeText = (id: string, body: string, mentions: any) =>
+      makeEvent(id, {
+        content: { msgtype: 'm.text', body, 'm.mentions': mentions },
+      });
+
+    afterEach(() => setLocalScreenShare(false));
+
+    it('hidden mention posts one desktop notification', () => {
+      renderToasts();
+      setVisibility('hidden');
+      emitMention('$e1');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(notifyDesktop).toHaveBeenCalledTimes(1);
+      expect(notifyDesktop).toHaveBeenCalledWith({
+        tag: 'room:!r:x',
+        title: 'Alice mentioned you',
+        body: 'Project X',
+        silent: false,
+        url: projectUrl(),
+        roomUuid: 'room-uuid',
+      });
+      // What offers desktop notifications in the drawer.
+      expect(hadHiddenAsk()).toBe(true);
+    });
+
+    // No <base> in index.html: a link built from the page's own URL would
+    // nest under whatever page the tab is on.
+    it('links the project chat from any page', () => {
+      window.history.pushState({}, '', '/projects/other-uuid/resources/');
+      try {
+        renderToasts();
+        setVisibility('hidden');
+        emitMention('$e1');
+        vi.advanceTimersByTime(ASK_DELAY_MS);
+        expect(notifyDesktop).toHaveBeenCalledWith(
+          expect.objectContaining({ url: projectUrl() }),
+        );
+      } finally {
+        window.history.pushState({}, '', '/');
+      }
+    });
+
+    it('a visible tab shows the toast instead', () => {
+      renderToasts();
+      emitMention('$e1');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(show).toHaveBeenCalledTimes(1);
+      expect(notifyDesktop).not.toHaveBeenCalled();
+      expect(hadHiddenAsk()).toBe(false);
+    });
+
+    it('room mention is silent', () => {
+      renderToasts();
+      setVisibility('hidden');
+      emitTimeline(
+        makeEvent('$e1', {
+          content: { body: '@room hi', 'm.mentions': { room: true } },
+        }),
+      );
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(notifyDesktop).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'Alice notified everyone',
+          silent: true,
+        }),
+      );
+      expect(hadHiddenAsk()).toBe(true);
+    });
+
+    it('body has text only when opted in and not sharing', () => {
+      const mentions = { user_ids: [ME] };
+      renderToasts();
+      setVisibility('hidden');
+      emitTimeline(makeText('$e1', 'Can you check the quota?', mentions));
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(notifyDesktop).toHaveBeenLastCalledWith(
+        expect.objectContaining({ body: 'Project X' }),
+      );
+
+      setShowMessageText(true);
+      emitTimeline(makeText('$e2', 'Can you check the quota?', mentions));
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(notifyDesktop).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          body: 'Project X: Can you check the quota?',
+        }),
+      );
+
+      setLocalScreenShare(true);
+      emitTimeline(makeText('$e3', 'Can you check the quota?', mentions));
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(notifyDesktop).toHaveBeenLastCalledWith(
+        expect.objectContaining({ body: 'Project X' }),
+      );
+    });
+
+    // "Alice mentioned you" over Bob's words would put them in her mouth.
+    it('the preview follows the message that set the title', () => {
+      h.client.getPushActionsForEvent.mockImplementation((event: any) => ({
+        notify: true,
+        tweaks: { highlight: event.getSender() === '@alice:x' },
+      }));
+      setLevel(room, 'all');
+      setShowMessageText(true);
+      const mention = makeText('$e1', 'Can you check the quota?', {
+        user_ids: [ME],
+      });
+      const message = () =>
+        Object.assign(
+          makeEvent('$e2', {
+            sender: '@bob:x',
+            content: { msgtype: 'm.text', body: 'Lunch?' },
+          }),
+          { sender: { name: 'Bob' } },
+        );
+      const view = renderToasts();
+      emitTimeline(mention);
+      emitTimeline(message());
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(show).toHaveBeenLastCalledWith(
+        'info',
+        'Alice mentioned you',
+        expect.anything(),
+        expect.anything(),
+      );
+      const { calls } = vi.mocked(show).mock;
+      const toast = render(<>{calls[calls.length - 1][2]}</>).container;
+      expect(toast).toHaveTextContent('Can you check the quota?');
+      expect(toast).not.toHaveTextContent('Lunch?');
+
+      view.unmount();
+      renderToasts();
+      setVisibility('hidden');
+      emitTimeline(mention);
+      emitTimeline(message());
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(notifyDesktop).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          title: 'Alice mentioned you',
+          body: 'Project X: Can you check the quota?',
+        }),
+      );
+    });
+
+    it('a message with nothing to preview shows the project', () => {
+      setShowMessageText(true);
+      renderToasts();
+      setVisibility('hidden');
+      emitMention('$e1');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(notifyDesktop).toHaveBeenCalledWith(
+        expect.objectContaining({ body: 'Project X' }),
+      );
+    });
+
+    it('posts a plain message in a room set to All', () => {
+      h.client.getPushActionsForEvent.mockReturnValue({
+        notify: true,
+        tweaks: {},
+      });
+      setLevel(room, 'all');
+      renderToasts();
+      setVisibility('hidden');
+      emitTimeline(makeEvent('$e1', { content: { body: 'hi' } }));
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(notifyDesktop).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'New message from Alice',
+          silent: false,
+        }),
+      );
+      // Only an ask is a reason to offer desktop notifications.
+      expect(hadHiddenAsk()).toBe(false);
+    });
+
+    it('reading closes it', () => {
+      renderToasts();
+      setVisibility('hidden');
+      emitMention('$e1');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(closeDesktopNotifications).not.toHaveBeenCalled();
+
+      room.hasUserReadEvent.mockReturnValue(true);
+      h.client.emit('Room.receipt', makeEvent('$receipt'), room);
+      expect(closeDesktopNotifications).toHaveBeenCalledWith('room:!r:x');
+    });
+
+    it('redacting the ask closes it', () => {
+      renderToasts();
+      setVisibility('hidden');
+      emitMention('$e1');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      const redaction = Object.assign(makeEvent('$redaction'), {
+        getAssociatedId: () => '$e1',
+      });
+      h.client.emit('Room.redaction', redaction, room);
+      expect(closeDesktopNotifications).toHaveBeenCalledWith('room:!r:x');
+    });
+
+    // Its text is what the notification previews, under a later message.
+    it('redacting the previewed mention closes it', () => {
+      h.client.getPushActionsForEvent.mockImplementation((event: any) => ({
+        notify: true,
+        tweaks: { highlight: event.getSender() === '@alice:x' },
+      }));
+      setLevel(room, 'all');
+      renderToasts();
+      setVisibility('hidden');
+      emitTimeline(
+        makeText('$e1', 'Can you check the quota?', { user_ids: [ME] }),
+      );
+      emitTimeline(
+        Object.assign(
+          makeEvent('$e2', {
+            sender: '@bob:x',
+            content: { msgtype: 'm.text', body: 'Lunch?' },
+          }),
+          { sender: { name: 'Bob' } },
+        ),
+      );
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(notifyDesktop).toHaveBeenLastCalledWith(
+        expect.objectContaining({ title: 'Alice mentioned you' }),
+      );
+      expect(closeDesktopNotifications).not.toHaveBeenCalled();
+
+      const redaction = Object.assign(makeEvent('$redaction'), {
+        getAssociatedId: () => '$e1',
+      });
+      h.client.emit('Room.redaction', redaction, room);
+      expect(closeDesktopNotifications).toHaveBeenCalledWith('room:!r:x');
+    });
+
+    // No later receipt or redaction would find the ask to close it.
+    it('forgetting an ask whose event left the timeline closes it', () => {
+      renderToasts();
+      setVisibility('hidden');
+      emitMention('$e1');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      room.findEventById.mockReturnValue(undefined);
+      h.client.emit('Room.receipt', makeEvent('$receipt'), room);
+      expect(closeDesktopNotifications).toHaveBeenCalledWith('room:!r:x');
+      // The toast is left to time out, as before.
+      expect(dismiss).not.toHaveBeenCalled();
+    });
+
+    it('a parked ask read by the time the tab is visible closes it', () => {
+      renderToasts();
+      setVisibility('hidden');
+      emitMention('$e1');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      room.hasUserReadEvent.mockReturnValue(true);
+
+      setVisibility('visible');
+      expect(show).not.toHaveBeenCalled();
+      expect(closeDesktopNotifications).toHaveBeenCalledWith('room:!r:x');
+    });
+
+    it('a parked message whose room left All by the time the tab is visible closes it', () => {
+      h.client.getPushActionsForEvent.mockReturnValue({
+        notify: true,
+        tweaks: {},
+      });
+      setLevel(room, 'all');
+      renderToasts();
+      setVisibility('hidden');
+      emitTimeline(makeEvent('$e1', { content: { body: 'hi' } }));
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      setLevel(room, 'mentions');
+
+      setVisibility('visible');
+      expect(show).not.toHaveBeenCalled();
+      expect(closeDesktopNotifications).toHaveBeenCalledWith('room:!r:x');
+    });
+
+    it('a parked ask still shown on return keeps it', () => {
+      renderToasts();
+      setVisibility('hidden');
+      emitMention('$e1');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+
+      setVisibility('visible');
+      expect(show).toHaveBeenCalledTimes(1);
+      expect(closeDesktopNotifications).not.toHaveBeenCalled();
+    });
+
+    it("forgetting the previous user's asks closes theirs", () => {
+      const view = renderToasts();
+      setVisibility('hidden');
+      emitMention('$e1');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+
+      h.userId = '@bob:x';
+      view.rerender(<MatrixAskToasts />);
+      expect(closeDesktopNotifications).toHaveBeenCalledWith('room:!r:x');
+    });
+
+    it('muting the room closes it', () => {
+      renderToasts();
+      setVisibility('hidden');
+      emitMention('$e1');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      h.client.pushRules.global.override = [{ rule_id: '!r:x', actions: [] }];
+      h.client.emit('accountData', makeEvent('$rules'));
+      expect(closeDesktopNotifications).toHaveBeenCalledWith('room:!r:x');
+    });
+  });
+
+  describe('chat email pause', () => {
+    const pausedFor = (ms: number): MatrixEmailSettings => ({
+      email_level: 'mentions',
+      pause_until: new Date(Date.now() + ms).toISOString(),
+      mail_available: true,
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      FakeBroadcastChannel.open.clear();
+      h.realEmailSettings = false;
+      h.chatEnabled = false;
+      vi.mocked(useUser).mockReturnValue({} as any);
+    });
+
+    // A hidden tab would otherwise go on posting until its copy went stale.
+    it('a pause set in another tab stops the hidden-tab notification', async () => {
+      vi.stubGlobal('BroadcastChannel', FakeBroadcastChannel);
+      h.realEmailSettings = true;
+      h.chatEnabled = true;
+      vi.mocked(useUser).mockReturnValue({ uuid: 'user-uuid' } as any);
+      vi.mocked(matrixEmailSettingsRetrieve)
+        .mockReset()
+        .mockResolvedValueOnce({ data: pausedFor(-60 * 1000) } as any)
+        .mockResolvedValueOnce({ data: pausedFor(60 * 60 * 1000) } as any);
+      renderToasts();
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      expect(matrixEmailSettingsRetrieve).toHaveBeenCalledTimes(1);
+      expect(FakeBroadcastChannel.open.size).toBe(1);
+
+      const [mine] = FakeBroadcastChannel.open;
+      act(() => new FakeBroadcastChannel(mine.name).postMessage('changed'));
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      expect(matrixEmailSettingsRetrieve).toHaveBeenCalledTimes(2);
+
+      setVisibility('hidden');
+      emitMention('$e1');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(notifyDesktop).not.toHaveBeenCalled();
+      expect(hadHiddenAsk()).toBe(false);
+    });
+
+    it('paused: no toast and no desktop notification', () => {
+      h.emailSettings = pausedFor(60 * 60 * 1000);
+      renderToasts();
+      emitMention('$e1');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(show).not.toHaveBeenCalled();
+
+      setVisibility('hidden');
+      emitMention('$e2');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(notifyDesktop).not.toHaveBeenCalled();
+      // Nothing was missed while paused, so nothing offers notifications.
+      expect(hadHiddenAsk()).toBe(false);
+
+      setVisibility('visible');
+      expect(show).not.toHaveBeenCalled();
+    });
+
+    // Read when each ask arrives: the stored pause_until stays after it passed.
+    it('pause over: toasts again', () => {
+      h.emailSettings = pausedFor(2 * ASK_DELAY_MS);
+      renderToasts();
+      emitMention('$e1');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(show).not.toHaveBeenCalled();
+
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      emitMention('$e2');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      // One mention: the paused one wasn't counted.
+      expect(show).toHaveBeenCalledTimes(1);
+      expect(show).toHaveBeenCalledWith(
+        'info',
+        'Alice mentioned you',
+        'Project X',
+        expect.objectContaining({ id: askToastId('!r:x') }),
+      );
+    });
+
+    // Nothing re-renders when a pause runs out by the clock, so a paused flag
+    // would still read true when the next pause starts.
+    it('a second pause closes desktop notifications again', () => {
+      const closedAll = () =>
+        vi
+          .mocked(closeDesktopNotifications)
+          .mock.calls.filter(([tag]) => tag === undefined).length;
+      h.emailSettings = pausedFor(2 * ASK_DELAY_MS);
+      const view = renderToasts();
+      expect(closedAll()).toBe(1);
+
+      vi.advanceTimersByTime(3 * ASK_DELAY_MS);
+      setVisibility('hidden');
+      emitMention('$e1');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(notifyDesktop).toHaveBeenCalledTimes(1);
+
+      h.emailSettings = pausedFor(60 * 60 * 1000);
+      view.rerender(<MatrixAskToasts />);
+      expect(closedAll()).toBe(2);
+    });
+
+    // Read through a ref: a restarted pipeline would drop the waiting ask.
+    it('keeps a pending toast when the settings are refetched', () => {
+      h.emailSettings = pausedFor(-60 * 1000);
+      const view = renderToasts();
+      emitMention('$e1');
+      h.emailSettings = { ...h.emailSettings, email_level: 'all' };
+      view.rerender(<MatrixAskToasts />);
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(show).toHaveBeenCalledTimes(1);
+    });
+
+    it('settings 404: behaves as not paused', () => {
+      h.emailSettings = null;
+      renderToasts();
+      emitMention('$e1');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(show).toHaveBeenCalledTimes(1);
+
+      setVisibility('hidden');
+      emitMention('$e2');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(notifyDesktop).toHaveBeenCalledTimes(1);
+    });
+
+    it('pause start closes desktop notifications', () => {
+      const view = renderToasts();
+      setVisibility('hidden');
+      emitMention('$e1');
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(notifyDesktop).toHaveBeenCalledTimes(1);
+      expect(closeDesktopNotifications).not.toHaveBeenCalledWith();
+
+      // A pause set in the settings tab, while an ask waits out its delay.
+      emitMention('$e2');
+      h.emailSettings = pausedFor(60 * 60 * 1000);
+      view.rerender(<MatrixAskToasts />);
+      expect(closeDesktopNotifications).toHaveBeenCalledWith();
+
+      vi.advanceTimersByTime(ASK_DELAY_MS);
+      expect(notifyDesktop).toHaveBeenCalledTimes(1);
+      // The ask parked before the pause doesn't show once the tab is back.
+      setVisibility('visible');
+      expect(show).not.toHaveBeenCalled();
+    });
+  });
+
   describe('welcome', () => {
     const WELCOME_TITLE = 'You were added to a team chat';
     const WELCOME_CONTENT = {
@@ -880,6 +1606,40 @@ describe('MatrixAskToasts', () => {
             id: askToastId('!r:x'),
             duration: ASK_TOAST_DURATION_MS,
           }),
+        );
+      });
+
+      it('welcome never notifies', () => {
+        renderToasts();
+        setVisibility('hidden');
+        emitTimeline(makeWelcome());
+        vi.advanceTimersByTime(ASK_DELAY_MS);
+        expect(notifyDesktop).not.toHaveBeenCalled();
+        expect(hadHiddenAsk()).toBe(false);
+
+        // Still toasted when the person comes back.
+        setVisibility('visible');
+        expect(show).toHaveBeenCalledWith(
+          'info',
+          WELCOME_TITLE,
+          'Project X',
+          expect.anything(),
+        );
+      });
+
+      it('shows no preview in a welcome toast', () => {
+        renderToasts();
+        emitTimeline(
+          makeWelcome('$w', {
+            content: { ...WELCOME_CONTENT, msgtype: 'm.notice' },
+          }),
+        );
+        vi.advanceTimersByTime(ASK_DELAY_MS);
+        expect(show).toHaveBeenCalledWith(
+          'info',
+          WELCOME_TITLE,
+          'Project X',
+          expect.anything(),
         );
       });
 

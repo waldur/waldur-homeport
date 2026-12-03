@@ -18,8 +18,10 @@ interface ClusterResources {
   totalNodes: number;
   totalWorkerNodes: number;
   totalStorageNodes: number;
+  totalCombinedNodes?: number;
   totalControllerNodes: number;
   totalLoadBalancerNodes: number;
+  totalFirewallNodes?: number;
   totalVCpus: number;
   totalRam: number;
   totalSystemStorage: number;
@@ -32,6 +34,7 @@ interface K8sTotalResourcesCardProps {
   datacenterCount: number;
   controllerTooltip?: string;
   loadBalancerTooltip?: string;
+  firewallTooltip?: string;
 }
 
 /** A tile's figure, with its unit set smaller so the number leads. */
@@ -76,6 +79,7 @@ export const K8sTotalResourcesCard: React.FC<K8sTotalResourcesCardProps> = ({
   datacenterCount,
   controllerTooltip,
   loadBalancerTooltip,
+  firewallTooltip,
 }) => {
   const totalDisk =
     totalResources.totalSystemStorage +
@@ -133,6 +137,13 @@ export const K8sTotalResourcesCard: React.FC<K8sTotalResourcesCardProps> = ({
                 value={propVal.count(totalResources.totalLoadBalancerNodes)}
                 tooltip={loadBalancerTooltip}
               />
+              {totalResources.totalFirewallNodes ? (
+                <PropertyItem
+                  label={translate('Firewalls')}
+                  value={propVal.count(totalResources.totalFirewallNodes)}
+                  tooltip={firewallTooltip}
+                />
+              ) : null}
               <PropertyItem
                 label={translate('Workers')}
                 value={propVal.count(totalResources.totalWorkerNodes)}
@@ -141,6 +152,12 @@ export const K8sTotalResourcesCard: React.FC<K8sTotalResourcesCardProps> = ({
                 label={translate('Storage nodes')}
                 value={propVal.count(totalResources.totalStorageNodes)}
               />
+              {totalResources.totalCombinedNodes ? (
+                <PropertyItem
+                  label={translate('Worker + storage nodes')}
+                  value={propVal.count(totalResources.totalCombinedNodes)}
+                />
+              ) : null}
             </PropertyList>
           </Breakdown>
           <Breakdown title={translate('Disks')}>

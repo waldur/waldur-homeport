@@ -1,14 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
+import { get } from 'es-toolkit/compat';
 import React from 'react';
 import { Field, FieldRenderProps, useField } from 'react-final-form';
 import {
   InfrastructureModeEnum,
   LoadBalancerModeEnum,
   marketplacePublicOfferingsList,
+  NodeConfigurationModeEnum,
   TopologyModeEnum,
 } from 'waldur-js-client';
 
-import { AlertItem } from 'waldur-ui';
+import { AlertItem, Switch } from 'waldur-ui';
 
 import { MAX_PAGE_SIZE } from '@/core/api';
 import { UI_STALE_TIME } from '@/core/constants';
@@ -63,8 +65,18 @@ const getInfrastructureModeOptions = (): Array<{
   value: InfrastructureModeEnum;
   label: string;
 }> => [
-  { value: 'customer_choice', label: translate('Customer picks') },
+  {
+    value: 'customer_choice',
+    label: translate(
+      'Customer picks the site; the VPC is created with the order',
+    ),
+  },
   { value: 'provider_fixed', label: translate('Provider fixes the sites') },
+  {
+    // Not in SDKs published before the mode existed.
+    value: 'customer_vpc' as InfrastructureModeEnum,
+    label: translate("Customer picks one of the project's existing VPCs"),
+  },
 ];
 
 type FixedSites = K8sDefaultConfiguration['fixed_openstack_offerings'];
@@ -276,6 +288,202 @@ const BaselineRulesField = ({ input, meta }) => (
       </div>
     )}
   </>
+);
+
+const FIREWALL_SIZES = [
+  {
+    key: 'default_firewall_vcpus',
+    label: () => translate('vCPUs per Firewall'),
+    help: () => translate('Number of vCPUs allocated to each firewall node'),
+    max: 32,
+  },
+  {
+    key: 'default_firewall_ram_gb',
+    label: () => translate('RAM per Firewall (GB)'),
+    help: () =>
+      translate('Amount of RAM in GB allocated to each firewall node'),
+    max: 256,
+  },
+  {
+    key: 'default_firewall_system_disk_gb',
+    label: () => translate('System Disk per Firewall (GB)'),
+    help: () => translate('Size of system disk in GB for each firewall node'),
+    max: 500,
+  },
+  {
+    key: 'default_firewall_logs_disk_gb',
+    label: () => translate('Logs Disk per Firewall (GB)'),
+    help: () => translate('Size of logs disk in GB for each firewall node'),
+    max: 2000,
+  },
+];
+
+/** Firewall nodes in front of clusters, offered and sized like load
+ * balancer nodes; none unless the provider offers them. */
+const FirewallDefaultsSection = ({ name }: { name: string }) => {
+  const {
+    input: { value: firewallMode },
+  } = useField<LoadBalancerModeEnum>(`${name}.firewall_mode`, {
+    subscription: { value: true },
+  });
+  return (
+    <K8sFormSection title={translate('Firewall Defaults')} topSeparator>
+      <SelectGroup
+        space={4}
+        name={`${name}.firewall_mode`}
+        label={translate('Firewall nodes')}
+        description={translate(
+          'Whether clusters get dedicated firewall nodes, one per site. Defaults to not offered.',
+        )}
+        options={getLoadBalancerModeOptions()}
+        placeholder={translate('Not offered')}
+        isClearable={false}
+        simpleValue
+      />
+      {firewallMode && firewallMode !== 'disabled' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5">
+          {FIREWALL_SIZES.map((size) => (
+            <div key={size.key}>
+              <NumberGroup
+                space={4}
+                label={size.label()}
+                tooltipEnd
+                help={size.help()}
+                name={`${name}.${size.key}`}
+                type="number"
+                min="1"
+                max={String(size.max)}
+                parse={(value) => (value ? parseInt(value, 10) : undefined)}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+    </K8sFormSection>
+  );
+};
+
+/** A maximum may not be below the minimum it pairs with, as on the server. */
+const validateNotBelow =
+  (minimumPath: string) => (value: number | undefined, allValues: object) => {
+    const minimum = get(allValues, minimumPath);
+    return value && minimum && value < minimum
+      ? translate('The maximum must not be below the minimum.')
+      : undefined;
+  };
+
+const getNodeConfigurationModeOptions = (): Array<{
+  value: NodeConfigurationModeEnum;
+  label: string;
+}> => [
+  { value: 'node_groups', label: translate('Node groups') },
+  { value: 'workers_per_site', label: translate('Workers per site') },
+];
+
+/** How the customer orders nodes: node groups per site, or one number of
+ * workers on every site with one flavor. */
+const NodeConfigurationSection = ({ name }: { name: string }) => {
+  const {
+    input: { value: mode },
+  } = useField<NodeConfigurationModeEnum>(`${name}.node_configuration_mode`, {
+    subscription: { value: true },
+  });
+  return (
+    <K8sFormSection title={translate('Node Configuration')} topSeparator>
+      <SelectGroup
+        space={4}
+        name={`${name}.node_configuration_mode`}
+        label={translate('Node configuration')}
+        description={translate(
+          'Node groups let the customer define worker, storage and combined groups per site. Workers per site asks only for a number of workers on every site and one flavor, without Longhorn. Defaults to node groups.',
+        )}
+        options={getNodeConfigurationModeOptions()}
+        placeholder={translate('Node groups')}
+        isClearable={false}
+        simpleValue
+      />
+      {mode === 'workers_per_site' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5">
+          <div>
+            <NumberGroup
+              space={4}
+              label={translate('Minimal workers per site')}
+              tooltipEnd
+              help={translate('Fewest workers on each site; 1 when empty')}
+              name={`${name}.min_workers_per_site`}
+              type="number"
+              min="1"
+              max="100"
+              parse={(value) => (value ? parseInt(value, 10) : undefined)}
+            />
+          </div>
+          <div>
+            <NumberGroup
+              space={4}
+              label={translate('Maximal workers per site')}
+              tooltipEnd
+              help={translate('Most workers on each site; no limit when empty')}
+              name={`${name}.max_workers_per_site`}
+              type="number"
+              min="1"
+              max="100"
+              parse={(value) => (value ? parseInt(value, 10) : undefined)}
+              validate={validateNotBelow(`${name}.min_workers_per_site`)}
+            />
+          </div>
+        </div>
+      )}
+    </K8sFormSection>
+  );
+};
+
+/** A switch that is on unless the setting is false: it was on before
+ * providers could turn it off. */
+const OnUnlessFalseSwitch = ({
+  name,
+  label,
+  description,
+}: {
+  name: string;
+  label: string;
+  description: string;
+}) => {
+  const { input } = useField<boolean | undefined>(name, {
+    subscription: { value: true },
+  });
+  return (
+    <div className="mb-4">
+      <Switch
+        checked={input.value !== false}
+        onCheckedChange={(checked) => input.onChange(checked)}
+        label={label}
+        description={description}
+      />
+    </div>
+  );
+};
+
+const AccessRulesPolicySection = ({ name }: { name: string }) => (
+  <K8sFormSection
+    title={translate('Access rules')}
+    subtitle={translate(
+      'Inbound rules customers give for their clusters. Turn a kind off when your automation manages that access itself.',
+    )}
+    topSeparator
+  >
+    <OnUnlessFalseSwitch
+      name={`${name}.public_access_rules_enabled`}
+      label={translate('Customers may set public access rules')}
+      description={translate(
+        'Inbound access to the services the cluster exposes.',
+      )}
+    />
+    <OnUnlessFalseSwitch
+      name={`${name}.administrative_access_rules_enabled`}
+      label={translate('Customers may set administrative access rules')}
+      description={translate('Inbound SSH and Kubernetes API access.')}
+    />
+  </K8sFormSection>
 );
 
 /** Whether customers may restrict outbound traffic, and to what. */
@@ -491,7 +699,7 @@ export const K8sDefaultsConfiguration: React.FC<{
                   name={`${name}.default_lb_vcpus`}
                   type="number"
                   min="1"
-                  max="16"
+                  max="32"
                   parse={(value) => (value ? parseInt(value, 10) : undefined)}
                 />
               </div>
@@ -506,7 +714,7 @@ export const K8sDefaultsConfiguration: React.FC<{
                   name={`${name}.default_lb_ram_gb`}
                   type="number"
                   min="1"
-                  max="64"
+                  max="256"
                   parse={(value) => (value ? parseInt(value, 10) : undefined)}
                 />
               </div>
@@ -539,7 +747,7 @@ export const K8sDefaultsConfiguration: React.FC<{
                   name={`${name}.default_lb_logs_disk_gb`}
                   type="number"
                   min="1"
-                  max="1000"
+                  max="2000"
                   parse={(value) => (value ? parseInt(value, 10) : undefined)}
                 />
               </div>
@@ -547,6 +755,9 @@ export const K8sDefaultsConfiguration: React.FC<{
           </>
         )}
       </K8sFormSection>
+
+      <FirewallDefaultsSection name={name} />
+      <NodeConfigurationSection name={name} />
 
       <K8sFormSection
         title={translate('Worker Node Requirements')}
@@ -564,7 +775,7 @@ export const K8sDefaultsConfiguration: React.FC<{
               name={`${name}.minimal_worker_vcpus`}
               type="number"
               min="1"
-              max="16"
+              max="32"
               parse={(value) => (value ? parseInt(value, 10) : undefined)}
             />
           </div>
@@ -581,6 +792,38 @@ export const K8sDefaultsConfiguration: React.FC<{
               min="1"
               max="64"
               parse={(value) => (value ? parseInt(value, 10) : undefined)}
+            />
+          </div>
+          <div>
+            <NumberGroup
+              space={4}
+              label={translate('Maximal vCPUs per Worker')}
+              tooltipEnd
+              help={translate(
+                'Largest number of vCPUs a worker flavor may have; no limit when empty',
+              )}
+              name={`${name}.maximal_worker_vcpus`}
+              type="number"
+              min="1"
+              max="512"
+              parse={(value) => (value ? parseInt(value, 10) : undefined)}
+              validate={validateNotBelow(`${name}.minimal_worker_vcpus`)}
+            />
+          </div>
+          <div>
+            <NumberGroup
+              space={4}
+              label={translate('Maximal RAM per Worker (GB)')}
+              tooltipEnd
+              help={translate(
+                'Largest amount of RAM in GB a worker flavor may have; no limit when empty',
+              )}
+              name={`${name}.maximal_worker_ram_gb`}
+              type="number"
+              min="1"
+              max="4096"
+              parse={(value) => (value ? parseInt(value, 10) : undefined)}
+              validate={validateNotBelow(`${name}.minimal_worker_ram_gb`)}
             />
           </div>
         </div>
@@ -659,6 +902,7 @@ export const K8sDefaultsConfiguration: React.FC<{
         </div>
       </K8sFormSection>
 
+      <AccessRulesPolicySection name={name} />
       <EgressPolicySection name={name} />
     </>
   );

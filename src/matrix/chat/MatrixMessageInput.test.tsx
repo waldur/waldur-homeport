@@ -38,6 +38,10 @@ vi.mock('./commands/useComposerCommands', () => ({
   useComposerCommands: () => ({ commands: [], runClientCommand: vi.fn() }),
 }));
 
+import {
+  hasSentOwnMessage,
+  resetDesktopNotificationPreferences,
+} from './desktopNotificationPreferences';
 import { MatrixComposerDraftProvider } from './MatrixComposerDraftContext';
 import {
   MatrixMessageActions,
@@ -57,6 +61,8 @@ beforeEach(() => {
   h.requestedRoomUuid = 'uuid-1';
   h.showRoomHere.mockReset();
   h.activeRoomId = '!room:s';
+  localStorage.clear();
+  resetDesktopNotificationPreferences();
 });
 
 const composer = (
@@ -293,6 +299,7 @@ describe('MatrixMessageInput partial upload failure', () => {
     expect(clearPending).not.toHaveBeenCalled();
     expect(h.client.sendTextMessage).not.toHaveBeenCalled(); // text preserved
     expect((textarea as HTMLTextAreaElement).value).toBe('caption');
+    expect(hasSentOwnMessage()).toBe(false);
   });
 
   it('clears and sends the text when all uploads succeed', async () => {
@@ -323,6 +330,49 @@ describe('MatrixMessageInput partial upload failure', () => {
       expect(h.client.sendTextMessage).toHaveBeenCalledWith('!room:s', 'hi'),
     );
     expect(clearPending).toHaveBeenCalledTimes(1);
+    // What offers desktop notifications in the drawer.
+    await waitFor(() => expect(hasSentOwnMessage()).toBe(true));
+  });
+
+  it('counts a message sent as files only', async () => {
+    const user = userEvent.setup();
+    render(
+      <MatrixMessageInput
+        roomUuid="uuid-1"
+        uploadFile={vi.fn().mockResolvedValue(true)}
+        uploading={false}
+        pendingFiles={[new File(['a'], 'a.png', { type: 'image/png' })]}
+        addFiles={vi.fn()}
+        removePending={vi.fn()}
+        setPending={vi.fn()}
+        clearPending={vi.fn()}
+      />,
+      { wrapper },
+    );
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    await waitFor(() => expect(hasSentOwnMessage()).toBe(true));
+  });
+
+  it('does not count a send that failed', async () => {
+    const user = userEvent.setup();
+    h.client.sendTextMessage.mockRejectedValue(new Error('offline'));
+    render(
+      <MatrixMessageInput
+        roomUuid="uuid-1"
+        uploadFile={vi.fn()}
+        uploading={false}
+        pendingFiles={[]}
+        addFiles={vi.fn()}
+        removePending={vi.fn()}
+        setPending={vi.fn()}
+        clearPending={vi.fn()}
+      />,
+      { wrapper },
+    );
+    await user.type(screen.getByRole('textbox', { name: 'Message' }), 'hi');
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    await waitFor(() => expect(h.client.sendTextMessage).toHaveBeenCalled());
+    expect(hasSentOwnMessage()).toBe(false);
   });
 });
 
@@ -664,6 +714,31 @@ describe('MatrixMessageInput @room', () => {
     const user = userEvent.setup();
     await user.type(renderInRoom(), '@every');
     expect(screen.getByRole('button', { name: /@room/ })).toBeInTheDocument();
+  });
+
+  // The words other chat tools use for the same thing.
+  it('offers @room when typing @channel and inserts @room', async () => {
+    const user = userEvent.setup();
+    const textarea = renderInRoom();
+    await user.type(textarea, '@chan');
+    expect(screen.getByRole('button', { name: /@room/ })).toBeInTheDocument();
+    await user.keyboard('{Enter}');
+    expect(textarea.value).toBe('@room ');
+  });
+
+  // Matrix has no "only people online": @here reaches everyone, and says so.
+  it('offers @room for @here, saying it reaches everyone', async () => {
+    const user = userEvent.setup();
+    await user.type(renderInRoom(), '@here');
+    expect(screen.getByRole('button', { name: /@room/ })).toHaveTextContent(
+      'Notify everyone in this room, online or not',
+    );
+  });
+
+  it('does not offer @room for @here to members who may not', async () => {
+    const user = userEvent.setup();
+    await user.type(renderInRoom({ mayNotify: false }), '@here');
+    expect(screen.queryByRole('button', { name: /@room/ })).toBeNull();
   });
 
   it('does not offer @room for a bare @', async () => {

@@ -21,6 +21,7 @@ import {
   TextEditField,
 } from '@/form/editFields';
 import { TabbedSection } from '@/form/TabbedSection';
+import { clearToBlank } from '@/form/utils';
 import { translate } from '@/i18n';
 import { CountryFlag } from '@/marketplace/common/CountryFlag';
 import { KeyValueButton } from '@/marketplace/resources/KeyValueButton';
@@ -41,11 +42,6 @@ import { isProfileAttributeEnabled } from './profileAttributes';
 import { useProfileFieldWarnings } from './useProfileFieldWarnings';
 import { UserEditAvatarFormItem } from './UserEditAvatarFormItem';
 import { useUpdateUser } from './useUpdateUser';
-
-// Selects hand back `null` when cleared, but every profile column below is a
-// non-nullable CharField — the API answers "This field may not be null." Map
-// the cleared value to a blank string so these fields can be emptied too.
-const clearToBlank = (value: any) => value ?? '';
 
 const isRequired = (field: string) => {
   return (

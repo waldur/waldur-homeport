@@ -103,6 +103,8 @@ export function attachTransitions() {
         'invitation-accept',
         'invitation-approve',
         'invitation-reject',
+        // Unsubscribing from chat mail never waits for a profile to be fixed.
+        'chat-email-unsubscribe',
         'supportFeedback',
         'user-email-change',
         'login',

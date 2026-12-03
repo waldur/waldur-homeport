@@ -1,5 +1,8 @@
 import { User } from 'waldur-js-client';
 
+import { initApiClient } from '@/core/api';
+import { ENV } from '@/core/config';
+import { createTabChannel } from '@/core/tabChannel';
 import { forgetDrawerSession } from '@/drawer/drawerSession';
 import { router } from '@/router';
 import store from '@/store/store';
@@ -10,6 +13,7 @@ import { getUser } from '@/workspace/selectors';
 
 import {
   AuthTokenExpiryStorage,
+  AuthTokenStorage,
   RedirectStorage,
 } from '../core/StorageManager';
 
@@ -196,16 +200,61 @@ export async function redirectOnSuccess() {
   }
 }
 
-export function clearAuthCache() {
+// Without it a hidden tab would go on syncing chat as the user who signed
+// out, and show their desktop notifications to whoever signs in next.
+// No uuid when the session ended before its user loaded (a stored token that
+// had died).
+const sessionEndChannel = createTabChannel<{ userUuid?: string }>(
+  'waldur/auth/session-ended',
+);
+
+// The Matrix client, the chat toasts and the desktop notifications follow the
+// signed-in user, so this stops them too.
+function forgetSession() {
   // The chat drawer and what a reload would restore of it belong to the
   // session that is ending.
   forgetDrawerSession();
   resetSessionState({ queries: false });
+}
+
+function dropStoredSession() {
   clearImpersonationData();
   clearAuthTokens();
   // Belongs to the token that has just been dropped; leaving it behind would
   // describe the next account's session.
   AuthTokenExpiryStorage.remove();
+}
+
+export function clearAuthCache() {
+  const userUuid = getUser(store.getState())?.uuid;
+  const hadSession = Boolean(userUuid || AuthTokenStorage.get());
+  forgetSession();
+  dropStoredSession();
+  if (hadSession) sessionEndChannel.post(userUuid ? { userUuid } : {});
+}
+
+/** Leaves the session when another tab of this browser ends it. */
+export function followSessionEndInOtherTabs(): () => void {
+  return sessionEndChannel.subscribe(({ userUuid }) => {
+    const currentUuid = getUser(store.getState())?.uuid;
+    if (!currentUuid) return;
+    const perTab = ENV.authStorage === 'sessionStorage';
+    // With shared storage every tab is in the one session that ended, even
+    // one showing another user (opened before an impersonation). With per-tab
+    // storage the other tab may be someone else's session.
+    if (perTab && currentUuid !== userUuid) return;
+    forgetSession();
+    if (perTab) {
+      dropStoredSession();
+    } else {
+      // Shared storage was cleared by the tab that ended the session, and a
+      // tab that hears it late (a frozen one) would clear the next user's.
+      // The request headers are fixed when built, so they are built again.
+      initApiClient();
+    }
+    // Not clearAuthCache: telling the other tabs again would never end.
+    router.stateService.go('login');
+  });
 }
 
 export function localLogout() {

@@ -4,6 +4,11 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { MatrixRoomList } from './MatrixRoomList';
 
+// Its own test covers it; here it would need the query and modal providers.
+vi.mock('./ChatNotificationSettingsButton', () => ({
+  ChatNotificationSettingsButton: () => null,
+}));
+
 const createMockRoom = (overrides = {}) => ({
   uuid: 'room-1',
   room_name: 'General Room',
@@ -11,7 +16,7 @@ const createMockRoom = (overrides = {}) => ({
   state: 'active',
   unreadCount: 0,
   mentionCount: 0,
-  isMuted: false,
+  notificationLevel: 'mentions' as const,
   preview: 'Hello world',
   previewKind: 'text' as const,
   previewSender: 'Alice',
@@ -43,6 +48,26 @@ describe('MatrixRoomList', () => {
     expect(unreadOption).toBeInTheDocument();
     expect(mentionsOption).toBeInTheDocument();
     expect(allOption).toHaveAttribute('data-state', 'checked');
+  });
+
+  // A room is marked only where it differs from the user's default.
+  it("marks rooms against the user's default level", () => {
+    render(
+      <MatrixRoomList
+        rooms={[
+          createMockRoom({ uuid: 'room-1', notificationLevel: 'all' }),
+          createMockRoom({ uuid: 'room-2', notificationLevel: 'mentions' }),
+        ]}
+        isLoading={false}
+        onSelect={vi.fn()}
+        defaultNotificationLevel="all"
+      />,
+    );
+
+    expect(screen.queryByRole('img', { name: 'All messages' })).toBeNull();
+    expect(
+      screen.getByRole('img', { name: 'Mentions only' }),
+    ).toBeInTheDocument();
   });
 
   it('filters rooms when switching segments', async () => {

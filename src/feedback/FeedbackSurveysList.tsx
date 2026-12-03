@@ -11,6 +11,7 @@ import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
 import { isStaffOrSupport } from '@/workspace/selectors';
 
+import { formatRuleCount } from './audience/rules';
 import {
   FeedbackSurveyCreateButton,
   FeedbackSurveyDeleteAction,
@@ -18,11 +19,8 @@ import {
   FeedbackSurveyResultsAction,
 } from './FeedbackSurveyButtons';
 
-const renderAudience = ({ row }: { row: FeedbackSurvey }) => {
-  const { all_users, customers = [], offerings = [] } = row.audience || {};
-  if (all_users) return translate('All users');
-  return [...customers, ...offerings].map((item) => item.name).join(', ');
-};
+const renderAudience = ({ row }: { row: FeedbackSurvey }) =>
+  formatRuleCount(row.audience_rules?.length);
 
 const renderStatus = ({ row }: { row: FeedbackSurvey }) => {
   const scheduled =

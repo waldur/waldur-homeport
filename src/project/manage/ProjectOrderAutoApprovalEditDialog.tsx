@@ -1,6 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { FC } from 'react';
-import { Form } from 'react-final-form';
 import {
   Project,
   ProjectOrderAutoApproval as Rule,
@@ -9,14 +7,9 @@ import {
   marketplaceProjectOrderAutoApprovalsPartialUpdate,
 } from 'waldur-js-client';
 
-import { AlertItem, BaseButton } from 'waldur-ui';
-
-import { ENV } from '@/core/config';
-import { SubmitButton, BooleanGroup, NumberGroup } from '@/form';
 import { translate } from '@/i18n';
-import { CloseDialogButton } from '@/modal/CloseDialogButton';
-import { ModalDialog } from '@/modal/ModalDialog';
-import { useManagedMutation } from '@/modal/useManagedMutation';
+import { OrderAutoApprovalRuleDialog } from '@/marketplace/order-auto-approval/OrderAutoApprovalRuleDialog';
+import { projectRuleQueryKey } from '@/marketplace/order-auto-approval/useEffectiveAutoApprovalRule';
 import { PermissionEnum } from '@/permissions/enums';
 import { hasConsumerPermission } from '@/permissions/hasPermission';
 import { useUser } from '@/workspace/hooks';
@@ -28,144 +21,41 @@ interface EditDialogProps {
   };
 }
 
-interface FormValues {
-  enabled: boolean;
-  monthly_cost_limit?: string;
-}
-
-const validateLimit = (
-  value: string | undefined,
-  allValues: FormValues,
-): string | undefined => {
-  if (!allValues.enabled) return undefined;
-  if (value == null || value === '') return translate('Required');
-  const num = Number(value);
-  if (!Number.isFinite(num) || num <= 0)
-    return translate('Must be greater than zero');
-  return undefined;
-};
-
 export const ProjectOrderAutoApprovalEditDialog: FC<EditDialogProps> = ({
   resolve,
 }) => {
   const { project, rule } = resolve;
   const user = useUser();
-  const queryClient = useQueryClient();
 
   const hasScopedPermission = hasConsumerPermission(user, {
     permission: PermissionEnum.APPROVE_ORDER,
     projectId: project.uuid,
     customerId: project.customer_uuid,
   });
-  const showStaffWarning = user.is_staff && !hasScopedPermission;
-
-  const invalidate = () =>
-    queryClient.invalidateQueries({
-      queryKey: ['ProjectOrderAutoApproval', project.uuid],
-    });
-
-  const upsertMutation = useManagedMutation<any, any, FormValues>({
-    mutationFn: (values) => {
-      const body = {
-        enabled: values.enabled,
-        monthly_cost_limit: values.monthly_cost_limit ?? '0',
-      };
-      if (rule) {
-        return marketplaceProjectOrderAutoApprovalsPartialUpdate({
-          path: { uuid: rule.uuid },
-          body,
-        });
-      }
-      return marketplaceProjectOrderAutoApprovalsCreate({
-        body: {
-          ...body,
-          project: project.url,
-        },
-      });
-    },
-    successMessage: translate('Order auto-approval has been saved.'),
-    errorMessage: translate('Unable to save order auto-approval settings.'),
-    onSuccess: () => invalidate(),
-  });
-
-  const destroyMutation = useManagedMutation<any, any, void>({
-    mutationFn: () =>
-      marketplaceProjectOrderAutoApprovalsDestroy({
-        path: { uuid: rule!.uuid },
-      }),
-    successMessage: translate('Order auto-approval has been removed.'),
-    errorMessage: translate('Unable to remove order auto-approval settings.'),
-    onSuccess: () => invalidate(),
-  });
-
-  const initialValues: FormValues = {
-    enabled: rule ? rule.enabled !== false : true,
-    monthly_cost_limit: rule?.monthly_cost_limit
-      ? String(parseFloat(rule.monthly_cost_limit))
-      : undefined,
-  };
 
   return (
-    <Form<FormValues>
-      initialValues={initialValues}
-      onSubmit={(values) => upsertMutation.mutateAsync(values)}
-      render={({ handleSubmit, submitting, values }) => (
-        <form onSubmit={handleSubmit}>
-          <ModalDialog
-            title={translate('Order auto-approval')}
-            footer={
-              <>
-                {rule ? (
-                  <BaseButton
-                    pending={destroyMutation.isPending}
-                    onClick={() => destroyMutation.mutate()}
-                    label={translate('Remove rule')}
-                    variant="danger"
-                    className="me-auto"
-                    size="lg"
-                  />
-                ) : null}
-                <CloseDialogButton />
-                <SubmitButton
-                  submitting={submitting || upsertMutation.isPending}
-                  label={translate('Save')}
-                  variant="primary"
-                />
-              </>
-            }
-          >
-            {showStaffWarning && (
-              <AlertItem
-                type="floating"
-                variant="warning"
-                title={translate('Warning')}
-                body={translate(
-                  "You don't hold order-approval permission on this scope. Saving this rule will let orders be auto-approved without further review.",
-                )}
-              />
-            )}
-
-            <BooleanGroup
-              name="enabled"
-              label={translate('Enable auto-approval')}
-              description={translate(
-                'When enabled, qualifying orders below the monthly cost limit are auto-approved on the consumer side. Only plans without usage-based components qualify.',
-              )}
-            />
-
-            <NumberGroup
-              name="monthly_cost_limit"
-              unit={ENV.plugins.WALDUR_CORE.CURRENCY_NAME}
-              min={0}
-              step="0.01"
-              validate={validateLimit}
-              disabled={!values.enabled}
-              label={translate('Monthly cost limit')}
-              required
-            />
-          </ModalDialog>
-        </form>
-      )}
+    <OrderAutoApprovalRuleDialog
+      resolve={{
+        rule,
+        description: translate(
+          "When enabled, qualifying orders below the monthly cost limit are auto-approved on the consumer side. Only plans without usage-based components qualify. A project rule replaces the organization's: turned off, it stops auto-approval in this project. Terminations are always auto-approved while the rule is enabled, whatever the limit.",
+        ),
+        showStaffWarning: user.is_staff && !hasScopedPermission,
+        save: (body) =>
+          rule
+            ? marketplaceProjectOrderAutoApprovalsPartialUpdate({
+                path: { uuid: rule.uuid },
+                body,
+              })
+            : marketplaceProjectOrderAutoApprovalsCreate({
+                body: { ...body, project: project.url },
+              }),
+        remove: () =>
+          marketplaceProjectOrderAutoApprovalsDestroy({
+            path: { uuid: rule!.uuid },
+          }),
+        queryKeys: [projectRuleQueryKey(project.uuid)],
+      }}
     />
   );
 };

@@ -13,6 +13,17 @@ import { PeriodOption } from '@/form/types';
  */
 export const clearToBlank = (value: any) => value ?? '';
 
+/**
+ * `parse` for a nullable number column.
+ *
+ * A cleared number input arrives as `''`, not `undefined` — a custom `parse`
+ * replaces React Final Form's default, which is what used to turn `''` into
+ * `undefined`. `'' ?? null` is still `''`, and the API rejects that as an
+ * integer. `null` is what these columns accept. `0` stays `0`.
+ */
+export const clearToNull = (value: unknown) =>
+  value === '' || value == null ? null : value;
+
 export const makeLastTwelveMonthsFilterPeriods = (): {
   label: string;
   value: PeriodOption;

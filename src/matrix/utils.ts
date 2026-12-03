@@ -15,6 +15,13 @@ export const isMatrixEnabled = (): boolean =>
 export const isMatrixChatEnabled = (): boolean =>
   isFeatureVisible(ProjectFeatures.show_matrix_chat) && isMatrixEnabled();
 
+/**
+ * Staff's switch for how Waldur notifies of chat activity: toasts, desktop
+ * notifications and chat mail. Chat itself works either way.
+ */
+export const isChatNotificationsEnabled = (): boolean =>
+  Boolean(ENV.plugins?.WALDUR_CORE?.MATRIX_CHAT_NOTIFICATIONS_ENABLED);
+
 /** How users sign in to a Matrix client outside Waldur; `none` by default. */
 export const getMatrixExternalLoginMethod = (): MatrixExternalLoginMethod =>
   ENV.plugins?.WALDUR_CORE?.MATRIX_EXTERNAL_LOGIN_METHOD || 'none';
