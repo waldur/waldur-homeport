@@ -241,7 +241,8 @@ export function useAggregateLimitChart(
         left: horizontal ? 8 : 35,
         right: horizontal ? 16 : '0%',
         bottom: limit ? '0%' : '5%',
-        top: 40,
+        // Sideways there are no tall bars under the legend to clear.
+        top: horizontal ? 24 : 40,
         containLabel: true,
       },
       xAxis: horizontal ? valueAxis : categoryAxis,
