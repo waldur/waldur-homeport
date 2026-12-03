@@ -80,17 +80,13 @@ export const getScopeChartOptions = (
   ],
 });
 
-export const getLineChartOptions = (chart: Chart, hLines?: HLine[]) => {
-  const options = getScopeChartOptions(
+export const getLineChartOptions = (chart: Chart, hLines?: HLine[]) =>
+  getScopeChartOptions(
     chart.data.map((item) => item.label),
     chart.data.map((item) => item.value),
     hLines,
     getChartBrandColor(),
   );
-  // A dot per day reads as a row of beads, not a trend line.
-  options.series[0].showSymbol = false;
-  return options;
-};
 
 export const getCostWidgetChartOptions = (
   series: SeriesOption[],

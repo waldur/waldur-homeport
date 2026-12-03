@@ -252,15 +252,19 @@ export function useAggregateLimitChart(
               {
                 type: 'slider',
                 realtime: true,
-                xAxisIndex: [0],
-                bottom: 5,
-                height: limit ? 10 : 20,
+                ...(horizontal
+                  ? { yAxisIndex: [0], orient: 'vertical', right: 0, width: 10 }
+                  : {
+                      xAxisIndex: [0],
+                      bottom: 5,
+                      height: limit ? 10 : 20,
+                    }),
                 start: 0,
                 end: 50,
               },
               {
                 type: 'inside',
-                xAxisIndex: [0],
+                [horizontal ? 'yAxisIndex' : 'xAxisIndex']: [0],
                 start: 0,
                 end: 50,
               },

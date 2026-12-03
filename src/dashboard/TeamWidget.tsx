@@ -1,8 +1,8 @@
 import { PlusIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
-import { FC } from 'react';
+import { FC, useMemo } from 'react';
 
-import { BaseButton } from 'waldur-ui';
+import { BaseButton, useBreakpointDown } from 'waldur-ui';
 
 import { UI_STALE_TIME } from '@/core/constants';
 import { EChart } from '@/core/EChart';
@@ -54,6 +54,23 @@ export const TeamWidget: FC<TeamWidgetProps> = ({
   });
 
   const count = data?.totalItems ?? 0;
+
+  // On a phone the line is too short for a dot per day: they merge into a
+  // row of beads, so draw the line alone.
+  const isPhone = useBreakpointDown('md');
+  const chartOptions = useMemo(
+    () =>
+      isPhone && chartData?.options
+        ? {
+            ...chartData.options,
+            series: chartData.options.series.map((s) => ({
+              ...s,
+              showSymbol: false,
+            })),
+          }
+        : chartData?.options,
+    [isPhone, chartData],
+  );
 
   return (
     <WidgetCard
@@ -122,7 +139,7 @@ export const TeamWidget: FC<TeamWidgetProps> = ({
       }
     >
       {showChart && Boolean(chartData) && (
-        <EChart options={chartData.options} height="64px" />
+        <EChart options={chartOptions} height="64px" />
       )}
     </WidgetCard>
   );

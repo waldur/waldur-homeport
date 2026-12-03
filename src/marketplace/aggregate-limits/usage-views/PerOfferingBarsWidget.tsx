@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import { ComponentsUsageStatsPerOffering, Project } from 'waldur-js-client';
 
-import { Select } from 'waldur-ui';
+import { Select, useBreakpointDown } from 'waldur-ui';
 
 import { EChart } from '@/core/EChart';
 import { LoadingErred } from '@/core/LoadingErred';
@@ -69,9 +69,11 @@ export const PerOfferingBarsWidget = ({
     };
   }, [data, componentTypes, effectiveType]);
 
+  const isPhone = useBreakpointDown('md');
   const { options } = useAggregateLimitChart(
     filteredData || { components: [] },
     6,
+    isPhone,
   );
 
   if (isLoading) {
