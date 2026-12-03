@@ -4349,6 +4349,12 @@
       "feature_area": "site-agents"
     }
   },
+  "Agent tokens": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "agent-tokens"
+    }
+  },
   "Agent-only fields per component, as JSON.": {
     "context": {
       "feature_area": "integration"
@@ -36070,7 +36076,7 @@
   "Last used": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "connected-apps"
+      "feature_area": "agent-tokens"
     }
   },
   "Last used from IP": {
@@ -38362,6 +38368,11 @@
   "Make payments menu visible for staff users only.": {
     "context": {
       "feature_area": "features"
+    }
+  },
+  "Make sure to copy this token now. You will not be able to see it again.": {
+    "context": {
+      "feature_area": "personal-access-tokens"
     }
   },
   "Make sure to copy your personal access token now. You will not be able to see it again.": {
@@ -52196,6 +52207,11 @@
       "primary_ui_type": "title"
     }
   },
+  "Personal access token rotated": {
+    "context": {
+      "feature_area": "personal-access-tokens"
+    }
+  },
   "Personal access token {pat_name} for user {affected_user_link} was rejected: source address outside the token network ACL.": {
     "context": {
       "primary_ui_type": "title",
@@ -62349,7 +62365,8 @@
   },
   "Restricted to": {
     "context": {
-      "feature_area": "wizard"
+      "primary_ui_type": "title",
+      "feature_area": "agent-tokens"
     }
   },
   "Restricted, because of type.": {},
@@ -77428,7 +77445,7 @@
     }
   },
   "The token belongs to the new user, not to you. It stops working if that user loses the offering manager role or is deactivated.": {},
-  "The token belongs to this user, who manages only this offering and has no password.": {
+  "The token belongs to this user, who manages only the offerings the token serves and has no password.": {
     "context": {
       "feature_area": "personal-access-tokens"
     }
@@ -80419,7 +80436,7 @@
   "Token prefix": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "personal-access-tokens"
+      "feature_area": "agent-tokens"
     }
   },
   "Token quota has been updated.": {
@@ -80432,6 +80449,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "ai-assistant"
+    }
+  },
+  "Tokens of the dedicated agent users that serve this offering. Rotating one shows the new secret and its site agent configuration once.": {
+    "context": {
+      "feature_area": "agent-tokens"
     }
   },
   "Told twice": {
@@ -89683,6 +89705,11 @@
       "feature_area": "openstack-instance"
     }
   },
+  "User deactivated": {
+    "context": {
+      "feature_area": "agent-tokens"
+    }
+  },
   "User declined": {
     "context": {
       "feature_area": "invitations"
@@ -95471,6 +95498,11 @@
         }
       },
       "feature_area": "reports"
+    }
+  },
+  "agent tokens": {
+    "context": {
+      "feature_area": "agent-tokens"
     }
   },
   "already holds the role": {},

@@ -219,7 +219,7 @@ export const PersonalAccessTokenCreateDialog: React.FC<
             token: created.token,
             apiUrl: getAbsoluteApiUrl(),
             // The payload was refused above when there is no target.
-            offering: getAgentOffering(values.target!, preset),
+            offerings: [getAgentOffering(values.target!, preset)],
           });
         }
         if (refetch) {

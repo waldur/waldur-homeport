@@ -4,9 +4,23 @@ import { translate } from '@/i18n';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { RemovalActionItem } from '@/resource/actions/RemovalActionItem';
 
-export const PersonalAccessTokenRevokeButton = ({ row, refetch }) => {
+interface PersonalAccessTokenRevokeButtonProps {
+  row: { uuid: string };
+  refetch?: () => void;
+  /** The revoke call; the caller's own token by default. */
+  revoke?: (uuid: string) => Promise<unknown>;
+}
+
+const revokeOwnToken = (uuid: string) =>
+  personalAccessTokensDestroy({ path: { uuid } });
+
+export const PersonalAccessTokenRevokeButton = ({
+  row,
+  refetch,
+  revoke = revokeOwnToken,
+}: PersonalAccessTokenRevokeButtonProps) => {
   const { mutate, isPending } = useManagedMutation<any, any, void>({
-    mutationFn: () => personalAccessTokensDestroy({ path: { uuid: row.uuid } }),
+    mutationFn: () => revoke(row.uuid),
     refetch: refetch,
 
     confirmation: {

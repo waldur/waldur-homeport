@@ -230,7 +230,7 @@ describe('buildSiteAgentTokenConfig', () => {
     const config = buildSiteAgentTokenConfig({
       token: 'waldur_pat_secret',
       apiUrl: 'https://waldur.example.com/api/',
-      offering: { uuid: 'abc123', name: 'HPC: main' },
+      offerings: [{ uuid: 'abc123', name: 'HPC: main' }],
     });
     expect(config).toContain('waldur_api_token: "waldur_pat_secret"');
     expect(config).toContain(
