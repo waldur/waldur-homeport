@@ -1,9 +1,15 @@
 import { ENV } from '@/core/config';
 
+interface SiteAgentOffering {
+  uuid: string;
+  name: string;
+}
+
 interface SiteAgentTokenConfigOptions {
   token: string;
   apiUrl: string;
-  offering: { uuid: string; name: string };
+  /** Every offering the token is bound to: one agent serves them all. */
+  offerings: SiteAgentOffering[];
 }
 
 /**
@@ -19,23 +25,40 @@ export const getAbsoluteApiUrl = (): string =>
 const quote = (value: string) => JSON.stringify(value);
 
 /**
- * The connection part of a waldur-site-agent configuration for a new token.
- * Backend settings and components come from "Generate Site Agent Config";
- * this fills in what only the token's creator knows.
+ * The connection part of a waldur-site-agent configuration for a token,
+ * with one entry per offering it serves. Backend settings and components come
+ * from "Generate Site Agent Config"; this fills in what only the token's
+ * creator knows.
  */
 export const buildSiteAgentTokenConfig = ({
   token,
   apiUrl,
-  offering,
+  offerings,
 }: SiteAgentTokenConfigOptions): string =>
   [
-    '# Waldur Site Agent: connection settings for this offering.',
+    offerings.length === 1
+      ? '# Waldur Site Agent: connection settings for this offering.'
+      : '# Waldur Site Agent: connection settings for these offerings.',
     '# Add backend_settings and backend_components from',
-    '# "Generate Site Agent Config" in the offering\'s integration settings.',
+    '# "Generate Site Agent Config" in each offering\'s integration settings.',
     'offerings:',
-    `  - name: ${quote(offering.name)}`,
-    `    waldur_api_url: ${quote(apiUrl)}`,
-    `    waldur_api_token: ${quote(token)}`,
-    `    waldur_offering_uuid: ${quote(offering.uuid)}`,
+    ...offerings.flatMap((offering) => [
+      `  - name: ${quote(offering.name)}`,
+      `    waldur_api_url: ${quote(apiUrl)}`,
+      `    waldur_api_token: ${quote(token)}`,
+      `    waldur_offering_uuid: ${quote(offering.uuid)}`,
+    ]),
     '',
   ].join('\n');
+
+/** The offerings among a token's bindings, as the agent addresses them. */
+export const getBoundOfferings = (
+  bindings: { type: string; uuid?: string | null; name?: string }[],
+): SiteAgentOffering[] =>
+  bindings
+    .filter((binding) => binding.type === 'offering' && binding.uuid)
+    .map((binding) => ({
+      // Offerings are addressed by their plain UUID elsewhere in Waldur.
+      uuid: binding.uuid!.replace(/-/g, ''),
+      name: binding.name ?? '',
+    }));

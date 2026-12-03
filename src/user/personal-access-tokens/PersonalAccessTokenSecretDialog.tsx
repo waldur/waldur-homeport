@@ -21,14 +21,16 @@ interface PersonalAccessTokenSecretDialogProps {
     tokenName: string;
     /** A site agent's configuration with this token in it. */
     agentConfig?: string;
-    /** The dedicated user the token was created for, if any. */
+    /** The dedicated user the token belongs to, if any. */
     username?: string;
+    /** An existing token was rotated, rather than a new one created. */
+    rotated?: boolean;
   };
 }
 
 export const PersonalAccessTokenSecretDialog: FunctionComponent<
   PersonalAccessTokenSecretDialogProps
-> = ({ resolve: { token, tokenName, agentConfig, username } }) => {
+> = ({ resolve: { token, tokenName, agentConfig, username, rotated } }) => {
   const [showSecret, setShowSecret] = useState(false);
   const toggleSecret = useCallback(() => setShowSecret((prev) => !prev), []);
 
@@ -64,15 +66,25 @@ export const PersonalAccessTokenSecretDialog: FunctionComponent<
 
   return (
     <ModalDialog
-      title={translate('Personal access token created')}
+      title={
+        rotated
+          ? translate('Personal access token rotated')
+          : translate('Personal access token created')
+      }
       footer={<CloseDialogButton label={translate('Done')} />}
     >
       <AlertItem
         type="floating"
         variant="warning"
-        title={translate(
-          'Make sure to copy your personal access token now. You will not be able to see it again.',
-        )}
+        title={
+          username
+            ? translate(
+                'Make sure to copy this token now. You will not be able to see it again.',
+              )
+            : translate(
+                'Make sure to copy your personal access token now. You will not be able to see it again.',
+              )
+        }
         // The secret is shown only once: keep the tinted warning surface.
         className="mb-3 bg-warning-subtle"
       />
@@ -84,21 +96,25 @@ export const PersonalAccessTokenSecretDialog: FunctionComponent<
 
       {username && (
         <div className="mb-2.5" data-testid="agent-username">
-          <FormHeading as="p">{translate('New user')}</FormHeading>
+          <FormHeading as="p">
+            {rotated ? translate('User') : translate('New user')}
+          </FormHeading>
           <div className="flex items-center gap-1.5">
             <Code>{username}</Code>
             <CopyToClipboardButton value={username} />
           </div>
           <FormText variant="muted">
             {translate(
-              'The token belongs to this user, who manages only this offering and has no password.',
+              'The token belongs to this user, who manages only the offerings the token serves and has no password.',
             )}
           </FormText>
         </div>
       )}
 
       <div className="mb-2.5">
-        <FormHeading as="p">{translate('Your token')}</FormHeading>
+        <FormHeading as="p">
+          {username ? translate('Token') : translate('Your token')}
+        </FormHeading>
         <div className="flex items-center gap-1.5 p-2.5 bg-tertiary dark:bg-quaternary rounded-lg">
           <button
             className="bg-transparent border-0 p-0 m-0 cursor-pointer text-quaternary hover:text-secondary shrink-0 inline-flex items-center"
