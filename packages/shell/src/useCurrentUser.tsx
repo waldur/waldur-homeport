@@ -30,6 +30,8 @@ export interface CurrentUser {
   /** The operator's values for the settings of the apps the user may open,
    * by app (see microAppConfig.ts). */
   microAppConfig?: Record<string, Record<string, unknown>>;
+  /** The apps the user may open that collect feedback. */
+  microAppFeedback?: string[];
 }
 
 /** The names of the roles a user holds now: active, not expired. */
@@ -76,6 +78,9 @@ export const toCurrentUser = (data: UsersMeData): CurrentUser => ({
   // Not in the published SDK yet.
   microAppConfig: (data as { micro_app_config?: CurrentUser['microAppConfig'] })
     .micro_app_config,
+  microAppFeedback: (
+    data as { micro_app_feedback?: CurrentUser['microAppFeedback'] }
+  ).micro_app_feedback,
 });
 
 const CurrentUserContext = createContext<CurrentUser | null | undefined>(
