@@ -30,13 +30,19 @@ const listSourceFiles = (dir) =>
     return /\.tsx?$/.test(entry.name) ? [fullPath] : [];
   });
 
-const packagesDir = path.join(rootDir, 'packages');
+// The portal, the workspace packages and the micro-apps: extraction reads
+// all three, so a string may come from any of them.
+const workspaceSources = (dirName) => {
+  const dir = path.join(rootDir, dirName);
+  return fs
+    .readdirSync(dir)
+    .map((name) => path.join(dir, name, 'src'))
+    .filter((src) => fs.existsSync(src));
+};
 const sourceDirs = [
   path.join(rootDir, 'src'),
-  ...fs
-    .readdirSync(packagesDir)
-    .map((name) => path.join(packagesDir, name, 'src'))
-    .filter((dir) => fs.existsSync(dir)),
+  ...workspaceSources('packages'),
+  ...workspaceSources('apps'),
 ];
 
 const isGenerated = (content) =>

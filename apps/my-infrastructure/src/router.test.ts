@@ -38,7 +38,7 @@ describe('parsePath', () => {
     });
   });
 
-  it('reads an organisation’s overview', () => {
+  it('reads an organization’s overview', () => {
     expect(parsePath('organizations/c1/')).toEqual({
       section: 'overview',
       customerUuid: 'c1',

@@ -142,7 +142,7 @@ const RequestForm = ({
         translate('{name} requested', { name: offering.name }),
         waiting
           ? translate(
-              'It waits for approval in your organisation first; then the provider sets it up.',
+              'It waits for approval in your organization first; then the provider sets it up.',
             )
           : translate('The provider sets it up; it shows on Overview.'),
       );
@@ -262,7 +262,7 @@ export const AddServicePage = ({ project }: { project: Project }) => {
         <NoResult
           title={translate('No inference service is offered yet')}
           message={translate(
-            'Providers publish them in the marketplace. Ask your organisation which ones you can use.',
+            'Providers publish them in the marketplace. Ask your organization which ones you can use.',
           )}
           noAction
         />

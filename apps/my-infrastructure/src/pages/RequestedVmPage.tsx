@@ -205,7 +205,7 @@ export const RequestedVmPage = ({
     },
     invalidateQueries,
     closeModal: false,
-    successMessage: translate('The request for {name} is cancelled.', {
+    successMessage: translate('The request for {name} is canceled.', {
       name,
     }),
     errorMessage: translate('Could not cancel the request for {name}.', {
@@ -232,7 +232,7 @@ export const RequestedVmPage = ({
         <NoResult
           title={translate('This request is no longer waiting')}
           message={translate(
-            'It was approved, declined or cancelled. The list of virtual machines shows where it is now.',
+            'It was approved, declined or canceled. The list of virtual machines shows where it is now.',
           )}
           actions={
             <BaseButton

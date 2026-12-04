@@ -18,6 +18,7 @@
 @import './primitives/index.css';
 @import './semantic/index.css';
 @import './components/index.css';
+@import './rich-text.css';
 @import './tailwind/theme.css';
 @import './tailwind/variants.css';
 @import './tailwind/animations.css';

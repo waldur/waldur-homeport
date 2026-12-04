@@ -1,25 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
-import { getAllPages, MAX_PAGE_SIZE } from 'waldur-api-client';
-import { MePermission, rolesList, usersMeRetrieve } from 'waldur-js-client';
+import {
+  fetchGrants,
+  Grants,
+  holdsPermission,
+  isCurrentGrant,
+} from 'waldur-api-client';
 
 export const CREATE_PROJECT = 'PROJECT.CREATE';
 
-export interface ProjectCreateGrants {
-  isStaff: boolean;
-  permissions: Pick<
-    MePermission,
-    'scope_type' | 'scope_uuid' | 'scope_name' | 'role_name' | 'expiration_time'
-  >[];
-  /** Each active role's permissions, as the server lists them. */
-  roles: Map<string, Set<string>>;
-}
-
-const isCurrent = (
-  permission: ProjectCreateGrants['permissions'][number],
-  now: number,
-) =>
-  !permission.expiration_time ||
-  new Date(permission.expiration_time).getTime() > now;
+export type ProjectCreateGrants = Grants;
 
 /**
  * Whether the user may create a project in the organisation: staff always;
@@ -34,13 +23,11 @@ export const canCreateProject = (
   Boolean(grants?.isStaff) ||
   Boolean(
     customerUuid &&
-    grants?.permissions.some(
-      (grant) =>
-        isCurrent(grant, now) &&
-        (grant.scope_type === 'global' ||
-          (grant.scope_type === 'customer' &&
-            grant.scope_uuid === customerUuid)) &&
-        grants.roles.get(grant.role_name)?.has(CREATE_PROJECT),
+    holdsPermission(
+      grants,
+      CREATE_PROJECT,
+      [{ type: 'global' }, { type: 'customer', uuid: customerUuid }],
+      now,
     ),
   );
 
@@ -48,23 +35,7 @@ export const canCreateProject = (
 export const useProjectCreateGrants = () =>
   useQuery({
     queryKey: ['waldur-projects', 'grants'],
-    queryFn: async (): Promise<ProjectCreateGrants> => {
-      const [me, roles] = await Promise.all([
-        usersMeRetrieve().then((response) => response.data),
-        getAllPages((page) =>
-          rolesList({ query: { page, page_size: MAX_PAGE_SIZE } }),
-        ),
-      ]);
-      return {
-        isStaff: Boolean(me.is_staff),
-        permissions: me.permissions ?? [],
-        roles: new Map(
-          roles
-            .filter((role) => role.is_active !== false)
-            .map((role) => [role.name, new Set(role.permissions ?? [])]),
-        ),
-      };
-    },
+    queryFn: fetchGrants,
     staleTime: 5 * 60_000,
   });
 
@@ -90,7 +61,7 @@ export const creatableCustomers = (
     if (
       grant.scope_type === 'customer' &&
       grant.scope_uuid &&
-      isCurrent(grant, now) &&
+      isCurrentGrant(grant, now) &&
       grants.roles.get(grant.role_name)?.has(CREATE_PROJECT) &&
       !byId.has(grant.scope_uuid)
     ) {

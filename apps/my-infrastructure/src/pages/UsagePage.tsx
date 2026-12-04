@@ -201,7 +201,7 @@ export const UsagePage = ({ project }: { project: Project }) => {
                 month: monthName,
               })}
               message={translate(
-                'If you expected charges here, your organisation may not share billing details with project members. Ask an organisation owner.',
+                'If you expected charges here, your organization may not share billing details with project members. Ask an organization owner.',
               )}
               noAction
             />

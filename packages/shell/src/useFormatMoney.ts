@@ -1,5 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import { getDateLocale } from 'waldur-i18n-runtime';
+import {
+  AmountOptions,
+  formatAmount,
+  getDateLocale,
+} from 'waldur-i18n-runtime';
 import { fetchRuntimeConfig } from 'waldur-runtime-config';
 
 const DEFAULT_CURRENCY = 'EUR';
@@ -57,4 +61,15 @@ export const useFormatMoney = () => {
   const currency = useCurrency();
   return (amount?: number | string | null) =>
     currency ? formatMoney(amount, currency) : undefined;
+};
+
+/**
+ * `formatAmount` in the deployment's currency, as the portal shows prices
+ * (three or four decimals for small amounts, "€1.2k" when shortened);
+ * nothing until the currency is known.
+ */
+export const useFormatAmount = () => {
+  const currency = useCurrency();
+  return (amount?: number | string | null, options?: AmountOptions) =>
+    currency ? formatAmount(amount, currency, options) : undefined;
 };

@@ -87,7 +87,7 @@ export const waitingForApprovalText = ({
   }
   if (!approvers) {
     return translate(
-      'Someone who approves orders in this organisation has to approve it. Nothing is created or billed until then.',
+      'Someone who approves orders in this organization has to approve it. Nothing is created or billed until then.',
     );
   }
   if (isRequester && !canWithdraw) {

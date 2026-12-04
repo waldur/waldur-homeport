@@ -46,7 +46,7 @@ describe('can', () => {
     ).toBe(false);
   });
 
-  it('counts a role on the offering or on its organisation only', () => {
+  it('counts a role on the offering or on its organization only', () => {
     const onCustomer = grant({ scope_type: 'customer', scope_uuid: CUSTOMER });
     expect(can(grants([onCustomer]), APPROVE_ORDER, scopes)).toBe(true);
     expect(

@@ -262,6 +262,16 @@
       "feature_area": "details"
     }
   },
+  "(asked {amount})": {
+    "context": {
+      "variables": {
+        "amount": {
+          "type": "number"
+        }
+      },
+      "feature_area": "provider-calls"
+    }
+  },
   "(awarded: {amount})": {
     "context": {
       "variables": {
@@ -381,6 +391,11 @@
   "(no text reply)": {
     "context": {
       "feature_area": "ai-assistant"
+    }
+  },
+  "(private network only)": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "(removed)": {
@@ -776,7 +791,11 @@
       "feature_area": "changelog"
     }
   },
-  "1 resource": {},
+  "1 resource": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "1 rule": {},
   "1 scenario": {},
   "1 security fix pending, {urgency} urgency.": {
@@ -796,6 +815,11 @@
         }
       },
       "feature_area": "changelog"
+    }
+  },
+  "1 service": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "1 setting, {set} set": {
@@ -1245,6 +1269,7 @@
     }
   },
   "A human-readable room address (e.g., #waldur-0f8e3c2a9b7d4e6f8a1c5b3d7e9f2a4c:matrix.example.com). Waldur generates aliases based on the project UUID.": {},
+  "A key can be revealed once it is active.": {},
   "A list of languages available for selection has been updated": {
     "context": {
       "primary_ui_type": "success_message",
@@ -1328,6 +1353,16 @@
   "A paused key cannot be rotated.": {
     "context": {
       "feature_area": "api-keys"
+    }
+  },
+  "A paused key resumes by itself when its limit resets. A project manager can raise the limit if it cannot wait.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "A person holds at most one key per service.": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "A person’s account on one offering: one row for each offering the person uses.": {
@@ -1586,6 +1621,11 @@
       "feature_area": "change-limits"
     }
   },
+  "ADMIN": {
+    "context": {
+      "feature_area": "micro-app-poc"
+    }
+  },
   "AI Assistant Not Enabled": {
     "context": {
       "feature_area": "ai-assistant"
@@ -1636,6 +1676,12 @@
   "AI assistant token usage for": {
     "context": {
       "feature_area": "ai-assistant"
+    }
+  },
+  "AI inference": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "ai-inference"
     }
   },
   "AI may produce inaccurate responses. Do not share sensitive credentials.": {
@@ -1911,7 +1957,8 @@
     "context": {
       "primary_ui_type": "submit_button",
       "feature_area": "booking",
-      "action_type": "create"
+      "action_type": "create",
+      "has_api_calls": true
     }
   },
   "Accept \"{name}\"? The awarded resources will be provisioned.": {
@@ -2005,6 +2052,18 @@
       "feature_area": "contributions"
     }
   },
+  "Accept the request for {offering}?": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "offering": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "provider-calls",
+      "has_api_calls": true
+    }
+  },
   "Accept the request to receive work on the call’s proposals.": {
     "context": {
       "feature_area": "provider-calls"
@@ -2026,7 +2085,14 @@
   "Accepted": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "booking"
+      "feature_area": "booking",
+      "has_api_calls": true
+    }
+  },
+  "Accepted by the service provider": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "my-infrastructure"
     }
   },
   "Accepted consents over time": {
@@ -2177,6 +2243,11 @@
   "Access management": {
     "context": {
       "feature_area": "sidebar"
+    }
+  },
+  "Access pauses for the whole project when a limit is reached and resumes when it resets. Leave a period empty for no limit.": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "Access policies": {
@@ -2511,6 +2582,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "metrics"
+    }
+  },
+  "Act for them": {
+    "context": {
+      "feature_area": "provider-calls"
     }
   },
   "Act for {team}’s team?": {
@@ -2881,6 +2957,11 @@
       "feature_area": "growth"
     }
   },
+  "Active workspace": {
+    "context": {
+      "feature_area": "micro-app-poc"
+    }
+  },
   "Activity": {
     "context": {
       "primary_ui_type": "title",
@@ -3053,6 +3134,11 @@
       "feature_area": "dr"
     }
   },
+  "Add a service": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Add a suggestion or plan a change first.": {
     "context": {
       "feature_area": "estimate"
@@ -3096,6 +3182,16 @@
   "Add allocation pool": {
     "context": {
       "feature_area": "openstack-subnet"
+    }
+  },
+  "Add an SSH key for your next VM": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "Add an SSH key in your profile": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "Add an item to the award that the applicant did not request.": {
@@ -3546,6 +3642,11 @@
       "feature_area": "create"
     }
   },
+  "Add one: once it is set up, a project manager can give you a key.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Add option": {
     "context": {
       "feature_area": "structure"
@@ -3961,6 +4062,17 @@
       "feature_area": "topology"
     }
   },
+  "Add {name} to the project?": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "ai-inference"
+    }
+  },
   "Add {offering}": {
     "context": {
       "variables": {
@@ -4187,6 +4299,11 @@
   "Address field": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Addresses": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "Adds a Buckets tab to resources, where whoever may reveal an API key can list, download, upload small files to and delete from the resource’s S3 buckets. Staff must also allow the endpoint in S3_BROWSER_ALLOWED_ENDPOINTS.": {
@@ -4957,7 +5074,8 @@
   "All": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "reviewer-registry"
+      "feature_area": "reviewer-registry",
+      "has_api_calls": true
     }
   },
   "All Arrow customers have already been mapped to Waldur organizations.": {
@@ -5010,9 +5128,24 @@
       "feature_area": "proposal"
     }
   },
+  "All costs of {project}": {
+    "context": {
+      "variables": {
+        "project": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
   "All countries": {
     "context": {
       "feature_area": "charts"
+    }
+  },
+  "All details in the portal": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "All domains allowed": {},
@@ -5081,6 +5214,12 @@
       "feature_area": "bulk"
     }
   },
+  "All offering requests": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
+    }
+  },
   "All offerings": {
     "context": {
       "primary_ui_type": "title",
@@ -5100,6 +5239,12 @@
   "All operations on the resources of these offerings will be blocked until the offerings are restored.": {
     "context": {
       "feature_area": "bulk"
+    }
+  },
+  "All orders": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
     }
   },
   "All organizations": {
@@ -5232,6 +5377,12 @@
       "feature_area": "actions"
     }
   },
+  "All services": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "ai-inference"
+    }
+  },
   "All settings": {
     "context": {
       "feature_area": "administration"
@@ -5271,6 +5422,11 @@
   "All users": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "All virtual machines": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "All volumes": {
@@ -5794,6 +5950,11 @@
   "Allows to show permission reviews tab and popups for projects.": {
     "context": {
       "feature_area": "features"
+    }
+  },
+  "Almost full": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "Alongside the previous step": {
@@ -6542,6 +6703,11 @@
       "feature_area": "workflow-steps"
     }
   },
+  "Anything finance should know": {
+    "context": {
+      "feature_area": "micro-app-poc"
+    }
+  },
   "Apartment number": {
     "context": {
       "feature_area": "details"
@@ -6919,6 +7085,7 @@
   },
   "Approval": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "dr"
     }
   },
@@ -7037,6 +7204,16 @@
   },
   "Approved by provider owner": {},
   "Approved by service manager": {},
+  "Approved by {name}. It usually takes a few minutes; this page moves on to the VM when it is there.": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Approvers approve own": {},
   "Approves gates of a recovery; can't approve one they requested.": {
     "context": {
@@ -7046,6 +7223,16 @@
   "Approving changes the end date of this resource immediately. Continue?": {
     "context": {
       "feature_area": "request-end-date-change"
+    }
+  },
+  "Approving it creates the VM on {quota}, which it is billed as part of: it has no charge of its own.": {
+    "context": {
+      "variables": {
+        "quota": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "my-infrastructure"
     }
   },
   "Apps": {
@@ -9021,9 +9208,24 @@
       "feature_area": "proposal"
     }
   },
+  "Ask your service provider for a new namespace, or create one with kubectl if your access allows it.": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Asked end date": {
     "context": {
       "primary_ui_type": "title"
+    }
+  },
+  "Asked for by {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
     }
   },
   "Asked for, undecided": {
@@ -9060,6 +9262,12 @@
         }
       },
       "feature_area": "contributions"
+    }
+  },
+  "Assessments the calls hand to your offering teams, soonest due first.": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
     }
   },
   "Assign": {
@@ -9104,6 +9312,11 @@
   "Assign reviewer": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "Assign to": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "Assign to review": {
@@ -9431,6 +9644,15 @@
     "context": {
       "variables": {
         "high": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "At most {maximum}.": {
+    "context": {
+      "variables": {
+        "maximum": {
           "type": "unknown"
         }
       }
@@ -10397,6 +10619,12 @@
       "feature_area": "proposal"
     }
   },
+  "Award approved for provisioning.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "provider-calls"
+    }
+  },
   "Award attempted": {
     "context": {
       "primary_ui_type": "label"
@@ -10416,6 +10644,12 @@
   "Award duration": {
     "context": {
       "feature_area": "access"
+    }
+  },
+  "Award refused.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "provider-calls"
     }
   },
   "Award rejected": {
@@ -10505,6 +10739,17 @@
       "feature_area": "list"
     }
   },
+  "Awarded proposal": {
+    "context": {
+      "primary_ui_type": "title"
+    }
+  },
+  "Awarded proposals are provisioned as orders on your offerings. Check what was granted against what you assessed, then approve or refuse.": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
+    }
+  },
   "Awarded resource has been added.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -10554,9 +10799,26 @@
       "feature_area": "proposal"
     }
   },
+  "Awards": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
+    }
+  },
   "Awards past the resource pools": {
     "context": {
       "feature_area": "configuration"
+    }
+  },
+  "Awards to provision": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "provider-calls"
+    }
+  },
+  "Awards waiting for your approval": {
+    "context": {
+      "feature_area": "provider-calls"
     }
   },
   "Back": {
@@ -11058,12 +11320,38 @@
       "feature_area": "policy-watch"
     }
   },
+  "Being changed": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "Being created": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Being decided: what the allocation decision grants so far, beside the request.": {
     "context": {
       "feature_area": "proposal"
     }
   },
+  "Being deleted": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Being provisioned": {},
+  "Being removed": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "Being set up": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Belgium": {},
   "Belongs to this project": {
     "context": {
@@ -11238,6 +11526,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "update"
+    }
+  },
+  "Billing contact": {
+    "context": {
+      "feature_area": "micro-app-poc"
     }
   },
   "Billing export ({period})": {
@@ -11911,6 +12204,11 @@
       "feature_area": "details"
     }
   },
+  "Buckets and files": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Buckets are browsed with one of the resource’s API keys. This resource has no key that is ready yet.": {
     "context": {
       "feature_area": "s3-browser"
@@ -12101,6 +12399,11 @@
       "feature_area": "project-classification"
     }
   },
+  "By key, this month": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "By ordering, you agree to the platform <tos>terms of service</tos> and <pp>privacy policy</pp>.": {},
   "By organization": {
     "context": {
@@ -12224,6 +12527,12 @@
   "CA Certificate": {
     "context": {
       "feature_area": "steps"
+    }
+  },
+  "CALLS": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
     }
   },
   "CIDR": {
@@ -12881,6 +13190,12 @@
       "action_type": "read"
     }
   },
+  "Calls ask to offer your offerings to their applicants. Accepting commits the offering to the amounts the call allows per proposal.": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
+    }
+  },
   "Calls closing soon": {
     "context": {
       "primary_ui_type": "label",
@@ -12908,6 +13223,13 @@
       "feature_area": "roles"
     }
   },
+  "Calls for providers": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "provider-calls",
+      "has_api_calls": true
+    }
+  },
   "Calls need this offering’s managers, and it has none": {
     "context": {
       "feature_area": "provider-calls"
@@ -12916,6 +13238,16 @@
   "Calls this offering is in": {
     "context": {
       "feature_area": "provider-calls"
+    }
+  },
+  "Calls waiting for your answer": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
+  "Calls, proposal lifecycles": {
+    "context": {
+      "feature_area": "micro-app-poc"
     }
   },
   "Call’s plan not chosen yet": {},
@@ -13156,6 +13488,17 @@
   "Cancel the request for changes? The parts unlocked are locked again and the step is yours to decide.": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "Cancel the request for {name}?": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
     }
   },
   "Cancel upload": {
@@ -13951,6 +14294,12 @@
       "feature_area": "team"
     }
   },
+  "Changing": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "ai-inference"
+    }
+  },
   "Changing flavor": {},
   "Changing its billing type or limit period, or lowering its maximum below what they allow, may be refused.": {
     "context": {
@@ -14016,6 +14365,11 @@
     }
   },
   "Charged once, when the resource is activated.": {},
+  "Charges": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Chart is empty": {
     "context": {
       "primary_ui_type": "error_message",
@@ -14456,7 +14810,8 @@
   },
   "Choose": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "label",
+      "feature_area": "ai-inference"
     }
   },
   "Choose Sign-in Method": {
@@ -14564,6 +14919,11 @@
       "feature_area": "groups"
     }
   },
+  "Choose a service to see its limit": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Choose a submission deadline": {
     "context": {
       "feature_area": "access"
@@ -14598,6 +14958,11 @@
   "Choose an export type first; sync needs one.": {
     "context": {
       "feature_area": "setup"
+    }
+  },
+  "Choose an inference service for this project. Once it is set up, its people can be given keys.": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "Choose an organization from the dropdown above to view its projects.": {
@@ -14771,9 +15136,20 @@
       "feature_area": "provider-calls"
     }
   },
+  "Choose your workspace": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "micro-app-poc"
+    }
+  },
   "Choose...": {
     "context": {
       "feature_area": "agent-import"
+    }
+  },
+  "Chosen": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "Chosen at order time": {
@@ -15217,10 +15593,15 @@
   },
   "Closes": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "proposals"
     }
   },
-  "Closing": {},
+  "Closing": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "Closing dialog": {
     "context": {
       "feature_area": "Dialog"
@@ -16311,6 +16692,18 @@
       "feature_area": "assignments"
     }
   },
+  "Compute quota": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "Compute quotas": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Compute usage source": {
     "context": {
       "feature_area": "openstack"
@@ -17039,6 +17432,11 @@
       "feature_area": "coi-settings"
     }
   },
+  "Connect": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Connect AI clients over MCP": {
     "context": {
       "feature_area": "connected-apps"
@@ -17628,12 +18026,19 @@
   },
   "Contributions": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "dry-run"
     }
   },
   "Contributions submitted before this step can complete. On a step of assigned reviewers, their submitted reviews.": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "Contributor": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "provider-calls"
     }
   },
   "Contributors": {
@@ -17776,6 +18181,11 @@
       "feature_area": "estimate"
     }
   },
+  "Copy address": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Copy applicant-data visibility settings.": {
     "context": {
       "feature_area": "details"
@@ -17791,6 +18201,11 @@
       "feature_area": "details"
     }
   },
+  "Copy endpoint": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Copy incident {incident}": {
     "context": {
       "variables": {
@@ -17804,6 +18219,11 @@
   "Copy invitation link": {
     "context": {
       "feature_area": "reviewer-pool"
+    }
+  },
+  "Copy key": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "Copy link": {
@@ -17946,6 +18366,16 @@
   "Correct the highlighted fields to continue.": {
     "context": {
       "feature_area": "resource-requests-step"
+    }
+  },
+  "Correct the limits and the name.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "Correct the limits first.": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "Cosmetic": {
@@ -18185,6 +18615,12 @@
       "feature_area": "cost-policies"
     }
   },
+  "Cost this month so far": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Cost threshold": {
     "context": {
       "primary_ui_type": "title",
@@ -18268,6 +18704,13 @@
     }
   },
   "Costs of this infosystem are not shown to you.": {},
+  "Could not accept the request.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "provider-calls",
+      "has_api_calls": true
+    }
+  },
   "Could not access the clipboard.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -18285,7 +18728,35 @@
       "feature_area": "chat"
     }
   },
+  "Could not approve the award.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "provider-calls"
+    }
+  },
+  "Could not approve {name}.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "ai-inference"
+    }
+  },
   "Could not be saved.": {},
+  "Could not cancel the request for {name}.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Could not connect to the call.": {
     "context": {
       "feature_area": "call"
@@ -18308,6 +18779,30 @@
       "feature_area": "create"
     }
   },
+  "Could not create the virtual machine.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "Could not decline the request.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "provider-calls",
+      "has_api_calls": true
+    }
+  },
+  "Could not decline {name}.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "ai-inference"
+    }
+  },
   "Could not delete the message ({detail}).": {
     "context": {
       "primary_ui_type": "error_message",
@@ -18317,6 +18812,17 @@
         }
       },
       "feature_area": "chat"
+    }
+  },
+  "Could not delete {name}.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
     }
   },
   "Could not edit the message ({detail}).": {
@@ -18336,6 +18842,12 @@
       "feature_area": "actions"
     }
   },
+  "Could not issue the key.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "ai-inference"
+    }
+  },
   "Could not join the conversation.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -18353,9 +18865,55 @@
       "feature_area": "reports"
     }
   },
+  "Could not load the choices for a new VM.": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "Could not load the clusters": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "Could not load the compute quotas": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "Could not load the costs": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "Could not load the inference services": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "Could not load the object storage": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "Could not load the trends": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Could not load workflow progress.": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "Could not load your projects": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "Could not load your service providers": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
     }
   },
   "Could not open the conversation. Please try again.": {
@@ -18366,6 +18924,12 @@
   },
   "Could not reach the inference endpoint. It may be offline or not publicly reachable — contact the provider if this persists.": {},
   "Could not reach the server. Check your connection and try again.": {},
+  "Could not refuse the award.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "provider-calls"
+    }
+  },
   "Could not remove reaction ({detail}).": {
     "context": {
       "primary_ui_type": "error_message",
@@ -18377,10 +18941,38 @@
       "feature_area": "chat"
     }
   },
+  "Could not replace the key.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "ai-inference"
+    }
+  },
+  "Could not request the service.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "ai-inference"
+    }
+  },
   "Could not reset chat encryption.": {
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "chat"
+    }
+  },
+  "Could not restart {name}.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "Could not reveal the key": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "Could not run": {
@@ -18392,6 +18984,28 @@
   "Could not share your screen.": {
     "context": {
       "action_type": "read"
+    }
+  },
+  "Could not start {name}.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "Could not stop {name}.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
     }
   },
   "Could not switch the camera.": {
@@ -18424,6 +19038,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "chat"
+    }
+  },
+  "Could not withdraw the request.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "ai-inference"
     }
   },
   "Couldn't capture the page.": {
@@ -19299,6 +19919,17 @@
       "feature_area": "blocks"
     }
   },
+  "Create {name}?": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Created": {
     "context": {
       "primary_ui_type": "title",
@@ -19447,6 +20078,11 @@
   "Creating a new network": {},
   "Creating a security group": {},
   "Creating a subnet": {},
+  "Creating namespaces is not available here yet": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Creating snapshot schedule": {},
   "Creating the call": {
     "context": {
@@ -19776,6 +20412,11 @@
   "Cumulative usage": {
     "context": {
       "feature_area": "project-detail"
+    }
+  },
+  "Currency": {
+    "context": {
+      "feature_area": "micro-app-poc"
     }
   },
   "Current": {
@@ -21519,7 +22160,8 @@
     "context": {
       "primary_ui_type": "submit_button",
       "feature_area": "invitations",
-      "action_type": "create"
+      "action_type": "create",
+      "has_api_calls": true
     }
   },
   "Decline \"{name}\"? The request will be withdrawn.": {
@@ -21598,10 +22240,34 @@
       "feature_area": "contributions"
     }
   },
+  "Decline the request for {offering}?": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "offering": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "provider-calls",
+      "has_api_calls": true
+    }
+  },
+  "Decline {name}?": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "ai-inference"
+    }
+  },
   "Declined": {
     "context": {
-      "primary_ui_type": "label",
-      "feature_area": "reviewer-suggestions"
+      "primary_ui_type": "title",
+      "feature_area": "reviewer-suggestions",
+      "has_api_calls": true
     }
   },
   "Declined the invitation; not invited again.": {
@@ -21624,6 +22290,11 @@
         }
       },
       "feature_area": "assignments"
+    }
+  },
+  "Decline…": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "Decommission": {
@@ -22760,6 +23431,17 @@
       "feature_area": "rabbitmq"
     }
   },
+  "Delete {name}?": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Delete {name}? This cannot be undone.": {
     "context": {
       "variables": {
@@ -22829,6 +23511,11 @@
       "feature_area": "system"
     }
   },
+  "Delete…": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Deleting": {
     "context": {
       "primary_ui_type": "label",
@@ -22896,7 +23583,8 @@
   },
   "Demand": {
     "context": {
-      "feature_area": "marketplace"
+      "feature_area": "marketplace",
+      "has_api_calls": true
     }
   },
   "Demand for this call": {
@@ -23384,6 +24072,7 @@
   },
   "Device": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "openstack-volume"
     }
   },
@@ -24083,6 +24772,11 @@
       "feature_area": "call-templates"
     }
   },
+  "Document attached": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "Document has been removed.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -24779,6 +25473,16 @@
       "feature_area": "lifecycle"
     }
   },
+  "Each key has its own models and spending limits; reaching a limit pauses that key alone.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "Each key has its own models and spending limits; reaching a limit pauses that key alone. A project manager issues keys and sets both.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Each limit pauses this key alone once reached, and may not exceed the resource's limit for the same or a longer period. Clear a field to remove that limit.": {
     "context": {
       "feature_area": "api-keys"
@@ -24836,6 +25540,11 @@
     }
   },
   "Each question needs its own text.": {},
+  "Each reveal is recorded. Keep it out of code and notebooks you share; if it leaks, replace it and the old value stops working.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Each round closes {n} days after its start.": {
     "context": {
       "variables": {
@@ -24854,6 +25563,16 @@
   "Each scenario is a dry run on a synthetic proposal: nothing is sent and nothing is kept.": {
     "context": {
       "feature_area": "scenarios"
+    }
+  },
+  "Each service’s limits show here once it is active.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "Each service’s own limits, over every key on it. When one is reached, every key on that service pauses until it resets.": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "Each step by who acts on it, and what leads where.": {
@@ -26838,6 +27557,11 @@
       "feature_area": "deploy"
     }
   },
+  "End user": {
+    "context": {
+      "primary_ui_type": "title"
+    }
+  },
   "End-to-end encrypted": {
     "context": {
       "feature_area": "call"
@@ -26896,6 +27620,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "endpoints"
+    }
+  },
+  "Endpoint · OpenAI-compatible": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "Endpoints": {
@@ -27222,6 +27951,11 @@
       "feature_area": "common"
     }
   },
+  "Enter a valid email address.": {
+    "context": {
+      "feature_area": "micro-app-poc"
+    }
+  },
   "Enter a value besides the prefix and suffix.": {},
   "Enter a whole number of days, 1 or more.": {},
   "Enter a whole number of days, at least 1.": {},
@@ -27267,6 +28001,7 @@
       "feature_area": "common"
     }
   },
+  "Enter an amount of 0 or more.": {},
   "Enter at least one accepted value for \"{claim}\".": {
     "context": {
       "variables": {
@@ -27864,6 +28599,16 @@
       "feature_area": "features"
     }
   },
+  "Estimate, across your keys": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "Estimate, at the plan’s prices": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Estimate: the month is still running. Awaiting final billing: the month has ended, Arrow's final billing has not been applied yet. Settled: the final amount has been charged, with any difference added to the current invoice.": {
     "context": {
       "feature_area": "consumption"
@@ -28323,6 +29068,16 @@
       "feature_area": "metrics"
     }
   },
+  "Every VM of {project}, and the ones asked for.": {
+    "context": {
+      "variables": {
+        "project": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Every active role grant matching this consumer’s filters is sent to it again as a role_snapshot message, so the receiver can rebuild its state. Continue?": {
     "context": {
       "feature_area": "pubsub"
@@ -28394,9 +29149,21 @@
       "feature_area": "metrics"
     }
   },
+  "Every key in the project": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "ai-inference"
+    }
+  },
   "Every mail to the applicant about a proposal — its submission, the outcome of each step they are told of, requests for changes, the results — copies whoever holds these roles on the proposal's team, each address once.": {
     "context": {
       "feature_area": "configuration"
+    }
+  },
+  "Every model the service lists": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "ai-inference"
     }
   },
   "Every month service provider can report up to the amount requested by user.": {
@@ -28509,6 +29276,11 @@
       "feature_area": "workflow-check"
     }
   },
+  "Every section": {
+    "context": {
+      "feature_area": "micro-app-poc"
+    }
+  },
   "Every setting has its default value.": {
     "context": {
       "feature_area": "settings"
@@ -28563,9 +29335,30 @@
       "feature_area": "manage"
     }
   },
+  "Everyone whose role allows it can reveal a shared key.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "Everyone’s": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "ai-inference"
+    }
+  },
   "Everything in the file": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Everything preordered for the projects of {organization}, and what runs on it.": {
+    "context": {
+      "variables": {
+        "organization": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "my-infrastructure"
     }
   },
   "Everything that happened on this access request that your role lets you see.": {
@@ -29467,6 +30260,11 @@
   "Eye: the applicant sees the step": {
     "context": {
       "feature_area": "diagram"
+    }
+  },
+  "FINANCE": {
+    "context": {
+      "feature_area": "micro-app-poc"
     }
   },
   "FK to Waldur Customer (organization)": {},
@@ -30688,6 +31486,11 @@
       "feature_area": "support"
     }
   },
+  "Fill in the form": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "Fill in the form, then submit one of:": {
     "context": {
       "feature_area": "contributions"
@@ -30880,6 +31683,11 @@
       "feature_area": "consumption"
     }
   },
+  "Finance & reporting": {
+    "context": {
+      "primary_ui_type": "title"
+    }
+  },
   "Financial": {
     "context": {
       "primary_ui_type": "title",
@@ -31026,6 +31834,11 @@
       "feature_area": "policy-watch"
     }
   },
+  "Firewall": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Firewall Defaults": {
     "context": {
       "feature_area": "options"
@@ -31034,6 +31847,16 @@
   "Firewall allow-list": {
     "context": {
       "feature_area": "access-subnets"
+    }
+  },
+  "Firewall group": {
+    "context": {
+      "primary_ui_type": "title"
+    }
+  },
+  "Firewall groups": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "Firewall nodes": {
@@ -31558,11 +32381,14 @@
       "feature_area": "roles"
     }
   },
+  "For organization administrators managing projects, members, quotas and invoices.": {},
   "For public invitations, only project-level roles can be selected.": {
     "context": {
       "feature_area": "actions"
     }
   },
+  "For researchers and individual members who need to request and manage their own resources.": {},
+  "For reviewers evaluating submitted proposals for open calls.": {},
   "For services that already emit OpenTelemetry metrics.": {
     "context": {
       "feature_area": "metrics"
@@ -31573,6 +32399,7 @@
       "feature_area": "collectors"
     }
   },
+  "For teams that provide cloud resources to customers through the Waldur marketplace.": {},
   "For the DR agent's account; it may claim and report DR operations only.": {
     "context": {
       "feature_area": "team"
@@ -32562,6 +33389,11 @@
       "feature_area": "create"
     }
   },
+  "Give the virtual machine a name to create it.": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Give this passkey a name you will recognize later, then follow your device prompt. Nothing secret leaves your device.": {
     "context": {
       "feature_area": "passkeys"
@@ -32789,6 +33621,11 @@
         }
       },
       "feature_area": "metrics"
+    }
+  },
+  "Good": {
+    "context": {
+      "feature_area": "micro-app-poc"
     }
   },
   "Good direction": {
@@ -33346,6 +34183,11 @@
       "feature_area": "provider-calls"
     }
   },
+  "Handed on": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "Handed on {count} of {total} slots.": {
     "context": {
       "variables": {
@@ -33378,6 +34220,7 @@
       }
     }
   },
+  "Handle customer support tickets and investigate issues via audit logs.": {},
   "Handling": {
     "context": {
       "feature_area": "coi-settings"
@@ -34349,6 +35192,11 @@
       "feature_area": "ai-assistant"
     }
   },
+  "How much the calls ask of your offerings, and how much they award.": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "How new organizations are onboarded and how projects behave.": {
     "context": {
       "feature_area": "organizations-compliance"
@@ -34464,6 +35312,21 @@
   "How this page reads to the applicant, as far as your role lets you read it. Your own work on the proposal is on its own tab.": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "How to access": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "How to access {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
     }
   },
   "How to add a user to a project when an OpenPortal award lists them as a member. 'invitation': create a pending invitation, so the user accepts, agrees to the terms and is provisioned locally before gaining access. 'direct': create the account if it does not exist and grant the role immediately. A pending invitation is reported back to the allocating portal as a member either way, so the award reaches a consistent state without waiting for the user to act.": {},
@@ -34649,6 +35512,12 @@
   "IKE version": {
     "context": {
       "feature_area": "common"
+    }
+  },
+  "IN THE PORTAL": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
     }
   },
   "IP": {
@@ -35082,6 +35951,11 @@
   "If you already know who you want to invite, use the \"Invite by email\" button to send invitations directly, with an optional message and a maximum number of assignments. The reviewer will receive an email with a link to accept or decline.": {
     "context": {
       "feature_area": "reviewer-pool"
+    }
+  },
+  "If you expected charges here, your organization may not share billing details with project members. Ask an organization owner.": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "If you need assistance beyond what the AI can provide, please contact the helpdesk.": {
@@ -35632,6 +36506,16 @@
       "feature_area": "micro-apps"
     }
   },
+  "In this project": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "In total": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "In use": {
     "context": {
       "primary_ui_type": "label",
@@ -35691,6 +36575,12 @@
           "type": "number"
         }
       }
+    }
+  },
+  "Inbox": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
     }
   },
   "Incident": {
@@ -35951,6 +36841,11 @@
       "feature_area": "api-keys"
     }
   },
+  "Including ones it adds later.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Incomplete": {
     "context": {
       "primary_ui_type": "label",
@@ -36080,6 +36975,21 @@
       "feature_area": "details"
     }
   },
+  "Inference services are ordered for projects. Ask your organization to add you to one.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "Inference services are ordered for projects. Create one in {organization}, or ask to be added to one.": {
+    "context": {
+      "variables": {
+        "organization": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "ai-inference"
+    }
+  },
   "Info": {
     "context": {
       "primary_ui_type": "label",
@@ -36170,6 +37080,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "dr"
+    }
+  },
+  "Infrastructure overview": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "Ingress": {
@@ -37047,6 +37962,11 @@
       "feature_area": "resources"
     }
   },
+  "Invoice API token": {
+    "context": {
+      "feature_area": "micro-app-poc"
+    }
+  },
   "Invoice Item Prefix": {
     "context": {
       "feature_area": "settings"
@@ -37061,6 +37981,12 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "details"
+    }
+  },
+  "Invoice due": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "micro-app-poc"
     }
   },
   "Invoice emails": {
@@ -37232,12 +38158,23 @@
       "feature_area": "list"
     }
   },
+  "Invoices and cost analytics for the selected organization.": {
+    "context": {
+      "feature_area": "micro-app-poc"
+    }
+  },
   "Invoices and invoice items being created, changed, paid or canceled.": {},
   "Invoices and usage summaries": {
     "context": {
       "feature_area": "offering-merges"
     }
   },
+  "Invoices, cost analytics": {
+    "context": {
+      "feature_area": "micro-app-poc"
+    }
+  },
+  "Invoices, cost analytics and financial reporting across organizations.": {},
   "Involuntary context switches": {
     "context": {
       "feature_area": "celery"
@@ -37317,6 +38254,11 @@
       "feature_area": "steps"
     }
   },
+  "Issue a key": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Issue details": {
     "context": {
       "primary_ui_type": "label",
@@ -37326,6 +38268,11 @@
   "Issue is general and not tied to any specific organization, project, or resource": {
     "context": {
       "feature_area": "create"
+    }
+  },
+  "Issue key": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "Issue link": {
@@ -37447,6 +38394,11 @@
       "feature_area": "oauth"
     }
   },
+  "It does not exist, or it requests none of your offerings.": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "It fails when the other fails.": {},
   "It fits.": {
     "context": {
@@ -37456,6 +38408,16 @@
   "It grants nothing until it is activated.": {
     "context": {
       "feature_area": "sram"
+    }
+  },
+  "It has no plan to order. Ask its provider, or request it in the portal.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "It has no public address: connect from inside the project network.": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "It has one resource: nothing to split.": {
@@ -37468,6 +38430,32 @@
       "feature_area": "widget"
     }
   },
+  "It is billed as part of its compute quota. Usage & billing shows what the project pays.": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "It is billed as part of {quota}, by the quota’s limits. Usage & billing shows what the project pays.": {
+    "context": {
+      "variables": {
+        "quota": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "It is created on {quota} and billed from when it is running.": {
+    "context": {
+      "variables": {
+        "quota": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "It is created right away.": {},
   "It is in {count} of your open access requests. Check them under My access requests before asking again.": {
     "context": {
       "variables": {
@@ -37509,6 +38497,11 @@
       "feature_area": "actions"
     }
   },
+  "It is unreachable for a minute or two while it starts again.": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "It is used as default page title if it's not specified explicitly.": {},
   "It is used as prefix for page title.": {},
   "It is used for rendering callback URL in HomePort": {},
@@ -37527,6 +38520,17 @@
       "feature_area": "matrix"
     }
   },
+  "It may have been deleted, or it belongs to another project.": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "It may have changed meanwhile. Close this and try again.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "It needs approval before it is created.": {},
   "It replaces the current value, if there is one.": {
     "context": {
       "feature_area": "options"
@@ -37561,6 +38565,16 @@
       "feature_area": "api-keys"
     }
   },
+  "It runs on one of {project}’s compute quotas and is billed as part of it.": {
+    "context": {
+      "variables": {
+        "project": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
   "It runs {days} days over.": {
     "context": {
       "variables": {
@@ -37581,6 +38595,17 @@
       "feature_area": "infosystem"
     }
   },
+  "It usually takes a few minutes; this page moves on to the VM when it is there.": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "It waits for approval in your organization first; then the provider sets it up.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "ai-inference"
+    }
+  },
   "It was accepted for {email}. If it does not arrive, the problem is past the relay — check its own logs and the recipient spam folder.": {
     "context": {
       "variables": {
@@ -37589,6 +38614,11 @@
         }
       },
       "feature_area": "email"
+    }
+  },
+  "It was approved, declined or canceled. The list of virtual machines shows where it is now.": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "It will be able to see what your staff account can see anywhere in this portal, not only in your own organizations and projects. Allow it only if you trust it with that.": {
@@ -37657,6 +38687,11 @@
   "Its components and connections are copied as planned ones, sized for the environment, so their cost shows before anything is ordered.": {
     "context": {
       "feature_area": "system"
+    }
+  },
+  "Its disks and everything on them are removed, and its public address is released. This cannot be undone.": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "Its evaluation is closed until the call is activated again. The award stage continues: the award response, provisioning, extensions and the final report.": {},
@@ -37745,6 +38780,11 @@
   "JSON or YAML offering export files (.json, .yaml, .yml - max. 10 MB)": {
     "context": {
       "feature_area": "single-import"
+    }
+  },
+  "Jane Doe": {
+    "context": {
+      "feature_area": "micro-app-poc"
     }
   },
   "Japan": {},
@@ -37967,6 +39007,11 @@
       "feature_area": "openstack-backup"
     }
   },
+  "Keep it": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Keep it secret. Each reveal is recorded in the resource’s events.": {
     "context": {
       "feature_area": "options"
@@ -38085,6 +39130,12 @@
       "feature_area": "keys"
     }
   },
+  "Key requested": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "ai-inference"
+    }
+  },
   "Key shares, say: three of five custodians.": {
     "context": {
       "feature_area": "dr"
@@ -38151,6 +39202,7 @@
       "feature_area": "api-keys"
     }
   },
+  "Keys can be issued once it is active.": {},
   "Keys can be requested once the resource has been created.": {
     "context": {
       "feature_area": "api-keys"
@@ -38237,6 +39289,12 @@
     }
   },
   "Known costs only: usage-based components are not included.": {},
+  "Kubernetes": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Kubernetes & Nodes": {
     "context": {
       "feature_area": "create"
@@ -38262,6 +39320,11 @@
       "feature_area": "options"
     }
   },
+  "Kubernetes cluster": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Kubernetes clusters": {},
   "Kubernetes configuration": {
     "context": {
@@ -38276,6 +39339,7 @@
   "Kubernetes namespace where jobs will be executed": {},
   "Kubernetes nodes": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "node"
     }
   },
@@ -38522,6 +39586,15 @@
       "feature_area": "dr"
     }
   },
+  "Last change {when}": {
+    "context": {
+      "variables": {
+        "when": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "Last changed": {
     "context": {
       "feature_area": "promises"
@@ -38599,6 +39672,12 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "hpc"
+    }
+  },
+  "Last month": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "my-infrastructure"
     }
   },
   "Last month drew": {
@@ -39082,6 +40161,11 @@
       "feature_area": "footer"
     }
   },
+  "Legal entity name associated with the billing profile.": {
+    "context": {
+      "feature_area": "micro-app-poc"
+    }
+  },
   "Legal hold": {
     "context": {
       "feature_area": "s3-browser"
@@ -39337,6 +40421,21 @@
       "feature_area": "cost-policies"
     }
   },
+  "Limit reached · resumes when the limit is raised": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "Limit reached · resumes {when}": {
+    "context": {
+      "variables": {
+        "when": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "ai-inference"
+    }
+  },
   "Limit the infosystem to one project, or leave empty for the whole organization.": {
     "context": {
       "feature_area": "infosystem"
@@ -39575,6 +40674,11 @@
     }
   },
   "Limits of the autoprovisioning rules": {},
+  "Limits of the keys": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Limits of the orders": {},
   "Limits of the resources": {},
   "Limits of {resource}": {
@@ -41868,6 +42972,11 @@
       "feature_area": "settings"
     }
   },
+  "Marketplace, customers": {
+    "context": {
+      "feature_area": "micro-app-poc"
+    }
+  },
   "Marking an order as erred is expected to be done by the Waldur site agent. Doing it manually can lead to a broken state.": {
     "context": {
       "feature_area": "actions"
@@ -43438,6 +44547,12 @@
     }
   },
   "MinMax (balanced load)": {},
+  "Mine": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "ai-inference"
+    }
+  },
   "Minimal": {
     "context": {
       "primary_ui_type": "label"
@@ -43678,6 +44793,11 @@
       "action_type": "read"
     }
   },
+  "Missing": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "Missing attributes": {
     "context": {
       "feature_area": "details"
@@ -43806,9 +44926,19 @@
       "feature_area": "api-keys"
     }
   },
+  "Models listed at the endpoint": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Models unavailable": {
     "context": {
       "feature_area": "playground"
+    }
+  },
+  "Models, API keys and spend of your projects' inference services.": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "Moderate": {
@@ -43903,6 +45033,12 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "billing"
+    }
+  },
+  "Month limit reached": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "ai-inference"
     }
   },
   "Month the cost was incurred": {
@@ -44034,6 +45170,12 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "table-growth"
+    }
+  },
+  "Monthly spend": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "micro-app-poc"
     }
   },
   "Monthly total": {
@@ -44573,15 +45715,33 @@
       "feature_area": "mine"
     }
   },
+  "My infrastructure": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "my-infrastructure"
+    }
+  },
   "My invoices": {
     "context": {
       "primary_ui_type": "label",
       "feature_area": "ai-assistant"
     }
   },
+  "My keys": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "ai-inference"
+    }
+  },
   "My offerings": {
     "context": {
       "feature_area": "marketplace"
+    }
+  },
+  "My open tasks": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "provider-calls"
     }
   },
   "My panels": {
@@ -44770,6 +45930,11 @@
     }
   },
   "Name of the retention policy used by metric definitions that set none.": {},
+  "Name on invoices": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Name search (applied at load time)…": {
     "context": {
       "feature_area": "reports"
@@ -44861,6 +46026,11 @@
       "feature_area": "template"
     }
   },
+  "Namespaces and access": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Nano technology": {
     "context": {
       "primary_ui_type": "label"
@@ -44915,6 +46085,11 @@
       "feature_area": "admin"
     }
   },
+  "Needs attention": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Needs review": {
     "context": {
       "primary_ui_type": "title",
@@ -44957,6 +46132,12 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "blocks"
+    }
+  },
+  "Network & firewall": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "my-infrastructure"
     }
   },
   "Network (CIDR)": {
@@ -45483,6 +46664,11 @@
       "feature_area": "events"
     }
   },
+  "New virtual machine": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "New withdrawable balance": {
     "context": {
       "feature_area": "credits"
@@ -45600,6 +46786,11 @@
       "feature_area": "diagram"
     }
   },
+  "Next step": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Next step: Personal identification": {
     "context": {
       "primary_ui_type": "title"
@@ -45669,6 +46860,11 @@
   "No DR service is in the infosystem team, so the agent cannot take a backup.": {
     "context": {
       "feature_area": "dr"
+    }
+  },
+  "No Kubernetes cluster": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "No OpenAI-compatible endpoint has been reported for this resource yet. If it was just created it may still be provisioning — otherwise contact the provider.": {
@@ -45826,6 +47022,11 @@
       "feature_area": "policies"
     }
   },
+  "No active service yet": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "No additional context available": {
     "context": {
       "feature_area": "support"
@@ -45839,6 +47040,11 @@
   "No additional identity fields are enabled in this deployment.": {
     "context": {
       "feature_area": "create-user-steps"
+    }
+  },
+  "No address yet": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "No affiliated organizations found": {
@@ -45951,6 +47157,16 @@
       "feature_area": "actions"
     }
   },
+  "No award is waiting for your approval.": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
+  "No awards here.": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "No backup yet": {
     "context": {
       "feature_area": "dr"
@@ -45986,9 +47202,20 @@
       "feature_area": "passkeys"
     }
   },
+  "No call has proposals for your offerings yet.": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "No call has requested an offering of this provider yet.": {
     "context": {
       "feature_area": "provider-calls"
+    }
+  },
+  "No call is waiting for an answer.": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
     }
   },
   "No call templates yet": {
@@ -46064,6 +47291,11 @@
   "No charge": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "No charges of its own": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "No chat email.": {},
@@ -46188,6 +47420,11 @@
       "feature_area": "workspace"
     }
   },
+  "No compute quota yet": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "No concerning projects": {
     "context": {
       "feature_area": "reports"
@@ -46263,6 +47500,11 @@
   "No content to preview. Switch to Write tab to add content.": {
     "context": {
       "feature_area": "tos"
+    }
+  },
+  "No contribution is asked of your team here.": {
+    "context": {
+      "feature_area": "provider-calls"
     }
   },
   "No conversations": {
@@ -46598,6 +47840,31 @@
       "feature_area": "steps"
     }
   },
+  "No extra charge: billed as part of its quota": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "No extra charge: billed as part of {quota}": {
+    "context": {
+      "variables": {
+        "quota": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "No extra charge: billed as part of {quota}.": {
+    "context": {
+      "variables": {
+        "quota": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
   "No feature changes.": {
     "context": {
       "feature_area": "demo-presets"
@@ -46690,6 +47957,16 @@
       "feature_area": "inference"
     }
   },
+  "No inference service in this project yet": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "No inference service is offered yet": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "No infosystem holds a resource of this project, and none belongs to it.": {
     "context": {
       "feature_area": "infosystem"
@@ -46739,6 +48016,22 @@
   "No items found": {
     "context": {
       "feature_area": "billing"
+    }
+  },
+  "No key": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "No keys": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "No keys in this project yet.": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "No known site": {
@@ -46988,6 +48281,11 @@
       "feature_area": "managed-projects"
     }
   },
+  "No namespaces in this cluster yet.": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "No networks": {
     "context": {
       "feature_area": "actions"
@@ -47001,6 +48299,11 @@
   "No notes yet.": {
     "context": {
       "feature_area": "managed-projects"
+    }
+  },
+  "No object storage": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "No observable objects configured": {
@@ -47095,6 +48398,11 @@
     }
   },
   "No one": {},
+  "No one: a shared key": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "No open round": {
     "context": {
       "feature_area": "call-management"
@@ -47124,6 +48432,11 @@
   "No order statistics found for the selected provider and period.": {
     "context": {
       "feature_area": "provider"
+    }
+  },
+  "No organization": {
+    "context": {
+      "feature_area": "micro-app-poc"
     }
   },
   "No organization groups": {
@@ -47421,9 +48734,24 @@
       "feature_area": "project-groups"
     }
   },
+  "No project in {organization} yet": {
+    "context": {
+      "variables": {
+        "organization": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
   "No project metadata": {
     "context": {
       "feature_area": "service-providers"
+    }
+  },
+  "No project of this organization has a compute quota yet. Ask your service provider to add one.": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "No project rules yet. Add one to grant project roles to the members of SRAM collaborations and groups.": {
@@ -47630,6 +48958,12 @@
   "No request types selected": {
     "context": {
       "feature_area": "steps"
+    }
+  },
+  "No requests here.": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
     }
   },
   "No resource available for renewal.": {
@@ -48033,6 +49367,11 @@
       "feature_area": "invitations"
     }
   },
+  "No spending limits": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "No stage has started yet.": {
     "context": {
       "feature_area": "dr"
@@ -48068,6 +49407,11 @@
       "feature_area": "manage"
     }
   },
+  "No step of this proposal asks anything of your team yet.": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "No storage data available.": {
     "context": {
       "feature_area": "reports"
@@ -48086,6 +49430,11 @@
     }
   },
   "No submitted proposal requests an offering of this provider yet.": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
+  "No submitted proposal requests your offerings yet.": {
     "context": {
       "feature_area": "provider-calls"
     }
@@ -48320,6 +49669,11 @@
       "feature_area": "workflow-check"
     }
   },
+  "No virtual machines yet.": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "No volume availability zones found.": {
     "context": {
       "feature_area": "steps"
@@ -48328,6 +49682,11 @@
   "No warnings.": {
     "context": {
       "feature_area": "offering-merges"
+    }
+  },
+  "No work for your team yet": {
+    "context": {
+      "feature_area": "provider-calls"
     }
   },
   "No {verboseName} found": {
@@ -48394,6 +49753,11 @@
   "Nobody is told": {
     "context": {
       "feature_area": "workflow-description"
+    }
+  },
+  "Nobody on the team: stand in": {
+    "context": {
+      "feature_area": "provider-calls"
     }
   },
   "Nobody will be able to join.": {
@@ -48639,6 +50003,11 @@
       "feature_area": "support"
     }
   },
+  "None of these keys has a spending limit.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "None of this call's resource templates is for {offering}. Choose one of its templates in the resource requests step.": {
     "context": {
       "variables": {
@@ -48647,6 +50016,11 @@
         }
       },
       "feature_area": "create"
+    }
+  },
+  "None of your keys": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "None of your permissions can be restricted to an entity.": {
@@ -48819,6 +50193,11 @@
         }
       },
       "feature_area": "commands"
+    }
+  },
+  "Not available while it has a problem.": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "Not available while the token carries global staff or support access.": {
@@ -49030,6 +50409,11 @@
       "feature_area": "proposal"
     }
   },
+  "Not now": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Not observed": {
     "context": {
       "feature_area": "infosystem"
@@ -49061,6 +50445,12 @@
       "feature_area": "steps"
     }
   },
+  "Not ordered": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "Not ordered for this project. Ask your service provider to add it.": {},
   "Not ordered yet, and no plan is chosen for it.": {
     "context": {
       "feature_area": "estimate"
@@ -49162,6 +50552,11 @@
       "feature_area": "metrics"
     }
   },
+  "Not ready": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Not ready yet": {
     "context": {
       "feature_area": "proposal"
@@ -49216,6 +50611,11 @@
   "Not run yet": {
     "context": {
       "feature_area": "scenarios"
+    }
+  },
+  "Not running": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "Not running accounting": {
@@ -49330,6 +50730,11 @@
       "feature_area": "reports"
     }
   },
+  "Not this month": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Not used": {
     "context": {
       "feature_area": "plans"
@@ -49423,6 +50828,16 @@
       "feature_area": "review"
     }
   },
+  "Nothing billed for {month}": {
+    "context": {
+      "variables": {
+        "month": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Nothing blocks this merge.": {
     "context": {
       "feature_area": "offering-merges"
@@ -49448,9 +50863,19 @@
       "feature_area": "infosystem"
     }
   },
+  "Nothing has been created or billed for it.": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Nothing has been decided yet. This is what deciding the step would do now; confirm to decide.": {
     "context": {
       "feature_area": "manage"
+    }
+  },
+  "Nothing has been set up or billed for it.": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "Nothing has changed.": {
@@ -49473,6 +50898,13 @@
       "feature_area": "proposal"
     }
   },
+  "Nothing is created or billed until then.": {},
+  "Nothing is created until it is approved.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Nothing is left running, so the credit stops being drawn. Any balance left at that point is still subject to the minimum monthly draw.": {
     "context": {
       "feature_area": "policy-watch"
@@ -49493,6 +50925,19 @@
       "feature_area": "cost-policies"
     }
   },
+  "Nothing is provisioned for {proposal}. The call managers of {call} are told, with your reason.": {
+    "context": {
+      "variables": {
+        "proposal": {
+          "type": "unknown"
+        },
+        "call": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "provider-calls"
+    }
+  },
   "Nothing is scheduled to end: the credit has no expiry date, and neither the project nor its resources have an end date.": {
     "context": {
       "feature_area": "policy-watch"
@@ -49508,6 +50953,11 @@
       "feature_area": "workflow-description"
     }
   },
+  "Nothing is waiting for you.": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "Nothing is waiting on your team in this call.": {
     "context": {
       "feature_area": "provider-calls"
@@ -49516,6 +50966,11 @@
   "Nothing matches these filters": {
     "context": {
       "feature_area": "reports"
+    }
+  },
+  "Nothing matches. Clear the search or choose All.": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "Nothing more happens in a completed round.": {
@@ -49661,6 +51116,11 @@
   "Nothing would change on any invoice.": {
     "context": {
       "feature_area": "billing"
+    }
+  },
+  "Nothing yet.": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "Notification": {
@@ -50127,6 +51587,11 @@
       "feature_area": "settings"
     }
   },
+  "ORGANIZATION": {
+    "context": {
+      "feature_area": "micro-app-poc"
+    }
+  },
   "OS": {
     "context": {
       "primary_ui_type": "label",
@@ -50164,6 +51629,18 @@
   "Object name": {
     "context": {
       "feature_area": "infosystem"
+    }
+  },
+  "Object storage": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "Object storages": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "my-infrastructure"
     }
   },
   "Object totals": {
@@ -50596,6 +52073,11 @@
     }
   },
   "Offering not accepted for this call": {},
+  "Offering or role": {
+    "context": {
+      "primary_ui_type": "title"
+    }
+  },
   "Offering orders synchronization has been scheduled.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -51461,6 +52943,11 @@
       "feature_area": "rounds"
     }
   },
+  "Only a running VM can be stopped.": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Only a single IP address (/{prefix}) is allowed.": {
     "context": {
       "variables": {
@@ -51468,6 +52955,11 @@
           "type": "unknown"
         }
       }
+    }
+  },
+  "Only a stopped VM can be started.": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "Only active": {
@@ -51542,6 +53034,7 @@
     }
   },
   "Only lowercase letters, numbers, and @/./+/-/_ characters are allowed.": {},
+  "Only members of the project or its organization can reveal its keys.": {},
   "Only members of the resource's project or organization can reveal its keys.": {},
   "Only members of the resource's project or organization can reveal its keys. As staff, you can reveal this key by impersonating a member who may.": {
     "context": {
@@ -51745,6 +53238,11 @@
       "feature_area": "discussions"
     }
   },
+  "Only the person it is assigned to can reveal this key.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Only the proposals you take part in": {
     "context": {
       "feature_area": "proposal"
@@ -51776,6 +53274,11 @@
       "feature_area": "pubsub"
     }
   },
+  "Only they can reveal it.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Only those who may change the call open its steps.": {
     "context": {
       "feature_area": "workflow-check"
@@ -51793,6 +53296,18 @@
     }
   },
   "Only your offerings' part is shown. What is requested of other providers' offerings is not shown to you.": {},
+  "Only {names} can approve it: there is nothing for you to do here. {rest}": {
+    "context": {
+      "variables": {
+        "names": {
+          "type": "string"
+        },
+        "rest": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "Only {spendable} of the {allocated} allocated can be drawn — the organization credit balance is lower than this allocation.": {
     "context": {
       "variables": {
@@ -51828,6 +53343,7 @@
       "feature_area": "steps"
     }
   },
+  "Open and close calls, manage proposal lifecycles.": {},
   "Open anyway": {
     "context": {
       "primary_ui_type": "submit_button",
@@ -51933,6 +53449,11 @@
   "Open in team chat": {
     "context": {
       "feature_area": "matrix"
+    }
+  },
+  "Open in the full portal": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "Open issues": {
@@ -52055,6 +53576,12 @@
       "primary_ui_type": "title"
     }
   },
+  "Open team slots": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "provider-calls"
+    }
+  },
   "Open the Team tab": {
     "context": {
       "feature_area": "workflow-steps"
@@ -52072,6 +53599,11 @@
       "feature_area": "proposal"
     }
   },
+  "Open the full proposal in the portal": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "Open the mail": {
     "context": {
       "feature_area": "workflow-description"
@@ -52085,6 +53617,11 @@
   "Open the reviewer pool": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "Open the service in the full portal": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "Open the topology": {
@@ -52506,6 +54043,12 @@
   "Operating System": {
     "context": {
       "feature_area": "blocks"
+    }
+  },
+  "Operating system": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "my-infrastructure"
     }
   },
   "Operating system and kubernetes components": {
@@ -53207,6 +54750,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Organization admin": {
+    "context": {
+      "primary_ui_type": "title"
+    }
+  },
   "Organization and project credits being granted, reduced, adjusted or rolled back.": {},
   "Organization and project need to be selected.": {
     "context": {
@@ -53298,6 +54846,11 @@
     }
   },
   "Organization description": {},
+  "Organization details": {
+    "context": {
+      "feature_area": "micro-app-poc"
+    }
+  },
   "Organization events": {
     "context": {
       "primary_ui_type": "title"
@@ -54359,6 +55912,17 @@
       "feature_area": "support"
     }
   },
+  "PROJECTS": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "Pace": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "ai-inference"
+    }
+  },
   "Pacing": {
     "context": {
       "feature_area": "policy-watch"
@@ -54998,6 +56562,12 @@
       "feature_area": "api-keys"
     }
   },
+  "Paused keys": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "ai-inference"
+    }
+  },
   "Paused on reaching a limit.": {
     "context": {
       "feature_area": "api-keys"
@@ -55148,6 +56718,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "details"
+    }
+  },
+  "Payment term": {
+    "context": {
+      "feature_area": "micro-app-poc"
     }
   },
   "Payments list": {
@@ -56207,6 +57782,11 @@
       "feature_area": "common"
     }
   },
+  "Pick at least one model.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Pick at least one outcome.": {},
   "Pick from the affiliations configured for this organization.": {
     "context": {
@@ -56288,6 +57868,11 @@
   "Place of birth field": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Placed": {
+    "context": {
+      "primary_ui_type": "title"
     }
   },
   "Placeholder role": {
@@ -56598,6 +58183,11 @@
         }
       },
       "feature_area": "update"
+    }
+  },
+  "Platform admin": {
+    "context": {
+      "primary_ui_type": "title"
     }
   },
   "Platform administrator": {
@@ -58426,6 +60016,11 @@
       "feature_area": "invitations"
     }
   },
+  "Private address": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Private certificates": {
     "context": {
       "feature_area": "ai-assistant"
@@ -58448,6 +60043,11 @@
     }
   },
   "Private offering": {},
+  "Private only": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Private person": {
     "context": {
       "feature_area": "details"
@@ -58686,6 +60286,11 @@
   "Programmes": {
     "context": {
       "feature_area": "call-templates"
+    }
+  },
+  "Programs running on it stop too. You can start it again later.": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "Progress": {
@@ -59661,6 +61266,11 @@
       "feature_area": "metrics"
     }
   },
+  "Projects, members, invoices": {
+    "context": {
+      "feature_area": "micro-app-poc"
+    }
+  },
   "Projects, resources and cost per affiliated organization, with an explicit unaffiliated bucket": {
     "context": {
       "feature_area": "reporting"
@@ -59769,6 +61379,11 @@
       "feature_area": "create"
     }
   },
+  "Proposal not found": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "Proposal or round": {
     "context": {
       "primary_ui_type": "title",
@@ -59795,6 +61410,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "create-review"
+    }
+  },
+  "Proposal reviewer": {
+    "context": {
+      "primary_ui_type": "title"
     }
   },
   "Proposal reviews being canceled.": {},
@@ -59867,7 +61487,8 @@
   "Proposals": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "marketplace"
+      "feature_area": "marketplace",
+      "has_api_calls": true
     }
   },
   "Proposals advancing through review, being canceled, and their documents.": {},
@@ -59956,6 +61577,11 @@
   "Proposals submitted from now on follow the new steps.": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "Proposals, open calls": {
+    "context": {
+      "feature_area": "micro-app-poc"
     }
   },
   "Proposals, workflow, reviewers, rounds and budgets across every call": {
@@ -60440,7 +62066,13 @@
   "Providers": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "settings"
+      "feature_area": "settings",
+      "has_api_calls": true
+    }
+  },
+  "Providers publish them in the marketplace. Ask your organization which ones you can use.": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "Providers/staff visible only": {
@@ -60465,16 +62097,33 @@
       "feature_area": "orders"
     }
   },
+  "Provision the award on {offering}?": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "offering": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "provider-calls"
+    }
+  },
   "Provisional": {},
   "Provisional items are created during consumption sync and used for end-of-month invoicing. When the final billing export arrives (typically next month), if amounts differ, a compensation item is added to the current month invoice to adjust the difference.": {
     "context": {
       "feature_area": "settings"
     }
   },
+  "Provisioned": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "provider-calls"
+    }
+  },
   "Provisioned size. Much less of it crosses the network when only the used blocks are exported, and the stored compressed package is smaller again.": {},
   "Provisioning": {
     "context": {
-      "primary_ui_type": "label",
+      "primary_ui_type": "title",
       "feature_area": "integration"
     }
   },
@@ -60544,6 +62193,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "common"
+    }
+  },
+  "Public address": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "Public assistant": {
@@ -60919,6 +62573,12 @@
   "Purchase order document": {
     "context": {
       "feature_area": "change-limits"
+    }
+  },
+  "Purchase order owed": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "provider-calls"
     }
   },
   "Purchase order reference": {
@@ -61344,6 +63004,12 @@
       "primary_ui_type": "label"
     }
   },
+  "Quota health": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "micro-app-poc"
+    }
+  },
   "Quota update has been scheduled.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -61385,6 +63051,11 @@
       "feature_area": "common"
     }
   },
+  "RAM in use, GB": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "RAM per Controller (GB)": {
     "context": {
       "feature_area": "options"
@@ -61406,6 +63077,11 @@
     }
   },
   "REFEDS assurance level": {},
+  "REPORTS": {
+    "context": {
+      "feature_area": "micro-app-poc"
+    }
+  },
   "RFC 7662 Token Introspection endpoint URL. Used to validate API bearer tokens. When a client sends Authorization: Bearer <token>, Waldur calls this endpoint to verify the token is active.": {},
   "ROR, GRID, or other external identifier (optional)": {
     "context": {
@@ -61529,6 +63205,7 @@
   },
   "Rancher project": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "generated"
     }
   },
@@ -61786,6 +63463,11 @@
       "feature_area": "details"
     }
   },
+  "Reachable with any S3 client": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Reached": {
     "context": {
       "feature_area": "details"
@@ -61930,6 +63612,12 @@
       "feature_area": "pubsub"
     }
   },
+  "Ready to connect": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Ready to start": {
     "context": {
       "feature_area": "discussions"
@@ -61974,7 +63662,8 @@
   "Reason": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "pubsub"
+      "feature_area": "pubsub",
+      "has_api_calls": true
     }
   },
   "Reason (optional)": {
@@ -62089,6 +63778,11 @@
   "Recent": {
     "context": {
       "feature_area": "search"
+    }
+  },
+  "Recent activity": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "Recent broadcasts (this month)": {
@@ -62549,6 +64243,22 @@
       "feature_area": "livekit"
     }
   },
+  "Refuse": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
+  "Refuse the award on {offering}?": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "offering": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "provider-calls"
+    }
+  },
   "Refused": {
     "context": {
       "primary_ui_type": "title",
@@ -62556,6 +64266,12 @@
     }
   },
   "Refused by the provider": {},
+  "Refused or failed": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "provider-calls"
+    }
+  },
   "Refused: {count}": {
     "context": {
       "variables": {
@@ -64107,6 +65823,11 @@
       "feature_area": "s3-browser"
     }
   },
+  "Replace key": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Replace placeholder values with actual credentials and settings.": {
     "context": {
       "feature_area": "site-agent"
@@ -64120,6 +65841,11 @@
         }
       },
       "feature_area": "api-keys"
+    }
+  },
+  "Replace the key": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "Replace the secret placeholder with the key revealed on the API keys tab. Buckets are addressed path-style, which every client above supports.": {
@@ -64140,6 +65866,23 @@
   "Replace with": {
     "context": {
       "feature_area": "article-codes"
+    }
+  },
+  "Replace {name}?": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "ai-inference"
+    }
+  },
+  "Replacement requested": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "ai-inference"
     }
   },
   "Replacement...": {
@@ -64369,7 +66112,8 @@
   "Request accepted.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "proposal"
+      "feature_area": "proposal",
+      "has_api_calls": true
     }
   },
   "Request access": {
@@ -64417,7 +66161,8 @@
   "Request declined.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "proposal"
+      "feature_area": "proposal",
+      "has_api_calls": true
     }
   },
   "Request deletion": {
@@ -64691,6 +66436,16 @@
       "feature_area": "actions"
     }
   },
+  "Request {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "ai-inference"
+    }
+  },
   "Request {requestId} has been created.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -64706,6 +66461,12 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "dr"
+    }
+  },
+  "Requested / awarded": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "provider-calls"
     }
   },
   "Requested amount": {
@@ -64728,6 +66489,15 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "type-based"
+    }
+  },
+  "Requested by {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
     }
   },
   "Requested deletion": {
@@ -64895,7 +66665,8 @@
   },
   "Requests": {
     "context": {
-      "feature_area": "requests"
+      "feature_area": "requests",
+      "has_api_calls": true
     }
   },
   "Requests and awards": {
@@ -64928,7 +66699,25 @@
       "feature_area": "marketplace"
     }
   },
+  "Requests from calls": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
+    }
+  },
+  "Requests from calls, your team's assessments, awards and demand.": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
+    }
+  },
   "Requests offering code for all issues.": {},
+  "Requests to answer": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "provider-calls"
+    }
+  },
   "Require effective ID for highlighted display": {
     "context": {
       "feature_area": "integration"
@@ -65218,6 +67007,16 @@
       }
     }
   },
+  "Resets {when}": {
+    "context": {
+      "variables": {
+        "when": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "ai-inference"
+    }
+  },
   "Resetting the circuit breaker will force it back to the CLOSED state, allowing messages to be published immediately.": {
     "context": {
       "feature_area": "pubsub"
@@ -65249,6 +67048,7 @@
     }
   },
   "Resized": {},
+  "Resizing": {},
   "Resolution SLA field name": {},
   "Resolution {score}/5": {
     "context": {
@@ -65981,6 +67781,11 @@
       "primary_ui_type": "title"
     }
   },
+  "Resources and requests": {
+    "context": {
+      "feature_area": "micro-app-poc"
+    }
+  },
   "Resources are activated on {date}": {
     "context": {
       "variables": {
@@ -66372,7 +68177,8 @@
   },
   "Restart": {
     "context": {
-      "primary_ui_type": "title"
+      "primary_ui_type": "title",
+      "feature_area": "my-infrastructure"
     }
   },
   "Restart the refresh-glauth-config service service to apply the new configuration.": {
@@ -66395,7 +68201,27 @@
       "feature_area": "agent-tokens"
     }
   },
-  "Restarting": {},
+  "Restart {name}?": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "Restarting": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "Restarting…": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Restore": {
     "context": {
       "primary_ui_type": "title",
@@ -66805,6 +68631,16 @@
   "Reveal": {
     "context": {
       "feature_area": "roles"
+    }
+  },
+  "Reveal key": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "Reveal the key again once it is active.": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "Reveal the secret {option}": {
@@ -68720,9 +70556,20 @@
       "primary_ui_type": "label"
     }
   },
+  "Running for": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Running instances will be stopped. Existing backups and volume snapshots of the instances will be deleted.": {
     "context": {
       "feature_area": "mass-actions"
+    }
+  },
+  "Running low": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "Running the scenarios. The results below refresh when they are done.": {
@@ -69084,6 +70931,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "blocks"
+    }
+  },
+  "SSH command": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "SSH key": {
@@ -69615,6 +71467,11 @@
   "Scheduled end": {
     "context": {
       "feature_area": "announcements"
+    }
+  },
+  "Scheduled for later": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "Scheduled start": {
@@ -73088,6 +74945,12 @@
       "feature_area": "ai-assistant"
     }
   },
+  "Share of its compute quota": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Share of judged threads where the judge flagged a claim the tool results did not support. Expand a thread to read what it caught.": {
     "context": {
       "feature_area": "ai-assistant"
@@ -73096,6 +74959,17 @@
   "Share of rated replies marked helpful: positive ÷ (positive + negative). Counts every rating ever submitted, not a recent window, and ignores replies nobody rated.": {
     "context": {
       "feature_area": "ai-assistant"
+    }
+  },
+  "Share of {quota}": {
+    "context": {
+      "primary_ui_type": "label",
+      "variables": {
+        "quota": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "my-infrastructure"
     }
   },
   "Share status": {
@@ -74018,6 +75892,11 @@
       "feature_area": "wizard"
     }
   },
+  "Shown for every key in the project": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Shown in their “My feedback” list.": {
     "context": {
       "feature_area": "inbox"
@@ -74215,6 +76094,16 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "cost-policies"
+    }
+  },
+  "Since {when}": {
+    "context": {
+      "variables": {
+        "when": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "my-infrastructure"
     }
   },
   "Singapore": {},
@@ -74815,6 +76704,12 @@
       "feature_area": "provider-calls"
     }
   },
+  "Someone who approves orders in this organization has to approve it. Nothing is created or billed until then.": {},
+  "Someone whose role may approve orders approves it; then the provider sets it up.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Something is wrong": {
     "context": {
       "primary_ui_type": "label"
@@ -75016,6 +76911,11 @@
       "feature_area": "integration"
     }
   },
+  "Specifications": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Specify the name of the organization the user is affiliated with": {
     "context": {
       "feature_area": "support"
@@ -75049,6 +76949,12 @@
       "feature_area": "policy-watch"
     }
   },
+  "Spending limit": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "ai-inference"
+    }
+  },
   "Spending limits": {
     "context": {
       "feature_area": "plan"
@@ -75058,6 +76964,12 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "change-limits"
+    }
+  },
+  "Spent this month": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "ai-inference"
     }
   },
   "Split": {
@@ -75410,6 +77322,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "estimate"
+    }
+  },
+  "Start it to use it again.": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "Start of the date range to sync": {
@@ -75955,8 +77872,20 @@
       "action_type": "create"
     }
   },
+  "Stop {name}?": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Stopped": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "state"
     }
   },
@@ -75964,6 +77893,11 @@
   "Stopping...": {
     "context": {
       "feature_area": "administration"
+    }
+  },
+  "Stopping…": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "Stops changes on the running system.": {
@@ -76021,6 +77955,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "s3-browser"
+    }
+  },
+  "Storage in use, GB": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "Storage mode": {
@@ -76241,6 +78180,11 @@
   "Submit job": {
     "context": {
       "feature_area": "hpc"
+    }
+  },
+  "Submit one of": {
+    "context": {
+      "feature_area": "provider-calls"
     }
   },
   "Submit one of:": {
@@ -76815,6 +78759,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Supplied": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "Supplied by the identity provider. Auto-provisioning rules that match by organization name compare this value against Waldur customer names.": {
     "context": {
       "feature_area": "support"
@@ -76829,6 +78778,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "dashboard"
+    }
+  },
+  "Support agent": {
+    "context": {
+      "primary_ui_type": "title"
     }
   },
   "Support can change an organization policy.": {},
@@ -76878,6 +78832,11 @@
   "Support ticket draft": {
     "context": {
       "feature_area": "ticketDraft"
+    }
+  },
+  "Support tickets, audit logs": {
+    "context": {
+      "feature_area": "micro-app-poc"
     }
   },
   "Support user": {
@@ -76969,6 +78928,11 @@
     }
   },
   "Swedish companies can be automatically verified by matching your personal ID (personnummer) against Bolagsverket records. To verify your right to represent the company, we need your personnummer and the company's organization number.": {},
+  "Switch": {
+    "context": {
+      "feature_area": "micro-app-poc"
+    }
+  },
   "Switch all infrastructure components between monthly, prepaid, and usage-based billing.": {
     "context": {
       "feature_area": "update"
@@ -77333,6 +79297,16 @@
       "feature_area": "common"
     }
   },
+  "System disk: {size}": {
+    "context": {
+      "variables": {
+        "size": {
+          "type": "number"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
   "System information": {
     "context": {
       "primary_ui_type": "title",
@@ -77588,6 +79562,12 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "contributions"
+    }
+  },
+  "Taken over": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "provider-calls"
     }
   },
   "Taking a snapshot": {},
@@ -77860,6 +79840,23 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "actions"
+    }
+  },
+  "Team slots": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "provider-calls"
+    }
+  },
+  "Team slots due soonest": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
+  "Team work": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
     }
   },
   "Team’s open work": {
@@ -78489,6 +80486,11 @@
       "feature_area": "common"
     }
   },
+  "The Kubernetes cluster preordered for this project, and its namespaces.": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "The OAuth2/OIDC client ID registered with your identity provider.": {
     "context": {
       "feature_area": "steps"
@@ -79014,6 +81016,17 @@
       "feature_area": "workflow-steps"
     }
   },
+  "The call managers of {call} are told, with your reason.": {
+    "context": {
+      "variables": {
+        "call": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "provider-calls",
+      "has_api_calls": true
+    }
+  },
   "The call needs proposals and accepted pool members with a reviewer profile.": {
     "context": {
       "feature_area": "assignments"
@@ -79031,6 +81044,15 @@
     }
   },
   "The call publishes results with the round, so its rounds need a cut-off.": {},
+  "The call puts no bounds on what a proposal may request of {offering}.": {
+    "context": {
+      "variables": {
+        "offering": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "The call sets no bounds: a proposal may ask for any amount.": {
     "context": {
       "feature_area": "offering-requests"
@@ -79195,6 +81217,7 @@
       "feature_area": "create"
     }
   },
+  "The cloud reported an error but gave no details.": {},
   "The cloud the restored resources run on.": {
     "context": {
       "feature_area": "settings"
@@ -80217,6 +82240,7 @@
       "feature_area": "integration"
     }
   },
+  "The full Waldur HomePort with every section. Use this for tasks that span domains.": {},
   "The full report always covers every page": {
     "context": {
       "feature_area": "table"
@@ -80363,6 +82387,11 @@
       "feature_area": "import"
     }
   },
+  "The inference services of this project, and your keys for them.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "The infosystem as it is now": {
     "context": {
       "feature_area": "dr"
@@ -80466,6 +82495,11 @@
     }
   },
   "The key is still active at the provider until the failed command succeeds.": {},
+  "The key pauses at a limit and resumes by itself when it resets. Leave a period empty for no limit.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "The key was never created, so it has nothing to resume.": {
     "context": {
       "feature_area": "api-keys"
@@ -80526,6 +82560,24 @@
   "The load stopped without an error message.": {
     "context": {
       "feature_area": "demo-presets"
+    }
+  },
+  "The login name comes from the operating system: {user} for {image}.": {
+    "context": {
+      "variables": {
+        "user": {
+          "type": "unknown"
+        },
+        "image": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "The login name depends on the operating system, for example ubuntu or rocky.": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "The login page logo in dark mode. Falls back to LOGIN_LOGO when not set; language-specific logos apply to the light logo only.": {},
@@ -80847,6 +82899,11 @@
       "feature_area": "rule-editor"
     }
   },
+  "The models each service lists for this project, and which of your keys may call them.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "The name of the group to which the ticket will be added. If not specified, the first group will be used.": {},
   "The name shown to users for this role, in each language. The role code is edited separately.": {
     "context": {
@@ -80969,6 +83026,11 @@
       "feature_area": "import"
     }
   },
+  "The object storage preordered for this project: its buckets and the files in them, reachable with any S3 client.": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "The offering UUID is not specified in one or more records.": {
     "context": {
       "feature_area": "import-users"
@@ -81033,6 +83095,11 @@
   "The offering in the export format, as JSON or YAML, with its agent configuration and parameters. Changing it creates a new version.": {
     "context": {
       "feature_area": "offering-templates"
+    }
+  },
+  "The offering managers": {
+    "context": {
+      "feature_area": "provider-calls"
     }
   },
   "The offering passes every data-quality check.": {
@@ -81340,6 +83407,11 @@
   "The plan name is not specified in one or more resource records.": {
     "context": {
       "feature_area": "import"
+    }
+  },
+  "The platform below is preordered for this project. Create virtual machines on it at any time; the platform is billed by what it reserves, not by each VM.": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "The platform operator reviews new profiles before call managers can find them.": {
@@ -81809,7 +83881,23 @@
       }
     }
   },
+  "The provider sets it up next.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "The provider sets it up; it shows on Overview.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "ai-inference"
+    }
+  },
   "The provider sets this secret; leave it out.": {},
+  "The provider then sets it up. The project pays for what its keys use, within the limits asked for.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "The prune": {
     "context": {
       "feature_area": "dr"
@@ -81938,6 +84026,28 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "proposal"
+    }
+  },
+  "The request for {name} is canceled.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "The request for {name} is withdrawn": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "ai-inference"
     }
   },
   "The request is being processed": {
@@ -82441,6 +84551,12 @@
       "feature_area": "infosystem"
     }
   },
+  "The service creates it, usually within a minute. It can be revealed once it is active.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "The service is creating it.": {},
   "The service is up while every component on the path is, so their figures multiply. Each counts once, however many tiers use it.": {
     "context": {
       "feature_area": "analysis"
@@ -82449,6 +84565,11 @@
   "The service is up while every component on the path is. With one site, the site and the pools multiply:": {
     "context": {
       "feature_area": "analysis"
+    }
+  },
+  "The service issues a new value and the current one stops working. Anything using it needs the new value.": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "The service provider has no site agent offerings. Create one first.": {
@@ -83355,6 +85476,11 @@
       "feature_area": "offerings"
     }
   },
+  "There are no operating system images in this quota.": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "There are no option to choose.": {
     "context": {
       "feature_area": "steps"
@@ -83424,6 +85550,11 @@
   "There are no services yet.": {
     "context": {
       "feature_area": "dashboard"
+    }
+  },
+  "There are no sizes to choose from in this compute quota.": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "There are no statistics.": {
@@ -83558,6 +85689,12 @@
   "These filters do not match the reports": {
     "context": {
       "feature_area": "reports"
+    }
+  },
+  "These models": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "ai-inference"
     }
   },
   "These offering types cannot be merged.": {
@@ -83724,6 +85861,22 @@
   "This Arrow account has no billing export types. Set one in the Arrow settings once it has.": {
     "context": {
       "feature_area": "setup"
+    }
+  },
+  "This VM uses {cores} of {limit} vCPU; all VMs use {used}": {
+    "context": {
+      "variables": {
+        "cores": {
+          "type": "unknown"
+        },
+        "limit": {
+          "type": "unknown"
+        },
+        "used": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "my-infrastructure"
     }
   },
   "This account was disabled by an administrator. When automatic role-based deactivation is enabled, the system will not re-enable it automatically, even if the user regains roles. A staff member must reactivate it manually.": {
@@ -84073,6 +86226,11 @@
       "feature_area": "common"
     }
   },
+  "This compute quota has no network to connect to.": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "This configuration contains placeholder values (e.g., <YOUR_API_TOKEN_HERE>) that need to be replaced with actual values before use.": {
     "context": {
       "feature_area": "site-agent"
@@ -84086,6 +86244,16 @@
   "This consumer receives events about every user in the system, including names and email addresses. Narrow it down with object types and filters, and only point it at a system you trust.": {
     "context": {
       "feature_area": "pubsub"
+    }
+  },
+  "This contribution is {team}’s team’s, and you are not on it. What you fill in, submit or hand on is done for them, without asking them first.": {
+    "context": {
+      "variables": {
+        "team": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "provider-calls"
     }
   },
   "This contribution is {team}’s team’s, and you are not on it. What you fill in, submit or hand on is done for them, without asking them first. Unlock only to act on their behalf.": {
@@ -84496,6 +86664,12 @@
       "feature_area": "hpc"
     }
   },
+  "This month at this pace": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "ai-inference"
+    }
+  },
   "This month's credit consumption": {
     "context": {
       "feature_area": "views"
@@ -84750,6 +86924,12 @@
       "feature_area": "details"
     }
   },
+  "This page is for the owners and offering managers of a service provider. Assessments handed to you are in your Inbox.": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
+    }
+  },
   "This period is no longer offered: keep the limit as it is or clear it.": {},
   "This plan has no resources yet.": {
     "context": {
@@ -84854,6 +87034,16 @@
           "type": "string"
         }
       }
+    }
+  },
+  "This project does not have a cluster preordered. Ask your service provider to add it.": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "This project does not have object storage preordered. Ask your service provider to add it.": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "This project ended on {endDate}. Its resources are terminated after {lastActiveDate}, unless they end earlier; resources that support pausing are paused until then.": {
@@ -84964,10 +87154,20 @@
       "feature_area": "common"
     }
   },
+  "This quarter": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "This recovery key does not unlock your chat encryption. Check that it is the latest one your Matrix app showed you.": {},
   "This request cannot be updated in its current state.": {
     "context": {
       "feature_area": "issues"
+    }
+  },
+  "This request is no longer waiting": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "This resource has no buckets yet.": {
@@ -85088,6 +87288,21 @@
       "feature_area": "questions"
     }
   },
+  "This service cannot be requested here": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "This service does not list its models here. Your key lists them at the endpoint’s /models.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "This service has no month limit": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "This session has expired. Please start a new conversation.": {
     "context": {
       "feature_area": "anonymous"
@@ -85123,6 +87338,11 @@
     "context": {
       "primary_ui_type": "modal_dialog",
       "feature_area": "cookies"
+    }
+  },
+  "This size does not fit in the compute quota.": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "This skips the earliest-approve window and asks the remote portal to approve the project immediately. Continue?": {
@@ -85273,9 +87493,19 @@
       "feature_area": "views"
     }
   },
+  "This virtual machine is not here": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "This was set manually by an administrator.": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "This week": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "This weekend (Sat 00:00 – Sun 06:00)": {
@@ -85397,6 +87627,11 @@
     }
   },
   "This would leave no role set, and with none the agent runs slurm for order processing, membership sync and reporting. Choose another backend instead, or set another role first.": {},
+  "This year": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Thought briefly": {
     "context": {
       "feature_area": "blocks"
@@ -86126,6 +88361,32 @@
       "feature_area": "create"
     }
   },
+  "Too big for {quota}: only {free} of RAM left.": {
+    "context": {
+      "variables": {
+        "quota": {
+          "type": "unknown"
+        },
+        "free": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "Too big for {quota}: only {free} vCPU left.": {
+    "context": {
+      "variables": {
+        "quota": {
+          "type": "unknown"
+        },
+        "free": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Too many attempts. Try again in {count} minutes.": {
     "context": {
       "variables": {
@@ -86489,6 +88750,17 @@
         }
       },
       "feature_area": "plan"
+    }
+  },
+  "Total for {month}": {
+    "context": {
+      "primary_ui_type": "label",
+      "variables": {
+        "month": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "my-infrastructure"
     }
   },
   "Total freed": {
@@ -86867,6 +89139,11 @@
   "Treemap": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Trends": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "Triaged": {
@@ -93914,6 +96191,11 @@
       "feature_area": "managed-projects"
     }
   },
+  "Unnamed charge": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Unnamed project": {
     "context": {
       "feature_area": "managed-projects"
@@ -94947,6 +97229,24 @@
       "feature_area": "ai-assistant"
     }
   },
+  "Usage & billing": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "Usage & cost": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "Usage & limits": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "ai-inference"
+    }
+  },
   "Usage (GB)": {},
   "Usage (h)": {},
   "Usage (hours)": {},
@@ -95400,6 +97700,11 @@
   "Use example values (no resource selected)": {
     "context": {
       "feature_area": "policies"
+    }
+  },
+  "Use it": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "Use local credentials": {
@@ -96867,6 +99172,11 @@
       "feature_area": "dr"
     }
   },
+  "VMs cannot be created on this compute quota. Ask your service provider.": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "VMware Tools": {
     "context": {
       "feature_area": "vmware"
@@ -97542,6 +99852,7 @@
   },
   "View all": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "aggregate-limits"
     }
   },
@@ -97749,10 +100060,16 @@
   },
   "Virtual machines": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "actions"
     }
   },
   "Virtual machines count": {},
+  "Virtual machines run on a compute quota, and this project has none. Ask your service provider to add it.": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Visibility": {
     "context": {
       "primary_ui_type": "title",
@@ -98009,6 +100326,11 @@
       "feature_area": "blocks"
     }
   },
+  "Wait until it is ready.": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Wait until the current bulk action finishes.": {
     "context": {
       "feature_area": "bulk"
@@ -98036,9 +100358,20 @@
       "feature_area": "offering-merges"
     }
   },
+  "Waiting for approval": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Waiting for input": {
     "context": {
       "feature_area": "dr"
+    }
+  },
+  "Waiting for its start date": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "my-infrastructure"
     }
   },
   "Waiting for organization credit": {
@@ -98058,6 +100391,12 @@
       "feature_area": "proposal"
     }
   },
+  "Waiting for the project": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "provider-calls"
+    }
+  },
   "Waiting for the project to start": {
     "context": {
       "feature_area": "resource-pending"
@@ -98074,9 +100413,37 @@
       "feature_area": "affiliations"
     }
   },
+  "Waiting for the service provider": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "Waiting for the start date": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "provider-calls"
+    }
+  },
+  "Waiting for you": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "provider-calls",
+      "has_api_calls": true
+    }
+  },
   "Waiting for your device to respond.": {
     "context": {
       "feature_area": "auth"
+    }
+  },
+  "Waiting for {names}": {
+    "context": {
+      "variables": {
+        "names": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
     }
   },
   "Waiting for {provider}": {
@@ -98621,6 +100988,11 @@
       "feature_area": "integration"
     }
   },
+  "What applicants request of your offerings, newest first.": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "What are inodes? Each file and directory uses one inode. This setting determines how many individual files users can store per TB. Example: 7000 inodes/TB means users can store up to 7,000 files per terabyte of space.": {
     "context": {
       "feature_area": "options"
@@ -98686,6 +101058,7 @@
   },
   "What happened": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "cost-policies"
     }
   },
@@ -98751,6 +101124,11 @@
       "feature_area": "contributions"
     }
   },
+  "What is it for?": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "What is left of the allocation also pays the cost of the project's closed invoices that no credit covered, oldest month first: at once when saved, and at the end of every month. Payments are not undone when this is turned off.": {
     "context": {
       "feature_area": "manage"
@@ -98793,6 +101171,21 @@
   "What lowering a prepaid limit outside a renewal does with the value already paid for the rest of the term: credit the difference for the months left, or move the end date out by the days that value lasts at the lower limits. Default is credit. Staff-only setting.": {
     "context": {
       "feature_area": "integration"
+    }
+  },
+  "What needs you in calls for {provider}.": {
+    "context": {
+      "variables": {
+        "provider": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "provider-calls"
+    }
+  },
+  "What needs you in calls.": {
+    "context": {
+      "feature_area": "provider-calls"
     }
   },
   "What prevents the merge from running. Each one has to be resolved in the mappings or on the offerings themselves.": {
@@ -98881,6 +101274,11 @@
       "feature_area": "proposal"
     }
   },
+  "What the keys spent this month and how close they are to their limits. Services report every few hours, so this month is not final.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "What the merge changes": {
     "context": {
       "primary_ui_type": "title",
@@ -98901,6 +101299,11 @@
   "What the prepayment is for": {
     "context": {
       "feature_area": "credits"
+    }
+  },
+  "What the project may spend": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "What the request form starts from.": {
@@ -98958,6 +101361,12 @@
       "feature_area": "shared"
     }
   },
+  "What was billed": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "my-infrastructure"
+    }
+  },
   "What was granted for these resources is not ordered later by itself.": {
     "context": {
       "feature_area": "proposal"
@@ -98966,6 +101375,11 @@
   "What was helpful about this response?": {
     "context": {
       "feature_area": "shared"
+    }
+  },
+  "What was requested": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "What was wrong with this response?": {
@@ -98991,6 +101405,21 @@
   "What you can request": {
     "context": {
       "feature_area": "proposals"
+    }
+  },
+  "What you see is not narrowed to a provider, and provider work may be missing.": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
+  "What {project} is billed for, as it appears on the invoice.": {
+    "context": {
+      "variables": {
+        "project": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "my-infrastructure"
     }
   },
   "What-If analysis": {
@@ -99621,6 +102050,11 @@
       "feature_area": "workflow-steps"
     }
   },
+  "Whoever asked for it sees your reason.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "Whoever completes the step": {
     "context": {
       "feature_area": "workflow"
@@ -99928,6 +102362,17 @@
       "feature_area": "proposal"
     }
   },
+  "Withdraw the request for {name}?": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "ai-inference"
+    }
+  },
   "Withdraw the ticket from the current provider (and remove it from their system where supported).": {
     "context": {
       "feature_area": "issues"
@@ -99967,12 +102412,23 @@
   },
   "Withdrawn": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "proposal"
     }
   },
   "Withdrawn by a call manager, or closed when the step was decided or the contributor joined the applicant team.": {
     "context": {
       "feature_area": "proposals"
+    }
+  },
+  "Withdrawn by {name}.": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "ai-inference"
     }
   },
   "Withdrawn or canceled": {
@@ -100760,6 +103216,11 @@
       "feature_area": "details"
     }
   },
+  "You are not in any project yet": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "You are not logged in to any identity provider.": {
     "context": {
       "feature_area": "callbacks"
@@ -100768,6 +103229,12 @@
   "You are not offered new review work at the moment. Contact the platform operator for details.": {
     "context": {
       "feature_area": "reviewer"
+    }
+  },
+  "You are not on a provider team": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
     }
   },
   "You are not on its team. Lock it again when you are done.": {
@@ -100870,6 +103337,11 @@
   "You can remove this project by pressing the button above.": {
     "context": {
       "feature_area": "manage"
+    }
+  },
+  "You can reveal it again whenever you need it": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "You can review the list of affected resources before confirming.": {
@@ -101081,6 +103553,11 @@
       "feature_area": "order-auto-approval"
     }
   },
+  "You have access to multiple modes. Each gives you a tailored view of Waldur for a specific job. You can switch anytime from the sidebar.": {
+    "context": {
+      "feature_area": "micro-app-poc"
+    }
+  },
   "You have access to {count} resources. Click to learn how to get started.": {
     "context": {
       "variables": {
@@ -101136,6 +103613,16 @@
       },
       "feature_area": "invitations",
       "action_type": "create"
+    }
+  },
+  "You have no key here yet. A project manager can issue you one.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "You have no key in this project. A project manager can issue you one.": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "You have no quotas yet.": {
@@ -101218,6 +103705,11 @@
       "feature_area": "create"
     }
   },
+  "You may act on it for them from its menu, but it is their work: you are asked first.": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "You may act on it for them, but it is their work. It stays read-only until you unlock it.": {
     "context": {
       "feature_area": "contributions"
@@ -101270,6 +103762,21 @@
   "You need approval to finish purchasing of services.": {
     "context": {
       "feature_area": "actions"
+    }
+  },
+  "You pay for what the keys use, at the prices the provider sets. Nothing is charged while nobody uses it.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "You see this proposal as the offering team of {provider}: what it asks of your offerings and the steps your team works on.": {
+    "context": {
+      "variables": {
+        "provider": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "provider-calls"
     }
   },
   "You started a call": {},
@@ -101562,6 +104069,16 @@
       "feature_area": "organization-create"
     }
   },
+  "Your infrastructure lives in projects. Ask your organization to add you to one.": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "Your infrastructure lives in projects. Create the first one to order a platform for it.": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Your invitation is being processed.": {
     "context": {
       "feature_area": "invitations"
@@ -101572,6 +104089,27 @@
       "primary_ui_type": "success_message",
       "feature_area": "invitations",
       "action_type": "confirm"
+    }
+  },
+  "Your key": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "Your key has no spending limit of its own.": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
+  "Your keys": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "ai-inference"
+    }
+  },
+  "Your keys that may call it": {
+    "context": {
+      "primary_ui_type": "title"
     }
   },
   "Your last decision triggers 1 email.": {
@@ -101660,6 +104198,11 @@
       "feature_area": "review"
     }
   },
+  "Your projects' compute quota and virtual machines.": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Your proposal is being reviewed.": {
     "context": {
       "primary_ui_type": "text_content",
@@ -101741,6 +104284,7 @@
       "feature_area": "review"
     }
   },
+  "Your role here does not allow revealing shared keys.": {},
   "Your role in this project or organization does not allow revealing its shared keys.": {},
   "Your search \"{query}\" did not match any {verboseName}.": {
     "context": {
@@ -101768,6 +104312,18 @@
   "Your site's own plugins, not in the plugin catalog. Their settings are not checked.": {
     "context": {
       "feature_area": "integration"
+    }
+  },
+  "Your spend this month": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "ai-inference"
+    }
+  },
+  "Your team has no open assessments.": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
     }
   },
   "Your team’s steps": {
@@ -101829,6 +104385,11 @@
       "feature_area": "options"
     }
   },
+  "a day, over the last 7 days": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "a member": {},
   "a minute": {
     "context": {
@@ -101864,6 +104425,16 @@
         }
       },
       "feature_area": "s3-browser"
+    }
+  },
+  "about {amount} by month end": {
+    "context": {
+      "variables": {
+        "amount": {
+          "type": "number"
+        }
+      },
+      "feature_area": "my-infrastructure"
     }
   },
   "about {duration} left": {
@@ -101912,6 +104483,11 @@
   "accruals": {
     "context": {
       "feature_area": "affiliate-earnings"
+    }
+  },
+  "across projects": {
+    "context": {
+      "feature_area": "micro-app-poc"
     }
   },
   "action": {
@@ -101983,6 +104559,11 @@
       "feature_area": "topology"
     }
   },
+  "all under 80% (mock — see file header comment)": {
+    "context": {
+      "feature_area": "micro-app-poc"
+    }
+  },
   "already holds the role": {},
   "already {role} on this proposal": {
     "context": {
@@ -102008,12 +104589,27 @@
       "feature_area": "create"
     }
   },
+  "and {count} more": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
   "another room": {
     "context": {
       "feature_area": "chat"
     }
   },
   "any address": {},
+  "any amount": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "any length the offering allows": {
     "context": {
       "feature_area": "details"
@@ -102062,6 +104658,16 @@
   "apply to an open call": {
     "context": {
       "feature_area": "auth"
+    }
+  },
+  "approved by {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
     }
   },
   "archived": {
@@ -102613,7 +105219,11 @@
       "feature_area": "common"
     }
   },
-  "days": {},
+  "days": {
+    "context": {
+      "feature_area": "micro-app-poc"
+    }
+  },
   "deadline approaching": {
     "context": {
       "feature_area": "workflow-check"
@@ -102925,6 +105535,11 @@
       "feature_area": "infosystem"
     }
   },
+  "e.g. app-vm-03": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "e.g. backup": {
     "context": {
       "feature_area": "service-accounts"
@@ -102978,6 +105593,11 @@
   "e.g. my-ssh-key": {
     "context": {
       "feature_area": "keys"
+    }
+  },
+  "e.g. notebook-dev": {
+    "context": {
+      "feature_area": "ai-inference"
     }
   },
   "e.g. serviceaccount@example.com": {
@@ -103691,6 +106311,11 @@
       "feature_area": "dr"
     }
   },
+  "keys": {
+    "context": {
+      "feature_area": "ai-inference"
+    }
+  },
   "lapsed": {},
   "last seen {when}": {
     "context": {
@@ -103776,6 +106401,11 @@
   "load balancers": {
     "context": {
       "feature_area": "common"
+    }
+  },
+  "loading…": {
+    "context": {
+      "feature_area": "micro-app-poc"
     }
   },
   "low confidence": {
@@ -104000,6 +106630,11 @@
       "feature_area": "livekit"
     }
   },
+  "namespaces": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "nationality": {
     "context": {
       "feature_area": "auto-provisioning-rules"
@@ -104063,6 +106698,16 @@
   },
   "no egress rules are recorded, so traffic out is open": {},
   "no home directory": {},
+  "no invoices": {
+    "context": {
+      "feature_area": "micro-app-poc"
+    }
+  },
+  "no invoices yet": {
+    "context": {
+      "feature_area": "micro-app-poc"
+    }
+  },
   "no price": {},
   "no shared network or router": {
     "context": {
@@ -104138,6 +106783,16 @@
   "of expected": {
     "context": {
       "feature_area": "policy-watch"
+    }
+  },
+  "of {limit}": {
+    "context": {
+      "variables": {
+        "limit": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "ai-inference"
     }
   },
   "of {limit} ({percent}%)": {
@@ -104232,6 +106887,16 @@
       "feature_area": "details"
     }
   },
+  "on compute quota {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
   "on the critical path": {
     "context": {
       "feature_area": "diagram"
@@ -104293,6 +106958,7 @@
       "feature_area": "openstack-tenant"
     }
   },
+  "organization owners": {},
   "organization type": {
     "context": {
       "feature_area": "auto-provisioning-rules"
@@ -104588,6 +107254,7 @@
       "feature_area": "reports"
     }
   },
+  "project administrators": {},
   "project credit": {
     "context": {
       "feature_area": "cost-policies"
@@ -104599,6 +107266,7 @@
       "feature_area": "project-groups"
     }
   },
+  "project managers": {},
   "projects": {
     "context": {
       "feature_area": "sram"
@@ -105365,6 +108033,11 @@
       "feature_area": "diagram"
     }
   },
+  "the compute quota": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "the credit no longer draws": {
     "context": {
       "feature_area": "views"
@@ -105782,6 +108455,11 @@
     }
   },
   "vCPU count": {},
+  "vCPU in use": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "vCPUs": {
     "context": {
       "primary_ui_type": "title",
@@ -105897,6 +108575,11 @@
   "virtual machine": {
     "context": {
       "feature_area": "actions"
+    }
+  },
+  "virtual machines": {
+    "context": {
+      "feature_area": "my-infrastructure"
     }
   },
   "visible to applicants": {
@@ -106188,6 +108871,29 @@
       "feature_area": "cost-policies"
     }
   },
+  "{amount} per {unit}.": {
+    "context": {
+      "variables": {
+        "amount": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "{amount} this month so far": {
+    "context": {
+      "variables": {
+        "amount": {
+          "type": "number"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
   "{amount} {unit} included": {
     "context": {
       "variables": {
@@ -106253,6 +108959,17 @@
         }
       },
       "feature_area": "create"
+    }
+  },
+  "{approvers} approve it, here or in the portal; then the provider sets it up.": {
+    "context": {
+      "variables": {
+        "approvers": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "ai-inference",
+      "action_type": "confirm"
     }
   },
   "{app} will no longer be able to access your account. To use it again, you have to connect it again.": {
@@ -106526,6 +109243,23 @@
       },
       "feature_area": "hpc",
       "action_type": "read"
+    }
+  },
+  "{call} will offer {offering} to its applicants. {commitments}": {
+    "context": {
+      "variables": {
+        "call": {
+          "type": "unknown"
+        },
+        "offering": {
+          "type": "unknown"
+        },
+        "commitments": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "provider-calls",
+      "has_api_calls": true
     }
   },
   "{cap}{unit}": {
@@ -106816,6 +109550,35 @@
       }
     }
   },
+  "{component}: fixed at {amount} per proposal": {
+    "context": {
+      "variables": {
+        "component": {
+          "type": "unknown"
+        },
+        "amount": {
+          "type": "number"
+        }
+      },
+      "feature_area": "provider-calls"
+    }
+  },
+  "{component}: {min} to {max} per proposal": {
+    "context": {
+      "variables": {
+        "component": {
+          "type": "unknown"
+        },
+        "min": {
+          "type": "unknown"
+        },
+        "max": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "provider-calls"
+    }
+  },
   "{component}: {price}": {
     "context": {
       "variables": {
@@ -106827,6 +109590,19 @@
         }
       },
       "feature_area": "estimate"
+    }
+  },
+  "{cores} vCPU · {ram}": {
+    "context": {
+      "variables": {
+        "cores": {
+          "type": "unknown"
+        },
+        "ram": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "my-infrastructure"
     }
   },
   "{count} (at least {required})": {
@@ -107367,6 +110143,19 @@
       "feature_area": "create"
     }
   },
+  "{count} due within {days} days": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        },
+        "days": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "provider-calls"
+    }
+  },
   "{count} duplicate records were removed.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -107721,6 +110510,16 @@
       "feature_area": "details"
     }
   },
+  "{count} models": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "ai-inference"
+    }
+  },
   "{count} month": {
     "context": {
       "primary_ui_type": "label",
@@ -107902,6 +110701,16 @@
         }
       },
       "feature_area": "topology"
+    }
+  },
+  "{count} of your keys are paused at a limit": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "ai-inference"
     }
   },
   "{count} of {max} characters used": {
@@ -108743,6 +111552,16 @@
       "feature_area": "steps"
     }
   },
+  "{count} required questions of the form are unanswered": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "provider-calls"
+    }
+  },
   "{count} resource": {
     "context": {
       "variables": {
@@ -109080,6 +111899,16 @@
           "type": "unknown"
         }
       }
+    }
+  },
+  "{count} services": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "ai-inference"
     }
   },
   "{count} settings, {set} set": {
@@ -109562,6 +112391,7 @@
   },
   "{days} days": {
     "context": {
+      "primary_ui_type": "label",
       "variables": {
         "days": {
           "type": "unknown"
@@ -109918,6 +112748,19 @@
         }
       },
       "feature_area": "create"
+    }
+  },
+  "{first} and {last}": {
+    "context": {
+      "variables": {
+        "first": {
+          "type": "unknown"
+        },
+        "last": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "ai-inference"
     }
   },
   "{found}/{total} important": {
@@ -110678,6 +113521,18 @@
       }
     }
   },
+  "{names} approves new VMs in {project}; nothing is created until then.": {
+    "context": {
+      "variables": {
+        "names": {
+          "type": "string"
+        },
+        "project": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "{names} are not common to all selected VPCs, so they are left unchanged in this order.": {
     "context": {
       "variables": {
@@ -110686,6 +113541,41 @@
         }
       },
       "feature_area": "mass-actions"
+    }
+  },
+  "{names} can approve it. Nothing is created until then.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "variables": {
+        "names": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "{names} can approve it; ask them if it is urgent, or to decline it if you no longer need it. {rest}": {
+    "context": {
+      "variables": {
+        "names": {
+          "type": "string"
+        },
+        "rest": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "{names} can approve it; ask them if it is urgent. {rest}": {
+    "context": {
+      "variables": {
+        "names": {
+          "type": "string"
+        },
+        "rest": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "{names} use components of it; those references will be broken.": {
@@ -110760,6 +113650,16 @@
         }
       },
       "feature_area": "sram"
+    }
+  },
+  "{name} (has a key here)": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "ai-inference"
     }
   },
   "{name} (organization)": {
@@ -110872,6 +113772,26 @@
       "feature_area": "s3-browser"
     }
   },
+  "{name} asked for this virtual machine": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "{name} has a problem": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
   "{name} has been copied": {
     "context": {
       "primary_ui_type": "success_message",
@@ -110953,6 +113873,72 @@
       "feature_area": "affiliates"
     }
   },
+  "{name} is approved": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "ai-inference"
+    }
+  },
+  "{name} is approved and being set up.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "{name} is being created.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "{name} is being deleted.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "{name} is declined": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "ai-inference"
+    }
+  },
+  "{name} is declined.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
   "{name} is now the lead.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -110962,6 +113948,60 @@
         }
       },
       "feature_area": "evaluators"
+    }
+  },
+  "{name} is paused: it reached a spending limit": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "ai-inference"
+    }
+  },
+  "{name} is restarting.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "{name} is starting.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "{name} is stopping.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "{name} is waiting for approval": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
     }
   },
   "{name} joined the team": {
@@ -111019,6 +114059,17 @@
           "type": "string"
         }
       }
+    }
+  },
+  "{name} requested": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "ai-inference"
     }
   },
   "{name} started a call": {
@@ -111256,6 +114307,16 @@
           "type": "unknown"
         }
       }
+    }
+  },
+  "{name}’s key": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
     }
   },
   "{network} is not an IPv{version} network.": {
@@ -112126,6 +115187,23 @@
       "feature_area": "policy-watch"
     }
   },
+  "{pending} pending · {accepted} accepted · {closed} closed": {
+    "context": {
+      "variables": {
+        "pending": {
+          "type": "unknown"
+        },
+        "accepted": {
+          "type": "unknown"
+        },
+        "closed": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "provider-calls",
+      "action_type": "confirm"
+    }
+  },
   "{percentage}% complete": {
     "context": {
       "variables": {
@@ -112144,6 +115222,35 @@
         }
       },
       "feature_area": "create"
+    }
+  },
+  "{percent}% of its vCPU; {used} of {limit} in use in all": {
+    "context": {
+      "variables": {
+        "percent": {
+          "type": "unknown"
+        },
+        "used": {
+          "type": "unknown"
+        },
+        "limit": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "{percent}% of {name}": {
+    "context": {
+      "variables": {
+        "percent": {
+          "type": "unknown"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
     }
   },
   "{percent}% volume discount": {
@@ -112538,6 +115645,32 @@
       "feature_area": "proposals"
     }
   },
+  "{proposal} was awarded in {call}. Approving creates the resource in {project}.": {
+    "context": {
+      "variables": {
+        "proposal": {
+          "type": "unknown"
+        },
+        "call": {
+          "type": "unknown"
+        },
+        "project": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "provider-calls"
+    }
+  },
+  "{provider} accepts the request, then sets the service up.": {
+    "context": {
+      "variables": {
+        "provider": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "ai-inference"
+    }
+  },
   "{qos} (default)": {
     "context": {
       "variables": {
@@ -112546,6 +115679,44 @@
         }
       },
       "feature_area": "hpc"
+    }
+  },
+  "{quota} goes from {used} to {after} of {limit} vCPU.": {
+    "context": {
+      "variables": {
+        "quota": {
+          "type": "unknown"
+        },
+        "used": {
+          "type": "unknown"
+        },
+        "after": {
+          "type": "unknown"
+        },
+        "limit": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
+  "{quota} · {used} of {limit} vCPU in use, {after} after this": {
+    "context": {
+      "variables": {
+        "quota": {
+          "type": "unknown"
+        },
+        "used": {
+          "type": "unknown"
+        },
+        "limit": {
+          "type": "unknown"
+        },
+        "after": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "my-infrastructure"
     }
   },
   "{rate} ({accepted} of {decided} decided)": {
@@ -113481,6 +116652,16 @@
       }
     }
   },
+  "{size} disk": {
+    "context": {
+      "variables": {
+        "size": {
+          "type": "number"
+        }
+      },
+      "feature_area": "my-infrastructure"
+    }
+  },
   "{size} of {limit}": {
     "context": {
       "variables": {
@@ -113502,6 +116683,26 @@
         }
       },
       "feature_area": "dr"
+    }
+  },
+  "{spent} so far": {
+    "context": {
+      "variables": {
+        "spent": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "ai-inference"
+    }
+  },
+  "{spent} spent, no limit for the project": {
+    "context": {
+      "variables": {
+        "spent": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "ai-inference"
     }
   },
   "{stage} · {days} days": {
@@ -113699,6 +116900,7 @@
   },
   "{step}: contributions": {
     "context": {
+      "primary_ui_type": "label",
       "variables": {
         "step": {
           "type": "unknown"
@@ -114752,6 +117954,16 @@
         }
       },
       "feature_area": "policy-watch"
+    }
+  },
+  "· on compute quota {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "my-infrastructure"
     }
   },
   "Δ end": {

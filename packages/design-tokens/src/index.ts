@@ -26,3 +26,10 @@ export {
   setStoredTheme,
 } from './theme';
 export type { ThemeName } from './theme';
+export {
+  diagramPalette,
+  diagramTokens,
+  lightDiagramPalette,
+  paletteVars,
+} from './diagram';
+export type { DiagramPalette } from './diagram';

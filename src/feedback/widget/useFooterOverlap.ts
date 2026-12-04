@@ -19,8 +19,7 @@ export const useFooterOverlap = (enabled: boolean) => {
     };
     measure();
     // The page grows as its data loads, which moves the footer without a
-    // scroll or resize. It scrolls inside a container, so the body keeps the
-    // viewport's size: watch what sits next to the footer instead.
+    // scroll or resize: watch what sits next to the footer.
     const observer = new ResizeObserver(measure);
     const footer = document.querySelector('[data-slot="app-footer"]');
     [footer?.parentElement, footer?.previousElementSibling]

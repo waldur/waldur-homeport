@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { useResolvedVar } from './react';
+import { useAppliedTheme, useDiagramPalette, useResolvedVar } from './react';
 
 const root = document.documentElement;
 
@@ -42,5 +42,29 @@ describe('useResolvedVar', () => {
       unmount();
       root.style.setProperty('--test-colour', '#000000');
     }).not.toThrow();
+  });
+});
+
+describe('useAppliedTheme', () => {
+  it('is light until a theme is applied, then follows data-theme', async () => {
+    const { result } = renderHook(() => useAppliedTheme());
+    expect(result.current).toBe('light');
+    act(() => {
+      root.setAttribute('data-theme', 'dark');
+    });
+    await waitFor(() => expect(result.current).toBe('dark'));
+  });
+});
+
+describe('useDiagramPalette', () => {
+  it('resolves the palette of the theme on screen, again after a switch', async () => {
+    root.style.setProperty('--color-gray-900', '#101828');
+    root.style.setProperty('--color-gray-dark-50', '#f5f5f6');
+    const { result } = renderHook(() => useDiagramPalette());
+    expect(result.current.text).toBe('#101828');
+    act(() => {
+      root.setAttribute('data-theme', 'dark');
+    });
+    await waitFor(() => expect(result.current.text).toBe('#f5f5f6'));
   });
 });

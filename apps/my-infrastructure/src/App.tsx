@@ -121,7 +121,7 @@ export const App = () => {
       navigate(sectionHref(created.uuid, 'overview')),
   };
 
-  // The app's root opens the first organisation's overview, and an unknown
+  // The app's root opens the first organization's overview, and an unknown
   // project or organisation falls back the same way: put it in the URL, so
   // a link to the page shows the same thing.
   // Only once the projects are in: the organisations one may create projects
@@ -228,13 +228,13 @@ export const App = () => {
             <NoResult
               title={translate('You are not in any project yet')}
               message={translate(
-                'Your infrastructure lives in projects. Ask your organisation to add you to one.',
+                'Your infrastructure lives in projects. Ask your organization to add you to one.',
               )}
               noAction
             />
           </div>
         ) : onOrganizationPage && organization && !orgProjects.length ? (
-          // An organisation the user may create projects in but has none of
+          // An organization the user may create projects in but has none of
           // yet: offer the first.
           <div className="p-6">
             <AddProjectAction {...addProjectProps}>
