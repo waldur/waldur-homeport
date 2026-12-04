@@ -197,6 +197,32 @@ describe('Table', () => {
     });
   });
 
+  describe('actions column edge', () => {
+    it('shows the edge when the table is wider than its container, before any scroll', () => {
+      // jsdom has no layout: give the table a width past its scroll container.
+      const rect = vi
+        .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+        .mockImplementation(function (this: HTMLElement) {
+          return { width: this.tagName === 'TABLE' ? 700 : 320 } as DOMRect;
+        });
+      render(
+        TableWrapper(
+          <Table
+            {...props}
+            pagination={{ resultCount: 1, currentPage: 1, pageSize: 10 }}
+            columns={[{ title: 'Name', render: ({ row }) => row.name }]}
+            rows={[{ name: 'Web server' }]}
+            rowActions={() => null}
+          />,
+        ),
+      );
+      rect.mockRestore();
+      expect(screen.getByRole('columnheader', { name: 'Actions' })).toHaveClass(
+        "before:content-['']",
+      );
+    });
+  });
+
   describe('columns that change after mount', () => {
     // The column state lives in a real tables store, so the effects that
     // initialise visibility and order act on what the user actually sees.
