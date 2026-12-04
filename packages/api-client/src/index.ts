@@ -30,3 +30,11 @@ export { createLoadOptions } from './createLoadOptions';
 export type { AsyncSelectLoader } from './createLoadOptions';
 
 export type { Fetcher, FetcherOptions, TableRequest } from './types';
+
+export {
+  fetchGrants,
+  holdsPermission,
+  isCurrentGrant,
+  isGrantInScope,
+} from './grants';
+export type { GrantedRole, Grants, GrantScope } from './grants';

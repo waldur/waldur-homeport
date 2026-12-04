@@ -1,5 +1,6 @@
+import { Grants, holdsPermission, isGrantInScope } from 'waldur-api-client';
 import { translate } from 'waldur-i18n-runtime';
-import { MePermission, Project, ResourceApiKeyStatus } from 'waldur-js-client';
+import { Project, ResourceApiKeyStatus } from 'waldur-js-client';
 
 /**
  * Client-side mirrors of the backend's gates on keys, so nobody is offered a
@@ -9,41 +10,19 @@ import { MePermission, Project, ResourceApiKeyStatus } from 'waldur-js-client';
 export const MANAGE_KEYS = 'RESOURCE.MANAGE_CONSUMER_API_KEY';
 export const REVEAL_SHARED_KEYS = 'RESOURCE.REVEAL_API_KEY';
 
-export interface Grants {
-  userUuid: string;
-  isStaff: boolean;
-  /** /users/me/'s active roles. */
-  permissions: Pick<
-    MePermission,
-    'scope_type' | 'scope_uuid' | 'role_name' | 'expiration_time'
-  >[];
-  /** Role name → the permissions it carries. */
-  roles: Map<string, Set<string>>;
-}
+export type { Grants };
 
 type Scope = Pick<Project, 'uuid' | 'customer_uuid'>;
 
-const isCurrent = (permission: Grants['permissions'][number], now: number) =>
-  !permission.expiration_time ||
-  new Date(permission.expiration_time).getTime() > now;
+/** The project and its organisation: where a role counts here. */
+const scopesOf = (scope: Scope) => [
+  { type: 'project', uuid: scope.uuid },
+  { type: 'customer', uuid: scope.customer_uuid },
+];
 
 /** Whether a role on the project or its organisation carries `permission`. */
-const holds = (
-  grants: Grants | undefined,
-  permission: string,
-  scope: Scope,
-  now = Date.now(),
-) =>
-  Boolean(
-    grants?.permissions.some(
-      (grant) =>
-        isCurrent(grant, now) &&
-        ((grant.scope_type === 'project' && grant.scope_uuid === scope.uuid) ||
-          (grant.scope_type === 'customer' &&
-            grant.scope_uuid === scope.customer_uuid)) &&
-        grants.roles.get(grant.role_name)?.has(permission),
-    ),
-  );
+const holds = (grants: Grants | undefined, permission: string, scope: Scope) =>
+  holdsPermission(grants, permission, scopesOf(scope));
 
 /** Issuing keys and changing their models and limits. Staff may too. */
 export const canManageKeys = (grants: Grants | undefined, scope: Scope) =>
@@ -52,12 +31,7 @@ export const canManageKeys = (grants: Grants | undefined, scope: Scope) =>
 /** Whether the user is in the project or its organisation at all. */
 const isMember = (grants: Grants | undefined, scope: Scope) =>
   Boolean(
-    grants?.permissions.some(
-      (grant) =>
-        (grant.scope_type === 'project' && grant.scope_uuid === scope.uuid) ||
-        (grant.scope_type === 'customer' &&
-          grant.scope_uuid === scope.customer_uuid),
-    ),
+    grants?.permissions.some((grant) => isGrantInScope(grant, scopesOf(scope))),
   );
 
 /**

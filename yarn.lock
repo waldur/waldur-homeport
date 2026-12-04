@@ -16654,6 +16654,7 @@ __metadata:
     "@types/react": "npm:^18.3.0"
     react: "npm:^18.3.0"
     react-dom: "npm:^18.3.0"
+    waldur-api-client: "workspace:*"
     waldur-auth-core: "workspace:*"
     waldur-boot-splash: "workspace:*"
     waldur-design-tokens: "workspace:*"
