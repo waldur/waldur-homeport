@@ -38,6 +38,7 @@
     "redux": "^4.2.1",
     "waldur-api-client": "workspace:*",
     "waldur-boot-splash": "workspace:*",
+    "waldur-charts": "workspace:*",
     "waldur-design-tokens": "workspace:*",
     "waldur-form": "workspace:*",
     "waldur-i18n-runtime": "workspace:*",

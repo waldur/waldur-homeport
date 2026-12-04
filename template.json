@@ -197,6 +197,11 @@
     }
   },
   "% Used": {},
+  "% a year": {
+    "context": {
+      "feature_area": "forecast"
+    }
+  },
   "% of limit": {
     "context": {
       "primary_ui_type": "label",
@@ -1246,6 +1251,11 @@
   "A finished backup stores a package here.": {
     "context": {
       "feature_area": "dr"
+    }
+  },
+  "A forecast needs at least one environment.": {
+    "context": {
+      "feature_area": "forecast"
     }
   },
   "A form is attached": {
@@ -13634,6 +13644,12 @@
       "feature_area": "reporting"
     }
   },
+  "Capacity forecast": {
+    "context": {
+      "feature_area": "infosystem-costs",
+      "has_api_calls": true
+    }
+  },
   "Capture": {
     "context": {
       "feature_area": "widget"
@@ -15077,6 +15093,11 @@
   "Choose the offering to import first.": {
     "context": {
       "feature_area": "agent-import"
+    }
+  },
+  "Choose the organization to price the forecast for.": {
+    "context": {
+      "feature_area": "forecast"
     }
   },
   "Choose the permissions and the entities the token is restricted to yourself.": {
@@ -18569,6 +18590,12 @@
       "feature_area": "plan"
     }
   },
+  "Cost per year": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "forecast"
+    }
+  },
   "Cost plan": {
     "context": {
       "feature_area": "calculator"
@@ -20444,6 +20471,12 @@
   "Cumulative": {
     "context": {
       "feature_area": "project-detail"
+    }
+  },
+  "Cumulative cost": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "forecast"
     }
   },
   "Cumulative usage": {
@@ -28229,6 +28262,11 @@
       "feature_area": "common"
     }
   },
+  "Enter the capacity an environment needs to price it.": {
+    "context": {
+      "feature_area": "forecast"
+    }
+  },
   "Enter the cost threshold (e.g. 1000 EUR)": {
     "context": {
       "feature_area": "cost-policies"
@@ -28355,6 +28393,11 @@
       "feature_area": "infosystem"
     }
   },
+  "Environment name": {
+    "context": {
+      "feature_area": "forecast"
+    }
+  },
   "Environment variables": {
     "context": {
       "feature_area": "integration"
@@ -28364,6 +28407,16 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "integration"
+    }
+  },
+  "Environment {number}": {
+    "context": {
+      "variables": {
+        "number": {
+          "type": "number"
+        }
+      },
+      "feature_area": "forecast"
     }
   },
   "Environmental biotechnology": {
@@ -48217,6 +48270,12 @@
       "feature_area": "project-templates"
     }
   },
+  "No marketplace category has components to size.": {
+    "context": {
+      "feature_area": "forecast",
+      "has_api_calls": true
+    }
+  },
   "No match": {
     "context": {
       "feature_area": "audience"
@@ -48690,6 +48749,11 @@
   "No plan description": {
     "context": {
       "feature_area": "data-quality"
+    }
+  },
+  "No plan of this offering covers some environments: the totals leave them out.": {
+    "context": {
+      "feature_area": "forecast"
     }
   },
   "No plan of this offering is available to you, so it cannot be ordered.": {
@@ -65484,6 +65548,16 @@
   "Remove validator": {
     "context": {
       "feature_area": "options"
+    }
+  },
+  "Remove {environment}": {
+    "context": {
+      "variables": {
+        "environment": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "forecast"
     }
   },
   "Remove {file} from the proposal.": {
@@ -83290,6 +83364,11 @@
       "feature_area": "import"
     }
   },
+  "The organization cannot order any offering of this category.": {
+    "context": {
+      "feature_area": "forecast"
+    }
+  },
   "The organization credit behind this allocation is down to {spendable}, so only that much of the {balance} can be drawn. The rest is unavailable until an organization owner tops it up.": {
     "context": {
       "variables": {
@@ -88310,6 +88389,16 @@
       "feature_area": "project"
     }
   },
+  "Today's marketplace prices as of {date}, net (excluding VAT), applied to every year.": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "forecast"
+    }
+  },
   "Together for the whole round": {
     "context": {
       "primary_ui_type": "label"
@@ -88925,9 +89014,25 @@
       "feature_area": "orders"
     }
   },
+  "Total over {count} years": {
+    "context": {
+      "primary_ui_type": "label",
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "forecast"
+    }
+  },
   "Total paid": {
     "context": {
       "feature_area": "list"
+    }
+  },
+  "Total per year": {
+    "context": {
+      "feature_area": "forecast"
     }
   },
   "Total price": {
@@ -97114,6 +97219,11 @@
   },
   "Updating floating IPs": {},
   "Updating internal IPs": {},
+  "Updating prices…": {
+    "context": {
+      "feature_area": "forecast"
+    }
+  },
   "Updating quotas": {},
   "Updating rules": {},
   "Updating security groups": {},
@@ -102907,6 +103017,15 @@
     }
   },
   "Year of allocation": {},
+  "Year {year}": {
+    "context": {
+      "variables": {
+        "year": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "Year-over-year": {
     "context": {
       "primary_ui_type": "label",
@@ -102948,9 +103067,27 @@
       "feature_area": "plan"
     }
   },
+  "Yearly growth of {component} in {environment}": {
+    "context": {
+      "variables": {
+        "component": {
+          "type": "unknown"
+        },
+        "environment": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "forecast"
+    }
+  },
   "Yearly limit": {
     "context": {
       "feature_area": "common"
+    }
+  },
+  "Years": {
+    "context": {
+      "feature_area": "forecast"
     }
   },
   "Years experience": {
@@ -105922,6 +106059,11 @@
   "entry point": {
     "context": {
       "feature_area": "analysis"
+    }
+  },
+  "environments": {
+    "context": {
+      "feature_area": "forecast"
     }
   },
   "error message: {errorMessage}": {
@@ -109561,6 +109703,19 @@
           "type": "unknown"
         }
       }
+    }
+  },
+  "{component} in {environment}": {
+    "context": {
+      "variables": {
+        "component": {
+          "type": "unknown"
+        },
+        "environment": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "forecast"
     }
   },
   "{component} in {infosystem}": {
@@ -115443,6 +115598,16 @@
         }
       },
       "feature_area": "calculator"
+    }
+  },
+  "{price} / month in year 1": {
+    "context": {
+      "variables": {
+        "price": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "forecast"
     }
   },
   "{price} / {period}": {

@@ -1,0 +1,138 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  customersRetrieve,
+  infosystemTemplatesCapacityQuote,
+  marketplaceCategoriesList,
+} from 'waldur-js-client';
+
+import { renderWithProviders } from '../test/render';
+
+import { CapacityForecast } from './CapacityForecast';
+
+vi.mock('../router', () => ({
+  useRoute: () => ({
+    page: 'forecast',
+    params: new URLSearchParams('customer=org-1'),
+  }),
+}));
+
+// The charts draw on a canvas jsdom does not have; their titles are enough.
+vi.mock('waldur-charts', () => ({
+  ChartSpecView: ({ spec }) => <div data-testid="chart">{spec.title}</div>,
+}));
+
+vi.mock('waldur-shell', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('waldur-shell')>()),
+  useShellTheme: () => ({ theme: 'light' }),
+}));
+
+const CATEGORY = {
+  uuid: 'cat-vm',
+  title: 'Virtual machines',
+  default_vm_category: true,
+  components: [
+    { type: 'vcpu', name: 'vCPU', measured_unit: 'cores' },
+    { type: 'ram', name: 'RAM', measured_unit: 'GB' },
+  ],
+};
+
+/** Prices each sizing at 10 a vCPU and 2 a GB of RAM, a month. */
+const price = ({ body }) => ({
+  data: {
+    category_uuid: 'cat-vm',
+    category_title: 'Virtual machines',
+    components: CATEGORY.components,
+    offerings: [
+      {
+        offering_uuid: 'off-a',
+        offering_name: 'Tallinn VPC',
+        provider_name: 'Cloud provider',
+        complete: true,
+        rows: body.sizings.map(({ key, sizing }) => ({
+          key,
+          plan_uuid: 'plan',
+          plan_name: 'Standard',
+          limits: sizing,
+          monthly: ((sizing.vcpu || 0) * 10 + (sizing.ram || 0) * 2).toFixed(2),
+          fits: true,
+          problem: '',
+          usage_components: [],
+        })),
+      },
+    ],
+  },
+});
+
+describe('CapacityForecast', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(marketplaceCategoriesList).mockResolvedValue({
+      data: [CATEGORY, { uuid: 'cat-x', title: 'Support', components: [] }],
+    } as any);
+    vi.mocked(customersRetrieve).mockResolvedValue({
+      data: { uuid: 'org-1', name: 'Tax Board' },
+    } as any);
+    vi.mocked(infosystemTemplatesCapacityQuote).mockImplementation(
+      (options) => Promise.resolve(price(options as any)) as any,
+    );
+  });
+
+  it('prices environments added to the forecast, year by year', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<CapacityForecast />);
+    const vcpu = await screen.findByLabelText('vCPU in Production');
+    expect(
+      screen.getByText('Enter the capacity an environment needs to price it.'),
+    ).toBeInTheDocument();
+    await user.clear(vcpu);
+    await user.type(vcpu, '4');
+    await user.click(screen.getByRole('button', { name: 'Add environment' }));
+    expect(screen.getAllByTestId('forecast-environment')).toHaveLength(2);
+    const ram = screen.getByLabelText('RAM in Environment 2');
+    await user.clear(ram);
+    await user.type(ram, '10');
+
+    await waitFor(() =>
+      expect(infosystemTemplatesCapacityQuote).toHaveBeenLastCalledWith({
+        body: expect.objectContaining({
+          customer: 'org-1',
+          category: 'cat-vm',
+          sizings: expect.arrayContaining([
+            { key: expect.stringMatching(/:1$/), sizing: { vcpu: 4, ram: 0 } },
+            { key: expect.stringMatching(/:5$/), sizing: { vcpu: 0, ram: 10 } },
+          ]),
+        }),
+      }),
+    );
+    // Five years by default: 4 vCPU (€40) and 10 GB RAM (€20) a month.
+    expect((await screen.findAllByText('€720.00')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('€3,600.00').length).toBeGreaterThan(0);
+    expect(
+      screen.getByText('Cost per year', { selector: '[data-testid=chart]' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Cumulative cost')).toBeInTheDocument();
+  });
+
+  it('grows an environment each year', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<CapacityForecast />);
+    const vcpu = await screen.findByLabelText('vCPU in Production');
+    await user.clear(vcpu);
+    await user.type(vcpu, '10');
+    const growth = screen.getByLabelText('Yearly growth of vCPU in Production');
+    await user.clear(growth);
+    await user.type(growth, '10');
+    await waitFor(() =>
+      expect(infosystemTemplatesCapacityQuote).toHaveBeenLastCalledWith({
+        body: expect.objectContaining({
+          sizings: expect.arrayContaining([
+            { key: expect.stringMatching(/:3$/), sizing: { vcpu: 13, ram: 0 } },
+          ]),
+        }),
+      }),
+    );
+    expect(await screen.findByText('13 vCPU')).toBeInTheDocument();
+  });
+});

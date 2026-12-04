@@ -1,4 +1,8 @@
-import { CalculatorIcon, ListChecksIcon } from '@phosphor-icons/react';
+import {
+  CalculatorIcon,
+  ChartLineUpIcon,
+  ListChecksIcon,
+} from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { ReactNode } from 'react';
 import { translate } from 'waldur-i18n-runtime';
@@ -15,12 +19,14 @@ import {
 } from 'waldur-ui';
 
 import { TemplateCalculator } from './calculator/TemplateCalculator';
+import { CapacityForecast } from './forecast/CapacityForecast';
 import { environmentUrl, portalPageUrl } from './links';
 import { SuggestionsView } from './plan/PlanPage';
 import { PlanWizardView } from './plan/PlanWizard';
 import { ScenarioProvider } from './plan/ScenarioContext';
 import {
   calculatorHref,
+  forecastHref,
   navigate,
   planHref,
   renderLink,
@@ -70,6 +76,13 @@ const PlanPages = ({
 
 const Content = () => {
   const route = useRoute();
+  if (route.page === 'forecast') {
+    return (
+      <Page>
+        <CapacityForecast />
+      </Page>
+    );
+  }
   if (route.page !== 'calculator' && route.environmentUuid) {
     return (
       <PlanPages
@@ -135,11 +148,17 @@ export const App = () => {
               active={route.page === 'calculator'}
               onClick={() => navigate(calculatorHref())}
             />
+            <SidebarNavItem
+              icon={<ChartLineUpIcon size={20} weight="bold" />}
+              label={translate('Capacity forecast')}
+              active={route.page === 'forecast'}
+              onClick={() => navigate(forecastHref())}
+            />
             {route.environmentUuid && (
               <SidebarNavItem
                 icon={<ListChecksIcon size={20} weight="bold" />}
                 label={translate('Plan')}
-                active={route.page !== 'calculator'}
+                active={route.page === 'plan' || route.page === 'plan-new'}
                 onClick={() => navigate(planHref(route.environmentUuid))}
               />
             )}

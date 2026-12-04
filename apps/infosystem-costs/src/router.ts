@@ -2,10 +2,10 @@ import { createAppRouter } from 'waldur-shell';
 
 /**
  * The app's pages: the price calculator at its root (`?template=&customer=`),
- * and an environment's plan, `environments/<uuid>/plan/`, with its wizard at
+ * the capacity forecast at `forecast/` (`?customer=`), and an environment's plan, `environments/<uuid>/plan/`, with its wizard at
  * `plan/new/` (`?step=`).
  */
-type PageKey = 'calculator' | 'plan' | 'plan-new';
+type PageKey = 'calculator' | 'forecast' | 'plan' | 'plan-new';
 
 interface Route {
   page: PageKey;
@@ -23,6 +23,9 @@ const parsePath = (path: string, params: URLSearchParams): Route => {
       environmentUuid: uuid,
       params,
     };
+  }
+  if (first === 'forecast') {
+    return { page: 'forecast', params };
   }
   return { page: 'calculator', params };
 };
@@ -46,6 +49,9 @@ const withQuery = (path: string, query: Record<string, string | undefined>) => {
 export const calculatorHref = (
   query: { template?: string; customer?: string } = {},
 ) => withQuery('', query);
+
+export const forecastHref = (query: { customer?: string } = {}) =>
+  withQuery('forecast/', query);
 
 export const planHref = (environmentUuid: string) =>
   withQuery(`environments/${environmentUuid}/plan/`, {});
