@@ -16425,6 +16425,7 @@ __metadata:
   peerDependencies:
     "@tanstack/react-query": ^5.80.6
     react: ^18.3.0
+    waldur-api-client: "workspace:*"
     waldur-design-tokens: "workspace:*"
     waldur-i18n-runtime: "workspace:*"
     waldur-table: "workspace:*"

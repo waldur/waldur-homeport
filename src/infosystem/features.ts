@@ -1,20 +1,16 @@
-import { isFeatureVisible } from '@/features/connect';
-import { InfosystemFeatures, MarketplaceFeatures } from '@/FeaturesEnums';
+import {
+  isCostEstimationOn,
+  isDisasterRecoveryOn,
+  isResilienceOn,
+} from 'waldur-infosystem';
 
-/**
- * A module of the infosystems works only while the infosystems themselves
- * are enabled too, as the backend gates its routes.
- */
-const isInfosystemModuleVisible = (module: InfosystemFeatures) =>
-  isFeatureVisible(InfosystemFeatures.enabled) && isFeatureVisible(module);
+import { ENV } from '@/core/config';
 
-/** The backend switches the cost estimation off while prices are concealed. */
-export const isCostEstimationVisible = () =>
-  isInfosystemModuleVisible(InfosystemFeatures.cost_estimation) &&
-  !isFeatureVisible(MarketplaceFeatures.conceal_prices);
+// The checks are shared with the micro-apps (waldur-infosystem); the portal
+// reads the flags from its runtime configuration.
+export const isCostEstimationVisible = () => isCostEstimationOn(ENV.FEATURES);
 
-export const isResilienceVisible = () =>
-  isInfosystemModuleVisible(InfosystemFeatures.resilience);
+export const isResilienceVisible = () => isResilienceOn(ENV.FEATURES);
 
 export const isDisasterRecoveryVisible = () =>
-  isInfosystemModuleVisible(InfosystemFeatures.disaster_recovery);
+  isDisasterRecoveryOn(ENV.FEATURES);

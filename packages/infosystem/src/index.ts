@@ -11,7 +11,10 @@ export {
   useSystem,
 } from './environments';
 export * from './errors';
+export * from './features';
+export * from './permissions';
 export * from './plural';
+export * from './queries';
 export * from './templates/TemplatePreview';
 export * from './templates/utils';
 export * from './topology/describeTopology';

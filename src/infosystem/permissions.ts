@@ -1,22 +1,37 @@
 import { User } from 'waldur-js-client';
 
+import { Grants } from 'waldur-api-client';
+import {
+  canCreateInfosystemsSomewhere as canCreateSomewhere,
+  canWriteInfosystems as canWrite,
+} from 'waldur-infosystem';
+
 import { ENV } from '@/core/config';
 import { PermissionEnum } from '@/permissions/enums';
-import {
-  hasConsumerPermission,
-  hasPermission,
-} from '@/permissions/hasPermission';
 import { RootState } from '@/store/reducers';
 import { getCustomer, getUser } from '@/workspace/selectors';
 
 type PermissionUser = Pick<User, 'is_staff' | 'permissions'>;
 
+/** What each role carries, from the roles the server sent at start. */
+const getRoles = (): Grants['roles'] =>
+  new Map(
+    (ENV.roles || []).map((role) => [role.name, new Set(role.permissions)]),
+  );
+
+/** The signed-in user as the shared checks read them (waldur-infosystem). */
+const toGrants = (user: PermissionUser | undefined): Grants | undefined =>
+  user
+    ? {
+        isStaff: Boolean(user.is_staff),
+        permissions: user.permissions ?? [],
+        roles: getRoles(),
+      }
+    : undefined;
+
 /**
  * May the user act on infosystems of the organization, or on one of them?
- * The API checks the permission on the infosystem itself (a role in its
- * team) and on its organization (a role on the organization, or a
- * site-wide one). A role in one of its projects lets the user see the
- * organization's infosystems, never change them.
+ * See waldur-infosystem's canWriteInfosystems, which the micro-apps share.
  */
 export const canWriteInfosystems = (
   user: PermissionUser | undefined,
@@ -24,13 +39,7 @@ export const canWriteInfosystems = (
   permission: string = PermissionEnum.UPDATE_INFOSYSTEM,
   infosystemUuid?: string | null,
 ): boolean =>
-  Boolean(user) &&
-  ((Boolean(customerUuid) &&
-    hasConsumerPermission(user, { permission, customerId: customerUuid })) ||
-    (Boolean(infosystemUuid) &&
-      Boolean(
-        hasPermission(user, { permission, infosystemId: infosystemUuid }),
-      )));
+  canWrite(toGrants(user), customerUuid, permission, infosystemUuid);
 
 /**
  * May the user create an infosystem in some organization? The dialog asks for
@@ -38,19 +47,7 @@ export const canWriteInfosystems = (
  */
 export const canCreateInfosystemsSomewhere = (
   user: PermissionUser | undefined,
-): boolean => {
-  if (!user) return false;
-  if (user.is_staff) return true;
-  return (
-    user.permissions?.some(
-      ({ scope_type, role_name }) =>
-        (scope_type === 'customer' || scope_type === 'global') &&
-        !!ENV.roles
-          .find(({ name }) => name === role_name)
-          ?.permissions.includes(PermissionEnum.CREATE_INFOSYSTEM),
-    ) ?? false
-  );
-};
+): boolean => canCreateSomewhere(toGrants(user));
 
 /**
  * Route guard of the workspace's Edit view. The workspace's resolve makes

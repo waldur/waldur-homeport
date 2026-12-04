@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
 import {
   Estimate,
@@ -7,8 +6,6 @@ import {
   EstimateNotEstimated,
   EstimateOneOffLine,
   EstimateResource,
-  infosystemComponentsList,
-  projectsList,
 } from 'waldur-js-client';
 
 import {
@@ -22,8 +19,6 @@ import {
   Tooltip,
 } from 'waldur-ui';
 
-import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
-import { STALE_TIME } from '@/core/constants';
 import {
   formatLongDate,
   formatMonth,
@@ -39,41 +34,7 @@ import { formatAlsoUsedBy, SharedFrom } from '../references';
 import { formatMonthlyEffect, signed } from './ResourcePanels';
 import { describeUsagePrices, getUsageAdded } from './scenario';
 
-export const useAllComponents = (infosystemUuid: string) =>
-  useQuery({
-    queryKey: ['InfosystemPlanComponents', infosystemUuid],
-    queryFn: () =>
-      getAllPages((page) =>
-        infosystemComponentsList({
-          query: {
-            environment_uuid: infosystemUuid,
-            page,
-            page_size: MAX_PAGE_SIZE,
-          },
-        }),
-      ),
-  });
-
-/** The organization's projects, for an addition to an infosystem that has
- * no project of its own. */
-export const useCustomerProjects = (customerUuid: string, enabled: boolean) =>
-  useQuery({
-    queryKey: ['InfosystemCustomerProjects', customerUuid],
-    queryFn: () =>
-      getAllPages((page) =>
-        projectsList({
-          query: {
-            customer: [customerUuid],
-            field: ['uuid', 'name'],
-            o: ['name'],
-            page,
-            page_size: MAX_PAGE_SIZE,
-          },
-        }),
-      ),
-    enabled,
-    staleTime: STALE_TIME,
-  });
+export { useAllComponents, useCustomerProjects } from 'waldur-infosystem';
 
 interface Figures {
   current: string;
