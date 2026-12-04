@@ -35,6 +35,9 @@ export interface AppRouter<Route> {
   base: string;
   /** The current route; re-renders on every navigation. */
   useRoute: () => Route;
+  /** The current query string (`?tab=…`, or empty); re-renders whenever it
+   * changes, also when the route it parses to stays the same. */
+  useSearch: () => string;
   /** The current route, outside React. */
   getRoute: () => Route;
   navigate: (href: string) => void;
@@ -90,6 +93,7 @@ export const createAppRouter = <Route,>({
     };
   };
   const getRoute = () => current;
+  const getSearch = () => window.location.search;
 
   const navigate = (href: string) => {
     window.history.pushState(null, '', href);
@@ -134,6 +138,7 @@ export const createAppRouter = <Route,>({
   return {
     base,
     useRoute: () => useSyncExternalStore(subscribe, getRoute),
+    useSearch: () => useSyncExternalStore(subscribe, getSearch),
     getRoute,
     navigate,
     replace,
