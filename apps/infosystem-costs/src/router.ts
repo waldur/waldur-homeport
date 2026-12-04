@@ -2,7 +2,7 @@ import { createAppRouter } from 'waldur-shell';
 
 /**
  * The app's pages: the price calculator at its root (`?template=&customer=`),
- * the capacity forecast at `forecast/` (`?customer=`), and an environment's plan, `environments/<uuid>/plan/`, with its wizard at
+ * the capacity forecast at `forecast/` (`?infosystem=`), and an environment's plan, `environments/<uuid>/plan/`, with its wizard at
  * `plan/new/` (`?step=`).
  */
 type PageKey = 'calculator' | 'forecast' | 'plan' | 'plan-new';
@@ -43,7 +43,7 @@ export const calculatorHref = (
   query: { template?: string; customer?: string } = {},
 ) => withQuery('', query);
 
-export const forecastHref = (query: { customer?: string } = {}) =>
+export const forecastHref = (query: { infosystem?: string } = {}) =>
   withQuery('forecast/', query);
 
 export const planHref = (environmentUuid: string) =>

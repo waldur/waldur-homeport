@@ -1,5 +1,5 @@
 import { createLoadOptions } from 'waldur-api-client';
-import { customersList, projectsList } from 'waldur-js-client';
+import { customersList, infosystemsList, projectsList } from 'waldur-js-client';
 
 /** Organizations to pick from, searched by name. */
 export const organizationAutocomplete = () =>
@@ -12,3 +12,7 @@ export const projectAutocomplete = (customer?: string) =>
     o: ['name'],
     ...(customer ? { customer: [customer] } : {}),
   });
+
+/** Infosystems to pick from, searched by name. */
+export const infosystemAutocomplete = () =>
+  createLoadOptions(infosystemsList, 'name');

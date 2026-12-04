@@ -141,3 +141,23 @@ export const newEnvironment = (
   counter += 1;
   return { id: `env${counter}`, name, amounts, growth: {} };
 };
+
+/**
+ * The forecast's starting point: each environment of the infosystem with
+ * what it runs on today, rounded up to whole units as the forecast orders
+ * them.
+ */
+export const environmentsFromCapacity = (
+  rows: { name: string; amounts: Record<string, number> }[],
+): ForecastEnvironment[] =>
+  rows.map((row) =>
+    newEnvironment(
+      row.name,
+      Object.fromEntries(
+        Object.entries(row.amounts).map(([type, amount]) => [
+          type,
+          Math.ceil(Number(amount.toFixed(6))),
+        ]),
+      ),
+    ),
+  );

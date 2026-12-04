@@ -2,7 +2,8 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  customersRetrieve,
+  infosystemsCapacityRetrieve,
+  infosystemsRetrieve,
   infosystemTemplatesCapacityQuote,
   marketplaceCategoriesList,
 } from 'waldur-js-client';
@@ -14,7 +15,7 @@ import { CapacityForecast } from './CapacityForecast';
 vi.mock('../router', () => ({
   useRoute: () => ({
     page: 'forecast',
-    params: new URLSearchParams('customer=org-1'),
+    params: new URLSearchParams('infosystem=is-1'),
   }),
 }));
 
@@ -65,21 +66,79 @@ const price = ({ body }) => ({
   },
 });
 
+/** An infosystem whose one environment runs on nothing in the category yet. */
+const startEmpty = () =>
+  vi.mocked(infosystemsCapacityRetrieve).mockResolvedValue({
+    data: {
+      environments: [
+        {
+          uuid: 'e-prod',
+          name: 'Production',
+          kind: 'production',
+          amounts: {},
+          resources_count: 0,
+        },
+      ],
+    },
+  } as any);
+
 describe('CapacityForecast', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(marketplaceCategoriesList).mockResolvedValue({
       data: [CATEGORY, { uuid: 'cat-x', title: 'Support', components: [] }],
     } as any);
-    vi.mocked(customersRetrieve).mockResolvedValue({
-      data: { uuid: 'org-1', name: 'Tax Board' },
+    vi.mocked(infosystemsRetrieve).mockResolvedValue({
+      data: { uuid: 'is-1', name: 'Tax system', customer: 'org-1' },
+    } as any);
+    // Production runs on 2 vCPU today; Test has nothing bound yet.
+    vi.mocked(infosystemsCapacityRetrieve).mockResolvedValue({
+      data: {
+        environments: [
+          {
+            uuid: 'e-prod',
+            name: 'Production',
+            kind: 'production',
+            amounts: { vcpu: 2, ram: 3.5 },
+            resources_count: 1,
+          },
+          {
+            uuid: 'e-test',
+            name: 'Test',
+            kind: 'test',
+            amounts: {},
+            resources_count: 0,
+          },
+        ],
+      },
     } as any);
     vi.mocked(infosystemTemplatesCapacityQuote).mockImplementation(
       (options) => Promise.resolve(price(options as any)) as any,
     );
   });
 
+  it("starts from the infosystem's environments as they run today", async () => {
+    renderWithProviders(<CapacityForecast />);
+    expect(await screen.findByLabelText('vCPU in Production')).toHaveValue(2);
+    // Rounded up to whole units, as the forecast orders them.
+    expect(screen.getByLabelText('RAM in Production')).toHaveValue(4);
+    expect(screen.getByLabelText('vCPU in Test')).toHaveValue(0);
+    expect(infosystemsCapacityRetrieve).toHaveBeenCalledWith({
+      path: { uuid: 'is-1' },
+      query: { category: 'cat-vm' },
+    });
+    await waitFor(() =>
+      expect(infosystemTemplatesCapacityQuote).toHaveBeenLastCalledWith({
+        body: expect.objectContaining({
+          customer: 'org-1',
+          category: 'cat-vm',
+        }),
+      }),
+    );
+  });
+
   it('prices environments added to the forecast, year by year', async () => {
+    startEmpty();
     const user = userEvent.setup();
     renderWithProviders(<CapacityForecast />);
     const vcpu = await screen.findByLabelText('vCPU in Production');
@@ -116,6 +175,7 @@ describe('CapacityForecast', () => {
   });
 
   it('grows an environment each year', async () => {
+    startEmpty();
     const user = userEvent.setup();
     renderWithProviders(<CapacityForecast />);
     const vcpu = await screen.findByLabelText('vCPU in Production');

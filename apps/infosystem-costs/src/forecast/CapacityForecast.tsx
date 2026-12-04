@@ -1,7 +1,7 @@
 import { ChartLineUpIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { FC, useMemo, useRef, useState } from 'react';
-import { Form, useFormState } from 'react-final-form';
+import { Form } from 'react-final-form';
 import { ChartSpecView } from 'waldur-charts';
 import { AsyncSelectGroup, SelectGroup } from 'waldur-form';
 import { formatDate, translate } from 'waldur-i18n-runtime';
@@ -10,10 +10,13 @@ import {
   CapacityQuote,
   CategoryComponent,
   ChartSpec,
-  customersRetrieve,
+  Infosystem,
+  infosystemsCapacityRetrieve,
+  infosystemsRetrieve,
   infosystemTemplatesCapacityQuote,
   marketplaceCategoriesList,
 } from 'waldur-js-client';
+import { QueryState } from 'waldur-layout';
 import { useShellTheme } from 'waldur-shell';
 import { Column, Table as RowsTable, useRowsTable } from 'waldur-table';
 import {
@@ -37,10 +40,7 @@ import {
   useDebouncedValue,
 } from 'waldur-ui';
 
-import {
-  organizationAutocomplete,
-  projectAutocomplete,
-} from '../calculator/autocompletes';
+import { infosystemAutocomplete } from '../calculator/autocompletes';
 import { useRoute } from '../router';
 import { defaultCurrency } from '../runtime';
 
@@ -52,20 +52,17 @@ import {
   forecastSizings,
   hasCapacity,
   MAX_YEARS,
+  environmentsFromCapacity,
   newEnvironment,
   offeringProblem,
   sizingInYear,
   yearsOf,
 } from './model';
 
-interface NamedRef {
-  uuid: string;
-  name?: string;
-}
+type InfosystemRef = Pick<Infosystem, 'uuid' | 'name' | 'customer'>;
 
 interface Inputs {
-  customer?: NamedRef | null;
-  project?: NamedRef | null;
+  infosystem?: InfosystemRef | null;
   category?: string;
   horizon: string;
 }
@@ -530,35 +527,24 @@ const ForecastResults: FC<{
 const InputFields: FC<{ categories: ForecastCategory[] }> = ({
   categories,
 }) => {
-  const { values } = useFormState<Inputs>({ subscription: { values: true } });
-  const loadOrganizations = useMemo(() => organizationAutocomplete(), []);
-  const loadProjects = useMemo(
-    () => projectAutocomplete(values.customer?.uuid),
-    [values.customer?.uuid],
-  );
+  const loadInfosystems = useMemo(() => infosystemAutocomplete(), []);
   return (
     <div className="grid grid-cols-1 md:grid-cols-4 gap-x-5">
-      <AsyncSelectGroup
-        name="customer"
-        label={translate('Organization')}
-        loadOptions={loadOrganizations}
-        defaultOptions
-        getOptionValue={(option) => option.uuid}
-        getOptionLabel={(option) => option.name || option.uuid}
-        isClearable={false}
-      />
-      <AsyncSelectGroup
-        name="project"
-        label={translate('Project')}
-        placeholder={translate('Any project')}
-        loadOptions={loadProjects}
-        cacheUniqs={[values.customer?.uuid]}
-        defaultOptions={Boolean(values.customer?.uuid)}
-        getOptionValue={(option) => option.uuid}
-        getOptionLabel={(option) => option.name || option.uuid}
-        isClearable
-        isDisabled={!values.customer?.uuid}
-      />
+      <div className="md:col-span-2">
+        <AsyncSelectGroup
+          name="infosystem"
+          label={translate('Infosystem')}
+          description={translate(
+            'Its environments start from what they run on today.',
+          )}
+          loadOptions={loadInfosystems}
+          defaultOptions
+          getOptionValue={(option) => option.uuid}
+          getOptionLabel={(option) => option.name || option.uuid}
+          noOptionsMessage={() => translate('No infosystems found')}
+          isClearable={false}
+        />
+      </div>
       <SelectGroup
         name="category"
         label={translate('Category')}
@@ -586,20 +572,21 @@ const InputFields: FC<{ categories: ForecastCategory[] }> = ({
 /** What the inputs ask the backend to price, once they settle. */
 const ForecastQuote: FC<{
   values: Inputs;
-  categories: ForecastCategory[];
-}> = ({ values, categories }) => {
-  const category = categories.find((item) => item.uuid === values.category);
-  const components = useMemo(() => category?.components || [], [category]);
-  const [environments, setEnvironments] = useState<ForecastEnvironment[]>(
-    () => [newEnvironment(translate('Production'))],
+  category: ForecastCategory;
+  initialEnvironments: ForecastEnvironment[];
+}> = ({ values, category, initialEnvironments }) => {
+  const components = useMemo(() => category.components || [], [category]);
+  const [environments, setEnvironments] = useState<ForecastEnvironment[]>(() =>
+    initialEnvironments.length
+      ? initialEnvironments
+      : [newEnvironment(translate('Production'))],
   );
   const horizon = Number(values.horizon) || 1;
   const request = useMemo(
     () =>
-      values.customer?.uuid && category && hasCapacity(environments)
+      values.infosystem?.customer && hasCapacity(environments)
         ? {
-            customer: values.customer.uuid,
-            project: values.project?.uuid,
+            customer: values.infosystem.customer,
             category: category.uuid,
             sizings: forecastSizings(
               environments,
@@ -608,14 +595,7 @@ const ForecastQuote: FC<{
             ),
           }
         : null,
-    [
-      values.customer,
-      values.project,
-      category,
-      components,
-      environments,
-      horizon,
-    ],
+    [values.infosystem, category, components, environments, horizon],
   );
   const debounced = useDebouncedValue(request, 400);
   const quote = useQuery({
@@ -637,11 +617,7 @@ const ForecastQuote: FC<{
         components={components}
         onChange={setEnvironments}
       />
-      {!values.customer?.uuid ? (
-        <p className="text-tertiary">
-          {translate('Choose the organization to price the forecast for.')}
-        </p>
-      ) : !hasCapacity(environments) ? (
+      {!hasCapacity(environments) ? (
         <p className="text-tertiary">
           {translate('Enter the capacity an environment needs to price it.')}
         </p>
@@ -674,36 +650,90 @@ const ForecastQuote: FC<{
 };
 
 /**
+ * The infosystem's environments as they run today, in the chosen
+ * category's components: where the forecast starts. A new infosystem or
+ * category starts the environments over.
+ */
+const ForecastStart: FC<{
+  values: Inputs;
+  categories: ForecastCategory[];
+}> = ({ values, categories }) => {
+  const category = categories.find((item) => item.uuid === values.category);
+  const infosystemUuid = values.infosystem?.uuid;
+  const capacity = useQuery({
+    queryKey: ['ForecastCapacity', infosystemUuid, category?.uuid],
+    queryFn: () =>
+      infosystemsCapacityRetrieve({
+        path: { uuid: infosystemUuid },
+        query: { category: category.uuid },
+      }).then((response) => response.data),
+    enabled: Boolean(infosystemUuid && category),
+  });
+  if (!infosystemUuid) {
+    return (
+      <p className="text-tertiary">
+        {translate(
+          'Choose an infosystem: its environments and what they run on today are where the forecast starts.',
+        )}
+      </p>
+    );
+  }
+  if (!category) {
+    return null;
+  }
+  return (
+    <QueryState
+      query={capacity}
+      errorTitle={translate('Could not load what the infosystem runs on')}
+    >
+      {() => (
+        <ForecastQuote
+          key={`${infosystemUuid}:${category.uuid}`}
+          values={values}
+          category={category}
+          initialEnvironments={environmentsFromCapacity(
+            capacity.data.environments,
+          )}
+        />
+      )}
+    </QueryState>
+  );
+};
+
+/**
  * How the cost of running environments grows over the years: each sized in
  * raw capacity with its own yearly growth, priced on the offerings of a
  * category the organization may order, as today's prices.
  */
 export const CapacityForecast: FC = () => {
   const { params } = useRoute();
-  const customerUuid = params.get('customer') ?? undefined;
+  const infosystemUuid = params.get('infosystem') ?? undefined;
   const categories = useCategories();
-  const customer = useQuery({
-    queryKey: ['CalculatorCustomer', customerUuid],
+  const infosystem = useQuery({
+    queryKey: ['ForecastInfosystem', infosystemUuid],
     queryFn: () =>
-      customersRetrieve({
-        path: { uuid: customerUuid },
-        query: { field: ['uuid', 'name'] },
+      infosystemsRetrieve({
+        path: { uuid: infosystemUuid },
       }).then((response) => response.data),
-    enabled: Boolean(customerUuid),
+    enabled: Boolean(infosystemUuid),
   });
   const initialValues = useMemo<Inputs>(() => {
     const list = categories.data || [];
     const category =
       list.find((item) => item.default_vm_category) || list[0] || undefined;
     return {
-      customer: customer.data
-        ? { uuid: customer.data.uuid, name: customer.data.name }
+      infosystem: infosystem.data
+        ? {
+            uuid: infosystem.data.uuid,
+            name: infosystem.data.name,
+            customer: infosystem.data.customer,
+          }
         : null,
       category: category?.uuid,
       horizon: '5',
     };
-  }, [categories.data, customer.data]);
-  if (categories.isLoading || (customerUuid && customer.isLoading)) {
+  }, [categories.data, infosystem.data]);
+  if (categories.isLoading || (infosystemUuid && infosystem.isLoading)) {
     return <LoadingSpinner />;
   }
   if (categories.error) {
@@ -725,7 +755,7 @@ export const CapacityForecast: FC = () => {
             render={({ values }) => (
               <div className="flex flex-col gap-5">
                 <InputFields categories={categories.data} />
-                <ForecastQuote values={values} categories={categories.data} />
+                <ForecastStart values={values} categories={categories.data} />
               </div>
             )}
           />
