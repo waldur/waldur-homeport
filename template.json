@@ -495,7 +495,7 @@
           "type": "number"
         }
       },
-      "feature_area": "analysis"
+      "feature_area": "create"
     }
   },
   "+{count} more schedules": {
@@ -10299,7 +10299,7 @@
   "Availability": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "analysis"
+      "feature_area": "infosystem"
     }
   },
   "Availability (%)": {
@@ -56319,7 +56319,7 @@
   "Passed": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "dr"
+      "feature_area": "offering-merges"
     }
   },
   "Passkey": {},
@@ -68255,7 +68255,7 @@
   "Restore": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "dr"
+      "feature_area": "actions"
     }
   },
   "Restore a package on the target to prove it works, then tear it down.": {},
@@ -76161,7 +76161,7 @@
   "Single points of failure": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "analysis"
+      "feature_area": "workspace"
     }
   },
   "Single select": {
@@ -76291,7 +76291,7 @@
   "Sites spanned": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "analysis"
+      "feature_area": "workspace"
     }
   },
   "Size": {
@@ -76388,7 +76388,7 @@
   "Skipped": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "dr"
+      "feature_area": "views"
     }
   },
   "Skipped by condition": {
@@ -96025,7 +96025,7 @@
   "Unknown": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "analysis",
+      "feature_area": "create",
       "action_type": "read"
     }
   },

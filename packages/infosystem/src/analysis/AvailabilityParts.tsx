@@ -1,8 +1,6 @@
 import { FC } from 'react';
-
+import { translate } from 'waldur-i18n-runtime';
 import { Badge, StatCardTone } from 'waldur-ui';
-
-import { translate } from '@/i18n';
 
 import {
   AvailabilityAnalysis,

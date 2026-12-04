@@ -1,13 +1,7 @@
-import type {
-  Component,
-  Dependency,
-  DrOperation,
-  DrPackage,
-} from 'waldur-js-client';
+import type { Component, Dependency } from 'waldur-js-client';
 
 import { translate } from '@/i18n';
 
-import { getOperationLabel, getStageLabel, getStateLabel } from './dr/labels';
 import { getCriticalityLabel, getTypeLabel } from './topology/labels';
 import {
   describeSelector,
@@ -70,42 +64,10 @@ export const exportDependencyRow = (row: Dependency) => [
   row.confirmed ? translate('Confirmed') : translate('Suggestion'),
 ];
 
-export const getOperationExportFields = () => [
-  translate('Operation'),
-  translate('State'),
-  translate('Stage'),
-  translate('Progress (%)'),
-  translate('Started by'),
-  translate('Created'),
-  translate('Finished'),
-  translate('Elapsed (s)'),
-];
-
-export const exportOperationRow = (row: DrOperation) => [
-  getOperationLabel(row.operation),
-  getStateLabel(row.state),
-  text(row.stage && getStageLabel(row.stage)),
-  text(row.progress_percent),
-  text(row.requested_by_name),
-  text(row.created),
-  text(row.finished_at),
-  text(row.timing?.elapsed_seconds),
-];
-
-export const getPackageExportFields = () => [
-  translate('Revision'),
-  translate('Size (bytes)'),
-  translate('Artifacts'),
-  translate('Store'),
-  translate('Created'),
-  translate('Index SHA-256'),
-];
-
-export const exportPackageRow = (row: DrPackage) => [
-  row.revision,
-  text(row.size_bytes),
-  text(row.artifacts_count),
-  text(row.store_name),
-  text(row.created),
-  text(row.index_checksum),
-];
+// Shared with the micro-apps (waldur-infosystem).
+export {
+  exportOperationRow,
+  exportPackageRow,
+  getOperationExportFields,
+  getPackageExportFields,
+} from 'waldur-infosystem/src/dr/exports';

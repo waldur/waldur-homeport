@@ -8,20 +8,17 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { FC, ReactNode, useMemo } from 'react';
 import {
-  DrCheckVerdictEnum,
-  DrPolicy,
   DrValidationLevel,
   DrValidationRun,
-  DrValidationVerdictEnum,
   InfosystemEnvironment,
   infosystemDrValidationsCount,
   infosystemDrValidationsList,
   infosystemEnvironmentsDrValidationReportRetrieve,
 } from 'waldur-js-client';
 
+import { getVerdictLabel, VerdictBadge } from 'waldur-infosystem/src/dr/status';
 import {
   Badge,
-  BadgeVariant,
   Card,
   HelpIcon,
   PropertyItem,
@@ -30,7 +27,7 @@ import {
 } from 'waldur-ui';
 
 import { fetchResultCount, getAllPages, MAX_PAGE_SIZE } from '@/core/api';
-import { formatDateTime, formatRelative } from '@/core/dateUtils';
+import { formatDateTime } from '@/core/dateUtils';
 import { saveFile } from '@/core/saveFile';
 import { translate } from '@/i18n';
 import { ActionItem } from '@/resource/actions/ActionItem';
@@ -45,30 +42,13 @@ import { ValidateNowAction, ValidationReportAction } from './actions';
 import { Checksum } from './artifacts';
 import { describeCheckName, DR_QUERY_KEY } from './labels';
 
+// Shared with the micro-apps (waldur-infosystem).
+export {
+  LastValidationBadge,
+  VerdictBadge,
+} from 'waldur-infosystem/src/dr/status';
+
 const VALIDATIONS_QUERY_KEY = 'InfosystemDRValidations';
-
-const VERDICT_VARIANTS: Record<string, BadgeVariant> = {
-  passed: 'success',
-  failed: 'danger',
-  inconclusive: 'warning',
-  skipped: 'neutral',
-};
-
-const getVerdictLabel = (
-  verdict: DrValidationVerdictEnum | DrCheckVerdictEnum | string,
-) =>
-  ({
-    passed: translate('Passed'),
-    failed: translate('Failed'),
-    inconclusive: translate('Inconclusive'),
-    skipped: translate('Skipped'),
-  })[verdict] ?? verdict;
-
-export const VerdictBadge: FC<{ verdict: string }> = ({ verdict }) => (
-  <Badge variant={VERDICT_VARIANTS[verdict] || 'neutral'}>
-    {getVerdictLabel(verdict)}
-  </Badge>
-);
 
 const getLevelLabel = (level: string) =>
   ({
@@ -382,35 +362,5 @@ export const ValidationsTable: FC<{
         </>
       }
     />
-  );
-};
-
-/** "Last validation passed · 2 days ago", red when it did not pass. */
-export const LastValidationBadge: FC<{ policy: DrPolicy }> = ({ policy }) => {
-  const last = policy.last_validation;
-  if (!last) {
-    return (
-      <Badge variant="neutral" data-testid="dr-last-validation">
-        {translate('Not validated yet')}
-      </Badge>
-    );
-  }
-  const text = [
-    translate('Last validation {verdict}', {
-      verdict: getVerdictLabel(last.verdict).toLowerCase(),
-    }),
-    last.finished_at && formatRelative(last.finished_at),
-  ]
-    .filter(Boolean)
-    .join(' · ');
-  return (
-    <Badge
-      // Failed and inconclusive alike: neither shows the system recovers.
-      variant={last.verdict === 'passed' ? 'success' : 'danger'}
-      data-testid="dr-last-validation"
-      data-state={last.verdict}
-    >
-      {text}
-    </Badge>
   );
 };
