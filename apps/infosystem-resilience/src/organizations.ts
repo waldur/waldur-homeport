@@ -22,7 +22,7 @@ const fetchInfosystems = async () => {
   }
 };
 
-export const useInfosystems = () =>
+const useInfosystems = () =>
   useQuery({
     queryKey: ['infosystem-resilience', 'infosystems'],
     queryFn: fetchInfosystems,
