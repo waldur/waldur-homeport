@@ -155,14 +155,32 @@
    glyph size is matched to Inter's by font-size-adjust
    (primitives/typography.css), not by scaling the root. */
 @layer bootstrap {
+  /* <body> is a `page` container (design-tokens variants.css); containment
+     keeps its overflow and background from reaching the viewport, so <html>
+     sets them and the window, not <body>, scrolls the page. */
   html {
+    height: 100%;
+    overflow-x: hidden;
+    background-color: var(--bg-secondary);
     font-family: sans-serif;
     text-size-adjust: 100%;
   }
 
+  /* A dialog's scroll lock (react-remove-scroll-bar) sets overflow on <body>,
+     which no longer reaches the viewport: lock <html> instead. */
+  html:has(> body[data-scroll-locked]) {
+    overflow: hidden;
+  }
+
+  /* Hidden overflow would make <body> a scroll container, and sticky content
+     would stick to it instead of the window. A layered !important outranks
+     the library's unlayered one. */
+  html body[data-scroll-locked] {
+    overflow: visible !important;
+  }
+
   html,
   html body {
-    height: 100%;
     margin: 0px;
     padding: 0px;
     font-weight: var(--font-weight-normal);
@@ -199,7 +217,7 @@
   html body {
     display: flex;
     flex-direction: column;
-    overflow-x: hidden;
+    min-height: 100%;
     color: var(--text-primary);
     background-color: var(--bg-secondary);
   }
