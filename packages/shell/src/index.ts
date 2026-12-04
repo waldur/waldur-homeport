@@ -17,6 +17,7 @@ export { useShellLanguage } from './useShellLanguage';
 export { UserMenu } from './UserMenu';
 export type { CurrentUser } from './UserMenu';
 
+export { useGrants } from './useGrants';
 export { useManagedMutation } from './useManagedMutation';
 export type { ManagedMutationProps } from './useManagedMutation';
 export { useBatchMutation } from './useBatchMutation';

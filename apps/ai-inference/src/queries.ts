@@ -12,12 +12,10 @@ import {
   projectsList,
   projectsListUsersList,
   Resource,
-  rolesList,
   usersMeRetrieve,
 } from 'waldur-js-client';
 import { client } from 'waldur-js-client/client.gen';
 
-import { Grants } from './permissions';
 import {
   isInferenceService,
   isTransitionalKey,
@@ -116,33 +114,8 @@ export const useInferenceOfferings = () =>
     staleTime: 5 * 60_000,
   });
 
-/**
- * What the user may do, read once: their roles from /users/me/ and the
- * permissions each role carries from /roles/.
- */
-export const useGrants = () =>
-  useQuery({
-    queryKey: [QUERY_KEY, 'grants'],
-    queryFn: async (): Promise<Grants> => {
-      const [me, roles] = await Promise.all([
-        usersMeRetrieve().then((response) => response.data),
-        getAllPages((page) =>
-          rolesList({ query: { page, page_size: MAX_PAGE_SIZE } }),
-        ),
-      ]);
-      return {
-        userUuid: me.uuid,
-        isStaff: !!me.is_staff,
-        permissions: me.permissions ?? [],
-        roles: new Map(
-          roles
-            .filter((role) => role.is_active !== false)
-            .map((role) => [role.name, new Set(role.permissions ?? [])]),
-        ),
-      };
-    },
-    staleTime: 5 * 60_000,
-  });
+// What the user may do: the shell reads it once for every app.
+export { useGrants } from 'waldur-shell';
 
 /** The project's members, to assign a key to. */
 export const useProjectUsers = (project: Project, enabled: boolean) =>
