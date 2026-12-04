@@ -12,6 +12,7 @@ import { Provider, useStore } from 'react-redux';
 import { createStore } from 'redux';
 import {
   DryRunViewAsResult,
+  EvaluationStartEnum,
   ProposalWorkflowStepInstance,
 } from 'waldur-js-client';
 
@@ -239,6 +240,13 @@ export const DryRunPreview: FC<DryRunPreviewProps> = ({
     view.responses.proposal?.status === 200
       ? (view.responses.proposal.data as Proposal)
       : null;
+  // Read only for a whole page. Without it the stepper cannot tell that a
+  // proposal waits for the round's cut-off, and marks its first step current.
+  const evaluationStart =
+    view.responses.call?.status === 200
+      ? (view.responses.call.data?.evaluation_start as
+          EvaluationStartEnum | undefined)
+      : undefined;
   // As the page's own query keeps them: the latest run of each step.
   const states = useMemo(
     () =>
@@ -337,6 +345,7 @@ export const DryRunPreview: FC<DryRunPreviewProps> = ({
                       view.role === 'call_manager' ||
                       view.role === 'offering_team'
                     }
+                    evaluationStart={evaluationStart}
                   />
                 </div>
               </PreviewSection>
