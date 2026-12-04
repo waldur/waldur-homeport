@@ -35,6 +35,7 @@ import {
 
 import { approvalRules } from './approval';
 import { monthCost } from './pricing';
+import { isObjectStorage, useInfrastructureSettings } from './settings';
 import { isTransitional } from './vm';
 
 /** Every query of this app starts with this key; a mutation refetches them. */
@@ -62,9 +63,10 @@ export const useProjects = () =>
  * The project's compute quotas: the OpenStack tenants ordered for it. A
  * project normally has one; more than one is shown as more than one card.
  */
-export const useTenants = (projectUuid?: string) =>
-  useQuery({
-    queryKey: [QUERY_KEY, 'tenants', projectUuid],
+export const useTenants = (projectUuid?: string) => {
+  const { tenantOfferings } = useInfrastructureSettings();
+  return useQuery({
+    queryKey: [QUERY_KEY, 'tenants', projectUuid, tenantOfferings],
     queryFn: () =>
       getAllPages((page) =>
         marketplaceResourcesList({
@@ -73,22 +75,31 @@ export const useTenants = (projectUuid?: string) =>
             page_size: MAX_PAGE_SIZE,
             project_uuid: projectUuid,
             offering_type: TENANT_TYPE,
+            ...(tenantOfferings.length
+              ? { offering_uuid: tenantOfferings }
+              : {}),
             state: LIVE_STATES,
           },
         }),
       ),
     enabled: !!projectUuid,
   });
+};
 
 /**
- * The project's object storage: its resources whose offering turns on the S3
- * bucket browser (`enable_s3_browser`), as the portal decides when to show a
- * resource's Buckets tab. Buckets are browsed through one of each resource's
- * API keys (waldur-s3-browser).
+ * The project's object storage (see `isObjectStorage`). Buckets are browsed
+ * through one of each resource's API keys (waldur-s3-browser).
  */
-export const useObjectStorage = (projectUuid?: string) =>
-  useQuery({
-    queryKey: [QUERY_KEY, 'object-storage', projectUuid],
+export const useObjectStorage = (projectUuid?: string) => {
+  const settings = useInfrastructureSettings();
+  const { objectStorageOfferings } = settings;
+  return useQuery({
+    queryKey: [
+      QUERY_KEY,
+      'object-storage',
+      projectUuid,
+      objectStorageOfferings,
+    ],
     queryFn: async () =>
       (
         await getAllPages((page) =>
@@ -97,15 +108,17 @@ export const useObjectStorage = (projectUuid?: string) =>
               page,
               page_size: MAX_PAGE_SIZE,
               project_uuid: projectUuid,
+              ...(objectStorageOfferings.length
+                ? { offering_uuid: objectStorageOfferings }
+                : {}),
               state: LIVE_STATES,
             },
           }),
         )
-      ).filter((resource) =>
-        Boolean(resource.offering_plugin_options?.enable_s3_browser),
-      ),
-    enabled: !!projectUuid,
+      ).filter((resource) => isObjectStorage(resource, settings)),
+    enabled: !!projectUuid && settings.showObjectStorage,
   });
+};
 
 /**
  * The offering a VM is ordered from on top of a tenant: the portal finds it
@@ -577,9 +590,10 @@ export const useProjectVms = (projectUuid: string) =>
 /* ── An organisation's infrastructure, across its projects ────────────── */
 
 /** The organisation's compute quotas, in every one of its projects. */
-export const useOrganizationTenants = (customerUuid: string) =>
-  useQuery({
-    queryKey: [QUERY_KEY, 'org-tenants', customerUuid],
+export const useOrganizationTenants = (customerUuid: string) => {
+  const { tenantOfferings } = useInfrastructureSettings();
+  return useQuery({
+    queryKey: [QUERY_KEY, 'org-tenants', customerUuid, tenantOfferings],
     queryFn: () =>
       getAllPages((page) =>
         marketplaceResourcesList({
@@ -588,11 +602,15 @@ export const useOrganizationTenants = (customerUuid: string) =>
             page_size: MAX_PAGE_SIZE,
             customer_uuid: customerUuid,
             offering_type: TENANT_TYPE,
+            ...(tenantOfferings.length
+              ? { offering_uuid: tenantOfferings }
+              : {}),
             state: LIVE_STATES,
           },
         }),
       ),
   });
+};
 
 /** The project of each of the organisation's VMs: one entry per VM, so the
  * page can count them per project. Only that field, so a large fleet stays
@@ -655,9 +673,16 @@ export const useOrganizationInvoiceItems = (customerUuid: string) => {
 
 /** The organisation's object storage, in every one of its projects: the
  * same resources `useObjectStorage` finds for one. */
-export const useOrganizationObjectStorage = (customerUuid: string) =>
-  useQuery({
-    queryKey: [QUERY_KEY, 'org-object-storage', customerUuid],
+export const useOrganizationObjectStorage = (customerUuid: string) => {
+  const settings = useInfrastructureSettings();
+  const { objectStorageOfferings } = settings;
+  return useQuery({
+    queryKey: [
+      QUERY_KEY,
+      'org-object-storage',
+      customerUuid,
+      objectStorageOfferings,
+    ],
     queryFn: async () =>
       (
         await getAllPages((page) =>
@@ -666,11 +691,14 @@ export const useOrganizationObjectStorage = (customerUuid: string) =>
               page,
               page_size: MAX_PAGE_SIZE,
               customer_uuid: customerUuid,
+              ...(objectStorageOfferings.length
+                ? { offering_uuid: objectStorageOfferings }
+                : {}),
               state: LIVE_STATES,
             },
           }),
         )
-      ).filter((resource) =>
-        Boolean(resource.offering_plugin_options?.enable_s3_browser),
-      ),
+      ).filter((resource) => isObjectStorage(resource, settings)),
+    enabled: settings.showObjectStorage,
   });
+};

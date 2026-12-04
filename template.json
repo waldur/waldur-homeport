@@ -14024,6 +14024,7 @@
       "feature_area": "roles"
     }
   },
+  "Choose who gets the app first.": {},
   "Choose who takes them over": {
     "context": {
       "feature_area": "provider-calls"
@@ -24666,6 +24667,11 @@
   "Edit service profile": {
     "context": {
       "feature_area": "profiles"
+    }
+  },
+  "Edit settings": {
+    "context": {
+      "feature_area": "micro-apps"
     }
   },
   "Edit software catalog": {
@@ -41712,6 +41718,12 @@
       "feature_area": "micro-apps"
     }
   },
+  "Micro-app settings have been saved.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "micro-apps"
+    }
+  },
   "Micro-apps": {
     "context": {
       "feature_area": "micro-apps"
@@ -45341,7 +45353,7 @@
   },
   "No offerings": {
     "context": {
-      "feature_area": "credits"
+      "feature_area": "micro-apps"
     }
   },
   "No offerings are mapped to Arrow vendors. Map a vendor to an offering first.": {
@@ -70513,6 +70525,16 @@
       "feature_area": "integration"
     }
   },
+  "Settings of {app}": {
+    "context": {
+      "variables": {
+        "app": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "micro-apps"
+    }
+  },
   "Settings that describe an offering itself, such as its plans and components.": {},
   "Settings the chosen backends need": {},
   "Settings to fill in": {},
@@ -75824,6 +75846,7 @@
       "feature_area": "announcements"
     }
   },
+  "The app has no settings.": {},
   "The applicant": {
     "context": {
       "primary_ui_type": "label",
@@ -83868,7 +83891,7 @@
   },
   "Type a value and press Enter": {
     "context": {
-      "feature_area": "sram"
+      "feature_area": "micro-apps"
     }
   },
   "Type a value to add it": {
@@ -88247,6 +88270,12 @@
     }
   },
   "Unable to save the micro-app setting.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "micro-apps"
+    }
+  },
+  "Unable to save the micro-app settings.": {
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "micro-apps"
@@ -95208,6 +95237,11 @@
   "What the allocation decision grants. It starts as a copy of the request: change amounts, move an item to another offering of the call, or add and remove items.": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "What the app works with. A setting left at its default follows the app as it is updated.": {
+    "context": {
+      "feature_area": "micro-apps"
     }
   },
   "What the approval changed": {

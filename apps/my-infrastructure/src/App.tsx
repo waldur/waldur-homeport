@@ -6,7 +6,7 @@ import {
   HardDriveIcon,
   SquaresFourIcon,
 } from '@phosphor-icons/react';
-import { useEffect } from 'react';
+import { FC, useEffect } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import {
   organizationScopes,
@@ -52,6 +52,7 @@ import {
   sectionHref,
   useRoute,
 } from './router';
+import { useInfrastructureSettings } from './settings';
 
 // LinkProvider contract: an empty link the caller fills. This app's pages
 // navigate client-side; the portal's are plain links.
@@ -88,6 +89,42 @@ const SECTIONS: { key: SectionKey; label: () => string; icon: JSX.Element }[] =
       icon: <ChartPieSliceIcon size={20} weight="bold" />,
     },
   ];
+
+/**
+ * The projects, each with its sections: those the operator has not turned
+ * off. Rendered inside the shell, whose current user carries the settings.
+ */
+const ProjectsNav: FC<{
+  scopes: { id: string; title: string }[];
+  activeScopeId?: string;
+  activeSection?: SectionKey;
+  addAction?: { label: string; onClick: () => void };
+}> = ({ scopes, activeScopeId, activeSection, addAction }) => {
+  const settings = useInfrastructureSettings();
+  const hidden: SectionKey[] = [
+    ...(settings.showKubernetes ? [] : (['k8s'] as SectionKey[])),
+    ...(settings.showObjectStorage ? [] : (['storage'] as SectionKey[])),
+  ];
+  return (
+    <ScopeSectionsNav<SectionKey>
+      label={translate('PROJECTS')}
+      scopes={scopes}
+      sections={SECTIONS.filter((section) => !hidden.includes(section.key)).map(
+        (section) => ({
+          key: section.key,
+          label: section.label(),
+          icon: section.icon,
+        }),
+      )}
+      activeScopeId={activeScopeId}
+      activeSection={activeSection}
+      onSelect={(projectUuid, section) =>
+        navigate(sectionHref(projectUuid, section))
+      }
+      addAction={addAction}
+    />
+  );
+};
 
 export const App = () => {
   const route = useRoute();
@@ -182,22 +219,13 @@ export const App = () => {
             ) : null}
             <AddProjectAction {...addProjectProps}>
               {(addAction) => (
-                <ScopeSectionsNav<SectionKey>
-                  label={translate('PROJECTS')}
+                <ProjectsNav
                   scopes={orgProjects.map((item) => ({
                     id: item.uuid,
                     title: item.name,
                   }))}
-                  sections={SECTIONS.map((section) => ({
-                    key: section.key,
-                    label: section.label(),
-                    icon: section.icon,
-                  }))}
                   activeScopeId={project?.uuid}
                   activeSection={route.section}
-                  onSelect={(projectUuid, section) =>
-                    navigate(sectionHref(projectUuid, section))
-                  }
                   addAction={addAction}
                 />
               )}

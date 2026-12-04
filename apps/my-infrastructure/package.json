@@ -12,7 +12,37 @@
     "visibleTo": {
       "features": [],
       "roles": []
-    }
+    },
+    "settings": [
+      {
+        "key": "tenant_offerings",
+        "type": "offering_list",
+        "label": "Compute quota offerings",
+        "description": "Show the projects' OpenStack tenants from these offerings only. Leave empty for every tenant.",
+        "default": []
+      },
+      {
+        "key": "show_kubernetes",
+        "type": "boolean",
+        "label": "Show Kubernetes",
+        "description": "List the projects' Kubernetes clusters.",
+        "default": true
+      },
+      {
+        "key": "show_object_storage",
+        "type": "boolean",
+        "label": "Show object storage",
+        "description": "List the projects' object storage.",
+        "default": true
+      },
+      {
+        "key": "object_storage_offerings",
+        "type": "offering_list",
+        "label": "Object storage offerings",
+        "description": "Count resources of these offerings as object storage. Leave empty for every offering with the S3 bucket browser on.",
+        "default": []
+      }
+    ]
   },
   "scripts": {
     "dev": "vite",

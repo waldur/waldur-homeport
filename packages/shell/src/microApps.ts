@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 // see the comment on the same import in packages/api-client/src/requestHelpers.ts.
 import { ExternalLink, externalLinksList } from 'waldur-js-client';
 
+import type { MicroAppSettingDeclaration } from './microAppConfig';
+
 /**
  * The micro-apps registry: what scripts/micro-apps-registry.mjs writes to
  * micro-apps.json from each app's package.json `waldur` block. The image
@@ -25,6 +27,8 @@ export interface MicroAppEntry {
     /** Staff and support only. */
     staffOnly: boolean;
   };
+  /** What the operator may set for the app (see microAppConfig.ts). */
+  settings?: MicroAppSettingDeclaration[];
 }
 
 /** The feature flag that lists micro-apps at all. */

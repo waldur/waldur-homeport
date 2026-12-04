@@ -21,12 +21,10 @@ import {
   isTransitionalKey,
   servesInference,
 } from './services';
+import { InferenceSettings, useInferenceSettings } from './settings';
 
 /** Every query of this app starts with this key; a mutation refetches them. */
 export const QUERY_KEY = 'ai-inference';
-
-/** Inference gateways are site-agent offerings (LiteLLM, Envoy AI Gateway). */
-const SITE_AGENT_TYPE = 'Marketplace.SiteAgent';
 
 /** States in which a service exists for the project, or is on its way. */
 const LIVE_STATES: Resource['state'][] = [
@@ -61,58 +59,82 @@ export const useMe = () =>
   });
 
 /**
- * The project's inference services: its site-agent resources whose offering
- * has API keys or the inference view. No filter names those, so the
- * project's site-agent resources are read and filtered here.
+ * The project's inference services: its resources of the app's offering
+ * types and offerings whose offering has one of the app's plugin options
+ * on. No filter names those options, so the resources are read and
+ * filtered here. One request per offering type: the API filters by one.
  */
-export const useServices = (projectUuid?: string) =>
-  useQuery({
-    queryKey: [QUERY_KEY, 'services', projectUuid],
-    enabled: !!projectUuid,
-    queryFn: async () => {
-      const resources = await getAllPages((page) =>
+const fetchServices = async (
+  projectUuid: string,
+  settings: InferenceSettings,
+) => {
+  const lists = await Promise.all(
+    settings.offeringTypes.map((offeringType) =>
+      getAllPages((page) =>
         marketplaceResourcesList({
           query: {
             page,
             page_size: MAX_PAGE_SIZE,
             project_uuid: projectUuid,
-            offering_type: SITE_AGENT_TYPE,
+            offering_type: offeringType,
+            ...(settings.offerings.length
+              ? { offering_uuid: settings.offerings }
+              : {}),
             state: LIVE_STATES,
             o: ['name'],
           },
         }),
-      );
-      return resources.filter(isInferenceService);
-    },
+      ),
+    ),
+  );
+  return lists
+    .flat()
+    .filter((resource) => isInferenceService(resource, settings.pluginOptions))
+    .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+};
+
+export const useServices = (projectUuid?: string) => {
+  const settings = useInferenceSettings();
+  return useQuery({
+    queryKey: [QUERY_KEY, 'services', projectUuid, settings],
+    enabled: !!projectUuid,
+    queryFn: () => fetchServices(projectUuid, settings),
     // A service on its way: follow it from approval to Active.
     refetchInterval: (query) =>
       query.state.data?.some((resource) => resource.state === 'Creating')
         ? SERVICE_POLL_MS
         : false,
   });
+};
 
-/** The inference offerings a project can add, newest-named first by name. */
-export const useInferenceOfferings = () =>
-  useQuery({
-    queryKey: [QUERY_KEY, 'inference-offerings'],
+/** The inference offerings a project can add, by name. */
+export const useInferenceOfferings = () => {
+  const settings = useInferenceSettings();
+  return useQuery({
+    queryKey: [QUERY_KEY, 'inference-offerings', settings],
     queryFn: async () => {
       const offerings = await getAllPages((page) =>
         marketplacePublicOfferingsList({
           query: {
             page,
             page_size: MAX_PAGE_SIZE,
-            type: [SITE_AGENT_TYPE],
+            type: settings.offeringTypes,
+            ...(settings.offerings.length
+              ? { uuid_list: settings.offerings.join(',') }
+              : {}),
             state: ['Active'],
             o: ['name'],
           },
         }),
       );
       return offerings.filter((offering) =>
-        servesInference(offering.plugin_options),
+        servesInference(offering.plugin_options, settings.pluginOptions),
       );
     },
+    enabled: settings.offeringTypes.length > 0,
     staleTime: 5 * 60_000,
   });
+};
 
 // What the user may do: the shell reads it once for every app.
 export { useGrants } from 'waldur-shell';
