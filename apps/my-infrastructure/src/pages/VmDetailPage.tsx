@@ -1,7 +1,7 @@
 import {
   ArrowClockwiseIcon,
   ArrowSquareOutIcon,
-  HardDrivesIcon,
+  ClockCounterClockwiseIcon,
   PlayIcon,
   StopIcon,
   TerminalWindowIcon,
@@ -18,6 +18,7 @@ import {
   OpenStackNestedVolume,
   Project,
 } from 'waldur-js-client';
+import { Page, SectionCard } from 'waldur-layout';
 import { useManagedMutation } from 'waldur-shell';
 import {
   ActionsDropdown,
@@ -27,23 +28,30 @@ import {
 } from 'waldur-table';
 import {
   AlertItem,
-  AppLink,
+  Avatar,
   BaseButton,
+  Card,
   Code,
   CopyButton,
-  EmptyState,
   LoadingSpinner,
   Menu,
   MenuActionItem,
+  NoResult,
   Progress,
   PropertyItem,
   PropertyList,
   StatCardGrid,
   Tabs,
+  TextLink,
+  Timeline,
+  TimelineConnector,
+  TimelineContent,
+  TimelineIcon,
+  TimelineItem,
 } from 'waldur-ui';
 
 import { can, MANAGE_POWER, TERMINATE } from '../approval';
-import { PageHeader, SectionCard } from '../components';
+import { ProjectPageHeader } from '../components';
 import {
   formatGb,
   formatSince,
@@ -60,7 +68,7 @@ import {
   useTenants,
   useVm,
 } from '../queries';
-import { navigate, sectionHref } from '../router';
+import { navigate, replace, sectionHref, useRoute, vmHref } from '../router';
 import {
   isTransitional,
   powerState,
@@ -111,6 +119,7 @@ const HeaderActions = ({
       {canPower ? (
         <>
           <BaseButton
+            size="lg"
             variant="tertiary"
             iconNode={<ArrowClockwiseIcon weight="bold" />}
             label={translate('Restart')}
@@ -121,6 +130,7 @@ const HeaderActions = ({
           />
           {vm.runtime_state === 'SHUTOFF' ? (
             <BaseButton
+              size="lg"
               variant="tertiary"
               iconNode={<PlayIcon weight="bold" />}
               label={translate('Start')}
@@ -131,6 +141,7 @@ const HeaderActions = ({
             />
           ) : (
             <BaseButton
+              size="lg"
               variant="tertiary"
               iconNode={<StopIcon weight="bold" />}
               label={translate('Stop')}
@@ -143,6 +154,7 @@ const HeaderActions = ({
         </>
       ) : null}
       <BaseButton
+        size="lg"
         variant="primary"
         iconNode={<TerminalWindowIcon weight="bold" />}
         label={translate('Connect')}
@@ -194,6 +206,10 @@ const ActivityList = ({
       key: event.uuid,
       text: event.message,
       when: event.created,
+      by:
+        typeof event.context?.user_full_name === 'string'
+          ? event.context.user_full_name
+          : undefined,
     })),
     ...(created?.when
       ? [
@@ -210,6 +226,7 @@ const ActivityList = ({
               .filter(Boolean)
               .join(' · '),
             when: created.when,
+            by: created.by,
           },
         ]
       : []),
@@ -217,30 +234,41 @@ const ActivityList = ({
   if (!rows.length) {
     return <p className="text-sm text-tertiary">{translate('Nothing yet.')}</p>;
   }
+  // The portal's activity timeline (version history, comments): who, when,
+  // then what happened.
   return (
-    <ol className="flex flex-col gap-3">
+    <Timeline aria-label={translate('Recent activity')}>
       {rows.map((row) => (
-        <li key={row.key} className="flex gap-3">
-          <span
-            aria-hidden="true"
-            className="mt-1.5 size-2 shrink-0 rounded-full bg-brand-solid"
-          />
-          <span className="flex flex-col">
-            <span>{row.text}</span>
-            <span className="text-xs text-tertiary">
+        <TimelineItem key={row.key}>
+          <TimelineConnector />
+          <TimelineIcon aria-hidden="true">
+            {row.by ? (
+              <Avatar name={row.by} size={32} />
+            ) : (
+              <Avatar size={32} tone="subtle">
+                <ClockCounterClockwiseIcon weight="bold" />
+              </Avatar>
+            )}
+          </TimelineIcon>
+          <TimelineContent>
+            <div className="text-xs text-quaternary">
               {formatWhen(row.when)}
-            </span>
-          </span>
-        </li>
+            </div>
+            <p className="mt-1 mb-0 text-sm text-secondary">{row.text}</p>
+          </TimelineContent>
+        </TimelineItem>
       ))}
-    </ol>
+    </Timeline>
   );
 };
+
+/** The VM page's tabs, as their address names them. */
+const VM_TABS = ['overview', 'disks', 'network', 'usage', 'activity'];
 
 const volumeColumns: Column<OpenStackNestedVolume>[] = [
   {
     title: translate('Disk'),
-    render: ({ row }) => <span className="font-medium">{row.name}</span>,
+    render: ({ row }) => <>{row.name}</>,
   },
   {
     title: translate('Kind'),
@@ -265,7 +293,7 @@ const volumeColumns: Column<OpenStackNestedVolume>[] = [
 const securityGroupColumns: Column<OpenStackNestedSecurityGroup>[] = [
   {
     title: translate('Firewall group'),
-    render: ({ row }) => <span className="font-medium">{row.name}</span>,
+    render: ({ row }) => <>{row.name}</>,
   },
   {
     title: translate('Description'),
@@ -364,6 +392,14 @@ const VmDetail = ({
   vm: OpenStackInstance;
 }) => {
   const [connecting, setConnecting] = useState(false);
+  // The tab is in the address (`vms/<uuid>/disks/`), so a link can open it;
+  // switching replaces the address, so Back still leaves the VM.
+  const { vmTab } = useRoute();
+  const tab = vmTab && VM_TABS.includes(vmTab) ? vmTab : 'overview';
+  const selectTab = (value: string) =>
+    replace(
+      vmHref(project.uuid, vm.uuid, value === 'overview' ? undefined : value),
+    );
   const formatMoney = useFormatMoney();
   const resource = useMarketplaceResource(vm.marketplace_resource_uuid);
   const tenants = useTenants(project.uuid);
@@ -448,7 +484,7 @@ const VmDetail = ({
   const rules = useApprovalRules(project);
 
   const overview = (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <StatCardGrid
         spaceless
         stats={[
@@ -570,12 +606,11 @@ const VmDetail = ({
   );
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
-      <PageHeader
+    <Page>
+      <ProjectPageHeader
         project={project}
         parent={{ section: 'vms', text: translate('Virtual machines') }}
         title={vm.name}
-        icon={<HardDrivesIcon size={24} weight="bold" />}
         badge={<VmStatusBadge vm={vm} pendingLabel={pendingLabel} />}
         description={<VmAddressLine vm={vm} quotaName={quotaName} />}
         actions={
@@ -591,13 +626,14 @@ const VmDetail = ({
       />
       {problem ? (
         <AlertItem
+          type="floating"
           variant="error"
           title={translate('{name} has a problem', { name: vm.name })}
           body={problem}
           actions={
             vm.marketplace_resource_uuid ? (
               <BaseButton
-                variant="secondary"
+                variant="text-primary"
                 label={translate('Open in the full portal')}
                 onClick={() =>
                   window.open(portalResourceUrl(vm.marketplace_resource_uuid))
@@ -608,7 +644,10 @@ const VmDetail = ({
         />
       ) : null}
       <Tabs
-        defaultValue="overview"
+        value={tab}
+        onValueChange={selectTab}
+        // The design's 24px between groups: the tab strip, then its panel.
+        panelsClassName="pt-6"
         items={[
           {
             value: 'overview',
@@ -620,18 +659,20 @@ const VmDetail = ({
             title: translate('Disks'),
             count: vm.volumes?.length,
             content: (
-              <SimpleTable
-                rows={vm.volumes ?? []}
-                rowKey="uuid"
-                columns={volumeColumns}
-              />
+              <Card bordered className="overflow-hidden">
+                <SimpleTable
+                  rows={vm.volumes ?? []}
+                  rowKey="uuid"
+                  columns={volumeColumns}
+                />
+              </Card>
             ),
           },
           {
             value: 'network',
             title: translate('Network & firewall'),
             content: (
-              <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-6">
                 <SectionCard title={translate('Addresses')}>
                   <PropertyList variant="summary">
                     <PropertyItem
@@ -652,11 +693,13 @@ const VmDetail = ({
                     />
                   </PropertyList>
                 </SectionCard>
-                <SimpleTable
-                  rows={vm.security_groups ?? []}
-                  rowKey="url"
-                  columns={securityGroupColumns}
-                />
+                <SectionCard title={translate('Firewall groups')}>
+                  <SimpleTable
+                    rows={vm.security_groups ?? []}
+                    rowKey="url"
+                    columns={securityGroupColumns}
+                  />
+                </SectionCard>
               </div>
             ),
           },
@@ -666,23 +709,24 @@ const VmDetail = ({
             content: items.isLoading ? (
               <LoadingSpinner />
             ) : items.data?.length ? (
-              <div className="flex flex-col gap-3">
+              <SectionCard
+                title={translate('Charges')}
+                actions={
+                  <TextLink to={sectionHref(project.uuid, 'usage')}>
+                    {translate('All costs of {project}', {
+                      project: project.name,
+                    })}
+                  </TextLink>
+                }
+              >
                 <SimpleTable
                   rows={items.data}
                   rowKey="uuid"
                   columns={invoiceColumns}
                 />
-                <AppLink
-                  to={sectionHref(project.uuid, 'usage')}
-                  className="self-start text-sm font-semibold text-brand hover:underline"
-                >
-                  {translate('All costs of {project}', {
-                    project: project.name,
-                  })}
-                </AppLink>
-              </div>
+              </SectionCard>
             ) : (
-              <EmptyState
+              <NoResult
                 title={translate('No charges of its own')}
                 message={
                   quotaName
@@ -694,7 +738,7 @@ const VmDetail = ({
                         'It is billed as part of its compute quota. Usage & billing shows what the project pays.',
                       )
                 }
-                action={
+                actions={
                   <BaseButton
                     variant="secondary"
                     label={translate('Usage & billing')}
@@ -710,11 +754,13 @@ const VmDetail = ({
             content: events.isLoading ? (
               <LoadingSpinner />
             ) : events.data?.length ? (
-              <SimpleTable
-                rows={events.data}
-                rowKey="uuid"
-                columns={eventColumns}
-              />
+              <Card bordered className="overflow-hidden">
+                <SimpleTable
+                  rows={events.data}
+                  rowKey="uuid"
+                  columns={eventColumns}
+                />
+              </Card>
             ) : (
               <ActivityList created={created} />
             ),
@@ -726,7 +772,7 @@ const VmDetail = ({
         projectName={project.name}
         onClose={() => setConnecting(false)}
       />
-    </div>
+    </Page>
   );
 };
 
@@ -765,13 +811,13 @@ export const VmDetailPage = ({
   }
   if (!vm.data || vm.data.project_uuid !== project.uuid) {
     return (
-      <div className="p-6">
-        <EmptyState
+      <Page>
+        <NoResult
           title={translate('This virtual machine is not here')}
           message={translate(
             'It may have been deleted, or it belongs to another project.',
           )}
-          action={
+          actions={
             <BaseButton
               variant="secondary"
               label={translate('All virtual machines')}
@@ -779,7 +825,7 @@ export const VmDetailPage = ({
             />
           }
         />
-      </div>
+      </Page>
     );
   }
   return (

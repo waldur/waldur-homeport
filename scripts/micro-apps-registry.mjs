@@ -33,6 +33,8 @@ const entryOf = (name) => {
     title: waldur.title,
     description:
       typeof waldur.description === 'string' ? waldur.description : '',
+    // One of waldur-shell's app icons (appIcons.tsx), by name.
+    icon: typeof waldur.icon === 'string' ? waldur.icon : '',
     visibleTo: {
       features: asStrings(visibleTo.features),
       roles: asStrings(visibleTo.roles),

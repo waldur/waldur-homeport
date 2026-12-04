@@ -1,6 +1,10 @@
 import { required } from '@/core/validators';
 import { translate } from '@/i18n';
 import {
+  CLOUD_REGION_STEP_ID,
+  isOfferingChoiceEntry,
+} from '@/marketplace/deploy/aggregateOffering';
+import {
   DetailsOverviewStep,
   FinalConfigurationStep,
 } from '@/marketplace/deploy/steps/constants';
@@ -20,13 +24,13 @@ export const deployOfferingSteps: OfferingConfigurationFormStep[] = [
   DetailsOverviewStep,
   {
     label: translate('Cloud region'),
-    id: 'step-cloud-region',
+    id: CLOUD_REGION_STEP_ID,
     fields: ['offering'],
     required: true,
     requiredFields: ['offering'],
     component: FormCloudStep,
     params: { type: INSTANCE_TYPE },
-    isActive: (offering) => offering.shared,
+    isActiveForEntry: isOfferingChoiceEntry,
   },
   {
     label: translate('Image'),

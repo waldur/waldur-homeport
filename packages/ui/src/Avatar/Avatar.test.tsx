@@ -23,6 +23,11 @@ describe('getAcronym', () => {
     expect(getAcronym(undefined)).toBe('');
     expect(getAcronym('?')).toBe('?');
   });
+
+  it('takes letters, not the punctuation around them', () => {
+    expect(getAcronym('Argonne (demo)')).toBe('AD');
+    expect(getAcronym('— Õpetajad 2026')).toBe('Õ2');
+  });
 });
 
 describe('getPlaceholderFontSize', () => {

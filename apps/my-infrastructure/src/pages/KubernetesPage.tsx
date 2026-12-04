@@ -1,4 +1,3 @@
-import { ArrowSquareOutIcon } from '@phosphor-icons/react';
 import { useMemo } from 'react';
 import { createFetcher } from 'waldur-api-client';
 import { translate } from 'waldur-i18n-runtime';
@@ -8,21 +7,21 @@ import {
   RancherNamespace,
   rancherNamespacesList,
 } from 'waldur-js-client';
+import { Page, SectionCard } from 'waldur-layout';
 import { Column, renderFieldOrDash, Table, useTable } from 'waldur-table';
 import {
   AlertItem,
   Badge,
   Card,
   CardContent,
-  CardHeader,
-  CardTitle,
-  EmptyState,
   LoadingSpinner,
+  NoResult,
   PropertyItem,
   PropertyList,
+  ExternalTextLink,
 } from 'waldur-ui';
 
-import { PageHeader } from '../components';
+import { ProjectPageHeader } from '../components';
 import { portalResourceUrl } from '../links';
 import { useClusterProjectNames, useClusters } from '../queries';
 
@@ -35,6 +34,18 @@ const endpoints = (cluster: RancherCluster): string[] =>
     : cluster.access_url
       ? [cluster.access_url]
       : [];
+
+/** A namespace's state as a word, capitalised: "Active", "Terminating". */
+const namespaceState = (state: string) => {
+  switch (state.toLowerCase()) {
+    case 'active':
+      return translate('Active');
+    case 'terminating':
+      return translate('Terminating');
+    default:
+      return state.charAt(0).toUpperCase() + state.slice(1);
+  }
+};
 
 const ClusterNamespaces = ({ cluster }: { cluster: RancherCluster }) => {
   const projectNames = useClusterProjectNames(cluster.uuid);
@@ -53,7 +64,7 @@ const ClusterNamespaces = ({ cluster }: { cluster: RancherCluster }) => {
       {
         title: translate('Namespace'),
         orderField: 'name',
-        render: ({ row }) => <span className="font-medium">{row.name}</span>,
+        render: ({ row }) => <>{row.name}</>,
       },
       {
         title: translate('Rancher project'),
@@ -68,9 +79,8 @@ const ClusterNamespaces = ({ cluster }: { cluster: RancherCluster }) => {
             <Badge
               variant={row.runtime_state === 'active' ? 'success' : 'neutral'}
               shape="pill"
-              hasBullet
             >
-              {row.runtime_state}
+              {namespaceState(row.runtime_state)}
             </Badge>
           ) : (
             <>{renderFieldOrDash(null)}</>
@@ -82,6 +92,8 @@ const ClusterNamespaces = ({ cluster }: { cluster: RancherCluster }) => {
   return (
     <Table
       {...tableProps}
+      // Column pinning is for wide data tables; here it is noise.
+      toggleColumnPin={undefined}
       columns={columns}
       verboseName={translate('namespaces')}
       // Columns run to the card's edges: no side padding inside the card.
@@ -98,39 +110,38 @@ const ClusterNamespaces = ({ cluster }: { cluster: RancherCluster }) => {
 const ClusterSection = ({ cluster }: { cluster: RancherCluster }) => {
   const urls = endpoints(cluster);
   return (
-    <section className="flex flex-col gap-4">
-      <Card>
-        <CardHeader>
-          <CardTitle>{cluster.name}</CardTitle>
-          {cluster.marketplace_resource_uuid ? (
-            <a
-              className="inline-flex items-center gap-1 text-sm text-brand hover:underline"
+    <section className="flex flex-col gap-6">
+      <SectionCard
+        title={translate('Kubernetes cluster')}
+        description={cluster.name}
+        actions={
+          cluster.marketplace_resource_uuid ? (
+            <ExternalTextLink
               href={portalResourceUrl(cluster.marketplace_resource_uuid)}
             >
               {translate('All details in the portal')}
-              <ArrowSquareOutIcon weight="bold" />
-            </a>
-          ) : null}
-        </CardHeader>
-        <CardContent>
-          <PropertyList variant="summary">
-            <PropertyItem
-              label={translate('API endpoint')}
-              value={urls}
-              copyable
-            />
-            <PropertyItem
-              label={translate('Kubernetes version')}
-              value={cluster.kubernetes_version}
-            />
-            <PropertyItem
-              label={translate('Nodes')}
-              value={cluster.nodes?.length ?? 0}
-            />
-          </PropertyList>
-        </CardContent>
-      </Card>
+            </ExternalTextLink>
+          ) : null
+        }
+      >
+        <PropertyList variant="summary">
+          <PropertyItem
+            label={translate('API endpoint')}
+            value={urls}
+            copyable
+          />
+          <PropertyItem
+            label={translate('Kubernetes version')}
+            value={cluster.kubernetes_version}
+          />
+          <PropertyItem
+            label={translate('Nodes')}
+            value={cluster.nodes?.length ?? 0}
+          />
+        </PropertyList>
+      </SectionCard>
       <AlertItem
+        type="floating"
         variant="info"
         title={translate('Creating namespaces is not available here yet')}
         body={translate(
@@ -145,8 +156,8 @@ const ClusterSection = ({ cluster }: { cluster: RancherCluster }) => {
 export const KubernetesPage = ({ project }: { project: Project }) => {
   const clusters = useClusters(project.uuid);
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
-      <PageHeader
+    <Page>
+      <ProjectPageHeader
         project={project}
         title={translate('Kubernetes')}
         description={translate(
@@ -156,9 +167,10 @@ export const KubernetesPage = ({ project }: { project: Project }) => {
       {clusters.isLoading ? (
         <LoadingSpinner />
       ) : clusters.isError ? (
-        <EmptyState
+        <NoResult
           title={translate('Could not load the clusters')}
           message={translate('Check your connection and try again.')}
+          noAction
         />
       ) : clusters.data?.length ? (
         clusters.data.map((cluster) => (
@@ -167,15 +179,16 @@ export const KubernetesPage = ({ project }: { project: Project }) => {
       ) : (
         <Card>
           <CardContent>
-            <EmptyState
+            <NoResult
               title={translate('No Kubernetes cluster')}
               message={translate(
                 'This project does not have a cluster preordered. Ask your service provider to add it.',
               )}
+              noAction
             />
           </CardContent>
         </Card>
       )}
-    </div>
+    </Page>
   );
 };

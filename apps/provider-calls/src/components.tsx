@@ -1,43 +1,25 @@
-import { UseQueryResult } from '@tanstack/react-query';
-import { FC, ReactNode, useRef } from 'react';
+import { ReactNode } from 'react';
 import { translate } from 'waldur-i18n-runtime';
-import { Column, Table, TableProps, useRowsTable } from 'waldur-table';
-import { AppLink, BreadcrumbTrail } from 'waldur-ui';
+import {
+  AlertItem,
+  AppLink,
+  BaseButton,
+  IBreadcrumbItem,
+  TabNav,
+  TextLink,
+} from 'waldur-ui';
 
-import { navigate, pageHref } from './router';
+import { pageHref } from './router';
 
-export const PageHeader = ({
-  title,
-  description,
-  actions,
-}: {
-  title: string;
-  description: string;
-  actions?: ReactNode;
-}) => (
-  <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-    <div>
-      <BreadcrumbTrail
-        items={[
-          {
-            key: 'app',
-            text: translate('Calls'),
-            onClick: () => navigate(pageHref('inbox')),
-          },
-          { key: 'page', text: title, active: true },
-        ]}
-      />
-      <h1 className="text-2xl font-semibold">{title}</h1>
-      <p className="mt-1 text-sm text-quaternary">{description}</p>
-    </div>
-    {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
-  </div>
-);
-
-const LINK_CLASS = 'text-brand hover:underline';
+/** The app's root crumb, which every trail starts with. */
+export const callsCrumb = (): IBreadcrumbItem => ({
+  key: 'calls',
+  text: translate('Calls'),
+  to: pageHref('inbox'),
+});
 
 /**
- * Links are waldur-ui's AppLink, drawn by the LinkProvider in App.tsx: an
+ * Links are waldur-ui's TextLink, drawn by the LinkProvider in App.tsx: an
  * href of one of this app's pages navigates client-side, any other (the
  * portal's) is a plain link that leaves the app.
  */
@@ -47,11 +29,7 @@ export const InternalLink = ({
 }: {
   href: string;
   children: ReactNode;
-}) => (
-  <AppLink to={href} className={LINK_CLASS}>
-    {children}
-  </AppLink>
-);
+}) => <TextLink to={href}>{children}</TextLink>;
 
 /** A link into the main portal; plain text when there is nowhere to go. */
 export const PortalLink = ({
@@ -60,111 +38,49 @@ export const PortalLink = ({
 }: {
   href: string | null;
   children: ReactNode;
-}) =>
-  href ? (
-    <AppLink to={href} className={LINK_CLASS}>
-      {children}
-    </AppLink>
-  ) : (
-    <>{children}</>
-  );
-
-/** The parts of a react-query result a table reads. */
-export type TableQuery<T> = Pick<
-  UseQueryResult<unknown>,
-  'isLoading' | 'isError' | 'error' | 'refetch' | 'dataUpdatedAt'
-> & { data?: T[] };
-
-/** The same query showing `data` instead: a slice, or a reshaping of it. */
-export const withRows = <T,>(
-  query: Pick<
-    UseQueryResult<unknown>,
-    'isLoading' | 'isError' | 'error' | 'refetch' | 'dataUpdatedAt'
-  >,
-  data: T[] | undefined,
-): TableQuery<T> => ({
-  isLoading: query.isLoading,
-  isError: query.isError,
-  error: query.error,
-  refetch: query.refetch,
-  dataUpdatedAt: query.dataUpdatedAt,
-  data,
-});
+}) => (href ? <TextLink to={href}>{children}</TextLink> : <>{children}</>);
 
 /**
- * The pages build their columns on every render, so that the titles follow
- * the language once its dictionary loads. The table mounts a column's
- * `render` as a component, and a new function each render would remount
- * every cell, dropping a row action's pending state. So each column keeps
- * one component, which draws with the latest `render`.
+ * On the pages that open without a provider (Inbox, Team work): the user's
+ * providers could not be loaded, so what follows is not narrowed to one.
  */
-export const useStableColumns = <T,>(columns: Column<T>[]): Column<T>[] => {
-  const latest = useRef(columns);
-  latest.current = columns;
-  const renderers = useRef<FC<{ row: T }>[]>([]);
-  return columns.map((column, index) => {
-    renderers.current[index] ??= (props) =>
-      (latest.current[index].render as FC<{ row: T }>)(props);
-    return { ...column, render: renderers.current[index] };
-  });
-};
-
-// Sorting is the server's: a column's `orderField` names an endpoint
-// ordering, which rows held in memory cannot follow.
-const withoutSorting = <T,>(column: Column<T>): Column<T> => ({
-  ...column,
-  orderField: undefined,
-});
-
-// One array for "no rows yet", so the table does not start over every render.
-const NO_ROWS = [];
+export const ProvidersFailedAlert = ({ onRetry }: { onRetry: () => void }) => (
+  <AlertItem
+    type="floating"
+    variant="warning"
+    title={translate('Could not load your service providers')}
+    body={translate(
+      'What you see is not narrowed to a provider, and provider work may be missing.',
+    )}
+    actions={
+      <BaseButton
+        variant="text-primary"
+        size="sm"
+        label={translate('Try again')}
+        onClick={onRetry}
+      />
+    }
+  />
+);
 
 /**
- * For the lists whose endpoint is not paginated, or whose rows are reshaped
- * here, and for the inbox's previews; a paginated list fetches its own pages
- * (`useTable` with `createFetcher`, see RequestsPage).
- *
- * The shared table over a list one query fetched whole: the table pages the
- * rows in the browser and draws every state itself (its spinner while the
- * query loads, its error view, its empty state with `emptyMessage`).
- * Refresh, in the title bar and in the empty state, runs the query again.
- * Takes the table's own props: `title`, `footer`, `rowKey`, `hasPagination`
- * (false for a preview of a few rows), …
+ * A list's states or views as tabs in its table card, the portal's table
+ * tabs (TableNav): each tab is a link, so the choice is in the URL. A
+ * segmented control is only for a two- or three-way view switch.
  */
-export function QueryTable<T>({
-  table,
-  query,
-  columns,
-  title,
-  ...rest
+export const TableTabs = ({
+  tabs,
+  active,
 }: {
-  /** The table's name in the tables store: one per list on screen. */
-  table: string;
-  query: TableQuery<T>;
-  columns: Column<T>[];
-} & Pick<
-  TableProps<T>,
-  'title' | 'footer' | 'rowKey' | 'hasPagination' | 'emptyMessage'
->) {
-  const tableProps = useRowsTable<T>(
-    table,
-    query.data ?? NO_ROWS,
-    query.dataUpdatedAt,
-  );
-  return (
-    <Table
-      {...tableProps}
-      columns={useStableColumns(columns).map(withoutSorting)}
-      loading={query.isLoading || tableProps.loading}
-      error={query.isError ? query.error : tableProps.error}
-      fetch={() => {
-        query.refetch();
-      }}
-      title={title}
-      // The bar holds the title and Refresh; a list under a page header
-      // that already names it has neither.
-      hasActionBar={Boolean(title)}
-      {...rest}
-    />
-  );
-}
+  tabs: { key: string; title: string; href: string }[];
+  active: string;
+}) => (
+  <TabNav
+    items={tabs.map((tab) => ({
+      key: tab.key,
+      title: tab.title,
+      link: <AppLink to={tab.href}>{tab.title}</AppLink>,
+      active: tab.key === active,
+    }))}
+  />
+);

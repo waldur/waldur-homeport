@@ -474,6 +474,29 @@ export default tseslint
       },
     },
     {
+      // Micro-apps never colour a stat's figure: a state near or past a
+      // limit is a badge with words, which a colour-blind reader also gets.
+      files: ['apps/*/src/**/*.{ts,tsx}'],
+      ignores: ['apps/**/*.test.{ts,tsx}'],
+      rules: {
+        'no-restricted-syntax': [
+          'error',
+          {
+            selector:
+              'JSXOpeningElement[name.name=/^StatCard/] > JSXAttribute[name.name="tone"]',
+            message:
+              'Micro-apps do not colour a stat figure: say the state with a badge (StatCard `badge`).',
+          },
+          {
+            selector:
+              'ObjectExpression:has(> Property[key.name="label"]):has(> Property[key.name="value"]) > Property[key.name="tone"]',
+            message:
+              'Micro-apps do not colour a stat figure: say the state with a badge (StatCard `badge`).',
+          },
+        ],
+      },
+    },
+    {
       // A standalone app has its own Tailwind entry point.
       files: ['apps/micro-app-poc/**/*.{ts,tsx}'],
       rules: {

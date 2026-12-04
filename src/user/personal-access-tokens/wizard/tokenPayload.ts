@@ -46,6 +46,9 @@ export interface TokenWizardValues {
   tokenFor?: TokenFor;
   /** The dedicated user's username; derived from the target when empty. */
   agentUsername?: string;
+  /** Dedicated user: further targets of the same type its token serves, such
+   * as the other offerings one site agent runs for. */
+  extraTargets?: PatTemplateTarget[];
   /** The step on screen, so that validation knows which answers are due. */
   step?: TokenWizardStepKey;
 }
@@ -312,6 +315,37 @@ export const getTokenFor = (
   return values.tokenFor ?? (values.target?.staff_access ? 'agent_user' : 'me');
 };
 
+/** The dedicated user's further targets: those of the main target's type,
+ * other than the main target, each once. */
+export const getExtraTargets = (
+  values: Pick<TokenWizardValues, 'target' | 'extraTargets'>,
+): PatTemplateTarget[] => {
+  const target = values.target;
+  if (!target) return [];
+  const seen = new Set([target.uuid]);
+  return (values.extraTargets ?? []).filter((other) => {
+    if (other.type !== target.type || seen.has(other.uuid)) return false;
+    seen.add(other.uuid);
+    return true;
+  });
+};
+
+/** The optional features a template token can carry: those the main
+ * target grants and, for a dedicated user, every further target too. The
+ * permissions step, the review and the request all use it, so what is shown
+ * is what is sent. */
+export const getGrantableFeatures = (
+  values: Pick<TokenWizardValues, 'target' | 'extraTargets'>,
+  forAgentUser: boolean,
+): Set<string> => {
+  const extra = forAgentUser ? getExtraTargets(values) : [];
+  return new Set(
+    (values.target?.features ?? []).filter((key) =>
+      extra.every((other) => (other.features ?? []).includes(key)),
+    ),
+  );
+};
+
 /** The agent_user request: a new user with the target's manager role, and a
  * token for it bound to the target. */
 export const buildAgentUserPayload = (
@@ -322,12 +356,14 @@ export const buildAgentUserPayload = (
   if (!target) {
     throw new Error(translate('Choose where the token is used.'));
   }
-  const grantable = new Set(target.features ?? []);
+  const extra = getExtraTargets(values);
+  const grantable = getGrantableFeatures(values, true);
   const username = values.agentUsername?.trim();
   return {
     template: template.key,
     target_type: target.type,
     target_uuid: target.uuid,
+    ...(extra.length ? { target_uuids: extra.map((other) => other.uuid) } : {}),
     ...(username ? { username } : {}),
     features: (values.features ?? []).filter((key) => grantable.has(key)),
     name: values.name,

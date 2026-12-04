@@ -36,6 +36,9 @@ export const useCategories = () => {
                 'offering_count',
                 'group',
               ],
+              // Count one entry per cloud for its tenants' VMs and volumes,
+              // as the offering list shows them.
+              collapse_child_offerings: true,
               ...contextFilter,
             },
           }),

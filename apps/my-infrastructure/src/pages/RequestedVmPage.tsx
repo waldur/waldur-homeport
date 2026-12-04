@@ -1,4 +1,3 @@
-import { CheckIcon, HardDrivesIcon } from '@phosphor-icons/react';
 import { useEffect } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import {
@@ -7,19 +6,21 @@ import {
   OrderState,
   Project,
 } from 'waldur-js-client';
+import { Page, SectionCard } from 'waldur-layout';
 import { useManagedMutation } from 'waldur-shell';
 import {
   AlertItem,
   Badge,
   BaseButton,
-  EmptyState,
   LoadingSpinner,
+  NoResult,
   PropertyItem,
   PropertyList,
+  VerticalProgressSteps,
 } from 'waldur-ui';
 
 import { nameList } from '../approval';
-import { PageHeader, SectionCard } from '../components';
+import { ProjectPageHeader } from '../components';
 import { waitingForApprovalText } from '../createVmText';
 import { formatGb, formatSize, formatWhen } from '../format';
 import {
@@ -91,12 +92,6 @@ export const requestSteps = (
     },
     { key: 'ready', title: translate('Ready to connect'), state: 'next' },
   ];
-};
-
-const STEP_DOT: Record<StepState, string> = {
-  done: 'bg-brand-solid text-white',
-  current: 'border-2 border-warning bg-warning-subtle',
-  next: 'border-2 border-secondary',
 };
 
 export const RequestedVmPage = ({
@@ -233,21 +228,22 @@ export const RequestedVmPage = ({
     !order
   ) {
     return (
-      <div className="p-6">
-        <EmptyState
+      <Page>
+        <NoResult
           title={translate('This request is no longer waiting')}
           message={translate(
             'It was approved, declined or cancelled. The list of virtual machines shows where it is now.',
           )}
-          action={
+          actions={
             <BaseButton
               variant="secondary"
               label={translate('All virtual machines')}
+              size="lg"
               onClick={backToList}
             />
           }
         />
-      </div>
+      </Page>
     );
   }
 
@@ -273,18 +269,47 @@ export const RequestedVmPage = ({
     (resource.data.attributes as Record<string, unknown>)?.system_volume_size,
   );
 
+  /** Under a step: when and by whom, or who it waits for. */
+  const stepNote = (step: { key: string; state: StepState }) => {
+    if (step.key === 'requested') {
+      return [
+        formatWhen(order.created),
+        order.created_by_full_name
+          ? translate('by {name}', { name: order.created_by_full_name })
+          : null,
+      ]
+        .filter(Boolean)
+        .join(' ');
+    }
+    if (
+      step.key === 'approval' &&
+      step.state === 'done' &&
+      order.consumer_reviewed_by_full_name
+    ) {
+      return translate('by {name}', {
+        name: order.consumer_reviewed_by_full_name,
+      });
+    }
+    if (step.state === 'current') {
+      return step.key === 'setup'
+        ? translate('In progress')
+        : step.key === 'approval' && approvers
+          ? translate('Waiting for {names}', { names: approvers })
+          : translate('Waiting');
+    }
+    return undefined;
+  };
+
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
-      <PageHeader
+    <Page>
+      <ProjectPageHeader
         project={project}
         parent={{ section: 'vms', text: translate('Virtual machines') }}
         title={name}
-        icon={<HardDrivesIcon size={24} weight="bold" />}
         badge={
           <Badge
             variant={settingUp ? 'info' : 'warning'}
             shape="pill"
-            hasBullet
             className="shrink-0 whitespace-nowrap"
           >
             {waitingFor(order.state)}
@@ -305,12 +330,14 @@ export const RequestedVmPage = ({
             {isManager && atApproval ? (
               <>
                 <BaseButton
+                  size="lg"
                   variant="tertiary"
                   label={translate('Decline…')}
                   onClick={() => decline.mutate({})}
                   pending={decline.isPending}
                 />
                 <BaseButton
+                  size="lg"
                   variant="primary"
                   label={translate('Approve')}
                   onClick={() => approve.mutate(undefined)}
@@ -324,6 +351,7 @@ export const RequestedVmPage = ({
               !!canSeeOrder.data,
             ) ? (
               <BaseButton
+                size="lg"
                 variant="tertiary"
                 label={translate('Cancel request')}
                 onClick={() => cancel.mutate(undefined)}
@@ -335,6 +363,7 @@ export const RequestedVmPage = ({
       />
 
       <AlertItem
+        type="floating"
         variant={settingUp ? 'info' : 'warning'}
         title={
           isManager && atApproval
@@ -373,77 +402,19 @@ export const RequestedVmPage = ({
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <SectionCard title={translate('Progress')}>
-          <ol className="flex flex-col">
-            {requestSteps(order.state).map((step, index, steps) => (
-              <li key={step.key} className="flex gap-3">
-                <span className="flex flex-col items-center">
-                  <span
-                    className={`flex size-6 shrink-0 items-center justify-center rounded-full ${STEP_DOT[step.state]}`}
-                  >
-                    {step.state === 'done' ? (
-                      <CheckIcon size={14} weight="bold" aria-hidden="true" />
-                    ) : null}
-                  </span>
-                  {index < steps.length - 1 ? (
-                    <span
-                      aria-hidden="true"
-                      className={`min-h-5 w-0 flex-1 border-l-2 ${step.state === 'done' ? 'border-brand' : 'border-secondary'}`}
-                    />
-                  ) : null}
-                </span>
-                <span className="flex flex-col pb-4">
-                  <span
-                    className={
-                      step.state === 'next'
-                        ? 'font-medium text-tertiary'
-                        : 'font-semibold'
-                    }
-                  >
-                    {step.title}
-                  </span>
-                  {step.key === 'requested' ? (
-                    <span className="text-xs text-tertiary">
-                      {[
-                        formatWhen(order.created),
-                        order.created_by_full_name
-                          ? translate('by {name}', {
-                              name: order.created_by_full_name,
-                            })
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(' ')}
-                    </span>
-                  ) : step.key === 'approval' &&
-                    step.state === 'done' &&
-                    order.consumer_reviewed_by_full_name ? (
-                    <span className="text-xs text-tertiary">
-                      {translate('by {name}', {
-                        name: order.consumer_reviewed_by_full_name,
-                      })}
-                    </span>
-                  ) : step.state === 'current' ? (
-                    <span className="text-xs text-warning">
-                      {step.key === 'setup'
-                        ? translate('In progress')
-                        : step.key === 'approval' && approvers
-                          ? translate('Waiting for {names}', {
-                              names: approvers,
-                            })
-                          : translate('Waiting')}
-                    </span>
-                  ) : null}
-                  <span className="sr-only">
-                    {step.state === 'done'
-                      ? translate('Done')
-                      : step.state === 'current'
-                        ? translate('Current step')
-                        : translate('Not started')}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ol>
+          <VerticalProgressSteps
+            steps={requestSteps(order.state).map((step) => ({
+              key: step.key,
+              label: step.title,
+              completed: step.state === 'done',
+              // Waiting on someone reads amber, as the request's badge.
+              variant:
+                step.state === 'current' && step.key !== 'setup'
+                  ? 'warning'
+                  : undefined,
+              description: stepNote(step),
+            }))}
+          />
         </SectionCard>
 
         <SectionCard title={translate('What was requested')}>
@@ -510,6 +481,6 @@ export const RequestedVmPage = ({
           )}
         </SectionCard>
       </div>
-    </div>
+    </Page>
   );
 };

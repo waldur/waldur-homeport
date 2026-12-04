@@ -285,17 +285,13 @@ export const ReviewersReportView: FC<ReportViewProps<'reviewers'>> = ({
           {
             label: translate('Invitations accepted'),
             value: formatNumber(totals.invitations_accepted),
-            footer: (
-              <span className="text-xs text-quaternary">
-                {describeInvitations(totals)}
-              </span>
-            ),
+            footer: <span>{describeInvitations(totals)}</span>,
           },
           {
             label: translate('Reviews submitted'),
             value: formatNumber(totals.reviews_submitted),
             footer: (
-              <span className="text-xs text-quaternary">
+              <span>
                 {translate('Of {count} assigned', {
                   count: formatNumber(totals.reviews_assigned),
                 })}
@@ -306,7 +302,7 @@ export const ReviewersReportView: FC<ReportViewProps<'reviewers'>> = ({
             label: translate('Reviews in progress'),
             value: formatNumber(totals.reviews_in_progress),
             footer: (
-              <span className="text-xs text-quaternary">
+              <span>
                 {translate('Not started: {count}', {
                   count: formatNumber(totals.reviews_not_started),
                 })}

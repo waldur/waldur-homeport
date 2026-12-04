@@ -30,6 +30,9 @@ export const OFFERING_CARD_MANDATORY_FIELDS: MarketplacePublicOfferingsListData[
     'tags',
     'is_accessible',
     'open_for_proposals',
+    // The tenant count on a cloud's VM and volume entries.
+    'aggregated_offering_count',
+    'parent_name',
   ];
 
 const createOfferingListFilterSelector = (
@@ -55,6 +58,9 @@ const createOfferingListFilterSelector = (
         // roles they do not hold) from the catalog; they stay reachable from an
         // existing resource via the offering detail page.
         accessible: true,
+        // One entry per cloud for its tenants' VMs and volumes, not two
+        // per tenant: the order form picks the tenant.
+        collapse_child_offerings: true,
         ...additionalFilters,
         ...contextFilter,
       } as MarketplacePublicOfferingsListData['query'];

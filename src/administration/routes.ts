@@ -1064,6 +1064,21 @@ export const states: StateDeclaration[] = [
   },
 
   {
+    name: 'admin-feedback-settings',
+    url: 'feedback-settings/?setting',
+    params: { setting: { dynamic: true } },
+    parent: 'admin-configuration',
+    component: lazyComponent(() =>
+      import('./feedback/AdministrationFeedbackSettings').then((module) => ({
+        default: module.AdministrationFeedbackSettings,
+      })),
+    ),
+    data: {
+      breadcrumb: () => translate('Feedback settings'),
+    },
+  },
+
+  {
     name: 'admin-ssh-keys-settings',
     url: 'ssh-keys-settings/?setting',
     params: { setting: { dynamic: true } },

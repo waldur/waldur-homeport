@@ -233,12 +233,16 @@ export const TableDataCell = memo(
               hasLeadingCheckbox ? 'ps-3' : 'ps-4',
             )}
           >
-            {expander.canExpand && (
+            {expander.canExpand ? (
               <TableRowExpander
                 expander={expander}
                 toggleTextId={toggleTextId}
                 labelId={labelId}
               />
+            ) : (
+              // The caret's room, so a row that cannot expand keeps its
+              // first value in line with the rows that can.
+              <span aria-hidden className="size-6 shrink-0" />
             )}
             <div
               id={hasExpander && !dataId ? labelId : undefined}

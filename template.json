@@ -769,6 +769,7 @@
     }
   },
   "1 person": {},
+  "1 private cloud": {},
   "1 proposal": {},
   "1 release with breaking changes": {
     "context": {
@@ -1552,7 +1553,7 @@
       "feature_area": "feature-rules"
     }
   },
-  "A user that only manages {offering}, with a token restricted to it.": {
+  "A user that only manages {offering}, and any offerings you add below, with a token restricted to them.": {
     "context": {
       "variables": {
         "offering": {
@@ -3612,6 +3613,7 @@
   },
   "Add project": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "details"
     }
   },
@@ -3831,6 +3833,11 @@
       "feature_area": "common"
     }
   },
+  "Add the offering to the agent": {
+    "context": {
+      "feature_area": "agent-tokens"
+    }
+  },
   "Add the resource figures up": {
     "context": {
       "primary_ui_type": "label"
@@ -3839,6 +3846,11 @@
   "Add the server URL above in your client's MCP settings, or paste this configuration if it asks for JSON.": {
     "context": {
       "feature_area": "connected-apps"
+    }
+  },
+  "Add this entry to the list under offerings: in the agent's existing config.yaml, next to the offerings it already serves.": {
+    "context": {
+      "feature_area": "agent-tokens"
     }
   },
   "Add tier": {
@@ -3855,6 +3867,11 @@
   "Add to a new namespace": {
     "context": {
       "feature_area": "template"
+    }
+  },
+  "Add to another offering": {
+    "context": {
+      "feature_area": "agent-tokens"
     }
   },
   "Add to favorites": {
@@ -4517,7 +4534,7 @@
   "Affiliation": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "create"
+      "feature_area": "manage"
     }
   },
   "Affiliation coverage": {
@@ -4820,6 +4837,12 @@
       "feature_area": "site-agents"
     }
   },
+  "Agent tokens": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "agent-tokens"
+    }
+  },
   "Agent-only fields per component, as JSON.": {
     "context": {
       "feature_area": "integration"
@@ -4871,7 +4894,7 @@
   },
   "Agree": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Agreement date": {
@@ -5304,7 +5327,7 @@
   },
   "Allocate credit to the project (optional)": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Allocate in submission order": {
@@ -5859,6 +5882,11 @@
     }
   },
   "Also governed by the marketplace plan limits. Changing it here overrides the plan and may cause drift with billing — use \"Change limits\" to adjust the plan.": {},
+  "Also serve these offerings": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "Also show it to signed-out visitors, on the login page and public pages, while it is active.": {
     "context": {
       "feature_area": "announcements"
@@ -6467,6 +6495,11 @@
       "feature_area": "credits"
     }
   },
+  "Any project of the customer's organization": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Any project of the organization": {
     "context": {
       "feature_area": "infosystem"
@@ -6768,6 +6801,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Applies when any is selected; empty means 1": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Applies: {outcome}": {
     "context": {
       "variables": {
@@ -6915,12 +6953,6 @@
   "Approve apps from your own sign-in": {
     "context": {
       "feature_area": "oauth"
-    }
-  },
-  "Approve dr gate for infosystem": {
-    "context": {
-      "primary_ui_type": "label",
-      "feature_area": "roles"
     }
   },
   "Approve justification": {
@@ -8977,6 +9009,11 @@
   "Ask the offering agent to re-apply role grants on the provider side.": {
     "context": {
       "feature_area": "users"
+    }
+  },
+  "Ask the service provider which resource is needed.": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Ask the team for the final report now, ahead of the end of the allocation?": {
@@ -13954,6 +13991,11 @@
       "feature_area": "change-limits"
     }
   },
+  "Charged as part of the private cloud you choose.": {
+    "context": {
+      "feature_area": "deploy"
+    }
+  },
   "Charged as part of {name}.": {
     "context": {
       "variables": {
@@ -14146,6 +14188,11 @@
   "Check user access": {
     "context": {
       "feature_area": "openportal"
+    }
+  },
+  "Check your connection and try again.": {
+    "context": {
+      "feature_area": "layout"
     }
   },
   "Check your email for the invitation link to accept.": {
@@ -14452,6 +14499,16 @@
       "feature_area": "managed-projects"
     }
   },
+  "Choose a project to see its private clouds in {cloud}.": {
+    "context": {
+      "variables": {
+        "cloud": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "steps"
+    }
+  },
   "Choose a provider from the dropdown above to view customer statistics.": {
     "context": {
       "feature_area": "provider"
@@ -14504,7 +14561,7 @@
   },
   "Choose a science code identifying project activities.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Choose a submission deadline": {
@@ -14648,6 +14705,7 @@
       "feature_area": "wizard"
     }
   },
+  "Choose the private cloud to create this in.": {},
   "Choose the service provider this maintenance announcement applies to": {
     "context": {
       "feature_area": "create"
@@ -15200,7 +15258,8 @@
   },
   "Cloud region": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "label",
+      "feature_area": "steps"
     }
   },
   "Cloud vCPU": {
@@ -17722,6 +17781,11 @@
       "feature_area": "details"
     }
   },
+  "Copy backend_settings and backend_components for this offering from its \"Generate Site Agent Config\".": {
+    "context": {
+      "feature_area": "agent-tokens"
+    }
+  },
   "Copy conflict-of-interest detection settings.": {
     "context": {
       "feature_area": "details"
@@ -19016,12 +19080,6 @@
       "feature_area": "roles"
     }
   },
-  "Create permission for infosystem": {
-    "context": {
-      "primary_ui_type": "label",
-      "feature_area": "roles"
-    }
-  },
   "Create permission for resource": {
     "context": {
       "primary_ui_type": "label",
@@ -19321,6 +19379,16 @@
   "Created from version": {
     "context": {
       "feature_area": "integration"
+    }
+  },
+  "Created in the project’s only private cloud in {cloud}:": {
+    "context": {
+      "variables": {
+        "cloud": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "steps"
     }
   },
   "Created when final billing export arrives and differs from provisional amount by 0.01 or more. Added to current month invoice.": {},
@@ -22304,12 +22372,6 @@
       "feature_area": "roles"
     }
   },
-  "Delete permission for infosystem": {
-    "context": {
-      "primary_ui_type": "label",
-      "feature_area": "roles"
-    }
-  },
   "Delete permission for resource": {
     "context": {
       "primary_ui_type": "label",
@@ -23578,7 +23640,7 @@
   },
   "Disagree": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Disaster recovery": {
@@ -24751,11 +24813,6 @@
   "Each permission applies to every object. Grant it to a user from their Roles and permissions tab.": {
     "context": {
       "feature_area": "roles"
-    }
-  },
-  "Each policy sets fairshare on the accounts of its own resources. SLURM calculates level_fs = shares_norm / usage_efctv within sibling accounts under the same parent.": {
-    "context": {
-      "feature_area": "policies"
     }
   },
   "Each project can have one chat room. Rooms are created by organization owners (or any role with the \"Create matrix room\" permission), staff and support, or automatically for each new project when MATRIX_AUTO_CREATE_PROJECT_ROOMS is on. Project members and organization owners are added to the room, and removed when they lose their role. Every room is end-to-end encrypted and open only to users of this homeserver. Only staff can disable a room (kicking all members and exporting history) and later re-enable it or delete it entirely. A room is archived only once its history is exported; if the export fails, the room goes to error and can be disabled again.": {
@@ -26136,6 +26193,11 @@
   "Empty list": {
     "context": {
       "feature_area": "offering-merges"
+    }
+  },
+  "Empty means 1": {
+    "context": {
+      "feature_area": "options"
     }
   },
   "Empty shows the catalog's name.": {
@@ -27681,7 +27743,7 @@
   "Error while assigning credit to the project.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "create"
+      "feature_area": "projects"
     }
   },
   "Error while deleting credit.": {
@@ -27716,7 +27778,7 @@
   "Error while submitting project metadata": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "create"
+      "feature_area": "projects"
     }
   },
   "Error: {message}": {
@@ -28652,12 +28714,6 @@
   "Exclusive user access required": {
     "context": {
       "feature_area": "partitions"
-    }
-  },
-  "Execute dr operation": {
-    "context": {
-      "primary_ui_type": "label",
-      "feature_area": "roles"
     }
   },
   "Executing": {
@@ -30244,7 +30300,7 @@
   "Feedback": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "mine"
+      "feature_area": "feedback"
     }
   },
   "Feedback collectors": {
@@ -30282,6 +30338,11 @@
   "Feedback of the committee or panel on the round's cut-off. Read by the call's managers and panel members, never by applicants or reviewers.": {
     "context": {
       "feature_area": "meeting-notes"
+    }
+  },
+  "Feedback settings": {
+    "context": {
+      "feature_area": "administration"
     }
   },
   "Feedback survey": {
@@ -30468,7 +30529,7 @@
   },
   "File could not be uploaded.": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "File deleted.": {
@@ -30495,7 +30556,7 @@
           "type": "number"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "File location": {
@@ -30527,7 +30588,7 @@
   "File too large. Please select a smaller file.": {},
   "File type is not allowed.": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "File/Directory Quotas (Inodes)": {
@@ -30625,11 +30686,6 @@
   "Fill in the details to create a new user account.": {
     "context": {
       "feature_area": "support"
-    }
-  },
-  "Fill in the form": {
-    "context": {
-      "feature_area": "contributions"
     }
   },
   "Fill in the form, then submit one of:": {
@@ -34983,12 +35039,12 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "If left empty, the slug will be generated from the project name.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "If not set, the order is processed immediately after approval.": {
@@ -38664,7 +38720,7 @@
   "Last used": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "connected-apps"
+      "feature_area": "agent-tokens"
     }
   },
   "Last used from IP": {
@@ -40274,7 +40330,7 @@
   },
   "Loading projects": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Loading proposals...": {
@@ -40484,7 +40540,7 @@
   },
   "Lock": {
     "context": {
-      "feature_area": "contributions"
+      "feature_area": "create"
     }
   },
   "Lock it again when you are done.": {
@@ -41030,6 +41086,11 @@
   "Make payments menu visible for staff users only.": {
     "context": {
       "feature_area": "features"
+    }
+  },
+  "Make sure to copy this token now. You will not be able to see it again.": {
+    "context": {
+      "feature_area": "personal-access-tokens"
     }
   },
   "Make sure to copy your personal access token now. You will not be able to see it again.": {
@@ -42295,6 +42356,11 @@
       "feature_area": "integration"
     }
   },
+  "Maximal resources to select": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Maximal vCPUs per Worker": {
     "context": {
       "feature_area": "options"
@@ -42465,7 +42531,7 @@
           "type": "number"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Maximum number of instances in a single tenant": {
@@ -43405,6 +43471,11 @@
       "feature_area": "openstack-tenant"
     }
   },
+  "Minimal resources to select": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Minimal set of CIDRs covering all access subnets of this offering (per-resource subnets merged with the provider defaults), ready to feed an external firewall allow-list.": {
     "context": {
       "feature_area": "details"
@@ -44059,6 +44130,7 @@
       "feature_area": "resource-pools"
     }
   },
+  "Most SLURM command history entries kept for each resource of a periodic usage policy, however recent; the cleanup deletes the older ones.": {},
   "Most attribute combinations one resource may report for one metric.": {},
   "Most contributions the step takes; no limit when empty.": {
     "context": {
@@ -44313,7 +44385,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Must be greater than or equal to {fieldLabel}.": {
@@ -44332,7 +44404,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Must be greater than zero": {},
@@ -44370,7 +44442,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Must be less than {fieldLabel}.": {
@@ -44642,7 +44714,7 @@
   },
   "Name is duplicated. Choose other name.": {
     "context": {
-      "feature_area": "project"
+      "feature_area": "projects"
     }
   },
   "Name is not a code": {
@@ -44877,7 +44949,7 @@
   },
   "Neither agree nor disagree": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Netherlands": {},
@@ -45781,7 +45853,7 @@
   },
   "No affiliations are configured for this organization.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "No affiliations enabled": {
@@ -45791,7 +45863,7 @@
   },
   "No affiliations found.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "No affinity scores computed": {
@@ -46792,7 +46864,7 @@
   },
   "No matches": {
     "context": {
-      "feature_area": "personal-access-tokens"
+      "feature_area": "agent-tokens"
     }
   },
   "No matching components found.": {
@@ -46819,6 +46891,11 @@
   "No matching fields. Try a different search term.": {
     "context": {
       "feature_area": "form"
+    }
+  },
+  "No matching resources": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "No matching settings found": {
@@ -47296,6 +47373,18 @@
       "feature_area": "estimate"
     }
   },
+  "No private cloud matches “{search}”.": {
+    "context": {
+      "variables": {
+        "search": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "steps",
+      "action_type": "filter"
+    }
+  },
+  "No private cloud yet": {},
   "No problems detected": {
     "context": {
       "feature_area": "email"
@@ -49845,6 +49934,7 @@
   "Number of days to retain SLURM policy evaluation log entries before automatic cleanup.": {},
   "Number of days to retain old catalog versions": {},
   "Number of days to retain table size history data.": {},
+  "Number of days to retain the SLURM commands sent for a resource by a periodic usage policy before automatic cleanup.": {},
   "Number of days to retain user data access logs before automatic cleanup. 0 keeps them forever.": {},
   "Number of extra days after project end date before resources are terminated. Overrides customer-level setting (organization default: {days} days).": {
     "context": {
@@ -49988,6 +50078,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "providers"
+    }
+  },
+  "OK when none is selected.": {
+    "context": {
+      "feature_area": "options"
     }
   },
   "ORCID": {},
@@ -51137,7 +51232,7 @@
   },
   "Once start date is reached, invitations and orders are processed.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Once submitted, the report and its ranking can no longer be changed unless the call managers reopen it.": {
@@ -51591,6 +51686,16 @@
   "Only the entities where you can grant everything this token needs are listed.": {
     "context": {
       "feature_area": "wizard"
+    }
+  },
+  "Only the first {count} rows can be exported. Narrow the filters to export the rest.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "table"
     }
   },
   "Only the lead contributes": {},
@@ -52658,6 +52763,11 @@
       "feature_area": "inputs"
     }
   },
+  "Optional. The new user also manages these, and the same token works for all of them, so one site agent can serve them together. Optional features must be available on each of them.": {
+    "context": {
+      "feature_area": "wizard"
+    }
+  },
   "Optional. Used by browser clients when the homeserver URL above is Docker-internal or otherwise unreachable from the browser.": {
     "context": {
       "feature_area": "matrix"
@@ -52772,6 +52882,26 @@
   "Order a planned component or add a copy of an existing one.": {
     "context": {
       "feature_area": "estimate"
+    }
+  },
+  "Order a private cloud": {
+    "context": {
+      "feature_area": "steps"
+    }
+  },
+  "Order a private cloud first, or choose a project that already has one.": {
+    "context": {
+      "feature_area": "steps"
+    }
+  },
+  "Order a private cloud in {cloud} first.": {
+    "context": {
+      "variables": {
+        "cloud": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "cards"
     }
   },
   "Order answer keys": {
@@ -54314,6 +54444,19 @@
       "feature_area": "navigation"
     }
   },
+  "Page {page} of more than {total}": {
+    "context": {
+      "variables": {
+        "page": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        }
+      },
+      "feature_area": "pagination"
+    }
+  },
   "Page {page} of {total}": {
     "context": {
       "variables": {
@@ -55289,7 +55432,7 @@
   },
   "Pending upload": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Pending — will update": {
@@ -55740,6 +55883,11 @@
   "Personal access token events": {
     "context": {
       "primary_ui_type": "title"
+    }
+  },
+  "Personal access token rotated": {
+    "context": {
+      "feature_area": "personal-access-tokens"
     }
   },
   "Personal access token {pat_name} for user {affected_user_link} was rejected: source address outside the token network ACL.": {
@@ -56638,7 +56786,7 @@
   },
   "Please mark if project is aimed at industrial use": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Please match the requested format.": {},
@@ -58285,7 +58433,8 @@
   },
   "Private cloud": {
     "context": {
-      "primary_ui_type": "title"
+      "primary_ui_type": "title",
+      "feature_area": "steps"
     }
   },
   "Private comment": {
@@ -58354,7 +58503,7 @@
   },
   "Processing files...": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Processing log": {
@@ -58994,7 +59143,7 @@
   "Project has been created.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "create"
+      "feature_area": "projects"
     }
   },
   "Project has been detached.": {
@@ -59062,7 +59211,7 @@
   "Project key (shared by the project)": {},
   "Project kind": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "manage"
     }
   },
   "Project manager": {
@@ -59091,7 +59240,7 @@
   "Project metadata submitted.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "create"
+      "feature_area": "projects"
     }
   },
   "Project name": {
@@ -59102,7 +59251,7 @@
   },
   "Project name does not match the required pattern.": {
     "context": {
-      "feature_area": "project"
+      "feature_area": "projects"
     }
   },
   "Project name is required.": {
@@ -59238,7 +59387,7 @@
   "Project slug": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Project slug template": {
@@ -59305,7 +59454,7 @@
   },
   "Project type": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Project updates": {
@@ -60069,7 +60218,7 @@
   },
   "Provide the required information to set up a new project.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "projects"
     }
   },
   "Provided by": {
@@ -62344,6 +62493,11 @@
     }
   },
   "Reference code, else call slug": {},
+  "Referenced resources": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Referral count": {
     "context": {
       "feature_area": "details"
@@ -62540,7 +62694,7 @@
   "Regular": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "project"
+      "feature_area": "projects"
     }
   },
   "Regular expression": {
@@ -62880,6 +63034,11 @@
   "Reload page": {
     "context": {
       "feature_area": "error"
+    }
+  },
+  "Reload the projects": {
+    "context": {
+      "feature_area": "groups"
     }
   },
   "Remaining": {
@@ -63250,6 +63409,12 @@
   "Remove from the scenario": {
     "context": {
       "feature_area": "estimate"
+    }
+  },
+  "Remove from this offering": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "agent-tokens"
     }
   },
   "Remove goal": {
@@ -63962,6 +64127,11 @@
       "feature_area": "s3-browser"
     }
   },
+  "Replace the secret placeholder with the key revealed on the resource’s API keys tab in the portal. Buckets are addressed path-style, which every client above supports.": {
+    "context": {
+      "feature_area": "s3-browser"
+    }
+  },
   "Replace the secret placeholder with the key’s secret, which the service provider hands out for this resource. Buckets are addressed path-style, which every client above supports.": {
     "context": {
       "feature_area": "s3-browser"
@@ -64276,12 +64446,6 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "cost-policies"
-    }
-  },
-  "Request dr operation": {
-    "context": {
-      "primary_ui_type": "label",
-      "feature_area": "roles"
     }
   },
   "Request editing": {
@@ -65546,6 +65710,11 @@
     }
   },
   "Resource pull has been scheduled.": {},
+  "Resource reference": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Resource request": {
     "context": {
       "primary_ui_type": "title",
@@ -65602,6 +65771,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "provider-calls"
+    }
+  },
+  "Resource states that count": {
+    "context": {
+      "feature_area": "options"
     }
   },
   "Resource statistics by state and offering": {
@@ -66216,6 +66390,11 @@
       "feature_area": "site-agent"
     }
   },
+  "Restart the waldur-site-agent service.": {
+    "context": {
+      "feature_area": "agent-tokens"
+    }
+  },
   "Restarting": {},
   "Restore": {
     "context": {
@@ -66403,7 +66582,8 @@
   },
   "Restricted to": {
     "context": {
-      "feature_area": "wizard"
+      "primary_ui_type": "title",
+      "feature_area": "agent-tokens"
     }
   },
   "Restricted, because of type.": {},
@@ -69507,7 +69687,7 @@
   "Science domain": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "create"
+      "feature_area": "manage"
     }
   },
   "Science domain has been updated.": {
@@ -69524,7 +69704,7 @@
   },
   "Science sub-domain": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Science sub-domains": {
@@ -69873,6 +70053,11 @@
   "Search presets": {
     "context": {
       "feature_area": "call-templates"
+    }
+  },
+  "Search private clouds": {
+    "context": {
+      "feature_area": "steps"
     }
   },
   "Search results": {
@@ -70289,7 +70474,7 @@
   },
   "Select a domain first": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Select a duration...": {
@@ -70355,7 +70540,7 @@
   "Select a project first.": {
     "context": {
       "primary_ui_type": "submit_button",
-      "feature_area": "matrix",
+      "feature_area": "common",
       "action_type": "create"
     }
   },
@@ -70495,7 +70680,7 @@
   },
   "Select an affiliation...": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Select an image...": {
@@ -70543,6 +70728,11 @@
       "feature_area": "infosystem"
     }
   },
+  "Select an organization first.": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Select an organization to join and request access.": {
     "context": {
       "feature_area": "join-organization"
@@ -70563,6 +70753,7 @@
       "feature_area": "mappings"
     }
   },
+  "Select at least one offering.": {},
   "Select at least one permission.": {
     "context": {
       "feature_area": "roles"
@@ -70575,6 +70766,11 @@
       "action_type": "create"
     }
   },
+  "Select at least one resource.": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Select at least one source offering.": {
     "context": {
       "feature_area": "wizard"
@@ -70583,6 +70779,26 @@
   "Select at least one value.": {
     "context": {
       "feature_area": "options"
+    }
+  },
+  "Select at least {count} resources.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "common"
+    }
+  },
+  "Select at most {count} resources.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "common"
     }
   },
   "Select available weekdays": {
@@ -70814,6 +71030,11 @@
       "feature_area": "assignments"
     }
   },
+  "Select only one resource.": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Select option...": {
     "context": {
       "feature_area": "options"
@@ -71014,6 +71235,11 @@
       "feature_area": "import"
     }
   },
+  "Select resources...": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Select reviewer...": {
     "context": {
       "feature_area": "assignments"
@@ -71056,7 +71282,7 @@
   },
   "Select science domain...": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Select scope first": {
@@ -71141,7 +71367,7 @@
   },
   "Select sub-domain...": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Select subnet": {
@@ -72724,6 +72950,11 @@
       "feature_area": "roles"
     }
   },
+  "Set waldur_api_token to the token the agent already uses for them.": {
+    "context": {
+      "feature_area": "agent-tokens"
+    }
+  },
   "Set {offeringName} offering as down": {
     "context": {
       "variables": {
@@ -73681,7 +73912,7 @@
           "type": "number"
         }
       },
-      "feature_area": "sidebar"
+      "feature_area": "steps"
     }
   },
   "Show {label} ({count})": {
@@ -74608,12 +74839,12 @@
   "Something you would like Waldur to do.": {},
   "Somewhat agree": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Somewhat disagree": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Sort ascending": {
@@ -76719,7 +76950,7 @@
   "Suspended": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "s3-browser"
+      "feature_area": "state"
     }
   },
   "Suspended or blocked": {
@@ -79460,6 +79691,12 @@
       "feature_area": "details"
     }
   },
+  "The customer picks existing resources of these offerings of yours. A required input makes ordering possible only with such a resource.": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
+  "The customer picks existing resources of your other offerings, in the order's project or organization. Required, it allows ordering only with such a resource.": {},
   "The date the user has joined": {
     "context": {
       "feature_area": "support"
@@ -80768,6 +81005,11 @@
       "feature_area": "change-limits"
     }
   },
+  "The offering has no active plans.": {
+    "context": {
+      "feature_area": "offerings"
+    }
+  },
   "The offering has no components!": {
     "context": {
       "feature_area": "import"
@@ -80867,6 +81109,12 @@
         }
       },
       "feature_area": "mass-actions"
+    }
+  },
+  "The order's project": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "options"
     }
   },
   "The organization UUID is not specified in one or more records.": {
@@ -81289,6 +81537,11 @@
       "feature_area": "cost-policies"
     }
   },
+  "The policy does not set fairshare. Shares stay as the site configures them; SLURM compares them only between sibling accounts under the same parent.": {
+    "context": {
+      "feature_area": "policies"
+    }
+  },
   "The policy keeps counting earlier months.": {
     "context": {
       "feature_area": "cost-policies"
@@ -81448,7 +81701,17 @@
   },
   "The project's resources are scheduled for termination on this date plus the grace period, if one is configured. Offerings that disable the grace period terminate them on this date.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
+    }
+  },
+  "The project’s only private cloud in {cloud} cannot take new resources:": {
+    "context": {
+      "variables": {
+        "cloud": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "steps"
     }
   },
   "The proposal ends {state}": {
@@ -82250,7 +82513,7 @@
       "feature_area": "from-template"
     }
   },
-  "The site agent executes sacctmgr commands on the SLURM cluster to enforce the policy: it sets fairshare and the {limitType} limits on the resource account, and resets RawUsage on the first sync of a new period when usage reset is enabled (never for a total period). Settings that already match the cluster are skipped. The QoS is switched separately when the resource is paused, downscaled or restored.": {
+  "The site agent executes sacctmgr commands on the SLURM cluster to enforce the policy: it sets the {limitType} limits on the resource account, and resets RawUsage on the first sync of a new period when usage reset is enabled (never for a total period). Settings that already match the cluster are skipped. The QoS is switched separately when the resource is paused, downscaled or restored.": {
     "context": {
       "variables": {
         "limitType": {
@@ -82657,12 +82920,18 @@
       "feature_area": "common"
     }
   },
-  "The token acts as you. It stops working if you lose the role that grants its permissions.": {
+  "The token acts as you. It stops working if you lose the role that grants its permissions.": {},
+  "The token belongs to the new user {username}, not to you. It stops working if that user loses the offering manager role or is deactivated.": {
     "context": {
-      "feature_area": "wizard"
+      "variables": {
+        "username": {
+          "type": "string"
+        }
+      }
     }
   },
-  "The token belongs to this user, who manages only this offering and has no password.": {
+  "The token belongs to the new user, not to you. It stops working if that user loses the offering manager role or is deactivated.": {},
+  "The token belongs to this user, who manages only the offerings the token serves and has no password.": {
     "context": {
       "feature_area": "personal-access-tokens"
     }
@@ -82675,6 +82944,31 @@
   "The token is shown once after it is created. Check what it can do before creating it.": {
     "context": {
       "feature_area": "wizard"
+    }
+  },
+  "The token no longer serves this offering.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "agent-tokens"
+    }
+  },
+  "The token now also serves this offering.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "agent-tokens"
+    }
+  },
+  "The token stops working for {offering}, and {username} stops being its manager unless another of its tokens still serves it. Remove the offering from the site agent's configuration too.": {
+    "context": {
+      "variables": {
+        "offering": {
+          "type": "unknown"
+        },
+        "username": {
+          "type": "string"
+        }
+      },
+      "feature_area": "agent-tokens"
     }
   },
   "The token will stop working after this date.": {
@@ -82720,6 +83014,16 @@
   "The user has no password and can only act through its tokens.": {
     "context": {
       "feature_area": "wizard"
+    }
+  },
+  "The user {username} becomes the manager of the offering, and this token works there too. Its secret does not change.": {
+    "context": {
+      "variables": {
+        "username": {
+          "type": "string"
+        }
+      },
+      "feature_area": "agent-tokens"
     }
   },
   "The user's current country of residence": {
@@ -83154,7 +83458,7 @@
   },
   "There is no checklist.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "projects"
     }
   },
   "There is no granted credit to reclassify.": {
@@ -84090,6 +84394,11 @@
       "feature_area": "workflow-steps"
     }
   },
+  "This is the only offering of the token. Revoke the token instead.": {
+    "context": {
+      "feature_area": "agent-tokens"
+    }
+  },
   "This is the primary database": {
     "context": {
       "feature_area": "database-stats"
@@ -84268,6 +84577,11 @@
       "feature_area": "actions"
     }
   },
+  "This offering has no active plans, so it cannot be added to the call. Ask the service provider to add a plan first.": {
+    "context": {
+      "feature_area": "offerings"
+    }
+  },
   "This offering has no adjustable limits. Continue to extend the allocation period.": {
     "context": {
       "feature_area": "renew-allocation"
@@ -84338,6 +84652,16 @@
   "This offering is unavailable.": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "This offering needs an existing resource of the following offerings in this project.": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
+  "This offering needs an existing resource of the following offerings in your organization.": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "This offering no longer accepts administrative access rules. Remove them to save the cluster.": {
@@ -84497,6 +84821,11 @@
       "feature_area": "policies"
     }
   },
+  "This private cloud cannot take new resources.": {
+    "context": {
+      "feature_area": "steps"
+    }
+  },
   "This project already has an active {role}. Only one {role} per project is allowed.": {
     "context": {
       "variables": {
@@ -84565,9 +84894,32 @@
       "feature_area": "project"
     }
   },
+  "This project has no private cloud in {cloud}.": {
+    "context": {
+      "variables": {
+        "cloud": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "steps"
+    }
+  },
   "This project has no resources with allocated limits.": {
     "context": {
       "feature_area": "project-detail"
+    }
+  },
+  "This project has {count} private clouds in {cloud}.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        },
+        "cloud": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "steps"
     }
   },
   "This project was deleted before team member metadata was captured. Only basic project recovery is available. Team members will need to be manually added after recovery.": {
@@ -85737,7 +86089,7 @@
   "Token prefix": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "personal-access-tokens"
+      "feature_area": "agent-tokens"
     }
   },
   "Token quota has been updated.": {
@@ -85750,6 +86102,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "ai-assistant"
+    }
+  },
+  "Tokens of the dedicated agent users that serve this offering. Rotating one shows the new secret and its site agent configuration once.": {
+    "context": {
+      "feature_area": "agent-tokens"
     }
   },
   "Told twice": {
@@ -87213,6 +87570,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "offering-groups"
+    }
+  },
+  "Unable to add the offering.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "agent-tokens"
     }
   },
   "Unable to add the panel.": {
@@ -89504,6 +89867,11 @@
       "feature_area": "pubsub"
     }
   },
+  "Unable to load feedback settings.": {
+    "context": {
+      "feature_area": "feedback"
+    }
+  },
   "Unable to load financial overview.": {
     "context": {
       "feature_area": "list"
@@ -89649,7 +90017,7 @@
   },
   "Unable to load project types.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "groups"
     }
   },
   "Unable to load projects": {
@@ -89670,7 +90038,7 @@
   },
   "Unable to load questions.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "projects"
     }
   },
   "Unable to load reporting settings.": {
@@ -90719,6 +91087,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "offering-groups"
+    }
+  },
+  "Unable to remove the offering.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "agent-tokens"
     }
   },
   "Unable to remove the ranking.": {
@@ -94073,12 +94447,6 @@
       "feature_area": "roles"
     }
   },
-  "Update permission for infosystem": {
-    "context": {
-      "primary_ui_type": "label",
-      "feature_area": "roles"
-    }
-  },
   "Update permission for resource": {
     "context": {
       "primary_ui_type": "label",
@@ -94525,7 +94893,7 @@
   },
   "Uploaded": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Uploaded at": {
@@ -95412,6 +95780,11 @@
   "User data": {
     "context": {
       "feature_area": "openstack-instance"
+    }
+  },
+  "User deactivated": {
+    "context": {
+      "feature_area": "agent-tokens"
     }
   },
   "User declined": {
@@ -97241,12 +97614,6 @@
       "feature_area": "posix-id-pools"
     }
   },
-  "View infosystem": {
-    "context": {
-      "primary_ui_type": "label",
-      "feature_area": "roles"
-    }
-  },
   "View invoice items": {
     "context": {
       "feature_area": "resources"
@@ -98719,7 +99086,7 @@
       "feature_area": "policies"
     }
   },
-  "When enabled, allows configuring QoS-based threshold enforcement, carryover logic, and fairshare decay for site-agent managed SLURM offerings.": {
+  "When enabled, allows configuring QoS-based threshold enforcement, carryover logic, and raw usage resets for site-agent managed SLURM offerings.": {
     "context": {
       "feature_area": "integration"
     }
@@ -98968,6 +99335,11 @@
   "Where the path ended: the proposal state, every step reached and the mail each role received.": {
     "context": {
       "feature_area": "scenarios"
+    }
+  },
+  "Where the resources must be": {
+    "context": {
+      "feature_area": "options"
     }
   },
   "Where to recover": {
@@ -100562,6 +100934,16 @@
       "feature_area": "details"
     }
   },
+  "You choose the private cloud in {cloud} to create it in when ordering.": {
+    "context": {
+      "variables": {
+        "cloud": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "cards"
+    }
+  },
   "You do not have a reviewer profile yet.": {
     "context": {
       "feature_area": "reviewer"
@@ -101591,6 +101973,11 @@
       "feature_area": "reports"
     }
   },
+  "agent tokens": {
+    "context": {
+      "feature_area": "agent-tokens"
+    }
+  },
   "all of them weak": {
     "context": {
       "feature_area": "topology"
@@ -102405,7 +102792,7 @@
   },
   "e.g. Community Health Outreach": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "manage"
     }
   },
   "e.g. Courseaccount@example.com": {
@@ -103473,7 +103860,7 @@
           "type": "number"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "max. {size} MB": {
@@ -103483,7 +103870,7 @@
           "type": "number"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "may send the proposal back to the applicant": {
@@ -105355,7 +105742,7 @@
   },
   "user": {
     "context": {
-      "feature_area": "s3-browser"
+      "feature_area": "reports"
     }
   },
   "user actions": {
@@ -107966,6 +108353,15 @@
       "feature_area": "system"
     }
   },
+  "{count} private clouds": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
+    }
+  },
   "{count} problems detected": {
     "context": {
       "variables": {
@@ -108345,16 +108741,6 @@
         }
       },
       "feature_area": "steps"
-    }
-  },
-  "{count} required questions of the form are unanswered": {
-    "context": {
-      "variables": {
-        "count": {
-          "type": "number"
-        }
-      },
-      "feature_area": "contributions"
     }
   },
   "{count} resource": {
@@ -109630,6 +110016,22 @@
         }
       },
       "feature_area": "create"
+    }
+  },
+  "{from}-{to} of more than {all} items": {
+    "context": {
+      "variables": {
+        "from": {
+          "type": "unknown"
+        },
+        "to": {
+          "type": "unknown"
+        },
+        "all": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "pagination"
     }
   },
   "{from}-{to} of {all} items": {
@@ -111468,7 +111870,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "s3-browser"
+      "feature_area": "coi-settings"
     }
   },
   "{n}+": {

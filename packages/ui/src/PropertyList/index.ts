@@ -34,3 +34,5 @@ export {
   resolveTermWidth,
 } from './internals';
 export { SingleProperty, type SinglePropertyProps } from './SingleProperty';
+export { formatDateValue } from './formatDateValue';
+export type { DateFormatOptions, DateValue } from './formatDateValue';

@@ -8,13 +8,16 @@ export const CheckoutSummary = ({ offering }: CheckoutSummaryProps) => (
     offering={offering}
     header={
       <h5 className="font-normal text-quaternary mb-0">
-        {translate(
-          'Charged as part of {name}.',
-          {
-            name: <strong>{offering.scope_name}</strong>,
-          },
-          formatJsxTemplate,
-        )}
+        {offering.scope_name
+          ? translate(
+              'Charged as part of {name}.',
+              {
+                name: <strong>{offering.scope_name}</strong>,
+              },
+              formatJsxTemplate,
+            )
+          : // An aggregate has no tenant until the Cloud region step picks one.
+            translate('Charged as part of the private cloud you choose.')}
       </h5>
     }
   >

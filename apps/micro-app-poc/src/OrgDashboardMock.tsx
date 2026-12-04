@@ -1,17 +1,18 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
+import { ScopeSwitcher } from 'waldur-layout';
 import { AppShell } from 'waldur-shell';
 import { Column, Table, useRowsTable } from 'waldur-table';
 import {
   Badge,
   BaseButton,
-  BreadcrumbTrail,
+  IBreadcrumbItem,
+  useBreadcrumbs,
   Card,
   CardContent,
   CardHeader,
   ModalService,
   ModePickerDialog,
-  OrgSwitcher,
   PropertyList,
   SidebarModeCard,
   StatCardGrid,
@@ -20,7 +21,6 @@ import {
 
 import { BillingContactCard } from './BillingContactCard';
 import { ModeNav } from './ModeNav';
-import { OrgSwitcherMenu } from './OrgSwitcherMenu';
 import { ProjectRow, useDashboardData } from './useDashboardData';
 import { getModeSubtitle, getWorkspaceModes } from './workspaceModes';
 
@@ -51,6 +51,26 @@ import { getModeSubtitle, getWorkspaceModes } from './workspaceModes';
 // One array for "no rows", so the table does not start over every render.
 const NO_ROWS: ProjectRow[] = [];
 
+/** The overview's trail; the mode crumb opens the same picker as the mode card. */
+const OverviewBreadcrumbs = ({
+  mode,
+  onModeClick,
+}: {
+  mode: string;
+  onModeClick: () => void;
+}) => {
+  const items = useMemo<IBreadcrumbItem[]>(
+    () => [
+      { key: 'mode', text: mode, onClick: onModeClick },
+      { key: 'page', text: translate('Overview'), active: true },
+    ],
+
+    [mode],
+  );
+  useBreadcrumbs(items);
+  return null;
+};
+
 export const OrgDashboardMock = () => {
   // Rebuilt every render (not a module-level constant) so its translate()
   // calls re-resolve once the dictionary loads — see the file header
@@ -61,7 +81,7 @@ export const OrgDashboardMock = () => {
       id: 'status',
       title: translate('Status'),
       render: ({ row }) => (
-        <Badge variant={row.statusTone} shape="pill" tone="outline" hasBullet>
+        <Badge variant={row.statusTone} shape="pill" tone="outline">
           {row.status}
         </Badge>
       ),
@@ -134,34 +154,26 @@ export const OrgDashboardMock = () => {
       }
       sidebarContent={<ModeNav mode={mode} projectsCount={projectsCount} />}
       orgSwitcher={
-        <OrgSwitcher badge="NO" name={orgName}>
-          <OrgSwitcherMenu
-            customers={customers}
-            selectedUuid={selectedUuid}
-            onSelect={selectCustomer}
-            orgName={orgName}
-          />
-        </OrgSwitcher>
+        <ScopeSwitcher
+          label={translate('Organizations')}
+          scopes={customers.map((customer) => ({
+            id: customer.uuid,
+            name: customer.name,
+          }))}
+          selectedId={selectedUuid}
+          onSelect={selectCustomer}
+          placeholder={orgName}
+        />
       }
     >
       <div className="flex flex-1 flex-col gap-6 p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            {/* Breadcrumb/heading track the sidebar: the mode card's own
-                title, then whichever nav item is active. The mode crumb
-                opens the same picker as the mode card. waldur-ui's trail
-                needs no router: without a BreadcrumbsProvider renderLink a
-                crumb's `to` is a plain href, and a crumb may instead have,
-                as here, an onClick. */}
-            <BreadcrumbTrail
-              items={[
-                {
-                  key: 'mode',
-                  text: currentMode?.title ?? '',
-                  onClick: openPicker,
-                },
-                { key: 'page', text: translate('Overview'), active: true },
-              ]}
+            {/* The trail tracks the sidebar: the mode card's own title,
+                then the active nav item. AppShell shows it in its top bar. */}
+            <OverviewBreadcrumbs
+              mode={currentMode?.title ?? ''}
+              onModeClick={openPicker}
             />
             <h1 className="text-2xl font-semibold">{translate('Overview')}</h1>
             <p className="mt-1 text-sm text-quaternary">

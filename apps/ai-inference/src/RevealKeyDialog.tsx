@@ -9,9 +9,11 @@ import {
   CloseDialogButton,
   Code,
   CopyButton,
+  FormHeading,
   LoadingSpinner,
   ModalDialog,
   ModalShell,
+  PreBlock,
 } from 'waldur-ui';
 
 import { keyName } from './services';
@@ -43,6 +45,7 @@ const RevealedKey = ({
   if (revealed.isError || !revealed.data) {
     return (
       <AlertItem
+        type="floating"
         variant="error"
         title={translate('Could not reveal the key')}
         body={translate(
@@ -69,12 +72,16 @@ const RevealedKey = ({
         />
       </div>
       <div className="flex flex-col gap-1">
-        <span className="text-sm font-medium">{translate('Use it')}</span>
-        <pre className="m-0 overflow-x-auto rounded-lg bg-secondary p-3 text-xs">
+        <FormHeading>{translate('Use it')}</FormHeading>
+        <PreBlock
+          copyLabel={translate('Copy')}
+          copiedLabel={translate('Copied')}
+        >
           {snippet}
-        </pre>
+        </PreBlock>
       </div>
       <AlertItem
+        type="floating"
         variant="info"
         title={translate('You can reveal it again whenever you need it')}
         body={translate(

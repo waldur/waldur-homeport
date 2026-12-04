@@ -6,25 +6,25 @@ import {
   TrayIcon,
   UsersThreeIcon,
 } from '@phosphor-icons/react';
-import { ReactElement, useEffect } from 'react';
+import { ReactElement, useEffect, useMemo } from 'react';
 import { translate } from 'waldur-i18n-runtime';
-import { AppShell } from 'waldur-shell';
+import { QueryState, ScopeSwitcher } from 'waldur-layout';
+import { appIcon, AppShell } from 'waldur-shell';
 import {
-  EmptyState,
   LinkProvider,
-  LoadingSpinner,
-  Menu,
-  OrgSwitcher,
+  NoResult,
   SidebarNavItem,
+  IBreadcrumbItem,
   SidebarSection,
+  useBreadcrumbs,
   WaldurLogo,
 } from 'waldur-ui';
 
-import { initials } from './format';
+import { callsCrumb } from './components';
 import {
   providerOfferingRequestsUrl,
   providerOrdersUrl,
-  ROOT_APP_URL,
+  portalPageUrl,
 } from './links';
 import { AwardsPage } from './pages/AwardsPage';
 import { DemandPage } from './pages/DemandPage';
@@ -40,32 +40,51 @@ import {
   useTaskSummary,
 } from './queries';
 import {
-  isAppHref,
   navigate,
-  onLinkClick,
   PageKey,
   pageHref,
+  renderLink,
   replace,
   withParam,
   useRoute,
 } from './router';
 
-const PAGES: Record<PageKey, (props: { provider?: Provider }) => ReactElement> =
-  {
-    inbox: InboxPage,
-    requests: RequestsPage,
-    team: TeamWorkPage,
-    proposals: ProposalsPage,
-    awards: AwardsPage,
-    demand: DemandPage,
-  };
+const PAGES: Record<
+  PageKey,
+  (props: {
+    provider?: Provider;
+    onProvidersRetry?: () => void;
+  }) => ReactElement
+> = {
+  inbox: InboxPage,
+  requests: RequestsPage,
+  team: TeamWorkPage,
+  proposals: ProposalsPage,
+  awards: AwardsPage,
+  demand: DemandPage,
+};
 
-// LinkProvider contract: an empty link the caller fills (see AppLink.tsx).
-// This app's pages navigate client-side; the portal's are plain links.
-const renderLink = (to: string) => (
-  // eslint-disable-next-line jsx-a11y/anchor-has-content
-  <a href={to} onClick={isAppHref(to) ? onLinkClick(to) : undefined} />
-);
+const PAGE_TITLES: Record<PageKey, () => string> = {
+  inbox: () => translate('Inbox'),
+  requests: () => translate('Requests'),
+  team: () => translate('Team work'),
+  proposals: () => translate('Proposals'),
+  awards: () => translate('Awards'),
+  demand: () => translate('Demand'),
+};
+
+/** A list page's trail: Calls › the page. A detail page sets its own. */
+const PageBreadcrumbs = ({ page }: { page: PageKey }) => {
+  const items = useMemo<IBreadcrumbItem[]>(
+    () => [
+      callsCrumb(),
+      { key: page, text: PAGE_TITLES[page](), active: true },
+    ],
+    [page],
+  );
+  useBreadcrumbs(items);
+  return null;
+};
 
 export const App = () => {
   const route = useRoute();
@@ -107,12 +126,20 @@ export const App = () => {
   };
 
   const Page = PAGES[route.page];
+  const needsProvider = route.page !== 'inbox' && route.page !== 'team';
 
   return (
     <LinkProvider renderLink={renderLink}>
       <AppShell
         appName="provider-calls"
-        logoutHref={`${ROOT_APP_URL.replace(/\/$/, '')}/logout/`}
+        app={{
+          icon: appIcon('megaphone'),
+          title: translate('Calls for providers'),
+          description: translate(
+            "Requests from calls, your team's assessments, awards and demand.",
+          ),
+        }}
+        logoutHref={portalPageUrl('/logout/')}
         logo={<WaldurLogo />}
         sidebarContent={
           <>
@@ -168,47 +195,62 @@ export const App = () => {
           </>
         }
         orgSwitcher={
-          provider ? (
-            <OrgSwitcher badge={initials(provider.name)} name={provider.name}>
-              <Menu.Label>{translate('Providers')}</Menu.Label>
-              <Menu.RadioGroup
-                value={provider.uuid}
-                onValueChange={(uuid: string) =>
-                  navigate(pageHref(route.page, { provider: uuid }))
-                }
-              >
-                {list.map((item) => (
-                  <Menu.RadioItem key={item.uuid} value={item.uuid}>
-                    {item.name}
-                  </Menu.RadioItem>
-                ))}
-              </Menu.RadioGroup>
-            </OrgSwitcher>
-          ) : undefined
+          <ScopeSwitcher
+            label={translate('Providers')}
+            scopes={list.map((item) => ({ id: item.uuid, name: item.name }))}
+            selectedId={provider?.uuid}
+            onSelect={(uuid) =>
+              navigate(pageHref(route.page, { provider: uuid }))
+            }
+          />
         }
       >
-        {providers.isLoading ? (
-          <div className="flex flex-1 items-center justify-center p-8">
-            <LoadingSpinner />
-          </div>
-        ) : !provider && route.page !== 'inbox' && route.page !== 'team' ? (
-          <div className="p-6">
-            <EmptyState
+        {route.page === 'proposals' && route.id ? null : (
+          <PageBreadcrumbs page={route.page} />
+        )}
+        <QueryState
+          // Inbox and Team work need no provider: they still open when the
+          // providers fail to load.
+          query={{
+            isLoading: providers.isLoading,
+            isError: providers.isError && needsProvider,
+            refetch: providers.refetch,
+          }}
+          placement="fill"
+          errorTitle={translate('Could not load your service providers')}
+          isEmpty={!provider && needsProvider}
+          empty={
+            <NoResult
               title={translate('You are not on a provider team')}
               message={translate(
                 'This page is for the owners and offering managers of a service provider. Assessments handed to you are in your Inbox.',
               )}
+              noAction
             />
-          </div>
-        ) : route.page === 'proposals' && route.id ? (
-          <ProposalPage
-            key={`${route.id}-${provider?.uuid ?? 'none'}`}
-            proposalUuid={route.id}
-            provider={provider}
-          />
-        ) : (
-          <Page key={provider?.uuid ?? 'none'} provider={provider} />
-        )}
+          }
+        >
+          {() =>
+            route.page === 'proposals' && route.id ? (
+              <ProposalPage
+                key={`${route.id}-${provider?.uuid ?? 'none'}`}
+                proposalUuid={route.id}
+                provider={provider}
+              />
+            ) : (
+              <Page
+                key={provider?.uuid ?? 'none'}
+                provider={provider}
+                onProvidersRetry={
+                  providers.isError
+                    ? () => {
+                        providers.refetch();
+                      }
+                    : undefined
+                }
+              />
+            )
+          }
+        </QueryState>
       </AppShell>
     </LinkProvider>
   );

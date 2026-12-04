@@ -6,18 +6,20 @@ import { useSyncExternalStore } from 'react';
  * apps/provider-calls (no router dependency in the workspace yet); swap it for
  * react-router when the sections load data per route or nest further.
  */
-export type SectionKey = 'overview' | 'vms' | 'k8s' | 'usage';
+export type SectionKey = 'overview' | 'vms' | 'k8s' | 'storage' | 'usage';
 
 const SECTION_SEGMENTS: Record<SectionKey, string> = {
   overview: '',
   vms: 'vms/',
   k8s: 'kubernetes/',
+  storage: 'storage/',
   usage: 'usage/',
 };
 
 const SEGMENT_SECTIONS: Record<string, SectionKey> = {
   vms: 'vms',
   kubernetes: 'k8s',
+  storage: 'storage',
   usage: 'usage',
 };
 
@@ -25,16 +27,24 @@ const BASE = import.meta.env.BASE_URL; // '/' standalone, '/my-infrastructure/' 
 const NAVIGATE_EVENT = 'my-infrastructure:navigate';
 
 export interface Route {
-  /** Undefined on the app's root: the first project is shown. */
+  /** `organizations/<uuid>/`: the organisation's overview, across its
+   * projects. */
+  customerUuid?: string;
+  /** Undefined on the app's root and an organisation's overview. */
   projectUuid?: string;
   section: SectionKey;
   /** `vms/<uuid>/`: one VM (its OpenStack instance uuid). */
   vmUuid?: string;
+  /** `vms/<uuid>/<tab>/`: the VM page's tab; none for its overview. */
+  vmTab?: string;
   /** `vms/requested/<uuid>/`: a VM asked for and not built yet (its
    * marketplace resource uuid). */
   requestedUuid?: string;
   /** `vms/new/`: the form for a new VM. */
   creating?: boolean;
+  /** `storage/<uuid>/`: one object storage resource's buckets (its
+   * marketplace resource uuid). */
+  storageUuid?: string;
 }
 
 /** The route a path under the app's base names (`projects/<uuid>/vms/`). */
@@ -42,6 +52,10 @@ export const parsePath = (path: string): Route => {
   const [first, projectUuid, section, item, requested] = path
     .split('/')
     .filter(Boolean);
+  if (first === 'organizations' && projectUuid) {
+    // The second segment is the organisation's uuid here.
+    return { section: 'overview', customerUuid: projectUuid };
+  }
   if (first !== 'projects' || !projectUuid) {
     return { section: 'overview' };
   }
@@ -55,6 +69,10 @@ export const parsePath = (path: string): Route => {
     route.requestedUuid = requested;
   } else if (route.section === 'vms' && item) {
     route.vmUuid = item;
+    // The segment after the VM names its page's tab.
+    if (requested) route.vmTab = requested;
+  } else if (route.section === 'storage' && item) {
+    route.storageUuid = item;
   }
   return route;
 };
@@ -84,11 +102,20 @@ const subscribe = (listener: () => void) => {
 
 export const useRoute = () => useSyncExternalStore(subscribe, () => current);
 
+/** An organisation's overview, across its projects. */
+export const organizationHref = (customerUuid: string) =>
+  `${BASE}organizations/${customerUuid}/`;
+
 export const sectionHref = (projectUuid: string, section: SectionKey) =>
   `${BASE}projects/${projectUuid}/${SECTION_SEGMENTS[section]}`;
 
-export const vmHref = (projectUuid: string, vmUuid: string) =>
-  `${sectionHref(projectUuid, 'vms')}${vmUuid}/`;
+/** One VM's page, on `tab` (its overview without one). */
+export const vmHref = (projectUuid: string, vmUuid: string, tab?: string) =>
+  `${sectionHref(projectUuid, 'vms')}${vmUuid}/${tab ? `${tab}/` : ''}`;
+
+/** One object storage resource's buckets. */
+export const storageHref = (projectUuid: string, resourceUuid: string) =>
+  `${sectionHref(projectUuid, 'storage')}${resourceUuid}/`;
 
 export const newVmHref = (projectUuid: string) =>
   `${sectionHref(projectUuid, 'vms')}new/`;

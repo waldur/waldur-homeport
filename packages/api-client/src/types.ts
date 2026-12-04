@@ -17,6 +17,8 @@ export interface TableRequest {
 interface TableResponse<RowType = any> {
   rows: RowType[];
   resultCount?: number;
+  /** resultCount is a cap, not the total: there are more rows than it. */
+  resultCountCapped?: boolean;
   nextPage?: number;
 }
 

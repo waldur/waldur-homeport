@@ -1,14 +1,15 @@
 import { translate } from 'waldur-i18n-runtime';
 import { Project } from 'waldur-js-client';
+import { Page } from 'waldur-layout';
 import {
   BaseButton,
   Card,
   CardContent,
-  EmptyState,
   LoadingSpinner,
+  NoResult,
 } from 'waldur-ui';
 
-import { PageHeader } from '../components';
+import { ProjectPageHeader } from '../components';
 import { CreateVmForm } from '../CreateVmForm';
 import { useTenants } from '../queries';
 import { navigate, sectionHref } from '../router';
@@ -18,8 +19,8 @@ export const NewVmPage = ({ project }: { project: Project }) => {
   const tenants = useTenants(project.uuid);
   const backToList = () => navigate(sectionHref(project.uuid, 'vms'));
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
-      <PageHeader
+    <Page>
+      <ProjectPageHeader
         project={project}
         parent={{ section: 'vms', text: translate('Virtual machines') }}
         title={translate('New virtual machine')}
@@ -41,15 +42,16 @@ export const NewVmPage = ({ project }: { project: Project }) => {
         ) : (
           <Card>
             <CardContent>
-              <EmptyState
+              <NoResult
                 title={translate('No compute quota yet')}
                 message={translate(
                   'Virtual machines run on a compute quota, and this project has none. Ask your service provider to add it.',
                 )}
-                action={
+                actions={
                   <BaseButton
                     variant="secondary"
                     label={translate('All virtual machines')}
+                    size="lg"
                     onClick={backToList}
                   />
                 }
@@ -58,6 +60,6 @@ export const NewVmPage = ({ project }: { project: Project }) => {
           </Card>
         )}
       </div>
-    </div>
+    </Page>
   );
 };

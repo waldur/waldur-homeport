@@ -438,7 +438,7 @@ export const LifecyclePolicySection: FC<OfferingEditPanelProps> = (props) => {
               name="plugin_options.slurm_periodic_policy_enabled"
               label={translate('Enable SLURM periodic usage policy')}
               description={translate(
-                'When enabled, allows configuring QoS-based threshold enforcement, carryover logic, and fairshare decay for site-agent managed SLURM offerings.',
+                'When enabled, allows configuring QoS-based threshold enforcement, carryover logic, and raw usage resets for site-agent managed SLURM offerings.',
               )}
             />
           )}

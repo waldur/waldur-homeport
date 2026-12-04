@@ -3,10 +3,11 @@ import { forwardRef, HTMLAttributes } from 'react';
 
 import { cn } from '../cn';
 
-export type IconSquareSize = 'md' | 'lg';
+export type IconSquareSize = 'sm' | 'md' | 'lg';
 
 export interface IconSquareProps extends HTMLAttributes<HTMLDivElement> {
-  /** `md`: 40px with a 20px icon. `lg`: 48px with a 24px icon. */
+  /** `sm`: 32px with a 16px icon. `md`: 40px with a 20px icon. `lg`: 48px
+   * with a 24px icon. */
   size?: IconSquareSize;
   /**
    * Draw the square on its only child (a button) instead of a div
@@ -16,6 +17,7 @@ export interface IconSquareProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const SIZE_CLASSES: Record<IconSquareSize, string> = {
+  sm: 'p-1.75 rounded-md [&_svg]:size-4',
   md: 'p-2.25 rounded-lg [&_svg]:size-5',
   lg: 'p-2.75 rounded-xl [&_svg]:size-6',
 };

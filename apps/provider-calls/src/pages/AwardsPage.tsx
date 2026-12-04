@@ -1,6 +1,7 @@
+import { CheckIcon, XIcon } from '@phosphor-icons/react';
 import { useMemo } from 'react';
 import { createFetcher } from 'waldur-api-client';
-import { translate } from 'waldur-i18n-runtime';
+import { formatDate, translate } from 'waldur-i18n-runtime';
 import {
   marketplaceOrdersApproveByProvider,
   marketplaceOrdersList,
@@ -8,22 +9,24 @@ import {
   OrderDetails,
   OrderState,
 } from 'waldur-js-client';
+import { Page, PageHeader } from 'waldur-layout';
 import { useManagedMutation } from 'waldur-shell';
-import { Column, Table, useTable } from 'waldur-table';
-import { Badge, BaseButton, SegmentedControl } from 'waldur-ui';
-
 import {
-  InternalLink,
-  PageHeader,
-  PortalLink,
+  ActionsDropdown,
+  Column,
+  Table,
   useStableColumns,
-} from '../components';
-import { DASH, formatAmount, formatDate } from '../format';
+  useTable,
+} from 'waldur-table';
+import { Badge, MenuActionItem } from 'waldur-ui';
+
+import { InternalLink, PortalLink, TableTabs } from '../components';
+import { DASH, formatAmount } from '../format';
 import { providerOrderUrl } from '../links';
 import { APPROVE_ORDER, can, REJECT_ORDER, useGrants } from '../permissions';
 import { Provider } from '../providers';
 import { PROVIDER_CALLS_QUERY_KEY } from '../queries';
-import { navigate, pageHref, proposalHref, useRoute } from '../router';
+import { pageHref, proposalHref, useRoute } from '../router';
 
 const FILTERS: Record<string, OrderState[]> = {
   waiting: ['pending-provider'],
@@ -47,33 +50,18 @@ const AwardedLimits = ({ order }: { order: OrderDetails }) => {
   if (keys.length === 0) {
     return <>{DASH}</>;
   }
-  return (
-    <div className="flex flex-col">
-      {keys.map((key) => {
-        const granted = awarded[key] as number | undefined;
-        const asked = requested?.[key] as number | undefined;
-        const changed = requested && asked !== granted;
-        return (
-          <span key={key}>
-            {key}: {formatAmount(granted ?? null)}
-            {changed ? (
-              <span className="text-quaternary">
-                {' '}
-                {translate('(asked {amount})', {
-                  amount: formatAmount(asked ?? null),
-                })}
-              </span>
-            ) : null}
-          </span>
-        );
-      })}
-      {requested === null ? (
-        <span className="text-xs text-quaternary">
-          {translate('Added by the call manager')}
-        </span>
-      ) : null}
-    </div>
-  );
+  // One line: "storage: 300, cpu_hours: 40,000 (asked 50,000)".
+  const text = keys
+    .map((key) => {
+      const granted = awarded[key] as number | undefined;
+      const asked = requested?.[key] as number | undefined;
+      const line = `${key}: ${formatAmount(granted ?? null)}`;
+      return requested && asked !== granted
+        ? `${line} ${translate('(asked {amount})', { amount: formatAmount(asked ?? null) })}`
+        : line;
+    })
+    .join(', ');
+  return <>{text}</>;
 };
 
 type BadgeTone = 'warning' | 'blue' | 'success' | 'danger' | 'neutral';
@@ -187,27 +175,33 @@ const AwardOrderActions = ({ order }: { order: OrderDetails }) => {
   ) {
     return null;
   }
+  // The table's row actions: the 3-dots menu, as every table in the portal.
   return (
-    <div className="flex justify-end gap-2">
-      {mayReject ? (
-        <BaseButton
-          size="sm"
-          variant="tertiary"
-          label={translate('Refuse')}
-          onClick={() => refuse.mutate()}
-        />
-      ) : null}
+    <ActionsDropdown row={order}>
       {mayApprove ? (
-        <BaseButton
-          size="sm"
-          variant="primary"
+        <MenuActionItem
           label={translate('Approve')}
-          onClick={() => approve.mutate()}
+          iconNode={<CheckIcon weight="bold" />}
+          action={() => approve.mutate()}
         />
       ) : null}
-    </div>
+      {mayReject ? (
+        <MenuActionItem
+          label={translate('Refuse')}
+          iconNode={<XIcon weight="bold" />}
+          iconColor="danger"
+          className="text-danger"
+          action={() => refuse.mutate()}
+        />
+      ) : null}
+    </ActionsDropdown>
   );
 };
+
+/** For a table's `rowActions`. */
+export const AwardRowActions = ({ row }: { row: OrderDetails }) => (
+  <AwardOrderActions order={row} />
+);
 
 export const getAwardColumns = (
   providerUuid: string | undefined,
@@ -215,30 +209,29 @@ export const getAwardColumns = (
   {
     id: 'proposal',
     title: translate('Awarded proposal'),
-    render: ({ row: order }) => (
-      <div className="flex flex-col">
-        {order.award?.can_read ? (
-          <InternalLink href={proposalHref(order.award.proposal_uuid)}>
-            {order.award.proposal_name}
-          </InternalLink>
-        ) : (
-          (order.award?.proposal_name ?? DASH)
-        )}
-        <span className="text-xs text-quaternary">
-          {order.award?.call_name} · {order.award?.round_name}
-        </span>
-      </div>
-    ),
+    render: ({ row: order }) =>
+      order.award?.can_read ? (
+        <InternalLink href={proposalHref(order.award.proposal_uuid)}>
+          {order.award.proposal_name}
+        </InternalLink>
+      ) : (
+        (order.award?.proposal_name ?? DASH)
+      ),
+  },
+  {
+    id: 'call',
+    title: translate('Call'),
+    render: ({ row: order }) => order.award?.call_name ?? DASH,
   },
   {
     id: 'offering',
     title: translate('Offering'),
-    render: ({ row: order }) => (
-      <div className="flex flex-col">
-        <span>{order.offering_name}</span>
-        <span className="text-xs text-quaternary">{order.project_name}</span>
-      </div>
-    ),
+    render: ({ row: order }) => order.offering_name,
+  },
+  {
+    id: 'project',
+    title: translate('Project'),
+    render: ({ row: order }) => order.project_name ?? DASH,
   },
   {
     id: 'limits',
@@ -270,16 +263,11 @@ export const getAwardColumns = (
     render: ({ row: order }) => {
       const badge = getStateBadge(order.state);
       return (
-        <Badge variant={badge.variant} shape="pill" hasBullet>
+        <Badge variant={badge.variant} shape="pill">
           {badge.label}
         </Badge>
       );
     },
-  },
-  {
-    id: 'actions',
-    title: '',
-    render: ({ row: order }) => <AwardOrderActions order={order} />,
   },
 ];
 
@@ -315,9 +303,25 @@ const AwardsTable = ({
     <Table
       {...tableProps}
       columns={useStableColumns(getAwardColumns(providerUuid))}
+      rowActions={AwardRowActions}
       // The page header names the list; the bar holds the search.
       hideTitle
       hasQuery
+      nav={
+        <TableTabs
+          active={filter}
+          tabs={[
+            { key: 'waiting', title: translate('Waiting for you') },
+            { key: 'purchase-order', title: translate('Purchase order owed') },
+            { key: 'provisioning', title: translate('Provisioning') },
+            { key: 'done', title: translate('Provisioned') },
+            { key: 'refused', title: translate('Refused or failed') },
+          ].map((tab) => ({
+            ...tab,
+            href: pageHref('awards', { state: tab.key }),
+          }))}
+        />
+      }
       emptyMessage={
         filter === 'waiting'
           ? translate('No award is waiting for your approval.')
@@ -339,35 +343,18 @@ export const AwardsPage = ({ provider }: { provider?: Provider }) => {
   const filter = requested && requested in FILTERS ? requested : 'waiting';
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <Page>
       <PageHeader
         title={translate('Awards')}
         description={translate(
           'Awarded proposals are provisioned as orders on your offerings. Check what was granted against what you assessed, then approve or refuse.',
         )}
       />
-      <SegmentedControl
-        className="self-start"
-        value={filter}
-        onValueChange={(value: string) =>
-          navigate(pageHref('awards', { state: value }))
-        }
-        options={[
-          { value: 'waiting', label: translate('Waiting for you') },
-          {
-            value: 'purchase-order',
-            label: translate('Purchase order owed'),
-          },
-          { value: 'provisioning', label: translate('Provisioning') },
-          { value: 'done', label: translate('Provisioned') },
-          { value: 'refused', label: translate('Refused or failed') },
-        ]}
-      />
       {/* Without a provider the endpoint would list every order the user
           can see; one is selected as soon as the providers have loaded. */}
       {provider ? (
         <AwardsTable providerUuid={provider.uuid} filter={filter} />
       ) : null}
-    </div>
+    </Page>
   );
 };

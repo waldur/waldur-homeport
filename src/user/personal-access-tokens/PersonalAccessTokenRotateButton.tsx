@@ -13,18 +13,50 @@ const PersonalAccessTokenSecretDialog = lazyComponent(() =>
   })),
 );
 
-export const PersonalAccessTokenRotateButton = ({ row, refetch }) => {
+interface RotatedToken {
+  token: string;
+  name: string;
+  username?: string;
+  allowed_scopes?: { type: string; uuid?: string | null; name?: string }[];
+}
+
+interface PersonalAccessTokenRotateButtonProps {
+  row: { uuid: string; is_active: boolean };
+  refetch?: () => void;
+  /** The rotate call; the caller's own token by default. */
+  rotate?: (uuid: string) => Promise<{ data: RotatedToken }>;
+  /** A configuration to show with the new secret, such as a site agent's. */
+  getAgentConfig?: (rotated: RotatedToken) => string | undefined;
+}
+
+const rotateOwnToken = (uuid: string) =>
+  personalAccessTokensRotate({ path: { uuid } }) as Promise<{
+    data: RotatedToken;
+  }>;
+
+export const PersonalAccessTokenRotateButton = ({
+  row,
+  refetch,
+  rotate = rotateOwnToken,
+  getAgentConfig,
+}: PersonalAccessTokenRotateButtonProps) => {
   const { openDialog } = useModal();
 
   const { mutate, isPending } = useManagedMutation<any, any, void>({
-    mutationFn: () => personalAccessTokensRotate({ path: { uuid: row.uuid } }),
+    mutationFn: () => rotate(row.uuid),
     successMessage: translate('Token has been rotated.'),
     errorMessage: translate('Unable to rotate token.'),
     refetch,
     onSuccess: (response) => {
       openDialog(PersonalAccessTokenSecretDialog, {
         size: 'lg',
-        resolve: { token: response.data.token, tokenName: response.data.name },
+        resolve: {
+          token: response.data.token,
+          tokenName: response.data.name,
+          username: response.data.username,
+          agentConfig: getAgentConfig?.(response.data),
+          rotated: true,
+        },
       });
     },
     confirmation: {

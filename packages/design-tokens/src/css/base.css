@@ -1,0 +1,89 @@
+/**
+ * The root font size every rem in the tokens is measured against: 13px, 12px
+ * below md, as waldur-homeport sets it (src/tailwind.css). Card padding,
+ * radii and container widths are in rem, so a consumer on the browser's
+ * 16px default draws them 23% larger than the portal. The text scale and
+ * spacing are pinned in px and do not follow it (primitives/typography.css).
+ *
+ * With the root come the portal's body text (14px) and heading sizes
+ * (src/styles/legacy/_reboot.scss), which a heading without its own size
+ * class (NoResult's title, a card's title) relies on. Sizes only: margins
+ * stay at Tailwind's zero, which the micro-apps are laid out for.
+ */
+/* stylelint-disable waldur/font-size-scale -- the rem root and the portal's element defaults, not text styles */
+@layer base {
+  html {
+    font-size: 13px;
+  }
+
+  @media (max-width: 767.98px) {
+    html {
+      font-size: 12px;
+    }
+  }
+
+  body {
+    font-size: 1.077rem;
+    line-height: 1.43;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.2;
+  }
+
+  h1 {
+    font-size: calc(1.3rem + 0.6vw);
+  }
+
+  h2 {
+    font-size: calc(1.279rem + 0.348vw);
+  }
+
+  h3 {
+    font-size: calc(1.2635rem + 0.162vw);
+  }
+
+  @media (min-width: 1200px) {
+    h1 {
+      font-size: 1.75rem;
+    }
+
+    h2 {
+      font-size: 1.54rem;
+    }
+
+    h3 {
+      font-size: 1.385rem;
+    }
+  }
+
+  h4 {
+    font-size: 1.25rem;
+  }
+
+  h5 {
+    font-size: 1.15rem;
+  }
+
+  h6 {
+    font-size: 1.077rem;
+  }
+
+  /* Links, as the portal's reboot draws them (src/styles/legacy/_reboot.scss),
+     so a plain link such as ExternalLink reads the same in both. */
+  a {
+    color: var(--text-brand-secondary);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--text-brand-secondary);
+    text-decoration: underline;
+  }
+}

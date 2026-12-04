@@ -185,6 +185,22 @@ export const ExportDialog = (props: ExportDialogProps) => {
                   />
                 )}
 
+                {/* A list that stops counting serves no pages past the cap,
+                    so an export of every page stops there too. */}
+                {values.allPages &&
+                  values.content !== 'full' &&
+                  tableState?.pagination?.resultCountCapped && (
+                    <AlertItem
+                      type="floating"
+                      variant="info"
+                      className="mb-3"
+                      title={translate(
+                        'Only the first {count} rows can be exported. Narrow the filters to export the rest.',
+                        { count: tableState.pagination.resultCount },
+                      )}
+                    />
+                  )}
+
                 {/* A full export in a format of its own is the whole thing,
                     whatever the table's filters and pages: there is nothing
                     to choose. */}

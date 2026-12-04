@@ -102,6 +102,8 @@ export const SubmitContributionDialog: FC<SubmitContributionDialogProps> = ({
         <form onSubmit={handleSubmit}>
           <ModalDialog
             title={translate('Submit contribution: {name}', { name: title })}
+            // What the call asks of the team, where they act on it.
+            subtitle={step.step_description || undefined}
             footer={
               <>
                 <CloseDialogButton variant="tertiary" />

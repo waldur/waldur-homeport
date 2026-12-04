@@ -287,7 +287,7 @@ export const PortfolioReportView: FC<ReportViewProps<'portfolio'>> = ({
             label: translate('Proposals'),
             value: formatNumber(totals.proposals),
             footer: (
-              <span className="text-xs text-quaternary">
+              <span>
                 {translate('Drafts: {count}', {
                   count: formatNumber(totals.draft),
                 })}
@@ -302,7 +302,7 @@ export const PortfolioReportView: FC<ReportViewProps<'portfolio'>> = ({
             label: translate('In evaluation'),
             value: formatNumber(inEvaluation(totals)),
             footer: (
-              <span className="text-xs text-quaternary">
+              <span>
                 {translate('Awaiting review: {count}', {
                   count: formatNumber(totals.awaiting_review),
                 })}
@@ -313,7 +313,7 @@ export const PortfolioReportView: FC<ReportViewProps<'portfolio'>> = ({
             label: translate('Accepted'),
             value: formatNumber(totals.accepted),
             footer: (
-              <span className="text-xs text-quaternary">
+              <span>
                 {translate('Rejected: {count}', {
                   count: formatNumber(totals.rejected),
                 })}
@@ -324,7 +324,7 @@ export const PortfolioReportView: FC<ReportViewProps<'portfolio'>> = ({
             label: translate('Success rate'),
             value: renderFieldOrDash(formatShare(totals.success_rate)),
             footer: (
-              <span className="text-xs text-quaternary">
+              <span>
                 {translate('{accepted} of {decided} decided', {
                   accepted: formatNumber(totals.accepted),
                   decided: formatNumber(totals.decided),
@@ -336,7 +336,7 @@ export const PortfolioReportView: FC<ReportViewProps<'portfolio'>> = ({
             label: translate('Mean review score'),
             value: renderFieldOrDash(formatScore(totals.mean_score)),
             footer: (
-              <span className="text-xs text-quaternary">
+              <span>
                 {translate('Scored reviews: {count}', {
                   count: formatNumber(totals.scored_reviews),
                 })}

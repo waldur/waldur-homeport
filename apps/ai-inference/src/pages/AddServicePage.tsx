@@ -6,26 +6,23 @@ import {
   Project,
   PublicOfferingDetails,
 } from 'waldur-js-client';
+import { Page, SectionCard } from 'waldur-layout';
 import { showSuccess } from 'waldur-notifications';
 import { useManagedMutation } from 'waldur-shell';
 import {
   Badge,
   BaseButton,
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-  EmptyState,
   FormField,
+  FormHeading,
   FormLabel,
   FormText,
   Input,
   InputGroup,
   LoadingSpinner,
+  NoResult,
 } from 'waldur-ui';
 
-import { Chip, PAGE_CLASS, PageHeader, ServiceMark } from '../components';
+import { OfferingCard, ProjectPageHeader } from '../components';
 import { periodLabel } from '../format';
 import { useInferenceOfferings, useServices } from '../queries';
 import { navigate, sectionHref } from '../router';
@@ -38,7 +35,7 @@ import {
   suggestServiceName,
 } from '../services';
 
-const OfferingCard = ({
+const OfferingChoice = ({
   offering,
   inProject,
   selected,
@@ -51,50 +48,40 @@ const OfferingCard = ({
 }) => {
   const models = offeredModels(offering.resource_options);
   return (
-    // The same block as a service on the overview: one card, no divider.
-    <Card className={selected ? 'outline-2 outline-brand' : undefined}>
-      <CardContent className="flex h-full flex-col gap-4">
-        <div className="flex items-center gap-3">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <ServiceMark name={offering.name} />
-            <div className="flex min-w-0 flex-col">
-              <span className="truncate font-semibold text-primary">
-                {offering.name}
-              </span>
-              <span className="truncate text-xs text-tertiary">
-                {offering.customer_name}
-              </span>
-            </div>
-          </div>
-          {inProject ? (
-            <Badge variant="neutral" shape="pill" className="shrink-0">
-              {translate('In this project')}
-            </Badge>
-          ) : null}
-        </div>
-        {offering.description ? (
-          <p className="line-clamp-3 text-sm text-secondary">
-            {offering.description}
-          </p>
-        ) : null}
-        <div className="flex flex-wrap gap-1.5">
-          <Chip>
+    <OfferingCard
+      name={offering.name}
+      provider={offering.customer_name}
+      thumbnail={offering.thumbnail}
+      selected={selected}
+      badges={
+        <>
+          <Badge variant="neutral" tone="outline" className="font-normal">
             {models
               ? translate('{count} models', { count: models.length })
               : translate('Models listed at the endpoint')}
-          </Chip>
-        </div>
-        <div className="mt-auto">
-          <BaseButton
-            variant={selected ? 'primary' : 'tertiary'}
-            className="w-full"
-            iconNode={selected ? <CheckIcon weight="bold" /> : undefined}
-            label={selected ? translate('Chosen') : translate('Choose')}
-            onClick={onSelect}
-          />
-        </div>
-      </CardContent>
-    </Card>
+          </Badge>
+          {inProject ? (
+            <Badge variant="neutral" tone="outline" className="font-normal">
+              {translate('In this project')}
+            </Badge>
+          ) : null}
+        </>
+      }
+      footer={
+        <BaseButton
+          variant={selected ? 'primary' : 'tertiary'}
+          iconNode={selected ? <CheckIcon weight="bold" /> : undefined}
+          label={selected ? translate('Chosen') : translate('Choose')}
+          onClick={onSelect}
+        />
+      }
+    >
+      {offering.description ? (
+        <p className="text-quaternary text-sm line-clamp-3 mb-0">
+          {offering.description}
+        </p>
+      ) : null}
+    </OfferingCard>
   );
 };
 
@@ -165,82 +152,77 @@ const RequestForm = ({
 
   if (!plan) {
     return (
-      <EmptyState
+      <NoResult
         title={translate('This service cannot be requested here')}
         message={translate(
           'It has no plan to order. Ask its provider, or request it in the portal.',
         )}
+        noAction
       />
     );
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          {translate('Request {name}', { name: offering.name })}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-5">
-        {fields.length ? (
-          <div className="flex flex-col gap-2">
-            <span className="text-sm font-medium">
-              {translate('What the project may spend')}
-            </span>
-            <FormText>
-              {translate(
-                'Access pauses for the whole project when a limit is reached and resumes when it resets. Leave a period empty for no limit.',
-              )}
-            </FormText>
-            <div className="grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-3">
-              {fields.map((field) => (
-                <FormField
-                  key={field.period}
-                  controlId={`service-limit-${field.period}`}
-                >
-                  <FormLabel>{periodLabel(field.period)}</FormLabel>
-                  <InputGroup invalid={!!errors[field.period]}>
-                    <Input
-                      id={`service-limit-${field.period}`}
-                      inputMode="decimal"
-                      value={amounts[field.period] ?? ''}
-                      onChange={(event) =>
-                        setAmounts((current) => ({
-                          ...current,
-                          [field.period]: event.target.value,
-                        }))
-                      }
-                      placeholder={translate('No limit')}
-                    />
-                  </InputGroup>
-                  <FormText>
-                    {errors[field.period] ??
-                      (field.maximum != null
-                        ? translate('Up to {maximum}', {
-                            maximum: field.maximum,
-                          })
-                        : undefined)}
-                  </FormText>
-                </FormField>
-              ))}
-            </div>
+    <SectionCard
+      title={translate('Request {name}', { name: offering.name })}
+      contentClassName="flex flex-col gap-5"
+    >
+      {fields.length ? (
+        <div className="flex flex-col gap-2">
+          <FormHeading>{translate('What the project may spend')}</FormHeading>
+          <FormText>
+            {translate(
+              'Access pauses for the whole project when a limit is reached and resumes when it resets. Leave a period empty for no limit.',
+            )}
+          </FormText>
+          <div className="grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-3">
+            {fields.map((field) => (
+              <FormField
+                key={field.period}
+                controlId={`service-limit-${field.period}`}
+              >
+                <FormLabel>{periodLabel(field.period)}</FormLabel>
+                <InputGroup invalid={!!errors[field.period]}>
+                  <Input
+                    id={`service-limit-${field.period}`}
+                    inputMode="decimal"
+                    value={amounts[field.period] ?? ''}
+                    onChange={(event) =>
+                      setAmounts((current) => ({
+                        ...current,
+                        [field.period]: event.target.value,
+                      }))
+                    }
+                    placeholder={translate('No limit')}
+                  />
+                </InputGroup>
+                <FormText>
+                  {errors[field.period] ??
+                    (field.maximum != null
+                      ? translate('Up to {maximum}', {
+                          maximum: field.maximum,
+                        })
+                      : undefined)}
+                </FormText>
+              </FormField>
+            ))}
           </div>
-        ) : null}
-        <FormField controlId="service-name">
-          <FormLabel>{translate('Name on invoices')}</FormLabel>
-          <Input
-            id="service-name"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-        </FormField>
-        <FormText>
-          {translate(
-            'You pay for what the keys use, at the prices the provider sets. Nothing is charged while nobody uses it.',
-          )}
-        </FormText>
-      </CardContent>
-      <CardFooter className="justify-end">
+        </div>
+      ) : null}
+      <FormField controlId="service-name">
+        <FormLabel>{translate('Name on invoices')}</FormLabel>
+        <Input
+          id="service-name"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+      </FormField>
+      <FormText>
+        {translate(
+          'You pay for what the keys use, at the prices the provider sets. Nothing is charged while nobody uses it.',
+        )}
+      </FormText>
+      <div className="flex justify-end">
         <BaseButton
           variant="primary"
           label={translate('Request {name}', { name: offering.name })}
@@ -251,8 +233,8 @@ const RequestForm = ({
           }
           onClick={() => request.mutate(undefined)}
         />
-      </CardFooter>
-    </Card>
+      </div>
+    </SectionCard>
   );
 };
 
@@ -266,8 +248,8 @@ export const AddServicePage = ({ project }: { project: Project }) => {
   );
 
   return (
-    <div className={PAGE_CLASS}>
-      <PageHeader
+    <Page>
+      <ProjectPageHeader
         project={project}
         title={translate('Add a service')}
         description={translate(
@@ -277,21 +259,18 @@ export const AddServicePage = ({ project }: { project: Project }) => {
       {offerings.isLoading ? (
         <LoadingSpinner />
       ) : !offerings.data?.length ? (
-        <Card>
-          <CardContent>
-            <EmptyState
-              title={translate('No inference service is offered yet')}
-              message={translate(
-                'Providers publish them in the marketplace. Ask your organisation which ones you can use.',
-              )}
-            />
-          </CardContent>
-        </Card>
+        <NoResult
+          title={translate('No inference service is offered yet')}
+          message={translate(
+            'Providers publish them in the marketplace. Ask your organisation which ones you can use.',
+          )}
+          noAction
+        />
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
             {offerings.data.map((offering) => (
-              <OfferingCard
+              <OfferingChoice
                 key={offering.uuid}
                 offering={offering}
                 inProject={ordered.has(offering.uuid)}
@@ -309,6 +288,6 @@ export const AddServicePage = ({ project }: { project: Project }) => {
           ) : null}
         </>
       )}
-    </div>
+    </Page>
   );
 };

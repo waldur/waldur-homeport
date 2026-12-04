@@ -4,7 +4,7 @@ import {
   PersonalAccessToken,
 } from 'waldur-js-client';
 
-import { Badge, Code } from 'waldur-ui';
+import { Code } from 'waldur-ui';
 
 import { formatDate, formatRelative } from '@/core/dateUtils';
 import { translate } from '@/i18n';
@@ -18,30 +18,7 @@ import { personalAccessTokensTable } from './constants';
 import { PersonalAccessTokenActions } from './PersonalAccessTokenActions';
 import { PersonalAccessTokenCreateButton } from './PersonalAccessTokenCreateButton';
 import { PersonalAccessTokenExpandableRow } from './PersonalAccessTokenExpandableRow';
-
-const TokenStatus: FunctionComponent<{ row: PersonalAccessToken }> = ({
-  row,
-}) => {
-  if (!row.is_active) {
-    return (
-      <Badge variant="danger" tone="outline">
-        {translate('Revoked')}
-      </Badge>
-    );
-  }
-  if (new Date(row.expires_at) < new Date()) {
-    return (
-      <Badge variant="warning" tone="outline">
-        {translate('Expired')}
-      </Badge>
-    );
-  }
-  return (
-    <Badge variant="success" tone="outline">
-      {translate('Active')}
-    </Badge>
-  );
-};
+import { PersonalAccessTokenStatus } from './PersonalAccessTokenStatus';
 
 export const PersonalAccessTokensList: FunctionComponent = () => {
   const filter = useMemo(() => ({}), []);
@@ -69,7 +46,7 @@ export const PersonalAccessTokensList: FunctionComponent = () => {
     },
     {
       title: translate('Status'),
-      render: ({ row }) => <TokenStatus row={row} />,
+      render: ({ row }) => <PersonalAccessTokenStatus row={row} />,
     },
     {
       title: translate('Scope'),

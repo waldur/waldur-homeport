@@ -1,6 +1,4 @@
 import {
-  affiliatedOrganizationsList,
-  AffiliatedOrganizationsListData,
   customersList,
   CustomersListData,
   marketplaceCategoriesList,
@@ -116,14 +114,6 @@ export const resourceOfferingsAutocomplete = (
 export const resourceAutocomplete = (
   extraQuery?: MarketplaceResourcesListData['query'],
 ) => createLoadOptions(marketplaceResourcesList, 'name', extraQuery);
-
-export const affiliationAutocomplete = (
-  extraParams?: AffiliatedOrganizationsListData['query'],
-) =>
-  createLoadOptions(affiliatedOrganizationsList, 'query', {
-    o: 'name',
-    ...extraParams,
-  });
 
 export const tagAutocomplete = createLoadOptions(marketplaceTagsList, 'name');
 

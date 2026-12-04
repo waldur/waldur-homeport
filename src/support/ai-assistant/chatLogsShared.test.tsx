@@ -1,13 +1,13 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { getUserLocale } from '@/i18n/LanguageUtilsService';
+import { LanguageUtilsService } from 'waldur-i18n-runtime';
 
 import { MessageGutter } from './chatLogsShared';
 
-// The module is mocked globally in test/setupTests.js, so the return value is
-// steered here rather than re-mocking it locally.
-afterEach(() => vi.mocked(getUserLocale).mockReturnValue('en'));
+// formatUsageValue reads the language from waldur-i18n-runtime's service,
+// which the app sets on sign-in: the test steers that service.
+afterEach(() => vi.restoreAllMocks());
 
 describe('MessageGutter', () => {
   it('formats token counts in the language the user configured', () => {
@@ -17,7 +17,10 @@ describe('MessageGutter', () => {
     // same number appeared differently depending on which tab you were on.
     // German groups with a dot, so honouring the setting is visible as 1.048
     // where ignoring it would read 1,048.
-    vi.mocked(getUserLocale).mockReturnValue('de');
+    vi.spyOn(LanguageUtilsService, 'getCurrentLanguage').mockReturnValue({
+      code: 'de',
+      label: 'Deutsch',
+    });
 
     render(
       <MessageGutter

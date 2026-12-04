@@ -1,20 +1,29 @@
 import {
+  BuildingsIcon,
   ChartPieSliceIcon,
   CubeIcon,
+  DatabaseIcon,
   HardDriveIcon,
-  ShoppingCartSimpleIcon,
   SquaresFourIcon,
 } from '@phosphor-icons/react';
 import { useEffect } from 'react';
 import { translate } from 'waldur-i18n-runtime';
-import { AppShell } from 'waldur-shell';
+import {
+  organizationScopes,
+  ScopeSectionsNav,
+  ScopeSwitcher,
+} from 'waldur-layout';
+import {
+  AddProjectAction,
+  mergeOrganizations,
+  useCreatableCustomers,
+} from 'waldur-projects';
+import { appIcon, AppShell } from 'waldur-shell';
 import {
   BaseButton,
-  EmptyState,
   LinkProvider,
   LoadingSpinner,
-  SidebarMenuTree,
-  SidebarModeCard,
+  NoResult,
   SidebarNavItem,
   SidebarSection,
   WaldurLogo,
@@ -22,6 +31,11 @@ import {
 
 import { KubernetesPage } from './pages/KubernetesPage';
 import { NewVmPage } from './pages/NewVmPage';
+import {
+  ObjectStoragePage,
+  StorageResourcePage,
+} from './pages/ObjectStoragePage';
+import { OrganizationOverviewPage } from './pages/OrganizationOverviewPage';
 import { OverviewPage } from './pages/OverviewPage';
 import { RequestedVmPage } from './pages/RequestedVmPage';
 import { UsagePage } from './pages/UsagePage';
@@ -32,6 +46,7 @@ import {
   isAppHref,
   navigate,
   onLinkClick,
+  organizationHref,
   replace,
   SectionKey,
   sectionHref,
@@ -63,6 +78,11 @@ const SECTIONS: { key: SectionKey; label: () => string; icon: JSX.Element }[] =
       icon: <CubeIcon size={20} weight="bold" />,
     },
     {
+      key: 'storage',
+      label: () => translate('Object storage'),
+      icon: <DatabaseIcon size={20} weight="bold" />,
+    },
+    {
       key: 'usage',
       label: () => translate('Usage & billing'),
       icon: <ChartPieSliceIcon size={20} weight="bold" />,
@@ -73,70 +93,116 @@ export const App = () => {
   const route = useRoute();
   const projects = useProjects();
   const list = projects.data ?? [];
-  const project =
-    list.find((item) => item.uuid === route.projectUuid) ?? list[0];
+  const onOrganizationPage = !!route.customerUuid;
+  const project = onOrganizationPage
+    ? undefined
+    : (list.find((item) => item.uuid === route.projectUuid) ?? list[0]);
+  // The organisations: those of the user's projects, and those they may
+  // create a project in, so an owner with no project yet can make the first.
+  // The one shown is the overview's own, or the current project's; the
+  // sidebar lists its projects, and switching organisation opens its
+  // overview.
+  const creatable = useCreatableCustomers();
+  const organizations = mergeOrganizations(organizationScopes(list), creatable);
+  const organization = organizations.find(
+    (item) => item.id === (route.customerUuid ?? project?.customer_uuid),
+  );
+  const orgProjects = list.filter(
+    (item) => item.customer_uuid === organization?.id,
+  );
+  const selectOrganization = (customerUuid: string) =>
+    navigate(organizationHref(customerUuid));
+  // "Add project" in the organisation shown, on its overview as on a
+  // project's page.
+  const addProjectProps = {
+    customer: organization ? { uuid: organization.id } : undefined,
+    refetch: () => projects.refetch(),
+    onCreated: (created: { uuid: string }) =>
+      navigate(sectionHref(created.uuid, 'overview')),
+  };
 
-  // The app's root shows the first project: put it in the URL, so a link to
-  // the page shows the same project.
+  // The app's root opens the first organisation's overview, and an unknown
+  // project or organisation falls back the same way: put it in the URL, so
+  // a link to the page shows the same thing.
+  // Only once the projects are in: the organisations one may create projects
+  // in can arrive first, and a project's page must not be read as unknown
+  // before its project has loaded.
+  const firstOrganization = organizations[0]?.id;
+  const projectsLoaded = projects.isSuccess;
   useEffect(() => {
-    if (project && project.uuid !== route.projectUuid) {
+    if (!firstOrganization || !projectsLoaded) return;
+    if (onOrganizationPage) {
+      if (!organization) replace(organizationHref(firstOrganization));
+    } else if (!route.projectUuid || !project) {
+      replace(organizationHref(firstOrganization));
+    } else if (project.uuid !== route.projectUuid) {
       replace(sectionHref(project.uuid, route.section));
     }
-  }, [project, route.projectUuid, route.section]);
+  }, [
+    firstOrganization,
+    projectsLoaded,
+    onOrganizationPage,
+    organization,
+    project,
+    route.projectUuid,
+    route.section,
+  ]);
 
   return (
     <LinkProvider renderLink={renderLink}>
       <AppShell
         appName="my-infrastructure"
         logo={<WaldurLogo />}
-        sidebarHeader={
-          <SidebarModeCard
-            icon={<ShoppingCartSimpleIcon size={22} weight="bold" />}
-            title={translate('My infrastructure')}
-            subtitle={translate('Create, monitor, pay per use')}
+        app={{
+          icon: appIcon('cloud'),
+          title: translate('My infrastructure'),
+          description: translate(
+            "Your projects' compute quota and virtual machines.",
+          ),
+        }}
+        orgSwitcher={
+          <ScopeSwitcher
+            label={translate('Organizations')}
+            scopes={organizations}
+            selectedId={organization?.id}
+            onSelect={selectOrganization}
           />
         }
         sidebarContent={
-          list.length ? (
-            <SidebarSection label={translate('PROJECTS')}>
-              <SidebarMenuTree
-                items={list.map((item) => ({
-                  id: item.uuid,
-                  title: item.name,
-                  children: SECTIONS.map((section) => ({
-                    id: `${item.uuid}:${section.key}`,
-                    title: section.label(),
-                  })),
-                }))}
-                // The selected project stays open; opening another moves to it.
-                openId={project?.uuid}
-                onToggle={(id) => (open) => {
-                  if (open) navigate(sectionHref(id, 'overview'));
-                }}
-                maxVisibleItems={8}
-                moreLabel={(count) => translate('Show {count} more', { count })}
-                lessLabel={translate('Show less')}
-                renderItem={(item) => {
-                  const [projectUuid, key] = item.id.split(':') as [
-                    string,
-                    SectionKey,
-                  ];
-                  const section = SECTIONS.find((s) => s.key === key);
-                  return (
-                    <SidebarNavItem
-                      key={item.id}
-                      icon={section.icon}
-                      label={section.label()}
-                      active={
-                        projectUuid === project?.uuid && key === route.section
-                      }
-                      onClick={() => navigate(sectionHref(projectUuid, key))}
-                    />
-                  );
-                }}
-              />
-            </SidebarSection>
-          ) : null
+          <>
+            {organization ? (
+              <SidebarSection>
+                <SidebarNavItem
+                  icon={<BuildingsIcon size={20} weight="bold" />}
+                  label={translate('Overview')}
+                  active={onOrganizationPage}
+                  onClick={() => navigate(organizationHref(organization.id))}
+                />
+              </SidebarSection>
+            ) : null}
+            <AddProjectAction {...addProjectProps}>
+              {(addAction) => (
+                <ScopeSectionsNav<SectionKey>
+                  label={translate('PROJECTS')}
+                  scopes={orgProjects.map((item) => ({
+                    id: item.uuid,
+                    title: item.name,
+                  }))}
+                  sections={SECTIONS.map((section) => ({
+                    key: section.key,
+                    label: section.label(),
+                    icon: section.icon,
+                  }))}
+                  activeScopeId={project?.uuid}
+                  activeSection={route.section}
+                  onSelect={(projectUuid, section) =>
+                    navigate(sectionHref(projectUuid, section))
+                  }
+                  addAction={addAction}
+                />
+              )}
+            </AddProjectAction>
+          </>
         }
       >
         {projects.isLoading ? (
@@ -145,10 +211,10 @@ export const App = () => {
           </div>
         ) : projects.isError ? (
           <div className="p-6">
-            <EmptyState
+            <NoResult
               title={translate('Could not load your projects')}
               message={translate('Check your connection and try again.')}
-              action={
+              actions={
                 <BaseButton
                   variant="secondary"
                   label={translate('Try again')}
@@ -157,19 +223,63 @@ export const App = () => {
               }
             />
           </div>
-        ) : !project ? (
+        ) : !organizations.length ? (
           <div className="p-6">
-            <EmptyState
+            <NoResult
               title={translate('You are not in any project yet')}
               message={translate(
                 'Your infrastructure lives in projects. Ask your organisation to add you to one.',
               )}
+              noAction
             />
           </div>
-        ) : route.section === 'usage' ? (
+        ) : onOrganizationPage && organization && !orgProjects.length ? (
+          // An organisation the user may create projects in but has none of
+          // yet: offer the first.
+          <div className="p-6">
+            <AddProjectAction {...addProjectProps}>
+              {(addAction) => (
+                <NoResult
+                  title={translate('No project in {organization} yet', {
+                    organization: organization.name,
+                  })}
+                  message={translate(
+                    'Your infrastructure lives in projects. Create the first one to order a platform for it.',
+                  )}
+                  noAction={!addAction}
+                  actions={
+                    addAction ? (
+                      <BaseButton
+                        variant="primary"
+                        label={addAction.label}
+                        onClick={addAction.onClick}
+                      />
+                    ) : undefined
+                  }
+                />
+              )}
+            </AddProjectAction>
+          </div>
+        ) : onOrganizationPage ? (
+          organization ? (
+            <OrganizationOverviewPage
+              key={organization.id}
+              organization={{ uuid: organization.id, name: organization.name }}
+              projects={orgProjects}
+            />
+          ) : null
+        ) : !project ? null : route.section === 'usage' ? (
           <UsagePage key={project.uuid} project={project} />
         ) : route.section === 'k8s' ? (
           <KubernetesPage key={project.uuid} project={project} />
+        ) : route.section === 'storage' && route.storageUuid ? (
+          <StorageResourcePage
+            key={route.storageUuid}
+            project={project}
+            resourceUuid={route.storageUuid}
+          />
+        ) : route.section === 'storage' ? (
+          <ObjectStoragePage key={project.uuid} project={project} />
         ) : route.section === 'vms' && route.creating ? (
           <NewVmPage key={project.uuid} project={project} />
         ) : route.section === 'vms' && route.vmUuid ? (

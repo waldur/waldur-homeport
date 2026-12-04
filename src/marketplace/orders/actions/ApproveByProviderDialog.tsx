@@ -339,6 +339,8 @@ export const ApproveByProviderDialog: FC<ApproveByProviderDialogProps> = ({
                     options={resourceOptions}
                     offeringUuid={offeringQuery.data?.uuid}
                     projectUuid={resolve.order.project_uuid}
+                    customer={{ uuid: resolve.order.customer_uuid } as any}
+                    providerSide
                     allModelsOption={getAllModelsOption(resourceOptions)}
                   />
                 )}

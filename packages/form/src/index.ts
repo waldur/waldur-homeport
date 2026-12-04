@@ -30,6 +30,13 @@ export * from './useDateFieldA11y';
 export * from './types';
 export * from './required';
 export * from './select';
+export * from './CountrySelectField';
+export * from './EmailField';
+export * from './formatPhoneNumber';
+export * from './PhoneNumberField';
+export * from './YearField';
+export * from './upload/AttachmentCard';
+export * from './upload/UploadContainer';
 
 // Group components combining field adapter with FormGroup and Field
 export const StringGroup = withFormGroup(StringField);

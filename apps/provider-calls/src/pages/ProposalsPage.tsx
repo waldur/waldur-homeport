@@ -5,10 +5,11 @@ import {
   proposalRequestedResourcesList,
   ProviderRequestedResource,
 } from 'waldur-js-client';
-import { Column, Table, useTable } from 'waldur-table';
+import { Page, PageHeader } from 'waldur-layout';
+import { Column, Table, useStableColumns, useTable } from 'waldur-table';
 import { Badge } from 'waldur-ui';
 
-import { PageHeader, InternalLink, useStableColumns } from '../components';
+import { InternalLink } from '../components';
 import { DASH, formatAmount, proposalStateBadge } from '../format';
 import { Provider } from '../providers';
 import { proposalHref } from '../router';
@@ -51,10 +52,7 @@ export const ProposalsPage = ({ provider }: { provider?: Provider }) => {
       title: translate('Proposal'),
       render: ({ row }) => (
         <InternalLink href={proposalHref(row.proposal_uuid)}>
-          <div className="flex flex-col">
-            <span>{row.proposal_name}</span>
-            <span className="text-xs text-quaternary">{row.proposal_slug}</span>
-          </div>
+          {row.proposal_name}
         </InternalLink>
       ),
     },
@@ -62,12 +60,7 @@ export const ProposalsPage = ({ provider }: { provider?: Provider }) => {
       id: 'call',
       orderField: 'call__name',
       title: translate('Call'),
-      render: ({ row }) => (
-        <div className="flex flex-col">
-          <span>{row.call_name}</span>
-          <span className="text-xs text-quaternary">{row.round_name}</span>
-        </div>
-      ),
+      render: ({ row }) => row.call_name,
     },
     {
       id: 'offering',
@@ -97,7 +90,7 @@ export const ProposalsPage = ({ provider }: { provider?: Provider }) => {
       render: ({ row }) => {
         const badge = proposalStateBadge(row.proposal_state);
         return (
-          <Badge variant={badge.variant} shape="pill" hasBullet>
+          <Badge variant={badge.variant} shape="pill">
             {badge.label}
           </Badge>
         );
@@ -106,7 +99,7 @@ export const ProposalsPage = ({ provider }: { provider?: Provider }) => {
   ];
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <Page>
       <PageHeader
         title={translate('Proposals')}
         description={translate(
@@ -123,6 +116,6 @@ export const ProposalsPage = ({ provider }: { provider?: Provider }) => {
           'No submitted proposal requests your offerings yet.',
         )}
       />
-    </div>
+    </Page>
   );
 };

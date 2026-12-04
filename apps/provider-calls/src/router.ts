@@ -1,10 +1,11 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef } from 'react';
+import { createAppRouter } from 'waldur-shell';
 
 /**
  * A History API router just big enough for this app's five flat pages: the
- * path picks the page, `?provider=` the provider. Kept local instead of adding
- * a router dependency while the app is a proof of concept; swap it for
- * react-router if the app grows nested routes or route-level data loading.
+ * path picks the page, `?provider=` the provider. waldur-shell's createAppRouter;
+ * swap it for react-router if the app grows nested routes or route-level
+ * data loading.
  */
 export type PageKey =
   'inbox' | 'requests' | 'team' | 'proposals' | 'awards' | 'demand';
@@ -18,9 +19,6 @@ const PAGE_KEYS: PageKey[] = [
   'demand',
 ];
 
-const BASE = import.meta.env.BASE_URL; // '/' standalone, '/provider-calls/' under the portal
-const NAVIGATE_EVENT = 'provider-calls:navigate';
-
 interface Route {
   page: PageKey;
   /** The object a detail page shows: `proposals/<uuid>/` opens a proposal. */
@@ -28,52 +26,26 @@ interface Route {
   params: URLSearchParams;
 }
 
-const parse = (): Route => {
-  const path = window.location.pathname.startsWith(BASE)
-    ? window.location.pathname.slice(BASE.length)
-    : '';
-  const [first, second] = path.split('/').filter(Boolean) as [
-    PageKey | undefined,
-    string | undefined,
-  ];
-  const page = first && PAGE_KEYS.includes(first) ? first : 'inbox';
-  return {
-    page,
-    id: page === 'proposals' ? second : undefined,
-    params: new URLSearchParams(window.location.search),
-  };
-};
+const isPageKey = (segment?: string): segment is PageKey =>
+  !!segment && PAGE_KEYS.includes(segment as PageKey);
 
-/** Whether `href` is one of this app's pages, rather than the portal's. */
-export const isAppHref = (href: string) => {
-  const url = new URL(href, window.location.href);
-  if (url.origin !== window.location.origin) {
-    return false;
-  }
-  if (!url.pathname.startsWith(BASE)) {
-    return false;
-  }
-  const first = url.pathname.slice(BASE.length).split('/').find(Boolean);
-  return !first || PAGE_KEYS.includes(first as PageKey);
-};
+const router = createAppRouter<Route>({
+  appName: 'provider-calls',
+  parse: (path, params) => {
+    const [first, second] = path.split('/').filter(Boolean);
+    const page = isPageKey(first) ? first : 'inbox';
+    return { page, id: page === 'proposals' ? second : undefined, params };
+  },
+  // The app's own pages only: any other path under the base is the portal's.
+  ownsPath: (path) => {
+    const first = path.split('/').find(Boolean);
+    return !first || isPageKey(first);
+  },
+});
 
-let current = parse();
-const listeners = new Set<() => void>();
+const BASE = router.base; // '/' standalone, '/provider-calls/' under the portal
 
-const refresh = () => {
-  current = parse();
-  listeners.forEach((listener) => listener());
-};
-
-window.addEventListener('popstate', refresh);
-window.addEventListener(NAVIGATE_EVENT, refresh);
-
-const subscribe = (listener: () => void) => {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-};
-
-export const useRoute = () => useSyncExternalStore(subscribe, () => current);
+export const { useRoute, navigate, replace, renderLink } = router;
 
 /** The URL of a page, keeping the selected provider unless `params` sets it. */
 export const pageHref = (
@@ -82,7 +54,9 @@ export const pageHref = (
 ) => {
   const search = new URLSearchParams();
   const provider =
-    'provider' in params ? params.provider : current.params.get('provider');
+    'provider' in params
+      ? params.provider
+      : router.getRoute().params.get('provider');
   if (provider) {
     search.set('provider', provider);
   }
@@ -109,39 +83,11 @@ export const withParam = (
   return `${url.pathname}${url.search}${url.hash}`;
 };
 
-/** Same as navigate, without a history entry: for correcting the URL. */
-export const replace = (href: string) => {
-  window.history.replaceState(null, '', href);
-  window.dispatchEvent(new Event(NAVIGATE_EVENT));
-};
-
 /** One proposal, as the offering team sees it; `section` scrolls to a part. */
 export const proposalHref = (proposalUuid: string, section?: string | null) => {
-  const provider = current.params.get('provider');
+  const provider = router.getRoute().params.get('provider');
   return `${BASE}proposals/${proposalUuid}/${provider ? `?provider=${provider}` : ''}${section ? `#${section}` : ''}`;
 };
-
-export const navigate = (href: string) => {
-  window.history.pushState(null, '', href);
-  window.dispatchEvent(new Event(NAVIGATE_EVENT));
-};
-
-/** Click handler for an in-app `<a href>`: client-side unless modified. */
-export const onLinkClick =
-  (href: string) => (event: { preventDefault(): void } & MouseEventLike) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button > 0) {
-      return;
-    }
-    event.preventDefault();
-    navigate(href);
-  };
-
-interface MouseEventLike {
-  metaKey: boolean;
-  ctrlKey: boolean;
-  shiftKey: boolean;
-  button: number;
-}
 
 /** The id a hash names; null for none, or for a malformed escape (`#%E0`). */
 export const sectionFromHash = (hash: string): string | null => {

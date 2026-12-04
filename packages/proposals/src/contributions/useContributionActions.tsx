@@ -52,6 +52,7 @@ export const useContributionActions = (
           'You take this contribution over and fill it in. You confirm that you have no conflict of interest with the proposal.',
         )
       ),
+      options: { positiveButton: translate('Accept') },
     },
     successMessage: translate('The contribution is yours to fill in.'),
     errorMessage: translate('Unable to accept the contribution.'),
@@ -70,6 +71,7 @@ export const useContributionActions = (
       body: translate(
         'The contribution goes back to whoever handed it to you, who is told.',
       ),
+      options: { positiveButton: translate('Decline') },
     },
     successMessage: translate('The contribution is handed back.'),
     errorMessage: translate('Unable to decline the contribution.'),
@@ -88,6 +90,7 @@ export const useContributionActions = (
       body: translate(
         'The person it is handed to can no longer fill it in, and is told. What they wrote stays.',
       ),
+      options: { positiveButton: translate('Take back') },
     },
     successMessage: translate('The contribution is taken back.'),
     errorMessage: translate('Unable to take the contribution back.'),
