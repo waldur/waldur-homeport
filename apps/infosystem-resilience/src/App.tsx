@@ -5,7 +5,7 @@ import {
   TreeStructureIcon,
 } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { LoadingErred } from 'waldur-infosystem';
 import { Page, PageHeader, ScopeSwitcher } from 'waldur-layout';
@@ -197,6 +197,14 @@ const linkTo = (href: string) => (content) => (
 const Sidebar = () => {
   const route = useRoute();
   const organization = useSelectedOrganization();
+  // The environment last opened stays expanded on the organization's own
+  // pages (DR settings, the start page), so leaving it for them does not
+  // fold the sidebar away under the user.
+  const [lastEnvironment, setLastEnvironment] = useState(route.environmentUuid);
+  useEffect(() => {
+    if (route.environmentUuid) setLastEnvironment(route.environmentUuid);
+  }, [route.environmentUuid]);
+  const expanded = route.environmentUuid ?? lastEnvironment;
   // The sidebar is outside the session gate: which pages exist is known
   // once the feature flags are.
   const session = useSession();
@@ -206,13 +214,13 @@ const Sidebar = () => {
       {organization.infosystems.map((infosystem) => (
         <SidebarSection key={infosystem.uuid} label={infosystem.name}>
           {infosystem.environments.map((environment) => {
-            const open = environment.uuid === route.environmentUuid;
+            const open = environment.uuid === expanded;
+            const current = environment.uuid === route.environmentUuid;
             return (
               <div key={environment.uuid}>
                 <SidebarNavItem
                   icon={<TreeStructureIcon size={20} weight="bold" />}
                   label={environment.name}
-                  active={open && route.page === 'home'}
                   onClick={() =>
                     navigate(
                       isDisasterRecoveryVisible() || !isResilienceVisible()
@@ -228,7 +236,7 @@ const Sidebar = () => {
                         child
                         icon={<ShieldCheckIcon size={16} weight="bold" />}
                         title={translate('Resilience')}
-                        active={route.page === 'resilience'}
+                        active={current && route.page === 'resilience'}
                         renderLink={linkTo(resilienceHref(environment.uuid))}
                       />
                     )}
@@ -237,7 +245,7 @@ const Sidebar = () => {
                         child
                         icon={<LifebuoyIcon size={16} weight="bold" />}
                         title={translate('Disaster recovery')}
-                        active={route.page === 'dr'}
+                        active={current && route.page === 'dr'}
                         renderLink={linkTo(drHref(environment.uuid))}
                       />
                     )}
