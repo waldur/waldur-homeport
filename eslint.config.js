@@ -373,6 +373,32 @@ export default tseslint
       },
     },
     {
+      // waldur-infosystem is shared by the portal and the infosystem
+      // micro-apps, so it reads nothing of the portal's and knows no router.
+      files: ['packages/infosystem/src/**/*.{ts,tsx}'],
+      ignores: ['**/*.test.{ts,tsx}', '**/*.stories.tsx'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            paths: [...RESTRICTED_IMPORTS, ...RADIX_MENU_IMPORTS],
+            patterns: [
+              {
+                regex: '^@/',
+                message:
+                  'waldur-infosystem imports nothing from the portal: take it from a package (waldur-ui, waldur-table, waldur-i18n-runtime, waldur-design-tokens).',
+              },
+              {
+                regex: '^@uirouter/',
+                message:
+                  "waldur-infosystem knows no router: take links as props or go through waldur-ui's LinkProvider.",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
       // waldur-wizard ships to micro-apps too, so, like waldur-table, it
       // reads nothing of the portal's and knows no router. Its tests run
       // inside homeport and may use its harness.

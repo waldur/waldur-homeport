@@ -2146,7 +2146,7 @@
   "Access": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "infosystem"
+      "feature_area": "openstack-tenant"
     }
   },
   "Access & Discovery": {
@@ -7120,6 +7120,12 @@
   "Approve apps from your own sign-in": {
     "context": {
       "feature_area": "oauth"
+    }
+  },
+  "Approve dr gate for infosystem": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
     }
   },
   "Approve justification": {
@@ -19700,6 +19706,12 @@
       "feature_area": "roles"
     }
   },
+  "Create permission for infosystem": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
   "Create permission for resource": {
     "context": {
       "primary_ui_type": "label",
@@ -23038,6 +23050,12 @@
     }
   },
   "Delete permission customer": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
+  "Delete permission for infosystem": {
     "context": {
       "primary_ui_type": "label",
       "feature_area": "roles"
@@ -29509,6 +29527,12 @@
       "feature_area": "partitions"
     }
   },
+  "Execute dr operation": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
   "Executing": {
     "context": {
       "primary_ui_type": "label",
@@ -30121,7 +30145,7 @@
   "External": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "infosystem"
+      "feature_area": "actions"
     }
   },
   "External Email": {
@@ -41157,7 +41181,7 @@
   "Load balancer": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "infosystem"
+      "feature_area": "search"
     }
   },
   "Load balancer \"{name}\" created.": {
@@ -66193,6 +66217,12 @@
       "feature_area": "cost-policies"
     }
   },
+  "Request dr operation": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
   "Request editing": {
     "context": {
       "feature_area": "actions"
@@ -73548,7 +73578,7 @@
   "Selector": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "infosystem"
+      "feature_area": "cluster"
     }
   },
   "Self": {
@@ -89463,7 +89493,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "infosystem"
+      "feature_area": "public"
     }
   },
   "Types allowing management plan": {
@@ -96729,6 +96759,12 @@
       "feature_area": "roles"
     }
   },
+  "Update permission for infosystem": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
   "Update permission for resource": {
     "context": {
       "primary_ui_type": "label",
@@ -99923,6 +99959,12 @@
   "View identities": {
     "context": {
       "feature_area": "posix-id-pools"
+    }
+  },
+  "View infosystem": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
     }
   },
   "View invoice items": {

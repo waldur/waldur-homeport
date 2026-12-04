@@ -16389,6 +16389,7 @@ __metadata:
     waldur-design-tokens: "workspace:*"
     waldur-form: "workspace:*"
     waldur-i18n-runtime: "workspace:*"
+    waldur-infosystem: "workspace:*"
     waldur-js-client: "npm:8.1.5-rc.8.dev.20261203163742.792"
     waldur-notifications: "workspace:*"
     waldur-projects: "workspace:*"
@@ -16411,6 +16412,23 @@ __metadata:
     luxon: "npm:^3.7.2"
   peerDependencies:
     react: ^18.3.0
+  languageName: unknown
+  linkType: soft
+
+"waldur-infosystem@workspace:*, waldur-infosystem@workspace:packages/infosystem":
+  version: 0.0.0-use.local
+  resolution: "waldur-infosystem@workspace:packages/infosystem"
+  dependencies:
+    "@phosphor-icons/react": "npm:^2.1.7"
+    "@types/react": "npm:^18.3.0"
+    react: "npm:^18.3.0"
+  peerDependencies:
+    "@tanstack/react-query": ^5.80.6
+    react: ^18.3.0
+    waldur-design-tokens: "workspace:*"
+    waldur-i18n-runtime: "workspace:*"
+    waldur-table: "workspace:*"
+    waldur-ui: "workspace:*"
   languageName: unknown
   linkType: soft
 
