@@ -22,6 +22,8 @@ import { DrawerResizeHandle } from './DrawerResizeHandle';
 import { DRAWER_MIN_WIDTH, DRAWER_WIDE_WIDTH } from './drawerWidth';
 import { DRAWER_SHELL_CLASS, DrawerShellClass } from './shellClasses';
 
+type DrawerContextValue = NonNullable<React.ContextType<typeof DrawerContext>>;
+
 export const DrawerRoot: FunctionComponent = () => {
   const context = useContext(DrawerContext);
 
@@ -29,6 +31,14 @@ export const DrawerRoot: FunctionComponent = () => {
     return null;
   }
 
+  // The hooks live in DrawerDialog, so they run in the same order on every
+  // render whether or not a provider is above.
+  return <DrawerDialog context={context} />;
+};
+
+const DrawerDialog: FunctionComponent<{ context: DrawerContextValue }> = ({
+  context,
+}) => {
   const {
     isOpen,
     drawerComponent,
