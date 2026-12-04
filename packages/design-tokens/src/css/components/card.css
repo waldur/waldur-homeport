@@ -220,6 +220,17 @@
     overflow: hidden;
   }
 
+  /* On phones the nested table bleeds to the row's edges, unframed: its
+     cells' own edge padding is the gutter. */
+  @media (width < 576px) {
+    [data-slot='expanded-row-content']
+      [data-slot='card'][data-variant='table'] {
+      --card-border-width: 0px;
+      --card-radius: 0px;
+      margin-inline: -15px;
+    }
+  }
+
   [data-slot='expanded-row-content']
     [data-slot='card'][data-variant='table']
     > [data-slot='card-header'] {

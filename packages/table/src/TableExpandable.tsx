@@ -98,17 +98,19 @@ export const TableExpandedRow: FC<TableExpandedRowProps> = ({
       <div
         data-slot="expanded-row-content"
         className={classNames(
-          'sticky left-0 w-[100cqw] max-w-[100cqw] py-4 pe-[var(--card-padding-x,24px)]',
+          // On phones the content takes the row's full width, with the
+          // phone table edge as its gutter, instead of the desktop indent.
+          'sticky left-0 w-[100cqw] max-w-[100cqw] py-4 max-sm:px-[15px] sm:pe-[var(--card-padding-x,24px)]',
           hasLeadingCheckbox
             ? fullWidth
-              ? 'ps-[60px]'
-              : 'ps-[84px]'
+              ? 'sm:ps-[60px]'
+              : 'sm:ps-[84px]'
             : fullWidth
-              ? 'ps-[28px]'
-              : 'ps-[52px]',
+              ? 'sm:ps-[28px]'
+              : 'sm:ps-[52px]',
           // In dark, --bg-tertiary is the --border-secondary step: the rule under
           // a nested table's header row would vanish into it.
-          '[--table-head-bg:var(--bg-tertiary)] [--table-head-border:var(--border-divider)] [--table-body-bg:var(--bg-secondary)] [--table-edge-px:var(--card-padding-x)] [--pagination-px:var(--card-padding-x)] [--pagination-pt:6.5px]',
+          '[--table-head-bg:var(--bg-tertiary)] [--table-head-border:var(--border-divider)] [--table-body-bg:var(--bg-secondary)] [--table-edge-px:var(--card-padding-x)] [--pagination-px:var(--card-padding-x)] [--pagination-pt:6.5px] max-sm:[--table-edge-px:15px] max-sm:[--pagination-px:15px]',
         )}
       >
         {children}
