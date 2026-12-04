@@ -3,6 +3,12 @@ export type { AppShellProps } from './AppShell';
 
 export { bootstrapMicroApp, whenMicroAppBootstrapped } from './bootstrap';
 export type { MicroAppBootstrapConfig } from './bootstrap';
+export {
+  createMicroAppQueryClient,
+  mountMicroApp,
+  portalLoginRedirect,
+} from './mountMicroApp';
+export type { MountMicroAppOptions } from './mountMicroApp';
 
 export { createSharedStorage } from './sharedStorage';
 

@@ -5,7 +5,7 @@
  */
 const UNDER_PORTAL = import.meta.env.BASE_URL !== '/';
 
-export const ROOT_APP_URL: string = UNDER_PORTAL
+const ROOT_APP_URL: string = UNDER_PORTAL
   ? import.meta.env.BASE_URL.replace(/my-infrastructure\/$/, '')
   : import.meta.env.VITE_ROOT_APP_URL || '/';
 

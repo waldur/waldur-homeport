@@ -1,0 +1,88 @@
+import {
+  MutationCache,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
+import { ComponentType, StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { Provider } from 'react-redux';
+import { createTablesStore } from 'waldur-table';
+
+import { bootstrapMicroApp, MicroAppBootstrapConfig } from './bootstrap';
+import { portalUrl } from './portalUrl';
+
+export interface MountMicroAppOptions extends MicroAppBootstrapConfig {
+  /** The app's directory under apps/: its links into the portal use it. */
+  appName: string;
+  /** The app's root component. */
+  App: ComponentType;
+  /**
+   * The first element of the app's query keys. A successful mutation
+   * refetches those queries and the tables' own pages, which waldur-table
+   * keeps under 'table'.
+   */
+  queryKey?: string;
+  /** Where the app renders; the page's `#root` by default. */
+  container?: HTMLElement;
+}
+
+/**
+ * Sends the user to the portal's sign-in page, and back to the page they
+ * were on afterwards rather than to the portal's front page.
+ */
+export const portalLoginRedirect = (appName: string) => () => {
+  const next = encodeURIComponent(window.location.href);
+  window.location.href = portalUrl(appName, `/login/?next=${next}`);
+};
+
+/**
+ * The query client a micro-app runs on: what changes on the server is read
+ * again after a mutation, and a list is not refetched on every focus.
+ */
+export const createMicroAppQueryClient = (queryKey?: string) => {
+  const client: QueryClient = new QueryClient({
+    mutationCache: new MutationCache({
+      onSuccess: () => {
+        if (queryKey) {
+          client.invalidateQueries({ queryKey: [queryKey] });
+        }
+        client.invalidateQueries({ queryKey: ['table'] });
+      },
+    }),
+    defaultOptions: {
+      queries: { refetchOnWindowFocus: false, retry: 1, staleTime: 30_000 },
+    },
+  });
+  return client;
+};
+
+/**
+ * Starts a micro-app: the shared bootstrap (session, language, theme,
+ * branding), then `App` rendered inside a query client and the Redux store
+ * waldur-table keeps its page, sorting and filters in. Called once, at
+ * module scope of the app's `main.tsx`.
+ */
+export const mountMicroApp = ({
+  appName,
+  App,
+  queryKey,
+  container,
+  ...config
+}: MountMicroAppOptions) => {
+  bootstrapMicroApp({
+    onSessionExpired: portalLoginRedirect(appName),
+    ...config,
+  });
+  const queryClient = createMicroAppQueryClient(queryKey);
+  const tablesStore = createTablesStore();
+  createRoot(container ?? document.getElementById('root')!).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <Provider store={tablesStore}>
+          <App />
+        </Provider>
+      </QueryClientProvider>
+    </StrictMode>,
+  );
+  return { queryClient, tablesStore };
+};
