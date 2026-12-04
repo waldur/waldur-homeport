@@ -179,9 +179,11 @@ in `src/table` is homeport's own layer: `Table.tsx` with `TableNav.tsx`
 generated filters.
 
 A micro-app imports from the package entry point (`import { Table, useTable,
-createFetcher } from 'waldur-table'`), puts `tables: tablesReducer` in its
-Redux store or wraps itself in a `Provider` with `createTablesStore()`, and
-adds `packages/table/src` to its Tailwind `@source` list.
+createFetcher } from 'waldur-table'`), gets the tables' Redux store from
+`mountMicroApp()` (`waldur-shell`; an app that starts itself puts
+`tables: tablesReducer` in its own store or wraps itself in a `Provider`
+with `createTablesStore()`), and adds `packages/table/src` to its Tailwind
+`@source` list.
 
 What the package may import:
 

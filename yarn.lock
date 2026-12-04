@@ -16652,6 +16652,7 @@ __metadata:
     "@types/react": "npm:^18.3.0"
     react: "npm:^18.3.0"
     react-dom: "npm:^18.3.0"
+    react-redux: "npm:^8.0.0"
     waldur-api-client: "workspace:*"
     waldur-auth-core: "workspace:*"
     waldur-boot-splash: "workspace:*"
@@ -16659,6 +16660,7 @@ __metadata:
     waldur-i18n-runtime: "workspace:*"
     waldur-notifications: "workspace:*"
     waldur-runtime-config: "workspace:*"
+    waldur-table: "workspace:*"
     waldur-telemetry: "workspace:*"
     waldur-ui: "workspace:*"
   peerDependencies:

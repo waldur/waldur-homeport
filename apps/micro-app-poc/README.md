@@ -35,8 +35,9 @@ it yet.
 ## Shared app-shell (`waldur-shell`)
 
 `src/main.tsx` doesn't call the individual packages directly — it calls
-`waldur-shell`'s single `bootstrapMicroApp()` entry point, which does that
-internally. `waldur-shell` exists because this bootstrap code is identical
+`waldur-shell`'s `mountMicroApp()`, which runs the single
+`bootstrapMicroApp()` entry point and renders the app inside the query
+client and tables' store every micro-app needs. `waldur-shell` exists because this bootstrap code is identical
 across every micro-app, not specific to this one — see
 `docs/micro-apps.md`'s note on why this was extracted deliberately rather
 than waiting for actual duplication to accumulate across several real
@@ -45,7 +46,7 @@ takes is optional with a sane default, down to the API URL itself (reads
 the same `VITE_API_URL`-backed `<meta name="api-url">` tag
 `waldur-homeport`'s own `index.html` uses — see `.env.example`) and the
 brand color (the backend's own real `BRAND_COLOR` setting default) — this
-app calls it with no arguments at all.
+app passes none of them, only its name and root component.
 
 Internally, `bootstrapMicroApp()` runs a synchronous half before returning
 (some of it sets CSS custom properties/attributes read from first paint,

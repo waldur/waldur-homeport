@@ -48,6 +48,13 @@ Pages and routing are shared as well; don't copy them from another app:
   its `tailwind.css`.
 
 - **`waldur-shell`** holds the plumbing:
+  - `mountMicroApp({ appName, App, queryKey })`, from `waldur-shell/mount`,
+    starts an app from its `main.tsx`: it runs `bootstrapMicroApp()`, sends an expired session to
+    the portal's sign-in page and back, and renders `App` inside a query
+    client and the Redux store `waldur-table` needs. After a successful
+    mutation it refetches the queries under `queryKey` and the tables'
+    pages. Any `bootstrapMicroApp()` option (`requireSession`,
+    `onSessionExpired`, …) can be passed along.
   - `createAppRouter({ appName, parse })` is the History API router. It
     gives `useRoute`, `navigate`, `replace`, and `renderLink` for
     `LinkProvider`.
@@ -307,10 +314,11 @@ read every app's name, description and rules, `staffOnly` ones included.
    `<meta name="api-url" content="%VITE_API_URL%">`, same as the root
    app's), `vite.config.ts` (own dev port — check `.claude/launch.json` and
    existing `apps/*` for ports already taken), `tsconfig.json`.
-2. Add `waldur-shell` as a dependency and call its `bootstrapMicroApp()`
-   from your own entry point, and compose `<AppShell>` for the page chrome
-   — see `apps/micro-app-poc/src/main.tsx`/`OrgDashboardMock.tsx` for the
-   reference wiring. Skip this only if the
+2. Add `waldur-shell` as a dependency, start the app with
+   `mountMicroApp()` from `src/main.tsx` (after its CSS imports), and
+   compose `<AppShell>` for the page chrome — see
+   `apps/provider-calls/src/main.tsx` and `App.tsx` for the reference
+   wiring. Skip this only if the
    new app genuinely needs different chrome, not just different nav
    content (`AppShell` already takes nav items/page content as props).
    Add `waldurBootSplash()` from `waldur-boot-splash/vite` to its
@@ -321,8 +329,8 @@ read every app's name, description and rules, `staffOnly` ones included.
    (see above).
    `AppShell` also hosts dialogs: page content opens them with `useModal()`
    / `confirm()` from `waldur-ui`, as in the main app (see
-   [modals.md](modals.md)). For `useManagedMutation` from `waldur-shell`,
-   wrap the app in a react-query `QueryClientProvider`.
+   [modals.md](modals.md)). `mountMicroApp()` already provides the query
+   client `useManagedMutation` and the tables need.
 3. It ships in every image; nobody but staff and support can open it until
    an operator offers it or turns on `user.show_micro_apps` (see
    [Every image holds every app](#every-image-holds-every-app)).
