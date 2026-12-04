@@ -517,7 +517,7 @@ function TableInternal<RowType = any>(inputProps: TableInternalProps<RowType>) {
               // full-width table's header band runs to the card's edges.
               props.fullWidth && !isGridTable
                 ? 'pt-0 px-0'
-                : 'first:pt-[var(--card-padding-y)]',
+                : 'first:pt-[var(--card-padding-y)] max-sm:in-data-[slot=expanded-row-content]:first:pt-0 max-sm:in-data-[slot=expanded-row-content]:not-has-data-[slot=table-pagination]:pb-0',
               // Nothing under the rows (no pager shown, no footer): the last
               // row ends the card. The pager hides itself on one short page.
               props.fullWidth &&
