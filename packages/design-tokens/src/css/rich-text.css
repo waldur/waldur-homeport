@@ -1,0 +1,113 @@
+/**
+ * Rendered markdown and HTML (waldur-ui's SafeMarkdown and anything else
+ * that carries `.rich-text`): headings, paragraphs, lists, links, quotes and
+ * code in the portal's sizes and spacing.
+ *
+ * The portal draws these elements through its legacy reboot
+ * (src/styles/legacy/_reboot.scss, layer bootstrap) and its own rich-text
+ * rules (src/tailwind.css, src/core/SafeMarkdown.scss), which sit above this
+ * layer, so there nothing changes. The micro-apps load none of that: this
+ * gives their markdown the same look, with headings on the type scale. Keep
+ * the values in step with those files.
+ */
+@layer base {
+  .rich-text :is(h1, h2, h3, h4, h5, h6) {
+    margin-bottom: 0.5rem;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.2;
+    color: var(--text-primary);
+  }
+
+  /* The type-scale steps nearest the portal's heading sizes (which
+     grow a little with the viewport there). */
+  .rich-text h1 {
+    font-size: var(--text-2xl);
+  }
+
+  .rich-text h2 {
+    font-size: var(--text-xl);
+  }
+
+  .rich-text h3 {
+    font-size: var(--text-lg);
+  }
+
+  .rich-text h4 {
+    font-size: var(--text-base);
+  }
+
+  .rich-text :is(h5, h6) {
+    font-size: var(--text-sm);
+  }
+
+  .rich-text :is(p, ol, ul, dl, blockquote, figure) {
+    margin-bottom: 1rem;
+  }
+
+  .rich-text :is(ol, ul) {
+    padding-left: 2rem;
+  }
+
+  .rich-text :is(ol, ul) :is(ol, ul) {
+    margin-bottom: 0;
+  }
+
+  .rich-text :is(b, strong) {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .rich-text a {
+    color: var(--text-brand-secondary);
+    text-decoration: none;
+  }
+
+  .rich-text a:hover {
+    text-decoration: underline;
+  }
+
+  .rich-text mark {
+    padding: 0.2em;
+    background-color: var(--status-warning-bg);
+  }
+
+  /* Inline code: what waldur-ui's Code draws. */
+  .rich-text code:not(pre > code, [class*='language-']) {
+    font-family: var(--font-mono);
+    font-weight: var(--font-weight-normal);
+    color: var(--text-code);
+    line-height: inherit;
+    font-size: inherit;
+    overflow-wrap: break-word;
+    background-color: var(--bg-code);
+    padding: 1px calc(var(--spacing) * 1.5);
+    margin: 0 calc(var(--spacing) * 1.5);
+    box-shadow: var(--inline-shadow);
+    border-radius: var(--radius-sm);
+  }
+
+  /* A code block (a ``` fence): a tinted panel. */
+  .rich-text pre:not([class]) {
+    margin-bottom: 1rem;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    background-color: var(--bg-tertiary);
+    color: var(--text-primary);
+    padding: calc(var(--spacing) * 3);
+    border-radius: var(--radius-md);
+  }
+
+  /* Markdown under a title of its own (an expanded row, a card) keeps its
+     headings below that title, and sets each heading apart. */
+  .md-content.md-small-titles :is(h1, h2, h3, h4, h5, h6) {
+    font-size: var(--text-base);
+  }
+
+  .md-content.md-small-titles > * + :is(h1, h2, h3, h4, h5, h6) {
+    margin-top: calc(var(--spacing) * 5);
+  }
+
+  .md-content > :last-child {
+    margin-bottom: 0;
+  }
+}

@@ -43,6 +43,7 @@ export * from './IconSquare';
 export * from './Input';
 export * from './LanguageMenu';
 export * from './LoadingSpinner';
+export * from './Markdown';
 export * from './Menu';
 export * from './MiddleTruncate';
 export * from './ModePicker';
