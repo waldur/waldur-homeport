@@ -36,6 +36,27 @@ export const costsPlanUrl = (environmentUuid: string, wizardStep?: string) =>
         }),
   );
 
+/** An environment's resilience page. */
+export const resilienceUrl = (environmentUuid: string) =>
+  appUrl(
+    'infosystem-resilience',
+    `environments/${environmentUuid}/resilience/`,
+  );
+
+/** An environment's disaster recovery, at a tab or an operation. */
+export const drUrl = (
+  environmentUuid: string,
+  query: { tab?: string; steps_tab?: string; operation?: string } = {},
+) =>
+  appUrl(
+    'infosystem-resilience',
+    withQuery(`environments/${environmentUuid}/dr/`, query),
+  );
+
+/** An organization's disaster recovery settings. */
+export const drSettingsUrl = (customerUuid: string) =>
+  appUrl('infosystem-resilience', `org/${customerUuid}/settings/`);
+
 /**
  * A portal page that moved into a micro-app: the state stays, so its tab,
  * its links and its permission checks keep working, and entering it goes
@@ -69,4 +90,24 @@ export const PlanWizardRedirect: FC = () => (
   <MicroAppRedirect
     url={(params) => costsPlanUrl(params.infosystem_uuid, params.step || '')}
   />
+);
+
+export const ResilienceRedirect: FC = () => (
+  <MicroAppRedirect url={(params) => resilienceUrl(params.infosystem_uuid)} />
+);
+
+export const DrRedirect: FC = () => (
+  <MicroAppRedirect
+    url={(params) =>
+      drUrl(params.infosystem_uuid, {
+        tab: params.tab,
+        steps_tab: params.steps_tab,
+        operation: params.operation,
+      })
+    }
+  />
+);
+
+export const DrSettingsRedirect: FC = () => (
+  <MicroAppRedirect url={(params) => drSettingsUrl(params.uuid)} />
 );

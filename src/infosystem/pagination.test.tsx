@@ -5,8 +5,6 @@ import {
   infosystemBindingsList,
   infosystemComponentsList,
   infosystemDependenciesList,
-  infosystemDrGatesList,
-  infosystemDrProfilesList,
   infosystemEnvironmentsRetrieve,
 } from 'waldur-js-client';
 
@@ -16,8 +14,6 @@ import { ENV } from '@/core/config';
 import { renderWithProviders } from '@/test/harness';
 import { mockListResponse } from '@/test/utils';
 
-import { useGates } from './dr/gates';
-import { useDrProfiles } from './dr/queries';
 import { ResourceInfosystems } from './ResourceInfosystems';
 import { useDependencies } from './topology/queries';
 
@@ -70,25 +66,6 @@ describe('Lists read past their first page', () => {
     );
     renderWithProviders(<Count hook={() => useAllComponents('is-1')} />);
     await expectCount(2);
-  });
-
-  it('reads every gate and every restore target', async () => {
-    vi.mocked(infosystemDrGatesList).mockImplementation(
-      twoPages(
-        [{ uuid: 'g-1', position: 'before-transfer', order: 0 }],
-        [{ uuid: 'g-2', position: 'before-handover', order: 0 }],
-      ),
-    );
-    vi.mocked(infosystemDrProfilesList).mockImplementation(
-      twoPages([{ uuid: 'p-1' }], [{ uuid: 'p-2' }, { uuid: 'p-3' }]),
-    );
-    const { unmount } = renderWithProviders(
-      <Count hook={() => useGates('is-1')} />,
-    );
-    await expectCount(2);
-    unmount();
-    renderWithProviders(<Count hook={() => useDrProfiles('org-1')} />);
-    await expectCount(3);
   });
 
   it('names every infosystem a resource is part of', async () => {

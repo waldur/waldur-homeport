@@ -8,6 +8,12 @@ import {
 } from 'waldur-js-client';
 
 import {
+  DR_QUERY_KEY,
+  getResilienceStats,
+  LastValidationBadge,
+  ProtectionStatusBadge,
+} from 'waldur-infosystem';
+import {
   Card,
   CardContent,
   CardHeader,
@@ -24,10 +30,6 @@ import { Link } from '@/core/Link';
 import { translate } from '@/i18n';
 import { propVal } from '@/property/propertyFields';
 
-import { getResilienceStats } from '../analysis/ResilienceStats';
-import { DR_QUERY_KEY } from '../dr/labels';
-import { ProtectionStatusBadge } from '../dr/protection';
-import { LastValidationBadge } from '../dr/validation';
 import { EnvironmentKindBadge, getKindLabel } from '../environments';
 import {
   isCostEstimationVisible,

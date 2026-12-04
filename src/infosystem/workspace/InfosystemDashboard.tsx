@@ -7,6 +7,7 @@ import {
   infosystemEnvironmentsAnalysisRetrieve,
 } from 'waldur-js-client';
 
+import { getResilienceStats } from 'waldur-infosystem';
 import {
   BaseButton,
   Card,
@@ -19,7 +20,6 @@ import {
 import { defaultCurrency } from '@/core/formatCurrency';
 import { translate } from '@/i18n';
 
-import { getResilienceStats } from '../analysis/ResilienceStats';
 import { isCostEstimationVisible, isResilienceVisible } from '../features';
 import {
   ANALYSIS_QUERY_KEY,

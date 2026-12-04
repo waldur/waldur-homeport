@@ -7,6 +7,7 @@ import {
   infosystemComponentsList,
 } from 'waldur-js-client';
 
+import { ComponentBootLevel } from 'waldur-infosystem';
 import { Badge, Switch } from 'waldur-ui';
 
 import { CreateModalButton } from '@/core/buttons';
@@ -24,7 +25,6 @@ import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
-import { ComponentBootLevel } from '../dr/bootLevel';
 import { exportComponentRow, getComponentExportFields } from '../exports';
 import { isDisasterRecoveryVisible } from '../features';
 import {

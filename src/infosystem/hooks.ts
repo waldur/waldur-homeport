@@ -6,7 +6,6 @@ import { canWriteInfosystems } from './permissions';
 // The queries are shared with the micro-apps (waldur-infosystem).
 export {
   ANALYSIS_QUERY_KEY,
-  BOUND_RESOURCES_QUERY_KEY,
   INFOSYSTEM_QUERY_KEY,
   useCurrentCost,
   useInfosystem,
@@ -41,18 +40,6 @@ export const useCanDeleteInfosystems = (
     useUser(),
     customerUuid,
     PermissionEnum.DELETE_INFOSYSTEM,
-    infosystemUuid,
-  );
-
-/** May the user start and abort the infosystem's DR operations? */
-export const useCanRequestDr = (
-  customerUuid: string | undefined,
-  infosystemUuid?: string,
-) =>
-  canWriteInfosystems(
-    useUser(),
-    customerUuid,
-    PermissionEnum.REQUEST_DR_OPERATION,
     infosystemUuid,
   );
 

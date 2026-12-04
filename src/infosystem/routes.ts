@@ -207,8 +207,8 @@ export const states: StateDeclaration[] = [
     name: 'infosystem.resilience',
     url: 'resilience/',
     component: lazyComponent(() =>
-      import('./analysis/ResiliencePage').then((module) => ({
-        default: module.ResiliencePage,
+      import('./microApps').then((module) => ({
+        default: module.ResilienceRedirect,
       })),
     ),
     data: {
@@ -230,8 +230,8 @@ export const states: StateDeclaration[] = [
       operation: { dynamic: true },
     },
     component: lazyComponent(() =>
-      import('./dr/DrPage').then((module) => ({
-        default: module.DrPage,
+      import('./microApps').then((module) => ({
+        default: module.DrRedirect,
       })),
     ),
     data: {
@@ -353,8 +353,8 @@ export const states: StateDeclaration[] = [
     url: 'disaster-recovery/',
     parent: 'organization',
     component: lazyComponent(() =>
-      import('./dr/settings/DrSettingsPage').then((module) => ({
-        default: module.DrSettingsPage,
+      import('./microApps').then((module) => ({
+        default: module.DrSettingsRedirect,
       })),
     ),
     data: {
