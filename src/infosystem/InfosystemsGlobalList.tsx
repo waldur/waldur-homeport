@@ -19,9 +19,9 @@ import { canCreateInfosystemsSomewhere } from './permissions';
 import { StartFromTemplateButton } from './StartFromTemplateButton';
 import { SystemsTable } from './SystemsTable';
 
-const InfosystemFormDialog = lazyComponent(() =>
-  import('./InfosystemFormDialog').then((module) => ({
-    default: module.InfosystemFormDialog,
+const AddInfosystemWizard = lazyComponent(() =>
+  import('./AddInfosystemWizard').then((module) => ({
+    default: module.AddInfosystemWizard,
   })),
 );
 
@@ -53,7 +53,8 @@ export const InfosystemsGlobalList: FC = () => {
           <>
             <StartFromTemplateButton />
             <CreateModalButton
-              dialog={InfosystemFormDialog}
+              dialog={AddInfosystemWizard}
+              size="xl"
               resolve={{ refetch: tableProps.fetch }}
             />
           </>

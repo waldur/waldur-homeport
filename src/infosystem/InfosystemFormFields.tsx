@@ -46,7 +46,7 @@ type InfosystemWithTarget = InfosystemEnvironment & {
 };
 
 /** 0 < target ≤ 100, up to three decimals, as the API accepts it. */
-const validateAvailabilityTarget = (value?: number | string | null) => {
+export const validateAvailabilityTarget = (value?: number | string | null) => {
   if (value === undefined || value === null || value === '') return undefined;
   const number = Number(value);
   if (!Number.isFinite(number) || number <= 0 || number > 100) {
@@ -123,7 +123,12 @@ const ProjectField: FC<{ customerUuid?: string; disabled?: boolean }> = ({
   );
 };
 
-const OrganizationField: FC<{ disabled?: boolean }> = ({ disabled }) => {
+/** The organization, for a form that does not know it yet. Choosing one
+ * clears what belonged to the previous one: the project, by default. */
+export const OrganizationField: FC<{
+  disabled?: boolean;
+  onChange?: () => void;
+}> = ({ disabled, onChange }) => {
   const form = useForm<InfosystemFormValues>();
   const loadOrganizations = useMemo(() => organizationAutocomplete(), []);
   return (
@@ -139,7 +144,7 @@ const OrganizationField: FC<{ disabled?: boolean }> = ({ disabled }) => {
       validate={required}
       isClearable={false}
       isDisabled={disabled}
-      onChange={() => form.change('project', null)}
+      onChange={onChange ?? (() => form.change('project', null))}
     />
   );
 };
