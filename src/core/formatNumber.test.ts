@@ -1,13 +1,6 @@
-import { afterEach, describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 
-import { getUserLocale } from '@/i18n/LanguageUtilsService';
-
-import {
-  formatCount,
-  formatLocaleDecimal,
-  formatLocalePercent,
-  formatUsageValue,
-} from './formatNumber';
+import { formatCount, formatUsageValue } from './formatNumber';
 
 describe('formatUsageValue', () => {
   describe('standard formatting (thousands separators)', () => {
@@ -120,32 +113,5 @@ describe('formatCount', () => {
   it('reads a missing count as none', () => {
     expect(formatCount(undefined)).toBe('0');
     expect(formatCount(null)).toBe('0');
-  });
-});
-
-describe('locale percent and decimal', () => {
-  afterEach(() => {
-    vi.mocked(getUserLocale).mockReturnValue('en');
-  });
-
-  it('writes English percentages and decimals', () => {
-    expect(formatLocalePercent(0.07)).toBe('7%');
-    expect(formatLocalePercent(0.9985, { minimumFractionDigits: 2 })).toBe(
-      '99.85%',
-    );
-    expect(formatLocalePercent(0.99955, { maximumFractionDigits: 3 })).toBe(
-      '99.955%',
-    );
-    expect(formatLocaleDecimal(0.9995)).toBe('0.9995');
-    expect(formatLocaleDecimal(12345.5)).toBe('12345.5');
-  });
-
-  it('writes German percentages with a decimal comma and a space', () => {
-    vi.mocked(getUserLocale).mockReturnValue('de');
-    expect(formatLocalePercent(0.07)).toBe('7\u00a0%');
-    expect(formatLocalePercent(0.9985, { minimumFractionDigits: 2 })).toBe(
-      '99,85\u00a0%',
-    );
-    expect(formatLocaleDecimal(0.9995)).toBe('0,9995');
   });
 });

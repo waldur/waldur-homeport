@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
-import { getUserLocale } from '@/i18n/LanguageUtilsService';
+import { LanguageUtilsService } from 'waldur-i18n-runtime';
 
 import {
   formatDowntime,
@@ -40,11 +40,11 @@ describe('availability', () => {
 
   describe('in German', () => {
     afterEach(() => {
-      vi.mocked(getUserLocale).mockReturnValue('en');
+      LanguageUtilsService.currentLanguage = undefined;
     });
 
     it('writes percentages and factors with a decimal comma', () => {
-      vi.mocked(getUserLocale).mockReturnValue('de');
+      LanguageUtilsService.currentLanguage = { code: 'de', label: 'de' };
       expect(formatPercent(0.9985)).toBe('99,85\u00a0%');
       expect(formatPercent(0.999999)).toBe('99,9999\u00a0%');
       expect(formatFactor(0.9995)).toBe('0,9995');
