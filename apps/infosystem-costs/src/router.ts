@@ -37,14 +37,7 @@ const router = createAppRouter<Route>({
 
 export const { useRoute, navigate, renderLink } = router;
 
-const withQuery = (path: string, query: Record<string, string | undefined>) => {
-  const search = new URLSearchParams();
-  Object.entries(query).forEach(([key, value]) => {
-    if (value) search.set(key, value);
-  });
-  const text = search.toString();
-  return `${router.base}${path}${text ? `?${text}` : ''}`;
-};
+const withQuery = router.href;
 
 export const calculatorHref = (
   query: { template?: string; customer?: string } = {},

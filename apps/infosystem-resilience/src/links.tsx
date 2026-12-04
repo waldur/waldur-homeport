@@ -1,12 +1,13 @@
 import { FC, ReactNode } from 'react';
-import { portalUrl } from 'waldur-shell';
+import { createPortalLinks } from 'waldur-shell';
 import { AppLink, cn } from 'waldur-ui';
 
 import { drHref, renderAppLink, resilienceHref, settingsHref } from './router';
 
-/** A page of the portal, for what this app leaves to it. */
-export const portalPageUrl = (path: string) =>
-  portalUrl('infosystem-resilience', path);
+/** The portal's pages, for what this app leaves to it. */
+export const portal = createPortalLinks('infosystem-resilience');
+
+const portalPageUrl = portal.page;
 
 export const environmentUrl = (environmentUuid: string) =>
   portalPageUrl(`/infosystem-environments/${environmentUuid}/`);
@@ -35,11 +36,11 @@ const stateHref = (state: string, params: Record<string, any> = {}) => {
       return portalPageUrl(`/infosystem-environments/${env}/topology/`);
     case 'infosystem.manage':
       return portalPageUrl(
-        `/infosystem-environments/${env}/manage/${params.tab ? `?tab=${params.tab}` : ''}`,
+        `/infosystem-environments/${env}/manage/${params.tab ? `?tab=${encodeURIComponent(params.tab)}` : ''}`,
       );
     case 'marketplace-offering-update':
       return portalPageUrl(
-        `/providers/${params.uuid}/offering-update/${params.offering_uuid}/${params.tab ? `?tab=${params.tab}` : ''}`,
+        `/providers/${params.uuid}/offering-update/${params.offering_uuid}/${params.tab ? `?tab=${encodeURIComponent(params.tab)}` : ''}`,
       );
     default:
       return null;

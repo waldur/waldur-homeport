@@ -36,7 +36,7 @@ import {
   Tooltip,
 } from 'waldur-ui';
 
-import { resourceUrl } from '../links';
+import { portal } from '../links';
 import { defaultCurrency, isDisasterRecoveryVisible } from '../runtime';
 
 import {
@@ -292,7 +292,7 @@ const ResourceRow: FC<
         <TableCell className="ps-8">
           <div className={removed ? 'line-through' : undefined}>
             <a
-              href={resourceUrl(uuid)}
+              href={portal.resource(uuid)}
               className="bg-transparent text-brand-secondary hover:underline"
             >
               <MiddleTruncate text={entry.name} />

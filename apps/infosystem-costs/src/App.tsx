@@ -7,7 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ReactNode } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { LoadingErred, useInfosystem } from 'waldur-infosystem';
-import { Page, PageHeader } from 'waldur-layout';
+import { Page, PageHeader, QueryState } from 'waldur-layout';
 import { appIcon, AppShell } from 'waldur-shell';
 import {
   LinkProvider,
@@ -20,7 +20,7 @@ import {
 
 import { TemplateCalculator } from './calculator/TemplateCalculator';
 import { CapacityForecast } from './forecast/CapacityForecast';
-import { environmentUrl, portalPageUrl } from './links';
+import { environmentUrl, portal } from './links';
 import { SuggestionsView } from './plan/PlanPage';
 import { PlanWizardView } from './plan/PlanWizard';
 import { ScenarioProvider } from './plan/ScenarioContext';
@@ -105,24 +105,27 @@ const RuntimeGate = ({ children }: { children: ReactNode }) => {
     queryFn: loadRuntime,
     staleTime: Infinity,
   });
-  if (runtime.isLoading) {
-    return <LoadingSpinner />;
-  }
-  if (runtime.isError) {
-    return <LoadingErred loadData={runtime.refetch} />;
-  }
-  if (!isCostEstimationVisible()) {
-    return (
-      <NoResult
-        title={translate('Costs and planning is not available')}
-        message={translate(
-          'Cost estimation for infosystems is turned off in this deployment, or prices are concealed.',
-        )}
-        noAction
-      />
-    );
-  }
-  return <>{children}</>;
+  return (
+    <QueryState
+      query={runtime}
+      errorTitle={translate('Could not load the portal settings')}
+      placement="fill"
+    >
+      {() =>
+        isCostEstimationVisible() ? (
+          children
+        ) : (
+          <NoResult
+            title={translate('Costs and planning is not available')}
+            message={translate(
+              'Cost estimation for infosystems is turned off in this deployment, or prices are concealed.',
+            )}
+            noAction
+          />
+        )
+      }
+    </QueryState>
+  );
 };
 
 export const App = () => {
@@ -138,7 +141,7 @@ export const App = () => {
             'Price infosystems from templates and plan changes to their environments.',
           ),
         }}
-        logoutHref={portalPageUrl('/logout/')}
+        logoutHref={portal.logout()}
         logo={<WaldurLogo />}
         sidebarContent={
           <SidebarSection>

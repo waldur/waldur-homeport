@@ -37,16 +37,14 @@ const router = createAppRouter<Route>({
   parse: parsePath,
 });
 
-export const { useRoute, navigate, renderLink: renderAppLink } = router;
+export const {
+  useRoute,
+  navigate,
+  onLinkClick,
+  renderLink: renderAppLink,
+} = router;
 
-const withQuery = (path: string, query: Record<string, unknown> = {}) => {
-  const search = new URLSearchParams();
-  Object.entries(query).forEach(([key, value]) => {
-    if (value) search.set(key, String(value));
-  });
-  const text = search.toString();
-  return `${router.base}${path}${text ? `?${text}` : ''}`;
-};
+const withQuery = router.href;
 
 export const homeHref = (customerUuid: string) =>
   withQuery(`org/${customerUuid}/`);

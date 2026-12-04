@@ -8,7 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ReactNode, useEffect, useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { LoadingErred } from 'waldur-infosystem';
-import { Page, PageHeader, ScopeSwitcher } from 'waldur-layout';
+import { Page, PageHeader, QueryState, ScopeSwitcher } from 'waldur-layout';
 import { appIcon, AppShell } from 'waldur-shell';
 import {
   LinkProvider,
@@ -23,12 +23,13 @@ import {
 import { ResiliencePage } from './analysis/ResiliencePage';
 import { DrPage } from './dr/DrPage';
 import { DrSettingsPage } from './dr/settings/DrSettingsPage';
-import { environmentUrl, portalPageUrl, renderLink } from './links';
+import { environmentUrl, portal, renderLink } from './links';
 import { useSelectedOrganization } from './organizations';
 import {
   drHref,
   homeHref,
   navigate,
+  onLinkClick,
   resilienceHref,
   settingsHref,
   useRoute,
@@ -114,7 +115,7 @@ const OrganizationHome = () => {
           'Resilience and disaster recovery are per environment of an infosystem. Create one in the portal first.',
         )}
         actions={
-          <a href={portalPageUrl('/infosystems/')} className="hover:underline">
+          <a href={portal.page('/infosystems/')} className="hover:underline">
             {translate('Infosystems')}
           </a>
         }
@@ -172,20 +173,23 @@ const useSession = () =>
 
 const SessionGate = ({ children }: { children: ReactNode }) => {
   const session = useSession();
-  if (session.isLoading) return <LoadingSpinner />;
-  if (session.isError) return <LoadingErred loadData={session.refetch} />;
-  return <>{children}</>;
+  return (
+    <QueryState
+      query={session}
+      errorTitle={translate('Could not load the portal settings')}
+      placement="fill"
+    >
+      {children}
+    </QueryState>
+  );
 };
 
-/** A sidebar row that is a link: an href the app's router opens. */
+/**
+ * A sidebar row that is a link: an href the app's router opens, or a new
+ * tab on a modified click.
+ */
 const linkTo = (href: string) => (content) => (
-  <a
-    href={href}
-    onClick={(event) => {
-      event.preventDefault();
-      navigate(href);
-    }}
-  >
+  <a href={href} onClick={onLinkClick(href)}>
     {content}
   </a>
 );
@@ -293,7 +297,7 @@ export const App = () => (
           'Availability analysis and disaster recovery of infosystem environments.',
         ),
       }}
-      logoutHref={portalPageUrl('/logout/')}
+      logoutHref={portal.logout()}
       logo={<WaldurLogo />}
       sidebarContent={<Sidebar />}
       orgSwitcher={<OrganizationSwitcher />}
