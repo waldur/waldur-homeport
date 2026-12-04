@@ -5,7 +5,7 @@ import { WorkflowDescription } from 'waldur-js-client';
 
 import { diagramPalette } from '@/core/diagram/palette';
 import { renderWithProviders } from '@/test/harness';
-import { ThemeContext, ThemeName } from '@/theme/types';
+import { ThemeName } from '@/theme/types';
 
 import { DESCRIPTION } from '../description.fixture';
 
@@ -14,19 +14,25 @@ import { SwimlaneDiagram } from './SwimlaneDiagram';
 import { WorkflowGantt } from './WorkflowGantt';
 
 // jsdom loads no stylesheet: resolve a token from the token CSS, in the
-// theme applied to <html>, as the browser would.
-vi.mock('waldur-design-tokens', async (importOriginal) => {
-  const { resolveToken } =
-    await import('waldur-design-tokens/test-support/theme-tokens');
-  return {
-    ...(await importOriginal<typeof import('waldur-design-tokens')>()),
-    getCssVar: (name: string) =>
-      resolveToken(
-        name,
-        document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
-      ),
-  };
-});
+// theme applied to <html>, as the browser would. The module itself, so the
+// package's own diagram palette reads it too.
+vi.mock(
+  '../../../../packages/design-tokens/src/cssVar',
+  async (importOriginal) => {
+    const { resolveToken } =
+      await import('waldur-design-tokens/test-support/theme-tokens');
+    return {
+      ...(await importOriginal<
+        typeof import('../../../../packages/design-tokens/src/cssVar')
+      >()),
+      getCssVar: (name: string) =>
+        resolveToken(
+          name,
+          document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
+        ),
+    };
+  },
+);
 
 describe('SwimlaneDiagram', () => {
   it('opens the step dialog from a box, and on the page of what was clicked', async () => {
@@ -255,14 +261,10 @@ describe('ProposalStepsChart', () => {
   });
 });
 
-// applyTheme() sets <html>'s theme before the re-render; do the same.
+// The diagrams follow the theme applied to <html>, as applyTheme() sets it.
 const renderInTheme = (theme: ThemeName, ui: JSX.Element) => {
   document.documentElement.dataset.theme = theme;
-  return renderWithProviders(
-    <ThemeContext.Provider value={{ theme, toggleTheme: () => undefined }}>
-      {ui}
-    </ThemeContext.Provider>,
-  );
+  return renderWithProviders(ui);
 };
 
 const paletteIn = (theme: ThemeName) => {
