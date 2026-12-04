@@ -312,6 +312,51 @@ may do. The
 registry itself is public, like the apps: anyone, signed in or not, can
 read every app's name, description and rules, `staffOnly` ones included.
 
+## App settings
+
+An app declares what the operator may set for it under `waldur.settings` in
+its `package.json`: which offerings it works with, which sections it shows.
+Each setting has a `key`, a `type`, a `label`, an optional `description` and
+a `default`:
+
+```json
+"settings": [
+  {
+    "key": "offering_types",
+    "type": "offering_type_list",
+    "label": "Offering types",
+    "description": "The types of offering an inference service is ordered from.",
+    "default": ["Marketplace.SiteAgent"]
+  }
+]
+```
+
+The types are `boolean`, `string`, `number`, and three lists of text:
+`string_list` (free values), `offering_list` (offering uuids, picked by name)
+and `offering_type_list` (offering types). The registry carries the
+declarations, so the admin page (Administration → Micro-apps → Edit
+settings) offers a form for them. The backend refuses a key the deployed app
+does not declare, or a value of the wrong type.
+
+The operator's values are kept on the app's `MicroAppSetting` (`config`),
+which holds only the settings changed from their defaults, so a later
+release can change a default. An app reads them through
+`/users/me/` (`micro_app_config`, for the apps the user may open), merged
+with the defaults by waldur-shell's `useMicroAppConfig(appName, declared)`,
+inside `AppShell`. Importing the app's own `package.json` gives the
+declarations, so the defaults live in one place:
+
+```ts
+import manifest from '../package.json';
+
+const DECLARED = manifest.waldur.settings as MicroAppSettingDeclaration[];
+const config = useMicroAppConfig('ai-inference', DECLARED);
+```
+
+Settings are edited once the app has an operator setting: choose who gets
+the app first. The labels are shown as declared, untranslated: they are for
+the operator.
+
 ## Adding a new micro-app
 
 1. Create `apps/<name>/` — `package.json` (with `dev`/`build`/`typecheck`
