@@ -100,7 +100,7 @@ export const TableExpandedRow: FC<TableExpandedRowProps> = ({
         className={classNames(
           // On phones the content takes the row's full width, with the
           // phone table edge as its gutter, instead of the desktop indent.
-          'sticky left-0 w-[100cqw] max-w-[100cqw] py-4 max-sm:px-[15px] sm:pe-[var(--card-padding-x,24px)]',
+          'sticky left-0 w-[100cqw] max-w-[100cqw] py-4 max-sm:ps-[15px] sm:pe-[var(--card-padding-x,24px)]',
           hasLeadingCheckbox
             ? fullWidth
               ? 'sm:ps-[60px]'
