@@ -1,6 +1,5 @@
+import { translate } from 'waldur-i18n-runtime';
 import type { EstimateResource, Suggestion } from 'waldur-js-client';
-
-import { translate } from '@/i18n';
 
 import { buildChanges, Scenario } from './scenario';
 

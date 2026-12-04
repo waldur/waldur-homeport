@@ -1,14 +1,14 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
+import {
+  BOUND_RESOURCES_QUERY_KEY,
+  getErrorBody,
+  getErrorStatus,
+  getEstimateErrorMessages,
+  getEstimateRefusal,
+} from 'waldur-infosystem';
 import { Estimate, infosystemEnvironmentsEstimate } from 'waldur-js-client';
-
 import { useDebouncedValue } from 'waldur-ui';
-
-import { getErrorBody } from '@/core/ErrorMessageFormatter';
-import { getErrorStatus } from '@/error/utils';
-
-import { BOUND_RESOURCES_QUERY_KEY } from '../hooks';
-import { getEstimateErrorMessages, getEstimateRefusal } from '../utils';
 
 import { buildChanges, ChangeOwner, Scenario } from './scenario';
 

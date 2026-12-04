@@ -15,6 +15,7 @@ import {
   infosystemComponentsRetrieve,
 } from 'waldur-js-client';
 
+import { useAllComponents } from 'waldur-infosystem';
 import { BaseButton, FormText, Tabs } from 'waldur-ui';
 
 import { LoadingSpinner } from '@/core/LoadingSpinner';
@@ -34,7 +35,6 @@ import { ModalDialog } from '@/modal/ModalDialog';
 import { ScopeSubtitle } from '@/modal/ScopeSubtitle';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 
-import { useAllComponents } from '../estimate/EstimateParts';
 import { getBrokenReferenceDescription, SharedFrom } from '../references';
 import { ConnectionsTable } from '../topology/ConnectionsTable';
 import { DependencyEditor } from '../topology/DependencyDialog';

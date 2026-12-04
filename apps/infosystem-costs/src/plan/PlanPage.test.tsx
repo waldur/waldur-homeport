@@ -7,12 +7,24 @@ import {
   infosystemEnvironmentsSuggestionsList,
 } from 'waldur-js-client';
 
-import { renderWithProviders } from '@/test/harness';
+import { renderWithProviders } from '../test/render';
 
 import { SuggestionsView } from './PlanPage';
 import { PlanWizardView } from './PlanWizard';
 import { getStorageKey, ScenarioProvider } from './ScenarioContext';
 import { RECALCULATE_DELAY } from './useScenarioEstimate';
+
+// The wizard reads its step from the app's URL.
+const route = vi.hoisted(() => ({ params: new URLSearchParams() }));
+vi.mock('../router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../router')>()),
+  useRoute: () => ({
+    page: 'plan-new',
+    environmentUuid: 'env',
+    params: route.params,
+  }),
+  navigate: vi.fn(),
+}));
 
 const INFOSYSTEM = {
   uuid: 'is-1',
@@ -431,9 +443,7 @@ describe('Plan a change', () => {
       }),
     );
     answerEstimate(SWITCHED);
-    const { useRouter } = await import('@uirouter/react');
-    const globals = (useRouter() as any).globals;
-    globals.params = { step: 'review' };
+    route.params = new URLSearchParams('step=review');
     withScenario(<PlanWizardView infosystem={INFOSYSTEM} />);
     const review = await screen.findByTestId('review-step');
     expect(
@@ -456,6 +466,6 @@ describe('Plan a change', () => {
         within(footer()).getByRole('button', { name }),
       ).toBeInTheDocument();
     }
-    globals.params = {};
+    route.params = new URLSearchParams();
   });
 });

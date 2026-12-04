@@ -6,8 +6,8 @@ import {
   QuestionIcon,
 } from '@phosphor-icons/react';
 import { FC, ReactNode } from 'react';
+import { formatMonth, parseCalendarDate, translate } from 'waldur-i18n-runtime';
 import { Suggestion } from 'waldur-js-client';
-
 import {
   Badge,
   Card,
@@ -18,9 +18,6 @@ import {
   Switch,
   Tooltip,
 } from 'waldur-ui';
-
-import { formatMonth, parseCalendarDate } from '@/core/dateUtils';
-import { translate } from '@/i18n';
 
 import { differenceClass, formatMonthlyEffect } from './ResourcePanels';
 import { getSuggestionKindLabel, isActionable } from './suggestions';

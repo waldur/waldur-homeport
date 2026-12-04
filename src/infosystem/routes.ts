@@ -56,14 +56,15 @@ export const states: StateDeclaration[] = [
   },
 
   {
-    // The price calculator: a template priced for an organization. Before
-    // the infosystem's page, whose URL would take "calculator" for a uuid.
+    // The price calculator, in the Costs and planning app now: links to it
+    // go on there. Before the infosystem's page, whose URL would take
+    // "calculator" for a uuid.
     name: 'infosystems-calculator',
     url: '/infosystems/calculator/?template&customer',
     parent: 'layout',
     component: lazyComponent(() =>
-      import('./templates/TemplateCalculator').then((module) => ({
-        default: module.TemplateCalculator,
+      import('./microApps').then((module) => ({
+        default: module.CalculatorRedirect,
       })),
     ),
     data: {
@@ -254,11 +255,12 @@ export const states: StateDeclaration[] = [
     },
   },
   {
+    // The Plan tab opens the Costs and planning app.
     name: 'infosystem.plan',
     url: 'plan/',
     component: lazyComponent(() =>
-      import('./estimate/PlanPage').then((module) => ({
-        default: module.PlanPage,
+      import('./microApps').then((module) => ({
+        default: module.PlanRedirect,
       })),
     ),
     data: {
@@ -275,8 +277,8 @@ export const states: StateDeclaration[] = [
     url: 'plan/new/?step',
     params: { step: { dynamic: true, value: null, squash: true } },
     component: lazyComponent(() =>
-      import('./estimate/PlanWizard').then((module) => ({
-        default: module.PlanWizardPage,
+      import('./microApps').then((module) => ({
+        default: module.PlanWizardRedirect,
       })),
     ),
     data: {

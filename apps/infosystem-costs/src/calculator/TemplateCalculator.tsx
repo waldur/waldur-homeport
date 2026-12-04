@@ -4,10 +4,25 @@ import {
   PlusCircleIcon,
 } from '@phosphor-icons/react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useCurrentStateAndParams, useRouter } from '@uirouter/react';
-import classNames from 'classnames';
 import { FC, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Form, useFormState } from 'react-final-form';
+import {
+  AsyncSelectGroup,
+  required,
+  SelectGroup,
+  StringGroup,
+  SubmitButton,
+} from 'waldur-form';
+import { formatDate, formatISODate, translate } from 'waldur-i18n-runtime';
+import {
+  CategoryComponentRef,
+  formatSizing,
+  getEnvironmentKindLabel as getKindLabel,
+  getRoleLabel,
+  getTierOptions,
+  LoadingErred,
+  TemplatePreview,
+} from 'waldur-infosystem';
 import {
   customersRetrieve,
   EnvironmentKindEnum,
@@ -21,7 +36,9 @@ import {
   QuoteComponent,
   TierEnum,
 } from 'waldur-js-client';
-
+import { useNotify } from 'waldur-notifications';
+import { useManagedMutation } from 'waldur-shell';
+import { Column, renderFieldOrDash, Table, useRowsTable } from 'waldur-table';
 import {
   AccordionCard,
   BaseButton,
@@ -30,43 +47,22 @@ import {
   CardHeader,
   CardTitle,
   Checkbox,
+  CloseDialogButton,
+  cn,
+  LoadingSpinner,
+  ModalDialog,
   NativeSelect,
   saveFile,
   StatCardGrid,
   useDebouncedValue,
+  useModal,
 } from 'waldur-ui';
 
-import { formatDate, formatISODate } from '@/core/dateUtils';
-import { defaultCurrency } from '@/core/formatCurrency';
-import { LoadingErred } from '@/core/LoadingErred';
-import { LoadingSpinner } from '@/core/LoadingSpinner';
-import { required } from '@/core/validators';
-import {
-  AsyncSelectGroup,
-  SelectGroup,
-  StringGroup,
-  SubmitButton,
-} from '@/form';
-import { translate } from '@/i18n';
-import {
-  organizationAutocomplete,
-  projectAutocomplete,
-} from '@/marketplace/common/autocompletes';
-import { useModal } from '@/modal/actions';
-import { CloseDialogButton } from '@/modal/CloseDialogButton';
-import { ModalDialog } from '@/modal/ModalDialog';
-import { useManagedMutation } from '@/modal/useManagedMutation';
-import { PAGE_CONTAINER_CLASSNAME } from '@/navigation/pageContainer';
-import { useTitle } from '@/navigation/title';
-import { useNotify } from '@/store/notify';
-import Table from '@/table/Table';
-import { Column } from '@/table/types';
-import { useRowsTable } from '@/table/useRowsTable';
-import { renderFieldOrDash } from '@/table/utils';
+import { environmentUrl } from '../links';
+import { useRoute } from '../router';
+import { defaultCurrency } from '../runtime';
 
-import { getKindLabel } from '../environments';
-import { getRoleLabel } from '../utils';
-
+import { organizationAutocomplete, projectAutocomplete } from './autocompletes';
 import {
   chosenOfferings,
   costPlanRows,
@@ -83,8 +79,6 @@ import {
   TIMED_PHASES,
   TimedPhase,
 } from './costPlan';
-import { TemplatePreview } from './TemplatePreview';
-import { CategoryComponentRef, formatSizing, getTierOptions } from './utils';
 
 interface NamedRef {
   uuid: string;
@@ -201,7 +195,7 @@ const PhaseCellView: FC<{
       </span>
     ) : (
       <span
-        className={classNames(
+        className={cn(
           'text-sm',
           included ? 'text-primary' : 'text-quaternary line-through',
         )}
@@ -375,7 +369,6 @@ const CreateFromQuoteDialog: FC<{
     phases: TimedPhase[];
   };
 }> = ({ resolve: { inputs, choices, templateName, phases } }) => {
-  const router = useRouter();
   const { showErrorResponse } = useNotify();
   const apply = (kind: EnvironmentKindEnum, extra: object) =>
     infosystemTemplatesApply({
@@ -417,10 +410,9 @@ const CreateFromQuoteDialog: FC<{
     successMessage: translate('The infosystem has been created.'),
     errorMessage: translate('Unable to create the infosystem.'),
     onSuccess: (created) => {
+      // The new infosystem is managed in the portal.
       if (created?.uuid) {
-        router.stateService.go('infosystem.dashboard', {
-          infosystem_uuid: created.uuid,
-        });
+        window.location.href = environmentUrl(created.uuid);
       }
     },
   });
@@ -775,8 +767,11 @@ const TemplateContents: FC<{ templates: InfosystemTemplate[] }> = ({
  * result.
  */
 export const TemplateCalculator: FC = () => {
-  useTitle(translate('Price calculator'), '', 'browser');
-  const { params } = useCurrentStateAndParams();
+  const { params: search } = useRoute();
+  const params = {
+    template: search.get('template') ?? undefined,
+    customer: search.get('customer') ?? undefined,
+  };
   const templates = useQuery({
     queryKey: ['InfosystemTemplatesPublished'],
     queryFn: () =>
@@ -810,7 +805,7 @@ export const TemplateCalculator: FC = () => {
     return <LoadingErred loadData={templates.refetch} />;
   }
   return (
-    <div className={classNames(PAGE_CONTAINER_CLASSNAME, 'my-5')}>
+    <div>
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">

@@ -1,5 +1,12 @@
 import { FC, useMemo } from 'react';
 import {
+  formatLongDate,
+  formatMonth,
+  parseCalendarDate,
+  translate,
+} from 'waldur-i18n-runtime';
+import { formatAlsoUsedBy, SharedFrom } from 'waldur-infosystem';
+import {
   Estimate,
   EstimateIncluded,
   EstimateShared,
@@ -7,7 +14,7 @@ import {
   EstimateOneOffLine,
   EstimateResource,
 } from 'waldur-js-client';
-
+import { Column, SimpleTable } from 'waldur-table';
 import {
   AccordionCard,
   AlertItem,
@@ -19,17 +26,7 @@ import {
   Tooltip,
 } from 'waldur-ui';
 
-import {
-  formatLongDate,
-  formatMonth,
-  parseCalendarDate,
-} from '@/core/dateUtils';
-import { defaultCurrency } from '@/core/formatCurrency';
-import { translate } from '@/i18n';
-import { SimpleTable } from '@/table/SimpleTable';
-import { Column } from '@/table/types';
-
-import { formatAlsoUsedBy, SharedFrom } from '../references';
+import { defaultCurrency } from '../runtime';
 
 import { formatMonthlyEffect, signed } from './ResourcePanels';
 import { describeUsagePrices, getUsageAdded } from './scenario';

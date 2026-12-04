@@ -123,6 +123,18 @@ export default defineConfig({
         changeOrigin: true,
         ws: true,
       },
+      // apps/infosystem-costs and apps/infosystem-resilience, same
+      // arrangement (their dev:subpath scripts).
+      '/infosystem-costs': {
+        target: `http://localhost:${microAppPort(4)}`,
+        changeOrigin: true,
+        ws: true,
+      },
+      '/infosystem-resilience': {
+        target: `http://localhost:${microAppPort(5)}`,
+        changeOrigin: true,
+        ws: true,
+      },
     },
   },
   plugins,

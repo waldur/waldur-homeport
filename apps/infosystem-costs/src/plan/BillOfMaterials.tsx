@@ -6,16 +6,24 @@ import {
   TrashIcon,
 } from '@phosphor-icons/react';
 import { FC, Fragment, ReactNode, useState } from 'react';
+import { translate } from 'waldur-i18n-runtime';
+import {
+  getDetailsHiddenLabel,
+  getKindLabel,
+  getRoleLabel,
+  usePlanInfo,
+} from 'waldur-infosystem';
 import {
   Component,
   EstimateResource,
   EstimateUsageComponent,
 } from 'waldur-js-client';
-
+import { ActionsDropdown, renderFieldOrDash } from 'waldur-table';
 import {
   AlertItem,
   Badge,
   BaseButton,
+  MenuActionItem,
   MiddleTruncate,
   NativeSelect,
   Switch,
@@ -28,16 +36,8 @@ import {
   Tooltip,
 } from 'waldur-ui';
 
-import { defaultCurrency } from '@/core/formatCurrency';
-import { translate } from '@/i18n';
-import { ActionItem } from '@/resource/actions/ActionItem';
-import { ResourceLink } from '@/resource/ResourceLink';
-import { ActionsDropdown } from '@/table/ActionsDropdown';
-import { renderFieldOrDash } from '@/table/utils';
-
-import { isDisasterRecoveryVisible } from '../features';
-import { usePlanInfo } from '../hooks';
-import { getDetailsHiddenLabel, getKindLabel, getRoleLabel } from '../utils';
+import { resourceUrl } from '../links';
+import { defaultCurrency, isDisasterRecoveryVisible } from '../runtime';
 
 import {
   CopyPanel,
@@ -291,10 +291,12 @@ const ResourceRow: FC<
       >
         <TableCell className="ps-8">
           <div className={removed ? 'line-through' : undefined}>
-            <ResourceLink
-              uuid={uuid}
-              label={<MiddleTruncate text={entry.name} />}
-            />
+            <a
+              href={resourceUrl(uuid)}
+              className="bg-transparent text-brand-secondary hover:underline"
+            >
+              <MiddleTruncate text={entry.name} />
+            </a>
             <div className="text-tertiary">
               {[entry.offering_name, plan].filter(Boolean).join(' · ')}
             </div>
@@ -326,8 +328,8 @@ const ResourceRow: FC<
           {controls && (
             <ActionsDropdown row={entry}>
               {!removed && resizable && (
-                <ActionItem
-                  title={translate('Resize')}
+                <MenuActionItem
+                  label={translate('Resize')}
                   iconNode={<SlidersHorizontalIcon weight="bold" />}
                   action={() =>
                     setPanel(open === 'resize' ? null : { key, kind: 'resize' })
@@ -335,8 +337,8 @@ const ResourceRow: FC<
                 />
               )}
               {!removed && actions.includes('plan') && (
-                <ActionItem
-                  title={translate('Change plan')}
+                <MenuActionItem
+                  label={translate('Change plan')}
                   iconNode={<ArrowsLeftRightIcon weight="bold" />}
                   action={() =>
                     setPanel(open === 'plan' ? null : { key, kind: 'plan' })
@@ -346,8 +348,8 @@ const ResourceRow: FC<
               {entry.plan_uuid &&
                 actions.includes('copy') &&
                 isDisasterRecoveryVisible() && (
-                  <ActionItem
-                    title={translate('Add a copy...')}
+                  <MenuActionItem
+                    label={translate('Add a copy...')}
                     iconNode={<CopyIcon weight="bold" />}
                     action={() =>
                       setPanel(open === 'copy' ? null : { key, kind: 'copy' })
@@ -355,8 +357,8 @@ const ResourceRow: FC<
                   />
                 )}
               {edited && (
-                <ActionItem
-                  title={translate('Revert changes')}
+                <MenuActionItem
+                  label={translate('Revert changes')}
                   iconNode={<ArrowCounterClockwiseIcon weight="bold" />}
                   action={() => {
                     setEdit(uuid, undefined);
@@ -365,8 +367,8 @@ const ResourceRow: FC<
                 />
               )}
               {(removed || actions.includes('remove')) && (
-                <ActionItem
-                  title={removed ? translate('Keep') : translate('Remove')}
+                <MenuActionItem
+                  label={removed ? translate('Keep') : translate('Remove')}
                   iconNode={
                     removed ? (
                       <ArrowCounterClockwiseIcon weight="bold" />
@@ -454,8 +456,8 @@ const AdditionRow: FC<
       <TableCell className="text-end">
         {!props.readOnly && (
           <ActionsDropdown row={addition}>
-            <ActionItem
-              title={translate('Remove from the scenario')}
+            <MenuActionItem
+              label={translate('Remove from the scenario')}
               iconNode={<TrashIcon weight="bold" />}
               className="text-danger"
               action={() =>

@@ -8,6 +8,7 @@ import {
   infosystemDependenciesCreate,
 } from 'waldur-js-client';
 
+import { useAllComponents } from 'waldur-infosystem';
 import {
   BaseButton,
   Card,
@@ -34,7 +35,6 @@ import { Column } from '@/table/types';
 import { renderFieldOrDash } from '@/table/utils';
 
 import type { Criticality, DependencyType } from '../create/model';
-import { useAllComponents } from '../estimate/EstimateParts';
 import { getCriticalityLabel, getTypeLabel } from '../topology/labels';
 import { isValidPort, parsePort } from '../topology/ports';
 import { DEPENDENCIES_QUERY_KEY, getCycleMessage } from '../topology/queries';

@@ -20,7 +20,6 @@ import {
   EnvironmentBreadcrumbPopover,
   InfosystemBreadcrumbPopover,
 } from '../breadcrumbs';
-import { ScenarioProvider } from '../estimate/ScenarioContext';
 import { useCanManageInfosystems } from '../hooks';
 
 import { InfosystemProfile } from './InfosystemProfile';
@@ -151,10 +150,7 @@ const InfosystemWorkspace = ({ infosystem, ...props }) => {
           <InfosystemHero infosystem={infosystem} />
         </LayoutSlot>
       )}
-      {/* The scenario is shared by the Plan tab and its wizard. */}
-      <ScenarioProvider key={infosystem.uuid} infosystemUuid={infosystem.uuid}>
-        <UIView {...props} />
-      </ScenarioProvider>
+      <UIView {...props} />
     </>
   );
 };

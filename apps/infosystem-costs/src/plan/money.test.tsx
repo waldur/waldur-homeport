@@ -1,9 +1,8 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { formatComponentCount, formatResourceCount } from 'waldur-infosystem';
 
-import { renderWithProviders } from '@/test/harness';
-
-import { formatComponentCount, formatResourceCount } from '../plural';
+import { renderWithProviders } from '../test/render';
 
 import { formatMonthlyEffect, signed } from './ResourcePanels';
 import { getUsageAdded } from './scenario';

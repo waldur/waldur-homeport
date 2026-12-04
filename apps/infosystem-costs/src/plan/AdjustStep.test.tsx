@@ -7,11 +7,23 @@ import {
   marketplacePlanComponentsList,
 } from 'waldur-js-client';
 
-import { renderWithProviders } from '@/test/harness';
+import { renderWithProviders } from '../test/render';
 
 import { PlanWizardView } from './PlanWizard';
 import { getStorageKey, ScenarioProvider } from './ScenarioContext';
 import { RECALCULATE_DELAY } from './useScenarioEstimate';
+
+// The wizard reads its step from the app's URL.
+const route = vi.hoisted(() => ({ params: new URLSearchParams() }));
+vi.mock('../router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../router')>()),
+  useRoute: () => ({
+    page: 'plan-new',
+    environmentUuid: 'env',
+    params: route.params,
+  }),
+  navigate: vi.fn(),
+}));
 
 const INFOSYSTEM = {
   uuid: 'is-1',
@@ -144,8 +156,6 @@ const lastChanges = () => sentChanges().at(-1);
 const answer = (data: unknown) =>
   vi.mocked(infosystemEnvironmentsEstimate).mockResolvedValue({ data } as any);
 
-let globals;
-
 /** The wizard's Adjust step, every action allowed, the database picked. */
 const render = () =>
   renderWithProviders(
@@ -158,11 +168,9 @@ const settle = () =>
   act(() => vi.advanceTimersByTimeAsync(RECALCULATE_DELAY + 50));
 
 describe('Adjust step', () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.clearAllMocks();
-    const { useRouter } = await import('@uirouter/react');
-    globals = (useRouter() as any).globals;
-    globals.params = { step: 'adjust' };
+    route.params = new URLSearchParams('step=adjust');
     window.sessionStorage.setItem(
       getStorageKey(INFOSYSTEM.uuid),
       JSON.stringify({
@@ -188,7 +196,7 @@ describe('Adjust step', () => {
 
   afterEach(() => {
     vi.useRealTimers();
-    globals.params = {};
+    route.params = new URLSearchParams();
     window.sessionStorage.clear();
   });
 
@@ -356,7 +364,7 @@ describe('Adjust step', () => {
   });
 
   it('shows a project member their part, without the organization totals', async () => {
-    globals.params = { step: 'review' };
+    route.params = new URLSearchParams('step=review');
     answer(
       estimate({
         monthly: null,
@@ -378,7 +386,7 @@ describe('Adjust step', () => {
   });
 
   it('says how the change moves the rest of the organization', async () => {
-    globals.params = { step: 'review' };
+    route.params = new URLSearchParams('step=review');
     answer(estimate({ other_resources_monthly_difference: '-12.50' }));
     render();
     expect(

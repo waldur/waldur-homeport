@@ -8,15 +8,19 @@ import {
   PlusCircleIcon,
   TrendUpIcon,
 } from '@phosphor-icons/react';
-import { useCurrentStateAndParams, useRouter } from '@uirouter/react';
 import { FC, ReactNode, useEffect, useState } from 'react';
+import { translate } from 'waldur-i18n-runtime';
+import {
+  formatChangeCount,
+  getDetailsHiddenLabel,
+  LoadingErred,
+} from 'waldur-infosystem';
 import {
   Component,
   Estimate,
   InfosystemEnvironment,
   Suggestion,
 } from 'waldur-js-client';
-
 import {
   AlertItem,
   BADGE_STYLES,
@@ -25,19 +29,14 @@ import {
   CardContent,
   Checkbox,
   cn,
+  LoadingSpinner,
   ProgressSteps,
   saveFile,
   StatCardGrid,
 } from 'waldur-ui';
 
-import { defaultCurrency } from '@/core/formatCurrency';
-import { LoadingErred } from '@/core/LoadingErred';
-import { LoadingSpinner } from '@/core/LoadingSpinner';
-import { translate } from '@/i18n';
-
-import { formatChangeCount } from '../plural';
-import { getDetailsHiddenLabel } from '../utils';
-import { useCurrentInfosystem } from '../workspace/useCurrentInfosystem';
+import { navigate, planHref, useRoute } from '../router';
+import { defaultCurrency } from '../runtime';
 
 import { BillOfMaterials } from './BillOfMaterials';
 import {
@@ -68,7 +67,7 @@ import {
 import { useScenarioEstimate } from './useScenarioEstimate';
 import { useSuggestions } from './useSuggestions';
 
-export const STEP_KEYS = ['goal', 'resources', 'adjust', 'review'] as const;
+const STEP_KEYS = ['goal', 'resources', 'adjust', 'review'] as const;
 
 const getStepLabels = () => [
   translate('Goal'),
@@ -397,10 +396,11 @@ const initialStep = (step: string | undefined) => {
 export const PlanWizardView: FC<{ infosystem: InfosystemEnvironment }> = ({
   infosystem,
 }) => {
-  const router = useRouter();
-  const { params } = useCurrentStateAndParams();
+  const { params } = useRoute();
   const plan = useScenario();
-  const [step, setStep] = useState(() => initialStep(params.step));
+  const [step, setStep] = useState(() =>
+    initialStep(params.get('step') ?? undefined),
+  );
   const [reached, setReached] = useState(step);
   const result = useScenarioEstimate(
     infosystem.uuid,
@@ -431,10 +431,7 @@ export const PlanWizardView: FC<{ infosystem: InfosystemEnvironment }> = ({
     setStep(index);
     setReached((current) => Math.max(current, index));
   };
-  const backToSuggestions = () =>
-    router.stateService.go('infosystem.plan', {
-      infosystem_uuid: infosystem.uuid,
-    });
+  const backToSuggestions = () => navigate(planHref(infosystem.uuid));
   const blocked =
     step === 0 && !goal
       ? translate('Choose a goal first.')
@@ -560,9 +557,4 @@ export const PlanWizardView: FC<{ infosystem: InfosystemEnvironment }> = ({
       </div>
     </div>
   );
-};
-
-export const PlanWizardPage: FC = () => {
-  const { data: infosystem } = useCurrentInfosystem();
-  return infosystem ? <PlanWizardView infosystem={infosystem} /> : null;
 };

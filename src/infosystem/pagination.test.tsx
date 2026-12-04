@@ -10,13 +10,14 @@ import {
   infosystemEnvironmentsRetrieve,
 } from 'waldur-js-client';
 
+import { useAllComponents } from 'waldur-infosystem';
+
 import { ENV } from '@/core/config';
 import { renderWithProviders } from '@/test/harness';
 import { mockListResponse } from '@/test/utils';
 
 import { useGates } from './dr/gates';
 import { useDrProfiles } from './dr/queries';
-import { useAllComponents } from './estimate/EstimateParts';
 import { ResourceInfosystems } from './ResourceInfosystems';
 import { useDependencies } from './topology/queries';
 

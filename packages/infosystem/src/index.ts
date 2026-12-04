@@ -34,6 +34,7 @@ export * from './dr/queries';
 export * from './dr/status';
 export * from './errors';
 export * from './features';
+export * from './LoadingErred';
 export * from './permissions';
 export * from './plural';
 export * from './queries';

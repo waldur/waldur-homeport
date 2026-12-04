@@ -1,18 +1,15 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useCurrentStateAndParams } from '@uirouter/react';
-import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { formatSizing } from 'waldur-infosystem';
 import {
   customersRetrieve,
   infosystemTemplatesList,
   infosystemTemplatesQuote,
 } from 'waldur-js-client';
 
-import store from '@/store/store';
-import { renderWithProviders } from '@/test/harness';
+import { renderWithProviders } from '../test/render';
 
-import { parseSizing } from './admin/TemplateFormDialog';
 import {
   chosenOfferings,
   costPlanRows,
@@ -22,7 +19,6 @@ import {
   phaseMonthly,
 } from './costPlan';
 import { TemplateCalculator } from './TemplateCalculator';
-import { formatSizing } from './utils';
 
 const TEMPLATE = {
   uuid: 'tpl-1',
@@ -83,12 +79,16 @@ const quote = (chosen: string, monthly: string) => ({
   ],
 });
 
+// Opened from the portal with the organization chosen.
+vi.mock('../router', () => ({
+  useRoute: () => ({
+    page: 'calculator',
+    params: new URLSearchParams('customer=org-1'),
+  }),
+}));
+
 describe('sizing', () => {
-  it('reads and shows type=amount pairs', () => {
-    expect(parseSizing('vcpu=4, ram=8 bad storage=0')).toEqual({
-      vcpu: 4,
-      ram: 8,
-    });
+  it('shows type=amount pairs', () => {
     expect(
       formatSizing({ vcpu: 4, ram: 8 }, TEMPLATE.category_components['cat-vm']),
     ).toBe('4 vCPU · 8 GB RAM');
@@ -99,10 +99,6 @@ describe('sizing', () => {
 describe('TemplateCalculator', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(useCurrentStateAndParams).mockReturnValue({
-      state: { name: 'infosystems-calculator' },
-      params: { customer: 'org-1' },
-    } as any);
     vi.mocked(infosystemTemplatesList).mockResolvedValue({
       data: [TEMPLATE],
     } as any);
@@ -135,11 +131,7 @@ describe('TemplateCalculator', () => {
   });
 
   it('prices the template and re-prices on another offering', async () => {
-    renderWithProviders(
-      <Provider store={store}>
-        <TemplateCalculator />
-      </Provider>,
-    );
+    renderWithProviders(<TemplateCalculator />);
     const select = await screen.findByRole('combobox', {
       name: 'Offering for application',
     });

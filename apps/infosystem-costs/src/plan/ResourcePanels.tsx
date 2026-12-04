@@ -1,12 +1,14 @@
 import { FC, useState } from 'react';
+import { translate } from 'waldur-i18n-runtime';
+import { useOfferingPlans } from 'waldur-infosystem';
 import { EstimateResource } from 'waldur-js-client';
-
 import {
   BaseButton,
   FormField,
   FormLabel,
   FormText,
   HelpIcon,
+  LoadingSpinner,
   NativeSelect,
   NumberInput,
   Table,
@@ -17,11 +19,7 @@ import {
   TableRow,
 } from 'waldur-ui';
 
-import { defaultCurrency } from '@/core/formatCurrency';
-import { LoadingSpinner } from '@/core/LoadingSpinner';
-import { translate } from '@/i18n';
-
-import { useOfferingPlans } from '../hooks';
+import { defaultCurrency } from '../runtime';
 
 import {
   Addition,

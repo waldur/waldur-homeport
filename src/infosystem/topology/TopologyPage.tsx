@@ -16,6 +16,7 @@ import {
   infosystemEnvironmentsDetectDependencies,
 } from 'waldur-js-client';
 
+import { useAllComponents } from 'waldur-infosystem';
 import { BaseButton, Card, CardContent, EmptyState } from 'waldur-ui';
 
 import { CreateModalButton } from '@/core/buttons';
@@ -32,7 +33,6 @@ import { ActionItem } from '@/resource/actions/ActionItem';
 import { useNotify } from '@/store/notify';
 import { ActionsMenu } from '@/table/ActionsDropdown';
 
-import { useAllComponents } from '../estimate/EstimateParts';
 import { useCanManageInfosystems } from '../hooks';
 import { useCurrentInfosystem } from '../workspace/useCurrentInfosystem';
 

@@ -36,6 +36,22 @@
       "runtimeExecutable": "yarn",
       "runtimeArgs": ["workspace", "waldur-ai-inference", "dev:subpath"],
       "port": 5183
+    },
+    {
+      "name": "infosystem-costs",
+      "runtimeExecutable": "yarn",
+      "runtimeArgs": ["workspace", "waldur-infosystem-costs", "dev:subpath"],
+      "port": 5184
+    },
+    {
+      "name": "infosystem-resilience",
+      "runtimeExecutable": "yarn",
+      "runtimeArgs": [
+        "workspace",
+        "waldur-infosystem-resilience",
+        "dev:subpath"
+      ],
+      "port": 5185
     }
   ]
 }

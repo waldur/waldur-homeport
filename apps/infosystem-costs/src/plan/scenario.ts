@@ -1,3 +1,8 @@
+import {
+  formatCurrency,
+  formatUsageValue,
+  translate,
+} from 'waldur-i18n-runtime';
 import type {
   BasePublicPlan,
   EstimateChangeRequest,
@@ -5,14 +10,8 @@ import type {
   EstimateResourcePrice,
 } from 'waldur-js-client';
 
-import { ENV } from '@/core/config';
-import { defaultCurrency, formatCurrency } from '@/core/formatCurrency';
-import { formatUsageValue } from '@/core/formatNumber';
-import { translate } from '@/i18n';
-import {
-  getFormLimitParser,
-  getFormLimitSerializer,
-} from '@/marketplace/common/registry';
+import { getFormLimitParser, getFormLimitSerializer } from '../limitUnits';
+import { defaultCurrency, getCurrency } from '../runtime';
 
 /** What the user changed on one bound resource. */
 export interface ResourceEdit {
@@ -221,7 +220,7 @@ export const getMonthOptions = (now = new Date(), count = 12) =>
 
 /** A unit price, with the decimals a small one needs: €0.0057, not €0.006. */
 const unitCurrency = (value: string | number) =>
-  formatCurrency(value, ENV.plugins.WALDUR_CORE.CURRENCY_NAME, 4);
+  formatCurrency(value, getCurrency(), 4);
 
 const getPeriodNames = (): Record<string, string> => ({
   month: translate('month'),

@@ -3,31 +3,30 @@ import {
   ArrowRightIcon,
   ListChecksIcon,
 } from '@phosphor-icons/react';
-import { useRouter } from '@uirouter/react';
 import { FC } from 'react';
+import { translate } from 'waldur-i18n-runtime';
+import {
+  formatChangeCount,
+  getEstimateRefusal,
+  LoadingErred,
+} from 'waldur-infosystem';
 import {
   Estimate,
   EstimateResource,
   InfosystemEnvironment,
   Suggestion,
 } from 'waldur-js-client';
-
 import {
   BaseButton,
   Card,
   CardContent,
   EmptyState,
+  LoadingSpinner,
   StatCardGrid,
 } from 'waldur-ui';
 
-import { defaultCurrency } from '@/core/formatCurrency';
-import { LoadingErred } from '@/core/LoadingErred';
-import { LoadingSpinner } from '@/core/LoadingSpinner';
-import { translate } from '@/i18n';
-
-import { formatChangeCount } from '../plural';
-import { getEstimateRefusal } from '../utils';
-import { useCurrentInfosystem } from '../workspace/useCurrentInfosystem';
+import { navigate, planWizardHref } from '../router';
+import { defaultCurrency } from '../runtime';
 
 import {
   CostsRefused,
@@ -97,7 +96,7 @@ const CostHeader: FC<{
 };
 
 /** The scenario so far: its size, what it moves, and the way on. */
-export const ScenarioBar: FC<{
+const ScenarioBar: FC<{
   changes: number;
   difference: string | number;
   /** The estimate's resources, which tell what is billed by usage. */
@@ -185,7 +184,6 @@ const SuggestionList: FC<{
 export const SuggestionsView: FC<{ infosystem: InfosystemEnvironment }> = ({
   infosystem,
 }) => {
-  const router = useRouter();
   const plan = useScenario();
   const result = useScenarioEstimate(
     infosystem.uuid,
@@ -205,10 +203,7 @@ export const SuggestionsView: FC<{ infosystem: InfosystemEnvironment }> = ({
     ? estimate.environment_monthly.difference
     : sumOf(estimate).difference;
   const goWizard = (step?: string) =>
-    router.stateService.go('infosystem.plan-new', {
-      infosystem_uuid: infosystem.uuid,
-      step,
-    });
+    navigate(planWizardHref(infosystem.uuid, step));
   const suggestionsRefusal = getEstimateRefusal(suggestions.error);
   return (
     <div className="flex flex-col gap-4">
@@ -237,9 +232,4 @@ export const SuggestionsView: FC<{ infosystem: InfosystemEnvironment }> = ({
       />
     </div>
   );
-};
-
-export const PlanPage: FC = () => {
-  const { data: infosystem } = useCurrentInfosystem();
-  return infosystem ? <SuggestionsView infosystem={infosystem} /> : null;
 };

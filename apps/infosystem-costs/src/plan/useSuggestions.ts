@@ -1,13 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
+import { BOUND_RESOURCES_QUERY_KEY, getErrorStatus } from 'waldur-infosystem';
 import {
   infosystemEnvironmentsCopyTargetsList,
   infosystemEnvironmentsSuggestionsList,
 } from 'waldur-js-client';
 
-import { getErrorStatus } from '@/error/utils';
-
-import { isDisasterRecoveryVisible } from '../features';
-import { BOUND_RESOURCES_QUERY_KEY } from '../hooks';
+import { isDisasterRecoveryVisible } from '../runtime';
 
 // A refusal or a missing resource does not change on retry.
 const retry = (failureCount: number, error: unknown) =>
