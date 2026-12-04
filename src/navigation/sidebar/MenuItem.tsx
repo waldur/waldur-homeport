@@ -34,9 +34,11 @@ export const MenuItem: FC<MenuItemProps> = ({
   disabled = false,
   disabledTooltip,
 }) => {
-  const isActive = activeState
-    ? useIsActive(activeState)
-    : useIsActive(state, params);
+  // An explicit activeState is matched on its own, without the link params.
+  const isActive = useIsActive(
+    activeState || state,
+    activeState ? undefined : params,
+  );
 
   // A menu entry pointing at a feature this deployment has disabled is dropped
   // entirely rather than left to fail on click.

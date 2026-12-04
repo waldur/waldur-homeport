@@ -228,6 +228,11 @@ export const AffiliationsChart: FC<AffiliationsChartProps> = ({
     [viewMode, chartData],
   );
 
+  const chartHeight = useMemo(
+    () => Math.min(400, Math.max(200, chartData.length * 35)),
+    [chartData],
+  );
+
   const viewModeOptions = [
     { value: 'organization', label: translate('By organization') },
     { value: 'country', label: translate('By country') },
@@ -252,11 +257,6 @@ export const AffiliationsChart: FC<AffiliationsChartProps> = ({
       </ChartCard>
     );
   }
-
-  const chartHeight = useMemo(
-    () => Math.min(400, Math.max(200, chartData.length * 35)),
-    [chartData],
-  );
 
   return (
     <>

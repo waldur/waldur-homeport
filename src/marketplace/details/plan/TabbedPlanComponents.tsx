@@ -38,11 +38,11 @@ const COST_TAB_LABEL: Partial<Record<LimitPeriodEnum, string>> = {
 };
 
 const PureDetailsTable: FunctionComponent<PlanDetailsTableProps> = (props) => {
+  const { periodic, oneTime } = useComponentsDetailPrices(props);
+
   if (props.components.length === 0) {
     return null;
   }
-
-  const { periodic, oneTime } = useComponentsDetailPrices(props);
 
   const globalConceal = isFeatureVisible(MarketplaceFeatures.conceal_prices);
   const shouldConcealPrices = globalConceal || props.concealBillingInfo;

@@ -37,8 +37,6 @@ export const OpenstackInstanceDetails = (props: OrderDetailsProps) => {
     order: { attributes },
   } = props;
 
-  if (!attributes) return null;
-
   const loadData = async (attributes) => {
     let availabilityZone: OpenStackInstanceAvailabilityZone,
       dataVolumeType: OpenStackVolumeType,
@@ -145,7 +143,10 @@ export const OpenstackInstanceDetails = (props: OrderDetailsProps) => {
   } = useQuery({
     queryKey: ['OpenstackInstanceDetails'],
     queryFn: () => loadData(attributes),
+    enabled: Boolean(attributes),
   });
+
+  if (!attributes) return null;
 
   if (loading) return <LoadingSpinner />;
 
