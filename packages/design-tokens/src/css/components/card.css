@@ -220,16 +220,6 @@
     overflow: hidden;
   }
 
-  /* On phones the nested table is unframed and starts under the row's
-     checkbox. */
-  @media (width < 576px) {
-    [data-slot='expanded-row-content']
-      [data-slot='card'][data-variant='table'] {
-      --card-border-width: 0px;
-      --card-radius: 0px;
-    }
-  }
-
   [data-slot='expanded-row-content']
     [data-slot='card'][data-variant='table']
     > [data-slot='card-header'] {
