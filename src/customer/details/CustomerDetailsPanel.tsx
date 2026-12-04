@@ -241,6 +241,7 @@ const SettingsTab: FC<CustomerEditPanelProps> = (props) => {
           'Default grace period applied to projects that do not set their own. Resources are terminated this many days after the project end date.',
         )}
         min={0}
+        isStaffOnly
       />
       <PropertyItem
         label={translate('Available affiliations')}

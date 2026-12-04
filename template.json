@@ -41311,6 +41311,7 @@
       "feature_area": "resource-pools"
     }
   },
+  "Most SLURM command history entries kept for each resource of a periodic usage policy, however recent; the cleanup deletes the older ones.": {},
   "Most attribute combinations one resource may report for one metric.": {},
   "Most contributions the step takes; no limit when empty.": {
     "context": {
@@ -46605,6 +46606,7 @@
   "Number of days to retain SLURM policy evaluation log entries before automatic cleanup.": {},
   "Number of days to retain old catalog versions": {},
   "Number of days to retain table size history data.": {},
+  "Number of days to retain the SLURM commands sent for a resource by a periodic usage policy before automatic cleanup.": {},
   "Number of days to retain user data access logs before automatic cleanup. 0 keeps them forever.": {},
   "Number of extra days after project end date before resources are terminated. Overrides customer-level setting (organization default: {days} days).": {
     "context": {
