@@ -45,6 +45,24 @@ describe('createAppRouter', () => {
     expect(router.getRoute()).toEqual({ page: 'awards', tab: 'mine' });
   });
 
+  it('builds a page URL with the query values that are set', () => {
+    const router = routerAt('/calls/');
+    expect(router.href('proposals/p1/')).toBe('/calls/proposals/p1/');
+    expect(router.href('/proposals/p1/')).toBe('/calls/proposals/p1/');
+    expect(
+      router.href('', {
+        provider: 'pr1',
+        tab: undefined,
+        operation: null,
+        q: '',
+        page: 2,
+      }),
+    ).toBe('/calls/?provider=pr1&page=2');
+    expect(router.href('search/', { q: 'a&b c' })).toBe(
+      '/calls/search/?q=a%26b+c',
+    );
+  });
+
   it('reads a path outside the base as the root', () => {
     expect(routerAt('/elsewhere/awards/').getRoute()).toEqual({
       page: 'home',

@@ -33,7 +33,7 @@ import {
 import { can, MANAGE_POWER } from '../approval';
 import { ProjectPageHeader } from '../components';
 import { formatGb, formatSize } from '../format';
-import { portalResourceUrl } from '../links';
+import { portal } from '../links';
 import {
   useApprovalRules,
   useProjectVms,
@@ -112,7 +112,7 @@ const VmActions = ({
           label={translate('Open in the full portal')}
           iconNode={<ArrowSquareOutIcon weight="bold" />}
           action={() =>
-            window.open(portalResourceUrl(row.marketplace_resource_uuid))
+            window.open(portal.resource(row.marketplace_resource_uuid))
           }
         />
       ) : null}

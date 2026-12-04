@@ -59,7 +59,7 @@ import {
   formatWhen,
   useFormatMoney,
 } from '../format';
-import { portalResourceUrl } from '../links';
+import { portal } from '../links';
 import {
   useApprovalRules,
   useMarketplaceResource,
@@ -168,7 +168,7 @@ const HeaderActions = ({
             label={translate('Open in the full portal')}
             iconNode={<ArrowSquareOutIcon weight="bold" />}
             action={() =>
-              window.open(portalResourceUrl(vm.marketplace_resource_uuid))
+              window.open(portal.resource(vm.marketplace_resource_uuid))
             }
           />
           {canDelete ? <Menu.Separator /> : null}
@@ -636,7 +636,7 @@ const VmDetail = ({
                 variant="text-primary"
                 label={translate('Open in the full portal')}
                 onClick={() =>
-                  window.open(portalResourceUrl(vm.marketplace_resource_uuid))
+                  window.open(portal.resource(vm.marketplace_resource_uuid))
                 }
               />
             ) : undefined

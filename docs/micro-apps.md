@@ -57,10 +57,15 @@ Pages and routing are shared as well; don't copy them from another app:
     `onSessionExpired`, …) can be passed along.
   - `createAppRouter({ appName, parse })` is the History API router. It
     gives `useRoute`, `navigate`, `replace`, and `renderLink` for
-    `LinkProvider`.
-  - `portalUrl(appName, path)` links back into the portal, both under it
-    and on a standalone dev server. Use it for `logoutHref` and the
-    session-expired redirect too.
+    `LinkProvider`, and `href(path, query)` for the URL of one of the
+    app's pages: its base, the path, and a query string of the values
+    that are set.
+  - `createPortalLinks(appName)` links back into the portal, both under it
+    and on a standalone dev server: `page(path)`, `resource(uuid)` (a
+    resource's details page), `logout()` for `AppShell`'s `logoutHref`, and
+    `login(next)`. An app keeps one in its `links.ts`
+    (`export const portal = createPortalLinks('<app>')`). `portalUrl(appName,
+    path)` is what it builds on.
   - `useFormatMoney()` formats amounts in the deployment's currency.
 
 `apps/ai-inference` is the reference for a project-scoped app, and

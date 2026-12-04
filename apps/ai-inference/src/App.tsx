@@ -20,7 +20,7 @@ import {
 import { appIcon, AppShell } from 'waldur-shell';
 import { BaseButton, LinkProvider, NoResult, WaldurLogo } from 'waldur-ui';
 
-import { portalPageUrl } from './links';
+import { portal } from './links';
 import { AddServicePage } from './pages/AddServicePage';
 import { KeysPage } from './pages/KeysPage';
 import { ModelsPage } from './pages/ModelsPage';
@@ -116,7 +116,7 @@ export const App = () => {
             "Models, API keys and spend of your projects' inference services.",
           ),
         }}
-        logoutHref={portalPageUrl('/logout/')}
+        logoutHref={portal.logout()}
         logo={<WaldurLogo />}
         orgSwitcher={
           <ScopeSwitcher

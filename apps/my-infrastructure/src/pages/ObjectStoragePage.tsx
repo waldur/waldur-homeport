@@ -14,7 +14,7 @@ import {
 } from 'waldur-ui';
 
 import { ProjectPageHeader } from '../components';
-import { portalResourceUrl } from '../links';
+import { portal } from '../links';
 import { useMarketplaceResource, useObjectStorage } from '../queries';
 import { ResourceStateBadge } from '../resourceState';
 import { navigate, storageHref } from '../router';
@@ -134,7 +134,7 @@ export const StorageResourcePage = ({
         badge={resource.data ? stateBadge(resource.data) : null}
         description={resource.data?.offering_name}
         actions={
-          <ExternalTextLink href={portalResourceUrl(resourceUuid)}>
+          <ExternalTextLink href={portal.resource(resourceUuid)}>
             {translate('All details in the portal')}
           </ExternalTextLink>
         }

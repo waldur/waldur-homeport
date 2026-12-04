@@ -9,7 +9,7 @@ import { Provider } from 'react-redux';
 import { createTablesStore } from 'waldur-table';
 
 import { bootstrapMicroApp, MicroAppBootstrapConfig } from './bootstrap';
-import { portalUrl } from './portalUrl';
+import { createPortalLinks } from './portalLinks';
 
 export interface MountMicroAppOptions extends MicroAppBootstrapConfig {
   /** The app's directory under apps/: its links into the portal use it. */
@@ -31,8 +31,7 @@ export interface MountMicroAppOptions extends MicroAppBootstrapConfig {
  * were on afterwards rather than to the portal's front page.
  */
 export const portalLoginRedirect = (appName: string) => () => {
-  const next = encodeURIComponent(window.location.href);
-  window.location.href = portalUrl(appName, `/login/?next=${next}`);
+  window.location.href = createPortalLinks(appName).login();
 };
 
 /**
