@@ -244,9 +244,9 @@
 /* Inline code in the markdown and HTML the app renders (SafeMarkdown,
    FormattedHtml, FormattedJira, chat and AI assistant messages,
    `.rich-text`), which can't use waldur-ui's Code. It draws what Code draws
-   with its own classes (packages/ui/src/Code/Code.tsx), which it carries so
-   it reads the same in the micro-apps, which load none of this file: keep
-   the two in step. Code the app writes itself is <Code>, never a bare <code>
+   with its own classes (packages/ui/src/Code/Code.tsx): keep the two in
+   step, and with waldur-design-tokens' rich-text.css, which draws the same
+   for the micro-apps, which load none of this file. Code the app writes itself is <Code>, never a bare <code>
    (linter: no-raw-code-element). A <code> in a <pre> is a code block and is
    left alone, as are highlighted fences (code.language-*).
    The reboot (styles/legacy/_reboot.scss) still sets the font of every
