@@ -1,0 +1,109 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { act, screen } from '@testing-library/react';
+import { useStore } from 'react-redux';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { bootstrapMicroApp } from './bootstrap';
+import {
+  createMicroAppQueryClient,
+  mountMicroApp,
+  portalLoginRedirect,
+} from './mountMicroApp';
+
+vi.mock('./bootstrap', () => ({ bootstrapMicroApp: vi.fn() }));
+
+afterEach(() => {
+  vi.clearAllMocks();
+  document.body.innerHTML = '';
+});
+
+describe('portalLoginRedirect', () => {
+  it('signs in on the portal and comes back to the same page', () => {
+    const location = window.location;
+    const assigned = { href: 'http://localhost/projects/p1/keys/?tab=all' };
+    Object.defineProperty(window, 'location', {
+      value: assigned,
+      configurable: true,
+    });
+    portalLoginRedirect('ai-inference')();
+    expect(assigned.href).toBe(
+      `/login/?next=${encodeURIComponent('http://localhost/projects/p1/keys/?tab=all')}`,
+    );
+    Object.defineProperty(window, 'location', {
+      value: location,
+      configurable: true,
+    });
+  });
+});
+
+describe('createMicroAppQueryClient', () => {
+  it("refetches the app's queries and the tables' pages after a mutation", async () => {
+    const client = createMicroAppQueryClient('ai-inference');
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+    await client
+      .getMutationCache()
+      .build(client, { mutationFn: () => Promise.resolve('done') })
+      .execute(undefined);
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['ai-inference'] });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['table'] });
+  });
+
+  it('refetches only the tables when the app names no key', async () => {
+    const client = createMicroAppQueryClient();
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+    await client
+      .getMutationCache()
+      .build(client, { mutationFn: () => Promise.resolve('done') })
+      .execute(undefined);
+    expect(invalidate.mock.calls).toEqual([[{ queryKey: ['table'] }]]);
+  });
+
+  it('does not refetch on focus, and retries once', () => {
+    const queries = createMicroAppQueryClient().getDefaultOptions().queries;
+    expect(queries).toMatchObject({ refetchOnWindowFocus: false, retry: 1 });
+  });
+});
+
+describe('mountMicroApp', () => {
+  it('bootstraps, then renders the app with a query client and a store', () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const App = () => {
+      const client = useQueryClient();
+      const store = useStore();
+      return (
+        <span>
+          {client && store.getState().tables ? 'ready' : 'missing providers'}
+        </span>
+      );
+    };
+    act(() => {
+      mountMicroApp({
+        appName: 'provider-calls',
+        App,
+        container,
+        requireSession: true,
+      });
+    });
+    expect(screen.getByText('ready')).toBeInTheDocument();
+    const config = vi.mocked(bootstrapMicroApp).mock.calls[0][0];
+    expect(config.requireSession).toBe(true);
+    expect(config.onSessionExpired).toBeInstanceOf(Function);
+  });
+
+  it("keeps an app's own session-expired handler", () => {
+    const container = document.createElement('div');
+    const onSessionExpired = vi.fn();
+    act(() => {
+      mountMicroApp({
+        appName: 'my-infrastructure',
+        App: () => null,
+        container,
+        onSessionExpired,
+      });
+    });
+    expect(vi.mocked(bootstrapMicroApp).mock.calls[0][0].onSessionExpired).toBe(
+      onSessionExpired,
+    );
+  });
+});

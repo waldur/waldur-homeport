@@ -228,6 +228,74 @@ describe('DryRunPreview', () => {
     }
   });
 
+  describe('a submitted proposal no step has started on', () => {
+    const waiting = (evaluationStart: string) => {
+      const preview = view({
+        proposal: {
+          status: 200,
+          data: {
+            uuid: PROPOSAL,
+            name: 'Example proposal',
+            state: 'submitted',
+            created_by_uuid: 'applicant',
+          },
+        },
+        workflow_states: {
+          status: 200,
+          data: [
+            state({
+              step: 'administrative_check',
+              step_name: 'Administrative check',
+              status: 'pending',
+            }),
+            state({
+              step: 'technical_assessment',
+              step_name: 'Technical assessment',
+              status: 'pending',
+            }),
+          ],
+        },
+        call: { status: 200, data: { evaluation_start: evaluationStart } },
+      });
+      preview.role = 'call_manager';
+      return preview;
+    };
+
+    it('marks no step current while it waits for the round cut-off', async () => {
+      renderWithProviders(
+        <DryRunPreview view={waiting('at_cutoff')} roleLabel="someone" />,
+        { wrapper: Wrapper },
+      );
+      expect(
+        await screen.findByText('Administrative check'),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('button', { current: 'step' })).toBeNull();
+    });
+
+    it('marks its first step current on a call evaluating on submission', async () => {
+      renderWithProviders(
+        <DryRunPreview view={waiting('on_submission')} roleLabel="someone" />,
+        { wrapper: Wrapper },
+      );
+      expect(
+        await screen.findByRole('button', { current: 'step' }),
+      ).toHaveTextContent('Administrative check');
+    });
+
+    it('still renders when the call was read without a body', async () => {
+      const preview = waiting('at_cutoff');
+      preview.responses.call = { status: 200, data: null };
+      renderWithProviders(
+        <DryRunPreview view={preview} roleLabel="someone" />,
+        { wrapper: Wrapper },
+      );
+      // Nothing says the call waits for its cut-off: as before the fix.
+      expect(
+        await screen.findByRole('button', { current: 'step' }),
+      ).toHaveTextContent('Administrative check');
+    });
+  });
+
   it('fails closed on a query it was not given', async () => {
     const { createPreviewClient } = await import('./previewClient');
     const missing: unknown[] = [];

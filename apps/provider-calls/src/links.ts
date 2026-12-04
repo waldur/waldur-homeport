@@ -1,5 +1,5 @@
 import { MyTask } from 'waldur-js-client';
-import { portalUrl } from 'waldur-shell';
+import { createPortalLinks } from 'waldur-shell';
 
 import { proposalHref } from './router';
 
@@ -7,8 +7,9 @@ import { proposalHref } from './router';
  * Links into the main portal for what this app leaves to it: the proposal
  * page an assessment is written on, reviews, offerings and orders.
  */
-export const portalPageUrl = (path: string) =>
-  portalUrl('provider-calls', path);
+export const portal = createPortalLinks('provider-calls');
+
+const portalPageUrl = portal.page;
 
 /** The proposal as the offering team sees it, under its provider. */
 export const offeringTeamProposalUrl = (

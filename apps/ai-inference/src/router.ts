@@ -45,4 +45,4 @@ const router = createAppRouter<Route>({
 export const { useRoute, navigate, replace, renderLink } = router;
 
 export const sectionHref = (projectUuid: string, section: SectionKey) =>
-  `${router.base}projects/${projectUuid}/${SECTION_SEGMENTS[section]}`;
+  router.href(`projects/${projectUuid}/${SECTION_SEGMENTS[section]}`);

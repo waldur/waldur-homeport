@@ -31,7 +31,7 @@ import {
   useLimitsText,
 } from '../components';
 import { IssueKeyDialog } from '../IssueKeyDialog';
-import { portalResourceUrl } from '../links';
+import { portal } from '../links';
 import { ServicesState } from '../PageStatus';
 import {
   canManageKeys,
@@ -169,7 +169,7 @@ const KeyActions = ({
       <MenuActionItem
         label={translate('Open the service in the full portal')}
         iconNode={<ArrowSquareOutIcon weight="bold" />}
-        action={() => window.open(portalResourceUrl(row.resource_uuid))}
+        action={() => window.open(portal.resource(row.resource_uuid))}
       />
     </ActionsDropdown>
   );

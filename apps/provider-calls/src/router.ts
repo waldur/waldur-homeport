@@ -43,8 +43,6 @@ const router = createAppRouter<Route>({
   },
 });
 
-const BASE = router.base; // '/' standalone, '/provider-calls/' under the portal
-
 export const { useRoute, navigate, replace, renderLink } = router;
 
 /** The URL of a page, keeping the selected provider unless `params` sets it. */
@@ -52,21 +50,13 @@ export const pageHref = (
   page: PageKey,
   params: Record<string, string | null | undefined> = {},
 ) => {
-  const search = new URLSearchParams();
+  const { provider: asked, ...rest } = params;
   const provider =
-    'provider' in params
-      ? params.provider
-      : router.getRoute().params.get('provider');
-  if (provider) {
-    search.set('provider', provider);
-  }
-  Object.entries(params).forEach(([key, value]) => {
-    if (key !== 'provider' && value) {
-      search.set(key, value);
-    }
+    'provider' in params ? asked : router.getRoute().params.get('provider');
+  return router.href(page === 'inbox' ? '' : `${page}/`, {
+    provider,
+    ...rest,
   });
-  const query = search.toString();
-  return `${BASE}${page === 'inbox' ? '' : `${page}/`}${query ? `?${query}` : ''}`;
 };
 
 /**
@@ -86,7 +76,7 @@ export const withParam = (
 /** One proposal, as the offering team sees it; `section` scrolls to a part. */
 export const proposalHref = (proposalUuid: string, section?: string | null) => {
   const provider = router.getRoute().params.get('provider');
-  return `${BASE}proposals/${proposalUuid}/${provider ? `?provider=${provider}` : ''}${section ? `#${section}` : ''}`;
+  return `${router.href(`proposals/${proposalUuid}/`, { provider })}${section ? `#${section}` : ''}`;
 };
 
 /** The id a hash names; null for none, or for a malformed escape (`#%E0`). */
