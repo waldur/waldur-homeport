@@ -12,10 +12,6 @@ import { ActionItem } from '@/resource/actions/ActionItem';
 export const RejectManagedProjectButton = ({ row, as, className, refetch }) => {
   const project = row; // Assuming row is the project object
 
-  if (!project) {
-    return null;
-  }
-
   const rejectMutation = useManagedMutation<any, any, void>({
     mutationFn: () =>
       openportalManagedProjectsReject({
@@ -34,6 +30,10 @@ export const RejectManagedProjectButton = ({ row, as, className, refetch }) => {
       ),
     },
   });
+
+  if (!project) {
+    return null;
+  }
 
   const content = (
     <>

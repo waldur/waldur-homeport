@@ -27,10 +27,6 @@ const getConfirmationText = (resource) => {
 
 export const UnlinkActionItem: FC<{ resource }> = ({ resource }) => {
   const user = useUser();
-  if (!user.is_staff || !resource.marketplace_resource_uuid) {
-    return null;
-  }
-
   const { mutate, isPending = false } = useManagedMutation<any, any, void>({
     mutationFn: () =>
       marketplaceResourcesUnlink({
@@ -43,6 +39,9 @@ export const UnlinkActionItem: FC<{ resource }> = ({ resource }) => {
       body: getConfirmationText(resource),
     },
   });
+  if (!user.is_staff || !resource.marketplace_resource_uuid) {
+    return null;
+  }
   return (
     <ActionItem
       title={translate('Unlink')}

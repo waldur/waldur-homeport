@@ -25,9 +25,6 @@ export const UnlinkOpenStackInstanceAction: FC<{ resource }> = ({
   resource,
 }) => {
   const user = useUser();
-  if (!user.is_staff || resource.marketplace_resource_uuid) {
-    return null;
-  }
   const { mutate, isPending } = useManagedMutation<any, any, void>({
     mutationFn: () =>
       openstackInstancesUnlink({ path: { uuid: resource.uuid } }),
@@ -38,6 +35,9 @@ export const UnlinkOpenStackInstanceAction: FC<{ resource }> = ({
       body: getConfirmationText(resource),
     },
   });
+  if (!user.is_staff || resource.marketplace_resource_uuid) {
+    return null;
+  }
   return (
     <ActionItem
       title={translate('Unlink')}

@@ -12,12 +12,12 @@ export const AttachManagedProjectButton: FC<{ row; refetch }> = ({
   refetch,
 }) => {
   const project = row; // Assuming row is the project object
+  const { openDialog } = useModal();
 
   if (!project) {
     return null;
   }
 
-  const { openDialog } = useModal();
   const callback = () =>
     openDialog(AttachManagedProjectDialog, {
       project: project,

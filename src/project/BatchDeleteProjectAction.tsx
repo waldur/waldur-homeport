@@ -29,10 +29,6 @@ export const BatchDeleteProjectAction = ({
         })),
   );
 
-  if (deletableRows.length === 0) {
-    return null;
-  }
-
   const { mutate, isPending } = useBatchMutation({
     rows: deletableRows,
     mutationFn: (project) => projectsDestroy({ path: { uuid: project.uuid } }),
@@ -75,6 +71,10 @@ export const BatchDeleteProjectAction = ({
       options: { forDeletion: true },
     },
   });
+
+  if (deletableRows.length === 0) {
+    return null;
+  }
 
   return (
     <RemovalActionItem
