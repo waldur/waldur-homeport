@@ -165,7 +165,8 @@ const usePhaseQuote = (request: QuoteRequest | null, kind: Phase) =>
 
 interface QuoteRequest {
   template: string;
-  customer: string;
+  /** Null for list prices: no organization's discounts or plans. */
+  customer: string | null;
   project: string | null;
   tier: TierEnum;
   choices: Choices;
@@ -487,11 +488,12 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
 
   const request = useMemo<QuoteRequest | null>(
     () =>
-      values.template && values.customer?.uuid
+      values.template
         ? {
             template: values.template,
-            customer: values.customer.uuid,
-            project: values.project?.uuid || null,
+            customer: values.customer?.uuid || null,
+            // A project is priced only with its organization.
+            project: (values.customer?.uuid && values.project?.uuid) || null,
             tier: values.tier,
             choices,
           }
@@ -545,7 +547,7 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
   if (!request) {
     return (
       <p className="text-tertiary">
-        {translate('Choose a template and an organization to see the price.')}
+        {translate('Choose a template to see the price.')}
       </p>
     );
   }
@@ -672,6 +674,12 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
           variant="primary"
           label={translate('Create infosystem')}
           iconNode={<PlusCircleIcon weight="bold" />}
+          disabled={!values.customer?.uuid}
+          tooltip={
+            values.customer?.uuid
+              ? undefined
+              : translate('Choose the organization to create it in.')
+          }
           onClick={() =>
             openDialog(CreateFromQuoteDialog, {
               resolve: {
@@ -712,11 +720,15 @@ const InputFields: FC<{ templates: { uuid: string; name: string }[] }> = ({
       <AsyncSelectGroup
         name="customer"
         label={translate('Organization')}
+        description={translate(
+          'Its own prices and the plans it may order; list prices if empty.',
+        )}
+        placeholder={translate('List prices')}
         loadOptions={loadOrganizations}
         defaultOptions
         getOptionValue={(option) => option.uuid}
         getOptionLabel={(option) => option.name || option.uuid}
-        isClearable={false}
+        isClearable
       />
       <AsyncSelectGroup
         name="project"

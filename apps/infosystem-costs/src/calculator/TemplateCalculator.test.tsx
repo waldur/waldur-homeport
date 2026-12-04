@@ -79,11 +79,13 @@ const quote = (chosen: string, monthly: string) => ({
   ],
 });
 
-// Opened from the portal with the organization chosen.
+// Opened from the portal with the organization chosen, unless a test
+// opens it without one.
+const route = vi.hoisted(() => ({ search: 'customer=org-1' }));
 vi.mock('../router', () => ({
   useRoute: () => ({
     page: 'calculator',
-    params: new URLSearchParams('customer=org-1'),
+    params: new URLSearchParams(route.search),
   }),
 }));
 
@@ -99,6 +101,7 @@ describe('sizing', () => {
 describe('TemplateCalculator', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    route.search = 'customer=org-1';
     vi.mocked(infosystemTemplatesList).mockResolvedValue({
       data: [TEMPLATE],
     } as any);
@@ -175,6 +178,33 @@ describe('TemplateCalculator', () => {
     expect(
       await screen.findByText('Not available: No plan covers the sizing.'),
     ).toBeInTheDocument();
+  });
+});
+
+describe('TemplateCalculator without an organization', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    route.search = '';
+    vi.mocked(infosystemTemplatesList).mockResolvedValue({
+      data: [TEMPLATE],
+    } as any);
+    vi.mocked(infosystemTemplatesQuote).mockResolvedValue({
+      data: quote('off-a', '120.00'),
+    } as any);
+  });
+
+  it('prices at list prices, and creating needs an organization', async () => {
+    renderWithProviders(<TemplateCalculator />);
+    await screen.findByRole('combobox', { name: 'Offering for application' });
+    expect(infosystemTemplatesQuote).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({ customer: null, project: null }),
+      }),
+    );
+    expect(customersRetrieve).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole('button', { name: 'Create infosystem' }),
+    ).toBeDisabled();
   });
 });
 
