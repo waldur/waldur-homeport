@@ -22,9 +22,9 @@ import {
 
 import { callsCrumb } from './components';
 import {
+  portal,
   providerOfferingRequestsUrl,
   providerOrdersUrl,
-  portalPageUrl,
 } from './links';
 import { AwardsPage } from './pages/AwardsPage';
 import { DemandPage } from './pages/DemandPage';
@@ -139,7 +139,7 @@ export const App = () => {
             "Requests from calls, your team's assessments, awards and demand.",
           ),
         }}
-        logoutHref={portalPageUrl('/logout/')}
+        logoutHref={portal.logout()}
         logo={<WaldurLogo />}
         sidebarContent={
           <>

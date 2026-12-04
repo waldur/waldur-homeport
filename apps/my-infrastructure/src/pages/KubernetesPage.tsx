@@ -22,7 +22,7 @@ import {
 } from 'waldur-ui';
 
 import { ProjectPageHeader } from '../components';
-import { portalResourceUrl } from '../links';
+import { portal } from '../links';
 import { useClusterProjectNames, useClusters } from '../queries';
 
 const fetchNamespaces = createFetcher(rancherNamespacesList);
@@ -117,7 +117,7 @@ const ClusterSection = ({ cluster }: { cluster: RancherCluster }) => {
         actions={
           cluster.marketplace_resource_uuid ? (
             <ExternalTextLink
-              href={portalResourceUrl(cluster.marketplace_resource_uuid)}
+              href={portal.resource(cluster.marketplace_resource_uuid)}
             >
               {translate('All details in the portal')}
             </ExternalTextLink>

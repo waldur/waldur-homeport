@@ -49,6 +49,8 @@ export { createAppRouter } from './appRouter';
 export type { AppRouter, AppRouterOptions } from './appRouter';
 export { useAppUrlTab } from './useAppUrlTab';
 export { portalRoot, portalUrl } from './portalUrl';
+export { createPortalLinks } from './portalLinks';
+export type { PortalLinks } from './portalLinks';
 export {
   formatMoney,
   useCurrency,

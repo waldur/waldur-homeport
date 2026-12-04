@@ -21,6 +21,8 @@ export interface AppRouterOptions<Route> {
   base?: string;
 }
 
+type QueryValue = string | number | boolean | null | undefined;
+
 interface MouseEventLike {
   metaKey: boolean;
   ctrlKey: boolean;
@@ -40,6 +42,12 @@ export interface AppRouter<Route> {
   useSearch: () => string;
   /** The current route, outside React. */
   getRoute: () => Route;
+  /**
+   * The URL of one of the app's pages: the base, `path` (relative to it)
+   * and a query string of the values that are set.
+   * `href('environments/e1/dr/', { tab: 'packages', operation: undefined })`.
+   */
+  href: (path: string, query?: Record<string, QueryValue>) => string;
   navigate: (href: string) => void;
   /** Same as navigate, without a history entry: for correcting the URL. */
   replace: (href: string) => void;
@@ -93,6 +101,16 @@ export const createAppRouter = <Route,>({
     };
   };
   const getRoute = () => current;
+  const href = (path: string, query: Record<string, QueryValue> = {}) => {
+    const search = new URLSearchParams();
+    Object.entries(query).forEach(([key, value]) => {
+      if (value !== null && value !== undefined && value !== '') {
+        search.set(key, String(value));
+      }
+    });
+    const text = search.toString();
+    return `${base}${path.replace(/^\//, '')}${text ? `?${text}` : ''}`;
+  };
   const getSearch = () => window.location.search;
 
   const navigate = (href: string) => {
@@ -140,6 +158,7 @@ export const createAppRouter = <Route,>({
     useRoute: () => useSyncExternalStore(subscribe, getRoute),
     useSearch: () => useSyncExternalStore(subscribe, getSearch),
     getRoute,
+    href,
     navigate,
     replace,
     isAppHref,
