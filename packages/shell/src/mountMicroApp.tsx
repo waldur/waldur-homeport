@@ -57,6 +57,10 @@ export const createMicroAppQueryClient = (queryKey?: string) => {
 };
 
 /**
+ * Imported from `waldur-shell/mount`, not the package root: it brings in
+ * waldur-table and react-redux, which the portal and the rest of the shell
+ * have no use for when they import `waldur-shell`.
+ *
  * Starts a micro-app: the shared bootstrap (session, language, theme,
  * branding), then `App` rendered inside a query client and the Redux store
  * waldur-table keeps its page, sorting and filters in. Called once, at

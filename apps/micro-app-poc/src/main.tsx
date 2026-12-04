@@ -1,4 +1,4 @@
-import { mountMicroApp } from 'waldur-shell';
+import { mountMicroApp } from 'waldur-shell/mount';
 
 import { OrgDashboardMock } from './OrgDashboardMock';
 import './tailwind.css';

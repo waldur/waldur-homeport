@@ -1,4 +1,4 @@
-import { mountMicroApp } from 'waldur-shell';
+import { mountMicroApp } from 'waldur-shell/mount';
 
 import { App } from './App';
 import { QUERY_KEY } from './queries';

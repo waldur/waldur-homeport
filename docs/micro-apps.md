@@ -48,8 +48,8 @@ Pages and routing are shared as well; don't copy them from another app:
   its `tailwind.css`.
 
 - **`waldur-shell`** holds the plumbing:
-  - `mountMicroApp({ appName, App, queryKey })` starts an app from its
-    `main.tsx`: it runs `bootstrapMicroApp()`, sends an expired session to
+  - `mountMicroApp({ appName, App, queryKey })`, from `waldur-shell/mount`,
+    starts an app from its `main.tsx`: it runs `bootstrapMicroApp()`, sends an expired session to
     the portal's sign-in page and back, and renders `App` inside a query
     client and the Redux store `waldur-table` needs. After a successful
     mutation it refetches the queries under `queryKey` and the tables'
