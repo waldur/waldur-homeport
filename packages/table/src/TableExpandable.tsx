@@ -100,7 +100,7 @@ export const TableExpandedRow: FC<TableExpandedRowProps> = ({
         className={classNames(
           // On phones the content takes the row's full width, with the
           // phone table edge as its gutter, instead of the desktop indent.
-          'sticky left-0 w-[100cqw] max-w-[100cqw] py-4 max-sm:ps-[15px] sm:pe-[var(--card-padding-x,24px)]',
+          'sticky left-0 w-[100cqw] max-w-[100cqw] py-4 max-sm:px-[15px] sm:pe-[var(--card-padding-x,24px)]',
           hasLeadingCheckbox
             ? fullWidth
               ? 'sm:ps-[60px]'
@@ -111,9 +111,9 @@ export const TableExpandedRow: FC<TableExpandedRowProps> = ({
           // In dark, --bg-tertiary is the --border-secondary step: the rule under
           // a nested table's header row would vanish into it.
           '[--table-head-bg:var(--bg-tertiary)] [--table-head-border:var(--border-divider)] [--table-body-bg:var(--bg-secondary)] [--table-edge-px:var(--card-padding-x)] [--pagination-px:var(--card-padding-x)] [--pagination-pt:6.5px] max-sm:[--table-edge-px:15px] max-sm:[--pagination-px:15px]',
-          // On phones the nested table runs off the right edge and scrolls:
-          // no right border or rounded corners there.
-          'max-sm:[&_[data-slot=card][data-variant=table]]:border-e-0 max-sm:[&_[data-slot=card][data-variant=table]]:rounded-e-none',
+          // On phones the nested table is as wide as its columns, and it
+          // scrolls sideways together with its border and gutter.
+          'max-sm:overflow-x-auto max-sm:[&>*]:w-max max-sm:[&>*]:min-w-full max-sm:[&_[data-slot=card][data-variant=table]]:w-max max-sm:[&_[data-slot=card][data-variant=table]]:min-w-full max-sm:[&_[data-slot=table-responsive]]:@container-normal max-sm:[&_[data-slot=card][data-variant=table]]:overflow-clip max-sm:[&_[data-slot=table-pagination]]:sticky max-sm:[&_[data-slot=table-pagination]]:left-px max-sm:[&_[data-slot=table-pagination]]:w-[calc(100cqw-32px)]',
         )}
       >
         {children}
