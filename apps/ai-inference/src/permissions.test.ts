@@ -108,11 +108,11 @@ describe('who approves requests', () => {
 
   it("names the roles that carry the permission, from the deployment's roles", () => {
     expect(approverRolesText(withApprovers(['CUSTOMER.OWNER']))).toBe(
-      'Organisation owners',
+      'Organization owners',
     );
     expect(
       approverRolesText(withApprovers(['PROJECT.MANAGER', 'CUSTOMER.OWNER'])),
-    ).toBe('Project managers and organisation owners');
+    ).toBe('Project managers and organization owners');
     expect(approverRolesText(withApprovers([]))).toBeUndefined();
   });
 });

@@ -49,10 +49,10 @@ export const getWorkspaceModes = (): ModeOption[] => [
     variant: 'warning',
   },
   {
-    key: 'organisation-admin',
-    title: translate('Organisation admin'),
+    key: 'organization-admin',
+    title: translate('Organization admin'),
     description: translate(
-      'For organisation administrators managing projects, members, quotas and invoices.',
+      'For organization administrators managing projects, members, quotas and invoices.',
     ),
     icon: <BuildingsIcon size={22} weight="bold" />,
     variant: 'moss',
@@ -68,7 +68,7 @@ export const getWorkspaceModes = (): ModeOption[] => [
     key: 'finance-reporting',
     title: translate('Finance & reporting'),
     description: translate(
-      'Invoices, cost analytics and financial reporting across organisations.',
+      'Invoices, cost analytics and financial reporting across organizations.',
     ),
     icon: <ChartPieSliceIcon size={22} weight="bold" />,
     // 'blue', not 'info' — $info is purple (badgeColors.css
@@ -101,7 +101,7 @@ export const getWorkspaceModes = (): ModeOption[] => [
  * mode is *for*, which is far too long under a 300px sidebar's mode name,
  * so each mode also carries this short form — condensed from that same
  * sentence's own words, not from any assumption about what the mode
- * contains. 'finance-reporting' and 'organisation-admin' are the two the
+ * contains. 'finance-reporting' and 'organization-admin' are the two the
  * mockups state outright ("Invoices, cost analytics" and "Projects,
  * members, invoices"); the rest follow the same rule.
  */
@@ -110,7 +110,7 @@ export const getModeSubtitle = (key: string): string =>
     'end-user': translate('Resources and requests'),
     'service-provider': translate('Marketplace, customers'),
     'proposal-reviewer': translate('Proposals, open calls'),
-    'organisation-admin': translate('Projects, members, invoices'),
+    'organization-admin': translate('Projects, members, invoices'),
     'call-manager': translate('Calls, proposal lifecycles'),
     'finance-reporting': translate('Invoices, cost analytics'),
     'support-agent': translate('Support tickets, audit logs'),

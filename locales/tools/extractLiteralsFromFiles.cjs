@@ -366,7 +366,8 @@ class EnhancedTranslationExtractor {
     if (pathParts.length < 2) return 'general';
 
     // Take the most specific path segment that's not a filename. `src` is
-    // skipped so a file directly in packages/<name>/src/ gets <name>.
+    // skipped so a file directly in packages/<name>/src/ gets <name>, and
+    // `pages` so a micro-app's page in apps/<name>/src/pages/ does too.
     const specificParts = pathParts
       .slice(0, -1)
       .filter(
@@ -374,6 +375,7 @@ class EnhancedTranslationExtractor {
           !part.includes('.') &&
           part !== 'components' &&
           part !== 'forms' &&
+          part !== 'pages' &&
           part !== 'src',
       );
 
@@ -1160,18 +1162,26 @@ class EnhancedTranslationExtractor {
 
     // Get all TypeScript files: the app's own src/, then each workspace
     // package's src/ (waldur-ui and friends call translate() too, and their
-    // strings are served from the same locales/*.json). src/ goes first so a
-    // string used in both keeps its src/ feature area. Package unit tests are
-    // skipped: i18n-runtime's own tests translate fixture strings.
-    const packagesDir = path.join(rootDir, 'packages');
-    const packageFiles = fs
-      .readdirSync(packagesDir)
-      .sort()
-      .map((name) => path.join(packagesDir, name, 'src'))
-      .filter((dir) => fs.existsSync(dir))
-      .flatMap((dir) => this.getAllTSFiles(dir))
-      .filter((file) => !/\.test\.tsx?$/.test(file));
-    const tsFiles = [...this.getAllTSFiles(srcDir), ...packageFiles];
+    // strings are served from the same locales/*.json), then each micro-app's
+    // src/ (apps/*, which load the same locales/*.json through
+    // loadSharedLocale). src/ goes first so a string used in both keeps its
+    // src/ feature area. Unit tests are skipped: i18n-runtime's own tests
+    // translate fixture strings.
+    const workspaceFiles = (dirName) => {
+      const dir = path.join(rootDir, dirName);
+      return fs
+        .readdirSync(dir)
+        .sort()
+        .map((name) => path.join(dir, name, 'src'))
+        .filter((src) => fs.existsSync(src))
+        .flatMap((src) => this.getAllTSFiles(src))
+        .filter((file) => !/\.test\.tsx?$/.test(file));
+    };
+    const tsFiles = [
+      ...this.getAllTSFiles(srcDir),
+      ...workspaceFiles('packages'),
+      ...workspaceFiles('apps'),
+    ];
     console.log(`📁 Found ${tsFiles.length} TypeScript files`);
 
     // Process all files with enhanced error handling

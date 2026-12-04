@@ -75,7 +75,7 @@ export const revealBlockedReason = (
   }
   if (!isMember(grants, scope)) {
     return translate(
-      'Only members of the project or its organisation can reveal its keys.',
+      'Only members of the project or its organization can reveal its keys.',
     );
   }
   if (key.user_uuid) {
@@ -104,7 +104,7 @@ const APPROVE_ORDERS = 'ORDER.APPROVE';
 const APPROVER_LABELS: Record<string, () => string> = {
   'PROJECT.MANAGER': () => translate('project managers'),
   'PROJECT.ADMIN': () => translate('project administrators'),
-  'CUSTOMER.OWNER': () => translate('organisation owners'),
+  'CUSTOMER.OWNER': () => translate('organization owners'),
 };
 
 /**

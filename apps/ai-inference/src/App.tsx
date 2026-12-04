@@ -67,9 +67,9 @@ export const App = () => {
   const list = projects.data ?? [];
   const project =
     list.find((item) => item.uuid === route.projectUuid) ?? list[0];
-  // The organisations: those of the user's projects, and those they may
+  // The organizations: those of the user's projects, and those they may
   // create a project in, so an owner with no project yet can make the first.
-  // The sidebar lists the selected one's projects; switching organisation
+  // The sidebar lists the selected one's projects; switching organization
   // moves to its first project, on the same section.
   const creatable = useCreatableCustomers();
   const organizations = mergeOrganizations(organizationScopes(list), creatable);
@@ -164,7 +164,7 @@ export const App = () => {
                           { organization: organization?.name },
                         )
                       : translate(
-                          'Inference services are ordered for projects. Ask your organisation to add you to one.',
+                          'Inference services are ordered for projects. Ask your organization to add you to one.',
                         )
                   }
                   noAction={!addAction}

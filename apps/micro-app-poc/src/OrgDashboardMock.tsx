@@ -130,7 +130,7 @@ export const OrgDashboardMock = () => {
   // heading, not table cells, so the table's renderFieldOrDash() does not
   // apply here.
   /* eslint-disable waldur-custom/enforce-render-field-or-dash */
-  const orgName = data?.orgName ?? translate('No organisation');
+  const orgName = data?.orgName ?? translate('No organization');
   const projectsCount = data?.projectsCount ?? '—';
   const usersCount = data?.usersCount ?? '—';
   const invoiceTotal = data?.invoiceTotal ?? '—';
@@ -178,7 +178,7 @@ export const OrgDashboardMock = () => {
             <h1 className="text-2xl font-semibold">{translate('Overview')}</h1>
             <p className="mt-1 text-sm text-quaternary">
               {translate(
-                'Invoices and cost analytics for the selected organisation.',
+                'Invoices and cost analytics for the selected organization.',
               )}
             </p>
           </div>
@@ -236,12 +236,12 @@ export const OrgDashboardMock = () => {
 
         <Card>
           <CardHeader className="p-4 pb-0 text-sm font-semibold text-primary">
-            {translate('Organisation details')}
+            {translate('Organization details')}
           </CardHeader>
           <CardContent className="p-4 pt-0">
             <PropertyList detailsMode>
               <PropertyList.Item
-                label={translate('Organisation')}
+                label={translate('Organization')}
                 description={translate(
                   'Legal entity name associated with the billing profile.',
                 )}
