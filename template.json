@@ -14985,6 +14985,11 @@
       "feature_area": "billing"
     }
   },
+  "Choose an environment": {
+    "context": {
+      "feature_area": "infosystem-resilience"
+    }
+  },
   "Choose an export type first; sync needs one.": {
     "context": {
       "feature_area": "setup"
@@ -48092,6 +48097,11 @@
       "feature_area": "infosystem"
     }
   },
+  "No infosystems": {
+    "context": {
+      "feature_area": "infosystem-resilience"
+    }
+  },
   "No instance availability zones found.": {
     "context": {
       "feature_area": "steps"
@@ -53475,7 +53485,7 @@
       "feature_area": "steps"
     }
   },
-  "Open an environment": {
+  "Open an environment from the list on the left to see its resilience and disaster recovery.": {
     "context": {
       "feature_area": "infosystem-resilience"
     }
@@ -67201,7 +67211,7 @@
       "feature_area": "infosystem-resilience"
     }
   },
-  "Resilience and disaster recovery are per environment: open one from its page in the portal.": {
+  "Resilience and disaster recovery are per environment of an infosystem. Create one in the portal first.": {
     "context": {
       "feature_area": "infosystem-resilience"
     }

@@ -1,7 +1,8 @@
 import { createAppRouter, useAppUrlTab } from 'waldur-shell';
 
 /**
- * The app's pages: an environment's resilience and its disaster recovery
+ * The app's pages: an organization's start page (`org/<uuid>/`), an
+ * environment's resilience and its disaster recovery
  * (`?tab=&steps_tab=&operation=`), and an organization's DR settings.
  */
 type PageKey = 'home' | 'resilience' | 'dr' | 'settings';
@@ -25,6 +26,9 @@ const parsePath = (path: string, params: URLSearchParams): Route => {
   if (first === 'org' && uuid && section === 'settings') {
     return { page: 'settings', customerUuid: uuid, params };
   }
+  if (first === 'org' && uuid) {
+    return { page: 'home', customerUuid: uuid, params };
+  }
   return { page: 'home', params };
 };
 
@@ -43,6 +47,9 @@ const withQuery = (path: string, query: Record<string, unknown> = {}) => {
   const text = search.toString();
   return `${router.base}${path}${text ? `?${text}` : ''}`;
 };
+
+export const homeHref = (customerUuid: string) =>
+  withQuery(`org/${customerUuid}/`);
 
 export const resilienceHref = (environmentUuid: string) =>
   withQuery(`environments/${environmentUuid}/resilience/`);
