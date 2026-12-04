@@ -1,7 +1,5 @@
 import { ComponentProps } from 'react';
 
-import { AsyncSelect } from 'waldur-ui';
-
 import { lazyOnce } from '@/core/lazyOnce';
 
 import { CommaSeparatedListField } from './CommaSeparatedListField';
@@ -11,7 +9,6 @@ import { FileUploadField } from './FileUploadField';
 import { ImageField } from './ImageField';
 import type MarkdownEditor from './MarkdownEditor';
 import type { MonacoField } from './MonacoField';
-import { SecretField } from './SecretField';
 import { CreatableSelectField } from './select/CreatableSelectField';
 import { SelectField } from './select/SelectField';
 import { SliderNumberField } from './SliderNumberField';
@@ -22,12 +19,14 @@ import { withFormGroup } from './withFormGroup';
 import { YearField } from './YearField';
 
 export {
+  AsyncSelectGroup,
   BooleanGroup,
   DateGroup,
   DateTimeGroup,
   FieldError,
   NumberGroup,
   RadioGroup,
+  SecretGroup,
   SubmitButton,
 } from 'waldur-form';
 
@@ -45,7 +44,6 @@ export { BaseSecretField } from './SecretField';
 export const StringGroup = withFormGroup(StringField);
 export const SelectGroup = withFormGroup(SelectField);
 export const TextGroup = withFormGroup(TextField);
-export const AsyncSelectGroup = withFormGroup(AsyncSelect);
 export const CreatableSelectGroup = withFormGroup(CreatableSelectField);
 export const SliderNumberGroup = withFormGroup(SliderNumberField);
 export const CountrySelectGroup = withFormGroup(CountrySelectField);
@@ -63,7 +61,6 @@ const LazyMonacoField = lazyOnce<ComponentProps<typeof MonacoField>>(() =>
 export const MarkdownGroup = withFormGroup(LazyMarkdownEditor);
 export const MonacoGroup = withFormGroup(LazyMonacoField);
 export const TimezoneGroup = withFormGroup(TimezoneField);
-export const SecretGroup = withFormGroup(SecretField);
 export const EmailGroup = withFormGroup(EmailField);
 export const ImageGroup = withFormGroup(ImageField);
 export const CommaSeparatedListGroup = withFormGroup(CommaSeparatedListField);
