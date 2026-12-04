@@ -47,5 +47,10 @@ export type {
 export { createAppRouter } from './appRouter';
 export type { AppRouter, AppRouterOptions } from './appRouter';
 export { portalRoot, portalUrl } from './portalUrl';
-export { formatMoney, useCurrency, useFormatMoney } from './useFormatMoney';
+export {
+  formatMoney,
+  useCurrency,
+  useFormatAmount,
+  useFormatMoney,
+} from './useFormatMoney';
 export { APP_ICONS, appIcon } from './appIcons';

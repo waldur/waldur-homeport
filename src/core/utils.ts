@@ -9,48 +9,8 @@ export function wait(amount = 0) {
   return new Promise((resolve) => setTimeout(resolve, amount));
 }
 
-const FILESIZE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
-
-export const formatFilesize = (
-  input,
-  fromUnit = 'MB',
-  toUnit = 'B',
-  customSuffix = '',
-) => {
-  if (isNaN(parseFloat(input)) || !isFinite(input)) {
-    return '?';
-  }
-
-  if (input === -1) {
-    return '∞';
-  }
-
-  if (input === 0) {
-    return input;
-  }
-
-  if (input < 0) {
-    input *= -1;
-  }
-
-  let startUnit = FILESIZE_UNITS.indexOf(fromUnit);
-  let endUnit = FILESIZE_UNITS.indexOf(toUnit);
-  if (startUnit === -1) {
-    return '?';
-  }
-  if (endUnit <= startUnit) {
-    endUnit = -1;
-  }
-
-  while (endUnit === -1 ? input >= 1024 : endUnit > startUnit) {
-    input /= 1024;
-    startUnit++;
-  }
-
-  return (
-    Math.floor(input * 10) / 10 + ' ' + FILESIZE_UNITS[startUnit] + customSuffix
-  );
-};
+// Shared with the micro-apps (waldur-i18n-runtime).
+export { formatFilesize } from 'waldur-i18n-runtime';
 
 const SNAKE_CASE_REGEXP = /[A-Z]/g;
 

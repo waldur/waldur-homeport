@@ -50,4 +50,12 @@ export {
 } from './dates';
 export type { DateInput } from './dates';
 
-export { formatUsageValue } from './numbers';
+export {
+  formatFilesize,
+  formatLocaleDecimal,
+  formatLocalePercent,
+  formatUsageValue,
+} from './numbers';
+export type { LocaleNumberOptions } from './numbers';
+export { formatAmount, formatCurrency } from './money';
+export type { AmountOptions } from './money';
