@@ -1,6 +1,8 @@
-import { useLayoutEffect, useState } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
 
 import { getCssVar } from './cssVar';
+import { DiagramPalette, diagramPalette } from './diagram';
+import { getAppliedTheme, ThemeName } from './theme';
 
 /**
  * Resolved value of a custom property on <html>, as a React state. Re-read when
@@ -25,3 +27,29 @@ export function useResolvedVar(cssVar: string): string {
   }, [cssVar]);
   return value;
 }
+
+/**
+ * The theme applied to <html> (its data-theme), as a React state, so code
+ * outside a theme context follows a switch: the portal's ThemeProvider and
+ * the micro-apps' AppShell both write that attribute.
+ */
+export function useAppliedTheme(): ThemeName {
+  const [theme, setTheme] = useState<ThemeName>(getAppliedTheme);
+  useLayoutEffect(() => {
+    const read = () => setTheme(getAppliedTheme());
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    return () => observer.disconnect();
+  }, []);
+  return theme;
+}
+
+/** The diagram palette of the theme on screen, resolved. */
+export const useDiagramPalette = (): DiagramPalette => {
+  const theme = useAppliedTheme();
+  return useMemo(() => diagramPalette(theme), [theme]);
+};
