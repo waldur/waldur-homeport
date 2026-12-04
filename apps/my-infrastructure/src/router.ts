@@ -27,10 +27,10 @@ const BASE = import.meta.env.BASE_URL; // '/' standalone, '/my-infrastructure/' 
 const NAVIGATE_EVENT = 'my-infrastructure:navigate';
 
 export interface Route {
-  /** `organizations/<uuid>/`: the organisation's overview, across its
+  /** `organizations/<uuid>/`: the organization's overview, across its
    * projects. */
   customerUuid?: string;
-  /** Undefined on the app's root and an organisation's overview. */
+  /** Undefined on the app's root and an organization's overview. */
   projectUuid?: string;
   section: SectionKey;
   /** `vms/<uuid>/`: one VM (its OpenStack instance uuid). */
