@@ -205,19 +205,12 @@ function TableInternal<RowType = any>(inputProps: TableInternalProps<RowType>) {
       .filter((cell) => offsets[cell.key])
       .map((cell) => ({ ...cell, ...offsets[cell.key] }));
     setPinnedOffsets((prev) => (isEqual(prev, offsets) ? prev : offsets));
-    // Re-derive the stuck state from the fresh geometry.
+    // Re-derive the stuck state and the actions column's edge from the fresh
+    // geometry, so a too-wide table shows its edge before any scroll.
     if (tableResponsiveRef.current) {
-      const { scrollLeft, clientWidth } = tableResponsiveRef.current;
-      setPinnedShadows((prev) => {
-        const next = computePinnedShadows(
-          pinnedCellsRef.current,
-          scrollLeft,
-          clientWidth,
-        );
-        return isEqual(prev, next) ? prev : next;
-      });
+      handleHorizontalScroll({ target: tableResponsiveRef.current });
     }
-  }, [pinnedColumnKeys]);
+  }, [pinnedColumnKeys, handleHorizontalScroll]);
 
   useEffect(() => {
     recomputePinnedOffsets();
@@ -225,6 +218,8 @@ function TableInternal<RowType = any>(inputProps: TableInternalProps<RowType>) {
     if (!tableEl || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(() => recomputePinnedOffsets());
     observer.observe(tableEl);
+    // A table at its minimum width stops resizing while its container narrows.
+    observer.observe(tableResponsiveRef.current);
     return () => observer.disconnect();
   }, [
     recomputePinnedOffsets,
