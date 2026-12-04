@@ -111,6 +111,9 @@ export const TableExpandedRow: FC<TableExpandedRowProps> = ({
           // In dark, --bg-tertiary is the --border-secondary step: the rule under
           // a nested table's header row would vanish into it.
           '[--table-head-bg:var(--bg-tertiary)] [--table-head-border:var(--border-divider)] [--table-body-bg:var(--bg-secondary)] [--table-edge-px:var(--card-padding-x)] [--pagination-px:var(--card-padding-x)] [--pagination-pt:6.5px] max-sm:[--table-edge-px:15px] max-sm:[--pagination-px:15px]',
+          // On phones the nested table runs off the right edge and scrolls:
+          // no right border or rounded corners there.
+          'max-sm:[&_[data-slot=card][data-variant=table]]:border-e-0 max-sm:[&_[data-slot=card][data-variant=table]]:rounded-e-none',
         )}
       >
         {children}
