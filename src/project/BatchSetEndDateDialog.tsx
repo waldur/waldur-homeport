@@ -86,7 +86,7 @@ export const BatchSetEndDateDialog: FC<BatchSetEndDateDialogProps> = (
                   label={translate('End date')}
                   disabled={submitting}
                   description={translate(
-                    'Project end date supersedes resource termination date if the resource termination date is after the project end date.',
+                    "If a resource's termination date is later than this date, the resource will be terminated when the project ends (after the grace period, if one is set).",
                   )}
                   minDate={DateTime.now().plus({ days: 1 }).toISO()}
                 />
