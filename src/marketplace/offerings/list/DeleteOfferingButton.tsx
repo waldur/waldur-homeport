@@ -20,11 +20,6 @@ export const DeleteOfferingButton = ({ row, refetch }) => {
     customerId: row.customer_uuid,
   });
 
-  // Hide when user permanently lacks permission
-  if (!canManageOfferingLifecycle || !canDeleteOffering) {
-    return null;
-  }
-
   const { mutate, isPending } = useManagedMutation<any, any, void>({
     mutationFn: () =>
       marketplaceProviderOfferingsDestroy({ path: { uuid: row.uuid } }),
@@ -37,6 +32,11 @@ export const DeleteOfferingButton = ({ row, refetch }) => {
     errorMessage: translate('Error while deleting offering.'),
     refetch,
   });
+
+  // Hide when user permanently lacks permission
+  if (!canManageOfferingLifecycle || !canDeleteOffering) {
+    return null;
+  }
 
   const isNotDraft = row.state !== 'Draft';
   // Staff can delete non-draft offerings; non-staff cannot
