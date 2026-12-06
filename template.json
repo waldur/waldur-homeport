@@ -12647,12 +12647,12 @@
   },
   "Capture": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Capture the page": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Carousel": {
@@ -13509,7 +13509,7 @@
   },
   "Check the image for personal or secret data before sending.": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Check user access": {
@@ -14006,7 +14006,7 @@
   },
   "Choose what your feedback is about.": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Choose when the token expires.": {
@@ -14304,17 +14304,17 @@
   },
   "Click the part of the page you mean.": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Click the part of the page you mean. Press Esc to cancel.": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Click the part you mean; we attach a screenshot with it highlighted.": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Click to approve this project.": {
@@ -17703,7 +17703,7 @@
   },
   "Couldn't capture the page.": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Couldn't load this draft.": {
@@ -22143,7 +22143,7 @@
   },
   "Describe what you noticed.": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Describe your purpose and finalize the registration": {
@@ -23249,7 +23249,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Done": {
@@ -24967,7 +24967,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Eligibility and completeness validation before evaluation.": {},
@@ -31343,7 +31343,7 @@
   "Go back and fill in the required steps.": {
     "context": {
       "primary_ui_type": "submit_button",
-      "feature_area": "widget",
+      "feature_area": "feedback",
       "action_type": "create"
     }
   },
@@ -32396,7 +32396,7 @@
   },
   "Hide": {
     "context": {
-      "feature_area": "screenshot"
+      "feature_area": "marketplace"
     }
   },
   "Hide API keys tab": {
@@ -33572,6 +33572,11 @@
   "If True, service providers only see offering users whose profiles have all exposed attributes filled (per OfferingUserAttributeConfig).": {},
   "If True, users must have active consent to access offerings that have active Terms of Service.": {},
   "If True, users with incomplete mandatory attributes will be blocked from most API endpoints until they complete their profile.": {},
+  "If a resource's termination date is later than this date, the resource will be terminated when the project ends (after the grace period, if one is set).": {
+    "context": {
+      "feature_area": "project"
+    }
+  },
   "If circumstances change, contact the call manager. They can remove you from the pool if necessary, though it's best to commit only if you expect to be available.": {
     "context": {
       "feature_area": "invitations"
@@ -36008,7 +36013,7 @@
   },
   "It helps us find what you saw. Remove anything you would rather not share.": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "It is billed as part of its compute quota. Usage & billing shows what the project pays.": {
@@ -43902,7 +43907,7 @@
   "Next": {
     "context": {
       "primary_ui_type": "submit_button",
-      "feature_area": "widget",
+      "feature_area": "wizard",
       "action_type": "create"
     }
   },
@@ -50906,7 +50911,7 @@
   "Optional. Reserves GIDs for the one POSIX group each project gets at this service provider. Without it, project groups take GIDs from the GID range shared with users’ primary groups. Set it before enabling project groups in the account settings.": {},
   "Optional. Show us the part of the page you mean.": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Optional. The applicant reads this text in place of the report as written.": {
@@ -52369,7 +52374,7 @@
   },
   "PNG, JPEG or WebP. You can also paste an image with Ctrl+V or ⌘V.": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "PO reference": {
@@ -52890,7 +52895,7 @@
   },
   "Passwords, tokens and keys are blacked out.": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Past its deadline": {
@@ -55104,12 +55109,12 @@
   },
   "Point": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Point at an element": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Poland": {},
@@ -56902,16 +56907,6 @@
       },
       "feature_area": "proposal",
       "action_type": "update"
-    }
-  },
-  "Project end date supersedes resource termination date if resource termination date is after the project end date.": {
-    "context": {
-      "feature_area": "manage"
-    }
-  },
-  "Project end date supersedes resource termination date if the resource termination date is after the project end date.": {
-    "context": {
-      "feature_area": "project"
     }
   },
   "Project end date was successfully updated to {date}": {
@@ -61378,7 +61373,7 @@
   },
   "Remove screenshot": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Remove section": {
@@ -64649,7 +64644,7 @@
   "Review": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "widget"
+      "feature_area": "invitations"
     }
   },
   "Review & confirm": {
@@ -67480,7 +67475,7 @@
   },
   "Screenshot to send": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Screenshot. Drag to mark an area, click a mark to select it, Delete removes it. With the keyboard, Enter adds a mark in the middle, arrow keys move it, Shift with an arrow key resizes it.": {
@@ -69388,9 +69383,14 @@
       "feature_area": "mine"
     }
   },
-  "Send feedback (Alt+Shift+F)": {
+  "Send feedback ({shortcut})": {
     "context": {
-      "feature_area": "widget"
+      "variables": {
+        "shortcut": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "feedback"
     }
   },
   "Send for Approval": {
@@ -69494,7 +69494,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Sender address": {
@@ -69545,7 +69545,7 @@
   },
   "Sent along with your feedback": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Sent at": {
@@ -69587,16 +69587,6 @@
         }
       },
       "feature_area": "details"
-    }
-  },
-  "Sent with it: this app, the page address ({path}), your browser, the window size and your language.": {
-    "context": {
-      "variables": {
-        "path": {
-          "type": "url"
-        }
-      },
-      "feature_area": "shell"
     }
   },
   "Sent {count} assignment batches.": {
@@ -71370,7 +71360,7 @@
   },
   "Show where": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Show with running accounting": {
@@ -72240,8 +72230,7 @@
       "primary_ui_type": "label"
     }
   },
-  "Something you would like Waldur to do.": {},
-  "Something you would like the app to do.": {},
+  "Something you would like us to do.": {},
   "Somewhat agree": {
     "context": {
       "feature_area": "questions"
@@ -75706,7 +75695,7 @@
   "Thank you! Your feedback has been sent.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Thank you. The proposal is now open to you.": {
@@ -83238,7 +83227,7 @@
   },
   "Topic": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Topology": {
@@ -83855,7 +83844,7 @@
   },
   "Try again": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "upload"
     }
   },
   "Try again in a moment.": {
@@ -83870,7 +83859,7 @@
   },
   "Try again, or upload an image instead.": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Try other calls, another round or other dates.": {
@@ -88571,7 +88560,7 @@
   "Unable to send your feedback.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Unable to set backend ID.": {
@@ -90171,7 +90160,7 @@
   "Under way, so far": {},
   "Undo": {
     "context": {
-      "feature_area": "screenshot"
+      "feature_area": "offering-merges"
     }
   },
   "Undo has been queued.": {
@@ -90350,7 +90339,7 @@
   "Unknown Type": {},
   "Unknown browser": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Unknown command /{command}. Type / for the list, or start with // to send it as text.": {
@@ -91415,7 +91404,7 @@
   },
   "Upload an image": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "form"
     }
   },
   "Upload an image JPG or PNG": {
@@ -95160,7 +95149,7 @@
   },
   "What did you expect, and what happened instead?": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "What do you want to achieve by using Waldur? Please describe your main objectives or expected outcomes.": {},
@@ -95248,11 +95237,6 @@
       "feature_area": "contributions"
     }
   },
-  "What is it about?": {
-    "context": {
-      "feature_area": "shell"
-    }
-  },
   "What is it for?": {
     "context": {
       "feature_area": "ai-inference"
@@ -95276,7 +95260,7 @@
   },
   "What is your feedback about?": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "What it grants": {
@@ -98013,7 +97997,7 @@
   },
   "Your feedback…": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "Your first and last name are checked against the company's signatories in Dun & Bradstreet's Nordic Right to Sign service. If you can't be matched automatically, the request is sent for manual review.": {},
@@ -100478,7 +100462,7 @@
   },
   "or just add a picture": {
     "context": {
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "order queues": {
@@ -109937,7 +109921,7 @@
           "type": "string"
         }
       },
-      "feature_area": "widget"
+      "feature_area": "feedback"
     }
   },
   "“{name}” table": {

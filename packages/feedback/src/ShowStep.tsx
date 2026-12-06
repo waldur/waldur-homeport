@@ -6,7 +6,8 @@ import {
 } from '@phosphor-icons/react';
 import { FC, useEffect } from 'react';
 import { useForm, useFormState } from 'react-final-form';
-
+import { AttachmentCard, UploadContainer } from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
 import {
   AlertItem,
   BaseButton,
@@ -14,10 +15,6 @@ import {
   CardContent,
   IconSquare,
 } from 'waldur-ui';
-
-import { AttachmentCard } from '@/form/upload/AttachmentCard';
-import { UploadContainer } from '@/form/upload/UploadContainer';
-import { translate } from '@/i18n';
 
 import { FeedbackDraft } from './types';
 

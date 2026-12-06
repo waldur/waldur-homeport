@@ -20,14 +20,10 @@ import {
   useRef,
   useState,
 } from 'react';
-
+import { getChartThemeColors } from 'waldur-charts';
 import { getCssVar } from 'waldur-design-tokens';
-import { AlertItem, BaseButton, Input } from 'waldur-ui';
-
-import { getChartThemeColors } from '@/dashboard/chartColors';
-import { translate } from '@/i18n';
-import { useModal } from '@/modal/actions';
-import { ModalDialog } from '@/modal/ModalDialog';
+import { translate } from 'waldur-i18n-runtime';
+import { AlertItem, BaseButton, Input, ModalDialog, useModal } from 'waldur-ui';
 
 import {
   distanceToArrow,

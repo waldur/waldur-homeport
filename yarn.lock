@@ -16224,6 +16224,32 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"waldur-feedback@workspace:*, waldur-feedback@workspace:packages/feedback":
+  version: 0.0.0-use.local
+  resolution: "waldur-feedback@workspace:packages/feedback"
+  dependencies:
+    "@phosphor-icons/react": "npm:^2.1.7"
+    "@types/react": "npm:^18.3.0"
+    react: "npm:^18.3.0"
+    react-dom: "npm:^18.3.0"
+  peerDependencies:
+    "@tanstack/react-query": ^5.80.6
+    final-form: ^4.20.10
+    modern-screenshot: 4.7.0
+    react: ^18.3.0
+    react-dom: ^18.3.0
+    react-dropzone: ^14.3.5
+    react-final-form: ^6.5.9
+    waldur-api-client: "workspace:*"
+    waldur-charts: "workspace:*"
+    waldur-design-tokens: "workspace:*"
+    waldur-form: "workspace:*"
+    waldur-i18n-runtime: "workspace:*"
+    waldur-notifications: "workspace:*"
+    waldur-ui: "workspace:*"
+  languageName: unknown
+  linkType: soft
+
 "waldur-form@workspace:*, waldur-form@workspace:packages/form":
   version: 0.0.0-use.local
   resolution: "waldur-form@workspace:packages/form"
@@ -16387,6 +16413,7 @@ __metadata:
     waldur-boot-splash: "workspace:*"
     waldur-charts: "workspace:*"
     waldur-design-tokens: "workspace:*"
+    waldur-feedback: "workspace:*"
     waldur-form: "workspace:*"
     waldur-i18n-runtime: "workspace:*"
     waldur-js-client: "npm:8.1.5-rc.9.dev.20261206093317.802"
@@ -16657,6 +16684,7 @@ __metadata:
     waldur-auth-core: "workspace:*"
     waldur-boot-splash: "workspace:*"
     waldur-design-tokens: "workspace:*"
+    waldur-feedback: "workspace:*"
     waldur-i18n-runtime: "workspace:*"
     waldur-notifications: "workspace:*"
     waldur-runtime-config: "workspace:*"

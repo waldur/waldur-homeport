@@ -1,4 +1,4 @@
-import { translate } from '@/i18n';
+import { translate } from 'waldur-i18n-runtime';
 
 const cssEscape = (value: string) =>
   globalThis.CSS?.escape ? CSS.escape(value) : value.replace(/"/g, '\\"');
