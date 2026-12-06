@@ -14024,7 +14024,11 @@
       "feature_area": "roles"
     }
   },
-  "Choose who gets the app first.": {},
+  "Choose who gets the app first.": {
+    "context": {
+      "feature_area": "micro-apps"
+    }
+  },
   "Choose who takes them over": {
     "context": {
       "feature_area": "provider-calls"
@@ -14684,6 +14688,11 @@
       "feature_area": "ai-assistant"
     }
   },
+  "Collect feedback": {
+    "context": {
+      "feature_area": "micro-apps"
+    }
+  },
   "Collect instance metrics": {
     "context": {
       "feature_area": "openstack"
@@ -14692,6 +14701,11 @@
   "Collect reviewer suggestions": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "Collected": {
+    "context": {
+      "feature_area": "micro-apps"
     }
   },
   "Collection disabled": {
@@ -69535,6 +69549,16 @@
       "feature_area": "details"
     }
   },
+  "Sent with it: this app, the page address ({path}), your browser, the window size and your language.": {
+    "context": {
+      "variables": {
+        "path": {
+          "type": "url"
+        }
+      },
+      "feature_area": "shell"
+    }
+  },
   "Sent {count} assignment batches.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -72177,6 +72201,7 @@
     }
   },
   "Something you would like Waldur to do.": {},
+  "Something you would like the app to do.": {},
   "Somewhat agree": {
     "context": {
       "feature_area": "questions"
@@ -73179,6 +73204,11 @@
       },
       "feature_area": "details",
       "action_type": "read"
+    }
+  },
+  "Stop collecting feedback": {
+    "context": {
+      "feature_area": "micro-apps"
     }
   },
   "Stop generating": {
@@ -75847,6 +75877,18 @@
     }
   },
   "The app has no settings.": {},
+  "The app no longer collects feedback.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "micro-apps"
+    }
+  },
+  "The app now collects feedback from the users an open feedback collector targets.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "micro-apps"
+    }
+  },
   "The applicant": {
     "context": {
       "primary_ui_type": "label",
@@ -95138,6 +95180,11 @@
   "What is asked of you": {
     "context": {
       "feature_area": "contributions"
+    }
+  },
+  "What is it about?": {
+    "context": {
+      "feature_area": "shell"
     }
   },
   "What is it for?": {
