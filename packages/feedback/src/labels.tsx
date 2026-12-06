@@ -25,6 +25,36 @@ export const getSentimentOptions = (): {
   },
 ];
 
+/**
+ * What the comment step asks for, by topic: praise, a problem and an idea
+ * call for different answers. `missing` is shown while a required comment
+ * is empty; a comment on what works well is optional.
+ */
+export const getCommentPrompt = (
+  sentiment?: FeedbackSentiment,
+): { description: string; missing?: string } => {
+  switch (sentiment) {
+    case 'positive':
+      return {
+        description: translate('What works well, and how does it help you?'),
+      };
+    case 'idea':
+      return {
+        description: translate(
+          'What would you like to do, and how would it help you?',
+        ),
+        missing: translate('Describe your idea.'),
+      };
+    default:
+      return {
+        description: translate(
+          'What did you expect, and what happened instead?',
+        ),
+        missing: translate('Describe what you noticed.'),
+      };
+  }
+};
+
 const SENTIMENT_VARIANT: Record<FeedbackSentiment, BadgeVariant> = {
   positive: 'success',
   negative: 'danger',

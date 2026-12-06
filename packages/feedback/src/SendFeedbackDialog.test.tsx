@@ -103,3 +103,16 @@ describe('SendFeedbackDialog', () => {
     );
   });
 });
+
+describe('SendFeedbackDialog comment step', () => {
+  it.each([
+    ['positive', 'What works well, and how does it help you?'],
+    ['negative', 'What did you expect, and what happened instead?'],
+    ['idea', 'What would you like to do, and how would it help you?'],
+  ] as const)('asks a %s report the matching question', (sentiment, prompt) => {
+    renderDialog({
+      draft: { step: 'comment', sentiment, context: {}, removed: [] },
+    });
+    expect(screen.getByText(prompt)).toBeInTheDocument();
+  });
+});

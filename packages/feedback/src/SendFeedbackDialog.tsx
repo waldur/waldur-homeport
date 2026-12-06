@@ -20,7 +20,7 @@ import {
   useModal,
 } from 'waldur-ui';
 
-import { getSentimentOptions } from './labels';
+import { getCommentPrompt, getSentimentOptions } from './labels';
 import { ReviewStep } from './ReviewStep';
 import { ShowStep } from './ShowStep';
 import { FeedbackDraft, WidgetDialogResolve, WidgetStep } from './types';
@@ -102,7 +102,7 @@ export const SendFeedbackDialog: FC<{ resolve: WidgetDialogResolve }> = ({
         !values.sentiment
           ? { sentiment: translate('Choose what your feedback is about.') }
           : commentRequired(values) && !values.comment?.trim()
-            ? { comment: translate('Describe what you noticed.') }
+            ? { comment: getCommentPrompt(values.sentiment).missing }
             : {}
       }
       initialValues={draft}
@@ -113,7 +113,7 @@ export const SendFeedbackDialog: FC<{ resolve: WidgetDialogResolve }> = ({
             : step === 'comment' &&
                 commentRequired(values) &&
                 !values.comment?.trim()
-              ? translate('Describe what you noticed.')
+              ? getCommentPrompt(values.sentiment).missing
               : undefined;
         const current = { ...values, step };
         return (
@@ -215,9 +215,7 @@ export const SendFeedbackDialog: FC<{ resolve: WidgetDialogResolve }> = ({
                     name="comment"
                     label={translate('Comment')}
                     required={commentRequired(values)}
-                    description={translate(
-                      'What did you expect, and what happened instead?',
-                    )}
+                    description={getCommentPrompt(values.sentiment).description}
                     rows={6}
                     placeholder={translate('Your feedback…')}
                     spaceless
