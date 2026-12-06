@@ -154,6 +154,12 @@ export const SettingsDescription = [
         type: 'boolean',
       },
       {
+        key: 'OFFERING_USER_STUCK_AFTER_HOURS',
+        description: translate('Hours after which service providers are warned about an offering user that is still waiting to be created, validated or deleted, and about a site agent resource that has not been synced.'),
+        default: 24,
+        type: 'integer',
+      },
+      {
         key: 'ALLOW_SERVICE_PROVIDER_OFFERING_MANAGEMENT',
         description: translate('If true, service provider owners and managers can manage offering lifecycle (activate, pause, unpause, archive, draft, delete) without staff approval.'),
         default: false,
