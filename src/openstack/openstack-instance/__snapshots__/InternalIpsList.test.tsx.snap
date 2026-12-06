@@ -76,7 +76,7 @@ exports[`InternalIpsList > renders list 1`] = `
       </div>
     </div>
     <div
-      class="flex-[var(--card-content-flex,1_1_auto)] px-[var(--card-content-px,var(--card-padding-x))] pt-[var(--card-content-pt,var(--card-padding-y))] pb-[var(--card-content-pb,var(--card-padding-y))] first:pt-[var(--card-padding-y)]"
+      class="flex-[var(--card-content-flex,1_1_auto)] px-[var(--card-content-px,var(--card-padding-x))] pt-[var(--card-content-pt,var(--card-padding-y))] pb-[var(--card-content-pb,var(--card-padding-y))] first:pt-[var(--card-padding-y)] max-sm:in-data-[slot=expanded-row-content]:first:pt-0 max-sm:in-data-[slot=expanded-row-content]:not-has-data-[slot=table-pagination]:pb-0"
       data-slot="card-content"
     >
       <div
