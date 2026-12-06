@@ -76,10 +76,7 @@ export const toCurrentUser = (data: UsersMeData): CurrentUser => ({
   features: data.features,
   microApps: data.micro_apps,
   microAppConfig: data.micro_app_config,
-  // Not in the published SDK yet.
-  microAppFeedback: (
-    data as { micro_app_feedback?: CurrentUser['microAppFeedback'] }
-  ).micro_app_feedback,
+  microAppFeedback: data.micro_app_feedback,
 });
 
 const CurrentUserContext = createContext<CurrentUser | null | undefined>(

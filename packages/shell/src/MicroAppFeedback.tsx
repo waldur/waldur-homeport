@@ -121,8 +121,7 @@ export const SendAppFeedbackDialog: FC<DialogProps> = ({
           collector: collector.uuid,
           sentiment,
           comment: comment.trim(),
-          // `micro_app` is not in the published SDK's context keys yet.
-          context: context as never,
+          context,
         },
       }),
     successMessage: translate('Thank you! Your feedback has been sent.'),

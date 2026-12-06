@@ -129,9 +129,7 @@ const EditSettingsAction: FC<RowActionProps> = ({ row, refetch }) => {
   );
 };
 
-/** Not in the published SDK yet. */
-const feedbackOf = (row: MicroAppRow) =>
-  Boolean((row.setting as { feedback_enabled?: boolean })?.feedback_enabled);
+const feedbackOf = (row: MicroAppRow) => Boolean(row.setting?.feedback_enabled);
 
 const ToggleFeedbackAction: FC<RowActionProps> = ({ row, refetch }) => {
   const { showSuccess, showErrorResponse } = useNotify();
@@ -152,7 +150,7 @@ const ToggleFeedbackAction: FC<RowActionProps> = ({ row, refetch }) => {
         try {
           await microAppSettingsPartialUpdate({
             path: { uuid: row.setting.uuid },
-            body: { feedback_enabled: !enabled } as never,
+            body: { feedback_enabled: !enabled },
           });
           showSuccess(
             enabled
