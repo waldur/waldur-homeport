@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   infosystemEnvironmentsDrManifestRetrieve,
   infosystemEnvironmentsDrPreflightRetrieve,
+  infosystemEnvironmentsDrPlanRetrieve,
   infosystemEnvironmentsDrRecoveryPlanRetrieve,
 } from 'waldur-js-client';
 import { useModal } from 'waldur-ui';
@@ -73,6 +74,9 @@ const PREFLIGHT = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(infosystemEnvironmentsDrPlanRetrieve).mockResolvedValue({
+    data: PLAN,
+  } as any);
   vi.mocked(infosystemEnvironmentsDrRecoveryPlanRetrieve).mockResolvedValue({
     data: PLAN,
   } as any);

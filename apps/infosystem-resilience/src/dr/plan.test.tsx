@@ -8,7 +8,7 @@ import {
   infosystemDrGatesList,
   infosystemDrGatesPartialUpdate,
   infosystemDrGatesReorder,
-  infosystemEnvironmentsDrRecoveryPlanRetrieve,
+  infosystemEnvironmentsDrPlanRetrieve,
 } from 'waldur-js-client';
 import { useModal } from 'waldur-ui';
 
@@ -245,7 +245,7 @@ const openRowAction = async (text: string, action: string) => {
 beforeEach(() => {
   vi.clearAllMocks();
   setRoles([] as any);
-  vi.mocked(infosystemEnvironmentsDrRecoveryPlanRetrieve).mockImplementation(((
+  vi.mocked(infosystemEnvironmentsDrPlanRetrieve).mockImplementation(((
     options,
   ) =>
     Promise.resolve({
@@ -260,9 +260,8 @@ describe('Steps & settings', () => {
   it('lists the recovery in run order under a header per stage', async () => {
     renderSection();
     await rowOf('Boot level 2');
-    expect(infosystemEnvironmentsDrRecoveryPlanRetrieve).toHaveBeenCalledWith({
+    expect(infosystemEnvironmentsDrPlanRetrieve).toHaveBeenCalledWith({
       path: { uuid: 'is-1' },
-      url: '/api/infosystems/{uuid}/dr_plan/',
       query: { operation: 'recover' },
     });
     const table = screen.getByRole('table');
@@ -307,7 +306,7 @@ describe('Steps & settings', () => {
   });
 
   it('shows a dash for checks with nothing to check, and lets every row expand', async () => {
-    vi.mocked(infosystemEnvironmentsDrRecoveryPlanRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsDrPlanRetrieve).mockResolvedValue({
       data: {
         ...RECOVER_PLAN,
         rows: [
@@ -342,7 +341,7 @@ describe('Steps & settings', () => {
         level: index + 1,
       }),
     );
-    vi.mocked(infosystemEnvironmentsDrRecoveryPlanRetrieve).mockResolvedValue({
+    vi.mocked(infosystemEnvironmentsDrPlanRetrieve).mockResolvedValue({
       data: { ...RECOVER_PLAN, rows: levels },
     } as any);
     renderSection();
@@ -475,7 +474,7 @@ describe('Steps & settings', () => {
     await rowOf('Boot level 2');
     await userEvent.click(screen.getByRole('tab', { name: /DR validation/ }));
     await rowOf('Look around');
-    expect(infosystemEnvironmentsDrRecoveryPlanRetrieve).toHaveBeenCalledWith(
+    expect(infosystemEnvironmentsDrPlanRetrieve).toHaveBeenCalledWith(
       expect.objectContaining({ query: { operation: 'validate' } }),
     );
     expect(

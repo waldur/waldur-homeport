@@ -13,6 +13,7 @@ import {
   infosystemDrPackagesList,
   infosystemDrProfilesList,
   infosystemDrStoresList,
+  infosystemEnvironmentsDrPlanRetrieve,
   infosystemEnvironmentsDrPolicyRetrieve,
   infosystemEnvironmentsDrRecoveryPlanRetrieve,
 } from 'waldur-js-client';
@@ -93,14 +94,11 @@ export const useDrPlan = (
 ) =>
   useQuery({
     queryKey: [DR_QUERY_KEY, 'plan', infosystemUuid, operation, profile],
-    // The SDK has no function for the endpoint yet: a sibling detail
-    // action's, pointed at it, keeps the client's auth and base URL.
     queryFn: () =>
-      infosystemEnvironmentsDrRecoveryPlanRetrieve({
+      infosystemEnvironmentsDrPlanRetrieve({
         path: { uuid: infosystemUuid },
-        url: '/api/infosystems/{uuid}/dr_plan/',
         query: profile ? { operation, profile_uuid: profile } : { operation },
-      } as any).then((response) => response.data as unknown as DrPlan),
+      }).then((response) => response.data as unknown as DrPlan),
   });
 
 /** What a recovery would do now onto a profile's target, and its gaps. */

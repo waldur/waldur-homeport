@@ -12,6 +12,7 @@ import {
   infosystemDrOperationsList,
   infosystemDrOperationsRetrieve,
   infosystemEnvironmentsDrPolicyRetrieve,
+  infosystemEnvironmentsDrPlanRetrieve,
   infosystemEnvironmentsDrRecoveryPlanRetrieve,
   infosystemEnvironmentsListUsersList,
 } from 'waldur-js-client';
@@ -255,14 +256,12 @@ beforeEach(() => {
   vi.mocked(infosystemEnvironmentsDrPolicyRetrieve).mockResolvedValue({
     data: POLICY,
   } as any);
-  // The plan of an operation (dr_plan) is asked through the same SDK
-  // function, pointed at its URL.
-  vi.mocked(infosystemEnvironmentsDrRecoveryPlanRetrieve).mockImplementation(((
-    options,
-  ) =>
-    Promise.resolve({
-      data: options.url ? DR_PLAN : PLAN,
-    })) as any);
+  vi.mocked(infosystemEnvironmentsDrPlanRetrieve).mockResolvedValue({
+    data: DR_PLAN,
+  } as any);
+  vi.mocked(infosystemEnvironmentsDrRecoveryPlanRetrieve).mockResolvedValue({
+    data: PLAN,
+  } as any);
   vi.mocked(infosystemDrGatesList).mockResolvedValue(
     mockListResponse([RUNBOOK]),
   );
@@ -307,18 +306,13 @@ describe('Recovery: plan', () => {
   });
 
   it('keeps Recover disabled while there is no package', async () => {
-    vi.mocked(infosystemEnvironmentsDrRecoveryPlanRetrieve).mockImplementation(
-      ((options) =>
-        Promise.resolve({
-          data: options.url
-            ? DR_PLAN
-            : {
-                ...PLAN,
-                revision: null,
-                gaps: [{ kind: 'no-package', subject: '', detail: '' }],
-              },
-        })) as any,
-    );
+    vi.mocked(infosystemEnvironmentsDrRecoveryPlanRetrieve).mockResolvedValue({
+      data: {
+        ...PLAN,
+        revision: null,
+        gaps: [{ kind: 'no-package', subject: '', detail: '' }],
+      },
+    } as any);
     renderTab();
     await screen.findByText('Transfer the package');
     await waitFor(() =>

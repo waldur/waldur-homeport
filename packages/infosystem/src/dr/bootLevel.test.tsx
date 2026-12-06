@@ -1,7 +1,7 @@
 import { renderWithProviders } from '@/test/harness';
 import { screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { infosystemEnvironmentsDrRecoveryPlanRetrieve } from 'waldur-js-client';
+import { infosystemEnvironmentsDrPlanRetrieve } from 'waldur-js-client';
 
 import { ComponentBootLevel, getBootLevel } from './bootLevel';
 
@@ -30,7 +30,7 @@ const ROWS = [
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(infosystemEnvironmentsDrRecoveryPlanRetrieve).mockResolvedValue({
+  vi.mocked(infosystemEnvironmentsDrPlanRetrieve).mockResolvedValue({
     data: { rows: ROWS, slots: [], findings: [] },
   } as any);
 });

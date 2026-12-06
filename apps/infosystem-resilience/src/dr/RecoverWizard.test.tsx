@@ -8,6 +8,7 @@ import {
   infosystemEnvironmentsDrManifestRetrieve,
   infosystemEnvironmentsDrOperation,
   infosystemEnvironmentsDrPreflightRetrieve,
+  infosystemEnvironmentsDrPlanRetrieve,
   infosystemEnvironmentsDrRecoveryPlanRetrieve,
 } from 'waldur-js-client';
 import { useModal } from 'waldur-ui';
@@ -105,13 +106,14 @@ const DR_PLAN = {
   findings: [],
 };
 
-const mockPlans = (recoveryPlan: object = RECOVERY_PLAN) =>
-  vi.mocked(infosystemEnvironmentsDrRecoveryPlanRetrieve).mockImplementation(((
-    options,
-  ) =>
-    Promise.resolve({
-      data: options.url ? DR_PLAN : recoveryPlan,
-    })) as any);
+const mockPlans = (recoveryPlan: object = RECOVERY_PLAN) => {
+  vi.mocked(infosystemEnvironmentsDrPlanRetrieve).mockResolvedValue({
+    data: DR_PLAN,
+  } as any);
+  vi.mocked(infosystemEnvironmentsDrRecoveryPlanRetrieve).mockResolvedValue({
+    data: recoveryPlan,
+  } as any);
+};
 
 const renderWizard = () =>
   renderWithProviders(
