@@ -63,7 +63,9 @@ const getOrderPageTabs = (props: OrderDetailsProps): PageBarTab[] => {
     {
       key: 'user-submitted-fields',
       title: translate('User submitted fields'),
-      component: () => <UserSubmittedFieldsTab order={props.order} />,
+      component: () => (
+        <UserSubmittedFieldsTab order={props.order} offering={props.offering} />
+      ),
     },
     {
       key: 'accounting',
