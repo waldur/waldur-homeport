@@ -179,13 +179,12 @@ const PageHero = ({ customer }) => {
   );
 };
 
-const WithHero = (props) => {
-  const customer = useCustomer();
+type HeroCustomer = NonNullable<ReturnType<typeof useCustomer>>;
 
-  if (!customer) {
-    return null;
-  }
-
+const WithHeroContent = ({
+  customer,
+  ...props
+}: { customer: HeroCustomer } & Record<string, unknown>) => {
   const { getOrganizationsBreadcrumbItem } = usePresetBreadcrumbItems();
 
   const breadcrumbItems = useMemo<IBreadcrumbItem[]>(
@@ -210,6 +209,16 @@ const WithHero = (props) => {
       <UIView {...props} />
     </>
   );
+};
+
+const WithHero = (props) => {
+  const customer = useCustomer();
+
+  if (!customer) {
+    return null;
+  }
+
+  return <WithHeroContent {...props} customer={customer} />;
 };
 
 export const OrganizationUIView: FunctionComponent = (props) => {
