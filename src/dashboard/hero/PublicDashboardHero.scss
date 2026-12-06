@@ -3,4 +3,16 @@
     padding: 16px 24px !important;
     gap: 1.85rem;
   }
+
+  // Phones: the page's 16px gutter inside the card, and rows spaced by the
+  // title's own margin (1.85rem would split the avatar from its name)
+  @container page (width < 576px) {
+    [data-slot='card-content'] {
+      padding: 16px !important;
+    }
+
+    .public-dashboard-hero-main {
+      gap: 0 12px;
+    }
+  }
 }

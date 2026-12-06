@@ -3,6 +3,7 @@ import { Offering } from 'waldur-js-client';
 
 import { BaseButton } from 'waldur-ui';
 
+import { useHeroActionSize } from '@/dashboard/hero/PublicDashboardHero';
 import { translate } from '@/i18n';
 
 import { useOfferingAccess } from './useOfferingAccess';
@@ -18,6 +19,7 @@ export const RequestAccessButton = ({
   offering,
   orderDisabledReason,
 }: RequestAccessButtonProps) => {
+  const size = useHeroActionSize();
   const { visible, loading, disabled, disabledReason, handleRequestAccess } =
     useOfferingAccess(offering, { orderDisabledReason });
 
@@ -28,11 +30,11 @@ export const RequestAccessButton = ({
   return (
     <BaseButton
       variant="primary"
-      size="lg"
+      size={size}
       disabled={disabled || loading}
       disabledReason={disabledReason}
       onClick={handleRequestAccess}
-      className="order-2 sm:order-1 sm:flex-none flex-1"
+      className="order-2 sm:order-1"
       iconNode={<PaperPlaneTiltIcon weight="bold" />}
       label={translate('Request')}
     />

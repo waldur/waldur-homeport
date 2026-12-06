@@ -1,7 +1,7 @@
 import { ArrowsClockwiseIcon } from '@phosphor-icons/react';
 import { FunctionComponent } from 'react';
 import { translate } from 'waldur-i18n-runtime';
-import { BaseButton } from 'waldur-ui';
+import { BaseButton, type ButtonSize } from 'waldur-ui';
 
 import { Sorting } from './types';
 
@@ -24,6 +24,7 @@ interface TableRefreshButtonProps {
   loading?: boolean;
   sorting?: Sorting & { loading?: boolean };
   fetch: (force?: boolean) => void;
+  size?: ButtonSize;
 }
 
 export const TableRefreshButton: FunctionComponent<TableRefreshButtonProps> = (
@@ -44,7 +45,7 @@ export const TableRefreshButton: FunctionComponent<TableRefreshButtonProps> = (
       tooltip={translate('Refresh')}
       onClick={() => props.fetch(true)}
       variant="text-secondary"
-      size="lg"
+      size={props.size ?? 'lg'}
     />
   );
 };
