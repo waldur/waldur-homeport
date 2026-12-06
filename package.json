@@ -379,7 +379,7 @@
     "@xmldom/xmldom": "^0.8.15",
     "flatted": "^3.4.2",
     "smol-toml": "^1.9.0",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.1",
     "sass/immutable": "^5.1.5",
     "vite": "^8.1.6",
     "attr-accept": "^3.0.0",
