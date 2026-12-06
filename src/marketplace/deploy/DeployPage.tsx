@@ -30,15 +30,12 @@ import { parseDate } from '@/core/dateUtils';
 import { getErrorBody } from '@/core/ErrorMessageFormatter';
 import { getInitialValues, syncFiltersToURL } from '@/core/filters';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
+import { required } from '@/core/validators';
 import { getCustomer } from '@/customer/utils';
 import { NavigationBlocker } from '@/form/NavigationBlocker';
 import { SidebarLayout } from '@/form/SidebarLayout';
 import { translate } from '@/i18n';
 import { splitOptionErrors } from '@/marketplace/common/optionErrors';
-import {
-  getOptionGroupKeys,
-  getOptionGroupLabel,
-} from '@/marketplace/common/optionGroups';
 import { getHiddenOptionKeys } from '@/marketplace/common/optionVisibility';
 import { getDefaultSpendingLimits } from '@/marketplace/common/spendingLimits';
 import { useModal } from '@/modal/actions';
@@ -65,6 +62,7 @@ import {
 import { DeployPageActions } from './DeployPageActions';
 import { DeployPageSidebar } from './DeployPageSidebar';
 import { resolveCustomer, resolveProject } from './initUtils';
+import { getOptionSteps } from './optionSteps';
 import { useOrderFormData } from './selectors';
 import { isPartitionQosRequired } from './steps/FormQoSSelectionStep';
 import { isOrderStartDateRequired } from './steps/useOrderStartDateBounds';
@@ -188,38 +186,16 @@ export const BaseDeployPage = ({
             : ((step.isActive && step.isActive(selectedOffering)) ?? true),
         )
         .flatMap((step) => {
-          // The offering's inputs: a step for each group that holds some,
-          // in the groups' order, each with its inputs' fields.
+          // The offering's inputs: a step for each group that holds some.
           if (
             step.id === 'step-additional-configuration' &&
             selectedOffering.options?.order?.length
           ) {
-            const hidden = new Set(hiddenOptionKey.split('\n'));
-            const groups = getOptionGroupKeys(selectedOffering.options).filter(
-              ({ keys }) =>
-                keys.some(
-                  (key) =>
-                    selectedOffering.options.options?.[key] && !hidden.has(key),
-                ),
+            return getOptionSteps(
+              step,
+              selectedOffering.options,
+              new Set(hiddenOptionKey.split('\n')),
             );
-            // Inputs all in Main: the one step offerings always had.
-            if (groups.length === 1 && groups[0].group === 'main') {
-              return [
-                {
-                  ...step,
-                  fields: groups[0].keys.map((key) => `attributes.${key}`),
-                },
-              ];
-            }
-            return groups.map(({ group, keys }) => ({
-              ...step,
-              // Main keeps the step's id however many groups are shown, so
-              // that showing another group does not remount the step in use.
-              id: group === 'main' ? step.id : `step-options-${group}`,
-              label: getOptionGroupLabel(group),
-              params: { ...(step.params || {}), group },
-              fields: keys.map((key) => `attributes.${key}`),
-            }));
           }
           // A required start date is shown with the prepaid duration in the
           // plan step when there are prepaid components, and in the final
@@ -396,7 +372,9 @@ export const BaseDeployPage = ({
           fieldName === 'offering'
             ? Boolean(formData?.offering) &&
               !getOfferingChoiceError(formData.offering)
-            : Boolean(get(formData, fieldName)),
+            : // Filled as the field's `required` check sees it: 0 and
+              // false are answers.
+              !required(get(formData, fieldName)),
         );
       } else if (
         lastY >=
