@@ -227,8 +227,11 @@ export default tseslint
         'waldur-custom/enforce-border-radius-tokens': 'error',
         'waldur-custom/no-redundant-vi-mock': 'error',
 
-        // React Hooks rules
-        'react-hooks/rules-of-hooks': 'off',
+        // React Hooks rules. Homeport's tests run without React's hook-order
+        // check, so a hook after an early return passes them and only breaks
+        // in the browser ("Rendered more hooks than during the previous
+        // render", #407, #738).
+        'react-hooks/rules-of-hooks': 'error',
         'react-hooks/exhaustive-deps': 'off',
 
         // Existing rules
@@ -314,14 +317,15 @@ export default tseslint
       },
     },
     {
-      // Off elsewhere until its existing violations are fixed. Homeport's
-      // tests run without React's hook-order check, so a hook after an early
-      // return passes them and only breaks in the browser. Test files are
-      // left out: hooks called inside vi.mock factories trip the rule.
-      files: ['src/matrix/**/*.{ts,tsx}'],
-      ignores: ['**/*.test.{ts,tsx}'],
+      // Off in tests, stories and test helpers: hooks called inside vi.mock
+      // factories and story render functions trip the rule.
+      files: [
+        '**/*.test.{ts,tsx}',
+        '**/*.stories.{ts,tsx}',
+        'src/test/**/*.{ts,tsx}',
+      ],
       rules: {
-        'react-hooks/rules-of-hooks': 'error',
+        'react-hooks/rules-of-hooks': 'off',
       },
     },
     {
