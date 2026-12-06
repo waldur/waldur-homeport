@@ -29931,6 +29931,26 @@
       "feature_area": "cost-policies"
     }
   },
+  "Fix the \"Show only when\" rule of {option} first: the input it depends on must come before it.": {
+    "context": {
+      "variables": {
+        "option": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "options"
+    }
+  },
+  "Fix the \"Show only when\" rule of {option} first: the input it depends on no longer exists.": {
+    "context": {
+      "variables": {
+        "option": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "options"
+    }
+  },
   "Fix the backend components on the Advanced (JSON) tab first.": {
     "context": {
       "feature_area": "integration"
@@ -36084,6 +36104,26 @@
   "It may have changed meanwhile. Close this and try again.": {
     "context": {
       "feature_area": "ai-inference"
+    }
+  },
+  "It must stay after {option}, which its \"Show only when\" rule depends on.": {
+    "context": {
+      "variables": {
+        "option": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "options"
+    }
+  },
+  "It must stay before {option}, whose \"Show only when\" rule depends on it.": {
+    "context": {
+      "variables": {
+        "option": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "options"
     }
   },
   "It needs approval before it is created.": {},
@@ -81218,6 +81258,16 @@
       "feature_area": "openstack-tenant"
     }
   },
+  "This is the first input of its group.": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
+  "This is the first option.": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "This is the first question.": {
     "context": {
       "feature_area": "wizard"
@@ -81226,6 +81276,16 @@
   "This is the first step.": {
     "context": {
       "feature_area": "wizard"
+    }
+  },
+  "This is the last input of its group.": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
+  "This is the last option.": {
+    "context": {
+      "feature_area": "options"
     }
   },
   "This is the last question.": {
@@ -87179,6 +87239,12 @@
       },
       "feature_area": "details",
       "action_type": "read"
+    }
+  },
+  "Unable to move option.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "options"
     }
   },
   "Unable to move resource.": {
