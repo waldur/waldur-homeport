@@ -55,6 +55,7 @@ import { ALL_MODELS } from './modelSelection';
 import { ModelSelectionField } from './ModelSelectionField';
 import { getOptionGroup } from './optionGroups';
 import { getOptionPatternValidator } from './optionPattern';
+import { isProvidedSecret, isRequiredOptionInput } from './optionRequired';
 import { getOptionTransformValidator } from './optionTransform';
 import { OptionTransformPreview } from './OptionTransformPreview';
 import { getHiddenOptionKeys } from './optionVisibility';
@@ -63,7 +64,7 @@ import {
   validateResourceReference,
 } from './ResourceReferenceField';
 import { SecretOptionField } from './SecretOptionField';
-import { resolveSecretPolicy, validateSecretValue } from './secretOptions';
+import { validateSecretValue } from './secretOptions';
 import { StorageFolderManagerField } from './StorageFolderManagerField';
 import { DeployFormData } from './types';
 
@@ -225,11 +226,6 @@ const getOptionLabels = (
   ...known,
 });
 
-/** A secret the provider sets: the customer has nothing to give for it. */
-const isProvidedSecret = (option) =>
-  option?.type === 'secret' &&
-  !resolveSecretPolicy(option.default_configs).customerSets;
-
 const VALIDATOR_MAPPING = {
   gt: greaterThanField,
   gte: greaterThanOrEqualField,
@@ -267,13 +263,8 @@ export const buildOptionValidator = (
   }
 
   // Boolean fields skip `required`: an unchecked switch is undefined, which
-  // `required` rejects, silently blocking submission. A secret the provider
-  // sets is not the customer's to give, required or not (as on the server).
-  if (
-    option.required &&
-    option.type !== 'boolean' &&
-    !isProvidedSecret(option)
-  ) {
+  // `required` rejects, silently blocking submission.
+  if (isRequiredOptionInput(option)) {
     validators.push(required);
   }
 
