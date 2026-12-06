@@ -27,6 +27,9 @@ export interface CurrentUser {
   features?: Record<string, Record<string, boolean>>;
   /** The operator's micro-app settings for the user (see microApps.ts). */
   microApps?: Record<string, boolean>;
+  /** The operator's values for the settings of the apps the user may open,
+   * by app (see microAppConfig.ts). */
+  microAppConfig?: Record<string, Record<string, unknown>>;
 }
 
 /** The names of the roles a user holds now: active, not expired. */
@@ -70,6 +73,7 @@ export const toCurrentUser = (data: UsersMeData): CurrentUser => ({
   roleNames: activeRoleNames(data.permissions),
   features: data.features,
   microApps: data.micro_apps,
+  microAppConfig: data.micro_app_config,
 });
 
 const CurrentUserContext = createContext<CurrentUser | null | undefined>(

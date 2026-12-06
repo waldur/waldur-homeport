@@ -17,24 +17,32 @@ import {
 /** Alone in a model list, it stands for every model the offering lists. */
 export const ALL_MODELS = '*';
 
-type PluginOptions = {
-  enable_api_key_provisioning?: boolean;
-  expose_inference_playground?: boolean;
-};
+/** The plugin options that make an offering an inference offering unless
+ * the operator names others: API keys or the inference view. */
+const DEFAULT_INFERENCE_OPTIONS = [
+  'enable_api_key_provisioning',
+  'expose_inference_playground',
+];
 
-/** Whether an offering's plugin options make it an inference offering: it
- * has API keys or the inference view. No API filter picks these. */
-export const servesInference = (pluginOptions?: unknown) => {
-  const options = (pluginOptions ?? {}) as PluginOptions;
-  return Boolean(
-    options.enable_api_key_provisioning || options.expose_inference_playground,
-  );
+/**
+ * Whether an offering's plugin options make it an inference offering: one
+ * of `optionNames` is on. With none named, every offering of the app's
+ * types counts. No API filter picks these.
+ */
+export const servesInference = (
+  pluginOptions?: unknown,
+  optionNames: string[] = DEFAULT_INFERENCE_OPTIONS,
+) => {
+  if (!optionNames.length) return true;
+  const options = (pluginOptions ?? {}) as Record<string, unknown>;
+  return optionNames.some((name) => Boolean(options[name]));
 };
 
 /** Whether a resource is an inference service. */
 export const isInferenceService = (
   resource: Pick<Resource, 'offering_plugin_options'>,
-) => servesInference(resource.offering_plugin_options);
+  optionNames?: string[],
+) => servesInference(resource.offering_plugin_options, optionNames);
 
 /** The periods a key or a service may be limited by, shortest first. */
 const LIMIT_PERIODS = [

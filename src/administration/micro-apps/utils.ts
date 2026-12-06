@@ -1,6 +1,6 @@
 import type { MicroAppSetting } from 'waldur-js-client';
 
-import type { MicroAppEntry } from 'waldur-shell';
+import type { MicroAppEntry, MicroAppSettingDeclaration } from 'waldur-shell';
 
 import { translate } from '@/i18n';
 
@@ -17,6 +17,8 @@ export interface MicroAppRow {
   /** Whether this portal's image holds the app. */
   deployed: boolean;
   setting?: MicroAppSetting;
+  /** What the operator may set for the app, as it declares it. */
+  settings: MicroAppSettingDeclaration[];
 }
 
 /**
@@ -34,6 +36,7 @@ export const joinMicroApps = (
     description: app.description,
     deployed: true,
     setting: byName.get(app.name),
+    settings: app.settings ?? [],
   }));
   const deployed = new Set(registry.map((app) => app.name));
   for (const setting of settings) {
@@ -44,6 +47,7 @@ export const joinMicroApps = (
         description: '',
         deployed: false,
         setting,
+        settings: [],
       });
     }
   }

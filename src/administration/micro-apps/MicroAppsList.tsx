@@ -1,4 +1,8 @@
-import { SlidersHorizontalIcon, UsersThreeIcon } from '@phosphor-icons/react';
+import {
+  GearSixIcon,
+  SlidersHorizontalIcon,
+  UsersThreeIcon,
+} from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { FC, useEffect, useMemo } from 'react';
 import { microAppSettingsList } from 'waldur-js-client';
@@ -34,6 +38,12 @@ import {
 const MicroAppModeDialog = lazyComponent(() =>
   import('./MicroAppModeDialog').then((module) => ({
     default: module.MicroAppModeDialog,
+  })),
+);
+
+const MicroAppSettingsDialog = lazyComponent(() =>
+  import('./MicroAppSettingsDialog').then((module) => ({
+    default: module.MicroAppSettingsDialog,
   })),
 );
 
@@ -88,7 +98,33 @@ const AudienceAction: FC<RowActionProps> = ({ row, canEdit }) => {
   );
 };
 
-const STAFF_ACTIONS = [ChangeModeAction, AudienceAction];
+const settingsBlocker = (row: MicroAppRow) =>
+  !row.settings.length
+    ? translate('The app has no settings.')
+    : !row.setting
+      ? translate('Choose who gets the app first.')
+      : undefined;
+
+const EditSettingsAction: FC<RowActionProps> = ({ row, refetch }) => {
+  const { openDialog } = useModal();
+  const blocker = settingsBlocker(row);
+  return (
+    <ActionItem
+      title={translate('Edit settings')}
+      iconNode={<GearSixIcon weight="bold" />}
+      disabled={Boolean(blocker)}
+      tooltip={blocker}
+      action={() =>
+        openDialog(MicroAppSettingsDialog, {
+          resolve: { row, refetch },
+          size: 'lg',
+        })
+      }
+    />
+  );
+};
+
+const STAFF_ACTIONS = [ChangeModeAction, EditSettingsAction, AudienceAction];
 const SUPPORT_ACTIONS = [AudienceAction];
 
 /**

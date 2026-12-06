@@ -11,7 +11,35 @@
     "visibleTo": {
       "features": [],
       "roles": []
-    }
+    },
+    "settings": [
+      {
+        "key": "offering_types",
+        "type": "offering_type_list",
+        "label": "Offering types",
+        "description": "The types of offering an inference service is ordered from.",
+        "default": [
+          "Marketplace.SiteAgent"
+        ]
+      },
+      {
+        "key": "offerings",
+        "type": "offering_list",
+        "label": "Offerings",
+        "description": "Only these offerings. Leave empty for every offering of the types above.",
+        "default": []
+      },
+      {
+        "key": "plugin_options",
+        "type": "string_list",
+        "label": "Plugin options that mark an inference offering",
+        "description": "An offering counts when one of these plugin options is on. Leave empty to count every offering of the types above.",
+        "default": [
+          "enable_api_key_provisioning",
+          "expose_inference_playground"
+        ]
+      }
+    ]
   },
   "scripts": {
     "dev": "vite",
