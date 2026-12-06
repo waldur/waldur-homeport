@@ -166,11 +166,7 @@ export const MicroAppSettingsDialog: FC<MicroAppSettingsDialogProps> = ({
 }) => {
   const declared = row.settings;
   const current = useMemo(
-    () =>
-      resolveMicroAppConfig(
-        declared,
-        (row.setting as { config?: Record<string, unknown> })?.config,
-      ),
+    () => resolveMicroAppConfig(declared, row.setting?.config),
     [declared, row.setting],
   );
   const offeringUuids = useMemo(
@@ -198,8 +194,7 @@ export const MicroAppSettingsDialog: FC<MicroAppSettingsDialogProps> = ({
     mutationFn: (values) =>
       microAppSettingsPartialUpdate({
         path: { uuid: row.setting.uuid },
-        // `config` is not in the published SDK yet.
-        body: { config: toConfig(declared, values) } as never,
+        body: { config: toConfig(declared, values) },
       }),
     successMessage: translate('Micro-app settings have been saved.'),
     errorMessage: translate('Unable to save the micro-app settings.'),
