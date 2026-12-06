@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
-import { ScopeSwitcher } from 'waldur-layout';
+import { ScopeSwitcher, SectionCard } from 'waldur-layout';
 import { AppShell } from 'waldur-shell';
 import { Column, Table, useRowsTable } from 'waldur-table';
 import {
@@ -8,9 +8,6 @@ import {
   BaseButton,
   IBreadcrumbItem,
   useBreadcrumbs,
-  Card,
-  CardContent,
-  CardHeader,
   ModalService,
   ModePickerDialog,
   PropertyList,
@@ -216,61 +213,56 @@ export const OrgDashboardMock = () => {
           ]}
         />
 
-        <Card>
-          <CardHeader className="p-4 pb-0 text-sm font-semibold text-primary">
-            {translate('Projects')}
-          </CardHeader>
-          <CardContent className="overflow-x-auto p-0">
-            {/* The card around it has the title. */}
-            <Table
-              {...tableProps}
-              columns={columns}
-              verboseName={translate('projects')}
-              hideTitle
-              hasActionBar={false}
-              cardBordered={false}
-              placeholderHasRetry={false}
-            />
-          </CardContent>
-        </Card>
+        <SectionCard title={translate('Projects')}>
+          {/* The card around it has the title. */}
+          <Table
+            {...tableProps}
+            // Column pinning is for wide data tables; here it is noise.
+            toggleColumnPin={undefined}
+            columns={columns}
+            verboseName={translate('projects')}
+            // Columns run to the card's edges: no side padding inside the card.
+            fullWidth
+            hideTitle
+            hasActionBar={false}
+            minHeight="auto"
+            cardBordered={false}
+            placeholderHasRetry={false}
+          />
+        </SectionCard>
 
-        <Card>
-          <CardHeader className="p-4 pb-0 text-sm font-semibold text-primary">
-            {translate('Organization details')}
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <PropertyList detailsMode>
-              <PropertyList.Item
-                label={translate('Organization')}
-                description={translate(
-                  'Legal entity name associated with the billing profile.',
-                )}
-                value={orgName}
-              />
-              {selectedUuid && (
-                <PropertyList.Item
-                  label={translate('UUID')}
-                  value={selectedUuid}
-                  copyValue={selectedUuid}
-                  copyLabel={translate('Copy')}
-                  copiedLabel={translate('Copied')}
-                />
+        <SectionCard title={translate('Organization details')}>
+          <PropertyList detailsMode>
+            <PropertyList.Item
+              label={translate('Organization')}
+              description={translate(
+                'Legal entity name associated with the billing profile.',
               )}
+              value={orgName}
+            />
+            {selectedUuid && (
               <PropertyList.Item
-                label={translate('Active workspace')}
-                value={workspaceTitle}
-                actions={
-                  <BaseButton
-                    variant="tertiary"
-                    size="sm"
-                    label={translate('Switch')}
-                    onClick={openPicker}
-                  />
-                }
+                label={translate('UUID')}
+                value={selectedUuid}
+                copyValue={selectedUuid}
+                copyLabel={translate('Copy')}
+                copiedLabel={translate('Copied')}
               />
-            </PropertyList>
-          </CardContent>
-        </Card>
+            )}
+            <PropertyList.Item
+              label={translate('Active workspace')}
+              value={workspaceTitle}
+              actions={
+                <BaseButton
+                  variant="tertiary"
+                  size="sm"
+                  label={translate('Switch')}
+                  onClick={openPicker}
+                />
+              }
+            />
+          </PropertyList>
+        </SectionCard>
 
         <BillingContactCard />
       </div>
