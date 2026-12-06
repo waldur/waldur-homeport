@@ -27,7 +27,7 @@ import {
 } from 'waldur-ui';
 
 import { ElementPicker } from './ElementPicker';
-import { captureViewport } from './screenshot/capture';
+import { captureViewport, loadCaptureLibrary } from './screenshot/capture';
 import type { Mark } from './screenshot/marks';
 import {
   FeedbackCollector,
@@ -45,7 +45,7 @@ import { useFooterOverlap } from './useFooterOverlap';
  */
 const lazyDialog = <T,>(
   load: () => Promise<{ default: ComponentType<T> }>,
-): FC<T> => {
+): FC<T> & { preload: () => void } => {
   const create = () =>
     lazy(() =>
       load().catch((error) => {
@@ -70,6 +70,10 @@ const lazyDialog = <T,>(
       </Suspense>
     </ErrorBoundary>
   );
+  // Fetches the code ahead of the first opening; a failure is left to it.
+  LazyDialog.preload = () => {
+    load().catch(() => undefined);
+  };
   return LazyDialog;
 };
 
@@ -92,15 +96,30 @@ export const FEEDBACK_SHORTCUT: Shortcut = { alt: true, shift: true, key: 'F' };
 /** The shortcut as the user's keyboard names it. */
 export const getFeedbackShortcutHint = () => formatShortcut(FEEDBACK_SHORTCUT);
 
-/** Until the closing dialog has left the page, at most a second. */
+/**
+ * Until the closing dialog has left the screen, at most a second. A dialog
+ * still fading out is drawn; closed menus and popovers stay in the page with
+ * role="dialog" but are not drawn, and are not waited for.
+ */
+const isDialogOnScreen = () =>
+  Array.from(document.querySelectorAll('[role="dialog"]')).some(
+    (element) => element.getClientRects().length > 0,
+  );
+
 const waitForDialogToClose = async () => {
   for (let waited = 0; waited < 1000; waited += 50) {
-    if (!document.querySelector('[role="dialog"]')) break;
+    if (!isDialogOnScreen()) break;
     await new Promise((done) => setTimeout(done, 50));
   }
   await new Promise((done) =>
     requestAnimationFrame(() => requestAnimationFrame(done)),
   );
+};
+
+/** The capture library and the editor, fetched ahead of their first use. */
+const preloadScreenshotTools = () => {
+  loadCaptureLibrary().catch(() => undefined);
+  ScreenshotEditorDialog.preload();
 };
 
 let openWidget: (() => void) | null = null;
@@ -192,12 +211,15 @@ export const FeedbackWidget: FC<FeedbackWidgetProps> = ({
         pickElement: (current) => {
           closeDialog();
           setPicking(current);
+          // While the user points, so the screenshot has nothing to load.
+          if (collector.allow_screenshots) preloadScreenshotTools();
         },
         captureScreenshot: async (current) => {
           // The dialog and the launcher step aside so they are not in the
           // picture.
           closeDialog();
           setCapturing(true);
+          preloadScreenshotTools();
           await waitForDialogToClose();
           try {
             edit(current, await captureViewport());
