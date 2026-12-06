@@ -22146,6 +22146,11 @@
       "feature_area": "feedback"
     }
   },
+  "Describe your idea.": {
+    "context": {
+      "feature_area": "feedback"
+    }
+  },
   "Describe your purpose and finalize the registration": {
     "context": {
       "feature_area": "organization-create"
@@ -95500,9 +95505,19 @@
       "feature_area": "shared"
     }
   },
+  "What works well, and how does it help you?": {
+    "context": {
+      "feature_area": "feedback"
+    }
+  },
   "What would stop the workflow working, worst first.": {
     "context": {
       "feature_area": "workflow-description"
+    }
+  },
+  "What would you like to do, and how would it help you?": {
+    "context": {
+      "feature_area": "feedback"
     }
   },
   "What you can request": {
