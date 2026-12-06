@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { LanguageUtilsService } from './languageUtils';
+import { LanguageUtilsService, parseLanguageCodes } from './languageUtils';
 
 const en = { code: 'en', label: 'English' };
 const et = { code: 'et', label: 'Eesti' };
@@ -124,5 +124,55 @@ describe('LanguageUtilsService.checkLanguage', () => {
     });
     LanguageUtilsService.checkLanguage();
     await expect(LanguageUtilsService.whenLoaded()).resolves.toBeUndefined();
+  });
+});
+
+describe('parseLanguageCodes', () => {
+  it.each([
+    ['en,et,de', ['en', 'et', 'de']],
+    [' en , et ', ['en', 'et']],
+    [
+      ['en', 'et'],
+      ['en', 'et'],
+    ],
+    ['', []],
+    [undefined, []],
+  ])('reads %j as %j', (setting, codes) => {
+    expect(parseLanguageCodes(setting)).toEqual(codes);
+  });
+});
+
+describe('LanguageUtilsService.getEnabledChoices', () => {
+  const de = { code: 'de', label: 'Deutsch' };
+  const init = (enabledLanguages?: string[]) =>
+    LanguageUtilsService.init({
+      languageChoices: [et, en, de],
+      loadLocale: vi.fn().mockResolvedValue({ default: {} }),
+      storage: makeStorage(),
+      enabledLanguages,
+    });
+
+  it('offers only the enabled languages, by code', () => {
+    init(['en', 'et']);
+    expect(LanguageUtilsService.getEnabledChoices()).toEqual([en, et]);
+  });
+
+  it('matches exact codes, not parts of the setting', () => {
+    // "e" is part of "en,et"; a substring test would offer it.
+    const e = { code: 'e', label: 'E' };
+    LanguageUtilsService.init({
+      languageChoices: [en, e],
+      loadLocale: vi.fn().mockResolvedValue({ default: {} }),
+      storage: makeStorage(),
+      enabledLanguages: parseLanguageCodes('en,et'),
+    });
+    expect(LanguageUtilsService.getEnabledChoices()).toEqual([en]);
+  });
+
+  it('offers every language without a setting, or when none of it is known', () => {
+    init(undefined);
+    expect(LanguageUtilsService.getEnabledChoices()).toEqual([de, en, et]);
+    init(['xx']);
+    expect(LanguageUtilsService.getEnabledChoices()).toEqual([de, en, et]);
   });
 });

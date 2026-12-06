@@ -4,6 +4,7 @@ import {
   getUserLocale,
   loadSharedLocale,
   numberFormatter,
+  parseLanguageCodes,
 } from 'waldur-i18n-runtime';
 
 import { ENV } from '@/core/config';
@@ -18,5 +19,8 @@ export function initLanguageUtils() {
     defaultLanguage: ENV.defaultLanguage,
     loadLocale: loadSharedLocale,
     storage: LanguageStorage,
+    enabledLanguages: parseLanguageCodes(
+      ENV.plugins?.WALDUR_CORE?.LANGUAGE_CHOICES,
+    ),
   });
 }

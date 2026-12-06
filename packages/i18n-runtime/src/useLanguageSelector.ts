@@ -5,16 +5,12 @@ import { LanguageOption } from './types';
 
 /**
  * Portable counterpart to waldur-homeport's own
- * src/i18n/useLanguageSelector.tsx, minus two things that are specifically
- * that app's own policy, not this package's: filtering languageChoices
- * against ENV.plugins.WALDUR_CORE.LANGUAGE_CHOICES (a separate,
- * main-app-specific runtime-config flag on top of the choices
- * LanguageUtilsService.init() was already given), and reloading the page
- * after switching. LanguageUtilsService.dictionary is a plain mutable
- * property, not React state, so nothing re-renders already-translated
- * text when a new dictionary finishes loading — the host app decides how
- * to handle that (the main app reloads; see setLanguage's caller here for
- * why a consumer would still want to).
+ * src/i18n/useLanguageSelector.tsx, minus the reload after switching:
+ * LanguageUtilsService.dictionary is a plain mutable property, not React
+ * state, so nothing re-renders already-translated text when a new
+ * dictionary finishes loading — the host app decides how to handle that
+ * (the main app reloads, and so does waldur-shell). The menu offers only
+ * the languages the operator enabled (LanguageUtilsConfig.enabledLanguages).
  *
  * currentLanguage/languageChoices read the singleton fresh on every
  * render rather than mirroring it into useState (the original
@@ -31,7 +27,7 @@ import { LanguageOption } from './types';
  */
 export function useLanguageSelector() {
   const currentLanguage = LanguageUtilsService.getCurrentLanguage();
-  const languageChoices = LanguageUtilsService.getChoices();
+  const languageChoices = LanguageUtilsService.getEnabledChoices();
 
   const setLanguage = useCallback((language: LanguageOption) => {
     LanguageUtilsService.setCurrentLanguage(language);
