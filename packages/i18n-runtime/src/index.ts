@@ -12,6 +12,7 @@ export {
   getUserLocale,
   toDateLocale,
   numberFormatter,
+  parseLanguageCodes,
 } from './languageUtils';
 export type {
   LanguageStorageAdapter,

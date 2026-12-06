@@ -13,7 +13,24 @@ export interface LanguageUtilsConfig {
   defaultLanguage?: string;
   loadLocale: (code: string) => Promise<{ default: Record<string, string> }>;
   storage: LanguageStorageAdapter;
+  /**
+   * The languages the operator offers in the language menu (the
+   * WALDUR_CORE.LANGUAGE_CHOICES setting, see parseLanguageCodes). Left
+   * out, every choice is offered.
+   */
+  enabledLanguages?: string[];
 }
+
+/**
+ * The language codes of the WALDUR_CORE.LANGUAGE_CHOICES setting, which the
+ * API sends as a comma-separated string ("en,et,de") and the admin form
+ * saves as a list. Exact codes: a substring test on the string would match
+ * "e" or "n" in "en,et".
+ */
+export const parseLanguageCodes = (setting: unknown): string[] =>
+  (Array.isArray(setting) ? setting : String(setting ?? '').split(','))
+    .map((code) => String(code).trim())
+    .filter(Boolean);
 
 class LanguageUtilsServiceClass {
   private config: LanguageUtilsConfig;
@@ -78,6 +95,22 @@ class LanguageUtilsServiceClass {
 
   getChoices() {
     return this.config?.languageChoices ?? [];
+  }
+
+  /**
+   * The choices the language menu offers: those the operator enabled, by
+   * code. With no setting, or none of its codes known, every choice.
+   */
+  getEnabledChoices() {
+    const choices = [...this.getChoices()].sort((a, b) =>
+      a.code.localeCompare(b.code),
+    );
+    const enabled = this.config?.enabledLanguages;
+    if (!enabled?.length) return choices;
+    const offered = choices.filter((language) =>
+      enabled.includes(language.code),
+    );
+    return offered.length ? offered : choices;
   }
 }
 
