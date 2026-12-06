@@ -233,12 +233,19 @@ export const ScreenshotEditorDialog: FC<{
   }, []);
 
   // Closing the editor any way but Done goes back to the feedback dialog.
-  useEffect(
-    () => () => {
-      if (!done.current) onCancel();
-    },
-    [],
-  );
+  // Only an unmount that lasts counts: StrictMode (the micro-apps' dev
+  // mount) unmounts and remounts every component once, which would
+  // otherwise close the editor as it opens and drop the screenshot.
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      setTimeout(() => {
+        if (!mounted.current && !done.current) onCancel();
+      });
+    };
+  }, []);
 
   const shown = drawing ? [...marks, drawing] : marks;
   useEffect(() => {
