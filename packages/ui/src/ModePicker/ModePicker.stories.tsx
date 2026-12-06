@@ -38,7 +38,6 @@ const modes: ModeOption[] = [
     description:
       'For researchers and individual members who need to request and manage their own resources.',
     icon: <UserCircleIcon size={22} weight="bold" />,
-    variant: 'blue',
   },
   {
     key: 'service-provider',
@@ -46,14 +45,12 @@ const modes: ModeOption[] = [
     description:
       'For teams that provide cloud resources to customers through the Waldur marketplace.',
     icon: <PackageIcon size={22} weight="bold" />,
-    variant: 'purple',
   },
   {
     key: 'proposal-reviewer',
     title: 'Proposal reviewer',
     description: 'For reviewers evaluating submitted proposals for open calls.',
     icon: <ClipboardTextIcon size={22} weight="bold" />,
-    variant: 'warning',
   },
   {
     key: 'organisation-admin',
@@ -61,14 +58,12 @@ const modes: ModeOption[] = [
     description:
       'For organisation administrators managing projects, members, quotas and invoices.',
     icon: <BuildingsIcon size={22} weight="bold" />,
-    variant: 'moss',
   },
   {
     key: 'call-manager',
     title: 'Call manager',
     description: 'Open and close calls, manage proposal lifecycles.',
     icon: <MegaphoneSimpleIcon size={22} weight="bold" />,
-    variant: 'indigo',
   },
   {
     key: 'finance-reporting',
@@ -76,7 +71,6 @@ const modes: ModeOption[] = [
     description:
       'Invoices, cost analytics and financial reporting across organisations.',
     icon: <ChartPieSliceIcon size={22} weight="bold" />,
-    variant: 'blue',
   },
   {
     key: 'support-agent',
@@ -84,7 +78,6 @@ const modes: ModeOption[] = [
     description:
       'Handle customer support tickets and investigate issues via audit logs.',
     icon: <LifebuoyIcon size={22} weight="bold" />,
-    variant: 'danger',
   },
   {
     key: 'platform-admin',
@@ -92,7 +85,6 @@ const modes: ModeOption[] = [
     description:
       'The full Waldur HomePort with every section. Use this for tasks that span domains.',
     icon: <ShieldCheckIcon size={22} weight="bold" />,
-    variant: 'neutral',
   },
 ];
 
