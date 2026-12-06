@@ -75,9 +75,8 @@ export const toCurrentUser = (data: UsersMeData): CurrentUser => ({
   roleNames: activeRoleNames(data.permissions),
   features: data.features,
   microApps: data.micro_apps,
+  microAppConfig: data.micro_app_config,
   // Not in the published SDK yet.
-  microAppConfig: (data as { micro_app_config?: CurrentUser['microAppConfig'] })
-    .micro_app_config,
   microAppFeedback: (
     data as { micro_app_feedback?: CurrentUser['microAppFeedback'] }
   ).micro_app_feedback,
