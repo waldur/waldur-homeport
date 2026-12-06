@@ -131,6 +131,8 @@ Scan JS dependencies:
         - vite.config.ts
         - eslint.config.js
         - packages/**/*
+        # yarn lint:check lints apps/ as well (package.json).
+        - apps/**/*
         - .eslintrc.cjs
         - .eslintignore
         - .oxlintrc.cycles.json
@@ -270,6 +272,10 @@ Run code duplication detection:
   - vite.config.ts
   - vitest.config.ts
   - test/**/*
+  # Vitest runs every *.test.ts(x) in the repository, the shared packages'
+  # and the micro-apps' included.
+  - packages/**/*
+  - apps/**/*
   - .gitlab-ci.yml
 
 # Nearly all of the suite's time is per-file startup (module import, jsdom,
@@ -371,6 +377,8 @@ Run Storybook tests:
         - vite.config.ts
         - vitest.config.ts
         - .storybook/**/*
+        # .storybook/main.ts reads stories from the packages too.
+        - packages/*/src/**/*
       allow_failure: true
   script:
     # In thirds, each in a fresh browser: one Chromium page running every
@@ -402,6 +410,8 @@ Run E2E tests:
         - vite.config.ts
         - e2e/**/*
         - playwright.config.ts
+        # The shared packages are built into the portal.
+        - packages/*/src/**/*
       allow_failure: true
   script:
     - yarn test:e2e
@@ -668,6 +678,9 @@ Trigger integration tests:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       changes: &integration_test_changes
         - src/**/*
+        # The shared packages are built into the image; the ESLint and
+        # Stylelint plugins have no src/ and stay out.
+        - packages/*/src/**/*
         - locales/**/*
         - docker/**/*
         - Dockerfile
