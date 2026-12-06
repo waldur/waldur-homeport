@@ -1,8 +1,10 @@
 import { PencilSimpleIcon } from '@phosphor-icons/react';
-import { useCallback, useEffect, useMemo } from 'react';
-import { Form } from 'react-final-form';
+import { FC, useCallback, useEffect, useMemo } from 'react';
+import { Form, FormRenderProps } from 'react-final-form';
 import {
   GroupInvitation,
+  Project,
+  RoleDetails,
   userGroupInvitationsPartialUpdate,
 } from 'waldur-js-client';
 
@@ -17,6 +19,7 @@ import { ModalDialog } from '@/modal/ModalDialog';
 import { Role } from '@/permissions/types';
 import { useNotify } from '@/store/notify';
 import { useCustomer, useUser } from '@/workspace/hooks';
+import { Customer } from '@/workspace/types';
 
 import { AdvancedSettingsGroup } from './AdvancedSettingsGroup';
 import { AutoCreateProjectGroup } from './AutoCreateProjectGroup';
@@ -32,6 +35,112 @@ interface OwnProps {
     invitation: GroupInvitation;
   };
 }
+
+interface GroupInvitationEditFormData {
+  type: GroupInvitationType;
+  role: RoleDetails;
+  project: Project;
+  auto_create_project: boolean;
+  auto_approve: boolean;
+  allow_custom_project_details: boolean;
+  allow_multiple_requests: boolean;
+  project_name_template: string;
+  user_affiliations: Array<string>;
+  user_email_patterns: Array<string>;
+  custom_text: string;
+}
+
+type GroupInvitationEditFormBodyProps =
+  FormRenderProps<GroupInvitationEditFormData> & {
+    roles: Role[];
+    typeOptions: typeof invitationTypeOptions;
+    customer: Customer;
+    loading: boolean;
+  };
+
+const GroupInvitationEditFormBody: FC<GroupInvitationEditFormBodyProps> = ({
+  handleSubmit,
+  submitting,
+  values,
+  form,
+  invalid,
+  roles,
+  typeOptions,
+  customer,
+  loading,
+}) => {
+  const filteredRoles = useMemo(
+    () =>
+      values?.type === 'public'
+        ? roles.filter((role) => role.content_type === 'project')
+        : roles,
+    [values?.type, roles],
+  );
+
+  useEffect(() => {
+    if (values.type === 'public') {
+      form.change('auto_create_project', true);
+      if (values.role?.content_type !== 'project') {
+        form.change('role', null);
+      }
+    }
+  }, [values.type, form.change]);
+
+  useEffect(() => {
+    if (values.auto_create_project) {
+      form.change('project', null);
+    }
+  }, [values.auto_create_project, form.change]);
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <ModalDialog
+        title={translate('Edit group invitation')}
+        iconNode={<PencilSimpleIcon weight="bold" />}
+        iconColor="info"
+        footer={
+          <>
+            <CloseDialogButton />
+            <SubmitButton
+              submitting={submitting}
+              invalid={invalid}
+              label={translate('Save changes')}
+            />
+          </>
+        }
+      >
+        <RadioGroup
+          name="type"
+          label={translate('Invitation type')}
+          required
+          validate={required}
+          choices={typeOptions}
+          disabled={submitting}
+        />
+        <RoleGroup roles={filteredRoles} disabled={submitting} />
+        <ProjectGroup
+          key={String(values.auto_create_project)}
+          customer={customer}
+          loading={loading}
+          disabled={submitting || values?.auto_create_project}
+          required={!values?.auto_create_project}
+        />
+        <AutoCreateProjectGroup disabled={submitting} />
+        <RestrictionsInfoCard customer={customer} project={values?.project} />
+        <TextGroup
+          name="custom_text"
+          validate={validateMaxLength(500)}
+          label={translate('Custom text')}
+          description={translate(
+            'Optional message displayed to users viewing this invitation.',
+          )}
+          disabled={submitting}
+        />
+        <AdvancedSettingsGroup disabled={submitting} />
+      </ModalDialog>
+    </form>
+  );
+};
 
 export const GroupInvitationEditDialog = ({
   resolve: { refetch, roles, invitation },
@@ -133,85 +242,18 @@ export const GroupInvitationEditDialog = ({
   );
 
   return (
-    <Form
+    <Form<GroupInvitationEditFormData>
       onSubmit={updateInvitation}
       initialValues={initialValues}
-      render={({ handleSubmit, submitting, values, form, invalid }) => {
-        const filteredRoles = useMemo(
-          () =>
-            values?.type === 'public'
-              ? roles.filter((role) => role.content_type === 'project')
-              : roles,
-          [values?.type, roles],
-        );
-
-        useEffect(() => {
-          if (values.type === 'public') {
-            form.change('auto_create_project', true);
-            if (values.role?.content_type !== 'project') {
-              form.change('role', null);
-            }
-          }
-        }, [values.type, form.change]);
-
-        useEffect(() => {
-          if (values.auto_create_project) {
-            form.change('project', null);
-          }
-        }, [values.auto_create_project, form.change]);
-
-        return (
-          <form onSubmit={handleSubmit}>
-            <ModalDialog
-              title={translate('Edit group invitation')}
-              iconNode={<PencilSimpleIcon weight="bold" />}
-              iconColor="info"
-              footer={
-                <>
-                  <CloseDialogButton />
-                  <SubmitButton
-                    submitting={submitting}
-                    invalid={invalid}
-                    label={translate('Save changes')}
-                  />
-                </>
-              }
-            >
-              <RadioGroup
-                name="type"
-                label={translate('Invitation type')}
-                required
-                validate={required}
-                choices={typeOptions}
-                disabled={submitting}
-              />
-              <RoleGroup roles={filteredRoles} disabled={submitting} />
-              <ProjectGroup
-                key={String(values.auto_create_project)}
-                customer={customer}
-                loading={loading}
-                disabled={submitting || values?.auto_create_project}
-                required={!values?.auto_create_project}
-              />
-              <AutoCreateProjectGroup disabled={submitting} />
-              <RestrictionsInfoCard
-                customer={customer}
-                project={values?.project}
-              />
-              <TextGroup
-                name="custom_text"
-                validate={validateMaxLength(500)}
-                label={translate('Custom text')}
-                description={translate(
-                  'Optional message displayed to users viewing this invitation.',
-                )}
-                disabled={submitting}
-              />
-              <AdvancedSettingsGroup disabled={submitting} />
-            </ModalDialog>
-          </form>
-        );
-      }}
+      render={(formProps) => (
+        <GroupInvitationEditFormBody
+          {...formProps}
+          roles={roles}
+          typeOptions={typeOptions}
+          customer={customer}
+          loading={loading}
+        />
+      )}
     />
   );
 };

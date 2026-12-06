@@ -1,7 +1,11 @@
 import { LinkIcon, UsersThreeIcon } from '@phosphor-icons/react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Form } from 'react-final-form';
-import { Project, userGroupInvitationsCreate } from 'waldur-js-client';
+import { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import { Form, FormRenderProps } from 'react-final-form';
+import {
+  GroupInvitation,
+  Project,
+  userGroupInvitationsCreate,
+} from 'waldur-js-client';
 
 import { required, validateMaxLength } from '@/core/validators';
 import { useCustomerProjects } from '@/customer/workspace/fetchCustomer';
@@ -14,6 +18,7 @@ import { getOnlyOneProjectManagerTooltip } from '@/project/team/onlyOneProjectMa
 import { useProjectManagerBlock } from '@/project/team/useProjectHasActiveManager';
 import { useNotify } from '@/store/notify';
 import { useCustomer, useUser } from '@/workspace/hooks';
+import { Customer } from '@/workspace/types';
 
 import { AdvancedSettingsGroup } from './AdvancedSettingsGroup';
 import { AutoCreateProjectGroup } from './AutoCreateProjectGroup';
@@ -43,6 +48,114 @@ interface GroupInvitationCreateFormData {
 
 const initialValues: Partial<GroupInvitationCreateFormData> = {
   type: 'private',
+};
+
+type GroupInvitationCreateFormBodyProps =
+  FormRenderProps<GroupInvitationCreateFormData> & {
+    roles: Role[];
+    typeOptions: typeof invitationTypeOptions;
+    invitation: GroupInvitation;
+    customer: Customer;
+    loading: boolean;
+  };
+
+const GroupInvitationCreateFormBody: FC<GroupInvitationCreateFormBodyProps> = ({
+  handleSubmit,
+  submitting,
+  values,
+  form,
+  invalid,
+  roles,
+  typeOptions,
+  invitation,
+  customer,
+  loading,
+}) => {
+  const fieldsDisabled = submitting || Boolean(invitation);
+
+  const filteredRoles = useMemo(
+    () =>
+      values?.type === 'public'
+        ? roles.filter((role) => role.content_type === 'project')
+        : roles,
+    [values?.type, roles],
+  );
+
+  const isProjectManagerBlocked = useProjectManagerBlock(
+    values?.auto_create_project ? undefined : values?.project?.uuid,
+    values?.role,
+  );
+
+  useEffect(() => {
+    if (values.type === 'public') {
+      form.change('auto_create_project', true);
+      if (values.role?.content_type !== 'project') {
+        form.change('role', null);
+      }
+    }
+  }, [values.type, form.change]);
+
+  useEffect(() => {
+    if (values.auto_create_project) {
+      form.change('project', null);
+    }
+  }, [values.auto_create_project, form.change]);
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <ModalDialog
+        title={translate('Create group invitation')}
+        iconNode={<UsersThreeIcon weight="bold" />}
+        iconColor="success"
+      >
+        <div className="pb-4 mb-4 border-b border-b-secondary">
+          <RadioGroup
+            name="type"
+            label={translate('Invitation type')}
+            required
+            validate={required}
+            choices={typeOptions}
+            disabled={fieldsDisabled}
+          />
+          <RoleGroup roles={filteredRoles} disabled={fieldsDisabled} />
+          <ProjectGroup
+            key={String(values.auto_create_project)}
+            customer={customer}
+            loading={loading}
+            disabled={fieldsDisabled || values?.auto_create_project}
+            required={!values?.auto_create_project}
+          />
+          <AutoCreateProjectGroup disabled={fieldsDisabled} />
+          <RestrictionsInfoCard customer={customer} project={values?.project} />
+          <TextGroup
+            name="custom_text"
+            validate={validateMaxLength(500)}
+            label={translate('Custom text')}
+            description={translate(
+              'Optional message displayed to users viewing this invitation.',
+            )}
+            disabled={fieldsDisabled}
+          />
+          <AdvancedSettingsGroup disabled={fieldsDisabled} />
+          <SubmitButton
+            variant="secondary"
+            submitting={submitting}
+            invalid={Boolean(invitation) || invalid}
+            disabled={isProjectManagerBlocked}
+            disabledReason={
+              isProjectManagerBlocked
+                ? getOnlyOneProjectManagerTooltip()
+                : undefined
+            }
+            label={translate('Generate link')}
+            iconNode={<LinkIcon weight="bold" />}
+            iconOnLeft
+          />
+        </div>
+        <InvitationLinkField invitation={invitation} />
+      </ModalDialog>
+    </form>
+  );
 };
 
 export const GroupInvitationCreateDialog = ({
@@ -109,96 +222,16 @@ export const GroupInvitationCreateDialog = ({
     <Form
       onSubmit={createInvitation}
       initialValues={initialValues}
-      render={({ handleSubmit, submitting, values, form, invalid }) => {
-        const fieldsDisabled = submitting || Boolean(invitation);
-
-        const filteredRoles = useMemo(
-          () =>
-            values?.type === 'public'
-              ? roles.filter((role) => role.content_type === 'project')
-              : roles,
-          [values?.type, roles],
-        );
-
-        const isProjectManagerBlocked = useProjectManagerBlock(
-          values?.auto_create_project ? undefined : values?.project?.uuid,
-          values?.role,
-        );
-
-        useEffect(() => {
-          if (values.type === 'public') {
-            form.change('auto_create_project', true);
-            if (values.role?.content_type !== 'project') {
-              form.change('role', null);
-            }
-          }
-        }, [values.type, form.change]);
-
-        useEffect(() => {
-          if (values.auto_create_project) {
-            form.change('project', null);
-          }
-        }, [values.auto_create_project, form.change]);
-
-        return (
-          <form onSubmit={handleSubmit}>
-            <ModalDialog
-              title={translate('Create group invitation')}
-              iconNode={<UsersThreeIcon weight="bold" />}
-              iconColor="success"
-            >
-              <div className="pb-4 mb-4 border-b border-b-secondary">
-                <RadioGroup
-                  name="type"
-                  label={translate('Invitation type')}
-                  required
-                  validate={required}
-                  choices={typeOptions}
-                  disabled={fieldsDisabled}
-                />
-                <RoleGroup roles={filteredRoles} disabled={fieldsDisabled} />
-                <ProjectGroup
-                  key={String(values.auto_create_project)}
-                  customer={customer}
-                  loading={loading}
-                  disabled={fieldsDisabled || values?.auto_create_project}
-                  required={!values?.auto_create_project}
-                />
-                <AutoCreateProjectGroup disabled={fieldsDisabled} />
-                <RestrictionsInfoCard
-                  customer={customer}
-                  project={values?.project}
-                />
-                <TextGroup
-                  name="custom_text"
-                  validate={validateMaxLength(500)}
-                  label={translate('Custom text')}
-                  description={translate(
-                    'Optional message displayed to users viewing this invitation.',
-                  )}
-                  disabled={fieldsDisabled}
-                />
-                <AdvancedSettingsGroup disabled={fieldsDisabled} />
-                <SubmitButton
-                  variant="secondary"
-                  submitting={submitting}
-                  invalid={Boolean(invitation) || invalid}
-                  disabled={isProjectManagerBlocked}
-                  disabledReason={
-                    isProjectManagerBlocked
-                      ? getOnlyOneProjectManagerTooltip()
-                      : undefined
-                  }
-                  label={translate('Generate link')}
-                  iconNode={<LinkIcon weight="bold" />}
-                  iconOnLeft
-                />
-              </div>
-              <InvitationLinkField invitation={invitation} />
-            </ModalDialog>
-          </form>
-        );
-      }}
+      render={(formProps) => (
+        <GroupInvitationCreateFormBody
+          {...formProps}
+          roles={roles}
+          typeOptions={typeOptions}
+          invitation={invitation}
+          customer={customer}
+          loading={loading}
+        />
+      )}
     />
   );
 };
