@@ -126,6 +126,7 @@
     "waldur-boot-splash": "workspace:*",
     "waldur-charts": "workspace:*",
     "waldur-design-tokens": "workspace:*",
+    "waldur-feedback": "workspace:*",
     "waldur-form": "workspace:*",
     "waldur-i18n-runtime": "workspace:*",
     "waldur-js-client": "8.1.5-rc.9.dev.20261206093317.802",

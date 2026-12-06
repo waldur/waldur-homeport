@@ -1,21 +1,26 @@
 import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
+import { useMutation } from '@tanstack/react-query';
 import { FC, useState } from 'react';
 import { Field, Form } from 'react-final-form';
+import { formDataOptions } from 'waldur-api-client';
+import { FormGroup, SubmitButton, TextGroup } from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
+// waldur-js-client is deliberately absent from this package's package.json —
+// see the comment on the same import in packages/api-client/src/requestHelpers.ts.
 import { feedbackReportsCreate } from 'waldur-js-client';
+import { useNotify } from 'waldur-notifications';
+import {
+  BaseButton,
+  CloseDialogButton,
+  ModalDialog,
+  ProgressSteps,
+  RadioGroup,
+  SafeMarkdown,
+  useMediaQuery,
+  useModal,
+} from 'waldur-ui';
 
-import { BaseButton, ProgressSteps, useMediaQuery } from 'waldur-ui';
-
-import { formDataOptions } from '@/core/api';
-import { SafeMarkdown } from '@/core/SafeMarkdown';
-import { FormGroup, SubmitButton, TextGroup } from '@/form';
-import { translate } from '@/i18n';
-import { BoxRadioField } from '@/marketplace/deploy/steps/BoxRadioField';
-import { CloseDialogButton } from '@/modal/CloseDialogButton';
-import { ModalDialog } from '@/modal/ModalDialog';
-import { useManagedMutation } from '@/modal/useManagedMutation';
-
-import { getSentimentOptions } from '../labels';
-
+import { getSentimentOptions } from './labels';
 import { ReviewStep } from './ReviewStep';
 import { ShowStep } from './ShowStep';
 import { FeedbackDraft, WidgetDialogResolve, WidgetStep } from './types';
@@ -31,8 +36,11 @@ export const SendFeedbackDialog: FC<{ resolve: WidgetDialogResolve }> = ({
     captureScreenshot,
     uploadScreenshot,
     editScreenshot,
+    onSent,
   },
 }) => {
+  const { closeDialog } = useModal();
+  const { showSuccess, showErrorResponse } = useNotify();
   // No screenshots on narrow screens, where the editor has no room.
   const isWide = useMediaQuery('(min-width: 768px)');
   const allowScreenshots = collector.allow_screenshots && isWide;
@@ -51,8 +59,8 @@ export const SendFeedbackDialog: FC<{ resolve: WidgetDialogResolve }> = ({
     review: translate('Review'),
   };
 
-  const sendMutation = useManagedMutation<unknown, unknown, FeedbackDraft>({
-    mutationFn: async (values) => {
+  const sendMutation = useMutation({
+    mutationFn: async (values: FeedbackDraft) => {
       const context = Object.fromEntries(
         Object.entries({ ...values.context, element: values.element }).filter(
           ([key, value]) =>
@@ -73,16 +81,22 @@ export const SendFeedbackDialog: FC<{ resolve: WidgetDialogResolve }> = ({
         ...(screenshot ? formDataOptions : {}),
       });
     },
-    successMessage: translate('Thank you! Your feedback has been sent.'),
-    errorMessage: translate('Unable to send your feedback.'),
-    invalidateQueries: [{ queryKey: ['table', 'MyFeedbackReports'] }],
+    onSuccess: () => {
+      closeDialog();
+      showSuccess(translate('Thank you! Your feedback has been sent.'));
+      onSent?.();
+    },
+    onError: (error) =>
+      showErrorResponse(error, translate('Unable to send your feedback.')),
   });
 
   return (
     <Form<FeedbackDraft>
       // Enter in a field submits the form; only the Review step sends.
       onSubmit={(values) =>
-        step === 'review' ? sendMutation.mutateAsync(values) : undefined
+        step === 'review'
+          ? sendMutation.mutateAsync(values).catch(() => undefined)
+          : undefined
       }
       validate={(values) =>
         !values.sentiment
@@ -174,17 +188,11 @@ export const SendFeedbackDialog: FC<{ resolve: WidgetDialogResolve }> = ({
                       <Field
                         name="sentiment"
                         render={({ input }) => (
-                          <BoxRadioField
-                            input={input}
-                            choices={getSentimentOptions().map((option) => ({
-                              value: option.value,
-                              label: option.label,
-                              metadata: option.description,
-                            }))}
-                            vertical
-                            hasOptions={false}
-                            hasImage={false}
-                            leftRadio
+                          <RadioGroup
+                            options={getSentimentOptions()}
+                            value={input.value || undefined}
+                            onValueChange={input.onChange}
+                            name={input.name}
                           />
                         )}
                       />

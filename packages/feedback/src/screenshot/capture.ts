@@ -24,8 +24,22 @@ const toBlob = (canvas: HTMLCanvasElement) =>
  * box is painted over the place it held. Hidden, not emptied: an emptied
  * element shrinks, the page around it shifts, and the box no longer covers it.
  */
+/** The capture library, loaded once; start it early to save the wait. */
+export const loadCaptureLibrary = () => import('modern-screenshot');
+
+/**
+ * The properties copied onto the copy of each element: the standard ones.
+ * Every element also inherits several hundred design-token custom
+ * properties, which the computed values already resolve; copying them
+ * tripled the capture time without changing a pixel.
+ */
+const getStyleProperties = () => {
+  const style = getComputedStyle(document.documentElement);
+  return Array.from(style).filter((name) => !name.startsWith('--'));
+};
+
 export const captureViewport = async (): Promise<Blob> => {
-  const { domToCanvas } = await import('modern-screenshot');
+  const { domToCanvas } = await loadCaptureLibrary();
   const targets = Array.from(document.querySelectorAll(MASK_SELECTOR));
   targets.forEach((element, index) =>
     element.setAttribute(MASK_ID, String(index)),
@@ -40,6 +54,7 @@ export const captureViewport = async (): Promise<Blob> => {
       width: window.innerWidth,
       height: window.innerHeight,
       scale,
+      includeStyleProperties: getStyleProperties(),
       // The copy is drawn with the browser's default 8px body margin, which
       // shifts the page off the boxes painted over masked elements.
       style: { margin: '0' },

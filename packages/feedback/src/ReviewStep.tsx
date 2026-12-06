@@ -1,15 +1,11 @@
 import { ArrowCounterClockwiseIcon, XIcon } from '@phosphor-icons/react';
 import { useForm, useFormState } from 'react-final-form';
-
+import { translate } from 'waldur-i18n-runtime';
 import { BaseButton, PropertyItem, PropertyList } from 'waldur-ui';
 
-import { translate } from '@/i18n';
-
-import { SentimentBadge } from '../labels';
-import { FeedbackContext } from '../types';
-
 import { formatContextValue, getContextLabels } from './context';
-import { FeedbackDraft } from './types';
+import { SentimentBadge } from './labels';
+import { FeedbackContext, FeedbackDraft } from './types';
 
 /** Everything that will be sent; each context field can be left out. */
 export const ReviewStep = () => {

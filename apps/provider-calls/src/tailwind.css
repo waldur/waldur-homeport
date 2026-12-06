@@ -22,6 +22,7 @@
 @source '../../../packages/ui/src';
 @source '../../../packages/layout/src';
 @source '../../../packages/shell/src';
+@source '../../../packages/feedback/src';
 @source '../../../packages/form/src';
 @source '../../../packages/proposals/src';
 @source '../../../packages/table/src';

@@ -17,6 +17,7 @@
     "waldur-auth-core": "workspace:*",
     "waldur-boot-splash": "workspace:*",
     "waldur-design-tokens": "workspace:*",
+    "waldur-feedback": "workspace:*",
     "waldur-i18n-runtime": "workspace:*",
     "waldur-notifications": "workspace:*",
     "waldur-runtime-config": "workspace:*",

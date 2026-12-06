@@ -1,13 +1,10 @@
 import { FC, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-
+import { translate } from 'waldur-i18n-runtime';
 import { BaseButton } from 'waldur-ui';
 
-import { translate } from '@/i18n';
-
-import { FeedbackElement } from '../types';
-
 import { getElementLabel, getStableSelector } from './selector';
+import { FeedbackElement } from './types';
 
 const PICKER_ATTRIBUTE = 'data-feedback-picker';
 

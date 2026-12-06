@@ -1,5 +1,6 @@
 import { FunctionComponent } from 'react';
 
+import { getFeedbackShortcutHint } from 'waldur-feedback';
 import { Kbd, Menu } from 'waldur-ui';
 
 import { translate } from '@/i18n';
@@ -15,7 +16,7 @@ export const SendFeedbackMenuItem: FunctionComponent = () => {
     <Menu.Item onSelect={openFeedbackWidget}>
       <span className="flex w-full items-center justify-between gap-4">
         {translate('Send feedback')}
-        <Kbd>Alt+Shift+F</Kbd>
+        <Kbd>{getFeedbackShortcutHint()}</Kbd>
       </span>
     </Menu.Item>
   );

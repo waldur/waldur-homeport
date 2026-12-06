@@ -1,9 +1,9 @@
 import type { FeedbackReportStaff } from 'waldur-js-client';
 
-// What the editor and the widget hold, where it is more specific than the
-// waldur-js-client types.
+import type { FeedbackContext } from 'waldur-feedback';
 
-export type FeedbackSentiment = 'positive' | 'negative' | 'idea';
+// What the editor and the widget hold, where it is more specific than the
+// waldur-js-client types; the widget's own are in waldur-feedback.
 
 export type FeedbackReportState =
   'new' | 'triaged' | 'planned' | 'done' | 'wont_fix' | 'duplicate';
@@ -33,32 +33,6 @@ export interface FeedbackAudienceRule {
   user_nationalities?: string[];
   user_organization_types?: string[];
   user_assurance_levels?: string[];
-}
-
-export type { FeedbackCollectorPublic as FeedbackCollector } from 'waldur-js-client';
-
-export interface FeedbackElement {
-  selector: string;
-  /** What the user sees, e.g. “Save changes” button; the selector is for staff. */
-  label?: string;
-  /** The page's breadcrumb trail when it was picked, e.g. Marketplace › Virtual machine. */
-  page?: string;
-  box: { x: number; y: number; width: number; height: number };
-}
-
-export interface FeedbackContext {
-  route_name?: string;
-  route_params?: Record<string, string>;
-  path?: string;
-  frontend_version?: string;
-  browser?: string;
-  viewport?: string;
-  locale?: string;
-  theme?: string;
-  customer_uuid?: string;
-  project_uuid?: string;
-  sentry_event_id?: string;
-  element?: FeedbackElement;
 }
 
 /** A report as the API returns it, with its page details typed. */

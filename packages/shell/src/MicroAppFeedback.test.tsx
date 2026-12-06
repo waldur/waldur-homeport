@@ -9,11 +9,7 @@ import {
 } from 'waldur-js-client';
 import { useModal } from 'waldur-ui';
 
-import {
-  AppFeedbackButton,
-  captureAppContext,
-  SendAppFeedbackDialog,
-} from './MicroAppFeedback';
+import { AppFeedbackButton, captureAppContext } from './MicroAppFeedback';
 import { CurrentUserProvider } from './useCurrentUser';
 
 const COLLECTOR = { uuid: 'c1', name: 'Pilot feedback' };
@@ -40,14 +36,20 @@ describe('AppFeedbackButton', () => {
     vi.mocked(feedbackReportsCreate).mockResolvedValue({ data: {} } as any);
   });
 
-  it("opens the dialog with the app's collector", async () => {
+  it("opens the portal's widget with the app's collector and context", async () => {
     const user = userEvent.setup();
     renderButton(['ai-inference']);
     await user.click(
       await screen.findByRole('button', { name: 'Send feedback' }),
     );
-    expect(useModal().openDialog).toHaveBeenCalledWith(SendAppFeedbackDialog, {
-      resolve: { collector: COLLECTOR, appName: 'ai-inference' },
+    expect(useModal().openDialog).toHaveBeenCalledWith(expect.anything(), {
+      resolve: expect.objectContaining({
+        collector: COLLECTOR,
+        draft: expect.objectContaining({
+          step: 'sentiment',
+          context: expect.objectContaining({ micro_app: 'ai-inference' }),
+        }),
+      }),
       size: 'md',
     });
   });
@@ -59,35 +61,6 @@ describe('AppFeedbackButton', () => {
       screen.queryByRole('button', { name: 'Send feedback' }),
     ).not.toBeInTheDocument();
     expect(feedbackCollectorsAvailableRetrieve).not.toHaveBeenCalled();
-  });
-});
-
-describe('SendAppFeedbackDialog', () => {
-  it('sends a report that names the app', async () => {
-    vi.mocked(feedbackReportsCreate).mockResolvedValue({ data: {} } as any);
-    const user = userEvent.setup();
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <SendAppFeedbackDialog
-          resolve={{ collector: COLLECTOR as any, appName: 'ai-inference' }}
-        />
-      </QueryClientProvider>,
-    );
-    expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
-    await user.click(screen.getByRole('radio', { name: /Something is wrong/ }));
-    await user.type(screen.getByLabelText('Comment'), 'The key list is empty.');
-    // The button is drawn again once it is enabled: ask for it anew.
-    await user.click(screen.getByRole('button', { name: 'Send' }));
-    await waitFor(() =>
-      expect(feedbackReportsCreate).toHaveBeenCalledWith({
-        body: expect.objectContaining({
-          collector: 'c1',
-          sentiment: 'negative',
-          comment: 'The key list is empty.',
-          context: expect.objectContaining({ micro_app: 'ai-inference' }),
-        }),
-      }),
-    );
   });
 });
 

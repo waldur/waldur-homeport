@@ -1,26 +1,19 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-import { useModal } from '@/modal/actions';
+import { useModal } from 'waldur-ui';
 
 import { FeedbackWidget, openFeedbackWidget } from './FeedbackWidget';
-import { FeedbackDraft, WidgetDialogResolve } from './types';
+import { FeedbackCollector, FeedbackDraft, WidgetDialogResolve } from './types';
 
-vi.mock('./useAvailableCollector', () => ({
-  useAvailableCollector: () => ({
-    collector: {
-      uuid: 'collector',
-      name: 'Pilot',
-      intro: '',
-      show_launcher: false,
-    },
-  }),
-}));
+const collector = {
+  uuid: 'collector',
+  name: 'Pilot',
+  intro: '',
+  show_launcher: false,
+} as FeedbackCollector;
 
-vi.mock('./context', () => ({
-  captureContext: () => ({ path: '/projects/' }),
-}));
+const captureContext = () => ({ path: '/projects/' });
 
 const lastResolve = (): WidgetDialogResolve =>
   vi.mocked(useModal().openDialog).mock.calls.at(-1)[1].resolve;
@@ -28,7 +21,7 @@ const lastResolve = (): WidgetDialogResolve =>
 const pickFrom = (draft: FeedbackDraft) => {
   render(
     <>
-      <FeedbackWidget />
+      <FeedbackWidget collector={collector} captureContext={captureContext} />
       <button data-testid="target">Add to cart</button>
     </>,
   );

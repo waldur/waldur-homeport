@@ -404,6 +404,33 @@ export default tseslint
       },
     },
     {
+      // waldur-feedback ships to micro-apps too: like waldur-wizard, it reads
+      // nothing of the portal's and knows no router; the host passes its
+      // context in.
+      files: ['packages/feedback/src/**/*.{ts,tsx}'],
+      ignores: ['**/*.test.{ts,tsx}'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            paths: [...RESTRICTED_IMPORTS, ...RADIX_MENU_IMPORTS],
+            patterns: [
+              {
+                regex: '^@/',
+                message:
+                  'waldur-feedback imports nothing from the portal: take it from a package, or have the host pass it in.',
+              },
+              {
+                regex: '^@uirouter/',
+                message:
+                  'The feedback widget knows no router: the host passes its context and page name.',
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
       // waldur-ui is where Menu and MenuPopover wrap Radix.
       files: ['packages/ui/**/*.{ts,tsx}'],
       rules: {
