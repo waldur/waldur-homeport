@@ -200,7 +200,6 @@ export const ProjectProfile = ({ project }: ProjectProfileProps) => {
       logoCircle
       cardBordered
       title={<HeroTitle project={project} />}
-      mobileBottomActions
       quickBody={
         ['public', 'course'].includes(project.kind) && (
           <ProjectKindCard project={project} />
@@ -208,7 +207,7 @@ export const ProjectProfile = ({ project }: ProjectProfileProps) => {
       }
       actions={<ProjectActions project={project} />}
     >
-      <div className="flex items-center self-stretch gap-5 mb-1">
+      <div className="flex flex-wrap items-center self-stretch gap-x-5 gap-y-1 mb-1">
         {project.oecd_fos_2007_code && (
           <span>{`${project.oecd_fos_2007_code}. ${project.oecd_fos_2007_label}`}</span>
         )}

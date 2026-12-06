@@ -1,7 +1,13 @@
 import classNames from 'classnames';
 import { FC, PropsWithChildren, ReactNode } from 'react';
 
-import { Tooltip, Card, CardContent } from 'waldur-ui';
+import {
+  Tooltip,
+  Card,
+  CardContent,
+  useBreakpointDown,
+  type ButtonSize,
+} from 'waldur-ui';
 
 import { DashboardHeroLogo2 } from './DashboardHeroLogo2';
 
@@ -16,7 +22,6 @@ interface PublicDashboardHeroProps {
   logoTooltip?: string;
   title: ReactNode;
   actions?: ReactNode;
-  mobileBottomActions?: boolean;
   quickActions?: ReactNode;
   quickBody?: ReactNode;
   quickFooter?: ReactNode;
@@ -27,9 +32,20 @@ interface PublicDashboardHeroProps {
   cardBordered?: boolean;
 }
 
+// The hero's phone layout starts below the page-sm container width
+const PHONE_WIDTH = 576;
+
+/** Hero buttons: md on phones, where they share the text column's one row. */
+export const useHeroActionSize = (): ButtonSize =>
+  useBreakpointDown(PHONE_WIDTH) ? 'md' : 'lg';
+
 export const PublicDashboardHero: FC<
   PropsWithChildren<PublicDashboardHeroProps>
 > = (props) => {
+  const hasLogo = Boolean(props.logo || props.logoAlt);
+  const isPhone = useBreakpointDown(PHONE_WIDTH);
+  // Phones: every row starts at the title's left edge, beside the avatar
+  const textColumn = hasLogo ? 'col-start-2' : undefined;
   return (
     <div
       className={classNames('public-dashboard-hero', props.containerClassName)}
@@ -55,48 +71,54 @@ export const PublicDashboardHero: FC<
                 src={props.backgroundImage}
               />
             )}
-            <CardContent className="flex flex-col page-sm:flex-row items-stretch grow">
-              {props.logo || props.logoAlt ? (
+            {/* Phones: a grid with the avatar beside the title and every row
+                below on the title's left edge (the body's `contents` lets its
+                rows join the grid). */}
+            <CardContent
+              className={classNames(
+                'public-dashboard-hero-main grid items-start page-sm:flex page-sm:flex-row page-sm:items-stretch grow',
+                hasLogo ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-1',
+              )}
+            >
+              {hasLogo ? (
                 <Tooltip label={props.logoTooltip}>
                   <span>
                     <DashboardHeroLogo2
                       logo={props.logo}
                       logoAlt={props.logoAlt}
                       circle={props.logoCircle}
-                      size={props.logoSize || 48}
+                      size={isPhone ? 40 : props.logoSize || 48}
                     />
                   </span>
                 </Tooltip>
               ) : null}
               {/* min-w-0: a flex item won't shrink below its longest word, so an
                   unbroken name would push the details out of the card */}
-              <div className="flex flex-col grow gap-1.5 min-w-0">
+              <div className="contents page-sm:flex flex-col grow gap-1.5 min-w-0">
                 <div className="flex page-sm:flex-row flex-col-reverse page-sm:items-center gap-2.5">
                   {/* Title */}
                   <div className="grow min-w-0">{props.title}</div>
                   {/* Actions */}
                   {props.actions && (
-                    <div
-                      className={classNames(
-                        props.mobileBottomActions
-                          ? 'hidden page-sm:flex'
-                          : 'flex',
-                        'public-dashboard-hero-actions shrink-0 flex-wrap self-stretch page-sm:self-start page-sm:justify-end gap-2.5',
-                      )}
-                    >
+                    <div className="public-dashboard-hero-actions hidden page-sm:flex shrink-0 flex-wrap self-stretch page-sm:self-start page-sm:justify-end gap-2.5">
                       {props.actions}
                     </div>
                   )}
                 </div>
                 {props.children && (
-                  <div>
+                  <div className={textColumn}>
                     {/* Details */}
                     {props.children}
                   </div>
                 )}
-                {/* Actions - at the end */}
-                {props.actions && props.mobileBottomActions && (
-                  <div className="page-sm:hidden flex flex-wrap self-stretch page-sm:self-start page-sm:justify-end gap-2.5">
+                {/* Actions - at the end on phones */}
+                {props.actions && (
+                  <div
+                    className={classNames(
+                      textColumn,
+                      'mt-3 page-sm:hidden flex flex-wrap gap-2',
+                    )}
+                  >
                     {props.actions}
                   </div>
                 )}
