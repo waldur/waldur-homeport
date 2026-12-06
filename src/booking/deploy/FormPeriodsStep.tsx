@@ -35,11 +35,7 @@ const getDurationSlot = (schedules: BookingProps[] = []) => {
   );
 };
 
-const renderScheduleRows = ({
-  fields,
-  availableSchedules,
-  bookedItems,
-}: any) => {
+const ScheduleRows = ({ fields, availableSchedules, bookedItems }: any) => {
   const addRow = useCallback(() => {
     fields.push({});
   }, [fields]);
@@ -147,7 +143,7 @@ export const FormPeriodsStep = (props: FormStepProps) => {
     >
       <FieldArray
         name="attributes.schedules"
-        component={renderScheduleRows}
+        component={ScheduleRows}
         availableSchedules={props.offering.attributes['schedules'] || []}
         bookedItems={bookedItems}
       />

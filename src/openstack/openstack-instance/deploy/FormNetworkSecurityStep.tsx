@@ -246,7 +246,7 @@ const getFloatingIpRestriction = (subnet) => {
   return undefined;
 };
 
-const renderNetworkRows = ({
+const NetworkRows = ({
   fields,
   subnets,
   floatingIps,
@@ -622,7 +622,7 @@ export const FormNetworkSecurityStep = (props: FormStepProps) => {
         </div>
         <FieldArray
           name="attributes.networks"
-          component={renderNetworkRows}
+          component={NetworkRows}
           hasCustomIp={customIpEnabled}
           fipQuotaExhausted={fipQuotaExhausted}
           tenantUuid={props.offering.scope_uuid}
