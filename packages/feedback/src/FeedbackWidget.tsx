@@ -11,11 +11,14 @@ import {
   useState,
 } from 'react';
 import { translate } from 'waldur-i18n-runtime';
+import { ErrorBoundary } from 'waldur-telemetry';
 import {
   BaseButton,
+  CloseDialogButton,
   formatShortcut,
   LoadingSpinner,
   matchesShortcut,
+  ModalDialog,
   Shortcut,
   useBreadcrumbItems,
   useMediaQuery,
@@ -35,15 +38,37 @@ import {
 } from './types';
 import { useFooterOverlap } from './useFooterOverlap';
 
-/** A dialog whose code loads when it is first opened. */
+/**
+ * A dialog whose code loads when it is first opened. A chunk that fails to
+ * load (a deploy replaced it, the network dropped) shows a message in the
+ * dialog, and the next opening tries again.
+ */
 const lazyDialog = <T,>(
   load: () => Promise<{ default: ComponentType<T> }>,
 ): FC<T> => {
-  const Lazy = lazy(load);
+  const create = () =>
+    lazy(() =>
+      load().catch((error) => {
+        Lazy = create();
+        throw error;
+      }),
+    );
+  let Lazy = create();
   const LazyDialog = (props: T) => (
-    <Suspense fallback={<LoadingSpinner />}>
-      <Lazy {...(props as any)} />
-    </Suspense>
+    <ErrorBoundary
+      fallback={
+        <ModalDialog
+          title={translate('Unable to open the dialog')}
+          footer={<CloseDialogButton />}
+        >
+          {translate('Reload the page and try again.')}
+        </ModalDialog>
+      }
+    >
+      <Suspense fallback={<LoadingSpinner />}>
+        <Lazy {...(props as any)} />
+      </Suspense>
+    </ErrorBoundary>
   );
   return LazyDialog;
 };
@@ -88,11 +113,6 @@ const isEditable = (target: EventTarget) =>
   (target.isContentEditable ||
     ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
 
-/**
- * The widget's entry points (floating launcher, keyboard shortcut, the user
- * menu item through `openFeedbackWidget`) and the step where the dialog
- * steps aside to point at an element.
- */
 export interface FeedbackWidgetProps {
   /** The collector the user may send feedback to; none, no widget. */
   collector: FeedbackCollector | null;
@@ -107,6 +127,11 @@ export interface FeedbackWidgetProps {
   onSent?: () => void;
 }
 
+/**
+ * The widget's entry points (floating launcher, keyboard shortcut, the user
+ * menu item through `openFeedbackWidget`) and the step where the dialog
+ * steps aside to point at an element.
+ */
 export const FeedbackWidget: FC<FeedbackWidgetProps> = ({
   collector,
   captureContext,

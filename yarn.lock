@@ -16246,6 +16246,7 @@ __metadata:
     waldur-form: "workspace:*"
     waldur-i18n-runtime: "workspace:*"
     waldur-notifications: "workspace:*"
+    waldur-telemetry: "workspace:*"
     waldur-ui: "workspace:*"
   languageName: unknown
   linkType: soft

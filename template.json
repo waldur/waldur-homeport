@@ -60880,6 +60880,11 @@
       "feature_area": "error"
     }
   },
+  "Reload the page and try again.": {
+    "context": {
+      "feature_area": "feedback"
+    }
+  },
   "Reload the projects": {
     "context": {
       "feature_area": "groups"
@@ -87285,6 +87290,11 @@
   "Unable to open file": {
     "context": {
       "feature_area": "hpc"
+    }
+  },
+  "Unable to open the dialog": {
+    "context": {
+      "feature_area": "feedback"
     }
   },
   "Unable to open the discussion.": {
