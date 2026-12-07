@@ -49,8 +49,9 @@ interface FieldValue {
 
 const getConditionOptions = (questionType: QuestionTypeEnum) =>
   questionType
-    ? questionConditionOperatorOptions.filter((opt) =>
-        opt.compatible.includes(questionType),
+    ? questionConditionOperatorOptions.filter(
+        (opt) =>
+          opt.compatible === 'all' || opt.compatible.includes(questionType),
       )
     : questionConditionOperatorOptions;
 
@@ -74,7 +75,7 @@ const questionGroupComponent: Record<
   year: YearGroup,
   rating: NumberGroup,
   likert: NumberGroup,
-  // No condition operators are compatible with RICH_TEXT, but the type
+  // RICH_TEXT only takes not_empty, which has no value, but the type
   // requires an entry; CommaSeparatedListGroup is unreachable in practice.
   rich_text: CommaSeparatedListGroup,
 };
@@ -90,7 +91,8 @@ export const FieldsListGroup = ({
       (v) =>
         !v.depends_on_question ||
         !v.operator ||
-        (!v.required_answer_value &&
+        (v.operator !== 'not_empty' &&
+          !v.required_answer_value &&
           ![false, 0].includes(v.required_answer_value)),
     ) || fields?.length >= questions?.length;
 
@@ -221,6 +223,7 @@ export const FieldsListGroup = ({
                 label={translate('Condition')}
               />
               {(() => {
+                if (fields.value[i]?.operator === 'not_empty') return null;
                 const DynamicGroupComponent =
                   questionGroupComponent[selectedQuestion?.question_type] ||
                   CommaSeparatedListGroup;

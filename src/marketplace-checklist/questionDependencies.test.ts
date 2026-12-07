@@ -62,7 +62,16 @@ describe('evaluateCondition', () => {
       false,
     );
     expect(evaluateCondition(condition('not_in', ['none']), [])).toBe(false);
-    expect(evaluateCondition(condition('is_empty', null), [])).toBe(true);
+    expect(evaluateCondition(condition('not_empty', []), [])).toBe(false);
+  });
+
+  it('meets not_empty with any answer but blank text, as the backend', () => {
+    for (const answer of ['text', ['a'], { name: 'a.pdf' }, false, 0]) {
+      expect(evaluateCondition(condition('not_empty', []), answer)).toBe(true);
+    }
+    for (const answer of [undefined, null, '', '  \n', {}]) {
+      expect(evaluateCondition(condition('not_empty', []), answer)).toBe(false);
+    }
   });
 
   it('treats a missing answer as not meeting the condition', () => {
