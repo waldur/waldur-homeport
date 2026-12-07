@@ -29,7 +29,7 @@ export type ProposalFieldState = ProposalFieldStateEnum;
 export type ProposalFieldName =
   | 'project_summary'
   | 'description'
-  | 'science_sub_domain'
+  | 'science_fields'
   | 'supporting_documentation';
 
 /** Consumers a field feeds, as reported by the backend. Labels are translated

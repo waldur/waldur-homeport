@@ -3489,6 +3489,11 @@
       "feature_area": "feature-rules"
     }
   },
+  "Add science field": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Add section": {
     "context": {
       "feature_area": "structure"
@@ -39765,11 +39770,6 @@
       "feature_area": "common"
     }
   },
-  "Main research field of the project.": {
-    "context": {
-      "feature_area": "create"
-    }
-  },
   "Main summary of the proposed project.": {
     "context": {
       "feature_area": "matching"
@@ -46650,6 +46650,11 @@
   "No scenarios": {
     "context": {
       "feature_area": "scenarios"
+    }
+  },
+  "No science fields given yet.": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "No security groups selected": {
@@ -63505,6 +63510,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Research fields of the project, each with its share. The largest share decides the panel.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Reseller integrations": {},
   "Resend": {
     "context": {
@@ -67900,6 +67910,11 @@
       "feature_area": "science-domains"
     }
   },
+  "Science fields": {
+    "context": {
+      "feature_area": "proposal"
+    }
+  },
   "Science sub-domain": {
     "context": {
       "feature_area": "groups"
@@ -68765,6 +68780,11 @@
     }
   },
   "Select a start and end date/time.": {},
+  "Select a sub-domain...": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Select a unit and enter a value first": {
     "context": {
       "feature_area": "project-templates"
@@ -71285,6 +71305,11 @@
   "Share your screen": {
     "context": {
       "feature_area": "call"
+    }
+  },
+  "Share, %": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Shared": {
@@ -74038,6 +74063,11 @@
     }
   },
   "Style of sidebar.": {},
+  "Sub-domain": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Sub-domains": {
     "context": {
       "primary_ui_type": "title",
@@ -79636,6 +79666,11 @@
       "feature_area": "proposal"
     }
   },
+  "The research fields of the project, each with its share in percent. The shares must total 100% to submit; the field with the largest share decides which panel evaluates the proposal.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "The resource has not been provisioned on the remote site yet.": {
     "context": {
       "feature_area": "actions"
@@ -84454,6 +84489,16 @@
         }
       },
       "feature_area": "plan"
+    }
+  },
+  "Total: {total} of 100%": {
+    "context": {
+      "variables": {
+        "total": {
+          "type": "number"
+        }
+      },
+      "feature_area": "create"
     }
   },
   "Traceback": {

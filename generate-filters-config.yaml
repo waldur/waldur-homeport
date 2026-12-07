@@ -915,6 +915,7 @@ overrides:
       - organization_uuid
       - created_by_uuid
       - panel_uuid
+      - science_domain_uuid
       - post_award_status
       - final_report_overdue
     post_award_status:
@@ -974,6 +975,12 @@ overrides:
       extraPath:
         uuid: props.callUuid
       searchParam: false
+    # Any of a proposal's science fields, not only the primary one.
+    science_domain_uuid:
+      label: Science domain
+      name: science_domain
+      facet: science_domain
+      operationId: science_domains_list
 
   proposal_public_calls:
     initialValues:

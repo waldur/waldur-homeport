@@ -9,11 +9,13 @@ import {
   ProposalStates,
   ProtectedRound,
   PublicCall,
+  ScienceDomain,
   User,
   customersList,
   proposalProtectedCallsPanelsList,
   proposalProtectedCallsRoundsList,
   proposalPublicCallsList,
+  scienceDomainsList,
   usersList,
 } from 'waldur-js-client';
 
@@ -185,6 +187,19 @@ export const ProposalProposalsFilter: FunctionComponent<
       facetOption={facetOption('uuid', 'name')}
       placeholder={translate('Panel')}
     />
+    <AsyncSelectFilter
+      title={translate('Science domain')}
+      name="science_domain"
+      getValueLabel={(value: ScienceDomain) => value?.name}
+      loadOptions={createLoadOptions(scienceDomainsList, 'name')}
+      defaultOptions
+      getOptionValue={(option: ScienceDomain) => String(option.uuid || '')}
+      getOptionLabel={(option: ScienceDomain) => String(option.name || '')}
+      isClearable={true}
+      facet="science_domain"
+      facetOption={facetOption('uuid', 'name')}
+      placeholder={translate('Science domain')}
+    />
     <SelectFilter
       title={translate('Extension or final report')}
       name="post_award_status"
@@ -222,6 +237,7 @@ export interface ProposalProposalsFilterFormData {
   organization_uuid: Customer;
   applicant: User;
   panel: CallPanel;
+  science_domain: ScienceDomain;
   post_award_status: PostAwardStatusOption[];
   final_report_overdue: boolean;
 }
@@ -250,6 +266,9 @@ export const selectProposalProposalsFilter = (
     }
     if (values.panel) {
       filter.panel_uuid = values.panel.uuid;
+    }
+    if (values.science_domain) {
+      filter.science_domain_uuid = values.science_domain.uuid;
     }
     if (values.post_award_status) {
       filter.post_award_status = values.post_award_status.map(

@@ -55,6 +55,7 @@ import {
 } from './documentDuplicates';
 import { isProposalFieldFilled } from './proposalFields';
 import { ProposalSidebar } from './ProposalSidebar';
+import { toScienceFieldRows, toScienceFieldsBody } from './scienceFields';
 import { createProposalSteps } from './steps';
 
 // Check if compliance checklist is complete based on current form values
@@ -86,17 +87,12 @@ const isComplianceComplete = (
   });
 };
 
-// The picker holds the sub-domain as an option object while the API takes a
-// bare uuid. A plain string is passed through: clearing a value the form never
-// wrapped would silently drop the applicant's science domain.
-const toProjectDetailsBody = (formValues: any) => {
-  const subDomain = formValues.science_sub_domain;
-  return {
-    ...formValues,
-    science_sub_domain:
-      typeof subDomain === 'string' ? subDomain : (subDomain?.uuid ?? null),
-  };
-};
+// The science fields are sent without the rows the applicant added but left
+// without a sub-domain.
+const toProjectDetailsBody = (formValues: any) => ({
+  ...formValues,
+  science_fields: toScienceFieldsBody(formValues.science_fields),
+});
 
 interface AttachedDocuments {
   uploaded: File[];
@@ -167,6 +163,8 @@ const submitComplianceAnswers = async (
 // What only Save as draft or Submit sends. Resource requests and the team are
 // saved by their own dialogs; the form just mirrors them for the step ticks.
 const MIRRORED_FIELDS = ['resources', 'resources_init', 'users'];
+// The science fields and a checklist's repeating groups are field arrays.
+const FORM_MUTATORS = { ...arrayMutators };
 const isSavedByDraft = (field: string) =>
   !MIRRORED_FIELDS.some(
     (name) =>
@@ -223,14 +221,7 @@ export const ProposalSubmissionStep: FC<{
       name: proposal.name,
       description: proposal.description,
       project_summary: proposal.project_summary,
-      // The picker works with option objects; the API takes a bare uuid, so the
-      // value is unwrapped again in toProjectDetailsBody before it is sent.
-      science_sub_domain: proposal.science_sub_domain
-        ? {
-            uuid: proposal.science_sub_domain,
-            name: proposal.science_sub_domain_name,
-          }
-        : null,
+      science_fields: toScienceFieldRows(proposal.science_fields),
       // One of the call's allowed_duration_months; null where it offers none.
       requested_duration_months: proposal.requested_duration_months ?? null,
       resources: [],
@@ -617,9 +608,8 @@ export const ProposalSubmissionStep: FC<{
   return (
     <Form
       onSubmit={submitForm}
+      mutators={FORM_MUTATORS}
       initialValues={initialValues}
-      // A repeating group's rows are a field array.
-      mutators={{ ...arrayMutators }}
       // initialValues is rebuilt whenever the proposal or checklist is refetched
       // (after Save as draft, or on a revisit). Without this the reset drops
       // unsaved input and empties the lists the steps tick against.
