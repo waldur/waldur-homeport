@@ -196,11 +196,11 @@ of real pages with data that need no local backend.
 
 ## What CI runs
 
-| Job                         | What it catches                                                                                                                                                                          |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Run Storybook tests         | A story that fails to render or whose play function fails (`yarn test:storybook`), including the focus-ring and geometry checks. No pixel comparison; `allow_failure` on merge requests. |
-| `yarn styles:usage compare` | Added or reordered selectors and new unused classes in the legacy stylesheet.                                                                                                            |
-| Trigger integration tests   | The downstream E2E suite, with its `docs/screenshots/` artifacts.                                                                                                                        |
+| Job                         | What it catches                                                                                                                                                                           |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Run Storybook tests         | A story that fails to render or whose play function fails (`yarn test:storybook`), including the focus-ring and geometry checks. No pixel comparison; a failure blocks the merge request. |
+| `yarn styles:usage compare` | Added or reordered selectors and new unused classes in the legacy stylesheet.                                                                                                             |
+| Trigger integration tests   | The downstream E2E suite, with its `docs/screenshots/` artifacts.                                                                                                                         |
 
 `theme-snapshots.mjs` does not run in CI. Run it locally when the change can move pixels and put the
 result in the merge request.
