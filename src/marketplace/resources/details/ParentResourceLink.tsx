@@ -65,6 +65,6 @@ export const ParentResourceLink = ({ resource }: { resource: Resource }) => {
       )}
     </p>
   ) : (
-    <p className="me-1"> </p>
+    <p className="me-1 max-sm:hidden"> </p>
   );
 };

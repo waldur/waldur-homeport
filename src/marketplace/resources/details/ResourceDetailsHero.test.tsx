@@ -49,7 +49,7 @@ const consumerCalls = () =>
     )
     .map(([name]) => name);
 
-const renderHero = (resource, providerView = true) =>
+const renderHero = (resource, providerView = true, team = undefined) =>
   renderWithProviders(
     <ResourceDetailsHero
       resource={resource as any}
@@ -59,6 +59,7 @@ const renderHero = (resource, providerView = true) =>
       refetch={vi.fn()}
       isLoading={false}
       providerView={providerView}
+      team={team}
     />,
   );
 
@@ -176,6 +177,16 @@ describe('ResourceDetailsHero access and refresh', () => {
     expect(
       screen.getByRole('button', { name: 'Access resource' }),
     ).toBeInTheDocument();
+  });
+
+  it('shows the team it is given in the resource card', () => {
+    renderHero(
+      { ...baseResource, category_title: 'HPC' },
+      false,
+      <span>Team: JS SJ</span>,
+    );
+
+    expect(screen.getByText('Team: JS SJ')).toBeInTheDocument();
   });
 
   it('refreshes from an icon button', () => {

@@ -62,7 +62,10 @@ export const PublicDashboardHero: FC<
         <div className="flex">
           <Card
             bordered={props.cardBordered}
-            className="w-full page-md:mb-0 mb-3"
+            className={classNames(
+              'w-full page-md:mb-0',
+              !props.hideQuickSection && 'mb-3',
+            )}
           >
             {props.backgroundImage && (
               <img
