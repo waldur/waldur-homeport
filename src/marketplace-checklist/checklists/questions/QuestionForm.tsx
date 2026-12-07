@@ -69,8 +69,6 @@ export const QuestionForm: FC<QuestionFormProps> = ({
   local,
 }) => {
   const [createAnother, setCreateAnother] = useState(false);
-  const showUserGuidance = !local && CHECKLIST_FLAGS.questionFormUserGuidance;
-  const showTriggers = !local && CHECKLIST_FLAGS.questionFormTriggers;
 
   return (
     <Form
@@ -87,95 +85,106 @@ export const QuestionForm: FC<QuestionFormProps> = ({
       }}
       mutators={mutators}
       initialValues={initialValues}
-      render={({ handleSubmit, submitting, pristine, invalid, values }) => (
-        <form
-          onSubmit={(event) => {
-            // The form can sit inside another form's dialog (the survey
-            // wizard), and React bubbles submit through portals to it.
-            event.stopPropagation();
-            return handleSubmit(event);
-          }}
-        >
-          <ModalDialog
-            title={title}
-            bodyClassName="h-[500px] max-h-[500px]"
-            footer={
-              <>
-                {!isEdit && (
-                  <Checkbox
-                    label={translate('Create another')}
-                    disabled={submitting}
-                    checked={createAnother}
-                    onCheckedChange={setCreateAnother}
-                    className="me-auto"
-                    id="check-another"
-                  />
-                )}
-                <CloseDialogButton />
-                <SubmitButton
-                  disabled={invalid || pristine}
-                  submitting={submitting}
-                  label={
-                    isEdit ? translate('Save changes') : translate('Confirm')
-                  }
-                  variant="primary"
-                />
-              </>
-            }
+      render={({ handleSubmit, submitting, pristine, invalid, values }) => {
+        // A question inside a repeating group neither depends on another nor
+        // triggers a review of its own: its group does.
+        const inGroup = Boolean(values.parent);
+        const showUserGuidance =
+          !local && CHECKLIST_FLAGS.questionFormUserGuidance;
+        const showTriggers =
+          !local && !inGroup && CHECKLIST_FLAGS.questionFormTriggers;
+        const showVisibility =
+          !inGroup && CHECKLIST_FLAGS.questionFormVisibility;
+        return (
+          <form
+            onSubmit={(event) => {
+              // The form can sit inside another form's dialog (the survey
+              // wizard), and React bubbles submit through portals to it.
+              event.stopPropagation();
+              return handleSubmit(event);
+            }}
           >
-            <Tabs mount="visited" defaultValue="general">
-              <TabsList className="mb-4">
-                <TabsTrigger value="general">
-                  {translate('General')}
-                </TabsTrigger>
-                {showUserGuidance && (
-                  <TabsTrigger value="user-guidance">
-                    {translate('User guidance')}
-                  </TabsTrigger>
-                )}
-                {CHECKLIST_FLAGS.questionFormVisibility && (
-                  <TabsTrigger value="visibility">
-                    {translate('Visibility')}
-                  </TabsTrigger>
-                )}
-                {showTriggers && (
-                  <TabsTrigger value="triggers">
-                    {translate('Triggers')}
-                  </TabsTrigger>
-                )}
-              </TabsList>
-              <div className="tab-content">
-                <TabsContent value="general">
-                  <QuestionGeneralForm
-                    values={values}
-                    checklist={checklist}
-                    local={local}
+            <ModalDialog
+              title={title}
+              bodyClassName="h-[500px] max-h-[500px]"
+              footer={
+                <>
+                  {!isEdit && (
+                    <Checkbox
+                      label={translate('Create another')}
+                      disabled={submitting}
+                      checked={createAnother}
+                      onCheckedChange={setCreateAnother}
+                      className="me-auto"
+                      id="check-another"
+                    />
+                  )}
+                  <CloseDialogButton />
+                  <SubmitButton
+                    disabled={invalid || pristine}
+                    submitting={submitting}
+                    label={
+                      isEdit ? translate('Save changes') : translate('Confirm')
+                    }
+                    variant="primary"
                   />
-                </TabsContent>
-                {showUserGuidance && (
-                  <TabsContent value="user-guidance">
-                    <QuestionGuidanceForm values={values} />
-                  </TabsContent>
-                )}
-                {CHECKLIST_FLAGS.questionFormVisibility && (
-                  <TabsContent value="visibility">
-                    <QuestionVisibilityForm
-                      checklistUuid={checklist?.uuid}
-                      question={question}
-                      questions={visibilityQuestions}
+                </>
+              }
+            >
+              <Tabs mount="visited" defaultValue="general">
+                <TabsList className="mb-4">
+                  <TabsTrigger value="general">
+                    {translate('General')}
+                  </TabsTrigger>
+                  {showUserGuidance && (
+                    <TabsTrigger value="user-guidance">
+                      {translate('User guidance')}
+                    </TabsTrigger>
+                  )}
+                  {showVisibility && (
+                    <TabsTrigger value="visibility">
+                      {translate('Visibility')}
+                    </TabsTrigger>
+                  )}
+                  {showTriggers && (
+                    <TabsTrigger value="triggers">
+                      {translate('Triggers')}
+                    </TabsTrigger>
+                  )}
+                </TabsList>
+                <div className="tab-content">
+                  <TabsContent value="general">
+                    <QuestionGeneralForm
+                      values={values}
+                      checklist={checklist}
+                      local={local}
                     />
                   </TabsContent>
-                )}
-                {showTriggers && (
-                  <TabsContent value="triggers">
-                    <QuestionReviewTriggersForm />
-                  </TabsContent>
-                )}
-              </div>
-            </Tabs>
-          </ModalDialog>
-        </form>
-      )}
+                  {showUserGuidance && (
+                    <TabsContent value="user-guidance">
+                      <QuestionGuidanceForm values={values} />
+                    </TabsContent>
+                  )}
+                  {showVisibility && (
+                    <TabsContent value="visibility">
+                      <QuestionVisibilityForm
+                        checklistUuid={checklist?.uuid}
+                        question={question}
+                        questions={visibilityQuestions}
+                      />
+                    </TabsContent>
+                  )}
+                  {showTriggers && (
+                    <TabsContent value="triggers">
+                      <QuestionReviewTriggersForm />
+                    </TabsContent>
+                  )}
+                </div>
+              </Tabs>
+            </ModalDialog>
+          </form>
+        );
+      }}
     />
   );
 };

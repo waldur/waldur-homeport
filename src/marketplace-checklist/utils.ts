@@ -72,6 +72,26 @@ export const questionTypeOptions: Array<{ label; value: QuestionTypeEnum }> = [
   { label: translate('Rating'), value: 'rating' },
   { label: translate('Likert scale'), value: 'likert' },
   { label: translate('Rich text'), value: 'rich_text' },
+  { label: translate('Repeating group'), value: 'repeating_group' },
+];
+
+// The types a question inside a repeating group may take: a plain value per
+// row, as the server allows.
+export const REPEATING_GROUP_CHILD_TYPES: QuestionTypeEnum[] = [
+  'boolean',
+  'single_select',
+  'multi_select',
+  'text_input',
+  'text_area',
+  'number',
+  'date',
+  'phone_number',
+  'year',
+  'email',
+  'url',
+  'country',
+  'datetime',
+  'rich_text',
 ];
 
 export const questionConditionOperatorOptions: Array<{

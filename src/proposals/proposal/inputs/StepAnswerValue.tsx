@@ -6,7 +6,8 @@ import { FileLink, isFileUpload } from '@/project/metadata/ParsedAnswer';
 /**
  * A step answer as its reader sees it: an attached file is a button that
  * downloads it (the media endpoint decides who may), anything else the
- * backend's text reading of the answer.
+ * backend's text reading of the answer, a line per row for a repeating
+ * group.
  */
 export const StepAnswerValue: FC<{ answer: TechnicalAssessmentAnswer }> = ({
   answer,
@@ -21,6 +22,10 @@ export const StepAnswerValue: FC<{ answer: TechnicalAssessmentAnswer }> = ({
         ))}
       </span>
     );
+  }
+  if (answer.question_type === 'repeating_group') {
+    // The backend writes a repeating group's answer a line per row.
+    return <span className="whitespace-pre-line">{answer.answer_display}</span>;
   }
   return <>{answer.answer_display}</>;
 };

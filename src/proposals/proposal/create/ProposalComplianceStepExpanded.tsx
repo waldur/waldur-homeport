@@ -15,10 +15,11 @@ import { translate } from '@/i18n';
 import { ChecklistFileUpload } from '@/marketplace-checklist/ChecklistFileUpload';
 import { CHECKLIST_NO_CONFIGURED_MSG } from '@/marketplace-checklist/constants';
 import { getVisibleQuestions } from '@/marketplace-checklist/questionDependencies';
+import { RepeatingGroupField } from '@/marketplace-checklist/RepeatingGroupField';
 import { usesCallVocabulary } from '@/proposals/presentation';
 import { useNotify } from '@/store/notify';
 
-import { isComplianceAnswerFilled } from './complianceUtils';
+import { isComplianceQuestionAnswered } from './complianceUtils';
 import { QuestionDependencyHint } from './QuestionDependencyHint';
 import { StepHeaderContent } from './StepHeaderContent';
 
@@ -141,7 +142,10 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
     const required = visibleQuestions.filter((question) => question.required);
     const counted = required.length ? required : visibleQuestions;
     const answered = counted.filter((question) =>
-      isComplianceAnswerFilled(values[`compliance_${question.uuid}`]),
+      isComplianceQuestionAnswered(
+        question,
+        values[`compliance_${question.uuid}`],
+      ),
     ).length;
     return {
       answeredCount: answered,
@@ -277,7 +281,9 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
                 dependencyInfo={question.dependencies_info}
               />
             )}
-            {isFileQuestion ? (
+            {question.question_type === 'repeating_group' ? (
+              <RepeatingGroupField question={question} name={fieldName} />
+            ) : isFileQuestion ? (
               <Field
                 name={fieldName}
                 render={({ input }) => (

@@ -72,9 +72,7 @@ export const ProposalSidebar = (props: CompletionPageSidebarProps) => {
       );
     }
     if (props.hasValidationErrors) {
-      reasons.push(
-        translate('Shorten the fields that are over their character limit.'),
-      );
+      reasons.push(translate('Correct the fields marked as invalid.'));
     }
     if (serverRefusal) {
       reasons.push(serverRefusal);

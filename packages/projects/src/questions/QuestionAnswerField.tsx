@@ -51,6 +51,14 @@ const QUESTION_COMPONENTS: Partial<Record<QuestionTypeEnum, ComponentType>> = {
   rich_text: TextField,
 };
 
+const TEXT_QUESTION_TYPES: string[] = [
+  'text_input',
+  'text_area',
+  'url',
+  'email',
+  'number',
+];
+
 type OwnProps = {
   question: QuestionAdmin;
   name: string;
@@ -132,6 +140,10 @@ export const QuestionAnswerField = ({
       format={(value) => {
         if (type === 'single_select' && value) return value[0];
         if (type === 'multi_select' && !value?.length) return [];
+        // A text box with no answer shows an empty string, not undefined,
+        // so it stays a controlled input when an answer is cleared or
+        // arrives later (a row of a repeating group that moved up, say).
+        if (value == null && TEXT_QUESTION_TYPES.includes(type)) return '';
         return value;
       }}
       parse={(value) =>

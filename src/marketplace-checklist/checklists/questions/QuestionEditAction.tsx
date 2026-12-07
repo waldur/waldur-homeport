@@ -45,6 +45,9 @@ export const QuestionEditAction: FC<QuestionEditActionProps> = ({ row }) => (
       max_file_size_mb: r.max_file_size_mb ?? undefined,
       max_files_count: r.max_files_count ?? undefined,
       dependency_logic_operator: r.dependency_logic_operator,
+      parent: r.parent ?? null,
+      min_items: r.min_items ?? undefined,
+      max_items: r.max_items ?? undefined,
     })}
     size="lg"
     formId={QUESTION_FORM_ID}

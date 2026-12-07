@@ -9,6 +9,7 @@ import { lazyComponent } from '@/core/lazyComponent';
 import { formatFilesize } from '@/core/utils';
 import { downloadFile } from '@/form/upload/FileDownloader';
 import { translate } from '@/i18n';
+import { RepeatingGroupAnswer } from '@/marketplace-checklist/RepeatingGroupField';
 import { useModal } from '@/modal/actions';
 import { useNotify } from '@/store/notify';
 import { BooleanField } from '@/table/BooleanField';
@@ -117,6 +118,12 @@ const MultipleFilesAnswer: FC<{
 
 export const ParsedAnswer: FC<ParsedAnswerProps> = ({ question, answer }) => {
   let answerValue = answer?.answer_data as any;
+
+  if (question.question_type === 'repeating_group') {
+    return (
+      <RepeatingGroupAnswer question={question as any} rows={answerValue} />
+    );
+  }
 
   if (
     ['single_select', 'multi_select'].includes(question.question_type) &&

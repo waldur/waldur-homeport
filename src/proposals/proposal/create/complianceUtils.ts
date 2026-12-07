@@ -1,4 +1,8 @@
 import { isEmpty } from '@/core/utils';
+import {
+  isGroupAnswerComplete,
+  RepeatingGroupQuestion,
+} from '@/marketplace-checklist/RepeatingGroupField';
 
 /**
  * True when a compliance answer counts as "answered".
@@ -13,6 +17,18 @@ export const isComplianceAnswerFilled = (value: unknown): boolean =>
   typeof value === 'object'
     ? !isEmpty(value)
     : value !== undefined && value !== null && value !== '';
+
+/**
+ * True when a question's answer counts as answered for submitting: a
+ * repeating group needs its rows filled in, not only one started.
+ */
+export const isComplianceQuestionAnswered = (
+  question: { question_type?: string },
+  value: unknown,
+): boolean =>
+  question.question_type === 'repeating_group'
+    ? isGroupAnswerComplete(question as RepeatingGroupQuestion, value)
+    : isComplianceAnswerFilled(value);
 
 /**
  * Extract compliance answers from form data for API submission
