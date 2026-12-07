@@ -2925,9 +2925,33 @@
   },
   "Add at least one option.": {},
   "Add at least one question.": {},
+  "Add at least one row.": {
+    "context": {
+      "feature_area": "marketplace-checklist"
+    }
+  },
   "Add at least one worker group to configure this datacenter": {
     "context": {
       "feature_area": "common"
+    }
+  },
+  "Add at least {count} rows.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "marketplace-checklist"
+    }
+  },
+  "Add at most {count} rows.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
     }
   },
   "Add attribute": {
@@ -3408,6 +3432,11 @@
   "Add router interface": {
     "context": {
       "feature_area": "openstack-tenant"
+    }
+  },
+  "Add row": {
+    "context": {
+      "feature_area": "marketplace-checklist"
     }
   },
   "Add rule": {
@@ -8593,6 +8622,11 @@
   "Ask the team for the final report now, ahead of the end of the allocation?": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "Ask this question once per row of a repeating group. Leave empty to ask it on its own.": {
+    "context": {
+      "feature_area": "questions"
     }
   },
   "Ask your service provider for a new namespace, or create one with kubectl if your access allows it.": {
@@ -17067,6 +17101,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "openstack-tenant"
+    }
+  },
+  "Correct the fields marked as invalid.": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Correct the highlighted fields to continue.": {
@@ -35929,6 +35968,11 @@
       "feature_area": "affiliations"
     }
   },
+  "Is required in every row?": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Is required?": {
     "context": {
       "feature_area": "questions"
@@ -41235,6 +41279,7 @@
       "feature_area": "import-users"
     }
   },
+  "Maximum rows cannot be less than the minimum rows.": {},
   "Maximum size in megabytes for a markdown image upload.": {},
   "Maximum time limit in minutes": {
     "context": {
@@ -42243,6 +42288,11 @@
   "Minimum reviews required before this step can complete.": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "Minimum rows": {
+    "context": {
+      "feature_area": "questions"
     }
   },
   "Minimum score": {},
@@ -61571,6 +61621,11 @@
       "feature_area": "openstack-tenant"
     }
   },
+  "Remove row": {
+    "context": {
+      "feature_area": "marketplace-checklist"
+    }
+  },
   "Remove rule": {
     "context": {
       "primary_ui_type": "title",
@@ -62099,6 +62154,12 @@
         }
       },
       "feature_area": "table"
+    }
+  },
+  "Repeating group": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "questions"
     }
   },
   "Repeats": {
@@ -70998,11 +71059,6 @@
       "feature_area": "create"
     }
   },
-  "Shorten the fields that are over their character limit.": {
-    "context": {
-      "feature_area": "create"
-    }
-  },
   "Shorter time limit": {
     "context": {
       "feature_area": "hpc"
@@ -76748,6 +76804,12 @@
       "feature_area": "table"
     }
   },
+  "The compliance answers were not saved": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "create"
+    }
+  },
   "The compliance checklist cannot be changed once proposals exist for this call.": {
     "context": {
       "feature_area": "configuration"
@@ -80934,6 +80996,16 @@
     }
   },
   "This amount is too large.": {},
+  "This answer takes at most {count} rows.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "marketplace-checklist"
+    }
+  },
   "This app asks for access Waldur does not offer": {
     "context": {
       "primary_ui_type": "title",

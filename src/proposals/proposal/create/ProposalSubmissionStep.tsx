@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@uirouter/react';
 import { pick } from 'es-toolkit/compat';
 import { FORM_ERROR } from 'final-form';
+import arrayMutators from 'final-form-arrays';
 import { createRef, FC, useCallback, useEffect, useMemo, useRef } from 'react';
 import { Field, Form } from 'react-final-form';
 import {
@@ -45,7 +46,7 @@ import {
 import { ChangeRequestNotice } from './ChangeRequestNotice';
 import {
   extractComplianceAnswers,
-  isComplianceAnswerFilled,
+  isComplianceQuestionAnswered,
 } from './complianceUtils';
 import { DeleteDraftAction } from './DeleteDraftAction';
 import {
@@ -81,7 +82,7 @@ const isComplianceComplete = (
   // Check if all visible required questions have answers
   return visibleRequiredQuestions.every((question: any) => {
     const fieldName = `compliance_${question.uuid}`;
-    return isComplianceAnswerFilled(formValues[fieldName]);
+    return isComplianceQuestionAnswered(question, formValues[fieldName]);
   });
 };
 
@@ -100,6 +101,8 @@ const toProjectDetailsBody = (formValues: any) => {
 interface AttachedDocuments {
   uploaded: File[];
   refused: { file: File; error: unknown }[];
+  /** Why the compliance answers were refused, when they were. */
+  complianceError?: unknown;
 }
 
 const NOTHING_ATTACHED: AttachedDocuments = { uploaded: [], refused: [] };
@@ -152,10 +155,13 @@ const submitComplianceAnswers = async (
         path: { uuid: proposal_uuid },
         body: complianceAnswers,
       });
-    } catch {
-      // Don't throw - compliance errors shouldn't block main proposal saving
+    } catch (error) {
+      // Refused answers don't hold back the rest of the save; the caller
+      // reports them instead of a success.
+      return error;
     }
   }
+  return undefined;
 };
 
 // What only Save as draft or Submit sends. Resource requests and the team are
@@ -394,16 +400,20 @@ export const ProposalSubmissionStep: FC<{
           body: toProjectDetailsBody(formValues),
         });
       }
-      if (isPartEditable(proposal, 'compliance')) {
-        await submitComplianceAnswers(proposal_uuid, formValues, checklistData);
-      }
-      if (isPartEditable(proposal, 'documents')) {
-        return attachDocuments(
-          proposal_uuid,
-          formValues.supporting_documentation,
-        );
-      }
-      return NOTHING_ATTACHED;
+      const complianceError = isPartEditable(proposal, 'compliance')
+        ? await submitComplianceAnswers(
+            proposal_uuid,
+            formValues,
+            checklistData,
+          )
+        : undefined;
+      const attached = isPartEditable(proposal, 'documents')
+        ? await attachDocuments(
+            proposal_uuid,
+            formValues.supporting_documentation,
+          )
+        : NOTHING_ATTACHED;
+      return { ...attached, complianceError };
     },
     [proposal, proposal_uuid, changesRequested, changeRequests, checklistData],
   );
@@ -484,10 +494,35 @@ export const ProposalSubmissionStep: FC<{
     ],
   );
 
+  // What a save left on the server: refused compliance answers keep their
+  // last saved values as the form's start, so they still count as unsaved
+  // and can be corrected and saved again.
+  const savedPart = (
+    formValues: any,
+    { complianceError }: AttachedDocuments,
+  ) => {
+    if (!complianceError) return formValues;
+    const initial = formRef.current?.getState().initialValues || {};
+    return Object.fromEntries(
+      Object.entries(formValues).map(([key, value]) => [
+        key,
+        key.startsWith('compliance_') ? initial[key] : value,
+      ]),
+    );
+  };
+
   const { mutate: saveAsDraft, isPending: isSaving } = useMutation({
     mutationFn: async (formValues: any) => {
       try {
-        await settleAttached(formValues, await saveEditableParts(formValues));
+        const saved = await saveEditableParts(formValues);
+        await settleAttached(savedPart(formValues, saved), saved);
+        if (saved.complianceError) {
+          showErrorResponse(
+            saved.complianceError,
+            translate('The compliance answers were not saved'),
+          );
+          return;
+        }
         showSuccess(
           usesCallVocabulary()
             ? translate('Proposal updated successfully')
@@ -526,6 +561,14 @@ export const ProposalSubmissionStep: FC<{
       }
       try {
         const attached = await saveEditableParts(formValues);
+        if (attached.complianceError) {
+          await settleAttached(savedPart(formValues, attached), attached);
+          showErrorResponse(
+            attached.complianceError,
+            translate('The compliance answers were not saved'),
+          );
+          return { [FORM_ERROR]: 'compliance' };
+        }
         // A file refused for anything but being a copy of a document the
         // proposal already holds keeps the applicant on the page: what was
         // saved leaves the form as after a draft save, that file stays
@@ -575,6 +618,8 @@ export const ProposalSubmissionStep: FC<{
     <Form
       onSubmit={submitForm}
       initialValues={initialValues}
+      // A repeating group's rows are a field array.
+      mutators={{ ...arrayMutators }}
       // initialValues is rebuilt whenever the proposal or checklist is refetched
       // (after Save as draft, or on a revisit). Without this the reset drops
       // unsaved input and empties the lists the steps tick against.

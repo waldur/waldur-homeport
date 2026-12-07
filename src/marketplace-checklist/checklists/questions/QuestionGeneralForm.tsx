@@ -19,10 +19,12 @@ import {
   isQuestionFileType,
   questionTypeOptions,
   RANGE_QUESTION_TYPES,
+  REPEATING_GROUP_CHILD_TYPES,
 } from '@/marketplace-checklist/utils';
 
 import { QuestionAnswerOptions } from './QuestionAnswerOptions';
 import { QuestionFileFields } from './QuestionFileFields';
+import { QuestionGroupFields } from './QuestionGroupFields';
 import { QuestionLikertFields } from './QuestionLikertFields';
 import { QuestionRichTextFields } from './QuestionRichTextFields';
 
@@ -41,9 +43,16 @@ const notBelowMin = (value, allValues) =>
     ? translate('Maximum value cannot be less than the minimum value.')
     : undefined;
 
-// Unsaved questions have nowhere to keep uploads yet.
+// Unsaved questions have nowhere to keep uploads yet, nor a group to hold
+// questions of its own.
 const localQuestionTypeOptions = questionTypeOptions.filter(
-  (option) => !isQuestionFileType(option.value),
+  (option) =>
+    !isQuestionFileType(option.value) && option.value !== 'repeating_group',
+);
+
+// A question inside a repeating group takes a plain value per row.
+const groupChildTypeOptions = questionTypeOptions.filter((option) =>
+  REPEATING_GROUP_CHILD_TYPES.includes(option.value),
 );
 
 export const QuestionGeneralForm = ({
@@ -81,16 +90,29 @@ export const QuestionGeneralForm = ({
       />
       <SelectGroup
         name="question_type"
-        options={local ? localQuestionTypeOptions : questionTypeOptions}
+        options={
+          local
+            ? localQuestionTypeOptions
+            : values.parent
+              ? groupChildTypeOptions
+              : questionTypeOptions
+        }
         validate={required}
         simpleValue
         label={translate('Question type')}
         required
         space={4}
       />
+      {!local && (
+        <QuestionGroupFields values={values} checklistUuid={checklist?.uuid} />
+      )}
       <BooleanGroup
         name="required"
-        label={translate('Is required?')}
+        label={
+          values.parent
+            ? translate('Is required in every row?')
+            : translate('Is required?')
+        }
         space={4}
       />
       {!local && (

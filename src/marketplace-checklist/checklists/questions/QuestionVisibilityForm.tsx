@@ -18,6 +18,7 @@ import {
   CardToolbar,
 } from 'waldur-ui';
 
+import { getAllPages } from '@/core/api';
 import { UI_STALE_TIME } from '@/core/constants';
 import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
@@ -78,6 +79,8 @@ const questionGroupComponent: Record<
   // RICH_TEXT only takes not_empty, which has no value, but the type
   // requires an entry; CommaSeparatedListGroup is unreachable in practice.
   rich_text: CommaSeparatedListGroup,
+  // Likewise no operator compares a repeating group's rows.
+  repeating_group: CommaSeparatedListGroup,
 };
 
 export const FieldsListGroup = ({
@@ -304,9 +307,12 @@ export const QuestionVisibilityForm = ({
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['ChecklistQuestions', checklistUuid],
     queryFn: () =>
-      checklistsAdminQuestionsList({
-        query: { checklist_uuid: checklistUuid },
-      }).then((res) => res.data),
+      // Every page: a group or condition may sit past the first one.
+      getAllPages((page) =>
+        checklistsAdminQuestionsList({
+          query: { checklist_uuid: checklistUuid, page },
+        }),
+      ),
     staleTime: UI_STALE_TIME,
     enabled: !questions,
   });
@@ -352,7 +358,9 @@ export const QuestionVisibilityForm = ({
     <FieldArray
       name="conditions"
       component={FieldsListGroup}
-      questions={data.filter((q) => q.uuid !== question?.uuid)}
+      // A question inside a repeating group is answered per row: nothing
+      // can depend on it.
+      questions={data.filter((q) => q.uuid !== question?.uuid && !q.parent)}
     />
   );
 };

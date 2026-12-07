@@ -46,6 +46,8 @@ interface QuestionFormDialogProps {
 const toBound = (value) =>
   value === null || value === undefined || value === '' ? null : value;
 
+const toCount = (value) => (toBound(value) === null ? null : Number(value));
+
 export const QuestionFormDialog: FC<QuestionFormDialogProps> = ({
   resolve: { checklist, question },
   initialValues,
@@ -177,6 +179,16 @@ export const QuestionFormDialog: FC<QuestionFormDialogProps> = ({
           formData.max_files_count
             ? Number(formData.max_files_count)
             : null;
+      }
+
+      if (formData.question_type === 'repeating_group') {
+        body.parent = null;
+        body.min_items = toCount(formData.min_items);
+        body.max_items = toCount(formData.max_items);
+      } else {
+        body.parent = formData.parent || null;
+        body.min_items = null;
+        body.max_items = null;
       }
 
       if (formData.conditions?.length) {

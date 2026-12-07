@@ -56,6 +56,10 @@ export interface ChecklistQuestionForm {
   allowed_mime_types?: string[];
   max_file_size_mb?: string;
   max_files_count?: string;
+  // Repeating group: the group a question belongs to, and a group's row bounds
+  parent?: string | null;
+  min_items?: string;
+  max_items?: string;
 }
 
 export type RichTextToolbarLevel = 'minimal' | 'standard' | 'extended';

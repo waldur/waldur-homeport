@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import arrayMutators from 'final-form-arrays';
 import { FC, ReactNode, useMemo } from 'react';
 import { Field, Form } from 'react-final-form';
 import {
@@ -22,6 +23,7 @@ import { DateField } from '@/form/DateField';
 import { translate } from '@/i18n';
 import { ChecklistFileUpload } from '@/marketplace-checklist/ChecklistFileUpload';
 import { getVisibleQuestions } from '@/marketplace-checklist/questionDependencies';
+import { RepeatingGroupField } from '@/marketplace-checklist/RepeatingGroupField';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { Proposal } from '@/proposals/types';
 import { proposalWorkflowStatesKey } from '@/proposals/workflow/queries';
@@ -143,7 +145,13 @@ export const ChecklistQuestions: FC<{
                   dependencyInfo={question.dependencies_info as any}
                 />
               )}
-              {isFileQuestion ? (
+              {question.question_type === 'repeating_group' ? (
+                <RepeatingGroupField
+                  question={question}
+                  name={fieldName}
+                  disabled={!canEdit}
+                />
+              ) : isFileQuestion ? (
                 <Field
                   name={fieldName}
                   render={({ input }) => (
@@ -360,7 +368,11 @@ export const StepChecklistSection: FC<StepChecklistSectionProps> = ({
   }
 
   return (
-    <Form onSubmit={submit} initialValues={initialValues}>
+    <Form
+      onSubmit={submit}
+      initialValues={initialValues}
+      mutators={{ ...arrayMutators }}
+    >
       {({ handleSubmit, values }) => (
         <form onSubmit={handleSubmit}>
           <ChecklistFrame
