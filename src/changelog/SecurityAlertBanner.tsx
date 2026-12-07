@@ -6,6 +6,7 @@ import { AlertItem, BaseButton } from 'waldur-ui';
 import { translate } from '@/i18n';
 
 import { URGENCY_CONFIG } from './constants';
+import { getEarliestSecurityRelease } from './labels';
 import { SecurityAlert } from './types';
 
 interface SecurityAlertBannerProps {
@@ -19,17 +20,6 @@ const getDismissKey = (alert: SecurityAlert) =>
   `dismissed_security_alert_${alert.max_urgency}_${alert.versions
     .map((v) => v.version)
     .join(',')}`;
-
-const getSummary = (alert: SecurityAlert) => {
-  const urgency =
-    URGENCY_CONFIG[alert.max_urgency]?.label() ?? alert.max_urgency;
-  return alert.count === 1
-    ? translate('1 security fix pending, {urgency} urgency.', { urgency })
-    : translate('{count} security fixes pending, {urgency} urgency.', {
-        count: alert.count,
-        urgency,
-      });
-};
 
 export const SecurityAlertBanner = ({
   alert,
@@ -50,7 +40,9 @@ export const SecurityAlertBanner = ({
     return null;
 
   const isCritical = alert.max_urgency === 'critical';
-  const fixedIn = alert.versions.map((v) => v.version).join(', ');
+  const urgency =
+    URGENCY_CONFIG[alert.max_urgency]?.label() ?? alert.max_urgency;
+  const fixedFrom = getEarliestSecurityRelease(alert.versions);
 
   return (
     <AlertItem
@@ -64,12 +56,15 @@ export const SecurityAlertBanner = ({
       }
       body={
         <>
-          <div>{getSummary(alert)}</div>
+          <div>{translate('{urgency} urgency.', { urgency })}</div>
           <div>
             {translate('Your version ({version}) is affected.', {
               version: currentVersion,
             })}{' '}
-            {translate('Fixed in {versions}.', { versions: fixedIn })}
+            {fixedFrom &&
+              translate('Fixed in {version} and later.', {
+                version: fixedFrom,
+              })}
           </div>
         </>
       }

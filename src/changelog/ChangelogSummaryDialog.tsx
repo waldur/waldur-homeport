@@ -9,7 +9,7 @@ import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 
 import { ENTRY_TYPE_CONFIG, URGENCY_CONFIG } from './constants';
-import { getVersionsBehindLabel } from './labels';
+import { getEarliestSecurityRelease, getVersionsBehindLabel } from './labels';
 import { ChangelogSummary } from './types';
 
 interface ChangelogSummaryDialogProps {
@@ -29,6 +29,9 @@ export const ChangelogSummaryDialog: FunctionComponent<
   const urgency = alert
     ? (URGENCY_CONFIG[alert.max_urgency]?.label() ?? alert.max_urgency)
     : null;
+  const fixedFrom = alert
+    ? getEarliestSecurityRelease(alert.versions)
+    : undefined;
 
   const openChangelog = () => {
     closeDialog();
@@ -65,12 +68,12 @@ export const ChangelogSummaryDialog: FunctionComponent<
           type="floating"
           className="mb-2.5"
           title={
-            alert.count === 1
-              ? translate('1 security fix, {urgency} urgency', { urgency })
-              : translate('{count} security fixes, {urgency} urgency', {
-                  count: alert.count,
+            fixedFrom
+              ? translate('Fixed in {version} and later, {urgency} urgency', {
+                  version: fixedFrom,
                   urgency,
                 })
+              : translate('{urgency} urgency', { urgency })
           }
         />
       )}
