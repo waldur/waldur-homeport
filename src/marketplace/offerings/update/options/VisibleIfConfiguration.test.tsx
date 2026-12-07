@@ -9,7 +9,7 @@ import { validateOptionForm } from './validation';
 import { VisibleIfConfiguration } from './VisibleIfConfiguration';
 
 const options: any = {
-  order: ['velero_backups', 'kind', 'size', 'velero_account'],
+  order: ['velero_backups', 'kind', 'size', 'platform', 'velero_account'],
   options: {
     velero_backups: { type: 'boolean', label: 'Velero backups' },
     kind: {
@@ -18,6 +18,7 @@ const options: any = {
       choices: ['etcd', 'velero'],
     },
     size: { type: 'integer', label: 'Size' },
+    platform: { type: 'resource_reference', label: 'Platform' },
     velero_account: {
       type: 'select_string',
       label: 'Velero account',
@@ -60,14 +61,71 @@ describe('VisibleIfConfiguration', () => {
     expect(screen.queryByText('Show only when')).not.toBeInTheDocument();
   });
 
-  it('offers only earlier options of supported types', async () => {
+  it('offers only earlier options', async () => {
     renderComponent('size');
     await userEvent.click(screen.getByRole('button', { name: 'Add rule' }));
     await userEvent.click(screen.getByRole('combobox'));
     expect(screen.getByText('Velero backups')).toBeInTheDocument();
     expect(screen.getByText('Kind')).toBeInTheDocument();
     expect(screen.queryByText('Size')).not.toBeInTheDocument();
+    expect(screen.queryByText('Platform')).not.toBeInTheDocument();
     expect(screen.queryByText('Velero account')).not.toBeInTheDocument();
+  });
+
+  it('is shown when only an option without values comes earlier', () => {
+    render(
+      <Form
+        onSubmit={vi.fn()}
+        render={() => (
+          <VisibleIfConfiguration
+            options={{
+              order: ['platform', 'cluster'],
+              options: {
+                platform: { type: 'resource_reference', label: 'Platform' },
+                cluster: { type: 'k8s_cluster_config', label: 'Cluster' },
+              } as any,
+            }}
+            optionKey="cluster"
+          />
+        )}
+      />,
+    );
+    expect(screen.getByText('Show only when')).toBeInTheDocument();
+  });
+
+  it('offers "Has a value" for a resource reference', async () => {
+    const onSubmit = renderComponent('velero_account');
+    await userEvent.click(screen.getByRole('button', { name: 'Add rule' }));
+    await userEvent.click(screen.getByRole('combobox'));
+    await userEvent.click(screen.getByText('Platform'));
+
+    expect(screen.getByText('Has a value')).toBeInTheDocument();
+    expect(screen.getByLabelText('Condition')).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    expect(submittedOption(onSubmit).visible_if).toEqual({
+      field: 'platform',
+      operator: 'not_empty',
+    });
+  });
+
+  it('asks for values again when a boolean replaces a reference', async () => {
+    const onSubmit = renderComponent('velero_account', {
+      visible_if: { field: 'platform', operator: 'not_empty' },
+    });
+    expect(screen.getByText('Has a value')).toBeInTheDocument();
+
+    await userEvent.click(screen.getAllByRole('combobox')[0]);
+    await userEvent.click(screen.getByText('Velero backups'));
+    expect(screen.queryByText('Has a value')).not.toBeInTheDocument();
+    expect(screen.getByText('Select at least one value.')).toBeInTheDocument();
+
+    await userEvent.click(screen.getAllByRole('combobox')[1]);
+    await userEvent.click(screen.getByText('Checked'));
+    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    expect(submittedOption(onSubmit).visible_if).toEqual({
+      field: 'velero_backups',
+      values: [true],
+    });
   });
 
   it('sets a rule on a boolean option', async () => {
@@ -111,7 +169,7 @@ describe('VisibleIfConfiguration', () => {
     renderComponent('velero_account');
     expect(
       screen.getByText(
-        'Show this option only for certain answers to an earlier option.',
+        'Show this option only when an earlier option has a value, or one of the values you pick.',
       ),
     ).toBeInTheDocument();
     expect(

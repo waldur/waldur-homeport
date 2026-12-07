@@ -106,19 +106,68 @@ describe('Option form validation', () => {
     const validate = (visible_if, ctx: any = context) =>
       validateOptionForm({ type: { value: 'string' }, visible_if }, ctx);
 
-    it('offers only earlier options of supported types', () => {
+    it('offers only earlier options', () => {
       expect(getVisibleIfCandidates(options, 'account')).toEqual([
+        'kind',
         'backups',
         'features',
       ]);
-      expect(getVisibleIfCandidates(options, 'backups')).toEqual([]);
-      // A new option is appended, so every supported option is earlier.
+      expect(getVisibleIfCandidates(options, 'kind')).toEqual([]);
+      // A new option is appended, so every option is earlier.
       expect(getVisibleIfCandidates(options)).toEqual([
+        'kind',
         'backups',
         'features',
         'account',
+        'size',
       ]);
       expect(getVisibleIfCandidates(undefined)).toEqual([]);
+    });
+
+    it('does not offer a sum or a secret', () => {
+      const withSecret: any = {
+        order: ['total', 'password', 'platform', 'cluster'],
+        options: {
+          total: { type: 'component_sum' },
+          password: { type: 'secret' },
+          platform: { type: 'resource_reference' },
+          cluster: { type: 'k8s_cluster_config' },
+        },
+      };
+      expect(getVisibleIfCandidates(withSecret)).toEqual([
+        'platform',
+        'cluster',
+        'cluster.install_longhorn',
+        'cluster.topology',
+      ]);
+    });
+
+    it('accepts a "has a value" rule on any earlier option but a boolean', () => {
+      for (const field of ['kind', 'features']) {
+        expect(validate({ field, operator: 'not_empty' })).toEqual({});
+      }
+    });
+
+    it('refuses a "has a value" rule on a boolean', () => {
+      // An untouched switch sends nothing, an unticked one sends false.
+      expect(
+        validate({ field: 'backups', operator: 'not_empty' }).visible_if,
+      ).toEqual({
+        field: 'A boolean option can only be checked for given values.',
+      });
+    });
+
+    it('needs no values for a "has a value" rule', () => {
+      expect(
+        validate({ field: 'kind', operator: 'not_empty', values: [] }),
+      ).toEqual({});
+    });
+
+    it('checks only a boolean or a select for given values', () => {
+      expect(validate({ field: 'kind', values: ['x'] }).visible_if).toEqual({
+        field:
+          'Only a boolean or select option can be checked for given values.',
+      });
     });
 
     it('accepts a missing rule', () => {
@@ -134,11 +183,15 @@ describe('Option form validation', () => {
       expect(validate({ values: [true] }).visible_if.field).toBeDefined();
     });
 
-    it('rejects unknown, later and unsupported options', () => {
-      for (const field of ['missing', 'size', 'kind', 'account']) {
-        expect(validate({ field, values: ['own'] }).visible_if.field).toBe(
-          'The option must be an earlier boolean or select option.',
-        );
+    it('rejects unknown and later options', () => {
+      for (const field of ['missing', 'size', 'account']) {
+        for (const operator of [undefined, 'not_empty']) {
+          expect(
+            validate({ field, operator, values: ['own'] }).visible_if.field,
+          ).toBe(
+            'The option must be an earlier option that can decide whether this one is shown.',
+          );
+        }
       }
     });
 
@@ -231,6 +284,31 @@ describe('Option form validation', () => {
           context,
         ),
       ).toEqual({});
+    });
+
+    it('keeps a "has a value" rule valid for any type but a sum, a secret or a boolean', () => {
+      const withReference: any = {
+        order: ['platform', 'cluster'],
+        options: {
+          platform: { type: 'resource_reference', label: 'Platform' },
+          cluster: {
+            type: 'k8s_cluster_config',
+            label: 'Cluster',
+            visible_if: { field: 'platform', operator: 'not_empty' },
+          },
+        },
+      };
+      const context = { options: withReference, optionKey: 'platform' };
+      for (const type of ['string', 'integer']) {
+        expect(validateOptionForm({ type: { value: type } }, context)).toEqual(
+          {},
+        );
+      }
+      for (const type of ['secret', 'component_sum', 'boolean']) {
+        expect(
+          validateOptionForm({ type: { value: type } }, context).dependents,
+        ).toBe('Remove the "Show only when" rule from: Cluster first.');
+      }
     });
 
     it('does not check dependents of a new option', () => {
@@ -418,9 +496,24 @@ describe('Secret option policies', () => {
 
     it('offers the keys of an earlier cluster option', () => {
       expect(getVisibleIfCandidates(options, 'longhorn_backups')).toEqual([
+        'k8s_cluster',
         'k8s_cluster.install_longhorn',
         'k8s_cluster.topology',
       ]);
+    });
+
+    it('checks only the whole cluster option for having a value', () => {
+      expect(validate({ field: 'k8s_cluster', operator: 'not_empty' })).toEqual(
+        {},
+      );
+      expect(
+        validate({
+          field: 'k8s_cluster.install_longhorn',
+          operator: 'not_empty',
+        }).visible_if,
+      ).toEqual({
+        field: 'Only a whole option can be checked for having a value.',
+      });
     });
 
     it('accepts a flag or a choice of the key', () => {

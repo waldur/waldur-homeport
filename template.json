@@ -907,6 +907,11 @@
       "feature_area": "configuration"
     }
   },
+  "A boolean option can only be checked for given values.": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "A bug, an error or something confusing.": {},
   "A call cannot word this mail itself.": {
     "context": {
@@ -32397,6 +32402,12 @@
       "feature_area": "proposal-roles"
     }
   },
+  "Has a value": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "options"
+    }
+  },
   "Has any answer": {
     "context": {
       "primary_ui_type": "label"
@@ -49968,6 +49979,11 @@
       "feature_area": "actions"
     }
   },
+  "Only a boolean or select option can be checked for given values.": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Only a created invoice can be marked as paid.": {
     "context": {
       "feature_area": "list"
@@ -50030,6 +50046,11 @@
   "Only a stopped VM can be started.": {
     "context": {
       "feature_area": "my-infrastructure"
+    }
+  },
+  "Only a whole option can be checked for having a value.": {
+    "context": {
+      "feature_area": "options"
     }
   },
   "Only active": {
@@ -71930,7 +71951,7 @@
       "feature_area": "workflow-check"
     }
   },
-  "Show this option only for certain answers to an earlier option.": {
+  "Show this option only when an earlier option has a value, or one of the values you pick.": {
     "context": {
       "feature_area": "options"
     }
@@ -78867,7 +78888,7 @@
       "feature_area": "chat"
     }
   },
-  "The option must be an earlier boolean or select option.": {
+  "The option must be an earlier option that can decide whether this one is shown.": {
     "context": {
       "feature_area": "options"
     }
