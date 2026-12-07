@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { feedbackReportsList } from 'waldur-js-client';
 
+import { useMicroApps } from 'waldur-shell';
 import { Code, PropertyItem } from 'waldur-ui';
 
 import { formatDateTime } from '@/core/dateUtils';
@@ -115,6 +116,11 @@ const FeedbackReportExpandableRow = ({ row }: { row: FeedbackReport }) => (
 /** Every report sent through a collector, for staff and support to triage. */
 export const FeedbackInbox = () => {
   const values = useFilterValues(FeedbackReportsFilterFormId);
+  const deployedApps = useMicroApps(import.meta.env.BASE_URL);
+  const microApps = useMemo(
+    () => deployedApps.map((app) => ({ label: app.title, value: app.name })),
+    [deployedApps],
+  );
   const filter = useMemo(() => selectFeedbackReportsFilter(values), [values]);
   const tableProps = useTable({
     table: 'FeedbackInbox',
@@ -163,7 +169,7 @@ export const FeedbackInbox = () => {
       columns={columns}
       verboseName={translate('feedback')}
       hasQuery
-      filters={<FeedbackReportsFilter />}
+      filters={<FeedbackReportsFilter microApps={microApps} />}
       formId={FeedbackReportsFilterFormId}
       expandableRow={FeedbackReportExpandableRow}
       rowActions={({ row }) => (
