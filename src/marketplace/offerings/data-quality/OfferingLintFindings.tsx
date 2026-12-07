@@ -12,7 +12,6 @@ import { renderFieldOrDash } from '@/table/utils';
 
 import {
   countBySeverity,
-  formatSuggestion,
   getCodeLabel,
   getSectionLabel,
   getSeverityLabel,
@@ -32,23 +31,6 @@ export const SeverityBadge: FC<{ severity: string; count?: number }> = ({
       : `${getSeverityLabel(severity)}: ${count}`}
   </Badge>
 );
-
-const FindingDetails: FC<{ finding: OfferingLintFinding }> = ({ finding }) => {
-  const suggestion = formatSuggestion(finding.code, finding.suggestion);
-  return (
-    <div className="flex flex-col gap-1">
-      <span>{finding.message}</span>
-      {finding.excerpt && (
-        <q className="text-sm text-tertiary italic">{finding.excerpt}</q>
-      )}
-      {suggestion && (
-        <span className="text-sm">
-          {translate('Suggested value: {value}', { value: suggestion })}
-        </span>
-      )}
-    </div>
-  );
-};
 
 /** The findings of one offering's data-quality check, by section. */
 export const OfferingLintFindings: FC<{ offeringUuid: string }> = ({
@@ -74,7 +56,7 @@ export const OfferingLintFindings: FC<{ offeringUuid: string }> = ({
       },
       {
         title: translate('Finding'),
-        render: ({ row }) => <FindingDetails finding={row} />,
+        render: ({ row }) => row.message,
       },
     ],
     [],

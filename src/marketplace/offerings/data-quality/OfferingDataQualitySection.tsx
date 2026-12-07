@@ -20,7 +20,7 @@ export const OfferingDataQualitySection: FC<OfferingSectionProps> = ({
     <CardContent>
       <p className="text-sm text-tertiary">
         {translate(
-          'Checks of the pricing, site and descriptions of this offering. Description findings quote the text and suggest the value to record in a field of its own.',
+          'Checks of the prices, units, billing types and site of this offering that make it bill other than intended.',
         )}
       </p>
       <OfferingLintFindings offeringUuid={offering.uuid} />

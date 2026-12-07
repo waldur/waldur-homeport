@@ -10365,11 +10365,6 @@
       "feature_area": "infosystem-resilience"
     }
   },
-  "Availability in text": {
-    "context": {
-      "feature_area": "data-quality"
-    }
-  },
   "Availability promise": {
     "context": {
       "primary_ui_type": "title",
@@ -10386,16 +10381,6 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "openstack"
-    }
-  },
-  "Availability {value}%": {
-    "context": {
-      "variables": {
-        "value": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "data-quality"
     }
   },
   "Availability:": {
@@ -11080,11 +11065,6 @@
   "Backup": {
     "context": {
       "feature_area": "dr"
-    }
-  },
-  "Backup retention in text": {
-    "context": {
-      "feature_area": "data-quality"
     }
   },
   "Backup schedule": {
@@ -13946,21 +13926,6 @@
       "primary_ui_type": "label"
     }
   },
-  "Certification in text": {
-    "context": {
-      "feature_area": "data-quality"
-    }
-  },
-  "Certifications: {list}": {
-    "context": {
-      "variables": {
-        "list": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "data-quality"
-    }
-  },
   "Chair": {
     "context": {
       "primary_ui_type": "title",
@@ -14596,7 +14561,7 @@
       "feature_area": "agent-import"
     }
   },
-  "Check the data of an offering for its provider: prices, units, billing types, site, and promises stated only in its descriptions.": {
+  "Check the data of an offering for its provider: prices, units, billing types and site that make it bill other than intended.": {
     "context": {
       "feature_area": "features"
     }
@@ -14816,7 +14781,7 @@
       "feature_area": "email"
     }
   },
-  "Checks of the pricing, site and descriptions of this offering. Description findings quote the text and suggest the value to record in a field of its own.": {
+  "Checks of the prices, units, billing types and site of this offering that make it bill other than intended.": {
     "context": {
       "feature_area": "data-quality"
     }
@@ -21719,16 +21684,6 @@
       "feature_area": "settings"
     }
   },
-  "Data loss up to {duration}": {
-    "context": {
-      "variables": {
-        "duration": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "data-quality"
-    }
-  },
   "Data privacy": {
     "context": {
       "primary_ui_type": "title",
@@ -23726,16 +23681,6 @@
       "feature_area": "generated"
     }
   },
-  "Delivery {days} days": {
-    "context": {
-      "variables": {
-        "days": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "data-quality"
-    }
-  },
   "Demand": {
     "context": {
       "feature_area": "marketplace",
@@ -23963,7 +23908,6 @@
       "feature_area": "hygiene"
     }
   },
-  "Descriptions": {},
   "Deselect": {
     "context": {
       "feature_area": "reports"
@@ -31311,11 +31255,6 @@
   "Fee applied each time this plan is activated.": {
     "context": {
       "feature_area": "plan"
-    }
-  },
-  "Fee not billed once": {
-    "context": {
-      "feature_area": "data-quality"
     }
   },
   "Fee percent": {
@@ -40274,11 +40213,6 @@
       "feature_area": "evaluators"
     }
   },
-  "Lead time in text": {
-    "context": {
-      "feature_area": "data-quality"
-    }
-  },
   "Lead {role}": {
     "context": {
       "variables": {
@@ -41972,11 +41906,6 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "list"
-    }
-  },
-  "Location in text": {
-    "context": {
-      "feature_area": "data-quality"
     }
   },
   "Location of {name} offering": {
@@ -47115,11 +47044,6 @@
       }
     }
   },
-  "Next business day response": {
-    "context": {
-      "feature_area": "data-quality"
-    }
-  },
   "Next cutoff": {
     "context": {
       "feature_area": "proposals"
@@ -49014,11 +48938,6 @@
   "No plan": {
     "context": {
       "feature_area": "details"
-    }
-  },
-  "No plan description": {
-    "context": {
-      "feature_area": "data-quality"
     }
   },
   "No plan of this offering covers some environments: the totals leave them out.": {
@@ -58315,11 +58234,6 @@
       "feature_area": "sram"
     }
   },
-  "Placeholder text": {
-    "context": {
-      "feature_area": "data-quality"
-    }
-  },
   "Placeholders: {customer_slug}, {project_name}, {year}, {month}, {counter}, {counter_padded}. Leave empty for default name-based slug.": {
     "context": {
       "variables": {
@@ -60317,11 +60231,6 @@
   "Price update next month": {
     "context": {
       "primary_ui_type": "title"
-    }
-  },
-  "Priced bands": {
-    "context": {
-      "feature_area": "data-quality"
     }
   },
   "Priced for {month}": {
@@ -64503,19 +64412,9 @@
       "feature_area": "matrix"
     }
   },
-  "Recovery point in text": {
-    "context": {
-      "feature_area": "data-quality"
-    }
-  },
   "Recovery point objective": {
     "context": {
       "feature_area": "dr"
-    }
-  },
-  "Recovery time in text": {
-    "context": {
-      "feature_area": "data-quality"
     }
   },
   "Recovery time objective": {
@@ -68579,21 +68478,6 @@
       "feature_area": "inputs"
     }
   },
-  "Response time in text": {
-    "context": {
-      "feature_area": "data-quality"
-    }
-  },
-  "Response time {duration}": {
-    "context": {
-      "variables": {
-        "duration": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "data-quality"
-    }
-  },
   "Response window": {
     "context": {
       "primary_ui_type": "title"
@@ -68750,16 +68634,6 @@
         }
       },
       "feature_area": "project"
-    }
-  },
-  "Restore time {duration}": {
-    "context": {
-      "variables": {
-        "duration": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "data-quality"
     }
   },
   "Restore virtual machine from backup {name}": {
@@ -69008,16 +68882,6 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "metrics"
-    }
-  },
-  "Retention {days} days": {
-    "context": {
-      "variables": {
-        "days": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "data-quality"
     }
   },
   "Retired": {
@@ -79209,16 +79073,6 @@
     }
   },
   "Suggested reviewers": {},
-  "Suggested value: {value}": {
-    "context": {
-      "variables": {
-        "value": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "data-quality"
-    }
-  },
   "Suggested:": {
     "context": {
       "feature_area": "steps"
@@ -79316,21 +79170,6 @@
   "Support feedback": {
     "context": {
       "feature_area": "administration"
-    }
-  },
-  "Support hours in text": {
-    "context": {
-      "feature_area": "data-quality"
-    }
-  },
-  "Support hours: {hours}": {
-    "context": {
-      "variables": {
-        "hours": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "data-quality"
     }
   },
   "Support request": {
@@ -105094,11 +104933,6 @@
       "feature_area": "policy-watch"
     }
   },
-  "Zero price": {
-    "context": {
-      "feature_area": "data-quality"
-    }
-  },
   "[{\"value\": \"us\", \"label\": \"United States\"}, {\"value\": \"eu\", \"label\": \"European Union\"}]": {
     "context": {
       "variables": {
@@ -107240,16 +107074,6 @@
       "feature_area": "workflow-description"
     }
   },
-  "measured in {measured}": {
-    "context": {
-      "variables": {
-        "measured": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "data-quality"
-    }
-  },
   "median {duration}": {
     "context": {
       "variables": {
@@ -107405,7 +107229,6 @@
       "feature_area": "wizard"
     }
   },
-  "next business day": {},
   "no": {
     "context": {
       "feature_area": "offering-merges"

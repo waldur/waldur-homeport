@@ -208,7 +208,7 @@ export const FeaturesDescription: FeatureSection[] = [
       },
       {
         key: 'offering_data_quality',
-        description: translate('Check the data of an offering for its provider: prices, units, billing types, site, and promises stated only in its descriptions.'),
+        description: translate('Check the data of an offering for its provider: prices, units, billing types and site that make it bill other than intended.'),
       },
       {
         key: 'realtime_updates',
