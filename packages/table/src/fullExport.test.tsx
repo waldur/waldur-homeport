@@ -53,7 +53,9 @@ describe('Table fullExport', () => {
 
   it('reaches the export dialog', async () => {
     renderTable({ fullExport });
-    await userEvent.click(screen.getByRole('button', { name: /export/i }));
+    // jsdom measures the page 0px wide, so Export is in the phone's menu.
+    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /export/i }));
     expect(openDialog).toHaveBeenCalled();
     const { ownProps } = openDialog.mock.calls[0][1].resolve;
     expect(ownProps.fullExport).toBe(fullExport);
@@ -61,7 +63,8 @@ describe('Table fullExport', () => {
 
   it('is absent when the table does not offer one', async () => {
     renderTable();
-    await userEvent.click(screen.getByRole('button', { name: /export/i }));
+    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /export/i }));
     const { ownProps } = openDialog.mock.calls[0][1].resolve;
     expect(ownProps.fullExport).toBeUndefined();
   });

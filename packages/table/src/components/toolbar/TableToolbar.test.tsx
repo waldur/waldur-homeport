@@ -50,6 +50,33 @@ describe('TableToolbar', () => {
 });
 
 describe('TableToolbarTitle', () => {
+  describe('phone divider', () => {
+    const config = createMockTableContext().config;
+
+    it('separates the title from the search and actions below it', () => {
+      renderWithTableContext(<TableToolbarTitle />, {
+        showTitle: true,
+        config: { ...config, hasQuery: true },
+      });
+
+      expect(screen.getByTestId('table-toolbar-title-container')).toHaveClass(
+        'page-max-sm:border-b',
+      );
+    });
+
+    it('is absent when nothing sits below the title', () => {
+      renderWithTableContext(<TableToolbarTitle />, {
+        showTitle: true,
+        showActionsColumn: false,
+        config: { ...config, hasQuery: false },
+      });
+
+      expect(
+        screen.getByTestId('table-toolbar-title-container'),
+      ).not.toHaveClass('page-max-sm:border-b');
+    });
+  });
+
   describe('visibility', () => {
     it('renders when showTitle is true', () => {
       renderWithTableContext(<TableToolbarTitle />, {

@@ -128,14 +128,14 @@ export function TableToolbarActions() {
             // card title; let search and buttons wrap instead of overflowing.
             // Wrap only below sm for a standalone table.
             portal?.toolbar ? 'flex-wrap' : 'page-max-sm:flex-wrap',
-            'whitespace-nowrap gap-3',
+            'whitespace-nowrap gap-3 page-max-sm:gap-y-6',
             // With a title, the title takes the free width, so the selection
             // bar sits beside the search instead of in the middle.
             showTitle ? 'ms-auto justify-end' : 'grow justify-between',
           )}
         >
           {config.hasQuery && (
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 page-max-sm:w-full page-max-sm:order-last">
               {slots.beforeSearch}
               <div className="table-toolbar-search w-80 max-w-80 flex-none page-max-md:w-full page-max-md:max-w-full page-max-md:flex-auto">
                 <TableQuery
@@ -159,7 +159,7 @@ export function TableToolbarActions() {
           )}
 
           {showActionsColumn && (
-            <div className="flex page-sm:justify-end page-max-sm:flex-wrap whitespace-nowrap gap-3">
+            <div className="flex page-sm:justify-end page-max-sm:flex-wrap page-max-sm:w-full whitespace-nowrap gap-3 page-max-sm:gap-4 [@container_page_(width<352px)]:gap-2">
               <TableButtons
                 table={config.table}
                 rows={rows}
@@ -206,6 +206,12 @@ export function TableToolbarActions() {
   );
 }
 
+/** Whether the search and action rows render inside this toolbar. */
+function useToolbarHasActions() {
+  const { config, showActionsColumn, portal } = useTableContext();
+  return !portal?.toolbar && (config.hasQuery || showActionsColumn);
+}
+
 /**
  * Renders the table title section.
  *
@@ -214,13 +220,22 @@ export function TableToolbarActions() {
 export function TableToolbarTitle() {
   const { config, actions, display, showTitle, portal, loading } =
     useTableContext();
+  const hasActions = useToolbarHasActions();
 
   if (!showTitle) {
     return null;
   }
 
   return (
-    <div className="grow order-0" data-testid="table-toolbar-title-container">
+    <div
+      className={classNames(
+        'grow order-0',
+        // On a phone the actions wrap below the title; a divider separates them.
+        hasActions &&
+          'page-max-sm:basis-full page-max-sm:border-b page-max-sm:border-secondary page-max-sm:pb-3 page-max-sm:mb-3',
+      )}
+      data-testid="table-toolbar-title-container"
+    >
       <CardTitle as="div" className="my-0 mr-0 leading-snug">
         {!config.hideTitle && (
           <div className="me-1.5">
@@ -254,6 +269,7 @@ export function TableToolbarTitle() {
  */
 export function TableToolbar() {
   const { config, display, portal } = useTableContext();
+  const hasActions = useToolbarHasActions();
 
   if (!config.hasActionBar) {
     return null;
@@ -263,11 +279,17 @@ export function TableToolbar() {
     <CardHeader
       className={classNames(
         'border-b border-b-secondary min-h-[77px]',
+        hasActions && 'page-max-sm:pb-6',
         display.headerClassName,
       )}
       data-testid="table-toolbar"
     >
-      <CardToolbar className="my-[var(--card-toolbar-my)] flex flex-wrap items-center gap-3 w-full">
+      <CardToolbar
+        className={classNames(
+          'my-[var(--card-toolbar-my)] flex flex-wrap items-center gap-3 w-full',
+          hasActions && 'page-max-sm:mb-0',
+        )}
+      >
         <TableToolbarTitle />
         {!portal?.toolbar && <TableToolbarActions />}
       </CardToolbar>

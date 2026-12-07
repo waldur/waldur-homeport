@@ -1,5 +1,7 @@
 import { FC, useMemo } from 'react';
 
+import { usePageBreakpointDown } from 'waldur-ui';
+
 import { formatDate, formatDateTime } from '@/core/dateUtils';
 import { isFeatureVisible } from '@/features/connect';
 import { MarketplaceFeatures, ProjectFeatures } from '@/FeaturesEnums';
@@ -23,10 +25,12 @@ import { useCustomer } from '@/workspace/hooks';
 import { Customer } from '@/workspace/types';
 
 import { BatchProjectActions } from './BatchProjectActions';
+import { ProjectCreateButton } from './create/ProjectCreateButton';
 import {
   ADMINISTRATORS_FIELD,
   fetchProjectsWithAdministrators,
 } from './fetchProjectsWithAdministrators';
+import { ProjectImportButton } from './import/ProjectImportButton';
 import { ProjectCostField } from './ProjectCostField';
 import { ProjectKindField } from './ProjectKindField';
 import { ProjectLink } from './ProjectLink';
@@ -106,6 +110,8 @@ export const ProjectsListTable: FC<TableProps & ProjectsListProps> = ({
   extraColumns = [],
   ...props
 }) => {
+  // On a phone Bulk import moves into the table's menu.
+  const isSm = usePageBreakpointDown('sm');
   const columns: Column[] = [
     {
       title: translate('Name'),
@@ -194,7 +200,20 @@ export const ProjectsListTable: FC<TableProps & ProjectsListProps> = ({
       hasQuery={true}
       showPageSizeSelector={true}
       tableActions={
-        <ProjectsTableActions customer={customer} refetch={props.fetch} />
+        isSm ? (
+          <ProjectCreateButton customer={customer} refetch={props.fetch} />
+        ) : (
+          <ProjectsTableActions customer={customer} refetch={props.fetch} />
+        )
+      }
+      dropdownActions={
+        isSm ? (
+          <ProjectImportButton
+            customer={customer}
+            refetch={props.fetch}
+            asDropdownItem
+          />
+        ) : undefined
       }
       rowActions={({ row }) => (
         <ProjectsListActions project={row} refetch={props.fetch} />
