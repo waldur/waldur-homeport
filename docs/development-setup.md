@@ -254,15 +254,8 @@ http://localhost:8001/projects/{uuid}/manage/?include_terminated=true&tab=genera
 
 ## Translation Management
 
-### Commands
-
-- `yarn i18n:analyze <lang>` - Analyze translation quality (e.g., `yarn i18n:analyze et`)
+- `yarn i18n:extract` - Extract translatable strings from source into `template.json` (and regenerate `en-GB.json`)
 - `yarn i18n:check` - Check translation completeness
-- `yarn i18n:validate` - Validate translation file syntax
-- `yarn i18n:extract` - Extract translatable strings from source
+- `yarn i18n:placeholders` - Check that translations keep their placeholders and tags
 
-### Supported Languages
-
-27 languages with specialized analyzers: Estonian (et), Russian (ru), Norwegian (nb), German (de), Spanish (es), French (fr), Italian (it), Polish (pl), Czech (cs), Lithuanian (lt), Latvian (lv), Bulgarian (bg), Slovenian (sl), Greek (el), Dutch (nl), and more.
-
-Use `yarn i18n:analyze --help` to see all available languages.
+See `docs/i18n.md` for the full list and the translation workflow.

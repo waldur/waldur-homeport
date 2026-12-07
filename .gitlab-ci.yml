@@ -133,6 +133,9 @@ Scan JS dependencies:
         - packages/**/*
         # yarn lint:check lints apps/ as well (package.json).
         - apps/**/*
+        # Locale files (yarn i18n:placeholders) and the tools that build them
+        # (yarn lint:check lints locales/tools).
+        - locales/**/*
         - .eslintrc.cjs
         - .eslintignore
         - .oxlintrc.cycles.json
@@ -206,6 +209,9 @@ Run style and dependency checks:
     # (template.json freshness stays advisory in its own job below.)
     - yarn i18n:extract
     - yarn i18n:spelling
+    # A translation that drops or renames a {placeholder} or <tag> breaks at
+    # runtime in that language only.
+    - yarn i18n:placeholders
     - |
       if ! git diff --exit-code --stat locales/en-GB.json; then
         echo "locales/en-GB.json is out of date. Run 'yarn i18n:extract' and commit the result."
@@ -213,7 +219,7 @@ Run style and dependency checks:
       fi
 
 # template.json is generated from src/ but nothing regenerated it, so it drifted
-# for weeks at a time and i18n:validate started reporting a negative unused
+# for weeks at a time and the translation tools reported a negative unused
 # count. Extraction is deterministic and takes ~3s, so the check is simply
 # "re-run it and expect no diff". See waldur/waldur-homeport#229.
 Check translation template is current:
