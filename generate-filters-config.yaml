@@ -397,6 +397,7 @@ overrides:
       - created_after
       - created_before
       - has_screenshot
+      - micro_app
     collector_uuid:
       label: Collector
       operationId: feedback_collectors_list
@@ -412,6 +413,9 @@ overrides:
       rangeLabel: Sent
     has_screenshot:
       label: Has screenshot
+    micro_app:
+      label: Micro-app
+      options: props.microApps
 
   support_feedbacks:
     filters:

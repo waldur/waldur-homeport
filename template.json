@@ -5824,6 +5824,11 @@
       "feature_area": "sram"
     }
   },
+  "An offering counts when one of these plugin options is on. Leave empty to count every offering of the types above.": {
+    "context": {
+      "feature_area": "micro-apps"
+    }
+  },
   "An offering group holds offerings of one organization. Select offerings of a single organization.": {
     "context": {
       "feature_area": "bulk"
@@ -15550,6 +15555,12 @@
       "feature_area": "my-infrastructure"
     }
   },
+  "Compute quota offerings": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "micro-apps"
+    }
+  },
   "Compute quotas": {
     "context": {
       "primary_ui_type": "title",
@@ -17758,6 +17769,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "cost-policies"
+    }
+  },
+  "Count resources of these offerings as object storage. Leave empty for every offering with the S3 bucket browser on.": {
+    "context": {
+      "feature_area": "micro-apps"
     }
   },
   "Count terminated resources": {
@@ -38569,6 +38585,16 @@
       "feature_area": "features"
     }
   },
+  "List the projects' Kubernetes clusters.": {
+    "context": {
+      "feature_area": "micro-apps"
+    }
+  },
+  "List the projects' object storage.": {
+    "context": {
+      "feature_area": "micro-apps"
+    }
+  },
   "List the room's joined members, marking moderators as admin": {},
   "List user customers": {
     "context": {
@@ -41906,6 +41932,11 @@
   },
   "Mexico": {},
   "MiB": {},
+  "Micro-app": {
+    "context": {
+      "feature_area": "generated"
+    }
+  },
   "Micro-app setting has been saved.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -48494,6 +48525,12 @@
       "feature_area": "my-infrastructure"
     }
   },
+  "Object storage offerings": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "micro-apps"
+    }
+  },
   "Object storages": {
     "context": {
       "primary_ui_type": "label",
@@ -49085,6 +49122,12 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "actions"
+    }
+  },
+  "Offering types": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "micro-apps"
     }
   },
   "Offering usage synchronization has been scheduled.": {
@@ -50027,6 +50070,11 @@
   "Only then can keys be limited per day, week, quarter or year, where a component offers those periods; otherwise keys are limited per month, and all-time where a component offers it. Turn on only if the site agent reports each key’s usage per day, or those limits are never reached.": {
     "context": {
       "feature_area": "integration"
+    }
+  },
+  "Only these offerings. Leave empty for every offering of the types above.": {
+    "context": {
+      "feature_area": "micro-apps"
     }
   },
   "Only these reach the wording, as the recipient would read them. Tags: if, for, with, firstof, now, cycle; filters such as date, default, join, pluralize, upper, lower, linebreaksbr.": {
@@ -55222,6 +55270,12 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "single-import"
+    }
+  },
+  "Plugin options that mark an inference offering": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "micro-apps"
     }
   },
   "Plugin status": {
@@ -70983,6 +71037,12 @@
       "feature_area": "offering-templates"
     }
   },
+  "Show Kubernetes": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "micro-apps"
+    }
+  },
   "Show OpenStack tenant migrations action and tab": {
     "context": {
       "feature_area": "features"
@@ -71265,6 +71325,12 @@
       "feature_area": "workflow-description"
     }
   },
+  "Show object storage": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "micro-apps"
+    }
+  },
   "Show offering": {
     "context": {
       "feature_area": "details"
@@ -71459,6 +71525,11 @@
   },
   "Show the project's errored resources, orders pending approval and operations in progress": {},
   "Show the project's last 5 orders": {},
+  "Show the projects' OpenStack tenants from these offerings only. Leave empty for every tenant.": {
+    "context": {
+      "feature_area": "micro-apps"
+    }
+  },
   "Show the staff diagnostics page listing tenants with duplicate per-tenant OpenStack offerings.": {
     "context": {
       "feature_area": "features"
@@ -80077,6 +80148,11 @@
   "The type of the offerings created from the template.": {
     "context": {
       "feature_area": "offering-templates"
+    }
+  },
+  "The types of offering an inference service is ordered from.": {
+    "context": {
+      "feature_area": "micro-apps"
     }
   },
   "The unit and unit factor change how the limits and usage of existing resources are converted and billed. The label renames the component customers see.": {
@@ -95543,7 +95619,7 @@
       "feature_area": "proposal"
     }
   },
-  "What the app works with. A setting left at its default follows the app as it is updated.": {
+  "What the app works with. A setting left at its default follows the app as it is updated. The app's users can read these values, so do not enter secrets.": {
     "context": {
       "feature_area": "micro-apps"
     }

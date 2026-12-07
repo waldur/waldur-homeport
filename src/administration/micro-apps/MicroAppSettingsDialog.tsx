@@ -102,10 +102,16 @@ const SettingField: FC<{
   setting: MicroAppSettingDeclaration;
   disabled: boolean;
 }> = ({ setting, disabled }) => {
+  // The app declares these in its package.json, which yarn i18n:extract
+  // reads, so they are in the template like any literal.
   const common = {
     name: setting.key,
-    label: setting.label,
-    description: setting.description,
+    // eslint-disable-next-line waldur-custom/no-template-in-translate
+    label: translate(setting.label),
+    description: setting.description
+      ? // eslint-disable-next-line waldur-custom/no-template-in-translate
+        translate(setting.description)
+      : undefined,
   };
   const loadOfferings = useMemo(() => providerOfferingsAutocomplete(), []);
   switch (setting.type) {
@@ -218,7 +224,7 @@ export const MicroAppSettingsDialog: FC<MicroAppSettingsDialogProps> = ({
           <ModalDialog
             title={translate('Settings of {app}', { app: row.title })}
             subtitle={translate(
-              'What the app works with. A setting left at its default follows the app as it is updated.',
+              "What the app works with. A setting left at its default follows the app as it is updated. The app's users can read these values, so do not enter secrets.",
             )}
             footer={
               <>
