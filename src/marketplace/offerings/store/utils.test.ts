@@ -153,6 +153,15 @@ describe('formatOption visible_if', () => {
     ).toEqual({ field: 'backups', values: [true] });
   });
 
+  it('keeps a "has a value" rule without values', () => {
+    expect(
+      formatOption({
+        ...base,
+        visible_if: { field: 'platform', operator: 'not_empty', values: [] },
+      }).visible_if,
+    ).toEqual({ field: 'platform', operator: 'not_empty' });
+  });
+
   it('drops a removed or unfinished rule', () => {
     expect(formatOption(base)).not.toHaveProperty('visible_if');
     expect(

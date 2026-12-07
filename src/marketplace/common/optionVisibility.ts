@@ -4,14 +4,34 @@ import { translate } from '@/i18n';
 
 /**
  * Offering options can carry a `visible_if` rule: the option is shown only
- * when an earlier option has one of the listed values. A hidden option counts
- * as having no value, so hiding cascades down a chain of rules. This mirrors
+ * when an earlier option has one of the listed values or, with the
+ * `not_empty` operator, has any value at all. A hidden option counts as
+ * having no value, so hiding cascades down a chain of rules. This mirrors
  * `get_hidden_options` in waldur-mastermind (common/serializers.py).
  */
 
 type OptionsMap = Record<string, Partial<OptionField> | null | undefined>;
 
-/** Option types whose value can decide whether another option is shown. */
+/**
+ * How a rule reads the option it refers to: `in` (the default) shows the
+ * option when that one has one of the rule's values, `not_empty` when it has
+ * any value.
+ */
+type VisibleIfOperator = 'in' | 'not_empty';
+
+/**
+ * A `visible_if` rule. The published SDK does not yet know the operator, and
+ * still requires values, which a `not_empty` rule does without.
+ */
+export type VisibleIfRule = Omit<OptionVisibleIf, 'values'> & {
+  operator?: VisibleIfOperator;
+  values?: OptionVisibleIf['values'];
+};
+
+export const isNotEmptyRule = (rule: Partial<VisibleIfRule> | undefined) =>
+  rule?.operator === 'not_empty';
+
+/** Option types whose given values can decide whether another is shown. */
 const VISIBLE_IF_FIELD_TYPES = [
   'boolean',
   'select_string',
@@ -20,6 +40,37 @@ const VISIBLE_IF_FIELD_TYPES = [
 
 export const isVisibleIfFieldType = (type: string | undefined) =>
   (VISIBLE_IF_FIELD_TYPES as readonly string[]).includes(type);
+
+/**
+ * Option types that cannot decide whether another option has a value: a sum
+ * is never filled in, a secret is not kept with the other values, and a
+ * boolean sends nothing until touched but false once unticked, so the same
+ * "off" would hide the option in one case and show it in the other.
+ */
+const NOT_EMPTY_EXCLUDED_TYPES = ['component_sum', 'secret', 'boolean'];
+
+/** Whether an option of `type` can control a "has a value" rule. */
+export const isNotEmptyFieldType = (type: string | undefined) =>
+  Boolean(type) && !NOT_EMPTY_EXCLUDED_TYPES.includes(type);
+
+/**
+ * Whether a "has a value" rule reads `value` as no value. Mirrors
+ * `_is_empty_option_value`: a blank text, an empty list or object, or
+ * nothing; `false` and `0` are values. Wider than `isEmptyOptionValue` in
+ * requiredOptions, for which an empty list is an answer.
+ */
+export const hasNoValueForVisibility = (value: unknown): boolean => {
+  if (typeof value === 'string') {
+    return value.trim() === '';
+  }
+  if (Array.isArray(value)) {
+    return value.length === 0;
+  }
+  if (value && typeof value === 'object') {
+    return Object.keys(value).length === 0;
+  }
+  return value === undefined || value === null;
+};
 
 /**
  * Keys inside a structured option's value that a rule can name with a dotted
@@ -214,14 +265,23 @@ export const getHiddenOptionKeys = (
     if (key in visibility) {
       return visibility[key];
     }
-    const rule = options[key]?.visible_if;
+    const rule = options[key]?.visible_if as VisibleIfRule | undefined;
     const { name: parent, keys } = splitVisibleIfField(rule?.field, options);
+    const operator = rule?.operator || 'in';
     let result: boolean;
     if (!rule) {
       result = true;
     } else if (!parent || path.has(parent)) {
       // Unknown references and cycles are rejected when the offering is
       // saved; treat them as hidden rather than looping.
+      result = false;
+    } else if (operator === 'not_empty') {
+      // Only a whole option is checked for a value, never a key inside one.
+      result =
+        keys.length === 0 &&
+        isVisible(parent, new Set([...path, key])) &&
+        !hasNoValueForVisibility(currentValues[parent]);
+    } else if (operator !== 'in') {
       result = false;
     } else if (keys.length > 0) {
       // A key inside a structured option, such as a cluster's Longhorn flag.

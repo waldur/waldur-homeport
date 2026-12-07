@@ -12,8 +12,11 @@ import {
 import {
   getStructuredVisibleIfFields,
   getVisibleIfSource,
+  isNotEmptyFieldType,
+  isNotEmptyRule,
   isVisibleIfFieldType,
   splitVisibleIfField,
+  VisibleIfRule,
 } from '@/marketplace/common/optionVisibility';
 import { validateSecretPolicy } from '@/marketplace/common/secretOptions';
 
@@ -33,8 +36,10 @@ export interface OptionFormContext {
 
 /**
  * Options that a visibility rule of `optionKey` may refer to: those that come
- * earlier in `order` and whose type is boolean or a select. A new option is
- * appended to the end, so every existing option comes before it.
+ * earlier in `order`, other than a sum or a secret. A boolean or a select can
+ * be checked for given values; any of them but a boolean for having a value.
+ * A new option is appended to the end, so every existing option comes before
+ * it.
  */
 export const getVisibleIfCandidates = (
   options: OfferingOptions | undefined,
@@ -46,13 +51,24 @@ export const getVisibleIfCandidates = (
     (key) => key !== optionKey,
   );
   return [
-    ...earlier.filter((key) =>
-      isVisibleIfFieldType(options?.options?.[key]?.type),
-    ),
+    ...earlier.filter((key) => {
+      const type = options?.options?.[key]?.type;
+      return isVisibleIfFieldType(type) || isNotEmptyFieldType(type);
+    }),
     // Keys inside an earlier cluster option, such as its Longhorn flag.
     ...getStructuredVisibleIfFields(options?.options, earlier),
   ];
 };
+
+/**
+ * Whether a rule on `field` can check for given values: the field is a
+ * boolean or a select, or a key inside a cluster option. Any other field can
+ * only be checked for having a value.
+ */
+export const canCheckVisibleIfValues = (
+  field: string | undefined,
+  options: OfferingOptions | undefined,
+) => isVisibleIfFieldType(getVisibleIfSource(field, options?.options)?.type);
 
 /** Options whose "Show only when" rule refers to `optionKey`. */
 export const getDependentOptions = (
@@ -101,6 +117,9 @@ const getBrokenDependents = (values, context: OptionFormContext) => {
       if (option.visible_if.field !== context.optionKey) {
         return type !== 'k8s_cluster_config';
       }
+      if (isNotEmptyRule(option.visible_if as VisibleIfRule)) {
+        return !isNotEmptyFieldType(type);
+      }
       const ruleValues = option.visible_if.values || [];
       if (type === 'boolean') {
         return !ruleValues.every((value) => typeof value === 'boolean');
@@ -117,7 +136,7 @@ const getBrokenDependents = (values, context: OptionFormContext) => {
 
 /** Mirrors `OfferingOptionsSerializer._validate_visible_if` in mastermind. */
 const validateVisibleIf = (
-  rule: { field?: string; values?: Array<boolean | string> } | undefined,
+  rule: Partial<VisibleIfRule> | undefined,
   context: OptionFormContext,
 ) => {
   if (!rule) {
@@ -133,7 +152,36 @@ const validateVisibleIf = (
   ) {
     return {
       field: translate(
-        'The option must be an earlier boolean or select option.',
+        'The option must be an earlier option that can decide whether this one is shown.',
+      ),
+    };
+  }
+  if (isNotEmptyRule(rule)) {
+    // Only a whole option is checked for a value, not a key inside one.
+    if (splitVisibleIfField(rule.field, context.options.options).keys.length) {
+      return {
+        field: translate(
+          'Only a whole option can be checked for having a value.',
+        ),
+      };
+    }
+    if (
+      !isNotEmptyFieldType(
+        getVisibleIfSource(rule.field, context.options.options)?.type,
+      )
+    ) {
+      return {
+        field: translate(
+          'A boolean option can only be checked for given values.',
+        ),
+      };
+    }
+    return undefined;
+  }
+  if (!canCheckVisibleIfValues(rule.field, context.options)) {
+    return {
+      field: translate(
+        'Only a boolean or select option can be checked for given values.',
       ),
     };
   }
