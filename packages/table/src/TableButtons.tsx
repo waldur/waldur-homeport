@@ -17,9 +17,9 @@ interface TableButtonsProps extends TableProps {
 export const TableButtons: FunctionComponent<TableButtonsProps> = (props) => {
   const isSm = usePageBreakpointDown('sm');
 
+  // On a phone Export moves into the menu: it would not fit as a button.
   const showExportInDropdown =
-    (props.enableExport && props.showExportInDropdown) ||
-    (props.enableExport && Boolean(props.dropdownActions) && isSm);
+    props.enableExport && (props.showExportInDropdown || isSm);
 
   const onClickFilterButton = useCallback(
     (event) => {
@@ -67,7 +67,7 @@ export const TableButtons: FunctionComponent<TableButtonsProps> = (props) => {
   return (
     <>
       {showDefaultActions && (
-        <div className="flex page-sm:justify-end page-max-sm:flex-wrap whitespace-nowrap gap-3 grow page-sm:grow-0 empty:hidden">
+        <div className="flex page-sm:justify-end page-max-sm:flex-wrap whitespace-nowrap gap-3 page-max-sm:gap-4 [@container_page_(width<352px)]:gap-2 grow page-sm:grow-0 page-max-sm:order-last empty:hidden">
           {/* Filter */}
           {props.renderFilterButton !== false &&
             ['menu', 'sidebar'].includes(props.filterPosition) &&

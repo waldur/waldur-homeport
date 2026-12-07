@@ -9,16 +9,16 @@ exports[`InternalIpsList > renders list 1`] = `
     data-variant="table"
   >
     <div
-      class="flex flex-wrap items-center justify-between mx-[var(--card-header-mx,var(--card-padding-x))] px-[var(--card-header-px,0px)] py-[var(--card-header-padding-y,var(--card-header-py))] border-secondary bg-[var(--card-header-bg,transparent)] first:rounded-t-[7px] text-[length:var(--text-sm)] font-bold text-[color:var(--card-header-color,var(--text-secondary))] border-b border-b-secondary min-h-[77px]"
+      class="flex flex-wrap items-center justify-between mx-[var(--card-header-mx,var(--card-padding-x))] px-[var(--card-header-px,0px)] py-[var(--card-header-padding-y,var(--card-header-py))] border-secondary bg-[var(--card-header-bg,transparent)] first:rounded-t-[7px] text-[length:var(--text-sm)] font-bold text-[color:var(--card-header-color,var(--text-secondary))] border-b border-b-secondary min-h-[77px] page-max-sm:pb-6"
       data-slot="card-header"
       data-testid="table-toolbar"
     >
       <div
-        class="font-normal my-[var(--card-toolbar-my)] flex flex-wrap items-center gap-3 w-full"
+        class="font-normal my-[var(--card-toolbar-my)] flex flex-wrap items-center gap-3 w-full page-max-sm:mb-0"
         data-slot="card-toolbar"
       >
         <div
-          class="grow order-0"
+          class="grow order-0 page-max-sm:basis-full page-max-sm:border-b page-max-sm:border-secondary page-max-sm:pb-3 page-max-sm:mb-3"
           data-testid="table-toolbar-title-container"
         >
           <div
@@ -52,10 +52,10 @@ exports[`InternalIpsList > renders list 1`] = `
           </div>
         </div>
         <div
-          class="order-2 flex items-center page-max-sm:flex-wrap whitespace-nowrap gap-3 ms-auto justify-end"
+          class="order-2 flex items-center page-max-sm:flex-wrap whitespace-nowrap gap-3 page-max-sm:gap-y-6 ms-auto justify-end"
         >
           <div
-            class="flex page-sm:justify-end page-max-sm:flex-wrap whitespace-nowrap gap-3"
+            class="flex page-sm:justify-end page-max-sm:flex-wrap page-max-sm:w-full whitespace-nowrap gap-3 page-max-sm:gap-4 [@container_page_(width<352px)]:gap-2"
           >
             <button
               class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap tracking-[0.56px] font-medium transition-[color,background-color,box-shadow] disabled:cursor-not-allowed data-disabled:cursor-not-allowed shadow-[inset_0_0_0_1px_var(--btn-tertiary-border)] bg-[var(--btn-tertiary-bg)] text-[var(--btn-tertiary-text)] hover:bg-[var(--btn-tertiary-bg-hover)] focus-visible:bg-[var(--btn-tertiary-bg-hover)] focus-visible:shadow-[inset_0_0_0_1px_var(--btn-tertiary-border)] focus-visible:[outline:2px_solid_var(--btn-tertiary-focus-ring)] focus-visible:[outline-offset:0px] active:bg-[var(--btn-tertiary-bg-pressed)] active:shadow-none disabled:shadow-[inset_0_0_0_1px_transparent] disabled:bg-[var(--btn-disabled-bg)] disabled:text-[var(--btn-disabled-text)] data-disabled:shadow-[inset_0_0_0_1px_transparent] data-disabled:bg-[var(--btn-disabled-bg)] data-disabled:text-[var(--btn-disabled-text)] rounded-lg text-base leading-6 px-[16px] py-[10px]"

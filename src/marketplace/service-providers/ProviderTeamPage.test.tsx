@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
 import { describe, expect, it, vi } from 'vitest';
@@ -102,6 +103,12 @@ describe('ProviderTeamPage', () => {
 
     // Table actions
     expect(await screen.findByText('Add')).toBeInTheDocument();
-    expect(await screen.findByText('Export')).toBeInTheDocument();
+    // jsdom measures the page 0px wide, so Export is in the phone's menu.
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Actions' }),
+    );
+    expect(
+      await screen.findByRole('menuitem', { name: /Export/ }),
+    ).toBeInTheDocument();
   });
 });
