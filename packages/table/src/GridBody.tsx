@@ -37,7 +37,8 @@ export const GridBody: FC<GridBodyProps> = ({
   // Default responsive grid: one column, widened by gridClassName
   // (e.g. "md:grid-cols-2 xl:grid-cols-3"), which may also override the gap.
   return (
-    <div className={cn('grid grid-cols-1 gap-5', gridClassName)}>
+    // The design's 16px between cards.
+    <div className={cn('grid grid-cols-1 gap-4', gridClassName)}>
       {rows.map((row, rowIndex) => (
         <div key={rowIndex} className="min-w-0" data-testid="grid-item">
           {createElement(gridItem, { row })}

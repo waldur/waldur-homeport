@@ -10,6 +10,7 @@ import {
   canUseDedicatedUser,
   getTokenFor,
   getDefaultExpiry,
+  getGrantableFeatures,
   getTokenWizardSteps,
   isGeneratedName,
   TokenWizardValues,
@@ -230,7 +231,7 @@ describe('buildSiteAgentTokenConfig', () => {
     const config = buildSiteAgentTokenConfig({
       token: 'waldur_pat_secret',
       apiUrl: 'https://waldur.example.com/api/',
-      offering: { uuid: 'abc123', name: 'HPC: main' },
+      offerings: [{ uuid: 'abc123', name: 'HPC: main' }],
     });
     expect(config).toContain('waldur_api_token: "waldur_pat_secret"');
     expect(config).toContain(
@@ -441,5 +442,20 @@ describe('dedicated agent user', () => {
         template,
       ).username,
     ).toBe('hpc-agent');
+  });
+});
+
+describe('getGrantableFeatures', () => {
+  const target = (uuid: string, features: string[]) =>
+    ({ type: 'offering', uuid, name: uuid, features }) as any;
+
+  it('keeps only the features every chosen offering grants', () => {
+    const values = {
+      target: target('a', ['sync', 'keys']),
+      extraTargets: [target('b', ['sync'])],
+    };
+    expect([...getGrantableFeatures(values, true)]).toEqual(['sync']);
+    // The further offerings only count for a dedicated user.
+    expect([...getGrantableFeatures(values, false)]).toEqual(['sync', 'keys']);
   });
 });

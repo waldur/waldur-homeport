@@ -19,7 +19,10 @@ import { CopyToClipboardButton } from '@/core/CopyToClipboardButton';
 import { Link } from '@/core/Link';
 import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
-import { PublicDashboardHero } from '@/dashboard/hero/PublicDashboardHero';
+import {
+  PublicDashboardHero,
+  useHeroActionSize,
+} from '@/dashboard/hero/PublicDashboardHero';
 import { translate } from '@/i18n';
 import { canViewOfferingPages } from '@/marketplace/canUseMarketplaceShopUi';
 import { ParentLink } from '@/marketplace/resources/details/ParentResourceLink';
@@ -54,6 +57,7 @@ interface OfferingViewHeroProps {
 }
 
 export const OfferingViewHero: FC<OfferingViewHeroProps> = (props) => {
+  const heroActionSize = useHeroActionSize();
   const { state } = useCurrentStateAndParams();
   const user = useUser();
 
@@ -204,7 +208,6 @@ export const OfferingViewHero: FC<OfferingViewHeroProps> = (props) => {
       <PublicDashboardHero
         hideQuickSection
         cardBordered
-        mobileBottomActions
         backgroundImage={
           ENV.plugins?.WALDUR_CORE?.SHOW_OFFERING_COVER_IMAGE
             ? offering.image
@@ -298,7 +301,7 @@ export const OfferingViewHero: FC<OfferingViewHeroProps> = (props) => {
               <OfferingStateActions
                 offering={offering}
                 refreshOffering={props.refetch}
-                className="order-2 sm:order-1 sm:flex-none flex-1"
+                className="order-2 sm:order-1"
               />
             )}
             {!props.isPublic && (
@@ -310,10 +313,13 @@ export const OfferingViewHero: FC<OfferingViewHeroProps> = (props) => {
                 />
               </div>
             )}
-            <div className="order-first self-center">
+            {/* Phones: last, so the row starts with a bordered button on the
+                text edge */}
+            <div className="order-last page-sm:order-first self-center">
               <TableRefreshButton
                 fetch={() => props.refetch?.()}
                 loading={props.isRefetching}
+                size={heroActionSize}
               />
             </div>
           </>

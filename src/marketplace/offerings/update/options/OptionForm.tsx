@@ -32,6 +32,7 @@ import {
 import { NumericOptionConfig } from './NumericOptionConfig';
 import { OptionTypeGroup } from './OptionTypeGroup';
 import { PatternConfiguration } from './PatternConfiguration';
+import { ResourceReferenceConfiguration } from './ResourceReferenceConfiguration';
 import { SecretOptionConfiguration } from './SecretOptionConfiguration';
 import { StorageFolderConfiguration } from './StorageFolderConfiguration';
 import { StringOptionConfig } from './StringOptionConfig';
@@ -79,6 +80,7 @@ const OPTION_COMPONENTS = {
   cidr: CidrPolicyConfiguration,
   ipsec_vpn_config: IpsecPolicyConfiguration,
   secret: SecretOptionConfiguration,
+  resource_reference: ResourceReferenceConfiguration,
 };
 
 /**

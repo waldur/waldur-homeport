@@ -56,23 +56,27 @@ export const ChangeLimitsAction: ActionItemType = ({
 
   // Changing limits submits a marketplace order, so it needs order creation
   // rights on top of the limits permission.
-  if (
-    !hasAllPermissions(
-      user,
-      [PermissionEnum.UPDATE_RESOURCE_LIMITS, PermissionEnum.CREATE_ORDER],
-      {
-        projectId: resource.project_uuid,
-        customerId: resource.customer_uuid,
-      },
-    )
-  ) {
-    return null;
-  }
+  const canChangeLimits = hasAllPermissions(
+    user,
+    [PermissionEnum.UPDATE_RESOURCE_LIMITS, PermissionEnum.CREATE_ORDER],
+    {
+      projectId: resource.project_uuid,
+      customerId: resource.customer_uuid,
+    },
+  );
 
   const hasPlan = Boolean(resource.plan_uuid || resource.marketplace_plan_uuid);
 
   const resourceUuid = getMarketplaceResourceUuid(resource);
-  const offering = useResourceOffering(resourceUuid, hasPlan);
+  // Only fetch the offering for users who may change limits.
+  const offering = useResourceOffering(
+    resourceUuid,
+    canChangeLimits && hasPlan,
+  );
+
+  if (!canChangeLimits) {
+    return null;
+  }
 
   // Hide when the offering is intrinsically not configured for editable limits.
   // Resolved for the resource's plan: a usage plan takes no limits even when

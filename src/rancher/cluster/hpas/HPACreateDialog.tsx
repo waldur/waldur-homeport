@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { FC, useEffect, useMemo } from 'react';
-import { Form } from 'react-final-form';
+import { Form, FormRenderProps } from 'react-final-form';
 import {
   rancherHpasCreate,
+  RancherNamespace,
   rancherNamespacesList,
+  RancherWorkload,
   rancherWorkloadsList,
 } from 'waldur-js-client';
 
@@ -28,6 +30,119 @@ interface HPACreateDialogProps {
     cluster: Resource;
   };
 }
+
+type HPACreateFormBodyProps = FormRenderProps<HPACreateFormData> & {
+  loading: boolean;
+  value: { namespaces: RancherNamespace[]; workloads: RancherWorkload[] };
+  isPending: boolean;
+  metricNameOptions: MetricOption[];
+  targetTypeOptions: ReturnType<typeof getTargetTypeOptions>;
+};
+
+const HPACreateFormBody: FC<HPACreateFormBodyProps> = ({
+  handleSubmit,
+  invalid,
+  submitting,
+  values,
+  form,
+  loading,
+  value,
+  isPending,
+  metricNameOptions,
+  targetTypeOptions,
+}) => {
+  const namespace = values['namespace'] as any;
+  const metric = values.metric_name as any;
+
+  // Clear workload selection after namespace selection has been changed
+  useEffect(() => {
+    if (namespace) {
+      form.change('workload', null);
+    }
+  }, [form, namespace]);
+
+  const validWorkloads = useMemo(
+    () =>
+      namespace &&
+      value?.workloads.filter(
+        (workload) => workload.namespace_uuid === namespace.uuid,
+      ),
+    [namespace],
+  );
+
+  return (
+    <ActionDialogFinal
+      title={translate('Create horizontal pod autoscaler')}
+      onSubmit={handleSubmit}
+      submitting={submitting || isPending}
+      invalid={invalid}
+    >
+      <StringGroup name="name" label={translate('Name')} required={true} />
+      <TextGroup
+        name="description"
+        label={translate('Description')}
+        required={false}
+      />
+      <SelectGroup
+        name="namespace"
+        label={translate('Namespace')}
+        required={true}
+        getOptionValue={(option) => option.url}
+        getOptionLabel={(option) => option.name}
+        options={value?.namespaces}
+        isLoading={loading}
+        isClearable={true}
+      />
+      <SelectGroup
+        name="workload"
+        label={translate('Workload')}
+        required={true}
+        getOptionValue={(option) => option.url}
+        getOptionLabel={(option) => option.name}
+        options={validWorkloads}
+        isLoading={loading}
+        isDisabled={!namespace}
+        isClearable={true}
+      />
+      <NumberGroup
+        name="min_replicas"
+        label={translate('Min replicas')}
+        required={true}
+        validate={required}
+        min={1}
+        max={10}
+      />
+      <NumberGroup
+        name="max_replicas"
+        label={translate('Max replicas')}
+        required={true}
+        validate={required}
+        min={1}
+        max={10}
+      />
+      <SelectGroup
+        name="metric_name"
+        label={translate('Metric name')}
+        required={true}
+        options={metricNameOptions}
+        isClearable={true}
+      />
+      <SelectGroup
+        name="target_type"
+        label={translate('Target type')}
+        required={true}
+        options={targetTypeOptions}
+        isClearable={true}
+      />
+      <NumberGroup
+        name="quantity"
+        label={translate('Quantity')}
+        required={true}
+        unit={metric ? metric.unitDisplay : undefined}
+      />
+    </ActionDialogFinal>
+  );
+};
 
 export const HPACreateDialog: FC<HPACreateDialogProps> = (props) => {
   const { mutate, isPending } = useManagedMutation<any, any, HPACreateFormData>(
@@ -87,103 +202,16 @@ export const HPACreateDialog: FC<HPACreateDialogProps> = (props) => {
         min_replicas: 1,
         max_replicas: 10,
       }}
-      render={({ handleSubmit, invalid, submitting, values, form }) => {
-        const namespace = values['namespace'] as any;
-        const metric = values.metric_name as any;
-
-        // Clear workload selection after namespace selection has been changed
-        useEffect(() => {
-          if (namespace) {
-            form.change('workload', null);
-          }
-        }, [form, namespace]);
-
-        const validWorkloads = useMemo(
-          () =>
-            namespace &&
-            value?.workloads.filter(
-              (workload) => workload.namespace_uuid === namespace.uuid,
-            ),
-          [namespace],
-        );
-
-        return (
-          <ActionDialogFinal
-            title={translate('Create horizontal pod autoscaler')}
-            onSubmit={handleSubmit}
-            submitting={submitting || isPending}
-            invalid={invalid}
-          >
-            <StringGroup
-              name="name"
-              label={translate('Name')}
-              required={true}
-            />
-            <TextGroup
-              name="description"
-              label={translate('Description')}
-              required={false}
-            />
-            <SelectGroup
-              name="namespace"
-              label={translate('Namespace')}
-              required={true}
-              getOptionValue={(option) => option.url}
-              getOptionLabel={(option) => option.name}
-              options={value?.namespaces}
-              isLoading={loading}
-              isClearable={true}
-            />
-            <SelectGroup
-              name="workload"
-              label={translate('Workload')}
-              required={true}
-              getOptionValue={(option) => option.url}
-              getOptionLabel={(option) => option.name}
-              options={validWorkloads}
-              isLoading={loading}
-              isDisabled={!namespace}
-              isClearable={true}
-            />
-            <NumberGroup
-              name="min_replicas"
-              label={translate('Min replicas')}
-              required={true}
-              validate={required}
-              min={1}
-              max={10}
-            />
-            <NumberGroup
-              name="max_replicas"
-              label={translate('Max replicas')}
-              required={true}
-              validate={required}
-              min={1}
-              max={10}
-            />
-            <SelectGroup
-              name="metric_name"
-              label={translate('Metric name')}
-              required={true}
-              options={metricNameOptions}
-              isClearable={true}
-            />
-            <SelectGroup
-              name="target_type"
-              label={translate('Target type')}
-              required={true}
-              options={targetTypeOptions}
-              isClearable={true}
-            />
-            <NumberGroup
-              name="quantity"
-              label={translate('Quantity')}
-              required={true}
-              unit={metric ? metric.unitDisplay : undefined}
-            />
-          </ActionDialogFinal>
-        );
-      }}
+      render={(formProps) => (
+        <HPACreateFormBody
+          {...formProps}
+          loading={loading}
+          value={value}
+          isPending={isPending}
+          metricNameOptions={metricNameOptions}
+          targetTypeOptions={targetTypeOptions}
+        />
+      )}
     />
   );
 };

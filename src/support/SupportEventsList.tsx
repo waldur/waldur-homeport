@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
 import { BaseEventsList } from '@/events/BaseEventsList';
+import { eventPeriodFilter } from '@/events/eventPeriodFilter';
 import {
   EventsFilter as SupportEventsFilter,
   selectEventsFilter as selectSupportEventsFilter,
@@ -9,7 +10,13 @@ import { useFilterValues } from '@/table/useFilterValues';
 
 export const SupportEventsList = () => {
   const values = useFilterValues('support-events');
-  const filter = useMemo(() => selectSupportEventsFilter(values), [values]);
+  const filter = useMemo(
+    () => ({
+      ...selectSupportEventsFilter(values),
+      ...eventPeriodFilter(values),
+    }),
+    [values],
+  );
 
   return (
     <BaseEventsList

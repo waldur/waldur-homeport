@@ -2,6 +2,7 @@ import { CaretDownIcon, MagnifyingGlassIcon } from '@phosphor-icons/react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { ComponentProps, forwardRef, ReactNode } from 'react';
 
+import { Avatar } from '../Avatar';
 import { ICON_BUTTON_BASE_CLASSNAME } from '../Button';
 import { cn } from '../cn';
 import { Kbd } from '../Code';
@@ -83,47 +84,62 @@ export const OrgSwitcher = ({
   name,
   children,
   className,
-}: OrgSwitcherProps) => (
-  <Menu>
-    <Menu.Trigger asChild>
-      <button
-        type="button"
+}: OrgSwitcherProps) => {
+  const label = (
+    <>
+      {badge && <Avatar name={name} size={24} />}
+      <span className="truncate">{name}</span>
+    </>
+  );
+  // Nothing to switch to (a single organisation): the name alone, not a
+  // control that opens an empty menu.
+  if (!children) {
+    return (
+      <div
         className={cn(
-          // min-w-0 lets this shrink below the name's natural width inside
-          // a flex parent (e.g. TopBar's left slot on a narrow viewport) —
-          // flex items default to min-width:auto, which ignores flex-shrink
-          // and any child's own truncate class otherwise.
-          'group/toggle flex min-w-0 items-center gap-1.5 rounded-lg px-1.5 py-1.5 text-sm font-medium',
-          // --bg-primary-hover, not --nav-item-hover-bg: OrgSwitcher sits in
-          // the TopBar, not the sidebar, so it shouldn't inherit the
-          // sidebar's own SIDEBAR_STYLE-driven hover color.
-          'text-primary hover:bg-primary-hover',
+          'flex min-w-0 items-center gap-3 px-1.5 py-1.5 text-sm font-medium text-primary',
           className,
         )}
       >
-        {badge && (
-          <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-brand-600 text-xs font-semibold text-white">
-            {badge}
-          </span>
-        )}
-        <span className="truncate">{name}</span>
-        <CaretDownIcon
-          size={14}
-          className="shrink-0 text-quinary transition-[rotate] duration-300 ease-[ease] group-data-[state=open]/toggle:rotate-180"
-          weight="bold"
-        />
-      </button>
-    </Menu.Trigger>
-    {children && (
+        {label}
+      </div>
+    );
+  }
+  return (
+    <Menu>
+      <Menu.Trigger asChild>
+        <button
+          type="button"
+          className={cn(
+            // min-w-0 lets this shrink below the name's natural width inside
+            // a flex parent (e.g. TopBar's left slot on a narrow viewport) —
+            // flex items default to min-width:auto, which ignores flex-shrink
+            // and any child's own truncate class otherwise.
+            'group/toggle flex min-w-0 items-center gap-3 rounded-lg px-1.5 py-1.5 text-sm font-medium',
+            // --bg-primary-hover, not --nav-item-hover-bg: OrgSwitcher sits in
+            // the TopBar, not the sidebar, so it shouldn't inherit the
+            // sidebar's own SIDEBAR_STYLE-driven hover color.
+            'text-primary hover:bg-primary-hover',
+            className,
+          )}
+        >
+          {label}
+          <CaretDownIcon
+            size={14}
+            className="shrink-0 text-quinary transition-[rotate] duration-300 ease-[ease] group-data-[state=open]/toggle:rotate-180"
+            weight="bold"
+          />
+        </button>
+      </Menu.Trigger>
       <Menu.Content
         align="start"
         className="py-[12px] text-sm font-medium min-w-[200px]"
       >
         {children}
       </Menu.Content>
-    )}
-  </Menu>
-);
+    </Menu>
+  );
+};
 
 export interface SearchFieldProps {
   placeholder?: string;

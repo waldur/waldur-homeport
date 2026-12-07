@@ -154,6 +154,12 @@ export const SettingsDescription = [
         type: 'boolean',
       },
       {
+        key: 'OFFERING_USER_STUCK_AFTER_HOURS',
+        description: translate('Hours after which service providers are warned about an offering user that is still waiting to be created, validated or deleted, and about a site agent resource that has not been synced.'),
+        default: 24,
+        type: 'integer',
+      },
+      {
         key: 'ALLOW_SERVICE_PROVIDER_OFFERING_MANAGEMENT',
         description: translate('If true, service provider owners and managers can manage offering lifecycle (activate, pause, unpause, archive, draft, delete) without staff approval.'),
         default: false,
@@ -2197,6 +2203,18 @@ export const SettingsDescription = [
         key: 'SLURM_POLICY_EVALUATION_LOG_RETENTION_DAYS',
         description: translate('Number of days to retain SLURM policy evaluation log entries before automatic cleanup.'),
         default: 90,
+        type: 'integer',
+      },
+      {
+        key: 'SLURM_POLICY_COMMAND_HISTORY_RETENTION_DAYS',
+        description: translate('Number of days to retain the SLURM commands sent for a resource by a periodic usage policy before automatic cleanup.'),
+        default: 90,
+        type: 'integer',
+      },
+      {
+        key: 'SLURM_POLICY_COMMAND_HISTORY_MAX_PER_RESOURCE',
+        description: translate('Most SLURM command history entries kept for each resource of a periodic usage policy, however recent; the cleanup deletes the older ones.'),
+        default: 500,
         type: 'integer',
       },
     ],

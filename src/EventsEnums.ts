@@ -48,6 +48,7 @@ export const AuthEnum = {
   passkey_revoked_by_staff: 'passkey_revoked_by_staff',
   pat_access_denied_from_ip: 'pat_access_denied_from_ip',
   pat_authentication_rejected: 'pat_authentication_rejected',
+  pat_bindings_updated: 'pat_bindings_updated',
   pat_created: 'pat_created',
   pat_expired: 'pat_expired',
   pat_network_acl_updated: 'pat_network_acl_updated',
@@ -298,6 +299,8 @@ export const Openstack_resourcesEnum = {
   openstack_subnet_imported: 'openstack_subnet_imported',
   openstack_subnet_pulled: 'openstack_subnet_pulled',
   openstack_subnet_updated: 'openstack_subnet_updated',
+  openstack_tenant_federated_role_granted: 'openstack_tenant_federated_role_granted',
+  openstack_tenant_federated_role_revoked: 'openstack_tenant_federated_role_revoked',
   openstack_tenant_quota_limit_updated: 'openstack_tenant_quota_limit_updated',
 };
 
@@ -331,6 +334,8 @@ export const Openstack_subnetEnum = {
 };
 
 export const PermissionsEnum = {
+  openstack_tenant_federated_role_granted: 'openstack_tenant_federated_role_granted',
+  openstack_tenant_federated_role_revoked: 'openstack_tenant_federated_role_revoked',
   role_cloned: 'role_cloned',
   role_concealed: 'role_concealed',
   role_definition_created: 'role_definition_created',
@@ -646,6 +651,7 @@ export const UsersEnum = {
   freeipa_profile_disabled: 'freeipa_profile_disabled',
   freeipa_profile_enabled: 'freeipa_profile_enabled',
   marketplace_offering_user_created: 'marketplace_offering_user_created',
+  marketplace_offering_user_creation_failed: 'marketplace_offering_user_creation_failed',
   marketplace_offering_user_deleted: 'marketplace_offering_user_deleted',
   marketplace_offering_user_initial_password_cleared: 'marketplace_offering_user_initial_password_cleared',
   marketplace_offering_user_initial_password_revealed: 'marketplace_offering_user_initial_password_revealed',
@@ -668,6 +674,7 @@ export const UsersEnum = {
   passkey_revoked_by_staff: 'passkey_revoked_by_staff',
   pat_access_denied_from_ip: 'pat_access_denied_from_ip',
   pat_authentication_rejected: 'pat_authentication_rejected',
+  pat_bindings_updated: 'pat_bindings_updated',
   pat_created: 'pat_created',
   pat_expired: 'pat_expired',
   pat_network_acl_updated: 'pat_network_acl_updated',

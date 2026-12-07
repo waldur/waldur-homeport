@@ -26,6 +26,9 @@ export const fetchCategories = (
         // in sync with the catalog by hiding offerings the current user cannot
         // order (e.g. restricted to roles they do not hold).
         accessible: true,
+        // Count one entry per cloud for its tenants' VMs and volumes, as
+        // the offering list shows them.
+        collapse_child_offerings: true,
         field: ['uuid', 'title', 'offering_count', 'icon', 'group'],
         offering_name,
       },
@@ -53,6 +56,8 @@ export const fetchOfferingsByPage = async (
       // catalog); skipped for the provider "importable" flow which lists the
       // provider's own offerings.
       ...(importable ? {} : { accessible: true }),
+      // One entry per cloud for its tenants' VMs and volumes.
+      ...(importable ? {} : { collapse_child_offerings: true }),
       category_uuid: category.uuid,
       name: search,
       field: [
@@ -107,6 +112,7 @@ export const fetchLastNOfferings = async (
         // accessible: hide offerings the current user cannot order (matches the
         // catalog) from the "Recently added offerings" quick-add shortcut.
         accessible: true,
+        collapse_child_offerings: true,
         field: [
           'uuid',
           'category_uuid',

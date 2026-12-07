@@ -31,6 +31,46 @@ a `LinkProvider` around the app turns a crumb's `to` (and a `StatCard`'s
 
 The boot splash is shared too: see [Boot splash](#boot-splash).
 
+Pages and routing are shared as well; don't copy them from another app:
+
+- **`waldur-layout`** (`packages/layout`) holds page-level layouts built on
+  `waldur-ui`. It knows no router, so the main app can use it too:
+  - `Page` is the page column, the same width on every page.
+  - `PageHeader` takes breadcrumbs or a `context` line, plus `title`,
+    `badge`, `description` and `actions`. A page about one object (a
+    resource, a project) uses the portal's hero card, not `PageHeader`.
+  - `PageSection` and `SectionCard` are a titled section and a titled card.
+  - `QueryState` covers loading, "could not load" with Reload, and empty.
+  - `ScopeSectionsNav` is the sidebar tree for an app scoped to projects:
+    every project, the active one open on the app's sections.
+
+  An app that uses it adds `@source '../../../packages/layout/src';` to
+  its `tailwind.css`.
+
+- **`waldur-shell`** holds the plumbing:
+  - `mountMicroApp({ appName, App, queryKey })`, from `waldur-shell/mount`,
+    starts an app from its `main.tsx`: it runs `bootstrapMicroApp()`, sends an expired session to
+    the portal's sign-in page and back, and renders `App` inside a query
+    client and the Redux store `waldur-table` needs. After a successful
+    mutation it refetches the queries under `queryKey` and the tables'
+    pages. Any `bootstrapMicroApp()` option (`requireSession`,
+    `onSessionExpired`, …) can be passed along.
+  - `createAppRouter({ appName, parse })` is the History API router. It
+    gives `useRoute`, `navigate`, `replace`, and `renderLink` for
+    `LinkProvider`, and `href(path, query)` for the URL of one of the
+    app's pages: its base, the path, and a query string of the values
+    that are set.
+  - `createPortalLinks(appName)` links back into the portal, both under it
+    and on a standalone dev server: `page(path)`, `resource(uuid)` (a
+    resource's details page), `logout()` for `AppShell`'s `logoutHref`, and
+    `login(next)`. An app keeps one in its `links.ts`
+    (`export const portal = createPortalLinks('<app>')`). `portalUrl(appName,
+    path)` is what it builds on.
+  - `useFormatMoney()` formats amounts in the deployment's currency.
+
+`apps/ai-inference` is the reference for a project-scoped app, and
+`apps/provider-calls` for a flat one.
+
 **The convention is directory presence, not a manifest.** Every `apps/*`
 member is picked up automatically — by `yarn install` (via the
 workspace glob), by the Dockerfile's build loop, by CI's typecheck/build
@@ -226,6 +266,7 @@ Whatever the setting, an app is only ever listed for the users its
   "waldur": {
     "title": "Calls for providers",
     "description": "Requests, assessments and awards in calls",
+    "icon": "megaphone",
     "visibleTo": {
       "features": ["marketplace.show_call_management_functionality"],
       "roles": ["OFFERING.MANAGER", "OFFERING.EVALUATOR"],
@@ -236,6 +277,11 @@ Whatever the setting, an app is only ever listed for the users its
 ```
 
 - **`title`** opts the app in: an app without one is never listed.
+- **`icon`** names one of `waldur-shell`'s app icons (`APP_ICONS` in
+  `packages/shell/src/appIcons.tsx`). The menu shows the app by it in a
+  tinted tile, and the app's sidebar heading carries it too (`appIcon(name)`).
+  Without one, or with a name the set lacks, the menu shows the title's
+  initials. A new icon is added to that set.
 - **`features`**: feature flags (`section.key`) that must all be on.
 - **`roles`**: the user must hold one of these roles (any scope); empty
   means every signed-in user. Staff and support always pass.
@@ -266,6 +312,51 @@ may do. The
 registry itself is public, like the apps: anyone, signed in or not, can
 read every app's name, description and rules, `staffOnly` ones included.
 
+## App settings
+
+An app declares what the operator may set for it under `waldur.settings` in
+its `package.json`: which offerings it works with, which sections it shows.
+Each setting has a `key`, a `type`, a `label`, an optional `description` and
+a `default`:
+
+```json
+"settings": [
+  {
+    "key": "offering_types",
+    "type": "offering_type_list",
+    "label": "Offering types",
+    "description": "The types of offering an inference service is ordered from.",
+    "default": ["Marketplace.SiteAgent"]
+  }
+]
+```
+
+The types are `boolean`, `string`, `number`, and three lists of text:
+`string_list` (free values), `offering_list` (offering uuids, picked by name)
+and `offering_type_list` (offering types). The registry carries the
+declarations, so the admin page (Administration → Micro-apps → Edit
+settings) offers a form for them. The backend refuses a key the deployed app
+does not declare, or a value of the wrong type.
+
+The operator's values are kept on the app's `MicroAppSetting` (`config`),
+which holds only the settings changed from their defaults, so a later
+release can change a default. An app reads them through
+`/users/me/` (`micro_app_config`, for the apps the user may open), merged
+with the defaults by waldur-shell's `useMicroAppConfig(appName, declared)`,
+inside `AppShell`. Importing the app's own `package.json` gives the
+declarations, so the defaults live in one place:
+
+```ts
+import manifest from '../package.json';
+
+const DECLARED = manifest.waldur.settings as MicroAppSettingDeclaration[];
+const config = useMicroAppConfig('ai-inference', DECLARED);
+```
+
+Settings are edited once the app has an operator setting: choose who gets
+the app first. The labels are shown as declared, untranslated: they are for
+the operator.
+
 ## Adding a new micro-app
 
 1. Create `apps/<name>/` — `package.json` (with `dev`/`build`/`typecheck`
@@ -273,20 +364,23 @@ read every app's name, description and rules, `staffOnly` ones included.
    `<meta name="api-url" content="%VITE_API_URL%">`, same as the root
    app's), `vite.config.ts` (own dev port — check `.claude/launch.json` and
    existing `apps/*` for ports already taken), `tsconfig.json`.
-2. Add `waldur-shell` as a dependency and call its `bootstrapMicroApp()`
-   from your own entry point, and compose `<AppShell>` for the page chrome
-   — see `apps/micro-app-poc/src/main.tsx`/`OrgDashboardMock.tsx` for the
-   reference wiring. Skip this only if the
+2. Add `waldur-shell` as a dependency, start the app with
+   `mountMicroApp()` from `src/main.tsx` (after its CSS imports), and
+   compose `<AppShell>` for the page chrome — see
+   `apps/provider-calls/src/main.tsx` and `App.tsx` for the reference
+   wiring. Skip this only if the
    new app genuinely needs different chrome, not just different nav
    content (`AppShell` already takes nav items/page content as props).
    Add `waldurBootSplash()` from `waldur-boot-splash/vite` to its
    `vite.config.ts` plugins for the shared boot splash (see
    [Boot splash](#boot-splash)); `AppShell` takes it down once the app is
    bootstrapped.
+   Build the pages from `waldur-layout` and route with `createAppRouter`
+   (see above).
    `AppShell` also hosts dialogs: page content opens them with `useModal()`
    / `confirm()` from `waldur-ui`, as in the main app (see
-   [modals.md](modals.md)). For `useManagedMutation` from `waldur-shell`,
-   wrap the app in a react-query `QueryClientProvider`.
+   [modals.md](modals.md)). `mountMicroApp()` already provides the query
+   client `useManagedMutation` and the tables need.
 3. It ships in every image; nobody but staff and support can open it until
    an operator offers it or turns on `user.show_micro_apps` (see
    [Every image holds every app](#every-image-holds-every-app)).

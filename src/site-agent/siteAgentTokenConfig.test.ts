@@ -5,6 +5,7 @@ import { ENV } from '@/core/config';
 import {
   buildSiteAgentTokenConfig,
   getAbsoluteApiUrl,
+  getBoundOfferings,
 } from './siteAgentTokenConfig';
 
 describe('getAbsoluteApiUrl', () => {
@@ -37,11 +38,38 @@ describe('buildSiteAgentTokenConfig', () => {
     const config = buildSiteAgentTokenConfig({
       token: 'w_1_secret',
       apiUrl: 'https://api.example.org/api/',
-      offering: { uuid: 'abc', name: 'Cluster: "A"' },
+      offerings: [{ uuid: 'abc', name: 'Cluster: "A"' }],
     });
     expect(config).toContain('waldur_api_url: "https://api.example.org/api/"');
     expect(config).toContain('waldur_api_token: "w_1_secret"');
     expect(config).toContain('name: "Cluster: \\"A\\""');
     expect(config).toContain('waldur_offering_uuid: "abc"');
+  });
+
+  it('lists every offering with the same token', () => {
+    const config = buildSiteAgentTokenConfig({
+      token: 'w_1_secret',
+      apiUrl: 'https://api.example.org/api/',
+      offerings: [
+        { uuid: 'aaa', name: 'A' },
+        { uuid: 'bbb', name: 'B' },
+      ],
+    });
+    expect(config.match(/waldur_api_token: "w_1_secret"/g)).toHaveLength(2);
+    expect(config).toContain('waldur_offering_uuid: "aaa"');
+    expect(config).toContain('waldur_offering_uuid: "bbb"');
+    expect(config).toContain('connection settings for these offerings');
+  });
+});
+
+describe('getBoundOfferings', () => {
+  it('keeps the offerings among the bindings, with plain UUIDs', () => {
+    expect(
+      getBoundOfferings([
+        { type: 'customer', uuid: 'c-1', name: 'Org' },
+        { type: 'offering', uuid: 'aaaa-bbbb', name: 'HPC' },
+        { type: 'offering', uuid: null, name: '(deleted)' },
+      ]),
+    ).toEqual([{ uuid: 'aaaabbbb', name: 'HPC' }]);
   });
 });

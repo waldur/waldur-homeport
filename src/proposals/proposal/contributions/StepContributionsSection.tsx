@@ -22,6 +22,7 @@ import {
   StepContributionWithAnswers,
 } from 'waldur-js-client';
 
+import { RequestedFromOffering } from 'waldur-proposals';
 import {
   AccordionCard,
   AlertItem,
@@ -31,7 +32,6 @@ import {
 } from 'waldur-ui';
 
 import { formatDate, formatRelative } from '@/core/dateUtils';
-import { formatUsageValue } from '@/core/formatNumber';
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
@@ -41,7 +41,6 @@ import { hasPermission } from '@/permissions/hasPermission';
 import { useArchivedCallReason } from '@/proposals/archivedCall';
 import { useAwardedResources } from '@/proposals/awardedResources';
 import { CoiDeclaration } from '@/proposals/coi-declaration/CoiDeclaration';
-import { getRequestedLines } from '@/proposals/provider-calls/requestedLines';
 import { isOnProposalTeam } from '@/proposals/team/teamRules';
 import { Proposal } from '@/proposals/types';
 import { useProposalResourceRows } from '@/proposals/useProposalResourceRows';
@@ -212,39 +211,6 @@ interface ContributionCardProps {
   awarded?: AwardedResource[];
   refetch?(): void;
 }
-
-/** What the proposal asks of the offering, one line per component. */
-const RequestedFromOffering: FC<{
-  offeringName: string;
-  requested: RequestedResource[];
-}> = ({ offeringName, requested }) => {
-  const lines = requested.flatMap((row) =>
-    getRequestedLines(
-      row.limits as Record<string, number>,
-      row.requested_offering?.components,
-    ),
-  );
-  if (!lines.length) {
-    return null;
-  }
-  return (
-    <div data-testid="contribution-requested">
-      <div className="font-semibold">
-        {translate('Requested from {offering}', { offering: offeringName })}
-      </div>
-      <ul className="list-unstyled mb-0">
-        {lines.map((line, i) => (
-          <li key={`${line.key}-${i}`}>
-            <span className="text-quaternary">{line.label}: </span>
-            {[formatUsageValue(line.amount), line.unit]
-              .filter(Boolean)
-              .join(' ')}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-};
 
 /**
  * What the one who fills the contribution is asked to do: the step's own

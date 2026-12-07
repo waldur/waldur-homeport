@@ -220,19 +220,12 @@ function TableInternal<RowType = any>(inputProps: TableInternalProps<RowType>) {
       .filter((cell) => offsets[cell.key])
       .map((cell) => ({ ...cell, ...offsets[cell.key] }));
     setPinnedOffsets((prev) => (isEqual(prev, offsets) ? prev : offsets));
-    // Re-derive the stuck state from the fresh geometry.
+    // Re-derive the stuck state and the actions column's edge from the fresh
+    // geometry, so a too-wide table shows its edge before any scroll.
     if (tableResponsiveRef.current) {
-      const { scrollLeft, clientWidth } = tableResponsiveRef.current;
-      setPinnedShadows((prev) => {
-        const next = computePinnedShadows(
-          pinnedCellsRef.current,
-          scrollLeft,
-          clientWidth,
-        );
-        return isEqual(prev, next) ? prev : next;
-      });
+      handleHorizontalScroll({ target: tableResponsiveRef.current });
     }
-  }, [pinnedColumnKeys]);
+  }, [pinnedColumnKeys, handleHorizontalScroll]);
 
   useEffect(() => {
     recomputePinnedOffsets();
@@ -240,6 +233,8 @@ function TableInternal<RowType = any>(inputProps: TableInternalProps<RowType>) {
     if (!tableEl || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(() => recomputePinnedOffsets());
     observer.observe(tableEl);
+    // A table at its minimum width stops resizing while its container narrows.
+    observer.observe(tableResponsiveRef.current);
     return () => observer.disconnect();
   }, [
     recomputePinnedOffsets,
@@ -473,7 +468,9 @@ function TableInternal<RowType = any>(inputProps: TableInternalProps<RowType>) {
           {props.nav ? (
             <CardHeader
               data-table-tabs
-              className="border-b border-b-secondary items-stretch py-0 min-h-auto"
+              // With no toolbar above, the tabs keep the card's top padding,
+              // as the toolbar's search does, instead of touching its edge.
+              className="border-b border-b-secondary items-stretch py-0 first:pt-[var(--card-padding-y)] min-h-auto"
             >
               {props.nav}
             </CardHeader>
@@ -525,7 +522,21 @@ function TableInternal<RowType = any>(inputProps: TableInternalProps<RowType>) {
           {/* Main content */}
           <CardContent
             className={classNames(
-              props.fullWidth && !isGridTable && 'pt-0 px-0',
+              // With neither toolbar nor tabs above, the column headers keep
+              // the card's top padding instead of touching its edge; a
+              // full-width table's header band runs to the card's edges.
+              props.fullWidth && !isGridTable
+                ? 'pt-0 px-0'
+                : 'first:pt-[var(--card-padding-y)] max-sm:in-data-[slot=expanded-row-content]:first:pt-0 max-sm:in-data-[slot=expanded-row-content]:not-has-data-[slot=table-pagination]:pb-0',
+              // Nothing under the rows (no pager shown, no footer): the last
+              // row ends the card. The pager hides itself on one short page.
+              props.fullWidth &&
+                !isGridTable &&
+                !props.footer &&
+                (!props.hasPagination ||
+                  props.pagination.resultCount <=
+                    Math.min(props.pagination.pageSize, 10)) &&
+                'pb-0',
               props.bodyClassName,
             )}
           >

@@ -39,7 +39,7 @@ const meta: Meta<typeof Card> = {
 **Anatomy.** \`Card\` > \`CardHeader\` (> \`CardTitle\`, \`CardToolbar\`) > \`CardContent\` > \`CardFooter\`. Every part is a plain element you can pass a \`className\` to; a utility you pass wins over the part's own styles. Each part sets \`data-slot\` (\`card\`, \`card-header\`, \`card-title\`, \`card-toolbar\`, \`card-content\`, \`card-footer\`), so a parent or a test can find it.
 
 **What the parts draw.**
-- \`Card\` — a flex column on \`--bg-primary\`, 8px radius. Light: a soft shadow, no border; dark: a 1px border. \`bordered\` draws the border in both themes, without the shadow.
+- \`Card\` — a flex column on \`--bg-primary\`, 8px radius, a 1px border in every theme, no shadow.
 - \`CardHeader\` — a 70px wrapping row with a bottom rule, inset by the card's padding. Text right in it is 14px bold \`--text-secondary\`; set \`font-normal text-primary text-[length:inherit]\` on it when the header holds controls or links that should read as page text.
 - \`CardTitle\` — 1.275rem medium \`--text-primary\`, an \`h3\` by default. \`as\` keeps another element (a \`div\` around an \`h3\` and a \`small\`, an \`h5\`) with its own line height. \`size="lg"\` is the 1.385rem semibold section title.
 - \`CardToolbar\` — the header's actions, a wrapping row.

@@ -55,11 +55,16 @@ import { ALL_MODELS } from './modelSelection';
 import { ModelSelectionField } from './ModelSelectionField';
 import { getOptionGroup } from './optionGroups';
 import { getOptionPatternValidator } from './optionPattern';
+import { isProvidedSecret, isRequiredOptionInput } from './optionRequired';
 import { getOptionTransformValidator } from './optionTransform';
 import { OptionTransformPreview } from './OptionTransformPreview';
 import { getHiddenOptionKeys } from './optionVisibility';
+import {
+  ResourceReferenceField,
+  validateResourceReference,
+} from './ResourceReferenceField';
 import { SecretOptionField } from './SecretOptionField';
-import { resolveSecretPolicy, validateSecretValue } from './secretOptions';
+import { validateSecretValue } from './secretOptions';
 import { StorageFolderManagerField } from './StorageFolderManagerField';
 import { DeployFormData } from './types';
 
@@ -221,11 +226,6 @@ const getOptionLabels = (
   ...known,
 });
 
-/** A secret the provider sets: the customer has nothing to give for it. */
-const isProvidedSecret = (option) =>
-  option?.type === 'secret' &&
-  !resolveSecretPolicy(option.default_configs).customerSets;
-
 const VALIDATOR_MAPPING = {
   gt: greaterThanField,
   gte: greaterThanOrEqualField,
@@ -263,13 +263,8 @@ export const buildOptionValidator = (
   }
 
   // Boolean fields skip `required`: an unchecked switch is undefined, which
-  // `required` rejects, silently blocking submission. A secret the provider
-  // sets is not the customer's to give, required or not (as on the server).
-  if (
-    option.required &&
-    option.type !== 'boolean' &&
-    !isProvidedSecret(option)
-  ) {
+  // `required` rejects, silently blocking submission.
+  if (isRequiredOptionInput(option)) {
     validators.push(required);
   }
 
@@ -325,6 +320,9 @@ export const getComponentAndParams = (
     offeringUuid?: string;
     // The project ordered for, on the order form.
     projectUuid?: string;
+    // A provider's form (an order's approval): references are listed
+    // through the provider's view of the resources.
+    providerSide?: boolean;
   } = {},
 ) => {
   let OptionField: FC<Partial<FormGroupProps>> = StringField;
@@ -380,6 +378,24 @@ export const getComponentAndParams = (
       break;
     case 'time':
       OptionField = TimeSelectField;
+      break;
+    // Existing resources of the provider's listed offerings, in the order's
+    // project or organization.
+    case 'resource_reference':
+      OptionField = ResourceReferenceField as FC<Partial<FormGroupProps>>;
+      params = {
+        // Not keyed on the project or organization: the field clears its
+        // value itself when they change.
+        key,
+        config: option.resource_reference_config,
+        projectUuid: context.projectUuid,
+        customerUuid: customer?.uuid,
+        providerSide: context.providerSide,
+        validate: validateResourceReference(
+          option.resource_reference_config,
+          Boolean(option.required),
+        ),
+      };
       break;
     case 'select_openstack_tenant':
       OptionField = AsyncSelectField;
@@ -548,6 +564,8 @@ export const OptionsForm = ({
   allModelsOption,
   orderForm,
   secretInputs,
+  referenceInputs = true,
+  providerSide,
   optionLabels,
   offeringUuid,
   projectUuid,
@@ -568,6 +586,11 @@ export const OptionsForm = ({
   // would be stored with the other values or given to every resource, so
   // its field is left out.
   secretInputs?: boolean;
+  // References to existing resources are asked for: not where no single
+  // project is known (editing several resources, a call's request).
+  referenceInputs?: boolean;
+  // A provider's form, such as an order's approval.
+  providerSide?: boolean;
   // Labels of options outside `options` that an option may name, such as
   // the cidr options an IPsec option keeps clear of.
   optionLabels?: Record<string, string>;
@@ -644,6 +667,9 @@ export const OptionsForm = ({
           if (!option || hiddenKeys.has(key)) {
             return null;
           }
+          if (option.type === 'resource_reference' && !referenceInputs) {
+            return null;
+          }
           if (option.type === 'secret' && !secretInputs) {
             return null;
           }
@@ -658,6 +684,7 @@ export const OptionsForm = ({
               optionLabels,
               offeringUuid: offeringUuid ?? values?.offering?.uuid,
               projectUuid: projectUuid ?? values?.project?.uuid,
+              providerSide,
             },
           );
 

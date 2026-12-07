@@ -1,7 +1,7 @@
-import { UploadSimpleIcon } from '@phosphor-icons/react';
+import { DownloadIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
 
-import { BaseButton } from 'waldur-ui';
+import { BaseButton, MenuActionItem } from 'waldur-ui';
 
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n/translate';
@@ -22,11 +22,13 @@ const ProjectImportDialog = lazyComponent(() =>
 interface ProjectImportButtonProps {
   customer?: Customer;
   refetch?;
+  asDropdownItem?: boolean;
 }
 
 export const ProjectImportButton: FC<ProjectImportButtonProps> = ({
   customer,
   refetch,
+  asDropdownItem,
 }) => {
   const user = useUser();
   const { openDialog } = useModal();
@@ -43,20 +45,27 @@ export const ProjectImportButton: FC<ProjectImportButtonProps> = ({
     return null;
   }
 
-  return (
+  const openImportDialog = () =>
+    openDialog(ProjectImportDialog, {
+      size: 'lg',
+      formId: 'BulkImportProjects',
+      resolve: {
+        customer,
+        refetch,
+      },
+    });
+
+  return asDropdownItem ? (
+    <MenuActionItem
+      action={openImportDialog}
+      label={translate('Bulk import')}
+      iconNode={<DownloadIcon weight="bold" />}
+    />
+  ) : (
     <BaseButton
       label={translate('Bulk import')}
-      onClick={() =>
-        openDialog(ProjectImportDialog, {
-          size: 'lg',
-          formId: 'BulkImportProjects',
-          resolve: {
-            customer,
-            refetch,
-          },
-        })
-      }
-      iconNode={<UploadSimpleIcon weight="bold" />}
+      onClick={openImportDialog}
+      iconNode={<DownloadIcon weight="bold" />}
       variant="tertiary"
       size="lg"
     />

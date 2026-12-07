@@ -217,16 +217,42 @@ describe('ProposalReviewsDialog scores', () => {
       page([
         { uuid: 'r-1', state: 'submitted', summary_score: 4 },
         { uuid: 'r-2', state: 'in_review', summary_score: 3 },
-        { uuid: 'r-3', state: 'rejected', summary_score: 0 },
+        { uuid: 'r-3', state: 'rejected', summary_score: null },
       ]),
     );
     renderDialog([submission, review('active')]);
 
-    expect(await screen.findByText('4')).toBeInTheDocument();
+    expect(await screen.findByText('4/5')).toBeInTheDocument();
     const scores = screen
       .getAllByLabelText('Score')
       .map((cell) => cell.textContent);
-    expect(scores).toEqual(['4', DASH_ESCAPE_CODE, DASH_ESCAPE_CODE]);
+    expect(scores).toEqual(['4/5', DASH_ESCAPE_CODE, DASH_ESCAPE_CODE]);
+  });
+
+  it('writes the score on the scale of its call', async () => {
+    vi.mocked(proposalReviewsList).mockResolvedValue(
+      page([
+        {
+          uuid: 'r-1',
+          state: 'submitted',
+          summary_score: 0,
+          score_scale: { min: 0, max: 5, step: 0.5 },
+        },
+        {
+          uuid: 'r-2',
+          state: 'submitted',
+          summary_score: 3.5,
+          score_scale: { min: 0, max: 5, step: 0.5 },
+        },
+      ]),
+    );
+    renderDialog([submission, review('active')]);
+
+    expect(await screen.findByText('3.5/5')).toBeInTheDocument();
+    const scores = screen
+      .getAllByLabelText('Score')
+      .map((cell) => cell.textContent);
+    expect(scores).toEqual(['0/5', '3.5/5']);
   });
 });
 
@@ -259,7 +285,7 @@ describe('ProposalReviewsDialog for the applicant', () => {
     renderForApplicant();
 
     expect(await screen.findByText('Reviewer 1')).toBeInTheDocument();
-    expect(screen.getByText('4')).toBeInTheDocument();
+    expect(screen.getByText('4/5')).toBeInTheDocument();
     expect(screen.queryByTestId('review-status-line')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Review due')).not.toBeInTheDocument();
     expect(proposalProtectedCallsWorkflowStepsList).not.toHaveBeenCalled();

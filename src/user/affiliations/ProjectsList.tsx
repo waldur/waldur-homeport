@@ -1,7 +1,11 @@
 import { useCallback, useMemo } from 'react';
 import { Project, projectsList } from 'waldur-js-client';
 
-import { useBreakpointUp, useMediaQuery } from 'waldur-ui';
+import {
+  useBreakpointUp,
+  useMediaQuery,
+  usePageBreakpointDown,
+} from 'waldur-ui';
 
 import { formatDate, formatDateTime } from '@/core/dateUtils';
 import { defaultCurrency } from '@/core/formatCurrency';
@@ -313,6 +317,8 @@ export const ProjectsList = () => {
   const CARDS_PER_ROW_XL = 3;
   const CARDS_PER_ROW_MD = 2;
   const isXlScreen = useBreakpointUp('xl');
+  // On a phone Bulk import moves into the table's menu.
+  const isSm = usePageBreakpointDown('sm');
   // Reduce visible rows on shorter viewports (e.g., 13" laptop vs 16" laptop)
   const isShortViewport = useMediaQuery('(max-height: 900px)');
   const VISIBLE_ROWS = isShortViewport ? 2 : 3;
@@ -353,9 +359,14 @@ export const ProjectsList = () => {
       hasOptionalColumns
       tableActions={
         <>
-          <ProjectImportButton refetch={props.fetch} />
+          {!isSm && <ProjectImportButton refetch={props.fetch} />}
           <GlobalProjectCreateButton refetch={props.fetch} />
         </>
+      }
+      dropdownActions={
+        isSm ? (
+          <ProjectImportButton refetch={props.fetch} asDropdownItem />
+        ) : undefined
       }
       rowActions={({ row }) => (
         <ProjectsListActions project={row} refetch={props.fetch} />

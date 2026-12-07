@@ -25,6 +25,16 @@ export const isFormattedProperty = (
   '__isFormattedProperty' in value &&
   (value as FormattedProperty).__isFormattedProperty === true;
 
+/** A formatted value: what the row draws, and the text it copies. */
+export const formatProp = (
+  node: ReactNode,
+  text: string,
+): FormattedProperty => ({
+  __isFormattedProperty: true,
+  node,
+  text,
+});
+
 export type PropertyItemValue = ReactNode | FormattedProperty;
 
 export type AutoCopyableValue =

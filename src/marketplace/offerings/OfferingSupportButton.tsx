@@ -7,6 +7,7 @@ import { BaseButton } from 'waldur-ui';
 
 import { ENV } from '@/core/config';
 import { lazyComponent } from '@/core/lazyComponent';
+import { useHeroActionSize } from '@/dashboard/hero/PublicDashboardHero';
 import { translate } from '@/i18n';
 import { ISSUE_CREATION_FORM_ID } from '@/issues/create/constants';
 import { hasSupport } from '@/issues/hooks';
@@ -34,6 +35,7 @@ const IssueCreateDialog = lazyComponent(() =>
 export const OfferingSupportButton: FC<{ offering: Offering }> = ({
   offering,
 }) => {
+  const size = useHeroActionSize();
   const { openDialog, confirm } = useModal();
   const user = useUser();
   const router = useRouter();
@@ -84,7 +86,7 @@ export const OfferingSupportButton: FC<{ offering: Offering }> = ({
       iconNode={<HeadsetIcon weight="bold" />}
       variant="tertiary"
       onClick={handleClick}
-      size="lg"
+      size={size}
     />
   );
 };

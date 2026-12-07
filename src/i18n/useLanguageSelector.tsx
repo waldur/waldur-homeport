@@ -1,6 +1,5 @@
 import { useState, useMemo, useCallback } from 'react';
 
-import { ENV } from '@/core/config';
 import { LanguageOption } from '@/core/types';
 
 import { LanguageUtilsService } from './LanguageUtilsService';
@@ -10,13 +9,10 @@ export const useLanguageSelector = () => {
     LanguageUtilsService.getCurrentLanguage(),
   );
 
+  // The languages the operator enabled (WALDUR_CORE.LANGUAGE_CHOICES), as
+  // the micro-apps' menu offers them too.
   const languageChoices = useMemo<LanguageOption[]>(
-    () =>
-      LanguageUtilsService.getChoices()
-        .sort((a, b) => a.code.localeCompare(b.code))
-        .filter((language) =>
-          ENV.plugins.WALDUR_CORE.LANGUAGE_CHOICES.includes(language.code),
-        ),
+    () => LanguageUtilsService.getEnabledChoices(),
     [],
   );
 

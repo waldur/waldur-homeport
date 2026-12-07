@@ -35,6 +35,8 @@ describe('selectE2eSuites', () => {
     [['locales/et.json', 'src/table/Table.tsx']],
     [['docker/rootfs/etc/nginx/nginx.conf']],
     [['vite.config.ts']],
+    [['packages/ui/src/Button/Button.tsx']],
+    [['packages/feedback/src/screenshot/capture.ts']],
   ])('a change to shared code or the image (%j) selects all', (files) => {
     expect(selectE2eSuites(files)).toBe('all');
   });
@@ -48,6 +50,9 @@ describe('selectE2eSuites', () => {
     [['locales/et.json']],
     [['locales/et.json', 'locales/nl-BE.json']],
     [['']],
+    [['packages/ui/src/Button/Button.test.tsx']],
+    [['packages/ui/src/Button/Button.stories.tsx']],
+    [['packages/eslint-plugin-waldur/rules/no-literal-color.js']],
   ])('a change no suite exercises (%j) selects none', (files) => {
     expect(selectE2eSuites(files)).toBe('none');
   });

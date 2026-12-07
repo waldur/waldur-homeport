@@ -366,7 +366,8 @@ class EnhancedTranslationExtractor {
     if (pathParts.length < 2) return 'general';
 
     // Take the most specific path segment that's not a filename. `src` is
-    // skipped so a file directly in packages/<name>/src/ gets <name>.
+    // skipped so a file directly in packages/<name>/src/ gets <name>, and
+    // `pages` so a micro-app's page in apps/<name>/src/pages/ does too.
     const specificParts = pathParts
       .slice(0, -1)
       .filter(
@@ -374,6 +375,7 @@ class EnhancedTranslationExtractor {
           !part.includes('.') &&
           part !== 'components' &&
           part !== 'forms' &&
+          part !== 'pages' &&
           part !== 'src',
       );
 
@@ -1068,8 +1070,7 @@ class EnhancedTranslationExtractor {
       // `jsx_context`, `interaction_context`, `file_context.paths`,
       // `api_context.endpoints` or `usage_count`), a duplicate of the key
       // (`message`), constant (`is_user_facing`), or derivable on demand
-      // (`text_characteristics` and `translator_notes`, both now built by
-      // simpleLLMProcessor — the only consumer that ever wanted them). Storing
+      // (`text_characteristics` and `translator_notes`). Storing
       // it all cost 19 MB and made every regeneration an unreviewable diff.
       // See waldur/waldur-homeport#229.
       const context = {};
@@ -1150,6 +1151,46 @@ class EnhancedTranslationExtractor {
     }
   }
 
+  // A micro-app declares the settings an operator may set in its
+  // package.json (`waldur.settings`), and the admin settings dialog shows
+  // their label and description through translate(). They are not in any
+  // translate() call, so they are read from the manifests.
+  extractMicroAppSettings(rootDir) {
+    const appsDir = path.join(rootDir, 'apps');
+    if (!fs.existsSync(appsDir)) return;
+    for (const name of fs.readdirSync(appsDir).sort()) {
+      const manifest = path.join(appsDir, name, 'package.json');
+      if (!fs.existsSync(manifest)) continue;
+      const settings =
+        JSON.parse(fs.readFileSync(manifest, 'utf8')).waldur?.settings ?? [];
+      const relativeFilePath = path.relative(rootDir, manifest);
+      for (const setting of settings) {
+        for (const [literal, uiElementType] of [
+          [setting.label, 'label'],
+          [setting.description, 'help_text'],
+        ]) {
+          if (typeof literal !== 'string' || !literal.trim()) continue;
+          if (!this.literals.has(literal)) {
+            this.literals.set(literal, {
+              message: literal,
+              locations: new Set(),
+              contexts: [],
+              variables: this.analyzeVariables(literal),
+              textCharacteristics: this.analyzeTextCharacteristics(literal),
+            });
+          }
+          const entry = this.literals.get(literal);
+          entry.locations.add(relativeFilePath);
+          entry.contexts.push({
+            file: relativeFilePath,
+            uiElementType,
+            fileContext: { feature_area: 'micro-apps' },
+          });
+        }
+      }
+    }
+  }
+
   // Main execution
   run(outputFileName = 'template.json') {
     console.log('🔄 Starting enhanced translation extraction...\n');
@@ -1160,18 +1201,26 @@ class EnhancedTranslationExtractor {
 
     // Get all TypeScript files: the app's own src/, then each workspace
     // package's src/ (waldur-ui and friends call translate() too, and their
-    // strings are served from the same locales/*.json). src/ goes first so a
-    // string used in both keeps its src/ feature area. Package unit tests are
-    // skipped: i18n-runtime's own tests translate fixture strings.
-    const packagesDir = path.join(rootDir, 'packages');
-    const packageFiles = fs
-      .readdirSync(packagesDir)
-      .sort()
-      .map((name) => path.join(packagesDir, name, 'src'))
-      .filter((dir) => fs.existsSync(dir))
-      .flatMap((dir) => this.getAllTSFiles(dir))
-      .filter((file) => !/\.test\.tsx?$/.test(file));
-    const tsFiles = [...this.getAllTSFiles(srcDir), ...packageFiles];
+    // strings are served from the same locales/*.json), then each micro-app's
+    // src/ (apps/*, which load the same locales/*.json through
+    // loadSharedLocale). src/ goes first so a string used in both keeps its
+    // src/ feature area. Unit tests are skipped: i18n-runtime's own tests
+    // translate fixture strings.
+    const workspaceFiles = (dirName) => {
+      const dir = path.join(rootDir, dirName);
+      return fs
+        .readdirSync(dir)
+        .sort()
+        .map((name) => path.join(dir, name, 'src'))
+        .filter((src) => fs.existsSync(src))
+        .flatMap((src) => this.getAllTSFiles(src))
+        .filter((file) => !/\.test\.tsx?$/.test(file));
+    };
+    const tsFiles = [
+      ...this.getAllTSFiles(srcDir),
+      ...workspaceFiles('packages'),
+      ...workspaceFiles('apps'),
+    ];
     console.log(`📁 Found ${tsFiles.length} TypeScript files`);
 
     // Process all files with enhanced error handling
@@ -1186,6 +1235,8 @@ class EnhancedTranslationExtractor {
         skippedCount++;
       }
     });
+
+    this.extractMicroAppSettings(rootDir);
 
     console.log(
       `✅ Extracted ${this.literals.size} unique translation strings`,

@@ -13,13 +13,6 @@ export interface Customer extends SdkCustomer {
   has_my_offerings?: boolean;
 }
 
-export type PhoneNumber =
-  | string
-  | {
-      national_number: string;
-      country_code: string;
-    };
-
 export interface WorkspaceState {
   user: User;
   impersonatorUser?: User;

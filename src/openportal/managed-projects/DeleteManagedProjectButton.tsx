@@ -11,10 +11,6 @@ export const DeleteManagedProjectButton: FC<{ row; refetch }> = ({
 }) => {
   const project = row; // Assuming row is the project object
 
-  if (!project) {
-    return null;
-  }
-
   const deleteMutation = useManagedMutation<any, any, void>({
     mutationFn: () =>
       openportalManagedProjectsDeleteDestroy({
@@ -34,6 +30,10 @@ export const DeleteManagedProjectButton: FC<{ row; refetch }> = ({
       options: { forDeletion: true },
     },
   });
+
+  if (!project) {
+    return null;
+  }
 
   return (
     <RemovalActionItem

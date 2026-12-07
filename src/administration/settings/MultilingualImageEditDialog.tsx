@@ -10,7 +10,6 @@ import {
 } from 'waldur-ui';
 
 import { formDataOptions } from '@/core/api';
-import { ENV } from '@/core/config';
 import { WideImageField } from '@/form/WideImageField';
 import { translate } from '@/i18n';
 import { LanguageUtilsService } from '@/i18n/LanguageUtilsService';
@@ -34,12 +33,7 @@ export const MultilingualImageEditDialog: FC<
 
   // Get available languages from configuration
   const languageChoices = useMemo(
-    () =>
-      LanguageUtilsService.getChoices()
-        .sort((a, b) => a.code.localeCompare(b.code))
-        .filter((lang) =>
-          ENV.plugins.WALDUR_CORE.LANGUAGE_CHOICES.includes(lang.code),
-        ),
+    () => LanguageUtilsService.getEnabledChoices(),
     [],
   );
 

@@ -1,7 +1,15 @@
-import { SlidersHorizontalIcon, UsersThreeIcon } from '@phosphor-icons/react';
+import {
+  ChatCircleTextIcon,
+  GearSixIcon,
+  SlidersHorizontalIcon,
+  UsersThreeIcon,
+} from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { FC, useEffect, useMemo } from 'react';
-import { microAppSettingsList } from 'waldur-js-client';
+import {
+  microAppSettingsList,
+  microAppSettingsPartialUpdate,
+} from 'waldur-js-client';
 
 import { useMicroApps } from 'waldur-shell';
 import { Badge } from 'waldur-ui';
@@ -15,6 +23,7 @@ import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { ActionItem } from '@/resource/actions/ActionItem';
+import { useNotify } from '@/store/notify';
 import { ActionsDropdown } from '@/table/ActionsDropdown';
 import { createClientPaginatedFetcher } from '@/table/api';
 import Table from '@/table/Table';
@@ -34,6 +43,12 @@ import {
 const MicroAppModeDialog = lazyComponent(() =>
   import('./MicroAppModeDialog').then((module) => ({
     default: module.MicroAppModeDialog,
+  })),
+);
+
+const MicroAppSettingsDialog = lazyComponent(() =>
+  import('./MicroAppSettingsDialog').then((module) => ({
+    default: module.MicroAppSettingsDialog,
   })),
 );
 
@@ -88,7 +103,80 @@ const AudienceAction: FC<RowActionProps> = ({ row, canEdit }) => {
   );
 };
 
-const STAFF_ACTIONS = [ChangeModeAction, AudienceAction];
+const settingsBlocker = (row: MicroAppRow) =>
+  !row.settings.length
+    ? translate('The app has no settings.')
+    : !row.setting
+      ? translate('Choose who gets the app first.')
+      : undefined;
+
+const EditSettingsAction: FC<RowActionProps> = ({ row, refetch }) => {
+  const { openDialog } = useModal();
+  const blocker = settingsBlocker(row);
+  return (
+    <ActionItem
+      title={translate('Edit settings')}
+      iconNode={<GearSixIcon weight="bold" />}
+      disabled={Boolean(blocker)}
+      tooltip={blocker}
+      action={() =>
+        openDialog(MicroAppSettingsDialog, {
+          resolve: { row, refetch },
+          size: 'lg',
+        })
+      }
+    />
+  );
+};
+
+const feedbackOf = (row: MicroAppRow) => Boolean(row.setting?.feedback_enabled);
+
+const ToggleFeedbackAction: FC<RowActionProps> = ({ row, refetch }) => {
+  const { showSuccess, showErrorResponse } = useNotify();
+  const enabled = feedbackOf(row);
+  return (
+    <ActionItem
+      title={
+        enabled
+          ? translate('Stop collecting feedback')
+          : translate('Collect feedback')
+      }
+      iconNode={<ChatCircleTextIcon weight="bold" />}
+      disabled={!row.setting}
+      tooltip={
+        row.setting ? undefined : translate('Choose who gets the app first.')
+      }
+      action={async () => {
+        try {
+          await microAppSettingsPartialUpdate({
+            path: { uuid: row.setting.uuid },
+            body: { feedback_enabled: !enabled },
+          });
+          showSuccess(
+            enabled
+              ? translate('The app no longer collects feedback.')
+              : translate(
+                  'The app now collects feedback from the users an open feedback collector targets.',
+                ),
+          );
+          refetch();
+        } catch (error) {
+          showErrorResponse(
+            error,
+            translate('Unable to save the micro-app setting.'),
+          );
+        }
+      }}
+    />
+  );
+};
+
+const STAFF_ACTIONS = [
+  ChangeModeAction,
+  EditSettingsAction,
+  ToggleFeedbackAction,
+  AudienceAction,
+];
 const SUPPORT_ACTIONS = [AudienceAction];
 
 /**
@@ -167,6 +255,11 @@ export const MicroAppsList: FC = () => {
               </span>
             );
           },
+        },
+        {
+          title: translate('Feedback'),
+          render: ({ row }) =>
+            feedbackOf(row) ? translate('Collected') : translate('Off'),
         },
       ]}
       verboseName={translate('micro-apps')}

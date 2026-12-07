@@ -138,7 +138,8 @@ export const ProviderCard: FC<ProviderCardProps> = ({
   refetch,
   editable = true,
 }) => {
-  const canEdit = editable && Boolean(useUser()?.is_staff);
+  const user = useUser();
+  const canEdit = editable && Boolean(user?.is_staff);
   const { openDialog } = useModal();
 
   const createProvider = () => {

@@ -26,7 +26,7 @@ interface ModeNavProps {
  * The sidebar nav for whichever mode the switcher currently has selected.
  *
  * Only two of the eight modes have a real nav mockup: 'finance-reporting'
- * (the current sidebar mockup) and 'organisation-admin' (the earlier one
+ * (the current sidebar mockup) and 'organization-admin' (the earlier one
  * this app rendered before it). Every other mode falls back to Overview
  * alone rather than borrowing another mode's sections — an empty-ish
  * sidebar is honest about "this mode's nav hasn't been designed yet",
@@ -46,10 +46,10 @@ export const ModeNav = ({ mode, projectsCount }: ModeNavProps) => {
     />
   );
 
-  if (mode === 'organisation-admin') {
+  if (mode === 'organization-admin') {
     return (
       <>
-        <SidebarSection label={translate('ORGANISATION')}>
+        <SidebarSection label={translate('ORGANIZATION')}>
           {overview}
           <SidebarNavItem
             icon={<FolderIcon size={20} weight="bold" />}

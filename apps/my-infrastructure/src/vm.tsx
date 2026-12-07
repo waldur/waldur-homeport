@@ -66,7 +66,6 @@ export const VmStatusBadge = ({
     <Badge
       variant={variant}
       shape="pill"
-      hasBullet
       className="shrink-0 whitespace-nowrap"
     >
       {label}

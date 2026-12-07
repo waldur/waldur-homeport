@@ -1,7 +1,8 @@
 import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { saveFile } from '@/core/saveFile';
+import { saveFile } from 'waldur-ui/src/saveFile';
+
 import { renderWithProviders } from '@/test/harness';
 
 import { describeTopology } from './describeTopology';
@@ -9,7 +10,8 @@ import { buildTopologySvg, downloadTopologySvg } from './exportTopology';
 import { TopologyEdge, TopologyNode } from './graph';
 import { TopologyGraph } from './TopologyGraph';
 
-vi.mock('@/core/saveFile', () => ({ saveFile: vi.fn() }));
+// The SVG export lives in waldur-ui and saves through its own saveFile.
+vi.mock('waldur-ui/src/saveFile', () => ({ saveFile: vi.fn() }));
 
 const NODES: TopologyNode[] = [
   { key: 'lb', name: 'eservice-lb', role: 'load-balancer' },

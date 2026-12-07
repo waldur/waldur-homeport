@@ -1,6 +1,6 @@
 import { PlusIcon } from '@phosphor-icons/react';
 import { QueryFunction, useInfiniteQuery } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Field, useForm } from 'react-final-form';
 import {
   marketplacePublicOfferingsList,
@@ -16,11 +16,14 @@ import { translate } from '@/i18n';
 import { isExperimentalUiComponentsVisible } from '@/marketplace/utils';
 import { useProject } from '@/workspace/hooks';
 
+import { isAggregateOffering } from '../aggregateOffering';
 import { useOrderFormData } from '../selectors';
 import { FormStepProps } from '../types';
 
 import { BoxRadioField } from './BoxRadioField';
 import { StepCardTabs, TabSpec } from './StepCardTabs';
+import { TenantCloudStep } from './TenantCloudStep';
+import { useClearOfferingDependents } from './useClearOfferingDependents';
 
 interface DataPage {
   data: PublicOfferingDetails[];
@@ -46,12 +49,37 @@ const loadData: QueryFunction<DataPage> = async (context) => {
   };
 };
 
+// Without a logo the box shows its lettered placeholder, not a broken image.
+const getOfferingLogo = (
+  offering: Pick<PublicOfferingDetails, 'image' | 'thumbnail'>,
+) => {
+  const src = offering.image || offering.thumbnail;
+  return src ? <img src={src} alt="offering logo" /> : undefined;
+};
+
 const tabs: TabSpec[] = [
   { title: translate('Private cloud'), key: 'private' },
   { title: translate('Public cloud'), key: 'public' },
 ];
 
+/**
+ * The Cloud region step of the VM and volume order forms, shown when the form
+ * is opened from an entry the offering is chosen from rather than from one
+ * tenant's own offering.
+ */
 export const FormCloudStep = (props: FormStepProps) => {
+  // Judged once, by the offering the form was opened for: the step switches
+  // the form's offering, and must not switch itself along with it.
+  const entry = useRef(props.offering).current;
+  return isAggregateOffering(entry) ? (
+    <TenantCloudStep {...props} aggregate={entry} />
+  ) : (
+    <SharedCloudStep {...props} />
+  );
+};
+
+/** Opened from a shared offering of the type: any offering of it in the project. */
+const SharedCloudStep = (props: FormStepProps) => {
   const form = useForm();
   const [tab, setTab] = useState<TabSpec>(tabs[0]);
   const showExperimentalUiComponents = isExperimentalUiComponentsVisible();
@@ -81,12 +109,7 @@ export const FormCloudStep = (props: FormStepProps) => {
         page.data.map((offering) => ({
           label: offering.name,
           value: offering,
-          image: (
-            <img
-              src={offering.image || offering.thumbnail}
-              alt="offering logo"
-            />
-          ),
+          image: getOfferingLogo(offering),
         })),
       )
       .flat();
@@ -101,14 +124,7 @@ export const FormCloudStep = (props: FormStepProps) => {
       {
         label: initialOffering.current.name,
         value: initialOffering.current,
-        image: (
-          <img
-            src={
-              initialOffering.current.image || initialOffering.current.thumbnail
-            }
-            alt="offering logo"
-          />
-        ),
+        image: getOfferingLogo(initialOffering.current),
       },
     ].concat(
       loadedOfferings.filter(
@@ -117,28 +133,7 @@ export const FormCloudStep = (props: FormStepProps) => {
     );
   }, [context, initialOffering.current, project, initialProjectUuid.current]);
 
-  const onChangeOffering = useCallback(
-    (value) => {
-      if (value) {
-        form.change('attributes.flavor', undefined);
-        form.change('attributes.image', undefined);
-        form.change('attributes.security_groups', undefined);
-        // The limits belong to the offering that was left behind, and this is
-        // the only place an offering is switched without remounting the form.
-        // Clearing them here -- on the event, before the new offering's effects
-        // run -- lets BaseDeployPage seed the new defaults into an empty object
-        // while a step that owns limits still writes after it.
-        form.change('limits', undefined);
-        // The plan belongs to it too, and for the same reason it goes here
-        // rather than in an effect: useOrderPrices reads the held plan's own
-        // prices and components, so a plan left in place for one commit prices
-        // the offering switched away from against the one switched to.
-        // useDefaultPlan refills the default, or leaves the choice to the user.
-        form.change('plan', undefined);
-      }
-    },
-    [form.change],
-  );
+  const onChangeOffering = useClearOfferingDependents();
 
   // Select first option if project changed
   useEffect(() => {

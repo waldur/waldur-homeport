@@ -45,7 +45,7 @@ export const BackendHealthStatusIndicator: FC = () => {
     : translate('Backend status: some services failing');
 
   return (
-    <span className="ms-2">
+    <span className="ms-2 inline-flex">
       <Tooltip label={label}>
         <button
           type="button"

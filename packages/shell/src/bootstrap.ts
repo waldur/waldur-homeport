@@ -17,6 +17,7 @@ import {
   LanguageUtilsConfig,
   LanguageUtilsService,
   loadSharedLocale,
+  parseLanguageCodes,
   translate,
 } from 'waldur-i18n-runtime';
 import { setErrorResponseFormatter } from 'waldur-notifications';
@@ -188,6 +189,10 @@ async function finishBootstrapAsync(
       defaultLanguage: runtimeConfig.defaultLanguage,
       loadLocale: config.loadLocale ?? loadSharedLocale,
       storage: languageStorage,
+      // The operator's language menu, as the portal shows it.
+      enabledLanguages: parseLanguageCodes(
+        runtimeConfig.plugins?.WALDUR_CORE?.LANGUAGE_CHOICES,
+      ),
     });
     LanguageUtilsService.checkLanguage();
 

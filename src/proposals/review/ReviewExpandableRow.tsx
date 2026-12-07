@@ -8,8 +8,9 @@ import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 import { propVal } from '@/property/propertyFields';
-import { RateStars } from '@/proposals/proposal/create-review/RateStars';
 import { criterionLabel } from '@/proposals/review/criteriaScore';
+import { reviewScaleOf } from '@/proposals/review/reviewScale';
+import { ReviewScore } from '@/proposals/review/ReviewScore';
 import { ExpandableContainer } from '@/table/ExpandableContainer';
 
 // Per-field review comments, in display order. Only non-empty ones are shown.
@@ -73,18 +74,21 @@ export const ReviewDetails: FC<{ review: ProposalReview }> = ({ review }) => {
     (a, b) => a.order - b.order,
   );
 
+  const scale = reviewScaleOf(review);
+
   const summaryItems = (
     <>
       <PropertyItem
         label={translate('Score')}
         value={
-          review.summary_score ? (
-            <div className="flex items-center gap-1.5">
-              <RateStars value={review.summary_score} size={18} />
-              <span className="text-quaternary">
-                ({review.summary_score}/5)
-              </span>
-            </div>
+          review.summary_score !== null &&
+          review.summary_score !== undefined ? (
+            <ReviewScore
+              value={review.summary_score}
+              scale={scale}
+              size={18}
+              withNumber
+            />
           ) : (
             '-'
           )
@@ -97,11 +101,8 @@ export const ReviewDetails: FC<{ review: ProposalReview }> = ({ review }) => {
             key={criterion.uuid}
             label={criterionLabel(criterion, criteria)}
             value={
-              score ? (
-                <div className="flex items-center gap-1.5">
-                  <RateStars value={score} size={16} />
-                  <span className="text-quaternary">({score}/5)</span>
-                </div>
+              score !== null && score !== undefined ? (
+                <ReviewScore value={score} scale={scale} size={16} withNumber />
               ) : null
             }
             hideIfEmpty={false}

@@ -30,18 +30,6 @@ const FieldsListGroup = ({
 
   const removeRow = (index: number) => fields.remove(index);
 
-  if (!['multi_select', 'single_select'].includes(values.question_type)) {
-    return (
-      <AlertItem
-        type="floating"
-        variant="warning"
-        title={translate(
-          'This section is only for single select and multi select questions.',
-        )}
-      />
-    );
-  }
-
   const getOptions = useCallback(
     (index) =>
       values.options
@@ -57,6 +45,18 @@ const FieldsListGroup = ({
         : [],
     [values.options, values.guidance],
   );
+
+  if (!['multi_select', 'single_select'].includes(values.question_type)) {
+    return (
+      <AlertItem
+        type="floating"
+        variant="warning"
+        title={translate(
+          'This section is only for single select and multi select questions.',
+        )}
+      />
+    );
+  }
 
   return (
     <>

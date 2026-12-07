@@ -62,7 +62,7 @@ export const UserProfile = ({
       }
       actions={<UserActions user={user} />}
     >
-      <div className="flex items-center self-stretch gap-4 flex-wrap text-quaternary leading-none">
+      <div className="flex items-center self-stretch gap-x-3 gap-y-2 page-sm:gap-4 flex-wrap text-quaternary leading-none">
         {user.job_title && (
           <span className="whitespace-nowrap">
             <UserSquareIcon size={18} weight="duotone" className="me-1" />

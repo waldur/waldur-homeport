@@ -48,6 +48,22 @@ const BILLING_SOURCE_OPTIONS = [
   { value: 'placement', label: translate('Placement allocations') },
 ];
 
+const FEDERATED_USER_FIELD_OPTIONS = [
+  { value: 'username', label: translate('Username') },
+  { value: 'email', label: translate('Email') },
+  { value: 'civil_number', label: translate('Civil number') },
+  { value: 'preferred_username', label: translate('Preferred username') },
+];
+
+const FEDERATED_USER_MATCH_OPTIONS = [
+  { value: 'id', label: translate('Keystone user ID') },
+  { value: 'name', label: translate('Keystone user name') },
+  { value: 'federation', label: translate('Keystone federation') },
+];
+
+const renderOptionLabel = (options, defaultValue) => (val) =>
+  (options.find((o) => o.value === (val || defaultValue)) || {}).label || val;
+
 export const OpenStackProvisioningConfigSection: FC<OfferingEditPanelProps> = (
   props,
 ) => {
@@ -271,6 +287,82 @@ export const OpenStackProvisioningConfigSection: FC<OfferingEditPanelProps> = (
             renderValue={(value: BillInactiveInstances) => (
               <CheckOrX value={value ?? true} />
             )}
+          />
+        </TabbedSection.Tab>
+
+        <TabbedSection.Tab
+          id="federated-access"
+          title={translate('Federated access')}
+        >
+          <StringEditField
+            name="service_attributes.federated_user_domain"
+            label={translate('Federated user domain')}
+            description={translate(
+              'Keystone domain of users from the identity provider Waldur also uses (e.g. Keycloak). When set, members of a Waldur project are granted roles on its tenants, so they can use them with their own identity, for example in Horizon. Leave empty to disable.',
+            )}
+          />
+          <StringEditField
+            name="service_attributes.federated_member_role"
+            label={translate('Federated member role')}
+            description={translate(
+              'Keystone role granted to project members. Default: member.',
+            )}
+            renderValue={(val) => val || 'member'}
+          />
+          <StringEditField
+            name="service_attributes.federated_admin_role"
+            label={translate('Federated admin role')}
+            description={translate(
+              "Keystone role granted to project administrators and managers, besides the member role. Default: manager. Avoid 'admin', which is cloud-wide in most OpenStack services.",
+            )}
+            renderValue={(val) => val || 'manager'}
+          />
+          <SelectEditField
+            name="service_attributes.federated_user_field"
+            label={translate('Federated user field')}
+            description={translate(
+              "Waldur user field that identifies the user in the federated user domain. The default, username, holds the identity provider's subject ID for users who signed in through it. Preferred username is read from the user's details, so the identity provider must list it in its extra fields.",
+            )}
+            options={FEDERATED_USER_FIELD_OPTIONS}
+            simpleValue
+            isClearable={false}
+            renderValue={renderOptionLabel(
+              FEDERATED_USER_FIELD_OPTIONS,
+              'username',
+            )}
+          />
+          <SelectEditField
+            name="service_attributes.federated_user_match"
+            label={translate('Federated user match')}
+            description={translate(
+              'How the federated user field finds the Keystone user: as its ID (UUIDs without dashes), as the third-party keystone-keycloak-backend identity driver assigns it; by name in the federated user domain; or, with Keystone federation, as the shadow user created at the first OpenStack login, by identity provider, protocol and subject.',
+            )}
+            options={FEDERATED_USER_MATCH_OPTIONS}
+            simpleValue
+            isClearable={false}
+            renderValue={renderOptionLabel(FEDERATED_USER_MATCH_OPTIONS, 'id')}
+          />
+          <StringEditField
+            name="service_attributes.federated_registration_method"
+            label={translate('Federated registration method')}
+            description={translate(
+              'Registration method of the Waldur users to sync, the name of the identity provider they signed up through (e.g. keycloak). Other users, such as local accounts, are not looked up in Keystone. Leave empty to sync every project member.',
+            )}
+          />
+          <StringEditField
+            name="service_attributes.federated_idp_id"
+            label={translate('Federated identity provider ID')}
+            description={translate(
+              'ID of the Keystone identity provider users sign in through. Required for Keystone federation.',
+            )}
+          />
+          <StringEditField
+            name="service_attributes.federated_protocol_id"
+            label={translate('Federated protocol ID')}
+            description={translate(
+              'ID of the Keystone federation protocol of that identity provider. Default: openid.',
+            )}
+            renderValue={(val) => val || 'openid'}
           />
         </TabbedSection.Tab>
 

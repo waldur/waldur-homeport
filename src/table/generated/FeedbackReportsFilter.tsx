@@ -85,7 +85,9 @@ const formatRangeBadge = (value?: {
   return '';
 };
 
-export const FeedbackReportsFilter: FunctionComponent<{}> = () => (
+export const FeedbackReportsFilter: FunctionComponent<
+  FeedbackReportsFilterProps
+> = (props) => (
   <>
     <SelectFilter
       title={translate('State')}
@@ -173,10 +175,22 @@ export const FeedbackReportsFilter: FunctionComponent<{}> = () => (
       ellipsis={false}
       parse={(v) => v || undefined}
     />
+    <SelectFilter
+      title={translate('Micro-app')}
+      name="micro_app"
+      getValueLabel={(value: any) => value?.label}
+      options={props.microApps}
+      isClearable={true}
+      placeholder={translate('Micro-app')}
+    />
   </>
 );
 
 export const FeedbackReportsFilterFormId = 'FeedbackReportsFilter';
+
+interface FeedbackReportsFilterProps {
+  microApps?: any[];
+}
 
 export interface FeedbackReportsFilterFormData {
   state: FeedbackReportStateOption[];
@@ -188,6 +202,7 @@ export interface FeedbackReportsFilterFormData {
   route_name: string;
   created_range: { min?: string; max?: string };
   has_screenshot: boolean;
+  micro_app: any;
 }
 
 type FeedbackReportsFilterQuery = FeedbackReportsListData['query'];
@@ -226,6 +241,9 @@ export const selectFeedbackReportsFilter = (
     }
     if (values.has_screenshot) {
       filter.has_screenshot = values.has_screenshot;
+    }
+    if (values.micro_app) {
+      filter.micro_app = values.micro_app.value;
     }
   }
   return filter;

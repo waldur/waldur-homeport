@@ -35,6 +35,7 @@ import {
 
 import { approvalRules } from './approval';
 import { monthCost } from './pricing';
+import { isObjectStorage, useInfrastructureSettings } from './settings';
 import { isTransitional } from './vm';
 
 /** Every query of this app starts with this key; a mutation refetches them. */
@@ -62,9 +63,10 @@ export const useProjects = () =>
  * The project's compute quotas: the OpenStack tenants ordered for it. A
  * project normally has one; more than one is shown as more than one card.
  */
-export const useTenants = (projectUuid?: string) =>
-  useQuery({
-    queryKey: [QUERY_KEY, 'tenants', projectUuid],
+export const useTenants = (projectUuid?: string) => {
+  const { tenantOfferings } = useInfrastructureSettings();
+  return useQuery({
+    queryKey: [QUERY_KEY, 'tenants', projectUuid, tenantOfferings],
     queryFn: () =>
       getAllPages((page) =>
         marketplaceResourcesList({
@@ -73,12 +75,50 @@ export const useTenants = (projectUuid?: string) =>
             page_size: MAX_PAGE_SIZE,
             project_uuid: projectUuid,
             offering_type: TENANT_TYPE,
+            ...(tenantOfferings.length
+              ? { offering_uuid: tenantOfferings }
+              : {}),
             state: LIVE_STATES,
           },
         }),
       ),
     enabled: !!projectUuid,
   });
+};
+
+/**
+ * The project's object storage (see `isObjectStorage`). Buckets are browsed
+ * through one of each resource's API keys (waldur-s3-browser).
+ */
+export const useObjectStorage = (projectUuid?: string) => {
+  const settings = useInfrastructureSettings();
+  const { objectStorageOfferings } = settings;
+  return useQuery({
+    queryKey: [
+      QUERY_KEY,
+      'object-storage',
+      projectUuid,
+      objectStorageOfferings,
+    ],
+    queryFn: async () =>
+      (
+        await getAllPages((page) =>
+          marketplaceResourcesList({
+            query: {
+              page,
+              page_size: MAX_PAGE_SIZE,
+              project_uuid: projectUuid,
+              ...(objectStorageOfferings.length
+                ? { offering_uuid: objectStorageOfferings }
+                : {}),
+              state: LIVE_STATES,
+            },
+          }),
+        )
+      ).filter((resource) => isObjectStorage(resource, settings)),
+    enabled: !!projectUuid && settings.showObjectStorage,
+  });
+};
 
 /**
  * The offering a VM is ordered from on top of a tenant: the portal finds it
@@ -546,3 +586,119 @@ export const useProjectVms = (projectUuid: string) =>
     refetchInterval: (query) =>
       query.state.data?.some(isTransitional) ? 5_000 : false,
   });
+
+/* ── An organisation's infrastructure, across its projects ────────────── */
+
+/** The organisation's compute quotas, in every one of its projects. */
+export const useOrganizationTenants = (customerUuid: string) => {
+  const { tenantOfferings } = useInfrastructureSettings();
+  return useQuery({
+    queryKey: [QUERY_KEY, 'org-tenants', customerUuid, tenantOfferings],
+    queryFn: () =>
+      getAllPages((page) =>
+        marketplaceResourcesList({
+          query: {
+            page,
+            page_size: MAX_PAGE_SIZE,
+            customer_uuid: customerUuid,
+            offering_type: TENANT_TYPE,
+            ...(tenantOfferings.length
+              ? { offering_uuid: tenantOfferings }
+              : {}),
+            state: LIVE_STATES,
+          },
+        }),
+      ),
+  });
+};
+
+/** The project of each of the organisation's VMs: one entry per VM, so the
+ * page can count them per project. Only that field, so a large fleet stays
+ * cheap to read. */
+export const useOrganizationVmProjects = (customerUuid: string) =>
+  useQuery({
+    queryKey: [QUERY_KEY, 'org-vm-projects', customerUuid],
+    queryFn: async () =>
+      (
+        await getAllPages((page) =>
+          openstackInstancesList({
+            query: {
+              page,
+              page_size: MAX_PAGE_SIZE,
+              customer_uuid: customerUuid,
+              field: ['project_uuid'],
+            },
+          }),
+        )
+      ).map((vm) => vm.project_uuid),
+  });
+
+/** The organisation's Kubernetes clusters, in every one of its projects. */
+export const useOrganizationClusters = (customerUuid: string) =>
+  useQuery({
+    queryKey: [QUERY_KEY, 'org-clusters', customerUuid],
+    queryFn: () =>
+      getAllPages((page) =>
+        rancherClustersList({
+          query: {
+            page,
+            page_size: MAX_PAGE_SIZE,
+            customer_uuid: customerUuid,
+          },
+        }),
+      ),
+  });
+
+/** This month's invoice items of the organisation, of every project. */
+export const useOrganizationInvoiceItems = (customerUuid: string) => {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth() + 1;
+  return useQuery({
+    queryKey: [QUERY_KEY, 'org-invoice-items', customerUuid, year, month],
+    queryFn: () =>
+      getAllPages((page) =>
+        invoiceItemsList({
+          query: {
+            page,
+            page_size: MAX_PAGE_SIZE,
+            customer_uuid: customerUuid,
+            year,
+            month,
+          },
+        }),
+      ),
+  });
+};
+
+/** The organisation's object storage, in every one of its projects: the
+ * same resources `useObjectStorage` finds for one. */
+export const useOrganizationObjectStorage = (customerUuid: string) => {
+  const settings = useInfrastructureSettings();
+  const { objectStorageOfferings } = settings;
+  return useQuery({
+    queryKey: [
+      QUERY_KEY,
+      'org-object-storage',
+      customerUuid,
+      objectStorageOfferings,
+    ],
+    queryFn: async () =>
+      (
+        await getAllPages((page) =>
+          marketplaceResourcesList({
+            query: {
+              page,
+              page_size: MAX_PAGE_SIZE,
+              customer_uuid: customerUuid,
+              ...(objectStorageOfferings.length
+                ? { offering_uuid: objectStorageOfferings }
+                : {}),
+              state: LIVE_STATES,
+            },
+          }),
+        )
+      ).filter((resource) => isObjectStorage(resource, settings)),
+    enabled: settings.showObjectStorage,
+  });
+};

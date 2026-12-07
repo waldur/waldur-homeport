@@ -60,11 +60,4 @@ export interface ChecklistQuestionForm {
 
 export type RichTextToolbarLevel = 'minimal' | 'standard' | 'extended';
 
-export type LikertScaleLength = 3 | 5 | 7;
-
-export interface LikertConfig {
-  likert_scale_length?: LikertScaleLength;
-  likert_low_label?: string;
-  likert_high_label?: string;
-  likert_allow_na?: boolean;
-}
+export type { LikertScaleLength } from 'waldur-projects';

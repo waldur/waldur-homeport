@@ -17,6 +17,7 @@ export { useShellLanguage } from './useShellLanguage';
 export { UserMenu } from './UserMenu';
 export type { CurrentUser } from './UserMenu';
 
+export { useGrants } from './useGrants';
 export { useManagedMutation } from './useManagedMutation';
 export type { ManagedMutationProps } from './useManagedMutation';
 export { useBatchMutation } from './useBatchMutation';
@@ -38,8 +39,33 @@ export type {
   MicroAppSettings,
   ShortcutsViewer,
 } from './microApps';
+export {
+  fitsSetting,
+  isListSetting,
+  resolveMicroAppConfig,
+  useMicroAppConfig,
+} from './microAppConfig';
+export type {
+  MicroAppSettingDeclaration,
+  MicroAppSettingType,
+  MicroAppSettingValue,
+} from './microAppConfig';
 export { QuickShortcutsMenu, useAppShortcuts } from './QuickShortcutsMenu';
 export type {
   AppShortcut,
   QuickShortcutsMenuProps,
 } from './QuickShortcutsMenu';
+
+export { createAppRouter } from './appRouter';
+export type { AppRouter, AppRouterOptions } from './appRouter';
+export { useAppUrlTab } from './useAppUrlTab';
+export { portalRoot, portalUrl } from './portalUrl';
+export { createPortalLinks } from './portalLinks';
+export type { PortalLinks } from './portalLinks';
+export {
+  formatMoney,
+  useCurrency,
+  useFormatAmount,
+  useFormatMoney,
+} from './useFormatMoney';
+export { APP_ICONS, appIcon } from './appIcons';

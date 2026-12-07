@@ -15,7 +15,7 @@ import {
   formatDays,
   formatNumber,
   formatOptionalDate,
-  formatScore,
+  formatMeanScore,
 } from './format';
 import { ReportTable } from './ReportTable';
 import { ReportViewProps } from './types';
@@ -257,10 +257,8 @@ export const ReviewersReportView: FC<ReportViewProps<'reviewers'>> = ({
       {
         title: translate('Mean score'),
         orderField: 'mean_score',
-        render: ({ row }) => (
-          <>{renderFieldOrDash(formatScore(row.mean_score))}</>
-        ),
-        export: (row) => formatScore(row.mean_score),
+        render: ({ row }) => <>{renderFieldOrDash(formatMeanScore(row))}</>,
+        export: (row) => formatMeanScore(row),
       },
       {
         title: translate('Last submitted'),
@@ -285,17 +283,13 @@ export const ReviewersReportView: FC<ReportViewProps<'reviewers'>> = ({
           {
             label: translate('Invitations accepted'),
             value: formatNumber(totals.invitations_accepted),
-            footer: (
-              <span className="text-xs text-quaternary">
-                {describeInvitations(totals)}
-              </span>
-            ),
+            footer: <span>{describeInvitations(totals)}</span>,
           },
           {
             label: translate('Reviews submitted'),
             value: formatNumber(totals.reviews_submitted),
             footer: (
-              <span className="text-xs text-quaternary">
+              <span>
                 {translate('Of {count} assigned', {
                   count: formatNumber(totals.reviews_assigned),
                 })}
@@ -306,7 +300,7 @@ export const ReviewersReportView: FC<ReportViewProps<'reviewers'>> = ({
             label: translate('Reviews in progress'),
             value: formatNumber(totals.reviews_in_progress),
             footer: (
-              <span className="text-xs text-quaternary">
+              <span>
                 {translate('Not started: {count}', {
                   count: formatNumber(totals.reviews_not_started),
                 })}

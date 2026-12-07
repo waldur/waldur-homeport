@@ -71,6 +71,19 @@ const formatK8sConfig = (value) => {
   return parts.join(' · ');
 };
 
+/** Referenced resources by the names the server stored, or their UUIDs as a
+ * form sends them before the order is saved. */
+const formatResourceReferences = (value) =>
+  (Array.isArray(value) ? value : value ? [value] : [])
+    .map((item) =>
+      typeof item === 'string'
+        ? item
+        : item?.project_name
+          ? `${item.name} (${item.project_name})`
+          : (item?.name ?? item?.uuid),
+    )
+    .join(', ');
+
 const OptionValueRenders: Record<OptionFieldTypeEnum, (value) => ReactNode> = {
   integer: (value) => value,
   text: (value) => value,
@@ -113,6 +126,7 @@ const OptionValueRenders: Record<OptionFieldTypeEnum, (value) => ReactNode> = {
   ipsec_vpn_config: (value) => formatIpsecValue(value),
   // Never the value: a typed secret, as in an order's summary, reads "Set".
   secret: () => formatSecretStatus({ is_set: true }),
+  resource_reference: (value) => formatResourceReferences(value),
 };
 
 // Ends of blocks and lines become spaces first, so "<p>Line one</p><p>Line
@@ -133,6 +147,7 @@ const htmlToPlainText = (html: string) =>
 // Stored values do not always have the shape their option says.
 const MULTI_TYPES = [
   'select_string_multi',
+  'resource_reference',
   'select_multiple_openstack_tenants',
   'select_multiple_openstack_instances',
 ];

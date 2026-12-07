@@ -25,6 +25,7 @@ const pagination = (state = INITIAL_STATE, action): TableState => {
         pagination: {
           ...state.pagination,
           resultCount: action.payload.resultCount,
+          resultCountCapped: action.payload.resultCountCapped,
         },
         loading: false,
         error: null,

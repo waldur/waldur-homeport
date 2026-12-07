@@ -102,7 +102,7 @@ flowchart TB
     subgraph execution["4. Execution"]
         J & K & M --> N{Paused or downscaled<br/>state changed?}
         N -->|Yes| R["Resource update:<br/>site agent switches QoS"]
-        N -->|Yes| O["Send periodic settings via STOMP<br/>(fairshare, TRES limits, usage reset)"]
+        N -->|Yes| O["Send periodic settings via STOMP<br/>(TRES limits, usage reset)"]
         S["Every 10 minutes:<br/>send settings that changed"] --> O
         O --> P[Site agent runs sacctmgr commands]
         P --> Q[Report result back to Waldur]
@@ -139,7 +139,7 @@ sequenceDiagram
 
     W->>S: Publish resource_periodic_limits message
     S->>A: Deliver message
-    A->>SLURM: Set fairshare, TRES limits, RawUsage=0
+    A->>SLURM: Set TRES limits, RawUsage=0
     SLURM-->>A: Command result
     A->>W: POST /report-command-result/
     W->>W: Update evaluation log
@@ -533,7 +533,7 @@ export const SlurmPolicySummaryDialog: FC<Props> = ({ resolve }) => {
         <DialogSection
           title={translate('SLURM commands generated')}
           description={translate(
-            'The site agent executes sacctmgr commands on the SLURM cluster to enforce the policy: it sets fairshare and the {limitType} limits on the resource account, and resets RawUsage on the first sync of a new period when usage reset is enabled (never for a total period). Settings that already match the cluster are skipped. The QoS is switched separately when the resource is paused, downscaled or restored.',
+            'The site agent executes sacctmgr commands on the SLURM cluster to enforce the policy: it sets the {limitType} limits on the resource account, and resets RawUsage on the first sync of a new period when usage reset is enabled (never for a total period). Settings that already match the cluster are skipped. The QoS is switched separately when the resource is paused, downscaled or restored.',
             { limitType },
           )}
         >
@@ -567,7 +567,7 @@ export const SlurmPolicySummaryDialog: FC<Props> = ({ resolve }) => {
                 {
                   aspect: translate('Fairshare'),
                   behavior: translate(
-                    'Each policy sets fairshare on the accounts of its own resources. SLURM calculates level_fs = shares_norm / usage_efctv within sibling accounts under the same parent.',
+                    'The policy does not set fairshare. Shares stay as the site configures them; SLURM compares them only between sibling accounts under the same parent.',
                   ),
                 },
                 {

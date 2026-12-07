@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { FC } from 'react';
 
 import { Menu } from 'waldur-ui';
@@ -7,6 +8,7 @@ import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { SITE_AGENT_TEMPLATE } from '@/user/personal-access-tokens/wizard/tokenPayload';
 
+import { getOfferingAgentTokensTable } from './agent-tokens/AgentTokensSection';
 import { useSiteAgentTokenTarget } from './useSiteAgentTokenTarget';
 
 const PersonalAccessTokenCreateDialog = lazyComponent(() =>
@@ -33,6 +35,7 @@ export const CreateAgentTokenMenuItem: FC<CreateAgentTokenMenuItemProps> = ({
   offering,
 }) => {
   const { openDialog } = useModal();
+  const queryClient = useQueryClient();
   const { data: target, isLoading } = useSiteAgentTokenTarget(offering.uuid);
 
   if (isLoading || !target) return null;
@@ -43,6 +46,11 @@ export const CreateAgentTokenMenuItem: FC<CreateAgentTokenMenuItemProps> = ({
         openDialog(PersonalAccessTokenCreateDialog, {
           size: 'lg',
           resolve: {
+            // A dedicated user's token shows up in the Agent tokens list.
+            refetch: () =>
+              queryClient.invalidateQueries({
+                queryKey: ['table', getOfferingAgentTokensTable(offering.uuid)],
+              }),
             preset: {
               template: SITE_AGENT_TEMPLATE,
               target,

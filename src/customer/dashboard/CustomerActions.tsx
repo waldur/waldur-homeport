@@ -2,6 +2,7 @@ import { HeadsetIcon, StorefrontIcon } from '@phosphor-icons/react';
 import { Customer } from 'waldur-js-client';
 
 import { Link } from '@/core/Link';
+import { useHeroActionSize } from '@/dashboard/hero/PublicDashboardHero';
 import { translate } from '@/i18n';
 import { hasSupport } from '@/issues/hooks';
 
@@ -16,6 +17,7 @@ export const CustomerActions = ({
   fromServiceProvider,
 }: CustomerActionsProps) => {
   const showIssues = hasSupport();
+  const size = useHeroActionSize();
   return (
     <div className="flex flex-wrap gap-2.5">
       {fromServiceProvider && (
@@ -23,7 +25,7 @@ export const CustomerActions = ({
           state="marketplace-providers.details"
           params={{ customer_uuid: customer.uuid }}
           buttonVariant="tertiary"
-          buttonSize="lg"
+          buttonSize={size}
           data-testid="provider-public-profile"
         >
           <StorefrontIcon weight="bold" size={20} />
@@ -35,7 +37,7 @@ export const CustomerActions = ({
           state="organization.issues"
           params={{ uuid: customer.uuid }}
           buttonVariant="tertiary"
-          buttonSize="lg"
+          buttonSize={size}
         >
           <HeadsetIcon weight="bold" size={20} />
           {translate('Support')}

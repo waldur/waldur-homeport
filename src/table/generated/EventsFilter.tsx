@@ -13,7 +13,7 @@ import {
 
 import { createLoadOptions } from '@/form/select/createLoadOptions';
 import { translate } from '@/i18n';
-import { AsyncSelectFilter, SelectFilter } from '@/table';
+import { AsyncSelectFilter, DateFilter, SelectFilter } from '@/table';
 
 export const FeatureOptions: FeatureOption[] = [
   {
@@ -86,6 +86,16 @@ export const EventsFilter: FunctionComponent<{}> = () => (
       isMulti={true}
       placeholder={translate('Type')}
     />
+    <DateFilter
+      title={translate('Start date')}
+      name="start_date"
+      placeholder={translate('Start date')}
+    />
+    <DateFilter
+      title={translate('End date')}
+      name="end_date"
+      placeholder={translate('End date')}
+    />
   </>
 );
 
@@ -96,6 +106,8 @@ export interface EventsFilterFormData {
   project_uuid: Project;
   user: User;
   feature: FeatureOption[];
+  start_date: string;
+  end_date: string;
 }
 
 type EventsFilterQuery = EventsListData['query'];

@@ -108,6 +108,8 @@ export type PinnedOffsets = Record<string, { left: number; right: number }>;
 
 export interface Pagination {
   resultCount: number;
+  /** resultCount is a cap, not the total: there are more rows than it. */
+  resultCountCapped?: boolean;
   currentPage: number;
   pageSize: number;
 }

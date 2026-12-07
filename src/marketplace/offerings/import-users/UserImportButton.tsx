@@ -1,4 +1,4 @@
-import { UploadSimpleIcon } from '@phosphor-icons/react';
+import { DownloadIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
 import { ServiceProvider } from 'waldur-js-client';
 
@@ -47,7 +47,7 @@ export const UserImportButton: FC<UserImportButtonProps> = ({
           resolve: { provider, refetch },
         })
       }
-      iconNode={<UploadSimpleIcon weight="bold" />}
+      iconNode={<DownloadIcon weight="bold" />}
     />
   );
 };

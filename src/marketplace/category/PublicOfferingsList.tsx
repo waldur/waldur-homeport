@@ -15,6 +15,7 @@ import { Link } from '@/core/Link';
 import { isFeatureVisible } from '@/features/connect';
 import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
+import { getTenantCountLabel } from '@/marketplace/common/cards/TenantCountBadge';
 import { getLabel, getOfferingTypes } from '@/marketplace/common/registry';
 import { ActionsMenu } from '@/table/ActionsDropdown';
 import { createFetcher } from '@/table/api';
@@ -103,6 +104,9 @@ const mandatoryFields: MarketplacePublicOfferingsListData['query']['field'] = [
   'customer_uuid',
   'shared',
   'project_uuid',
+  // The tenant count under a cloud's VM and volume entries.
+  'aggregated_offering_count',
+  'parent_name',
 ];
 
 export const PublicOfferingsList: FunctionComponent<{
@@ -140,7 +144,14 @@ export const PublicOfferingsList: FunctionComponent<{
     // accessible: hide offerings the current user cannot order (e.g. restricted
     // to roles they do not hold) from the marketplace catalog. They remain
     // reachable from an existing resource via the offering detail page.
-    () => ({ ...baseFilter, ...filter, accessible: true }),
+    () => ({
+      ...baseFilter,
+      ...filter,
+      accessible: true,
+      // One entry per cloud for its tenants' VMs and volumes, not two per
+      // tenant: the order form picks the tenant.
+      collapse_child_offerings: true,
+    }),
     [baseFilter, filter],
   );
 
@@ -158,12 +169,19 @@ export const PublicOfferingsList: FunctionComponent<{
     {
       title: translate('Name'),
       render: ({ row }: { row: PublicOfferingDetails }) => (
-        <Link
-          state="public-offering.marketplace-public-offering"
-          params={{ uuid: row.uuid }}
-        >
-          {row.name}
-        </Link>
+        <>
+          <Link
+            state="public-offering.marketplace-public-offering"
+            params={{ uuid: row.uuid }}
+          >
+            {row.name}
+          </Link>
+          {row.aggregated_offering_count != null && (
+            <div className="text-quaternary text-xs">
+              {getTenantCountLabel(row)}
+            </div>
+          )}
+        </>
       ),
 
       copyField: (row) => row.name,

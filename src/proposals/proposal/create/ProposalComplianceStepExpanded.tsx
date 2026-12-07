@@ -65,38 +65,12 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
   const onToggle = props.params?.onToggle;
   const { showErrorResponse } = useNotify();
 
-  if (!proposal?.uuid) {
-    return (
-      <AccordionCard
-        id="step-compliance"
-        title={translate('Compliance checklist')}
-        subtitle={translate(
-          'Additional questions may appear based on your answers.',
-        )}
-        isOpen={isOpen}
-        onToggle={onToggle}
-        actions={
-          <StepHeaderContent
-            isCompleted={isCompleted}
-            isRequired={isRequired}
-          />
-        }
-      >
-        <div className="text-center text-quaternary p-3">
-          {usesCallVocabulary()
-            ? translate('Proposal not available.')
-            : translate('Request not available.')}
-        </div>
-      </AccordionCard>
-    );
-  }
-
   const {
     data: checklistData,
     isLoading,
     error,
   } = useQuery({
-    queryKey: ['ProposalChecklist', proposal.uuid, 'include_all'],
+    queryKey: ['ProposalChecklist', proposal?.uuid, 'include_all'],
     queryFn: () =>
       proposalProposalsChecklistRetrieve({
         path: { uuid: proposal.uuid },
@@ -123,6 +97,7 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
           );
           throw err;
         }),
+    enabled: Boolean(proposal?.uuid),
     refetchOnWindowFocus: false,
     staleTime: SHORT_STALE_TIME,
   });
@@ -174,6 +149,32 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
       countsRequired: required.length > 0,
     };
   }, [visibleQuestions, values]);
+
+  if (!proposal?.uuid) {
+    return (
+      <AccordionCard
+        id="step-compliance"
+        title={translate('Compliance checklist')}
+        subtitle={translate(
+          'Additional questions may appear based on your answers.',
+        )}
+        isOpen={isOpen}
+        onToggle={onToggle}
+        actions={
+          <StepHeaderContent
+            isCompleted={isCompleted}
+            isRequired={isRequired}
+          />
+        }
+      >
+        <div className="text-center text-quaternary p-3">
+          {usesCallVocabulary()
+            ? translate('Proposal not available.')
+            : translate('Request not available.')}
+        </div>
+      </AccordionCard>
+    );
+  }
 
   if (isLoading) {
     return (

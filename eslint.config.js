@@ -227,8 +227,11 @@ export default tseslint
         'waldur-custom/enforce-border-radius-tokens': 'error',
         'waldur-custom/no-redundant-vi-mock': 'error',
 
-        // React Hooks rules
-        'react-hooks/rules-of-hooks': 'off',
+        // React Hooks rules. Homeport's tests run without React's hook-order
+        // check, so a hook after an early return passes them and only breaks
+        // in the browser ("Rendered more hooks than during the previous
+        // render", #407, #738).
+        'react-hooks/rules-of-hooks': 'error',
         'react-hooks/exhaustive-deps': 'off',
 
         // Existing rules
@@ -314,14 +317,15 @@ export default tseslint
       },
     },
     {
-      // Off elsewhere until its existing violations are fixed. Homeport's
-      // tests run without React's hook-order check, so a hook after an early
-      // return passes them and only breaks in the browser. Test files are
-      // left out: hooks called inside vi.mock factories trip the rule.
-      files: ['src/matrix/**/*.{ts,tsx}'],
-      ignores: ['**/*.test.{ts,tsx}'],
+      // Off in tests, stories and test helpers: hooks called inside vi.mock
+      // factories and story render functions trip the rule.
+      files: [
+        '**/*.test.{ts,tsx}',
+        '**/*.stories.{ts,tsx}',
+        'src/test/**/*.{ts,tsx}',
+      ],
       rules: {
-        'react-hooks/rules-of-hooks': 'error',
+        'react-hooks/rules-of-hooks': 'off',
       },
     },
     {
@@ -400,6 +404,33 @@ export default tseslint
       },
     },
     {
+      // waldur-feedback ships to micro-apps too: like waldur-wizard, it reads
+      // nothing of the portal's and knows no router; the host passes its
+      // context in.
+      files: ['packages/feedback/src/**/*.{ts,tsx}'],
+      ignores: ['**/*.test.{ts,tsx}'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            paths: [...RESTRICTED_IMPORTS, ...RADIX_MENU_IMPORTS],
+            patterns: [
+              {
+                regex: '^@/',
+                message:
+                  'waldur-feedback imports nothing from the portal: take it from a package, or have the host pass it in.',
+              },
+              {
+                regex: '^@uirouter/',
+                message:
+                  'The feedback widget knows no router: the host passes its context and page name.',
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
       // waldur-ui is where Menu and MenuPopover wrap Radix.
       files: ['packages/ui/**/*.{ts,tsx}'],
       rules: {
@@ -471,6 +502,29 @@ export default tseslint
         // Tests pass made-up classes to check they are forwarded.
         'waldur-custom/no-unknown-class': 'off',
         'waldur-custom/no-lone-property-item-in-list': 'off',
+      },
+    },
+    {
+      // Micro-apps never colour a stat's figure: a state near or past a
+      // limit is a badge with words, which a colour-blind reader also gets.
+      files: ['apps/*/src/**/*.{ts,tsx}'],
+      ignores: ['apps/**/*.test.{ts,tsx}'],
+      rules: {
+        'no-restricted-syntax': [
+          'error',
+          {
+            selector:
+              'JSXOpeningElement[name.name=/^StatCard/] > JSXAttribute[name.name="tone"]',
+            message:
+              'Micro-apps do not colour a stat figure: say the state with a badge (StatCard `badge`).',
+          },
+          {
+            selector:
+              'ObjectExpression:has(> Property[key.name="label"]):has(> Property[key.name="value"]) > Property[key.name="tone"]',
+            message:
+              'Micro-apps do not colour a stat figure: say the state with a badge (StatCard `badge`).',
+          },
+        ],
       },
     },
     {

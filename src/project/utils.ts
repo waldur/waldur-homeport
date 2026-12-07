@@ -1,16 +1,14 @@
-import { GlobeSimpleIcon, GraduationCapIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import {
   InvoiceCostItem,
   invoiceItemsCostsList,
-  ProjectKindEnum,
   marketplaceProjectEstimatedCostPoliciesList,
   marketplaceProjectOrderAutoApprovalsList,
   projectCreditsList,
 } from 'waldur-js-client';
 
-import { BadgeVariant } from 'waldur-ui';
+import { projectKindOptions as sharedProjectKindOptions } from 'waldur-projects';
 
 import { SHORT_STALE_TIME, STALE_TIME } from '@/core/constants';
 import { defaultCurrency } from '@/core/formatCurrency';
@@ -204,38 +202,6 @@ export const useHasProjectPermission = (permission) => {
   });
 };
 
-export const projectKindOptions = (): Partial<
-  Record<
-    ProjectKindEnum,
-    { value: ProjectKindEnum; label: string; color: BadgeVariant; icon: any }
-  >
-> => {
-  const baseOptions = {
-    default: {
-      value: 'default' as ProjectKindEnum,
-      label: translate('Regular'),
-      color: 'neutral' as BadgeVariant,
-      icon: null,
-    },
-    course: {
-      value: 'course' as ProjectKindEnum,
-      label: translate('Course'),
-      color: 'pink' as BadgeVariant,
-      icon: GraduationCapIcon,
-    },
-  };
-
-  if (isExperimentalUiComponentsVisible()) {
-    return {
-      ...baseOptions,
-      public: {
-        value: 'public' as ProjectKindEnum,
-        label: translate('Public'),
-        color: 'blue',
-        icon: GlobeSimpleIcon,
-      },
-    };
-  }
-
-  return baseOptions;
-};
+/** The kinds of project to offer, as waldur-projects lists them. */
+export const projectKindOptions = () =>
+  sharedProjectKindOptions(isExperimentalUiComponentsVisible());
