@@ -299,6 +299,8 @@ export const Openstack_resourcesEnum = {
   openstack_subnet_imported: 'openstack_subnet_imported',
   openstack_subnet_pulled: 'openstack_subnet_pulled',
   openstack_subnet_updated: 'openstack_subnet_updated',
+  openstack_tenant_federated_role_granted: 'openstack_tenant_federated_role_granted',
+  openstack_tenant_federated_role_revoked: 'openstack_tenant_federated_role_revoked',
   openstack_tenant_quota_limit_updated: 'openstack_tenant_quota_limit_updated',
 };
 
@@ -332,6 +334,8 @@ export const Openstack_subnetEnum = {
 };
 
 export const PermissionsEnum = {
+  openstack_tenant_federated_role_granted: 'openstack_tenant_federated_role_granted',
+  openstack_tenant_federated_role_revoked: 'openstack_tenant_federated_role_revoked',
   role_cloned: 'role_cloned',
   role_concealed: 'role_concealed',
   role_definition_created: 'role_definition_created',

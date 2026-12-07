@@ -137,4 +137,89 @@ describe('OpenStackProvisioningConfigSection', () => {
       expect(useModal().closeDialog).toHaveBeenCalled();
     });
   });
+
+  it('shows federated access settings with defaults for unset options', async () => {
+    const user = userEvent.setup();
+
+    renderWithProviders(
+      <OpenStackProvisioningConfigSection
+        offering={{
+          ...mockOffering,
+          service_attributes: { federated_user_domain: 'endusers' },
+        }}
+        refetch={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole('tab', { name: /Federated access/i }));
+
+    expect(screen.getByText('endusers')).toBeInTheDocument();
+    expect(screen.getByText('member')).toBeInTheDocument();
+    expect(screen.getByText('manager')).toBeInTheDocument();
+    expect(screen.getByText('Username')).toBeInTheDocument();
+    expect(screen.getByText('Keystone user ID')).toBeInTheDocument();
+    expect(screen.getByText('openid')).toBeInTheDocument();
+    for (const option of [
+      'federated_user_domain',
+      'federated_member_role',
+      'federated_admin_role',
+      'federated_user_field',
+      'federated_user_match',
+      'federated_registration_method',
+      'federated_idp_id',
+      'federated_protocol_id',
+    ]) {
+      expect(
+        screen.getByTestId(`edit-service_attributes.${option}`),
+      ).toBeInTheDocument();
+    }
+  });
+
+  it('shows configured federated user mapping', async () => {
+    const user = userEvent.setup();
+
+    renderWithProviders(
+      <OpenStackProvisioningConfigSection
+        offering={{
+          ...mockOffering,
+          service_attributes: {
+            federated_user_domain: 'endusers',
+            federated_user_field: 'preferred_username',
+            federated_user_match: 'name',
+          },
+        }}
+        refetch={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole('tab', { name: /Federated access/i }));
+
+    expect(screen.getByText('Preferred username')).toBeInTheDocument();
+    expect(screen.getByText('Keystone user name')).toBeInTheDocument();
+  });
+
+  it('shows configured Keystone federation mapping', async () => {
+    const user = userEvent.setup();
+
+    renderWithProviders(
+      <OpenStackProvisioningConfigSection
+        offering={{
+          ...mockOffering,
+          service_attributes: {
+            federated_user_domain: 'keycloak-users',
+            federated_user_match: 'federation',
+            federated_idp_id: 'keycloak',
+            federated_protocol_id: 'saml2',
+          },
+        }}
+        refetch={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole('tab', { name: /Federated access/i }));
+
+    expect(screen.getByText('Keystone federation')).toBeInTheDocument();
+    expect(screen.getByText('keycloak')).toBeInTheDocument();
+    expect(screen.getByText('saml2')).toBeInTheDocument();
+  });
 });

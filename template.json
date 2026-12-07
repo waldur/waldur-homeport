@@ -29048,6 +29048,51 @@
       "feature_area": "users"
     }
   },
+  "Federated access": {
+    "context": {
+      "feature_area": "openstack"
+    }
+  },
+  "Federated admin role": {
+    "context": {
+      "feature_area": "openstack"
+    }
+  },
+  "Federated identity provider ID": {
+    "context": {
+      "feature_area": "openstack"
+    }
+  },
+  "Federated member role": {
+    "context": {
+      "feature_area": "openstack"
+    }
+  },
+  "Federated protocol ID": {
+    "context": {
+      "feature_area": "openstack"
+    }
+  },
+  "Federated registration method": {
+    "context": {
+      "feature_area": "openstack"
+    }
+  },
+  "Federated user domain": {
+    "context": {
+      "feature_area": "openstack"
+    }
+  },
+  "Federated user field": {
+    "context": {
+      "feature_area": "openstack"
+    }
+  },
+  "Federated user match": {
+    "context": {
+      "feature_area": "openstack"
+    }
+  },
   "Federated users": {
     "context": {
       "primary_ui_type": "label",
@@ -33014,6 +33059,11 @@
       "feature_area": "configuration"
     }
   },
+  "How the federated user field finds the Keystone user: as its ID (UUIDs without dashes), as the third-party keystone-keycloak-backend identity driver assigns it; by name in the federated user domain; or, with Keystone federation, as the shadow user created at the first OpenStack login, by identity provider, protocol and subject.": {
+    "context": {
+      "feature_area": "openstack"
+    }
+  },
   "How the figures of a project’s resources combine. Counted amounts are always added up.": {
     "context": {
       "feature_area": "metrics"
@@ -33227,6 +33277,16 @@
   "ID of application used for OAuth authentication.": {
     "context": {
       "feature_area": "providers"
+    }
+  },
+  "ID of the Keystone federation protocol of that identity provider. Default: openid.": {
+    "context": {
+      "feature_area": "openstack"
+    }
+  },
+  "ID of the Keystone identity provider users sign in through. Required for Keystone federation.": {
+    "context": {
+      "feature_area": "openstack"
     }
   },
   "IDs": {
@@ -36763,6 +36823,36 @@
   "Keystone auth URL (e.g. http://keystone.example.com:5000/v3)": {
     "context": {
       "feature_area": "openstack"
+    }
+  },
+  "Keystone domain of users from the identity provider Waldur also uses (e.g. Keycloak). When set, members of a Waldur project are granted roles on its tenants, so they can use them with their own identity, for example in Horizon. Leave empty to disable.": {
+    "context": {
+      "feature_area": "openstack"
+    }
+  },
+  "Keystone federation": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
+  "Keystone role granted to project administrators and managers, besides the member role. Default: manager. Avoid 'admin', which is cloud-wide in most OpenStack services.": {
+    "context": {
+      "feature_area": "openstack"
+    }
+  },
+  "Keystone role granted to project members. Default: member.": {
+    "context": {
+      "feature_area": "openstack"
+    }
+  },
+  "Keystone user ID": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
+  "Keystone user name": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Keyword": {
@@ -55635,6 +55725,11 @@
       "feature_area": "support"
     }
   },
+  "Preferred username": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Prefetch count": {
     "context": {
       "feature_area": "celery"
@@ -60513,6 +60608,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "auto-provisioning-rules"
+    }
+  },
+  "Registration method of the Waldur users to sync, the name of the identity provider they signed up through (e.g. keycloak). Other users, such as local accounts, are not looked up in Keystone. Leave empty to sync every project member.": {
+    "context": {
+      "feature_area": "openstack"
     }
   },
   "Registration method: {method}": {
@@ -94856,6 +94956,11 @@
   },
   "Waldur site agent": {},
   "Waldur user attribute that links an inbound SCIM user to an existing account. Must be username or an enabled identifying attribute. With username, new accounts are named after the matched value.": {},
+  "Waldur user field that identifies the user in the federated user domain. The default, username, holds the identity provider's subject ID for users who signed in through it. Preferred username is read from the user's details, so the identity provider must list it in its extra fields.": {
+    "context": {
+      "feature_area": "openstack"
+    }
+  },
   "Waldur username": {
     "context": {
       "primary_ui_type": "title",
