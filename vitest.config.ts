@@ -90,7 +90,7 @@ export default mergeConfig(
               // its shared memory to /tmp instead. That alone does not stop
               // the crash: one page running every story file in turn still
               // dies partway through ("Browser connection was closed", in a
-              // different story each time), so CI runs the suite in thirds,
+              // different story each time), so CI runs the suite in sixths,
               // each in a fresh browser.
               provider: playwright({
                 launchOptions: { args: ['--disable-dev-shm-usage'] },
