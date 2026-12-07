@@ -39,18 +39,6 @@ interface AttachManagedProjectDialogProps {
 export const AttachManagedProjectDialog: React.FC<
   AttachManagedProjectDialogProps
 > = ({ project, resolve }) => {
-  if (!project) {
-    return (
-      <ModalDialog title={translate('Attach Project')}>
-        <AlertItem
-          type="floating"
-          variant="error"
-          title={translate('Managed Project is not available.')}
-        />
-      </ModalDialog>
-    );
-  }
-
   const currentCustomer = useCustomer();
   const user = useUser();
 
@@ -58,35 +46,9 @@ export const AttachManagedProjectDialog: React.FC<
     return project?.project_template_data;
   }, [project?.project_template_data]);
 
-  if (!projectTemplate) {
-    return (
-      <ModalDialog title={translate('Attach Project')}>
-        <AlertItem
-          type="floating"
-          variant="error"
-          title={translate('Project template data is not available.')}
-        />
-      </ModalDialog>
-    );
-  }
-
   const targetCustomer = useMemo(() => {
     return projectTemplate?.customer_data;
   }, [projectTemplate?.customer_data]);
-
-  if (!targetCustomer) {
-    return (
-      <ModalDialog title={translate('Attach Project')}>
-        <AlertItem
-          type="floating"
-          variant="error"
-          title={translate(
-            'Customer Organization into which to create the project is not available.',
-          )}
-        />
-      </ModalDialog>
-    );
-  }
 
   const canEditCustomer = useMemo(
     () =>
@@ -120,6 +82,58 @@ export const AttachManagedProjectDialog: React.FC<
     refetch: resolve.refetch,
   });
 
+  const query = useMemo<OpenportalUnmanagedProjectsListData['query']>(
+    () => ({
+      customer: [targetCustomer?.uuid],
+      field: ['name', 'uuid'],
+      o: ['name'],
+    }),
+    [targetCustomer?.uuid],
+  );
+
+  const loadOptions = useMemo(
+    () => createLoadOptions(openportalUnmanagedProjectsList, 'query', query),
+    [query],
+  );
+
+  if (!project) {
+    return (
+      <ModalDialog title={translate('Attach Project')}>
+        <AlertItem
+          type="floating"
+          variant="error"
+          title={translate('Managed Project is not available.')}
+        />
+      </ModalDialog>
+    );
+  }
+
+  if (!projectTemplate) {
+    return (
+      <ModalDialog title={translate('Attach Project')}>
+        <AlertItem
+          type="floating"
+          variant="error"
+          title={translate('Project template data is not available.')}
+        />
+      </ModalDialog>
+    );
+  }
+
+  if (!targetCustomer) {
+    return (
+      <ModalDialog title={translate('Attach Project')}>
+        <AlertItem
+          type="floating"
+          variant="error"
+          title={translate(
+            'Customer Organization into which to create the project is not available.',
+          )}
+        />
+      </ModalDialog>
+    );
+  }
+
   // Permission check
   if (!canEditCustomer) {
     return (
@@ -150,20 +164,6 @@ export const AttachManagedProjectDialog: React.FC<
       </ModalDialog>
     );
   }
-
-  const query = useMemo<OpenportalUnmanagedProjectsListData['query']>(
-    () => ({
-      customer: [targetCustomer?.uuid],
-      field: ['name', 'uuid'],
-      o: ['name'],
-    }),
-    [targetCustomer?.uuid],
-  );
-
-  const loadOptions = useMemo(
-    () => createLoadOptions(openportalUnmanagedProjectsList, 'query', query),
-    [query],
-  );
 
   return (
     <Form<AttachProjectFormValues>

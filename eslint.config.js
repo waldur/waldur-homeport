@@ -227,8 +227,11 @@ export default tseslint
         'waldur-custom/enforce-border-radius-tokens': 'error',
         'waldur-custom/no-redundant-vi-mock': 'error',
 
-        // React Hooks rules
-        'react-hooks/rules-of-hooks': 'off',
+        // React Hooks rules. Homeport's tests run without React's hook-order
+        // check, so a hook after an early return passes them and only breaks
+        // in the browser ("Rendered more hooks than during the previous
+        // render", #407, #738).
+        'react-hooks/rules-of-hooks': 'error',
         'react-hooks/exhaustive-deps': 'off',
 
         // Existing rules
@@ -314,14 +317,15 @@ export default tseslint
       },
     },
     {
-      // Off elsewhere until its existing violations are fixed. Homeport's
-      // tests run without React's hook-order check, so a hook after an early
-      // return passes them and only breaks in the browser. Test files are
-      // left out: hooks called inside vi.mock factories trip the rule.
-      files: ['src/matrix/**/*.{ts,tsx}'],
-      ignores: ['**/*.test.{ts,tsx}'],
+      // Off in tests, stories and test helpers: hooks called inside vi.mock
+      // factories and story render functions trip the rule.
+      files: [
+        '**/*.test.{ts,tsx}',
+        '**/*.stories.{ts,tsx}',
+        'src/test/**/*.{ts,tsx}',
+      ],
       rules: {
-        'react-hooks/rules-of-hooks': 'error',
+        'react-hooks/rules-of-hooks': 'off',
       },
     },
     {
@@ -419,6 +423,33 @@ export default tseslint
                 regex: '^@uirouter/',
                 message:
                   'The wizard knows no router: take links or navigation as props.',
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      // waldur-feedback ships to micro-apps too: like waldur-wizard, it reads
+      // nothing of the portal's and knows no router; the host passes its
+      // context in.
+      files: ['packages/feedback/src/**/*.{ts,tsx}'],
+      ignores: ['**/*.test.{ts,tsx}'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            paths: [...RESTRICTED_IMPORTS, ...RADIX_MENU_IMPORTS],
+            patterns: [
+              {
+                regex: '^@/',
+                message:
+                  'waldur-feedback imports nothing from the portal: take it from a package, or have the host pass it in.',
+              },
+              {
+                regex: '^@uirouter/',
+                message:
+                  'The feedback widget knows no router: the host passes its context and page name.',
               },
             ],
           },

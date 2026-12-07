@@ -35,7 +35,14 @@ const panelAction = async (name: string) => {
   const toggle = await waitFor(() => {
     const found = screen
       .getAllByRole('button', { name: /Actions/ })
-      .find((button) => button.textContent?.trim() === 'Actions');
+      // The labelled toggle, or the "⋯" it becomes at jsdom's 0px width;
+      // never a row's, which carries the actions-toggle test id.
+      .find(
+        (button) =>
+          button.textContent?.trim() === 'Actions' ||
+          (button.getAttribute('data-testid') !== 'actions-toggle' &&
+            !button.textContent?.trim()),
+      );
     expect(found).toBeDefined();
     return found;
   });

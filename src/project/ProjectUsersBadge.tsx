@@ -7,12 +7,13 @@ import { getAllPages } from '@/core/api';
 import { UI_STALE_TIME } from '@/core/constants';
 import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
+import { SymbolsGroupProps } from '@/customer/dashboard/SymbolsGroup';
 import { translate } from '@/i18n';
 import { getProjectRoles } from '@/permissions/utils';
 
 import { UserRoleGroup } from './UserRoleGroup';
 
-interface OwnProps {
+interface OwnProps extends Pick<SymbolsGroupProps, 'size' | 'space'> {
   isHorizontal?: boolean;
   compact?: boolean;
   max?: number;
@@ -84,6 +85,8 @@ export const ProjectUsersBadge = (props: OwnProps) => {
       inline
       className={props.className}
       onClick={props.onClick}
+      size={props.size}
+      space={props.space}
     />
   ) : (
     <LayoutWrapper

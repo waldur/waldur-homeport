@@ -1,19 +1,17 @@
 import { ButtonHTMLAttributes, ReactNode } from 'react';
 
-import { BADGE_STYLES, type BadgeVariant } from '../Badge';
 import { SELECTED_CARD_CLASSES } from '../Card/selectedClasses';
+import { CheckMark } from '../Check/CheckMark';
 import { cn } from '../cn';
 import { ModalDialog, useModalHide } from '../Dialog/Modal';
+import { IconSquare } from '../IconSquare';
 
 export interface ModeOption {
   key: string;
   title: string;
   description: string;
+  /** Shown in the library's grey bordered icon tile (IconSquare). */
   icon?: ReactNode;
-  /** Tints the icon tile, reusing Badge's light tone
-   * (BADGE_STYLES[variant].light) rather than a second set of pastel
-   * swatches. */
-  variant?: BadgeVariant;
 }
 
 /** `sm`: the dialog's dense cards; `md`: roomier cards for a page or step. */
@@ -37,7 +35,7 @@ export interface ModeOptionCardProps extends Omit<
 
 /**
  * One option card: an icon tile, a title and a description, as a toggle
- * button (aria-pressed) whose pressed state draws the brand border and ring.
+ * button (aria-pressed) whose pressed state draws the brand border and Select's check mark.
  * Usually laid out by ModeOptionGroup.
  */
 export const ModeOptionCard = ({
@@ -55,27 +53,27 @@ export const ModeOptionCard = ({
     className={cn(
       'flex items-start rounded-xl border text-left transition-colors',
       CARD_SIZE_CLASSES[size],
-      selected
-        ? SELECTED_CARD_CLASSES
-        : 'border-secondary hover:bg-primary-hover',
+      selected ? SELECTED_CARD_CLASSES : 'border-secondary hover:border-brand',
       className,
     )}
     {...props}
   >
     {option.icon && (
-      <span
-        className={cn(
-          'flex size-10 shrink-0 items-center justify-center rounded-lg',
-          BADGE_STYLES[option.variant ?? 'primary'].light,
-        )}
-      >
+      <IconSquare aria-hidden="true" className="shrink-0">
         {option.icon}
-      </span>
+      </IconSquare>
     )}
     <span className="flex min-w-0 flex-col gap-1">
       <span className="font-semibold text-primary">{option.title}</span>
       <span className="text-sm text-quaternary">{option.description}</span>
     </span>
+    {selected ? (
+      // The selected row's check of the library's Select (SelectOption).
+      <CheckMark
+        aria-hidden="true"
+        className="ml-auto mt-1 w-[12px] shrink-0 grow-0 text-brand"
+      />
+    ) : null}
   </button>
 );
 

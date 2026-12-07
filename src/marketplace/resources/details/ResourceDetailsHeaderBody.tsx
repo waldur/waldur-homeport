@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { FunctionComponent } from 'react';
+import { FunctionComponent, ReactNode } from 'react';
 import {
   PublicOfferingDetails,
   Resource,
@@ -7,9 +7,10 @@ import {
   projectsRetrieve,
 } from 'waldur-js-client';
 
-import { PropertyList } from 'waldur-ui';
+import { PropertyItem, PropertyList } from 'waldur-ui';
 
 import { STALE_TIME } from '@/core/constants';
+import { translate } from '@/i18n';
 import { useUser } from '@/workspace/hooks';
 
 import { BackendIdField } from './BackendIdField';
@@ -25,11 +26,12 @@ interface ResourceDetailsHeaderBodyProps {
    * provider-side user cannot read, so they are not requested.
    */
   providerView?: boolean;
+  team?: ReactNode;
 }
 
 export const ResourceDetailsHeaderBody: FunctionComponent<
   ResourceDetailsHeaderBodyProps
-> = ({ resource, offering, providerView = false }) => {
+> = ({ resource, offering, providerView = false, team }) => {
   const user = useUser();
 
   const { data: project } = useQuery({
@@ -80,6 +82,7 @@ export const ResourceDetailsHeaderBody: FunctionComponent<
           offeringUser={offeringUser}
           resource={resource}
         />
+        {team && <PropertyItem label={translate('Team')} value={team} />}
       </PropertyList>
     </>
   );

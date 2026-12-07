@@ -9,7 +9,7 @@ import {
   marketplaceResourcesRetrieve,
 } from 'waldur-js-client';
 
-import { IBreadcrumbItem, useBreadcrumbs } from 'waldur-ui';
+import { IBreadcrumbItem, useBreadcrumbs, useBreakpointUp } from 'waldur-ui';
 
 import { ANNOUNCEMENT_ICON } from '@/administration/utils';
 import { usePermissionView } from '@/auth/PermissionLayout';
@@ -483,19 +483,26 @@ export const ResourceDetailsContainer: FunctionComponent<
       projectId: resource?.project_uuid,
     });
 
-  const teamBadge = showProjectTeam && (
-    <LayoutSlot name="actions">
-      <ProjectUsersBadge
-        compact
-        max={3}
-        className={classNames(
-          'flex-none items-center me-8',
-          data?.offering?.state === 'Unavailable' && 'disabled-view',
-        )}
-        onClick={openTeamModal}
-        projectId={resource?.project_uuid}
-      />
-    </LayoutSlot>
+  // On a phone the tab row is the tabs' alone: the team sits in the hero.
+  const desktop = useBreakpointUp('sm');
+  const projectUsersBadge = showProjectTeam && (
+    <ProjectUsersBadge
+      compact
+      max={3}
+      // In the hero's details, the size of the admin profile's team.
+      size={desktop ? undefined : 24}
+      space={desktop ? undefined : 'xs'}
+      className={classNames(
+        'flex-none items-center',
+        desktop && 'me-8',
+        data?.offering?.state === 'Unavailable' && 'disabled-view',
+      )}
+      onClick={openTeamModal}
+      projectId={resource?.project_uuid}
+    />
+  );
+  const teamBadge = desktop && projectUsersBadge && (
+    <LayoutSlot name="actions">{projectUsersBadge}</LayoutSlot>
   );
 
   const { tabSpec } = usePageTabsTransmitter(tabs);
@@ -547,6 +554,7 @@ export const ResourceDetailsContainer: FunctionComponent<
           components={data.components}
           refetch={refetch}
           isLoading={isRefetching}
+          team={!desktop && projectUsersBadge}
         />
       </LayoutSlot>
       <LayoutSlot name="announcements">

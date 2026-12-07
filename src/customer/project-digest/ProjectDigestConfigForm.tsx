@@ -1,5 +1,5 @@
 import { FC, useEffect, useMemo } from 'react';
-import { Field, Form, FormSpy } from 'react-final-form';
+import { Field, Form, useFormState } from 'react-final-form';
 import {
   customersUpdateProjectDigestConfigUpdate,
   ProjectDigestConfigRequest,
@@ -48,16 +48,15 @@ const DAY_OF_WEEK_OPTIONS = [
 
 const FormStateNotifier: FC<{
   onChange: (state: DigestFormState) => void;
-}> = ({ onChange }) => (
-  <FormSpy subscription={{ submitting: true, pristine: true, values: true }}>
-    {({ submitting, pristine, values }) => {
-      useEffect(() => {
-        onChange({ submitting, pristine, isEnabled: !!values.is_enabled });
-      }, [submitting, pristine, values.is_enabled, onChange]);
-      return null;
-    }}
-  </FormSpy>
-);
+}> = ({ onChange }) => {
+  const { submitting, pristine, values } = useFormState({
+    subscription: { submitting: true, pristine: true, values: true },
+  });
+  useEffect(() => {
+    onChange({ submitting, pristine, isEnabled: !!values.is_enabled });
+  }, [submitting, pristine, values.is_enabled, onChange]);
+  return null;
+};
 
 export const ProjectDigestConfigForm: FC<ProjectDigestConfigFormProps> = ({
   config,

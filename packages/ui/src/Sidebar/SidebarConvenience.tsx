@@ -403,8 +403,9 @@ export interface SidebarModeCardProps {
 
 /**
  * The current mode of an app with several (e.g. Finance & reporting), as a
- * control that opens the mode picker: `SidebarAppHeader`'s look with a
- * hover state and a caret. Collapses to its icon tile in rail mode.
+ * control that opens the mode picker: a light card on the sidebar, the
+ * mode's icon in the grey bordered tile (IconSquare), its name and subtitle,
+ * and the picker's caret. Collapses to its icon tile in rail mode.
  */
 export const SidebarModeCard = ({
   icon,
@@ -416,21 +417,23 @@ export const SidebarModeCard = ({
     type="button"
     onClick={onClick}
     aria-label={subtitle ? `${title}: ${subtitle}` : title}
-    // The same heading as SidebarAppHeader, in the sidebar's own colours,
-    // made a control: a hover state and the picker's caret.
-    className="flex w-full items-start gap-3 rounded-lg p-1 text-left transition-colors hover:bg-[var(--nav-item-hover-bg)] focus-visible:outline-2 focus-visible:outline-brand group-data-[collapsible=icon]/panel:size-9 group-data-[collapsible=icon]/panel:justify-center group-data-[collapsible=icon]/panel:p-0"
+    className="flex w-full items-center gap-3 rounded-xl border border-secondary bg-primary p-3 text-left transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-brand group-data-[collapsible=icon]/panel:h-9 group-data-[collapsible=icon]/panel:justify-center group-data-[collapsible=icon]/panel:border-0 group-data-[collapsible=icon]/panel:bg-transparent group-data-[collapsible=icon]/panel:p-0"
   >
     {icon && (
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[var(--nav-item-active-bg)] text-[var(--nav-item-text)] [&_svg]:size-5">
+      // In the rail: SidebarAppHeader's tile, in the sidebar's own colours.
+      <IconSquare
+        aria-hidden="true"
+        className="shrink-0 bg-primary group-data-[collapsible=icon]/panel:border-[var(--nav-separator)] group-data-[collapsible=icon]/panel:bg-transparent group-data-[collapsible=icon]/panel:p-1.75 group-data-[collapsible=icon]/panel:text-[var(--nav-item-icon)] group-data-[collapsible=icon]/panel:[&_svg]:size-4"
+      >
         {icon}
-      </span>
+      </IconSquare>
     )}
     <span className="flex min-w-0 flex-1 flex-col gap-0.5 group-data-[collapsible=icon]/panel:hidden">
-      <span className="text-base leading-tight font-semibold text-[var(--nav-item-text)]">
+      <span className="truncate text-base leading-tight font-medium text-secondary">
         {title}
       </span>
       {subtitle && (
-        <span className="text-xs leading-snug text-[var(--nav-section-label)]">
+        <span className="truncate text-sm leading-snug text-quaternary">
           {subtitle}
         </span>
       )}
@@ -438,7 +441,7 @@ export const SidebarModeCard = ({
     <CaretUpDownIcon
       size={18}
       weight="bold"
-      className="mt-0.5 shrink-0 text-[var(--nav-item-icon)] group-data-[collapsible=icon]/panel:hidden"
+      className="shrink-0 text-quaternary group-data-[collapsible=icon]/panel:hidden"
     />
   </button>
 );

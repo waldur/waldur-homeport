@@ -37,7 +37,14 @@ const panelAction = async (name: string) => {
   const toggle = await waitFor(() => {
     const found = screen
       .getAllByRole('button', { name: /Actions/ })
-      .find((button) => button.textContent?.trim() === 'Actions');
+      // The labelled toggle, or the "⋯" it becomes at jsdom's 0px width;
+      // never a row's, which carries the actions-toggle test id.
+      .find(
+        (button) =>
+          button.textContent?.trim() === 'Actions' ||
+          (button.getAttribute('data-testid') !== 'actions-toggle' &&
+            !button.textContent?.trim()),
+      );
     expect(found).toBeDefined();
     return found;
   });
@@ -941,8 +948,12 @@ describe('Disaster recovery: packages', () => {
         name: 'Path: not sorted. Sort ascending',
       }),
     ).toBeInTheDocument();
+    // jsdom measures the page 0px wide, so Export is in the phone's menu.
+    await userEvent.click(
+      within(details).getByRole('button', { name: 'Actions' }),
+    );
     expect(
-      within(details).getByRole('button', { name: /Export/ }),
+      await screen.findByRole('menuitem', { name: /Export/ }),
     ).toBeInTheDocument();
     // Each checksum is shortened, whole on hover, and copied with a button.
     expect(
@@ -1126,8 +1137,12 @@ describe('Disaster recovery: mixed permissions', () => {
     openTab('operations');
     renderPage();
     await screen.findByText(/No DR operation yet/);
-    // Export alone: its own button, no Actions menu.
-    expect(screen.getByRole('button', { name: /Export/ })).toBeInTheDocument();
+    // Export alone: no Back up now beside it. jsdom measures the page 0px
+    // wide, so Export is in the phone's menu.
+    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    expect(
+      await screen.findByRole('menuitem', { name: /Export/ }),
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole('menuitem', { name: 'Back up now' }),
     ).not.toBeInTheDocument();

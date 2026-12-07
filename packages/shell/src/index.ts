@@ -39,6 +39,17 @@ export type {
   MicroAppSettings,
   ShortcutsViewer,
 } from './microApps';
+export {
+  fitsSetting,
+  isListSetting,
+  resolveMicroAppConfig,
+  useMicroAppConfig,
+} from './microAppConfig';
+export type {
+  MicroAppSettingDeclaration,
+  MicroAppSettingType,
+  MicroAppSettingValue,
+} from './microAppConfig';
 export { QuickShortcutsMenu, useAppShortcuts } from './QuickShortcutsMenu';
 export type {
   AppShortcut,

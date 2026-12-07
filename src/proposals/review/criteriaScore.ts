@@ -1,5 +1,7 @@
 import { translate } from '@/i18n';
 
+import { DEFAULT_REVIEW_SCALE, nearestScore, ReviewScale } from './reviewScale';
+
 /** A criterion of a review step, as far as scoring goes. */
 export interface WeightedCriterion {
   name: string;
@@ -39,22 +41,22 @@ export const criterionLabel = (
 
 /**
  * The overall score of a review: its criteria's scores averaged by weight and
- * rounded half up, as the backend derives the summary score. Unscored criteria
- * are left out; null until one is scored.
+ * rounded half up to the nearest score of the scale, as the backend derives
+ * the summary score. Unscored criteria are left out; null until one is scored.
  */
 export const weightedOverall = <C extends WeightedCriterion>(
   criteria: C[],
   scoreOf: (criterion: C) => number | null | undefined,
+  scale: ReviewScale = DEFAULT_REVIEW_SCALE,
 ): number | null => {
   let total = 0;
   let totalWeight = 0;
   for (const criterion of criteria) {
     const score = scoreOf(criterion);
-    if (!score) continue;
+    if (score === null || score === undefined) continue;
     total += weightOf(criterion) * score;
     totalWeight += weightOf(criterion);
   }
   if (!totalWeight) return null;
-  // Whole numbers throughout, so that x.5 rounds up exactly.
-  return Math.floor((2 * total + totalWeight) / (2 * totalWeight));
+  return nearestScore(total / totalWeight, scale);
 };

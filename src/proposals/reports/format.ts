@@ -1,5 +1,6 @@
 import { formatDate } from '@/core/dateUtils';
 import { formatUsageValue } from '@/core/formatNumber';
+import { translate } from '@/i18n';
 import { getUserLocale } from '@/i18n/LanguageUtilsService';
 
 type Num = number | null | undefined;
@@ -33,9 +34,34 @@ export const formatShare = (value: Num): string =>
       }).format(value)
     : '';
 
-/** "4.36": a mean review score on the 1-5 scale. */
+/** "4.36": a mean review score, in points of its call's scale. */
 export const formatScore = (value: Num): string =>
   isNumber(value) ? formatUsageValue(value, false, 2) : '';
+
+/** "81.4%": a score's place on its scale, 0% at the lowest score. */
+export const formatScorePercent = (value: Num): string =>
+  isNumber(value) ? `${formatUsageValue(value, false, 1)}%` : '';
+
+/** Whether a block's reviews are on different scales: no mean in points. */
+export const hasMixedScales = (block: {
+  mean_score?: Num;
+  mean_score_percent?: Num;
+}) => !isNumber(block.mean_score) && isNumber(block.mean_score_percent);
+
+/**
+ * A block's mean review score: in points where its reviews share a scale,
+ * else as the mean place of each score on its own call's scale, "84% of
+ * scale". Empty without scored reviews.
+ */
+export const formatMeanScore = (block: {
+  mean_score?: Num;
+  mean_score_percent?: Num;
+}): string => {
+  if (!hasMixedScales(block)) return formatScore(block.mean_score);
+  return translate('{percent} of scale', {
+    percent: formatScorePercent(block.mean_score_percent),
+  });
+};
 
 /** "6 Nov 2026", or empty without a date. */
 export const formatOptionalDate = (value: string | null | undefined): string =>

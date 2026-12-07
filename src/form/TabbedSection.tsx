@@ -127,7 +127,7 @@ export const TabbedSection: FC<TabbedSectionProps> & { Tab: FC<TabProps> } = ({
               <TableQuery query={query} setQuery={setQuery} />
             </div>
           )}
-          <TabsList className="mb-4">
+          <TabsList scrollable scrollClassName="mb-4">
             {processedTabs.map((tab) => {
               const disabled = hasQuery && tab.count === 0;
               return (

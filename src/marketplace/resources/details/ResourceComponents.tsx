@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import classNames from 'classnames';
+import { ReactNode, useMemo, useState } from 'react';
 import { Resource, OfferingComponent } from 'waldur-js-client';
 
 import { SegmentedControl } from 'waldur-ui';
@@ -53,10 +54,13 @@ export const ResourceComponents = ({
   resource,
   components,
   providerView = false,
+  actions,
 }: {
   resource: ComponentsResource;
   components: OfferingComponent[];
   providerView?: boolean;
+  /** Shown on the row of the "Show more" link. */
+  actions?: ReactNode;
 }) => {
   const [period, setPeriod] = useState<Period>('current');
   const orderTypes = useMemo(
@@ -102,6 +106,7 @@ export const ResourceComponents = ({
       orderTypes={orderView.types}
       orderPeriod={orderPeriod}
       orderPeriodHint={orderPeriodHint}
+      actions={actions}
     />
   ) : showOrder && isError ? (
     <p className="text-danger mb-0">
@@ -110,7 +115,11 @@ export const ResourceComponents = ({
   ) : showOrder && isLoading ? (
     <LoadingSpinner />
   ) : (
-    <ComponentsGrid resource={resource} components={components} />
+    <ComponentsGrid
+      resource={resource}
+      components={components}
+      actions={actions}
+    />
   );
 
   if (!canShowOrder) {
@@ -149,12 +158,14 @@ const ComponentsGrid = ({
   orderTypes,
   orderPeriod,
   orderPeriodHint,
+  actions,
 }: {
   resource: ComponentsResource;
   components: OfferingComponent[];
   orderTypes?: string[];
   orderPeriod?: string;
   orderPeriodHint?: string;
+  actions?: ReactNode;
 }) => {
   const entries = getResourceComponentEntries(resource, components);
   const periodProps = (type: string) =>
@@ -164,7 +175,7 @@ const ComponentsGrid = ({
       <div
         className={
           entries.length === 2
-            ? 'grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-3'
+            ? 'grid grid-cols-2 gap-x-5 gap-y-3'
             : 'grid grid-cols-1 gap-x-5 gap-y-3'
         }
       >
@@ -188,7 +199,7 @@ const ComponentsGrid = ({
 
   return (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 xl:grid-cols-2 gap-x-5">
+      <div className="grid grid-cols-2 md:grid-cols-1 xl:grid-cols-2 gap-x-5">
         {entries.slice(0, 4).map((entry) => (
           <div key={entry.key}>
             <ResourceComponentItem
@@ -203,7 +214,12 @@ const ComponentsGrid = ({
         ))}
       </div>
       {entries.length > 4 && (
-        <div className="grow flex items-end mt-4">
+        <div
+          className={classNames(
+            'grow flex gap-4 mt-4',
+            actions ? 'items-center' : 'items-end',
+          )}
+        >
           <ResourceShowMoreComponents
             resource={resource}
             components={components}
@@ -211,6 +227,7 @@ const ComponentsGrid = ({
             orderPeriod={orderPeriod}
             orderPeriodHint={orderPeriodHint}
           />
+          {actions}
         </div>
       )}
     </>

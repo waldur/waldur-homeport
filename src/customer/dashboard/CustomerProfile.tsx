@@ -36,12 +36,22 @@ export const CustomerProfile = ({
             <CountryFlag
               countryCode={customer.country}
               fontSize={22}
-              className="h-[25px]"
+              className="hidden page-sm:inline h-[25px]"
             />
           )}
-          <h3 className="mb-0">{customer.name}</h3>
+          <h3 className="mb-0">
+            {customer.name}
+            {/* Phones: after the name, so the name starts on the text edge */}
+            {customer.country && (
+              <CountryFlag
+                countryCode={customer.country}
+                fontSize={18}
+                className="ms-2 page-sm:hidden"
+              />
+            )}
+          </h3>
         </div>
-        <div className="flex items-center self-stretch gap-4 flex-wrap text-quaternary leading-none">
+        <div className="flex items-center self-stretch gap-x-3 gap-y-2 page-sm:gap-4 flex-wrap text-quaternary leading-none">
           {customer.organization_groups?.length > 0 && (
             <span className="whitespace-nowrap">
               <HexagonIcon size={18} weight="duotone" className="me-1" />

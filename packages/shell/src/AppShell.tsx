@@ -32,6 +32,7 @@ import {
 } from 'waldur-ui';
 
 import { whenMicroAppBootstrapped } from './bootstrap';
+import { AppFeedbackButton } from './MicroAppFeedback';
 import {
   isMicroAppOffered,
   mergeFeatureFlags,
@@ -389,6 +390,7 @@ function AppShellContent({
                       onClick={onNotificationsClick}
                     />
                   ) : null}
+                  <AppFeedbackButton appName={appName} />
                   <UserMenu logoutHref={logoutHref} />
                 </div>
               }

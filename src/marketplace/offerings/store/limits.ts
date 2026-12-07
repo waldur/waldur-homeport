@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { PublicOfferingDetails, OfferingComponent } from 'waldur-js-client';
 
 import {
@@ -64,14 +63,13 @@ export const getOfferingComponentValidator = (component: OfferingComponent) => {
   return validators;
 };
 
-export const getResourceComponentValidator = (limits: Limits) =>
-  useMemo(() => {
-    const validators = [];
-    if (limits.min) {
-      validators.push(minAmount(limits.min));
-    }
-    if (limits.max) {
-      validators.push(maxAmount(limits.max));
-    }
-    return validators;
-  }, [limits.min, limits.max]);
+export const getResourceComponentValidator = (limits: Limits) => {
+  const validators = [];
+  if (limits.min) {
+    validators.push(minAmount(limits.min));
+  }
+  if (limits.max) {
+    validators.push(maxAmount(limits.max));
+  }
+  return validators;
+};

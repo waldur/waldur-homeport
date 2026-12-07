@@ -221,7 +221,7 @@ const FormModalComponent: FC<
             description={
               <span className="text-secondary">
                 {translate(
-                  'Project end date supersedes resource termination date if resource termination date is after the project end date.',
+                  "If a resource's termination date is later than this date, the resource will be terminated when the project ends (after the grace period, if one is set).",
                 )}
               </span>
             }

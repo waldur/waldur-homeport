@@ -12,5 +12,6 @@
 @source '../../../packages/form/src';
 @source '../../../packages/wizard/src';
 @source '../../../packages/shell/src';
+@source '../../../packages/feedback/src';
 @source '../../../packages/table/src';
 @source '../../../packages/charts/src';

@@ -3,7 +3,10 @@ import { useMemo } from 'react';
 
 import { FormField, FormLabel } from 'waldur-ui';
 
-import { SymbolsGroup } from '@/customer/dashboard/SymbolsGroup';
+import {
+  SymbolsGroup,
+  SymbolsGroupProps,
+} from '@/customer/dashboard/SymbolsGroup';
 import { GenericPermission, Role } from '@/permissions/types';
 
 export const UserRoleGroup = ({
@@ -14,7 +17,9 @@ export const UserRoleGroup = ({
   inline,
   className,
   onClick,
-}: {
+  size,
+  space,
+}: Pick<SymbolsGroupProps, 'size' | 'space'> & {
   role?: Role;
   users: Partial<
     Pick<
@@ -70,7 +75,13 @@ export const UserRoleGroup = ({
         {altLabel || role?.description || role?.name}:
       </FormLabel>
       <div className={inline ? 'flex-none' : 'w-full sm:flex-1 sm:min-w-0'}>
-        <SymbolsGroup items={items} max={max || 6} onClick={onClick} />
+        <SymbolsGroup
+          items={items}
+          max={max || 6}
+          onClick={onClick}
+          size={size}
+          space={space}
+        />
       </div>
     </FormField>
   );

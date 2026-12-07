@@ -1,4 +1,4 @@
-import { UploadSimpleIcon } from '@phosphor-icons/react';
+import { DownloadIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
 
 import { BaseButton } from 'waldur-ui';
@@ -32,7 +32,7 @@ export const OrganizationImportButton: FC<{ refetch }> = ({ refetch }) => {
           },
         })
       }
-      iconNode={<UploadSimpleIcon weight="bold" />}
+      iconNode={<DownloadIcon weight="bold" />}
       variant="tertiary"
       size="lg"
     />

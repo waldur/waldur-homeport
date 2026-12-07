@@ -13,8 +13,7 @@ import { ModeOption } from 'waldur-ui';
 
 /**
  * The eight workspaces the mode switcher offers — titles, descriptions
- * and order taken verbatim from the mockup, icon tints mapped onto
- * badgeColors.css's existing variants rather than a new pastel palette.
+ * and order taken verbatim from the mockup.
  *
  * Built by a function, not a module constant, so its translate() calls
  * re-resolve on each render once the dictionary loads — same reason
@@ -28,7 +27,6 @@ export const getWorkspaceModes = (): ModeOption[] => [
       'For researchers and individual members who need to request and manage their own resources.',
     ),
     icon: <UserCircleIcon size={22} weight="bold" />,
-    variant: 'blue',
   },
   {
     key: 'service-provider',
@@ -37,7 +35,6 @@ export const getWorkspaceModes = (): ModeOption[] => [
       'For teams that provide cloud resources to customers through the Waldur marketplace.',
     ),
     icon: <PackageIcon size={22} weight="bold" />,
-    variant: 'purple',
   },
   {
     key: 'proposal-reviewer',
@@ -46,7 +43,6 @@ export const getWorkspaceModes = (): ModeOption[] => [
       'For reviewers evaluating submitted proposals for open calls.',
     ),
     icon: <ClipboardTextIcon size={22} weight="bold" />,
-    variant: 'warning',
   },
   {
     key: 'organization-admin',
@@ -55,14 +51,12 @@ export const getWorkspaceModes = (): ModeOption[] => [
       'For organization administrators managing projects, members, quotas and invoices.',
     ),
     icon: <BuildingsIcon size={22} weight="bold" />,
-    variant: 'moss',
   },
   {
     key: 'call-manager',
     title: translate('Call manager'),
     description: translate('Open and close calls, manage proposal lifecycles.'),
     icon: <MegaphoneSimpleIcon size={22} weight="bold" />,
-    variant: 'indigo',
   },
   {
     key: 'finance-reporting',
@@ -74,7 +68,6 @@ export const getWorkspaceModes = (): ModeOption[] => [
     // 'blue', not 'info' — $info is purple (badgeColors.css
     // inherits that), which would have made this tile a second copy of
     // Service provider's. The mockup shows both this and End user in blue.
-    variant: 'blue',
   },
   {
     key: 'support-agent',
@@ -83,7 +76,6 @@ export const getWorkspaceModes = (): ModeOption[] => [
       'Handle customer support tickets and investigate issues via audit logs.',
     ),
     icon: <LifebuoyIcon size={22} weight="bold" />,
-    variant: 'danger',
   },
   {
     key: 'platform-admin',
@@ -92,7 +84,6 @@ export const getWorkspaceModes = (): ModeOption[] => [
       'The full Waldur HomePort with every section. Use this for tasks that span domains.',
     ),
     icon: <ShieldCheckIcon size={22} weight="bold" />,
-    variant: 'neutral',
   },
 ];
 

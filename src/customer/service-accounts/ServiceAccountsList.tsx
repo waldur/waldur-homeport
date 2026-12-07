@@ -131,10 +131,12 @@ export const ServiceAccountsList: FC<ServiceAccountsProps> = ({
     queryField: 'email',
   });
 
+  const customerTableTabs = useTeamTableTabs();
+  const projectTableTabs = useProjectTeamTableTabs(
+    context === 'customer' ? undefined : (scope as Project),
+  );
   const tableTabs =
-    context === 'customer'
-      ? useTeamTableTabs()
-      : useProjectTeamTableTabs(scope as Project);
+    context === 'customer' ? customerTableTabs : projectTableTabs;
 
   return (
     <ServiceAccountsTableComponent

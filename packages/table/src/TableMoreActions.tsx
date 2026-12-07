@@ -1,4 +1,7 @@
-import { FC, ReactNode } from 'react';
+import { DotsThreeVerticalIcon } from '@phosphor-icons/react';
+import { FC, forwardRef, ReactNode } from 'react';
+import { translate } from 'waldur-i18n-runtime';
+import { BaseButton, usePageBreakpointDown } from 'waldur-ui';
 
 import { ActionsMenu } from './ActionsDropdown';
 import { TableExportButton } from './TableExportButton';
@@ -10,15 +13,34 @@ interface TableMoreActionsProps extends TableProps {
   size?: 'sm' | 'lg';
 }
 
+// Not the row menu's toggle: that one's `actions-toggle` test id names a row.
+const PhoneMenuToggle = forwardRef<HTMLButtonElement, { size: 'sm' | 'lg' }>(
+  (props, ref) => (
+    <BaseButton
+      ref={ref}
+      variant="text-secondary"
+      tooltip={translate('Actions')}
+      iconNode={<DotsThreeVerticalIcon weight="bold" />}
+      {...props}
+    />
+  ),
+);
+PhoneMenuToggle.displayName = 'PhoneMenuToggle';
+
 export const TableMoreActions: FC<TableMoreActionsProps> = (props) => {
-  return (
+  // On a phone a "⋯" at the row's end, as in the design.
+  const isSm = usePageBreakpointDown('sm');
+  const size = props.size ?? props.dropdownActionsSize ?? 'lg';
+  const menu = (
     <ActionsMenu
-      toggle="labeled"
+      toggle={isSm ? <PhoneMenuToggle size={size} /> : 'labeled'}
       side="bottom"
-      size={props.size ?? props.dropdownActionsSize ?? 'lg'}
+      align={isSm ? 'end' : 'start'}
+      size={size}
     >
       {props.showExport && <TableExportButton {...props} asDropdownItem />}
       {props.actions}
     </ActionsMenu>
   );
+  return isSm ? <div className="ms-auto">{menu}</div> : menu;
 };

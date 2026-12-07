@@ -75,7 +75,7 @@ const BooleanGroup = ({ groupName, options, input, groupClassName }) => (
   </FormField>
 );
 
-const renderNodeRows = ({ fields, flavors }: any) => {
+const NodeRows = ({ fields, flavors }: any) => {
   const addRow = useCallback(() => {
     fields.push({
       name: translate('Rancher node {index}', { index: fields.length + 1 }),
@@ -297,7 +297,7 @@ export const FormNodesStep = (props: FormStepProps) => {
           ) : null}
           <FieldArray
             name={NODES_FIELD_ARRAY}
-            component={renderNodeRows}
+            component={NodeRows}
             flavors={flavors}
           />
         </>

@@ -8521,15 +8521,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"dompurify@npm:^3.4.17":
-  version: 3.4.17
-  resolution: "dompurify@npm:3.4.17"
+"dompurify@npm:^3.5.1":
+  version: 3.5.1
+  resolution: "dompurify@npm:3.5.1"
   dependencies:
     "@types/trusted-types": "npm:^2.0.7"
   dependenciesMeta:
     "@types/trusted-types":
       optional: true
-  checksum: 10c0/6a12251ef5e700fc91b6d96d33e9f8b5fd590c55276f632cf42d182c5808e9f48d5bef435ab26eac235dfcc05ed8fe95e1c8308dcc502bf1050e561f14d0361a
+  checksum: 10c0/5c61504ed2f7ecb45b5f095926dcc0df1fd1115874269707b7c1adf72a12d30a94b6a8a3d5696822b7e0aa8e85e1da1322b0d86d1f7f7050ad486403cd5a1d81
   languageName: node
   linkType: hard
 
@@ -16224,6 +16224,33 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"waldur-feedback@workspace:*, waldur-feedback@workspace:packages/feedback":
+  version: 0.0.0-use.local
+  resolution: "waldur-feedback@workspace:packages/feedback"
+  dependencies:
+    "@phosphor-icons/react": "npm:^2.1.7"
+    "@types/react": "npm:^18.3.0"
+    react: "npm:^18.3.0"
+    react-dom: "npm:^18.3.0"
+  peerDependencies:
+    "@tanstack/react-query": ^5.80.6
+    final-form: ^4.20.10
+    modern-screenshot: 4.7.0
+    react: ^18.3.0
+    react-dom: ^18.3.0
+    react-dropzone: ^14.3.5
+    react-final-form: ^6.5.9
+    waldur-api-client: "workspace:*"
+    waldur-charts: "workspace:*"
+    waldur-design-tokens: "workspace:*"
+    waldur-form: "workspace:*"
+    waldur-i18n-runtime: "workspace:*"
+    waldur-notifications: "workspace:*"
+    waldur-telemetry: "workspace:*"
+    waldur-ui: "workspace:*"
+  languageName: unknown
+  linkType: soft
+
 "waldur-form@workspace:*, waldur-form@workspace:packages/form":
   version: 0.0.0-use.local
   resolution: "waldur-form@workspace:packages/form"
@@ -16387,10 +16414,11 @@ __metadata:
     waldur-boot-splash: "workspace:*"
     waldur-charts: "workspace:*"
     waldur-design-tokens: "workspace:*"
+    waldur-feedback: "workspace:*"
     waldur-form: "workspace:*"
     waldur-i18n-runtime: "workspace:*"
     waldur-infosystem: "workspace:*"
-    waldur-js-client: "npm:8.1.5-rc.8.dev.20261203163742.792"
+    waldur-js-client: "npm:8.1.5-rc.9.dev.20261207090000.808"
     waldur-notifications: "workspace:*"
     waldur-projects: "workspace:*"
     waldur-proposals: "workspace:*"
@@ -16512,10 +16540,10 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"waldur-js-client@npm:8.1.5-rc.8.dev.20261203163742.792":
-  version: 8.1.5-rc.8.dev.20261203163742.792
-  resolution: "waldur-js-client@npm:8.1.5-rc.8.dev.20261203163742.792"
-  checksum: 10c0/ae9d0d10278fdd50cf92da54e7af8622bd01f8534f294b1143dbb1ea0c01aef4f57b81ab705b7cabd63db8cbf8b12fe774b2b189dec64b14ee546b7fa545fa12
+"waldur-js-client@npm:8.1.5-rc.9.dev.20261207090000.808":
+  version: 8.1.5-rc.9.dev.20261207090000.808
+  resolution: "waldur-js-client@npm:8.1.5-rc.9.dev.20261207090000.808"
+  checksum: 10c0/13deb106bcdc02d3f0965e397ae9a8664abb8a6b625f0f6ea1987626f5e78f8497d2e447e6efa76a7fb3ea3655ef19aff0f854b07aa44015b2af91d7d1b46b23
   languageName: node
   linkType: hard
 
@@ -16755,6 +16783,7 @@ __metadata:
     waldur-auth-core: "workspace:*"
     waldur-boot-splash: "workspace:*"
     waldur-design-tokens: "workspace:*"
+    waldur-feedback: "workspace:*"
     waldur-i18n-runtime: "workspace:*"
     waldur-notifications: "workspace:*"
     waldur-runtime-config: "workspace:*"
@@ -16841,7 +16870,7 @@ __metadata:
     class-variance-authority: "npm:^0.7.1"
     clsx: "npm:^2.1.1"
     date-fns: "npm:^4.1.0"
-    dompurify: "npm:^3.4.17"
+    dompurify: "npm:^3.5.1"
     es-toolkit: "npm:^1.52.0"
     luxon: "npm:^3.7.2"
     marked: "npm:^18.0.3"

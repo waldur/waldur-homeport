@@ -1,5 +1,5 @@
 import { FC, useCallback, useMemo, useState } from 'react';
-import { Form } from 'react-final-form';
+import { Form, FormRenderProps } from 'react-final-form';
 import {
   Customer,
   marketplaceOrdersCreate,
@@ -15,6 +15,7 @@ import {
   WizardStepIndicator,
   WizardTabs,
   useWizard,
+  UseWizardReturn,
 } from 'waldur-wizard';
 
 import { formatISODate } from '@/core/dateUtils';
@@ -77,6 +78,117 @@ const initialSteps: ProgressStep[] = [
     completed: false,
   },
 ];
+
+type ProjectImportFormBodyProps = FormRenderProps<ProjectImportFormData> & {
+  customer: Customer;
+  activeStep: UseWizardReturn['step'];
+  setActiveStep: UseWizardReturn['setStep'];
+  stepValidations: Record<string, { valid: boolean; tooltip: string | null }>;
+  setStepValidation(
+    stepKey: string,
+    valid: boolean,
+    tooltip: string | null,
+  ): void;
+  skipErrors: boolean;
+  setSkipErrors(value: boolean): void;
+};
+
+const ProjectImportFormBody: FC<ProjectImportFormBodyProps> = ({
+  handleSubmit,
+  submitting,
+  values,
+  errors,
+  customer,
+  activeStep,
+  setActiveStep,
+  stepValidations,
+  setStepValidation,
+  skipErrors,
+  setSkipErrors,
+}) => {
+  const isProjectsOnly = values?.import_type === 'projects_only';
+  const currentSteps = useMemo(() => {
+    return initialSteps.filter((s) =>
+      isProjectsOnly ? s.key !== 'offering' : true,
+    );
+  }, [isProjectsOnly]);
+
+  let effectiveStep = activeStep;
+  if (!currentSteps.some((s) => s.key === effectiveStep.key)) {
+    effectiveStep = currentSteps[0];
+  }
+
+  const currentStepValidation = stepValidations[effectiveStep.key] ?? {
+    valid: true,
+    tooltip: null,
+  };
+
+  let isStepInvalid = false;
+  if (effectiveStep.key === 'type') {
+    isStepInvalid = Boolean(errors?.import_type);
+  } else if (effectiveStep.key === 'upload') {
+    isStepInvalid = Boolean(errors?.file);
+  }
+
+  const isFirstStep = effectiveStep.key === currentSteps[0].key;
+  const isLastStep =
+    effectiveStep.key === currentSteps[currentSteps.length - 1].key;
+
+  return (
+    <form onSubmit={handleSubmit} data-testid="project-import-dialog">
+      <ModalDialog
+        title={translate('Bulk import of projects')}
+        bodyClassName="h-[500px]"
+        footer={
+          <WizardButtons
+            isFirstStep={isFirstStep}
+            isLastStep={isLastStep}
+            goBack={() => {
+              const idx = currentSteps.findIndex(
+                (s) => s.key === effectiveStep.key,
+              );
+              if (idx > 0) setActiveStep(currentSteps[idx - 1]);
+            }}
+            goNext={() => {
+              const idx = currentSteps.findIndex(
+                (s) => s.key === effectiveStep.key,
+              );
+              if (idx < currentSteps.length - 1)
+                setActiveStep(currentSteps[idx + 1]);
+            }}
+            submitting={submitting}
+            invalid={isStepInvalid || !currentStepValidation.valid}
+            submitLabel={translate('Import & create')}
+            tooltip={currentStepValidation.tooltip || undefined}
+          />
+        }
+      >
+        <WizardStepIndicator
+          steps={currentSteps}
+          value={effectiveStep}
+          onClick={(_, i) => !isStepInvalid && setActiveStep(currentSteps[i])}
+          disabled={submitting}
+        />
+        <div className={WIZARD_BODY_CLASSNAME}>
+          <div className={WIZARD_CONTENT_CLASSNAME}>
+            <WizardTabs
+              steps={currentSteps}
+              currentStep={effectiveStep}
+              tabs={TABS}
+              mountOnEnter={true}
+              context={{
+                customer,
+                skipErrors,
+                setSkipErrors,
+                setStepValidation,
+              }}
+            />
+          </div>
+        </div>
+      </ModalDialog>
+    </form>
+  );
+};
 
 export const ProjectImportDialog: FC<ProjectImportDialogProps> = (props) => {
   const { showSuccess } = useNotify();
@@ -253,92 +365,18 @@ export const ProjectImportDialog: FC<ProjectImportDialogProps> = (props) => {
         customer_uuid: props.resolve.customer?.uuid,
       }}
     >
-      {({ handleSubmit, submitting, values, errors }) => {
-        const isProjectsOnly = values?.import_type === 'projects_only';
-        const currentSteps = useMemo(() => {
-          return initialSteps.filter((s) =>
-            isProjectsOnly ? s.key !== 'offering' : true,
-          );
-        }, [isProjectsOnly]);
-
-        let effectiveStep = activeStep;
-        if (!currentSteps.some((s) => s.key === effectiveStep.key)) {
-          effectiveStep = currentSteps[0];
-        }
-
-        const currentStepValidation = stepValidations[effectiveStep.key] ?? {
-          valid: true,
-          tooltip: null,
-        };
-
-        let isStepInvalid = false;
-        if (effectiveStep.key === 'type') {
-          isStepInvalid = Boolean(errors?.import_type);
-        } else if (effectiveStep.key === 'upload') {
-          isStepInvalid = Boolean(errors?.file);
-        }
-
-        const isFirstStep = effectiveStep.key === currentSteps[0].key;
-        const isLastStep =
-          effectiveStep.key === currentSteps[currentSteps.length - 1].key;
-
-        return (
-          <form onSubmit={handleSubmit} data-testid="project-import-dialog">
-            <ModalDialog
-              title={translate('Bulk import of projects')}
-              bodyClassName="h-[500px]"
-              footer={
-                <WizardButtons
-                  isFirstStep={isFirstStep}
-                  isLastStep={isLastStep}
-                  goBack={() => {
-                    const idx = currentSteps.findIndex(
-                      (s) => s.key === effectiveStep.key,
-                    );
-                    if (idx > 0) setActiveStep(currentSteps[idx - 1]);
-                  }}
-                  goNext={() => {
-                    const idx = currentSteps.findIndex(
-                      (s) => s.key === effectiveStep.key,
-                    );
-                    if (idx < currentSteps.length - 1)
-                      setActiveStep(currentSteps[idx + 1]);
-                  }}
-                  submitting={submitting}
-                  invalid={isStepInvalid || !currentStepValidation.valid}
-                  submitLabel={translate('Import & create')}
-                  tooltip={currentStepValidation.tooltip || undefined}
-                />
-              }
-            >
-              <WizardStepIndicator
-                steps={currentSteps}
-                value={effectiveStep}
-                onClick={(_, i) =>
-                  !isStepInvalid && setActiveStep(currentSteps[i])
-                }
-                disabled={submitting}
-              />
-              <div className={WIZARD_BODY_CLASSNAME}>
-                <div className={WIZARD_CONTENT_CLASSNAME}>
-                  <WizardTabs
-                    steps={currentSteps}
-                    currentStep={effectiveStep}
-                    tabs={TABS}
-                    mountOnEnter={true}
-                    context={{
-                      customer: props.resolve.customer,
-                      skipErrors,
-                      setSkipErrors,
-                      setStepValidation,
-                    }}
-                  />
-                </div>
-              </div>
-            </ModalDialog>
-          </form>
-        );
-      }}
+      {(formProps) => (
+        <ProjectImportFormBody
+          {...formProps}
+          customer={props.resolve.customer}
+          activeStep={activeStep}
+          setActiveStep={setActiveStep}
+          stepValidations={stepValidations}
+          setStepValidation={setStepValidation}
+          skipErrors={skipErrors}
+          setSkipErrors={setSkipErrors}
+        />
+      )}
     </Form>
   );
 };

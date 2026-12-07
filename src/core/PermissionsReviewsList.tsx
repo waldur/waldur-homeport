@@ -20,8 +20,9 @@ export const PermissionsReviewsList: FunctionComponent<
   PermissionsReviewsListProps
 > = ({ tableProps, scope }) => {
   const project = useProject();
-  const tableTabs =
-    scope === 'project' ? useProjectTeamTableTabs(project) : useTeamTableTabs();
+  const projectTableTabs = useProjectTeamTableTabs(project);
+  const customerTableTabs = useTeamTableTabs();
+  const tableTabs = scope === 'project' ? projectTableTabs : customerTableTabs;
   return (
     <Table
       {...tableProps}

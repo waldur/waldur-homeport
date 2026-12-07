@@ -58,7 +58,7 @@ export const AdvancedIntegrationSection: FC<OfferingEditPanelProps> = (
     <Card bordered>
       <CardContent>
         <Tabs mount="active" value={activeKey} onValueChange={handleSelect}>
-          <TabsList className="mb-4">
+          <TabsList scrollable scrollClassName="mb-4">
             {tabs.map((tab) => (
               <TabsTrigger key={tab.key} value={tab.key}>
                 {tab.title}

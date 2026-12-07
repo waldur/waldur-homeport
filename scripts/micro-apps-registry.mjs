@@ -20,6 +20,34 @@ const APPS = path.join(ROOT, 'apps');
 const asStrings = (value) =>
   Array.isArray(value) ? value.filter((item) => typeof item === 'string') : [];
 
+// The types a setting may have; the backend checks values against them.
+const SETTING_TYPES = new Set([
+  'boolean',
+  'string',
+  'number',
+  'string_list',
+  'offering_list',
+  'offering_type_list',
+]);
+
+/** The settings an app declares, as the operator may set them for it. */
+const settingsOf = (value) =>
+  (Array.isArray(value) ? value : [])
+    .filter(
+      (item) =>
+        item &&
+        typeof item.key === 'string' &&
+        SETTING_TYPES.has(item.type) &&
+        typeof item.label === 'string',
+    )
+    .map((item) => ({
+      key: item.key,
+      type: item.type,
+      label: item.label,
+      description: typeof item.description === 'string' ? item.description : '',
+      default: item.default ?? null,
+    }));
+
 /** One registry entry, or null for an app that asks not to be listed. */
 const entryOf = (name) => {
   const manifest = path.join(APPS, name, 'package.json');
@@ -40,6 +68,7 @@ const entryOf = (name) => {
       roles: asStrings(visibleTo.roles),
       staffOnly: visibleTo.staffOnly === true,
     },
+    settings: settingsOf(waldur.settings),
   };
 };
 

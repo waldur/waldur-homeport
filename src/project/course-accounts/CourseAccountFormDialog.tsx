@@ -5,7 +5,7 @@ import {
 } from '@phosphor-icons/react';
 import Papa from 'papaparse';
 import { FC, useCallback, useMemo, useState } from 'react';
-import { Form } from 'react-final-form';
+import { Form, FormRenderProps } from 'react-final-form';
 import { useToggle } from 'react-use';
 import {
   CourseAccount,
@@ -135,6 +135,180 @@ const validator = (values) =>
     });
   });
 
+type CourseAccountTab = 'single' | 'batch';
+
+type CourseAccountFormData = CourseAccountRequest & {
+  /** Data for batch creation */ data?: Array<RawCourseAccount>;
+};
+
+type CourseAccountFormBodyProps = FormRenderProps<CourseAccountFormData> & {
+  activeTab: CourseAccountTab;
+  setActiveTab(tab: CourseAccountTab): void;
+  step: number;
+  setStep(step: number): void;
+  skipErrors: boolean;
+  setSkipErrors(value?: boolean): void;
+  createdAccounts: CourseAccount[];
+  projectUuid: string;
+  refetch(): void;
+  closeDialog(): void;
+};
+
+const CourseAccountFormBody: FC<CourseAccountFormBodyProps> = ({
+  handleSubmit,
+  submitting,
+  invalid,
+  values,
+  activeTab,
+  setActiveTab,
+  step,
+  setStep,
+  skipErrors,
+  setSkipErrors,
+  createdAccounts,
+  projectUuid,
+  refetch,
+  closeDialog,
+}) => {
+  const hasErrors = useMemo(
+    () => hasCourseAccountsErrors(values.data),
+    [values.data],
+  );
+
+  // Batch import method
+  const isLast = step === stepsBatch.length - 1;
+  const nextStep = () => {
+    if (isLast) return;
+    setStep(step + 1);
+  };
+  const prevStep = () => (step > 0 ? setStep(step - 1) : null);
+  const goToTab = (key) => {
+    setActiveTab(key);
+    if (key === 'single') setStep(0);
+  };
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <ModalDialog
+        title={translate('Create course account')}
+        iconNode={<PlusCircleIcon weight="bold" />}
+        iconColor="success"
+        footer={
+          <>
+            {activeTab === 'batch' && step === 1 && (
+              <BaseButton
+                label={translate('Back')}
+                onClick={prevStep}
+                iconNode={<CaretLeftIcon weight="bold" />}
+                variant="tertiary"
+                className="w-[125px] me-auto"
+                size="lg"
+              />
+            )}
+            {activeTab === 'batch' && step === 2 ? (
+              <BaseButton
+                label={translate('Close')}
+                onClick={() => {
+                  if (refetch) refetch();
+                  closeDialog();
+                }}
+                variant="primary"
+                className="w-[125px]"
+                size="lg"
+              />
+            ) : (
+              <>
+                <CloseDialogButton className="w-[125px]" />
+                {activeTab === 'batch' && step === 0 ? (
+                  <BaseButton
+                    label={translate('Next')}
+                    onClick={nextStep}
+                    iconNode={<CaretRightIcon weight="bold" />}
+                    iconRight
+                    disabled={invalid}
+                    disabledReason={translate(
+                      'Please fill in the required fields',
+                    )}
+                    variant="primary"
+                    className="w-[125px]"
+                    size="lg"
+                  />
+                ) : (
+                  <SubmitButton
+                    submitting={submitting}
+                    disabled={
+                      invalid ||
+                      (activeTab === 'batch' && hasErrors && !skipErrors)
+                    }
+                    label={translate('Create')}
+                    variant="primary"
+                    className="w-[125px]"
+                  />
+                )}
+              </>
+            )}
+          </>
+        }
+      >
+        <Tabs
+          mount="active"
+          defaultValue="single"
+          value={activeTab}
+          onValueChange={goToTab}
+        >
+          <TabsList className="mb-3">
+            <TabsTrigger value="single">
+              {translate('Single account')}
+            </TabsTrigger>
+            <TabsTrigger value="batch">{translate('Batch import')}</TabsTrigger>
+          </TabsList>
+          <div className="tab-content">
+            <TabsContent value="single">
+              <EmailGroup
+                label={translate('Email')}
+                required
+                name="email"
+                placeholder={translate('e.g. Courseaccount@example.com')}
+                validate={activeTab === 'single' ? required : undefined}
+              />
+              <TextGroup
+                name="description"
+                placeholder={translate('e.g. Used for automated backups')}
+                spaceless
+                label={translate('Description')}
+              />
+            </TabsContent>
+            <TabsContent value="batch">
+              <WizardStepIndicator
+                steps={stepsBatch}
+                value={stepsBatch[step]}
+                onClick={(_, index) => {
+                  if (invalid) return;
+                  if (index === 2 && createdAccounts.length === 0) return;
+                  setStep(index);
+                }}
+              />
+              {step === 0 ? (
+                <Step1UploadFile />
+              ) : step === 1 ? (
+                <Step2PreviewAndCreate
+                  skipErrors={skipErrors}
+                  setSkipErrors={setSkipErrors}
+                />
+              ) : (
+                <Step3CreationProgress
+                  createdAccounts={createdAccounts}
+                  projectUuid={projectUuid}
+                />
+              )}
+            </TabsContent>
+          </div>
+        </Tabs>
+      </ModalDialog>
+    </form>
+  );
+};
+
 export const CourseAccountFormDialog: FC<OwnProps> = ({
   resolve: { refetch },
 }) => {
@@ -144,15 +318,11 @@ export const CourseAccountFormDialog: FC<OwnProps> = ({
 
   const { closeDialog } = useModal();
 
-  const [activeTab, setActiveTab] = useState<'single' | 'batch'>('single');
+  const [activeTab, setActiveTab] = useState<CourseAccountTab>('single');
   const [createdAccounts, setCreatedAccounts] = useState<CourseAccount[]>([]);
 
   const save = useCallback(
-    async (
-      formData: CourseAccountRequest & {
-        /** Data for batch creation */ data?: Array<RawCourseAccount>;
-      },
-    ) => {
+    async (formData: CourseAccountFormData) => {
       try {
         if (activeTab === 'single') {
           await marketplaceCourseAccountsCreate({
@@ -201,152 +371,28 @@ export const CourseAccountFormDialog: FC<OwnProps> = ({
   // Batch import method
   const [skipErrors, setSkipErrors] = useToggle(false);
   const [step, setStep] = useState(0);
-  const isLast = step === stepsBatch.length - 1;
-  const nextStep = () => {
-    if (isLast) return;
-    setStep(step + 1);
-  };
-  const prevStep = () => (step > 0 ? setStep(step - 1) : null);
-  const goToTab = (key) => {
-    setActiveTab(key);
-    if (key === 'single') setStep(0);
-  };
 
   return (
-    <Form
+    <Form<CourseAccountFormData>
       key={activeTab}
       onSubmit={save}
       initialValues={{ project: project.uuid }}
       validate={activeTab === 'batch' ? validator : undefined}
-      render={({ handleSubmit, submitting, invalid, values }) => {
-        const hasErrors = useMemo(
-          () => hasCourseAccountsErrors(values.data),
-          [values.data],
-        );
-
-        return (
-          <form onSubmit={handleSubmit}>
-            <ModalDialog
-              title={translate('Create course account')}
-              iconNode={<PlusCircleIcon weight="bold" />}
-              iconColor="success"
-              footer={
-                <>
-                  {activeTab === 'batch' && step === 1 && (
-                    <BaseButton
-                      label={translate('Back')}
-                      onClick={prevStep}
-                      iconNode={<CaretLeftIcon weight="bold" />}
-                      variant="tertiary"
-                      className="w-[125px] me-auto"
-                      size="lg"
-                    />
-                  )}
-                  {activeTab === 'batch' && step === 2 ? (
-                    <BaseButton
-                      label={translate('Close')}
-                      onClick={() => {
-                        if (refetch) refetch();
-                        closeDialog();
-                      }}
-                      variant="primary"
-                      className="w-[125px]"
-                      size="lg"
-                    />
-                  ) : (
-                    <>
-                      <CloseDialogButton className="w-[125px]" />
-                      {activeTab === 'batch' && step === 0 ? (
-                        <BaseButton
-                          label={translate('Next')}
-                          onClick={nextStep}
-                          iconNode={<CaretRightIcon weight="bold" />}
-                          iconRight
-                          disabled={invalid}
-                          disabledReason={translate(
-                            'Please fill in the required fields',
-                          )}
-                          variant="primary"
-                          className="w-[125px]"
-                          size="lg"
-                        />
-                      ) : (
-                        <SubmitButton
-                          submitting={submitting}
-                          disabled={
-                            invalid ||
-                            (activeTab === 'batch' && hasErrors && !skipErrors)
-                          }
-                          label={translate('Create')}
-                          variant="primary"
-                          className="w-[125px]"
-                        />
-                      )}
-                    </>
-                  )}
-                </>
-              }
-            >
-              <Tabs
-                mount="active"
-                defaultValue="single"
-                value={activeTab}
-                onValueChange={goToTab}
-              >
-                <TabsList className="mb-3">
-                  <TabsTrigger value="single">
-                    {translate('Single account')}
-                  </TabsTrigger>
-                  <TabsTrigger value="batch">
-                    {translate('Batch import')}
-                  </TabsTrigger>
-                </TabsList>
-                <div className="tab-content">
-                  <TabsContent value="single">
-                    <EmailGroup
-                      label={translate('Email')}
-                      required
-                      name="email"
-                      placeholder={translate('e.g. Courseaccount@example.com')}
-                      validate={activeTab === 'single' ? required : undefined}
-                    />
-                    <TextGroup
-                      name="description"
-                      placeholder={translate('e.g. Used for automated backups')}
-                      spaceless
-                      label={translate('Description')}
-                    />
-                  </TabsContent>
-                  <TabsContent value="batch">
-                    <WizardStepIndicator
-                      steps={stepsBatch}
-                      value={stepsBatch[step]}
-                      onClick={(_, index) => {
-                        if (invalid) return;
-                        if (index === 2 && createdAccounts.length === 0) return;
-                        setStep(index);
-                      }}
-                    />
-                    {step === 0 ? (
-                      <Step1UploadFile />
-                    ) : step === 1 ? (
-                      <Step2PreviewAndCreate
-                        skipErrors={skipErrors}
-                        setSkipErrors={setSkipErrors}
-                      />
-                    ) : (
-                      <Step3CreationProgress
-                        createdAccounts={createdAccounts}
-                        projectUuid={project.uuid}
-                      />
-                    )}
-                  </TabsContent>
-                </div>
-              </Tabs>
-            </ModalDialog>
-          </form>
-        );
-      }}
+      render={(formProps) => (
+        <CourseAccountFormBody
+          {...formProps}
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          step={step}
+          setStep={setStep}
+          skipErrors={skipErrors}
+          setSkipErrors={setSkipErrors}
+          createdAccounts={createdAccounts}
+          projectUuid={project.uuid}
+          refetch={refetch}
+          closeDialog={closeDialog}
+        />
+      )}
     />
   );
 };

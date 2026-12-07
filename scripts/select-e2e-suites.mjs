@@ -37,6 +37,11 @@ const IMAGE_FILES = [
 // change to any other language's catalog cannot alter what a suite sees.
 const UNTESTED_LOCALE = /^locales\/(?!en(-[A-Z]{2})?\.json$)[^/]+\.json$/;
 
+// The shared packages' sources are built into the image and used across
+// the portal, so a change to one can affect any suite. Packages without a
+// src/ folder (the ESLint and Stylelint plugins) only check code.
+const PACKAGE_SOURCE = /^packages\/[^/]+\/src\//;
+
 const TEST_FILE =
   /(\.test\.tsx?|\.stories\.tsx)$|\/__snapshots__\/|^src\/test\//;
 
@@ -45,6 +50,10 @@ export function selectE2eSuites(files) {
   const areas = new Set();
   for (const file of files.filter(Boolean)) {
     if (UNTESTED_LOCALE.test(file)) continue;
+    if (PACKAGE_SOURCE.test(file)) {
+      if (TEST_FILE.test(file)) continue;
+      return 'all';
+    }
     if (file.startsWith('src/')) {
       if (TEST_FILE.test(file)) continue;
       const area = Object.keys(AREAS).find((name) =>

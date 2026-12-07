@@ -215,6 +215,11 @@ export const UserDemographicsAnalyticsPage: FC = () => {
     [data],
   );
 
+  const breadcrumbs = useMemo(
+    () => [{ key: 'analytics', text: translate('Analytics'), active: true }],
+    [],
+  );
+
   if (isLoading) {
     return <LoadingSpinner />;
   }
@@ -222,11 +227,6 @@ export const UserDemographicsAnalyticsPage: FC = () => {
   if (error || !data) {
     return <LoadingErred loadData={refetch} />;
   }
-
-  const breadcrumbs = useMemo(
-    () => [{ key: 'analytics', text: translate('Analytics'), active: true }],
-    [],
-  );
 
   return (
     <>

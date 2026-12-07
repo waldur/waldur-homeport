@@ -27,6 +27,7 @@ export const ServiceAccountCreateButton: FC<
   }
 > = ({ context, scope, refetch, disabled, tooltip }) => {
   const user = useUser();
+  const { openDialog } = useModal();
   const canManageServiceAccount = checkHasManageServiceAccountPermission(
     user,
     context,
@@ -39,7 +40,6 @@ export const ServiceAccountCreateButton: FC<
   if (!showServiceAccounts) {
     return null;
   }
-  const { openDialog } = useModal();
   const callback = () =>
     openDialog(ServiceAccountFormDialog, {
       resolve: { context, scope, refetch },

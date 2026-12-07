@@ -92,7 +92,7 @@ describe('K8sFlavorSelectionTable with common flavors', () => {
       'k8s-common-flavor-selection-k8s-cluster-3-datacenter-worker',
     );
     expect(
-      screen.getByText('Select OpenStack flavor for worker nodes on all sites'),
+      screen.getByText('Select OpenStack flavor: Dedicated worker, all sites'),
     ).toBeInTheDocument();
   });
 

@@ -18,9 +18,6 @@ export const InvoiceItemsBulkDelete = ({
   const { showErrorResponse } = useNotify();
 
   const user = useUser();
-  if (!user.is_staff) {
-    return null;
-  }
 
   const allItems = rows.flatMap((row) => row.items);
 
@@ -62,6 +59,10 @@ export const InvoiceItemsBulkDelete = ({
     errorMessage: translate('Unable to delete invoice items.'),
     refetch,
   });
+
+  if (!user.is_staff) {
+    return null;
+  }
 
   return (
     <RemovalActionButton

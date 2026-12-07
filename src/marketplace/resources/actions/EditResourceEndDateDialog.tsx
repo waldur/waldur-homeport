@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon';
-import { FunctionComponent, useMemo } from 'react';
-import { Form } from 'react-final-form';
+import { FC, FunctionComponent, useMemo } from 'react';
+import { Form, FormRenderProps } from 'react-final-form';
 import { Resource } from 'waldur-js-client';
 
 import { AlertItem, LinkButton } from 'waldur-ui';
@@ -30,6 +30,142 @@ interface EditResourceEndDateDialogProps {
   };
 }
 
+type EditResourceEndDateFormBodyProps = FormRenderProps<FormData> & {
+  resource: Resource;
+  pluginOptions?: ResourceTerminationPluginOptions;
+};
+
+const EditResourceEndDateFormBody: FC<EditResourceEndDateFormBodyProps> = ({
+  handleSubmit,
+  submitting,
+  invalid,
+  values,
+  form,
+  resource,
+  pluginOptions,
+}) => {
+  const terminationDateBounds = useMemo(
+    () =>
+      getTerminationDateProps(pluginOptions, {
+        startDate: resource.creation_order?.start_date,
+        projectEndDate: resource.project_end_date,
+        createdDate: resource.created,
+      }),
+    [pluginOptions, resource],
+  );
+  const noValidDate = !terminationDateBounds.hasValidRange;
+
+  const exceedsProjectEndDate = useMemo(() => {
+    // When no date is valid at all, the alert below covers it and
+    // "Use project date" would offer a date the API rejects.
+    if (noValidDate || !values.end_date || !resource?.project_end_date)
+      return false;
+    return parseDate(values.end_date) > parseDate(resource?.project_end_date);
+  }, [noValidDate, values.end_date, resource]);
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <ModalDialog
+        title={translate('Set termination date')}
+        subtitle={
+          <ScopeSubtitle
+            label={translate('Resource name')}
+            name={resource.name}
+          />
+        }
+        footer={
+          <>
+            <CloseDialogButton />
+            <SubmitButton
+              submitting={submitting}
+              label={translate('Save')}
+              disabled={
+                invalid ||
+                exceedsProjectEndDate ||
+                (noValidDate && Boolean(values.end_date))
+              }
+              disabledReason={
+                noValidDate && values.end_date
+                  ? translate(
+                      'No termination date can be set. Clear the date to remove it.',
+                    )
+                  : undefined
+              }
+              variant="primary"
+            />
+          </>
+        }
+      >
+        <div>
+          <DateGroup
+            name="end_date"
+            label={translate('Termination date')}
+            hideLabel
+            spaceless
+            disabled={submitting}
+            description={
+              exceedsProjectEndDate
+                ? translate(
+                    'Termination date is after end date. Resource will end with the project.',
+                  )
+                : translate(
+                    'The resource is scheduled for termination on this date, so the day before is the last full day of use.',
+                  )
+            }
+            minDate={terminationDateBounds.minDate}
+            maxDate={terminationDateBounds.maxDate}
+          />
+
+          {noValidDate && (
+            <AlertItem
+              type="floating"
+              variant="warning"
+              role="alert"
+              title={translate('No termination date available')}
+              body={translate(
+                'The project has ended or the offering no longer allows a termination date for this resource. The date can only be cleared.',
+              )}
+            />
+          )}
+
+          {exceedsProjectEndDate && (
+            <AlertItem
+              type="floating"
+              variant="warning"
+              role="alert"
+              title={translate('Date conflict')}
+              body={
+                <>
+                  {translate(
+                    'The selected termination date ({terminationDate}) is after the project end date ({endDate}). The resource will be terminated on the project end date regardless of this setting.',
+                    {
+                      terminationDate: parseDate(
+                        values.end_date,
+                      ).toLocaleString(DateTime.DATE_MED),
+                      endDate: parseDate(
+                        resource.project_end_date,
+                      ).toLocaleString(DateTime.DATE_MED),
+                    },
+                  )}
+                  <LinkButton
+                    className="font-medium block mt-1.5"
+                    onClick={() => {
+                      form.change('end_date', resource?.project_end_date);
+                    }}
+                  >
+                    {translate('Use project date')}
+                  </LinkButton>
+                </>
+              }
+              className="mt-4"
+            />
+          )}
+        </div>
+      </ModalDialog>
+    </form>
+  );
+};
+
 export const EditResourceEndDateDialog: FunctionComponent<
   EditResourceEndDateDialogProps
 > = (props) => {
@@ -53,138 +189,13 @@ export const EditResourceEndDateDialog: FunctionComponent<
     <Form<FormData>
       onSubmit={(values) => updateMutation.mutateAsync(values).catch(() => {})}
       initialValues={{ end_date: props.resolve.resource.end_date }}
-      render={({ handleSubmit, submitting, invalid, values, form }) => {
-        const terminationDateBounds = useMemo(
-          () =>
-            getTerminationDateProps(props.resolve.pluginOptions, {
-              startDate: props.resolve.resource.creation_order?.start_date,
-              projectEndDate: props.resolve.resource.project_end_date,
-              createdDate: props.resolve.resource.created,
-            }),
-          [props.resolve.pluginOptions, props.resolve.resource],
-        );
-        const noValidDate = !terminationDateBounds.hasValidRange;
-
-        const exceedsProjectEndDate = useMemo(() => {
-          // When no date is valid at all, the alert below covers it and
-          // "Use project date" would offer a date the API rejects.
-          if (
-            noValidDate ||
-            !values.end_date ||
-            !props.resolve.resource?.project_end_date
-          )
-            return false;
-          return (
-            parseDate(values.end_date) >
-            parseDate(props.resolve.resource?.project_end_date)
-          );
-        }, [noValidDate, values.end_date, props.resolve.resource]);
-
-        return (
-          <form onSubmit={handleSubmit}>
-            <ModalDialog
-              title={translate('Set termination date')}
-              subtitle={
-                <ScopeSubtitle
-                  label={translate('Resource name')}
-                  name={props.resolve.resource.name}
-                />
-              }
-              footer={
-                <>
-                  <CloseDialogButton />
-                  <SubmitButton
-                    submitting={submitting}
-                    label={translate('Save')}
-                    disabled={
-                      invalid ||
-                      exceedsProjectEndDate ||
-                      (noValidDate && Boolean(values.end_date))
-                    }
-                    disabledReason={
-                      noValidDate && values.end_date
-                        ? translate(
-                            'No termination date can be set. Clear the date to remove it.',
-                          )
-                        : undefined
-                    }
-                    variant="primary"
-                  />
-                </>
-              }
-            >
-              <div>
-                <DateGroup
-                  name="end_date"
-                  label={translate('Termination date')}
-                  hideLabel
-                  spaceless
-                  disabled={submitting}
-                  description={
-                    exceedsProjectEndDate
-                      ? translate(
-                          'Termination date is after end date. Resource will end with the project.',
-                        )
-                      : translate(
-                          'The resource is scheduled for termination on this date, so the day before is the last full day of use.',
-                        )
-                  }
-                  minDate={terminationDateBounds.minDate}
-                  maxDate={terminationDateBounds.maxDate}
-                />
-
-                {noValidDate && (
-                  <AlertItem
-                    type="floating"
-                    variant="warning"
-                    role="alert"
-                    title={translate('No termination date available')}
-                    body={translate(
-                      'The project has ended or the offering no longer allows a termination date for this resource. The date can only be cleared.',
-                    )}
-                  />
-                )}
-
-                {exceedsProjectEndDate && (
-                  <AlertItem
-                    type="floating"
-                    variant="warning"
-                    role="alert"
-                    title={translate('Date conflict')}
-                    body={
-                      <>
-                        {translate(
-                          'The selected termination date ({terminationDate}) is after the project end date ({endDate}). The resource will be terminated on the project end date regardless of this setting.',
-                          {
-                            terminationDate: parseDate(
-                              values.end_date,
-                            ).toLocaleString(DateTime.DATE_MED),
-                            endDate: parseDate(
-                              props.resolve.resource.project_end_date,
-                            ).toLocaleString(DateTime.DATE_MED),
-                          },
-                        )}
-                        <LinkButton
-                          className="font-medium block mt-1.5"
-                          onClick={() => {
-                            form.change(
-                              'end_date',
-                              props.resolve.resource?.project_end_date,
-                            );
-                          }}
-                        >
-                          {translate('Use project date')}
-                        </LinkButton>
-                      </>
-                    }
-                    className="mt-4"
-                  />
-                )}
-              </div>
-            </ModalDialog>
-          </form>
-        );
-      }}
+      render={(formProps) => (
+        <EditResourceEndDateFormBody
+          {...formProps}
+          resource={props.resolve.resource}
+          pluginOptions={props.resolve.pluginOptions}
+        />
+      )}
     />
   );
 };

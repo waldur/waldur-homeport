@@ -16,10 +16,6 @@ export const ProjectUsersBulkRemoveButton = ({ rows, refetch, project }) => {
     projectId: project?.uuid,
   });
 
-  if (!canRemoveUsers || !project || project.is_removed) {
-    return null;
-  }
-
   const deleteMutation = useManagedMutation<any, any, void>({
     mutationFn: async () => {
       for (const user of rows) {
@@ -65,6 +61,10 @@ export const ProjectUsersBulkRemoveButton = ({ rows, refetch, project }) => {
       options: { forDeletion: true },
     },
   });
+
+  if (!canRemoveUsers || !project || project.is_removed) {
+    return null;
+  }
 
   return (
     <RemovalActionButton

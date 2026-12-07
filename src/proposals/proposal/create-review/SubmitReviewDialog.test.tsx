@@ -24,7 +24,7 @@ const criterion = (uuid: string, name: string, order: number, weight = 1) => ({
 const makeReview = (overrides: Partial<ProposalReview> = {}) =>
   ({
     uuid: 'review-1',
-    summary_score: 0,
+    summary_score: null,
     summary_public_comment: '',
     summary_private_comment: '',
     coi_confirmed: false,
@@ -227,5 +227,115 @@ describe('SubmitReviewDialog', () => {
         body: { coi_confirmed: true },
       }),
     );
+  });
+
+  it('scores a half-point scale from a row of its scores, 0 among them', async () => {
+    render(
+      makeReview({
+        score_scale: { min: 0, max: 5, step: 0.5 },
+        criteria: [
+          criterion(EXCELLENCE, 'Excellence', 1),
+          criterion(IMPACT, 'Impact', 2),
+        ],
+      }),
+    );
+    const user = userEvent.setup();
+
+    const scores = within(
+      screen.getByRole('radiogroup', { name: 'Excellence' }),
+    ).getAllByRole('radio');
+    expect(scores.map((score) => score.textContent)).toEqual([
+      '0',
+      '0.5',
+      '1',
+      '1.5',
+      '2',
+      '2.5',
+      '3',
+      '3.5',
+      '4',
+      '4.5',
+      '5',
+    ]);
+    await rate(user, 'Excellence', '0');
+    expect(submitButton()).toHaveAccessibleDescription(
+      'Rate every criterion to submit: Impact.',
+    );
+    await rate(user, 'Impact', '3.5');
+    // 1.75 is half way between 1.5 and 2, and rounds up.
+    expect(screen.getByText('Overall score: 2 of 5')).toBeInTheDocument();
+    expect(submitButton()).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: 'Save as draft' }));
+
+    await waitFor(() =>
+      expect(proposalReviewsPartialUpdate).toHaveBeenCalledWith({
+        path: { uuid: 'review-1' },
+        body: {
+          criteria_scores: { [EXCELLENCE]: 0, [IMPACT]: 3.5 },
+          summary_public_comment: '',
+          summary_private_comment: '',
+        },
+      }),
+    );
+  });
+
+  it('shows a saved score of 0 as given', () => {
+    render(
+      makeReview({
+        score_scale: { min: 0, max: 5, step: 0.5 },
+        criteria: [criterion(EXCELLENCE, 'Excellence', 1)],
+        criteria_scores: { [EXCELLENCE]: 0 },
+      }),
+    );
+
+    expect(
+      within(screen.getByRole('radiogroup', { name: 'Excellence' })).getByRole(
+        'radio',
+        { name: '0' },
+      ),
+    ).toBeChecked();
+    expect(submitButton()).toBeEnabled();
+  });
+
+  it('takes a typed score on a scale too long for a row', async () => {
+    render(makeReview({ score_scale: { min: 0, max: 100, step: 1 } }));
+    const user = userEvent.setup();
+
+    expect(screen.queryByRole('radiogroup', { name: 'Rate' })).toBeNull();
+    await user.type(screen.getByRole('spinbutton', { name: 'Rate' }), '73');
+    expect(screen.getByText('of 100')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Save as draft' }));
+
+    await waitFor(() =>
+      expect(proposalReviewsPartialUpdate).toHaveBeenCalledWith({
+        path: { uuid: 'review-1' },
+        body: {
+          summary_score: 73,
+          summary_public_comment: '',
+          summary_private_comment: '',
+        },
+      }),
+    );
+  });
+
+  it('refuses a typed score between the steps before saving it', async () => {
+    vi.mocked(proposalReviewsPartialUpdate).mockClear();
+    render(makeReview({ score_scale: { min: 0, max: 100, step: 0.5 } }));
+    const user = userEvent.setup();
+
+    await user.type(screen.getByRole('spinbutton', { name: 'Rate' }), '72.3');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'A score is a number from 0 to 100 in steps of 0.5.',
+    );
+    expect(
+      screen.getByRole('button', { name: 'Save as draft' }),
+    ).toBeDisabled();
+    expect(submitButton()).toBeDisabled();
+    expect(proposalReviewsPartialUpdate).not.toHaveBeenCalled();
+
+    await user.clear(screen.getByRole('spinbutton', { name: 'Rate' }));
+    await user.type(screen.getByRole('spinbutton', { name: 'Rate' }), '72.5');
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(submitButton()).toBeEnabled();
   });
 });

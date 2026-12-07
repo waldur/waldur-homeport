@@ -18,6 +18,8 @@ import { AddOptionButton } from './AddOptionButton';
 import { FIELD_TYPES } from './constants';
 import { DeleteOptionAction } from './DeleteOptionAction';
 import { EditOptionAction } from './EditOptionAction';
+import { MoveOptionAction } from './MoveOptionAction';
+import { getOptionRowKeys, OptionsType } from './optionOrder';
 
 interface OptionRow {
   name: string;
@@ -26,8 +28,9 @@ interface OptionRow {
   help_text?: string;
 }
 
-const getRows = (data): OptionRow[] =>
-  (data?.order || []).map((key) => ({
+// In the order the customer sees them: by group, then by the offering's order.
+const getRows = (data, type: OptionsType): OptionRow[] =>
+  getOptionRowKeys(data, type).map((key) => ({
     ...data.options?.[key],
     name: key,
   }));
@@ -40,7 +43,7 @@ const getTypeLabel = (type) =>
 export const OfferingOptionsSectionPure: FC<
   Omit<OfferingSectionProps, 'loading'> & {
     title;
-    type;
+    type: OptionsType;
     verboseName: string;
   }
 > = (props) => {
@@ -60,7 +63,7 @@ export const OfferingOptionsSectionPure: FC<
         const res = await props.refetch();
         data = (res?.data?.offering as Offering)?.[props.type] ?? data;
       }
-      return createClientPaginatedFetcher(getRows(data))(request);
+      return createClientPaginatedFetcher(getRows(data, props.type))(request);
     },
   });
 
@@ -106,6 +109,16 @@ export const OfferingOptionsSectionPure: FC<
       placeholderActions={addButton}
       rowActions={({ row }) => (
         <ActionsDropdown row={row} refetch={tableProps.fetch}>
+          {(['up', 'down'] as const).map((direction) => (
+            <MoveOptionAction
+              key={direction}
+              offering={props.offering}
+              optionKey={row.name}
+              type={props.type}
+              direction={direction}
+              refetch={tableProps.fetch}
+            />
+          ))}
           <EditOptionAction
             offering={props.offering}
             option={row}

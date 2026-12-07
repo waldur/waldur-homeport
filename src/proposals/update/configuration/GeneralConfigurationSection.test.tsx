@@ -376,3 +376,101 @@ describe('GeneralConfigurationSection groups and search', () => {
     expect(screen.queryByText('Evaluation starts')).not.toBeInTheDocument();
   });
 });
+
+describe('GeneralConfigurationSection review score scale', () => {
+  const call = {
+    uuid: 'call-uuid',
+    customer_uuid: 'customer-uuid',
+    evaluation_start: 'on_submission',
+    order_author: 'applicant',
+    review_score_min: 1,
+    review_score_max: 5,
+    review_score_step: 1,
+    has_scored_reviews: false,
+  } as any;
+
+  const openScaleDialog = async (user, callProps) => {
+    renderWithProviders(
+      <GeneralConfigurationSection call={callProps} refetch={vi.fn()} />,
+    );
+    await openTab('Evaluation');
+    await user.click(screen.getByTestId('edit-review_score_scale'));
+    const { openDialog } = useModal();
+    const [, dialogProps] = vi.mocked(openDialog).mock.lastCall as any;
+    renderWithProviders(<EditFieldDialog {...dialogProps} />);
+  };
+
+  const enter = async (user, label: string, value: string) => {
+    await user.clear(screen.getByLabelText(label));
+    await user.type(screen.getByLabelText(label), value);
+  };
+
+  it('shows the scale of the call', async () => {
+    renderWithProviders(
+      <GeneralConfigurationSection
+        call={{
+          ...call,
+          review_score_min: 0,
+          review_score_max: 5,
+          review_score_step: 0.5,
+        }}
+        refetch={vi.fn()}
+      />,
+    );
+    await openTab('Evaluation');
+    expect(screen.getByText('0 to 5 in steps of 0.5')).toBeInTheDocument();
+  });
+
+  it('saves an edited scale as the three fields of the call', async () => {
+    const user = userEvent.setup();
+    vi.mocked(proposalProtectedCallsPartialUpdate).mockResolvedValue({
+      data: {},
+    } as any);
+    await openScaleDialog(user, call);
+
+    await enter(user, 'Lowest score', '0');
+    await enter(user, 'Step', '0.5');
+    expect(
+      screen.getByText(
+        'Reviewers score from: 0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5',
+      ),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    await waitFor(() => {
+      expect(proposalProtectedCallsPartialUpdate).toHaveBeenCalledWith({
+        path: { uuid: 'call-uuid' },
+        body: {
+          review_score_min: 0,
+          review_score_max: 5,
+          review_score_step: 0.5,
+        },
+      });
+    });
+  });
+
+  it('refuses a step that does not divide the range', async () => {
+    const user = userEvent.setup();
+    await openScaleDialog(user, call);
+
+    await enter(user, 'Step', '0.3');
+
+    expect(
+      screen.getByText(
+        'The step must divide the range from the lowest to the highest score.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled();
+  });
+
+  it('cannot be changed once a review of the call is scored', async () => {
+    renderWithProviders(
+      <GeneralConfigurationSection
+        call={{ ...call, has_scored_reviews: true }}
+        refetch={vi.fn()}
+      />,
+    );
+    await openTab('Evaluation');
+    expect(screen.getByTestId('edit-review_score_scale')).toBeDisabled();
+  });
+});

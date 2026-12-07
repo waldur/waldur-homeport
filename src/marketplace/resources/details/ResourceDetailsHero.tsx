@@ -1,12 +1,13 @@
 import { ArrowsClockwiseIcon } from '@phosphor-icons/react';
 import classNames from 'classnames';
+import { ReactNode } from 'react';
 import {
   OfferingComponent,
   PublicOfferingDetails,
   Resource,
 } from 'waldur-js-client';
 
-import { BaseButton } from 'waldur-ui';
+import { BaseButton, useBreakpointUp } from 'waldur-ui';
 
 import { PublicDashboardHero } from '@/dashboard/hero/PublicDashboardHero';
 import { translate } from '@/i18n';
@@ -26,6 +27,7 @@ import { ResourceActions } from '../ResourceActions';
 import { getMarketplaceResourceLogo } from './MarketplaceResourceLogo';
 import { InstanceComponents } from './openstack-instance/InstanceComponents';
 import { ResourceDetailsAction } from './popup/ResourceDetailsAction';
+import { getResourceComponentEntries } from './ResourceComponentItem';
 import { ResourceComponents } from './ResourceComponents';
 import { ResourceDetailsHeaderBody } from './ResourceDetailsHeaderBody';
 import { ResourceDetailsHeaderTitle } from './ResourceDetailsHeaderTitle';
@@ -45,6 +47,7 @@ export const ResourceDetailsHero = ({
   refetch,
   isLoading,
   providerView = false,
+  team,
 }: {
   resource: Resource;
   scope;
@@ -53,6 +56,8 @@ export const ResourceDetailsHero = ({
   refetch;
   isLoading;
   providerView?: boolean;
+  /** The project team, shown in the details on a phone. */
+  team?: ReactNode;
 }) => {
   const rpOnlyViewer = useIsResourceProjectOnlyViewer(resource);
   const isRPOnly = !providerView && rpOnlyViewer;
@@ -68,6 +73,52 @@ export const ResourceDetailsHero = ({
       uuid: resource.project_uuid,
       customer_uuid: resource.customer_uuid,
     });
+  const quickActions = (
+    <div className="flex flex-col flex-wrap gap-1.5 sm:min-w-[120px]">
+      <ResourceAccessButton resource={resource} offering={offering} />
+      {/* A reader of the call's projects acts on nothing here. */}
+      {!isRPOnly &&
+        !isCallReader &&
+        (providerView ? (
+          <ProviderResourceActions
+            resource={resource}
+            excludeActions={DETAILS_PAGE_EXCLUDED_ACTIONS}
+            refetch={refetch}
+            labeled
+            side="bottom"
+            disabled={offering.state === 'Unavailable'}
+            size="sm"
+          />
+        ) : (
+          <ResourceActions
+            resource={{
+              ...resource,
+              marketplace_resource_uuid: resource.uuid,
+            }}
+            scope={scope}
+            refetch={refetch}
+            labeled
+            side="bottom"
+            disabled={offering.state === 'Unavailable'}
+            size="sm"
+          />
+        ))}
+    </div>
+  );
+  // On a phone a card holding only the buttons is a near-empty block, so
+  // they move into the resource's card; beside a long usage list they share
+  // its "Show more" row.
+  const phone = !useBreakpointUp('sm');
+  const isServerOrVolume = [INSTANCE_TYPE, VOLUME_TYPE].includes(
+    resource.offering_type,
+  );
+  const usageCount = getResourceComponentEntries(resource, components).length;
+  const hasQuickBody =
+    !isRPOnly && (isServerOrVolume ? Boolean(scope) : usageCount > 0);
+  const actionsInCard = phone && !hasQuickBody;
+  const actionsBesideShowMore =
+    phone && !isRPOnly && !isServerOrVolume && usageCount > 4;
+
   return (
     <div
       className={offering.state === 'Unavailable' ? 'disabled-view' : undefined}
@@ -101,6 +152,7 @@ export const ResourceDetailsHero = ({
             'my-[1.25rem]',
           )}
           cardBordered
+          hideQuickSection={actionsInCard}
           logo={getMarketplaceResourceLogo(resource)}
           logoAlt={resource.category_title}
           logoTooltip={formatResourceType(resource)}
@@ -124,36 +176,7 @@ export const ResourceDetailsHero = ({
             />
           }
           quickActions={
-            <div className="flex flex-col flex-wrap gap-1.5 sm:min-w-[120px]">
-              <ResourceAccessButton resource={resource} offering={offering} />
-              {/* A reader of the call's projects acts on nothing here. */}
-              {!isRPOnly &&
-                !isCallReader &&
-                (providerView ? (
-                  <ProviderResourceActions
-                    resource={resource}
-                    excludeActions={DETAILS_PAGE_EXCLUDED_ACTIONS}
-                    refetch={refetch}
-                    labeled
-                    side="bottom"
-                    disabled={offering.state === 'Unavailable'}
-                    size="sm"
-                  />
-                ) : (
-                  <ResourceActions
-                    resource={{
-                      ...resource,
-                      marketplace_resource_uuid: resource.uuid,
-                    }}
-                    scope={scope}
-                    refetch={refetch}
-                    labeled
-                    side="bottom"
-                    disabled={offering.state === 'Unavailable'}
-                    size="sm"
-                  />
-                ))}
-            </div>
+            !actionsInCard && !actionsBesideShowMore && quickActions
           }
           quickBody={
             isRPOnly ? null : resource.offering_type === INSTANCE_TYPE ? (
@@ -165,6 +188,7 @@ export const ResourceDetailsHero = ({
                 resource={resource}
                 components={components}
                 providerView={providerView}
+                actions={actionsBesideShowMore && quickActions}
               />
             )
           }
@@ -173,7 +197,9 @@ export const ResourceDetailsHero = ({
             resource={resource}
             offering={offering}
             providerView={providerView}
+            team={team}
           />
+          {actionsInCard && <div className="mt-3 flex">{quickActions}</div>}
         </PublicDashboardHero>
       </ActionsUnavailable>
     </div>

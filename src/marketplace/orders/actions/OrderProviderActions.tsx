@@ -23,10 +23,6 @@ export const OrderProviderActions = ({
 }: OrderActionProps) => {
   const user = useUser();
 
-  if (order.state !== 'pending-provider') {
-    return null;
-  }
-
   const showApproveByProviderButton = useMemo(() => {
     return hasPermission(user, {
       permission: PermissionEnum.APPROVE_ORDER,
@@ -53,6 +49,10 @@ export const OrderProviderActions = ({
       })
     );
   }, [order, offering, user]);
+
+  if (order.state !== 'pending-provider') {
+    return null;
+  }
 
   if (
     !showApproveByProviderButton &&
