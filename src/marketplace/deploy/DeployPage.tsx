@@ -63,6 +63,7 @@ import { DeployPageActions } from './DeployPageActions';
 import { DeployPageSidebar } from './DeployPageSidebar';
 import { resolveCustomer, resolveProject } from './initUtils';
 import { getOptionSteps } from './optionSteps';
+import { addReleaseStep } from './releaseStep';
 import { useOrderFormData } from './selectors';
 import { isPartitionQosRequired } from './steps/FormQoSSelectionStep';
 import { isOrderStartDateRequired } from './steps/useOrderStartDateBounds';
@@ -177,7 +178,7 @@ export const BaseDeployPage = ({
     [selectedOffering?.options?.options, formData?.attributes],
   );
 
-  const formSteps = useMemo(
+  const typeFormSteps = useMemo(
     () =>
       inputFormSteps
         .filter((step) =>
@@ -234,6 +235,14 @@ export const BaseDeployPage = ({
       formData?.attributes?.partition,
       hiddenOptionKey,
     ],
+  );
+
+  // Any offering that publishes releases asks for one; an order being edited
+  // keeps the release it was placed with.
+  const formSteps = useMemo(
+    () =>
+      isEdit ? typeFormSteps : addReleaseStep(typeFormSteps, selectedOffering),
+    [typeFormSteps, isEdit, selectedOffering],
   );
 
   const stepRefs = useRef([]);

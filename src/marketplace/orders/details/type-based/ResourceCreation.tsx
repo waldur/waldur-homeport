@@ -5,6 +5,7 @@ import { translate } from '@/i18n';
 import { useShouldConcealPrices } from '@/marketplace/common/useShouldConcealPrices';
 import { PricesData } from '@/marketplace/details/plan/types';
 import { useOrderPrices } from '@/marketplace/details/plan/utils';
+import { getReleaseOf } from '@/marketplace/releases/utils';
 
 import { OrderFieldEditButton } from '../OrderFieldEditButton';
 
@@ -15,6 +16,7 @@ import {
   RequestCommentField,
   RequestedByField,
 } from './OrderCommonFields';
+import { getOrderReleaseLabel } from './ReleaseChange';
 
 const PureResourceCreation = ({
   order,
@@ -58,6 +60,12 @@ const PureResourceCreation = ({
             </>
           }
         />
+        {getReleaseOf(order.attributes) ? (
+          <PropertyItem
+            label={getOrderReleaseLabel({ order, offering })}
+            value={getReleaseOf(order.attributes)}
+          />
+        ) : null}
       </PropertyList>
 
       {hasPeriodicRows && (

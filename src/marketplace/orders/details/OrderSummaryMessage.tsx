@@ -5,6 +5,7 @@ import { Offering, OrderDetails, OfferingComponent } from 'waldur-js-client';
 import { formatTime } from '@/core/dateUtils';
 import { defaultCurrency } from '@/core/formatCurrency';
 import { translate } from '@/i18n';
+import { getReleaseChange } from '@/marketplace/releases/utils';
 import { isQuotedLimitChangeOrder } from '@/marketplace/resources/change-limits/utils';
 
 interface OrderSummaryProps {
@@ -28,7 +29,13 @@ interface Context {
     | 'new_cost_estimate'
   > &
     Partial<
-      Pick<OrderDetails, 'old_plan_billing_mode' | 'new_plan_billing_mode'>
+      Pick<
+        OrderDetails,
+        | 'old_plan_billing_mode'
+        | 'new_plan_billing_mode'
+        | 'order_subtype'
+        | 'attributes'
+      >
     >;
 
   user: string;
@@ -82,6 +89,19 @@ const getComponentMap = (components: OfferingComponent[]): ComponentMap => {
 export const getUpdateSummary = (ctx: Context) => {
   let msg;
   const componentMap = getComponentMap(ctx.components);
+  // A release change costs nothing and changes neither plan nor limits.
+  if (ctx.order.order_subtype === 'release_change') {
+    msg = translate(
+      '{user} has requested moving "{resource_name}" from release {old_release} to {new_release}.',
+      {
+        user: ctx.user,
+        resource_name: ctx.order.resource_name,
+        old_release: getReleaseChange(ctx.order.attributes).from || '-',
+        new_release: getReleaseChange(ctx.order.attributes).to,
+      },
+    );
+    return ctx.approved ? msg + ' ' + ctx.approved : msg;
+  }
   if (typeof ctx.order.attributes['old_limits'] === 'object') {
     msg = translate(
       '{user} has requested changing of limits from "{old_limits}" to "{new_limits}".',

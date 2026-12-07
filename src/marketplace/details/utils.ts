@@ -7,6 +7,7 @@ import {
   getFormSerializer,
 } from '@/marketplace/common/registry';
 import { formatSpendingLimits } from '@/marketplace/common/spendingLimits';
+import { RELEASE_ATTRIBUTE } from '@/marketplace/releases/utils';
 
 import { DeployFormData } from '../common/types';
 
@@ -145,7 +146,14 @@ export const formatOrderForCreate = (
   offering: offering.url,
   project: formData?.project?.url || offering.project,
   plan: formData?.plan?.url,
-  attributes: formatAttributes(offering, formData),
+  attributes: {
+    ...formatAttributes(offering, formData),
+    // Only an offering that publishes releases takes one, in the attribute
+    // the backend reserves for it.
+    ...(offering.plugin_options?.releases_enabled && formData.release_version
+      ? { [RELEASE_ATTRIBUTE]: formData.release_version }
+      : {}),
+  },
   limits: formatLimits(offering, formData),
   ...formatOrderSpendingLimits(offering, formData),
   accepting_terms_of_service: true,
