@@ -488,6 +488,6 @@ When a frontend table needs data that isn't available as a top-level field in th
 
 These are NOT always-loaded - reference when needed:
 
-- Translation: `yarn i18n:analyze --help` for commands
+- Translation: `docs/i18n.md` (commands, CI checks, fixing and adding translations)
 - MCP Debugging: See `docs/development-setup.md`
 - Dependencies: `npm view waldur-js-client versions --json | tail -20`

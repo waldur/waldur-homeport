@@ -50,12 +50,8 @@
     "i18n:check:locales": "node locales/tools/checkTranslations.cjs --locales-only",
     "i18n:check:lang": "node locales/tools/checkTranslations.cjs --language",
     "i18n:clean": "node locales/tools/removeDeprecatedTranslations.cjs",
-    "i18n:validate": "node locales/tools/validateTranslations.cjs",
-    "i18n:analyze": "node locales/tools/analyzeLanguageTranslations.cjs",
-    "i18n:llm:prepare": "node locales/tools/simpleLLMProcessor.cjs",
+    "i18n:placeholders": "node locales/tools/checkPlaceholders.cjs",
     "i18n:search": "node locales/tools/searchTranslations.cjs",
-    "i18n:analyze-changes": "node locales/tools/analyzeTranslations.cjs",
-    "i18n:edit": "node locales/tools/translationEdit.cjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },
@@ -246,7 +242,6 @@
     "ignore": [
       "src/EventsEnums.ts",
       "src/FeaturesEnums.ts",
-      "locales/tools/*.cjs",
       "generate-filters.cjs",
       "src/table/generated/*.tsx",
       "stubs/**",

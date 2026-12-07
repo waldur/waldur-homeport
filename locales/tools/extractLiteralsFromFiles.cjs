@@ -1070,8 +1070,7 @@ class EnhancedTranslationExtractor {
       // `jsx_context`, `interaction_context`, `file_context.paths`,
       // `api_context.endpoints` or `usage_count`), a duplicate of the key
       // (`message`), constant (`is_user_facing`), or derivable on demand
-      // (`text_characteristics` and `translator_notes`, both now built by
-      // simpleLLMProcessor — the only consumer that ever wanted them). Storing
+      // (`text_characteristics` and `translator_notes`). Storing
       // it all cost 19 MB and made every regeneration an unreviewable diff.
       // See waldur/waldur-homeport#229.
       const context = {};
