@@ -48,4 +48,24 @@ describe('criteriaScore', () => {
     ).toBe(2);
     expect(weightedOverall([merit, impact], () => undefined)).toBeNull();
   });
+
+  it('rounds to the nearest score of the scale, counting 0 as a score', () => {
+    const halves = { min: 0, max: 5, step: 0.5 };
+    // (3.5 + 0) / 2 = 1.75, half a step up to 2.
+    expect(
+      weightedOverall(
+        [{ name: 'A' }, { name: 'B' }],
+        (c) => ({ A: 3.5, B: 0 })[c.name],
+        halves,
+      ),
+    ).toBe(2);
+    // (3 * 4.5 + 1 * 2) / 4 = 3.875, to 4.
+    expect(
+      weightedOverall(
+        [merit, impact],
+        (c) => ({ Merit: 4.5, Impact: 2 })[c.name],
+        halves,
+      ),
+    ).toBe(4);
+  });
 });

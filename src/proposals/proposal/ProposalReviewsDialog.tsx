@@ -18,6 +18,7 @@ import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 import { ModalDialog } from '@/modal/ModalDialog';
+import { formatScore, reviewScaleOf } from '@/proposals/review/reviewScale';
 import { Proposal } from '@/proposals/types';
 import { statusLabel } from '@/proposals/workflow/constants';
 import {
@@ -321,16 +322,18 @@ const ReviewsTable: FC<{
         },
         {
           title: translate('Score'),
-          // A draft score of a review still in progress, or the default 0 of
-          // one the reviewer declined, would read as a final rating.
+          // A draft score of a review still in progress would read as a
+          // final rating.
           render: ({ row }) => (
             <>
               {renderFieldOrDash(
-                row.state === 'submitted' ? row.summary_score : null,
+                row.state === 'submitted' && row.summary_score != null
+                  ? formatScore(row.summary_score, reviewScaleOf(row))
+                  : null,
               )}
             </>
           ),
-          keys: ['summary_score'],
+          keys: ['summary_score', 'score_scale'],
         },
         !forApplicant && {
           title: translate('Review due'),

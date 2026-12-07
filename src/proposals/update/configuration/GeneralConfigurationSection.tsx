@@ -1,6 +1,7 @@
 import { FC, useMemo } from 'react';
 import { proposalProtectedCallsAvailableComplianceChecklistsList } from 'waldur-js-client';
 
+import { getErrorBody } from '@/core/ErrorMessageFormatter';
 import {
   AsyncSelectEditField,
   BooleanEditField,
@@ -11,11 +12,13 @@ import {
 } from '@/form/editFields';
 import { createLoadOptions } from '@/form/select/createLoadOptions';
 import { TabbedSection } from '@/form/TabbedSection';
+import { withEditField } from '@/form/withEditField';
 import { translate } from '@/i18n';
 import { userAutocomplete } from '@/marketplace/common/autocompletes';
 import { RoleEnum } from '@/permissions/enums';
 import { CallDurationPolicy } from '@/proposals/CallDurationPolicy';
 import { formatPrepaidMonths } from '@/proposals/prepaidDuration';
+import { callReviewScale, describeScale } from '@/proposals/review/reviewScale';
 import {
   getPublishResultsOptions,
   getUndecidedAtCompletionOptions,
@@ -23,6 +26,46 @@ import {
 import { Call } from '@/proposals/types';
 import { useUpdateCall } from '@/proposals/update/useUpdateCall';
 import { getCallReadOnlyReason } from '@/proposals/utils';
+
+import {
+  parseReviewScale,
+  ReviewScaleField,
+  validateReviewScale,
+} from './ReviewScaleField';
+
+const ReviewScaleEditField = withEditField(ReviewScaleField);
+
+/** The call's fields its review score scale is saved to. */
+const REVIEW_SCALE_FIELDS = {
+  min: 'review_score_min',
+  max: 'review_score_max',
+  step: 'review_score_step',
+} as const;
+
+/**
+ * The scale is edited as one value, `review_score_scale`, and saved as the
+ * call's three fields; what the backend says about any of them is the
+ * scale's.
+ */
+const expandReviewScale = (body: Record<string, any>) => {
+  const scale = parseReviewScale(body.review_score_scale);
+  delete body.review_score_scale;
+  if (!scale) return;
+  for (const [key, field] of Object.entries(REVIEW_SCALE_FIELDS)) {
+    body[field] = scale[key];
+  }
+};
+
+const reviewScaleRefusal = (error: any) => {
+  const body = getErrorBody(error);
+  const messages = Object.values(REVIEW_SCALE_FIELDS).flatMap(
+    (field) => body?.[field] ?? [],
+  );
+  if (messages.length && error && typeof error === 'object') {
+    error.fieldError = messages.join(' ');
+  }
+  throw error;
+};
 
 /**
  * The backend accepts a positive number of days only. Validation lives here
@@ -168,12 +211,20 @@ export const GeneralConfigurationSection: FC<
       body.order_author_user = normalizeOrderAuthorUser(body.order_author_user);
     }
     Object.assign(body, exclusiveDurationPolicy(body));
+    const scaleEdited = 'review_score_scale' in body;
+    if (scaleEdited) expandReviewScale(body);
 
     // No confirmation for a changed fixed duration: allocation reads it from
     // the call when the project is created, so unallocated proposals follow
     // it without any of their rows being rewritten.
-    return updateCall(body);
+    const saving = updateCall(body);
+    return scaleEdited ? saving.catch(reviewScaleRefusal) : saving;
   };
+
+  const scope = useMemo(
+    () => ({ ...props.call, review_score_scale: callReviewScale(props.call) }),
+    [props.call],
+  );
 
   const orderAuthorOptions = useMemo(getOrderAuthorOptions, []);
   const applicantCcRoleOptions = useMemo(getApplicantCcRoleOptions, []);
@@ -214,7 +265,7 @@ export const GeneralConfigurationSection: FC<
 
   return (
     <EditFieldProvider
-      scope={props.call}
+      scope={scope}
       callback={handleSubmit}
       readOnlyReason={
         props.isReadOnly ? getCallReadOnlyReason(props.call) : undefined
@@ -298,6 +349,23 @@ export const GeneralConfigurationSection: FC<
                   ? translate('{count} days', { count: value })
                   : translate('Not set')
               }
+            />
+            <ReviewScaleEditField
+              name="review_score_scale"
+              label={translate('Review score scale')}
+              description={translate(
+                'The scores reviewers give, overall and on each criterion: whole points from 1 to 5 unless the call sets its own, such as 0 to 5 in half points. Cannot be changed once a review of the call is scored.',
+              )}
+              disabled={props.isReadOnly || props.call.has_scored_reviews}
+              tooltip={
+                !props.isReadOnly && props.call.has_scored_reviews
+                  ? translate(
+                      'The scale cannot be changed once a review of the call is scored.',
+                    )
+                  : undefined
+              }
+              validate={validateReviewScale}
+              renderValue={describeScale}
             />
           </TabbedSection.Tab>
           <TabbedSection.Tab

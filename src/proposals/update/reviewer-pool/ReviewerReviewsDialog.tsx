@@ -5,13 +5,13 @@ import { formatDate } from '@/core/dateUtils';
 import { Link } from '@/core/Link';
 import { translate } from '@/i18n';
 import { ModalDialog } from '@/modal/ModalDialog';
+import { formatScore, reviewScaleOf } from '@/proposals/review/reviewScale';
 import { ReviewStateRenderer } from '@/proposals/review/ReviewStateRenderer';
 import { Call, ProposalReview } from '@/proposals/types';
 import { createFetcher } from '@/table/api';
 import { DASH_ESCAPE_CODE } from '@/table/constants';
 import Table from '@/table/Table';
 import { useTable } from '@/table/useTable';
-import { renderFieldOrDash } from '@/table/utils';
 
 import { CallReviewerPoolExtended } from './types';
 
@@ -75,12 +75,12 @@ const ReviewsTable: FC<{ call: Call; userUuid: string }> = ({
           title: translate('Score'),
           render: ({ row }) => (
             <>
-              {row.state === 'submitted'
-                ? renderFieldOrDash(row.summary_score)
+              {row.state === 'submitted' && row.summary_score != null
+                ? formatScore(row.summary_score, reviewScaleOf(row))
                 : DASH_ESCAPE_CODE}
             </>
           ),
-          keys: ['summary_score'],
+          keys: ['summary_score', 'score_scale'],
         },
         {
           title: translate('Review due'),

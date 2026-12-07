@@ -21,6 +21,7 @@ import { formatDate, formatDateTime } from '@/core/dateUtils';
 import { translate } from '@/i18n';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { useArchivedCallReason } from '@/proposals/archivedCall';
+import { formatScore, reviewScaleOf } from '@/proposals/review/reviewScale';
 import { Proposal } from '@/proposals/types';
 import { outcomeLabel } from '@/proposals/workflow/constants';
 import { proposalWorkflowStatesKey } from '@/proposals/workflow/queries';
@@ -71,7 +72,9 @@ const ReviewOutput: FC<{ review: ProposalReview }> = ({ review }) => {
         {review.summary_score !== null &&
           review.summary_score !== undefined && (
             <Badge variant="info" tone="outline">
-              {translate('Score {score}', { score: review.summary_score })}
+              {translate('Score {score}', {
+                score: formatScore(review.summary_score, reviewScaleOf(review)),
+              })}
             </Badge>
           )}
       </div>

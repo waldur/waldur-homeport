@@ -27,8 +27,11 @@ import {
 import {
   formatNumber,
   formatOptionalDate,
+  formatMeanScore,
   formatScore,
+  formatScorePercent,
   formatShare,
+  hasMixedScales,
 } from './format';
 import { organizationColumns, showsOrganization } from './organizationColumn';
 import { CallLink, ReportTable, RoundLink } from './ReportTable';
@@ -111,8 +114,8 @@ const blockColumns = <T extends PortfolioReportBlock>(): Column<T>[] => [
   {
     title: translate('Mean score'),
     orderField: 'mean_score',
-    render: ({ row }) => <>{renderFieldOrDash(formatScore(row.mean_score))}</>,
-    export: (row) => formatScore(row.mean_score),
+    render: ({ row }) => <>{renderFieldOrDash(formatMeanScore(row))}</>,
+    export: (row) => formatMeanScore(row),
   },
 ];
 
@@ -334,9 +337,20 @@ export const PortfolioReportView: FC<ReportViewProps<'portfolio'>> = ({
           },
           {
             label: translate('Mean review score'),
-            value: renderFieldOrDash(formatScore(totals.mean_score)),
+            // Over calls on different scales, the mean place of each score
+            // on its own call's scale.
+            value: renderFieldOrDash(
+              hasMixedScales(totals)
+                ? formatScorePercent(totals.mean_score_percent)
+                : formatScore(totals.mean_score),
+            ),
             footer: (
               <span>
+                {hasMixedScales(totals) && (
+                  <span className="block">
+                    {translate("Of each call's scale")}
+                  </span>
+                )}
                 {translate('Scored reviews: {count}', {
                   count: formatNumber(totals.scored_reviews),
                 })}

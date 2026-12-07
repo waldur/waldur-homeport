@@ -5,7 +5,13 @@ import {
   proposalReviewsSubmit,
 } from 'waldur-js-client';
 
-import { BaseButton, FormHeading } from 'waldur-ui';
+import {
+  BaseButton,
+  FormHeading,
+  FormText,
+  NumberInput,
+  SegmentedControl,
+} from 'waldur-ui';
 
 import { SubmitButton, TextGroup } from '@/form';
 import { SwitchField } from '@/form/SwitchField';
@@ -19,14 +25,23 @@ import {
   hasUnequalWeights,
   weightedOverall,
 } from '@/proposals/review/criteriaScore';
+import {
+  formatScoreNumber,
+  picksFromSegments,
+  picksWithStars,
+  reviewScaleOf,
+  ReviewScale,
+  scaleScores,
+  scoreRefusal,
+} from '@/proposals/review/reviewScale';
 import { ProposalReview } from '@/proposals/types';
 
 import { RateStars } from './RateStars';
 
 interface ReviewFormValues {
-  summary_score?: number;
+  summary_score?: number | string;
   /** Per-criterion scores, keyed by scoreKey(criterion uuid). */
-  scores?: Record<string, number>;
+  scores?: Record<string, number | string>;
   summary_public_comment?: string;
   summary_private_comment?: string;
   coi_confirmed?: boolean;
@@ -38,33 +53,47 @@ type Criterion = NonNullable<ProposalReview['criteria']>[number];
 // final-form would read as an array index.
 const scoreKey = (uuid: string) => `c${uuid}`;
 
+// A score as the form holds it, typed or picked. 0 is a score on a scale
+// from 0, so only a missing value is unrated.
+const scoreOf = (raw: number | string | null | undefined): number | null => {
+  if (raw === null || raw === undefined || raw === '') return null;
+  const value = Number(raw);
+  return Number.isFinite(value) ? value : null;
+};
+
+const criterionScore = (criterion: Criterion, values: ReviewFormValues) =>
+  scoreOf(values.scores?.[scoreKey(criterion.uuid)]);
+
 const criteriaScores = (criteria: Criterion[], values: ReviewFormValues) =>
   Object.fromEntries(
     criteria.map((criterion) => [
       criterion.uuid,
-      values.scores?.[scoreKey(criterion.uuid)] || null,
+      criterionScore(criterion, values),
     ]),
   );
 
 const unscoredCriteria = (criteria: Criterion[], values: ReviewFormValues) =>
-  criteria.filter((criterion) => !values.scores?.[scoreKey(criterion.uuid)]);
+  criteria.filter((criterion) => criterionScore(criterion, values) === null);
 
-// The summary score the backend derives: the criteria's weighted average,
-// rounded half up. Null until a criterion is scored.
-const overallScore = (criteria: Criterion[], values: ReviewFormValues) =>
-  weightedOverall(
-    criteria,
-    (criterion) => values.scores?.[scoreKey(criterion.uuid)],
-  );
+const offScaleReason = () =>
+  translate('Correct the scores that are not on the scale.');
 
-const RatingField: FC<{ name: string; label: string; heading?: boolean }> = ({
-  name,
-  label,
-  heading,
-}) => (
-  <Field<number> name={name}>
-    {({ input }) => {
-      const value = Number(input.value) || 0;
+const RatingField: FC<{
+  name: string;
+  label: string;
+  scale: ReviewScale;
+  heading?: boolean;
+}> = ({ name, label, scale, heading }) => (
+  <Field<number | string>
+    name={name}
+    validate={(raw) => {
+      // Picked scores are the scale's own; a typed one may not be.
+      const typed = scoreOf(raw);
+      return typed === null ? undefined : scoreRefusal(typed, scale);
+    }}
+  >
+    {({ input, meta }) => {
+      const value = scoreOf(input.value);
       const labelId = `rating-${name.replace(/\W/g, '-')}-label`;
       return (
         <div
@@ -79,24 +108,72 @@ const RatingField: FC<{ name: string; label: string; heading?: boolean }> = ({
               {label}
             </span>
           )}
-          <div className="flex items-center gap-3">
-            <div role="group" aria-labelledby={labelId}>
-              <RateStars
-                count={5}
-                size={20}
-                edit
-                isHalf={false}
-                value={value}
-                label={label}
-                onChange={(next) => input.onChange(next)}
+          {picksWithStars(scale) ? (
+            <div className="flex items-center gap-3">
+              <div role="group" aria-labelledby={labelId}>
+                <RateStars
+                  count={scale.max}
+                  size={20}
+                  edit
+                  isHalf={false}
+                  value={value ?? 0}
+                  label={label}
+                  onChange={(next) => input.onChange(next)}
+                />
+              </div>
+              <span className="text-secondary mt-1.5 min-w-14">
+                {value === 1
+                  ? translate('1 star')
+                  : translate('{count} stars', { count: value ?? 0 })}
+              </span>
+            </div>
+          ) : picksFromSegments(scale) ? (
+            // A block of its own, as the stars have: the inline-block heading
+            // would otherwise share its line.
+            <div>
+              <SegmentedControl<string>
+                aria-labelledby={labelId}
+                size="sm"
+                options={scaleScores(scale).map((score) => ({
+                  value: String(score),
+                  label: formatScoreNumber(score),
+                }))}
+                value={value === null ? '' : String(value)}
+                onValueChange={(next) => input.onChange(Number(next))}
               />
             </div>
-            <span className="text-secondary mt-1.5 min-w-14">
-              {value === 1
-                ? translate('1 star')
-                : translate('{count} stars', { count: value })}
-            </span>
-          </div>
+          ) : (
+            <div>
+              <div className="flex items-center gap-3">
+                {/* The width is the group's, so that its icon and steppers
+                    stay next to the number. */}
+                <div className="w-32">
+                  <NumberInput
+                    aria-labelledby={labelId}
+                    min={scale.min}
+                    max={scale.max}
+                    step={scale.step}
+                    invalid={Boolean(meta.error)}
+                    value={input.value ?? ''}
+                    onValueChange={(next) => input.onChange(next)}
+                  />
+                </div>
+                <span className="text-secondary min-w-14">
+                  {translate('of {max}', { max: formatScoreNumber(scale.max) })}
+                </span>
+              </div>
+              {meta.error && (
+                <FormText
+                  as="div"
+                  variant="danger"
+                  role="alert"
+                  className="mt-1"
+                >
+                  {meta.error}
+                </FormText>
+              )}
+            </div>
+          )}
         </div>
       );
     }}
@@ -129,15 +206,16 @@ export const SubmitReviewDialog: FC<SubmitReviewDialogProps> = ({
     [review.criteria],
   );
   const hasCriteria = criteria.length > 0;
+  const scale = reviewScaleOf(review);
 
   const initialValues: ReviewFormValues = {
-    summary_score: review.summary_score,
+    summary_score: review.summary_score ?? undefined,
     summary_public_comment: review.summary_public_comment,
     summary_private_comment: review.summary_private_comment,
     coi_confirmed: review.coi_confirmed,
     scores: Object.fromEntries(
       criteria
-        .filter((criterion) => review.criteria_scores?.[criterion.uuid])
+        .filter((criterion) => review.criteria_scores?.[criterion.uuid] != null)
         .map((criterion) => [
           scoreKey(criterion.uuid),
           review.criteria_scores[criterion.uuid],
@@ -149,7 +227,7 @@ export const SubmitReviewDialog: FC<SubmitReviewDialogProps> = ({
   const draftBody = (values: ReviewFormValues) => ({
     ...(hasCriteria
       ? { criteria_scores: criteriaScores(criteria, values) }
-      : { summary_score: values.summary_score }),
+      : { summary_score: scoreOf(values.summary_score) }),
     summary_public_comment: values.summary_public_comment,
     summary_private_comment: values.summary_private_comment,
   });
@@ -192,8 +270,17 @@ export const SubmitReviewDialog: FC<SubmitReviewDialogProps> = ({
       onSubmit={(values) => submitReview.mutate(values)}
       initialValues={initialValues}
     >
-      {({ handleSubmit, values }) => {
+      {({ handleSubmit, values, hasValidationErrors }) => {
         const unscored = hasCriteria ? unscoredCriteria(criteria, values) : [];
+        // The summary score the backend derives: the criteria's weighted
+        // average, on the nearest score of the scale.
+        const overall = hasCriteria
+          ? weightedOverall(
+              criteria,
+              (criterion) => criterionScore(criterion, values),
+              scale,
+            )
+          : null;
         const coiMissing = coiRequired && !values.coi_confirmed;
         return (
           <form onSubmit={handleSubmit}>
@@ -207,26 +294,37 @@ export const SubmitReviewDialog: FC<SubmitReviewDialogProps> = ({
                     label={translate('Save as draft')}
                     onClick={() => saveDraft.mutate(values)}
                     pending={saveDraft.isPending}
-                    disabled={pending}
-                    disabledReason={translate('Please wait...')}
+                    disabled={pending || hasValidationErrors}
+                    disabledReason={
+                      hasValidationErrors
+                        ? offScaleReason()
+                        : translate('Please wait...')
+                    }
                     size="lg"
                   />
                   <SubmitButton
                     submitting={submitReview.isPending}
-                    disabled={pending || coiMissing || unscored.length > 0}
+                    disabled={
+                      pending ||
+                      coiMissing ||
+                      unscored.length > 0 ||
+                      hasValidationErrors
+                    }
                     disabledReason={
-                      unscored.length > 0
-                        ? translate(
-                            'Rate every criterion to submit: {names}.',
-                            {
-                              names: unscored.map((c) => c.name).join(', '),
-                            },
-                          )
-                        : coiMissing
+                      hasValidationErrors
+                        ? offScaleReason()
+                        : unscored.length > 0
                           ? translate(
-                              'Confirm absence of conflict of interest to submit.',
+                              'Rate every criterion to submit: {names}.',
+                              {
+                                names: unscored.map((c) => c.name).join(', '),
+                              },
                             )
-                          : undefined
+                          : coiMissing
+                            ? translate(
+                                'Confirm absence of conflict of interest to submit.',
+                              )
+                            : undefined
                     }
                     label={translate('Submit review')}
                   />
@@ -242,13 +340,15 @@ export const SubmitReviewDialog: FC<SubmitReviewDialogProps> = ({
                         key={criterion.uuid}
                         name={`scores.${scoreKey(criterion.uuid)}`}
                         label={criterionLabel(criterion, criteria)}
+                        scale={scale}
                       />
                     ))}
                   </div>
                   <div className="text-secondary mt-2">
-                    {overallScore(criteria, values)
-                      ? translate('Overall score: {score} of 5', {
-                          score: overallScore(criteria, values),
+                    {overall !== null
+                      ? translate('Overall score: {score} of {max}', {
+                          score: formatScoreNumber(overall),
+                          max: formatScoreNumber(scale.max),
                         })
                       : hasUnequalWeights(criteria)
                         ? translate(
@@ -264,6 +364,7 @@ export const SubmitReviewDialog: FC<SubmitReviewDialogProps> = ({
                   <RatingField
                     name="summary_score"
                     label={translate('Rate')}
+                    scale={scale}
                     heading
                   />
                 </div>
