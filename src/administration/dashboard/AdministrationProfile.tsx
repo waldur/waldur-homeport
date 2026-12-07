@@ -111,7 +111,7 @@ export const AdministrationProfile = ({
           bordered
           className="flex-none"
         />
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0 wrap-anywhere">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="mb-0 text-lg font-semibold">
               {ENV.plugins.WALDUR_CORE.SITE_NAME}
@@ -136,7 +136,7 @@ export const AdministrationProfile = ({
             <PropertyItem
               label={translate('Version')}
               value={version?.version}
-              className="basis-full"
+              className="basis-full min-w-0"
             />
             {loading ? (
               <LoadingSpinner />
