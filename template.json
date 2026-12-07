@@ -715,25 +715,6 @@
   },
   "1 rule": {},
   "1 scenario": {},
-  "1 security fix pending, {urgency} urgency.": {
-    "context": {
-      "variables": {
-        "urgency": {
-          "type": "unknown"
-        }
-      }
-    }
-  },
-  "1 security fix, {urgency} urgency": {
-    "context": {
-      "variables": {
-        "urgency": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "changelog"
-    }
-  },
   "1 service": {
     "context": {
       "feature_area": "ai-inference"
@@ -30145,10 +30126,23 @@
       "feature_area": "proposals"
     }
   },
-  "Fixed in {versions}.": {
+  "Fixed in {version} and later, {urgency} urgency": {
     "context": {
       "variables": {
-        "versions": {
+        "version": {
+          "type": "unknown"
+        },
+        "urgency": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "changelog"
+    }
+  },
+  "Fixed in {version} and later.": {
+    "context": {
+      "variables": {
+        "version": {
           "type": "unknown"
         }
       },
@@ -104729,31 +104723,6 @@
       "feature_area": "pubsub"
     }
   },
-  "{count} security fixes pending, {urgency} urgency.": {
-    "context": {
-      "variables": {
-        "count": {
-          "type": "number"
-        },
-        "urgency": {
-          "type": "unknown"
-        }
-      }
-    }
-  },
-  "{count} security fixes, {urgency} urgency": {
-    "context": {
-      "variables": {
-        "count": {
-          "type": "number"
-        },
-        "urgency": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "changelog"
-    }
-  },
   "{count} selected": {
     "context": {
       "variables": {
@@ -109556,6 +109525,26 @@
         }
       },
       "feature_area": "resource-pools"
+    }
+  },
+  "{urgency} urgency": {
+    "context": {
+      "variables": {
+        "urgency": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "changelog"
+    }
+  },
+  "{urgency} urgency.": {
+    "context": {
+      "variables": {
+        "urgency": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "changelog"
     }
   },
   "{usage} / {limit} ({percent}%)": {
