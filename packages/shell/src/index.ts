@@ -69,3 +69,5 @@ export {
   useFormatMoney,
 } from './useFormatMoney';
 export { APP_ICONS, appIcon } from './appIcons';
+export { getSidebarLogoSources, SidebarLogo } from './SidebarLogo';
+export type { SidebarLogoSettings } from './SidebarLogo';

@@ -1,9 +1,8 @@
 import {
-  ConfiguredSidebarStyle,
-  isSidebarBackgroundDark,
-  resolveSidebarStyle,
-} from 'waldur-design-tokens';
-import { QuickShortcutsMenu } from 'waldur-shell';
+  getSidebarLogoSources,
+  QuickShortcutsMenu,
+  SidebarLogo,
+} from 'waldur-shell';
 import { SidebarBrand } from 'waldur-ui';
 
 import { getIconUrl } from '@/core/api';
@@ -31,70 +30,20 @@ interface WaldurSidebarBrandProps {
  */
 export const WaldurSidebarBrand = ({ onToggle }: WaldurSidebarBrandProps) => {
   const { theme } = useTheme();
-  const configuredStyle = (ENV.plugins.WALDUR_CORE.SIDEBAR_STYLE ||
-    'dark') as ConfiguredSidebarStyle;
-  const sidebarTheme = resolveSidebarStyle(configuredStyle, theme);
-
   const { apps, links } = useQuickShortcuts();
-
-  const sidebarLogoUrl = getIconUrl('sidebar_logo');
-  const sidebarLogoMobileUrl = getIconUrl('sidebar_logo_mobile');
-  const sidebarLogoDarkUrl = getIconUrl('sidebar_logo_dark');
-  const sidebarLogo =
-    isSidebarBackgroundDark(sidebarTheme) &&
-    ENV.plugins.WALDUR_CORE.SIDEBAR_LOGO_DARK
-      ? sidebarLogoDarkUrl
-      : ENV.plugins.WALDUR_CORE.SIDEBAR_LOGO
-        ? sidebarLogoUrl
-        : undefined;
-
-  const logoAlt = translate('{title} logo', {
-    title: ENV.plugins.WALDUR_CORE.SHORT_PAGE_TITLE,
-  });
+  const { logo: sidebarLogo, mobileLogo } = getSidebarLogoSources(
+    ENV.plugins.WALDUR_CORE,
+    theme,
+    getIconUrl,
+  );
 
   const logo = (
     <Link state="profile.details">
-      {ENV.plugins.WALDUR_CORE.SIDEBAR_LOGO_MOBILE && sidebarLogo ? (
-        <>
-          {/* Collapsed-and-not-hovered aside
-              behavior swaps to this compact mark when truly collapsed,
-              not just hides the brand row outright —
-              group-data-[collapsible=icon]/panel:block does the same swap here.
-              Both logos hidden unconditionally would leave the collapsed rail
-              with no brand mark at all. */}
-          <img
-            src={sidebarLogoMobileUrl}
-            alt={logoAlt}
-            className="hidden max-h-7 max-w-12 group-data-[collapsible=icon]/panel:block"
-          />
-          <img
-            src={sidebarLogo}
-            alt={logoAlt}
-            // w-full, not just max-h-7 max-w-[190px] — the legacy
-            // logo styling only caps max-height, leaving width auto so
-            // the browser scales it to the image's own aspect ratio;
-            // forcing width to 190px here independently of height
-            // stretched every logo whose natural ratio doesn't happen
-            // to match 190:28 (e.g. the real 148x27 brand logo became
-            // 190x28 — visibly wider/flatter than intended).
-            className="block max-h-7 max-w-[190px] group-data-[collapsible=icon]/panel:hidden"
-          />
-        </>
-      ) : sidebarLogo ? (
-        // No SIDEBAR_LOGO_MOBILE configured for this deployment — no
-        // compact mark to swap to, so
-        // this visually hides in the collapsed rail rather than
-        // rendering a truncated/oversized full wordmark into ~48px.
-        <img
-          src={sidebarLogo}
-          alt={logoAlt}
-          className="max-h-7 max-w-[190px] group-data-[collapsible=icon]/panel:sr-only"
-        />
-      ) : (
-        <h3 className="m-0 truncate text-lg font-semibold text-[var(--nav-item-text)] group-data-[collapsible=icon]/panel:sr-only">
-          {ENV.plugins.WALDUR_CORE.SHORT_PAGE_TITLE}
-        </h3>
-      )}
+      <SidebarLogo
+        logo={sidebarLogo}
+        mobileLogo={mobileLogo}
+        title={ENV.plugins.WALDUR_CORE.SHORT_PAGE_TITLE}
+      />
     </Link>
   );
 
