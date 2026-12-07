@@ -123,6 +123,20 @@ describe('FieldsListGroup', () => {
     ).toBeEnabled();
   });
 
+  it('asks for no value when the condition is any answer', async () => {
+    renderComponent({ conditions: [{}] });
+
+    await userEvent.click(screen.getByLabelText(/Depends on question/i));
+    await userEvent.click(await screen.findByText('Third text question'));
+    await userEvent.click(screen.getByLabelText('Condition'));
+    await userEvent.click(await screen.findByText('Has any answer'));
+
+    expect(screen.queryByLabelText(/Value/i)).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Add condition/i }),
+    ).toBeEnabled();
+  });
+
   it('filters out already selected questions from options in subsequent rows', async () => {
     renderComponent({
       conditions: [

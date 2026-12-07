@@ -77,7 +77,7 @@ export const questionTypeOptions: Array<{ label; value: QuestionTypeEnum }> = [
 export const questionConditionOperatorOptions: Array<{
   label;
   value: ChecklistOperators;
-  compatible: QuestionTypeEnum[];
+  compatible: QuestionTypeEnum[] | 'all';
 }> = [
   {
     label: translate('Exact match'),
@@ -103,6 +103,11 @@ export const questionConditionOperatorOptions: Array<{
     label: translate('Value does not exist in list'),
     value: 'not_in',
     compatible: ['single_select', 'multi_select'],
+  },
+  {
+    label: translate('Has any answer'),
+    value: 'not_empty',
+    compatible: 'all',
   },
 ];
 

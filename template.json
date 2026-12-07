@@ -32210,6 +32210,11 @@
       "feature_area": "proposal-roles"
     }
   },
+  "Has any answer": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Has ended": {
     "context": {
       "primary_ui_type": "text_content",

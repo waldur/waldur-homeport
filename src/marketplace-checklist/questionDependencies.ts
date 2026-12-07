@@ -1,6 +1,4 @@
-import { isEqual } from 'es-toolkit';
-
-import { isEmpty } from '@/core/utils';
+import { isEmptyObject, isEqual } from 'es-toolkit';
 
 export interface DependencyCondition {
   question_description: string;
@@ -41,14 +39,13 @@ export const evaluateCondition = (
 ): boolean => {
   const { operator, required_value } = condition;
 
-  // No answer means condition is not met (except for is_empty check); a
-  // cleared multi-select is not sent to the backend, so it is no answer either
+  // No answer means condition is not met; a cleared multi-select is not sent
+  // to the backend, so it is no answer either
   if (
-    (answerValue === undefined ||
-      answerValue === null ||
-      answerValue === '' ||
-      (Array.isArray(answerValue) && answerValue.length === 0)) &&
-    operator !== 'is_empty'
+    answerValue === undefined ||
+    answerValue === null ||
+    answerValue === '' ||
+    (Array.isArray(answerValue) && answerValue.length === 0)
   ) {
     return false;
   }
@@ -94,10 +91,10 @@ export const evaluateCondition = (
       return Number(answerValue) > Number(required_value);
     case 'less_than':
       return Number(answerValue) < Number(required_value);
-    case 'is_empty':
-      return isEmpty(answerValue);
-    case 'is_not_empty':
-      return !isEmpty(answerValue);
+    case 'not_empty':
+      // As the backend: blank text and {} are no answer, while false and 0 are
+      if (typeof answerValue === 'string') return answerValue.trim() !== '';
+      return !isEmptyObject(answerValue);
     default:
       return valuesEqual(answerValue, required_value);
   }

@@ -276,7 +276,10 @@ export const copyQuestions = (
   const remapCondition = (condition: LocalQuestion['conditions'][number]) => {
     const target = targets.get(condition.depends_on);
     if (!target?.type) return [];
-    if (!isQuestionSelectType(target.type)) {
+    if (
+      condition.operator === 'not_empty' ||
+      !isQuestionSelectType(target.type)
+    ) {
       return [{ ...condition, depends_on: target.key }];
     }
     const values = [condition.required_answer_value]
@@ -328,7 +331,8 @@ export const duplicateDescriptions = (questions: LocalQuestion[]): string[] => {
 };
 
 // An edit that removes an option, or changes the question's type, leaves
-// conditions on it pointing at answers it can no longer give.
+// conditions on it pointing at answers it can no longer give; any answer
+// still meets not_empty.
 export const pruneStaleConditions = (
   questions: LocalQuestion[],
   previous: LocalQuestion,
@@ -341,7 +345,12 @@ export const pruneStaleConditions = (
   return questions.map((question) => ({
     ...question,
     conditions: question.conditions.flatMap((condition) => {
-      if (condition.depends_on !== edited.key) return [condition];
+      if (
+        condition.depends_on !== edited.key ||
+        condition.operator === 'not_empty'
+      ) {
+        return [condition];
+      }
       if (typeChanged) return [];
       if (!isSelect) return [condition];
       const value = condition.required_answer_value;
