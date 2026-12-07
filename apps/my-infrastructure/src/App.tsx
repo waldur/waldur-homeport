@@ -26,7 +26,6 @@ import {
   NoResult,
   SidebarNavItem,
   SidebarSection,
-  WaldurLogo,
 } from 'waldur-ui';
 
 import { KubernetesPage } from './pages/KubernetesPage';
@@ -189,7 +188,6 @@ export const App = () => {
     <LinkProvider renderLink={renderLink}>
       <AppShell
         appName="my-infrastructure"
-        logo={<WaldurLogo />}
         app={{
           icon: appIcon('cloud'),
           title: translate('My infrastructure'),
