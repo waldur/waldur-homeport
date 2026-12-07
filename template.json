@@ -1270,6 +1270,33 @@
     }
   },
   "A rule that does not create a project must grant an organization role.": {},
+  "A score is a number from {min} to {max} in steps of {step}.": {
+    "context": {
+      "variables": {
+        "min": {
+          "type": "unknown"
+        },
+        "max": {
+          "type": "unknown"
+        },
+        "step": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "A score is a whole number from {min} to {max}.": {
+    "context": {
+      "variables": {
+        "min": {
+          "type": "unknown"
+        },
+        "max": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "A separate, long-running process (waldur matrix_bot) that signs in as the bot user and is the encrypted member of every Waldur room. It answers commands, posts every message Waldur sends to a room, and exports history with the room keys it holds. Run exactly one: a second process refuses to start.": {},
   "A service can only report the metrics its offering adopts.": {
     "context": {
@@ -17065,6 +17092,7 @@
       "feature_area": "ai-inference"
     }
   },
+  "Correct the scores that are not on the scale.": {},
   "Cosmetic": {
     "context": {
       "feature_area": "workflow-check"
@@ -26411,6 +26439,7 @@
       "feature_area": "credits"
     }
   },
+  "Enter the lowest score, the highest score and the step.": {},
   "Enter the number of points, 0 or more.": {},
   "Enter the offering's name as it will appear to users.": {
     "context": {
@@ -32593,6 +32622,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "metrics"
+    }
+  },
+  "Highest score": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Highlight": {
@@ -39398,6 +39432,11 @@
   "Lowering the cost takes two steps here: adding credit for this month and paying the earlier invoices. Either alone is not enough; raising the limit is the one option that resets the actions by itself.": {
     "context": {
       "feature_area": "cost-policies"
+    }
+  },
+  "Lowest score": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Luxembourg": {},
@@ -48488,6 +48527,11 @@
       "feature_area": "event-subscriptions"
     }
   },
+  "Of each call's scale": {
+    "context": {
+      "feature_area": "reports"
+    }
+  },
   "Of {count} assigned": {
     "context": {
       "variables": {
@@ -52175,10 +52219,13 @@
       "feature_area": "compliance"
     }
   },
-  "Overall score: {score} of 5": {
+  "Overall score: {score} of {max}": {
     "context": {
       "variables": {
         "score": {
+          "type": "unknown"
+        },
+        "max": {
           "type": "unknown"
         }
       },
@@ -64908,6 +64955,11 @@
       "feature_area": "create-review"
     }
   },
+  "Review score scale": {
+    "context": {
+      "feature_area": "configuration"
+    }
+  },
   "Review settings": {
     "context": {
       "feature_area": "rounds"
@@ -65230,6 +65282,16 @@
   "Reviewers of the call": {
     "context": {
       "feature_area": "proposal-roles"
+    }
+  },
+  "Reviewers score from: {scores}": {
+    "context": {
+      "variables": {
+        "scores": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "configuration"
     }
   },
   "Reviewers suggested by the evaluators": {},
@@ -77555,6 +77617,16 @@
       "feature_area": "update"
     }
   },
+  "The highest score cannot be above {limit}.": {
+    "context": {
+      "variables": {
+        "limit": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "The highest score must be above the lowest score.": {},
   "The holders of this role on each proposal complete the step.": {
     "context": {
       "feature_area": "workflow-steps"
@@ -77781,6 +77853,7 @@
       "feature_area": "api-key"
     }
   },
+  "The lowest score cannot be below 0.": {},
   "The mail cannot be previewed.": {},
   "The mail this step sends: see it as it would be sent, change its rule, or word it for this call.": {
     "context": {
@@ -79395,6 +79468,11 @@
       "feature_area": "common"
     }
   },
+  "The scale cannot be changed once a review of the call is scored.": {
+    "context": {
+      "feature_area": "configuration"
+    }
+  },
   "The scenario was added to the template.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -79449,6 +79527,11 @@
   "The scope of this role has been deleted.": {
     "context": {
       "feature_area": "affiliations"
+    }
+  },
+  "The scores reviewers give, overall and on each criterion: whole points from 1 to 5 unless the call sets its own, such as 0 to 5 in half points. Cannot be changed once a review of the call is scored.": {
+    "context": {
+      "feature_area": "configuration"
     }
   },
   "The screenshot is still loading.": {
@@ -79684,6 +79767,8 @@
       "feature_area": "workflow"
     }
   },
+  "The step must be at least 0.01.": {},
+  "The step must divide the range from the lowest to the highest score.": {},
   "The step of the order form the input is shown in. Without a group it is in Main.": {
     "context": {
       "feature_area": "options"
@@ -92106,6 +92191,7 @@
       "feature_area": "actions"
     }
   },
+  "Use at most two decimals.": {},
   "Use at most {places} decimal places.": {
     "context": {
       "variables": {
@@ -100470,6 +100556,16 @@
       "feature_area": "hpc"
     }
   },
+  "of {max}": {
+    "context": {
+      "variables": {
+        "max": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "create-review"
+    }
+  },
   "of {total} allocated": {
     "context": {
       "variables": {
@@ -105832,6 +105928,18 @@
       "feature_area": "chat"
     }
   },
+  "{min} to {max}": {
+    "context": {
+      "variables": {
+        "min": {
+          "type": "unknown"
+        },
+        "max": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "{min} to {max} characters, on one line.": {
     "context": {
       "variables": {
@@ -105851,6 +105959,21 @@
           "type": "unknown"
         },
         "max": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "{min} to {max} in steps of {step}": {
+    "context": {
+      "variables": {
+        "min": {
+          "type": "unknown"
+        },
+        "max": {
+          "type": "unknown"
+        },
+        "step": {
           "type": "unknown"
         }
       }
@@ -107536,6 +107659,15 @@
         }
       },
       "feature_area": "create"
+    }
+  },
+  "{percent} of scale": {
+    "context": {
+      "variables": {
+        "percent": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "{percent}% of its vCPU; {used} of {limit} in use in all": {

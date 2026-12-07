@@ -4,13 +4,15 @@ import { FC, PropsWithChildren } from 'react';
 import { Avatar, FormHeading, PropertyItem, PropertyList } from 'waldur-ui';
 
 import { translate } from '@/i18n';
-
-import { RateStars } from './RateStars';
+import { ReviewScale } from '@/proposals/review/reviewScale';
+import { ReviewScore } from '@/proposals/review/ReviewScore';
 
 interface ReviewCommentProps {
   title?: string;
   image?: string | null;
   score?: number;
+  /** The scale the score is on; 1 to 5 when not given. */
+  scale?: ReviewScale;
   time?: string;
   className?: string;
   /** Below a table, about all of it: plain key/value rows. */
@@ -33,9 +35,7 @@ const NestedReviewComment: FC<PropsWithChildren<ReviewCommentProps>> = (
           ) : (
             <span className="italic">{translate('No explanation')}</span>
           )}
-          {(props.score || props.score === 0) && (
-            <RateStars value={props.score} size={16} />
-          )}
+          <ReviewScore value={props.score} scale={props.scale} size={16} />
         </>
       }
     />
@@ -79,9 +79,7 @@ export const ReviewComment: FC<PropsWithChildren<ReviewCommentProps>> = (
             {translate('No explanation')}
           </p>
         )}
-        {(props.score || props.score === 0) && (
-          <RateStars value={props.score} size={16} />
-        )}
+        <ReviewScore value={props.score} scale={props.scale} size={16} />
       </div>
     </div>
   );

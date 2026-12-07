@@ -16,7 +16,8 @@ import { CHECKLIST_NO_CONFIGURED_MSG } from '@/marketplace-checklist/constants';
 import { ParsedAnswer } from '@/project/metadata/ParsedAnswer';
 import { propVal } from '@/property/propertyFields';
 import { useProposalStepOwner } from '@/proposals/manage/ProposalStepCell';
-import { RateStars } from '@/proposals/proposal/create-review/RateStars';
+import { reviewScaleOf } from '@/proposals/review/reviewScale';
+import { ReviewScore } from '@/proposals/review/ReviewScore';
 import { ReviewStateRenderer } from '@/proposals/review/ReviewStateRenderer';
 import { createFetcher } from '@/table/api';
 import { EmbeddedTabs } from '@/table/EmbeddedTabs';
@@ -43,12 +44,12 @@ const dataParser = (data: ProposalReview[], query) => {
 };
 
 const renderReviewScoreField = ({ row }) => {
-  // A draft score (in review) or the default 0 (declined) would read as a
-  // final rating, so only a submitted review shows its stars.
+  // A draft score (in review) would read as a final rating, so only a
+  // submitted review shows its score.
   if (row.state !== 'submitted') {
     return null;
   }
-  return <RateStars value={row.summary_score} />;
+  return <ReviewScore value={row.summary_score} scale={reviewScaleOf(row)} />;
 };
 
 const ComplianceContent: FC<{ data: any }> = ({ data }) => {

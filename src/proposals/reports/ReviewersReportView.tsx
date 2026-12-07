@@ -15,7 +15,7 @@ import {
   formatDays,
   formatNumber,
   formatOptionalDate,
-  formatScore,
+  formatMeanScore,
 } from './format';
 import { ReportTable } from './ReportTable';
 import { ReportViewProps } from './types';
@@ -257,10 +257,8 @@ export const ReviewersReportView: FC<ReportViewProps<'reviewers'>> = ({
       {
         title: translate('Mean score'),
         orderField: 'mean_score',
-        render: ({ row }) => (
-          <>{renderFieldOrDash(formatScore(row.mean_score))}</>
-        ),
-        export: (row) => formatScore(row.mean_score),
+        render: ({ row }) => <>{renderFieldOrDash(formatMeanScore(row))}</>,
+        export: (row) => formatMeanScore(row),
       },
       {
         title: translate('Last submitted'),
