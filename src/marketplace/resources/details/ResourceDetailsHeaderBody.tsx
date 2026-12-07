@@ -17,6 +17,7 @@ import { BackendIdField } from './BackendIdField';
 import { EndDateField } from './EndDateField';
 import { OfferingDetailsField } from './OfferingDetailsField';
 import { OfferingUserDetailsField } from './OfferingUserDetailsField';
+import { ReleaseVersionField } from './ReleaseVersionField';
 
 interface ResourceDetailsHeaderBodyProps {
   resource: Resource;
@@ -76,6 +77,7 @@ export const ResourceDetailsHeaderBody: FunctionComponent<
             project?.customer_display_billing_info_in_projects === false
           }
         />
+        <ReleaseVersionField resource={resource} />
         <BackendIdField resource={resource} offering={offering} />
         <EndDateField resource={resource} />
         <OfferingUserDetailsField

@@ -185,9 +185,12 @@ export const ApproveByProviderDialog: FC<ApproveByProviderDialogProps> = ({
 }) => {
   // Determine if this order type supports options update
   const orderAttributes = resolve.order.attributes as Record<string, any>;
+  // A release change is an option change that holds only the release, which
+  // is not the provider's to edit on approval.
   const isOptionsUpdateOrder =
     resolve.order.type === 'Create' ||
     (resolve.order.type === 'Update' &&
+      resolve.order.order_subtype !== 'release_change' &&
       typeof orderAttributes?.new_options === 'object');
 
   // User-submitted options (from Update orders)

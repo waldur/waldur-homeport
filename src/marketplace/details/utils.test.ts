@@ -100,3 +100,25 @@ describe('formatOrderForCreate network options', () => {
     expect(body.attributes).toMatchObject({ vpn, nets: ['10.20.0.0/16'] });
   });
 });
+
+describe('formatOrderForCreate release', () => {
+  it('sends the chosen release in the attributes of an offering that publishes releases', () => {
+    const offering = {
+      ...makeOffering({}),
+      plugin_options: { releases_enabled: true },
+    };
+    const body = formatOrderForCreate(offering, {
+      release_version: '1.2.0',
+    } as any);
+    expect(body.attributes).toMatchObject({ release_version: '1.2.0' });
+    expect(body).not.toHaveProperty('release_version');
+  });
+
+  it('sends no release otherwise', () => {
+    const body = formatOrderForCreate(makeOffering({}), {
+      release_version: '1.2.0',
+    } as any);
+    expect(body.attributes).not.toHaveProperty('release_version');
+    expect(body).not.toHaveProperty('release_version');
+  });
+});
