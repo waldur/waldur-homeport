@@ -2,6 +2,7 @@ import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
 import classNames from 'classnames';
 import { debounce } from 'es-toolkit';
 import {
+  CSSProperties,
   FunctionComponent,
   MutableRefObject,
   useCallback,
@@ -70,6 +71,17 @@ export const Toolbar: FunctionComponent<OwnProps> = ({ actionsRef }) => {
   const tabsScrollRef = useRef<HTMLDivElement>();
   const tabsWrapperRef = useRef<HTMLElement>();
   const [showScrollArrows, setShowScrollArrows] = useState(false);
+  // Fade the ends that have more tabs past them, so no label shows cut.
+  const [fades, setFades] = useState({ start: false, end: false });
+  const updateFades = useCallback(() => {
+    const row = tabsScrollRef.current;
+    if (!row) return;
+    const start = row.scrollLeft > 1;
+    const end = row.scrollLeft + row.clientWidth < row.scrollWidth - 1;
+    setFades((prev) =>
+      prev.start === start && prev.end === end ? prev : { start, end },
+    );
+  }, []);
 
   const updateSize = useCallback(
     debounce(() => {
@@ -77,6 +89,7 @@ export const Toolbar: FunctionComponent<OwnProps> = ({ actionsRef }) => {
       setShowScrollArrows(
         tabsWrapperRef.current.clientWidth > tabsScrollRef.current.clientWidth,
       );
+      updateFades();
     }, 250),
     [tabsScrollRef.current, tabsWrapperRef.current],
   );
@@ -107,6 +120,7 @@ export const Toolbar: FunctionComponent<OwnProps> = ({ actionsRef }) => {
         row.scrollLeft +=
           tabBox.left - rowBox.left - rowBox.width / 2 + tabBox.width / 2;
       }
+      updateFades();
     };
     reveal();
     const observer = new MutationObserver(reveal);
@@ -116,7 +130,7 @@ export const Toolbar: FunctionComponent<OwnProps> = ({ actionsRef }) => {
       attributeFilter: ['aria-current'],
     });
     return () => observer.disconnect();
-  }, []);
+  }, [updateFades]);
 
   return (
     <div
@@ -138,13 +152,23 @@ export const Toolbar: FunctionComponent<OwnProps> = ({ actionsRef }) => {
           {showScrollArrows && <TabsScrollArrows scrollRef={tabsScrollRef} />}
           <div
             ref={tabsScrollRef}
+            onScroll={updateFades}
+            // The arrows cover 32px at each end and the tabs fade out over the
+            // next 24px; snapping stops the row on a whole tab past both.
             className={classNames(
               'flex min-w-0 flex-1 items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-              showScrollArrows && 'px-[32px]',
+              showScrollArrows &&
+                'px-[32px] snap-x snap-mandatory scroll-px-14 [mask-image:linear-gradient(to_right,transparent_calc(var(--fade-start)-24px),currentColor_var(--fade-start),currentColor_calc(100%-var(--fade-end)),transparent_calc(100%-var(--fade-end)+24px))]',
             )}
+            style={
+              {
+                '--fade-start': fades.start ? '56px' : '0px',
+                '--fade-end': fades.end ? '56px' : '0px',
+              } as CSSProperties
+            }
           >
             <nav ref={tabsWrapperRef} aria-label={translate('Page tabs')}>
-              <ul className="m-0 flex w-full list-none items-stretch gap-[8px] p-0 text-sm font-semibold">
+              <ul className="m-0 flex w-full list-none items-stretch gap-[8px] p-0 text-sm font-semibold *:snap-start">
                 <TabsList />
               </ul>
             </nav>
