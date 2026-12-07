@@ -12783,6 +12783,11 @@
       "primary_ui_type": "title"
     }
   },
+  "Carry out releases": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "Carry unsubmitted drafts over to the next round": {
     "context": {
       "feature_area": "configuration"
@@ -18167,6 +18172,11 @@
       "feature_area": "project-templates"
     }
   },
+  "Create a resource on the release its order names, and move a resource to another release when one is ordered. Takes effect only with an order processing backend that supports release changes. The agent then reports it to Waldur, and the offering can publish releases.": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "Create a reviewer profile to manage your affiliations, expertise, and publications for proposal reviews.": {
     "context": {
       "feature_area": "reviewer"
@@ -18568,6 +18578,11 @@
   "Create resource template": {
     "context": {
       "feature_area": "configuration"
+    }
+  },
+  "Create resources on a release and move them between releases.": {
+    "context": {
+      "feature_area": "integration"
     }
   },
   "Create review": {},
