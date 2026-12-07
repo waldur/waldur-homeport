@@ -9,6 +9,8 @@ import {
   ProposalFieldState,
 } from '@/proposals/types';
 
+import { isCompleteScienceField } from './scienceFields';
+
 /**
  * Character limits of the Project details fields, mirroring the backend: name
  * is the model's `max_length`, description DESCRIPTION_LENGTH
@@ -26,7 +28,7 @@ export const PROPOSAL_FIELD_MAX_LENGTH = {
 const CONFIGURABLE_FIELDS: ProposalFieldName[] = [
   'project_summary',
   'description',
-  'science_sub_domain',
+  'science_fields',
   'supporting_documentation',
 ];
 
@@ -48,14 +50,14 @@ export const getFieldStates = (
   config?: ProposalFieldConfig,
   scienceDomainsEnabled = isFeatureVisible(ProjectFeatures.science_domain),
 ): Record<ProposalFieldName, ProposalFieldState> => {
-  const scienceSubDomain = config?.field_science_sub_domain ?? 'optional';
+  const scienceFields = config?.field_science_fields ?? 'optional';
   return {
     project_summary: config?.field_project_summary ?? 'required',
     description: config?.field_description ?? 'optional',
-    science_sub_domain:
-      scienceSubDomain === 'optional' && !scienceDomainsEnabled
+    science_fields:
+      scienceFields === 'optional' && !scienceDomainsEnabled
         ? 'hidden'
-        : scienceSubDomain,
+        : scienceFields,
     supporting_documentation:
       config?.field_supporting_documentation ?? 'optional',
   };
@@ -124,6 +126,10 @@ export const isProposalFieldFilled = (
     return true;
   }
   const value = get(values ?? {}, field);
+  // A science field row not yet finished is not a field.
+  if (field === 'science_fields') {
+    return Array.isArray(value) && value.some(isCompleteScienceField);
+  }
   return typeof value === 'object' ? !isEmpty(value) : Boolean(value);
 };
 

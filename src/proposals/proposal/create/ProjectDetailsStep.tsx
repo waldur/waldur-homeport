@@ -9,7 +9,6 @@ import { validateMaxLength } from '@/core/validators';
 import { SelectGroup, StringGroup, TextGroup } from '@/form';
 import { FormGroup } from '@/form';
 import { translate } from '@/i18n';
-import { ScienceDomainGroup } from '@/project/create/ScienceDomainGroup';
 import { formatPrepaidMonths } from '@/proposals/prepaidDuration';
 import { isOnProposalTeam } from '@/proposals/team/teamRules';
 import { ProposalReview } from '@/proposals/types';
@@ -28,6 +27,7 @@ import {
   isProposalFieldFilled,
   PROPOSAL_FIELD_MAX_LENGTH,
 } from './proposalFields';
+import { ScienceFieldsField } from './ScienceFieldsField';
 import { StepHeaderContent } from './StepHeaderContent';
 import { UploadDocumentationFiles } from './UploadDocumentationFiles';
 
@@ -164,21 +164,13 @@ export const ProjectDetailsStep = (props: StepComponentProps) => {
           />
         </>
       )}
-      {isFieldVisible(fieldStates, 'science_sub_domain') && (
-        <ScienceDomainGroup
-          // getFieldStates already weighed the project feature against the
-          // call: a science domain the call requires is shown regardless.
-          alwaysShown
-          required={isFieldRequired(fieldStates, 'science_sub_domain')}
-          disabled={locked('science_sub_domain')}
-          initialDomain={
-            proposal.science_domain_uuid
-              ? {
-                  uuid: proposal.science_domain_uuid,
-                  name: proposal.science_domain_name,
-                }
-              : null
-          }
+      {/* getFieldStates already weighed the project feature against the
+          call: science fields the call requires are shown regardless. */}
+      {isFieldVisible(fieldStates, 'science_fields') && (
+        <ScienceFieldsField
+          name="science_fields"
+          required={isFieldRequired(fieldStates, 'science_fields')}
+          disabled={locked('science_fields')}
         />
       )}
       {asksDuration && (

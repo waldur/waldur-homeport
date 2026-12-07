@@ -104,7 +104,7 @@ const proposal = {
   name: 'Proposal',
   description: 'Saved description',
   project_summary: 'Summary',
-  science_sub_domain: null,
+  science_fields: [],
   can_submit: { can_submit: true, error: null },
 };
 

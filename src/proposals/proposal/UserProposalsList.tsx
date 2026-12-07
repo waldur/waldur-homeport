@@ -175,18 +175,20 @@ export const UserProposalsList: FC<UserProposalsListProps> = ({
   if (isFeatureVisible(ProjectFeatures.science_domain)) {
     columns.push({
       title: translate('Science domain'),
-      render: ({ row }) => (
-        <>
-          {row.science_sub_domain_name
-            ? [row.science_domain_name, row.science_sub_domain_name]
-                .filter(Boolean)
-                .join(' > ')
-            : DASH_ESCAPE_CODE}
-        </>
-      ),
+      // The primary field: the one that routes the proposal to a panel.
+      render: ({ row }) => {
+        const primary = row.science_fields?.find((field) => field.is_primary);
+        return (
+          <>
+            {primary
+              ? `${primary.domain_name} › ${primary.sub_domain_name}`
+              : DASH_ESCAPE_CODE}
+          </>
+        );
+      },
 
       optional: true,
-      keys: ['science_domain_name', 'science_sub_domain_name'],
+      keys: ['science_fields'],
       id: 'science_domain',
     });
   }

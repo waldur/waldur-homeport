@@ -10,7 +10,7 @@ export const getFieldLabel = (field: ProposalFieldName): string =>
   ({
     project_summary: translate('Summary'),
     description: translate('Description'),
-    science_sub_domain: translate('Science domain'),
+    science_fields: translate('Science fields'),
     supporting_documentation: translate('Supporting documentation'),
   })[field] ?? field;
 
