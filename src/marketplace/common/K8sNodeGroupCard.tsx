@@ -45,9 +45,9 @@ const getNodeProfileOptions = () =>
 
 const getProfileBadge = (type: K8sNodeGroupType) =>
   ({
-    worker: translate('Worker'),
-    storage: translate('Storage'),
-    combined: translate('Worker + storage'),
+    worker: translate('Worker node'),
+    storage: translate('Storage node'),
+    combined: translate('Worker + storage node'),
   })[type] ?? type;
 
 const getProfileHelp = (type: K8sNodeGroupType) =>
@@ -186,9 +186,7 @@ export const K8sNodeGroupCard: React.FC<NodeGroupCardProps> = ({
           <FormGroup
             label={translate('Number of nodes')}
             required
-            help={translate('Number of {type} nodes in this group', {
-              type: nodeGroup.type,
-            })}
+            help={translate('Number of nodes in this group')}
             helpEnd
             space={4}
           >

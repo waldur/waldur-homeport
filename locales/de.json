@@ -3093,7 +3093,6 @@
   "Number of vCPUs allocated to each controller node": "Anzahl der vCPUs pro Controller-Knoten",
   "Number of vCPUs allocated to each firewall node": "Jedem Firewall-Knoten zugewiesene Anzahl an vCPUs",
   "Number of vCPUs allocated to each load balancer node": "Anzahl der vCPUs pro Load-Balancer-Knoten",
-  "Number of {type} nodes in this group": "Anzahl der {type}-Knoten in dieser Gruppe",
   "One of the project's VPCs; its site hosts this datacenter": "Eine der VPCs des Projekts; ihr Standort beherbergt dieses Rechenzentrum",
   "OpenStack flavor": "OpenStack-Flavor",
   "Operating system and kubernetes components": "Betriebssystem und Kubernetes-Komponenten",
@@ -3130,8 +3129,6 @@
   "Select flavor...": "Flavor auswählen...",
   "Select kubernetes version...": "Kubernetes-Version auswählen...",
   "Select network...": "Netzwerk auswählen...",
-  "Select OpenStack flavor for {datacenter} {type} nodes": "OpenStack-Flavor für {type}-Knoten in {datacenter} auswählen",
-  "Select OpenStack flavor for {type} nodes on all sites": "OpenStack-Flavor für {type}-Knoten an allen Standorten auswählen",
   "Select OpenStack tenant offering...": "OpenStack-Tenant-Angebot auswählen...",
   "Select site...": "Standort auswählen...",
   "Select subnet...": "Subnetz auswählen...",
@@ -3199,7 +3196,6 @@
   "Without Kubernetes versions configured, users will see a warning and cannot create clusters.": "Ohne konfigurierte Kubernetes-Versionen sehen Benutzer eine Warnung und können keine Cluster erstellen.",
   "Worker": "Worker",
   "worker": "Worker",
-  "Worker + storage": "Worker + Speicher",
   "Worker + storage nodes": "Worker- und Speicherknoten",
   "Worker Data Disk (GB)": "Datenfestplatte für Worker (GB)",
   "Worker flavor": "Worker-Flavor",
@@ -8095,5 +8091,12 @@
   "Shorten the fields that are over their character limit.": "Kürzen Sie die Felder, die ihr Zeichenlimit überschreiten.",
   "Terminated at": "Beendet am",
   "The conversation is not open yet.": "Die Unterhaltung ist noch nicht geöffnet.",
-  "{count} characters": "{count} Zeichen"
+  "{count} characters": "{count} Zeichen",
+  "Number of nodes in this group": "Anzahl der Knoten in dieser Gruppe",
+  "Select OpenStack flavor: {profile}, all sites": "OpenStack-Flavor auswählen: {profile}, alle Standorte",
+  "Select OpenStack flavor: {profile}, {datacenter}": "OpenStack-Flavor auswählen: {profile}, {datacenter}",
+  "Worker node": "Worker-Knoten",
+  "Storage node": "Speicherknoten",
+  "Worker + storage node": "Worker- und Speicherknoten",
+  "Hours after which service providers are warned about an offering user that is still waiting to be created, validated or deleted, and about a site agent resource that has not been synced.": "Stunden, nach denen Dienstleister vor einem Angebotsbenutzer gewarnt werden, der noch auf Erstellung, Validierung oder Löschung wartet, und vor einer Site-Agent-Ressource, die nicht synchronisiert wurde."
 }

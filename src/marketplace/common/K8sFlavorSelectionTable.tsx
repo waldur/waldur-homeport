@@ -25,6 +25,7 @@ import {
   filterCommonFlavors,
   K8sNodeGroupType,
   formatWorkerRequirements,
+  getNodeGroupProfileLabel,
   runsWorkloads,
 } from './k8s-types';
 
@@ -160,15 +161,14 @@ const FlavorSelectionModal: React.FC<FlavorSelectionModalProps> = ({
           <ModalDialog
             title={
               allSites
-                ? translate(
-                    'Select OpenStack flavor for {type} nodes on all sites',
-                    { type: nodeGroupType },
-                  )
+                ? translate('Select OpenStack flavor: {profile}, all sites', {
+                    profile: getNodeGroupProfileLabel(nodeGroupType),
+                  })
                 : translate(
-                    'Select OpenStack flavor for {datacenter} {type} nodes',
+                    'Select OpenStack flavor: {profile}, {datacenter}',
                     {
+                      profile: getNodeGroupProfileLabel(nodeGroupType),
                       datacenter: datacenterName,
-                      type: nodeGroupType,
                     },
                   )
             }

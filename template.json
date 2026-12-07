@@ -32830,6 +32830,7 @@
       "feature_area": "details"
     }
   },
+  "Hours after which service providers are warned about an offering user that is still waiting to be created, validated or deleted, and about a site agent resource that has not been synced.": {},
   "Hours an ephemeral event consumer (one registered by a browser tab) may go without a reader before it and its RabbitMQ queue are deleted. Checked hourly, so deletion can come up to an hour later. Integrations register non-ephemeral consumers and are never deleted this way.": {},
   "Hours before pending order becomes a user action item (1-168).": {},
   "House number": {
@@ -48272,6 +48273,11 @@
       "feature_area": "common"
     }
   },
+  "Number of nodes in this group": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
   "Number of offerings": {
     "context": {
       "feature_area": "administration"
@@ -48317,16 +48323,6 @@
   "Number of years to search for shared publications between reviewers and proposal team members": {
     "context": {
       "feature_area": "coi-settings"
-    }
-  },
-  "Number of {type} nodes in this group": {
-    "context": {
-      "variables": {
-        "type": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "common"
     }
   },
   "Numerical example with current settings": {
@@ -68089,23 +68085,23 @@
       "primary_ui_type": "label"
     }
   },
-  "Select OpenStack flavor for {datacenter} {type} nodes": {
+  "Select OpenStack flavor: {profile}, all sites": {
     "context": {
       "variables": {
-        "datacenter": {
-          "type": "unknown"
-        },
-        "type": {
+        "profile": {
           "type": "unknown"
         }
       },
       "feature_area": "common"
     }
   },
-  "Select OpenStack flavor for {type} nodes on all sites": {
+  "Select OpenStack flavor: {profile}, {datacenter}": {
     "context": {
       "variables": {
-        "type": {
+        "profile": {
+          "type": "unknown"
+        },
+        "datacenter": {
           "type": "unknown"
         }
       },
@@ -73409,7 +73405,7 @@
   "Storage": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "common"
+      "feature_area": "reports"
     }
   },
   "Storage & backups": {
@@ -73472,6 +73468,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "update"
+    }
+  },
+  "Storage node": {
+    "context": {
+      "feature_area": "common"
     }
   },
   "Storage nodes": {
@@ -96629,11 +96630,10 @@
   },
   "Worker": {
     "context": {
-      "primary_ui_type": "label",
-      "feature_area": "common"
+      "primary_ui_type": "label"
     }
   },
-  "Worker + storage": {
+  "Worker + storage node": {
     "context": {
       "feature_area": "common"
     }
@@ -96660,6 +96660,11 @@
     }
   },
   "Worker flavor": {
+    "context": {
+      "feature_area": "common"
+    }
+  },
+  "Worker node": {
     "context": {
       "feature_area": "common"
     }
