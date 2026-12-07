@@ -468,6 +468,23 @@ describe('AgentConfigurationSection', () => {
     });
   });
 
+  it('saves the release changes switch with the agent settings', async () => {
+    openTab('agent-settings');
+    const current = { ...configuration, reporting_backend: 'waldur' };
+    vi.mocked(marketplaceProviderOfferingsRetrieve).mockResolvedValue({
+      data: { agent_configuration: current },
+    } as any);
+    renderSection();
+    await editButtons[
+      'agent_configuration.agent_settings.release_changes_enabled'
+    ].save(true);
+
+    expect(savedConfiguration()).toEqual({
+      ...current,
+      agent_settings: { release_changes_enabled: true },
+    });
+  });
+
   // A whole-object editor sends what the user built from the value they saw;
   // laid over a newer one it would undo that change.
   it('refuses a JSON block that changed since the dialog opened', async () => {

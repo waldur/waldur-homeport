@@ -585,6 +585,16 @@ export const AgentConfigurationSection: FC<OfferingEditPanelProps> = ({
               'When the usage of a component goes down, report the usage of the other components without it, instead of holding back the whole report. Suits backends whose meters are independent, such as another Waldur.',
             )}
           />
+          <StateSwitchEditField
+            name="agent_configuration.agent_settings.release_changes_enabled"
+            label={translate('Carry out releases')}
+            description={translate(
+              'Create resources on a release and move them between releases.',
+            )}
+            dialogDescription={translate(
+              'Create a resource on the release its order names, and move a resource to another release when one is ordered. Takes effect only with an order processing backend that supports release changes. The agent then reports it to Waldur, and the offering can publish releases.',
+            )}
+          />
         </TabbedSection.Tab>
 
         <TabbedSection.Tab
