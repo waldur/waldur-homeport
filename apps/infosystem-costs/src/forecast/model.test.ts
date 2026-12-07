@@ -6,18 +6,21 @@ import {
   forecastSizings,
   ForecastEnvironment,
   firstYearMonthly,
+  growthOf,
 } from './model';
 
 const production: ForecastEnvironment = {
   id: 'prod',
   name: 'Production',
   amounts: { vcpu: 10, ram: 100 },
-  growth: { vcpu: 10, ram: 0 },
+  rate: 0,
+  growth: { vcpu: 10 },
 };
 const test: ForecastEnvironment = {
   id: 'test',
   name: 'Test',
   amounts: { vcpu: 2 },
+  rate: 0,
   growth: {},
 };
 
@@ -47,6 +50,22 @@ describe('amountInYear', () => {
 
   it('keeps nothing at nothing', () => {
     expect(amountInYear(0, 50, 5)).toBe(0);
+  });
+});
+
+describe('growthOf', () => {
+  it("takes the environment's rate unless the component grows otherwise", () => {
+    const environment = { ...production, rate: 5, growth: { vcpu: 10 } };
+    expect(growthOf(environment, 'vcpu')).toBe(10);
+    expect(growthOf(environment, 'ram')).toBe(5);
+  });
+
+  it('grows every component at the rate', () => {
+    expect(
+      forecastSizings([{ ...test, rate: 50 }], ['vcpu'], 2).map(
+        (item) => item.sizing.vcpu,
+      ),
+    ).toEqual([2, 3]);
   });
 });
 
@@ -95,6 +114,7 @@ describe('forecastCosts', () => {
       2,
     );
     expect(costs.byEnvironment.test).toEqual([120, null]);
+    expect(costs.problems.test).toEqual(['', 'No plan covers the sizing.']);
     expect(costs.yearly).toEqual([1320, 1320]);
     expect(costs.complete).toBe(false);
   });

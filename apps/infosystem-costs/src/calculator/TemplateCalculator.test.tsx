@@ -4,8 +4,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { formatSizing } from 'waldur-infosystem';
 import {
   customersRetrieve,
+  infosystemTemplatesDraftQuote,
   infosystemTemplatesList,
   infosystemTemplatesQuote,
+  marketplaceCategoriesList,
 } from 'waldur-js-client';
 
 import { renderWithProviders } from '../test/render';
@@ -79,6 +81,24 @@ const quote = (chosen: string, monthly: string) => ({
   ],
 });
 
+const mockCategories = () =>
+  vi.mocked(marketplaceCategoriesList).mockResolvedValue({
+    data: [
+      {
+        uuid: 'cat-vm',
+        title: 'Virtual machines',
+        default_vm_category: true,
+        components: TEMPLATE.category_components['cat-vm'],
+      },
+    ],
+  } as any);
+
+const modal = vi.hoisted(() => ({ openDialog: vi.fn() }));
+vi.mock('waldur-ui', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('waldur-ui')>()),
+  useModal: () => modal,
+}));
+
 // Opened from the portal with the organization chosen, unless a test
 // opens it without one.
 const route = vi.hoisted(() => ({ search: 'customer=org-1' }));
@@ -102,6 +122,7 @@ describe('TemplateCalculator', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     route.search = 'customer=org-1';
+    mockCategories();
     vi.mocked(infosystemTemplatesList).mockResolvedValue({
       data: [TEMPLATE],
     } as any);
@@ -185,6 +206,7 @@ describe('TemplateCalculator without an organization', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     route.search = '';
+    mockCategories();
     vi.mocked(infosystemTemplatesList).mockResolvedValue({
       data: [TEMPLATE],
     } as any);
@@ -205,6 +227,115 @@ describe('TemplateCalculator without an organization', () => {
     expect(
       screen.getByRole('button', { name: 'Create infosystem' }),
     ).toBeDisabled();
+  });
+});
+
+describe('TemplateCalculator with functions of your own', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    route.search = 'customer=org-1';
+    mockCategories();
+    vi.mocked(infosystemTemplatesList).mockResolvedValue({
+      data: [TEMPLATE],
+    } as any);
+    vi.mocked(customersRetrieve).mockResolvedValue({
+      data: { uuid: 'org-1', name: 'Tax Board' },
+    } as any);
+    vi.mocked(infosystemTemplatesQuote).mockResolvedValue({
+      data: quote('off-a', '120.00'),
+    } as any);
+    // Each function of the draft priced as the template's one function.
+    vi.mocked(infosystemTemplatesDraftQuote).mockImplementation(({ body }) => {
+      const base = quote('off-a', '120.00');
+      return Promise.resolve({
+        data: {
+          ...base,
+          components: body.components.map((item) => ({
+            ...base.components[0],
+            uuid: item.uuid,
+            name: item.name,
+            sizing: item.sizing,
+            count: item.count,
+          })),
+        },
+      }) as any;
+    });
+  });
+
+  const lastDraft = () =>
+    vi.mocked(infosystemTemplatesDraftQuote).mock.lastCall[0].body;
+
+  it('prices functions put together from the start', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<TemplateCalculator />);
+    await user.click(
+      await screen.findByRole('button', { name: 'Change its functions' }),
+    );
+    const name = await screen.findByLabelText('Function name');
+    await user.clear(name);
+    await user.type(name, 'web');
+    const vcpu = screen.getByLabelText('vCPU of web');
+    await user.clear(vcpu);
+    await user.type(vcpu, '2');
+    const count = screen.getByLabelText('How many of web');
+    await user.clear(count);
+    await user.type(count, '3');
+    await waitFor(() =>
+      expect(lastDraft()).toEqual(
+        expect.objectContaining({
+          customer: 'org-1',
+          kind: 'production',
+          components: [
+            expect.objectContaining({
+              name: 'web',
+              category: 'cat-vm',
+              sizing: { vcpu: 2 },
+              count: 3,
+            }),
+          ],
+        }),
+      ),
+    );
+    expect(
+      await screen.findByRole('combobox', { name: 'Offering for web' }),
+    ).toBeInTheDocument();
+  });
+
+  it('leaves out a function until it has a name of its own', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<TemplateCalculator />);
+    await user.click(
+      await screen.findByRole('button', { name: 'Change its functions' }),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Add function' }),
+    );
+    const names = screen.getAllByLabelText('Function name');
+    await user.clear(names[1]);
+    await user.type(names[1], 'Function 1');
+    expect(
+      screen.getByText('Another function has this name.'),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(lastDraft().components.map((item) => item.name)).toEqual([
+        'Function 1',
+      ]),
+    );
+  });
+
+  it('starts an infosystem from them', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<TemplateCalculator />);
+    await user.click(
+      await screen.findByRole('button', { name: 'Change its functions' }),
+    );
+    await screen.findByRole('combobox', { name: 'Offering for Function 1' });
+    await user.click(screen.getByRole('button', { name: 'Create infosystem' }));
+    expect(modal.openDialog).toHaveBeenCalledWith(expect.anything(), {
+      resolve: expect.objectContaining({
+        components: [expect.objectContaining({ name: 'Function 1' })],
+      }),
+    });
   });
 });
 

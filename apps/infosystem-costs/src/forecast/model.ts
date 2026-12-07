@@ -12,9 +12,18 @@ export interface ForecastEnvironment {
   name: string;
   /** What it needs in the first year, by category component type. */
   amounts: Record<string, number>;
-  /** How much more it needs each year, in percent, by component type. */
+  /** How much more it needs each year, in percent, for every component. */
+  rate: number;
+  /**
+   * The yearly growth of a component that grows otherwise than the rest,
+   * in percent, by component type.
+   */
   growth: Record<string, number>;
 }
+
+/** A component's yearly growth: its own, else the environment's rate. */
+export const growthOf = (environment: ForecastEnvironment, type: string) =>
+  environment.growth[type] ?? environment.rate ?? 0;
 
 export const MAX_YEARS = 10;
 
@@ -45,7 +54,7 @@ export const sizingInYear = (
       type,
       amountInYear(
         environment.amounts[type] || 0,
-        environment.growth[type] || 0,
+        growthOf(environment, type),
         year,
       ),
     ]),
@@ -72,6 +81,8 @@ export const hasCapacity = (environments: ForecastEnvironment[]) =>
 export interface ForecastCosts {
   /** Cost per year of each environment; null where no plan covers it. */
   byEnvironment: Record<string, (number | null)[]>;
+  /** Why no plan covers an environment in a year, where none does. */
+  problems: Record<string, string[]>;
   /** All environments together, per year; what is not covered is left out. */
   yearly: number[];
   /** Running total up to and including each year. */
@@ -90,18 +101,23 @@ export const forecastCosts = (
   const rows = new Map(offering?.rows.map((row) => [row.key, row]) || []);
   const years = yearsOf(horizon);
   let complete = Boolean(offering);
+  const problems: Record<string, string[]> = {};
   const byEnvironment = Object.fromEntries(
-    environments.map((environment) => [
-      environment.id,
-      years.map((year) => {
-        const row = rows.get(sizingKey(environment.id, year));
-        if (!row || !row.fits || row.monthly === null) {
-          complete = false;
-          return null;
-        }
-        return Number(row.monthly) * 12;
-      }),
-    ]),
+    environments.map((environment) => {
+      problems[environment.id] = years.map(() => '');
+      return [
+        environment.id,
+        years.map((year, index) => {
+          const row = rows.get(sizingKey(environment.id, year));
+          if (!row || !row.fits || row.monthly === null) {
+            complete = false;
+            problems[environment.id][index] = row?.problem || '';
+            return null;
+          }
+          return Number(row.monthly) * 12;
+        }),
+      ];
+    }),
   );
   const yearly = years.map((_, index) =>
     environments.reduce(
@@ -115,6 +131,7 @@ export const forecastCosts = (
   );
   return {
     byEnvironment,
+    problems,
     yearly,
     cumulative,
     total: cumulative[cumulative.length - 1] || 0,
@@ -139,7 +156,7 @@ export const newEnvironment = (
   amounts: Record<string, number> = {},
 ): ForecastEnvironment => {
   counter += 1;
-  return { id: `env${counter}`, name, amounts, growth: {} };
+  return { id: `env${counter}`, name, amounts, rate: 0, growth: {} };
 };
 
 /**

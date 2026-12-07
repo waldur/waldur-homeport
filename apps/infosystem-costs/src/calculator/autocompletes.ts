@@ -13,6 +13,10 @@ export const projectAutocomplete = (customer?: string) =>
     ...(customer ? { customer: [customer] } : {}),
   });
 
-/** Infosystems to pick from, searched by name. */
-export const infosystemAutocomplete = () =>
-  createLoadOptions(infosystemsList, 'name');
+/** Infosystems to pick from, searched by name: the organization's, if named. */
+export const infosystemAutocomplete = (customer?: string) =>
+  createLoadOptions(
+    infosystemsList,
+    'name',
+    customer ? { customer_uuid: customer } : {},
+  );

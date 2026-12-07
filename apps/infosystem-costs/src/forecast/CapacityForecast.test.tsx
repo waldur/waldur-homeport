@@ -89,7 +89,12 @@ describe('CapacityForecast', () => {
       data: [CATEGORY, { uuid: 'cat-x', title: 'Support', components: [] }],
     } as any);
     vi.mocked(infosystemsRetrieve).mockResolvedValue({
-      data: { uuid: 'is-1', name: 'Tax system', customer: 'org-1' },
+      data: {
+        uuid: 'is-1',
+        name: 'Tax system',
+        customer: 'org-1',
+        customer_name: 'Tax office',
+      },
     } as any);
     // Production runs on 2 vCPU today; Test has nothing bound yet.
     vi.mocked(infosystemsCapacityRetrieve).mockResolvedValue({
@@ -128,12 +133,14 @@ describe('CapacityForecast', () => {
       query: { category: 'cat-vm' },
     });
     await waitFor(() =>
-      expect(infosystemTemplatesCapacityQuote).toHaveBeenLastCalledWith({
-        body: expect.objectContaining({
-          customer: 'org-1',
-          category: 'cat-vm',
+      expect(infosystemTemplatesCapacityQuote).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          body: expect.objectContaining({
+            customer: 'org-1',
+            category: 'cat-vm',
+          }),
         }),
-      }),
+      ),
     );
   });
 
@@ -154,16 +161,24 @@ describe('CapacityForecast', () => {
     await user.type(ram, '10');
 
     await waitFor(() =>
-      expect(infosystemTemplatesCapacityQuote).toHaveBeenLastCalledWith({
-        body: expect.objectContaining({
-          customer: 'org-1',
-          category: 'cat-vm',
-          sizings: expect.arrayContaining([
-            { key: expect.stringMatching(/:1$/), sizing: { vcpu: 4, ram: 0 } },
-            { key: expect.stringMatching(/:5$/), sizing: { vcpu: 0, ram: 10 } },
-          ]),
+      expect(infosystemTemplatesCapacityQuote).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          body: expect.objectContaining({
+            customer: 'org-1',
+            category: 'cat-vm',
+            sizings: expect.arrayContaining([
+              {
+                key: expect.stringMatching(/:1$/),
+                sizing: { vcpu: 4, ram: 0 },
+              },
+              {
+                key: expect.stringMatching(/:5$/),
+                sizing: { vcpu: 0, ram: 10 },
+              },
+            ]),
+          }),
         }),
-      }),
+      ),
     );
     // Five years by default: 4 vCPU (€40) and 10 GB RAM (€20) a month.
     expect((await screen.findAllByText('€720.00')).length).toBeGreaterThan(0);
@@ -171,7 +186,6 @@ describe('CapacityForecast', () => {
     expect(
       screen.getByText('Cost per year', { selector: '[data-testid=chart]' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Cumulative cost')).toBeInTheDocument();
   });
 
   it('grows an environment each year', async () => {
@@ -181,18 +195,109 @@ describe('CapacityForecast', () => {
     const vcpu = await screen.findByLabelText('vCPU in Production');
     await user.clear(vcpu);
     await user.type(vcpu, '10');
-    const growth = screen.getByLabelText('Yearly growth of vCPU in Production');
+    const growth = screen.getByLabelText('Yearly growth of Production');
     await user.clear(growth);
     await user.type(growth, '10');
     await waitFor(() =>
+      expect(infosystemTemplatesCapacityQuote).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          body: expect.objectContaining({
+            sizings: expect.arrayContaining([
+              {
+                key: expect.stringMatching(/:3$/),
+                sizing: { vcpu: 13, ram: 0 },
+              },
+            ]),
+          }),
+        }),
+      ),
+    );
+    expect(await screen.findByText('13 vCPU')).toBeInTheDocument();
+  });
+
+  it('grows a component at a rate of its own once asked to', async () => {
+    startEmpty();
+    const user = userEvent.setup();
+    renderWithProviders(<CapacityForecast />);
+    const vcpu = await screen.findByLabelText('vCPU in Production');
+    await user.clear(vcpu);
+    await user.type(vcpu, '10');
+    expect(
+      screen.queryByLabelText('Yearly growth of vCPU in Production'),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByLabelText('Growth per component'));
+    const growth = screen.getByLabelText('Yearly growth of vCPU in Production');
+    await user.clear(growth);
+    await user.type(growth, '50');
+    await waitFor(() =>
+      expect(infosystemTemplatesCapacityQuote).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          body: expect.objectContaining({
+            sizings: expect.arrayContaining([
+              {
+                key: expect.stringMatching(/:2$/),
+                sizing: { vcpu: 15, ram: 0 },
+              },
+            ]),
+          }),
+        }),
+      ),
+    );
+  });
+
+  it('compares the offerings and shows the one chosen', async () => {
+    vi.mocked(infosystemTemplatesCapacityQuote).mockImplementation(
+      (options) => {
+        const priced = price(options as any);
+        const dearer = {
+          ...priced.data.offerings[0],
+          offering_uuid: 'off-b',
+          offering_name: 'Helsinki VPC',
+          rows: priced.data.offerings[0].rows.map((row) => ({
+            ...row,
+            monthly: (Number(row.monthly) * 2).toFixed(2),
+          })),
+        };
+        return Promise.resolve({
+          data: {
+            ...priced.data,
+            offerings: [...priced.data.offerings, dearer],
+          },
+        }) as any;
+      },
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<CapacityForecast />);
+    expect(await screen.findAllByTestId('forecast-offering')).toHaveLength(2);
+    expect(screen.getByText('On Tallinn VPC')).toBeInTheDocument();
+    await user.click(screen.getByLabelText('Helsinki VPC'));
+    expect(screen.getByText('On Helsinki VPC')).toBeInTheDocument();
+  });
+
+  it("checks the first year at the organization's prices", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<CapacityForecast />);
+    const check = await screen.findByRole('button', {
+      name: "Check year 1 at the organization's prices",
+    });
+    await user.click(check);
+    await waitFor(() =>
       expect(infosystemTemplatesCapacityQuote).toHaveBeenLastCalledWith({
         body: expect.objectContaining({
-          sizings: expect.arrayContaining([
-            { key: expect.stringMatching(/:3$/), sizing: { vcpu: 13, ram: 0 } },
-          ]),
+          exact: true,
+          offering: 'off-a',
+          // Year 1 of what runs today: Production, 2 vCPU and 4 GB RAM.
+          sizings: [
+            { key: expect.stringMatching(/:1$/), sizing: { vcpu: 2, ram: 4 } },
+          ],
         }),
       }),
     );
-    expect(await screen.findByText('13 vCPU')).toBeInTheDocument();
+    // 2 vCPU at 10 and 4 GB at 2 a month.
+    expect(
+      await screen.findByText(
+        /with its discounts and credit: €28\.00 \/ month/,
+      ),
+    ).toBeInTheDocument();
   });
 });

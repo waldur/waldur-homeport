@@ -1,11 +1,12 @@
 import {
   CalculatorIcon,
   FilePdfIcon,
+  PencilSimpleIcon,
   PlusCircleIcon,
 } from '@phosphor-icons/react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { FC, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { Form, useFormState } from 'react-final-form';
+import { Form, useForm, useFormState } from 'react-final-form';
 import {
   AsyncSelectGroup,
   required,
@@ -25,11 +26,15 @@ import {
 } from 'waldur-infosystem';
 import {
   customersRetrieve,
+  DraftComponentRequest,
   EnvironmentKindEnum,
   InfosystemEnvironment,
   InfosystemTemplate,
   infosystemTemplatesApply,
   infosystemTemplatesCostPlanPdf,
+  infosystemTemplatesDraftApply,
+  infosystemTemplatesDraftCostPlanPdf,
+  infosystemTemplatesDraftQuote,
   infosystemTemplatesList,
   infosystemTemplatesQuote,
   Quote,
@@ -58,6 +63,7 @@ import {
   useModal,
 } from 'waldur-ui';
 
+import { SizedCategory, useSizedCategories } from '../categories';
 import { environmentUrl } from '../links';
 import { useRoute } from '../router';
 import { defaultCurrency } from '../runtime';
@@ -79,6 +85,15 @@ import {
   TIMED_PHASES,
   TimedPhase,
 } from './costPlan';
+import {
+  CUSTOM,
+  DraftFunction,
+  draftFromTemplate,
+  draftRequest,
+  getFunctionProblem,
+  newFunction,
+} from './draft';
+import { FunctionsEditor } from './FunctionsEditor';
 
 interface NamedRef {
   uuid: string;
@@ -147,24 +162,36 @@ const usePhaseQuote = (request: QuoteRequest | null, kind: Phase) =>
   useQuery({
     queryKey: ['InfosystemTemplateQuote', kind, request],
     // React Query aborts the previous request when the key changes.
-    queryFn: ({ signal }) =>
-      infosystemTemplatesQuote({
-        path: { uuid: request.template },
-        body: {
-          customer: request.customer,
-          project: request.project,
-          tier: request.tier,
-          kind,
-          choices: request.choices,
-        },
-        signal,
-      }).then((response) => response.data),
+    queryFn: ({ signal }) => {
+      const body = {
+        customer: request.customer,
+        project: request.project,
+        tier: request.tier,
+        kind,
+        choices: request.choices,
+      };
+      return (
+        request.components
+          ? infosystemTemplatesDraftQuote({
+              body: { ...body, components: request.components },
+              signal,
+            })
+          : infosystemTemplatesQuote({
+              path: { uuid: request.template },
+              body,
+              signal,
+            })
+      ).then((response) => response.data);
+    },
     enabled: Boolean(request),
     placeholderData: keepPreviousData,
   });
 
 interface QuoteRequest {
+  /** The published template priced; unused for a draft. */
   template: string;
+  /** The functions of a draft, priced instead of a template's. */
+  components: DraftComponentRequest[] | null;
   /** Null for list prices: no organization's discounts or plans. */
   customer: string | null;
   project: string | null;
@@ -368,20 +395,24 @@ const CreateFromQuoteDialog: FC<{
     choices: Choices;
     templateName: string;
     phases: TimedPhase[];
+    components: DraftComponentRequest[] | null;
   };
-}> = ({ resolve: { inputs, choices, templateName, phases } }) => {
+}> = ({ resolve: { inputs, choices, templateName, phases, components } }) => {
   const { showErrorResponse } = useNotify();
-  const apply = (kind: EnvironmentKindEnum, extra: object) =>
-    infosystemTemplatesApply({
-      path: { uuid: inputs.template },
-      body: {
-        project: inputs.project?.uuid || null,
-        tier: inputs.tier,
-        kind,
-        choices,
-        ...extra,
-      },
-    }).then((response) => response.data);
+  const apply = (kind: EnvironmentKindEnum, extra: object) => {
+    const body = {
+      project: inputs.project?.uuid || null,
+      tier: inputs.tier,
+      kind,
+      choices,
+      ...extra,
+    };
+    return (
+      components
+        ? infosystemTemplatesDraftApply({ body: { ...body, components } })
+        : infosystemTemplatesApply({ path: { uuid: inputs.template }, body })
+    ).then((response) => response.data);
+  };
   const mutation = useManagedMutation<
     InfosystemEnvironment,
     unknown,
@@ -444,9 +475,13 @@ const CreateFromQuoteDialog: FC<{
             }
           >
             <p className="text-sm text-tertiary">
-              {translate(
-                'Its functions become planned components on the offerings chosen, with their connections. Nothing is ordered.',
-              )}
+              {components
+                ? translate(
+                    'Its functions become planned components on the offerings chosen. Nothing is ordered.',
+                  )
+                : translate(
+                    'Its functions become planned components on the offerings chosen, with their connections. Nothing is ordered.',
+                  )}
             </p>
             <p className="text-sm text-tertiary">
               {translate('Environments: {environments}.', {
@@ -470,27 +505,36 @@ const CreateFromQuoteDialog: FC<{
   );
 };
 
-const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
-  templates,
-}) => {
+const QuotePanel: FC<{
+  templates: InfosystemTemplate[];
+  categories: SizedCategory[];
+  /** The draft's functions that can be priced; null for a template. */
+  components: DraftComponentRequest[] | null;
+}> = ({ templates, categories, components }) => {
   const { values } = useFormState<Inputs>({ subscription: { values: true } });
   const { showErrorResponse } = useNotify();
   const [exporting, setExporting] = useState(false);
   const { openDialog } = useModal();
   const [choices, setChoices] = useState<Choices>({});
   const [excluded, setExcluded] = useState<Excluded>({});
+  const isDraft = values.template === CUSTOM;
   // A choice belongs to the template's components: another template starts
   // from the cheapest offerings again, with every function in every phase.
+  // A draft made from a template keeps its functions' uuids, and with them
+  // its choices.
   useEffect(() => {
-    setChoices({});
-    setExcluded({});
+    if (values.template !== CUSTOM) {
+      setChoices({});
+      setExcluded({});
+    }
   }, [values.template]);
 
   const request = useMemo<QuoteRequest | null>(
     () =>
-      values.template
+      values.template && (!isDraft || components?.length)
         ? {
             template: values.template,
+            components: isDraft ? components : null,
             customer: values.customer?.uuid || null,
             // A project is priced only with its organization.
             project: (values.customer?.uuid && values.project?.uuid) || null,
@@ -500,13 +544,16 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
         : null,
     [
       values.template,
+      isDraft,
+      components,
       values.customer?.uuid,
       values.project?.uuid,
       values.tier,
       choices,
     ],
   );
-  const debounced = useDebouncedValue(request, 300);
+  // A draft changes with every keystroke in its editor: it waits longer.
+  const debounced = useDebouncedValue(request, isDraft ? 600 : 300);
   const test = usePhaseQuote(debounced, 'test');
   const staging = usePhaseQuote(debounced, 'staging');
   const production = usePhaseQuote(debounced, 'production');
@@ -518,7 +565,7 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
       }).then((response) =>
         response.data.find((item) => item.uuid === values.template),
       ),
-    enabled: Boolean(values.template),
+    enabled: Boolean(values.template) && !isDraft,
   });
 
   const quotes = useMemo<Record<Phase, Quote | undefined>>(
@@ -547,7 +594,11 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
   if (!request) {
     return (
       <p className="text-tertiary">
-        {translate('Choose a template to see the price.')}
+        {isDraft
+          ? translate(
+              'Name a function and choose its category to see the price.',
+            )
+          : translate('Choose a template to see the price.')}
       </p>
     );
   }
@@ -557,9 +608,27 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
   if (production.error || !production.data) {
     return <LoadingErred loadData={production.refetch} />;
   }
-  const templateName =
-    templates.find((item) => item.uuid === values.template)?.name || '';
-  const categoryComponents = template.data?.category_components || {};
+  const templateName = isDraft
+    ? translate('Custom')
+    : templates.find((item) => item.uuid === values.template)?.name || '';
+  const categoryComponents = isDraft
+    ? Object.fromEntries(
+        categories.map((category) => [
+          category.uuid,
+          category.components.map((component) => ({
+            type: component.type,
+            name: component.name,
+            measured_unit: component.measured_unit || '',
+          })),
+        ]),
+      )
+    : template.data?.category_components || {};
+  // The prices on screen are for other inputs while new ones are asked for.
+  const updating =
+    debounced !== request ||
+    production.isPlaceholderData ||
+    test.isPlaceholderData ||
+    staging.isPlaceholderData;
   const sizingText = (row: QuoteComponent) =>
     formatSizing(row.sizing, categoryComponents[row.category_uuid || '']);
   const exportRows = () =>
@@ -585,17 +654,23 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
   const exportPdf = async () => {
     setExporting(true);
     try {
-      const response = await infosystemTemplatesCostPlanPdf({
-        path: { uuid: request.template },
-        body: {
-          customer: request.customer,
-          project: request.project,
-          tier: request.tier,
-          choices: request.choices,
-          excluded: excludedByPhase(excluded),
-        },
-        parseAs: 'blob',
-      });
+      const body = {
+        customer: request.customer,
+        project: request.project,
+        tier: request.tier,
+        choices: request.choices,
+        excluded: excludedByPhase(excluded),
+      };
+      const response = await (request.components
+        ? infosystemTemplatesDraftCostPlanPdf({
+            body: { ...body, components: request.components },
+            parseAs: 'blob',
+          })
+        : infosystemTemplatesCostPlanPdf({
+            path: { uuid: request.template },
+            body,
+            parseAs: 'blob',
+          }));
       saveFile(
         response.data as Blob,
         `${fileSlug(templateName)}-cost-plan-${formatISODate(new Date())}.pdf`,
@@ -612,7 +687,15 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
     ),
   );
   return (
-    <div className="flex flex-col gap-5">
+    <div
+      aria-busy={updating}
+      className={cn('flex flex-col gap-5', updating && 'opacity-60')}
+    >
+      {updating && (
+        <p className="mb-0 text-sm text-tertiary" role="status">
+          {translate('Updating prices…')}
+        </p>
+      )}
       <div className="flex flex-col gap-2">
         <StatCardGrid
           stats={PHASES.map((phase) => ({
@@ -685,8 +768,9 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
               resolve: {
                 inputs: values,
                 choices: chosen,
-                templateName,
+                templateName: isDraft ? '' : templateName,
                 phases: extraPhases,
+                components: request.components,
               },
             })
           }
@@ -696,7 +780,7 @@ const QuotePanel: FC<{ templates: { uuid: string; name: string }[] }> = ({
   );
 };
 
-const InputFields: FC<{ templates: { uuid: string; name: string }[] }> = ({
+const InputFields: FC<{ templates: InfosystemTemplate[] }> = ({
   templates,
 }) => {
   const { values } = useFormState<Inputs>({ subscription: { values: true } });
@@ -710,10 +794,13 @@ const InputFields: FC<{ templates: { uuid: string; name: string }[] }> = ({
       <SelectGroup
         name="template"
         label={translate('Template')}
-        options={templates.map((item) => ({
-          value: item.uuid,
-          label: item.name,
-        }))}
+        options={[
+          ...templates.map((item) => ({
+            value: item.uuid,
+            label: item.name,
+          })),
+          { value: CUSTOM, label: translate('Your own functions') },
+        ]}
         simpleValue
         isClearable={false}
       />
@@ -754,20 +841,109 @@ const InputFields: FC<{ templates: { uuid: string; name: string }[] }> = ({
 };
 
 /** The chosen template's functions and connections, folded until asked for. */
-const TemplateContents: FC<{ templates: InfosystemTemplate[] }> = ({
-  templates,
-}) => {
+const TemplateContents: FC<{
+  templates: InfosystemTemplate[];
+  onCustomize(template: InfosystemTemplate): void;
+}> = ({ templates, onCustomize }) => {
   const { values } = useFormState<Inputs>({ subscription: { values: true } });
   const template = templates.find((item) => item.uuid === values.template);
   if (!template) return null;
   return (
-    <AccordionCard
-      title={translate('What the template contains')}
-      count={template.components?.length || 0}
-      size="sm"
-    >
-      <TemplatePreview template={template} />
-    </AccordionCard>
+    <div className="flex flex-col gap-2">
+      <AccordionCard
+        title={translate('What the template contains')}
+        count={template.components?.length || 0}
+        size="sm"
+      >
+        <TemplatePreview template={template} />
+      </AccordionCard>
+      <div>
+        <BaseButton
+          variant="tertiary"
+          size="sm"
+          label={translate('Change its functions')}
+          iconNode={<PencilSimpleIcon weight="bold" />}
+          onClick={() => onCustomize(template)}
+        />
+      </div>
+    </div>
+  );
+};
+
+/**
+ * The calculator under its inputs: a template's contents or the functions
+ * of the user's own, and their price. The draft is kept while other
+ * templates are looked at, and comes back with "Your own functions".
+ */
+const CalculatorBody: FC<{
+  templates: InfosystemTemplate[];
+  categories: SizedCategory[];
+}> = ({ templates, categories }) => {
+  const form = useForm<Inputs>();
+  const { values } = useFormState<Inputs>({ subscription: { values: true } });
+  const isDraft = values.template === CUSTOM;
+  const defaultCategory =
+    categories.find((category) => category.default_vm_category)?.uuid ||
+    categories[0]?.uuid ||
+    '';
+  const [functions, setFunctions] = useState<DraftFunction[]>([]);
+  useEffect(() => {
+    if (isDraft && !functions.length) {
+      setFunctions([newFunction(translate('Function 1'), defaultCategory)]);
+    }
+  }, [isDraft, functions.length, defaultCategory]);
+  const problems = useMemo(
+    () =>
+      Object.fromEntries(
+        functions.map((item) => [
+          item.uuid,
+          getFunctionProblem(item, functions, {
+            name: translate('Name the function.'),
+            category: translate('Choose its category.'),
+            duplicate: translate('Another function has this name.'),
+          }),
+        ]),
+      ),
+    [functions],
+  );
+  const components = useMemo(
+    () =>
+      isDraft ? draftRequest(functions, (item) => !problems[item.uuid]) : null,
+    [isDraft, functions, problems],
+  );
+  return (
+    <div className="flex flex-col gap-5">
+      <InputFields templates={templates} />
+      {isDraft ? (
+        <section className="flex flex-col gap-2">
+          <h5 className="mb-0">{translate('Functions')}</h5>
+          <p className="mb-0 text-sm text-tertiary">
+            {translate(
+              'Each function is priced on the offerings of its category that can provide it. Size is applied on top, and test and staging run smaller copies.',
+            )}
+          </p>
+          <FunctionsEditor
+            functions={functions}
+            categories={categories}
+            problems={problems}
+            onChange={setFunctions}
+          />
+        </section>
+      ) : (
+        <TemplateContents
+          templates={templates}
+          onCustomize={(template) => {
+            setFunctions(draftFromTemplate(template.components));
+            form.change('template', CUSTOM);
+          }}
+        />
+      )}
+      <QuotePanel
+        templates={templates}
+        categories={categories}
+        components={components}
+      />
+    </div>
   );
 };
 
@@ -800,9 +976,10 @@ export const TemplateCalculator: FC = () => {
       }).then((response) => response.data),
     enabled: Boolean(params.customer),
   });
+  const categories = useSizedCategories();
   const initialValues = useMemo<Inputs>(
     () => ({
-      template: params.template || templates.data?.[0]?.uuid,
+      template: params.template || templates.data?.[0]?.uuid || CUSTOM,
       customer: customer.data
         ? { uuid: customer.data.uuid, name: customer.data.name }
         : null,
@@ -810,11 +987,18 @@ export const TemplateCalculator: FC = () => {
     }),
     [params.template, templates.data, customer.data],
   );
-  if (templates.isLoading || (params.customer && customer.isLoading)) {
+  if (
+    templates.isLoading ||
+    categories.isLoading ||
+    (params.customer && customer.isLoading)
+  ) {
     return <LoadingSpinner />;
   }
   if (templates.error) {
     return <LoadingErred loadData={templates.refetch} />;
+  }
+  if (categories.error) {
+    return <LoadingErred loadData={categories.refetch} />;
   }
   return (
     <div>
@@ -826,23 +1010,16 @@ export const TemplateCalculator: FC = () => {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          {templates.data?.length ? (
-            <Form<Inputs>
-              onSubmit={() => undefined}
-              initialValues={initialValues}
-              render={() => (
-                <div className="flex flex-col gap-5">
-                  <InputFields templates={templates.data} />
-                  <TemplateContents templates={templates.data} />
-                  <QuotePanel templates={templates.data} />
-                </div>
-              )}
-            />
-          ) : (
-            <p className="text-tertiary">
-              {translate('No templates have been published yet.')}
-            </p>
-          )}
+          <Form<Inputs>
+            onSubmit={() => undefined}
+            initialValues={initialValues}
+            render={() => (
+              <CalculatorBody
+                templates={templates.data || []}
+                categories={categories.data || []}
+              />
+            )}
+          />
         </CardContent>
       </Card>
     </div>

@@ -6340,6 +6340,11 @@
       "feature_area": "sram"
     }
   },
+  "An infosystem needs at least one function.": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "An object such as the example is expected.": {
     "context": {
       "feature_area": "settings"
@@ -6549,6 +6554,11 @@
   "Another environment": {
     "context": {
       "feature_area": "infosystem"
+    }
+  },
+  "Another function has this name.": {
+    "context": {
+      "feature_area": "calculator"
     }
   },
   "Another policy": {
@@ -9681,6 +9691,16 @@
         }
       },
       "feature_area": "from-template"
+    }
+  },
+  "At most {count} environments can be checked at once.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "forecast"
     }
   },
   "At most {count} networks.": {
@@ -13869,6 +13889,16 @@
       "feature_area": "list"
     }
   },
+  "Category of {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "calculator"
+    }
+  },
   "Category rules": {
     "context": {
       "feature_area": "remote-offering-sync"
@@ -14020,6 +14050,11 @@
   "Change its actions": {
     "context": {
       "feature_area": "agent-import"
+    }
+  },
+  "Change its functions": {
+    "context": {
+      "feature_area": "calculator"
     }
   },
   "Change limits": {
@@ -14576,6 +14611,11 @@
       "feature_area": "openportal"
     }
   },
+  "Check year 1 at the organization's prices": {
+    "context": {
+      "feature_area": "forecast"
+    }
+  },
   "Check your connection and try again.": {
     "context": {
       "feature_area": "layout"
@@ -14856,6 +14896,11 @@
       "feature_area": "agent-import"
     }
   },
+  "Choose a category": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "Choose a component.": {
     "context": {
       "feature_area": "infosystem"
@@ -15003,11 +15048,6 @@
       "feature_area": "ai-inference"
     }
   },
-  "Choose an infosystem: its environments and what they run on today are where the forecast starts.": {
-    "context": {
-      "feature_area": "forecast"
-    }
-  },
   "Choose an organization from the dropdown above to view its projects.": {
     "context": {
       "feature_area": "project-detail"
@@ -15072,6 +15112,11 @@
       "feature_area": "organization-create"
     }
   },
+  "Choose its category.": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "Choose month": {
     "context": {
       "feature_area": "DatePicker"
@@ -15111,6 +15156,11 @@
   "Choose the organization to create it in.": {
     "context": {
       "feature_area": "calculator"
+    }
+  },
+  "Choose the organization to price for. An infosystem is optional: its environments start the forecast from what they run on today.": {
+    "context": {
+      "feature_area": "forecast"
     }
   },
   "Choose the permissions and the entities the token is restricted to yourself.": {
@@ -20517,12 +20567,6 @@
       "feature_area": "project-detail"
     }
   },
-  "Cumulative cost": {
-    "context": {
-      "primary_ui_type": "title",
-      "feature_area": "forecast"
-    }
-  },
   "Cumulative usage": {
     "context": {
       "feature_area": "project-detail"
@@ -25575,6 +25619,11 @@
   "Each from a different person.": {
     "context": {
       "feature_area": "dr"
+    }
+  },
+  "Each function is priced on the offerings of its category that can provide it. Size is applied on top, and test and staging run smaller copies.": {
+    "context": {
+      "feature_area": "calculator"
     }
   },
   "Each is rejected where it stands and its applicant is told at once.": {
@@ -33177,6 +33226,26 @@
       "feature_area": "infosystem"
     }
   },
+  "Function 1": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
+  "Function name": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
+  "Function {number}": {
+    "context": {
+      "variables": {
+        "number": {
+          "type": "number"
+        }
+      },
+      "feature_area": "calculator"
+    }
+  },
   "Functional cookies": {
     "context": {
       "feature_area": "cookies"
@@ -34161,6 +34230,11 @@
       "feature_area": "usage-trends"
     }
   },
+  "Growth a year": {
+    "context": {
+      "feature_area": "forecast"
+    }
+  },
   "Growth alerts": {
     "context": {
       "feature_area": "table-growth"
@@ -34169,6 +34243,11 @@
   "Growth data unavailable": {
     "context": {
       "feature_area": "reporting"
+    }
+  },
+  "Growth per component": {
+    "context": {
+      "feature_area": "forecast"
     }
   },
   "Growth scenario": {
@@ -35374,6 +35453,16 @@
   },
   "How many messages the !ticket bot command reads as its context: the latest of its thread, or the replied-to message and those before it.": {},
   "How many minutes before scheduled maintenance users should be notified.": {},
+  "How many of {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "calculator"
+    }
+  },
   "How many packages the DR service keeps of each kind. Empty for its default.": {},
   "How many proposals an applicant may have under evaluation or running as a project, across all calls of this organization, before they may submit another. Leave empty for no limit.": {
     "context": {
@@ -36683,6 +36772,11 @@
     }
   },
   "In particular, the following items from this tenant will be deleted:": {},
+  "In production": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "In progress": {
     "context": {
       "primary_ui_type": "title",
@@ -38942,13 +39036,13 @@
       "feature_area": "my-infrastructure"
     }
   },
-  "Its environments start from what they run on today.": {
-    "context": {
-      "feature_area": "forecast"
-    }
-  },
   "Its evaluation is closed until the call is activated again. The award stage continues: the award response, provisioning, extensions and the final report.": {},
   "Its functions become planned components on the offerings chosen, with their connections. Nothing is ordered.": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
+  "Its functions become planned components on the offerings chosen. Nothing is ordered.": {
     "context": {
       "feature_area": "calculator"
     }
@@ -40478,6 +40572,11 @@
   "Less than or equal": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Let a component grow at a rate of its own instead of the environment's.": {
+    "context": {
+      "feature_area": "forecast"
     }
   },
   "Let customers restrict the outbound traffic of their clusters to a list of destinations. A cluster without egress rules keeps unrestricted outbound traffic.": {
@@ -46145,6 +46244,11 @@
       "feature_area": "actions"
     }
   },
+  "Name a function and choose its category to see the price.": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "Name and limits": {
     "context": {
       "feature_area": "wizard"
@@ -46252,6 +46356,11 @@
   "Name should consist of latin symbols and numbers.": {},
   "Name should consist of latin symbols, numbers and dashes.": {},
   "Name should contain at least 3 symbols.": {},
+  "Name the function.": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "Name the job: {reason}": {
     "context": {
       "variables": {
@@ -48940,6 +49049,11 @@
       "feature_area": "details"
     }
   },
+  "No plan covers the sizing.": {
+    "context": {
+      "feature_area": "forecast"
+    }
+  },
   "No plan of this offering covers some environments: the totals leave them out.": {
     "context": {
       "feature_area": "forecast"
@@ -49804,12 +49918,6 @@
       "feature_area": "steps"
     }
   },
-  "No templates have been published yet.": {
-    "context": {
-      "feature_area": "calculator",
-      "has_api_calls": true
-    }
-  },
   "No termination date available": {
     "context": {
       "feature_area": "actions"
@@ -50588,6 +50696,16 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "manage"
+    }
+  },
+  "Not covered: {reason}": {
+    "context": {
+      "variables": {
+        "reason": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "forecast"
     }
   },
   "Not critical: the service works without it": {
@@ -52954,6 +53072,16 @@
       "feature_area": "issues"
     }
   },
+  "On {offering}": {
+    "context": {
+      "variables": {
+        "offering": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "forecast"
+    }
+  },
   "On, applicants see this step by name on their progress tracker. Off, they see only that their proposal is in review while it runs.": {
     "context": {
       "feature_area": "workflow-steps"
@@ -54682,6 +54810,11 @@
   "Optional: how the new component depends on the components the infosystem has. They can be added later too, on the Connections tab of the component or on the Topology tab.": {
     "context": {
       "feature_area": "infosystem"
+    }
+  },
+  "Optional: its environments start from what they run on today.": {
+    "context": {
+      "feature_area": "forecast"
     }
   },
   "Optional: only offerings of this type, such as OpenStack.Instance.": {
@@ -60233,6 +60366,11 @@
       "primary_ui_type": "title"
     }
   },
+  "Priced at the plans it may order.": {
+    "context": {
+      "feature_area": "forecast"
+    }
+  },
   "Priced for {month}": {
     "context": {
       "variables": {
@@ -60247,6 +60385,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "reporting"
+    }
+  },
+  "Prices follow your changes as you make them.": {
+    "context": {
+      "feature_area": "forecast"
     }
   },
   "Prices from the marketplace as of {date}, net (excluding VAT).": {
@@ -65780,6 +65923,16 @@
       "feature_area": "common"
     }
   },
+  "Remove {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "calculator"
+    }
+  },
   "Remove {name} from this offering group? The offering itself is not changed.": {
     "context": {
       "variables": {
@@ -70081,6 +70234,16 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "roles"
+    }
+  },
+  "Role of {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "calculator"
     }
   },
   "Role permission": {},
@@ -76694,6 +76857,11 @@
       "feature_area": "admin"
     }
   },
+  "Sizing of one": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "Skip": {
     "context": {
       "feature_area": "proposals"
@@ -77688,9 +77856,19 @@
       "feature_area": "discussions"
     }
   },
+  "Start empty": {
+    "context": {
+      "feature_area": "forecast"
+    }
+  },
   "Start from a template": {
     "context": {
       "feature_area": "from-template"
+    }
+  },
+  "Start from an infosystem": {
+    "context": {
+      "feature_area": "forecast"
     }
   },
   "Start from the portal's wording": {
@@ -83590,6 +83768,11 @@
       "feature_area": "import"
     }
   },
+  "The organization cannot order a plan of this offering for every environment.": {
+    "context": {
+      "feature_area": "forecast"
+    }
+  },
   "The organization cannot order any offering of this category.": {
     "context": {
       "feature_area": "forecast"
@@ -83813,6 +83996,16 @@
   "The plan name is not specified in one or more resource records.": {
     "context": {
       "feature_area": "import"
+    }
+  },
+  "The plans' prices as of {date}, net (excluding VAT) and before the organization's discounts and credit, for every year.": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "forecast"
     }
   },
   "The platform below is preordered for this project. Create virtual machines on it at any time; the platform is billed by what it reserves, not by each VM.": {
@@ -88657,16 +88850,6 @@
       "feature_area": "project"
     }
   },
-  "Today's marketplace prices as of {date}, net (excluding VAT), applied to every year.": {
-    "context": {
-      "variables": {
-        "date": {
-          "type": "date"
-        }
-      },
-      "feature_area": "forecast"
-    }
-  },
   "Together for the whole round": {
     "context": {
       "primary_ui_type": "label"
@@ -93376,6 +93559,11 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "wizard"
+    }
+  },
+  "Unable to price at the organization's prices.": {
+    "context": {
+      "feature_area": "forecast"
     }
   },
   "Unable to price this scenario.": {
@@ -103325,6 +103513,21 @@
       "feature_area": "credits"
     }
   },
+  "Year 1 at the organization's prices, with its discounts and credit: {price} / month.": {
+    "context": {
+      "variables": {
+        "price": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "forecast"
+    }
+  },
+  "Year 1 per month": {
+    "context": {
+      "feature_area": "forecast"
+    }
+  },
   "Year of allocation": {},
   "Year {year}": {
     "context": {
@@ -103382,6 +103585,16 @@
         "component": {
           "type": "unknown"
         },
+        "environment": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "forecast"
+    }
+  },
+  "Yearly growth of {environment}": {
+    "context": {
+      "variables": {
         "environment": {
           "type": "unknown"
         }
@@ -104722,6 +104935,12 @@
   "Your organization's registry code": {
     "context": {
       "feature_area": "support"
+    }
+  },
+  "Your own functions": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "calculator"
     }
   },
   "Your password was accepted. Confirm with your passkey to finish signing in.": {
@@ -108634,6 +108853,11 @@
       "feature_area": "workflow-description"
     }
   },
+  "the new function": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "the offering": {
     "context": {
       "feature_area": "contributions"
@@ -110008,6 +110232,16 @@
       }
     }
   },
+  "{component} in year 1": {
+    "context": {
+      "variables": {
+        "component": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "forecast"
+    }
+  },
   "{component} in {environment}": {
     "context": {
       "variables": {
@@ -110032,6 +110266,19 @@
         }
       },
       "feature_area": "infosystem"
+    }
+  },
+  "{component} of {name}": {
+    "context": {
+      "variables": {
+        "component": {
+          "type": "unknown"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "calculator"
     }
   },
   "{component} usage": {
@@ -115937,16 +116184,6 @@
         }
       },
       "feature_area": "calculator"
-    }
-  },
-  "{price} / month in year 1": {
-    "context": {
-      "variables": {
-        "price": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "forecast"
     }
   },
   "{price} / {period}": {
