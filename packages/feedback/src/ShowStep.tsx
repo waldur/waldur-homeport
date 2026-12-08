@@ -48,7 +48,12 @@ export const ShowStep: FC<ShowStepProps> = ({
 }) => {
   const form = useForm<FeedbackDraft>();
   const { values } = useFormState<FeedbackDraft>();
-  const acceptsImage = allowScreenshots && !values.screenshot;
+  const canPoint = !values.element && !values.screenshot;
+  // A pointed element brings its own screenshot, unless that capture failed.
+  const acceptsImage =
+    allowScreenshots &&
+    !values.screenshot &&
+    (!values.element || values.captureFailed);
 
   useEffect(() => {
     if (!acceptsImage) return;
@@ -65,9 +70,11 @@ export const ShowStep: FC<ShowStepProps> = ({
     return () => document.removeEventListener('paste', onPaste);
   }, [acceptsImage, onUpload]);
 
+  // The screenshot shows the element, so they go together.
   const removeScreenshot = () => {
     URL.revokeObjectURL(values.screenshot.url);
     form.change('screenshot', undefined);
+    form.change('element', undefined);
   };
 
   // Each way to show it is a library Card in a row: the icon square and
@@ -111,23 +118,26 @@ export const ShowStep: FC<ShowStepProps> = ({
             element: values.element.label ?? values.element.selector,
           })}
           subtitle={values.element.page}
+          // With a screenshot, the buttons under it act on both.
           actions={
-            <div className="flex gap-1">
-              <BaseButton
-                iconNode={<PencilSimpleIcon weight="bold" />}
-                tooltip={translate('Change')}
-                onClick={onPoint}
-                variant="text-secondary"
-                size="sm"
-              />
-              <BaseButton
-                iconNode={<TrashIcon weight="bold" />}
-                tooltip={translate('Remove')}
-                onClick={() => form.change('element', undefined)}
-                variant="text-danger"
-                size="sm"
-              />
-            </div>
+            !values.screenshot && (
+              <div className="flex gap-1">
+                <BaseButton
+                  iconNode={<PencilSimpleIcon weight="bold" />}
+                  tooltip={translate('Change')}
+                  onClick={onPoint}
+                  variant="text-secondary"
+                  size="sm"
+                />
+                <BaseButton
+                  iconNode={<TrashIcon weight="bold" />}
+                  tooltip={translate('Remove')}
+                  onClick={() => form.change('element', undefined)}
+                  variant="text-danger"
+                  size="sm"
+                />
+              </div>
+            )
           }
         />
       )}
@@ -137,11 +147,11 @@ export const ShowStep: FC<ShowStepProps> = ({
           <img
             src={values.screenshot.url}
             alt={translate('Screenshot to send')}
-            className="max-h-56 max-w-full self-start rounded-lg border border-secondary"
+            className="max-h-44 max-w-full self-start rounded-lg border border-secondary"
           />
           <div className="flex gap-2">
             <BaseButton
-              variant="secondary"
+              variant="tertiary"
               size="sm"
               iconNode={<PencilSimpleIcon weight="bold" />}
               label={translate('Edit')}
@@ -151,7 +161,7 @@ export const ShowStep: FC<ShowStepProps> = ({
               variant="text-danger"
               size="sm"
               iconNode={<TrashIcon weight="bold" />}
-              label={translate('Remove screenshot')}
+              label={translate('Remove')}
               onClick={removeScreenshot}
             />
           </div>
@@ -171,9 +181,9 @@ export const ShowStep: FC<ShowStepProps> = ({
         />
       )}
 
-      {(!values.element || acceptsImage) && (
+      {(canPoint || acceptsImage) && (
         <div className="flex flex-col gap-3">
-          {!values.element &&
+          {canPoint &&
             option(
               'point',
               <CursorClickIcon size={24} weight="bold" />,
@@ -193,7 +203,7 @@ export const ShowStep: FC<ShowStepProps> = ({
           {/* Pointing or a picture: one or the other, as a report carries a
               single screenshot. The divider is the reauthentication
               dialog's "or". */}
-          {!values.element && acceptsImage && (
+          {canPoint && acceptsImage && (
             <div className="flex w-full items-center gap-3 text-sm text-quaternary">
               <span className="flex-1 border-t border-secondary" />
               {translate('or just add a picture')}

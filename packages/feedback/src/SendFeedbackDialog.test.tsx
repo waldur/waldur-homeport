@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { feedbackReportsCreate } from 'waldur-js-client';
 
 import { SendFeedbackDialog } from './SendFeedbackDialog';
-import { FeedbackCollector, WidgetDialogResolve } from './types';
+import { FeedbackCollector, FeedbackDraft, WidgetDialogResolve } from './types';
 
 const collector = {
   uuid: 'c1',
@@ -101,6 +101,35 @@ describe('SendFeedbackDialog', () => {
     expect(captureScreenshot).toHaveBeenCalledWith(
       expect.objectContaining({ step: 'show' }),
     );
+  });
+
+  const element = { label: 'Keys' } as FeedbackDraft['element'];
+  const screenshot = { blob: new Blob(['png']), url: 'blob:shot' };
+
+  it.each([
+    ['a captured page', { screenshot }, false],
+    ['a pointed element', { element }, false],
+    ['an element whose capture failed', { element, captureFailed: true }, true],
+  ])('offers only what is still missing with %s', (_, shown, canCapture) => {
+    renderDialog({
+      draft: { step: 'show', context: {}, removed: [], ...shown },
+    });
+    expect(screen.queryByText('Point at an element')).not.toBeInTheDocument();
+    expect(screen.queryAllByText('Capture the page')).toHaveLength(
+      canCapture ? 1 : 0,
+    );
+  });
+
+  it('removes a pointed element together with its screenshot', async () => {
+    URL.revokeObjectURL = vi.fn();
+    renderDialog({
+      draft: { step: 'show', element, screenshot, context: {}, removed: [] },
+    });
+    expect(screen.getByText('Element: Keys')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(screen.queryByText('Element: Keys')).not.toBeInTheDocument();
+    expect(screen.queryByAltText('Screenshot to send')).not.toBeInTheDocument();
+    expect(screen.getByText('Point at an element')).toBeInTheDocument();
   });
 });
 

@@ -803,6 +803,7 @@
   "With license ref (backend_id)": "With licence ref (backend_id)",
   "With license ref (backend_id):": "With licence ref (backend_id):",
   "Withdrawn or canceled": "Withdrawn or cancelled",
+  "Without names, organizations, page addresses and screenshots. Comments are exported as written, so check them for personal data.": "Without names, organisations, page addresses and screenshots. Comments are exported as written, so check them for personal data.",
   "You already have the requested role or a pending request for this organization.": "You already have the requested role or a pending request for this organisation.",
   "You are about to delete {connection} synchronization. This action cannot be undone.": "You are about to delete {connection} synchronisation. This action cannot be undone.",
   "You are about to remove these users from the organization. Once removed, they'll immediately lose access and all associated permissions.": "You are about to remove these users from the organisation. Once removed, they'll immediately lose access and all associated permissions.",

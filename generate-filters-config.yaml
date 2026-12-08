@@ -391,7 +391,6 @@ overrides:
       - sentiment
       - collector_uuid
       - customer_uuid
-      - assignee_uuid
       - tag
       - route_name
       - created_after
@@ -403,8 +402,6 @@ overrides:
       operationId: feedback_collectors_list
     customer_uuid:
       label: Organization
-    assignee_uuid:
-      label: Assignee
     tag:
       label: Tag
     route_name:

@@ -4820,6 +4820,11 @@
       "feature_area": "hpc"
     }
   },
+  "All of the selected feedback is closed.": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "All of the selected offerings are archived.": {
     "context": {
       "feature_area": "bulk"
@@ -6534,6 +6539,16 @@
   "Applies to this deployment": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Applies to {count} selected reports.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "inbox"
     }
   },
   "Applies when any is selected; empty means 1": {
@@ -8894,7 +8909,7 @@
   "Assignee": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "inbox"
+      "feature_area": "api-keys"
     }
   },
   "Assignment accepted.": {
@@ -14610,7 +14625,11 @@
       "primary_ui_type": "label"
     }
   },
-  "Close with a reply": {},
+  "Close with a reply": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "Closed": {
     "context": {
       "primary_ui_type": "title",
@@ -14899,6 +14918,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "collectors"
+    }
+  },
+  "Collectors": {
+    "context": {
+      "primary_ui_type": "title"
     }
   },
   "Collects reviewer suggestions": {},
@@ -29386,11 +29410,6 @@
       "feature_area": "feedback"
     }
   },
-  "Feedback collectors": {
-    "context": {
-      "feature_area": "issues"
-    }
-  },
   "Feedback for this proposal": {
     "context": {
       "feature_area": "lifecycle"
@@ -29431,11 +29450,6 @@
   "Feedback survey": {
     "context": {
       "primary_ui_type": "label"
-    }
-  },
-  "Feedback surveys": {
-    "context": {
-      "feature_area": "issues"
     }
   },
   "Feedback to the applicant": {
@@ -34608,6 +34622,7 @@
   },
   "Inbox": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "provider-calls",
       "has_api_calls": true
     }
@@ -40597,7 +40612,11 @@
       "feature_area": "actions"
     }
   },
-  "Mark as duplicate": {},
+  "Mark as duplicate": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "Mark as erred": {
     "context": {
       "primary_ui_type": "title",
@@ -61953,11 +61972,6 @@
       "feature_area": "audience"
     }
   },
-  "Remove screenshot": {
-    "context": {
-      "feature_area": "feedback"
-    }
-  },
   "Remove section": {
     "context": {
       "primary_ui_type": "title",
@@ -71076,7 +71090,11 @@
       "feature_area": "reviewer-registry"
     }
   },
-  "Set state": {},
+  "Set state": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "Set state for resource": {
     "context": {
       "primary_ui_type": "label",
@@ -74919,6 +74937,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "wizard"
+    }
+  },
+  "Surveys": {
+    "context": {
+      "primary_ui_type": "title"
     }
   },
   "Suspend": {
@@ -97327,6 +97350,7 @@
       "feature_area": "options"
     }
   },
+  "Without names, organizations, page addresses and screenshots. Comments are exported as written, so check them for personal data.": {},
   "Wizard": {
     "context": {
       "primary_ui_type": "label"

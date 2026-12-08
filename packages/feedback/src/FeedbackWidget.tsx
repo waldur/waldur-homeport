@@ -257,6 +257,7 @@ export const FeedbackWidget: FC<FeedbackWidgetProps> = ({
       const draft = {
         ...picking,
         element,
+        captureFailed: false,
         removed: picking.removed.filter((key) => key !== 'element'),
       };
       // Where screenshots are allowed, the pick also takes one, with the
@@ -333,6 +334,7 @@ export const FeedbackWidget: FC<FeedbackWidgetProps> = ({
         >
           <BaseButton
             variant="tertiary"
+            size="lg"
             iconNode={<ChatCircleDotsIcon weight="bold" />}
             tooltip={translate('Send feedback ({shortcut})', {
               shortcut: getFeedbackShortcutHint(),

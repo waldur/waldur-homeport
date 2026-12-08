@@ -162,18 +162,16 @@ export const states: StateDeclaration[] = [
     },
   },
 
+  // Now tabs of the Feedback page; kept as redirects for bookmarks.
   {
     name: 'support-feedback-surveys',
     url: 'feedback-surveys/',
     parent: 'support-communication',
-    component: lazyComponent(() =>
-      import('@/feedback/FeedbackSurveysList').then((module) => ({
-        default: module.FeedbackSurveysList,
-      })),
-    ),
+    // Never rendered: the redirect fires first.
+    component: UIView,
+    redirectTo: { state: 'support-feedback-inbox', params: { tab: 'surveys' } },
     data: {
-      breadcrumb: () => translate('Feedback surveys'),
-      permissions: [isStaffOrSupport],
+      skipBreadcrumb: true,
     },
   },
 
@@ -181,24 +179,25 @@ export const states: StateDeclaration[] = [
     name: 'support-feedback-collectors',
     url: 'feedback-collectors/',
     parent: 'support-communication',
-    component: lazyComponent(() =>
-      import('@/feedback/collectors/FeedbackCollectorsList').then((module) => ({
-        default: module.FeedbackCollectorsList,
-      })),
-    ),
+    // Never rendered: the redirect fires first.
+    component: UIView,
+    redirectTo: {
+      state: 'support-feedback-inbox',
+      params: { tab: 'collectors' },
+    },
     data: {
-      breadcrumb: () => translate('Feedback collectors'),
-      permissions: [isStaffOrSupport],
+      skipBreadcrumb: true,
     },
   },
 
   {
     name: 'support-feedback-inbox',
-    url: 'feedback-reports/',
+    url: 'feedback-reports/?tab',
+    params: { tab: { dynamic: true } },
     parent: 'support-communication',
     component: lazyComponent(() =>
-      import('@/feedback/inbox/FeedbackInbox').then((module) => ({
-        default: module.FeedbackInbox,
+      import('@/feedback/FeedbackPage').then((module) => ({
+        default: module.FeedbackPage,
       })),
     ),
     data: {
