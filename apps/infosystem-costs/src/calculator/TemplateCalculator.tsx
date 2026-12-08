@@ -1,5 +1,7 @@
 import {
   CalculatorIcon,
+  CubeIcon,
+  DesktopTowerIcon,
   FilePdfIcon,
   PencilSimpleIcon,
   PlusCircleIcon,
@@ -40,8 +42,14 @@ import {
   infosystemTemplatesDraftQuote,
   infosystemTemplatesList,
   infosystemTemplatesQuote,
+  infosystemTemplatesPlatformsList,
+  infosystemTemplatesServiceOfferingsList,
+  infosystemTemplatesServiceQuote,
+  Platform,
   Quote,
   QuoteComponent,
+  ServiceItemRequest,
+  ServiceQuote,
   TierEnum,
 } from 'waldur-js-client';
 import { useNotify } from 'waldur-notifications';
@@ -102,6 +110,7 @@ import {
 } from './environments';
 import { describeEnvironment, EnvironmentsEditor } from './EnvironmentsEditor';
 import { FunctionsEditor } from './FunctionsEditor';
+import { ServiceItem, ServicesEditor, servicesRequest } from './ServicesEditor';
 import { ChoiceCard, TemplateGallery } from './TemplateGallery';
 
 interface NamedRef {
@@ -112,6 +121,8 @@ interface NamedRef {
 type Pricing = 'list' | 'organization';
 
 interface Inputs {
+  /** The category of the runtime platform the compute functions run on. */
+  platform?: string | null;
   template?: string;
   tier: TierEnum;
   /** List prices, or those of the organization named. */
@@ -184,6 +195,7 @@ interface QuoteRequest {
   project: string | null;
   tier: TierEnum;
   choices: Choices;
+  platform: string | null;
 }
 
 /** An environment's quote: the template priced at its sizing and count. */
@@ -205,6 +217,7 @@ const quoteOptions = (
       tier: request.tier,
       kind: environment.kind,
       choices: request.choices,
+      platform: request.platform,
       ...environmentRequest(environment),
     };
     return (
@@ -421,9 +434,18 @@ const CreateFromQuoteDialog: FC<{
     /** The environments to create, production first. */
     environments: PlanEnvironment[];
     components: DraftComponentRequest[] | null;
+    /** Whether services were priced beside it. */
+    ordersServices: boolean;
   };
 }> = ({
-  resolve: { inputs, choices, templateName, environments, components },
+  resolve: {
+    inputs,
+    choices,
+    templateName,
+    environments,
+    components,
+    ordersServices,
+  },
 }) => {
   const { showErrorResponse } = useNotify();
   const apply = (environment: PlanEnvironment, extra: object) => {
@@ -432,6 +454,7 @@ const CreateFromQuoteDialog: FC<{
       tier: inputs.tier,
       kind: environment.kind,
       choices,
+      platform: inputs.platform || null,
       environment_name: environment.name,
       ...environmentRequest(environment),
       ...extra,
@@ -513,6 +536,13 @@ const CreateFromQuoteDialog: FC<{
                     'Its functions become planned components on the offerings chosen, with their connections. Nothing is ordered.',
                   )}
             </p>
+            {ordersServices && (
+              <p className="text-sm text-tertiary">
+                {translate(
+                  'The services are not part of it: order them from the marketplace.',
+                )}
+              </p>
+            )}
             <p className="text-sm text-tertiary">
               {translate('Environments: {environments}.', {
                 environments: environments
@@ -604,7 +634,17 @@ const QuotePanel: FC<{
   /** The draft's functions that can be priced; null for a template. */
   components: DraftComponentRequest[] | null;
   environments: PlanEnvironment[];
-}> = ({ templates, categories, components, environments }) => {
+  /** The services priced beside it, and their prices. */
+  services: ServiceItemRequest[];
+  serviceQuote?: ServiceQuote;
+}> = ({
+  templates,
+  categories,
+  components,
+  environments,
+  services,
+  serviceQuote,
+}) => {
   const { values } = useFormState<Inputs>({ subscription: { values: true } });
   const { showErrorResponse } = useNotify();
   const [exporting, setExporting] = useState(false);
@@ -635,6 +675,7 @@ const QuotePanel: FC<{
             project: (customer && values.project?.uuid) || null,
             tier: values.tier,
             choices,
+            platform: values.platform || null,
           }
         : null,
     [
@@ -645,6 +686,7 @@ const QuotePanel: FC<{
       values.project?.uuid,
       values.tier,
       choices,
+      values.platform,
     ],
   );
   // A draft changes with every keystroke in its editor, and so do the
@@ -761,8 +803,8 @@ const QuotePanel: FC<{
   const running = debouncedEnvironments
     .filter(isReference)
     .map((environment) => environment.key);
-  const exportRows = () =>
-    costPlanRows({
+  const exportRows = () => [
+    ...costPlanRows({
       production,
       quotes,
       environments: debouncedEnvironments,
@@ -781,7 +823,25 @@ const QuotePanel: FC<{
         phaseTotal: translate('per month'),
         productionYearly: translate('Production running cost per year'),
       },
-    });
+    }),
+    ...(serviceQuote?.services.length
+      ? [
+          [],
+          [
+            translate('Service'),
+            translate('Plan'),
+            translate('per month'),
+            translate('once'),
+          ],
+          ...serviceQuote.services.map((item) => [
+            item.offering_name,
+            item.plan_name,
+            Number(item.monthly).toFixed(2),
+            Number(item.one_time).toFixed(2),
+          ]),
+        ]
+      : []),
+  ];
   const exportPdf = async () => {
     setExporting(true);
     try {
@@ -790,6 +850,8 @@ const QuotePanel: FC<{
         project: request.project,
         tier: request.tier,
         choices: request.choices,
+        platform: request.platform,
+        services,
         excluded: excludedByEnvironment(
           excluded,
           debouncedEnvironments.map((environment) => environment.key),
@@ -836,6 +898,8 @@ const QuotePanel: FC<{
     (sum, key) => sum + (monthly[key] ?? 0),
     0,
   );
+  const servicesMonthly = Number(serviceQuote?.monthly || 0);
+  const servicesOnce = Number(serviceQuote?.one_time || 0);
   return (
     <>
       {pricing}
@@ -850,18 +914,46 @@ const QuotePanel: FC<{
         )}
         <div className="flex flex-col gap-2">
           <StatCardGrid
-            stats={debouncedEnvironments.map((environment) => ({
-              label: environment.name || getKindLabel(environment.kind),
-              value: translate('{price} / month', {
-                price: money(monthly[environment.key]),
-              }),
-              footer: isReference(environment)
-                ? translate('{price} per year', {
-                    price: money(productionMonthly * 12),
-                  })
-                : describeEnvironment(environment),
-            }))}
+            stats={debouncedEnvironments
+              .map((environment) => ({
+                label: environment.name || getKindLabel(environment.kind),
+                value: translate('{price} / month', {
+                  price: money(monthly[environment.key]),
+                }),
+                footer: isReference(environment)
+                  ? translate('{price} per year', {
+                      price: money(productionMonthly * 12),
+                    })
+                  : describeEnvironment(environment),
+              }))
+              .concat(
+                services.length
+                  ? [
+                      {
+                        label: translate('Services'),
+                        value: translate('{price} / month', {
+                          price: money(servicesMonthly),
+                        }),
+                        footer: translate('plus {price} once', {
+                          price: money(servicesOnce),
+                        }),
+                      },
+                    ]
+                  : [],
+              )}
           />
+          {services.length > 0 && (
+            <p className="mb-0 font-medium">
+              {translate(
+                'After go-live, production and services cost {monthly} a month, {yearly} a year, plus {once} once.',
+                {
+                  monthly: money(productionMonthly + servicesMonthly),
+                  yearly: money((productionMonthly + servicesMonthly) * 12),
+                  once: money(servicesOnce),
+                },
+              )}
+            </p>
+          )}
           <p className="mb-0 text-sm text-tertiary">
             {request.customer
               ? translate(
@@ -929,6 +1021,7 @@ const QuotePanel: FC<{
                   templateName: isDraft ? '' : templateName,
                   environments: created,
                   components: request.components,
+                  ordersServices: services.length > 0,
                 },
               })
             }
@@ -982,8 +1075,9 @@ const TemplatePrice: FC<{ template: string }> = ({ template }) => {
       project: (customer && values.project?.uuid) || null,
       tier: values.tier,
       choices: {},
+      platform: values.platform || null,
     }),
-    [template, customer, values.project?.uuid, values.tier],
+    [template, customer, values.project?.uuid, values.tier, values.platform],
   );
   const { data, error, isPlaceholderData } = useQuery(
     quoteOptions(request, PRODUCTION),
@@ -1020,6 +1114,64 @@ const PRODUCTION: PlanEnvironment = {
   kind: 'production',
   scale: 1,
   oneOfEach: false,
+};
+
+/** The picture of a platform on its card. */
+const PlatformPicture: FC<{ platform: string }> = ({ platform }) =>
+  platform === 'virtual-machines' ? (
+    <DesktopTowerIcon weight="bold" className="size-6" />
+  ) : (
+    <CubeIcon weight="bold" className="size-6" />
+  );
+
+/**
+ * Where the compute functions of every template run: Kubernetes, virtual
+ * machines. Databases, storage and services keep their own categories.
+ */
+const PlatformSelector: FC<{ platforms: Platform[] }> = ({ platforms }) => {
+  const form = useForm<Inputs>();
+  const { values } = useFormState<Inputs>({ subscription: { values: true } });
+  if (!platforms.length) return null;
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="mb-1 font-semibold text-primary">
+        {translate('Runtime platform')}
+      </legend>
+      <p className="mb-2 text-sm text-tertiary">
+        {translate(
+          'Where the application functions of every topology run. Databases, storage and services keep their own offerings.',
+        )}
+      </p>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {platforms.map((platform) => {
+          return (
+            <ChoiceCard
+              key={platform.category_uuid}
+              name="calculator-platform"
+              value={platform.category_uuid}
+              selected={values.platform === platform.category_uuid}
+              onChange={(value) => form.change('platform', value)}
+              picture={
+                <span className="flex items-center gap-3">
+                  <span
+                    className="flex size-10 items-center justify-center rounded-md bg-secondary text-brand"
+                    aria-hidden
+                  >
+                    <PlatformPicture platform={platform.key} />
+                  </span>
+                </span>
+              }
+              title={platform.name}
+              description={platform.description}
+              facts={translate('Priced on the offerings of {category}', {
+                category: platform.category_title,
+              })}
+            />
+          );
+        })}
+      </div>
+    </fieldset>
+  );
 };
 
 const TIER_DESCRIPTIONS: Record<TierEnum, () => string> = {
@@ -1062,7 +1214,8 @@ const SizeSelector: FC = () => {
 const CalculatorBody: FC<{
   templates: InfosystemTemplate[];
   categories: SizedCategory[];
-}> = ({ templates, categories }) => {
+  platforms: Platform[];
+}> = ({ templates, categories, platforms }) => {
   const form = useForm<Inputs>();
   const { openDialog } = useModal();
   const { values } = useFormState<Inputs>({ subscription: { values: true } });
@@ -1099,12 +1252,49 @@ const CalculatorBody: FC<{
       isDraft ? draftRequest(functions, (item) => !problems[item.uuid]) : null,
     [isDraft, functions, problems],
   );
+  const [serviceItems, setServiceItems] = useState<ServiceItem[]>([]);
+  const customer = pricedCustomer(values);
+  const project = (customer && values.project?.uuid) || null;
+  const serviceOfferings = useQuery({
+    queryKey: ['InfosystemServiceOfferings', customer, project],
+    queryFn: ({ signal }) =>
+      infosystemTemplatesServiceOfferingsList({
+        query: { customer, project },
+        signal,
+      }).then((response) => response.data),
+    placeholderData: keepPreviousData,
+  });
+  // Only the services that can be ordered at the prices chosen are priced:
+  // another organization may not see an offering or a plan picked before.
+  const services = useMemo(
+    () =>
+      servicesRequest(serviceItems).filter((item) =>
+        serviceOfferings.data?.some(
+          (offering) =>
+            offering.uuid === item.offering &&
+            offering.plans.some((plan) => plan.uuid === item.plan),
+        ),
+      ),
+    [serviceItems, serviceOfferings.data],
+  );
+  const debouncedServices = useDebouncedValue(services, 400);
+  const serviceQuote = useQuery({
+    queryKey: ['InfosystemServiceQuote', customer, project, debouncedServices],
+    queryFn: ({ signal }) =>
+      infosystemTemplatesServiceQuote({
+        body: { customer, project, services: debouncedServices },
+        signal,
+      }).then((response) => response.data),
+    enabled: debouncedServices.length > 0,
+    placeholderData: keepPreviousData,
+  });
   const customize = (template: InfosystemTemplate) => {
     setFunctions(draftFromTemplate(template.components));
     form.change('template', CUSTOM);
   };
   return (
     <div className="flex flex-col gap-6">
+      <PlatformSelector platforms={platforms} />
       <TemplateGallery
         templates={templates}
         value={values.template}
@@ -1138,11 +1328,19 @@ const CalculatorBody: FC<{
         environments={environments}
         onChange={setEnvironments}
       />
+      <ServicesEditor
+        offerings={serviceOfferings.data || []}
+        items={serviceItems}
+        quote={services.length ? serviceQuote.data : undefined}
+        onChange={setServiceItems}
+      />
       <QuotePanel
         templates={templates}
         categories={categories}
         components={components}
         environments={environments}
+        services={services}
+        serviceQuote={services.length ? serviceQuote.data : undefined}
       />
     </div>
   );
@@ -1177,8 +1375,16 @@ export const TemplateCalculator: FC = () => {
     enabled: Boolean(params.customer),
   });
   const categories = useSizedCategories();
+  const platforms = useQuery({
+    queryKey: ['InfosystemPlatforms'],
+    queryFn: () =>
+      infosystemTemplatesPlatformsList().then((response) => response.data),
+    staleTime: 5 * 60 * 1000,
+  });
   const initialValues = useMemo<Inputs>(
     () => ({
+      // Most applications run on the first platform, Kubernetes.
+      platform: platforms.data?.[0]?.category_uuid || null,
       template: params.template || templates.data?.[0]?.uuid || CUSTOM,
       // Opened for an organization, its prices; list prices otherwise.
       pricing: customer.data ? 'organization' : 'list',
@@ -1187,11 +1393,12 @@ export const TemplateCalculator: FC = () => {
         : null,
       tier: 'medium',
     }),
-    [params.template, templates.data, customer.data],
+    [params.template, templates.data, customer.data, platforms.data],
   );
   if (
     templates.isLoading ||
     categories.isLoading ||
+    platforms.isLoading ||
     (params.customer && customer.isLoading)
   ) {
     return <LoadingSpinner />;
@@ -1219,6 +1426,7 @@ export const TemplateCalculator: FC = () => {
               <CalculatorBody
                 templates={templates.data || []}
                 categories={categories.data || []}
+                platforms={platforms.data || []}
               />
             )}
           />

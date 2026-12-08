@@ -3875,6 +3875,11 @@
       "feature_area": "structure"
     }
   },
+  "Add service": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "Add slide": {
     "context": {
       "feature_area": "settings"
@@ -4793,6 +4798,22 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "billing"
+    }
+  },
+  "After go-live, production and services cost {monthly} a month, {yearly} a year, plus {once} once.": {
+    "context": {
+      "variables": {
+        "monthly": {
+          "type": "unknown"
+        },
+        "yearly": {
+          "type": "unknown"
+        },
+        "once": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "calculator"
     }
   },
   "After importing a license or linking a resource to Arrow, you can backport historical consumption data. This creates usage records for billing.": {
@@ -9737,6 +9758,16 @@
         }
       },
       "feature_area": "common"
+    }
+  },
+  "At most {count} services can be priced.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "calculator"
     }
   },
   "At most {high}.": {
@@ -35549,6 +35580,11 @@
       "feature_area": "wizard"
     }
   },
+  "How much": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "How much credit do I have left?": {
     "context": {
       "feature_area": "ai-assistant"
@@ -49149,6 +49185,11 @@
       "feature_area": "details"
     }
   },
+  "No plan can be ordered": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "No plan covers the sizing.": {
     "context": {
       "feature_area": "forecast"
@@ -49839,6 +49880,11 @@
   "No server group": {
     "context": {
       "feature_area": "openstack-tenant"
+    }
+  },
+  "No service offerings can be ordered here yet.": {
+    "context": {
+      "feature_area": "calculator"
     }
   },
   "No service provider access. This user has not consented to share data with any service providers.": {
@@ -51591,6 +51637,7 @@
       "feature_area": "reports"
     }
   },
+  "Nothing to set": {},
   "Nothing to show": {
     "context": {
       "feature_area": "integration"
@@ -53253,6 +53300,11 @@
     }
   },
   "Onboarding verifications being removed.": {},
+  "Once": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "Once any address is listed for sign-in, only listed addresses can sign in on behalf of this organization.": {
     "context": {
       "feature_area": "details"
@@ -58646,6 +58698,16 @@
       "feature_area": "type-based"
     }
   },
+  "Plan of {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "calculator"
+    }
+  },
   "Plan of {offering}": {
     "context": {
       "variables": {
@@ -60489,6 +60551,16 @@
         }
       },
       "feature_area": "plan"
+    }
+  },
+  "Priced on the offerings of {category}": {
+    "context": {
+      "variables": {
+        "category": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "calculator"
     }
   },
   "Pricelist": {
@@ -71278,6 +71350,11 @@
       "feature_area": "dr"
     }
   },
+  "Runtime platform": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "Runtime state": {
     "context": {
       "primary_ui_type": "title",
@@ -79535,6 +79612,11 @@
     }
   },
   "Support workspace": {},
+  "Support, consulting, key management, data exchange and the like, ordered beside the infrastructure. Some are billed every month, some once.": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "Supported Claims": {
     "context": {
       "feature_area": "steps"
@@ -85357,6 +85439,11 @@
   "The service's default goal. Click to set this project's own.": {
     "context": {
       "feature_area": "metrics"
+    }
+  },
+  "The services are not part of it: order them from the marketplace.": {
+    "context": {
+      "feature_area": "calculator"
     }
   },
   "The services this project uses haven't adopted any metrics.": {
@@ -102638,6 +102725,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Where the application functions of every topology run. Databases, storage and services keep their own offerings.": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "Where the controller nodes run: three in one site, or one in each of three sites.": {
     "context": {
       "feature_area": "common"
@@ -106794,6 +106886,7 @@
       "feature_area": "events"
     }
   },
+  "expected per month": {},
   "expertise keywords": {
     "context": {
       "feature_area": "team"
@@ -107107,6 +107200,11 @@
     }
   },
   "in total": {},
+  "in total, billed once": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "in {count} projects": {
     "context": {
       "variables": {
@@ -107855,6 +107953,11 @@
       "feature_area": "openstack-tenant"
     }
   },
+  "once": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "once at activation": {},
   "once per round": {
     "context": {
@@ -108106,6 +108209,16 @@
   "plus usage": {
     "context": {
       "feature_area": "plan"
+    }
+  },
+  "plus {price} once": {
+    "context": {
+      "variables": {
+        "price": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "calculator"
     }
   },
   "policy": {
@@ -109098,6 +109211,11 @@
   "the server refused these rules.": {
     "context": {
       "feature_area": "audience"
+    }
+  },
+  "the service": {
+    "context": {
+      "feature_area": "calculator"
     }
   },
   "the service provider": {
@@ -115262,6 +115380,30 @@
       "feature_area": "proposal"
     }
   },
+  "{name}: {price} / month": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        },
+        "price": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "{name}: {price} once": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        },
+        "price": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "{name}: {summary}.": {
     "context": {
       "variables": {
@@ -116391,6 +116533,16 @@
         }
       },
       "feature_area": "details"
+    }
+  },
+  "{price} each": {
+    "context": {
+      "variables": {
+        "price": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "calculator"
     }
   },
   "{price} once": {

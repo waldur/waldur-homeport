@@ -6,7 +6,10 @@ import {
   customersRetrieve,
   infosystemTemplatesDraftQuote,
   infosystemTemplatesList,
+  infosystemTemplatesPlatformsList,
   infosystemTemplatesQuote,
+  infosystemTemplatesServiceOfferingsList,
+  infosystemTemplatesServiceQuote,
   marketplaceCategoriesList,
 } from 'waldur-js-client';
 
@@ -263,6 +266,155 @@ describe('TemplateCalculator', () => {
       }),
       size: 'xl',
     });
+  });
+});
+
+describe('TemplateCalculator platforms and services', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    route.search = 'customer=org-1';
+    mockCategories();
+    vi.mocked(infosystemTemplatesList).mockResolvedValue({
+      data: [TEMPLATE],
+    } as any);
+    vi.mocked(customersRetrieve).mockResolvedValue({
+      data: { uuid: 'org-1', name: 'Tax Board' },
+    } as any);
+    vi.mocked(infosystemTemplatesQuote).mockResolvedValue({
+      data: quote('off-a', '120.00'),
+    } as any);
+    vi.mocked(infosystemTemplatesPlatformsList).mockResolvedValue({
+      data: [
+        {
+          key: 'kubernetes',
+          name: 'Kubernetes',
+          description: 'Containers.',
+          category_uuid: 'cat-k8s',
+          category_title: 'Containers',
+        },
+        {
+          key: 'virtual-machines',
+          name: 'Virtual machines',
+          description: 'Virtual machines.',
+          category_uuid: 'cat-vm',
+          category_title: 'Virtual machines',
+        },
+      ],
+    } as any);
+    vi.mocked(infosystemTemplatesServiceOfferingsList).mockResolvedValue({
+      data: [
+        {
+          uuid: 'svc-1',
+          name: 'Consulting',
+          description: '',
+          category_uuid: 'cat-c',
+          category_title: 'Consultancy',
+          provider_name: 'Cloud provider',
+          plans: [
+            {
+              uuid: 'plan-1',
+              name: 'Time and materials',
+              unit: 'month',
+              components: [
+                {
+                  type: 'days',
+                  name: 'Consultant days',
+                  measured_unit: 'days',
+                  billing_type: 'limit',
+                  limit_period: 'total',
+                  price: '800',
+                  amount: '0',
+                  quantity: true,
+                  charge: 'one_time',
+                },
+                {
+                  type: 'kickoff',
+                  name: 'Kick-off',
+                  measured_unit: '',
+                  billing_type: 'one',
+                  limit_period: 'month',
+                  price: '500',
+                  amount: '1',
+                  quantity: false,
+                  charge: 'one_time',
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    } as any);
+    vi.mocked(infosystemTemplatesServiceQuote).mockImplementation(
+      ({ body }) =>
+        Promise.resolve({
+          data: {
+            monthly: '0.00',
+            one_time: String(
+              500 + 800 * Number(body.services[0].quantities.days || 0),
+            ),
+            services: body.services.map((item) => ({
+              key: item.key,
+              offering_uuid: 'svc-1',
+              offering_name: 'Consulting',
+              category_title: 'Consultancy',
+              plan_uuid: 'plan-1',
+              plan_name: 'Time and materials',
+              monthly: '0.00',
+              one_time: String(500 + 800 * Number(item.quantities.days || 0)),
+              lines: [],
+            })),
+          },
+        }) as any,
+    );
+  });
+
+  it('prices the compute functions on the platform chosen', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<TemplateCalculator />);
+    await screen.findByRole('combobox', { name: 'Offering for application' });
+    // Kubernetes, the first platform, is chosen from the start.
+    expect(screen.getByRole('radio', { name: /Kubernetes/ })).toBeChecked();
+    expect(infosystemTemplatesQuote).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({ platform: 'cat-k8s' }),
+      }),
+    );
+    await user.click(screen.getByRole('radio', { name: /Virtual machines/ }));
+    await waitFor(() =>
+      expect(infosystemTemplatesQuote).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          body: expect.objectContaining({ platform: 'cat-vm' }),
+        }),
+      ),
+    );
+  });
+
+  it('prices a service beside the infrastructure, once and monthly', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<TemplateCalculator />);
+    await screen.findByRole('combobox', { name: 'Offering for application' });
+    await user.click(screen.getByRole('button', { name: 'Add service' }));
+    expect(screen.getByText('Kick-off: €500.00 once')).toBeInTheDocument();
+    const days = screen.getByLabelText('Consultant days of Consulting');
+    await user.clear(days);
+    await user.type(days, '10');
+    await waitFor(() =>
+      expect(infosystemTemplatesServiceQuote).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          body: expect.objectContaining({
+            customer: 'org-1',
+            services: [
+              expect.objectContaining({
+                offering: 'svc-1',
+                plan: 'plan-1',
+                quantities: { days: '10' },
+              }),
+            ],
+          }),
+        }),
+      ),
+    );
+    expect(await screen.findByText('plus €8,500.00 once')).toBeInTheDocument();
   });
 });
 
