@@ -69,6 +69,7 @@ const limitTypeLabels: Record<string, string> = {
   GrpTRESMins: 'GrpTRESMins',
   MaxTRESMins: 'MaxTRESMins',
   GrpTRES: 'GrpTRES',
+  none: translate('None (policy sets no limit)'),
 };
 
 const getGracePercent = (graceRatio: number): number =>
@@ -156,8 +157,14 @@ const PreviewCommands: FC<{ config: SlurmPolicyConfig }> = ({ config }) => {
       previous_usage: 600,
       carryover_factor: config.carryover_factor ?? 50,
       carryover_enabled: config.carryover_enabled ?? true,
+      limit_type: config.limit_type ?? 'GrpTRESMins',
     }),
-    [config.grace_ratio, config.carryover_factor, config.carryover_enabled],
+    [
+      config.grace_ratio,
+      config.carryover_factor,
+      config.carryover_enabled,
+      config.limit_type,
+    ],
   );
 
   const { data, isLoading, error } = useQuery({
@@ -219,6 +226,7 @@ export const SlurmPolicySummaryDialog: FC<Props> = ({ resolve }) => {
   const actions = config.actions ?? [];
   const limitType =
     limitTypeLabels[config.limit_type ?? 'GrpTRESMins'] ?? config.limit_type;
+  const writesNoLimit = config.limit_type === 'none';
   const carryoverPct = config.carryover_factor ?? 50;
   const carryoverRatio = carryoverPct / 100;
 
@@ -532,10 +540,16 @@ export const SlurmPolicySummaryDialog: FC<Props> = ({ resolve }) => {
 
         <DialogSection
           title={translate('SLURM commands generated')}
-          description={translate(
-            'The site agent executes sacctmgr commands on the SLURM cluster to enforce the policy: it sets the {limitType} limits on the resource account, and resets RawUsage on the first sync of a new period when usage reset is enabled (never for a total period). Settings that already match the cluster are skipped. The QoS is switched separately when the resource is paused, downscaled or restored.',
-            { limitType },
-          )}
+          description={
+            writesNoLimit
+              ? translate(
+                  'The site agent executes sacctmgr commands on the SLURM cluster: it resets RawUsage on the first sync of a new period when usage reset is enabled (never for a total period). The policy writes no TRES limit and enforces the budget by switching the QoS when the resource is paused, downscaled or restored. SLURM still enforces the limit the site agent set when the resource was created or its limits changed, which has no grace or carryover.',
+                )
+              : translate(
+                  'The site agent executes sacctmgr commands on the SLURM cluster to enforce the policy: it sets the {limitType} limits on the resource account, and resets RawUsage on the first sync of a new period when usage reset is enabled (never for a total period). Settings that already match the cluster are skipped. The QoS is switched separately when the resource is paused, downscaled or restored.',
+                  { limitType },
+                )
+          }
         >
           <PreviewCommands config={config} />
         </DialogSection>
@@ -572,10 +586,14 @@ export const SlurmPolicySummaryDialog: FC<Props> = ({ resolve }) => {
                 },
                 {
                   aspect: translate('TRES limits'),
-                  behavior: translate(
-                    '{limitType} is enforced per account. Each offering controls the limits of its own resource accounts independently.',
-                    { limitType },
-                  ),
+                  behavior: writesNoLimit
+                    ? translate(
+                        'The policy writes no TRES limit. The limit the site agent sets when a resource is created or its limits change stays on the account and is enforced by SLURM, without grace or carryover.',
+                      )
+                    : translate(
+                        '{limitType} is enforced per account. Each offering controls the limits of its own resource accounts independently.',
+                        { limitType },
+                      ),
                 },
                 {
                   aspect: translate('QoS'),

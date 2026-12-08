@@ -155,6 +155,7 @@ const PolicyInfoDropdown: FC<{
     openDialog(SlurmPolicyPreviewDialog, {
       resolve: {
         formValues: {
+          limit_type: formState.values.limit_type,
           grace_ratio: formState.values.grace_ratio,
           carryover_factor: formState.values.carryover_factor,
           carryover_enabled: formState.values.carryover_enabled,
@@ -282,10 +283,14 @@ interface SlurmPolicyFormData {
   period: PolicyPeriodEnum;
 }
 
+// The policy writes no TRES limit to SLURM; enforcement relies on QoS actions.
+const LIMIT_TYPE_NONE = 'none';
+
 const limitTypeOptions = [
   { value: 'GrpTRESMins', label: translate('Group TRES Minutes') },
   { value: 'MaxTRESMins', label: translate('Max TRES Minutes') },
   { value: 'GrpTRES', label: translate('Group TRES (concurrent)') },
+  { value: LIMIT_TYPE_NONE, label: translate('None (policy sets no limit)') },
 ];
 
 // Policy presets for quick configuration
@@ -756,20 +761,31 @@ export const SlurmPolicySection: FC<OfferingSectionProps> = ({
               getOptionLabel={(option) => option.label}
               simpleValue
               label={translate('Limit Type')}
+              help={translate(
+                'SLURM limit the policy writes to each resource account on every sync, raised by grace and carryover. With None the policy writes no limit and enforces usage only through its actions. SLURM still enforces the limit the site agent sets when a resource is created or its limits change: the plain allocation, without grace or carryover.',
+              )}
               required
             />
 
-            <BooleanGroup
-              name="tres_billing_enabled"
-              label={translate('TRES Billing Enabled')}
-              help={translate(
-                'Use TRES billing units instead of raw TRES values',
-              )}
-            />
+            <Field name="limit_type" subscription={{ value: true }}>
+              {({ input: limitTypeInput }) =>
+                limitTypeInput.value !== LIMIT_TYPE_NONE && (
+                  <>
+                    <BooleanGroup
+                      name="tres_billing_enabled"
+                      label={translate('TRES Billing Enabled')}
+                      help={translate(
+                        'Use TRES billing units instead of raw TRES values',
+                      )}
+                    />
 
-            <Field name="tres_billing_enabled">
-              {({ input: tresBillingInput }) =>
-                tresBillingInput.value && <TresBillingWeightsField />
+                    <Field name="tres_billing_enabled">
+                      {({ input: tresBillingInput }) =>
+                        tresBillingInput.value && <TresBillingWeightsField />
+                      }
+                    </Field>
+                  </>
+                )
               }
             </Field>
 
