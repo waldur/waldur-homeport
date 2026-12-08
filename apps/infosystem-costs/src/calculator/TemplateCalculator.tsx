@@ -94,6 +94,7 @@ import {
   newFunction,
 } from './draft';
 import { FunctionsEditor } from './FunctionsEditor';
+import { TemplateGallery } from './TemplateGallery';
 
 interface NamedRef {
   uuid: string;
@@ -784,9 +785,7 @@ const QuotePanel: FC<{
   );
 };
 
-const InputFields: FC<{ templates: InfosystemTemplate[] }> = ({
-  templates,
-}) => {
+const InputFields: FC = () => {
   const { values } = useFormState<Inputs>({ subscription: { values: true } });
   const loadOrganizations = useMemo(() => organizationAutocomplete(), []);
   const loadProjects = useMemo(
@@ -794,20 +793,7 @@ const InputFields: FC<{ templates: InfosystemTemplate[] }> = ({
     [values.customer?.uuid],
   );
   return (
-    <div className="grid grid-cols-1 md:grid-cols-4 gap-x-5">
-      <SelectGroup
-        name="template"
-        label={translate('Template')}
-        options={[
-          ...templates.map((item) => ({
-            value: item.uuid,
-            label: item.name,
-          })),
-          { value: CUSTOM, label: translate('Your own functions') },
-        ]}
-        simpleValue
-        isClearable={false}
-      />
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-x-5">
       <AsyncSelectGroup
         name="customer"
         label={translate('Organization')}
@@ -841,6 +827,49 @@ const InputFields: FC<{ templates: InfosystemTemplate[] }> = ({
         isClearable={false}
       />
     </div>
+  );
+};
+
+/** What the template costs in production for the inputs above, as is. */
+const TemplatePrice: FC<{ template: string }> = ({ template }) => {
+  const { values } = useFormState<Inputs>({ subscription: { values: true } });
+  const request = useMemo<QuoteRequest>(
+    () => ({
+      template,
+      components: null,
+      customer: values.customer?.uuid || null,
+      project: (values.customer?.uuid && values.project?.uuid) || null,
+      tier: values.tier,
+      choices: {},
+    }),
+    [template, values.customer?.uuid, values.project?.uuid, values.tier],
+  );
+  const { data, error, isPlaceholderData } = usePhaseQuote(
+    request,
+    'production',
+  );
+  if (error) {
+    return (
+      <span className="text-tertiary">{translate('Unable to price it.')}</span>
+    );
+  }
+  if (!data) {
+    return <span className="text-tertiary">{translate('Pricing…')}</span>;
+  }
+  return (
+    <span className={cn('flex flex-col', isPlaceholderData && 'opacity-60')}>
+      <span className="text-tertiary">
+        {translate('Production from')}{' '}
+        <span className="font-semibold text-primary">
+          {translate('{price} / month', { price: money(Number(data.monthly)) })}
+        </span>
+      </span>
+      {!data.complete && (
+        <span className="text-xs text-warning">
+          {translate('No offering covers some functions.')}
+        </span>
+      )}
+    </span>
   );
 };
 
@@ -917,7 +946,13 @@ const CalculatorBody: FC<{
   );
   return (
     <div className="flex flex-col gap-5">
-      <InputFields templates={templates} />
+      <InputFields />
+      <TemplateGallery
+        templates={templates}
+        value={values.template}
+        onChange={(value) => form.change('template', value)}
+        renderPrice={(template) => <TemplatePrice template={template.uuid} />}
+      />
       {isDraft ? (
         <section className="flex flex-col gap-2">
           <h5 className="mb-0">{translate('Functions')}</h5>

@@ -48756,6 +48756,11 @@
       "feature_area": "infosystem"
     }
   },
+  "No offering covers some functions.": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "No offering covers some functions: the totals leave them out.": {
     "context": {
       "feature_area": "calculator"
@@ -60420,6 +60425,11 @@
       "feature_area": "single-import"
     }
   },
+  "Pricing…": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "Primary": {
     "context": {
       "primary_ui_type": "title",
@@ -60624,6 +60634,11 @@
   "Production": {
     "context": {
       "feature_area": "infosystem"
+    }
+  },
+  "Production from": {
+    "context": {
+      "feature_area": "calculator"
     }
   },
   "Production resilience": {
@@ -77866,6 +77881,11 @@
       "feature_area": "from-template"
     }
   },
+  "Start from an empty list and add the functions you need, each sized in the components of its category.": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "Start from an infosystem": {
     "context": {
       "feature_area": "forecast"
@@ -77982,6 +78002,7 @@
   },
   "Starting": {},
   "Starting call…": {},
+  "Starting point": {},
   "Starting price": {
     "context": {
       "primary_ui_type": "label",
@@ -93574,6 +93595,11 @@
   "Unable to price at the organization's prices.": {
     "context": {
       "feature_area": "forecast"
+    }
+  },
+  "Unable to price it.": {
+    "context": {
+      "feature_area": "calculator"
     }
   },
   "Unable to price this scenario.": {
