@@ -31,6 +31,8 @@ import {
   mirrorFixedSiteDatacenters,
   validateFixedSites,
   validateMultiDatacenterConfiguration,
+  validateK8sConfiguration,
+  isKubernetesVersionChosen,
   formatWorkerRequirements,
   buildWorkersPerSiteNodeGroups,
   getWorkersPerSite,
@@ -60,6 +62,31 @@ describe('createDefaultClusterConfig', () => {
     expect(validateMultiDatacenterConfiguration(config)).toContain(
       'Kubernetes version must be selected',
     );
+  });
+
+  it('asks for no version where the offering decides it', () => {
+    const configs = {
+      kubernetes_version_enabled: false,
+      available_kubernetes_versions: '1.30.0',
+    };
+    const config = createDefaultClusterConfig('1-datacenter', configs);
+
+    expect(isKubernetesVersionChosen(configs)).toBe(false);
+    expect(config.kubernetes_version).toBe('');
+    expect(validateMultiDatacenterConfiguration(config, configs)).not.toContain(
+      'Kubernetes version must be selected',
+    );
+    expect(
+      validateK8sConfiguration({ kubernetes_version_enabled: false }),
+    ).toEqual([]);
+  });
+
+  it('lets customers pick the version unless the offering turns it off', () => {
+    expect(isKubernetesVersionChosen(undefined)).toBe(true);
+    expect(
+      isKubernetesVersionChosen({ kubernetes_version_enabled: true }),
+    ).toBe(true);
+    expect(validateK8sConfiguration({})).not.toEqual([]);
   });
 
   it('creates one datacenter per topology slot', () => {

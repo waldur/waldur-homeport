@@ -9,7 +9,10 @@ import {
 import { STALE_TIME } from '@/core/constants';
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
-import { getReleaseLabel } from '@/marketplace/releases/utils';
+import {
+  getReleaseLabel,
+  getReleaseOptionLabel,
+} from '@/marketplace/releases/utils';
 import { PermissionEnum } from '@/permissions/enums';
 import { hasAllPermissions } from '@/permissions/hasPermission';
 import { validateState } from '@/resource/actions/base';
@@ -47,14 +50,14 @@ const useReleaseSettings = (resource) => {
   if (own) {
     return {
       enabled: Boolean(own.enabled),
-      label: getReleaseLabel({ release_label: own.label }),
+      label: getReleaseLabel(own.label),
       upgradePolicy: own.upgrade_policy || 'any',
     };
   }
   const pluginOptions = offering?.plugin_options;
   return {
     enabled: Boolean(pluginOptions?.releases_enabled),
-    label: getReleaseLabel(pluginOptions),
+    label: getReleaseLabel(getReleaseOptionLabel(offering?.options)),
     upgradePolicy: pluginOptions?.release_upgrade_policy || 'any',
   };
 };

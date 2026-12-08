@@ -2938,6 +2938,11 @@
       "feature_area": "my-infrastructure"
     }
   },
+  "Add an input of the Release type in User input. Its label is what customers see a release called, and making it required makes every order name one.": {
+    "context": {
+      "feature_area": "releases"
+    }
+  },
   "Add an item to the award that the applicant did not request.": {
     "context": {
       "feature_area": "proposal"
@@ -20019,6 +20024,11 @@
       "feature_area": "update"
     }
   },
+  "Customers cannot pick a release yet": {
+    "context": {
+      "feature_area": "releases"
+    }
+  },
   "Customers do not type it; you or your site agent set it on the resource.": {
     "context": {
       "feature_area": "options"
@@ -20050,6 +20060,11 @@
     }
   },
   "Customers pay upfront for the full subscription period. Requires end date.": {},
+  "Customers pick the Kubernetes version": {
+    "context": {
+      "feature_area": "options"
+    }
+  },
   "Customers type it when ordering, and can replace it on the resource.": {
     "context": {
       "feature_area": "options"
@@ -38006,9 +38021,9 @@
   "Let users search the bundled Waldur documentation: the AI assistant's and MCP's search_docs tool, and the /api/docs-search/ endpoint. Turn it off to keep the Waldur documentation out of answers, for example when this portal provides its own documentation to end users.": {},
   "Lets customers change the egress rules of a cluster after ordering. It pairs with the Kubernetes configuration order option and follows its egress settings and baseline destinations.": {},
   "Lets customers change the number entered for a Component Formula order option after ordering. The change is ordered with the recalculated limits and price. It uses the formulas and bounds of that order option.": {},
-  "Lets orders name a release of this offering and resources move to another release under the rules below.": {
+  "Lets the offering publish releases on its Releases tab. Customers pick one through a Release input in User input, and move a resource to another release under the rules on the Releases tab.": {
     "context": {
-      "feature_area": "releases"
+      "feature_area": "integration"
     }
   },
   "Lets users request API keys, assign them, limit their usage and their models, and pause or delete them. New resources start without keys instead of with two shared ones; existing resources keep theirs. Turn on only if the backend behind the site agent supports it, such as the Envoy AI Gateway; others, such as Ceph S3, fail those actions. Without it, keys can only be revealed and rotated.": {
@@ -59102,7 +59117,7 @@
   },
   "Publish releases": {
     "context": {
-      "feature_area": "releases"
+      "feature_area": "integration"
     }
   },
   "Publish results": {
@@ -61295,11 +61310,6 @@
       "feature_area": "releases"
     }
   },
-  "Release label": {
-    "context": {
-      "feature_area": "releases"
-    }
-  },
   "Release notes of {version}": {
     "context": {
       "variables": {
@@ -63386,11 +63396,6 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "provider-calls"
-    }
-  },
-  "Require a release when ordering": {
-    "context": {
-      "feature_area": "releases"
     }
   },
   "Require effective ID for highlighted display": {
@@ -69801,7 +69806,7 @@
           "type": "string"
         }
       },
-      "feature_area": "steps"
+      "feature_area": "releases"
     }
   },
   "Select “{option}” to use it anyway.": {
@@ -77577,6 +77582,7 @@
     }
   },
   "The customer picks existing resources of your other offerings, in the order's project or organization. Required, it allows ordering only with such a resource.": {},
+  "The customer picks one of the releases the offering publishes, with its changelog. Its label is what customers see a release called, and required makes every order name one. Shown once the offering publishes releases (Integration → Operations).": {},
   "The date the user has joined": {
     "context": {
       "feature_area": "support"
@@ -82234,7 +82240,7 @@
           "type": "string"
         }
       },
-      "feature_area": "steps"
+      "feature_area": "releases"
     }
   },
   "This offering has no {label} available to order.": {
@@ -82244,7 +82250,7 @@
           "type": "string"
         }
       },
-      "feature_area": "steps"
+      "feature_area": "releases"
     }
   },
   "This offering has not been activated by the operator yet.": {
@@ -84660,6 +84666,11 @@
   "Tuple statistics": {
     "context": {
       "feature_area": "database-stats"
+    }
+  },
+  "Turn it off where something else decides the version, such as the release the order names. The order form then asks for no version.": {
+    "context": {
+      "feature_area": "options"
     }
   },
   "Turn off chat email": {
@@ -95966,11 +95977,6 @@
         }
       },
       "feature_area": "lifecycle"
-    }
-  },
-  "What customers see a release called, such as \"Platform version\". \"Release\" when empty.": {
-    "context": {
-      "feature_area": "releases"
     }
   },
   "What did you expect, and what happened instead?": {

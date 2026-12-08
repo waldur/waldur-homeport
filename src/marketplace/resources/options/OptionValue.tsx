@@ -97,6 +97,7 @@ const OptionValueRenders: Record<OptionFieldTypeEnum, (value) => ReactNode> = {
       : value.length
         ? value.join(', ')
         : translate('None'),
+  release: (value) => value,
   select_openstack_tenant: (value) => toBackendId(value),
   select_openstack_instance: (value) => toBackendId(value),
   select_multiple_openstack_tenants: (value) =>

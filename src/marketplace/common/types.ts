@@ -73,8 +73,6 @@ export interface DeployFormData {
   attachment?: any;
   /** Spending limits on usage-based components, see `spendingLimits.ts`. */
   spending_limits?: SpendingLimitFormValues;
-  /** The offering release the order asks for, see `releaseStep.ts`. */
-  release_version?: string;
 }
 
 export interface OrderFormComponentProps {

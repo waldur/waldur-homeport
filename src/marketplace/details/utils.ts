@@ -139,6 +139,22 @@ const formatOrderSpendingLimits = (
     : {};
 };
 
+// Only an offering that publishes releases takes one, in the attribute the
+// backend reserves for it.
+const withoutUnpublishedRelease = (
+  offering: Offering,
+  attributes: OrderCreateRequest['attributes'],
+) => {
+  if (offering.plugin_options?.releases_enabled) {
+    return attributes;
+  }
+  const { [RELEASE_ATTRIBUTE]: _release, ...rest } = attributes as Record<
+    string,
+    unknown
+  >;
+  return rest as OrderCreateRequest['attributes'];
+};
+
 export const formatOrderForCreate = (
   offering: Offering,
   formData: DeployFormData,
@@ -146,14 +162,10 @@ export const formatOrderForCreate = (
   offering: offering.url,
   project: formData?.project?.url || offering.project,
   plan: formData?.plan?.url,
-  attributes: {
-    ...formatAttributes(offering, formData),
-    // Only an offering that publishes releases takes one, in the attribute
-    // the backend reserves for it.
-    ...(offering.plugin_options?.releases_enabled && formData.release_version
-      ? { [RELEASE_ATTRIBUTE]: formData.release_version }
-      : {}),
-  },
+  attributes: withoutUnpublishedRelease(
+    offering,
+    formatAttributes(offering, formData),
+  ),
   limits: formatLimits(offering, formData),
   ...formatOrderSpendingLimits(offering, formData),
   accepting_terms_of_service: true,

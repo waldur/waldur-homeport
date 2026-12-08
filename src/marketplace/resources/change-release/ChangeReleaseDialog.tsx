@@ -96,7 +96,7 @@ const ChangeReleaseForm = ({
   refetch?(): void;
 }) => {
   const user = useUser();
-  const label = getReleaseLabel({ release_label: data.settings.label });
+  const label = getReleaseLabel(data.settings.label);
   const resourceUuid = getMarketplaceResourceUuid(resource);
 
   const orderCanBeApproved = hasConsumerPermission(user, {
