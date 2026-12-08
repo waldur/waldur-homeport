@@ -362,7 +362,11 @@ the operator.
 1. Create `apps/<name>/` — `package.json` (with `dev`/`build`/`typecheck`
    scripts and its own `vite`/`typescript` deps), `index.html` (with
    `<meta name="api-url" content="%VITE_API_URL%">`, same as the root
-   app's), `vite.config.ts` (own dev port — check `.claude/launch.json` and
+   app's, and
+   `<link rel="icon" href="%VITE_API_URL%api/icons/favicon/" vite-ignore>`
+   for the deployment's favicon; `vite-ignore` stops Vite putting the app's
+   base path in front of it), `vite.config.ts` (own dev port — check
+   `.claude/launch.json` and
    existing `apps/*` for ports already taken), `tsconfig.json`.
 2. Add `waldur-shell` as a dependency, start the app with
    `mountMicroApp()` from `src/main.tsx` (after its CSS imports), and
