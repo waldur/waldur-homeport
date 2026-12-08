@@ -1,4 +1,4 @@
-import classNames from 'classnames';
+import { cn } from '../cn';
 import './CountryFlagIcon.scss';
 
 interface CountryFlagIconProps {
@@ -9,6 +9,11 @@ interface CountryFlagIconProps {
   className?: string;
 }
 
+/**
+ * A country's flag from the flags.svg sprite. The browser fetches the
+ * sprite only when a flag first renders, so an app that never shows one
+ * (a micro-app whose user menu stays closed) never downloads it.
+ */
 export const CountryFlagIcon = ({
   countryCode,
   size,
@@ -22,7 +27,7 @@ export const CountryFlagIcon = ({
   return (
     <span
       data-testid="country-flag"
-      className={classNames(
+      className={cn(
         `flag-icon flag-${countryCode.toLowerCase()}`,
         size && `flag-icon-${size}`,
         className,

@@ -49,7 +49,7 @@ export interface StateDeclaration extends BaseStateDeclaration {
   data?: Partial<DataDeclaration>;
 }
 
-export interface LanguageOption {
+interface LanguageOption {
   code: string;
   label: string;
   display_code?: string;

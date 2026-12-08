@@ -1,6 +1,7 @@
 import { FC, ReactNode, useEffect, useMemo } from 'react';
 
-import { CountryFlagIcon } from '@/core/CountryFlagIcon';
+import { CountryFlagIcon } from 'waldur-ui';
+
 import { defaultCurrency } from '@/core/formatCurrency';
 import { translate } from '@/i18n';
 import { createClientPaginatedFetcher } from '@/table/api';
