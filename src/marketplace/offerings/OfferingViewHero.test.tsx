@@ -8,6 +8,11 @@ import { useUser } from '@/workspace/hooks';
 
 import { OfferingViewHero } from './OfferingViewHero';
 
+// Loads the offering's account warnings, which these tests are not about.
+vi.mock('./details/OfferingSetupWarnings', () => ({
+  OfferingSetupWarnings: () => null,
+}));
+
 vi.mock('@/features/connect', () => ({
   isFeatureVisible: vi.fn(),
 }));

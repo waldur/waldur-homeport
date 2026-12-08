@@ -9,10 +9,14 @@ import { SelectFilter } from '@/table';
 import { facetOption } from '@/table/facets';
 import { useCustomer } from '@/workspace/hooks';
 
+import { ACCOUNT_WARNING_CODES, ACCOUNT_WARNINGS } from './warnings';
+
 export const PROVIDER_OFFERING_USERS_FORM_ID = 'ProviderOfferingUsersFilter';
 
 interface ProviderOfferingUsersFilterProps {
   hasOrganizationColumn?: boolean;
+  /** Off where the viewer gets no warnings, such as their own accounts. */
+  hasWarningFilter?: boolean;
 }
 
 const getOfferingUserStateFilterOptions = (): {
@@ -36,6 +40,12 @@ const getOfferingUserStateFilterOptions = (): {
   { value: 'Error deleting', label: translate('Error deleting') },
 ];
 
+const getWarningFilterOptions = () =>
+  ACCOUNT_WARNING_CODES.map((code) => ({
+    value: code,
+    label: ACCOUNT_WARNINGS[code].label(),
+  }));
+
 const profileCompletenessOptions = [
   { value: undefined, label: translate('All') },
   { value: true, label: translate('Complete') },
@@ -46,7 +56,7 @@ const byProvider = facetOption('customer_uuid', 'customer_name');
 
 export const ProviderOfferingUsersFilter: FunctionComponent<
   ProviderOfferingUsersFilterProps
-> = ({ hasOrganizationColumn }) => {
+> = ({ hasOrganizationColumn, hasWarningFilter = true }) => {
   const customer = useCustomer();
   const offeringFilter = useMemo(
     () => ({
@@ -75,6 +85,17 @@ export const ProviderOfferingUsersFilter: FunctionComponent<
         isMulti
         facet="state"
       />
+      {hasWarningFilter && (
+        <SelectFilter
+          title={translate('Warnings')}
+          name="warning"
+          instantApply={false}
+          placeholder={translate('Select warnings...')}
+          options={getWarningFilterOptions()}
+          isClearable={true}
+          isMulti
+        />
+      )}
       {hasOrganizationColumn && (
         <ProviderFilter
           getValueLabel={(option) => option.customer_name}
