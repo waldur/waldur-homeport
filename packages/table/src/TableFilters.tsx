@@ -1,4 +1,5 @@
 import { XIcon } from '@phosphor-icons/react';
+import classNames from 'classnames';
 import { FunctionComponent, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
 import { translate } from 'waldur-i18n-runtime';
@@ -52,7 +53,10 @@ export const TableFilters: FunctionComponent<TableFiltersProps> = (props) => {
           {props.filtersStorage.map((item) => (
             <div
               key={item.name}
-              className="flex items-center flex-nowrap font-semibold text-primary text-xs gap-1.5"
+              className={classNames(
+                'flex items-center font-semibold text-primary text-xs gap-1.5',
+                isMd ? 'flex-nowrap' : 'flex-wrap',
+              )}
             >
               {item.label}
               {item.component && <item.component />}
