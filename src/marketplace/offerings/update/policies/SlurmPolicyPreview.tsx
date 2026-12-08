@@ -332,6 +332,7 @@ type PreviewCommand = NonNullable<PreviewData['preview_commands']>[number];
 type CommandHistoryEntry = NonNullable<PreviewData['command_history']>[number];
 
 interface SlurmPolicyFormValues {
+  limit_type?: string;
   grace_ratio?: number;
   carryover_factor?: number;
   carryover_enabled?: boolean;
@@ -356,10 +357,12 @@ export const SlurmPolicyPreview: FC<SlurmPolicyPreviewProps> = ({
       previous_usage: 500, // Example previous usage for preview
       carryover_factor: formValues.carryover_factor ?? 50,
       carryover_enabled: formValues.carryover_enabled ?? true,
+      limit_type: formValues.limit_type ?? 'GrpTRESMins',
       resource_uuid: resource?.uuid,
     }),
     [
       allocation,
+      formValues.limit_type,
       formValues.grace_ratio,
       formValues.carryover_factor,
       formValues.carryover_enabled,

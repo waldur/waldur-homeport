@@ -45373,6 +45373,11 @@
       "feature_area": "common"
     }
   },
+  "None (policy sets no limit)": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "None completed yet": {
     "context": {
       "feature_area": "diagram"
@@ -64703,6 +64708,11 @@
       "feature_area": "policies"
     }
   },
+  "SLURM limit the policy writes to each resource account on every sync, raised by grace and carryover. With None the policy writes no limit and enforces usage only through its actions. SLURM still enforces the limit the site agent sets when a resource is created or its limits change: the plain allocation, without grace or carryover.": {
+    "context": {
+      "feature_area": "policies"
+    }
+  },
   "SLURM policy": {
     "context": {
       "primary_ui_type": "title",
@@ -76423,6 +76433,11 @@
       "feature_area": "cost-policies"
     }
   },
+  "The policy writes no TRES limit. The limit the site agent sets when a resource is created or its limits change stays on the account and is enforced by SLURM, without grace or carryover.": {
+    "context": {
+      "feature_area": "policies"
+    }
+  },
   "The pools of one service provider must not overlap: UIDs against UIDs, GIDs against GIDs. A UID and a GID may share a number, so the same range can serve both.": {
     "context": {
       "feature_area": "posix-id-pools"
@@ -77232,6 +77247,11 @@
           "type": "unknown"
         }
       },
+      "feature_area": "policies"
+    }
+  },
+  "The site agent executes sacctmgr commands on the SLURM cluster: it resets RawUsage on the first sync of a new period when usage reset is enabled (never for a total period). The policy writes no TRES limit and enforces the budget by switching the QoS when the resource is paused, downscaled or restored. SLURM still enforces the limit the site agent set when the resource was created or its limits changed, which has no grace or carryover.": {
+    "context": {
       "feature_area": "policies"
     }
   },

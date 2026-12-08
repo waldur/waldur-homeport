@@ -18,6 +18,7 @@ import { SlurmPolicyPreview } from './SlurmPolicyPreview';
 interface SlurmPolicyPreviewDialogProps {
   resolve: {
     formValues: {
+      limit_type?: string;
       grace_ratio?: number;
       carryover_factor?: number;
       carryover_enabled?: boolean;
