@@ -712,10 +712,14 @@ const QuotePanel: FC<{
           }))}
         />
         <p className="mb-0 text-sm text-tertiary">
-          {translate(
-            'Prices from the marketplace as of {date}, net (excluding VAT).',
-            { date: formatDate(new Date()) },
-          )}
+          {request.customer
+            ? translate(
+                "The plans' prices as of {date}, net (excluding VAT) and before the organization's discounts and credit.",
+                { date: formatDate(new Date()) },
+              )
+            : translate('List prices as of {date}, net (excluding VAT).', {
+                date: formatDate(new Date()),
+              })}
         </p>
       </div>
       {!production.data.complete && (

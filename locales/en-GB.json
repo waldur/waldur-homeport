@@ -707,6 +707,7 @@
   "The organization. A project rule replaces it; a disabled project rule turns auto-approval off in this project.": "The organisation. A project rule replaces it; a disabled project rule turns auto-approval off in this project.",
   "The pattern selects no project in this organization.": "The pattern selects no project in this organisation.",
   "The plans' prices as of {date}, net (excluding VAT) and before the organization's discounts and credit, for every year.": "The plans' prices as of {date}, net (excluding VAT) and before the organisation's discounts and credit, for every year.",
+  "The plans' prices as of {date}, net (excluding VAT) and before the organization's discounts and credit.": "The plans' prices as of {date}, net (excluding VAT) and before the organisation's discounts and credit.",
   "The prepayment received from the organization. A negative amount reverses a prepayment recorded by mistake.": "The prepayment received from the organisation. A negative amount reverses a prepayment recorded by mistake.",
   "The proposal was canceled.": "The proposal was cancelled.",
   "The request for changes has been canceled.": "The request for changes has been cancelled.",

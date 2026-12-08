@@ -41352,6 +41352,16 @@
       "feature_area": "calculator"
     }
   },
+  "List prices as of {date}, net (excluding VAT).": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "calculator"
+    }
+  },
   "List project": {
     "context": {
       "primary_ui_type": "label",
@@ -60390,16 +60400,6 @@
   "Prices follow your changes as you make them.": {
     "context": {
       "feature_area": "forecast"
-    }
-  },
-  "Prices from the marketplace as of {date}, net (excluding VAT).": {
-    "context": {
-      "variables": {
-        "date": {
-          "type": "date"
-        }
-      },
-      "feature_area": "calculator"
     }
   },
   "Prices have been updated successfully.": {
@@ -84006,6 +84006,16 @@
         }
       },
       "feature_area": "forecast"
+    }
+  },
+  "The plans' prices as of {date}, net (excluding VAT) and before the organization's discounts and credit.": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "calculator"
     }
   },
   "The platform below is preordered for this project. Create virtual machines on it at any time; the platform is billed by what it reserves, not by each VM.": {
