@@ -15,11 +15,11 @@ import {
   ModalDialog,
   ProgressSteps,
   RadioGroup,
-  SafeMarkdown,
   useMediaQuery,
   useModal,
 } from 'waldur-ui';
 
+import { CollectorIntro } from './CollectorIntro';
 import { getCommentPrompt, getSentimentOptions } from './labels';
 import { ReviewStep } from './ReviewStep';
 import { ShowStep } from './ShowStep';
@@ -172,13 +172,11 @@ export const SendFeedbackDialog: FC<{ resolve: WidgetDialogResolve }> = ({
 
               {/* One height for every step, so the dialog does not jump
                   between them; a longer step scrolls inside. */}
-              <div className="h-[min(440px,55vh)] overflow-y-auto">
+              <div className="h-[min(390px,55vh)] overflow-y-auto">
                 {step === 'sentiment' && (
                   <>
                     {collector.intro ? (
-                      <div className="mb-5 text-sm text-quaternary">
-                        <SafeMarkdown text={collector.intro} />
-                      </div>
+                      <CollectorIntro text={collector.intro} />
                     ) : null}
                     <FormGroup
                       label={translate('What is your feedback about?')}
@@ -193,6 +191,8 @@ export const SendFeedbackDialog: FC<{ resolve: WidgetDialogResolve }> = ({
                             value={input.value || undefined}
                             onValueChange={input.onChange}
                             name={input.name}
+                            size="sm"
+                            bordered
                           />
                         )}
                       />

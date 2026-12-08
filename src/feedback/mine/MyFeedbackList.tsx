@@ -58,6 +58,7 @@ export const MyFeedbackList = () => {
   const sendButton = collector ? (
     <BaseButton
       variant="tertiary"
+      size="lg"
       iconNode={<ChatCircleDotsIcon weight="bold" />}
       label={translate('Send feedback')}
       onClick={openFeedbackWidget}

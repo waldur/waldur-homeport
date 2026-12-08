@@ -32,6 +32,8 @@ export interface RadioGroupProps<T extends RadioValue = string> {
   /** `vertical` (default) stacks the options; `horizontal` wraps them in rows. */
   orientation?: 'vertical' | 'horizontal';
   size?: CheckSize;
+  /** Draws each option as a bordered box that is clickable as a whole. */
+  bordered?: boolean;
   /** Adds a red asterisk to the legend. */
   required?: boolean;
   disabled?: boolean;
@@ -41,6 +43,11 @@ export interface RadioGroupProps<T extends RadioValue = string> {
   className?: string;
   'aria-label'?: string;
 }
+
+// The label's ::after covers the box, so a click anywhere in it selects the
+// option; a tooltip button stays above it.
+const BORDERED_OPTION =
+  "relative gap-[10px] rounded-lg p-4 [&_label]:font-medium [&_label]:after:absolute [&_label]:after:inset-0 [&_label]:after:content-[''] [&_button]:relative [&_button]:z-[1]";
 
 /**
  * A set of mutually exclusive options, as native radios in a `<fieldset>`
@@ -62,6 +69,7 @@ export function RadioGroup<T extends RadioValue = string>({
   name,
   orientation = 'vertical',
   size = 'md',
+  bordered,
   required,
   disabled,
   onBlur,
@@ -107,6 +115,8 @@ export function RadioGroup<T extends RadioValue = string>({
           orientation === 'horizontal'
             ? 'flex flex-wrap gap-x-[24px] gap-y-[8px]'
             : 'flex flex-col gap-[8px]',
+          // Room for the selected box's outline in a scrolling container.
+          bordered && 'p-px',
         )}
       >
         {options.map((option) => (
@@ -124,6 +134,16 @@ export function RadioGroup<T extends RadioValue = string>({
             description={option.description}
             tooltip={option.tooltip}
             inline={orientation === 'horizontal'}
+            className={
+              bordered
+                ? cn(
+                    BORDERED_OPTION,
+                    value === option.value
+                      ? 'border border-brand outline outline-brand'
+                      : 'border border-secondary',
+                  )
+                : undefined
+            }
           />
         ))}
       </div>

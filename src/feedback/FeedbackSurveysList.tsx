@@ -1,13 +1,15 @@
+import { FC } from 'react';
 import { useSelector } from 'react-redux';
 import { FeedbackSurvey, feedbackSurveysList } from 'waldur-js-client';
 
+import { tabTableProps } from '@/administration/tabTableProps';
 import { formatDateTime } from '@/core/dateUtils';
 import { StateIndicator } from '@/core/StateIndicator';
 import { translate } from '@/i18n';
 import { ActionsDropdown } from '@/table/ActionsDropdown';
 import { createFetcher } from '@/table/api';
 import Table from '@/table/Table';
-import { Column } from '@/table/types';
+import { Column, TableWithPortal } from '@/table/types';
 import { useTable } from '@/table/useTable';
 import { isStaffOrSupport } from '@/workspace/selectors';
 
@@ -41,7 +43,9 @@ const renderStatus = ({ row }: { row: FeedbackSurvey }) => {
   );
 };
 
-export const FeedbackSurveysList = () => {
+export const FeedbackSurveysList: FC<Partial<TableWithPortal>> = ({
+  portal,
+}) => {
   const canEdit = useSelector(isStaffOrSupport);
   const tableProps = useTable({
     table: 'FeedbackSurveys',
@@ -77,6 +81,7 @@ export const FeedbackSurveysList = () => {
   return (
     <Table<FeedbackSurvey>
       {...tableProps}
+      {...tabTableProps(portal)}
       columns={columns}
       verboseName={translate('feedback surveys')}
       hasQuery
