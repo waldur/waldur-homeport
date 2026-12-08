@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
 import { BaseButton } from '../Button';
-import { Menu } from '../Menu';
+import { MenuDisclosure } from '../Menu';
 
 import { LanguageMenu, LanguageOption } from './LanguageMenu';
 
@@ -21,7 +21,7 @@ const meta: Meta<typeof LanguageMenu> = {
     docs: {
       description: {
         component:
-          'Language switcher submenu component inside a Menu, with country flags and radio selection semantics.',
+          "The user menu's language row, in the portal and the micro-apps: a flyout (a drill-down with Back on a phone) listing the enabled languages with their flags, the current one highlighted and marked aria-current.",
       },
     },
   },
@@ -35,18 +35,18 @@ export const Default: Story = {
     const [current, setCurrent] = useState<LanguageOption>(LANGUAGES[0]);
     return (
       <div className="p-10">
-        <Menu>
-          <Menu.Trigger asChild>
+        <MenuDisclosure>
+          <MenuDisclosure.Trigger asChild>
             <BaseButton variant="secondary" label="Preferences" />
-          </Menu.Trigger>
-          <Menu.Content className="py-[12px] text-sm font-medium w-56">
+          </MenuDisclosure.Trigger>
+          <MenuDisclosure.Content className="w-[275px] py-3 text-sm font-medium">
             <LanguageMenu
               currentLanguage={current}
               languageChoices={LANGUAGES}
               onLanguageChange={setCurrent}
             />
-          </Menu.Content>
-        </Menu>
+          </MenuDisclosure.Content>
+        </MenuDisclosure>
       </div>
     );
   },

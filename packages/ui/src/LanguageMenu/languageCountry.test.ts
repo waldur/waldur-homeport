@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { LanguageCountry } from './LanguageSelectorDropdown';
+import { LanguageCountry } from './languageCountry';
 
 // The backend (waldur-core/server/base_settings.py LANGUAGES) is the source of
 // truth for which languages can reach the selector. Every one of them needs a

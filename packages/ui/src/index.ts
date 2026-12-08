@@ -28,6 +28,7 @@ export * from './CodeBlock';
 export * from './Collapsible';
 export * from './CopyButton';
 export * from './CountryFlag';
+export * from './CountryFlagIcon';
 export * from './DatePicker';
 export * from './DeltaValue';
 export * from './Dialog';
