@@ -1,6 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { FC, ReactNode, useMemo } from 'react';
-import { marketplaceSlurmPeriodicUsagePoliciesPreviewImpact } from 'waldur-js-client';
+import {
+  LimitTypeEnum,
+  marketplaceSlurmPeriodicUsagePoliciesPreviewImpact,
+} from 'waldur-js-client';
 
 import {
   AlertItem,
@@ -33,7 +36,7 @@ const TableBlock: FC<{ children: ReactNode }> = ({ children }) => (
 );
 
 interface SlurmPolicyConfig {
-  limit_type?: string;
+  limit_type?: LimitTypeEnum;
   tres_billing_enabled?: boolean;
   carryover_factor?: number;
   grace_ratio?: number;

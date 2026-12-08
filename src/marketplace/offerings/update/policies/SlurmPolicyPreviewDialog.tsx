@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { FC, useState } from 'react';
 import {
+  LimitTypeEnum,
   Resource,
   marketplaceResourcesList,
   ProviderOfferingDetails as Offering,
@@ -18,7 +19,7 @@ import { SlurmPolicyPreview } from './SlurmPolicyPreview';
 interface SlurmPolicyPreviewDialogProps {
   resolve: {
     formValues: {
-      limit_type?: string;
+      limit_type?: LimitTypeEnum;
       grace_ratio?: number;
       carryover_factor?: number;
       carryover_enabled?: boolean;

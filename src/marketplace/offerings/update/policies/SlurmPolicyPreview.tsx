@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
 import {
+  LimitTypeEnum,
   Resource,
   marketplaceSlurmPeriodicUsagePoliciesPreviewImpact,
 } from 'waldur-js-client';
@@ -332,7 +333,7 @@ type PreviewCommand = NonNullable<PreviewData['preview_commands']>[number];
 type CommandHistoryEntry = NonNullable<PreviewData['command_history']>[number];
 
 interface SlurmPolicyFormValues {
-  limit_type?: string;
+  limit_type?: LimitTypeEnum;
   grace_ratio?: number;
   carryover_factor?: number;
   carryover_enabled?: boolean;
