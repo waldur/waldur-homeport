@@ -38,6 +38,7 @@ import { translate } from '@/i18n';
 import { splitOptionErrors } from '@/marketplace/common/optionErrors';
 import { getHiddenOptionKeys } from '@/marketplace/common/optionVisibility';
 import { getDefaultSpendingLimits } from '@/marketplace/common/spendingLimits';
+import { getOfferingForOrderForm } from '@/marketplace/releases/utils';
 import { useModal } from '@/modal/actions';
 import { INSTANCE_TYPE } from '@/openstack/constants';
 import { calculateSystemVolumeSize } from '@/openstack/openstack-instance/utils';
@@ -63,7 +64,6 @@ import { DeployPageActions } from './DeployPageActions';
 import { DeployPageSidebar } from './DeployPageSidebar';
 import { resolveCustomer, resolveProject } from './initUtils';
 import { getOptionSteps } from './optionSteps';
-import { addReleaseStep } from './releaseStep';
 import { useOrderFormData } from './selectors';
 import { isPartitionQosRequired } from './steps/FormQoSSelectionStep';
 import { isOrderStartDateRequired } from './steps/useOrderStartDateBounds';
@@ -237,13 +237,7 @@ export const BaseDeployPage = ({
     ],
   );
 
-  // Any offering that publishes releases asks for one; an order being edited
-  // keeps the release it was placed with.
-  const formSteps = useMemo(
-    () =>
-      isEdit ? typeFormSteps : addReleaseStep(typeFormSteps, selectedOffering),
-    [typeFormSteps, isEdit, selectedOffering],
-  );
+  const formSteps = typeFormSteps;
 
   const stepRefs = useRef([]);
   stepRefs.current = formSteps.map(
@@ -698,7 +692,9 @@ export const DeployPage: FC<DeployPageProps> = (props) => {
       keepDirtyOnReinitialize
       subscription={{ values: true }}
       render={({ values, handleSubmit }) => {
-        const selectedOffering = values.offering || props.offering;
+        const selectedOffering = getOfferingForOrderForm(
+          values.offering || props.offering,
+        );
         const OrderFormComponent = getOrderFormComponent(selectedOffering.type);
 
         if (!OrderFormComponent) {

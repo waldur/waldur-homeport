@@ -25,6 +25,9 @@ export const FormAdditionalConfigurationStep = (props: FormStepProps) => {
         orderForm
         secretInputs
         group={props.params?.group}
+        releaseMinimumStability={
+          props.offering.plugin_options?.release_minimum_stability
+        }
       />
     </StepAccordionCard>
   );

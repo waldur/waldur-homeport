@@ -1,16 +1,16 @@
 import { FC, useMemo } from 'react';
 import { ProviderOfferingDetails } from 'waldur-js-client';
 
-import { PropertyCard, PropertyList } from 'waldur-ui';
+import { AlertItem, PropertyCard, PropertyList } from 'waldur-ui';
 
 import {
   BooleanEditField,
   EditFieldProvider,
   SelectEditField,
-  StringEditField,
 } from '@/form/editFields';
 import { translate } from '@/i18n';
 import {
+  getReleaseOptionLabel,
   getStabilityOptions,
   getUpgradePolicyOptions,
 } from '@/marketplace/releases/utils';
@@ -24,7 +24,9 @@ interface ReleaseSettingsCardProps {
 
 /**
  * The offering's release rules, kept in plugin_options. update_integration
- * merges plugin_options keys, so each field sends only its own.
+ * merges plugin_options keys, so each field sends only its own. Releases are
+ * turned on in Integration → Operations; what a release is called, and
+ * whether an order must name one, belong to the offering's Release input.
  */
 export const ReleaseSettingsCard: FC<ReleaseSettingsCardProps> = ({
   offering,
@@ -48,64 +50,55 @@ export const ReleaseSettingsCard: FC<ReleaseSettingsCardProps> = ({
   const upgradePolicyOptions = useMemo(() => getUpgradePolicyOptions(), []);
   const stabilityOptions = useMemo(() => getStabilityOptions(), []);
 
+  const hasReleaseInput = Boolean(getReleaseOptionLabel(offering.options));
+
   return (
     <PropertyCard
       bordered
       title={translate('Release settings')}
       className="mb-5.5"
     >
+      {hasReleaseInput ? null : (
+        <AlertItem
+          type="floating"
+          variant="warning"
+          className="mb-4"
+          title={translate('Customers cannot pick a release yet')}
+          body={translate(
+            'Add an input of the Release type in User input. Its label is what customers see a release called, and making it required makes every order name one.',
+          )}
+        />
+      )}
       <PropertyList>
         <EditFieldProvider scope={scope} callback={update}>
-          <BooleanEditField
-            name="plugin_options.releases_enabled"
-            label={translate('Publish releases')}
+          <SelectEditField
+            name="plugin_options.release_upgrade_policy"
+            label={translate('Release changes')}
             description={translate(
-              'Lets orders name a release of this offering and resources move to another release under the rules below.',
+              'Which releases a resource may move to after it is created.',
             )}
+            options={upgradePolicyOptions}
+            simpleValue
+            renderValue={(value) =>
+              upgradePolicyOptions.find((o) => o.value === value)?.label
+            }
           />
-          {pluginOptions?.releases_enabled ? (
-            <>
-              <StringEditField
-                name="plugin_options.release_label"
-                label={translate('Release label')}
-                description={translate(
-                  'What customers see a release called, such as "Platform version". "Release" when empty.',
-                )}
-              />
-              <BooleanEditField
-                name="plugin_options.release_required"
-                label={translate('Require a release when ordering')}
-              />
-              <SelectEditField
-                name="plugin_options.release_upgrade_policy"
-                label={translate('Release changes')}
-                description={translate(
-                  'Which releases a resource may move to after it is created.',
-                )}
-                options={upgradePolicyOptions}
-                simpleValue
-                renderValue={(value) =>
-                  upgradePolicyOptions.find((o) => o.value === value)?.label
-                }
-              />
-              <BooleanEditField
-                name="plugin_options.release_allow_downgrade"
-                label={translate('Allow moving to an earlier release')}
-              />
-              <SelectEditField
-                name="plugin_options.release_minimum_stability"
-                label={translate('Minimum stability')}
-                description={translate(
-                  'The least stable release that may be ordered or moved to.',
-                )}
-                options={stabilityOptions}
-                simpleValue
-                renderValue={(value) =>
-                  stabilityOptions.find((o) => o.value === value)?.label
-                }
-              />
-            </>
-          ) : null}
+          <BooleanEditField
+            name="plugin_options.release_allow_downgrade"
+            label={translate('Allow moving to an earlier release')}
+          />
+          <SelectEditField
+            name="plugin_options.release_minimum_stability"
+            label={translate('Minimum stability')}
+            description={translate(
+              'The least stable release that may be ordered or moved to.',
+            )}
+            options={stabilityOptions}
+            simpleValue
+            renderValue={(value) =>
+              stabilityOptions.find((o) => o.value === value)?.label
+            }
+          />
         </EditFieldProvider>
       </PropertyList>
     </PropertyCard>

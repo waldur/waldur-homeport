@@ -279,7 +279,8 @@ const getTabs = (offering: Offering): PageBarTab[] =>
       title: translate('Resource options'),
     },
     { key: 'roles', component: RolesSection, title: translate('Roles') },
-    {
+    // Once the offering publishes releases (Integration → Operations).
+    offering.plugin_options?.releases_enabled && {
       key: 'releases',
       component: ReleasesSection,
       title: translate('Releases'),

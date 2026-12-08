@@ -7,7 +7,6 @@ import { FormAdditionalConfigurationStep } from './FormAdditionalConfigurationSt
 import { FormDetailsOverviewStep } from './FormDetailsOverviewStep';
 import { FormPlanStep } from './FormPlanStep';
 import { FormQoSSelectionStep } from './FormQoSSelectionStep';
-import { FormReleaseStep } from './FormReleaseStep';
 
 export const DetailsOverviewStep = {
   label: translate('General information'),
@@ -51,19 +50,6 @@ export const QoSSelectionStep = {
   isActive: (offering) =>
     isFeatureVisible(MarketplaceFeatures.display_offering_partitions) &&
     offering.qos_profiles?.length > 0,
-};
-
-/**
- * Not listed by the order forms: the deploy page adds it to any offering that
- * publishes releases (see getReleaseStep).
- */
-export const ReleaseStep = {
-  label: translate('Release'),
-  id: 'step-release',
-  fields: ['release_version'],
-  required: false,
-  requiredFields: [],
-  component: FormReleaseStep,
 };
 
 export const FinalConfigurationStep = {

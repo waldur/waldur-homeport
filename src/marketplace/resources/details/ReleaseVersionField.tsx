@@ -12,9 +12,6 @@ export const ReleaseVersionField = ({ resource }: { resource: Resource }) => {
     return null;
   }
   return (
-    <PropertyItem
-      label={getReleaseLabel({ release_label: settings.label })}
-      value={release}
-    />
+    <PropertyItem label={getReleaseLabel(settings.label)} value={release} />
   );
 };

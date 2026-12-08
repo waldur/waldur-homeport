@@ -102,23 +102,32 @@ describe('formatOrderForCreate network options', () => {
 });
 
 describe('formatOrderForCreate release', () => {
-  it('sends the chosen release in the attributes of an offering that publishes releases', () => {
+  const releaseOptions = {
+    order: ['name', 'release_version'],
+    options: {
+      name: { type: 'string', label: 'Name' },
+      release_version: { type: 'release', label: 'Release' },
+    },
+  };
+
+  it('sends the release picked in the release input of an offering that publishes releases', () => {
     const offering = {
-      ...makeOffering({}),
+      ...makeOffering(releaseOptions),
       plugin_options: { releases_enabled: true },
     };
     const body = formatOrderForCreate(offering, {
-      release_version: '1.2.0',
+      attributes: { name: 'x', release_version: '1.2.0' },
     } as any);
-    expect(body.attributes).toMatchObject({ release_version: '1.2.0' });
-    expect(body).not.toHaveProperty('release_version');
+    expect(body.attributes).toMatchObject({
+      name: 'x',
+      release_version: '1.2.0',
+    });
   });
 
-  it('sends no release otherwise', () => {
-    const body = formatOrderForCreate(makeOffering({}), {
-      release_version: '1.2.0',
+  it('sends no release while the offering publishes none', () => {
+    const body = formatOrderForCreate(makeOffering(releaseOptions), {
+      attributes: { name: 'x', release_version: '1.2.0' },
     } as any);
-    expect(body.attributes).not.toHaveProperty('release_version');
-    expect(body).not.toHaveProperty('release_version');
+    expect(body.attributes).toEqual({ name: 'x' });
   });
 });

@@ -4,6 +4,7 @@ import { translate } from '@/i18n';
 import {
   getReleaseChange,
   getReleaseLabel,
+  getReleaseOptionLabel,
 } from '@/marketplace/releases/utils';
 
 import {
@@ -13,15 +14,9 @@ import {
   RequestedByField,
 } from './OrderCommonFields';
 
-/** What the offering calls a release, as the order or its offering say. */
-export const getOrderReleaseLabel = ({
-  order,
-  offering,
-}: OrderTypeBasedProps) =>
-  getReleaseLabel(
-    offering?.plugin_options ??
-      (order.offering_plugin_options as { release_label?: string }),
-  );
+/** What the offering calls a release: its release option's label. */
+export const getOrderReleaseLabel = ({ offering }: OrderTypeBasedProps) =>
+  getReleaseLabel(getReleaseOptionLabel(offering?.options));
 
 /** An update order that moves the resource from one release to another. */
 export const ReleaseChange = ({ order, offering }: OrderTypeBasedProps) => {
