@@ -1,13 +1,14 @@
 import {
   ArrowRightIcon,
   CheckCircleIcon,
+  InfoIcon,
   PlusIcon,
 } from '@phosphor-icons/react';
 import { FC, ReactNode, useMemo } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { getRoleLabel, RoleIcon } from 'waldur-infosystem';
 import { InfosystemTemplate, TemplateComponent } from 'waldur-js-client';
-import { cn } from 'waldur-ui';
+import { BaseButton, cn } from 'waldur-ui';
 
 import { CUSTOM } from './draft';
 
@@ -101,17 +102,25 @@ const TopologyThumbnail: FC<{ template: InfosystemTemplate }> = ({
   );
 };
 
-const Choice: FC<{
+/**
+ * One option of a set shown as cards: a native radio, so the arrow keys
+ * move between them, with a picture and words. Actions sit outside the
+ * radio's label, so pressing one does not choose the card.
+ */
+export const ChoiceCard: FC<{
+  name: string;
   value: string;
   selected: boolean;
   onChange(value: string): void;
-  picture: ReactNode;
+  picture?: ReactNode;
   title: string;
   description?: string;
   facts?: string;
   footer?: ReactNode;
+  actions?: ReactNode;
   dashed?: boolean;
 }> = ({
+  name,
   value,
   selected,
   onChange,
@@ -120,48 +129,54 @@ const Choice: FC<{
   description,
   facts,
   footer,
+  actions,
   dashed,
 }) => (
-  <label
+  <div
     className={cn(
-      'relative flex cursor-pointer flex-col gap-3 rounded-lg border bg-card p-3 transition-colors',
+      'relative flex flex-col gap-3 rounded-lg border bg-card p-3 transition-colors',
       'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand',
       selected
         ? 'border-brand shadow-[inset_0_0_0_1px_var(--border-brand)]'
         : 'border-secondary hover:border-brand-subtle',
       dashed && !selected && 'border-dashed',
     )}
-    data-testid="template-choice"
+    data-testid="choice-card"
   >
-    <input
-      type="radio"
-      name="calculator-template"
-      value={value}
-      checked={selected}
-      onChange={() => onChange(value)}
-      className="sr-only"
-    />
-    {selected && (
-      <CheckCircleIcon
-        weight="fill"
-        className="absolute end-2 top-2 size-5 text-brand"
-        aria-hidden
+    <label className="flex flex-1 cursor-pointer flex-col gap-3">
+      <input
+        type="radio"
+        name={name}
+        value={value}
+        checked={selected}
+        onChange={() => onChange(value)}
+        className="sr-only"
       />
-    )}
-    {picture}
-    <div className="flex flex-1 flex-col gap-1">
-      <span className="font-semibold text-primary">{title}</span>
-      {description && (
-        <span className="line-clamp-3 text-sm text-tertiary">
-          {description}
-        </span>
+      {selected && (
+        <CheckCircleIcon
+          weight="fill"
+          className="absolute end-2 top-2 size-5 text-brand"
+          aria-hidden
+        />
       )}
-      {facts && <span className="text-xs text-tertiary">{facts}</span>}
-    </div>
-    {footer && (
-      <div className="border-t border-secondary pt-2 text-sm">{footer}</div>
+      {picture}
+      <span className="flex flex-1 flex-col gap-1 pe-6">
+        <span className="font-semibold text-primary">{title}</span>
+        {description && (
+          <span className="line-clamp-3 text-sm text-tertiary">
+            {description}
+          </span>
+        )}
+        {facts && <span className="text-xs text-tertiary">{facts}</span>}
+      </span>
+    </label>
+    {(footer || actions) && (
+      <div className="flex items-end justify-between gap-2 border-t border-secondary pt-2 text-sm">
+        <div className="min-w-0">{footer}</div>
+        {actions}
+      </div>
     )}
-  </label>
+  </div>
 );
 
 /**
@@ -175,15 +190,17 @@ export const TemplateGallery: FC<{
   onChange(value: string): void;
   /** The template's price, shown under its card. */
   renderPrice(template: InfosystemTemplate): ReactNode;
-}> = ({ templates, value, onChange, renderPrice }) => (
+  onDetails(template: InfosystemTemplate): void;
+}> = ({ templates, value, onChange, renderPrice, onDetails }) => (
   <fieldset className="flex flex-col gap-2">
     <legend className="mb-2 font-semibold text-primary">
       {translate('Starting point')}
     </legend>
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {templates.map((template) => (
-        <Choice
+        <ChoiceCard
           key={template.uuid}
+          name="calculator-template"
           value={template.uuid}
           selected={value === template.uuid}
           onChange={onChange}
@@ -199,9 +216,22 @@ export const TemplateGallery: FC<{
             }),
           ].join(' · ')}
           footer={renderPrice(template)}
+          actions={
+            <BaseButton
+              variant="tertiary"
+              size="sm"
+              label={translate('Details')}
+              aria-label={translate('Details of {name}', {
+                name: template.name,
+              })}
+              iconNode={<InfoIcon weight="bold" />}
+              onClick={() => onDetails(template)}
+            />
+          }
         />
       ))}
-      <Choice
+      <ChoiceCard
+        name="calculator-template"
         value={CUSTOM}
         selected={value === CUSTOM}
         onChange={onChange}

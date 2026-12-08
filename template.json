@@ -6429,6 +6429,12 @@
       "feature_area": "project-digest"
     }
   },
+  "An organization's prices": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "calculator"
+    }
+  },
   "An owner or manager of the organization adds them.": {
     "context": {
       "feature_area": "workspace"
@@ -9211,6 +9217,16 @@
       "feature_area": "mail"
     }
   },
+  "As many as production": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
+  "As the template names": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "Ask a manager of the infosystem to add one.": {
     "context": {
       "feature_area": "dr"
@@ -9701,6 +9717,16 @@
         }
       },
       "feature_area": "forecast"
+    }
+  },
+  "At most {count} environments can be priced.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "calculator"
     }
   },
   "At most {count} networks.": {
@@ -15048,6 +15074,11 @@
       "feature_area": "ai-inference"
     }
   },
+  "Choose an organization": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "Choose an organization from the dropdown above to view its projects.": {
     "context": {
       "feature_area": "project-detail"
@@ -15153,14 +15184,14 @@
       "feature_area": "agent-import"
     }
   },
-  "Choose the organization to create it in.": {
-    "context": {
-      "feature_area": "calculator"
-    }
-  },
   "Choose the organization to price for. An infosystem is optional: its environments start the forecast from what they run on today.": {
     "context": {
       "feature_area": "forecast"
+    }
+  },
+  "Choose the organization's prices above to create it there.": {
+    "context": {
+      "feature_area": "calculator"
     }
   },
   "Choose the permissions and the entities the token is restricted to yourself.": {
@@ -24129,6 +24160,16 @@
       }
     }
   },
+  "Details of {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "calculator"
+    }
+  },
   "Details overview": {
     "context": {
       "primary_ui_type": "label",
@@ -25621,7 +25662,25 @@
       "feature_area": "dr"
     }
   },
-  "Each function is priced on the offerings of its category that can provide it. Size is applied on top, and test and staging run smaller copies.": {
+  "Each function at {scale} of production's sizing, as many as production runs.": {
+    "context": {
+      "variables": {
+        "scale": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "Each function at {scale} of production's sizing, one of each.": {
+    "context": {
+      "variables": {
+        "scale": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "Each function is priced on the offerings of its category that can provide it. Size is applied on top, and the environments below run it at their own share.": {
     "context": {
       "feature_area": "calculator"
     }
@@ -33257,6 +33316,16 @@
       "feature_area": "admin"
     }
   },
+  "Functions of {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "calculator"
+    }
+  },
   "Funded allocations could not be listed": {
     "context": {
       "feature_area": "credits"
@@ -34386,6 +34455,7 @@
       "primary_ui_type": "label"
     }
   },
+  "Half the template's sizing.": {},
   "Hallucination": {
     "context": {
       "feature_area": "ai-assistant"
@@ -39063,11 +39133,6 @@
       "feature_area": "diagram"
     }
   },
-  "Its own prices and the plans it may order; list prices if empty.": {
-    "context": {
-      "feature_area": "calculator"
-    }
-  },
   "Its proposals are being decided.": {
     "context": {
       "feature_area": "details"
@@ -39658,6 +39723,16 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "credits"
+    }
+  },
+  "Kind of {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "calculator"
     }
   },
   "Kind: {kind}. What backs the component is set on the Resources tab.": {
@@ -46353,6 +46428,16 @@
     }
   },
   "Name of the retention policy used by metric definitions that set none.": {},
+  "Name of {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "calculator"
+    }
+  },
   "Name on invoices": {
     "context": {
       "feature_area": "ai-inference"
@@ -53257,6 +53342,11 @@
       }
     }
   },
+  "One of each": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "One of the DR policy's profiles: where the infosystem comes up.": {
     "context": {
       "feature_area": "dr"
@@ -53717,6 +53807,11 @@
   "Only the person it is assigned to can reveal this key.": {
     "context": {
       "feature_area": "ai-inference"
+    }
+  },
+  "Only the plans the organization may order. Needed to create the infosystem.": {
+    "context": {
+      "feature_area": "calculator"
     }
   },
   "Only the proposals you take part in": {
@@ -60402,6 +60497,11 @@
       "feature_area": "reporting"
     }
   },
+  "Prices": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "Prices follow your changes as you make them.": {
     "context": {
       "feature_area": "forecast"
@@ -60647,6 +60747,11 @@
     }
   },
   "Production running cost per year": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
+  "Production runs the template as it is and sets the offerings. The other environments run the same functions on those offerings, at a share of production's sizing.": {
     "context": {
       "feature_area": "calculator"
     }
@@ -76845,6 +76950,11 @@
     }
   },
   "Size of logs disk in GB for each firewall node": {},
+  "Size of production": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "Size of system disk in GB for each controller node": {
     "context": {
       "feature_area": "options"
@@ -76857,6 +76967,16 @@
     }
   },
   "Size of the thumbnail to generate when screenshot is uploaded for an offering.": {},
+  "Size of {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "calculator"
+    }
+  },
   "Sized in: {types}": {
     "context": {
       "variables": {
@@ -84039,6 +84159,11 @@
       "feature_area": "calculator"
     }
   },
+  "The plans' prices, of the offerings every organization may order.": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "The platform below is preordered for this project. Create virtual machines on it at any time; the platform is billed by what it reserves, not by each VM.": {
     "context": {
       "feature_area": "my-infrastructure"
@@ -85633,11 +85758,13 @@
       "feature_area": "offering-templates"
     }
   },
+  "The template's functions at their own sizing, as many of each as it names.": {},
   "The template's own changes since": {
     "context": {
       "feature_area": "workflow-check"
     }
   },
+  "The template's own sizing.": {},
   "The termination date ({date}) has passed. This resource is scheduled for termination.": {
     "context": {
       "variables": {
@@ -89942,6 +90069,7 @@
     }
   },
   "Turns the scheduled billing sync, validation check, consumption sync and billing export check on. Off after setup; \"Pause sync\" and \"Resume sync\" toggle it. Consumption sync and the billing export check also need ARROW_CONSUMPTION_SYNC_ENABLED.": {},
+  "Twice the template's sizing.": {},
   "Two environments have the same name. Name them apart, or leave out one.": {},
   "Two independent things must both be right before anything is sent: a relay that accepts mail from this installation, and at least one enabled notification type.": {
     "context": {
@@ -101901,6 +102029,11 @@
       "feature_area": "offering-merges"
     }
   },
+  "What it runs": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "What looks wrong in the notification rules.": {},
   "What lowering a prepaid limit outside a renewal does with the value already paid for the rest of the term: credit the difference for the months left, or move the end date out by the days that value lasts at the lower limits. Default is credit. Staff-only setting.": {
     "context": {
@@ -102078,11 +102211,6 @@
   "What the target can reproduce, as a descriptor shipped with the portal: the target fit of a plan is read from it.": {
     "context": {
       "feature_area": "settings"
-    }
-  },
-  "What the template contains": {
-    "context": {
-      "feature_area": "calculator"
     }
   },
   "What this proposal produced once it was accepted.": {
@@ -108869,6 +108997,11 @@
       "feature_area": "topology"
     }
   },
+  "the environment": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "the first invoice": {
     "context": {
       "feature_area": "credits"
@@ -113134,16 +113267,6 @@
         }
       },
       "feature_area": "diagram"
-    }
-  },
-  "{count} × in production": {
-    "context": {
-      "variables": {
-        "count": {
-          "type": "number"
-        }
-      },
-      "feature_area": "calculator"
     }
   },
   "{count}d": {

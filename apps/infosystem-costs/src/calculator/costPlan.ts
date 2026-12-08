@@ -1,40 +1,35 @@
 import { Quote, QuoteCandidate, QuoteComponent } from 'waldur-js-client';
 
-/** The phases of a cost plan, in the order an infosystem goes through them. */
-export const PHASES = ['test', 'staging', 'production'] as const;
-export type Phase = (typeof PHASES)[number];
-
-/** The phases that end, before production runs for good. */
-export const TIMED_PHASES = ['test', 'staging'] as const;
-export type TimedPhase = (typeof TIMED_PHASES)[number];
-
-/** Rows left out of a phase, by `${phase}:${component uuid}`. */
+/** Rows left out of an environment, by `${environment key}:${component uuid}`. */
 export type Excluded = Record<string, boolean>;
 
-export const excludedKey = (phase: Phase, component: string) =>
-  `${phase}:${component}`;
+/** The quote of each environment, by its key. */
+export type Quotes = Record<string, Quote | undefined>;
 
-/** The rows left out, as the backend takes them: component uuids by phase. */
-export const excludedByPhase = (excluded: Excluded) =>
+export const excludedKey = (environment: string, component: string) =>
+  `${environment}:${component}`;
+
+/** The rows left out, as the backend takes them: component uuids by environment key. */
+export const excludedByEnvironment = (excluded: Excluded, keys: string[]) =>
   Object.fromEntries(
-    PHASES.map((phase) => [
-      phase,
+    keys.map((key) => [
+      key,
       Object.keys(excluded)
-        .filter((key) => excluded[key] && key.startsWith(`${phase}:`))
-        .map((key) => key.slice(phase.length + 1)),
+        .filter((item) => excluded[item] && item.startsWith(`${key}:`))
+        .map((item) => item.slice(key.length + 1)),
     ]),
   );
 
 export const isIncluded = (
   excluded: Excluded,
-  phase: Phase,
+  environment: string,
   component: string,
-) => !excluded[excludedKey(phase, component)];
+) => !excluded[excludedKey(environment, component)];
 
 /**
- * How a function is provided in one phase: the offering chosen for it in
- * production, priced at the phase's sizing, or why that offering does not
- * cover the phase.
+ * How a function is provided in one environment: the offering chosen for it
+ * in production, priced at the environment's sizing, or why that offering
+ * does not cover it.
  */
 export interface PhaseCell {
   candidate?: QuoteCandidate;
@@ -69,25 +64,28 @@ export const chosenOfferings = (production?: Quote): Record<string, string> =>
       .map((row) => [row.uuid, row.chosen_offering_uuid]),
   );
 
-/** What the included functions of a phase cost a month. */
+/** What the included functions of an environment cost a month. */
 export const phaseMonthly = (
-  phase: Phase,
+  environment: string,
   quote: Quote | undefined,
   chosen: Record<string, string>,
   excluded: Excluded,
 ) =>
   (quote?.components || []).reduce((sum, row) => {
-    if (!isIncluded(excluded, phase, row.uuid)) return sum;
+    if (!isIncluded(excluded, environment, row.uuid)) return sum;
     const { monthly } = phaseCell(row, chosen[row.uuid]);
     return sum + (monthly ?? 0);
   }, 0);
 
 export interface CsvInput {
   production?: Quote;
-  quotes: Record<Phase, Quote | undefined>;
+  quotes: Quotes;
+  /** The environments in order, with the name each is shown by. */
+  environments: { key: string; name: string }[];
+  /** The keys of the environments whose cost runs on after go-live. */
+  running: string[];
   excluded: Excluded;
   sizingText(row: QuoteComponent): string;
-  phaseLabel(phase: Phase): string;
   labels: {
     function: string;
     sizing: string;
@@ -106,9 +104,10 @@ export interface CsvInput {
 export const costPlanRows = ({
   production,
   quotes,
+  environments,
+  running,
   excluded,
   sizingText,
-  phaseLabel,
   labels,
 }: CsvInput): string[][] => {
   const chosen = chosenOfferings(production);
@@ -118,48 +117,51 @@ export const costPlanRows = ({
     labels.offering,
     labels.provider,
     labels.plan,
-    ...PHASES.flatMap((phase) => [
-      `${phaseLabel(phase)}: ${labels.included}`,
-      `${phaseLabel(phase)}: ${labels.monthly}`,
+    ...environments.flatMap((environment) => [
+      `${environment.name}: ${labels.sizing}`,
+      `${environment.name}: ${labels.included}`,
+      `${environment.name}: ${labels.monthly}`,
     ]),
   ];
   const rows = (production?.components || []).map((row) => {
-    const cells = PHASES.map((phase) =>
-      phaseCell(
-        quotes[phase]?.components.find((item) => item.uuid === row.uuid),
-        chosen[row.uuid],
-      ),
+    const candidate = row.candidates.find(
+      (item) => item.offering_uuid === chosen[row.uuid],
     );
-    const candidate = cells[PHASES.length - 1].candidate;
     return [
       row.name,
       sizingText(row),
       candidate?.offering_name || '',
       candidate?.provider_name || '',
       candidate?.plan_name || '',
-      ...PHASES.flatMap((phase, index) => [
-        isIncluded(excluded, phase, row.uuid) ? '1' : '0',
-        cells[index].monthly === null
-          ? labels.notAvailable
-          : cells[index].monthly.toFixed(2),
-      ]),
+      ...environments.flatMap(({ key }) => {
+        const own = quotes[key]?.components.find(
+          (item) => item.uuid === row.uuid,
+        );
+        const cell = phaseCell(own, chosen[row.uuid]);
+        return [
+          own ? sizingText(own) : '',
+          isIncluded(excluded, key, row.uuid) ? '1' : '0',
+          cell.monthly === null ? labels.notAvailable : cell.monthly.toFixed(2),
+        ];
+      }),
     ];
   });
   const monthly = Object.fromEntries(
-    PHASES.map((phase) => [
-      phase,
-      phaseMonthly(phase, quotes[phase], chosen, excluded),
+    environments.map(({ key }) => [
+      key,
+      phaseMonthly(key, quotes[key], chosen, excluded),
     ]),
-  ) as Record<Phase, number>;
+  );
+  const yearly = running.reduce((sum, key) => sum + (monthly[key] ?? 0), 0);
   return [
     header,
     ...rows,
     [],
-    ...PHASES.map((phase) => [
-      `${phaseLabel(phase)}: ${labels.phaseTotal}`,
-      monthly[phase].toFixed(2),
+    ...environments.map((environment) => [
+      `${environment.name}: ${labels.phaseTotal}`,
+      monthly[environment.key].toFixed(2),
     ]),
-    [labels.productionYearly, (monthly.production * 12).toFixed(2)],
+    [labels.productionYearly, (yearly * 12).toFixed(2)],
   ];
 };
 

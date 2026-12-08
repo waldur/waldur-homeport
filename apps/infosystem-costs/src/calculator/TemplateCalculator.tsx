@@ -4,13 +4,17 @@ import {
   PencilSimpleIcon,
   PlusCircleIcon,
 } from '@phosphor-icons/react';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  QueryObserverResult,
+  useQueries,
+  useQuery,
+} from '@tanstack/react-query';
 import { FC, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Form, useForm, useFormState } from 'react-final-form';
 import {
   AsyncSelectGroup,
   required,
-  SelectGroup,
   StringGroup,
   SubmitButton,
 } from 'waldur-form';
@@ -27,7 +31,6 @@ import {
 import {
   customersRetrieve,
   DraftComponentRequest,
-  EnvironmentKindEnum,
   InfosystemEnvironment,
   InfosystemTemplate,
   infosystemTemplatesApply,
@@ -45,7 +48,6 @@ import { useNotify } from 'waldur-notifications';
 import { useManagedMutation } from 'waldur-shell';
 import { Column, renderFieldOrDash, Table, useRowsTable } from 'waldur-table';
 import {
-  AccordionCard,
   BaseButton,
   Card,
   CardContent,
@@ -57,6 +59,7 @@ import {
   LoadingSpinner,
   ModalDialog,
   NativeSelect,
+  RadioGroup,
   saveFile,
   StatCardGrid,
   useDebouncedValue,
@@ -74,16 +77,13 @@ import {
   costPlanRows,
   fileSlug,
   Excluded,
-  excludedByPhase,
+  excludedByEnvironment,
   excludedKey,
   isIncluded,
-  Phase,
   PhaseCell,
   phaseCell,
   phaseMonthly,
-  PHASES,
-  TIMED_PHASES,
-  TimedPhase,
+  Quotes,
 } from './costPlan';
 import {
   CUSTOM,
@@ -93,20 +93,36 @@ import {
   getFunctionProblem,
   newFunction,
 } from './draft';
+import {
+  defaultEnvironments,
+  environmentRequest,
+  isReference,
+  PlanEnvironment,
+  PRODUCTION_KEY,
+} from './environments';
+import { describeEnvironment, EnvironmentsEditor } from './EnvironmentsEditor';
 import { FunctionsEditor } from './FunctionsEditor';
-import { TemplateGallery } from './TemplateGallery';
+import { ChoiceCard, TemplateGallery } from './TemplateGallery';
 
 interface NamedRef {
   uuid: string;
   name?: string;
 }
 
+type Pricing = 'list' | 'organization';
+
 interface Inputs {
   template?: string;
+  tier: TierEnum;
+  /** List prices, or those of the organization named. */
+  pricing: Pricing;
   customer?: NamedRef | null;
   project?: NamedRef | null;
-  tier: TierEnum;
 }
+
+/** The organization prices are asked for, if its prices are chosen. */
+const pricedCustomer = (values: Inputs) =>
+  (values.pricing === 'organization' && values.customer?.uuid) || null;
 
 type Choices = Record<string, string>;
 
@@ -158,80 +174,102 @@ const OfferingSelect: FC<{
 
 const NOT_AVAILABLE = () => translate('Not available');
 
-/** A phase's quote: the template priced at that environment's sizing. */
-const usePhaseQuote = (request: QuoteRequest | null, kind: Phase) =>
-  useQuery({
-    queryKey: ['InfosystemTemplateQuote', kind, request],
-    // React Query aborts the previous request when the key changes.
-    queryFn: ({ signal }) => {
-      const body = {
-        customer: request.customer,
-        project: request.project,
-        tier: request.tier,
-        kind,
-        choices: request.choices,
-      };
-      return (
-        request.components
-          ? infosystemTemplatesDraftQuote({
-              body: { ...body, components: request.components },
-              signal,
-            })
-          : infosystemTemplatesQuote({
-              path: { uuid: request.template },
-              body,
-              signal,
-            })
-      ).then((response) => response.data);
-    },
-    enabled: Boolean(request),
-    placeholderData: keepPreviousData,
-  });
-
 interface QuoteRequest {
   /** The published template priced; unused for a draft. */
   template: string;
   /** The functions of a draft, priced instead of a template's. */
   components: DraftComponentRequest[] | null;
-  /** Null for list prices: no organization's discounts or plans. */
+  /** Null for list prices: no organization's plans. */
   customer: string | null;
   project: string | null;
   tier: TierEnum;
   choices: Choices;
 }
 
+/** An environment's quote: the template priced at its sizing and count. */
+const quoteOptions = (
+  request: QuoteRequest | null,
+  environment: PlanEnvironment,
+) => ({
+  queryKey: [
+    'InfosystemTemplateQuote',
+    environment.kind,
+    environmentRequest(environment),
+    request,
+  ],
+  // React Query aborts the previous request when the key changes.
+  queryFn: ({ signal }: { signal: AbortSignal }) => {
+    const body = {
+      customer: request.customer,
+      project: request.project,
+      tier: request.tier,
+      kind: environment.kind,
+      choices: request.choices,
+      ...environmentRequest(environment),
+    };
+    return (
+      request.components
+        ? infosystemTemplatesDraftQuote({
+            body: { ...body, components: request.components },
+            signal,
+          })
+        : infosystemTemplatesQuote({
+            path: { uuid: request.template },
+            body,
+            signal,
+          })
+    ).then((response) => response.data);
+  },
+  enabled: Boolean(request),
+  placeholderData: keepPreviousData,
+});
+
+/** The quotes of all environments, read together. */
+const combineQuotes = (results: QueryObserverResult<Quote>[]) => ({
+  data: results.map((result) => result.data),
+  updating: results.some((result) => result.isPlaceholderData),
+  loading: results.some((result) => result.isLoading),
+  error: results.find((result) => result.error)?.error,
+  refetch: () => results.forEach((result) => result.refetch()),
+});
+
 const PhaseCellView: FC<{
   name: string;
-  phase: Phase;
+  environment: string;
   cell: PhaseCell;
+  /** The function's sizing and count in this environment. */
+  sizing: string;
   included: boolean;
   onToggle(included: boolean): void;
-}> = ({ name, phase, cell, included, onToggle }) => (
+}> = ({ name, environment, cell, sizing, included, onToggle }) => (
   <div className="flex items-start gap-2">
     <Checkbox
       checked={included}
       onCheckedChange={onToggle}
       aria-label={translate('Include {name} in {phase}', {
         name,
-        phase: getKindLabel(phase),
+        phase: environment,
       })}
     />
-    {cell.monthly === null ? (
-      <span className="text-sm text-danger" title={cell.problem || undefined}>
-        {cell.problem
-          ? translate('Not available: {reason}', { reason: cell.problem })
-          : NOT_AVAILABLE()}
-      </span>
-    ) : (
-      <span
-        className={cn(
-          'text-sm',
-          included ? 'text-primary' : 'text-quaternary line-through',
-        )}
-      >
-        {translate('{price} / month', { price: money(cell.monthly) })}
-      </span>
-    )}
+    <div className="flex flex-col">
+      {cell.monthly === null ? (
+        <span className="text-sm text-danger" title={cell.problem || undefined}>
+          {cell.problem
+            ? translate('Not available: {reason}', { reason: cell.problem })
+            : NOT_AVAILABLE()}
+        </span>
+      ) : (
+        <span
+          className={cn(
+            'text-sm',
+            included ? 'text-primary' : 'text-quaternary line-through',
+          )}
+        >
+          {translate('{price} / month', { price: money(cell.monthly) })}
+        </span>
+      )}
+      {sizing && <span className="text-xs text-tertiary">{sizing}</span>}
+    </div>
   </div>
 );
 
@@ -243,31 +281,33 @@ const getBlockedReason = (row: QuoteComponent) =>
       translate('No offering in this category can be ordered.');
 
 const ResourcesTable: FC<{
-  quotes: Record<Phase, Quote | undefined>;
+  environments: PlanEnvironment[];
+  quotes: Quotes;
   chosen: Record<string, string>;
   excluded: Excluded;
-  categoryComponents: Record<string, CategoryComponentRef[]>;
+  sizingText(row: QuoteComponent): string;
   onChoose(component: string, offering: string): void;
-  onToggle(phase: Phase, component: string, included: boolean): void;
+  onToggle(environment: string, component: string, included: boolean): void;
   /** The cost plan as the export writes it: a header, then its rows. */
   exportRows(): string[][];
   actions: ReactNode;
 }> = ({
+  environments,
   quotes,
   chosen,
   excluded,
-  categoryComponents,
+  sizingText,
   onChoose,
   onToggle,
   exportRows,
   actions,
 }) => {
-  const rows = quotes.production.components;
+  const rows = quotes[PRODUCTION_KEY].components;
   // The page passes new handlers on every render; the columns read the
   // latest through a ref, so they are not rebuilt (and their cells
   // remounted, a select losing focus) each time.
-  const handlers = useRef({ onChoose, onToggle, exportRows });
-  handlers.current = { onChoose, onToggle, exportRows };
+  const handlers = useRef({ onChoose, onToggle, exportRows, sizingText });
+  handlers.current = { onChoose, onToggle, exportRows, sizingText };
   // The table keeps its export options from its first render, so they read
   // the current choices through the ref too.
   const tableProps = useRowsTable<QuoteComponent>(
@@ -292,22 +332,6 @@ const ResourcesTable: FC<{
             <div className="text-sm text-tertiary">
               {getRoleLabel(row.role)}
               {row.category_title ? ` · ${row.category_title}` : ''}
-            </div>
-          </div>
-        ),
-      },
-      {
-        title: translate('Sizing'),
-        render: ({ row }) => (
-          <div>
-            <div>
-              {formatSizing(
-                row.sizing,
-                categoryComponents[row.category_uuid || ''],
-              )}
-            </div>
-            <div className="text-sm text-tertiary">
-              {translate('{count} × in production', { count: row.count })}
             </div>
           </div>
         ),
@@ -344,30 +368,29 @@ const ResourcesTable: FC<{
           );
         },
       },
-      ...PHASES.map((phase): Column<QuoteComponent> => ({
-        title: getKindLabel(phase),
-        render: ({ row }) =>
-          getBlockedReason(row) ? (
-            renderFieldOrDash(null)
-          ) : (
+      ...environments.map((environment): Column<QuoteComponent> => ({
+        title: environment.name || getKindLabel(environment.kind),
+        render: ({ row }) => {
+          if (getBlockedReason(row)) return renderFieldOrDash(null);
+          const own = quotes[environment.key]?.components.find(
+            (item) => item.uuid === row.uuid,
+          );
+          return (
             <PhaseCellView
               name={row.name}
-              phase={phase}
-              cell={phaseCell(
-                quotes[phase]?.components.find(
-                  (item) => item.uuid === row.uuid,
-                ),
-                chosen[row.uuid],
-              )}
-              included={isIncluded(excluded, phase, row.uuid)}
+              environment={environment.name}
+              cell={phaseCell(own, chosen[row.uuid])}
+              sizing={own ? handlers.current.sizingText(own) : ''}
+              included={isIncluded(excluded, environment.key, row.uuid)}
               onToggle={(included) =>
-                handlers.current.onToggle(phase, row.uuid, included)
+                handlers.current.onToggle(environment.key, row.uuid, included)
               }
             />
-          ),
+          );
+        },
       })),
     ],
-    [quotes, chosen, excluded, categoryComponents],
+    [environments, quotes, chosen, excluded],
   );
   return (
     <Table<QuoteComponent>
@@ -395,17 +418,22 @@ const CreateFromQuoteDialog: FC<{
     inputs: Inputs;
     choices: Choices;
     templateName: string;
-    phases: TimedPhase[];
+    /** The environments to create, production first. */
+    environments: PlanEnvironment[];
     components: DraftComponentRequest[] | null;
   };
-}> = ({ resolve: { inputs, choices, templateName, phases, components } }) => {
+}> = ({
+  resolve: { inputs, choices, templateName, environments, components },
+}) => {
   const { showErrorResponse } = useNotify();
-  const apply = (kind: EnvironmentKindEnum, extra: object) => {
+  const apply = (environment: PlanEnvironment, extra: object) => {
     const body = {
       project: inputs.project?.uuid || null,
       tier: inputs.tier,
-      kind,
+      kind: environment.kind,
       choices,
+      environment_name: environment.name,
+      ...environmentRequest(environment),
       ...extra,
     };
     return (
@@ -414,31 +442,32 @@ const CreateFromQuoteDialog: FC<{
         : infosystemTemplatesApply({ path: { uuid: inputs.template }, body })
     ).then((response) => response.data);
   };
+  const [production, ...others] = environments;
   const mutation = useManagedMutation<
     InfosystemEnvironment,
     unknown,
     CreateValues
   >({
     mutationFn: async (values) => {
-      const production = await apply('production', {
+      const created = await apply(production, {
         customer: inputs.customer.uuid,
         name: values.name,
       });
-      // The earlier phases join the new infosystem as environments of
+      // The other environments join the new infosystem as environments of
       // their own; one that fails does not undo the others.
-      for (const phase of phases) {
+      for (const environment of others) {
         try {
-          await apply(phase, { infosystem: production.infosystem });
+          await apply(environment, { infosystem: created.infosystem });
         } catch (error) {
           showErrorResponse(
             error,
             translate('Unable to add the {phase} environment.', {
-              phase: getKindLabel(phase),
+              phase: environment.name,
             }),
           );
         }
       }
-      return production;
+      return created;
     },
     successMessage: translate('The infosystem has been created.'),
     errorMessage: translate('Unable to create the infosystem.'),
@@ -486,8 +515,8 @@ const CreateFromQuoteDialog: FC<{
             </p>
             <p className="text-sm text-tertiary">
               {translate('Environments: {environments}.', {
-                environments: [...phases, 'production']
-                  .map((phase) => getKindLabel(phase))
+                environments: environments
+                  .map((environment) => environment.name)
                   .join(', '),
               })}
             </p>
@@ -506,12 +535,76 @@ const CreateFromQuoteDialog: FC<{
   );
 };
 
+/** Whose prices the calculator shows: list prices, or an organization's. */
+const PricingFields: FC = () => {
+  const form = useForm<Inputs>();
+  const { values } = useFormState<Inputs>({ subscription: { values: true } });
+  const loadOrganizations = useMemo(() => organizationAutocomplete(), []);
+  const loadProjects = useMemo(
+    () => projectAutocomplete(values.customer?.uuid),
+    [values.customer?.uuid],
+  );
+  return (
+    <div className="flex flex-col gap-3">
+      <RadioGroup<Pricing>
+        aria-label={translate('Prices')}
+        orientation="horizontal"
+        value={values.pricing}
+        onValueChange={(value) => form.change('pricing', value)}
+        options={[
+          {
+            value: 'list',
+            label: translate('List prices'),
+            description: translate(
+              "The plans' prices, of the offerings every organization may order.",
+            ),
+          },
+          {
+            value: 'organization',
+            label: translate("An organization's prices"),
+            description: translate(
+              'Only the plans the organization may order. Needed to create the infosystem.',
+            ),
+          },
+        ]}
+      />
+      {values.pricing === 'organization' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5">
+          <AsyncSelectGroup
+            name="customer"
+            label={translate('Organization')}
+            placeholder={translate('Choose an organization')}
+            loadOptions={loadOrganizations}
+            defaultOptions
+            getOptionValue={(option) => option.uuid}
+            getOptionLabel={(option) => option.name || option.uuid}
+            isClearable
+          />
+          <AsyncSelectGroup
+            name="project"
+            label={translate('Project')}
+            placeholder={translate('Any project')}
+            loadOptions={loadProjects}
+            cacheUniqs={[values.customer?.uuid]}
+            defaultOptions={Boolean(values.customer?.uuid)}
+            getOptionValue={(option) => option.uuid}
+            getOptionLabel={(option) => option.name || option.uuid}
+            isClearable
+            isDisabled={!values.customer?.uuid}
+          />
+        </div>
+      )}
+    </div>
+  );
+};
+
 const QuotePanel: FC<{
   templates: InfosystemTemplate[];
   categories: SizedCategory[];
   /** The draft's functions that can be priced; null for a template. */
   components: DraftComponentRequest[] | null;
-}> = ({ templates, categories, components }) => {
+  environments: PlanEnvironment[];
+}> = ({ templates, categories, components, environments }) => {
   const { values } = useFormState<Inputs>({ subscription: { values: true } });
   const { showErrorResponse } = useNotify();
   const [exporting, setExporting] = useState(false);
@@ -519,10 +612,11 @@ const QuotePanel: FC<{
   const [choices, setChoices] = useState<Choices>({});
   const [excluded, setExcluded] = useState<Excluded>({});
   const isDraft = values.template === CUSTOM;
+  const customer = pricedCustomer(values);
   // A choice belongs to the template's components: another template starts
-  // from the cheapest offerings again, with every function in every phase.
-  // A draft made from a template keeps its functions' uuids, and with them
-  // its choices.
+  // from the cheapest offerings again, with every function in every
+  // environment. A draft made from a template keeps its functions' uuids,
+  // and with them its choices.
   useEffect(() => {
     if (values.template !== CUSTOM) {
       setChoices({});
@@ -536,9 +630,9 @@ const QuotePanel: FC<{
         ? {
             template: values.template,
             components: isDraft ? components : null,
-            customer: values.customer?.uuid || null,
+            customer,
             // A project is priced only with its organization.
-            project: (values.customer?.uuid && values.project?.uuid) || null,
+            project: (customer && values.project?.uuid) || null,
             tier: values.tier,
             choices,
           }
@@ -547,17 +641,33 @@ const QuotePanel: FC<{
       values.template,
       isDraft,
       components,
-      values.customer?.uuid,
+      customer,
       values.project?.uuid,
       values.tier,
       choices,
     ],
   );
-  // A draft changes with every keystroke in its editor: it waits longer.
+  // A draft changes with every keystroke in its editor, and so do the
+  // environments: they wait a little.
   const debounced = useDebouncedValue(request, isDraft ? 600 : 300);
-  const test = usePhaseQuote(debounced, 'test');
-  const staging = usePhaseQuote(debounced, 'staging');
-  const production = usePhaseQuote(debounced, 'production');
+  const debouncedEnvironments = useDebouncedValue(environments, 400);
+  const results = useQueries({
+    queries: debouncedEnvironments.map((environment) =>
+      quoteOptions(debounced, environment),
+    ),
+    combine: combineQuotes,
+  });
+  const quotes = useMemo<Quotes>(
+    () =>
+      Object.fromEntries(
+        debouncedEnvironments.map((environment, index) => [
+          environment.key,
+          results.data[index],
+        ]),
+      ),
+    [debouncedEnvironments, results.data],
+  );
+  const production = quotes[PRODUCTION_KEY];
   const template = useQuery({
     queryKey: ['InfosystemTemplate', values.template],
     queryFn: () =>
@@ -568,51 +678,63 @@ const QuotePanel: FC<{
       ),
     enabled: Boolean(values.template) && !isDraft,
   });
-
-  const quotes = useMemo<Record<Phase, Quote | undefined>>(
-    () => ({
-      test: test.data,
-      staging: staging.data,
-      production: production.data,
-    }),
-    [test.data, staging.data, production.data],
-  );
-  const chosen = useMemo(
-    () => chosenOfferings(production.data),
-    [production.data],
-  );
+  const chosen = useMemo(() => chosenOfferings(production), [production]);
   const monthly = useMemo(
     () =>
       Object.fromEntries(
-        PHASES.map((phase) => [
-          phase,
-          phaseMonthly(phase, quotes[phase], chosen, excluded),
+        debouncedEnvironments.map((environment) => [
+          environment.key,
+          phaseMonthly(
+            environment.key,
+            quotes[environment.key],
+            chosen,
+            excluded,
+          ),
         ]),
-      ) as Record<Phase, number>,
-    [quotes, chosen, excluded],
+      ),
+    [debouncedEnvironments, quotes, chosen, excluded],
   );
 
+  const pricing = (
+    <section className="flex flex-col gap-3">
+      <h5 className="mb-0">{translate('Prices')}</h5>
+      <PricingFields />
+    </section>
+  );
   if (!request) {
     return (
-      <p className="text-tertiary">
-        {isDraft
-          ? translate(
-              'Name a function and choose its category to see the price.',
-            )
-          : translate('Choose a template to see the price.')}
-      </p>
+      <>
+        {pricing}
+        <p className="text-tertiary">
+          {isDraft
+            ? translate(
+                'Name a function and choose its category to see the price.',
+              )
+            : translate('Choose a template to see the price.')}
+        </p>
+      </>
     );
   }
-  if (production.isLoading) {
-    return <LoadingSpinner />;
+  if (results.error) {
+    return (
+      <>
+        {pricing}
+        <LoadingErred loadData={results.refetch} />
+      </>
+    );
   }
-  if (production.error || !production.data) {
-    return <LoadingErred loadData={production.refetch} />;
+  if (!production || debouncedEnvironments.some((e) => !quotes[e.key])) {
+    return (
+      <>
+        {pricing}
+        <LoadingSpinner />
+      </>
+    );
   }
   const templateName = isDraft
     ? translate('Custom')
     : templates.find((item) => item.uuid === values.template)?.name || '';
-  const categoryComponents = isDraft
+  const categoryComponents: Record<string, CategoryComponentRef[]> = isDraft
     ? Object.fromEntries(
         categories.map((category) => [
           category.uuid,
@@ -627,18 +749,26 @@ const QuotePanel: FC<{
   // The prices on screen are for other inputs while new ones are asked for.
   const updating =
     debounced !== request ||
-    production.isPlaceholderData ||
-    test.isPlaceholderData ||
-    staging.isPlaceholderData;
-  const sizingText = (row: QuoteComponent) =>
-    formatSizing(row.sizing, categoryComponents[row.category_uuid || '']);
+    debouncedEnvironments !== environments ||
+    results.updating;
+  const sizingText = (row: QuoteComponent) => {
+    const text = formatSizing(
+      row.sizing,
+      categoryComponents[row.category_uuid || ''],
+    );
+    return row.count > 1 ? `${row.count} × ${text}` : text;
+  };
+  const running = debouncedEnvironments
+    .filter(isReference)
+    .map((environment) => environment.key);
   const exportRows = () =>
     costPlanRows({
-      production: production.data,
+      production,
       quotes,
+      environments: debouncedEnvironments,
+      running,
       excluded,
       sizingText,
-      phaseLabel: getKindLabel,
       labels: {
         function: translate('Function'),
         sizing: translate('Sizing'),
@@ -660,7 +790,16 @@ const QuotePanel: FC<{
         project: request.project,
         tier: request.tier,
         choices: request.choices,
-        excluded: excludedByPhase(excluded),
+        excluded: excludedByEnvironment(
+          excluded,
+          debouncedEnvironments.map((environment) => environment.key),
+        ),
+        environments: debouncedEnvironments.map((environment) => ({
+          key: environment.key,
+          name: environment.name,
+          kind: environment.kind,
+          ...environmentRequest(environment),
+        })),
       };
       const response = await (request.components
         ? infosystemTemplatesDraftCostPlanPdf({
@@ -682,171 +821,172 @@ const QuotePanel: FC<{
       setExporting(false);
     }
   };
-  const extraPhases = TIMED_PHASES.filter((phase) =>
-    production.data.components.some((row) =>
-      isIncluded(excluded, phase, row.uuid),
+  // Production first, then every other environment that runs anything.
+  const created = [
+    ...debouncedEnvironments.filter(isReference),
+    ...debouncedEnvironments.filter(
+      (environment) =>
+        !isReference(environment) &&
+        production.components.some((row) =>
+          isIncluded(excluded, environment.key, row.uuid),
+        ),
     ),
+  ];
+  const productionMonthly = running.reduce(
+    (sum, key) => sum + (monthly[key] ?? 0),
+    0,
   );
   return (
-    <div
-      aria-busy={updating}
-      className={cn('flex flex-col gap-5', updating && 'opacity-60')}
-    >
-      {updating && (
-        <p className="mb-0 text-sm text-tertiary" role="status">
-          {translate('Updating prices…')}
-        </p>
-      )}
-      <div className="flex flex-col gap-2">
-        <StatCardGrid
-          stats={PHASES.map((phase) => ({
-            label: getKindLabel(phase),
-            value: translate('{price} / month', {
-              price: money(monthly[phase]),
-            }),
-            footer:
-              phase === 'production'
-                ? translate('{price} per year', {
-                    price: money(monthly.production * 12),
-                  })
-                : undefined,
-          }))}
-        />
-        <p className="mb-0 text-sm text-tertiary">
-          {request.customer
-            ? translate(
-                "The plans' prices as of {date}, net (excluding VAT) and before the organization's discounts and credit.",
-                { date: formatDate(new Date()) },
-              )
-            : translate('List prices as of {date}, net (excluding VAT).', {
-                date: formatDate(new Date()),
-              })}
-        </p>
-      </div>
-      {!production.data.complete && (
-        <p className="text-warning">
-          {translate(
-            'No offering covers some functions: the totals leave them out.',
-          )}
-        </p>
-      )}
-      <ResourcesTable
-        quotes={quotes}
-        chosen={chosen}
-        excluded={excluded}
-        categoryComponents={categoryComponents}
-        onChoose={(component, offering) =>
-          setChoices((current) => ({ ...current, [component]: offering }))
-        }
-        onToggle={(phase, component, included) =>
-          setExcluded((current) => ({
-            ...current,
-            [excludedKey(phase, component)]: !included,
-          }))
-        }
-        exportRows={exportRows}
-        actions={
-          <div className="flex flex-wrap gap-2">
-            <BaseButton
-              variant="tertiary"
-              label={translate('Cost plan PDF')}
-              iconNode={<FilePdfIcon weight="bold" />}
-              onClick={exportPdf}
-              pending={exporting}
-            />
-          </div>
-        }
-      />
-      <div className="flex justify-end">
-        <BaseButton
-          variant="primary"
-          label={translate('Create infosystem')}
-          iconNode={<PlusCircleIcon weight="bold" />}
-          disabled={!values.customer?.uuid}
-          tooltip={
-            values.customer?.uuid
-              ? undefined
-              : translate('Choose the organization to create it in.')
-          }
-          onClick={() =>
-            openDialog(CreateFromQuoteDialog, {
-              resolve: {
-                inputs: values,
-                choices: chosen,
-                templateName: isDraft ? '' : templateName,
-                phases: extraPhases,
-                components: request.components,
-              },
-            })
-          }
-        />
-      </div>
-    </div>
-  );
-};
-
-const InputFields: FC = () => {
-  const { values } = useFormState<Inputs>({ subscription: { values: true } });
-  const loadOrganizations = useMemo(() => organizationAutocomplete(), []);
-  const loadProjects = useMemo(
-    () => projectAutocomplete(values.customer?.uuid),
-    [values.customer?.uuid],
-  );
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-x-5">
-      <AsyncSelectGroup
-        name="customer"
-        label={translate('Organization')}
-        description={translate(
-          'Its own prices and the plans it may order; list prices if empty.',
+    <>
+      {pricing}
+      <div
+        aria-busy={updating}
+        className={cn('flex flex-col gap-5', updating && 'opacity-60')}
+      >
+        {updating && (
+          <p className="mb-0 text-sm text-tertiary" role="status">
+            {translate('Updating prices…')}
+          </p>
         )}
-        placeholder={translate('List prices')}
-        loadOptions={loadOrganizations}
-        defaultOptions
-        getOptionValue={(option) => option.uuid}
-        getOptionLabel={(option) => option.name || option.uuid}
-        isClearable
-      />
-      <AsyncSelectGroup
-        name="project"
-        label={translate('Project')}
-        placeholder={translate('Any project')}
-        loadOptions={loadProjects}
-        cacheUniqs={[values.customer?.uuid]}
-        defaultOptions={Boolean(values.customer?.uuid)}
-        getOptionValue={(option) => option.uuid}
-        getOptionLabel={(option) => option.name || option.uuid}
-        isClearable
-        isDisabled={!values.customer?.uuid}
-      />
-      <SelectGroup
-        name="tier"
-        label={translate('Size')}
-        options={getTierOptions()}
-        simpleValue
-        isClearable={false}
-      />
-    </div>
+        <div className="flex flex-col gap-2">
+          <StatCardGrid
+            stats={debouncedEnvironments.map((environment) => ({
+              label: environment.name || getKindLabel(environment.kind),
+              value: translate('{price} / month', {
+                price: money(monthly[environment.key]),
+              }),
+              footer: isReference(environment)
+                ? translate('{price} per year', {
+                    price: money(productionMonthly * 12),
+                  })
+                : describeEnvironment(environment),
+            }))}
+          />
+          <p className="mb-0 text-sm text-tertiary">
+            {request.customer
+              ? translate(
+                  "The plans' prices as of {date}, net (excluding VAT) and before the organization's discounts and credit.",
+                  { date: formatDate(new Date()) },
+                )
+              : translate('List prices as of {date}, net (excluding VAT).', {
+                  date: formatDate(new Date()),
+                })}
+          </p>
+        </div>
+        {!production.complete && (
+          <p className="text-warning">
+            {translate(
+              'No offering covers some functions: the totals leave them out.',
+            )}
+          </p>
+        )}
+        <ResourcesTable
+          environments={debouncedEnvironments}
+          quotes={quotes}
+          chosen={chosen}
+          excluded={excluded}
+          sizingText={sizingText}
+          onChoose={(component, offering) =>
+            setChoices((current) => ({ ...current, [component]: offering }))
+          }
+          onToggle={(environment, component, included) =>
+            setExcluded((current) => ({
+              ...current,
+              [excludedKey(environment, component)]: !included,
+            }))
+          }
+          exportRows={exportRows}
+          actions={
+            <div className="flex flex-wrap gap-2">
+              <BaseButton
+                variant="tertiary"
+                label={translate('Cost plan PDF')}
+                iconNode={<FilePdfIcon weight="bold" />}
+                onClick={exportPdf}
+                pending={exporting}
+              />
+            </div>
+          }
+        />
+        <div className="flex justify-end">
+          <BaseButton
+            variant="primary"
+            label={translate('Create infosystem')}
+            iconNode={<PlusCircleIcon weight="bold" />}
+            disabled={!customer}
+            tooltip={
+              customer
+                ? undefined
+                : translate(
+                    "Choose the organization's prices above to create it there.",
+                  )
+            }
+            onClick={() =>
+              openDialog(CreateFromQuoteDialog, {
+                resolve: {
+                  inputs: values,
+                  choices: chosen,
+                  templateName: isDraft ? '' : templateName,
+                  environments: created,
+                  components: request.components,
+                },
+              })
+            }
+          />
+        </div>
+      </div>
+    </>
   );
 };
 
-/** What the template costs in production for the inputs above, as is. */
+/** What a template contains, opened from its card. */
+const TemplateDetailsDialog: FC<{
+  resolve: {
+    template: InfosystemTemplate;
+    onCustomize(template: InfosystemTemplate): void;
+  };
+}> = ({ resolve: { template, onCustomize } }) => {
+  const { closeDialog } = useModal();
+  return (
+    <ModalDialog
+      title={template.name}
+      footer={
+        <>
+          <CloseDialogButton label={translate('Close')} />
+          <BaseButton
+            variant="tertiary"
+            label={translate('Change its functions')}
+            iconNode={<PencilSimpleIcon weight="bold" />}
+            onClick={() => {
+              closeDialog();
+              onCustomize(template);
+            }}
+          />
+        </>
+      }
+    >
+      <TemplatePreview template={template} />
+    </ModalDialog>
+  );
+};
+
+/** What the template costs in production, as is, at list prices or the organization's. */
 const TemplatePrice: FC<{ template: string }> = ({ template }) => {
   const { values } = useFormState<Inputs>({ subscription: { values: true } });
+  const customer = pricedCustomer(values);
   const request = useMemo<QuoteRequest>(
     () => ({
       template,
       components: null,
-      customer: values.customer?.uuid || null,
-      project: (values.customer?.uuid && values.project?.uuid) || null,
+      customer,
+      project: (customer && values.project?.uuid) || null,
       tier: values.tier,
       choices: {},
     }),
-    [template, values.customer?.uuid, values.project?.uuid, values.tier],
+    [template, customer, values.project?.uuid, values.tier],
   );
-  const { data, error, isPlaceholderData } = usePhaseQuote(
-    request,
-    'production',
+  const { data, error, isPlaceholderData } = useQuery(
+    quoteOptions(request, PRODUCTION),
   );
   if (error) {
     return (
@@ -873,39 +1013,50 @@ const TemplatePrice: FC<{ template: string }> = ({ template }) => {
   );
 };
 
-/** The chosen template's functions and connections, folded until asked for. */
-const TemplateContents: FC<{
-  templates: InfosystemTemplate[];
-  onCustomize(template: InfosystemTemplate): void;
-}> = ({ templates, onCustomize }) => {
+/** Production as it runs by default, for the cards' prices. */
+const PRODUCTION: PlanEnvironment = {
+  key: PRODUCTION_KEY,
+  name: '',
+  kind: 'production',
+  scale: 1,
+  oneOfEach: false,
+};
+
+const TIER_DESCRIPTIONS: Record<TierEnum, () => string> = {
+  small: () => translate("Half the template's sizing."),
+  medium: () => translate("The template's own sizing."),
+  large: () => translate("Twice the template's sizing."),
+};
+
+/** The size every function is scaled by, in every environment. */
+const SizeSelector: FC = () => {
+  const form = useForm<Inputs>();
   const { values } = useFormState<Inputs>({ subscription: { values: true } });
-  const template = templates.find((item) => item.uuid === values.template);
-  if (!template) return null;
   return (
-    <div className="flex flex-col gap-2">
-      <AccordionCard
-        title={translate('What the template contains')}
-        count={template.components?.length || 0}
-        size="sm"
-      >
-        <TemplatePreview template={template} />
-      </AccordionCard>
-      <div>
-        <BaseButton
-          variant="tertiary"
-          size="sm"
-          label={translate('Change its functions')}
-          iconNode={<PencilSimpleIcon weight="bold" />}
-          onClick={() => onCustomize(template)}
-        />
+    <fieldset className="flex flex-col gap-2">
+      <legend className="mb-2 font-semibold text-primary">
+        {translate('Size')}
+      </legend>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {getTierOptions().map((option) => (
+          <ChoiceCard
+            key={option.value}
+            name="calculator-size"
+            value={option.value}
+            selected={values.tier === option.value}
+            onChange={(value) => form.change('tier', value as TierEnum)}
+            title={option.label}
+            description={TIER_DESCRIPTIONS[option.value]()}
+          />
+        ))}
       </div>
-    </div>
+    </fieldset>
   );
 };
 
 /**
- * The calculator under its inputs: a template's contents or the functions
- * of the user's own, and their price. The draft is kept while other
+ * The calculator, step by step: the starting point, its size, the
+ * environments it runs in, and their prices. The draft is kept while
  * templates are looked at, and comes back with "Your own functions".
  */
 const CalculatorBody: FC<{
@@ -913,6 +1064,7 @@ const CalculatorBody: FC<{
   categories: SizedCategory[];
 }> = ({ templates, categories }) => {
   const form = useForm<Inputs>();
+  const { openDialog } = useModal();
   const { values } = useFormState<Inputs>({ subscription: { values: true } });
   const isDraft = values.template === CUSTOM;
   const defaultCategory =
@@ -920,6 +1072,9 @@ const CalculatorBody: FC<{
     categories[0]?.uuid ||
     '';
   const [functions, setFunctions] = useState<DraftFunction[]>([]);
+  const [environments, setEnvironments] = useState<PlanEnvironment[]>(() =>
+    defaultEnvironments(getKindLabel),
+  );
   useEffect(() => {
     if (isDraft && !functions.length) {
       setFunctions([newFunction(translate('Function 1'), defaultCategory)]);
@@ -944,21 +1099,30 @@ const CalculatorBody: FC<{
       isDraft ? draftRequest(functions, (item) => !problems[item.uuid]) : null,
     [isDraft, functions, problems],
   );
+  const customize = (template: InfosystemTemplate) => {
+    setFunctions(draftFromTemplate(template.components));
+    form.change('template', CUSTOM);
+  };
   return (
-    <div className="flex flex-col gap-5">
-      <InputFields />
+    <div className="flex flex-col gap-6">
       <TemplateGallery
         templates={templates}
         value={values.template}
         onChange={(value) => form.change('template', value)}
         renderPrice={(template) => <TemplatePrice template={template.uuid} />}
+        onDetails={(template) =>
+          openDialog(TemplateDetailsDialog, {
+            resolve: { template, onCustomize: customize },
+            size: 'xl',
+          })
+        }
       />
-      {isDraft ? (
+      {isDraft && (
         <section className="flex flex-col gap-2">
           <h5 className="mb-0">{translate('Functions')}</h5>
           <p className="mb-0 text-sm text-tertiary">
             {translate(
-              'Each function is priced on the offerings of its category that can provide it. Size is applied on top, and test and staging run smaller copies.',
+              'Each function is priced on the offerings of its category that can provide it. Size is applied on top, and the environments below run it at their own share.',
             )}
           </p>
           <FunctionsEditor
@@ -968,29 +1132,26 @@ const CalculatorBody: FC<{
             onChange={setFunctions}
           />
         </section>
-      ) : (
-        <TemplateContents
-          templates={templates}
-          onCustomize={(template) => {
-            setFunctions(draftFromTemplate(template.components));
-            form.change('template', CUSTOM);
-          }}
-        />
       )}
+      <SizeSelector />
+      <EnvironmentsEditor
+        environments={environments}
+        onChange={setEnvironments}
+      />
       <QuotePanel
         templates={templates}
         categories={categories}
         components={components}
+        environments={environments}
       />
     </div>
   );
 };
 
 /**
- * Plans what a typical infosystem costs for an organization, phase by phase:
- * each function on the offerings that can provide it, one chosen per
- * function, priced in test, staging and production, with the total until
- * go-live and the running cost after it. An infosystem starts from the
+ * Plans what a typical infosystem costs, environment by environment: each
+ * function on the offerings that can provide it, one chosen per function,
+ * priced in every environment it runs in. An infosystem starts from the
  * result.
  */
 export const TemplateCalculator: FC = () => {
@@ -1019,6 +1180,8 @@ export const TemplateCalculator: FC = () => {
   const initialValues = useMemo<Inputs>(
     () => ({
       template: params.template || templates.data?.[0]?.uuid || CUSTOM,
+      // Opened for an organization, its prices; list prices otherwise.
+      pricing: customer.data ? 'organization' : 'list',
       customer: customer.data
         ? { uuid: customer.data.uuid, name: customer.data.name }
         : null,

@@ -159,12 +159,17 @@ describe('TemplateCalculator', () => {
     const select = await screen.findByRole('combobox', {
       name: 'Offering for application',
     });
-    expect(screen.getByText('4 vCPU · 8 GB RAM')).toBeInTheDocument();
+    // Each environment shows the sizing it prices.
+    expect(screen.getAllByText('3 × 4 vCPU · 8 GB RAM')).toHaveLength(3);
     // The offering that cannot cover the sizing is listed, but not chosen.
     expect(
       screen.getByRole('option', { name: /Legacy VM.*Has no component/ }),
     ).toBeDisabled();
-    for (const kind of ['test', 'staging', 'production']) {
+    for (const [kind, scale, one] of [
+      ['test', '0.50', true],
+      ['staging', '0.50', false],
+      ['production', '1.00', false],
+    ]) {
       expect(infosystemTemplatesQuote).toHaveBeenCalledWith(
         expect.objectContaining({
           path: { uuid: 'tpl-1' },
@@ -172,13 +177,15 @@ describe('TemplateCalculator', () => {
             customer: 'org-1',
             kind,
             choices: {},
+            scale,
+            one_of_each: one,
           }),
         }),
       );
     }
-    // Each phase prices the chosen offering at its own size: test and
-    // staging at a quarter, production in full: a stat card and a table
-    // cell each for test and staging.
+    // Each environment prices the chosen offering at its own size: test
+    // and staging at a quarter, production in full: a stat card and a
+    // table cell each for test and staging.
     expect(screen.getAllByText('€30.00 / month')).toHaveLength(4);
     expect(screen.getAllByText('€120.00 / month').length).toBeGreaterThan(0);
 
@@ -200,6 +207,63 @@ describe('TemplateCalculator', () => {
       await screen.findByText('Not available: No plan covers the sizing.'),
     ).toBeInTheDocument();
   });
+
+  it('prices an environment at the size and count set for it', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<TemplateCalculator />);
+    await screen.findByRole('combobox', { name: 'Offering for application' });
+    const size = screen.getByLabelText('Size of Test');
+    await user.clear(size);
+    await user.type(size, '100');
+    await user.selectOptions(screen.getByLabelText('Functions of Test'), 'all');
+    expect(
+      screen.getByText(
+        "Each function at 100% of production's sizing, as many as production runs.",
+      ),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(infosystemTemplatesQuote).toHaveBeenCalledWith(
+        expect.objectContaining({
+          body: expect.objectContaining({
+            kind: 'test',
+            scale: '1.00',
+            one_of_each: false,
+          }),
+        }),
+      ),
+    );
+  });
+
+  it('adds an environment of its own', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<TemplateCalculator />);
+    await screen.findByRole('combobox', { name: 'Offering for application' });
+    await user.click(screen.getByRole('button', { name: 'Add environment' }));
+    expect(screen.getAllByTestId('calculator-environment')).toHaveLength(4);
+    await waitFor(() =>
+      expect(infosystemTemplatesQuote).toHaveBeenCalledWith(
+        expect.objectContaining({
+          body: expect.objectContaining({ kind: 'development' }),
+        }),
+      ),
+    );
+  });
+
+  it("opens the template's details from its card", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<TemplateCalculator />);
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Details of Three-tier web application',
+      }),
+    );
+    expect(modal.openDialog).toHaveBeenCalledWith(expect.anything(), {
+      resolve: expect.objectContaining({
+        template: expect.objectContaining({ uuid: 'tpl-1' }),
+      }),
+      size: 'xl',
+    });
+  });
 });
 
 describe('TemplateCalculator without an organization', () => {
@@ -217,6 +281,9 @@ describe('TemplateCalculator without an organization', () => {
 
   it('prices at list prices, and creating needs an organization', async () => {
     renderWithProviders(<TemplateCalculator />);
+    expect(
+      await screen.findByRole('radio', { name: /List prices/ }),
+    ).toBeChecked();
     await screen.findByRole('combobox', { name: 'Offering for application' });
     expect(infosystemTemplatesQuote).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -269,7 +336,7 @@ describe('TemplateCalculator with functions of your own', () => {
     const user = userEvent.setup();
     renderWithProviders(<TemplateCalculator />);
     await user.click(
-      await screen.findByRole('button', { name: 'Change its functions' }),
+      await screen.findByRole('radio', { name: /Your own functions/ }),
     );
     const name = await screen.findByLabelText('Function name');
     await user.clear(name);
@@ -305,7 +372,7 @@ describe('TemplateCalculator with functions of your own', () => {
     const user = userEvent.setup();
     renderWithProviders(<TemplateCalculator />);
     await user.click(
-      await screen.findByRole('button', { name: 'Change its functions' }),
+      await screen.findByRole('radio', { name: /Your own functions/ }),
     );
     await user.click(
       await screen.findByRole('button', { name: 'Add function' }),
@@ -327,7 +394,7 @@ describe('TemplateCalculator with functions of your own', () => {
     const user = userEvent.setup();
     renderWithProviders(<TemplateCalculator />);
     await user.click(
-      await screen.findByRole('button', { name: 'Change its functions' }),
+      await screen.findByRole('radio', { name: /Your own functions/ }),
     );
     await screen.findByRole('combobox', { name: 'Offering for Function 1' });
     await user.click(screen.getByRole('button', { name: 'Create infosystem' }));
@@ -374,9 +441,14 @@ describe('cost plan', () => {
     const rows = costPlanRows({
       production,
       quotes: { test: half, staging: half, production },
+      environments: [
+        { key: 'test', name: 'Test' },
+        { key: 'staging', name: 'Staging' },
+        { key: 'production', name: 'Production' },
+      ],
+      running: ['production'],
       excluded: {},
       sizingText: () => '4 vCPU',
-      phaseLabel: (phase) => phase,
       labels: {
         function: 'Function',
         sizing: 'Sizing',
@@ -396,14 +468,17 @@ describe('cost plan', () => {
       'Tallinn VPC',
       'Cloud provider',
       'Standard',
+      '4 vCPU',
       '1',
       '30.00',
+      '4 vCPU',
       '1',
       '30.00',
+      '4 vCPU',
       '1',
       '120.00',
     ]);
-    expect(rows).toContainEqual(['test: per month', '30.00']);
+    expect(rows).toContainEqual(['Test: per month', '30.00']);
     expect(rows).toContainEqual(['Production yearly', '1440.00']);
     expect(rows.flat()).not.toContain('Total to go-live');
     expect(fileSlug('Three-tier web application')).toBe(
