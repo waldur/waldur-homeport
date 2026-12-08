@@ -1,3 +1,4 @@
+import { AccountsNeedingAttentionCard } from '@/marketplace/service-providers/offering-users/AccountsNeedingAttentionCard';
 import { PermissionEnum } from '@/permissions/enums';
 import { HelpdeskSetupCard } from '@/provider-helpdesk/common/HelpdeskSetupCard';
 import { useUser } from '@/workspace/hooks';
@@ -27,6 +28,10 @@ export const ProviderDashboard = ({ provider }) => {
   return (
     <>
       <HelpdeskSetupCard />
+      <AccountsNeedingAttentionCard
+        providerUuid={provider.customer_uuid}
+        state="marketplace-vendor-offering-users"
+      />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-5">
         {canSeeRevenue && (
           <div>

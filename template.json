@@ -613,6 +613,17 @@
       "feature_area": "openstack-tenant"
     }
   },
+  "1 account is hidden because its user has an incomplete profile.": {
+    "context": {
+      "feature_area": "details"
+    }
+  },
+  "1 account is waiting for its username.": {
+    "context": {
+      "feature_area": "offering-users"
+    }
+  },
+  "1 account needs attention": {},
   "1 affiliation enabled": {
     "context": {
       "feature_area": "details"
@@ -675,6 +686,16 @@
       "feature_area": "dashboard"
     }
   },
+  "1 member without an account": {
+    "context": {
+      "feature_area": "details"
+    }
+  },
+  "1 member without an account is waiting to accept the terms of service.": {
+    "context": {
+      "feature_area": "details"
+    }
+  },
   "1 month": {
     "context": {
       "primary_ui_type": "label",
@@ -684,6 +705,11 @@
   "1 note": {
     "context": {
       "feature_area": "workflow-description"
+    }
+  },
+  "1 offering account needs attention": {
+    "context": {
+      "feature_area": "offering-users"
     }
   },
   "1 open task across calls": {
@@ -2318,7 +2344,13 @@
   },
   "Accounts": {
     "context": {
-      "feature_area": "integration"
+      "primary_ui_type": "title",
+      "feature_area": "details"
+    }
+  },
+  "Accounts failed, are stuck or are missing details, so their members may not get access.": {
+    "context": {
+      "feature_area": "offering-users"
     }
   },
   "Accounts, user groups and access records tied to the offering. An account the target already has stays on the source.": {},
@@ -4493,6 +4525,11 @@
       "feature_area": "integration"
     }
   },
+  "Agent disconnected": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Agent identities": {
     "context": {
       "primary_ui_type": "title",
@@ -6084,6 +6121,7 @@
       "feature_area": "chat"
     }
   },
+  "Another person holds the same username at this provider. One of the two must be renamed.": {},
   "Another policy": {
     "context": {
       "feature_area": "cost-policies"
@@ -18922,6 +18960,7 @@
       "feature_area": "my-infrastructure"
     }
   },
+  "Creating or deleting the account failed. The comment, when set, says why.": {},
   "Creating snapshot schedule": {},
   "Creating the call": {
     "context": {
@@ -32710,6 +32749,11 @@
       "feature_area": "options"
     }
   },
+  "Hidden by the offering's user attribute settings.": {
+    "context": {
+      "feature_area": "details"
+    }
+  },
   "Hidden from the applicant": {
     "context": {
       "feature_area": "diagram"
@@ -37503,6 +37547,7 @@
   },
   "Last failure": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "pubsub"
     }
   },
@@ -41655,6 +41700,12 @@
       "feature_area": "team"
     }
   },
+  "Member access is restricted on the resource, so its members get no access.": {},
+  "Member access restricted": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Member access restricted by policy": {
     "context": {
       "primary_ui_type": "label"
@@ -41708,6 +41759,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "sram"
+    }
+  },
+  "Members are missing an account": {
+    "context": {
+      "feature_area": "details"
     }
   },
   "Members by organization": {
@@ -42531,7 +42587,13 @@
   },
   "Missing": {
     "context": {
-      "feature_area": "provider-calls"
+      "primary_ui_type": "title",
+      "feature_area": "details"
+    }
+  },
+  "Missing POSIX IDs": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Missing attributes": {
@@ -44775,6 +44837,11 @@
       "feature_area": "provider-calls"
     }
   },
+  "No backend ID": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "No behavioral changes from the template.": {
     "context": {
       "feature_area": "workflow-check"
@@ -46360,6 +46427,12 @@
       "feature_area": "rabbitmq"
     }
   },
+  "No reason reported": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "details"
+    }
+  },
   "No record would be deleted": {
     "context": {
       "feature_area": "debug"
@@ -46956,6 +47029,11 @@
       "feature_area": "details"
     }
   },
+  "No username": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "No users": {
     "context": {
       "feature_area": "feature-rules"
@@ -47534,6 +47612,11 @@
       "feature_area": "proposals"
     }
   },
+  "Not backed by a provider account": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Not carried out": {
     "context": {
       "feature_area": "proposal"
@@ -47977,6 +48060,11 @@
       "feature_area": "reports"
     }
   },
+  "Not synced": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Not this month": {
     "context": {
       "feature_area": "ai-inference"
@@ -48063,6 +48151,11 @@
   "Notes (not visible to user)": {
     "context": {
       "feature_area": "create-review"
+    }
+  },
+  "Notes about accounts": {
+    "context": {
+      "feature_area": "details"
     }
   },
   "Notes from manager": {
@@ -50504,6 +50597,12 @@
       "feature_area": "actions"
     }
   },
+  "Open dashboard": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "details"
+    }
+  },
   "Open discussion": {
     "context": {
       "feature_area": "discussions"
@@ -50746,6 +50845,12 @@
   "Open the workflow check to change the step.": {
     "context": {
       "feature_area": "workflow-check"
+    }
+  },
+  "Open user management": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "details"
     }
   },
   "Open validation": {
@@ -64637,6 +64742,11 @@
       "feature_area": "wizard"
     }
   },
+  "Resources whose members are not synced": {
+    "context": {
+      "feature_area": "details"
+    }
+  },
   "Resources will need to be manually recreated": {
     "context": {
       "feature_area": "project"
@@ -69777,6 +69887,11 @@
       "feature_area": "create"
     }
   },
+  "Select warnings...": {
+    "context": {
+      "feature_area": "offering-users"
+    }
+  },
   "Select which QoS profiles jobs may request in this partition. An empty list permits all of the offering QoS.": {
     "context": {
       "feature_area": "partitions"
@@ -74111,6 +74226,21 @@
       "feature_area": "demo-presets"
     }
   },
+  "Stuck in creation": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
+  "Stuck in deletion": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
+  "Stuck in validation": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Student": {
     "context": {
       "primary_ui_type": "label"
@@ -76540,6 +76670,12 @@
       "feature_area": "steps"
     }
   },
+  "The account failed without a reason. Check the site agent log for the error.": {},
+  "The account has been waiting for account linking or additional validation for longer than expected.": {},
+  "The account has been waiting to be created for longer than expected. Under the service provider username policy, set its username.": {},
+  "The account has been waiting to be deleted for longer than expected.": {},
+  "The account is OK but has no username, so the site agent cannot provision it. Set a username.": {},
+  "The account is restricted. The site agent ignores role changes for it and does not generate its username.": {},
   "The account will be deactivated and will not be reactivated automatically by the system, even if the user regains roles. A staff member can reactivate it manually.": {
     "context": {
       "feature_area": "support"
@@ -78517,6 +78653,12 @@
       "feature_area": "meeting-notes"
     }
   },
+  "The member has not accepted the offering's terms of service yet. Nothing to fix on the provider side.": {},
+  "The member has not accepted the terms of service, so their profile is not shared yet.": {
+    "context": {
+      "feature_area": "details"
+    }
+  },
   "The members of the proposal's panel join the room, besides the step's contributors and completers.": {
     "context": {
       "feature_area": "workflow-steps"
@@ -78831,6 +78973,7 @@
       "feature_area": "agent-import"
     }
   },
+  "The offering assigns POSIX IDs, but this account has no UID or primary GID. LDAP-based backends create no account without them.": {},
   "The offering can be created; the warnings below may be intended.": {
     "context": {
       "feature_area": "from-template"
@@ -78887,11 +79030,14 @@
       "feature_area": "provider-calls"
     }
   },
+  "The offering shares the provider's directory, but this account has no provider account. Adopt it into one.": {},
   "The offering that remains. Prepare its plans and components before merging.": {
     "context": {
       "feature_area": "wizard"
     }
   },
+  "The offering uses the service provider username policy and accounts have waited too long for their usernames. The site agent's default username backend generates none: set the usernames, or configure one that does, such as LDAP.": {},
+  "The offering uses the service provider username policy, but the service provider may not create offering users. The site agent then generates no usernames and skips membership sync.": {},
   "The offerings are fixed once the draft exists. Delete the draft and start a new merge to pick others.": {
     "context": {
       "feature_area": "wizard"
@@ -79736,6 +79882,7 @@
       "feature_area": "create"
     }
   },
+  "The resource has no backend ID, so the site agent leaves it out of membership sync.": {},
   "The resource has not been provisioned on the remote site yet.": {
     "context": {
       "feature_area": "actions"
@@ -80218,6 +80365,26 @@
       "feature_area": "settings"
     }
   },
+  "The site agent cannot create accounts for this offering.": {
+    "context": {
+      "feature_area": "offering-users"
+    }
+  },
+  "The site agent cannot create accounts for this offering: 1 member has none.": {
+    "context": {
+      "feature_area": "offering-users"
+    }
+  },
+  "The site agent cannot create accounts for this offering: {count} members have none.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "offering-users"
+    }
+  },
   "The site agent cannot work with the offering as it is: fix the errors below.": {
     "context": {
       "feature_area": "site-agent"
@@ -80243,6 +80410,9 @@
       "feature_area": "policies"
     }
   },
+  "The site agent of this offering has not contacted Waldur for over an hour, so the warnings may be out of date. Check that it is running.": {},
+  "The site agent of this offering has stopped reporting to Waldur.": {},
+  "The site agent syncs this offering, but has not synced this resource for longer than expected.": {},
   "The site agent will reconcile all resources of offering {name} with the backend: missing accounts will be recreated and user memberships and limits will be re-applied. Are you sure?": {
     "context": {
       "variables": {
@@ -80662,6 +80832,7 @@
       "feature_area": "wizard"
     }
   },
+  "The user no longer has a resource of this offering in any of their projects, or their Waldur account is inactive. Unless automatic deletion of offering users is enabled under User management, the account stays until it is removed.": {},
   "The user {username} becomes the manager of the offering, and this token works there too. Its secret does not change.": {
     "context": {
       "variables": {
@@ -93971,6 +94142,11 @@
       "feature_area": "integration"
     }
   },
+  "Username conflict": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Username conflicts": {
     "context": {
       "feature_area": "marketplace"
@@ -94034,6 +94210,16 @@
     }
   },
   "Usernames can contain letters (a-z), numbers (0-9), dashes (-), underscores (_) and periods (.).": {},
+  "Usernames disabled": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
+  "Usernames not generated": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Users": {
     "context": {
       "primary_ui_type": "title",
@@ -94942,7 +95128,7 @@
   },
   "View accounts": {
     "context": {
-      "feature_area": "user"
+      "feature_area": "offering-users"
     }
   },
   "View advisory": {
@@ -95463,6 +95649,11 @@
       "feature_area": "my-infrastructure"
     }
   },
+  "Waiting for consent": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Waiting for its start date": {
     "context": {
       "primary_ui_type": "title",
@@ -95709,6 +95900,7 @@
       "feature_area": "integration"
     }
   },
+  "Waldur should have created this account. The last failure, when there is one, says why it did not.": {},
   "Waldur site agent": {},
   "Waldur user attribute that links an inbound SCIM user to an existing account. Must be username or an enabled identifying attribute. With username, new accounts are named after the matched value.": {},
   "Waldur user field that identifies the user in the federated user domain. The default, username, holds the identity provider's subject ID for users who signed in through it. Preferred username is read from the user's details, so the identity provider must list it in its extra fields.": {
@@ -97348,6 +97540,11 @@
   "Without Kubernetes versions configured, users will see a warning and cannot create clusters.": {
     "context": {
       "feature_area": "options"
+    }
+  },
+  "Without access": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Without names, organizations, page addresses and screenshots. Comments are exported as written, so check them for personal data.": {},
@@ -100999,6 +101196,11 @@
       "feature_area": "details"
     }
   },
+  "members without an account": {
+    "context": {
+      "feature_area": "details"
+    }
+  },
   "metric definitions": {
     "context": {
       "feature_area": "metrics"
@@ -103590,6 +103792,35 @@
       "feature_area": "proposal"
     }
   },
+  "{count} accounts are hidden because their users have incomplete profiles.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "details"
+    }
+  },
+  "{count} accounts are waiting for their usernames.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "offering-users"
+    }
+  },
+  "{count} accounts need attention": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
+    }
+  },
   "{count} affected rows of {title}": {
     "context": {
       "variables": {
@@ -104180,6 +104411,26 @@
       "feature_area": "dashboard"
     }
   },
+  "{count} members without an account": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "details"
+    }
+  },
+  "{count} members without an account are waiting to accept the terms of service.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "details"
+    }
+  },
   "{count} mentions": {
     "context": {
       "variables": {
@@ -104433,6 +104684,16 @@
         }
       },
       "feature_area": "landing"
+    }
+  },
+  "{count} offering accounts need attention": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "offering-users"
     }
   },
   "{count} offering(s) have been activated.": {
