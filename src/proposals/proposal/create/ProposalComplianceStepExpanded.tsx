@@ -212,10 +212,15 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
                     answered: answeredCount,
                     total: totalCount,
                   })
-                : translate('{answered}/{total} answered', {
-                    answered: answeredCount,
-                    total: totalCount,
-                  })
+                : isRequired === false
+                  ? translate('Optional · {answered}/{total} answered', {
+                      answered: answeredCount,
+                      total: totalCount,
+                    })
+                  : translate('{answered}/{total} answered', {
+                      answered: answeredCount,
+                      total: totalCount,
+                    })
           }
         />
       }
