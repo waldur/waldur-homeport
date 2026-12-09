@@ -25,9 +25,6 @@ import { ReviewStep } from './ReviewStep';
 import { ShowStep } from './ShowStep';
 import { FeedbackDraft, WidgetDialogResolve, WidgetStep } from './types';
 
-const commentRequired = (values: FeedbackDraft) =>
-  values.sentiment !== 'positive';
-
 export const SendFeedbackDialog: FC<{ resolve: WidgetDialogResolve }> = ({
   resolve: {
     collector,
@@ -101,7 +98,7 @@ export const SendFeedbackDialog: FC<{ resolve: WidgetDialogResolve }> = ({
       validate={(values) =>
         !values.sentiment
           ? { sentiment: translate('Choose what your feedback is about.') }
-          : commentRequired(values) && !values.comment?.trim()
+          : !values.comment?.trim()
             ? { comment: getCommentPrompt(values.sentiment).missing }
             : {}
       }
@@ -110,9 +107,7 @@ export const SendFeedbackDialog: FC<{ resolve: WidgetDialogResolve }> = ({
         const missing =
           step === 'sentiment' && !values.sentiment
             ? translate('Choose what your feedback is about.')
-            : step === 'comment' &&
-                commentRequired(values) &&
-                !values.comment?.trim()
+            : step === 'comment' && !values.comment?.trim()
               ? getCommentPrompt(values.sentiment).missing
               : undefined;
         const current = { ...values, step };
@@ -172,7 +167,7 @@ export const SendFeedbackDialog: FC<{ resolve: WidgetDialogResolve }> = ({
 
               {/* One height for every step, so the dialog does not jump
                   between them; a longer step scrolls inside. */}
-              <div className="h-[min(390px,55vh)] overflow-y-auto">
+              <div className="-m-1 h-[min(390px,55vh)] overflow-y-auto p-1">
                 {step === 'sentiment' && (
                   <>
                     {collector.intro ? (
@@ -214,7 +209,7 @@ export const SendFeedbackDialog: FC<{ resolve: WidgetDialogResolve }> = ({
                   <TextGroup
                     name="comment"
                     label={translate('Comment')}
-                    required={commentRequired(values)}
+                    required
                     description={getCommentPrompt(values.sentiment).description}
                     rows={6}
                     placeholder={translate('Your feedback…')}
