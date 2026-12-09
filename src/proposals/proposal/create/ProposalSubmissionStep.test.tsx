@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Field, useFormState } from 'react-final-form';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import {
   proposalProposalsAttachDocument,
   proposalProposalsUpdateProjectDetails,
@@ -45,9 +45,12 @@ vi.mock('./steps', () => ({
       id: 'step-resource-requests',
       label: 'Resource requests',
       component: ({ params }) => (
-        <span data-testid="requests-complete">
-          {String(params.isCompleted)}
-        </span>
+        <>
+          <span data-testid="requests-complete">
+            {String(params.isCompleted)}
+          </span>
+          <span data-testid="requests-open">{String(params.isOpen)}</span>
+        </>
       ),
     },
     {
@@ -87,10 +90,16 @@ vi.mock('./steps', () => ({
 }));
 
 vi.mock('./ProposalSidebar', () => ({
-  ProposalSidebar: ({ saveAsDraft, hasUnsavedChanges }) => (
+  ProposalSidebar: ({ saveAsDraft, hasUnsavedChanges, onSelectStep }) => (
     <>
       <button type="button" onClick={saveAsDraft}>
         Save as draft
+      </button>
+      <button
+        type="button"
+        onClick={() => onSelectStep?.('step-resource-requests')}
+      >
+        Progress: Resource requests
       </button>
       <span data-testid="unsaved">{String(hasUnsavedChanges)}</span>
     </>
@@ -141,6 +150,24 @@ describe('ProposalSubmissionStep', () => {
     resourceRows.current = undefined;
     projectStep.required = false;
     projectStep.requiredFields = [];
+  });
+
+  it('opens a collapsed section picked in Progress, and keeps it open', async () => {
+    // The open sections are mirrored into the URL, which the test page's
+    // history does not take.
+    const replaceState = vi
+      .spyOn(window.history, 'replaceState')
+      .mockImplementation(() => {});
+    onTestFinished(() => replaceState.mockRestore());
+    renderStep();
+    expect(screen.getByTestId('requests-open')).toHaveTextContent('false');
+    const pick = screen.getByRole('button', {
+      name: 'Progress: Resource requests',
+    });
+    await userEvent.click(pick);
+    expect(screen.getByTestId('requests-open')).toHaveTextContent('true');
+    await userEvent.click(pick);
+    expect(screen.getByTestId('requests-open')).toHaveTextContent('true');
   });
 
   it('names a file the proposal refuses and keeps it pending', async () => {

@@ -44,6 +44,8 @@ interface CompletionPageSidebarProps extends SidebarProps {
   canSubmitProposal?: boolean;
   /** The proposal was sent back for changes: its submit sends them. */
   changesRequested?: boolean;
+  /** Called with the step's id when it is picked in Progress. */
+  onSelectStep?(id: string): void;
 }
 
 export const ProposalSidebar = (props: CompletionPageSidebarProps) => {
@@ -94,6 +96,7 @@ export const ProposalSidebar = (props: CompletionPageSidebarProps) => {
           completedSteps={props.completedSteps}
           errors={{}}
           showRequiredErrors
+          onSelect={props.onSelectStep}
         />
       </Panel>
       {/* In view wherever the applicant has scrolled to. Renders nothing when
