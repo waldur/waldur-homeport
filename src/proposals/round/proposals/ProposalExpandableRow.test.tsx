@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -33,12 +34,12 @@ const reviews = [
   { uuid: 'r3', state: 'rejected', summary_score: 0, reviewer_full_name: 'C' },
 ];
 
-const renderRow = () => {
+const renderRow = (resultCount = 3) => {
   const store = configureStore()({
     tables: {
       'ProposalReviewsListproposal-uuid': {
         loading: false,
-        pagination: { pageSize: 5, resultCount: 3, currentPage: 1 },
+        pagination: { pageSize: 5, resultCount, currentPage: 1 },
         toggled: {},
         activeColumns: {},
         columnPositions: [],
@@ -104,5 +105,34 @@ describe('ProposalExpandableRow', () => {
     expect(proposalProposalsChecklistRetrieve).toHaveBeenCalledWith({
       path: { uuid: 'proposal-uuid' },
     });
+  });
+
+  // A long application form laid out behind the open Reviews tab made an
+  // empty Reviews tab as tall as every answer.
+  it('renders the application form answers only once their tab is opened', async () => {
+    setTableQueryRows([]);
+    vi.mocked(proposalProposalsChecklistRetrieve).mockResolvedValue({
+      data: {
+        questions: [
+          {
+            uuid: 'q1',
+            description: 'Requested node hours',
+            question_type: 'text_input',
+            existing_answer: { answer_data: '50000' },
+          },
+        ],
+      },
+    } as any);
+    renderRow(0);
+
+    const formTab = await screen.findByRole('tab', {
+      name: /Application form/,
+    });
+    expect(screen.queryByText('Requested node hours')).not.toBeInTheDocument();
+
+    await userEvent.click(formTab);
+
+    expect(await screen.findByText('Requested node hours')).toBeInTheDocument();
+    expect(screen.getByText('50000')).toBeInTheDocument();
   });
 });
