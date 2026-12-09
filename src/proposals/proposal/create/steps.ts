@@ -20,6 +20,14 @@ export const createProposalSteps = (
     proposal_field_config?: ProposalFieldConfig;
     allowed_duration_months?: number[] | null;
   },
+  {
+    complianceRequired = true,
+  }: {
+    /** Whether the checklist has a question the applicant must answer.
+     * Without one the compliance step is optional: it neither blocks
+     * submitting nor reads as complete. */
+    complianceRequired?: boolean;
+  } = {},
 ): StepDefinition[] => {
   // Which fields the Project details step asks for, and which of them block
   // submission, is per-call configuration rather than a constant.
@@ -69,7 +77,7 @@ export const createProposalSteps = (
       id: 'step-compliance',
       component: ProposalComplianceStepExpanded,
       fields: ['compliance_questions'], // Placeholder field for compliance questions
-      required: true, // Compliance step completion is validated via backend is_completed status
+      required: complianceRequired,
       requiredFields: [], // Validation handled via backend completion status, not individual fields
     };
 

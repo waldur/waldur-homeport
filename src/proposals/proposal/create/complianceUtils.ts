@@ -31,6 +31,15 @@ export const isComplianceQuestionAnswered = (
     : isComplianceAnswerFilled(value);
 
 /**
+ * True when the checklist asks anything the applicant must answer. A
+ * checklist without a required question is optional: the compliance section
+ * neither blocks submitting nor ever reads as complete.
+ */
+export const hasRequiredComplianceQuestion = (
+  questions?: ReadonlyArray<{ required?: boolean }> | null,
+): boolean => Boolean(questions?.some((question) => question.required));
+
+/**
  * Extract compliance answers from form data for API submission
  */
 export const extractComplianceAnswers = (

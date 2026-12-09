@@ -47,6 +47,7 @@ import { useOpenFromRail } from '../useOpenFromRail';
 import { ChangeRequestNotice } from './ChangeRequestNotice';
 import {
   extractComplianceAnswers,
+  hasRequiredComplianceQuestion,
   isComplianceQuestionAnswered,
 } from './complianceUtils';
 import { DeleteDraftAction } from './DeleteDraftAction';
@@ -66,6 +67,12 @@ const isComplianceComplete = (
 ): boolean => {
   if (!checklistData?.questions?.length) {
     return true; // No questions = complete
+  }
+
+  // Nothing to complete: an optional checklist never reads as done, or the
+  // tick sits next to "0/N answered".
+  if (!hasRequiredComplianceQuestion(checklistData.questions)) {
+    return false;
   }
 
   // Get visible required questions
@@ -252,16 +259,23 @@ export const ProposalSubmissionStep: FC<{
     checklistData.questions &&
     checklistData.questions.length > 0;
 
+  const complianceRequired = hasRequiredComplianceQuestion(
+    checklistData?.questions,
+  );
+
   // Calculate steps based on whether proposal has meaningful compliance checklist
   const formSteps = useMemo(() => {
     // The compliance step is driven by the checklist query rather than the
     // call's own flag, so a synthetic value stands in for it; the field config
     // comes from the real call.
-    return createProposalSteps({
-      compliance_checklist: shouldAddComplianceStep ? 'exists' : undefined,
-      proposal_field_config: call?.proposal_field_config,
-    });
-  }, [shouldAddComplianceStep, call]);
+    return createProposalSteps(
+      {
+        compliance_checklist: shouldAddComplianceStep ? 'exists' : undefined,
+        proposal_field_config: call?.proposal_field_config,
+      },
+      { complianceRequired },
+    );
+  }, [shouldAddComplianceStep, complianceRequired, call]);
 
   // Changes asked of a submitted proposal reopen only the sections holding
   // a part they unlock; a draft shows them all.

@@ -51501,6 +51501,19 @@
       "feature_area": "actions"
     }
   },
+  "Optional · {answered}/{total} answered": {
+    "context": {
+      "variables": {
+        "answered": {
+          "type": "unknown"
+        },
+        "total": {
+          "type": "number"
+        }
+      },
+      "feature_area": "create"
+    }
+  },
   "Optional, for example a conflict of interest": {
     "context": {
       "feature_area": "review"
