@@ -34,11 +34,16 @@ interface CompletionPageSidebarProps extends SidebarProps {
    * after the applicant has already pressed the button.
    */
   canSubmit?: ProposalCanSubmitResponse;
-  /** A field holds a value its validator refuses (a summary or description
-   * over its limit). handleSubmit would only mark the fields and stop; the
-   * button says so instead. The only validators on this form are the length
-   * ones, whose counters go red at once, so the reason names them. */
+  /** A field fails its check: a summary or description over its limit, a
+   * checklist answer outside its range, a repeating group short of rows.
+   * handleSubmit would only mark the fields and stop; the button says so
+   * instead. */
   hasValidationErrors?: boolean;
+  /** A field holds a value its check refuses, which the backend would refuse
+   * too (an answer outside its range, a text over its limit; not an answer
+   * left out). Save as draft waits until it is corrected, so it never stores
+   * half of the form. */
+  hasRefusedValues?: boolean;
   /** Whether the viewer may submit the proposal. A proposal administrator
    * edits it but leaves submitting to a proposal manager. */
   canSubmitProposal?: boolean;
@@ -141,11 +146,17 @@ export const ProposalSidebar = (props: CompletionPageSidebarProps) => {
             }
             variant="secondary"
             className="w-full mt-1.5"
-            disabled={props.submitting || !props.hasUnsavedChanges}
+            disabled={
+              props.submitting ||
+              !props.hasUnsavedChanges ||
+              props.hasRefusedValues
+            }
             disabledReason={
               props.submitting
                 ? translate('Saving draft...')
-                : translate('No unsaved changes')
+                : !props.hasUnsavedChanges
+                  ? translate('No unsaved changes')
+                  : translate('Correct the fields marked as invalid.')
             }
             pending={props.isSaving}
             size="lg"

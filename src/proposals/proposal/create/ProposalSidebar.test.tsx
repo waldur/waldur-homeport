@@ -23,7 +23,7 @@ vi.mock('@/proposals/ProposalCostTotal', () => ({
   ProposalCostTotal: () => null,
 }));
 
-const renderSidebar = (canSubmitProposal?: boolean) =>
+const renderSidebar = (canSubmitProposal?: boolean, props = {}) =>
   renderWithProviders(
     <ProposalSidebar
       steps={[]}
@@ -31,6 +31,7 @@ const renderSidebar = (canSubmitProposal?: boolean) =>
       saveAsDraft={vi.fn()}
       editable
       canSubmitProposal={canSubmitProposal}
+      {...props}
     />,
   );
 
@@ -75,5 +76,17 @@ describe('ProposalSidebar', () => {
       screen.getByRole('button', { name: 'Compliance checklist' }),
     );
     expect(onSelectStep).toHaveBeenCalledWith('step-compliance');
+  });
+
+  it('holds Save as draft back while a field holds a value it refuses', () => {
+    renderSidebar(true, { hasUnsavedChanges: true, hasRefusedValues: true });
+    expect(
+      screen.getByRole('button', { name: 'Save as draft' }),
+    ).toBeDisabled();
+  });
+
+  it('offers Save as draft for unsaved changes otherwise', () => {
+    renderSidebar(true, { hasUnsavedChanges: true });
+    expect(screen.getByRole('button', { name: 'Save as draft' })).toBeEnabled();
   });
 });

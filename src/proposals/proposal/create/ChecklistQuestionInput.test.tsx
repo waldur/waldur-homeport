@@ -1,0 +1,238 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import arrayMutators from 'final-form-arrays';
+import { Form, useFormState } from 'react-final-form';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import * as sdk from 'waldur-js-client';
+import type { QuestionTypeEnum } from 'waldur-js-client';
+
+import { renderWithProviders } from '@/test/harness';
+
+import { ProposalComplianceStepExpanded } from './ProposalComplianceStepExpanded';
+
+// The shared date mock is a bare <input>; here the date field must be told
+// apart from a text box.
+vi.mock('../../../../packages/form/src/DateField', () => ({
+  DateField: ({ input }) => (
+    <div data-testid="date-field" data-value={input.value} />
+  ),
+}));
+
+/**
+ * The input each question type is answered in on the proposal form. Keyed by
+ * every QuestionTypeEnum value: a type the API gains and this list lacks
+ * fails the type check, so it cannot quietly fall back to a text box.
+ */
+const DEDICATED_INPUT: Record<QuestionTypeEnum, string> = {
+  boolean: '[data-slot="select"]',
+  single_select: '[data-slot="select"]',
+  multi_select: '[data-slot="select"]',
+  text_input: 'input[type="text"]',
+  text_area: 'textarea',
+  number: 'input[type="number"]',
+  date: '[data-testid="date-field"]',
+  file: 'input[type="file"]',
+  multiple_files: 'input[type="file"]',
+  phone_number: 'input[type="tel"]',
+  year: 'input[type="number"]',
+  email: 'input[type="email"]',
+  url: 'input[type="url"]',
+  country: '[data-slot="select"]',
+  rating: 'input[type="number"]',
+  datetime: '[data-slot="date-picker"]',
+  likert: 'input[type="radio"]',
+  rich_text: '[data-testid="markdown-editor"]',
+  repeating_group: 'button',
+};
+
+// A plain text box: not the search box of a select, nor a date picker's.
+const PLAIN_TEXT_BOX =
+  'input[type="text"]:not([role="combobox"]):not([data-slot="date-picker-input"])';
+
+const question = (overrides) => ({
+  uuid: 'q1',
+  description: 'Question',
+  required: false,
+  dependencies_info: null,
+  question_options: [{ uuid: 'o1', label: 'Option' }],
+  children: [],
+  ...overrides,
+});
+
+const FormValues = () => {
+  const { values, hasValidationErrors } = useFormState();
+  return (
+    <span
+      data-testid="values"
+      data-invalid={String(hasValidationErrors)}
+      data-values={JSON.stringify(values)}
+    />
+  );
+};
+
+const renderQuestions = (questions, initialValues = {}) => {
+  vi.mocked(sdk.proposalProposalsChecklistRetrieve).mockResolvedValue({
+    data: { questions },
+  } as any);
+  return renderWithProviders(
+    <Form
+      onSubmit={vi.fn()}
+      mutators={{ ...arrayMutators }}
+      initialValues={initialValues}
+      render={({ values }) => (
+        <>
+          <ProposalComplianceStepExpanded
+            id="step-compliance"
+            params={{ proposal: { uuid: 'p1' }, values, isOpen: true }}
+          />
+          <FormValues />
+        </>
+      )}
+    />,
+  );
+};
+
+const formValues = () =>
+  JSON.parse(screen.getByTestId('values').getAttribute('data-values'));
+
+describe('a checklist question on the proposal form', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it.each(Object.entries(DEDICATED_INPUT))(
+    'answers a %s question in its own input, not a text box',
+    async (question_type, selector) => {
+      const { container } = renderQuestions([question({ question_type })]);
+      await screen.findByText('Question');
+      // The kind of control is what is checked, which no role tells apart
+      // (a date picker's box, a select's search box, a plain text box).
+      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
+      expect(container.querySelector(selector)).not.toBeNull();
+      if (question_type !== 'text_input') {
+        // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
+        expect(container.querySelectorAll(PLAIN_TEXT_BOX)).toHaveLength(0);
+      }
+    },
+  );
+
+  it('asks a boolean question Yes or No, and leaves it unanswered until then', async () => {
+    renderQuestions([question({ question_type: 'boolean', required: true })]);
+    await screen.findByText('Question');
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    expect(formValues().compliance_q1).toBeUndefined();
+  });
+
+  it('keeps a saved single select answer as the API holds it', async () => {
+    renderQuestions([question({ question_type: 'single_select' })], {
+      compliance_q1: ['o1'],
+    });
+    expect(await screen.findByText('Option')).toBeInTheDocument();
+    expect(formValues().compliance_q1).toEqual(['o1']);
+  });
+
+  it('loads saved answers of every type unchanged', async () => {
+    const saved = {
+      compliance_phone: '+372 5555 5555',
+      compliance_email: 'a@example.com',
+      compliance_url: 'https://example.com',
+      compliance_country: 'EE',
+      compliance_year: 2024,
+      compliance_likert: 3,
+      compliance_datetime: '2026-01-02T03:04:00.000+02:00',
+      compliance_rating: 4,
+      compliance_rich: '* item',
+    };
+    renderQuestions(
+      [
+        question({ uuid: 'phone', question_type: 'phone_number' }),
+        question({ uuid: 'email', question_type: 'email' }),
+        question({ uuid: 'url', question_type: 'url' }),
+        question({ uuid: 'country', question_type: 'country' }),
+        question({ uuid: 'year', question_type: 'year' }),
+        question({ uuid: 'likert', question_type: 'likert' }),
+        question({ uuid: 'datetime', question_type: 'datetime' }),
+        question({ uuid: 'rating', question_type: 'rating' }),
+        question({ uuid: 'rich', question_type: 'rich_text' }),
+      ],
+      saved,
+    );
+    await screen.findAllByText('Question');
+    expect(formValues()).toEqual(saved);
+  });
+});
+
+describe('a year or rating answer on the proposal form', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it.each(['year', 'rating'])('keeps a typed %s as a number', async (type) => {
+    renderQuestions([question({ question_type: type })]);
+    const input = await screen.findByRole('spinbutton');
+    await userEvent.type(input, '2025');
+    expect(formValues().compliance_q1).toBe(2025);
+  });
+});
+
+describe('a number question with limits on the proposal form', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  const limited = question({
+    question_type: 'number',
+    required: true,
+    min_value: '1000.0000',
+    max_value: '100000.0000',
+  });
+
+  it('states the limits with the field', async () => {
+    renderQuestions([limited]);
+    expect(
+      await screen.findByText('Between 1000 and 100000'),
+    ).toBeInTheDocument();
+  });
+
+  it('names the limits under an answer outside them, and the form is invalid', async () => {
+    renderQuestions([limited]);
+    const input = await screen.findByRole('spinbutton');
+    await userEvent.type(input, '1000000');
+    await userEvent.tab();
+
+    expect(
+      await screen.findByText('Must be between 1000 and 100000.'),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('values')).toHaveAttribute(
+      'data-invalid',
+      'true',
+    );
+    expect(formValues().compliance_q1).toBe(1000000);
+  });
+
+  it('shows a saved answer outside the limits as invalid at once', async () => {
+    renderQuestions([limited], { compliance_q1: 5 });
+    expect(
+      await screen.findByText('Must be between 1000 and 100000.'),
+    ).toBeInTheDocument();
+  });
+
+  it('takes an answer within them', async () => {
+    renderQuestions([limited]);
+    const input = await screen.findByRole('spinbutton');
+    await userEvent.type(input, '5000');
+    await userEvent.tab();
+    await waitFor(() =>
+      expect(screen.getByTestId('values')).toHaveAttribute(
+        'data-invalid',
+        'false',
+      ),
+    );
+    expect(
+      screen.queryByText('Must be between 1000 and 100000.'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('does not count a required number left empty as invalid: a draft may leave it out', async () => {
+    renderQuestions([limited]);
+    await screen.findByRole('spinbutton');
+    expect(screen.getByTestId('values')).toHaveAttribute(
+      'data-invalid',
+      'false',
+    );
+  });
+});

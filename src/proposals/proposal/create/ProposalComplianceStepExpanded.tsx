@@ -1,62 +1,24 @@
 import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
-import { Field } from 'react-final-form';
 import { proposalProposalsChecklistRetrieve } from 'waldur-js-client';
 
-import { AccordionCard, FormText } from 'waldur-ui';
+import { AccordionCard } from 'waldur-ui';
 import { StepComponentProps } from 'waldur-wizard';
 
 import { SHORT_STALE_TIME } from '@/core/constants';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
-import { StringField, TextField, NumberField, SelectField } from '@/form';
-import { FormGroup } from '@/form';
-import { DateField } from '@/form/DateField';
 import { translate } from '@/i18n';
-import { ChecklistFileUpload } from '@/marketplace-checklist/ChecklistFileUpload';
 import { CHECKLIST_NO_CONFIGURED_MSG } from '@/marketplace-checklist/constants';
 import { getVisibleQuestions } from '@/marketplace-checklist/questionDependencies';
-import { RepeatingGroupField } from '@/marketplace-checklist/RepeatingGroupField';
 import { usesCallVocabulary } from '@/proposals/presentation';
 import { useNotify } from '@/store/notify';
 
+import { ChecklistQuestionInput } from './ChecklistQuestionInput';
 import { isComplianceQuestionAnswered } from './complianceUtils';
-import { QuestionDependencyHint } from './QuestionDependencyHint';
 import { StepHeaderContent } from './StepHeaderContent';
-
-// Simple field component mapping for React Final Form
-const getFieldComponent = (questionType: string) => {
-  switch (questionType) {
-    case 'text_input':
-      return StringField;
-    case 'text_area':
-    case 'rich_text':
-      return TextField;
-    case 'boolean':
-      return SelectField; // Use dropdown for clear Yes/No/Unanswered states
-    case 'number':
-      return NumberField;
-    case 'date':
-      return DateField;
-    case 'single_select':
-      return SelectField;
-    case 'multi_select':
-      return SelectField;
-    case 'file':
-    case 'multiple_files':
-      return null; // Handled separately with custom render
-    default:
-      return StringField;
-  }
-};
 
 const complianceFieldName = (question: { uuid: string }) =>
   `compliance_${question.uuid}`;
-
-// Yes/No options for boolean questions
-const BOOLEAN_OPTIONS = [
-  { value: true, label: translate('Yes') },
-  { value: false, label: translate('No') },
-];
 
 export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
   props,
@@ -225,72 +187,13 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
         />
       }
     >
-      {visibleQuestions.map((question) => {
-        const fieldName = `compliance_${question.uuid}`;
-        const Component = getFieldComponent(question.question_type);
-
-        // Get field-specific props
-        const fieldProps: any = {
-          placeholder: ['text_input', 'text_area'].includes(
-            question.question_type,
-          )
-            ? translate('Enter your answer...')
-            : undefined,
-        };
-
-        if (question.question_type === 'boolean') {
-          fieldProps.options = BOOLEAN_OPTIONS;
-          fieldProps.simpleValue = true;
-          fieldProps.isClearable = true;
-        } else if (
-          ['single_select', 'multi_select'].includes(question.question_type)
-        ) {
-          fieldProps.options =
-            question.question_options?.map((opt) => ({
-              value: opt.uuid,
-              label: opt.label,
-            })) || [];
-          fieldProps.simpleValue = true;
-          fieldProps.isMulti = question.question_type === 'multi_select';
-          fieldProps.isClearable = !question.required;
-        }
-
-        // Check if this is a file upload question
-        const isFileQuestion = ['file', 'multiple_files'].includes(
-          question.question_type,
-        );
-
-        return (
-          <FormGroup
-            key={question.uuid}
-            label={question.description}
-            required={question.required}
-          >
-            {question.dependencies_info && (
-              <QuestionDependencyHint
-                dependencyInfo={question.dependencies_info}
-              />
-            )}
-            {question.question_type === 'repeating_group' ? (
-              <RepeatingGroupField question={question} name={fieldName} />
-            ) : isFileQuestion ? (
-              <Field
-                name={fieldName}
-                render={({ input }) => (
-                  <ChecklistFileUpload input={input} question={question} />
-                )}
-              />
-            ) : (
-              <Field name={fieldName} component={Component} {...fieldProps} />
-            )}
-            {question.user_guidance && (
-              <FormText as="div" variant="muted">
-                {question.user_guidance}
-              </FormText>
-            )}
-          </FormGroup>
-        );
-      })}
+      {visibleQuestions.map((question) => (
+        <ChecklistQuestionInput
+          key={question.uuid}
+          question={question}
+          name={`compliance_${question.uuid}`}
+        />
+      ))}
     </AccordionCard>
   );
 };

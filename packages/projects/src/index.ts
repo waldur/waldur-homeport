@@ -39,6 +39,7 @@ export {
   LikertPreview,
 } from './questions/LikertField';
 export {
+  getQuestionRangeHint,
   isQuestionFileType,
   isQuestionLikertType,
   isQuestionSelectType,

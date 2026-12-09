@@ -1,0 +1,173 @@
+import { isEqual } from 'es-toolkit';
+import { FC } from 'react';
+import { Field } from 'react-final-form';
+
+import { getQuestionRangeHint } from 'waldur-projects';
+import { FormText } from 'waldur-ui';
+
+import { FieldError, FormGroup, SelectField, TextField } from '@/form';
+import { translate } from '@/i18n';
+import { ChecklistFileUpload } from '@/marketplace-checklist/ChecklistFileUpload';
+import { QuestionAnswerField } from '@/marketplace-checklist/QuestionAnswerField';
+import { RepeatingGroupField } from '@/marketplace-checklist/RepeatingGroupField';
+import {
+  isQuestionFileType,
+  RANGE_QUESTION_TYPES,
+  useQuestionNumberValidator,
+} from '@/marketplace-checklist/utils';
+
+import { QuestionDependencyHint } from './QuestionDependencyHint';
+
+/** A checklist question on a proposal form: its type, label, options and
+ * limits, as the API returns them. */
+export interface ChecklistQuestion {
+  uuid: string;
+  description: string;
+  question_type: string;
+  required?: boolean;
+  user_guidance?: string | null;
+  dependencies_info?: unknown;
+  [key: string]: any;
+}
+
+// A boolean question is a Yes/No select that can be left unanswered: a
+// switch would read an unanswered required question as "No", and a "No" a
+// question needs could not be told from no answer.
+const BOOLEAN_OPTIONS = [
+  { value: true, label: translate('Yes') },
+  { value: false, label: translate('No') },
+];
+const BOOLEAN_AS_SELECT = { boolean: SelectField };
+const BOOLEAN_PROPS = {
+  options: BOOLEAN_OPTIONS,
+  simpleValue: true,
+  isClearable: true,
+};
+// Read-only, a rich text answer is shown as its text: the editor has no
+// read-only mode.
+const READ_ONLY_COMPONENTS = { ...BOOLEAN_AS_SELECT, rich_text: TextField };
+
+const isBlank = (value: unknown) =>
+  value === null ||
+  value === undefined ||
+  value === '' ||
+  (Array.isArray(value) && value.length === 0);
+
+/** No answer is no answer however it is held; a select's answer is a list
+ * compared by value, so picking the saved option again changes nothing. */
+const sameAnswer = (a: unknown, b: unknown) =>
+  (isBlank(a) && isBlank(b)) || isEqual(a, b);
+
+/**
+ * Why the answer is refused, under its field: by the field's own check once
+ * the respondent has left it (at once for an answer loaded that way), or by
+ * the server on the last save until the answer is edited.
+ *
+ * It carries the field's check too. A field only hears of the state after
+ * its own first render, and this one renders before the input's check has
+ * run: without its own, an answer loaded out of range would show no error
+ * until it was edited.
+ */
+const AnswerError: FC<{
+  name: string;
+  validate?: (value: unknown) => string | undefined;
+  showValidation: boolean;
+}> = ({ name, validate, showValidation }) => (
+  <Field
+    name={name}
+    validate={validate}
+    // Whichever Field registers a name first decides how its value is
+    // compared; this one keeps the input's rule should it come first.
+    isEqual={sameAnswer}
+    subscription={{
+      error: true,
+      active: true,
+      touched: true,
+      submitError: true,
+      dirtySinceLastSubmit: true,
+    }}
+    render={({ meta }) => {
+      const error =
+        showValidation &&
+        typeof meta.error === 'string' &&
+        (meta.touched || !meta.active)
+          ? meta.error
+          : !meta.dirtySinceLastSubmit
+            ? meta.submitError
+            : undefined;
+      return error ? <FieldError error={error} /> : null;
+    }}
+  />
+);
+
+/**
+ * One checklist question as a field of a proposal form, named
+ * `compliance_<uuid>`: every question type in its own input (through the
+ * shared question field), a number checked against its range, and the
+ * question's dependency hint and guidance around it.
+ *
+ * Answers are held as the API keeps them, a single select's too (`[uuid]`).
+ * An unanswered required question is not an error here: the form counts it
+ * as a section left to complete, and a draft may be saved without it.
+ */
+export const ChecklistQuestionInput: FC<{
+  question: ChecklistQuestion;
+  name: string;
+  disabled?: boolean;
+}> = ({ question, name, disabled = false }) => {
+  const type = question.question_type;
+  const numberValidator = useQuestionNumberValidator(question);
+  const isRange = RANGE_QUESTION_TYPES.includes(type as any);
+  const rangeHint = getQuestionRangeHint(question);
+
+  return (
+    <FormGroup label={question.description} required={question.required}>
+      {Boolean(question.dependencies_info) && (
+        <QuestionDependencyHint
+          dependencyInfo={question.dependencies_info as any}
+        />
+      )}
+      {type === 'repeating_group' ? (
+        <RepeatingGroupField
+          question={question}
+          name={name}
+          disabled={disabled}
+        />
+      ) : isQuestionFileType(type) ? (
+        <Field
+          name={name}
+          render={({ input }) => (
+            <ChecklistFileUpload input={input} question={question} />
+          )}
+        />
+      ) : (
+        <QuestionAnswerField
+          question={question as any}
+          name={name}
+          components={disabled ? READ_ONLY_COMPONENTS : BOOLEAN_AS_SELECT}
+          validate={isRange ? numberValidator : undefined}
+          isEqual={sameAnswer}
+          disabled={disabled}
+          {...(type === 'boolean' ? BOOLEAN_PROPS : {})}
+          {...(type === 'country' ? { isDisabled: disabled } : {})}
+        />
+      )}
+      <AnswerError
+        name={name}
+        validate={isRange ? numberValidator : undefined}
+        // A read-only answer is not the viewer's to correct.
+        showValidation={!disabled && type !== 'repeating_group'}
+      />
+      {rangeHint && (
+        <FormText as="div" variant="muted" data-testid="question-range">
+          {rangeHint}
+        </FormText>
+      )}
+      {question.user_guidance && (
+        <FormText as="div" variant="muted">
+          {question.user_guidance}
+        </FormText>
+      )}
+    </FormGroup>
+  );
+};

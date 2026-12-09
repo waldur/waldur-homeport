@@ -1,3 +1,5 @@
+import { FormApi } from 'final-form';
+
 import { isEmpty } from '@/core/utils';
 import {
   isGroupAnswerComplete,
@@ -98,3 +100,80 @@ export const extractComplianceAnswers = (
 export const proposalHasCompliance = (
   proposal: { compliance_status?: unknown } | null | undefined,
 ): boolean => !!proposal && proposal.compliance_status !== null;
+
+/** The messages of one refused answer, as DRF gives them for an item. */
+const answerMessages = (item: unknown): string[] => {
+  if (!item) return [];
+  if (typeof item === 'string') return [item];
+  if (Array.isArray(item)) return item.flatMap(answerMessages);
+  if (typeof item === 'object') {
+    return Object.values(item).flatMap(answerMessages);
+  }
+  return [];
+};
+
+/**
+ * Why the backend refused compliance answers, as an error per form field
+ * (`compliance_<uuid>`). The answers are sent as one list and refused as one:
+ * the body holds an entry per refused answer, keyed by its position in the
+ * list (`{"0": {"non_field_errors": [...]}}`; DRF's own list form, an entry
+ * per answer, is read too). Undefined when the body names no answer -- no
+ * checklist configured, a permission refused -- so the caller reports the
+ * error as it is.
+ */
+export const complianceErrorsByField = (
+  body: unknown,
+  sent: Array<{ question_uuid: string }>,
+): Record<string, string[]> | undefined => {
+  if (!body || typeof body !== 'object') return undefined;
+  const entries = Object.entries(body);
+  const isPosition = (key: string) =>
+    /^\d+$/.test(key) && Number(key) < sent.length;
+  if (!entries.length || !entries.every(([key]) => isPosition(key))) {
+    return undefined;
+  }
+  const errors: Record<string, string[]> = {};
+  entries.forEach(([key, item]) => {
+    const messages = answerMessages(item);
+    if (messages.length) {
+      errors[`compliance_${sent[Number(key)].question_uuid}`] = messages;
+    }
+  });
+  return Object.keys(errors).length ? errors : undefined;
+};
+
+/**
+ * Whether a field of the proposal form holds a value its own check refuses,
+ * which the backend would refuse too: a number outside its range, a text over
+ * its length. Save as draft waits until it is corrected. A field left empty
+ * is not one -- a draft may leave a required answer out -- and neither is a
+ * repeating group with fewer rows than it asks for, which a draft may hold;
+ * one with more rows than it allows is.
+ */
+export const hasValueSaveRefuses = (
+  form: Pick<FormApi, 'getRegisteredFields' | 'getFieldState'>,
+  questions?: Array<{
+    uuid: string;
+    question_type: string;
+    max_items?: number | null;
+  }>,
+): boolean => {
+  const groups = new Map(
+    (questions || [])
+      .filter((question) => question.question_type === 'repeating_group')
+      .map((question) => [`compliance_${question.uuid}`, question]),
+  );
+  return form.getRegisteredFields().some((name) => {
+    const state = form.getFieldState(name);
+    if (!state) return false;
+    const group = groups.get(name);
+    if (group) {
+      return (
+        Array.isArray(state.value) &&
+        group.max_items != null &&
+        state.value.length > group.max_items
+      );
+    }
+    return Boolean(state.error) && isComplianceAnswerFilled(state.value);
+  });
+};

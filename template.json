@@ -9201,6 +9201,15 @@
       }
     }
   },
+  "At most {max}": {
+    "context": {
+      "variables": {
+        "max": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "At most {n} entries are allowed.": {
     "context": {
       "variables": {
@@ -10801,6 +10810,18 @@
         }
       },
       "feature_area": "common"
+    }
+  },
+  "Between {min} and {max}": {
+    "context": {
+      "variables": {
+        "min": {
+          "type": "unknown"
+        },
+        "max": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "Bi-weekly": {
@@ -26731,11 +26752,6 @@
     }
   },
   "Enter your VAT registration number": {},
-  "Enter your answer...": {
-    "context": {
-      "feature_area": "create"
-    }
-  },
   "Enter your contact email address": {},
   "Enter your organization address": {},
   "Enter your password": {
@@ -77426,6 +77442,12 @@
     }
   },
   "The compliance answers were not saved": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "create"
+    }
+  },
+  "The compliance answers were not saved. Correct the answers marked as invalid.": {
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "create"
