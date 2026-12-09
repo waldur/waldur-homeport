@@ -144,4 +144,16 @@ describe('SendFeedbackDialog comment step', () => {
     });
     expect(screen.getByText(prompt)).toBeInTheDocument();
   });
+
+  it('keeps Next disabled until a positive report has a comment', () => {
+    renderDialog({
+      draft: {
+        step: 'comment',
+        sentiment: 'positive',
+        context: {},
+        removed: [],
+      },
+    });
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+  });
 });
