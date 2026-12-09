@@ -1342,6 +1342,12 @@ export const SettingsDescription = [
         type: 'boolean',
       },
       {
+        key: 'INVITATION_REMINDER_HOURS_BEFORE_EXPIRATION',
+        description: translate('How many hours before a pending invitation expires its reminder email is sent. Each invitation gets at most one reminder, and none once it has expired. No reminder is sent if this is not shorter than the invitation lifetime. Set to 0 to disable reminders.'),
+        default: 72,
+        type: 'integer',
+      },
+      {
         key: 'ONLY_ONE_PROJECT_MANAGER',
         description: translate('If true, a project may have at most one active project manager (PROJECT.MANAGER).'),
         default: false,
