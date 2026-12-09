@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  complianceErrorsByField,
   extractComplianceAnswers,
+  hasValueSaveRefuses,
   isComplianceAnswerFilled,
 } from './complianceUtils';
 
@@ -291,5 +293,86 @@ describe('extractComplianceAnswers', () => {
         answer_data: ['opt1', 'opt2'],
       });
     });
+  });
+});
+
+describe('complianceErrorsByField', () => {
+  const sent = [{ question_uuid: 'a' }, { question_uuid: 'b' }];
+
+  it('puts each refusal on the answer it belongs to, as the API sends it', () => {
+    // What submit_answers returns: the refused answers keyed by position.
+    expect(
+      complianceErrorsByField(
+        { 1: { non_field_errors: ['Answer value is not valid'] } },
+        sent,
+      ),
+    ).toEqual({ compliance_b: ['Answer value is not valid'] });
+  });
+
+  it('reads a list with an entry per answer as well', () => {
+    expect(
+      complianceErrorsByField(
+        [{}, { non_field_errors: ['Answer value is not valid'] }],
+        sent,
+      ),
+    ).toEqual({ compliance_b: ['Answer value is not valid'] });
+  });
+
+  it('names no field for a body that is not an entry per answer', () => {
+    expect(
+      complianceErrorsByField({ detail: 'No checklist configured' }, sent),
+    ).toBeUndefined();
+    expect(
+      complianceErrorsByField({ 5: { x: ['out of the list'] } }, sent),
+    ).toBeUndefined();
+    expect(complianceErrorsByField([{}, {}], sent)).toBeUndefined();
+  });
+});
+
+describe('hasValueSaveRefuses', () => {
+  const form = (fields: Record<string, { error?: string; value: unknown }>) =>
+    ({
+      getRegisteredFields: () => Object.keys(fields),
+      getFieldState: (name: string) => fields[name],
+    }) as any;
+  const group = {
+    uuid: 'g',
+    question_type: 'repeating_group',
+    max_items: 2,
+  };
+
+  it('holds back a value its check refuses', () => {
+    expect(
+      hasValueSaveRefuses(
+        form({ compliance_n: { error: 'Must be between 1 and 5.', value: 9 } }),
+      ),
+    ).toBe(true);
+  });
+
+  it('lets a draft leave a required answer out', () => {
+    expect(
+      hasValueSaveRefuses(
+        form({ compliance_n: { error: 'Required', value: null } }),
+      ),
+    ).toBe(false);
+  });
+
+  it('lets a draft hold fewer rows than a group asks for, not more than it allows', () => {
+    expect(
+      hasValueSaveRefuses(
+        form({
+          compliance_g: { error: 'Add at least 3 rows.', value: [{}] },
+        }),
+        [group],
+      ),
+    ).toBe(false);
+    expect(
+      hasValueSaveRefuses(
+        form({
+          compliance_g: { error: 'Add at most 2 rows.', value: [{}, {}, {}] },
+        }),
+        [group],
+      ),
+    ).toBe(true);
   });
 });

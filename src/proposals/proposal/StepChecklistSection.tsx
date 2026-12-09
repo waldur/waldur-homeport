@@ -1,29 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
 import arrayMutators from 'final-form-arrays';
 import { FC, ReactNode, useMemo } from 'react';
-import { Field, Form } from 'react-final-form';
+import { Form } from 'react-final-form';
 import {
   proposalProposalsStepChecklistRetrieve,
   proposalProposalsSubmitStepChecklistAnswers,
 } from 'waldur-js-client';
 
-import { AccordionCard, FormText } from 'waldur-ui';
+import { AccordionCard } from 'waldur-ui';
 
 import { SHORT_STALE_TIME } from '@/core/constants';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
-import {
-  FormGroup,
-  NumberField,
-  SelectField,
-  StringField,
-  SubmitButton,
-  TextField,
-} from '@/form';
-import { DateField } from '@/form/DateField';
+import { SubmitButton } from '@/form';
 import { translate } from '@/i18n';
-import { ChecklistFileUpload } from '@/marketplace-checklist/ChecklistFileUpload';
 import { getVisibleQuestions } from '@/marketplace-checklist/questionDependencies';
-import { RepeatingGroupField } from '@/marketplace-checklist/RepeatingGroupField';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { Proposal } from '@/proposals/types';
 import { proposalWorkflowStatesKey } from '@/proposals/workflow/queries';
@@ -31,37 +21,12 @@ import { proposalWorkflowStatesKey } from '@/proposals/workflow/queries';
 import { useConfirmApplicantChange } from './actingForApplicant';
 import { ComplianceStatusBadge } from './ComplianceStatusBadge';
 import { proposalContributionsKey } from './contributions/queries';
+import { ChecklistQuestionInput } from './create/ChecklistQuestionInput';
 import { extractComplianceAnswers } from './create/complianceUtils';
-import { QuestionDependencyHint } from './create/QuestionDependencyHint';
 import { sectionOpenProps, useSectionOpenState } from './sectionOpen';
-
-// Field-component mapping mirrors ProposalComplianceStepExpanded so a step's
-// checklist renders identically to the submission compliance checklist.
-const getFieldComponent = (questionType: string) => {
-  switch (questionType) {
-    case 'text_area':
-    case 'rich_text':
-      return TextField;
-    case 'boolean':
-    case 'single_select':
-    case 'multi_select':
-      return SelectField;
-    case 'number':
-      return NumberField;
-    case 'date':
-      return DateField;
-    default:
-      return StringField;
-  }
-};
 
 const complianceFieldName = (question: { uuid: string }) =>
   `compliance_${question.uuid}`;
-
-const BOOLEAN_OPTIONS = [
-  { value: true, label: translate('Yes') },
-  { value: false, label: translate('No') },
-];
 
 const ChecklistFrame: FC<{
   embedded?: boolean;
@@ -106,64 +71,14 @@ export const ChecklistQuestions: FC<{
   return (
     <>
       {getVisibleQuestions(questions, complianceFieldName, values || {}).map(
-        (question) => {
-          const fieldName = `compliance_${question.uuid}`;
-          const Component = getFieldComponent(question.question_type);
-          const isFileQuestion = ['file', 'multiple_files'].includes(
-            question.question_type,
-          );
-          const fieldProps: any = { disabled: !canEdit };
-          if (question.question_type === 'boolean') {
-            fieldProps.options = BOOLEAN_OPTIONS;
-            fieldProps.simpleValue = true;
-            fieldProps.isClearable = true;
-          } else if (
-            ['single_select', 'multi_select'].includes(question.question_type)
-          ) {
-            fieldProps.options =
-              (question.question_options as any[])?.map((opt) => ({
-                value: opt.uuid,
-                label: opt.label,
-              })) || [];
-            fieldProps.simpleValue = true;
-            fieldProps.isMulti = question.question_type === 'multi_select';
-            fieldProps.isClearable = !question.required;
-          }
-          return (
-            <FormGroup
-              key={question.uuid}
-              label={question.description}
-              required={question.required}
-            >
-              {question.dependencies_info && (
-                <QuestionDependencyHint
-                  dependencyInfo={question.dependencies_info as any}
-                />
-              )}
-              {question.question_type === 'repeating_group' ? (
-                <RepeatingGroupField
-                  question={question}
-                  name={fieldName}
-                  disabled={!canEdit}
-                />
-              ) : isFileQuestion ? (
-                <Field
-                  name={fieldName}
-                  render={({ input }) => (
-                    <ChecklistFileUpload input={input} question={question} />
-                  )}
-                />
-              ) : (
-                <Field name={fieldName} component={Component} {...fieldProps} />
-              )}
-              {question.user_guidance && (
-                <FormText as="div" variant="muted">
-                  {question.user_guidance}
-                </FormText>
-              )}
-            </FormGroup>
-          );
-        },
+        (question) => (
+          <ChecklistQuestionInput
+            key={question.uuid}
+            question={question}
+            name={`compliance_${question.uuid}`}
+            disabled={!canEdit}
+          />
+        ),
       )}
     </>
   );
@@ -175,10 +90,9 @@ export const checklistInitialValues = (questions: any[]) => {
   for (const q of questions) {
     const existing: any = q.existing_answer?.answer_data;
     if (existing === undefined || existing === null) continue;
-    values[`compliance_${q.uuid}`] =
-      q.question_type === 'single_select' && Array.isArray(existing)
-        ? existing[0]
-        : existing;
+    // As the API keeps it, a single select's `[uuid]` too: the question
+    // field holds it that way.
+    values[`compliance_${q.uuid}`] = existing;
   }
   return values;
 };
@@ -369,7 +283,9 @@ export const StepChecklistSection: FC<StepChecklistSectionProps> = ({
       mutators={{ ...arrayMutators }}
     >
       {({ handleSubmit, values }) => (
-        <form onSubmit={handleSubmit}>
+        // The answers are checked by the form, not the browser: a URL, email
+        // or year input would otherwise cancel the submit on its own rules.
+        <form onSubmit={handleSubmit} noValidate>
           <ChecklistFrame
             embedded={embedded}
             title={

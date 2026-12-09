@@ -1,3 +1,4 @@
+import { LinkIcon } from '@phosphor-icons/react';
 import { ComponentType } from 'react';
 import { Field } from 'react-final-form';
 import {
@@ -29,6 +30,12 @@ import {
   useQuestionNumberValidator,
 } from './questionTypes';
 
+/** A web address: the browser's URL input (its keyboard, its autofill),
+ * marked with a link. */
+const UrlField = (props) => (
+  <StringField {...props} type="url" icon={<LinkIcon weight="bold" />} />
+);
+
 /** The field each question type is answered in. File questions have their
  * own upload (ChecklistFileUpload). Rich text is a plain text area here: an
  * app with a rich editor (the portal's) passes it in `components`. */
@@ -41,7 +48,7 @@ const QUESTION_COMPONENTS: Partial<Record<QuestionTypeEnum, ComponentType>> = {
   datetime: DateTimeField,
   single_select: SelectField,
   multi_select: SelectField,
-  url: StringField,
+  url: UrlField,
   email: EmailField,
   country: CountrySelectField,
   phone_number: PhoneNumberField,
@@ -128,12 +135,14 @@ export const QuestionAnswerField = ({
       {...(isQuestionLikertType(type) ? { question } : {})}
       {...(type === 'year'
         ? {
-            minYear: question.min_value
-              ? Number(question.min_value)
-              : undefined,
-            maxYear: question.max_value
-              ? Number(question.max_value)
-              : undefined,
+            minYear:
+              question.min_value != null && question.min_value !== ''
+                ? Number(question.min_value)
+                : undefined,
+            maxYear:
+              question.max_value != null && question.max_value !== ''
+                ? Number(question.max_value)
+                : undefined,
           }
         : {})}
       validate={validate}
@@ -146,10 +155,13 @@ export const QuestionAnswerField = ({
         if (value == null && TEXT_QUESTION_TYPES.includes(type)) return '';
         return value;
       }}
+      // A number, year or rating is kept as a number: the year box hands
+      // over its text, which saved as is would not equal a number elsewhere
+      // (a visibility rule, a review trigger).
       parse={(value) =>
         [null, undefined, '', []].includes(value)
           ? null
-          : type === 'number'
+          : RANGE_QUESTION_TYPES.includes(type)
             ? Number(value)
             : type === 'single_select'
               ? [value]

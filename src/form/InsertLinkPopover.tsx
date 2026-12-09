@@ -133,6 +133,12 @@ const LinkDialogPreview: FC = () => {
   const urlIsExternal =
     linkDialogState.type === 'preview' &&
     linkDialogState.url.startsWith('http');
+  // The preview links to the URL as the text holds it, which the editor does
+  // not clean: a `javascript:` link in saved markdown would run when clicked.
+  const previewHref =
+    linkDialogState.type === 'preview'
+      ? safeLinkHref(linkDialogState.url)
+      : undefined;
 
   return (
     <Popover.Root open={linkDialogState.type === 'preview'}>
@@ -160,7 +166,7 @@ const LinkDialogPreview: FC = () => {
             <>
               <a
                 className="linkDialogPreviewAnchor"
-                href={linkDialogState.url}
+                href={previewHref}
                 {...(urlIsExternal
                   ? { target: '_blank', rel: 'noreferrer' }
                   : {})}
@@ -277,5 +283,22 @@ const ActionButton = forwardRef<
     />
   );
 });
+
+// The schemes a link may open, as Lexical allows on the links in the text.
+const SAFE_LINK_PROTOCOLS = ['http:', 'https:', 'mailto:', 'tel:', 'sms:'];
+
+/** The URL to link to, or undefined for one that could run script
+ * (`javascript:`, `data:`). A relative URL resolves against the page. */
+export const safeLinkHref = (url: string): string | undefined => {
+  try {
+    return SAFE_LINK_PROTOCOLS.includes(
+      new URL(url, window.location.href).protocol,
+    )
+      ? url
+      : undefined;
+  } catch {
+    return undefined;
+  }
+};
 
 export default InsertLinkPopover;

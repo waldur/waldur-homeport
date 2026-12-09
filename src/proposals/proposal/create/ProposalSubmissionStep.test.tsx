@@ -4,6 +4,8 @@ import { Field, useFormState } from 'react-final-form';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import {
   proposalProposalsAttachDocument,
+  proposalProposalsChecklistRetrieve,
+  proposalProposalsSubmitAnswers,
   proposalProposalsUpdateProjectDetails,
 } from 'waldur-js-client';
 
@@ -29,6 +31,24 @@ const resourceRows = vi.hoisted(() => ({ current: undefined as any }));
 vi.mock('@/proposals/useProposalResourceRows', () => ({
   useProposalResourceRows: () => ({ data: resourceRows.current }),
 }));
+
+// Sections open and close in the URL, which jsdom will not rewrite here:
+// every section reads as open and a toggle is only recorded. A test of
+// opening a section itself asks for the real hook (realAccordion).
+const togglePanel = vi.hoisted(() => vi.fn());
+const accordion = vi.hoisted(() => ({ real: false }));
+vi.mock('@/core/useAccordionUrlState', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('@/core/useAccordionUrlState')>();
+  return {
+    useAccordionUrlState: (
+      ...args: Parameters<typeof actual.useAccordionUrlState>
+    ) =>
+      accordion.real
+        ? actual.useAccordionUrlState(...args)
+        : { isPanelOpen: () => true, togglePanel },
+  };
+});
 
 // What the Project details step requires; a test sets it before rendering.
 const projectStep = vi.hoisted(() => ({
@@ -86,11 +106,41 @@ vi.mock('./steps', () => ({
         </>
       ),
     },
+    {
+      id: 'step-compliance',
+      label: 'Compliance checklist',
+      // A checklist answer with a range, and why it is refused: its own
+      // check or the backend's.
+      component: () => (
+        <Field
+          name="compliance_q1"
+          validate={(value) =>
+            value && Number(value) > 10 ? 'At most 10' : undefined
+          }
+          parse={(value) => (value === '' ? null : Number(value))}
+          render={({ input, meta }) => (
+            <>
+              <input {...input} value={input.value ?? ''} aria-label="Answer" />
+              <span data-testid="answer-error">
+                {meta.error ||
+                  (!meta.dirtySinceLastSubmit && meta.submitError) ||
+                  ''}
+              </span>
+            </>
+          )}
+        />
+      ),
+    },
   ],
 }));
 
 vi.mock('./ProposalSidebar', () => ({
-  ProposalSidebar: ({ saveAsDraft, hasUnsavedChanges, onSelectStep }) => (
+  ProposalSidebar: ({
+    saveAsDraft,
+    hasUnsavedChanges,
+    hasRefusedValues,
+    onSelectStep,
+  }) => (
     <>
       <button type="button" onClick={saveAsDraft}>
         Save as draft
@@ -102,6 +152,7 @@ vi.mock('./ProposalSidebar', () => ({
         Progress: Resource requests
       </button>
       <span data-testid="unsaved">{String(hasUnsavedChanges)}</span>
+      <span data-testid="refused">{String(hasRefusedValues)}</span>
     </>
   ),
 }));
@@ -159,6 +210,10 @@ describe('ProposalSubmissionStep', () => {
       .spyOn(window.history, 'replaceState')
       .mockImplementation(() => {});
     onTestFinished(() => replaceState.mockRestore());
+    accordion.real = true;
+    onTestFinished(() => {
+      accordion.real = false;
+    });
     renderStep();
     expect(screen.getByTestId('requests-open')).toHaveTextContent('false');
     const pick = screen.getByRole('button', {
@@ -382,5 +437,161 @@ describe('ProposalSubmissionStep', () => {
       expect(proposalProposalsUpdateProjectDetails).toHaveBeenCalledTimes(2),
     );
     expect(proposalProposalsAttachDocument).toHaveBeenCalledTimes(1);
+  });
+
+  describe('a checklist answer', () => {
+    // The section is drawn again once the checklist arrives, with the saved
+    // answer in it.
+    const loadedAnswer = async () => {
+      await waitFor(() =>
+        expect(screen.getByLabelText('Answer')).toHaveValue('4'),
+      );
+      return screen.getByLabelText('Answer');
+    };
+
+    beforeEach(() => {
+      vi.mocked(proposalProposalsChecklistRetrieve).mockResolvedValue({
+        data: {
+          questions: [
+            {
+              uuid: 'q1',
+              description: 'Cores',
+              question_type: 'number',
+              existing_answer: { answer_data: 4 },
+            },
+          ],
+        },
+      } as any);
+      vi.mocked(proposalProposalsUpdateProjectDetails).mockResolvedValue(
+        {} as any,
+      );
+    });
+
+    it('waits for an answer its check refuses before Save as draft sends anything', async () => {
+      renderStep();
+      const answer = await loadedAnswer();
+      expect(screen.getByTestId('refused')).toHaveTextContent('false');
+
+      await userEvent.clear(answer);
+      await userEvent.type(answer, '50');
+      expect(screen.getByTestId('refused')).toHaveTextContent('true');
+
+      await userEvent.click(screen.getByText('Save as draft'));
+      expect(proposalProposalsUpdateProjectDetails).not.toHaveBeenCalled();
+      expect(proposalProposalsSubmitAnswers).not.toHaveBeenCalled();
+    });
+
+    it('does not hold Save as draft back for an answer left out', async () => {
+      renderStep();
+      const answer = await loadedAnswer();
+      await userEvent.clear(answer);
+      expect(screen.getByTestId('refused')).toHaveTextContent('false');
+    });
+
+    it('marks the answer the backend refused instead of a raw error', async () => {
+      // The answers are sent as one list and refused as one, the refused
+      // ones keyed by position, as submit_answers returns them.
+      const body = {
+        0: {
+          non_field_errors: [
+            "Answer value '7' is not valid for the question 'Cores' (type: number).",
+          ],
+        },
+      };
+      const refusal = { ...body, data: body, status: 400 };
+      vi.mocked(proposalProposalsSubmitAnswers).mockRejectedValue(refusal);
+      const { showError, showErrorResponse, showSuccess } = useNotify();
+      renderStep();
+      const answer = await loadedAnswer();
+      await userEvent.clear(answer);
+      await userEvent.type(answer, '7');
+
+      await userEvent.click(screen.getByText('Save as draft'));
+
+      await waitFor(() =>
+        expect(screen.getByTestId('answer-error')).toHaveTextContent(
+          "Answer value '7' is not valid for the question 'Cores' (type: number).",
+        ),
+      );
+      expect(proposalProposalsSubmitAnswers).toHaveBeenCalledWith(
+        expect.objectContaining({
+          body: [{ question_uuid: 'q1', answer_data: 7 }],
+        }),
+      );
+      expect(showError).toHaveBeenCalledWith(
+        'The compliance answers were not saved. Correct the answers marked as invalid.',
+      );
+      expect(showErrorResponse).not.toHaveBeenCalled();
+      expect(showSuccess).not.toHaveBeenCalled();
+      // The section holding it is opened to show it.
+      expect(togglePanel).toHaveBeenCalledWith('step-compliance', true);
+      // Still unsaved, and the mark goes once the answer is edited.
+      expect(screen.getByTestId('dirty')).toHaveTextContent('compliance_q1');
+      await userEvent.clear(answer);
+      await userEvent.type(answer, '3');
+      expect(screen.getByTestId('answer-error')).toBeEmptyDOMElement();
+    });
+
+    it('reports a refusal of an answer that is not on screen as it came', async () => {
+      // A question its dependencies hide keeps its answer, which is sent too.
+      vi.mocked(proposalProposalsChecklistRetrieve).mockResolvedValue({
+        data: {
+          questions: [
+            {
+              uuid: 'q1',
+              description: 'Cores',
+              question_type: 'number',
+              existing_answer: { answer_data: 4 },
+            },
+            {
+              uuid: 'hidden',
+              description: 'Hidden',
+              question_type: 'year',
+              existing_answer: { answer_data: 1850 },
+            },
+          ],
+        },
+      } as any);
+      const body = { 1: { non_field_errors: ['Answer value is not valid'] } };
+      const refusal = { ...body, data: body, status: 400 };
+      vi.mocked(proposalProposalsSubmitAnswers).mockRejectedValue(refusal);
+      const { showErrorResponse } = useNotify();
+      renderStep();
+      const answer = await loadedAnswer();
+      await userEvent.clear(answer);
+      await userEvent.type(answer, '5');
+
+      await userEvent.click(screen.getByText('Save as draft'));
+
+      await waitFor(() =>
+        expect(showErrorResponse).toHaveBeenCalledWith(
+          refusal,
+          'The compliance answers were not saved',
+        ),
+      );
+      expect(togglePanel).not.toHaveBeenCalled();
+    });
+
+    it('reports a refusal that names no answer as it came', async () => {
+      const refusal = {
+        detail: 'No checklist configured for this object',
+        status: 400,
+      };
+      vi.mocked(proposalProposalsSubmitAnswers).mockRejectedValue(refusal);
+      const { showErrorResponse } = useNotify();
+      renderStep();
+      const answer = await loadedAnswer();
+      await userEvent.clear(answer);
+      await userEvent.type(answer, '5');
+
+      await userEvent.click(screen.getByText('Save as draft'));
+
+      await waitFor(() =>
+        expect(showErrorResponse).toHaveBeenCalledWith(
+          refusal,
+          'The compliance answers were not saved',
+        ),
+      );
+    });
   });
 });
