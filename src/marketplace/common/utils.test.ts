@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  getBillingPeriods,
   getLimitParser,
+  getLimitPeriodMultiplier,
   getLimitStep,
   parseFloatOrNull,
   parseIntField,
@@ -120,5 +122,30 @@ describe('getLimitStep', () => {
 
   it('is 1 when there is no component at all', () => {
     expect(getLimitStep(undefined)).toBe(1);
+  });
+});
+
+describe('getLimitPeriodMultiplier', () => {
+  const multiplierFor = (unit: string, limitPeriod?: string) => {
+    const { periodKeys, multipliers } = getBillingPeriods(unit);
+    return getLimitPeriodMultiplier(limitPeriod, periodKeys, multipliers);
+  };
+
+  it('spans the limit period in plan units on a plan priced per day', () => {
+    expect(multiplierFor('day', 'month')).toBe(30);
+    expect(multiplierFor('day', 'quarterly')).toBe(90);
+    expect(multiplierFor('day', 'annual')).toBe(365);
+    expect(multiplierFor('day', 'total')).toBe(1);
+  });
+
+  it('spans the limit period in months on a plan priced per month', () => {
+    expect(multiplierFor('month', 'month')).toBe(1);
+    expect(multiplierFor('month', 'quarterly')).toBe(3);
+    expect(multiplierFor('month', 'annual')).toBe(12);
+  });
+
+  // The backend bills a limit with no period every month.
+  it('reads an unset limit period as monthly', () => {
+    expect(multiplierFor('hour')).toBe(720);
   });
 });

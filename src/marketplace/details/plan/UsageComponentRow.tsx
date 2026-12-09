@@ -10,6 +10,7 @@ import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 
 import { Component, PlanPeriod } from './types';
+import { getPlanPeriodSuffix } from './utils';
 
 const EstimateUsageComponentDialog = lazyComponent(() =>
   import('./EstimateUsageComponentDialog').then((module) => ({
@@ -38,11 +39,7 @@ export const UsageComponentRow: FC<UsageComponentRowProps> = (props) => {
     [props],
   );
 
-  const perPeriod = !props.period
-    ? ''
-    : props.period === 'annual'
-      ? ' /year'
-      : ' /mo';
+  const perPeriod = getPlanPeriodSuffix(props.period);
 
   const limitAmount = props.offeringComponent.limit_amount;
   const limitPeriod = props.offeringComponent.limit_period;

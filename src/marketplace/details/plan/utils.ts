@@ -15,7 +15,10 @@ import {
   showsPrepaidLimitsAsTotal,
 } from '@/marketplace/common/prepaidTotalDisplay';
 import { getFormLimitParser } from '@/marketplace/common/registry';
-import { getBillingPeriods } from '@/marketplace/common/utils';
+import {
+  getBillingPeriods,
+  getLimitPeriodMultiplier,
+} from '@/marketplace/common/utils';
 import { useOrderFormData } from '@/marketplace/deploy/selectors';
 import { Limits } from '@/marketplace/details/types';
 import { parseOfferingLimits } from '@/marketplace/offerings/store/limits';
@@ -25,7 +28,7 @@ import {
 } from '@/marketplace/offerings/update/plans/discountFormula';
 
 import { getEffectiveComponents } from './effectiveComponents';
-import { Component, PricesData } from './types';
+import { Component, PlanPeriod, PricesData } from './types';
 
 export const combinePrices = (
   plan: BasePublicPlan,
@@ -158,6 +161,14 @@ export const combinePrices = (
 
       const subTotal = rawSubTotal - discountAmount;
       const prices = multipliers.map((mult) => mult * subTotal);
+      const limitPeriodPrice = periodKeys.includes('monthly')
+        ? subTotal *
+          getLimitPeriodMultiplier(
+            component.limit_period,
+            periodKeys,
+            multipliers,
+          )
+        : subTotal;
 
       return {
         ...component,
@@ -175,6 +186,7 @@ export const combinePrices = (
           durationInMonths != null,
         prices,
         subTotal,
+        limitPeriodPrice,
         price,
         min_value: offeringLimits[component.type].min,
         max_value: offeringLimits[component.type].max,
@@ -217,7 +229,15 @@ export const combinePrices = (
 
     const total = subscriptionSubTotal;
 
-    return { components, periods, total, totalPeriods, periodKeys };
+    return {
+      components,
+      periods,
+      total,
+      totalPeriods,
+      periodKeys,
+      multipliers,
+      unit: plan.unit,
+    };
   } else {
     return {
       components: [],
@@ -225,6 +245,8 @@ export const combinePrices = (
       total: 0,
       totalPeriods: [],
       periodKeys: [],
+      multipliers: [],
+      unit: '',
     };
   }
 };
@@ -408,6 +430,72 @@ export const useComponentsDetailPrices = (prices: PricesData) => {
       totalLimitTotalPeriods,
       oneTimeTotal,
     },
+  };
+};
+
+/** " /mo", " /quarter" or " /year" after an amount stated for `period`. */
+export const getPlanPeriodSuffix = (period?: PlanPeriod) =>
+  !period
+    ? ''
+    : period === 'annual'
+      ? translate(' /year')
+      : period === 'quarterly'
+        ? translate(' /quarter')
+        : translate(' /mo');
+
+/**
+ * The period the plan's recurring prices are stated in: a month, or a quarter
+ * on a plan priced per quarter. A plan priced per quantity has none.
+ */
+export const getBasePlanPeriod = (
+  periodKeys: string[],
+  unit?: string,
+): PlanPeriod | undefined =>
+  periodKeys.includes('monthly')
+    ? 'monthly'
+    : unit === 'quarter'
+      ? 'quarterly'
+      : undefined;
+
+/** Where the monthly figure sits in `periodKeys`, or the plan unit's own. */
+export const getMonthlyPriceIndex = (periodKeys: string[]) =>
+  Math.max(periodKeys.indexOf('monthly'), 0);
+
+const sumDiscounts = (components: Component[]) =>
+  components.reduce(
+    (total, component) => total + (component.discountAmount || 0),
+    0,
+  );
+
+/**
+ * The order's total as it is shown to the customer: the recurring costs for one
+ * month plus the one-time costs.
+ *
+ * A component's `subTotal` (and so `periodic.total`) is per plan unit, so it
+ * must not be summed as is: on a plan priced per day it is a day's cost. The
+ * recurring part is scaled to a month here, and the volume discount with it,
+ * so the deploy page and the summary dialog state the same figures.
+ */
+export const getOrderTotals = (
+  prices: PricesData,
+  { periodic, oneTime }: ReturnType<typeof useComponentsDetailPrices>,
+) => {
+  const monthlyPriceIndex = getMonthlyPriceIndex(prices.periodKeys);
+  const monthlyMultiplier = prices.multipliers[monthlyPriceIndex] ?? 1;
+  const monthlyRecurring = periodic.totalPeriods[monthlyPriceIndex] || 0;
+  const discount =
+    sumDiscounts([...periodic.fixedRows, ...periodic.limitedRows]) *
+      monthlyMultiplier +
+    sumDiscounts([
+      ...oneTime.initialRows,
+      ...oneTime.prepaidRows,
+      ...oneTime.switchRows,
+      ...oneTime.totalLimitedRows,
+    ]);
+  return {
+    monthlyRecurring,
+    total: monthlyRecurring + oneTime.oneTimeTotal,
+    discount,
   };
 };
 

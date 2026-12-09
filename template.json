@@ -11,7 +11,7 @@
   },
   " /mo": {
     "context": {
-      "feature_area": "plan"
+      "feature_area": "change-limits"
     }
   },
   " /quarter": {
@@ -59680,7 +59680,11 @@
     }
   },
   "Quarterly billing period with 20% grace ratio allowing overrun. Includes carryover of unused allocation. Ideal for research projects with variable workloads.": {},
-  "Quarterly cost": {},
+  "Quarterly cost": {
+    "context": {
+      "feature_area": "plan"
+    }
+  },
   "Quarterly limit": {
     "context": {
       "feature_area": "common"
