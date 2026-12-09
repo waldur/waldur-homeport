@@ -45,21 +45,12 @@ export const ChecklistQuestionField: FC<ChecklistQuestionFieldProps> = ({
       return true;
     }
 
-    // Build a map of question description to form field name for dependency lookup
-    const questionDescToFieldName = allQuestions.reduce(
-      (acc, q) => {
-        acc[q.description] = `question_${q.uuid}`;
-        return acc;
-      },
-      {} as Record<string, string>,
-    );
-
     const questions = allQuestions.some((q) => q.uuid === question.uuid)
       ? allQuestions
       : [...allQuestions, question];
     return getVisibleQuestions(
       questions,
-      questionDescToFieldName,
+      (q) => `question_${q.uuid}`,
       formValues,
     ).some((q) => q.uuid === question.uuid);
   }, [question, allQuestions, formValues]);

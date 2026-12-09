@@ -92,10 +92,10 @@ describe('evaluateCondition', () => {
 });
 
 describe('evaluateQuestionVisibility', () => {
-  const fields = { Parent: 'parent' };
+  const answerOf = (values: Record<string, unknown>) => () => values.parent;
 
   it('shows a question without dependencies', () => {
-    expect(evaluateQuestionVisibility(null, fields, {})).toBe(true);
+    expect(evaluateQuestionVisibility(null, answerOf({}))).toBe(true);
   });
 
   it('hides a question whose multi-select not_equals dependency is unmet', () => {
@@ -104,33 +104,48 @@ describe('evaluateQuestionVisibility', () => {
       conditions: [condition('not_equals', ['none'])],
     };
     expect(
-      evaluateQuestionVisibility(depInfo, fields, { parent: ['none'] }),
+      evaluateQuestionVisibility(depInfo, answerOf({ parent: ['none'] })),
     ).toBe(false);
     expect(
-      evaluateQuestionVisibility(depInfo, fields, { parent: ['health'] }),
+      evaluateQuestionVisibility(depInfo, answerOf({ parent: ['health'] })),
     ).toBe(true);
   });
 });
 
+const fieldNameOf = (question: { uuid: string }) => `field_${question.uuid}`;
+
 describe('getVisibleQuestions', () => {
-  const dependsOn = (
-    question_description: string,
-    required_value: unknown,
-  ) => ({
+  const dependsOn = (question_uuid: string, required_value: unknown) => ({
     logic: 'and' as const,
-    conditions: [{ question_description, operator: 'equals', required_value }],
+    conditions: [
+      {
+        question_uuid,
+        question_description: question_uuid,
+        operator: 'equals',
+        required_value,
+      },
+    ],
   });
   const questions = [
-    { description: 'Gate' },
-    { description: 'Middle', dependencies_info: dependsOn('Gate', true) },
-    { description: 'Nested', dependencies_info: dependsOn('Middle', 'yes') },
+    { uuid: 'gate', description: 'Gate' },
+    {
+      uuid: 'middle',
+      description: 'Middle',
+      dependencies_info: dependsOn('gate', true),
+    },
+    {
+      uuid: 'nested',
+      description: 'Nested',
+      dependencies_info: dependsOn('middle', 'yes'),
+    },
   ];
-  const fields = { Gate: 'gate', Middle: 'middle', Nested: 'nested' };
   const visible = (values: Record<string, unknown>) =>
-    getVisibleQuestions(questions, fields, values).map((q) => q.description);
+    getVisibleQuestions(questions, fieldNameOf, values).map(
+      (q) => q.description,
+    );
 
   it('shows a question whose parent is shown and answered to match', () => {
-    expect(visible({ gate: true, middle: 'yes' })).toEqual([
+    expect(visible({ field_gate: true, field_middle: 'yes' })).toEqual([
       'Gate',
       'Middle',
       'Nested',
@@ -138,6 +153,120 @@ describe('getVisibleQuestions', () => {
   });
 
   it('hides a question under a hidden parent despite its kept answer', () => {
-    expect(visible({ gate: false, middle: 'yes' })).toEqual(['Gate']);
+    expect(visible({ field_gate: false, field_middle: 'yes' })).toEqual([
+      'Gate',
+    ]);
+  });
+});
+
+describe('getVisibleQuestions with questions labelled alike', () => {
+  const OTHER = 'other-option';
+  // Two "Type" questions, each with a dependent shown for "Other".
+  const specify = (parentUuid: string, withUuid = true) => ({
+    logic: 'and' as const,
+    conditions: [
+      {
+        ...(withUuid ? { question_uuid: parentUuid } : {}),
+        question_description: 'Type',
+        operator: 'in',
+        required_value: [OTHER],
+      },
+    ],
+  });
+  const checklist = (withUuid: boolean) => [
+    { uuid: 'aaaa1111', description: 'Type' },
+    {
+      uuid: 'bbbb2222',
+      description: 'Please specify',
+      dependencies_info: specify('aaaa1111', withUuid),
+    },
+    { uuid: 'cccc3333', description: 'Type' },
+    {
+      uuid: 'dddd4444',
+      description: 'Please specify',
+      dependencies_info: specify('cccc3333', withUuid),
+    },
+  ];
+  const visible = (withUuid: boolean, values: Record<string, unknown>) =>
+    getVisibleQuestions(checklist(withUuid), fieldNameOf, values).map(
+      (q) => q.uuid,
+    );
+
+  it('shows only the dependent of the question answered', () => {
+    expect(visible(true, { field_cccc3333: OTHER })).toEqual([
+      'aaaa1111',
+      'cccc3333',
+      'dddd4444',
+    ]);
+    expect(visible(true, { field_aaaa1111: OTHER })).toEqual([
+      'aaaa1111',
+      'bbbb2222',
+      'cccc3333',
+    ]);
+    expect(
+      visible(true, { field_aaaa1111: OTHER, field_cccc3333: 'a' }),
+    ).toEqual(['aaaa1111', 'bbbb2222', 'cccc3333']);
+  });
+
+  it('hides a dependent whose own parent is hidden', () => {
+    const questions = [
+      ...checklist(true),
+      {
+        uuid: 'eeee5555',
+        description: 'Details',
+        dependencies_info: {
+          logic: 'and' as const,
+          conditions: [
+            {
+              question_uuid: 'bbbb2222',
+              question_description: 'Please specify',
+              operator: 'not_empty',
+              required_value: null,
+            },
+          ],
+        },
+      },
+    ];
+    // The first dependent kept an answer, but its "Type" is no longer Other;
+    // the answered second dependent, labelled alike, does not show it.
+    const shown = getVisibleQuestions(questions, fieldNameOf, {
+      field_aaaa1111: 'a',
+      field_bbbb2222: 'kept',
+      field_cccc3333: OTHER,
+      field_dddd4444: 'text',
+    }).map((q) => q.uuid);
+    expect(shown).toEqual(['aaaa1111', 'cccc3333', 'dddd4444']);
+  });
+
+  it('matches a UUID in its dashed form', () => {
+    const uuid = '0f8fad5b-d9cb-469f-a165-70867728950e';
+    const questions = [
+      { uuid: uuid.replace(/-/g, ''), description: 'Type' },
+      {
+        uuid: 'child',
+        description: 'Please specify',
+        dependencies_info: specify(uuid),
+      },
+    ];
+    expect(
+      getVisibleQuestions(questions, fieldNameOf, {
+        [`field_${uuid.replace(/-/g, '')}`]: OTHER,
+      }).map((q) => q.uuid),
+    ).toEqual([uuid.replace(/-/g, ''), 'child']);
+  });
+
+  it('falls back to the description for a backend without question_uuid', () => {
+    // As before the parent was sent by UUID: the label names the last
+    // question carrying it.
+    expect(visible(false, { field_cccc3333: OTHER })).toEqual([
+      'aaaa1111',
+      'bbbb2222',
+      'cccc3333',
+      'dddd4444',
+    ]);
+    expect(visible(false, { field_aaaa1111: OTHER })).toEqual([
+      'aaaa1111',
+      'cccc3333',
+    ]);
   });
 });
