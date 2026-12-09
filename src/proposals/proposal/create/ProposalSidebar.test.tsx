@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/harness';
@@ -9,7 +10,15 @@ vi.mock('@/form/FloatingSubmitButton', () => ({
   FloatingSubmitButton: ({ label }) => <button type="submit">{label}</button>,
 }));
 vi.mock('@/form/TosNotification', () => ({ TosNotification: () => null }));
-vi.mock('@/wizard/FormSteps', () => ({ FormSteps: () => null }));
+// The steps as plain buttons, each picking itself the way the rail does.
+vi.mock('@/wizard/FormSteps', () => ({
+  FormSteps: ({ steps, onSelect }) =>
+    steps.map((step) => (
+      <button key={step.id} type="button" onClick={() => onSelect?.(step.id)}>
+        {step.label}
+      </button>
+    )),
+}));
 vi.mock('@/proposals/ProposalCostTotal', () => ({
   ProposalCostTotal: () => null,
 }));
@@ -42,5 +51,29 @@ describe('ProposalSidebar', () => {
     expect(
       screen.getByRole('button', { name: 'Save as draft' }),
     ).toBeInTheDocument();
+  });
+
+  it('hands the step picked in Progress to the form', async () => {
+    const onSelectStep = vi.fn();
+    renderWithProviders(
+      <ProposalSidebar
+        steps={[
+          { id: 'step-project', label: 'Project details', component: null },
+          {
+            id: 'step-compliance',
+            label: 'Compliance checklist',
+            component: null,
+          },
+        ]}
+        completedSteps={[false, false]}
+        saveAsDraft={vi.fn()}
+        editable
+        onSelectStep={onSelectStep}
+      />,
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Compliance checklist' }),
+    );
+    expect(onSelectStep).toHaveBeenCalledWith('step-compliance');
   });
 });

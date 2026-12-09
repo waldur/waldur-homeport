@@ -42,6 +42,7 @@ import {
   getOpenChangeRequests,
   isPartEditable,
 } from '../changeRequests';
+import { useOpenFromRail } from '../useOpenFromRail';
 
 import { ChangeRequestNotice } from './ChangeRequestNotice';
 import {
@@ -301,6 +302,17 @@ export const ProposalSubmissionStep: FC<{
   const { isPanelOpen, togglePanel } = useAccordionUrlState(panelIds, [
     'step-project',
   ]);
+  // Picking a section in Progress opens it, as well as scrolling to it.
+  // Details overview does not fold: there is nothing to open.
+  const isSectionOpen = useCallback(
+    (id: string) => id === 'step-general' || isPanelOpen(id),
+    [isPanelOpen],
+  );
+  const openPanel = useCallback(
+    (id: string) => togglePanel(id, true),
+    [togglePanel],
+  );
+  const openFromRail = useOpenFromRail(isSectionOpen, openPanel);
 
   const stepRefs = useRef([]);
   // Recalculate step refs when steps change (e.g., when compliance step is added)
@@ -708,6 +720,7 @@ export const ProposalSubmissionStep: FC<{
               <SidebarLayout.Sidebar>
                 <ProposalSidebar
                   steps={shownSteps}
+                  onSelectStep={openFromRail}
                   resourceRows={resourceRows as any}
                   fixedDurationDays={fixedDurationDays}
                   chosenDurationMonths={values?.requested_duration_months}

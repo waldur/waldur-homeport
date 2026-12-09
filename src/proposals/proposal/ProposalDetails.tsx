@@ -104,6 +104,7 @@ import {
 } from './sectionOpen';
 import { stepActionAccess } from './stepActions';
 import { StepChecklistSection } from './StepChecklistSection';
+import { useOpenFromRail } from './useOpenFromRail';
 import { useProposalSections } from './useProposalSections';
 import { WithdrawProposalAction } from './WithdrawProposalAction';
 import { WorkflowStepActions } from './WorkflowStepActions';
@@ -423,10 +424,11 @@ export const ProposalDetails = ({
     [toggled, openByDefault, targetSection],
   );
   // Picking a section in the rail opens it, as well as scrolling to it.
-  const openFromRail = useCallback(
+  const openSection = useCallback(
     (id: string) => setToggled((current) => ({ ...current, [id]: true })),
     [],
   );
+  const openFromRail = useOpenFromRail(openState.isOpen, openSection);
 
   if (isLoading) {
     return <LoadingSpinner />;
