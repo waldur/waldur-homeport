@@ -56,6 +56,7 @@ import { WorkflowStepCreateButton } from './WorkflowStepCreateButton';
 import { WorkflowStepDeleteAction } from './WorkflowStepDeleteAction';
 import { WorkflowStepExpandableRow } from './WorkflowStepExpandableRow';
 import { WorkflowStepMoveAction } from './WorkflowStepMoveAction';
+import { WorkflowStepNotificationsAction } from './WorkflowStepNotificationsAction';
 import { WorkflowStepToggleAction } from './WorkflowStepToggleAction';
 
 interface WorkflowStepsSectionProps {
@@ -131,6 +132,7 @@ const StepRowActions = ({
     ({ row, refetch }) => (
       <WorkflowStepConfigureAction row={row} call={call} refetch={refetch} />
     ),
+    ({ row }) => <WorkflowStepNotificationsAction row={row} call={call} />,
     ({ row, refetch }) => (
       <WorkflowStepMoveAction
         row={row}

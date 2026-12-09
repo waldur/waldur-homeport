@@ -293,12 +293,12 @@ describe('the pages of the step dialogs', () => {
     ]);
   });
 
-  it("ends the configure dialog on the step's emails, then the check", () => {
+  it('ends the configure dialog on the check, with no page of emails', () => {
     expect(
       stepFormPages(kind('assessment'), EMPTY_STEP_VALUES, {
         withCheck: true,
-      }).slice(-3),
-    ).toEqual(['timing', 'emails', 'check']);
+      }).slice(-2),
+    ).toEqual(['timing', 'check']);
   });
 
   it('leaves out a page with no field to show', () => {

@@ -1,8 +1,11 @@
-import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
+import {
+  ArrowCounterClockwiseIcon,
+  PaperPlaneTiltIcon,
+} from '@phosphor-icons/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { FC, useMemo } from 'react';
+import { FC, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Form, useFormState } from 'react-final-form';
+import { Form, FormSpy, useFormState } from 'react-final-form';
 import { useSelector } from 'react-redux';
 import {
   CallNotificationMailType,
@@ -11,9 +14,16 @@ import {
   proposalProtectedCallsNotificationOverridesDestroy,
   proposalProtectedCallsNotificationOverridesSet,
   proposalProtectedCallsNotificationPreviewDraft,
+  proposalProtectedCallsNotificationPreviewSend,
 } from 'waldur-js-client';
 
-import { AlertItem, BaseButton, BusyIndicator, Code } from 'waldur-ui';
+import {
+  AlertItem,
+  BaseButton,
+  BusyIndicator,
+  Code,
+  SegmentedControl,
+} from 'waldur-ui';
 
 import { Link } from '@/core/Link';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
@@ -38,6 +48,7 @@ import {
   previewQuery,
   useMailTypes,
   retryBusyPreview,
+  retryWhileBusy,
 } from './queries';
 
 interface WordingValues {
@@ -54,6 +65,21 @@ const WORDING_FIELDS = ['subject', 'body_text', 'body_html', 'enabled'];
 const EDITOR_HEIGHT = 400;
 
 const wordingErrors = (error: unknown) => fieldErrors(error, WORDING_FIELDS);
+
+/** Whom a step's mail is worded for: this step, or every step of the call. */
+export type Scope = 'step' | 'call';
+
+const wordingValues = (wording: {
+  subject: string;
+  body_text: string;
+  body_html?: string;
+  enabled?: boolean;
+}): WordingValues => ({
+  subject: wording.subject,
+  body_text: wording.body_text,
+  body_html: wording.body_html ?? '',
+  enabled: wording.enabled ?? true,
+});
 
 const VariablesTable: FC<{ mailType: CallNotificationMailType }> = ({
   mailType,
@@ -98,10 +124,11 @@ const VariablesTable: FC<{ mailType: CallNotificationMailType }> = ({
 };
 
 /** The draft rendered on the server as the mail would be, while editing. */
-const DraftPreview: FC<{ callUuid: string; target: MailTarget }> = ({
-  callUuid,
-  target,
-}) => {
+const DraftPreview: FC<{
+  callUuid: string;
+  target: MailTarget;
+  forStep: boolean;
+}> = ({ callUuid, target, forStep }) => {
   const { values } = useFormState<WordingValues>({
     subscription: { values: true },
   });
@@ -115,11 +142,15 @@ const DraftPreview: FC<{ callUuid: string; target: MailTarget }> = ({
   );
   const draftKey = JSON.stringify(draft);
   const { data, error, isFetching } = useQuery<NotificationPreview>({
-    queryKey: ['callMailDraftPreview', callUuid, target, draftKey],
+    queryKey: ['callMailDraftPreview', callUuid, target, forStep, draftKey],
     queryFn: () =>
       proposalProtectedCallsNotificationPreviewDraft({
         path: { uuid: callUuid },
-        body: { ...(previewQuery(target) as any), ...draft },
+        body: {
+          ...(previewQuery(target) as any),
+          ...draft,
+          for_step: forStep,
+        },
       }).then((response) => response.data),
     enabled: Boolean(draft.subject.trim() && draft.body_text.trim()),
     retry: retryBusyPreview,
@@ -156,6 +187,8 @@ const DraftPreview: FC<{ callUuid: string; target: MailTarget }> = ({
  * The call's own wording of the mail: subject, text and HTML bodies, with
  * the variables it may use and a live preview rendered on the server.
  * Saving validates it there; reset goes back to the portal's wording.
+ * Opened on a step's mail, it words the mail for every step of the call or
+ * for that step only, sent in place of the call's wording.
  */
 export const MailCustomisePane: FC<{
   callUuid: string;
@@ -165,33 +198,52 @@ export const MailCustomisePane: FC<{
   footerSlot?: HTMLElement | null;
   /** Where the line saying whose wording this is goes. */
   statusSlot?: HTMLElement | null;
-}> = ({ callUuid, mailKey, target, footerSlot, statusSlot }) => {
+  /**
+   * The scope a step's mail opens on when the step does not word it
+   * itself: the step's own notifications start on the step alone, so that
+   * saving does not change the mail of every other step unawares.
+   */
+  defaultScope?: Scope;
+  /** Told whether the wording holds changes not saved yet. */
+  onDirtyChange?(dirty: boolean): void;
+}> = ({
+  callUuid,
+  mailKey,
+  target,
+  footerSlot,
+  statusSlot,
+  defaultScope = 'call',
+  onDirtyChange,
+}) => {
   const { data: mailTypes, isLoading } = useMailTypes(callUuid);
   const mailType = mailTypes?.find((row) => row.key === mailKey);
   const queryClient = useQueryClient();
-  const { showSuccess, showErrorResponse } = useNotify();
   const { confirm } = useModal();
+  const { showSuccess, showError, showErrorResponse } = useNotify();
   const staff = useSelector(isStaff);
-  const override = mailType?.override;
+  const callOverride = mailType?.override;
+  const stepOverride = target.step
+    ? mailType?.step_overrides?.find((row) => row.step === target.step)
+    : undefined;
+  // A step that words the mail itself opens on its own wording.
+  const [scopeChoice, setScopeChoice] = useState<Scope | null>(null);
+  const scope: Scope = target.step
+    ? (scopeChoice ?? (stepOverride ? 'step' : defaultScope))
+    : 'call';
+  const override = scope === 'step' ? stepOverride : callOverride;
+  const [sending, setSending] = useState(false);
 
   const initialValues = useMemo<WordingValues | undefined>(
     () =>
       mailType
         ? override
-          ? {
-              subject: override.subject,
-              body_text: override.body_text,
-              body_html: override.body_html ?? '',
-              enabled: override.enabled ?? true,
-            }
-          : {
-              subject: mailType.portal_wording.subject,
-              body_text: mailType.portal_wording.body_text,
-              body_html: mailType.portal_wording.body_html,
-              enabled: true,
-            }
+          ? wordingValues(override)
+          : // A step's own wording starts from the call's, if it has one.
+            scope === 'step' && callOverride
+            ? { ...wordingValues(callOverride), enabled: true }
+            : { ...wordingValues(mailType.portal_wording), enabled: true }
         : undefined,
-    [mailType, override],
+    [mailType, override, callOverride, scope],
   );
 
   const refresh = () =>
@@ -211,6 +263,7 @@ export const MailCustomisePane: FC<{
         body: {
           mail_type: mailType!.mail_type,
           variant: mailType!.variant,
+          step: scope === 'step' ? target.step : null,
           ...values,
         },
       });
@@ -221,7 +274,48 @@ export const MailCustomisePane: FC<{
       return;
     }
     await refresh();
-    showSuccess(translate('The call now words this mail itself.'));
+    showSuccess(
+      scope === 'step'
+        ? translate('The step now words this mail itself.')
+        : translate('The call now words this mail itself.'),
+    );
+  };
+
+  /** The mail, in the wording being edited, to the user's own address. */
+  const sendToMe = async (values: WordingValues) => {
+    setSending(true);
+    try {
+      const response = await retryWhileBusy(() =>
+        proposalProtectedCallsNotificationPreviewSend({
+          path: { uuid: callUuid },
+          body: {
+            ...(previewQuery(target) as any),
+            subject: values.subject ?? '',
+            body_text: values.body_text ?? '',
+            body_html: values.body_html ?? '',
+            for_step: scope === 'step',
+          },
+        }),
+      );
+      if (response.data.sent) {
+        showSuccess(
+          translate('The preview was sent to {email}.', {
+            email: response.data.email,
+          }),
+        );
+      } else {
+        showError(response.data.detail);
+      }
+    } catch (error) {
+      const errors = wordingErrors(error);
+      if (Object.keys(errors).length) {
+        showError(Object.values(errors).join(' '));
+      } else {
+        showErrorResponse(error, translate('Unable to send the preview.'));
+      }
+    } finally {
+      setSending(false);
+    }
   };
 
   const reset = async () => {
@@ -229,9 +323,13 @@ export const MailCustomisePane: FC<{
     try {
       await confirm(
         translate('Reset to default'),
-        translate(
-          "This call's own wording of the mail is removed: the portal's wording is sent instead.",
-        ),
+        scope === 'step'
+          ? translate(
+              "This step's own wording of the mail is removed: the call's wording, or else the portal's, is sent instead.",
+            )
+          : translate(
+              "This call's own wording of the mail is removed: the portal's wording is sent instead.",
+            ),
       );
     } catch {
       return;
@@ -245,7 +343,12 @@ export const MailCustomisePane: FC<{
       return;
     }
     await refresh();
-    showSuccess(translate("The portal's wording is sent again."));
+    setScopeChoice(null);
+    showSuccess(
+      scope === 'step'
+        ? translate("The step's own wording is removed.")
+        : translate("The portal's wording is sent again."),
+    );
   };
 
   if (isLoading) return <LoadingSpinner />;
@@ -262,48 +365,138 @@ export const MailCustomisePane: FC<{
       onSubmit={onSubmit}
       initialValues={initialValues}
       keepDirtyOnReinitialize={false}
-      render={({ handleSubmit, submitting, pristine, submitError, form }) => (
+      render={({
+        handleSubmit,
+        submitting,
+        pristine,
+        submitError,
+        form,
+        values,
+      }) => (
         <form onSubmit={handleSubmit} data-testid="mail-customise-form">
+          {onDirtyChange && (
+            <FormSpy
+              subscription={{ dirty: true }}
+              onChange={({ dirty }) => onDirtyChange(dirty)}
+            />
+          )}
           {statusSlot &&
             createPortal(
               override
-                ? translate(
-                    'This call words the mail itself. Last changed by {who}.',
-                    { who: override.updated_by_name ?? '—' },
-                  )
-                : mailType.portal_overridden
+                ? scope === 'step'
                   ? translate(
-                      "Starts from the portal's wording, which staff changed for the whole portal.",
+                      'This step words the mail itself. Last changed by {who}.',
+                      { who: override.updated_by_name ?? '—' },
                     )
-                  : translate("Starts from the portal's wording."),
+                  : translate(
+                      'This call words the mail itself. Last changed by {who}.',
+                      { who: override.updated_by_name ?? '—' },
+                    )
+                : scope === 'step' && callOverride
+                  ? translate("Starts from the call's wording of the mail.")
+                  : mailType.portal_overridden
+                    ? translate(
+                        "Starts from the portal's wording, which staff changed for the whole portal.",
+                      )
+                    : translate("Starts from the portal's wording."),
               statusSlot,
             )}
           {submitError && (
             <AlertItem variant="error" title={submitError} className="mb-3" />
           )}
           {target.step && (
-            // A step's mail is one wording for every step and event that
-            // sends it: the page is opened on one of them.
-            <AlertItem
-              variant="info"
-              className="mb-3"
-              data-testid="mail-wording-scope"
-              title={translate('Shared by every step of this call')}
-              body={translate(
-                'This is the wording of "{kind}". Saving it changes that mail for every step and event of this call, not only this one.',
-                { kind: mailType.label },
+            // A step's mail is worded once for every step of the call, or
+            // by the step for itself: the page is opened on one step.
+            <div className="mb-3 flex flex-col gap-2">
+              <SegmentedControl<Scope>
+                aria-label={translate('Worded for')}
+                data-testid="mail-wording-scope-control"
+                options={[
+                  {
+                    value: 'call',
+                    label: translate('Every step of this call'),
+                  },
+                  {
+                    value: 'step',
+                    label: translate('{step} only', {
+                      step: target.stepName ?? target.step,
+                    }),
+                  },
+                ]}
+                value={scope}
+                onValueChange={(value) => {
+                  if (pristine || value === scope) {
+                    setScopeChoice(value);
+                    return;
+                  }
+                  confirm(
+                    translate('Discard your changes?'),
+                    translate(
+                      'The wording you changed is not saved: switching discards it.',
+                    ),
+                  ).then(
+                    () => setScopeChoice(value),
+                    () => undefined,
+                  );
+                }}
+              />
+              {scope === 'step' ? (
+                <AlertItem
+                  variant="info"
+                  data-testid="mail-wording-scope"
+                  title={translate('Only for {step}', {
+                    step: target.stepName ?? target.step,
+                  })}
+                  body={translate(
+                    'Sent for every event of this step in place of the call\'s wording of "{kind}". The other steps keep the call\'s wording.',
+                    { kind: mailType.label },
+                  )}
+                />
+              ) : (
+                <AlertItem
+                  variant={stepOverride ? 'warning' : 'info'}
+                  data-testid="mail-wording-scope"
+                  title={translate('Shared by every step of this call')}
+                  body={
+                    stepOverride
+                      ? translate(
+                          'This is the wording of "{kind}" for every step and event of this call. {step} words the mail itself, so this wording is not sent for it.',
+                          {
+                            kind: mailType.label,
+                            step: target.stepName ?? target.step,
+                          },
+                        )
+                      : translate(
+                          'This is the wording of "{kind}". Saving it changes that mail for every step and event of this call, not only this one. To word it for this step alone, choose "{step} only".',
+                          {
+                            kind: mailType.label,
+                            step: target.stepName ?? target.step,
+                          },
+                        )
+                  }
+                />
               )}
-            />
+            </div>
           )}
           {/* Only the call's own wording can be switched off: until it is
               saved, the portal's wording is sent and there is none. */}
           {override && (
             <BooleanGroup
               name="enabled"
-              label={translate("Send this call's wording")}
-              description={translate(
-                "Switched off, the portal's wording is sent and this one kept.",
-              )}
+              label={
+                scope === 'step'
+                  ? translate("Send this step's wording")
+                  : translate("Send this call's wording")
+              }
+              description={
+                scope === 'step'
+                  ? translate(
+                      "Switched off, the call's wording (or else the portal's) is sent and this one kept.",
+                    )
+                  : translate(
+                      "Switched off, the portal's wording is sent and this one kept.",
+                    )
+              }
             />
           )}
           {/* Laid out as the portal's own template editor (Administration >
@@ -365,7 +558,13 @@ export const MailCustomisePane: FC<{
               {
                 value: 'preview',
                 title: translate('Preview'),
-                content: <DraftPreview callUuid={callUuid} target={target} />,
+                content: (
+                  <DraftPreview
+                    callUuid={callUuid}
+                    target={target}
+                    forStep={scope === 'step'}
+                  />
+                ),
               },
             ]}
           />
@@ -407,10 +606,34 @@ export const MailCustomisePane: FC<{
                   />
                 )}
                 <BaseButton
+                  variant="tertiary"
+                  size="lg"
+                  label={translate('Send to me')}
+                  iconNode={<PaperPlaneTiltIcon weight="bold" />}
+                  pending={sending}
+                  disabled={
+                    sending ||
+                    !values.subject?.trim() ||
+                    !values.body_text?.trim()
+                  }
+                  disabledReason={translate(
+                    'Give a subject and a text body to send it.',
+                  )}
+                  tooltip={translate(
+                    'Mails this wording, on the example proposal, to your own address only.',
+                  )}
+                  onClick={() => sendToMe(values)}
+                  data-testid="mail-wording-send-to-me"
+                />
+                <BaseButton
                   variant="primary"
                   size="lg"
                   className="min-w-dialog-action"
-                  label={translate('Save for this call')}
+                  label={
+                    scope === 'step'
+                      ? translate('Save for this step')
+                      : translate('Save for this call')
+                  }
                   pending={submitting}
                   disabled={submitting || (Boolean(override) && pristine)}
                   disabledReason={

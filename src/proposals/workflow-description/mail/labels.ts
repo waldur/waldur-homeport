@@ -67,6 +67,7 @@ export const daysBeforeLabel = (days: number): string =>
 
 export const sourceLabel = (source: string): string =>
   ({
+    step: translate('Customized for this step'),
     call: translate('Customized for this call'),
     portal: translate("Portal's wording"),
     default: translate('Default wording'),

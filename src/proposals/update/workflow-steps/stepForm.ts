@@ -652,13 +652,7 @@ export const stepSubmissionErrors = (
  * the dialogs show them a page at a time.
  */
 export type StepFormPage =
-  | 'basics'
-  | 'participants'
-  | 'evaluation'
-  | 'inputs'
-  | 'timing'
-  | 'emails'
-  | 'check';
+  'basics' | 'participants' | 'evaluation' | 'inputs' | 'timing' | 'check';
 
 const STEP_FORM_PAGES: StepFormPage[] = [
   'basics',
@@ -675,7 +669,6 @@ export const stepFormPageLabel = (page: StepFormPage): string =>
     evaluation: translate('Outcome and review'),
     inputs: translate('Inputs and visibility'),
     timing: translate('Timing'),
-    emails: translate('Emails'),
     check: translate('Check'),
   })[page];
 
@@ -871,8 +864,8 @@ export const stepFormPages = (
   values: StepFormValues,
   options: {
     showEnableSwitch?: boolean;
-    /** The configure dialog's pages, for a saved step: its emails, then
-     * the page reading back what will be saved. */
+    /** The configure dialog's pages, for a saved step: then the page
+     * reading back what will be saved. */
     withCheck?: boolean;
   } = {},
 ): StepFormPage[] => {
@@ -887,9 +880,10 @@ export const stepFormPages = (
           stepFieldShown(field, kind, values, options),
       ),
   );
-  // The configure dialog ends on the step's emails, which only a saved step
-  // has, and on a page reading back what will be saved.
-  return options.withCheck ? [...pages, 'emails', 'check'] : pages;
+  // The configure dialog ends on a page reading back what will be saved.
+  // The step's mail is not among them: it has its own dialog, from the
+  // step's Notifications action, saved apart from the step.
+  return options.withCheck ? [...pages, 'check'] : pages;
 };
 
 /** The fields `page` shows for a step of `kind` with `values`, as the check
