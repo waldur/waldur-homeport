@@ -1,9 +1,9 @@
 import {
   CheckCircleIcon,
-  XIcon,
   InfoIcon,
   WarningCircleIcon,
   WarningOctagonIcon,
+  XIcon,
 } from '@phosphor-icons/react';
 import { forwardRef, HTMLAttributes, ReactNode } from 'react';
 import { translate } from 'waldur-i18n-runtime';
