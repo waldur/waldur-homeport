@@ -1,7 +1,6 @@
-import { XIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
 
-import { AlertItem, BaseButton } from 'waldur-ui';
+import { AlertItem } from 'waldur-ui';
 
 import { translate } from '@/i18n';
 
@@ -52,18 +51,11 @@ export const MatrixDesktopNotificationsNotice: FC = () => {
             )
       }
       actions={
-        <>
-          {!denied && (
-            <DesktopPermissionButton onDenied={dismissPermissionNotice} />
-          )}
-          <BaseButton
-            iconNode={<XIcon weight="bold" />}
-            tooltip={translate('Dismiss')}
-            onClick={dismissPermissionNotice}
-            variant="text-primary"
-          />
-        </>
+        !denied && (
+          <DesktopPermissionButton onDenied={dismissPermissionNotice} />
+        )
       }
+      onDismiss={dismissPermissionNotice}
     />
   );
 };

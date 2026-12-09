@@ -1,7 +1,6 @@
-import { XIcon } from '@phosphor-icons/react';
 import { useCallback, useState } from 'react';
 
-import { AlertItem, BaseButton } from 'waldur-ui';
+import { AlertItem } from 'waldur-ui';
 
 import { translate } from '@/i18n';
 
@@ -68,17 +67,7 @@ export const SecurityAlertBanner = ({
           </div>
         </>
       }
-      actions={
-        !isCritical && (
-          <BaseButton
-            size="lg"
-            iconNode={<XIcon weight="bold" />}
-            tooltip={translate('Dismiss')}
-            onClick={handleDismiss}
-            variant="text-primary"
-          />
-        )
-      }
+      onDismiss={isCritical ? undefined : handleDismiss}
     />
   );
 };

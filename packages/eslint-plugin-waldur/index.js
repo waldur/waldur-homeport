@@ -15,6 +15,7 @@ import iconButtonNeedsAccessibleName from './rules/icon-button-needs-accessible-
 import noArbitraryBorderWidth from './rules/no-arbitrary-border-width.js';
 import noArbitraryLeading from './rules/no-arbitrary-leading.js';
 import noBrowserLocaleDate from './rules/no-browser-locale-date.js';
+import noCloseIconInAlertActions from './rules/no-close-icon-in-alert-actions.js';
 import noDirectClientUsage from './rules/no-direct-client-usage.js';
 import noDirectFieldAdapter from './rules/no-direct-field-adapter.js';
 import noDisplayDateTokens from './rules/no-display-date-tokens.js';
@@ -55,6 +56,7 @@ export default {
     'no-rem-length': noRemLength,
     'no-static-inline-style': noStaticInlineStyle,
     'no-lone-property-item-in-list': noLonePropertyItemInList,
+    'no-close-icon-in-alert-actions': noCloseIconInAlertActions,
     'no-manual-icon-colors-in-badges': noManualIconColorsInBadges,
     'enforce-badge-right-icon-pattern': enforceBadgeRightIconPattern,
     'enforce-dialog-button-order': enforceDialogButtonOrder,
