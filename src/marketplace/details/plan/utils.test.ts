@@ -3,7 +3,12 @@ import { describe, it, expect } from 'vitest';
 import { BasePublicPlan, PublicOfferingDetails } from 'waldur-js-client';
 
 import { Component, PricesData } from './types';
-import { combinePrices, useComponentsDetailPrices } from './utils';
+import {
+  combinePrices,
+  getBasePlanPeriod,
+  getOrderTotals,
+  useComponentsDetailPrices,
+} from './utils';
 
 describe('combinePrices', () => {
   const createOffering = (
@@ -899,5 +904,130 @@ describe('useComponentsDetailPrices', () => {
 
     expect(periodic.total).toBe(0);
     expect(periodic.limitedRowsByPeriod.month.total).toBe(0);
+  });
+});
+
+describe('getOrderTotals', () => {
+  // The Kubernetes plan from the support ticket: limit components with a
+  // monthly limit period, priced per day.
+  const offering = {
+    components: ['cores', 'gpu', 'ram', 'storage'].map((type) => ({
+      type,
+      name: type,
+      billing_type: 'limit',
+      limit_period: 'month',
+      measured_unit: 'unit',
+    })),
+  } as PublicOfferingDetails;
+  const prices = {
+    cores: '0.072',
+    gpu: '12',
+    ram: '0.0312',
+    storage: '0.003312',
+  };
+  const limits = { cores: 4, gpu: 0, ram: 8, storage: 50 };
+
+  const totalsFor = (plan: Partial<BasePublicPlan>, orderLimits = limits) => {
+    const priceData = combinePrices(
+      { quotas: {}, prices, ...plan } as BasePublicPlan,
+      orderLimits,
+      {},
+      offering,
+    );
+    const details = renderHook(() => useComponentsDetailPrices(priceData))
+      .result.current;
+    return getOrderTotals(priceData, details);
+  };
+
+  // The summary dialog used to add up the per-day sub-totals and show
+  // EUR 0.70 next to rows that each say "/mo".
+  it('states the monthly total for a plan priced per day', () => {
+    const { monthlyRecurring, total } = totalsFor({ unit: 'day' });
+
+    // (4 × 0.072 + 8 × 0.0312 + 50 × 0.003312) = 0.7032 a day, × 30 days
+    expect(monthlyRecurring).toBeCloseTo(21.096);
+    expect(total).toBeCloseTo(21.096);
+  });
+
+  it('scales a plan priced per hour to 30 days of 24 hours', () => {
+    expect(totalsFor({ unit: 'hour' }).total).toBeCloseTo(0.7032 * 720);
+  });
+
+  it('leaves a plan priced per month as it is', () => {
+    expect(totalsFor({ unit: 'month' }).total).toBeCloseTo(0.7032);
+  });
+
+  it('states the volume discount for a month too', () => {
+    const { total, discount } = totalsFor(
+      {
+        unit: 'day',
+        components: [
+          {
+            type: 'gpu',
+            discount_formula: '15 if usage >= 8 else 0',
+            discount_aggregation: 'resource',
+          },
+        ] as BasePublicPlan['components'],
+      },
+      { cores: 0, gpu: 8, ram: 0, storage: 0 },
+    );
+
+    // 8 × 12 = 96 a day, 15% off is 14.40 a day: 432 saved over 30 days.
+    expect(discount).toBeCloseTo(432);
+    expect(total).toBeCloseTo((96 - 14.4) * 30);
+  });
+});
+
+describe('limitPeriodPrice', () => {
+  const offering = {
+    components: ['month', 'quarterly', 'annual'].map((limit_period) => ({
+      type: limit_period,
+      name: limit_period,
+      billing_type: 'limit',
+      limit_period,
+    })),
+  } as PublicOfferingDetails;
+  const pricesFor = (unit: BasePublicPlan['unit']) =>
+    Object.fromEntries(
+      combinePrices(
+        {
+          unit,
+          quotas: {},
+          prices: { month: '1', quarterly: '1', annual: '1' },
+        } as unknown as BasePublicPlan,
+        { month: 2, quarterly: 2, annual: 2 },
+        {},
+        offering,
+      ).components.map((c) => [c.type, c.limitPeriodPrice]),
+    );
+
+  it('is what one billing of the limit costs on a plan priced per day', () => {
+    expect(pricesFor('day')).toEqual({
+      month: 60,
+      quarterly: 180,
+      annual: 730,
+    });
+  });
+
+  // Without a monthly period there is nothing to scale from, so the price
+  // stays per plan unit, as the rows and the total around it are.
+  it('stays per plan unit on a plan priced per quarter', () => {
+    expect(pricesFor('quarter')).toEqual({ month: 2, quarterly: 2, annual: 2 });
+  });
+});
+
+describe('getBasePlanPeriod', () => {
+  it('is a month whenever the plan has a monthly period', () => {
+    expect(getBasePlanPeriod(['daily', 'monthly', 'annual'], 'day')).toBe(
+      'monthly',
+    );
+  });
+
+  it('is a quarter on a plan priced per quarter', () => {
+    expect(getBasePlanPeriod(['consumption'], 'quarter')).toBe('quarterly');
+  });
+
+  it('is none on a plan priced per quantity', () => {
+    expect(getBasePlanPeriod(['consumption'], 'quantity')).toBeUndefined();
   });
 });

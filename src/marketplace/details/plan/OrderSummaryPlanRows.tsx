@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { LimitPeriodEnum } from 'waldur-js-client';
 
 import { defaultCurrency } from '@/core/formatCurrency';
@@ -12,7 +11,11 @@ import { CheckoutPricingRow } from '@/marketplace/deploy/CheckoutPricingRow';
 import { Customer } from '@/workspace/types';
 
 import { Component, PricesData } from './types';
-import { useComponentsDetailPrices } from './utils';
+import {
+  getMonthlyPriceIndex,
+  getOrderTotals,
+  useComponentsDetailPrices,
+} from './utils';
 
 interface OrderSummaryPlanRowsProps {
   priceData: PricesData;
@@ -67,12 +70,20 @@ export const OrderSummaryPlanRows = (props: OrderSummaryPlanRowsProps) => {
   const shouldConcealPrices =
     isFeatureVisible(MarketplaceFeatures.conceal_prices) || props.concealPrices;
 
-  const { periodic, oneTime } = useComponentsDetailPrices(props.priceData);
+  const detailPrices = useComponentsDetailPrices(props.priceData);
+  const { periodic, oneTime } = detailPrices;
 
-  const monthlyPriceIndex = useMemo(() => {
-    const index = props.priceData.periodKeys.indexOf('monthly');
-    return index > -1 ? index : 0;
-  }, [props.priceData.periodKeys]);
+  const monthlyPriceIndex = getMonthlyPriceIndex(props.priceData.periodKeys);
+  // A plan priced per quarter has no monthly period, and its recurring costs
+  // are stated per quarter, in its own unit, as the catalogue states them. A
+  // plan priced per quantity has no period to state.
+  const hasMonthlyPeriod = props.priceData.periodKeys.includes('monthly');
+  const isQuarterPlan = !hasMonthlyPeriod && props.priceData.unit === 'quarter';
+  const recurringSuffix = hasMonthlyPeriod
+    ? getPerLimitPeriod('month')
+    : isQuarterPlan
+      ? getPerLimitPeriod('quarterly')
+      : '';
 
   const oneTimeRows = [
     ...oneTime.initialRows,
@@ -81,22 +92,24 @@ export const OrderSummaryPlanRows = (props: OrderSummaryPlanRowsProps) => {
     ...oneTime.totalLimitedRows,
   ];
 
-  const totalDiscount = useMemo(
-    () =>
-      props.priceData.components.reduce(
-        (sum, c) => sum + (c.discountAmount || 0),
-        0,
-      ),
-    [props.priceData.components],
-  );
-
-  const total = periodic.total + oneTime.oneTimeTotal;
+  // The rows state recurring costs per month (per quarter on a quarter plan),
+  // so the total and the discount do too.
+  const {
+    monthlyRecurring,
+    total,
+    discount: totalDiscount,
+  } = getOrderTotals(props.priceData, detailPrices);
   const hasUsage = periodic.usageRows.length > 0;
+  // "/mo" only when the whole total recurs: with a one-time charge in it, the
+  // total is the first month's cost and the later months cost less.
+  const amount =
+    defaultCurrency(total || 0) +
+    (monthlyRecurring && !oneTime.oneTimeTotal ? recurringSuffix : '');
   const totalLabel = hasUsage
     ? total
-      ? translate('{amount} + usage', { amount: defaultCurrency(total) })
+      ? translate('{amount} + usage', { amount })
       : translate('Billed by usage')
-    : defaultCurrency(total || 0);
+    : amount;
 
   return (
     <>
@@ -107,7 +120,9 @@ export const OrderSummaryPlanRows = (props: OrderSummaryPlanRowsProps) => {
                 <CheckoutPricingRow
                   key={i}
                   label={getRowLabel(row)}
-                  value={defaultCurrency(row.prices[monthlyPriceIndex])}
+                  // Charged once, in the plan's own unit: never scaled to a
+                  // month, which is how "One time cost" adds it up too.
+                  value={defaultCurrency(row.prices[0])}
                 />
               ))
             : oneTimeRows.map((row, i) => (
@@ -131,7 +146,7 @@ export const OrderSummaryPlanRows = (props: OrderSummaryPlanRowsProps) => {
                   label={getRowLabel(row)}
                   value={
                     defaultCurrency(row.prices[monthlyPriceIndex]) +
-                    getPerLimitPeriod('month')
+                    recurringSuffix
                   }
                 />
               ))
@@ -147,12 +162,15 @@ export const OrderSummaryPlanRows = (props: OrderSummaryPlanRowsProps) => {
                 <CheckoutPricingRow
                   key={i}
                   label={getRowLabel(row)}
+                  // What one billing of the limit costs: a quarterly limit
+                  // is billed once a quarter, for the whole quarter.
+                  // Without a monthly period, a row is per plan unit like the
+                  // total it adds up to.
                   value={
-                    defaultCurrency(
-                      row.limit_period === 'month'
-                        ? (row.prices[monthlyPriceIndex] ?? row.subTotal)
-                        : row.subTotal,
-                    ) + getPerLimitPeriod(row.limit_period as LimitPeriodEnum)
+                    defaultCurrency(row.limitPeriodPrice ?? row.subTotal) +
+                    (hasMonthlyPeriod
+                      ? getPerLimitPeriod(row.limit_period as LimitPeriodEnum)
+                      : recurringSuffix)
                   }
                 />
               ))
@@ -193,10 +211,14 @@ export const OrderSummaryPlanRows = (props: OrderSummaryPlanRowsProps) => {
         !shouldConcealPrices &&
         activeFixedPriceProfile && (
           <CheckoutPricingRow
-            label={translate('Monthly cost')}
+            label={
+              isQuarterPlan
+                ? translate('Quarterly cost')
+                : translate('Monthly cost')
+            }
             value={
               defaultCurrency(periodic.totalPeriods[monthlyPriceIndex]) +
-              getPerLimitPeriod('month')
+              recurringSuffix
             }
           />
         )}
