@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom';
 import { render, screen, within } from '@testing-library/react';
 import { createRef } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { AlertItem } from './AlertItem';
 
@@ -115,5 +115,26 @@ describe('AlertItem', () => {
     );
     const el = screen.getByTestId('alert-item');
     expect(el).toHaveClass('p-[1.23rem]', 'rounded-[0.475rem]', 'border');
+  });
+
+  it('puts the onDismiss X at the top right, not under the text', () => {
+    const onDismiss = vi.fn();
+    render(
+      <AlertItem
+        type="floating"
+        title="Title"
+        body="Body"
+        actions={<button>Retry</button>}
+        onDismiss={onDismiss}
+        data-testid="alert-item"
+      />,
+    );
+    const close = screen.getByRole('button', { name: 'Dismiss' });
+    // A direct child of the row, beside the text column, not in it: the
+    // position is the thing under test, so the DOM is read directly.
+    // eslint-disable-next-line testing-library/no-node-access
+    expect(close.parentElement).toBe(screen.getByTestId('alert-item'));
+    close.click();
+    expect(onDismiss).toHaveBeenCalledOnce();
   });
 });

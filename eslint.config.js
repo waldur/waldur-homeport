@@ -165,6 +165,8 @@ export default tseslint
         // an adjacent list. A lone *EditField is exempt: its row takes its
         // columns from the list.
         'waldur-custom/no-lone-property-item-in-list': 'error',
+        // An AlertItem's close X goes in onDismiss (top right), not actions.
+        'waldur-custom/no-close-icon-in-alert-actions': 'error',
         // Tailwind's `border` sets only the width: a bare one needs a colour.
         // Autofixes to `border border-secondary`.
         'waldur-custom/require-border-color': 'error',
