@@ -67,16 +67,10 @@ const isComplianceComplete = (
     return true; // No questions = complete
   }
 
-  // Build map of question description to field name for dependency lookup
-  const questionDescToFieldName: Record<string, string> = {};
-  checklistData.questions.forEach((q: any) => {
-    questionDescToFieldName[q.description] = `compliance_${q.uuid}`;
-  });
-
   // Get visible required questions
   const visibleRequiredQuestions = getVisibleQuestions(
     checklistData.questions,
-    questionDescToFieldName,
+    (q: any) => `compliance_${q.uuid}`,
     formValues,
   ).filter((q: any) => q.required);
 

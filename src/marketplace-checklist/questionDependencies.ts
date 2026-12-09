@@ -1,6 +1,12 @@
 import { isEmptyObject, isEqual } from 'es-toolkit';
 
 export interface DependencyCondition {
+  /**
+   * The question this condition depends on. A backend that predates it sends
+   * only the description, which need not be unique.
+   */
+  question_uuid?: string;
+  /** The parent question's label, for display. */
   question_description: string;
   operator: string;
   required_value: unknown;
@@ -103,8 +109,7 @@ export const evaluateCondition = (
 /**
  * Evaluates if all dependencies are met for showing a question
  * @param depInfo - The dependency information from the question
- * @param questionDescToFieldName - Map of question descriptions to form field names
- * @param formValues - Current form values
+ * @param answerOf - The current answer to the question a condition depends on
  * @param isParentVisible - Whether the question a condition depends on is shown;
  *   a hidden question's answer meets no condition. Use getVisibleQuestions to
  *   check a whole checklist.
@@ -112,27 +117,19 @@ export const evaluateCondition = (
  */
 export const evaluateQuestionVisibility = (
   depInfo: DependencyInfo | null | undefined,
-  questionDescToFieldName: Record<string, string>,
-  formValues: Record<string, any>,
-  isParentVisible: (description: string) => boolean = () => true,
+  answerOf: (condition: DependencyCondition) => unknown,
+  isParentVisible: (condition: DependencyCondition) => boolean = () => true,
 ): boolean => {
   // No dependencies = always visible
   if (!depInfo || !depInfo.conditions?.length) {
     return true;
   }
 
-  const results = depInfo.conditions.map((condition) => {
-    // Find the parent question's form value by description
-    const parentFieldName =
-      questionDescToFieldName[condition.question_description];
-    const answerValue = parentFieldName
-      ? formValues[parentFieldName]
-      : undefined;
-    return (
-      evaluateCondition(condition, answerValue) &&
-      isParentVisible(condition.question_description)
-    );
-  });
+  const results = depInfo.conditions.map(
+    (condition) =>
+      evaluateCondition(condition, answerOf(condition)) &&
+      isParentVisible(condition),
+  );
 
   // Apply logic operator
   return depInfo.logic === 'or'
@@ -141,20 +138,34 @@ export const evaluateQuestionVisibility = (
 };
 
 interface QuestionWithDependencies {
+  uuid: string;
   description?: string | null;
   dependencies_info?: unknown;
 }
 
+// The API sends UUIDs as hex; compare them in one form whatever the source.
+const normalizeUuid = (uuid: string) => uuid.replace(/-/g, '').toLowerCase();
+
 /**
  * The questions shown for the current form values. Hiding a question also
  * hides those that depend on it, whatever answer it kept, as the backend does.
+ *
+ * A condition finds its parent question by UUID. Only a condition without one,
+ * from a backend that predates it, falls back to the parent's description,
+ * which picks the last question with that label.
  */
 export const getVisibleQuestions = <Q extends QuestionWithDependencies>(
   questions: Q[],
-  questionDescToFieldName: Record<string, string>,
+  fieldNameOf: (question: NoInfer<Q>) => string,
   formValues: Record<string, any>,
 ): Q[] => {
+  const byUuid = new Map(questions.map((q) => [normalizeUuid(q.uuid), q]));
   const byDescription = new Map(questions.map((q) => [q.description, q]));
+  const parentOf = (condition: DependencyCondition): Q | undefined =>
+    condition.question_uuid
+      ? byUuid.get(normalizeUuid(condition.question_uuid))
+      : byDescription.get(condition.question_description);
+
   const visible = new Map<Q, boolean>();
   const isVisible = (question: Q): boolean => {
     if (!visible.has(question)) {
@@ -163,10 +174,12 @@ export const getVisibleQuestions = <Q extends QuestionWithDependencies>(
         question,
         evaluateQuestionVisibility(
           question.dependencies_info as DependencyInfo | null | undefined,
-          questionDescToFieldName,
-          formValues,
-          (description) => {
-            const parent = byDescription.get(description);
+          (condition) => {
+            const parent = parentOf(condition);
+            return parent ? formValues[fieldNameOf(parent)] : undefined;
+          },
+          (condition) => {
+            const parent = parentOf(condition);
             return parent !== undefined && isVisible(parent);
           },
         ),

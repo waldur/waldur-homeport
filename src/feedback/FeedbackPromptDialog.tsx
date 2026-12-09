@@ -49,18 +49,6 @@ export const FeedbackPromptDialog: FC<FeedbackPromptDialogProps> = ({
     refetchOnWindowFocus: false,
   });
 
-  const fieldNames = useMemo(
-    () =>
-      (data?.questions || []).reduce(
-        (acc, question) => {
-          acc[question.description] = fieldName(question.uuid);
-          return acc;
-        },
-        {} as Record<string, string>,
-      ),
-    [data],
-  );
-
   // Answers kept by an earlier "Later" pre-fill the form.
   const initialValues = useMemo(
     () =>
@@ -86,7 +74,11 @@ export const FeedbackPromptDialog: FC<FeedbackPromptDialogProps> = ({
   );
 
   const getVisibleQuestions = (values) =>
-    visibleQuestionsFor(data?.questions || [], fieldNames, values || {});
+    visibleQuestionsFor(
+      data?.questions || [],
+      (question) => fieldName(question.uuid),
+      values || {},
+    );
 
   const toAnswers = (values) =>
     buildAnswers(

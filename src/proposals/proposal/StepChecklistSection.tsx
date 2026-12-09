@@ -55,6 +55,9 @@ const getFieldComponent = (questionType: string) => {
   }
 };
 
+const complianceFieldName = (question: { uuid: string }) =>
+  `compliance_${question.uuid}`;
+
 const BOOLEAN_OPTIONS = [
   { value: true, label: translate('Yes') },
   { value: false, label: translate('No') },
@@ -100,17 +103,9 @@ export const ChecklistQuestions: FC<{
   values: Record<string, unknown> | undefined;
   canEdit: boolean;
 }> = ({ questions, values, canEdit }) => {
-  const fieldNames = useMemo(() => {
-    const map: Record<string, string> = {};
-    for (const q of questions) {
-      map[q.uuid] = `compliance_${q.uuid}`;
-      map[q.description] = `compliance_${q.uuid}`;
-    }
-    return map;
-  }, [questions]);
   return (
     <>
-      {getVisibleQuestions(questions, fieldNames, values || {}).map(
+      {getVisibleQuestions(questions, complianceFieldName, values || {}).map(
         (question) => {
           const fieldName = `compliance_${question.uuid}`;
           const Component = getFieldComponent(question.question_type);

@@ -49,6 +49,9 @@ const getFieldComponent = (questionType: string) => {
   }
 };
 
+const complianceFieldName = (question: { uuid: string }) =>
+  `compliance_${question.uuid}`;
+
 // Yes/No options for boolean questions
 const BOOLEAN_OPTIONS = [
   { value: true, label: translate('Yes') },
@@ -103,20 +106,6 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
     staleTime: SHORT_STALE_TIME,
   });
 
-  // Build a map of question UUID to form field name for dependency lookup
-  const questionUuidToFieldName = useMemo(() => {
-    if (!checklistData?.questions) return {};
-    return checklistData.questions.reduce(
-      (acc, q) => {
-        acc[q.uuid] = `compliance_${q.uuid}`;
-        // Also map by description for dependency matching
-        acc[q.description] = `compliance_${q.uuid}`;
-        return acc;
-      },
-      {} as Record<string, string>,
-    );
-  }, [checklistData]);
-
   // Filter to visible questions
   const visibleQuestions = useMemo(() => {
     if (!checklistData?.questions) return [];
@@ -124,12 +113,8 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
     // helper keep the question fields
     const questions: Array<(typeof checklistData.questions)[number]> =
       checklistData.questions;
-    return getVisibleQuestions(
-      questions,
-      questionUuidToFieldName,
-      values || {},
-    );
-  }, [checklistData, questionUuidToFieldName, values]);
+    return getVisibleQuestions(questions, complianceFieldName, values || {});
+  }, [checklistData, values]);
 
   // The header counts what submitting needs: the visible required
   // questions. Counted with the optional ones, "9/10 answered" read as one
