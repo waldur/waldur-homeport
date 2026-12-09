@@ -44,16 +44,50 @@ export const previewQuery = (target: MailTarget) =>
       }
     : { mail_type: target.mailType, variant: target.variant ?? '' };
 
+// DRF's rate limit answers 429 too, "Request was throttled. Expected
+// available in N seconds.": waiting a moment does not get past it.
+const THROTTLED = /throttled/i;
+
+const errorDetail = (error: any): string =>
+  String(error?.detail ?? error?.response?.data?.detail ?? '');
+
 /**
  * Retry a preview the backend turned away as busy (429): it renders one
- * preview of a call at a time, and a page may ask for two at once.
+ * preview of a call at a time, and a page may ask for two at once. Not
+ * one turned away by the rate limit.
  */
 export const retryBusyPreview = (failureCount: number, error: any) =>
-  (error?.status ?? error?.response?.status) === 429 && failureCount < 5;
+  (error?.status ?? error?.response?.status) === 429 &&
+  !THROTTLED.test(errorDetail(error)) &&
+  failureCount < 5;
+
+/**
+ * Call `request` again while the backend says it is busy rendering
+ * another preview of the call, as the previews' queries do: a send made
+ * right after an edit meets the draft preview of that edit.
+ */
+export const retryWhileBusy = async <T>(
+  request: () => Promise<T>,
+  delay = 600,
+): Promise<T> => {
+  for (let failures = 0; ; failures++) {
+    try {
+      return await request();
+    } catch (error) {
+      if (!retryBusyPreview(failures, error)) throw error;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+};
 
 /** The mail as the call would send it, on a synthetic proposal. */
-export const useMailPreview = (callUuid: string, target: MailTarget) =>
+export const useMailPreview = (
+  callUuid: string,
+  target: MailTarget,
+  enabled = true,
+) =>
   useQuery<NotificationPreview>({
+    enabled,
     queryKey: mailPreviewKey(callUuid, target),
     queryFn: () =>
       proposalProtectedCallsNotificationPreviewRetrieve({

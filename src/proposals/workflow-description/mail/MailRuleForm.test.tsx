@@ -10,20 +10,9 @@ import { DrawerProvider } from '@/drawer/DrawerContext';
 import { renderWithProviders } from '@/test/harness';
 
 import { daysBeforeLabel, triggerLabel } from './labels';
-import { MailRulePane } from './MailRulePane';
+import { RuleForm } from './MailRuleForm';
 
 // The SDK is mocked for every test (test/setupTests.js).
-
-vi.mock('waldur-table/src/ActionsDropdown', () => ({
-  ActionsDropdown: ({ children }) => <div>{children}</div>,
-}));
-vi.mock('@/resource/actions/ActionItem', () => ({
-  ActionItem: ({ title, action }) => (
-    <button type="button" onClick={action}>
-      {title}
-    </button>
-  ),
-}));
 
 const step = {
   uuid: 'step-uuid',
@@ -44,103 +33,91 @@ const rule = {
   proposal_role_name: null,
 } as any;
 
-/** The pane in a dialog: its footer holds what the pane puts there. */
-const Dialog = () => {
+/** The form in a dialog: its footer holds what the form puts there. */
+const Dialog = ({
+  withRule = true,
+  onDone = () => undefined,
+  onDirtyChange = () => undefined,
+}: {
+  withRule?: boolean;
+  onDone?(saved?: string): void;
+  onDirtyChange?(dirty: boolean): void;
+}) => {
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
-  const [editing, setEditing] = useState(false);
   return (
     <>
-      <MailRulePane
+      <RuleForm
         callUuid="call-uuid"
         step={step}
-        target={{
-          step: 'award_response',
-          trigger: 'step_started',
-          recipient: 'call_managers',
-        }}
+        rule={withRule ? rule : undefined}
         footerSlot={slot}
-        onEditingChange={setEditing}
+        onDone={onDone}
+        onDirtyChange={onDirtyChange}
       />
       <footer data-testid="footer">
         <div ref={setSlot} />
-        {!editing && <button type="button">Close</button>}
       </footer>
     </>
   );
 };
 
-describe('MailRulePane', () => {
+const renderDialog = (props = {}) =>
+  renderWithProviders(
+    <DrawerProvider>
+      <Provider store={configureStore()({ tables: {} })}>
+        <Dialog {...props} />
+      </Provider>
+    </DrawerProvider>,
+  );
+
+describe('RuleForm', () => {
   beforeEach(() => {
-    vi.mocked(sdk.callWorkflowStepNotificationRulesList).mockResolvedValue({
-      data: [rule],
-    } as any);
     vi.mocked(sdk.rolesList).mockResolvedValue({ data: [] } as any);
     vi.mocked(sdk.proposalProtectedCallsProposalRolesList).mockResolvedValue({
       data: [],
     } as any);
   });
 
-  it('shows the rule form in place of the list, with Save in the footer', async () => {
-    renderWithProviders(
-      <DrawerProvider>
-        <Provider store={configureStore()({ tables: {} })}>
-          <Dialog />
-        </Provider>
-      </DrawerProvider>,
-    );
-    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
-
+  it('puts Save and Cancel in the footer, Save waiting for a change', async () => {
+    renderDialog();
     expect(await screen.findByTestId('mail-rule-form')).toBeInTheDocument();
     expect(screen.getByText('Event')).toBeVisible();
     expect(screen.getByText('Audience')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Back to rules' })).toBeVisible();
     const footer = screen.getByTestId('footer');
     const save = within(footer).getByTestId('mail-rule-save');
     expect(save).toBeVisible();
-    // Nothing changed yet: Save waits for a change.
     expect(save).toBeDisabled();
     expect(
       within(footer).getByRole('button', { name: 'Cancel' }),
     ).toBeVisible();
-    expect(within(footer).queryByRole('button', { name: 'Close' })).toBeNull();
-    // The list is gone while the form shows.
-    expect(screen.queryByRole('button', { name: 'Add' })).toBeNull();
   });
 
-  it('goes back to the list on Cancel', async () => {
-    renderWithProviders(
-      <DrawerProvider>
-        <Provider store={configureStore()({ tables: {} })}>
-          <Dialog />
-        </Provider>
-      </DrawerProvider>,
-    );
-    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+  it('is done with nothing saved on Cancel', async () => {
+    const onDone = vi.fn();
+    renderDialog({ onDone });
     await userEvent.click(
-      within(screen.getByTestId('footer')).getByRole('button', {
+      await within(screen.getByTestId('footer')).findByRole('button', {
         name: 'Cancel',
       }),
     );
-    await waitFor(() =>
-      expect(screen.queryByTestId('mail-rule-form')).toBeNull(),
-    );
-    expect(screen.getByRole('button', { name: 'Close' })).toBeVisible();
+    expect(onDone).toHaveBeenCalledWith();
+  });
+
+  it('says when it holds a change not saved', async () => {
+    const onDirtyChange = vi.fn();
+    renderDialog({ onDirtyChange });
+    await userEvent.click(await screen.findByLabelText('Enabled'));
+    await waitFor(() => expect(onDirtyChange).toHaveBeenLastCalledWith(true));
   });
 
   it('adds a rule from a form with an enabled Save', async () => {
-    renderWithProviders(
-      <DrawerProvider>
-        <Provider store={configureStore()({ tables: {} })}>
-          <Dialog />
-        </Provider>
-      </DrawerProvider>,
-    );
-    await userEvent.click(await screen.findByRole('button', { name: 'Add' }));
-    const save = within(screen.getByTestId('footer')).getByTestId(
+    renderDialog({ withRule: false });
+    const save = await within(screen.getByTestId('footer')).findByTestId(
       'mail-rule-save',
     );
     expect(save).toBeVisible();
     expect(save).toBeEnabled();
+    expect(save).toHaveTextContent('Add rule');
   });
 });
 

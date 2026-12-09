@@ -1,13 +1,8 @@
-import {
-  ArrowLeftIcon,
-  PencilSimpleIcon,
-  TrashIcon,
-} from '@phosphor-icons/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { FORM_ERROR } from 'final-form';
-import { FC, useEffect, useMemo, useRef, useState } from 'react';
+import { FC, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Form } from 'react-final-form';
+import { Form, FormSpy } from 'react-final-form';
 import {
   CallWorkflowStep,
   callWorkflowStepNotificationRulesCreate,
@@ -16,23 +11,15 @@ import {
   CallWorkflowStepNotificationRule,
 } from 'waldur-js-client';
 
-import { AlertItem, Badge, BaseButton } from 'waldur-ui';
+import { AlertItem, BaseButton } from 'waldur-ui';
 
-import { AddButton } from '@/core/AddButton';
-import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { BooleanGroup, NumberGroup, SelectGroup } from '@/form';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { useCallProposalRoles } from '@/proposals/proposal-roles/queries';
 import { callWorkflowStepsKey } from '@/proposals/workflow/queries';
-import { ActionItem } from '@/resource/actions/ActionItem';
 import { useNotify } from '@/store/notify';
-import { ActionsDropdown } from '@/table/ActionsDropdown';
-import Table from '@/table/Table';
-import { Column } from '@/table/types';
-import { useTable } from '@/table/useTable';
 
-import { PanelHeaderControls } from '../PanelHeaderControls';
 import {
   callWorkflowCheckKey,
   callWorkflowDescriptionKey,
@@ -41,14 +28,9 @@ import {
 
 import { fieldErrors } from './errors';
 import { RECIPIENTS, recipientLabel, TRIGGERS, triggerLabel } from './labels';
-import {
-  MailTarget,
-  stepRulesKey,
-  useProposalTeamRoles,
-  useStepRules,
-} from './queries';
+import { stepRulesKey, useProposalTeamRoles } from './queries';
 
-interface RuleValues {
+export interface RuleValues {
   trigger: string;
   recipient: string;
   days_before?: number | null;
@@ -80,14 +62,39 @@ const isApplicantAudience = (recipient: string, step?: CallWorkflowStep) =>
   recipient === 'applicant' ||
   (recipient === 'responsible_role' && step?.completer === 'applicant');
 
-const RuleForm: FC<{
+/** The keys under which a step's mail is cached, refreshed on a change. */
+const ruleQueryKeys = (callUuid: string, stepKey: string) => [
+  stepRulesKey(callUuid, stepKey),
+  callWorkflowDescriptionKey(callUuid),
+  callWorkflowCheckKey(callUuid),
+  callWorkflowHistoryKey(callUuid),
+  callWorkflowStepsKey(callUuid),
+  ['callMailPreview', callUuid],
+];
+
+/**
+ * A notification rule of the step: the event, who is told, and whether it
+ * is on. Cancel and Save go to `footerSlot`, always in sight; `onDone` is
+ * called with the rule's uuid once saved, and with nothing on Cancel.
+ */
+export const RuleForm: FC<{
   callUuid: string;
   step: CallWorkflowStep;
   rule?: CallWorkflowStepNotificationRule;
   defaults?: Partial<RuleValues>;
   footerSlot: HTMLElement | null;
   onDone(saved?: string): void;
-}> = ({ callUuid, step, rule, defaults, footerSlot, onDone }) => {
+  /** Told whether the form holds changes not saved yet. */
+  onDirtyChange?(dirty: boolean): void;
+}> = ({
+  callUuid,
+  step,
+  rule,
+  defaults,
+  footerSlot,
+  onDone,
+  onDirtyChange,
+}) => {
   const formRef = useRef<HTMLFormElement>(null);
   // The form replaces the list: focus its first field, which a keyboard
   // user would otherwise have to find.
@@ -158,13 +165,9 @@ const RuleForm: FC<{
       return ruleSubmissionErrors(error);
     }
     await Promise.all(
-      [
-        stepRulesKey(callUuid, step.key),
-        callWorkflowDescriptionKey(callUuid),
-        callWorkflowCheckKey(callUuid),
-        callWorkflowHistoryKey(callUuid),
-        callWorkflowStepsKey(callUuid),
-      ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      ruleQueryKeys(callUuid, step.key).map((queryKey) =>
+        queryClient.invalidateQueries({ queryKey }),
+      ),
     );
     showSuccess(
       rule ? translate('Notification rule updated.') : translate('Rule added.'),
@@ -182,6 +185,12 @@ const RuleForm: FC<{
           onSubmit={handleSubmit}
           data-testid="mail-rule-form"
         >
+          {onDirtyChange && (
+            <FormSpy
+              subscription={{ dirty: true }}
+              onChange={({ dirty }) => onDirtyChange(dirty)}
+            />
+          )}
           {submitError && (
             <AlertItem variant="error" title={submitError} className="mb-3" />
           )}
@@ -281,49 +290,14 @@ const RuleForm: FC<{
 };
 
 /**
- * The step's notification rules: who is told of which of its events, the
- * one sending the mail the page is about marked. Editing or adding a rule
- * shows its form in place of the list, with Save and Cancel at the foot of
- * the panel; saving goes back to the list with the rule highlighted.
+ * Deletes a rule of the step once the user confirms it. Resolves to whether
+ * the rule is gone.
  */
-export const MailRulePane: FC<{
-  callUuid: string;
-  step: CallWorkflowStep;
-  target: MailTarget;
-  footerSlot: HTMLElement | null;
-  onEditingChange(editing: boolean): void;
-}> = ({ callUuid, step, target, footerSlot, onEditingChange }) => {
-  const { data: rules, isLoading, refetch } = useStepRules(callUuid, step.key);
+export const useDeleteRule = (callUuid: string, stepKey: string) => {
   const queryClient = useQueryClient();
   const { confirm } = useModal();
   const { showSuccess, showErrorResponse } = useNotify();
-  // null: the list; 'new': adding a rule; a uuid: editing that rule.
-  const [editing, setEditing] = useState<string | null>(null);
-  // The rule just saved, highlighted for a moment once the list is back.
-  const [saved, setSaved] = useState<string | null>(null);
-  const editedRule =
-    editing && editing !== 'new'
-      ? rules?.find((rule) => rule.uuid === editing)
-      : undefined;
-  const isEditing = editing === 'new' || Boolean(editedRule);
-
-  useEffect(() => {
-    onEditingChange(isEditing);
-  }, [isEditing, onEditingChange]);
-  useEffect(() => () => onEditingChange(false), [onEditingChange]);
-  useEffect(() => {
-    if (!saved) return;
-    const timer = window.setTimeout(() => setSaved(null), 2500);
-    return () => window.clearTimeout(timer);
-  }, [saved]);
-
-  const tableProps = useTable<CallWorkflowStepNotificationRule>({
-    table: `MailRuleTable-${step.uuid}`,
-    fetchData: () =>
-      Promise.resolve({ rows: rules ?? [], resultCount: rules?.length ?? 0 }),
-  });
-
-  const remove = async (rule: CallWorkflowStepNotificationRule) => {
+  return async (rule: CallWorkflowStepNotificationRule): Promise<boolean> => {
     try {
       await confirm(
         translate('Delete rule'),
@@ -334,7 +308,7 @@ export const MailRulePane: FC<{
         { forDeletion: true },
       );
     } catch {
-      return;
+      return false;
     }
     try {
       await callWorkflowStepNotificationRulesDestroy({
@@ -342,152 +316,14 @@ export const MailRulePane: FC<{
       });
     } catch (error) {
       showErrorResponse(error, translate('Unable to delete the rule.'));
-      return;
+      return false;
     }
     await Promise.all(
-      [
-        stepRulesKey(callUuid, step.key),
-        callWorkflowDescriptionKey(callUuid),
-        callWorkflowCheckKey(callUuid),
-        callWorkflowHistoryKey(callUuid),
-      ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      ruleQueryKeys(callUuid, stepKey).map((queryKey) =>
+        queryClient.invalidateQueries({ queryKey }),
+      ),
     );
     showSuccess(translate('Rule deleted.'));
+    return true;
   };
-
-  const isThisMail = (rule: CallWorkflowStepNotificationRule) =>
-    rule.trigger === target.trigger &&
-    rule.recipient === target.recipient &&
-    (target.daysBefore == null || rule.days_before === target.daysBefore);
-
-  const columns: Column<CallWorkflowStepNotificationRule>[] = [
-    {
-      title: translate('Event'),
-      render: ({ row }) => <>{triggerLabel(row.trigger, row.days_before)}</>,
-    },
-    {
-      title: translate('Audience'),
-      render: ({ row }) => (
-        <>
-          {recipientLabel(row.recipient)}
-          {row.proposal_role_name ? ` (${row.proposal_role_name})` : ''}
-          {isThisMail(row) && (
-            <Badge
-              variant="primary"
-              size="sm"
-              shape="pill"
-              tone="outline"
-              className="ms-1.5"
-              data-testid="mail-rule-this-mail"
-            >
-              {translate('This mail')}
-            </Badge>
-          )}
-        </>
-      ),
-    },
-    {
-      title: translate('State'),
-      render: ({ row }) =>
-        row.is_enabled === false ? (
-          <Badge variant="neutral" size="sm" shape="pill" tone="outline">
-            {translate('Disabled')}
-          </Badge>
-        ) : (
-          <Badge variant="success" size="sm" shape="pill" tone="outline">
-            {translate('Enabled')}
-          </Badge>
-        ),
-    },
-  ];
-
-  if (isLoading) return <LoadingSpinner />;
-
-  if (isEditing) {
-    return (
-      <div className="flex flex-col gap-3" data-testid="mail-rule-editor">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <BaseButton
-            variant="text-primary"
-            size="sm"
-            className="p-0"
-            iconNode={<ArrowLeftIcon weight="bold" />}
-            label={translate('Back to rules')}
-            onClick={() => setEditing(null)}
-          />
-          <h6 className="mb-0 ms-auto">
-            {editedRule
-              ? translate('Edit rule: {event} → {audience}', {
-                  event: triggerLabel(
-                    editedRule.trigger,
-                    editedRule.days_before,
-                  ),
-                  audience: recipientLabel(editedRule.recipient),
-                })
-              : translate('Add a rule to {step}', {
-                  step: target.stepName ?? step.name,
-                })}
-          </h6>
-        </div>
-        <RuleForm
-          key={editing ?? 'none'}
-          callUuid={callUuid}
-          step={step}
-          rule={editedRule}
-          defaults={
-            editedRule
-              ? undefined
-              : {
-                  trigger: target.trigger,
-                  recipient: target.recipient,
-                  days_before: target.daysBefore ?? null,
-                }
-          }
-          footerSlot={footerSlot}
-          onDone={(uuid) => {
-            setEditing(null);
-            if (uuid) setSaved(uuid);
-          }}
-        />
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex flex-col gap-3">
-      <PanelHeaderControls className="flex justify-end">
-        <AddButton onClick={() => setEditing('new')} />
-      </PanelHeaderControls>
-      <Table<CallWorkflowStepNotificationRule>
-        {...tableProps}
-        rows={rules ?? []}
-        columns={columns}
-        verboseName={translate('Notification rules')}
-        hideTitle
-        hasActionBar={false}
-        // The dialog draws the table's one border; no card frame around it.
-        cardBordered={false}
-        bodyClassName="p-0"
-        hasPagination={false}
-        placeholderHasRetry={false}
-        rowVariant={({ row }) => (row.uuid === saved ? 'success' : undefined)}
-        rowActions={({ row }) => (
-          <ActionsDropdown row={row} refetch={refetch}>
-            <ActionItem
-              title={translate('Edit')}
-              action={() => setEditing(row.uuid)}
-              iconNode={<PencilSimpleIcon weight="bold" />}
-            />
-            <ActionItem
-              title={translate('Delete')}
-              action={() => remove(row)}
-              iconNode={<TrashIcon weight="bold" />}
-              iconColor="danger"
-              className="text-danger"
-            />
-          </ActionsDropdown>
-        )}
-      />
-    </div>
-  );
 };

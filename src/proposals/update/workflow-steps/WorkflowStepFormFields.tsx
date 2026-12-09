@@ -464,12 +464,8 @@ export const WorkflowStepFormFields: FC<WorkflowStepFormFieldsProps> = ({
     return kindField ? <>{kindField}</> : null;
   }
 
-  // The Emails and Check pages are the configure dialog's own, not pages
-  // of fields.
-  const sections: Record<
-    Exclude<StepFormPage, 'emails' | 'check'>,
-    ReactNode
-  > = {
+  // The Check page is the configure dialog's own, not a page of fields.
+  const sections: Record<Exclude<StepFormPage, 'check'>, ReactNode> = {
     basics: (
       <>
         {kindField}
@@ -1072,7 +1068,7 @@ export const WorkflowStepFormFields: FC<WorkflowStepFormFieldsProps> = ({
       )}
       {has('has_discussion') && <SyncDiscussion kind={kind} values={values} />}
       {pages.map((key) =>
-        key === 'emails' || key === 'check' ? null : (
+        key === 'check' ? null : (
           <div
             key={key}
             hidden={key !== page}
