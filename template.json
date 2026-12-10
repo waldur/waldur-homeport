@@ -5387,6 +5387,11 @@
       "feature_area": "releases"
     }
   },
+  "Allow project invitations before the start date": {
+    "context": {
+      "feature_area": "details"
+    }
+  },
   "Allow requesting changes": {
     "context": {
       "feature_area": "workflow-steps"
@@ -35778,9 +35783,10 @@
   "Invitation has been sent again.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "actions"
+      "feature_area": "reviewer-pool"
     }
   },
+  "Invitation has been sent.": {},
   "Invitation is in {state} state.": {
     "context": {
       "variables": {
@@ -35890,6 +35896,12 @@
     }
   },
   "Invitations have been sent again.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "invitations"
+    }
+  },
+  "Invitations have been sent.": {
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "invitations"
@@ -50440,11 +50452,7 @@
       "feature_area": "invitations"
     }
   },
-  "Only pending, expired and canceled invitations can be sent again.": {
-    "context": {
-      "feature_area": "invitations"
-    }
-  },
+  "Only pending, expired, canceled, and invitations held for the project start can be sent.": {},
   "Only projects without existing resources can be removed.": {
     "context": {
       "feature_area": "manage"
@@ -63814,7 +63822,7 @@
   "Reseller integrations": {},
   "Resend": {
     "context": {
-      "feature_area": "invitations"
+      "feature_area": "reviewer-pool"
     }
   },
   "Resend all selected invitations.": {},
@@ -70470,6 +70478,8 @@
       "feature_area": "integration"
     }
   },
+  "Sends now if the hold has ended: the organization allows acceptance before the project start date, or that date has arrived. Otherwise the invitation stays held.": {},
+  "Sends the selected invitations. One waiting for the project start is sent when the organization allows acceptance before that date, or once the date has arrived.": {},
   "Sends you back to": {
     "context": {
       "feature_area": "oauth"
@@ -89333,7 +89343,7 @@
   "Unable to resend invitation.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "actions"
+      "feature_area": "reviewer-pool"
     }
   },
   "Unable to resend invitations.": {
@@ -89852,7 +89862,7 @@
   "Unable to send invitations.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "actions"
+      "feature_area": "invitations"
     }
   },
   "Unable to send notification.": {
@@ -97056,6 +97066,11 @@
       "feature_area": "integration"
     }
   },
+  "When enabled, project invitations are sent and can be accepted before the project's start date. Turning this on sends invitations that are already waiting. Turning it off does not withdraw invitations already sent. Resource orders still wait for the start date. An invitation sent early stays valid until the invitation lifetime has passed after the start date.": {
+    "context": {
+      "feature_area": "details"
+    }
+  },
   "When enabled, qualifying orders below the monthly cost limit are auto-approved on the consumer side in every project of the organization that has no rule of its own. Only plans without usage-based components qualify. A project's own rule replaces this one. Terminations are always auto-approved while the rule is enabled, whatever the limit, in every project it applies to.": {
     "context": {
       "feature_area": "details"
@@ -98923,11 +98938,7 @@
       "feature_area": "metrics"
     }
   },
-  "You don't have permission to send this invitation.": {
-    "context": {
-      "feature_area": "invitations"
-    }
-  },
+  "You don't have permission to send this invitation.": {},
   "You don't have the required permissions to join this organization.": {
     "context": {
       "feature_area": "invitations",
@@ -108453,6 +108464,16 @@
       "feature_area": "invitations"
     }
   },
+  "{n} invitations could not be sent.": {
+    "context": {
+      "variables": {
+        "n": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "invitations"
+    }
+  },
   "{n} invitations have been canceled.": {
     "context": {
       "variables": {
@@ -108474,6 +108495,16 @@
     }
   },
   "{n} invitations have been sent again.": {
+    "context": {
+      "variables": {
+        "n": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "invitations"
+    }
+  },
+  "{n} invitations have been sent.": {
     "context": {
       "variables": {
         "n": {
