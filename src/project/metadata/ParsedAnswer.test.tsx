@@ -2,6 +2,8 @@ import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { formatDate, parseCalendarDate } from '@/core/dateUtils';
+
 import { ParsedAnswer } from './ParsedAnswer';
 
 describe('ParsedAnswer', () => {
@@ -169,6 +171,41 @@ describe('ParsedAnswer', () => {
 
       expect(screen.getByText('Option One, Option Three')).toBeInTheDocument();
     });
+
+    it('shows answers already given as labels when the question has no options', () => {
+      render(
+        <ParsedAnswer
+          question={
+            {
+              uuid: 'q1',
+              question_type: 'multi_select',
+              question_options: [],
+            } as any
+          }
+          answer={{ answer_data: ['Label A', 'Label B'] } as any}
+        />,
+      );
+
+      expect(screen.getByText('Label A, Label B')).toBeInTheDocument();
+    });
+
+    it('leaves out an option removed since the answer was given', () => {
+      const question = {
+        uuid: 'q1',
+        question_type: 'multi_select',
+        description: 'Select options',
+        question_options: [{ uuid: 'opt1', label: 'Option One' }],
+      };
+      render(
+        <ParsedAnswer
+          question={question as any}
+          answer={{ answer_data: ['opt1', 'removed-option'] } as any}
+        />,
+      );
+
+      expect(screen.getByText('Option One')).toBeInTheDocument();
+      expect(screen.queryByText(/removed-option/)).not.toBeInTheDocument();
+    });
   });
 
   describe('boolean answers', () => {
@@ -305,6 +342,46 @@ describe('ParsedAnswer', () => {
         />,
       );
       expect(screen.getByText(shown)).toBeInTheDocument();
+    });
+  });
+
+  describe('answers read by their type', () => {
+    const show = (question: Record<string, unknown>, answer_data: unknown) =>
+      render(
+        <ParsedAnswer
+          question={{ uuid: 'q1', description: 'Q', ...question } as any}
+          answer={{ answer_data } as any}
+        />,
+      );
+
+    it('shows a file whose id is not a stored one by its name only', () => {
+      show(
+        { question_type: 'file' },
+        { name: 'forged.pdf', stored_file_id: '../../users/me' },
+      );
+      expect(screen.getByText('forged.pdf')).toBeInTheDocument();
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    });
+
+    it('shows a date in the locale', () => {
+      show({ question_type: 'date' }, '2026-09-30');
+      expect(
+        screen.getByText(formatDate(parseCalendarDate('2026-09-30'))),
+      ).toBeInTheDocument();
+    });
+
+    it('formats rich text and leaves out its scripts', () => {
+      show(
+        { question_type: 'rich_text' },
+        '**Bold** <img src="x.png" onerror="alert(1)">',
+      );
+      expect(screen.getByText('Bold').tagName).toBe('STRONG');
+      expect(screen.getByRole('img')).not.toHaveAttribute('onerror');
+    });
+
+    it('shows a Likert answer on its scale', () => {
+      show({ question_type: 'likert', likert_scale_length: 3 }, 0);
+      expect(screen.getByText('Strongly disagree (1/3)')).toBeInTheDocument();
     });
   });
 });

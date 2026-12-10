@@ -57,12 +57,13 @@ export const AnswerReviewDialog: FC<AnswerReviewDialogProps> = ({
               {resolve.question.description}
             </p>
             <h6 className="font-medium mb-2.5">{translate('Answer')}:</h6>
-            <p className="text-secondary text-sm">
+            {/* A div: a rich-text answer renders paragraphs of its own. */}
+            <div className="text-secondary text-sm">
               <ParsedAnswer
                 question={resolve.question as any}
                 answer={resolve.question.existing_answer as any}
               />
-            </p>
+            </div>
             <hr />
             <TextGroup
               name="comment"
