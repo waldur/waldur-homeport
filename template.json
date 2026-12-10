@@ -33345,6 +33345,7 @@
     }
   },
   "How many failed password attempts one client address may make, across all usernames, within PASSWORD_FAILURES_PER_ADDRESS_WINDOW_MINUTES of its first. An address that reaches it gets 429 from password sign-in, re-authentication with a password and the admin login for PASSWORD_FAILURES_PER_ADDRESS_COOLOFF_MINUTES, and is then counted afresh. Successful attempts do not count. IPv6 addresses count per /64. 0 turns the limit off. Accounts are locked separately, after 5 failures, for 10 minutes.": {},
+  "How many hours before a pending invitation expires its reminder email is sent. Each invitation gets at most one reminder, and none once it has expired. No reminder is sent if this is not shorter than the invitation lifetime. Set to 0 to disable reminders.": {},
   "How many invoice lines the merge rewrites under the chosen policy, and which usage summaries it recomputes afterwards.": {
     "context": {
       "feature_area": "offering-merges"
@@ -67018,6 +67019,16 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "openstack-tenant"
+    }
+  },
+  "Row {number}": {
+    "context": {
+      "variables": {
+        "number": {
+          "type": "number"
+        }
+      },
+      "feature_area": "marketplace-checklist"
     }
   },
   "Rows": {
