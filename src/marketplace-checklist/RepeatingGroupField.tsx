@@ -220,10 +220,11 @@ const getColumns = (
  * A shadow at an edge of the table's scroll container while there is more to
  * scroll to that way: a cover in the card's own surface color scrolls with the content
  * and hides the shadow once the edge is reached. Without it a phone's overlay
- * scrollbar gives no sign that the columns go on.
+ * scrollbar gives no sign that the columns go on. A dark shadow is lost on
+ * the dark theme's surface, so there the edge is a light tint instead.
  */
 const SCROLL_EDGES =
-  '[&_div:has(>table)]:[background:linear-gradient(to_right,var(--card-surface-bg,var(--bg-primary))_30%,transparent)_left/32px_100%_no-repeat_local,linear-gradient(to_left,var(--card-surface-bg,var(--bg-primary))_30%,transparent)_right/32px_100%_no-repeat_local,radial-gradient(farthest-side_at_0_50%,color-mix(in_srgb,var(--shadow-color)_18%,transparent),transparent)_left/12px_100%_no-repeat_scroll,radial-gradient(farthest-side_at_100%_50%,color-mix(in_srgb,var(--shadow-color)_18%,transparent),transparent)_right/12px_100%_no-repeat_scroll]';
+  '[--scroll-edge:color-mix(in_srgb,var(--shadow-color)_18%,transparent)] dark:[--scroll-edge:color-mix(in_srgb,var(--text-primary)_22%,transparent)] [&_div:has(>table)]:[background:linear-gradient(to_right,var(--card-surface-bg,var(--bg-primary))_30%,transparent)_left/32px_100%_no-repeat_local,linear-gradient(to_left,var(--card-surface-bg,var(--bg-primary))_30%,transparent)_right/32px_100%_no-repeat_local,radial-gradient(farthest-side_at_0_50%,var(--scroll-edge),transparent)_left/12px_100%_no-repeat_scroll,radial-gradient(farthest-side_at_100%_50%,var(--scroll-edge),transparent)_right/12px_100%_no-repeat_scroll]';
 
 const GroupRows: FC<
   FieldArrayRenderProps<Row, HTMLElement> & {
