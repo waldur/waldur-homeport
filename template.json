@@ -17026,6 +17026,11 @@
       "feature_area": "inputs"
     }
   },
+  "Contribution declined": {
+    "context": {
+      "feature_area": "mail"
+    }
+  },
   "Contribution handed on": {
     "context": {
       "feature_area": "workflow-description"
@@ -100392,6 +100397,11 @@
   "consumption records": {
     "context": {
       "feature_area": "consumption"
+    }
+  },
+  "contribution declined": {
+    "context": {
+      "feature_area": "workflow-check"
     }
   },
   "contribution reopened": {

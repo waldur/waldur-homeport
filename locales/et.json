@@ -10527,5 +10527,7 @@
   "Worker node": "Töötajasõlm",
   "Storage node": "Salvestussõlm",
   "Worker + storage node": "Töötaja- ja salvestussõlm",
-  "Hours after which service providers are warned about an offering user that is still waiting to be created, validated or deleted, and about a site agent resource that has not been synced.": "Tundide arv, mille järel hoiatatakse teenusepakkujaid pakkumise kasutaja eest, kes ootab endiselt loomist, valideerimist või kustutamist, ning site agendi ressursi eest, mida pole sünkroniseeritud."
+  "Hours after which service providers are warned about an offering user that is still waiting to be created, validated or deleted, and about a site agent resource that has not been synced.": "Tundide arv, mille järel hoiatatakse teenusepakkujaid pakkumise kasutaja eest, kes ootab endiselt loomist, valideerimist või kustutamist, ning site agendi ressursi eest, mida pole sünkroniseeritud.",
+  "Contribution declined": "Panustamisest keeldutud",
+  "contribution declined": "panustamisest keeldutud"
 }

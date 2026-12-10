@@ -23,6 +23,7 @@ export const TRIGGERS = [
   'changes_submitted',
   'contribution_reopened',
   'contribution_submitted',
+  'contribution_declined',
 ] as const;
 
 export const recipientLabel = (recipient: string): string =>
@@ -50,6 +51,7 @@ export const triggerLabel = (trigger: string, daysBefore?: number | null) => {
       changes_submitted: translate('Changes submitted'),
       contribution_reopened: translate('Contribution reopened'),
       contribution_submitted: translate('Contribution submitted'),
+      contribution_declined: translate('Contribution declined'),
     }[trigger] ?? trigger;
   return daysBefore != null
     ? translate('{trigger} ({when})', {
