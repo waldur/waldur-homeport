@@ -121,10 +121,9 @@ const StillNeeded = ({ items }: { items: ReadonlyArray<NeededItem> }) => {
       <ul className="list-none p-0 m-0 flex flex-col gap-1">
         {shown.map((item) => (
           <li key={item.key}>
-            {/* Underlined like Show all: each takes the applicant there. At
+            {/* Links like Show all: each takes the applicant there. At
                 most two lines each; the full text on hover. */}
             <LinkButton
-              variant="subtle"
               onClick={item.select}
               title={item.label}
               className="break-words"
@@ -142,7 +141,6 @@ const StillNeeded = ({ items }: { items: ReadonlyArray<NeededItem> }) => {
       {isLong && (
         <LinkButton
           className="mt-1"
-          variant="subtle"
           aria-expanded={expanded}
           onClick={() => setExpanded((value) => !value)}
         >
@@ -291,7 +289,6 @@ export const ProposalSidebar = (props: CompletionPageSidebarProps) => {
               floatingNote={
                 stillNeeded.length > 0 && (
                   <LinkButton
-                    variant="subtle"
                     onClick={goToStillNeeded}
                     className="block w-full mt-1 rounded-md bg-card px-2 py-1 text-center shadow-sm"
                   >

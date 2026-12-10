@@ -39,7 +39,6 @@ export const PlanDetailsField = ({
             className="me-1"
           />
           <LinkButton
-            variant="subtle"
             onClick={() =>
               openDialog(PlanDetailsDialog, {
                 resolve: { resourceId: resource.uuid },
@@ -47,7 +46,7 @@ export const PlanDetailsField = ({
               })
             }
           >
-            [{translate('Show plan')}]
+            {translate('Show plan')}
           </LinkButton>
         </>
       }

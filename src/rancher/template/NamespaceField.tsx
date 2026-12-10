@@ -18,7 +18,6 @@ const NamespaceSwitcher: FunctionComponent = () => (
     name="useNewNamespace"
     component={(fieldProps) => (
       <LinkButton
-        variant="subtle"
         onClick={() => fieldProps.input.onChange(!fieldProps.input.value)}
       >
         {fieldProps.input.value
