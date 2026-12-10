@@ -21,18 +21,12 @@ import { AlertItem, BaseButton, Tooltip } from 'waldur-ui';
 
 import { AssistantComposer } from '@/ai-assistant/components/shared/AssistantComposer';
 import { LoadingDots } from '@/ai-assistant/components/shared/LoadingDots';
+import { UNTRUSTED_MARKDOWN_OPTIONS } from '@/ai-assistant/components/shared/untrustedMarkdown';
 import { UserMessageShell } from '@/ai-assistant/components/shared/UserMessageShell';
 import { CopyToClipboardButton } from '@/core/CopyToClipboardButton';
 import { translate } from '@/i18n';
 
 import { splitReasoning } from './streamChat';
-
-const MARKDOWN_OPTIONS = {
-  // Open markdown links in a new tab, matching the AI assistant.
-  overrides: {
-    a: { props: { target: '_blank', rel: 'noopener noreferrer' } },
-  },
-};
 
 const textOf = (content: any): string =>
   (content ?? [])
@@ -57,7 +51,7 @@ const PlaygroundText: TextMessagePartComponent = ({ text }) => {
       ) : null}
       {answer ? (
         <div className="aui-md rich-text">
-          <Markdown options={MARKDOWN_OPTIONS}>{answer}</Markdown>
+          <Markdown options={UNTRUSTED_MARKDOWN_OPTIONS}>{answer}</Markdown>
         </div>
       ) : null}
     </>

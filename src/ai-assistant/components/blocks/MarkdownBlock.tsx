@@ -1,6 +1,7 @@
 import Markdown, { RuleType } from 'markdown-to-jsx';
 import { FC } from 'react';
 
+import { UNTRUSTED_MARKDOWN_OPTIONS } from '@/ai-assistant/components/shared/untrustedMarkdown';
 import { UIBlockProps } from '@/ai-assistant/lib/types';
 
 export const MarkdownBlock: FC<UIBlockProps> = ({ block }) => {
@@ -8,15 +9,8 @@ export const MarkdownBlock: FC<UIBlockProps> = ({ block }) => {
     <div className="aui-md rich-text">
       <Markdown
         options={{
-          // Open every markdown link in a new tab — covers both inline body links and the table-cell CTA
-          overrides: {
-            a: {
-              props: {
-                target: '_blank',
-                rel: 'noopener noreferrer',
-              },
-            },
-          },
+          // Model output: raw HTML as text, no images loaded, external hosts shown.
+          ...UNTRUSTED_MARKDOWN_OPTIONS,
           // Disable code block rendering in a text block.
           renderRule: (next, node, _, state) => {
             if (node.type === RuleType.codeBlock) {
