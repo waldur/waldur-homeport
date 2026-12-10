@@ -52,7 +52,7 @@ const useTabStats = (isStaff: boolean) => {
     const address = 11; // address, country, city, state, parish, street, house_nr, postal, apartment_nr, household, location
 
     let settings = 2; // grace_period_days, default_affiliations
-    if (isStaff) settings += 4; // max_service_accounts, display_billing_info_in_projects, project_slug_template, project_metadata_checklist
+    if (isStaff) settings += 5; // max_service_accounts, allow_project_invitations_before_start, display_billing_info_in_projects, project_slug_template, project_metadata_checklist
 
     const identifiers = 5; // uuid, slug, registration_code, agreement_number, sponsor_number
 
@@ -243,6 +243,16 @@ const SettingsTab: FC<CustomerEditPanelProps> = (props) => {
         min={0}
         isStaffOnly
       />
+      {user?.is_staff && (
+        <BooleanEditField
+          name="allow_project_invitations_before_start"
+          label={translate('Allow project invitations before the start date')}
+          description={translate(
+            "When enabled, project invitations are sent and can be accepted before the project's start date. Turning this on sends invitations that are already waiting. Turning it off does not withdraw invitations already sent. Resource orders still wait for the start date. An invitation sent early stays valid until the invitation lifetime has passed after the start date.",
+          )}
+          isStaffOnly
+        />
+      )}
       <PropertyItem
         label={translate('Available affiliations')}
         description={translate(

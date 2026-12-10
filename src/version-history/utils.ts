@@ -63,6 +63,8 @@ const entityFieldLabels: Record<HistoryEntityType, Record<string, string>> = {
     default_tax_percent: 'Default tax percent',
     backend_id: 'Backend ID',
     blocked: 'Blocked',
+    allow_project_invitations_before_start:
+      'Allow project invitations before the start date',
   },
   project: {
     name: 'Name',
