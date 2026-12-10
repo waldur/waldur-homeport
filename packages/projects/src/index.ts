@@ -39,6 +39,7 @@ export {
   LikertPreview,
 } from './questions/LikertField';
 export {
+  CHECKLIST_MULTI_SELECT_PROPS,
   getQuestionRangeHint,
   isQuestionFileType,
   isQuestionLikertType,

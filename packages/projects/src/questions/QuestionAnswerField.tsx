@@ -23,6 +23,7 @@ import { composeValidators } from '../validators';
 import { ChecklistFileUpload } from './ChecklistFileUpload';
 import { LikertField } from './LikertField';
 import {
+  CHECKLIST_MULTI_SELECT_PROPS,
   isQuestionFileType,
   isQuestionLikertType,
   isQuestionSelectType,
@@ -130,6 +131,7 @@ export const QuestionAnswerField = ({
             simpleValue: true,
             isMulti: type === 'multi_select',
             isClearable: !question.required,
+            ...(type === 'multi_select' ? CHECKLIST_MULTI_SELECT_PROPS : {}),
           }
         : {})}
       {...(isQuestionLikertType(type) ? { question } : {})}

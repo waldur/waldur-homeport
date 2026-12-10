@@ -1,6 +1,8 @@
 import { FC, useMemo } from 'react';
 import { Field } from 'react-final-form';
 
+import { CHECKLIST_MULTI_SELECT_PROPS } from 'waldur-projects';
+
 import { composeValidators, email, required } from '@/core/validators';
 import {
   BooleanGroup,
@@ -119,6 +121,7 @@ export const ChecklistQuestionField: FC<ChecklistQuestionFieldProps> = ({
           key={question.uuid}
           simpleValue
           isMulti
+          {...CHECKLIST_MULTI_SELECT_PROPS}
           isClearable={!isRequired}
           options={(
             question.question_options as
