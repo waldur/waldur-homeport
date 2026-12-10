@@ -187,6 +187,24 @@ export const attachResponseDetails = (error: unknown, response?: Response) => {
 
 client.interceptors.error.use(attachResponseDetails);
 
+// The keys attachResponseDetails puts next to the body.
+const ENVELOPE_KEYS = ['response', 'status', 'statusText', 'url', 'body'];
+
+/**
+ * The API's response body inside an error attachResponseDetails rejected
+ * with: the body kept whole under `data`, else the keys spread next to the
+ * envelope's. A DRF validation payload thus comes back as the API sent it,
+ * for a form routing errors to its fields or a formatter building a message.
+ */
+export const getErrorBody = (error): Record<string, any> | undefined => {
+  if (!error || typeof error !== 'object') return undefined;
+  if (error.data && typeof error.data === 'object') return error.data;
+  const body = Object.fromEntries(
+    Object.entries(error).filter(([key]) => !ENVELOPE_KEYS.includes(key)),
+  );
+  return Object.keys(body).length ? body : undefined;
+};
+
 // Endpoints that are part of *becoming* authenticated. A 401 from any of them
 // means "these credentials did not work", not "your session expired", so it
 // must not trigger a logout. Missing one is not cosmetic: during a passkey

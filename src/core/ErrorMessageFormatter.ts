@@ -1,3 +1,5 @@
+import { getErrorBody } from 'waldur-auth-core';
+
 import { ENV } from '@/core/config';
 import { translate } from '@/i18n';
 
@@ -13,22 +15,10 @@ export const formatErrorObject = (error) =>
     .filter(Boolean)
     .join(', ');
 
-// The response body as the API sent it. `waldur-auth-core`'s error interceptor
-// spreads a JSON body's keys onto the error itself and adds `response`,
-// `status`, `statusText` and `url` alongside them, so a DRF validation payload
-// arrives as `{cidr: [...], status: 400, response, ...}` rather than under
-// `data`. Everything that wants the body -- this formatter, a form routing
-// errors back to its fields -- has to strip that envelope first.
-const ENVELOPE_KEYS = ['response', 'status', 'statusText', 'url', 'body'];
-
-export const getErrorBody = (error): Record<string, any> | undefined => {
-  if (!error || typeof error !== 'object') return undefined;
-  if (error.data && typeof error.data === 'object') return error.data;
-  const body = Object.fromEntries(
-    Object.entries(error).filter(([key]) => !ENVELOPE_KEYS.includes(key)),
-  );
-  return Object.keys(body).length ? body : undefined;
-};
+// The response body as the API sent it, without the envelope waldur-auth-core's
+// error interceptor spreads it into. Re-exported so the app's many readers
+// keep importing it from here.
+export { getErrorBody };
 
 export const format = (error, parseResponse?) => {
   /*

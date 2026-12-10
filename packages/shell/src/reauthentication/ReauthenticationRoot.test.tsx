@@ -1,8 +1,6 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-
-import { renderWithProviders } from '@/test/harness';
 
 import { reauthenticateWithPassword, ReauthenticationCancelled } from './api';
 import {
@@ -25,7 +23,7 @@ const CHALLENGE = {
 describe('ReauthenticationRoot', () => {
   it('resolves the waiting request with the grant', async () => {
     vi.mocked(reauthenticateWithPassword).mockResolvedValue('the-grant');
-    renderWithProviders(<ReauthenticationRoot />);
+    render(<ReauthenticationRoot />);
 
     let grant: Promise<string>;
     act(() => {
@@ -40,7 +38,7 @@ describe('ReauthenticationRoot', () => {
   });
 
   it('fails the waiting request with a clear message on cancel', async () => {
-    renderWithProviders(<ReauthenticationRoot />);
+    render(<ReauthenticationRoot />);
 
     let grant: Promise<string>;
     act(() => {
@@ -61,7 +59,7 @@ describe('ReauthenticationRoot', () => {
   });
 
   it('points to support on cancel when no offered method works here', async () => {
-    renderWithProviders(<ReauthenticationRoot />);
+    render(<ReauthenticationRoot />);
 
     let grant: Promise<string>;
     act(() => {
@@ -81,7 +79,7 @@ describe('ReauthenticationRoot', () => {
   });
 
   it('closes when the session ends, failing every waiting request', async () => {
-    renderWithProviders(<ReauthenticationRoot />);
+    render(<ReauthenticationRoot />);
 
     let first: Promise<string>;
     let second: Promise<string>;
@@ -106,7 +104,7 @@ describe('ReauthenticationRoot', () => {
     vi.mocked(reauthenticateWithPassword)
       .mockResolvedValueOnce('first')
       .mockResolvedValueOnce('second');
-    renderWithProviders(<ReauthenticationRoot />);
+    render(<ReauthenticationRoot />);
 
     let first: Promise<string>;
     let second: Promise<string>;

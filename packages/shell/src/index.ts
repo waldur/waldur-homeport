@@ -51,6 +51,21 @@ export type {
   MicroAppSettingValue,
 } from './microAppConfig';
 export { QuickShortcutsMenu, useAppShortcuts } from './QuickShortcutsMenu';
+
+// "Confirm it's you": the portal renders the root itself and wires
+// requestReauthentication into waldur-auth-core; bootstrapMicroApp and
+// AppShell do both for a micro-app.
+export { ReauthenticationRoot } from './reauthentication/ReauthenticationRoot';
+export {
+  cancelPendingReauthentication,
+  requestReauthentication,
+} from './reauthentication/prompt';
+export { ReauthenticationCancelled } from './reauthentication/api';
+export {
+  describePasskeyError,
+  isPasskeySupported,
+} from './reauthentication/passkey';
+export type { PreparedCeremony } from './reauthentication/passkey';
 export type {
   AppShortcut,
   QuickShortcutsMenuProps,

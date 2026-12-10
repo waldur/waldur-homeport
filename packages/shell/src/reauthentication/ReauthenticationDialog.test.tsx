@@ -1,20 +1,21 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders } from '@/test/harness';
+import { reauthenticateWithPassword } from './api';
 import {
   completeReauthentication,
   isPasskeySupported,
   prepareReauthentication,
-} from '@/user/passkeys/api';
-
-import { reauthenticateWithPassword } from './api';
+} from './passkey';
 import { ReauthenticationDialog } from './ReauthenticationDialog';
 
-vi.mock('./api', () => ({ reauthenticateWithPassword: vi.fn() }));
-vi.mock('@/user/passkeys/api', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/user/passkeys/api')>()),
+vi.mock('./api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./api')>()),
+  reauthenticateWithPassword: vi.fn(),
+}));
+vi.mock('./passkey', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./passkey')>()),
   isPasskeySupported: vi.fn(),
   prepareReauthentication: vi.fn(),
   completeReauthentication: vi.fn(),
@@ -43,7 +44,7 @@ const PREPARED = { ceremony: 'c1', options: { challenge: 'x' } };
 
 const renderDialog = (methods: string[]) => {
   const onConfirm = vi.fn();
-  renderWithProviders(
+  render(
     <ReauthenticationDialog
       challenge={challenge(methods)}
       onConfirm={onConfirm}
@@ -246,7 +247,7 @@ describe('ReauthenticationDialog', () => {
   });
 
   it('says why it asks before widening a personal access token’s networks', () => {
-    renderWithProviders(
+    render(
       <ReauthenticationDialog
         challenge={{
           action: 'widen_personal_access_token_networks',

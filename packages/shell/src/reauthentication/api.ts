@@ -2,7 +2,8 @@ import { client } from 'waldur-js-client/client.gen';
 
 /**
  * POST /api/reauthentication/password/ — not yet in published
- * waldur-js-client exports. Resolves with a single-use grant for `action`.
+ * waldur-js-client exports. Resolves with a grant for `action` (single-use,
+ * unless the challenge gave it a reuse window).
  * A wrong password is a 400 on `password`, a locked-out account a 429.
  */
 export const reauthenticateWithPassword = async (

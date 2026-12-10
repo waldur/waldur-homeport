@@ -40,6 +40,7 @@ import {
 } from './microApps';
 import { portalUrl } from './portalUrl';
 import { QuickShortcutsMenu, useAppShortcuts } from './QuickShortcutsMenu';
+import { ReauthenticationRoot } from './reauthentication/ReauthenticationRoot';
 import { ShellErrorBoundary } from './ShellErrorBoundary';
 import { getSidebarLogoSources, SidebarLogo } from './SidebarLogo';
 import {
@@ -465,6 +466,7 @@ function AppShellContent({
         </SidebarProvider>
         <ModalRoot errorBoundary={ShellErrorBoundary} />
         <ConfirmModalRoot errorBoundary={ShellErrorBoundary} />
+        <ReauthenticationRoot />
       </BreadcrumbsProvider>
     </ModalProvider>
   );

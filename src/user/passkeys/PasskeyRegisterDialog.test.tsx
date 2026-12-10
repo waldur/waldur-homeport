@@ -2,7 +2,8 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ReauthenticationCancelled } from '@/auth/reauthentication/api';
+import { ReauthenticationCancelled } from 'waldur-shell';
+
 import { useModal } from '@/modal/actions';
 import { renderWithProviders } from '@/test/harness';
 

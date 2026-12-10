@@ -1,31 +1,29 @@
 import { FingerprintIcon, ShieldCheckIcon } from '@phosphor-icons/react';
 import { FC, FormEvent, useCallback, useEffect, useRef, useState } from 'react';
-
-import type { ReauthenticationChallenge } from 'waldur-auth-core';
+import { getErrorBody, type ReauthenticationChallenge } from 'waldur-auth-core';
+import { SubmitButton } from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
+import { formatErrorResponse } from 'waldur-notifications';
 import {
   AlertItem,
   BaseButton,
+  CloseDialogButton,
   FormField,
   FormLabel,
   FormText,
+  ModalDialog,
   SecretInput,
 } from 'waldur-ui';
 
-import { format, getErrorBody } from '@/core/ErrorMessageFormatter';
-import { SubmitButton } from '@/form/SubmitButton';
-import { translate } from '@/i18n';
-import { CloseDialogButton } from '@/modal/CloseDialogButton';
-import { ModalDialog } from '@/modal/ModalDialog';
+import { reauthenticateWithPassword } from './api';
+import { canConfirmHere } from './methods';
 import {
   completeReauthentication,
   describePasskeyError,
   isPasskeySupported,
   prepareReauthentication,
   PreparedCeremony,
-} from '@/user/passkeys/api';
-
-import { reauthenticateWithPassword } from './api';
-import { canConfirmHere } from './methods';
+} from './passkey';
 
 const getDescription = (challenge: ReauthenticationChallenge) => {
   switch (challenge.action) {
@@ -47,6 +45,10 @@ const getDescription = (challenge: ReauthenticationChallenge) => {
       return translate(
         "To let a personal access token work from more networks, confirm it's you.",
       );
+    case 'reveal_api_key':
+      return translate("To reveal an API key, confirm it's you.");
+    case 'reveal_initial_password':
+      return translate("To reveal the initial password, confirm it's you.");
     default:
       return (
         challenge.detail ?? translate("To make this change, confirm it's you.")
@@ -98,7 +100,7 @@ const describeError = (error) => {
   if (Array.isArray(password) && password.length) {
     return password.join(' ');
   }
-  return format(error);
+  return formatErrorResponse(error);
 };
 
 interface ReauthenticationDialogProps {
@@ -140,7 +142,7 @@ export const ReauthenticationDialog: FC<ReauthenticationDialogProps> = ({
 
   // The passkey challenge is fetched ahead of the click, so the click calls
   // WebAuthn with nothing awaited in between: awaiting a request first uses
-  // up the user activation and the browser refuses (see @/user/passkeys/api).
+  // up the user activation and the browser refuses (see ./passkey).
   // If it cannot be fetched (the rate limit, the network), the error shows and
   // the user can ask for another, or use the password meanwhile.
   const preparePasskey = useCallback(() => {

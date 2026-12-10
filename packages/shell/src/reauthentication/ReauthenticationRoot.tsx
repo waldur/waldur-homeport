@@ -1,8 +1,6 @@
 import { FC, useRef, useSyncExternalStore } from 'react';
-
-import { lazyComponent } from '@/core/lazyComponent';
-import { translate } from '@/i18n';
-import { ModalShell } from '@/modal/ModalShell';
+import { translate } from 'waldur-i18n-runtime';
+import { ModalShell } from 'waldur-ui';
 
 import { ReauthenticationCancelled } from './api';
 import { canConfirmHere } from './methods';
@@ -11,12 +9,7 @@ import {
   ReauthenticationRequest,
   subscribeToReauthentication,
 } from './prompt';
-
-const ReauthenticationDialog = lazyComponent(() =>
-  import('./ReauthenticationDialog').then((module) => ({
-    default: module.ReauthenticationDialog,
-  })),
-);
+import { ReauthenticationDialog } from './ReauthenticationDialog';
 
 /**
  * Shows "Confirm it's you" for each request the API refused with a step-up
