@@ -81974,7 +81974,7 @@
   },
   "This browser does not support passkeys. Try a recent version of Chrome, Safari, Edge or Firefox.": {
     "context": {
-      "feature_area": "reauthentication"
+      "feature_area": "passkeys"
     }
   },
   "This call allocates on decision — no allocation date is needed. Change the allocation timing on the Configuration tab to set a fixed date.": {
@@ -84066,6 +84066,16 @@
         }
       },
       "feature_area": "support"
+    }
+  },
+  "To reveal an API key, confirm it's you.": {
+    "context": {
+      "feature_area": "reauthentication"
+    }
+  },
+  "To reveal the initial password, confirm it's you.": {
+    "context": {
+      "feature_area": "reauthentication"
     }
   },
   "To revoke a passkey, confirm it's you.": {
@@ -101895,7 +101905,7 @@
   },
   "or": {
     "context": {
-      "feature_area": "reauthentication"
+      "feature_area": "form"
     }
   },
   "or just add a picture": {

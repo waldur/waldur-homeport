@@ -16676,6 +16676,7 @@ __metadata:
   resolution: "waldur-shell@workspace:packages/shell"
   dependencies:
     "@phosphor-icons/react": "npm:^2.1.7"
+    "@simplewebauthn/browser": "npm:^13.3.0"
     "@tanstack/react-query": "npm:^5.80.6"
     "@types/react": "npm:^18.3.0"
     react: "npm:^18.3.0"
@@ -16686,6 +16687,7 @@ __metadata:
     waldur-boot-splash: "workspace:*"
     waldur-design-tokens: "workspace:*"
     waldur-feedback: "workspace:*"
+    waldur-form: "workspace:*"
     waldur-i18n-runtime: "workspace:*"
     waldur-notifications: "workspace:*"
     waldur-runtime-config: "workspace:*"

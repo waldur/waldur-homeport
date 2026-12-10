@@ -1,9 +1,9 @@
 import { configureAuthCore, isAuthenticated } from 'waldur-auth-core';
+import { requestReauthentication } from 'waldur-shell';
 
 import { isDemoPresetsEnabled } from '@/administration/demo-presets/gate';
 import { startDemoReset } from '@/administration/demo-presets/resetState';
 import { localLogout } from '@/auth/authNavigation';
-import { requestReauthentication } from '@/auth/reauthentication/prompt';
 import { resetSessionState } from '@/auth/sessionReset';
 import { router } from '@/router';
 import { UsersService } from '@/user/UsersService';

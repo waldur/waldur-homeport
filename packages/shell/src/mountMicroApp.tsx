@@ -10,6 +10,7 @@ import { createTablesStore } from 'waldur-table';
 
 import { bootstrapMicroApp, MicroAppBootstrapConfig } from './bootstrap';
 import { createPortalLinks } from './portalLinks';
+import { ReauthenticationCancelled } from './reauthentication/api';
 
 export interface MountMicroAppOptions extends MicroAppBootstrapConfig {
   /** The app's directory under apps/: its links into the portal use it. */
@@ -36,7 +37,9 @@ export const portalLoginRedirect = (appName: string) => () => {
 
 /**
  * The query client a micro-app runs on: what changes on the server is read
- * again after a mutation, and a list is not refetched on every focus.
+ * again after a mutation, a list is not refetched on every focus, and a
+ * failed query is tried once more, unless the user declined to confirm it is
+ * them: trying again would only ask them again.
  */
 export const createMicroAppQueryClient = (queryKey?: string) => {
   const client: QueryClient = new QueryClient({
@@ -49,7 +52,12 @@ export const createMicroAppQueryClient = (queryKey?: string) => {
       },
     }),
     defaultOptions: {
-      queries: { refetchOnWindowFocus: false, retry: 1, staleTime: 30_000 },
+      queries: {
+        refetchOnWindowFocus: false,
+        retry: (failureCount, error) =>
+          !(error instanceof ReauthenticationCancelled) && failureCount < 1,
+        staleTime: 30_000,
+      },
     },
   });
   return client;

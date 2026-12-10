@@ -15,6 +15,9 @@ export interface ReauthenticationChallenge {
   methods: string[];
   /** The API's explanation, in the user's language. */
   detail?: string;
+  /** How long, in seconds from its first use, a grant for `action` keeps
+   * working; 0 when its first use uses it up. */
+  reuseSeconds: number;
 }
 
 export interface AuthCoreConfig {

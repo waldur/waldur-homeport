@@ -1,6 +1,9 @@
+import {
+  cancelPendingReauthentication,
+  ReauthenticationCancelled,
+} from 'waldur-shell';
+
 import { clearConfirmationTokens } from '@/ai-assistant/lib/blocks/confirmationTokens';
-import { ReauthenticationCancelled } from '@/auth/reauthentication/api';
-import { cancelPendingReauthentication } from '@/auth/reauthentication/prompt';
 import { ENV } from '@/core/config';
 import { BOOTSTRAP_QUERY_KEY, queryClient } from '@/core/queryClient';
 import { translate } from '@/i18n';

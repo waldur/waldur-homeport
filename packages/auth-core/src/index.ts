@@ -7,6 +7,7 @@ export type {
 
 export {
   getAuthHeader,
+  getErrorBody,
   getHeaders,
   initApiClient,
   attachAuthHeader,

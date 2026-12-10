@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { ReauthenticationCancelled } from 'waldur-shell';
+
 import { retryServerErrors } from './queryRetry';
 
 describe('retryServerErrors', () => {
@@ -25,5 +27,12 @@ describe('retryServerErrors', () => {
       retryServerErrors()(0, { status: 503, data: { demo_reset: true } }),
     ).toBe(false);
     expect(retryServerErrors()(0, { status: 503 })).toBe(true);
+  });
+
+  // The user cancelled "Confirm it's you": retrying would open it again.
+  it('never retries a request the user declined to confirm', () => {
+    expect(
+      retryServerErrors()(0, new ReauthenticationCancelled('Not confirmed.')),
+    ).toBe(false);
   });
 });
