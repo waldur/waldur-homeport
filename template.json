@@ -23229,6 +23229,11 @@
       "feature_area": "coi-review"
     }
   },
+  "Dismiss until something changes": {
+    "context": {
+      "feature_area": "user"
+    }
+  },
   "Dismissed": {
     "context": {
       "primary_ui_type": "label",
@@ -42007,6 +42012,16 @@
     "context": {
       "feature_area": "chat",
       "action_type": "read"
+    }
+  },
+  "Message from the service provider of {offering}:": {
+    "context": {
+      "variables": {
+        "offering": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "user"
     }
   },
   "Message input": {
@@ -98734,7 +98749,17 @@
       "feature_area": "form"
     }
   },
-  "You have {count} accounts that require attention to complete setup.": {
+  "You have {count} account that needs your attention or has a message from the service provider.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "user"
+    }
+  },
+  "You have {count} accounts that need your attention or have a message from the service provider.": {
     "context": {
       "variables": {
         "count": {
