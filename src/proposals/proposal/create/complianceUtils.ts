@@ -1,6 +1,9 @@
 import { FormApi } from 'final-form';
 
+import { isE164PhoneNumber } from 'waldur-form';
+
 import { isEmpty } from '@/core/utils';
+import { translate } from '@/i18n';
 import { getVisibleQuestions } from '@/marketplace-checklist/questionDependencies';
 import {
   isGroupAnswerComplete,
@@ -197,6 +200,95 @@ export const complianceErrorsByField = (
   return Object.keys(errors).length ? errors : undefined;
 };
 
+/** A compliance question with what the form needs of its group's cells. */
+interface QuestionWithChildren {
+  uuid: string;
+  question_type: string;
+  description?: string;
+  max_items?: number | null;
+  children?: Array<{
+    uuid: string;
+    question_type: string;
+    description?: string;
+  }>;
+}
+
+const isPhoneQuestion = (question: { question_type?: string }) =>
+  question.question_type === 'phone_number';
+
+/** The form field names of the phone number answers: a phone question's
+ * own, and the phone cells of a repeating group's rows. */
+const isPhoneAnswerField = (
+  name: string,
+  questions: QuestionWithChildren[] = [],
+) =>
+  questions.some((question) => {
+    const field = `compliance_${question.uuid}`;
+    if (isPhoneQuestion(question)) return name === field;
+    return (question.children || []).some(
+      (child) =>
+        isPhoneQuestion(child) &&
+        name.startsWith(`${field}[`) &&
+        name.endsWith(`].${child.uuid}`),
+    );
+  });
+
+/** A phone number the backend refuses: written, not in E.164 form, and not
+ * one it already holds for the question (those it takes back unchanged). */
+const isRefusedPhoneNumber = (value: unknown, stored: unknown[]) =>
+  typeof value === 'string' &&
+  value.trim() !== '' &&
+  !isE164PhoneNumber(value) &&
+  !stored.includes(value);
+
+/**
+ * The proposal form's values as Save as draft sends them: a phone number
+ * changed to one the backend refuses is left as it was saved (`initial`),
+ * so the server keeps its previous value while the rest is saved. In a
+ * repeating group the cell keeps the row's saved value, or is left empty
+ * in a row that was not saved. An unchanged answer saved before numbers
+ * were checked is sent as it is: the backend takes it back.
+ */
+export const withoutRefusedPhoneNumbers = (
+  values: Record<string, any>,
+  initial: Record<string, any>,
+  questions?: QuestionWithChildren[],
+): Record<string, any> => {
+  let result = values;
+  const replace = (key: string, value: unknown) => {
+    if (result === values) result = { ...values };
+    result[key] = value;
+  };
+  (questions || []).forEach((question) => {
+    const key = `compliance_${question.uuid}`;
+    if (isPhoneQuestion(question)) {
+      if (isRefusedPhoneNumber(values[key], [initial[key]])) {
+        replace(key, initial[key] ?? null);
+      }
+      return;
+    }
+    const phones = (question.children || []).filter(isPhoneQuestion);
+    const rows = values[key];
+    if (!phones.length || !Array.isArray(rows)) return;
+    const savedRows: any[] = Array.isArray(initial[key]) ? initial[key] : [];
+    let changed = false;
+    const sent = rows.map((row, index) => {
+      if (!row || typeof row !== 'object') return row;
+      let cells = row;
+      phones.forEach((child) => {
+        const stored = savedRows.map((saved) => saved?.[child.uuid]);
+        if (isRefusedPhoneNumber(row[child.uuid], stored)) {
+          cells = { ...cells, [child.uuid]: savedRows[index]?.[child.uuid] };
+          changed = true;
+        }
+      });
+      return cells;
+    });
+    if (changed) replace(key, sent);
+  });
+  return result;
+};
+
 /**
  * The questions a refused submit names as unanswered, as an error on each
  * one's field. The backend lists them under `unanswered_questions` beside its
@@ -220,20 +312,54 @@ export const unansweredQuestionErrors = (
 };
 
 /**
+ * The phone number answers `withoutRefusedPhoneNumbers` left out of `sent`,
+ * named for the applicant: the question, or for a cell of a repeating group,
+ * the group, the row and the column.
+ */
+export const phoneNumbersLeftOut = (
+  values: Record<string, any>,
+  sent: Record<string, any>,
+  questions?: QuestionWithChildren[],
+): string[] => {
+  if (sent === values) return [];
+  const names: string[] = [];
+  (questions || []).forEach((question) => {
+    const key = `compliance_${question.uuid}`;
+    if (sent[key] === values[key]) return;
+    if (isPhoneQuestion(question)) {
+      names.push(question.description || translate('Phone number'));
+      return;
+    }
+    const rows: any[] = Array.isArray(values[key]) ? values[key] : [];
+    rows.forEach((row, index) => {
+      (question.children || []).filter(isPhoneQuestion).forEach((child) => {
+        if (row?.[child.uuid] !== sent[key]?.[index]?.[child.uuid]) {
+          names.push(
+            translate('{group}, row {row}: {question}', {
+              group: question.description || translate('Repeating group'),
+              row: index + 1,
+              question: child.description || translate('Phone number'),
+            }),
+          );
+        }
+      });
+    });
+  });
+  return names;
+};
+
+/**
  * Whether a field of the proposal form holds a value its own check refuses,
  * which the backend would refuse too: a number outside its range, a text over
  * its length. Save as draft waits until it is corrected. A field left empty
  * is not one -- a draft may leave a required answer out -- and neither is a
  * repeating group with fewer rows than it asks for, which a draft may hold;
- * one with more rows than it allows is.
+ * one with more rows than it allows is. Nor is a phone number: a draft is
+ * saved without it (see withoutRefusedPhoneNumbers), and its field says so.
  */
 export const hasValueSaveRefuses = (
   form: Pick<FormApi, 'getRegisteredFields' | 'getFieldState'>,
-  questions?: Array<{
-    uuid: string;
-    question_type: string;
-    max_items?: number | null;
-  }>,
+  questions?: QuestionWithChildren[],
 ): boolean => {
   const groups = new Map(
     (questions || [])
@@ -243,6 +369,7 @@ export const hasValueSaveRefuses = (
   return form.getRegisteredFields().some((name) => {
     const state = form.getFieldState(name);
     if (!state) return false;
+    if (isPhoneAnswerField(name, questions)) return false;
     const group = groups.get(name);
     if (group) {
       return (

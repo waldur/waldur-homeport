@@ -236,3 +236,34 @@ describe('a number question with limits on the proposal form', () => {
     );
   });
 });
+
+describe('a phone number question on the proposal form', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  const phone = question({ question_type: 'phone_number', required: true });
+
+  it('refuses a number with no country code under the field', async () => {
+    renderQuestions([phone]);
+    const input = await screen.findByRole('textbox');
+    await userEvent.type(input, '5555 12');
+    await userEvent.tab();
+
+    expect(
+      await screen.findByText('Choose a country code and enter the number.'),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('values')).toHaveAttribute(
+      'data-invalid',
+      'true',
+    );
+  });
+
+  it('does not count a required phone number left empty as invalid', async () => {
+    renderQuestions([phone]);
+    await screen.findByRole('textbox');
+    expect(screen.getByTestId('values')).toHaveAttribute(
+      'data-invalid',
+      'false',
+    );
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});

@@ -1,6 +1,10 @@
 import { FC, useMemo } from 'react';
 import { Field } from 'react-final-form';
 
+import {
+  InternationalPhoneNumberField,
+  internationalPhoneNumber,
+} from 'waldur-form';
 import { CHECKLIST_MULTI_SELECT_PROPS } from 'waldur-projects';
 
 import { composeValidators, email, required } from '@/core/validators';
@@ -18,7 +22,6 @@ import {
   YearGroup,
 } from '@/form';
 import { FormGroup } from '@/form/FormGroup';
-import { PhoneNumberField } from '@/form/PhoneNumberField';
 import { translate } from '@/i18n';
 import { getVisibleQuestions } from '@/marketplace-checklist/questionDependencies';
 import { useQuestionNumberValidator } from '@/marketplace-checklist/utils';
@@ -64,6 +67,7 @@ export const ChecklistQuestionField: FC<ChecklistQuestionFieldProps> = ({
   const validators = [];
   if (isRequired) validators.push(required);
   if (type === 'email') validators.push(email);
+  if (type === 'phone_number') validators.push(internationalPhoneNumber);
   if (type === 'number' && numberValidator) validators.push(numberValidator);
 
   const commonProps = {
@@ -182,7 +186,7 @@ export const ChecklistQuestionField: FC<ChecklistQuestionFieldProps> = ({
         <Field {...commonProps} key={question.uuid}>
           {({ input, meta }) => (
             <FormGroup {...commonProps} meta={meta} controlId={input.name}>
-              <PhoneNumberField
+              <InternationalPhoneNumberField
                 input={input}
                 meta={meta}
                 placeholder={question.user_guidance}

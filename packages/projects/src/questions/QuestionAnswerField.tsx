@@ -6,8 +6,9 @@ import {
   DateField,
   DateTimeField,
   EmailField,
+  InternationalPhoneNumberField,
+  internationalPhoneNumber,
   NumberField,
-  PhoneNumberField,
   required,
   SelectField,
   StringField,
@@ -52,7 +53,7 @@ const QUESTION_COMPONENTS: Partial<Record<QuestionTypeEnum, ComponentType>> = {
   url: UrlField,
   email: EmailField,
   country: CountrySelectField,
-  phone_number: PhoneNumberField,
+  phone_number: InternationalPhoneNumberField,
   year: YearField,
   rating: NumberField,
   likert: LikertField as ComponentType,
@@ -73,6 +74,14 @@ type OwnProps = {
   /** Fields that replace the default for a question type: the portal's rich
    * text editor for `rich_text`. */
   components?: Partial<Record<QuestionTypeEnum, ComponentType<any>>>;
+  /** A check of the caller's, run after the field's own: it adds to them,
+   * it never replaces them. */
+  validate?: (value: any, allValues?: any, meta?: any) => any;
+  /** Whether an unanswered required question is an error here (it is by
+   * default). A form that counts it as a part left to complete, and lets a
+   * draft be saved without it, turns this off; the answer's own checks (its
+   * range, its form) still run. */
+  validateRequired?: boolean;
 } & Record<string, any>;
 
 /** One checklist question as a form field, by its type, with its required
@@ -81,6 +90,8 @@ export const QuestionAnswerField = ({
   question,
   name,
   components,
+  validate: extraValidate,
+  validateRequired = true,
   ...props
 }: OwnProps) => {
   const type = question.question_type;
@@ -88,8 +99,10 @@ export const QuestionAnswerField = ({
   const numberValidator = useQuestionNumberValidator(question);
 
   const validators = [];
-  if (question.required) validators.push(required);
+  if (question.required && validateRequired) validators.push(required);
   if (RANGE_QUESTION_TYPES.includes(type)) validators.push(numberValidator);
+  if (type === 'phone_number') validators.push(internationalPhoneNumber);
+  if (extraValidate) validators.push(extraValidate);
   const validate =
     validators.length > 0 ? composeValidators(...validators) : undefined;
 
@@ -99,7 +112,14 @@ export const QuestionAnswerField = ({
     return (
       <Field
         name={name}
-        validate={question.required ? required : undefined}
+        validate={
+          question.required && validateRequired
+            ? composeValidators(
+                required,
+                ...(extraValidate ? [extraValidate] : []),
+              )
+            : extraValidate
+        }
         render={({ input }) => (
           <ChecklistFileUpload
             input={input}

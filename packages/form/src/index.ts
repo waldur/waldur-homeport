@@ -38,6 +38,7 @@ export * from './CountrySelectField';
 export * from './EmailField';
 export * from './formatPhoneNumber';
 export * from './PhoneNumberField';
+export * from './InternationalPhoneNumberField';
 export * from './YearField';
 export * from './upload/AttachmentCard';
 export * from './upload/UploadContainer';

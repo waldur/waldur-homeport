@@ -1,6 +1,8 @@
 import { FC } from 'react';
 import { TechnicalAssessmentAnswer } from 'waldur-js-client';
 
+import { formatE164PhoneNumber } from 'waldur-form';
+
 import { FileLink, isFileUpload } from '@/project/metadata/ParsedAnswer';
 
 /**
@@ -22,6 +24,10 @@ export const StepAnswerValue: FC<{ answer: TechnicalAssessmentAnswer }> = ({
         ))}
       </span>
     );
+  }
+  // A phone number reads with its calling code apart (+372 5551234).
+  if (answer.question_type === 'phone_number' && typeof data === 'string') {
+    return <>{formatE164PhoneNumber(data)}</>;
   }
   if (answer.question_type === 'repeating_group') {
     // The backend writes a repeating group's answer a line per row.

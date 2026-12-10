@@ -2,6 +2,12 @@ import { isEqual } from 'es-toolkit';
 import { FC } from 'react';
 import { Field } from 'react-final-form';
 
+import {
+  FieldWarning,
+  isLegacyPhoneNumber,
+  legacyPhoneNumberHint,
+  submittablePhoneNumber,
+} from 'waldur-form';
 import { getQuestionRangeHint } from 'waldur-projects';
 import { FormText } from 'waldur-ui';
 
@@ -73,7 +79,9 @@ const AnswerError: FC<{
   name: string;
   validate?: (value: unknown) => string | undefined;
   showValidation: boolean;
-}> = ({ name, validate, showValidation }) => (
+  /** A phone number held to E.164 form for submitting, see below. */
+  strictPhoneNumber?: boolean;
+}> = ({ name, validate, showValidation, strictPhoneNumber }) => (
   <Field
     name={name}
     validate={validate}
@@ -86,8 +94,18 @@ const AnswerError: FC<{
       touched: true,
       submitError: true,
       dirtySinceLastSubmit: true,
+      ...(strictPhoneNumber ? { value: true, initial: true } : {}),
     }}
-    render={({ meta }) => {
+    render={({ input, meta }) => {
+      // A number saved before phone numbers were checked is a hint, not an
+      // error, until it is changed: it is kept as it is, only not submitted.
+      if (
+        strictPhoneNumber &&
+        showValidation &&
+        isLegacyPhoneNumber(input.value, meta.initial)
+      ) {
+        return <FieldWarning error={legacyPhoneNumberHint()} />;
+      }
       const error =
         showValidation &&
         typeof meta.error === 'string' &&
@@ -96,7 +114,19 @@ const AnswerError: FC<{
           : !meta.dirtySinceLastSubmit
             ? meta.submitError
             : undefined;
-      return error ? <FieldError error={error} /> : null;
+      if (!error) return null;
+      return (
+        <>
+          <FieldError error={error} />
+          {strictPhoneNumber &&
+            !isBlank(input.value) &&
+            error === meta.error && (
+              <FormText as="div" variant="muted" data-testid="phone-not-saved">
+                {translate("Not saved until it's a valid number.")}
+              </FormText>
+            )}
+        </>
+      );
     }}
   />
 );
@@ -115,8 +145,17 @@ export const ChecklistQuestionInput: FC<{
   question: ChecklistQuestion;
   name: string;
   disabled?: boolean;
-}> = ({ question, name, disabled = false }) => {
+  /**
+   * The form saves drafts and submits (the proposal form): a phone number
+   * must be in E.164 form to submit, one saved before numbers were checked
+   * included, which is flagged with a hint; one changed to an invalid
+   * number is left out of a draft, as its field says. Elsewhere such an
+   * answer may be kept as it is.
+   */
+  strictPhoneNumbers?: boolean;
+}> = ({ question, name, disabled = false, strictPhoneNumbers = false }) => {
   const type = question.question_type;
+  const strictPhoneNumber = strictPhoneNumbers && type === 'phone_number';
   const numberValidator = useQuestionNumberValidator(question);
   const isRange = RANGE_QUESTION_TYPES.includes(type as any);
   const rangeHint = getQuestionRangeHint(question);
@@ -133,6 +172,7 @@ export const ChecklistQuestionInput: FC<{
           question={question}
           name={name}
           disabled={disabled}
+          strictPhoneNumbers={strictPhoneNumbers}
         />
       ) : isQuestionFileType(type) ? (
         <Field
@@ -146,7 +186,10 @@ export const ChecklistQuestionInput: FC<{
           question={question as any}
           name={name}
           components={disabled ? READ_ONLY_COMPONENTS : BOOLEAN_AS_SELECT}
-          validate={isRange ? numberValidator : undefined}
+          // The field checks the answer's range and form itself; required
+          // is left to the form (see above).
+          validateRequired={false}
+          validate={strictPhoneNumber ? submittablePhoneNumber : undefined}
           isEqual={sameAnswer}
           disabled={disabled}
           {...(type === 'boolean' ? BOOLEAN_PROPS : {})}
@@ -158,6 +201,7 @@ export const ChecklistQuestionInput: FC<{
         validate={isRange ? numberValidator : undefined}
         // A read-only answer is not the viewer's to correct.
         showValidation={!disabled && type !== 'repeating_group'}
+        strictPhoneNumber={strictPhoneNumber}
       />
       {rangeHint && (
         <FormText as="div" variant="muted" data-testid="question-range">
