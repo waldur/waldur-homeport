@@ -69,6 +69,7 @@ export const CloseDialogButton: React.FC<CloseDialogButtonProps> = ({
       disabled={disabled}
       disabledReason={disabledReason}
       label={label || translate('Cancel')}
+      data-slot="dialog-close"
     />
   );
 };

@@ -70,6 +70,19 @@
     width: 100%;
     margin-inline: 0;
   }
+  /* Cancel is always the last button; a checkbox, link or note goes
+     below it. */
+  [data-slot='modal-footer'] [data-slot='dialog-close'],
+  [data-slot='modal-footer'] span:has(> [data-slot='dialog-close']) {
+    order: -1;
+  }
+  :is(
+      [data-slot='modal-footer'],
+      [data-slot='modal-footer'] :is(div, span):has(button:not([role]))
+    )
+    > :not(button):not(:has(button:not([role]))) {
+    order: -2;
+  }
 }
 
 :root[data-theme='dark'] {
