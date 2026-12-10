@@ -1,6 +1,6 @@
 import { PlusIcon } from '@phosphor-icons/react';
 import { isEqual } from 'es-toolkit';
-import { FC, useMemo, useRef } from 'react';
+import { FC, useId, useMemo, useRef } from 'react';
 import { Field } from 'react-final-form';
 import { FieldArray, FieldArrayRenderProps } from 'react-final-form-arrays';
 
@@ -10,7 +10,21 @@ import {
   legacyPhoneNumberHint,
   submittablePhoneNumber,
 } from 'waldur-form';
-import { BaseButton, Card, cn, FieldScope, FormText } from 'waldur-ui';
+import {
+  BaseButton,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardToolbar,
+  cn,
+  FieldScope,
+  FormLabel,
+  FormText,
+  PropertyItem,
+  PropertyList,
+  useElementWidth,
+} from 'waldur-ui';
 
 import { translate } from '@/i18n';
 import { RemovalActionButton } from '@/table/RemovalActionButton';
@@ -166,39 +180,109 @@ const CELL_MIN_WIDTH: Record<string, string> = {
 const cellMinWidth = (questionType: string) =>
   CELL_MIN_WIDTH[questionType] ?? 'min-w-36';
 
+/** The same floors in pixels, for telling whether a table fits. */
+const CELL_MIN_PX: Record<string, number> = {
+  phone_number: 200,
+  single_select: 160,
+  multi_select: 160,
+  date: 160,
+  boolean: 48,
+};
+// A cell's padding, and the column of the remove action.
+const CELL_PADDING_PX = 32;
+const REMOVE_COLUMN_PX = 56;
+
+/** The narrowest the table of these questions can be without scrolling. */
+const tableMinWidth = (children: RepeatingGroupChild[], disabled: boolean) =>
+  children.reduce(
+    (sum, child) =>
+      sum + (CELL_MIN_PX[child.question_type] ?? 144) + CELL_PADDING_PX,
+    disabled ? 0 : REMOVE_COLUMN_PX,
+  );
+
+/** A question of a row as a field, with why it is invalid below it. */
+const RowCell: FC<{
+  child: RepeatingGroupChild;
+  rowName: string;
+  disabled: boolean;
+  strictPhoneNumbers: boolean;
+}> = ({ child, rowName, disabled, strictPhoneNumbers }) => {
+  const strictPhoneNumber =
+    strictPhoneNumbers && child.question_type === 'phone_number';
+  // A cell's value is kept under its question's UUID, as the API keeps it.
+  return (
+    <>
+      <QuestionAnswerField
+        question={child as any}
+        name={`${rowName}.${child.uuid}`}
+        disabled={disabled}
+        isEqual={sameCell}
+        aria-label={child.description}
+        validate={strictPhoneNumber ? submittablePhoneNumber : undefined}
+      />
+      <CellError
+        name={`${rowName}.${child.uuid}`}
+        strictPhoneNumber={strictPhoneNumber}
+      />
+    </>
+  );
+};
+
+/**
+ * Questions whose answer needs a line of its own: a text area, a rich text
+ * editor, the chips of a multi-select, a scale, a file list. In a row's card
+ * they span the grid; any of them rules out the table.
+ */
+const WIDE_QUESTION_TYPES = new Set([
+  'text_area',
+  'rich_text',
+  'multi_select',
+  'likert',
+  'file',
+  'multiple_files',
+]);
+const isWide = (child: RepeatingGroupChild) =>
+  WIDE_QUESTION_TYPES.has(child.question_type);
+
+/** The most columns a group's rows are laid out as a table with. */
+const MAX_TABLE_COLUMNS = 3;
+
+/**
+ * Whether a group's rows suit a table: a few short inputs side by side. More
+ * columns, or a wide answer, overflow a form's width, and a table cut off at
+ * the card's edge hides the questions past it (applicants did not find the
+ * fifth of five); such a group lays each row out as a card instead. A group
+ * of one question keeps its table whatever the question: one column takes
+ * the whole width and cannot run past it (a reviewer's reply, one text area
+ * per row). Even a group that suits a table takes cards where the table
+ * would not fit (a phone): see GroupRows.
+ */
+export const fitsTable = (children: RepeatingGroupChild[]) =>
+  children.length === 1 ||
+  (children.length <= MAX_TABLE_COLUMNS && !children.some(isWide));
+
 const getColumns = (
   children: RepeatingGroupChild[],
   disabled: boolean,
   strictPhoneNumbers: boolean,
 ) => [
-  ...children.map((child) => {
-    const strictPhoneNumber =
-      strictPhoneNumbers && child.question_type === 'phone_number';
-    return {
-      title: child.required ? `${child.description} *` : child.description,
-      // A cell's value is kept under its question's UUID, as the API keeps
-      // it. Each cell is a field of its own, named after its column: in a
-      // scope of its own, the group's label does not name its first cell.
-      render: ({ row }: { row: GroupRow }) => (
-        <div className={cellMinWidth(child.question_type)}>
-          <FieldScope>
-            <QuestionAnswerField
-              question={child as any}
-              name={`${row.name}.${child.uuid}`}
-              disabled={disabled}
-              isEqual={sameCell}
-              aria-label={child.description}
-              validate={strictPhoneNumber ? submittablePhoneNumber : undefined}
-            />
-            <CellError
-              name={`${row.name}.${child.uuid}`}
-              strictPhoneNumber={strictPhoneNumber}
-            />
-          </FieldScope>
-        </div>
-      ),
-    };
-  }),
+  ...children.map((child) => ({
+    title: child.required ? `${child.description} *` : child.description,
+    // Each cell is a field of its own, named after its column: in a scope
+    // of its own, the group's label does not name its first cell.
+    render: ({ row }: { row: GroupRow }) => (
+      <div className={cellMinWidth(child.question_type)}>
+        <FieldScope>
+          <RowCell
+            child={child}
+            rowName={row.name}
+            disabled={disabled}
+            strictPhoneNumbers={strictPhoneNumbers}
+          />
+        </FieldScope>
+      </div>
+    ),
+  })),
   ...(disabled
     ? []
     : [
@@ -215,6 +299,94 @@ const getColumns = (
         },
       ]),
 ];
+
+/**
+ * Questions whose control does not take its label from FieldScope: a switch,
+ * the radios of a scale, a file upload. Their cell is a group the label names,
+ * so a scale's radios are not left with only "Agree" to go by.
+ */
+const SELF_LABELLED_TYPES = new Set([
+  'boolean',
+  'likert',
+  'file',
+  'multiple_files',
+]);
+
+/** A question of a row's card, labelled above its field. */
+const CardCell: FC<{
+  child: RepeatingGroupChild;
+  rowName: string;
+  disabled: boolean;
+  strictPhoneNumbers: boolean;
+}> = ({ child, rowName, disabled, strictPhoneNumbers }) => {
+  const labelId = useId();
+  const grouped = SELF_LABELLED_TYPES.has(child.question_type);
+  return (
+    <div
+      className={cn('min-w-0', isWide(child) && '@xl:col-span-2')}
+      {...(grouped ? { role: 'group', 'aria-labelledby': labelId } : {})}
+    >
+      <FieldScope>
+        <FormLabel id={labelId} required={child.required}>
+          {child.description}
+        </FormLabel>
+        <RowCell
+          child={child}
+          rowName={rowName}
+          disabled={disabled}
+          strictPhoneNumbers={strictPhoneNumbers}
+        />
+      </FieldScope>
+    </div>
+  );
+};
+
+/**
+ * A row as a card: its number and remove action on top, its questions
+ * labelled in a grid below, two to a line where the card is wide and one
+ * where it is narrow (by the card's width, not the page's: a form beside a
+ * sidebar is narrow on a wide screen). A wide answer takes a line of its own.
+ * Its title is not a heading: the card is a group named by it, and a heading
+ * would sit below the form's own at whatever level it took.
+ */
+const RowCard: FC<{
+  row: GroupRow;
+  index: number;
+  questions: RepeatingGroupChild[];
+  disabled: boolean;
+  strictPhoneNumbers: boolean;
+}> = ({ row, index, questions, disabled, strictPhoneNumbers }) => {
+  const title = translate('Row {number}', { number: index + 1 });
+  return (
+    <Card bordered size="sm" role="group" aria-label={title}>
+      <CardHeader>
+        <CardTitle as="div">{title}</CardTitle>
+        {!disabled && (
+          <CardToolbar>
+            <RemovalActionButton
+              size="md"
+              action={row.remove}
+              aria-label={translate('Remove row')}
+            />
+          </CardToolbar>
+        )}
+      </CardHeader>
+      <CardContent className="@container">
+        <div className="grid grid-cols-1 gap-x-4 gap-y-3 @xl:grid-cols-2">
+          {questions.map((child) => (
+            <CardCell
+              key={child.uuid}
+              child={child}
+              rowName={row.name}
+              disabled={disabled}
+              strictPhoneNumbers={strictPhoneNumbers}
+            />
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
 
 /**
  * A shadow at an edge of the table's scroll container while there is more to
@@ -234,6 +406,12 @@ const GroupRows: FC<
   }
 > = ({ fields, meta, question, disabled, strictPhoneNumbers }) => {
   const children = useMemo(() => question.children || [], [question.children]);
+  // The width the rows have. Unmeasured (0: not laid out yet, or no layout
+  // at all, as in tests) counts as room enough.
+  const [widthRef, width] = useElementWidth();
+  const asTable =
+    fitsTable(children) &&
+    (width === 0 || width >= tableMinWidth(children, disabled));
   const columns = useMemo(
     () => getColumns(children, disabled, strictPhoneNumbers),
     [children, disabled, strictPhoneNumbers],
@@ -248,24 +426,35 @@ const GroupRows: FC<
   }
   keys.current.length = count;
   const atMax = question.max_items != null && count >= question.max_items;
+  const rows: GroupRow[] = fields.map((name, index) => ({
+    key: keys.current[index],
+    name,
+    remove: () => {
+      keys.current.splice(index, 1);
+      fields.remove(index);
+    },
+  }));
   return (
-    <>
-      {count > 0 && (
-        <Card variant="table" bordered className={cn('mb-2', SCROLL_EDGES)}>
-          <SimpleTable<GroupRow>
-            rows={fields.map((name, index) => ({
-              key: keys.current[index],
-              name,
-              remove: () => {
-                keys.current.splice(index, 1);
-                fields.remove(index);
-              },
-            }))}
-            rowKey="key"
-            columns={columns}
-          />
-        </Card>
-      )}
+    <div ref={widthRef}>
+      {count > 0 &&
+        (asTable ? (
+          <Card variant="table" bordered className={cn('mb-2', SCROLL_EDGES)}>
+            <SimpleTable<GroupRow> rows={rows} rowKey="key" columns={columns} />
+          </Card>
+        ) : (
+          <div className="mb-2 flex flex-col gap-3">
+            {rows.map((row, index) => (
+              <RowCard
+                key={row.key}
+                row={row}
+                index={index}
+                questions={children}
+                disabled={disabled}
+                strictPhoneNumbers={strictPhoneNumbers}
+              />
+            ))}
+          </div>
+        ))}
       {!disabled && (
         <div>
           <BaseButton
@@ -292,13 +481,14 @@ const GroupRows: FC<
             {meta.error}
           </FormText>
         )}
-    </>
+    </div>
   );
 };
 
 /**
- * A repeating group answered as rows: one column per question of the group,
- * as many rows as the applicant adds within the group's bounds. The value is
+ * A repeating group answered as rows, as many as the applicant adds within
+ * the group's bounds: a table with a column per question while the questions
+ * fit side by side, a card per row otherwise (see `fitsTable`). The value is
  * the API's: a list of rows, each mapping a question's UUID to its answer.
  * The form must have `final-form-arrays`' mutators.
  */
@@ -348,7 +538,9 @@ const cellText = (child: RepeatingGroupChild, value: unknown): string => {
   return values.map(String).join(', ');
 };
 
-/** A repeating group's saved rows, read-only: a column per question. */
+/** A repeating group's saved rows, read-only: a column per question while
+ * the questions fit side by side, as the form lays them out, and a card per
+ * row of labelled answers otherwise. */
 export const RepeatingGroupAnswer: FC<{
   question: RepeatingGroupQuestion;
   rows: unknown;
@@ -356,6 +548,40 @@ export const RepeatingGroupAnswer: FC<{
   const children = question.children || [];
   if (!Array.isArray(rows) || !rows.length) {
     return <>{translate('N/A')}</>;
+  }
+  if (!fitsTable(children)) {
+    return (
+      <div className="flex flex-col gap-3">
+        {rows.map((row, index) => {
+          const title = translate('Row {number}', { number: index + 1 });
+          return (
+            <Card
+              key={index}
+              bordered
+              size="sm"
+              role="group"
+              aria-label={title}
+            >
+              <CardHeader>
+                <CardTitle as="div">{title}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {/* A property sheet: a blank answer shows as a dash. */}
+                <PropertyList>
+                  {children.map((child) => (
+                    <PropertyItem
+                      key={child.uuid}
+                      label={child.description}
+                      value={cellText(child, row?.[child.uuid])}
+                    />
+                  ))}
+                </PropertyList>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+    );
   }
   return (
     <Card variant="table" bordered>

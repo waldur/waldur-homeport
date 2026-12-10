@@ -1,14 +1,15 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FormApi } from 'final-form';
 import arrayMutators from 'final-form-arrays';
 import { Form } from 'react-final-form';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { FormGroup } from '@/form';
 import { renderWithProviders } from '@/test/harness';
 
 import {
+  fitsTable,
   isGroupAnswerComplete,
   RepeatingGroupAnswer,
   RepeatingGroupField,
@@ -321,5 +322,227 @@ describe('RepeatingGroupAnswer phone cells', () => {
       />,
     );
     expect(screen.getByText('+49 301234567')).toBeInTheDocument();
+  });
+});
+
+// The AI for Science "AI technology" group: five questions, two of them text
+// areas. Its table was wider than the form and hid the fifth column.
+const technology: RepeatingGroupQuestion = {
+  uuid: 'technology',
+  required: true,
+  children: [
+    {
+      uuid: 'kinds',
+      description: 'Technology',
+      question_type: 'multi_select',
+      question_options: [{ uuid: 'llm', label: 'LLM' }],
+    },
+    {
+      uuid: 'stage',
+      description: 'Stage',
+      question_type: 'single_select',
+      question_options: [{ uuid: 'pilot', label: 'Pilot' }],
+    },
+    { uuid: 'use', description: 'Use', question_type: 'text_area' },
+    {
+      uuid: 'share',
+      description: 'Share (%)',
+      question_type: 'number',
+      required: true,
+    },
+    { uuid: 'notes', description: 'Notes', question_type: 'text_area' },
+  ],
+};
+
+// Destructured: the lint rule reads `.children` as DOM node access.
+const { children: codeQuestions } = group;
+const { children: technologyQuestions } = technology;
+
+describe('fitsTable', () => {
+  it('keeps a table for a few short inputs', () => {
+    expect(fitsTable(codeQuestions)).toBe(true);
+    expect(
+      fitsTable([
+        ...codeQuestions,
+        { uuid: 'd', description: 'Date', question_type: 'date' },
+      ]),
+    ).toBe(true);
+  });
+
+  it('keeps a table for a single question, wide or not', () => {
+    expect(
+      fitsTable([
+        { uuid: 'r', description: 'Reply', question_type: 'text_area' },
+      ]),
+    ).toBe(true);
+  });
+
+  it('gives up the table for more columns or a wide answer', () => {
+    expect(fitsTable(technologyQuestions)).toBe(false);
+    expect(
+      fitsTable([
+        codeQuestions[0],
+        { uuid: 'n', description: 'Notes', question_type: 'text_area' },
+      ]),
+    ).toBe(false);
+  });
+});
+
+describe('RepeatingGroupField with questions that do not fit a table', () => {
+  const renderTechnology = (rows: Record<string, unknown>[]) => {
+    let formApi: FormApi<any>;
+    renderWithProviders(
+      <Form
+        onSubmit={() => undefined}
+        mutators={{ ...arrayMutators }}
+        initialValues={{ technology: rows }}
+        render={({ form }) => {
+          formApi = form;
+          return (
+            <RepeatingGroupField question={technology} name="technology" />
+          );
+        }}
+      />,
+    );
+    return () => formApi;
+  };
+
+  it('lays each row out as a card with every question labelled', () => {
+    renderTechnology([{ share: 60 }, { share: 40 }]);
+    expect(screen.queryByRole('table')).toBeNull();
+    const first = screen.getByRole('group', { name: 'Row 1' });
+    expect(screen.getByRole('group', { name: 'Row 2' })).toBeInTheDocument();
+    expect(within(first).getByLabelText('Share (%)')).toHaveValue(60);
+    expect(within(first).getAllByLabelText(/Use|Notes/)).toHaveLength(2);
+    // A select takes its label from the card, as a text box does.
+    expect(within(first).getByLabelText('Technology')).toBeInTheDocument();
+    expect(within(first).getByLabelText('Stage')).toBeInTheDocument();
+  });
+
+  it('lets a text area take a line of its own', () => {
+    renderTechnology([{}]);
+    const row = screen.getByRole('group', { name: 'Row 1' });
+    expect(
+      ancestor(within(row).getByLabelText('Notes'), '[class*="col-span-2"]'),
+    ).not.toBeNull();
+    expect(
+      ancestor(
+        within(row).getByLabelText('Share (%)'),
+        '[class*="col-span-2"]',
+      ),
+    ).toBeNull();
+  });
+
+  it('removes the row whose card it is', async () => {
+    const form = renderTechnology([{ share: 60 }, { share: 40 }]);
+    await userEvent.click(
+      within(screen.getByRole('group', { name: 'Row 1' })).getByRole('button', {
+        name: /remove/i,
+      }),
+    );
+    expect(form().getState().values.technology).toEqual([{ share: 40 }]);
+    expect(screen.queryByRole('group', { name: 'Row 2' })).toBeNull();
+    // The card left is the second row's, with its answer.
+    expect(
+      within(screen.getByRole('group', { name: 'Row 1' })).getByLabelText(
+        'Share (%)',
+      ),
+    ).toHaveValue(40);
+  });
+
+  it('adds a row as a new card', async () => {
+    const form = renderTechnology([{ share: 60 }]);
+    await userEvent.click(screen.getByRole('button', { name: /add row/i }));
+    expect(form().getState().values.technology).toHaveLength(2);
+    expect(screen.getByRole('group', { name: 'Row 2' })).toBeInTheDocument();
+  });
+
+  it('says why a question is invalid in its own row', async () => {
+    renderTechnology([{ share: 60 }, {}]);
+    const second = screen.getByRole('group', { name: 'Row 2' });
+    await userEvent.click(within(second).getByLabelText('Share (%)'));
+    await userEvent.tab();
+    expect(within(second).getByText(/required/i)).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('group', { name: 'Row 1' })).queryByText(
+        /required/i,
+      ),
+    ).toBeNull();
+  });
+});
+
+describe('RepeatingGroupAnswer with questions that do not fit a table', () => {
+  it('shows each row as a card of labelled answers', () => {
+    renderWithProviders(
+      <RepeatingGroupAnswer
+        question={technology}
+        rows={[{ kinds: ['llm'], share: 60 }, { share: 40 }]}
+      />,
+    );
+    expect(screen.queryByRole('table')).toBeNull();
+    const first = screen.getByRole('group', { name: 'Row 1' });
+    expect(within(first).getByText('LLM')).toBeInTheDocument();
+    expect(within(first).getByText('Share (%)')).toBeInTheDocument();
+    expect(within(first).getByText('60')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('group', { name: 'Row 2' })).getByText('40'),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('RepeatingGroupField row cards, labels of their own controls', () => {
+  it('names the group of a control that FieldScope does not label', () => {
+    const consent: RepeatingGroupQuestion = {
+      ...technology,
+      children: [
+        ...technologyQuestions,
+        { uuid: 'ok', description: 'Consent given', question_type: 'boolean' },
+      ],
+    };
+    renderWithProviders(
+      <Form
+        onSubmit={() => undefined}
+        mutators={{ ...arrayMutators }}
+        initialValues={{ consent: [{}] }}
+        render={() => <RepeatingGroupField question={consent} name="consent" />}
+      />,
+    );
+    const row = screen.getByRole('group', { name: 'Row 1' });
+    expect(
+      within(row).getByRole('group', { name: 'Consent given' }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('RepeatingGroupField where a table would not fit', () => {
+  const offsetWidth = Object.getOwnPropertyDescriptor(
+    HTMLElement.prototype,
+    'offsetWidth',
+  );
+  afterEach(() => {
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', offsetWidth);
+  });
+
+  const renderAt = (width: number) => {
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+      configurable: true,
+      get: () => width,
+    });
+    renderGroup([{ [codeQuestions[0].uuid]: 'LAMMPS' }]);
+  };
+
+  it('lays even a few short inputs out as cards on a phone', () => {
+    renderAt(343);
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(
+      within(screen.getByRole('group', { name: 'Row 1' })).getByLabelText(
+        'Code',
+      ),
+    ).toHaveValue('LAMMPS');
+  });
+
+  it('keeps the table where it fits', () => {
+    renderAt(708);
+    expect(screen.getByRole('table')).toBeInTheDocument();
   });
 });
