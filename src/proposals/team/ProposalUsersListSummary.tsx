@@ -150,7 +150,7 @@ export const ProposalUsersListSummary: FC<{
             'Who added or removed whom, and when, is listed under {activity}.',
             {
               activity: (
-                <LinkButton variant="subtle" onClick={showActivity}>
+                <LinkButton onClick={showActivity}>
                   {translate('Activity')}
                 </LinkButton>
               ),
