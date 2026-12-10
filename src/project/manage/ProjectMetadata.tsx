@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import {
   Project,
   projectsChecklistRetrieve,
@@ -21,6 +21,7 @@ import {
 } from '@/form/editFields';
 import { translate } from '@/i18n';
 import { CHECKLIST_NO_CONFIGURED_MSG } from '@/marketplace-checklist/constants';
+import { getDependencyCheck } from '@/marketplace-checklist/questionDependencies';
 import { useModal } from '@/modal/actions';
 import { useNotify } from '@/store/notify';
 import { renderFieldOrDash } from '@/table/utils';
@@ -67,6 +68,22 @@ export const ProjectMetadata: React.FC<ProjectMetadataProps> = ({
     staleTime: UI_STALE_TIME,
     retry: false,
   });
+
+  // The API lists the questions the saved answers show; the same answers
+  // show or hide a repeating group's questions in its rows.
+  const meetsDependencies = useMemo(() => {
+    const questions = data?.questions ?? [];
+    return getDependencyCheck(
+      questions,
+      (question) => question.uuid,
+      Object.fromEntries(
+        questions.map((question) => [
+          question.uuid,
+          question.existing_answer?.answer_data,
+        ]),
+      ),
+    );
+  }, [data]);
 
   const { updateProject: canUpdateProject, updateMetadata: canUpdateMetadata } =
     getProjectSettingsAccess(user, project);
@@ -193,6 +210,7 @@ export const ProjectMetadata: React.FC<ProjectMetadataProps> = ({
                     <ParsedAnswer
                       question={question as any}
                       answer={question.existing_answer as any}
+                      meetsDependencies={meetsDependencies}
                     />
                   }
                   actions={

@@ -147,18 +147,29 @@ interface QuestionWithDependencies {
 const normalizeUuid = (uuid: string) => uuid.replace(/-/g, '').toLowerCase();
 
 /**
- * The questions shown for the current form values. Hiding a question also
- * hides those that depend on it, whatever answer it kept, as the backend does.
+ * Whether a question's dependencies are met for the current form values: its
+ * conditions hold, and each question a condition names is shown itself.
+ */
+export type DependencyCheck = (
+  depInfo: DependencyInfo | null | undefined,
+) => boolean;
+
+/**
+ * Which of `questions` are shown for the current form values, and a check of
+ * the same rules for a question its conditions may name but that is not
+ * among them: a question of a repeating group, which may depend on a
+ * top-level question of its checklist. Hiding a question also hides those
+ * that depend on it, whatever answer it kept, as the backend does.
  *
  * A condition finds its parent question by UUID. Only a condition without one,
  * from a backend that predates it, falls back to the parent's description,
  * which picks the last question with that label.
  */
-export const getVisibleQuestions = <Q extends QuestionWithDependencies>(
+const getVisibility = <Q extends QuestionWithDependencies>(
   questions: Q[],
   fieldNameOf: (question: NoInfer<Q>) => string,
   formValues: Record<string, any>,
-): Q[] => {
+) => {
   const byUuid = new Map(questions.map((q) => [normalizeUuid(q.uuid), q]));
   const byDescription = new Map(questions.map((q) => [q.description, q]));
   const parentOf = (condition: DependencyCondition): Q | undefined =>
@@ -167,25 +178,52 @@ export const getVisibleQuestions = <Q extends QuestionWithDependencies>(
       : byDescription.get(condition.question_description);
 
   const visible = new Map<Q, boolean>();
+  const meetsDependencies: DependencyCheck = (depInfo) =>
+    evaluateQuestionVisibility(
+      depInfo,
+      (condition) => {
+        const parent = parentOf(condition);
+        return parent ? formValues[fieldNameOf(parent)] : undefined;
+      },
+      (condition) => {
+        const parent = parentOf(condition);
+        return parent !== undefined && isVisible(parent);
+      },
+    );
   const isVisible = (question: Q): boolean => {
     if (!visible.has(question)) {
       visible.set(question, false); // a dependency cycle hides its questions
       visible.set(
         question,
-        evaluateQuestionVisibility(
+        meetsDependencies(
           question.dependencies_info as DependencyInfo | null | undefined,
-          (condition) => {
-            const parent = parentOf(condition);
-            return parent ? formValues[fieldNameOf(parent)] : undefined;
-          },
-          (condition) => {
-            const parent = parentOf(condition);
-            return parent !== undefined && isVisible(parent);
-          },
         ),
       );
     }
     return visible.get(question);
   };
+  return { isVisible, meetsDependencies };
+};
+
+/** The questions shown for the current form values (see getVisibility). */
+export const getVisibleQuestions = <Q extends QuestionWithDependencies>(
+  questions: Q[],
+  fieldNameOf: (question: NoInfer<Q>) => string,
+  formValues: Record<string, any>,
+): Q[] => {
+  const { isVisible } = getVisibility(questions, fieldNameOf, formValues);
   return questions.filter(isVisible);
 };
+
+/**
+ * The check of a question's dependencies on `questions` for the current form
+ * values (see getVisibility). A repeating group's questions are checked with
+ * it: their conditions name top-level questions, so one is shown or hidden
+ * in every row at once.
+ */
+export const getDependencyCheck = <Q extends QuestionWithDependencies>(
+  questions: Q[],
+  fieldNameOf: (question: NoInfer<Q>) => string,
+  formValues: Record<string, any>,
+): DependencyCheck =>
+  getVisibility(questions, fieldNameOf, formValues).meetsDependencies;

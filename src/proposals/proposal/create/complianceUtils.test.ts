@@ -584,6 +584,44 @@ describe('getMissingComplianceAnswers', () => {
       ['a', false],
     ]);
   });
+
+  it('does not wait for a question of a group the answers hide', () => {
+    const group = question('g', true, {
+      question_type: 'repeating_group',
+      children: [
+        {
+          uuid: 'hours',
+          description: 'Core hours',
+          question_type: 'number',
+          required: true,
+          dependencies_info: {
+            logic: 'and',
+            conditions: [
+              {
+                question_uuid: 'a',
+                question_description: 'Question a',
+                operator: 'equals',
+                required_value: 'yes',
+              },
+            ],
+          },
+        },
+      ],
+    });
+    const rows = [{}, {}];
+    const missing = (values) =>
+      getMissingComplianceAnswers([question('a', true), group], values).map(
+        (q) => q.uuid,
+      );
+    expect(missing({ compliance_a: 'no', compliance_g: rows })).toEqual([]);
+    expect(missing({ compliance_a: 'yes', compliance_g: rows })).toEqual(['g']);
+    expect(
+      missing({
+        compliance_a: 'yes',
+        compliance_g: [{ hours: 1 }, { hours: 2 }],
+      }),
+    ).toEqual([]);
+  });
 });
 
 describe('phoneNumbersLeftOut', () => {
