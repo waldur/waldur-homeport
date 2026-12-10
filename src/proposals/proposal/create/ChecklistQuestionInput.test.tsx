@@ -21,9 +21,10 @@ vi.mock('../../../../packages/form/src/DateField', () => ({
 /**
  * The input each question type is answered in on the proposal form. Keyed by
  * every QuestionTypeEnum value: a type the API gains and this list lacks
- * fails the type check, so it cannot quietly fall back to a text box.
+ * fails the type check, so it cannot quietly fall back to a text box. Titles,
+ * instructions and sections take no answer, so they have no input.
  */
-const DEDICATED_INPUT: Record<QuestionTypeEnum, string> = {
+const DEDICATED_INPUT: Record<QuestionTypeEnum, string | null> = {
   boolean: '[data-slot="select"]',
   single_select: '[data-slot="select"]',
   multi_select: '[data-slot="select"]',
@@ -43,6 +44,9 @@ const DEDICATED_INPUT: Record<QuestionTypeEnum, string> = {
   likert: 'input[type="radio"]',
   rich_text: '[data-testid="markdown-editor"]',
   repeating_group: 'button',
+  title: null,
+  instructions: null,
+  section: null,
 };
 
 // A plain text box: not the search box of a select, nor a date picker's.
@@ -98,7 +102,7 @@ const formValues = () =>
 describe('a checklist question on the proposal form', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it.each(Object.entries(DEDICATED_INPUT))(
+  it.each(Object.entries(DEDICATED_INPUT).filter(([, selector]) => selector))(
     'answers a %s question in its own input, not a text box',
     async (question_type, selector) => {
       const { container } = renderQuestions([question({ question_type })]);
@@ -110,6 +114,18 @@ describe('a checklist question on the proposal form', () => {
       if (question_type !== 'text_input') {
         // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
         expect(container.querySelectorAll(PLAIN_TEXT_BOX)).toHaveLength(0);
+      }
+    },
+  );
+
+  it.each(['title', 'instructions', 'section'])(
+    'shows a %s as text, with nothing to answer',
+    async (question_type) => {
+      // A section shows only with something under its heading.
+      renderQuestions([question({ question_type, user_guidance: 'Help' })]);
+      await screen.findByText('Question');
+      for (const role of ['textbox', 'combobox', 'spinbutton', 'radio']) {
+        expect(screen.queryByRole(role)).not.toBeInTheDocument();
       }
     },
   );

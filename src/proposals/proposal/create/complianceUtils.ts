@@ -4,6 +4,7 @@ import { isE164PhoneNumber } from 'waldur-form';
 
 import { isEmpty } from '@/core/utils';
 import { translate } from '@/i18n';
+import { arrangeBySection } from '@/marketplace-checklist/ChecklistLayout';
 import {
   DependencyCheck,
   getDependencyCheck,
@@ -13,6 +14,7 @@ import {
   isGroupAnswerComplete,
   RepeatingGroupQuestion,
 } from '@/marketplace-checklist/RepeatingGroupField';
+import { isDisplayOnlyQuestionType } from '@/marketplace-checklist/utils';
 
 /**
  * True when a compliance answer counts as "answered".
@@ -61,6 +63,7 @@ interface ComplianceQuestion {
   description?: string | null;
   question_type?: string;
   required?: boolean;
+  section?: string | null;
   dependencies_info?: unknown;
 }
 
@@ -73,7 +76,7 @@ const holdsError = (error: unknown): boolean =>
 
 /**
  * The compliance questions the form shows that stand in the way of
- * submitting, in the checklist's order, each with its place among the
+ * submitting, in the order the form shows them, each with its place among the
  * questions shown (`position`, from 1): a required question left unanswered,
  * and any question whose answer its field refuses (`invalid`; `errors` are
  * the form's field errors). A question its dependencies hide for the current
@@ -90,11 +93,14 @@ export const getMissingComplianceAnswers = <Q extends ComplianceQuestion>(
     fieldNameOf,
     values || {},
   );
-  return getVisibleQuestions(
-    questions || [],
-    fieldNameOf,
-    values || {},
-  ).flatMap(
+  // A section's questions stand under its heading, wherever their own order
+  // puts them; titles, instructions and sections are not questions to count.
+  const shown = arrangeBySection(
+    getVisibleQuestions(questions || [], fieldNameOf, values || {}),
+  )
+    .flatMap(({ question, members }) => [question, ...members])
+    .filter((question) => !isDisplayOnlyQuestionType(question.question_type));
+  return shown.flatMap(
     (question, index): Array<Q & { position: number; invalid: boolean }> => {
       const name = fieldNameOf(question);
       const value = values?.[name];

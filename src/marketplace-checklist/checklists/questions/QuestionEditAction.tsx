@@ -44,8 +44,17 @@ export const QuestionEditAction: FC<QuestionEditActionProps> = ({ row }) => (
       allowed_mime_types: r.allowed_mime_types ?? [],
       max_file_size_mb: r.max_file_size_mb ?? undefined,
       max_files_count: r.max_files_count ?? undefined,
+      // Saving sends these for their types: left out here, an edit would reset
+      // them to the defaults.
+      likert_scale_length: r.likert_scale_length ?? undefined,
+      likert_low_label: r.likert_low_label ?? undefined,
+      likert_high_label: r.likert_high_label ?? undefined,
+      likert_allow_na: r.likert_allow_na ?? undefined,
+      rich_text_char_limit: r.rich_text_char_limit ?? undefined,
+      rich_text_toolbar_level: r.rich_text_toolbar_level || undefined,
       dependency_logic_operator: r.dependency_logic_operator,
       parent: r.parent ?? null,
+      section: r.section ?? null,
       min_items: r.min_items ?? undefined,
       max_items: r.max_items ?? undefined,
     })}

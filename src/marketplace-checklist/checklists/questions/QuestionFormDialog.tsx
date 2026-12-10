@@ -29,7 +29,10 @@ import { translate } from '@/i18n';
 import { CHECKLIST_TABLE_ID } from '@/marketplace-checklist/constants';
 import { shouldRemoveOnboardingMetadata } from '@/marketplace-checklist/onboardingMetadata';
 import { ChecklistQuestionForm } from '@/marketplace-checklist/types';
-import { RANGE_QUESTION_TYPES } from '@/marketplace-checklist/utils';
+import {
+  isDisplayOnlyQuestionType,
+  RANGE_QUESTION_TYPES,
+} from '@/marketplace-checklist/utils';
 import { useModal } from '@/modal/actions';
 import { useNotify } from '@/store/notify';
 
@@ -136,15 +139,28 @@ export const QuestionFormDialog: FC<QuestionFormDialogProps> = ({
   // FIX THIS: complete the function - user guidance and trigger remained
   const onSubmit = async (formData: ChecklistQuestionForm) => {
     try {
+      // A title, instructions or section takes no answer: never required,
+      // never reviewed.
+      const displayOnly = isDisplayOnlyQuestionType(formData.question_type);
       const body: QuestionAdminRequest = {
         checklist: checklist.url,
         description: formData.description,
         user_guidance: formData.user_guidance,
         question_type: formData.question_type,
-        review_answer_value: formData.review_answer_value,
-        required: formData.required || false,
+        // The server refuses null here: an empty list is "no trigger".
+        review_answer_value: displayOnly ? [] : formData.review_answer_value,
+        required: displayOnly ? false : formData.required || false,
         order: formData.order,
       };
+      if (displayOnly) {
+        // Clear what the question kept from an earlier type: the server
+        // refuses a layout element with a review trigger or answer guidance.
+        body.operator = '';
+        body.always_requires_review = false;
+        body.guidance_operator = '';
+        body.guidance_answer_value = null;
+        body.always_show_guidance = true;
+      }
 
       if (RANGE_QUESTION_TYPES.includes(formData.question_type)) {
         // A bound of 0 is a bound; only an empty field means none.
@@ -190,6 +206,11 @@ export const QuestionFormDialog: FC<QuestionFormDialogProps> = ({
         body.min_items = null;
         body.max_items = null;
       }
+      // Sections do not nest, and a repeating group's questions follow it.
+      body.section =
+        formData.question_type === 'section' || body.parent
+          ? null
+          : formData.section || null;
 
       if (formData.conditions?.length) {
         body.dependency_logic_operator = formData.dependency_logic_operator;

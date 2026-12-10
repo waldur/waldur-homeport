@@ -3,6 +3,7 @@ import {
   marketplaceCategoriesList,
   marketplaceProviderOfferingsList,
   marketplacePublicOfferingsList,
+  OfferingState,
   Project,
 } from 'waldur-js-client';
 
@@ -44,40 +45,43 @@ export const fetchOfferingsByPage = async (
   pageSize: number,
   importable: boolean = false,
 ) => {
-  const api = importable
-    ? marketplaceProviderOfferingsList
-    : marketplacePublicOfferingsList;
-  const response = await api({
-    query: {
-      ...(customer ? { allowed_customer_uuid: customer.uuid } : {}),
-      ...(project ? { project_uuid: project.uuid } : {}),
-      ...(importable ? { importable: 'true' } : {}),
-      // accessible: hide offerings the current user cannot order (matches the
-      // catalog); skipped for the provider "importable" flow which lists the
-      // provider's own offerings.
-      ...(importable ? {} : { accessible: true }),
-      // One entry per cloud for its tenants' VMs and volumes.
-      ...(importable ? {} : { collapse_child_offerings: true }),
-      category_uuid: category.uuid,
-      name: search,
-      field: [
-        'uuid',
-        'category_uuid',
-        'category_title',
-        'customer_uuid',
-        'customer_name',
-        'name',
-        'description',
-        'image',
-        'state',
-        'paused_reason',
-        'plans',
-      ],
-      state: ['Active', 'Paused'],
-      page,
-      page_size: pageSize,
-    },
-  });
+  const query = {
+    ...(customer ? { allowed_customer_uuid: customer.uuid } : {}),
+    ...(project ? { project_uuid: project.uuid } : {}),
+    category_uuid: category.uuid,
+    name: search,
+    field: [
+      'uuid',
+      'category_uuid',
+      'category_title',
+      'customer_uuid',
+      'customer_name',
+      'name',
+      'description',
+      'image',
+      'state',
+      'paused_reason',
+      'plans',
+    ] as const,
+    state: ['Active', 'Paused'] satisfies OfferingState[],
+    page,
+    page_size: pageSize,
+  };
+  // accessible: hide offerings the current user cannot order (matches the
+  // catalog); skipped for the provider "importable" flow which lists the
+  // provider's own offerings.
+  const response = importable
+    ? await marketplaceProviderOfferingsList({
+        query: { ...query, importable: 'true' },
+      })
+    : await marketplacePublicOfferingsList({
+        query: {
+          ...query,
+          accessible: true,
+          // One entry per cloud for its tenants' VMs and volumes.
+          collapse_child_offerings: true,
+        },
+      });
   if (Array.isArray(response.data)) {
     // itemCount must be the TOTAL number of matching offerings (from the
     // 'x-result-count' header), not the length of this page. It seeds

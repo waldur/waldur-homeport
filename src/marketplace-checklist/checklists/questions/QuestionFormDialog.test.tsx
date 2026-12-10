@@ -2,8 +2,10 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  checklistsAdminQuestionDependenciesList,
   checklistsAdminQuestionsCreate,
   checklistsAdminQuestionsList,
+  checklistsAdminQuestionsUpdate,
 } from 'waldur-js-client';
 
 import { useModal } from '@/modal/actions';
@@ -93,5 +95,50 @@ describe('QuestionFormDialog', () => {
     const { body } = vi.mocked(checklistsAdminQuestionsCreate).mock.calls[0][0];
     expect(String(body.min_value)).toBe('2000');
     expect(String(body.max_value)).toBe('2030');
+  });
+
+  it('clears review and guidance settings when a question becomes a title', async () => {
+    vi.mocked(checklistsAdminQuestionDependenciesList).mockResolvedValue({
+      data: [],
+      response: { headers: new Headers() },
+    } as any);
+    vi.mocked(checklistsAdminQuestionsUpdate).mockImplementation(
+      ({ body }) => Promise.resolve({ data: { ...body, uuid: 'q1' } }) as any,
+    );
+    const user = userEvent.setup();
+    renderWithProviders(
+      <QuestionFormDialog
+        resolve={{
+          checklist: { ...checklist, checklist_type: 'proposal_compliance' },
+          question: { uuid: 'q1' } as any,
+        }}
+        initialValues={{
+          description: 'Application',
+          question_type: 'boolean',
+          required: true,
+          review_answer_value: 'yes',
+          dependency_logic_operator: 'and',
+        }}
+      />,
+    );
+
+    await screen.findByPlaceholderText('Type your question here...');
+    await openAndSelectOption(user, 'Question type', 'Title');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    await waitFor(() =>
+      expect(checklistsAdminQuestionsUpdate).toHaveBeenCalled(),
+    );
+    const { body } = vi.mocked(checklistsAdminQuestionsUpdate).mock.calls[0][0];
+    expect(body).toMatchObject({
+      question_type: 'title',
+      required: false,
+      review_answer_value: [],
+      operator: '',
+      always_requires_review: false,
+      guidance_operator: '',
+      guidance_answer_value: null,
+      always_show_guidance: true,
+    });
   });
 });

@@ -73,7 +73,21 @@ export const questionTypeOptions: Array<{ label; value: QuestionTypeEnum }> = [
   { label: translate('Likert scale'), value: 'likert' },
   { label: translate('Rich text'), value: 'rich_text' },
   { label: translate('Repeating group'), value: 'repeating_group' },
+  { label: translate('Title'), value: 'title' },
+  { label: translate('Instructions'), value: 'instructions' },
+  { label: translate('Section'), value: 'section' },
 ];
+
+// Shown in a form but never answered: their text is the question's
+// description. The server keeps them from being required or depended on.
+const DISPLAY_ONLY_QUESTION_TYPES: QuestionTypeEnum[] = [
+  'title',
+  'instructions',
+  'section',
+];
+
+export const isDisplayOnlyQuestionType = (questionType?: string | null) =>
+  DISPLAY_ONLY_QUESTION_TYPES.includes(questionType as QuestionTypeEnum);
 
 // The types a question inside a repeating group may take: a plain value per
 // row, as the server allows.

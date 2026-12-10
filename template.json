@@ -28244,6 +28244,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Explain what the next questions ask...": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Explanation": {
     "context": {
       "feature_area": "hygiene"
@@ -35371,6 +35376,11 @@
   "Institutional lookback": {
     "context": {
       "feature_area": "coi-settings"
+    }
+  },
+  "Instructions": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Integer": {
@@ -45172,7 +45182,7 @@
   },
   "No compliance questions.": {
     "context": {
-      "feature_area": "proposals"
+      "feature_area": "create"
     }
   },
   "No components to pool": {
@@ -68688,6 +68698,7 @@
       "feature_area": "project-digest"
     }
   },
+  "Section name": {},
   "Sections": {
     "context": {
       "primary_ui_type": "title",
@@ -72318,6 +72329,11 @@
   "Show this option's value as the limit of a usage-based component on the resource page. The value is not billed or enforced.": {
     "context": {
       "feature_area": "options"
+    }
+  },
+  "Show this under a section heading. Hiding the section hides it too.": {
+    "context": {
+      "feature_area": "questions"
     }
   },
   "Show token": {

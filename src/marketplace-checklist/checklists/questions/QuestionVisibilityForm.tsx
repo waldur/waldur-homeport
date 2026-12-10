@@ -39,7 +39,10 @@ import {
 import { FormGroup } from '@/form';
 import { translate } from '@/i18n';
 import { VisibilityQuestion } from '@/marketplace-checklist/types';
-import { questionConditionOperatorOptions } from '@/marketplace-checklist/utils';
+import {
+  isDisplayOnlyQuestionType,
+  questionConditionOperatorOptions,
+} from '@/marketplace-checklist/utils';
 import { NoResult } from '@/navigation/header/search/NoResult';
 
 interface FieldValue {
@@ -81,6 +84,10 @@ const questionGroupComponent: Record<
   rich_text: CommaSeparatedListGroup,
   // Likewise no operator compares a repeating group's rows.
   repeating_group: CommaSeparatedListGroup,
+  // Titles, instructions and sections are never depended on.
+  title: CommaSeparatedListGroup,
+  instructions: CommaSeparatedListGroup,
+  section: CommaSeparatedListGroup,
 };
 
 export const FieldsListGroup = ({
@@ -358,9 +365,16 @@ export const QuestionVisibilityForm = ({
     <FieldArray
       name="conditions"
       component={FieldsListGroup}
-      // A question inside a repeating group is answered per row: nothing
-      // can depend on it.
-      questions={data.filter((q) => q.uuid !== question?.uuid && !q.parent)}
+      // A question inside a repeating group is answered per row, and a
+      // title, instructions or section takes no answer: nothing can depend
+      // on them. Nor can a section depend on a question inside it.
+      questions={data.filter(
+        (q) =>
+          q.uuid !== question?.uuid &&
+          !q.parent &&
+          !isDisplayOnlyQuestionType(q.question_type) &&
+          !(question?.uuid && q.section === question.uuid),
+      )}
     />
   );
 };

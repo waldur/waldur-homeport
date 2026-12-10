@@ -13,7 +13,10 @@ import {
   ChecklistQuestionForm,
   VisibilityQuestion,
 } from '@/marketplace-checklist/types';
-import { CHECKLIST_FLAGS } from '@/marketplace-checklist/utils';
+import {
+  CHECKLIST_FLAGS,
+  isDisplayOnlyQuestionType,
+} from '@/marketplace-checklist/utils';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 
@@ -89,10 +92,15 @@ export const QuestionForm: FC<QuestionFormProps> = ({
         // A question inside a repeating group neither depends on another nor
         // triggers a review of its own: its group does.
         const inGroup = Boolean(values.parent);
+        // A title, instructions or section has no answer to guide or review.
+        const displayOnly = isDisplayOnlyQuestionType(values.question_type);
         const showUserGuidance =
-          !local && CHECKLIST_FLAGS.questionFormUserGuidance;
+          !local && !displayOnly && CHECKLIST_FLAGS.questionFormUserGuidance;
         const showTriggers =
-          !local && !inGroup && CHECKLIST_FLAGS.questionFormTriggers;
+          !local &&
+          !inGroup &&
+          !displayOnly &&
+          CHECKLIST_FLAGS.questionFormTriggers;
         const showVisibility =
           !inGroup && CHECKLIST_FLAGS.questionFormVisibility;
         return (

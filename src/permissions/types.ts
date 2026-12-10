@@ -1,6 +1,8 @@
 import { PermissionMap } from './enums';
 
-export type RoleType = keyof typeof PermissionMap;
+// TODO waldur/waldur-mastermind#1447: drop `| 'round'` once PermissionMap has
+// `round`. The SDK already returns roles of that type.
+export type RoleType = keyof typeof PermissionMap | 'round';
 
 export { RoleDetails as Role } from 'waldur-js-client';
 

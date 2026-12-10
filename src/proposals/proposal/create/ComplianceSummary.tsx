@@ -2,19 +2,19 @@ import { useQuery } from '@tanstack/react-query';
 import { FC } from 'react';
 import { proposalProposalsChecklistRetrieve } from 'waldur-js-client';
 
-import { AccordionCard, PropertyItem, PropertyList } from 'waldur-ui';
+import { AccordionCard } from 'waldur-ui';
 
 import { SHORT_STALE_TIME } from '@/core/constants';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 import { CHECKLIST_NO_CONFIGURED_MSG } from '@/marketplace-checklist/constants';
-import { ParsedAnswer } from '@/project/metadata/ParsedAnswer';
 import { usesCallVocabulary } from '@/proposals/presentation';
 import { Proposal } from '@/proposals/types';
 import { useNotify } from '@/store/notify';
 
 import { sectionOpenProps, useSectionOpenState } from '../sectionOpen';
 
+import { ComplianceAnswers } from './ComplianceAnswers';
 import { proposalHasCompliance } from './complianceUtils';
 
 /** Rendered twice below — the loading card and the loaded one — so the two
@@ -41,10 +41,9 @@ const useProposalComplianceChecklist = (
   return useQuery({
     queryKey: ['ProposalChecklistSummary', proposalUuid],
     queryFn: () =>
-      proposalProposalsChecklistRetrieve({
-        path: { uuid: proposalUuid },
-        query: { include_all: true },
-      })
+      // Only the questions shown for the answers given: a title or section
+      // hidden from the applicant would head answers it has nothing to do with.
+      proposalProposalsChecklistRetrieve({ path: { uuid: proposalUuid } })
         .then((response) => response.data)
         .catch((err) => {
           const status = err.response?.status;
@@ -137,20 +136,7 @@ export const ComplianceSummary: FC<ComplianceSummaryProps> = ({
       subtitle={complianceSubtitle()}
       {...sectionOpenProps(openState, 'step-compliance', false)}
     >
-      <PropertyList>
-        {checklistData.questions?.map((question) => (
-          <PropertyItem
-            key={question.uuid}
-            label={question.description}
-            value={
-              <ParsedAnswer
-                question={question as any}
-                answer={question.existing_answer as any}
-              />
-            }
-          />
-        ))}
-      </PropertyList>
+      <ComplianceAnswers questions={checklistData.questions} />
     </AccordionCard>
   );
 };

@@ -33,6 +33,34 @@ const reviews = [
   { uuid: 'r3', state: 'rejected', summary_score: 0, reviewer_full_name: 'C' },
 ];
 
+const renderRow = () => {
+  const store = configureStore()({
+    tables: {
+      'ProposalReviewsListproposal-uuid': {
+        loading: false,
+        pagination: { pageSize: 5, resultCount: 3, currentPage: 1 },
+        toggled: {},
+        activeColumns: {},
+        columnPositions: [],
+      },
+    },
+    workspace: { user: {} },
+  });
+  renderWithProviders(
+    <Provider store={store}>
+      <ProposalExpandableRow
+        row={
+          {
+            uuid: 'proposal-uuid',
+            call_uuid: 'call-uuid',
+            status_labels: [],
+          } as any
+        }
+      />
+    </Provider>,
+  );
+};
+
 describe('ProposalExpandableRow', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -45,35 +73,36 @@ describe('ProposalExpandableRow', () => {
   // A draft score, or the default 0 of a declined review, must not read as a
   // final rating to the call manager.
   it('shows star scores only for submitted reviews', async () => {
-    const store = configureStore()({
-      tables: {
-        'ProposalReviewsListproposal-uuid': {
-          loading: false,
-          pagination: { pageSize: 5, resultCount: 3, currentPage: 1 },
-          toggled: {},
-          activeColumns: {},
-          columnPositions: [],
-        },
-      },
-      workspace: { user: {} },
-    });
-    renderWithProviders(
-      <Provider store={store}>
-        <ProposalExpandableRow
-          row={
-            {
-              uuid: 'proposal-uuid',
-              call_uuid: 'call-uuid',
-              status_labels: [],
-            } as any
-          }
-        />
-      </Provider>,
-    );
+    renderRow();
 
     expect(await screen.findByText('stars: 4')).toBeInTheDocument();
     expect(screen.getAllByText(/^stars:/)).toHaveLength(1);
     expect(screen.queryByText('stars: 3')).not.toBeInTheDocument();
     expect(screen.queryByText('stars: 0')).not.toBeInTheDocument();
+  });
+
+  it('asks only for the compliance questions shown for the answers', async () => {
+    vi.mocked(proposalProposalsChecklistRetrieve).mockResolvedValue({
+      data: {
+        questions: [
+          { uuid: 't', description: 'Ethics', question_type: 'title' },
+          {
+            uuid: 'q',
+            description: 'Is it commercial?',
+            question_type: 'boolean',
+            existing_answer: { answer_data: false },
+          },
+        ],
+      },
+    } as any);
+    renderRow();
+
+    expect(
+      await screen.findByRole('tab', { name: /Compliance.*1/ }),
+    ).toBeInTheDocument();
+    // Without include_all, which returns the hidden ones too.
+    expect(proposalProposalsChecklistRetrieve).toHaveBeenCalledWith({
+      path: { uuid: 'proposal-uuid' },
+    });
   });
 });
