@@ -4,7 +4,11 @@ import { isE164PhoneNumber } from 'waldur-form';
 
 import { isEmpty } from '@/core/utils';
 import { translate } from '@/i18n';
-import { getVisibleQuestions } from '@/marketplace-checklist/questionDependencies';
+import {
+  DependencyCheck,
+  getDependencyCheck,
+  getVisibleQuestions,
+} from '@/marketplace-checklist/questionDependencies';
 import {
   isGroupAnswerComplete,
   RepeatingGroupQuestion,
@@ -26,14 +30,20 @@ export const isComplianceAnswerFilled = (value: unknown): boolean =>
 
 /**
  * True when a question's answer counts as answered for submitting: a
- * repeating group needs its rows filled in, not only one started.
+ * repeating group needs its rows filled in, not only one started, each with
+ * the questions the form's answers show (`meetsDependencies`).
  */
 export const isComplianceQuestionAnswered = (
   question: { question_type?: string },
   value: unknown,
+  meetsDependencies?: DependencyCheck,
 ): boolean =>
   question.question_type === 'repeating_group'
-    ? isGroupAnswerComplete(question as RepeatingGroupQuestion, value)
+    ? isGroupAnswerComplete(
+        question as RepeatingGroupQuestion,
+        value,
+        meetsDependencies,
+      )
     : isComplianceAnswerFilled(value);
 
 /**
@@ -73,17 +83,26 @@ export const getMissingComplianceAnswers = <Q extends ComplianceQuestion>(
   questions: Q[] | null | undefined,
   values: Record<string, unknown>,
   errors?: Record<string, unknown>,
-): Array<Q & { position: number; invalid: boolean }> =>
-  getVisibleQuestions(
+): Array<Q & { position: number; invalid: boolean }> => {
+  const fieldNameOf = (question: Q) => `compliance_${question.uuid}`;
+  const meetsDependencies = getDependencyCheck(
     questions || [],
-    (question) => `compliance_${question.uuid}`,
+    fieldNameOf,
+    values || {},
+  );
+  return getVisibleQuestions(
+    questions || [],
+    fieldNameOf,
     values || {},
   ).flatMap(
     (question, index): Array<Q & { position: number; invalid: boolean }> => {
-      const name = `compliance_${question.uuid}`;
+      const name = fieldNameOf(question);
       const value = values?.[name];
       const position = index + 1;
-      if (question.required && !isComplianceQuestionAnswered(question, value)) {
+      if (
+        question.required &&
+        !isComplianceQuestionAnswered(question, value, meetsDependencies)
+      ) {
         return [{ ...question, position, invalid: false }];
       }
       // An answer left out is "missing", not "invalid", whatever its field
@@ -94,6 +113,7 @@ export const getMissingComplianceAnswers = <Q extends ComplianceQuestion>(
       return [];
     },
   );
+};
 
 /** The element around a compliance question on the form, to go to it. */
 export const complianceQuestionAnchorId = (uuid: string) =>

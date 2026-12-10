@@ -15,6 +15,7 @@ import { FieldError, FormGroup, SelectField, TextField } from '@/form';
 import { translate } from '@/i18n';
 import { ChecklistFileUpload } from '@/marketplace-checklist/ChecklistFileUpload';
 import { QuestionAnswerField } from '@/marketplace-checklist/QuestionAnswerField';
+import { DependencyCheck } from '@/marketplace-checklist/questionDependencies';
 import { RepeatingGroupField } from '@/marketplace-checklist/RepeatingGroupField';
 import {
   isQuestionFileType,
@@ -153,7 +154,18 @@ export const ChecklistQuestionInput: FC<{
    * answer may be kept as it is.
    */
   strictPhoneNumbers?: boolean;
-}> = ({ question, name, disabled = false, strictPhoneNumbers = false }) => {
+  /**
+   * Whether the form's answers show a question of a repeating group: the
+   * check the form shows its own questions by (see getDependencyCheck).
+   */
+  meetsDependencies?: DependencyCheck;
+}> = ({
+  question,
+  name,
+  disabled = false,
+  strictPhoneNumbers = false,
+  meetsDependencies,
+}) => {
   const type = question.question_type;
   const strictPhoneNumber = strictPhoneNumbers && type === 'phone_number';
   const numberValidator = useQuestionNumberValidator(question);
@@ -173,6 +185,7 @@ export const ChecklistQuestionInput: FC<{
           name={name}
           disabled={disabled}
           strictPhoneNumbers={strictPhoneNumbers}
+          meetsDependencies={meetsDependencies}
         />
       ) : isQuestionFileType(type) ? (
         <Field

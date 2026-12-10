@@ -13,7 +13,10 @@ import { SHORT_STALE_TIME } from '@/core/constants';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { SubmitButton } from '@/form';
 import { translate } from '@/i18n';
-import { getVisibleQuestions } from '@/marketplace-checklist/questionDependencies';
+import {
+  getDependencyCheck,
+  getVisibleQuestions,
+} from '@/marketplace-checklist/questionDependencies';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { Proposal } from '@/proposals/types';
 import { proposalWorkflowStatesKey } from '@/proposals/workflow/queries';
@@ -68,6 +71,11 @@ export const ChecklistQuestions: FC<{
   values: Record<string, unknown> | undefined;
   canEdit: boolean;
 }> = ({ questions, values, canEdit }) => {
+  const meetsDependencies = getDependencyCheck(
+    questions,
+    complianceFieldName,
+    values || {},
+  );
   return (
     <>
       {getVisibleQuestions(questions, complianceFieldName, values || {}).map(
@@ -77,6 +85,7 @@ export const ChecklistQuestions: FC<{
             question={question}
             name={`compliance_${question.uuid}`}
             disabled={!canEdit}
+            meetsDependencies={meetsDependencies}
           />
         ),
       )}

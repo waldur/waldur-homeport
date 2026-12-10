@@ -9,7 +9,10 @@ import { SHORT_STALE_TIME } from '@/core/constants';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 import { CHECKLIST_NO_CONFIGURED_MSG } from '@/marketplace-checklist/constants';
-import { getVisibleQuestions } from '@/marketplace-checklist/questionDependencies';
+import {
+  getDependencyCheck,
+  getVisibleQuestions,
+} from '@/marketplace-checklist/questionDependencies';
 import { usesCallVocabulary } from '@/proposals/presentation';
 import { useNotify } from '@/store/notify';
 
@@ -71,14 +74,26 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
     staleTime: SHORT_STALE_TIME,
   });
 
-  // Filter to visible questions
-  const visibleQuestions = useMemo(() => {
-    if (!checklistData?.questions) return [];
+  // Filter to visible questions; a repeating group's questions are shown
+  // by the same answers, in every row at once
+  const { visibleQuestions, meetsDependencies } = useMemo(() => {
     // The response is a union of array types; a common element type lets the
     // helper keep the question fields
-    const questions: Array<(typeof checklistData.questions)[number]> =
-      checklistData.questions;
-    return getVisibleQuestions(questions, complianceFieldName, values || {});
+    const questions: Array<
+      NonNullable<typeof checklistData>['questions'][number]
+    > = checklistData?.questions ?? [];
+    return {
+      visibleQuestions: getVisibleQuestions(
+        questions,
+        complianceFieldName,
+        values || {},
+      ),
+      meetsDependencies: getDependencyCheck(
+        questions,
+        complianceFieldName,
+        values || {},
+      ),
+    };
   }, [checklistData, values]);
 
   // The header counts what submitting needs: the visible required
@@ -95,6 +110,7 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
       isComplianceQuestionAnswered(
         question,
         values[`compliance_${question.uuid}`],
+        meetsDependencies,
       ),
     ).length;
     return {
@@ -102,7 +118,7 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
       totalCount: counted.length,
       countsRequired: required.length > 0,
     };
-  }, [visibleQuestions, values]);
+  }, [visibleQuestions, values, meetsDependencies]);
 
   if (!proposal?.uuid) {
     return (
@@ -197,6 +213,7 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
             question={question}
             name={`compliance_${question.uuid}`}
             strictPhoneNumbers
+            meetsDependencies={meetsDependencies}
           />
         </div>
       ))}

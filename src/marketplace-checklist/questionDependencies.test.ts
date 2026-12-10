@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   evaluateCondition,
   evaluateQuestionVisibility,
+  getDependencyCheck,
   getVisibleQuestions,
 } from './questionDependencies';
 
@@ -156,6 +157,47 @@ describe('getVisibleQuestions', () => {
     expect(visible({ field_gate: false, field_middle: 'yes' })).toEqual([
       'Gate',
     ]);
+  });
+});
+
+describe('getDependencyCheck', () => {
+  // A question outside the list, as a repeating group's question is: its
+  // rule names top-level questions.
+  const dependsOn = (question_uuid: string, required_value: unknown) => ({
+    logic: 'and' as const,
+    conditions: [
+      {
+        question_uuid,
+        question_description: question_uuid,
+        operator: 'equals',
+        required_value,
+      },
+    ],
+  });
+  const questions = [
+    { uuid: 'gate', description: 'Gate' },
+    {
+      uuid: 'middle',
+      description: 'Middle',
+      dependencies_info: dependsOn('gate', true),
+    },
+  ];
+  const check = (values: Record<string, unknown>) =>
+    getDependencyCheck(questions, fieldNameOf, values);
+
+  it('meets a rule on a shown question answered to match', () => {
+    expect(check({ field_gate: true })(dependsOn('gate', true))).toBe(true);
+    expect(check({ field_gate: false })(dependsOn('gate', true))).toBe(false);
+  });
+
+  it('fails a rule on a hidden question despite its kept answer', () => {
+    const rule = dependsOn('middle', 'yes');
+    expect(check({ field_gate: true, field_middle: 'yes' })(rule)).toBe(true);
+    expect(check({ field_gate: false, field_middle: 'yes' })(rule)).toBe(false);
+  });
+
+  it('meets no rule at all', () => {
+    expect(check({})(null)).toBe(true);
   });
 });
 

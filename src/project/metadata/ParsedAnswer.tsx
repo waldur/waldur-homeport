@@ -2,6 +2,7 @@ import { FC } from 'react';
 import { Answer, QuestionAdmin } from 'waldur-js-client';
 
 import { translate } from '@/i18n';
+import { DependencyCheck } from '@/marketplace-checklist/questionDependencies';
 import { RepeatingGroupAnswer } from '@/marketplace-checklist/RepeatingGroupField';
 import { BooleanField } from '@/table/BooleanField';
 import { renderFieldOrDash } from '@/table/utils';
@@ -11,6 +12,9 @@ import { AnswerValue } from './AnswerValue';
 interface ParsedAnswerProps {
   question: QuestionAdmin;
   answer: Answer;
+  /** Whether the checklist's answers show a question of a repeating group
+   * (see RepeatingGroupAnswer); every question is shown without it. */
+  meetsDependencies?: DependencyCheck;
 }
 
 /**
@@ -18,11 +22,21 @@ interface ParsedAnswerProps {
  * type as AnswerValue reads it, the same as a cell of a repeating group's
  * rows; here a yes/no is a badge, and a missing answer reads N/A.
  */
-export const ParsedAnswer: FC<ParsedAnswerProps> = ({ question, answer }) => {
+export const ParsedAnswer: FC<ParsedAnswerProps> = ({
+  question,
+  answer,
+  meetsDependencies,
+}) => {
   const value: unknown = answer?.answer_data;
 
   if (question.question_type === 'repeating_group') {
-    return <RepeatingGroupAnswer question={question as any} rows={value} />;
+    return (
+      <RepeatingGroupAnswer
+        question={question as any}
+        rows={value}
+        meetsDependencies={meetsDependencies}
+      />
+    );
   }
   if (typeof value === 'boolean') {
     return <BooleanField value={value} />;

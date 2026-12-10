@@ -32,6 +32,7 @@ import { SimpleTable } from '@/table/SimpleTable';
 import { renderFieldOrDash } from '@/table/utils';
 
 import { QuestionAnswerField } from './QuestionAnswerField';
+import { DependencyCheck, DependencyInfo } from './questionDependencies';
 
 /** A question of a repeating group: one column of its rows. */
 interface RepeatingGroupChild {
@@ -40,6 +41,8 @@ interface RepeatingGroupChild {
   question_type: string;
   required?: boolean;
   question_options?: { uuid: string; label: string }[];
+  /** The top-level answers that show it, as a top-level question's. */
+  dependencies_info?: DependencyInfo | null;
   [key: string]: any;
 }
 
@@ -52,6 +55,21 @@ export interface RepeatingGroupQuestion {
 }
 
 type Row = Record<string, unknown>;
+
+const ALWAYS_SHOWN: DependencyCheck = () => true;
+
+/**
+ * The questions of a group the form's top-level answers show. One they hide
+ * is left out of every row, as a hidden top-level question is left out of the
+ * form: not asked, not required, and its answers in the rows kept.
+ */
+export const getShownChildren = (
+  question: RepeatingGroupQuestion,
+  meetsDependencies: DependencyCheck = ALWAYS_SHOWN,
+): RepeatingGroupChild[] =>
+  (question.children || []).filter((child) =>
+    meetsDependencies(child.dependencies_info),
+  );
 
 interface GroupRow {
   key: string;
@@ -107,16 +125,19 @@ const sameCell = (a: unknown, b: unknown) =>
 
 /**
  * Whether the rows answer the group in full, as submitting needs: at least
- * its minimum of rows, and one, and every required question answered in
- * each. A draft may hold less.
+ * its minimum of rows, and one, and every required question the top-level
+ * answers show answered in each. A draft may hold less.
  */
 export const isGroupAnswerComplete = (
   question: RepeatingGroupQuestion,
   rows: unknown,
+  meetsDependencies?: DependencyCheck,
 ): boolean => {
   if (!Array.isArray(rows) || !rows.length) return false;
   if (rows.length < (question.min_items ?? 0)) return false;
-  const required = (question.children || []).filter((child) => child.required);
+  const required = getShownChildren(question, meetsDependencies).filter(
+    (child) => child.required,
+  );
   return rows.every(
     (row) =>
       row &&
@@ -403,9 +424,27 @@ const GroupRows: FC<
     question: RepeatingGroupQuestion;
     disabled: boolean;
     strictPhoneNumbers: boolean;
+    meetsDependencies?: DependencyCheck;
   }
-> = ({ fields, meta, question, disabled, strictPhoneNumbers }) => {
-  const children = useMemo(() => question.children || [], [question.children]);
+> = ({
+  fields,
+  meta,
+  question,
+  disabled,
+  strictPhoneNumbers,
+  meetsDependencies,
+}) => {
+  // The check is new with every change of the form's values, while the
+  // questions it shows seldom change: the columns are rebuilt only when
+  // they do. A hidden question's cells are not drawn, so their fields are
+  // not registered and not validated; final-form keeps their values.
+  const shownKey = getShownChildren(question, meetsDependencies)
+    .map((child) => child.uuid)
+    .join(' ');
+  const children = useMemo(() => {
+    const shown = new Set(shownKey.split(' '));
+    return (question.children || []).filter((child) => shown.has(child.uuid));
+  }, [question.children, shownKey]);
   // The width the rows have. Unmeasured (0: not laid out yet, or no layout
   // at all, as in tests) counts as room enough.
   const [widthRef, width] = useElementWidth();
@@ -499,7 +538,16 @@ export const RepeatingGroupField: FC<{
   /** Phone number cells are held to E.164 form for submitting, as the
    * proposal form's own phone questions are (see ChecklistQuestionInput). */
   strictPhoneNumbers?: boolean;
-}> = ({ question, name, disabled = false, strictPhoneNumbers = false }) => (
+  /** Whether the form's top-level answers show a question of the group
+   * (see getDependencyCheck); every question is shown without it. */
+  meetsDependencies?: DependencyCheck;
+}> = ({
+  question,
+  name,
+  disabled = false,
+  strictPhoneNumbers = false,
+  meetsDependencies,
+}) => (
   <FieldArray<Row>
     name={name}
     validate={(rows) => validateGroupRows(question, rows)}
@@ -511,6 +559,7 @@ export const RepeatingGroupField: FC<{
         question={question}
         disabled={disabled}
         strictPhoneNumbers={strictPhoneNumbers}
+        meetsDependencies={meetsDependencies}
       />
     )}
   </FieldArray>
@@ -524,12 +573,15 @@ const cellValue = (child: RepeatingGroupChild, value: unknown) =>
 /** A repeating group's saved rows, read-only: a column per question while
  * the questions fit side by side, as the form lays them out, and a card per
  * row of labelled answers otherwise. Each answer reads as it would outside a
- * group: a file downloads, a date is the reader's locale's. */
+ * group: a file downloads, a date is the reader's locale's. A question the
+ * top-level answers hide is left out, its kept answers with it, where the
+ * reader has those answers (`meetsDependencies`). */
 export const RepeatingGroupAnswer: FC<{
   question: RepeatingGroupQuestion;
   rows: unknown;
-}> = ({ question, rows }) => {
-  const children = question.children || [];
+  meetsDependencies?: DependencyCheck;
+}> = ({ question, rows, meetsDependencies }) => {
+  const children = getShownChildren(question, meetsDependencies);
   if (!Array.isArray(rows) || !rows.length) {
     return <>{translate('N/A')}</>;
   }
