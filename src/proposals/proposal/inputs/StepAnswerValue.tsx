@@ -3,7 +3,7 @@ import { TechnicalAssessmentAnswer } from 'waldur-js-client';
 
 import { formatE164PhoneNumber } from 'waldur-form';
 
-import { FileLink, isFileUpload } from '@/project/metadata/ParsedAnswer';
+import { FileLink, isFileUpload } from '@/project/metadata/AnswerValue';
 
 /**
  * A step answer as its reader sees it: an attached file is a button that

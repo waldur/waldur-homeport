@@ -5,7 +5,6 @@ import { Field } from 'react-final-form';
 import { FieldArray, FieldArrayRenderProps } from 'react-final-form-arrays';
 
 import {
-  formatE164PhoneNumber,
   isLegacyPhoneNumber,
   legacyPhoneNumberHint,
   submittablePhoneNumber,
@@ -27,6 +26,7 @@ import {
 } from 'waldur-ui';
 
 import { translate } from '@/i18n';
+import { AnswerValue } from '@/project/metadata/AnswerValue';
 import { RemovalActionButton } from '@/table/RemovalActionButton';
 import { SimpleTable } from '@/table/SimpleTable';
 import { renderFieldOrDash } from '@/table/utils';
@@ -516,31 +516,15 @@ export const RepeatingGroupField: FC<{
   </FieldArray>
 );
 
-/** A cell's answer as text: an option's label for a select. */
-const cellText = (child: RepeatingGroupChild, value: unknown): string => {
-  if (isBlank(value)) return '';
-  const values = Array.isArray(value) ? value : [value];
-  if (['single_select', 'multi_select'].includes(child.question_type)) {
-    return values
-      .map(
-        (uuid) =>
-          child.question_options?.find((option) => option.uuid === uuid)
-            ?.label ?? String(uuid),
-      )
-      .join(', ');
-  }
-  if (typeof value === 'boolean') {
-    return value ? translate('Yes') : translate('No');
-  }
-  if (child.question_type === 'phone_number' && typeof value === 'string') {
-    return formatE164PhoneNumber(value);
-  }
-  return values.map(String).join(', ');
-};
+/** A cell's answer as its question's type reads it (see AnswerValue), or
+ * nothing for a blank cell: the table and the card show their own dash. */
+const cellValue = (child: RepeatingGroupChild, value: unknown) =>
+  isBlank(value) ? undefined : <AnswerValue question={child} value={value} />;
 
 /** A repeating group's saved rows, read-only: a column per question while
  * the questions fit side by side, as the form lays them out, and a card per
- * row of labelled answers otherwise. */
+ * row of labelled answers otherwise. Each answer reads as it would outside a
+ * group: a file downloads, a date is the reader's locale's. */
 export const RepeatingGroupAnswer: FC<{
   question: RepeatingGroupQuestion;
   rows: unknown;
@@ -572,7 +556,7 @@ export const RepeatingGroupAnswer: FC<{
                     <PropertyItem
                       key={child.uuid}
                       label={child.description}
-                      value={cellText(child, row?.[child.uuid])}
+                      value={cellValue(child, row?.[child.uuid])}
                     />
                   ))}
                 </PropertyList>
@@ -591,7 +575,7 @@ export const RepeatingGroupAnswer: FC<{
         columns={children.map((child) => ({
           title: child.description,
           render: ({ row }) =>
-            renderFieldOrDash(cellText(child, row.row?.[child.uuid])),
+            renderFieldOrDash(cellValue(child, row.row?.[child.uuid])),
         }))}
       />
     </Card>
