@@ -10485,5 +10485,7 @@
   "Worker node": "Darbinis mazgas",
   "Storage node": "Saugyklos mazgas",
   "Worker + storage node": "Darbinis ir saugyklos mazgas",
-  "Hours after which service providers are warned about an offering user that is still waiting to be created, validated or deleted, and about a site agent resource that has not been synced.": "Valandų skaičius, po kurio paslaugų teikėjai įspėjami apie pasiūlymo vartotoją, kuris vis dar laukia sukūrimo, patvirtinimo ar ištrynimo, ir apie site agent išteklių, kuris nebuvo sinchronizuotas."
+  "Hours after which service providers are warned about an offering user that is still waiting to be created, validated or deleted, and about a site agent resource that has not been synced.": "Valandų skaičius, po kurio paslaugų teikėjai įspėjami apie pasiūlymo vartotoją, kuris vis dar laukia sukūrimo, patvirtinimo ar ištrynimo, ir apie site agent išteklių, kuris nebuvo sinchronizuotas.",
+  "Contribution declined": "Indėlio atsisakyta",
+  "contribution declined": "indėlio atsisakyta"
 }

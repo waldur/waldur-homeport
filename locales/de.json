@@ -8098,5 +8098,7 @@
   "Worker node": "Worker-Knoten",
   "Storage node": "Speicherknoten",
   "Worker + storage node": "Worker- und Speicherknoten",
-  "Hours after which service providers are warned about an offering user that is still waiting to be created, validated or deleted, and about a site agent resource that has not been synced.": "Stunden, nach denen Dienstleister vor einem Angebotsbenutzer gewarnt werden, der noch auf Erstellung, Validierung oder Löschung wartet, und vor einer Site-Agent-Ressource, die nicht synchronisiert wurde."
+  "Hours after which service providers are warned about an offering user that is still waiting to be created, validated or deleted, and about a site agent resource that has not been synced.": "Stunden, nach denen Dienstleister vor einem Angebotsbenutzer gewarnt werden, der noch auf Erstellung, Validierung oder Löschung wartet, und vor einer Site-Agent-Ressource, die nicht synchronisiert wurde.",
+  "Contribution declined": "Beitrag abgelehnt",
+  "contribution declined": "Beitrag abgelehnt"
 }

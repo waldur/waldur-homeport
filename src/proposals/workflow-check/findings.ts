@@ -121,6 +121,7 @@ const triggerLabel = (trigger: string): string =>
     changes_submitted: translate('changes submitted'),
     contribution_reopened: translate('contribution reopened'),
     contribution_submitted: translate('contribution submitted'),
+    contribution_declined: translate('contribution declined'),
   })[trigger] ?? trigger.replace(/_/g, ' ');
 
 /** The event of the notification rule a finding is about, if it is one:
