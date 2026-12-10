@@ -1,4 +1,4 @@
-import { FC } from 'react';
+import { FC, ReactNode } from 'react';
 
 import { ButtonVariant, Tooltip } from 'waldur-ui';
 
@@ -14,6 +14,8 @@ interface OwnProps {
   submitting: boolean;
   errors?: Record<string, any>;
   variant?: ButtonVariant;
+  /** Under the floating copy of the button only. */
+  floatingNote?: ReactNode;
 }
 
 export const FloatingSubmitButton: FC<OwnProps> = ({
@@ -22,10 +24,11 @@ export const FloatingSubmitButton: FC<OwnProps> = ({
   submitting,
   errors,
   variant = 'primary',
+  floatingNote,
 }) => {
   const errorsExist = errors && Object.keys(errors).length > 0;
   return (
-    <FloatingButton>
+    <FloatingButton floatingNote={floatingNote}>
       <Tooltip
         label={errorsExist ? <FieldErrorMessage error={errors} center /> : null}
         autoWidth
@@ -36,7 +39,7 @@ export const FloatingSubmitButton: FC<OwnProps> = ({
           variant={variant}
           disabled={disabled || errorsExist}
           label={label || translate('Submit')}
-          className="w-full w-full"
+          className="w-full"
         />
       </Tooltip>
     </FloatingButton>

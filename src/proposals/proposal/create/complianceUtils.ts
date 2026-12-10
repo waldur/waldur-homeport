@@ -1,6 +1,7 @@
 import { FormApi } from 'final-form';
 
 import { isEmpty } from '@/core/utils';
+import { getVisibleQuestions } from '@/marketplace-checklist/questionDependencies';
 import {
   isGroupAnswerComplete,
   RepeatingGroupQuestion,
@@ -40,6 +41,60 @@ export const isComplianceQuestionAnswered = (
 export const hasRequiredComplianceQuestion = (
   questions?: ReadonlyArray<{ required?: boolean }> | null,
 ): boolean => Boolean(questions?.some((question) => question.required));
+
+/** A compliance question as the form needs it to tell what is missing. */
+interface ComplianceQuestion {
+  uuid: string;
+  description?: string | null;
+  question_type?: string;
+  required?: boolean;
+  dependencies_info?: unknown;
+}
+
+/** Whether a field's error, as final-form keeps it, holds any message: a
+ * repeating group's is an array or object of its rows' errors. */
+const holdsError = (error: unknown): boolean =>
+  typeof error === 'object' && error !== null
+    ? Object.values(error).some(holdsError)
+    : Boolean(error);
+
+/**
+ * The compliance questions the form shows that stand in the way of
+ * submitting, in the checklist's order, each with its place among the
+ * questions shown (`position`, from 1): a required question left unanswered,
+ * and any question whose answer its field refuses (`invalid`; `errors` are
+ * the form's field errors). A question its dependencies hide for the current
+ * answers is never among them: it cannot be answered, and is not required.
+ */
+export const getMissingComplianceAnswers = <Q extends ComplianceQuestion>(
+  questions: Q[] | null | undefined,
+  values: Record<string, unknown>,
+  errors?: Record<string, unknown>,
+): Array<Q & { position: number; invalid: boolean }> =>
+  getVisibleQuestions(
+    questions || [],
+    (question) => `compliance_${question.uuid}`,
+    values || {},
+  ).flatMap(
+    (question, index): Array<Q & { position: number; invalid: boolean }> => {
+      const name = `compliance_${question.uuid}`;
+      const value = values?.[name];
+      const position = index + 1;
+      if (question.required && !isComplianceQuestionAnswered(question, value)) {
+        return [{ ...question, position, invalid: false }];
+      }
+      // An answer left out is "missing", not "invalid", whatever its field
+      // says about it.
+      if (isComplianceAnswerFilled(value) && holdsError(errors?.[name])) {
+        return [{ ...question, position, invalid: true }];
+      }
+      return [];
+    },
+  );
+
+/** The element around a compliance question on the form, to go to it. */
+export const complianceQuestionAnchorId = (uuid: string) =>
+  `compliance-question-${uuid}`;
 
 /**
  * Extract compliance answers from form data for API submission
@@ -137,6 +192,28 @@ export const complianceErrorsByField = (
     const messages = answerMessages(item);
     if (messages.length) {
       errors[`compliance_${sent[Number(key)].question_uuid}`] = messages;
+    }
+  });
+  return Object.keys(errors).length ? errors : undefined;
+};
+
+/**
+ * The questions a refused submit names as unanswered, as an error on each
+ * one's field. The backend lists them under `unanswered_questions` beside its
+ * message, so the form marks each where it is instead of repeating them all
+ * in a notice. Undefined for any other refusal.
+ */
+export const unansweredQuestionErrors = (
+  body: unknown,
+  message: string,
+): Record<string, string[]> | undefined => {
+  const questions = (body as { unanswered_questions?: unknown })
+    ?.unanswered_questions;
+  if (!Array.isArray(questions)) return undefined;
+  const errors: Record<string, string[]> = {};
+  questions.forEach((question) => {
+    if (typeof question?.uuid === 'string') {
+      errors[`compliance_${question.uuid}`] = [message];
     }
   });
   return Object.keys(errors).length ? errors : undefined;

@@ -6187,6 +6187,12 @@
       "action_type": "create"
     }
   },
+  "Answer this question to submit.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "create"
+    }
+  },
   "Answered": {
     "context": {
       "primary_ui_type": "label",
@@ -10711,6 +10717,11 @@
   "Before you begin": {
     "context": {
       "feature_area": "ai-assistant"
+    }
+  },
+  "Before you can submit": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Before you submit": {
@@ -15508,6 +15519,11 @@
   "Complete the step anyway": {
     "context": {
       "feature_area": "workflow"
+    }
+  },
+  "Complete what is listed under \"Before you can submit\".": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Complete your profile to continue": {
@@ -35551,6 +35567,11 @@
       "feature_area": "single-import"
     }
   },
+  "Invalid answer": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Invalid credentials": {
     "context": {
       "primary_ui_type": "error_message",
@@ -48089,6 +48110,12 @@
       "feature_area": "reports"
     }
   },
+  "Not submitted: answer the compliance questions marked as required.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "create"
+    }
+  },
   "Not synced": {
     "context": {
       "primary_ui_type": "label"
@@ -59809,6 +59836,15 @@
       "feature_area": "checklists"
     }
   },
+  "Question {number}": {
+    "context": {
+      "variables": {
+        "number": {
+          "type": "number"
+        }
+      }
+    }
+  },
   "Questions": {
     "context": {
       "primary_ui_type": "title",
@@ -67858,6 +67894,11 @@
       "feature_area": "create"
     }
   },
+  "Save your draft to check it again.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Saved": {
     "context": {
       "primary_ui_type": "title",
@@ -71719,6 +71760,16 @@
     }
   },
   "Show all": {},
+  "Show all ({count})": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "create"
+    }
+  },
   "Show all months": {
     "context": {
       "feature_area": "tos"
@@ -71883,6 +71934,11 @@
   "Show example": {
     "context": {
       "feature_area": "administration"
+    }
+  },
+  "Show fewer": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Show hidden": {
@@ -74101,6 +74157,16 @@
   "Steps you work on have a discussion nobody has started yet. Starting one creates its room and invites everyone taking part.": {
     "context": {
       "feature_area": "discussions"
+    }
+  },
+  "Still needed: {count}": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "create"
     }
   },
   "Still thinking…": {
