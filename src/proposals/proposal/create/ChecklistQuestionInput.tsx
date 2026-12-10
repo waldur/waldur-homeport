@@ -43,6 +43,7 @@ const BOOLEAN_PROPS = {
   simpleValue: true,
   isClearable: true,
 };
+
 // Read-only, a rich text answer is shown as its text: the editor has no
 // read-only mode.
 const READ_ONLY_COMPONENTS = { ...BOOLEAN_AS_SELECT, rich_text: TextField };

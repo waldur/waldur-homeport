@@ -84,3 +84,18 @@ export const useQuestionNumberValidator = (question) =>
     },
     [question],
   );
+
+// A checklist multi-select's menu stays open for several picks in a row, as
+// every multi-select's does: its options carry checkboxes. In a long form an
+// open menu covers the questions below it, so it closes when the page scrolls
+// under it. Scrolling the menu's own list keeps it open.
+const isOutsideSelectMenu = (event: Event) =>
+  !(
+    event.target instanceof Element &&
+    event.target.closest('[data-slot="select-menu"]')
+  );
+
+/** The props of every checklist multi-select, whichever form it is in. */
+export const CHECKLIST_MULTI_SELECT_PROPS = {
+  closeMenuOnScroll: isOutsideSelectMenu,
+};
