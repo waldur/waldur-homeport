@@ -7,6 +7,7 @@ import { UI_STALE_TIME } from '@/core/constants';
 import { NumberGroup, SelectGroup } from '@/form';
 import { translate } from '@/i18n';
 import { ChecklistQuestionForm } from '@/marketplace-checklist/types';
+import { isDisplayOnlyQuestionType } from '@/marketplace-checklist/utils';
 
 const isBlank = (value) =>
   value === null || value === undefined || value === '';
@@ -19,8 +20,11 @@ const notBelowMinItems = (value, allValues) =>
     ? translate('Maximum rows cannot be less than the minimum rows.')
     : undefined;
 
-/** The groups of a checklist a question may be placed in. */
-const useRepeatingGroups = (checklistUuid?: string) => {
+/** The questions of a checklist of ``questionType``, as select options. */
+const useChecklistQuestionsOfType = (
+  checklistUuid: string | undefined,
+  questionType: string,
+) => {
   // Shares its cache with the visibility tab, which lists the same questions.
   const { data } = useQuery({
     queryKey: ['ChecklistQuestions', checklistUuid],
@@ -37,18 +41,18 @@ const useRepeatingGroups = (checklistUuid?: string) => {
   return useMemo(
     () =>
       (data || [])
-        .filter((question) => question.question_type === 'repeating_group')
+        .filter((question) => question.question_type === questionType)
         .map((question) => ({
           value: question.uuid,
           label: question.description,
         })),
-    [data],
+    [data, questionType],
   );
 };
 
 /**
  * A repeating group's row bounds, or, for any other question, the group it
- * is answered in, once per row.
+ * is answered in, once per row; and the section a question is shown under.
  */
 export const QuestionGroupFields = ({
   values,
@@ -57,7 +61,24 @@ export const QuestionGroupFields = ({
   values: ChecklistQuestionForm;
   checklistUuid?: string;
 }) => {
-  const groups = useRepeatingGroups(checklistUuid);
+  const groups = useChecklistQuestionsOfType(checklistUuid, 'repeating_group');
+  const sections = useChecklistQuestionsOfType(checklistUuid, 'section');
+  // A question in a repeating group follows its group into a section, and
+  // sections do not nest.
+  const sectionField =
+    sections.length && !values.parent && values.question_type !== 'section' ? (
+      <SelectGroup
+        name="section"
+        options={sections}
+        simpleValue
+        isClearable
+        label={translate('Section')}
+        help={translate(
+          'Show this under a section heading. Hiding the section hides it too.',
+        )}
+        space={4}
+      />
+    ) : null;
   if (values.question_type === 'repeating_group') {
     return (
       <>
@@ -75,23 +96,28 @@ export const QuestionGroupFields = ({
           validate={notBelowMinItems}
           space={4}
         />
+        {sectionField}
       </>
     );
   }
-  if (!groups.length) {
-    return null;
-  }
   return (
-    <SelectGroup
-      name="parent"
-      options={groups}
-      simpleValue
-      isClearable
-      label={translate('Repeating group')}
-      help={translate(
-        'Ask this question once per row of a repeating group. Leave empty to ask it on its own.',
-      )}
-      space={4}
-    />
+    <>
+      {groups.length > 0 &&
+        !isDisplayOnlyQuestionType(values.question_type) &&
+        !values.section && (
+          <SelectGroup
+            name="parent"
+            options={groups}
+            simpleValue
+            isClearable
+            label={translate('Repeating group')}
+            help={translate(
+              'Ask this question once per row of a repeating group. Leave empty to ask it on its own.',
+            )}
+            space={4}
+          />
+        )}
+      {sectionField}
+    </>
   );
 };

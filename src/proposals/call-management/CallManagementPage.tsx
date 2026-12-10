@@ -83,7 +83,10 @@ export const CallManagementPage: FunctionComponent<CallManagementPageProps> = ({
   const { data: counts } = useQuery({
     queryKey: ['callManagementTabCounts', customer?.uuid],
     queryFn: () => {
-      const baseQuery: ProposalProtectedCallsListData['query'] = {};
+      // Counting selects no fields, and the SDK's field names include one its
+      // call type lacks.
+      const baseQuery: Omit<ProposalProtectedCallsListData['query'], 'field'> =
+        {};
       if (customer) {
         baseQuery.customer_uuid = customer.uuid;
       }

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { FC, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import {
   Proposal,
   ProposalReview,
@@ -7,15 +7,16 @@ import {
   proposalReviewsList,
 } from 'waldur-js-client';
 
-import { EmptyState, PropertyItem, PropertyList } from 'waldur-ui';
+import { PropertyItem, PropertyList } from 'waldur-ui';
 
 import { SHORT_STALE_TIME } from '@/core/constants';
 import { Link } from '@/core/Link';
 import { translate } from '@/i18n';
 import { CHECKLIST_NO_CONFIGURED_MSG } from '@/marketplace-checklist/constants';
-import { ParsedAnswer } from '@/project/metadata/ParsedAnswer';
+import { isDisplayOnlyQuestionType } from '@/marketplace-checklist/utils';
 import { propVal } from '@/property/propertyFields';
 import { useProposalStepOwner } from '@/proposals/manage/ProposalStepCell';
+import { ComplianceAnswers } from '@/proposals/proposal/create/ComplianceAnswers';
 import { reviewScaleOf } from '@/proposals/review/reviewScale';
 import { ReviewScore } from '@/proposals/review/ReviewScore';
 import { ReviewStateRenderer } from '@/proposals/review/ReviewStateRenderer';
@@ -52,34 +53,6 @@ const renderReviewScoreField = ({ row }) => {
   return <ReviewScore value={row.summary_score} scale={reviewScaleOf(row)} />;
 };
 
-const ComplianceContent: FC<{ data: any }> = ({ data }) => {
-  if (!data.questions?.length) {
-    return (
-      <EmptyState size="sm" message={translate('No compliance questions.')} />
-    );
-  }
-
-  return (
-    // Inset as the Reviews tab's rows are, inside the tabs' shared frame.
-    <div className="px-5">
-      <PropertyList>
-        {data.questions.map((question) => (
-          <PropertyItem
-            key={question.uuid}
-            label={question.description}
-            value={
-              <ParsedAnswer
-                question={question as any}
-                answer={question.existing_answer as any}
-              />
-            }
-          />
-        ))}
-      </PropertyList>
-    </div>
-  );
-};
-
 export const ProposalExpandableRow: React.FC<ProposalExpandableRowProps> = ({
   row,
 }) => {
@@ -100,10 +73,9 @@ export const ProposalExpandableRow: React.FC<ProposalExpandableRowProps> = ({
   const { data: checklistData } = useQuery({
     queryKey: ['ProposalChecklistExpanded', row.uuid],
     queryFn: () =>
-      proposalProposalsChecklistRetrieve({
-        path: { uuid: row.uuid },
-        query: { include_all: true },
-      })
+      // Only the questions shown for the answers given, as in the proposal's
+      // own compliance section.
+      proposalProposalsChecklistRetrieve({ path: { uuid: row.uuid } })
         .then((response) => response.data)
         .catch((err) => {
           // Handle "No checklist configured" gracefully
@@ -119,7 +91,10 @@ export const ProposalExpandableRow: React.FC<ProposalExpandableRowProps> = ({
   });
 
   const reviewsCount = tableProps.pagination.resultCount ?? 0;
-  const questionsCount = checklistData?.questions?.length ?? 0;
+  // Titles, instructions and sections are not questions to count.
+  const questionsCount = (checklistData?.questions || []).filter(
+    (q) => !isDisplayOnlyQuestionType(q.question_type),
+  ).length;
 
   const columns = [
     {
@@ -201,7 +176,13 @@ export const ProposalExpandableRow: React.FC<ProposalExpandableRowProps> = ({
               title: translate('Compliance'),
               count: questionsCount,
               hidden: !checklistData,
-              content: <ComplianceContent data={checklistData} />,
+              content: (
+                // Inset as the Reviews tab's rows are, inside the tabs'
+                // shared frame.
+                <div className="px-5">
+                  <ComplianceAnswers questions={checklistData?.questions} />
+                </div>
+              ),
             },
           ]}
           // As tall as its tallest tab, so switching tabs does not jump.

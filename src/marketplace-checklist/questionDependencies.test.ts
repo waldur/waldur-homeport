@@ -312,3 +312,87 @@ describe('getVisibleQuestions with questions labelled alike', () => {
     ]);
   });
 });
+
+describe('getVisibleQuestions with sections', () => {
+  const questions = [
+    { uuid: 'gate', description: 'Gate' },
+    {
+      uuid: 'team',
+      description: 'Team',
+      dependencies_info: {
+        logic: 'and' as const,
+        conditions: [
+          {
+            question_description: 'Gate',
+            operator: 'equals',
+            required_value: true,
+          },
+        ],
+      },
+    },
+    { uuid: 'lead', description: 'Lead', section: 'team' },
+  ];
+  // Each question's answer is held under its own UUID.
+  const fieldOf = (question: { uuid: string }) => question.uuid;
+  const visible = (values: Record<string, unknown>) =>
+    getVisibleQuestions(questions, fieldOf, values).map((q) => q.description);
+
+  it('shows the questions of a shown section', () => {
+    expect(visible({ gate: true })).toEqual(['Gate', 'Team', 'Lead']);
+  });
+
+  it('hides the questions of a hidden section', () => {
+    expect(visible({ gate: false, lead: 'Ada' })).toEqual(['Gate']);
+  });
+
+  it('fails a repeating group rule on a question in a hidden section', () => {
+    const rule = {
+      logic: 'and' as const,
+      conditions: [
+        {
+          question_uuid: 'lead',
+          question_description: 'Lead',
+          operator: 'not_empty',
+          required_value: [],
+        },
+      ],
+    };
+    const check = (gate: boolean) =>
+      getDependencyCheck(questions, fieldOf, { gate, lead: 'Ada' })(rule);
+    expect(check(true)).toBe(true);
+    expect(check(false)).toBe(false);
+  });
+
+  it('hides a loop through a section whichever question comes first', () => {
+    const condition = (description: string, value: unknown) => ({
+      logic: 'and' as const,
+      conditions: [
+        {
+          question_description: description,
+          operator: 'equals',
+          required_value: value,
+        },
+      ],
+    });
+    // The team is shown for a yes to Gate, Gate waits on Lead, and Lead is in
+    // the team.
+    const loop = [
+      { uuid: 'lead', description: 'Lead', section: 'team' },
+      {
+        uuid: 'gate',
+        description: 'Gate',
+        dependencies_info: condition('Lead', 'Ada'),
+      },
+      {
+        uuid: 'team',
+        description: 'Team',
+        dependencies_info: condition('Gate', true),
+      },
+    ];
+    const values = { gate: true, lead: 'Ada' };
+    expect(getVisibleQuestions(loop, fieldOf, values)).toEqual([]);
+    expect(getVisibleQuestions([...loop].reverse(), fieldOf, values)).toEqual(
+      [],
+    );
+  });
+});

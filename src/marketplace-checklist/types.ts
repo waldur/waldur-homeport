@@ -58,6 +58,8 @@ export interface ChecklistQuestionForm {
   max_files_count?: string;
   // Repeating group: the group a question belongs to, and a group's row bounds
   parent?: string | null;
+  // The section a question is shown under
+  section?: string | null;
   min_items?: string;
   max_items?: string;
 }

@@ -72,6 +72,33 @@ describe('ReviewComplianceStep', () => {
     expect(
       await screen.findByText('Does the project handle personal data?'),
     ).toBeInTheDocument();
+    // Asked without include_all, which returns the questions, titles and
+    // sections the answers hide too.
+    expect(proposalProposalsChecklistRetrieve).toHaveBeenCalledWith({
+      path: { uuid: 'proposal-1' },
+    });
+  });
+
+  it('says so when the form shown asks nothing', async () => {
+    vi.mocked(proposalProposalsChecklistRetrieve).mockResolvedValue({
+      data: {
+        questions: [
+          {
+            uuid: 't',
+            description: 'Before you start',
+            question_type: 'title',
+          },
+          { uuid: 'i', description: 'Text', question_type: 'instructions' },
+        ],
+      },
+    } as any);
+
+    renderStep();
+
+    expect(
+      await screen.findByText('No compliance questions.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Before you start')).toBeNull();
   });
 
   it('hides itself when the backend denies access', async () => {

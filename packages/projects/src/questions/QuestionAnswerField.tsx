@@ -25,6 +25,7 @@ import { ChecklistFileUpload } from './ChecklistFileUpload';
 import { LikertField } from './LikertField';
 import {
   CHECKLIST_MULTI_SELECT_PROPS,
+  isQuestionDisplayOnlyType,
   isQuestionFileType,
   isQuestionLikertType,
   isQuestionSelectType,
@@ -105,6 +106,12 @@ export const QuestionAnswerField = ({
   if (extraValidate) validators.push(extraValidate);
   const validate =
     validators.length > 0 ? composeValidators(...validators) : undefined;
+
+  // A title, instructions or section has no answer: the form around it shows
+  // its text.
+  if (isQuestionDisplayOnlyType(type)) {
+    return null;
+  }
 
   // File uploads need base64 conversion and multiple-file handling, so they use
   // a dedicated component rather than the generic field map.

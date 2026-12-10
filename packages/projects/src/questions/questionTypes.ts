@@ -10,6 +10,10 @@ export const isQuestionLikertType = (questionType) => questionType === 'likert';
 export const isQuestionFileType = (questionType) =>
   ['file', 'multiple_files'].includes(questionType);
 
+// A title, instructions or section: shown, never answered.
+export const isQuestionDisplayOnlyType = (questionType) =>
+  ['title', 'instructions', 'section'].includes(questionType);
+
 // The types the backend keeps a min and max for, and checks answers against.
 export const RANGE_QUESTION_TYPES: QuestionTypeEnum[] = [
   'number',

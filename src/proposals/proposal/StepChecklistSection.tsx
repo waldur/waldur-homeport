@@ -13,6 +13,7 @@ import { SHORT_STALE_TIME } from '@/core/constants';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { SubmitButton } from '@/form';
 import { translate } from '@/i18n';
+import { ChecklistQuestionList } from '@/marketplace-checklist/ChecklistLayout';
 import {
   getDependencyCheck,
   getVisibleQuestions,
@@ -77,19 +78,21 @@ export const ChecklistQuestions: FC<{
     values || {},
   );
   return (
-    <>
-      {getVisibleQuestions(questions, complianceFieldName, values || {}).map(
-        (question) => (
-          <ChecklistQuestionInput
-            key={question.uuid}
-            question={question}
-            name={`compliance_${question.uuid}`}
-            disabled={!canEdit}
-            meetsDependencies={meetsDependencies}
-          />
-        ),
+    <ChecklistQuestionList
+      questions={getVisibleQuestions(
+        questions,
+        complianceFieldName,
+        values || {},
       )}
-    </>
+      renderQuestion={(question) => (
+        <ChecklistQuestionInput
+          question={question}
+          name={`compliance_${question.uuid}`}
+          disabled={!canEdit}
+          meetsDependencies={meetsDependencies}
+        />
+      )}
+    />
   );
 };
 

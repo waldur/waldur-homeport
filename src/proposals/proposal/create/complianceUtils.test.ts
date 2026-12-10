@@ -522,6 +522,25 @@ describe('getMissingComplianceAnswers', () => {
     ).toEqual([['c', 3]]);
   });
 
+  it('follows the form: a section keeps its questions, and no heading counts', () => {
+    const layout = (uuid: string, question_type: string) =>
+      question(uuid, false, { question_type });
+    expect(
+      getMissingComplianceAnswers(
+        [
+          layout('title', 'title'),
+          layout('team', 'section'),
+          question('loose', true),
+          question('lead', true, { section: 'team' }),
+        ],
+        {},
+      ).map((q) => [q.uuid, q.position]),
+    ).toEqual([
+      ['lead', 1],
+      ['loose', 2],
+    ]);
+  });
+
   it('leaves out a question once it is answered, a "No" too', () => {
     expect(
       getMissingComplianceAnswers(

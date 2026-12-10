@@ -141,6 +141,8 @@ interface QuestionWithDependencies {
   uuid: string;
   description?: string | null;
   dependencies_info?: unknown;
+  /** The section the question is shown under. */
+  section?: string | null;
 }
 
 // The API sends UUIDs as hex; compare them in one form whatever the source.
@@ -159,7 +161,8 @@ export type DependencyCheck = (
  * the same rules for a question its conditions may name but that is not
  * among them: a question of a repeating group, which may depend on a
  * top-level question of its checklist. Hiding a question also hides those
- * that depend on it, whatever answer it kept, as the backend does.
+ * that depend on it, whatever answer it kept, and hiding a section hides the
+ * questions in it, as the backend does.
  *
  * A condition finds its parent question by UUID. Only a condition without one,
  * from a backend that predates it, falls back to the parent's description,
@@ -193,12 +196,18 @@ const getVisibility = <Q extends QuestionWithDependencies>(
   const isVisible = (question: Q): boolean => {
     if (!visible.has(question)) {
       visible.set(question, false); // a dependency cycle hides its questions
-      visible.set(
-        question,
-        meetsDependencies(
-          question.dependencies_info as DependencyInfo | null | undefined,
-        ),
+      let shown = meetsDependencies(
+        question.dependencies_info as DependencyInfo | null | undefined,
       );
+      const section = question.section
+        ? byUuid.get(normalizeUuid(question.section))
+        : null;
+      if (shown && section) {
+        shown = isVisible(section);
+      }
+      // Recorded only now, so a loop through the section reads it hidden
+      // whichever question is checked first.
+      visible.set(question, shown);
     }
     return visible.get(question);
   };

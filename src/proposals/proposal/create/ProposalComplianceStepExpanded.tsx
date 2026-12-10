@@ -8,11 +8,13 @@ import { StepComponentProps } from 'waldur-wizard';
 import { SHORT_STALE_TIME } from '@/core/constants';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
+import { ChecklistQuestionList } from '@/marketplace-checklist/ChecklistLayout';
 import { CHECKLIST_NO_CONFIGURED_MSG } from '@/marketplace-checklist/constants';
 import {
   getDependencyCheck,
   getVisibleQuestions,
 } from '@/marketplace-checklist/questionDependencies';
+import { isDisplayOnlyQuestionType } from '@/marketplace-checklist/utils';
 import { usesCallVocabulary } from '@/proposals/presentation';
 import { useNotify } from '@/store/notify';
 
@@ -104,8 +106,12 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
     if (!visibleQuestions.length || !values) {
       return { answeredCount: 0, totalCount: 0, countsRequired: false };
     }
-    const required = visibleQuestions.filter((question) => question.required);
-    const counted = required.length ? required : visibleQuestions;
+    // Titles, instructions and sections take no answer.
+    const answerable = visibleQuestions.filter(
+      (question) => !isDisplayOnlyQuestionType(question.question_type),
+    );
+    const required = answerable.filter((question) => question.required);
+    const counted = required.length ? required : answerable;
     const answered = counted.filter((question) =>
       isComplianceQuestionAnswered(
         question,
@@ -206,17 +212,20 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
         />
       }
     >
-      {visibleQuestions.map((question) => (
-        // Where the list of missing answers takes the applicant.
-        <div key={question.uuid} id={complianceQuestionAnchorId(question.uuid)}>
-          <ChecklistQuestionInput
-            question={question}
-            name={`compliance_${question.uuid}`}
-            strictPhoneNumbers
-            meetsDependencies={meetsDependencies}
-          />
-        </div>
-      ))}
+      <ChecklistQuestionList
+        questions={visibleQuestions}
+        renderQuestion={(question) => (
+          // Where the list of missing answers takes the applicant.
+          <div id={complianceQuestionAnchorId(question.uuid)}>
+            <ChecklistQuestionInput
+              question={question}
+              name={`compliance_${question.uuid}`}
+              strictPhoneNumbers
+              meetsDependencies={meetsDependencies}
+            />
+          </div>
+        )}
+      />
     </AccordionCard>
   );
 };

@@ -16,6 +16,8 @@ import { translate } from '@/i18n';
 import { LikertPreview } from '@/marketplace-checklist/LikertField';
 import { ChecklistQuestionForm } from '@/marketplace-checklist/types';
 import {
+  isCallFormChecklistType,
+  isDisplayOnlyQuestionType,
   isQuestionFileType,
   questionTypeOptions,
   RANGE_QUESTION_TYPES,
@@ -43,11 +45,27 @@ const notBelowMin = (value, allValues) =>
     ? translate('Maximum value cannot be less than the minimum value.')
     : undefined;
 
-// Unsaved questions have nowhere to keep uploads yet, nor a group to hold
-// questions of its own.
+// Unsaved questions have nowhere to keep uploads yet, nor a group or section
+// to hold questions of its own; and a survey has no layout elements.
 const localQuestionTypeOptions = questionTypeOptions.filter(
   (option) =>
-    !isQuestionFileType(option.value) && option.value !== 'repeating_group',
+    !isQuestionFileType(option.value) &&
+    option.value !== 'repeating_group' &&
+    !isDisplayOnlyQuestionType(option.value),
+);
+
+// The server keeps a description up to this length.
+const DESCRIPTION_LENGTH = 4096;
+
+const descriptionLabels = {
+  title: () => translate('Title'),
+  instructions: () => translate('Instructions'),
+  section: () => translate('Section name'),
+};
+
+// Only the forms of calls lay out titles, instructions and sections.
+const answerTypeOptions = questionTypeOptions.filter(
+  (option) => !isDisplayOnlyQuestionType(option.value),
 );
 
 // A question inside a repeating group takes a plain value per row.
@@ -69,18 +87,42 @@ export const QuestionGeneralForm = ({
     checklist?.checklist_type === 'onboarding_customer';
   const isOnboardingIntent = checklist?.checklist_type === 'onboarding_intent';
   const [previewOpen, setPreviewOpen] = useState(true);
+  const displayOnly = isDisplayOnlyQuestionType(values.question_type);
+  const typeOptions = local
+    ? localQuestionTypeOptions
+    : values.parent
+      ? groupChildTypeOptions
+      : isCallFormChecklistType(checklist?.checklist_type) || displayOnly
+        ? questionTypeOptions
+        : answerTypeOptions;
 
   return (
     <>
-      <StringGroup
-        name="description"
-        placeholder={translate('Type your question here...')}
-        maxLength={150}
-        validate={requiredText}
-        label={translate('Question')}
-        required
-        space={4}
-      />
+      {values.question_type === 'instructions' ? (
+        <TextGroup
+          name="description"
+          placeholder={translate('Explain what the next questions ask...')}
+          maxLength={DESCRIPTION_LENGTH}
+          validate={requiredText}
+          label={descriptionLabels.instructions()}
+          required
+          space={4}
+        />
+      ) : (
+        <StringGroup
+          name="description"
+          placeholder={
+            displayOnly ? undefined : translate('Type your question here...')
+          }
+          maxLength={150}
+          validate={requiredText}
+          label={
+            descriptionLabels[values.question_type]?.() || translate('Question')
+          }
+          required
+          space={4}
+        />
+      )}
       <TextGroup
         name="user_guidance"
         placeholder={translate('Input placeholder help text for user...')}
@@ -90,13 +132,7 @@ export const QuestionGeneralForm = ({
       />
       <SelectGroup
         name="question_type"
-        options={
-          local
-            ? localQuestionTypeOptions
-            : values.parent
-              ? groupChildTypeOptions
-              : questionTypeOptions
-        }
+        options={typeOptions}
         validate={required}
         simpleValue
         label={translate('Question type')}
@@ -106,15 +142,17 @@ export const QuestionGeneralForm = ({
       {!local && (
         <QuestionGroupFields values={values} checklistUuid={checklist?.uuid} />
       )}
-      <BooleanGroup
-        name="required"
-        label={
-          values.parent
-            ? translate('Is required in every row?')
-            : translate('Is required?')
-        }
-        space={4}
-      />
+      {!displayOnly && (
+        <BooleanGroup
+          name="required"
+          label={
+            values.parent
+              ? translate('Is required in every row?')
+              : translate('Is required?')
+          }
+          space={4}
+        />
+      )}
       {!local && (
         <NumberGroup
           name="order"
