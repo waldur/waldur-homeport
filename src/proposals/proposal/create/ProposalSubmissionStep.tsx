@@ -3,7 +3,15 @@ import { useRouter } from '@uirouter/react';
 import { pick } from 'es-toolkit/compat';
 import { FORM_ERROR, Mutator } from 'final-form';
 import arrayMutators from 'final-form-arrays';
-import { createRef, FC, useCallback, useEffect, useMemo, useRef } from 'react';
+import {
+  createRef,
+  FC,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Field, Form } from 'react-final-form';
 import {
   proposalProposalsAttachDocument,
@@ -19,7 +27,10 @@ import { AlertItem } from 'waldur-ui';
 
 import { formDataOptions } from '@/core/api';
 import { SHORT_STALE_TIME } from '@/core/constants';
-import { getErrorBody } from '@/core/ErrorMessageFormatter';
+import {
+  getErrorBody,
+  getFieldErrorMessages,
+} from '@/core/ErrorMessageFormatter';
 import { useAccordionUrlState } from '@/core/useAccordionUrlState';
 import { hasUnsavedChanges, NavigationBlocker } from '@/form/NavigationBlocker';
 import { SidebarLayout } from '@/form/SidebarLayout';
@@ -67,6 +78,7 @@ import { isProposalFieldFilled } from './proposalFields';
 import { ProposalSidebar } from './ProposalSidebar';
 import { toScienceFieldRows, toScienceFieldsBody } from './scienceFields';
 import { createProposalSteps } from './steps';
+import type { RefusedDocument } from './UploadDocumentationFiles';
 import { useGoToComplianceQuestion } from './useGoToComplianceQuestion';
 
 // Check if compliance checklist is complete based on current form values
@@ -108,6 +120,16 @@ const NOTHING_ATTACHED: AttachedDocuments = { uploaded: [], refused: [] };
 
 /** A file the backend would not take: a duplicate, a wrong type. */
 const isRefusal = (error: any) => error?.status === 400;
+
+const describeRefusedDocument = ({
+  file,
+  error,
+}: AttachedDocuments['refused'][number]): RefusedDocument => ({
+  name: file.name,
+  // The message for the file field reads on its own, without the status
+  // and the field's name in front of it.
+  reason: getFieldErrorMessages(error, 'file').join(' ') || undefined,
+});
 
 /**
  * Uploads the pending files one at a time, so a file repeated within one save
@@ -433,22 +455,46 @@ export const ProposalSubmissionStep: FC<{
     [proposal, proposal_uuid, changesRequested, changeRequests, checklistData],
   );
 
+  // A refused file, named with why, as the backend wrote it: under the
+  // uploader until the next save, and in the save's notice.
+  const [refusedDocuments, setRefusedDocuments] = useState<RefusedDocument[]>(
+    [],
+  );
+
   // One notice, whether one file was refused or a whole folder of them.
+  // A save that kept the rest says so, in place of its success notice.
   const reportRefusedDocuments = useCallback(
-    (refused: AttachedDocuments['refused']) => {
+    (refused: AttachedDocuments['refused'], restSaved: boolean) => {
       if (!refused.length) return;
+      const described = refused.map(describeRefusedDocument);
+      const rest = restSaved
+        ? ` ${translate('The rest of your changes were saved.')}`
+        : '';
+      if (described.every((item) => item.reason)) {
+        showError(
+          described
+            .map(({ name, reason }) =>
+              translate('{file} was not attached. {reason}', {
+                file: name,
+                reason,
+              }),
+            )
+            .join(' ') + rest,
+        );
+        return;
+      }
       const names = refused.map(({ file }) => file.name).join(', ');
       showErrorResponse(
         refused[0].error,
-        refused.length === 1
+        (refused.length === 1
           ? translate('{file} was not attached', { file: names })
           : translate('{count} files were not attached: {files}', {
               count: refused.length,
               files: names,
-            }),
+            })) + rest,
       );
     },
-    [showErrorResponse],
+    [showError, showErrorResponse],
   );
 
   // What a save leaves behind once the backend has it: the compliance answers
@@ -471,20 +517,25 @@ export const ProposalSubmissionStep: FC<{
     [queryClient, proposal_uuid, refetch],
   );
 
-  // A refused file that is a copy of a document the proposal holds leaves
-  // the pending list: nothing more can come of it. Any other refused file
-  // stays, for the applicant to remove or replace. Returns how many do.
+  // A refused file leaves the pending list: saving it again would be
+  // refused again. A copy of a document the proposal holds is reported as
+  // one; any other is named under the uploader with why, for the applicant
+  // to replace. Returns how many of those there are.
   const settleAttached = useCallback(
     async (
       formValues: any,
       { uploaded, refused }: AttachedDocuments,
+      restSaved = false,
     ): Promise<number> => {
       const duplicates = await duplicatesOfAttached(
         refused.map(({ file }) => file),
         uploaded,
         proposal.supporting_documentation ?? [],
       );
-      await settleSaved(formValues, [...uploaded, ...duplicates]);
+      await settleSaved(formValues, [
+        ...uploaded,
+        ...refused.map(({ file }) => file),
+      ]);
       if (duplicates.length) {
         const names = duplicates.map((file) => documentDisplayName(file.name));
         showError(
@@ -502,7 +553,8 @@ export const ProposalSubmissionStep: FC<{
       const remaining = refused.filter(
         ({ file }) => !duplicates.includes(file),
       );
-      reportRefusedDocuments(remaining);
+      setRefusedDocuments(remaining.map(describeRefusedDocument));
+      reportRefusedDocuments(remaining, restSaved);
       return remaining.length;
     },
     [
@@ -562,6 +614,7 @@ export const ProposalSubmissionStep: FC<{
     mutationFn: async (formValues: any) => {
       // What the last save refused is judged again by this one.
       formRef.current?.mutators.setSubmitErrors(undefined);
+      setRefusedDocuments([]);
       try {
         // A phone number the backend would refuse is left as it was saved,
         // so the rest of the draft is saved; its field says it was not.
@@ -571,7 +624,11 @@ export const ProposalSubmissionStep: FC<{
           checklistData?.questions,
         );
         const saved = await saveEditableParts(sent);
-        await settleAttached(savedPart(sent, saved), saved);
+        const refusedCount = await settleAttached(
+          savedPart(sent, saved),
+          saved,
+          !saved.complianceError,
+        );
         if (saved.complianceError) {
           if (saved.complianceFieldErrors) {
             formRef.current?.mutators.setSubmitErrors(
@@ -582,6 +639,8 @@ export const ProposalSubmissionStep: FC<{
           reportComplianceRefusal(saved);
           return;
         }
+        // The refusal's notice says the rest was saved.
+        if (refusedCount) return;
         // Saved in part: a plain success would hide that the numbers typed
         // were not saved.
         const leftOut = phoneNumbersLeftOut(
@@ -640,6 +699,7 @@ export const ProposalSubmissionStep: FC<{
         // Nothing renders the value; it only marks the submit as failed.
         return { [FORM_ERROR]: 'cancelled' };
       }
+      setRefusedDocuments([]);
       try {
         const attached = await saveEditableParts(formValues);
         if (attached.complianceError) {
@@ -821,6 +881,7 @@ export const ProposalSubmissionStep: FC<{
                         isCompleted: completedSteps[i],
                         isRequired: step.required,
                         isOpen: isPanelOpen(step.id),
+                        refusedDocuments,
                         onToggle: (isOpen: boolean) =>
                           togglePanel(step.id, isOpen),
                       }}
