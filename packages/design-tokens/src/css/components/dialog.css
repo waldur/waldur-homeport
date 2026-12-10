@@ -70,8 +70,9 @@
     width: 100%;
     margin-inline: 0;
   }
-  /* Cancel is always the last button; a checkbox, link or note goes
-     below it. */
+  /* Cancel is always the last button. A checkbox, link or note goes
+     above the buttons, read before acting, with extra space so a tap
+     meant for it does not land on the main action. */
   [data-slot='modal-footer'] [data-slot='dialog-close'],
   [data-slot='modal-footer'] span:has(> [data-slot='dialog-close']) {
     order: -1;
@@ -81,7 +82,18 @@
       [data-slot='modal-footer'] :is(div, span):has(button:not([role]))
     )
     > :not(button):not(:has(button:not([role]))) {
-    order: -2;
+    order: 1;
+    margin-bottom: 12px;
+  }
+  /* A footer checkbox gets a 44px tall row and a 24px box, so it is
+     easy to hit and hard to miss. */
+  [data-slot='modal-footer'] > :has(input[type='checkbox']) {
+    min-height: 44px;
+    align-items: center;
+  }
+  [data-slot='modal-footer'] span:has(> input[type='checkbox']) {
+    width: 24px;
+    height: 24px;
   }
 }
 
