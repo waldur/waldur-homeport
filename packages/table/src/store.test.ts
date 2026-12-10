@@ -127,6 +127,34 @@ describe('Table reducer', () => {
     expect(state.users.pagination.currentPage).toBe(3);
   });
 
+  it('starts a new search on page 1, in the same update', () => {
+    const onPage3: any = reducer({}, actions.fetchListGotoPage('users', 3));
+    const searched: any = reducer(
+      onPage3,
+      actions.setFilterQuery('users', 'abc'),
+    );
+    expect(searched.users.query).toBe('abc');
+    expect(searched.users.pagination.currentPage).toBe(1);
+  });
+
+  it('keeps the page when the search does not change', () => {
+    const searched: any = reducer({}, actions.setFilterQuery('users', 'abc'));
+    const onPage3: any = reducer(
+      searched,
+      actions.fetchListGotoPage('users', 3),
+    );
+    expect(
+      reducer(onPage3, actions.setFilterQuery('users', 'abc')).users.pagination
+        .currentPage,
+    ).toBe(3);
+    // No search yet is the same as an empty one.
+    const unsearched: any = reducer({}, actions.fetchListGotoPage('users', 3));
+    expect(
+      reducer(unsearched, actions.setFilterQuery('users', '')).users.pagination
+        .currentPage,
+    ).toBe(3);
+  });
+
   it('should handle PAGE_SIZE_UPDATE action', () => {
     const state: any = reducer(
       {},

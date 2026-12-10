@@ -302,9 +302,13 @@ function TableInternal<RowType = any>(inputProps: TableInternalProps<RowType>) {
     } else if (prevPagination?.pageSize !== props.pagination?.pageSize) {
       props.resetPagination();
       props.fetch();
-    } else if (prevQuery !== props.query) {
+    } else if ((prevQuery || '') !== (props.query || '')) {
+      // The search is in the query key: the key change fetches it. A fetch
+      // here reloaded the key the query still held, the previous search.
+      // The store resets the page with the search; this reset covers a
+      // search passed to the table from outside the store. No search and
+      // an empty one are the same search, as in the store.
       props.resetPagination();
-      props.fetch();
     } else if (!isEqual(prevFiltersStorage, props.filtersStorage)) {
       props.resetPagination();
     } else if (prevSorting !== props.sorting && props.sorting?.loading) {

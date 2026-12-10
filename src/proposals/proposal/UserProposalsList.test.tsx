@@ -8,7 +8,7 @@ import {
 } from 'waldur-js-client';
 
 import { DrawerProvider } from '@/drawer/DrawerContext';
-import { fetchListGotoPage, setFilter } from '@/table/actions';
+import { fetchListGotoPage, setFilter, setFilterQuery } from '@/table/actions';
 import { tablesReducer } from '@/table/store';
 import { renderWithProviders } from '@/test/harness';
 
@@ -30,12 +30,11 @@ const makeStore = () =>
 const listQueries = () =>
   vi.mocked(proposalProposalsList).mock.calls.map(([options]) => options.query);
 
-// Lets the debounce, the effects and the requests of a change run out.
+// Lets the effects and the requests of a change run out.
 const settle = () =>
   act(() => new Promise((resolve) => setTimeout(resolve, 300)));
 
-const renderList = async () => {
-  const store = makeStore();
+const renderList = async (store = makeStore()) => {
   renderWithProviders(
     <Provider store={store}>
       <DrawerProvider>
@@ -96,5 +95,67 @@ describe('UserProposalsList', () => {
     await settle();
     expect(listQueries()).toHaveLength(2);
     expect(listQueries()[1]).toMatchObject({ page: 2 });
+  });
+
+  it('fetches once for a search, with the search', async () => {
+    const store = await renderList();
+    act(() => {
+      store.dispatch(setFilterQuery(TABLE, 'abc'));
+    });
+    await settle();
+    expect(listQueries()).toHaveLength(2);
+    expect(listQueries()[1]).toMatchObject({ page: 1, name: 'abc' });
+  });
+
+  it('fetches page 1 once for a search from another page', async () => {
+    const store = await renderList();
+    act(() => {
+      store.dispatch(fetchListGotoPage(TABLE, 3));
+    });
+    await settle();
+    act(() => {
+      store.dispatch(setFilterQuery(TABLE, 'abc'));
+    });
+    await settle();
+    expect(listQueries()).toHaveLength(3);
+    expect(listQueries()[1]).toMatchObject({ page: 3 });
+    expect(listQueries()[2]).toMatchObject({ page: 1, name: 'abc' });
+  });
+
+  it('keeps the page and fetches nothing for an empty search on an unsearched table', async () => {
+    const store = await renderList();
+    act(() => {
+      store.dispatch(fetchListGotoPage(TABLE, 3));
+    });
+    await settle();
+    act(() => {
+      store.dispatch(setFilterQuery(TABLE, ''));
+    });
+    await settle();
+    expect(listQueries()).toHaveLength(2);
+    expect(listQueries()[1]).toMatchObject({ page: 3 });
+  });
+
+  it('fetches once without the search when it is cleared', async () => {
+    const store = await renderList();
+    act(() => {
+      store.dispatch(setFilterQuery(TABLE, 'abc'));
+    });
+    await settle();
+    act(() => {
+      store.dispatch(setFilterQuery(TABLE, ''));
+    });
+    await settle();
+    expect(listQueries()).toHaveLength(3);
+    expect(listQueries()[2]).toMatchObject({ page: 1 });
+    expect(listQueries()[2]).not.toHaveProperty('name');
+  });
+
+  it('fetches once when it opens with a search', async () => {
+    const store = makeStore();
+    store.dispatch(setFilterQuery(TABLE, 'abc'));
+    await renderList(store);
+    expect(listQueries()).toHaveLength(1);
+    expect(listQueries()[0]).toMatchObject({ page: 1, name: 'abc' });
   });
 });
