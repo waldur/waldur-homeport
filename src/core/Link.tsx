@@ -102,6 +102,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
           className,
         )}
         role={onClick ? 'button' : undefined}
+        data-slot={buttonVariant ? 'button-link' : undefined}
         {...rest}
       >
         {label || children}

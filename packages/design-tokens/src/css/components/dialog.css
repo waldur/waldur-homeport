@@ -49,19 +49,21 @@
   }
 }
 
-/* On a phone the footer stacks, so every action is
-   full-width, the rightmost on top. A group the caller wrapped in its
-   own div or tooltip span stacks the same way. Checkboxes and switches
-   (buttons with a role) keep their size. Outside the base layer, so a
-   caller's own gap or alignment class does not undo it. */
+/* On a phone the footer stacks, so every action (a button, or a link
+   drawn as one) is full-width, the rightmost on top. A group the caller
+   wrapped in its own div or tooltip span stacks the same way. Checkboxes
+   and switches (buttons with a role) keep their size. Outside the base
+   layer, so a caller's own gap or alignment class does not undo it. */
 @media (width < 40rem) {
-  [data-slot='modal-footer'] button:not([role]) {
+  [data-slot='modal-footer']
+    :is(button:not([role]), a[data-slot='button-link']) {
     width: 100%;
     max-width: none;
     margin-inline: 0;
   }
   [data-slot='modal-footer'],
-  [data-slot='modal-footer'] :is(div, span):has(button:not([role])) {
+  [data-slot='modal-footer']
+    :is(div, span):has(:is(button:not([role]), a[data-slot='button-link'])) {
     display: flex;
     flex-direction: column-reverse;
     flex-wrap: nowrap;
@@ -69,6 +71,14 @@
     gap: 12px;
     width: 100%;
     margin-inline: 0;
+  }
+  /* A group laid out right-to-left already puts its first action on the
+     right, so it stacks top-down to keep that action on top. */
+  [data-slot='modal-footer']
+    :is(div, span).flex-row-reverse:has(
+      :is(button:not([role]), a[data-slot='button-link'])
+    ) {
+    flex-direction: column;
   }
   /* Cancel is always the last button. A checkbox, link or note goes
      above the buttons, read before acting, with extra space so a tap
@@ -79,9 +89,12 @@
   }
   :is(
       [data-slot='modal-footer'],
-      [data-slot='modal-footer'] :is(div, span):has(button:not([role]))
+      [data-slot='modal-footer']
+        :is(div, span):has(:is(button:not([role]), a[data-slot='button-link']))
     )
-    > :not(button):not(:has(button:not([role]))) {
+    > :not(button, a[data-slot='button-link']):not(
+      :has(:is(button:not([role]), a[data-slot='button-link']))
+    ) {
     order: 1;
     margin-bottom: 12px;
   }
