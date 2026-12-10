@@ -36,10 +36,12 @@ import {
 } from './router';
 import {
   isDisasterRecoveryVisible,
+  isInfosystemsVisible,
   isResilienceVisible,
   loadSession,
   useCurrentInfosystem,
   useCustomerName,
+  useUserFeatures,
 } from './session';
 
 const NotAvailable = ({ what }: { what: string }) => (
@@ -159,7 +161,11 @@ const Content = () => {
         <NotAvailable what={translate('Disaster recovery')} />
       );
     default:
-      return <OrganizationHome />;
+      return isInfosystemsVisible() ? (
+        <OrganizationHome />
+      ) : (
+        <NotAvailable what={translate('Infosystems')} />
+      );
   }
 };
 
@@ -172,6 +178,7 @@ const useSession = () =>
   });
 
 const SessionGate = ({ children }: { children: ReactNode }) => {
+  useUserFeatures();
   const session = useSession();
   return (
     <QueryState
@@ -199,6 +206,7 @@ const linkTo = (href: string) => (content) => (
  * environment shows its two pages under it. DR settings close the list.
  */
 const Sidebar = () => {
+  useUserFeatures();
   const route = useRoute();
   const organization = useSelectedOrganization();
   // The environment last opened stays expanded on the organization's own

@@ -5,6 +5,7 @@ import {
   isDisasterRecoveryOn,
 } from 'waldur-infosystem';
 import { fetchRuntimeConfig } from 'waldur-runtime-config';
+import { mergeFeatureFlags, useCurrentUser } from 'waldur-shell';
 
 /**
  * What the deployment's runtime configuration says, read once before the
@@ -14,12 +15,27 @@ import { fetchRuntimeConfig } from 'waldur-runtime-config';
  * its ENV.
  */
 let currency = 'EUR';
-let features: FeatureFlags | undefined;
+let deploymentFeatures: FeatureFlags | undefined;
+// The signed-in user's own values of the user-scoped flags (/users/me/),
+// which feature rules set per user: laid over the deployment's, as the
+// portal and the app launcher do.
+let userFeatures: Record<string, Record<string, boolean>> | undefined;
+
+const features = (): FeatureFlags =>
+  mergeFeatureFlags(
+    (deploymentFeatures ?? {}) as Record<string, Record<string, boolean>>,
+    userFeatures,
+  );
+
+/** Takes the signed-in user's flags; call it inside the AppShell. */
+export const useUserFeatures = () => {
+  userFeatures = useCurrentUser()?.features;
+};
 
 export const loadRuntime = async () => {
   const config = await fetchRuntimeConfig();
   currency = (config.plugins?.WALDUR_CORE?.CURRENCY_NAME as string) || currency;
-  features = config.FEATURES as FeatureFlags;
+  deploymentFeatures = config.FEATURES as FeatureFlags;
   return config;
 };
 
@@ -33,6 +49,6 @@ export const defaultCurrency = (
 ): string | null | undefined =>
   formatAmount(value, currency, { shorten, signed });
 
-export const isCostEstimationVisible = () => isCostEstimationOn(features);
+export const isCostEstimationVisible = () => isCostEstimationOn(features());
 
-export const isDisasterRecoveryVisible = () => isDisasterRecoveryOn(features);
+export const isDisasterRecoveryVisible = () => isDisasterRecoveryOn(features());

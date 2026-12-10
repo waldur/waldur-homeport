@@ -5,12 +5,13 @@ import {
   FeatureFlags,
   INFOSYSTEM_PERMISSIONS,
   isDisasterRecoveryOn,
+  isInfosystemsOn,
   isResilienceOn,
   useInfosystem,
 } from 'waldur-infosystem';
 import { customersRetrieve, rolesList } from 'waldur-js-client';
 import { fetchRuntimeConfig } from 'waldur-runtime-config';
-import { useGrants } from 'waldur-shell';
+import { mergeFeatureFlags, useCurrentUser, useGrants } from 'waldur-shell';
 
 import { useRoute } from './router';
 
@@ -27,7 +28,22 @@ export interface RoleInfo {
 }
 
 let roles: RoleInfo[] = [];
-let features: FeatureFlags | undefined;
+let deploymentFeatures: FeatureFlags | undefined;
+// The signed-in user's own values of the user-scoped flags (/users/me/),
+// which feature rules set per user: laid over the deployment's, as the
+// portal and the app launcher do.
+let userFeatures: Record<string, Record<string, boolean>> | undefined;
+
+const features = (): FeatureFlags =>
+  mergeFeatureFlags(
+    (deploymentFeatures ?? {}) as Record<string, Record<string, boolean>>,
+    userFeatures,
+  );
+
+/** Takes the signed-in user's flags; call it inside the AppShell. */
+export const useUserFeatures = () => {
+  userFeatures = useCurrentUser()?.features;
+};
 
 /** Read once before the pages render (see App). */
 export const loadSession = async () => {
@@ -43,7 +59,7 @@ export const loadSession = async () => {
       }),
     ),
   ]);
-  features = config.FEATURES as FeatureFlags;
+  deploymentFeatures = config.FEATURES as FeatureFlags;
   roles = list.map((role) => ({
     name: role.name,
     description: role.description,
@@ -67,9 +83,12 @@ export const formatRole = (name: string | null | undefined) =>
     ? roles.find((role) => role.name === name)?.description || name
     : undefined;
 
-export const isResilienceVisible = () => isResilienceOn(features);
+/** The infosystems themselves: the organization's start page needs them. */
+export const isInfosystemsVisible = () => isInfosystemsOn(features());
 
-export const isDisasterRecoveryVisible = () => isDisasterRecoveryOn(features);
+export const isResilienceVisible = () => isResilienceOn(features());
+
+export const isDisasterRecoveryVisible = () => isDisasterRecoveryOn(features());
 
 export const PermissionEnum = {
   APPROVE_DR_GATE: INFOSYSTEM_PERMISSIONS.APPROVE_DR_GATE,

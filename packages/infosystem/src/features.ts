@@ -6,6 +6,10 @@ const isOn = (features: FeatureFlags | undefined, feature: string) => {
   return Boolean(features?.[section]?.[key]);
 };
 
+/** Whether the infosystems themselves are on for the user. */
+export const isInfosystemsOn = (features: FeatureFlags | undefined) =>
+  isOn(features, 'infosystem.enabled');
+
 /**
  * A module of the infosystems works only while the infosystems themselves
  * are enabled too, as the backend gates its routes.

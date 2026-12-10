@@ -32,7 +32,11 @@ import {
   renderLink,
   useRoute,
 } from './router';
-import { isCostEstimationVisible, loadRuntime } from './runtime';
+import {
+  isCostEstimationVisible,
+  loadRuntime,
+  useUserFeatures,
+} from './runtime';
 
 /** An environment's plan pages: its suggestions, or the wizard. */
 const PlanPages = ({
@@ -100,6 +104,7 @@ const Content = () => {
 
 /** The deployment's currency and features, before any price is shown. */
 const RuntimeGate = ({ children }: { children: ReactNode }) => {
+  useUserFeatures();
   const runtime = useQuery({
     queryKey: ['infosystem-costs', 'runtime'],
     queryFn: loadRuntime,
