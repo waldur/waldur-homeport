@@ -349,10 +349,13 @@ const FeedbackWidgetInner: FC<
         // Above an open dialog, whose outside press would close it.
         <div
           className={cn(
-            'pointer-events-auto fixed bottom-[calc(var(--footer-overlap)+24px)] right-6 print:hidden',
+            // Beside an open drawer (--layout-open-drawer-width), not under it.
+            'pointer-events-auto fixed bottom-[calc(var(--footer-overlap)+24px)] right-[calc(var(--layout-open-drawer-width,0px)+24px)] print:hidden',
             overDialog ? 'z-confirm-backdrop' : 'z-header',
           )}
           style={{ '--footer-overlap': `${footerOverlap}px` } as CSSProperties}
+          // Opening it leaves a floating drawer open.
+          data-drawer-keep-open
           onPointerDown={(event) => event.stopPropagation()}
         >
           <BaseButton
