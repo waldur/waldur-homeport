@@ -402,7 +402,7 @@ export const ModalFooter = forwardRef<HTMLDivElement, ComponentProps<'div'>>(
       ref={ref}
       data-slot="modal-footer"
       className={cn(
-        'flex shrink-0 flex-wrap items-center justify-end gap-[12px] rounded-b-xl px-[24px] pt-[8px] pb-[24px]',
+        'flex shrink-0 flex-wrap items-center justify-end gap-[12px] rounded-b-xl px-[24px] pt-[8px] pb-[24px] max-sm:flex-col-reverse max-sm:flex-nowrap max-sm:items-stretch max-sm:*:mx-0',
         className,
       )}
       {...props}

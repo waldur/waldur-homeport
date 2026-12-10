@@ -47,6 +47,14 @@
     min-width: var(--dialog-action-min-w);
     max-width: max-content;
   }
+
+  /* On a phone the footer stacks (ModalFooter), so every action is
+     full-width. */
+  @media (width < 40rem) {
+    [data-slot='modal-footer'] button {
+      max-width: none;
+    }
+  }
 }
 
 :root[data-theme='dark'] {
