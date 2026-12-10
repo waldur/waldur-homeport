@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import { truncate } from 'es-toolkit/compat';
 import { FC } from 'react';
 import {
   PublicOfferingDetails,
@@ -8,11 +7,10 @@ import {
 
 import { MINUTE } from '@/core/constants';
 import { translate } from '@/i18n';
-import { useModal } from '@/modal/actions';
 import { useUser } from '@/workspace/hooks';
 
 import { ResourceWarningBar } from './ResourceWarningBar';
-import { ServiceProviderCommentModal } from './ServiceProviderCommentModal';
+import { ServiceProviderCommentText } from './ServiceProviderCommentText';
 
 interface ServiceProviderCommentWarningBarProps {
   offering: PublicOfferingDetails;
@@ -22,7 +20,6 @@ export const ServiceProviderCommentWarningBar: FC<
   ServiceProviderCommentWarningBarProps
 > = ({ offering }) => {
   const user = useUser();
-  const { openDialog } = useModal();
 
   const { data: offeringUser, isLoading } = useQuery({
     queryKey: ['fetchOfferingUserForComment', user?.uuid, offering?.uuid],
@@ -48,37 +45,14 @@ export const ServiceProviderCommentWarningBar: FC<
     return null;
   }
 
-  const comment = offeringUser.service_provider_comment;
-  const maxLength = 100;
-  const isLongComment = comment.length > maxLength;
-  const displayComment = isLongComment
-    ? truncate(comment, { length: maxLength })
-    : comment;
-
-  const callback = () =>
-    openDialog(ServiceProviderCommentModal, {
-      comment: comment,
-      commentUrl: offeringUser.service_provider_comment_url,
-      size: 'sm',
-    });
-
   return (
     <ResourceWarningBar>
       <span>
         <strong>{translate('Service provider message')}:</strong>{' '}
-        {displayComment}
-        {isLongComment && (
-          <>
-            {' '}
-            <button
-              type="button"
-              onClick={callback}
-              className="resource-warning-bar__show-more"
-            >
-              {translate('Show more')}
-            </button>
-          </>
-        )}
+        <ServiceProviderCommentText
+          comment={offeringUser.service_provider_comment}
+          commentUrl={offeringUser.service_provider_comment_url}
+        />
       </span>
     </ResourceWarningBar>
   );
