@@ -3,7 +3,7 @@ import { Infosystem, infosystemsList } from 'waldur-js-client';
 import type { ScopeSwitcherScope } from 'waldur-layout';
 
 import { useRoute } from './router';
-import { useCurrentInfosystem } from './session';
+import { isInfosystemsVisible, useCurrentInfosystem } from './session';
 
 const PAGE_SIZE = 100;
 
@@ -27,6 +27,9 @@ const useInfosystems = () =>
     queryKey: ['infosystem-resilience', 'infosystems'],
     queryFn: fetchInfosystems,
     staleTime: 60_000,
+    // Nothing asked while the infosystems are off for the user, or before
+    // the session tells.
+    enabled: isInfosystemsVisible(),
   });
 
 /** The organizations that have infosystems, each once, by name. */

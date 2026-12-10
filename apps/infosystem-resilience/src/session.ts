@@ -108,8 +108,12 @@ export {
 } from 'waldur-infosystem';
 
 /** The environment the URL names. */
-export const useCurrentInfosystem = () =>
-  useInfosystem(useRoute().environmentUuid);
+export const useCurrentInfosystem = () => {
+  const uuid = useRoute().environmentUuid;
+  // Nothing asked while the infosystems are off for the user, or before the
+  // session tells.
+  return useInfosystem(isInfosystemsVisible() ? uuid : '');
+};
 
 /** The organization the URL names. */
 export const useCustomer = () => {

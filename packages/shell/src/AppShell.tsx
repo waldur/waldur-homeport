@@ -34,9 +34,12 @@ import {
 import { whenMicroAppBootstrapped } from './bootstrap';
 import { AppFeedbackButton } from './MicroAppFeedback';
 import {
+  hasMicroAppFeatures,
   isMicroAppOffered,
   mergeFeatureFlags,
+  portalBase,
   useExternalLinks,
+  useMicroAppEntry,
 } from './microApps';
 import { QuickShortcutsMenu, useAppShortcuts } from './QuickShortcutsMenu';
 import { ShellErrorBoundary } from './ShellErrorBoundary';
@@ -291,8 +294,15 @@ function AppShellContent({
   // was never shown. Until
   // /users/me/ answers, an app's pages wait, so they neither flash nor start
   // their requests for a user the app turns out to be off for.
-  const waitingForUser = Boolean(appName) && !userSettled;
-  const offered = !viewer || isMicroAppOffered(appName, viewer, features);
+  const registry = useMicroAppEntry(portalBase(appBaseUrl(), appName), appName);
+  const waitingForUser = Boolean(appName) && (!userSettled || !registry.loaded);
+  // Opened by its address, an app also needs the features it lists in the
+  // registry (visibleTo.features), as its quick shortcut does: switched off
+  // for the user, it is not offered, whoever they are.
+  const offered =
+    !viewer ||
+    (isMicroAppOffered(appName, viewer, features) &&
+      (!registry.entry || hasMicroAppFeatures(registry.entry, features)));
   const appShortcuts = useAppShortcuts({
     baseUrl: appBaseUrl(),
     currentApp: appName,

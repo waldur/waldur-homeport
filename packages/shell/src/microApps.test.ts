@@ -1,13 +1,16 @@
+import { renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   fetchMicroApps,
+  hasMicroAppFeatures,
   isMicroAppOffered,
   isMicroAppVisible,
   mergeFeatureFlags,
   MicroAppEntry,
   portalBase,
   resetMicroAppsRegistry,
+  useMicroAppEntry,
 } from './microApps';
 
 const app = (visibleTo: Partial<MicroAppEntry['visibleTo']> = {}) => ({
@@ -241,5 +244,59 @@ describe('fetchMicroApps', () => {
     await fetchMicroApps('/');
     await fetchMicroApps('/');
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('hasMicroAppFeatures', () => {
+  const needs = app({ features: ['infosystem.enabled'] });
+
+  it('holds while every feature the app names is on', () => {
+    expect(hasMicroAppFeatures(needs, { infosystem: { enabled: true } })).toBe(
+      true,
+    );
+    expect(hasMicroAppFeatures(app(), {})).toBe(true);
+  });
+
+  it('fails while one is off, whoever opens the app', () => {
+    expect(hasMicroAppFeatures(needs, { infosystem: { enabled: false } })).toBe(
+      false,
+    );
+    expect(hasMicroAppFeatures(needs, {})).toBe(false);
+  });
+});
+
+describe('useMicroAppEntry', () => {
+  beforeEach(() => resetMicroAppsRegistry());
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('waits for the registry, then gives the app its entry', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ apps: [app()] }), {
+          headers: { 'content-type': 'application/json' },
+        }),
+      ),
+    );
+    const { result } = renderHook(() =>
+      useMicroAppEntry('/', 'provider-calls'),
+    );
+    expect(result.current.loaded).toBe(false);
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    expect(result.current.entry?.name).toBe('provider-calls');
+  });
+
+  it('settles without an entry when there is no registry', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('down')));
+    const { result } = renderHook(() =>
+      useMicroAppEntry('/', 'provider-calls'),
+    );
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    expect(result.current.entry).toBeUndefined();
+  });
+
+  it('needs nothing in the portal itself', () => {
+    const { result } = renderHook(() => useMicroAppEntry('/', undefined));
+    expect(result.current).toEqual({ loaded: true });
   });
 });
