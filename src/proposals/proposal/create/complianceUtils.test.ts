@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import {
   complianceErrorsByField,
+  unansweredQuestionErrors,
   extractComplianceAnswers,
+  getMissingComplianceAnswers,
   hasValueSaveRefuses,
   isComplianceAnswerFilled,
 } from './complianceUtils';
@@ -329,6 +331,38 @@ describe('complianceErrorsByField', () => {
   });
 });
 
+describe('unansweredQuestionErrors', () => {
+  it('marks each question a refused submit lists as unanswered', () => {
+    expect(
+      unansweredQuestionErrors(
+        {
+          compliance_checklist: [
+            'Answer the required questions: 2 unanswered.',
+          ],
+          unanswered_questions: [
+            { uuid: 'q1', description: 'Ethics approval' },
+            { uuid: 'q2', description: 'Data plan' },
+          ],
+        },
+        'Answer this question',
+      ),
+    ).toEqual({
+      compliance_q1: ['Answer this question'],
+      compliance_q2: ['Answer this question'],
+    });
+  });
+
+  it('leaves any other refusal alone', () => {
+    expect(
+      unansweredQuestionErrors(['The round is closed.'], 'x'),
+    ).toBeUndefined();
+    expect(
+      unansweredQuestionErrors({ unanswered_questions: [] }, 'x'),
+    ).toBeUndefined();
+    expect(unansweredQuestionErrors(undefined, 'x')).toBeUndefined();
+  });
+});
+
 describe('hasValueSaveRefuses', () => {
   const form = (fields: Record<string, { error?: string; value: unknown }>) =>
     ({
@@ -374,5 +408,109 @@ describe('hasValueSaveRefuses', () => {
         [group],
       ),
     ).toBe(true);
+  });
+});
+
+describe('getMissingComplianceAnswers', () => {
+  const question = (uuid: string, required: boolean, extra = {}) => ({
+    uuid,
+    description: `Question ${uuid}`,
+    question_type: 'text_input',
+    required,
+    dependencies_info: null,
+    ...extra,
+  });
+  // Shown only once question a is answered "yes".
+  const dependent = question('c', true, {
+    dependencies_info: {
+      logic: 'and',
+      conditions: [
+        {
+          question_uuid: 'a',
+          question_description: 'Question a',
+          operator: 'equals',
+          required_value: 'yes',
+        },
+      ],
+    },
+  });
+  const questions = [question('a', true), question('b', false), dependent];
+
+  const uuids = (values) =>
+    getMissingComplianceAnswers(questions, values).map((q) => q.uuid);
+
+  it('lists the required questions left unanswered, not the optional ones', () => {
+    expect(uuids({})).toEqual(['a']);
+  });
+
+  it('gives each its place among the questions shown', () => {
+    expect(
+      getMissingComplianceAnswers(questions, { compliance_a: 'yes' }).map(
+        (q) => [q.uuid, q.position],
+      ),
+    ).toEqual([['c', 3]]);
+  });
+
+  it('leaves out a question once it is answered, a "No" too', () => {
+    expect(
+      getMissingComplianceAnswers(
+        [question('a', true, { question_type: 'boolean' })],
+        { compliance_a: false },
+      ),
+    ).toEqual([]);
+  });
+
+  it('never lists a question its dependencies hide', () => {
+    expect(uuids({ compliance_a: 'no' })).toEqual([]);
+    expect(uuids({ compliance_a: 'yes' })).toEqual(['c']);
+  });
+
+  it('lists nothing without a checklist', () => {
+    expect(getMissingComplianceAnswers(undefined, {})).toEqual([]);
+  });
+
+  const listed = (values, errors) =>
+    getMissingComplianceAnswers(questions, values, errors).map((q) => [
+      q.uuid,
+      q.invalid,
+    ]);
+
+  it('keeps listing an answer its field refuses, marked invalid', () => {
+    expect(
+      listed(
+        { compliance_a: '+372 1' },
+        { compliance_a: 'Enter a valid phone number.' },
+      ),
+    ).toEqual([['a', true]]);
+  });
+
+  it('lists an optional question whose answer is refused too', () => {
+    expect(
+      listed(
+        { compliance_a: 'no', compliance_b: '12' },
+        { compliance_b: 'Must be between 1 and 5.' },
+      ),
+    ).toEqual([['b', true]]);
+  });
+
+  it('reads a refused row of a repeating group as an error', () => {
+    expect(
+      listed(
+        { compliance_a: 'no', compliance_b: [{ name: 'x' }] },
+        { compliance_b: [undefined, { name: 'Too long.' }] },
+      ),
+    ).toEqual([['b', true]]);
+    expect(
+      listed(
+        { compliance_a: 'no', compliance_b: [{ name: 'x' }] },
+        { compliance_b: [undefined] },
+      ),
+    ).toEqual([]);
+  });
+
+  it('lists an answer left out as missing, not invalid', () => {
+    expect(listed({}, { compliance_a: 'This field is required.' })).toEqual([
+      ['a', false],
+    ]);
   });
 });

@@ -24,12 +24,14 @@ import { useAccordionUrlState } from '@/core/useAccordionUrlState';
 import { hasUnsavedChanges, NavigationBlocker } from '@/form/NavigationBlocker';
 import { SidebarLayout } from '@/form/SidebarLayout';
 import { translate } from '@/i18n';
-import { getVisibleQuestions } from '@/marketplace-checklist/questionDependencies';
 import { useModal } from '@/modal/actions';
 import { useCallFixedDuration } from '@/proposals/callQueries';
 import { usesCallVocabulary, requestListState } from '@/proposals/presentation';
 import { isRequestComplete } from '@/proposals/requestedResourceOptions';
-import { useProposalCanSubmit } from '@/proposals/useProposalCanSubmit';
+import {
+  invalidateProposalCanSubmit,
+  useProposalCanSubmit,
+} from '@/proposals/useProposalCanSubmit';
 import { useProposalResourceRows } from '@/proposals/useProposalResourceRows';
 import { useNotify } from '@/store/notify';
 
@@ -49,9 +51,10 @@ import { ChangeRequestNotice } from './ChangeRequestNotice';
 import {
   complianceErrorsByField,
   extractComplianceAnswers,
+  getMissingComplianceAnswers,
   hasRequiredComplianceQuestion,
   hasValueSaveRefuses,
-  isComplianceQuestionAnswered,
+  unansweredQuestionErrors,
 } from './complianceUtils';
 import { DeleteDraftAction } from './DeleteDraftAction';
 import {
@@ -62,6 +65,7 @@ import { isProposalFieldFilled } from './proposalFields';
 import { ProposalSidebar } from './ProposalSidebar';
 import { toScienceFieldRows, toScienceFieldsBody } from './scienceFields';
 import { createProposalSteps } from './steps';
+import { useGoToComplianceQuestion } from './useGoToComplianceQuestion';
 
 // Check if compliance checklist is complete based on current form values
 const isComplianceComplete = (
@@ -78,18 +82,8 @@ const isComplianceComplete = (
     return false;
   }
 
-  // Get visible required questions
-  const visibleRequiredQuestions = getVisibleQuestions(
-    checklistData.questions,
-    (q: any) => `compliance_${q.uuid}`,
-    formValues,
-  ).filter((q: any) => q.required);
-
-  // Check if all visible required questions have answers
-  return visibleRequiredQuestions.every((question: any) => {
-    const fieldName = `compliance_${question.uuid}`;
-    return isComplianceQuestionAnswered(question, formValues[fieldName]);
-  });
+  return !getMissingComplianceAnswers(checklistData.questions, formValues)
+    .length;
 };
 
 // The science fields are sent without the rows the applicant added but left
@@ -333,6 +327,10 @@ export const ProposalSubmissionStep: FC<{
     [togglePanel],
   );
   const openFromRail = useOpenFromRail(isSectionOpen, openPanel);
+  const goToQuestion = useGoToComplianceQuestion(isSectionOpen, openPanel);
+  const showsCompliance = shownSteps.some(
+    (step) => step.id === 'step-compliance',
+  );
 
   const stepRefs = useRef([]);
   // Recalculate step refs when steps change (e.g., when compliance step is added)
@@ -459,6 +457,10 @@ export const ProposalSubmissionStep: FC<{
         queryKey: ['ProposalChecklist', proposal_uuid],
       });
       if (refetch) await refetch();
+      // Reloaded on its own too: a refused submit reloads only the verdict,
+      // and a proposal whose verdict reads as before keeps its old object,
+      // which would leave that refusal in place.
+      await invalidateProposalCanSubmit(queryClient, proposal_uuid);
       markSaved(formValues, uploaded);
     },
     // markSaved reads the form through a ref and needs no dependency.
@@ -646,6 +648,28 @@ export const ProposalSubmissionStep: FC<{
         // Send the applicant to their proposals list instead.
         router.stateService.go(requestListState());
       } catch (error) {
+        // Required questions the form did not count as unanswered (one added
+        // to the checklist since the page loaded, say): each is marked on its
+        // field, and the verdict reloaded so the list under Submit has them.
+        const unanswered = isRefusal(error)
+          ? unansweredQuestionErrors(
+              getErrorBody(error),
+              translate('Answer this question to submit.'),
+            )
+          : undefined;
+        if (unanswered) {
+          togglePanel('step-compliance', true);
+          queryClient.invalidateQueries({
+            queryKey: ['ProposalChecklist', proposal_uuid],
+          });
+          invalidateProposalCanSubmit(queryClient, proposal_uuid);
+          showError(
+            translate(
+              'Not submitted: answer the compliance questions marked as required.',
+            ),
+          );
+          return { ...unanswered, [FORM_ERROR]: 'compliance' };
+        }
         showErrorResponse(error, translate('Something went wrong'));
         return { [FORM_ERROR]: error };
       }
@@ -659,6 +683,11 @@ export const ProposalSubmissionStep: FC<{
       reportRefusedDocuments,
       reportComplianceRefusal,
       router,
+      queryClient,
+      togglePanel,
+      showError,
+      showErrorResponse,
+      showSuccess,
     ],
   );
 
@@ -678,6 +707,7 @@ export const ProposalSubmissionStep: FC<{
         values,
         dirtyFields,
         hasValidationErrors,
+        errors,
       }) => {
         // Store form reference for use in effects
         formRef.current = form;
@@ -795,6 +825,16 @@ export const ProposalSubmissionStep: FC<{
                   hasRefusedValues={saveRefused}
                   canSubmit={canSubmit}
                   canSubmitProposal={canSubmitProposal}
+                  missingAnswers={
+                    showsCompliance
+                      ? getMissingComplianceAnswers(
+                          checklistData?.questions,
+                          values,
+                          errors,
+                        )
+                      : undefined
+                  }
+                  onSelectMissingAnswer={goToQuestion}
                   deleteAction={
                     proposal.state === 'draft' && canSubmitProposal ? (
                       <DeleteDraftAction proposal={proposal} />

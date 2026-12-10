@@ -14,7 +14,10 @@ import { usesCallVocabulary } from '@/proposals/presentation';
 import { useNotify } from '@/store/notify';
 
 import { ChecklistQuestionInput } from './ChecklistQuestionInput';
-import { isComplianceQuestionAnswered } from './complianceUtils';
+import {
+  complianceQuestionAnchorId,
+  isComplianceQuestionAnswered,
+} from './complianceUtils';
 import { StepHeaderContent } from './StepHeaderContent';
 
 const complianceFieldName = (question: { uuid: string }) =>
@@ -188,11 +191,13 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
       }
     >
       {visibleQuestions.map((question) => (
-        <ChecklistQuestionInput
-          key={question.uuid}
-          question={question}
-          name={`compliance_${question.uuid}`}
-        />
+        // Where the list of missing answers takes the applicant.
+        <div key={question.uuid} id={complianceQuestionAnchorId(question.uuid)}>
+          <ChecklistQuestionInput
+            question={question}
+            name={`compliance_${question.uuid}`}
+          />
+        </div>
       ))}
     </AccordionCard>
   );

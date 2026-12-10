@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { createRef } from 'react';
 import { describe, it, expect } from 'vitest';
 
 import { SubmitButton } from './SubmitButton';
@@ -34,6 +35,12 @@ describe('SubmitButton', () => {
     const button = screen.getByRole('button');
     expect(button).toBeDisabled();
     expect(screen.getByTestId('SpinnerIcon')).toBeInTheDocument();
+  });
+
+  it('hands its ref to the button, so a tooltip can be anchored to it', () => {
+    const ref = createRef<HTMLButtonElement>();
+    render(<SubmitButton ref={ref} submitting={false} label="Save" />);
+    expect(ref.current).toBe(screen.getByRole('button', { name: 'Save' }));
   });
 });
 
