@@ -1,6 +1,11 @@
 import { retryServerErrors } from '@/core/queryRetry';
-import { createTestQueryClient, renderHookWithProviders } from '@/test/harness';
-import { waitFor } from '@testing-library/react';
+import {
+  createTestQueryClient,
+  renderHookWithProviders,
+  renderWithProviders,
+} from '@/test/harness';
+import { act, waitFor } from '@testing-library/react';
+import { useEffect } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useTableQuery } from './useTableQuery';
@@ -103,5 +108,76 @@ describe('useTableQuery while the next page loads', () => {
     rerender();
     await waitFor(() => expect(result.current.isFetching).toBe(true));
     expect(result.current.data).toBeUndefined();
+  });
+});
+
+describe('useTableQuery explicit fetch', () => {
+  const page = (name: string) => ({ rows: [{ uuid: name }], resultCount: 1 });
+
+  it("reloads afresh after a caller's change, not joining a fetch already under way", async () => {
+    let late: (value) => void;
+    const fetchData = vi
+      .fn()
+      .mockResolvedValueOnce(page('before'))
+      .mockReturnValueOnce(new Promise((resolve) => (late = resolve)))
+      .mockResolvedValueOnce(page('after'));
+    const queryClient = createTestQueryClient();
+    const { result } = renderHookWithProviders(
+      () => useTableQuery(options(fetchData) as any),
+      { queryClient },
+    );
+    await waitFor(() =>
+      expect(result.current.data?.rows).toEqual([{ uuid: 'before' }]),
+    );
+
+    // A background refetch, started before the caller's change was saved.
+    act(() => {
+      queryClient.refetchQueries({ queryKey: ['table'] });
+    });
+    await waitFor(() => expect(fetchData).toHaveBeenCalledTimes(2));
+    act(() => result.current.refetch());
+
+    await waitFor(() =>
+      expect(result.current.data?.rows).toEqual([{ uuid: 'after' }]),
+    );
+    expect(fetchData).toHaveBeenCalledTimes(3);
+    late(page('stale'));
+  });
+
+  // BaseTable, a child of the component that holds the query, fetches in
+  // its effects after a page change: before the query has taken the new key.
+  const RefetchOnPage = ({ currentPage, refetch }) => {
+    useEffect(() => refetch(), [currentPage]);
+    return null;
+  };
+  const TableProbe = ({ fetchData, currentPage, onQuery }) => {
+    const query = useTableQuery({ ...options(fetchData), currentPage } as any);
+    onQuery(query);
+    return <RefetchOnPage currentPage={currentPage} refetch={query.refetch} />;
+  };
+
+  it('leaves a key change to the query, with the fetchData of now', async () => {
+    const version = (v: string) =>
+      vi.fn((request) => Promise.resolve(page(`${v}-p${request.currentPage}`)));
+    const first = version('v1');
+    const second = version('v2');
+    let rows;
+    const onQuery = (query) => (rows = query.data?.rows);
+    const { rerender } = renderWithProviders(
+      <TableProbe fetchData={first} currentPage={1} onQuery={onQuery} />,
+    );
+    await waitFor(() => expect(rows).toEqual([{ uuid: 'v1-p1' }]));
+    rerender(
+      <TableProbe fetchData={first} currentPage={2} onQuery={onQuery} />,
+    );
+    await waitFor(() => expect(rows).toEqual([{ uuid: 'v1-p2' }]));
+
+    // New rows in memory, and back to a page fetched before.
+    rerender(
+      <TableProbe fetchData={second} currentPage={1} onQuery={onQuery} />,
+    );
+    await waitFor(() => expect(rows).toEqual([{ uuid: 'v2-p1' }]));
+    expect(first).toHaveBeenCalledTimes(2);
+    expect(second).toHaveBeenCalledTimes(1);
   });
 });
