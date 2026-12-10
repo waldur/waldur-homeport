@@ -196,6 +196,7 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
           <ChecklistQuestionInput
             question={question}
             name={`compliance_${question.uuid}`}
+            strictPhoneNumbers
           />
         </div>
       ))}

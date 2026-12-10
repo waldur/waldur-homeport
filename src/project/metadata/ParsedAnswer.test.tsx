@@ -284,4 +284,27 @@ describe('ParsedAnswer', () => {
       expect(screen.getByText('0')).toBeInTheDocument();
     });
   });
+
+  describe('phone number answers', () => {
+    it.each([
+      ['+3725551234', '+372 5551234'],
+      ['+49301234567', '+49 301234567'],
+      ['Office: 5555 1234 ext. 12', 'Office: 5555 1234 ext. 12'],
+    ])('shows %s as %s', (answer_data, shown) => {
+      render(
+        <ParsedAnswer
+          question={
+            {
+              uuid: 'q1',
+              question_type: 'phone_number',
+              description: 'Phone',
+              question_options: [],
+            } as any
+          }
+          answer={{ answer_data } as any}
+        />,
+      );
+      expect(screen.getByText(shown)).toBeInTheDocument();
+    });
+  });
 });

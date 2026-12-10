@@ -4,7 +4,13 @@ import { FC, useMemo, useRef } from 'react';
 import { Field } from 'react-final-form';
 import { FieldArray, FieldArrayRenderProps } from 'react-final-form-arrays';
 
-import { BaseButton, Card, FormText } from 'waldur-ui';
+import {
+  formatE164PhoneNumber,
+  isLegacyPhoneNumber,
+  legacyPhoneNumberHint,
+  submittablePhoneNumber,
+} from 'waldur-form';
+import { BaseButton, Card, cn, FieldScope, FormText } from 'waldur-ui';
 
 import { translate } from '@/i18n';
 import { RemovalActionButton } from '@/table/RemovalActionButton';
@@ -105,37 +111,94 @@ export const isGroupAnswerComplete = (
   );
 };
 
-/** Why a cell is invalid, once the applicant has been there. */
-const CellError: FC<{ name: string }> = ({ name }) => (
+/** Why a cell is invalid, once the applicant has been there. A phone
+ * number held to E.164 form for submitting says, when it was saved before
+ * numbers were checked, what submitting needs (at once, as a hint), and when
+ * it was changed to an invalid number, that a draft leaves it out. */
+const CellError: FC<{ name: string; strictPhoneNumber?: boolean }> = ({
+  name,
+  strictPhoneNumber,
+}) => (
   <Field
     name={name}
-    subscription={{ error: true, touched: true, submitFailed: true }}
-    render={({ meta }) =>
-      (meta.touched || meta.submitFailed) && typeof meta.error === 'string' ? (
+    subscription={{
+      error: true,
+      touched: true,
+      submitFailed: true,
+      ...(strictPhoneNumber ? { value: true, initial: true } : {}),
+    }}
+    render={({ input, meta }) => {
+      if (strictPhoneNumber && isLegacyPhoneNumber(input.value, meta.initial)) {
+        return (
+          <FormText variant="warning" className="mt-1" role="status">
+            {legacyPhoneNumberHint()}
+          </FormText>
+        );
+      }
+      return (meta.touched || meta.submitFailed) &&
+        typeof meta.error === 'string' ? (
         <FormText variant="danger" className="mt-1">
           {meta.error}
+          {strictPhoneNumber && !isBlank(input.value) && (
+            <span className="block text-tertiary">
+              {translate("Not saved until it's a valid number.")}
+            </span>
+          )}
         </FormText>
-      ) : null
-    }
+      ) : null;
+    }}
   />
 );
 
-const getColumns = (children: RepeatingGroupChild[], disabled: boolean) => [
-  ...children.map((child) => ({
-    title: child.required ? `${child.description} *` : child.description,
-    // A cell's value is kept under its question's UUID, as the API keeps it.
-    render: ({ row }: { row: GroupRow }) => (
-      <>
-        <QuestionAnswerField
-          question={child as any}
-          name={`${row.name}.${child.uuid}`}
-          disabled={disabled}
-          isEqual={sameCell}
-        />
-        <CellError name={`${row.name}.${child.uuid}`} />
-      </>
-    ),
-  })),
+/**
+ * The narrowest a cell's control may get. The table scrolls sideways instead
+ * of squeezing a cell past it: a number or a select squeezed to "040-1" or
+ * "Countr" can't be read. A phone number stacks its country code above the
+ * number at this width and sits beside it once the cell has room.
+ */
+const CELL_MIN_WIDTH: Record<string, string> = {
+  phone_number: 'min-w-50',
+  single_select: 'min-w-40',
+  multi_select: 'min-w-40',
+  date: 'min-w-40',
+  boolean: '',
+};
+const cellMinWidth = (questionType: string) =>
+  CELL_MIN_WIDTH[questionType] ?? 'min-w-36';
+
+const getColumns = (
+  children: RepeatingGroupChild[],
+  disabled: boolean,
+  strictPhoneNumbers: boolean,
+) => [
+  ...children.map((child) => {
+    const strictPhoneNumber =
+      strictPhoneNumbers && child.question_type === 'phone_number';
+    return {
+      title: child.required ? `${child.description} *` : child.description,
+      // A cell's value is kept under its question's UUID, as the API keeps
+      // it. Each cell is a field of its own, named after its column: in a
+      // scope of its own, the group's label does not name its first cell.
+      render: ({ row }: { row: GroupRow }) => (
+        <div className={cellMinWidth(child.question_type)}>
+          <FieldScope>
+            <QuestionAnswerField
+              question={child as any}
+              name={`${row.name}.${child.uuid}`}
+              disabled={disabled}
+              isEqual={sameCell}
+              aria-label={child.description}
+              validate={strictPhoneNumber ? submittablePhoneNumber : undefined}
+            />
+            <CellError
+              name={`${row.name}.${child.uuid}`}
+              strictPhoneNumber={strictPhoneNumber}
+            />
+          </FieldScope>
+        </div>
+      ),
+    };
+  }),
   ...(disabled
     ? []
     : [
@@ -153,16 +216,26 @@ const getColumns = (children: RepeatingGroupChild[], disabled: boolean) => [
       ]),
 ];
 
+/**
+ * A shadow at an edge of the table's scroll container while there is more to
+ * scroll to that way: a cover in the card's own surface color scrolls with the content
+ * and hides the shadow once the edge is reached. Without it a phone's overlay
+ * scrollbar gives no sign that the columns go on.
+ */
+const SCROLL_EDGES =
+  '[&_div:has(>table)]:[background:linear-gradient(to_right,var(--card-surface-bg,var(--bg-primary))_30%,transparent)_left/32px_100%_no-repeat_local,linear-gradient(to_left,var(--card-surface-bg,var(--bg-primary))_30%,transparent)_right/32px_100%_no-repeat_local,radial-gradient(farthest-side_at_0_50%,color-mix(in_srgb,var(--shadow-color)_18%,transparent),transparent)_left/12px_100%_no-repeat_scroll,radial-gradient(farthest-side_at_100%_50%,color-mix(in_srgb,var(--shadow-color)_18%,transparent),transparent)_right/12px_100%_no-repeat_scroll]';
+
 const GroupRows: FC<
   FieldArrayRenderProps<Row, HTMLElement> & {
     question: RepeatingGroupQuestion;
     disabled: boolean;
+    strictPhoneNumbers: boolean;
   }
-> = ({ fields, meta, question, disabled }) => {
+> = ({ fields, meta, question, disabled, strictPhoneNumbers }) => {
   const children = useMemo(() => question.children || [], [question.children]);
   const columns = useMemo(
-    () => getColumns(children, disabled),
-    [children, disabled],
+    () => getColumns(children, disabled, strictPhoneNumbers),
+    [children, disabled, strictPhoneNumbers],
   );
   // Rows are named by position, which shifts when one is removed; a key of
   // its own keeps each row's inputs with it, not with the position.
@@ -177,7 +250,7 @@ const GroupRows: FC<
   return (
     <>
       {count > 0 && (
-        <Card variant="table" bordered className="mb-2">
+        <Card variant="table" bordered className={cn('mb-2', SCROLL_EDGES)}>
           <SimpleTable<GroupRow>
             rows={fields.map((name, index) => ({
               key: keys.current[index],
@@ -232,14 +305,22 @@ export const RepeatingGroupField: FC<{
   question: RepeatingGroupQuestion;
   name: string;
   disabled?: boolean;
-}> = ({ question, name, disabled = false }) => (
+  /** Phone number cells are held to E.164 form for submitting, as the
+   * proposal form's own phone questions are (see ChecklistQuestionInput). */
+  strictPhoneNumbers?: boolean;
+}> = ({ question, name, disabled = false, strictPhoneNumbers = false }) => (
   <FieldArray<Row>
     name={name}
     validate={(rows) => validateGroupRows(question, rows)}
     isEqual={sameRows}
   >
     {(props) => (
-      <GroupRows {...props} question={question} disabled={disabled} />
+      <GroupRows
+        {...props}
+        question={question}
+        disabled={disabled}
+        strictPhoneNumbers={strictPhoneNumbers}
+      />
     )}
   </FieldArray>
 );
@@ -259,6 +340,9 @@ const cellText = (child: RepeatingGroupChild, value: unknown): string => {
   }
   if (typeof value === 'boolean') {
     return value ? translate('Yes') : translate('No');
+  }
+  if (child.question_type === 'phone_number' && typeof value === 'string') {
+    return formatE164PhoneNumber(value);
   }
   return values.map(String).join(', ');
 };

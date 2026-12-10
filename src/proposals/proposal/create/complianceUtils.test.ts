@@ -7,6 +7,8 @@ import {
   getMissingComplianceAnswers,
   hasValueSaveRefuses,
   isComplianceAnswerFilled,
+  phoneNumbersLeftOut,
+  withoutRefusedPhoneNumbers,
 } from './complianceUtils';
 
 describe('isComplianceAnswerFilled', () => {
@@ -409,6 +411,75 @@ describe('hasValueSaveRefuses', () => {
       ),
     ).toBe(true);
   });
+
+  it('lets a draft be saved past an invalid phone number', () => {
+    const contacts = {
+      uuid: 'c',
+      question_type: 'repeating_group',
+      children: [{ uuid: 'tel', question_type: 'phone_number' }],
+    };
+    expect(
+      hasValueSaveRefuses(
+        form({
+          compliance_p: { error: 'Enter a valid phone number', value: '12' },
+          'compliance_c[0].tel': { error: 'Enter a valid one', value: '12' },
+        }),
+        [{ uuid: 'p', question_type: 'phone_number' }, contacts],
+      ),
+    ).toBe(false);
+  });
+});
+
+describe('withoutRefusedPhoneNumbers', () => {
+  const questions = [
+    { uuid: 'p', question_type: 'phone_number' },
+    {
+      uuid: 'c',
+      question_type: 'repeating_group',
+      children: [
+        { uuid: 'name', question_type: 'text_input' },
+        { uuid: 'tel', question_type: 'phone_number' },
+      ],
+    },
+  ];
+
+  it('keeps the saved number in place of one changed to an invalid one', () => {
+    expect(
+      withoutRefusedPhoneNumbers(
+        { compliance_p: '12', other: 'x' },
+        { compliance_p: '+3725551234' },
+        questions,
+      ),
+    ).toEqual({ compliance_p: '+3725551234', other: 'x' });
+  });
+
+  it('sends a valid number and an unchanged legacy one as they are', () => {
+    const values = { compliance_p: '+49301234567' };
+    expect(withoutRefusedPhoneNumbers(values, {}, questions)).toBe(values);
+    const legacy = { compliance_p: '040-123 4567' };
+    expect(withoutRefusedPhoneNumbers(legacy, legacy, questions)).toBe(legacy);
+  });
+
+  it('keeps the row of a group, with its saved number', () => {
+    const saved = [{ name: 'Jane', tel: '040-123 4567' }];
+    expect(
+      withoutRefusedPhoneNumbers(
+        {
+          compliance_c: [
+            { name: 'Jane Doe', tel: '12' },
+            { name: 'Lise', tel: '+49301234567' },
+            { name: 'Otto', tel: 'abc' },
+          ],
+        },
+        { compliance_c: saved },
+        questions,
+      ).compliance_c,
+    ).toEqual([
+      { name: 'Jane Doe', tel: '040-123 4567' },
+      { name: 'Lise', tel: '+49301234567' },
+      { name: 'Otto', tel: undefined },
+    ]);
+  });
 });
 
 describe('getMissingComplianceAnswers', () => {
@@ -512,5 +583,50 @@ describe('getMissingComplianceAnswers', () => {
     expect(listed({}, { compliance_a: 'This field is required.' })).toEqual([
       ['a', false],
     ]);
+  });
+});
+
+describe('phoneNumbersLeftOut', () => {
+  const questions = [
+    { uuid: 'p', question_type: 'phone_number', description: 'Contact phone' },
+    {
+      uuid: 'c',
+      question_type: 'repeating_group',
+      description: 'Additional contacts',
+      children: [
+        { uuid: 'name', question_type: 'text_input', description: 'Name' },
+        { uuid: 'tel', question_type: 'phone_number', description: 'Phone' },
+      ],
+    },
+  ];
+
+  it('names each number a draft save left out', () => {
+    const values = {
+      compliance_p: '12',
+      compliance_c: [
+        { name: 'Jane', tel: '+49301234567' },
+        { name: 'Otto', tel: 'abc' },
+      ],
+    };
+    const sent = withoutRefusedPhoneNumbers(
+      values,
+      { compliance_p: '+3725551234' },
+      questions,
+    );
+    expect(phoneNumbersLeftOut(values, sent, questions)).toEqual([
+      'Contact phone',
+      'Additional contacts, row 2: Phone',
+    ]);
+  });
+
+  it('names none when every number is sent', () => {
+    const values = { compliance_p: '+3725551234' };
+    expect(
+      phoneNumbersLeftOut(
+        values,
+        withoutRefusedPhoneNumbers(values, {}, questions),
+        questions,
+      ),
+    ).toEqual([]);
   });
 });

@@ -54,7 +54,9 @@ import {
   getMissingComplianceAnswers,
   hasRequiredComplianceQuestion,
   hasValueSaveRefuses,
+  phoneNumbersLeftOut,
   unansweredQuestionErrors,
+  withoutRefusedPhoneNumbers,
 } from './complianceUtils';
 import { DeleteDraftAction } from './DeleteDraftAction';
 import {
@@ -205,7 +207,8 @@ export const ProposalSubmissionStep: FC<{
   const actingForApplicant = useActingForApplicant(proposal);
   const confirmApplicantChange = useConfirmApplicantChange(proposal);
 
-  const { showError, showErrorResponse, showSuccess } = useNotify();
+  const { showError, showErrorResponse, showRedirectMessage, showSuccess } =
+    useNotify();
 
   const queryClient = useQueryClient();
   const proposal_uuid = proposal.uuid;
@@ -560,8 +563,15 @@ export const ProposalSubmissionStep: FC<{
       // What the last save refused is judged again by this one.
       formRef.current?.mutators.setSubmitErrors(undefined);
       try {
-        const saved = await saveEditableParts(formValues);
-        await settleAttached(savedPart(formValues, saved), saved);
+        // A phone number the backend would refuse is left as it was saved,
+        // so the rest of the draft is saved; its field says it was not.
+        const sent = withoutRefusedPhoneNumbers(
+          formValues,
+          formRef.current?.getState().initialValues || {},
+          checklistData?.questions,
+        );
+        const saved = await saveEditableParts(sent);
+        await settleAttached(savedPart(sent, saved), saved);
         if (saved.complianceError) {
           if (saved.complianceFieldErrors) {
             formRef.current?.mutators.setSubmitErrors(
@@ -570,6 +580,28 @@ export const ProposalSubmissionStep: FC<{
             );
           }
           reportComplianceRefusal(saved);
+          return;
+        }
+        // Saved in part: a plain success would hide that the numbers typed
+        // were not saved.
+        const leftOut = phoneNumbersLeftOut(
+          formValues,
+          sent,
+          checklistData?.questions,
+        );
+        if (leftOut.length) {
+          showRedirectMessage(
+            usesCallVocabulary()
+              ? translate('Proposal saved, except:')
+              : translate('Access request saved, except:'),
+            leftOut.length === 1
+              ? translate('{questions} (not a valid number).', {
+                  questions: leftOut[0],
+                })
+              : translate('{questions} (not valid numbers).', {
+                  questions: leftOut.join('; '),
+                }),
+          );
           return;
         }
         showSuccess(

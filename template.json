@@ -2069,6 +2069,11 @@
       "feature_area": "create"
     }
   },
+  "Access request saved, except:": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Access request state": {},
   "Access request submitted successfully": {
     "context": {
@@ -14002,6 +14007,7 @@
       "feature_area": "agent-import"
     }
   },
+  "Choose a country code and enter the number.": {},
   "Choose a project from the dropdown above to view resource usage details.": {
     "context": {
       "feature_area": "project-detail"
@@ -18043,6 +18049,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "affiliated-organizations"
+    }
+  },
+  "Country code": {
+    "context": {
+      "feature_area": "form"
     }
   },
   "Country list has been updated": {
@@ -26511,6 +26522,7 @@
       "feature_area": "micro-app-poc"
     }
   },
+  "Enter a valid phone number: 8 to 15 digits including the country code.": {},
   "Enter a value besides the prefix and suffix.": {},
   "Enter a whole number of days, 1 or more.": {},
   "Enter a whole number of days, at least 1.": {},
@@ -26757,6 +26769,7 @@
       "feature_area": "integration"
     }
   },
+  "Enter this number with its country code to submit.": {},
   "Enter username(s)": {
     "context": {
       "feature_area": "usage"
@@ -48004,6 +48017,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Not saved until it's a valid number.": {
+    "context": {
+      "feature_area": "marketplace-checklist"
+    }
+  },
   "Not sent for 1 proposal": {
     "context": {
       "feature_area": "manage"
@@ -58405,6 +58423,11 @@
   "Proposal roles told": {
     "context": {
       "feature_area": "mail"
+    }
+  },
+  "Proposal saved, except:": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "Proposal settings": {
@@ -106748,6 +106771,22 @@
       "feature_area": "pagination"
     }
   },
+  "{group}, row {row}: {question}": {
+    "context": {
+      "variables": {
+        "group": {
+          "type": "unknown"
+        },
+        "row": {
+          "type": "unknown"
+        },
+        "question": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "create"
+    }
+  },
   "{hours} h": {
     "context": {
       "variables": {
@@ -109209,6 +109248,26 @@
         }
       },
       "feature_area": "hpc"
+    }
+  },
+  "{questions} (not a valid number).": {
+    "context": {
+      "variables": {
+        "questions": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "create"
+    }
+  },
+  "{questions} (not valid numbers).": {
+    "context": {
+      "variables": {
+        "questions": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "create"
     }
   },
   "{quota} goes from {used} to {after} of {limit} vCPU.": {

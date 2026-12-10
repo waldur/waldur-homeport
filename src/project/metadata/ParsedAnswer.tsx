@@ -2,6 +2,7 @@ import { PaperclipIcon } from '@phosphor-icons/react';
 import { FC, useCallback, useState } from 'react';
 import { Answer, QuestionAdmin } from 'waldur-js-client';
 
+import { formatE164PhoneNumber } from 'waldur-form';
 import { BaseButton } from 'waldur-ui';
 
 import { ENV } from '@/core/config';
@@ -123,6 +124,16 @@ export const ParsedAnswer: FC<ParsedAnswerProps> = ({ question, answer }) => {
     return (
       <RepeatingGroupAnswer question={question as any} rows={answerValue} />
     );
+  }
+
+  // A phone number is stored in E.164 form; it reads with its calling code
+  // apart. One saved before numbers were checked is shown as it is.
+  if (
+    question.question_type === 'phone_number' &&
+    typeof answerValue === 'string' &&
+    answerValue
+  ) {
+    return <>{formatE164PhoneNumber(answerValue)}</>;
   }
 
   if (
