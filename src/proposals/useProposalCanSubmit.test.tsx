@@ -12,6 +12,8 @@ import {
 const refused = {
   can_submit: false,
   error: 'Requested amounts are missing for the following offerings: HPC.',
+  code: null,
+  unanswered_questions: null,
 };
 
 const setup = () =>
@@ -32,14 +34,26 @@ describe('useProposalCanSubmit', () => {
     // The applicant fills in the missing amount: the backend now allows it,
     // and Submit must follow without a page reload.
     vi.mocked(proposalProposalsRetrieve).mockResolvedValue({
-      data: { can_submit: { can_submit: true, error: null } },
+      data: {
+        can_submit: {
+          can_submit: true,
+          error: null,
+          code: null,
+          unanswered_questions: null,
+        },
+      },
     } as any);
     const { queryClient, result } = setup();
 
     await act(() => invalidateProposalCanSubmit(queryClient, 'p1'));
 
     await waitFor(() =>
-      expect(result.current.data).toEqual({ can_submit: true, error: null }),
+      expect(result.current.data).toEqual({
+        can_submit: true,
+        error: null,
+        code: null,
+        unanswered_questions: null,
+      }),
     );
     expect(proposalProposalsRetrieve).toHaveBeenCalledWith({
       path: { uuid: 'p1' },
@@ -51,7 +65,12 @@ describe('useProposalCanSubmit', () => {
     // after the query already exists.
     const { result, rerender } = setup();
 
-    const allowed = { can_submit: true, error: null };
+    const allowed = {
+      can_submit: true,
+      error: null,
+      code: null,
+      unanswered_questions: null,
+    };
     rerender({ proposal: { uuid: 'p1', can_submit: allowed } });
 
     await waitFor(() => expect(result.current.data).toEqual(allowed));

@@ -1,11 +1,13 @@
 import { useMutation } from '@tanstack/react-query';
 import { useCallback, useRef } from 'react';
+import { FileRejection } from 'react-dropzone';
 import {
   proposalProposalsDetachDocuments,
   ProposalDocumentation,
 } from 'waldur-js-client';
 
-import { ACCEPTED_FILE_TYPES } from '@/core/constants';
+import { FormText } from 'waldur-ui';
+
 import { UploadContainer } from '@/form/upload/UploadContainer';
 import { translate } from '@/i18n';
 import { useConfirmApplicantChange } from '@/proposals/proposal/actingForApplicant';
@@ -13,6 +15,46 @@ import { useNotify } from '@/store/notify';
 
 import { DocumentationFiles } from './DocumentationFiles';
 import { screenNewFiles } from './documentDuplicates';
+import { formatDocumentFormats, getDocumentAccept } from './documentFormats';
+
+const MAX_SIZE_MB = 25;
+
+/**
+ * Why each file was refused before it reached the list, one sentence per
+ * file: the formats the call takes, or the size limit.
+ */
+const describeRejectedFiles = (
+  rejections: FileRejection[],
+  formats: string,
+): string =>
+  rejections
+    .map(({ file, errors }) => {
+      const codes = errors.map((error) => error.code);
+      if (codes.includes('file-invalid-type')) {
+        return translate(
+          '{file} was not added: its format is not accepted. Accepted formats: {formats}.',
+          { file: file.name, formats },
+        );
+      }
+      if (codes.includes('file-too-large')) {
+        return translate('{file} was not added: it is larger than {size} MB.', {
+          file: file.name,
+          size: MAX_SIZE_MB,
+        });
+      }
+      return translate('{file} was not added: {reason}', {
+        file: file.name,
+        reason: errors.map((error) => error.message).join(' '),
+      });
+    })
+    .join(' ');
+
+/** A file the backend would not take on the last save, and why, as it
+ * wrote it. */
+export interface RefusedDocument {
+  name: string;
+  reason?: string;
+}
 
 export const UploadDocumentationFiles = (props) => {
   const { showErrorResponse, showError, showSuccess } = useNotify();
@@ -83,12 +125,43 @@ export const UploadDocumentationFiles = (props) => {
     <>
       <UploadContainer
         onDrop={handleDrop}
-        message={translate('PDF, PNG/JPG/JPEG, DOC/DOCX/ODT (max. 25 MB)')}
+        // A file the picker refuses would otherwise vanish without a word.
+        onDropRejected={(rejections) =>
+          showError(
+            describeRejectedFiles(
+              rejections,
+              formatDocumentFormats(props.formats),
+            ),
+          )
+        }
+        message={translate('{formats} (max. 25 MB)', {
+          formats: formatDocumentFormats(props.formats),
+        })}
         multiple={true}
-        maxSize={25 * 1024 * 1024} // 25MB
-        accept={ACCEPTED_FILE_TYPES}
+        maxSize={MAX_SIZE_MB * 1024 * 1024}
+        // The formats the call accepts: the backend refuses any other.
+        accept={getDocumentAccept(props.formats)}
       />
 
+      {/* Files the last save could not attach: they are no longer listed,
+          so they are named here, with why. */}
+      {(props.refused as RefusedDocument[] | undefined)?.map(
+        ({ name, reason }) => (
+          <FormText
+            key={name}
+            as="div"
+            variant="danger"
+            data-testid="refused-document"
+          >
+            {reason
+              ? translate('{file} was not attached. {reason}', {
+                  file: name,
+                  reason,
+                })
+              : translate('{file} was not attached', { file: name })}
+          </FormText>
+        ),
+      )}
       <DocumentationFiles
         files={props.proposal.supporting_documentation}
         pending={props.input.value}

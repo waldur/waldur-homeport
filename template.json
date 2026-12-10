@@ -27588,6 +27588,11 @@
       "feature_area": "manage"
     }
   },
+  "Every format": {
+    "context": {
+      "feature_area": "configuration"
+    }
+  },
   "Every granted project lasts exactly this long, and no prepaid subscription requested under the call may run past it. Setting it clears the durations the applicant chooses from. Leave both empty to let the longest subscription requested decide.": {
     "context": {
       "feature_area": "configuration"
@@ -47544,6 +47549,11 @@
       "feature_area": "options"
     }
   },
+  "None ticked: every format is accepted.": {
+    "context": {
+      "feature_area": "configuration"
+    }
+  },
   "None ticked: every group but 2 and 5.": {
     "context": {
       "feature_area": "options"
@@ -53049,11 +53059,6 @@
   "PDF, PNG, JPG, JPEG, DOCX, DOC or ODT (max. 2 MB)": {
     "context": {
       "feature_area": "issue-templates"
-    }
-  },
-  "PDF, PNG/JPG/JPEG, DOC/DOCX/ODT (max. 25 MB)": {
-    "context": {
-      "feature_area": "create"
     }
   },
   "PFS group": {
@@ -75230,6 +75235,11 @@
       "feature_area": "organizations"
     }
   },
+  "Supporting documentation formats": {
+    "context": {
+      "feature_area": "configuration"
+    }
+  },
   "Supports downscaling": {
     "context": {
       "feature_area": "integration"
@@ -78313,6 +78323,16 @@
       "feature_area": "agent-import"
     }
   },
+  "The file formats applicants may upload supporting documents in.": {
+    "context": {
+      "feature_area": "configuration"
+    }
+  },
+  "The file formats applicants may upload supporting documents in. They cannot be narrowed once the call has proposals.": {
+    "context": {
+      "feature_area": "configuration"
+    }
+  },
   "The file has policy settings, and the offering has no periodic usage policy yet.": {
     "context": {
       "feature_area": "agent-import"
@@ -80157,6 +80177,11 @@
       "feature_area": "matching"
     }
   },
+  "The rest of your changes were saved.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "The restriction lifts once usage is under every limit of the resource again.": {
     "context": {
       "feature_area": "details"
@@ -81969,6 +81994,16 @@
   "This call has no resource pools, so there is nothing to measure awards against. Requests and awards are listed below.": {
     "context": {
       "feature_area": "reports"
+    }
+  },
+  "This call has proposals and accepts every format: the formats can no longer be restricted.": {
+    "context": {
+      "feature_area": "configuration"
+    }
+  },
+  "This call has proposals: formats can be added but not removed.": {
+    "context": {
+      "feature_area": "configuration"
     }
   },
   "This call is archived": {
@@ -106690,11 +106725,63 @@
       "feature_area": "create"
     }
   },
+  "{file} was not added: it is larger than {size} MB.": {
+    "context": {
+      "variables": {
+        "file": {
+          "type": "unknown"
+        },
+        "size": {
+          "type": "number"
+        }
+      },
+      "feature_area": "create"
+    }
+  },
+  "{file} was not added: its format is not accepted. Accepted formats: {formats}.": {
+    "context": {
+      "variables": {
+        "file": {
+          "type": "unknown"
+        },
+        "formats": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "create"
+    }
+  },
+  "{file} was not added: {reason}": {
+    "context": {
+      "variables": {
+        "file": {
+          "type": "unknown"
+        },
+        "reason": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "create"
+    }
+  },
   "{file} was not attached": {
     "context": {
       "primary_ui_type": "error_message",
       "variables": {
         "file": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "create"
+    }
+  },
+  "{file} was not attached. {reason}": {
+    "context": {
+      "variables": {
+        "file": {
+          "type": "unknown"
+        },
+        "reason": {
           "type": "unknown"
         }
       },
@@ -106736,6 +106823,16 @@
         }
       },
       "feature_area": "ai-inference"
+    }
+  },
+  "{formats} (max. 25 MB)": {
+    "context": {
+      "variables": {
+        "formats": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "create"
     }
   },
   "{found}/{total} important": {

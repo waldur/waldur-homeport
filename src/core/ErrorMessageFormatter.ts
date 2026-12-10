@@ -110,3 +110,23 @@ export const format = (error, parseResponse?) => {
 
   return message;
 };
+
+/** Every message in a part of an error body, however DRF nests them. */
+const collectMessages = (value: unknown): string[] => {
+  if (value === null || value === undefined || value === '') return [];
+  if (typeof value !== 'object') return [String(value)];
+  if (Array.isArray(value)) return value.flatMap(collectMessages);
+  return Object.values(value).flatMap(collectMessages);
+};
+
+/**
+ * What a refused request said about one of the fields it sent, as the
+ * backend wrote it: the messages under `field` in the body (nested ones
+ * too), without the status and the field's name that `format` puts in front
+ * of them. Empty when the body says nothing about that field, so the caller
+ * reports the error as it is.
+ */
+export const getFieldErrorMessages = (error, field: string): string[] => {
+  const body = getErrorBody(error);
+  return body ? collectMessages(body[field]) : [];
+};

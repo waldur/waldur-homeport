@@ -271,6 +271,8 @@ describe('ProposalSidebar', () => {
   const refusal = {
     can_submit: false,
     error: 'Answer the required questions of the compliance checklist.',
+    code: null,
+    unanswered_questions: null,
   };
   const submitReasons = () =>
     screen.getByRole('button', { name: 'Submit' }).getAttribute('title');

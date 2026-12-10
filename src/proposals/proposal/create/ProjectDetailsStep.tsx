@@ -206,6 +206,11 @@ export const ProjectDetailsStep = (props: StepComponentProps) => {
                     meta={meta}
                     proposal={props.params.proposal}
                     refetch={props.params.refetch}
+                    refused={props.params.refusedDocuments}
+                    formats={
+                      props.params.call?.proposal_field_config
+                        ?.supporting_documentation_types
+                    }
                   />
                 )}
               />

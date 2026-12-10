@@ -103,6 +103,11 @@ vi.mock('./steps', () => ({
             Attach
           </button>
           <DirtyFields />
+          <span data-testid="refused-documents">
+            {params.refusedDocuments
+              ?.map(({ name, reason }) => `${name}: ${reason}`)
+              .join(' ')}
+          </span>
         </>
       ),
     },
@@ -225,16 +230,17 @@ describe('ProposalSubmissionStep', () => {
     expect(screen.getByTestId('requests-open')).toHaveTextContent('true');
   });
 
-  it('names a file the proposal refuses and keeps it pending', async () => {
+  it('drops a file the proposal refuses and says why, as the server wrote it', async () => {
     vi.mocked(proposalProposalsUpdateProjectDetails).mockResolvedValue(
       {} as any,
     );
     const refusal = {
       status: 400,
-      file: ['This file is already attached to the proposal.'],
+      statusText: 'Bad Request',
+      file: ['This call accepts supporting documents only as PDF.'],
     };
     vi.mocked(proposalProposalsAttachDocument).mockRejectedValue(refusal);
-    const { showErrorResponse, showSuccess } = useNotify();
+    const { showError, showErrorResponse, showSuccess } = useNotify();
     renderStep();
     await userEvent.click(screen.getByText('Attach'));
 
@@ -243,17 +249,24 @@ describe('ProposalSubmissionStep', () => {
       expect(proposalProposalsAttachDocument).toHaveBeenCalledTimes(1),
     );
 
+    // The server's message, without its status and field name, and no
+    // success notice beside it: the same notice says the rest was saved.
     await waitFor(() =>
-      expect(showErrorResponse).toHaveBeenCalledWith(
-        refusal,
-        'cv.pdf was not attached',
+      expect(showError).toHaveBeenCalledWith(
+        'cv.pdf was not attached. This call accepts supporting documents only as PDF. The rest of your changes were saved.',
       ),
     );
-    // The rest of the draft was saved; the refused file is still listed as
-    // unsaved for the applicant to remove.
-    expect(showSuccess).toHaveBeenCalled();
-    expect(screen.getByTestId('dirty')).toHaveTextContent(
-      'supporting_documentation',
+    expect(showErrorResponse).not.toHaveBeenCalled();
+    expect(showSuccess).not.toHaveBeenCalled();
+    // The refused file is no longer staged, so nothing is left unsaved; it
+    // is named under the uploader instead.
+    await waitFor(() =>
+      expect(screen.getByTestId('dirty')).not.toHaveTextContent(
+        'supporting_documentation',
+      ),
+    );
+    expect(screen.getByTestId('refused-documents')).toHaveTextContent(
+      'cv.pdf: This call accepts supporting documents only as PDF.',
     );
   });
 
