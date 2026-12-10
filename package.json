@@ -378,6 +378,7 @@
     "sass/immutable": "^5.1.5",
     "vite": "^8.1.6",
     "attr-accept": "^3.0.0",
+    "css-what": "^8.1.0",
     "table/ajv": "^8.18.0",
     "postcss": "^8.5.18",
     "postcss/nanoid": "^3.3.17",
