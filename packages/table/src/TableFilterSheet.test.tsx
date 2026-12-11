@@ -7,6 +7,7 @@ import userEvent from '@testing-library/user-event';
 import { act, useEffect } from 'react';
 import { Provider } from 'react-redux';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { NotifyService } from 'waldur-notifications';
 
 import { setFilter } from './actions';
 import BaseTable from './BaseTable';
@@ -157,6 +158,33 @@ describe('the table filter panel', () => {
       JSON.parse(localStorage.getItem(getSavedFiltersKey(TABLE, FORM_ID))),
     ).toHaveLength(1);
     expect(localStorage.getItem(getSavedFiltersKey(TABLE, ''))).toBeNull();
+  });
+
+  it('deletes a saved filter from its row and brings it back on Undo', async () => {
+    const key = getSavedFiltersKey(TABLE, FORM_ID);
+    const saved = [
+      { id: 'a', title: 'Erred', date: '2026-01-01', values: {} },
+      { id: 'b', title: 'Mine', date: '2026-01-02', values: {} },
+    ];
+    localStorage.setItem(key, JSON.stringify(saved));
+    const success = vi.spyOn(NotifyService, 'success');
+    renderTable();
+
+    const panel = await openPanel();
+    await userEvent.click(within(panel).getByText('Select saved filter'));
+    const option = await screen.findByRole('option', { name: /Erred/ });
+    await userEvent.click(
+      within(option).getByRole('button', { name: 'Delete filter' }),
+    );
+
+    expect(JSON.parse(localStorage.getItem(key))).toEqual([saved[1]]);
+    expect(success).toHaveBeenCalledWith(
+      'Filter deleted',
+      undefined,
+      expect.anything(),
+    );
+    act(() => success.mock.calls[0][2].actions[0].onClick());
+    expect(JSON.parse(localStorage.getItem(key))).toEqual(saved);
   });
 
   it('stacks over a drawer the table lives in, which stays open after', async () => {

@@ -157,7 +157,12 @@ export const useSelect = <
   const { value } = overrides;
 
   const options = useMemo(() => {
-    if (menuIsOpen && Array.isArray(props.options) && value !== null) {
+    if (
+      menuIsOpen &&
+      !props.keepOptionOrder &&
+      Array.isArray(props.options) &&
+      value !== null
+    ) {
       return reorderOptions(
         props.options,
         value,
@@ -166,7 +171,14 @@ export const useSelect = <
       );
     }
     return props.options;
-  }, [menuIsOpen, props.options, value, getOptionValue, props.isMulti]);
+  }, [
+    menuIsOpen,
+    props.keepOptionOrder,
+    props.options,
+    value,
+    getOptionValue,
+    props.isMulti,
+  ]);
 
   return { ...defaults, ...props, ...overrides, options };
 };
@@ -181,7 +193,7 @@ export const useAsyncSelect = <
   const { value } = overrides;
 
   const loadOptions = useMemo(() => {
-    if (menuIsOpen && props.loadOptions) {
+    if (menuIsOpen && !props.keepOptionOrder && props.loadOptions) {
       return async (query: string, prevOptions: any, additional: any) => {
         const result = await props.loadOptions!(query, prevOptions, additional);
         if (!result || !Array.isArray(result.options)) {
@@ -200,7 +212,14 @@ export const useAsyncSelect = <
       };
     }
     return props.loadOptions;
-  }, [menuIsOpen, props.loadOptions, value, getOptionValue, props.isMulti]);
+  }, [
+    menuIsOpen,
+    props.keepOptionOrder,
+    props.loadOptions,
+    value,
+    getOptionValue,
+    props.isMulti,
+  ]);
 
   return {
     additional: { page: 1 },

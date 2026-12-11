@@ -267,10 +267,10 @@ describe('TableSidebarFilterItem (filterPosition="sidebar")', () => {
     expect(screen.queryByPlaceholderText('Catalog')).not.toBeInTheDocument();
   });
 
-  // Several sidebar filters can be expanded at once. A table-filter select
-  // whose menu never closes (as in the filter popover) stacked every open
-  // menu over the rows below; in the sidebar only the focused one shows.
-  it('shows only the focused select filter menu when several are expanded', async () => {
+  // Several sidebar filters can be expanded at once. Each select filter is
+  // a list in the flow of the sheet, so every expanded one shows its options
+  // without covering the rows below or taking focus.
+  it('lists every expanded select filter in place', async () => {
     const user = userEvent.setup();
     const store = createStore(combineReducers({ tables: tablesReducer }));
     render(
@@ -310,11 +310,13 @@ describe('TableSidebarFilterItem (filterPosition="sidebar")', () => {
 
     await user.click(screen.getByRole('button', { name: 'Kind' }));
     expect(await screen.findByText('Volume')).toBeInTheDocument();
-    // State is still expanded, but its menu closed when focus moved on.
-    expect(screen.getByRole('button', { name: 'State' })).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    );
-    expect(screen.queryByText('Erred')).not.toBeInTheDocument();
+    expect(screen.getByText('Erred')).toBeInTheDocument();
+
+    // A single choice is a radio; the chosen row keeps its place.
+    await user.click(screen.getByRole('option', { name: 'Erred' }));
+    expect(
+      screen.getAllByRole('option').map((option) => option.textContent),
+    ).toEqual(['OK', 'Erred', 'VM', 'Volume']);
+    expect(screen.getAllByRole('radio', { hidden: true })[1]).toBeChecked();
   });
 });
