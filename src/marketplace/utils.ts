@@ -1,5 +1,7 @@
+import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
+import { SHORT_STALE_TIME } from '@/core/constants';
 import { isFeatureVisible } from '@/features/connect';
 import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
@@ -9,6 +11,7 @@ import { Tab } from '@/navigation/Tab';
 import { useUser } from '@/workspace/hooks';
 
 import { getCategoryItems } from './category/utils';
+import { getCategoryGroups } from './common/api';
 
 export const formatResourceShort = (resource) => {
   return (
@@ -35,6 +38,12 @@ export const validateIP = (value) => {
 export const useMarketplacePublicTabs = () => {
   const user = useUser();
   const categories = useOfferingCategories();
+  // Same query as the sidebar's Resources menu, so the cache is shared.
+  const { data: categoryGroups } = useQuery({
+    queryKey: ['MarketplaceCategoryGroups'],
+    queryFn: () => getCategoryGroups({ field: ['uuid', 'title', 'url'] }),
+    staleTime: SHORT_STALE_TIME,
+  });
 
   const tabs = useMemo(() => {
     const _tabs: Tab[] = [
@@ -44,7 +53,7 @@ export const useMarketplacePublicTabs = () => {
       },
     ];
 
-    const categoryTabs = getCategoryItems(categories || []);
+    const categoryTabs = getCategoryItems(categories || [], categoryGroups);
 
     const additionalTabs: Tab[] = [
       {
@@ -59,6 +68,6 @@ export const useMarketplacePublicTabs = () => {
     ].filter(Boolean);
 
     return _tabs.concat(categoryTabs, additionalTabs);
-  }, [categories]);
+  }, [categories, categoryGroups]);
   useExtraTabs(tabs);
 };

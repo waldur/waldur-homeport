@@ -207,7 +207,10 @@ export const states: StateDeclaration[] = [
   },
   {
     name: 'public.marketplace-category-group',
-    url: '/marketplace-category-group/:group_uuid/',
+    url: '/marketplace-category-group/:group_uuid/?category',
+    params: {
+      category: { dynamic: true },
+    },
     component: lazyComponent(() =>
       import('./category/CategoryGroupPage').then((module) => ({
         default: module.CategoryGroupPage,

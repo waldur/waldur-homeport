@@ -189,15 +189,19 @@ const TabWithChildren: FC<{ parentTab; active: boolean }> = ({
         onKeyDown={handleContentKeyDown}
         onCloseAutoFocus={handleCloseAutoFocus}
       >
-        {parentTab.children.map((childTab, childIndex) => (
-          <UISrefActive class="active" key={childIndex}>
-            <NavMenuLink
-              state={childTab.to}
-              params={childTab.params}
-              label={childTab.title}
-            />
-          </UISrefActive>
-        ))}
+        {parentTab.children.map((childTab, childIndex) =>
+          childTab.heading ? (
+            <Menu.Label key={childIndex}>{childTab.title}</Menu.Label>
+          ) : (
+            <UISrefActive class="active" key={childIndex}>
+              <NavMenuLink
+                state={childTab.to}
+                params={childTab.params}
+                label={childTab.title}
+              />
+            </UISrefActive>
+          ),
+        )}
       </Menu.Content>
     </Menu>
   );
