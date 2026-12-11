@@ -2,7 +2,7 @@ import { WarningCircleIcon } from '@phosphor-icons/react';
 import { ReactNode, useMemo, useState } from 'react';
 import { ProposalCanSubmitResponse } from 'waldur-js-client';
 
-import { BaseButton, LinkButton } from 'waldur-ui';
+import { BaseButton, cn, LinkButton } from 'waldur-ui';
 
 import { Panel } from '@/core/Panel';
 import { FloatingSubmitButton } from '@/form/FloatingSubmitButton';
@@ -11,6 +11,8 @@ import { TosNotification } from '@/form/TosNotification';
 import { translate } from '@/i18n';
 import { ProposalCostTotal } from '@/proposals/ProposalCostTotal';
 import { FormSteps } from '@/wizard/FormSteps';
+
+import { isComplianceStep } from './complianceCards';
 
 /** A compliance question in the way of submitting: a required one left
  * unanswered, or one whose answer its field refuses (`invalid`), with its
@@ -73,9 +75,24 @@ interface CompletionPageSidebarProps extends SidebarProps {
 // sidebar: the first few are listed, the rest behind a toggle.
 const STILL_NEEDED_SHOWN = 5;
 
-const COMPLIANCE_STEP = 'step-compliance';
-
 const STILL_NEEDED_HEADING_ID = 'proposal-still-needed';
+
+/** The most steps a form without sections has. */
+const SHORT_FORM_STEPS = 5;
+
+/**
+ * With more steps, and where the sidebar is sticky, Progress gives up the
+ * height the cost summary, Submit and Save as draft need, and scrolls.
+ */
+const LONG_FORM = {
+  column:
+    'page-xl:flex page-xl:flex-col page-xl:-mb-4 page-xl:max-h-[max(600px,calc(var(--stepper-sticky-height)-170px))]',
+  panel: 'page-xl:min-h-[200px]',
+  body: 'page-xl:flex page-xl:flex-col page-xl:min-h-0',
+  // An edge with more entries past it has a shadow, drawn as at the edges of
+  // a repeating group's table.
+  nav: 'page-xl:overflow-y-auto [--scroll-edge:color-mix(in_srgb,var(--shadow-color)_18%,transparent)] dark:[--scroll-edge:color-mix(in_srgb,var(--text-primary)_22%,transparent)] [background:linear-gradient(to_bottom,var(--bg-primary)_30%,transparent)_top/100%_32px_no-repeat_local,linear-gradient(to_top,var(--bg-primary)_30%,transparent)_bottom/100%_32px_no-repeat_local,radial-gradient(farthest-side_at_50%_0,var(--scroll-edge),transparent)_top/100%_12px_no-repeat_scroll,radial-gradient(farthest-side_at_50%_100%,var(--scroll-edge),transparent)_bottom/100%_12px_no-repeat_scroll]',
+};
 
 /** Something in the way of submitting: a section, or a question. */
 interface NeededItem {
@@ -216,12 +233,12 @@ export const ProposalSidebar = (props: CompletionPageSidebarProps) => {
   ]);
 
   // The sections first, in the form's order, then the questions. The
-  // compliance section is left to its own questions when they are listed.
+  // compliance sections are left to their own questions when they are listed.
   const { onSelectStep, missingAnswers, onSelectMissingAnswer } = props;
   const stillNeeded = useMemo<NeededItem[]>(() => {
     const questions = missingAnswers || [];
     const sections = incompleteRequiredSteps
-      .filter((step) => !(step.id === COMPLIANCE_STEP && questions.length))
+      .filter((step) => !(isComplianceStep(step.id) && questions.length))
       .map((step) => ({
         key: `step:${step.id}`,
         label: step.label,
@@ -244,26 +261,36 @@ export const ProposalSidebar = (props: CompletionPageSidebarProps) => {
     onSelectMissingAnswer,
   ]);
 
+  const longForm =
+    props.steps.length > SHORT_FORM_STEPS ? LONG_FORM : undefined;
+
   return (
     <>
-      <Panel title={translate('Progress')} cardBordered className="mb-4">
-        <FormSteps
-          key={`steps-${props.steps.length}`}
-          steps={props.steps}
-          completedSteps={props.completedSteps}
-          errors={{}}
-          showRequiredErrors
-          onSelect={props.onSelectStep}
+      <div className={longForm?.column}>
+        <Panel
+          title={translate('Progress')}
+          cardBordered
+          className={cn('mb-4', longForm?.panel)}
+          bodyClassName={longForm?.body}
+        >
+          <FormSteps
+            steps={props.steps}
+            completedSteps={props.completedSteps}
+            errors={{}}
+            showRequiredErrors
+            onSelect={props.onSelectStep}
+            className={longForm?.nav}
+          />
+        </Panel>
+        {/* In view wherever the applicant has scrolled to. Renders nothing when
+            there is nothing to total. */}
+        <ProposalCostTotal
+          rows={props.resourceRows || []}
+          fixedDurationDays={props.fixedDurationDays}
+          chosenDurationMonths={props.chosenDurationMonths}
+          panel
         />
-      </Panel>
-      {/* In view wherever the applicant has scrolled to. Renders nothing when
-          there is nothing to total. */}
-      <ProposalCostTotal
-        rows={props.resourceRows || []}
-        fixedDurationDays={props.fixedDurationDays}
-        chosenDurationMonths={props.chosenDurationMonths}
-        panel
-      />
+      </div>
       {props.editable && (
         <>
           {props.canSubmitProposal === false ? (

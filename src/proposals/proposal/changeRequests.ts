@@ -85,7 +85,7 @@ export const changeRequestPartLabel = (part: string): string => {
     case 'team':
       return translate('Project team');
     case 'compliance':
-      return translate('Compliance checklist');
+      return translate('Application form');
     case 'run_form':
       return translate('Form answers');
     case 'run_request':

@@ -18,12 +18,15 @@ export const FormSteps: FC<
     hideStatusIcons?: boolean;
     /** Called with the step's id when the reader picks it. */
     onSelect?(id: string): void;
+    /** For the nav, e.g. a height limit: it scrolls to its active step. */
+    className?: string;
   }
-> = ({ hideStatusIcons, onSelect, ...options }) => {
+> = ({ hideStatusIcons, onSelect, className, ...options }) => {
   const steps = useStepStatuses(options);
   return (
     <ScrollSpyNav
       items={getStepNavItems(steps, { hideStatusIcons })}
+      className={className}
       onSelect={onSelect ? (key) => onSelect(key) : undefined}
     />
   );

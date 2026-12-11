@@ -12,6 +12,9 @@ import {
   useScrollTracker,
 } from './index';
 
+const rect = (top: number, bottom: number) =>
+  ({ top, bottom, height: bottom - top }) as DOMRect;
+
 describe('ScrollSpy Suite', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -320,6 +323,46 @@ describe('ScrollSpy Suite', () => {
       unmount();
 
       expect(disconnectSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('ScrollSpyNav limited in height', () => {
+    const items = ['a', 'b', 'c'].map((key) => ({ key, title: key }));
+
+    // A 100px box: `c` ends 40px below it.
+    const layOut = (nav: HTMLElement, scrollHeight: number) => {
+      Object.defineProperty(nav, 'clientHeight', { value: 100 });
+      Object.defineProperty(nav, 'scrollHeight', { value: scrollHeight });
+      vi.spyOn(nav, 'getBoundingClientRect').mockReturnValue(rect(0, 100));
+      vi.spyOn(
+        screen.getByRole('link', { name: 'c' }),
+        'getBoundingClientRect',
+      ).mockReturnValue(rect(100, 140));
+    };
+
+    it('scrolls to its active entry', () => {
+      const { rerender } = render(<ScrollSpyNav items={items} activeKey="a" />);
+      const nav = screen.getByRole('navigation');
+      layOut(nav, 140);
+      rerender(<ScrollSpyNav items={items} activeKey="c" />);
+      expect(nav.scrollTop).toBe(40);
+    });
+
+    it('stays where the reader scrolled it, with the pointer in it', () => {
+      const { rerender } = render(<ScrollSpyNav items={items} activeKey="a" />);
+      const nav = screen.getByRole('navigation');
+      layOut(nav, 140);
+      vi.spyOn(nav, 'matches').mockImplementation((css) => css === ':hover');
+      rerender(<ScrollSpyNav items={items} activeKey="c" />);
+      expect(nav.scrollTop).toBe(0);
+    });
+
+    it('stays put when it shows every entry', () => {
+      const { rerender } = render(<ScrollSpyNav items={items} activeKey="a" />);
+      const nav = screen.getByRole('navigation');
+      layOut(nav, 100);
+      rerender(<ScrollSpyNav items={items} activeKey="c" />);
+      expect(nav.scrollTop).toBe(0);
     });
   });
 

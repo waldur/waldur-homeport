@@ -21,12 +21,15 @@ vi.mock('@/form/FloatingSubmitButton', () => ({
 vi.mock('@/form/TosNotification', () => ({ TosNotification: () => null }));
 // The steps as plain buttons, each picking itself the way the rail does.
 vi.mock('@/wizard/FormSteps', () => ({
-  FormSteps: ({ steps, onSelect }) =>
-    steps.map((step) => (
-      <button key={step.id} type="button" onClick={() => onSelect?.(step.id)}>
-        {step.label}
-      </button>
-    )),
+  FormSteps: ({ steps, onSelect, className }) => (
+    <div data-testid="steps" className={className}>
+      {steps.map((step) => (
+        <button key={step.id} type="button" onClick={() => onSelect?.(step.id)}>
+          {step.label}
+        </button>
+      ))}
+    </div>
+  ),
 }));
 vi.mock('@/proposals/ProposalCostTotal', () => ({
   ProposalCostTotal: () => null,
@@ -85,6 +88,42 @@ describe('ProposalSidebar', () => {
       screen.getByRole('button', { name: 'Compliance checklist' }),
     );
     expect(onSelectStep).toHaveBeenCalledWith('step-compliance');
+  });
+
+  it('keeps Progress in place when a section appears', () => {
+    const step = (id: string) => ({ id, label: id, component: null });
+    const sidebar = (ids: string[]) => (
+      <ProposalSidebar
+        steps={ids.map(step)}
+        completedSteps={[]}
+        saveAsDraft={vi.fn()}
+        editable
+      />
+    );
+    const { rerender } = renderWithProviders(sidebar(['step-a', 'step-c']));
+    const entry = screen.getByRole('button', { name: 'step-a' });
+
+    rerender(sidebar(['step-a', 'step-b', 'step-c']));
+
+    expect(screen.getByRole('button', { name: 'step-b' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'step-a' })).toBe(entry);
+  });
+
+  it('lets Progress scroll only with more steps than a form without sections has', () => {
+    const steps = (count: number) => ({
+      steps: Array.from({ length: count }, (_, index) => ({
+        id: `step-${index}`,
+        label: `Step ${index}`,
+        component: null,
+      })),
+    });
+    const { unmount } = renderSidebar(true, steps(5));
+    expect(screen.getByTestId('steps')).not.toHaveClass(
+      'page-xl:overflow-y-auto',
+    );
+    unmount();
+    renderSidebar(true, steps(6));
+    expect(screen.getByTestId('steps')).toHaveClass('page-xl:overflow-y-auto');
   });
 
   it('holds Save as draft back while a field holds a value it refuses', () => {

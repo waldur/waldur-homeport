@@ -31,6 +31,22 @@ describe('ChangeRequestNotice', () => {
     expect(screen.getByText('You may edit: Summary.')).toBeInTheDocument();
   });
 
+  it('names the form as the cards below it are', () => {
+    const request = { ...panel, unlocked_parts: ['compliance', 'team'] };
+    const { rerender } = render(
+      <ChangeRequestNotice changeRequests={[request]} />,
+    );
+    expect(
+      screen.getByText('You may edit: Application form, Project team.'),
+    ).toBeInTheDocument();
+    rerender(
+      <ChangeRequestNotice changeRequests={[request]} isSingleChecklist />,
+    );
+    expect(
+      screen.getByText('You may edit: Compliance checklist, Project team.'),
+    ).toBeInTheDocument();
+  });
+
   it('lists every open request together, to submit at once', () => {
     render(<ChangeRequestNotice changeRequests={[panel, technical]} />);
     expect(

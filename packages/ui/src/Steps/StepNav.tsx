@@ -106,7 +106,8 @@ export const getStepNavItems = (
           step.status === 'error' || step.status === 'warning' ? '' : undefined
         }
         className={cn(
-          'flex justify-between items-center w-full',
+          // A long label wraps, and leaves the icon its size.
+          'flex justify-between items-center gap-2 w-full wrap-anywhere [&>svg]:shrink-0',
           step.status === 'locked' && 'text-quaternary',
         )}
       >
