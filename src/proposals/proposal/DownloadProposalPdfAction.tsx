@@ -1,8 +1,6 @@
 import { FilePdfIcon } from '@phosphor-icons/react';
 import { FC, useState } from 'react';
 
-import { BaseButton } from 'waldur-ui';
-
 import { ENV } from '@/core/config';
 import { downloadFile } from '@/form/upload/FileDownloader';
 import { translate } from '@/i18n';
@@ -12,7 +10,6 @@ import { useNotify } from '@/store/notify';
 
 interface DownloadProposalPdfActionProps {
   proposal: Pick<Proposal, 'uuid' | 'slug' | 'name'> & Partial<Proposal>;
-  asDropdownItem?: boolean;
 }
 
 /** The server renders the document from what the API gives the reader, so
@@ -23,7 +20,6 @@ const proposalPdfUrl = (uuid: string) =>
 
 export const DownloadProposalPdfAction: FC<DownloadProposalPdfActionProps> = ({
   proposal,
-  asDropdownItem,
 }) => {
   const [preparing, setPreparing] = useState(false);
   const { showErrorResponse } = useNotify();
@@ -42,24 +38,13 @@ export const DownloadProposalPdfAction: FC<DownloadProposalPdfActionProps> = ({
     }
   };
 
-  return asDropdownItem ? (
+  return (
     <ActionItem
       title={translate('Download PDF')}
       action={download}
       iconNode={<FilePdfIcon weight="bold" />}
       disabled={preparing}
       tooltip={preparing ? translate('Preparing the document...') : undefined}
-    />
-  ) : (
-    <BaseButton
-      variant="tertiary"
-      size="lg"
-      onClick={download}
-      iconNode={<FilePdfIcon weight="bold" />}
-      label={translate('Download PDF')}
-      pending={preparing}
-      disabled={preparing}
-      disabledReason={translate('Preparing the document...')}
     />
   );
 };

@@ -114,6 +114,8 @@ interface ProposalDetails {
   reviews?: ProposalReview[];
   /** The viewer's own review, if any — drives the "Submit review" action. */
   review?: ProposalReview;
+  /** The proposal's call, for the call team's links to its pages. */
+  call?: Call;
   isLoading?;
   error?;
   refetch;
@@ -123,6 +125,7 @@ export const ProposalDetails = ({
   proposal,
   reviews = [],
   review,
+  call,
   isLoading,
   error,
   refetch,
@@ -489,6 +492,7 @@ export const ProposalDetails = ({
               applicantReadsReviews,
               workflowStates,
               reviews,
+              managedCall: isCallManagerView ? call : undefined,
             }}
           />
           <ProjectDetailsSummary

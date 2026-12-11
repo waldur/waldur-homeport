@@ -24666,6 +24666,11 @@
       "feature_area": "proposal"
     }
   },
+  "Edit call": {
+    "context": {
+      "feature_area": "proposal"
+    }
+  },
   "Edit call template": {
     "context": {
       "feature_area": "call-templates"
@@ -40407,6 +40412,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "roles"
+    }
+  },
+  "Manage call": {
+    "context": {
+      "feature_area": "proposal"
     }
   },
   "Manage calls": {
