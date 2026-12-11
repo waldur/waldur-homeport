@@ -47,6 +47,10 @@ class TableFilterServiceClass {
     return [];
   };
 
+  replaceAll = (key: string, list: TableFiltersGroup[]) => {
+    localStorage.setItem(key, JSON.stringify(list));
+  };
+
   remove = (key: string, filtersGroup: TableFiltersGroup) => {
     const prevList = this.list(key);
     const newList = prevList.filter((p) => p.id !== filtersGroup.id);

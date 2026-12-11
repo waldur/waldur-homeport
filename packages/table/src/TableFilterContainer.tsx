@@ -34,7 +34,7 @@ export const TableFilterContainer: FC<TableFilterContainerProps> = (props) => {
         setFilter: props.setFilter,
       }}
     >
-      <div className="flex-1 min-h-0 overflow-y-auto p-5 whitespace-normal [&_[data-slot=filter-field]]:pt-0">
+      <div className="flex-1 min-h-0 overflow-y-auto px-6 pt-6 whitespace-normal [&_[data-slot=filter-field]]:pt-0 [--control-height-md:var(--control-height-lg)] [&_input]:text-base [&_[data-slot=select-control]]:text-base">
         <SavedFilterSelect
           table={props.table}
           formId={filtersFormId}
@@ -42,11 +42,7 @@ export const TableFilterContainer: FC<TableFilterContainerProps> = (props) => {
         />
         <Accordion type="multiple">{props.filters}</Accordion>
       </div>
-      {props.footer && (
-        <div className="py-3 px-5 border-t border-t-secondary">
-          {props.footer}
-        </div>
-      )}
+      {props.footer && <div className="py-4 px-6">{props.footer}</div>}
     </TableFilterContext.Provider>
   );
 };

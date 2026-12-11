@@ -7664,11 +7664,6 @@
       "feature_area": "reviewer"
     }
   },
-  "Are you sure you want to delete this filter? This action cannot be undone.": {
-    "context": {
-      "feature_area": "table"
-    }
-  },
   "Are you sure you want to delete this offering?": {
     "context": {
       "feature_area": "list"
@@ -29966,6 +29961,12 @@
   "Filter conversations": {
     "context": {
       "feature_area": "chat"
+    }
+  },
+  "Filter deleted": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "table"
     }
   },
   "Filter events": {
@@ -91520,6 +91521,7 @@
   "Under way, so far": {},
   "Undo": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "offering-merges"
     }
   },

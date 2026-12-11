@@ -1,4 +1,6 @@
+import { MagnifyingGlassIcon } from '@phosphor-icons/react';
 import { FC, ReactNode, useContext, useMemo } from 'react';
+import { components, ControlProps, OptionProps } from 'react-select';
 import {
   DateField,
   DateTimeField,
@@ -9,7 +11,8 @@ import {
   StringField,
   SwitchField,
 } from 'waldur-form';
-import { AsyncSelect } from 'waldur-ui';
+import { translate } from 'waldur-i18n-runtime';
+import { AsyncSelect, Checkbox, Radio } from 'waldur-ui';
 
 import {
   facetKey,
@@ -21,11 +24,78 @@ import { TableFilterContext } from './FilterContextProvider';
 import { useNormalizeSelectFilterValue } from './normalizeFilterValue';
 import { withTableFilter } from './withTableFilter';
 
-// In the mobile sidebar several filters can be expanded at once; a menu
-// that never closes would pile every one of them on top of the rows below.
-// There the select opens on focus and closes on blur like any dropdown.
-const useMenuAlwaysOpen = () =>
-  useContext(TableFilterContext).filterPosition !== 'sidebar';
+// The mobile sheet draws a select filter as a list: a search box over its
+// options, always shown and in the flow of the page, each with a checkbox
+// (a radio for a single choice). Nothing opens, so nothing covers the rows
+// below, and nothing takes focus, which would raise the phone's keyboard.
+const SheetSearchControl = ({ children, ...props }: ControlProps) => (
+  <components.Control {...props}>
+    <MagnifyingGlassIcon
+      size={20}
+      weight="regular"
+      className="me-2 shrink-0 text-quaternary"
+    />
+    {children}
+  </components.Control>
+);
+
+const SheetOption = (props: OptionProps) => (
+  <components.Option {...props}>
+    <span className="flex! items-center gap-2">
+      {props.isMulti ? (
+        <Checkbox
+          size="sm"
+          checked={props.isSelected}
+          readOnly
+          tabIndex={-1}
+          aria-hidden="true"
+        />
+      ) : (
+        <Radio
+          size="sm"
+          checked={props.isSelected}
+          readOnly
+          tabIndex={-1}
+          aria-hidden="true"
+        />
+      )}
+      <span className="text-base text-secondary">{props.children}</span>
+    </span>
+  </components.Option>
+);
+
+const SHEET_SELECT_STYLES = {
+  menu: (base) => ({ ...base, position: 'static', marginTop: 16 }),
+  // Eight 32px rows, then the list scrolls.
+  menuList: (base) => ({ ...base, height: undefined, maxHeight: 256 }),
+  // The box shows the choice; no row fill on a touch screen.
+  option: (base) => ({
+    ...base,
+    height: 32,
+    paddingInline: 8,
+    backgroundColor: 'transparent',
+  }),
+};
+
+const useSelectFilterLayout = (props) => {
+  const sheet = useContext(TableFilterContext).filterPosition === 'sidebar';
+  if (!sheet) return {};
+  return {
+    menuAlwaysOpen: true,
+    keepOptionOrder: true,
+    autoFocus: false,
+    controlShouldRenderValue: false,
+    isClearable: false,
+    placeholder: translate('Search'),
+    components: {
+      ...props.components,
+      Control: SheetSearchControl,
+      Option: SheetOption,
+      DropdownIndicator: null,
+    },
+    styles: { ...SHEET_SELECT_STYLES, ...props.styles },
+  };
+};
 
 const defaultOptionValue = (option) => option?.value;
 const defaultOptionLabel = (option) => option?.label;
@@ -201,15 +271,15 @@ export const SelectFilter: FC<any> = ({ facet, facetOption, ...props }) => {
     props.options,
     faceted && props.options === undefined ? rawFacetOption : undefined,
   );
-  const menuAlwaysOpen = useMenuAlwaysOpen();
+  const layout = useSelectFilterLayout(props);
   const Filter = faceted
     ? AutonomousFacetedSelectFilter
     : AutonomousSelectFilter;
   return (
     <Filter
       variant="tableFilter"
-      menuAlwaysOpen={menuAlwaysOpen}
       {...props}
+      {...layout}
       {...(faceted && { facet, facetOption })}
     />
   );
@@ -231,7 +301,7 @@ export const AsyncSelectFilter: FC<any> = ({
   ...props
 }) => {
   useNormalizeSelectFilterValue(props.name, !!props.isMulti);
-  const menuAlwaysOpen = useMenuAlwaysOpen();
+  const layout = useSelectFilterLayout(props);
   const hasFacets = useHasTableFacets();
   const faceted = !!facet && hasFacets;
   const Filter = faceted
@@ -240,8 +310,8 @@ export const AsyncSelectFilter: FC<any> = ({
   return (
     <Filter
       variant="tableFilter"
-      menuAlwaysOpen={menuAlwaysOpen}
       {...props}
+      {...layout}
       {...(faceted && { facet, facetOption })}
     />
   );
@@ -251,7 +321,21 @@ export const BooleanFilter = withTableFilter(SwitchField, {
   passLabelToControl: true,
 });
 
-export const StringFilter = withTableFilter(StringField);
+const AutonomousStringFilter = withTableFilter(StringField);
+// The mobile sheet draws a text filter as a search box.
+export const StringFilter: typeof AutonomousStringFilter = (props) => {
+  const { filterPosition } = useContext(TableFilterContext);
+  return (
+    <AutonomousStringFilter
+      icon={
+        filterPosition === 'sidebar' ? (
+          <MagnifyingGlassIcon weight="regular" className="text-quaternary" />
+        ) : undefined
+      }
+      {...props}
+    />
+  );
+};
 
 // The date filters open their calendar as soon as the filter is picked,
 // the way SelectFilter/AsyncSelectFilter show their menu (`variant=
@@ -259,15 +343,20 @@ export const StringFilter = withTableFilter(StringField);
 // date". Every entry point mounts the field only then — the "Add filter"
 // row once opened, the column flyout once shown, the mobile accordion row
 // once expanded — so this never fires for filters nobody opened.
+// The mobile sheet keeps a date field closed until it is tapped: its
+// calendar would cover the rows below.
+const useAutoOpen = () =>
+  useContext(TableFilterContext).filterPosition !== 'sidebar';
+
 const AutonomousDateFilter = withTableFilter(DateField);
 export const DateFilter: typeof AutonomousDateFilter = (props) => (
-  <AutonomousDateFilter autoOpen {...props} />
+  <AutonomousDateFilter autoOpen={useAutoOpen()} {...props} />
 );
 
 const AutonomousDateTimeFilter = withTableFilter(DateTimeField);
 /** @public */
 export const DateTimeFilter: typeof AutonomousDateTimeFilter = (props) => (
-  <AutonomousDateTimeFilter autoOpen {...props} />
+  <AutonomousDateTimeFilter autoOpen={useAutoOpen()} {...props} />
 );
 
 /** @public */
@@ -277,5 +366,5 @@ export const NumberRangeFilter = withTableFilter(RangeNumberField);
 
 const AutonomousDateRangeFilter = withTableFilter(RangeDateField);
 export const DateRangeFilter: typeof AutonomousDateRangeFilter = (props) => (
-  <AutonomousDateRangeFilter autoOpen {...props} />
+  <AutonomousDateRangeFilter autoOpen={useAutoOpen()} {...props} />
 );
