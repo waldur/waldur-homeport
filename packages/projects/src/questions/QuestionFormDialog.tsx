@@ -1,6 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { isEqual } from 'es-toolkit';
 import { FC, useMemo, useState } from 'react';
+import { getAllPages, MAX_PAGE_SIZE } from 'waldur-api-client';
+import { translate } from 'waldur-i18n-runtime';
 import {
   Checklist,
   checklistsAdminQuestionDependenciesCreate,
@@ -20,28 +22,22 @@ import {
   QuestionAdmin,
   QuestionAdminRequest,
 } from 'waldur-js-client';
-
-import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
-import { STALE_TIME } from '@/core/constants';
-import { LoadingErred } from '@/core/LoadingErred';
-import { LoadingSpinner } from '@/core/LoadingSpinner';
-import { AtLeast } from '@/core/types';
-import { translate } from '@/i18n';
-import { CHECKLIST_TABLE_ID } from '@/marketplace-checklist/constants';
-import { shouldRemoveOnboardingMetadata } from '@/marketplace-checklist/onboardingMetadata';
-import { ChecklistQuestionForm } from '@/marketplace-checklist/types';
-import {
-  isDisplayOnlyQuestionType,
-  RANGE_QUESTION_TYPES,
-} from '@/marketplace-checklist/utils';
-import { useModal } from '@/modal/actions';
-import { useNotify } from '@/store/notify';
+import { useNotify } from 'waldur-notifications';
+import { LoadingErred, useModal } from 'waldur-ui';
 
 import { getGroupChildren, toColumnRulesBody } from './columnRules';
+import { CHECKLIST_TABLE_ID, STALE_TIME } from './constants';
 import { toCountLimit } from './countLimits';
+import { EditorLoading } from './EditorLoading';
+import { shouldRemoveOnboardingMetadata } from './onboardingMetadata';
 import { isPdfOnly } from './pdfOnly';
 import { QuestionForm } from './QuestionForm';
 import { useChecklistQuestions } from './QuestionGroupFields';
+import {
+  isDisplayOnlyQuestionType,
+  RANGE_QUESTION_TYPES,
+} from './questionTypes';
+import { AtLeast, ChecklistQuestionForm } from './types';
 
 interface QuestionFormDialogProps {
   resolve: {
@@ -531,7 +527,7 @@ export const QuestionFormDialog: FC<QuestionFormDialogProps> = ({
   };
 
   if (isLoadingDeps || isLoadingMetadata) {
-    return <LoadingSpinner />;
+    return <EditorLoading />;
   } else if (errorDeps) {
     return <LoadingErred loadData={refetchDeps} />;
   } else if (errorMetadata) {

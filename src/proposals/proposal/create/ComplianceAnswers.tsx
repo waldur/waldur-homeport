@@ -1,10 +1,10 @@
 import { FC } from 'react';
 
+import { isDisplayOnlyQuestionType } from 'waldur-projects';
 import { EmptyState } from 'waldur-ui';
 
 import { translate } from '@/i18n';
 import { ChecklistAnswerList } from '@/marketplace-checklist/ChecklistLayout';
-import { isDisplayOnlyQuestionType } from '@/marketplace-checklist/utils';
 import { ParsedAnswer } from '@/project/metadata/ParsedAnswer';
 
 /** A proposal's compliance answers to read, under the form's headings. */

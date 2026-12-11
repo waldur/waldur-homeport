@@ -1,29 +1,17 @@
 import { useState } from 'react';
-import { Checklist } from 'waldur-js-client';
-
-import { ButtonCaret } from 'waldur-ui';
-
-import { AtLeast } from '@/core/types';
-import { required } from '@/core/validators';
 import {
+  required,
   StringGroup,
   TextGroup,
   SelectGroup,
   BooleanGroup,
   NumberGroup,
-} from '@/form';
-import { translate } from '@/i18n';
-import { LikertPreview } from '@/marketplace-checklist/LikertField';
-import { ChecklistQuestionForm } from '@/marketplace-checklist/types';
-import {
-  isCallFormChecklistType,
-  isDisplayOnlyQuestionType,
-  isQuestionFileType,
-  questionTypeOptions,
-  RANGE_QUESTION_TYPES,
-  REPEATING_GROUP_CHILD_TYPES,
-} from '@/marketplace-checklist/utils';
+} from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
+import { Checklist } from 'waldur-js-client';
+import { ButtonCaret } from 'waldur-ui';
 
+import { LikertPreview } from './LikertField';
 import { isPdfOnly } from './pdfOnly';
 import { QuestionAnswerOptions } from './QuestionAnswerOptions';
 import { QuestionFileFields } from './QuestionFileFields';
@@ -34,6 +22,15 @@ import {
   QuestionSelectionFields,
   YesNoOptionsWarning,
 } from './QuestionSelectionFields';
+import {
+  isCallFormChecklistType,
+  isDisplayOnlyQuestionType,
+  isQuestionFileType,
+  getQuestionTypeOptions,
+  RANGE_QUESTION_TYPES,
+  REPEATING_GROUP_CHILD_TYPES,
+} from './questionTypes';
+import { AtLeast, ChecklistQuestionForm } from './types';
 
 // The server refuses a question of only spaces as blank.
 const requiredText = (value) =>
@@ -50,15 +47,6 @@ const notBelowMin = (value, allValues) =>
     ? translate('Maximum value cannot be less than the minimum value.')
     : undefined;
 
-// Unsaved questions have nowhere to keep uploads yet, nor a group or section
-// to hold questions of its own; and a survey has no layout elements.
-const localQuestionTypeOptions = questionTypeOptions.filter(
-  (option) =>
-    !isQuestionFileType(option.value) &&
-    option.value !== 'repeating_group' &&
-    !isDisplayOnlyQuestionType(option.value),
-);
-
 // The server keeps a description up to this length.
 const DESCRIPTION_LENGTH = 4096;
 
@@ -68,15 +56,32 @@ const descriptionLabels = {
   section: () => translate('Section name'),
 };
 
-// Only the forms of calls lay out titles, instructions and sections.
-const answerTypeOptions = questionTypeOptions.filter(
-  (option) => !isDisplayOnlyQuestionType(option.value),
-);
-
-// A question inside a repeating group takes a plain value per row.
-const groupChildTypeOptions = questionTypeOptions.filter((option) =>
-  REPEATING_GROUP_CHILD_TYPES.includes(option.value),
-);
+/** The types to choose from, by where the question sits. */
+const getTypeOptions = ({
+  local,
+  inGroup,
+  layoutElements,
+}: {
+  local?: boolean;
+  inGroup: boolean;
+  layoutElements: boolean;
+}) =>
+  getQuestionTypeOptions().filter(({ value }) => {
+    // Unsaved questions have nowhere to keep uploads yet, nor a group or
+    // section to hold questions of its own; and a survey has no layout
+    // elements.
+    if (local) {
+      return (
+        !isQuestionFileType(value) &&
+        value !== 'repeating_group' &&
+        !isDisplayOnlyQuestionType(value)
+      );
+    }
+    // A question inside a repeating group takes a plain value per row.
+    if (inGroup) return REPEATING_GROUP_CHILD_TYPES.includes(value);
+    // Only the forms of calls lay out titles, instructions and sections.
+    return layoutElements || !isDisplayOnlyQuestionType(value);
+  });
 
 export const QuestionGeneralForm = ({
   values,
@@ -102,13 +107,12 @@ export const QuestionGeneralForm = ({
   const isOnboardingIntent = checklist?.checklist_type === 'onboarding_intent';
   const [previewOpen, setPreviewOpen] = useState(true);
   const displayOnly = isDisplayOnlyQuestionType(values.question_type);
-  const typeOptions = local
-    ? localQuestionTypeOptions
-    : values.parent
-      ? groupChildTypeOptions
-      : isCallFormChecklistType(checklist?.checklist_type) || displayOnly
-        ? questionTypeOptions
-        : answerTypeOptions;
+  const typeOptions = getTypeOptions({
+    local,
+    inGroup: Boolean(values.parent),
+    layoutElements:
+      isCallFormChecklistType(checklist?.checklist_type) || displayOnly,
+  });
 
   return (
     <>
@@ -209,7 +213,7 @@ export const QuestionGeneralForm = ({
       ) : values.question_type === 'likert' ? (
         <>
           <QuestionLikertFields />
-          <hr className="my-4" />
+          <hr className="my-4 border-secondary" />
           <div
             className="bg-tertiary dark:bg-quaternary border border-secondary rounded-lg p-2.5 mb-4"
             style={{ borderColor: 'var(--border-secondary)' }}
@@ -234,7 +238,7 @@ export const QuestionGeneralForm = ({
             </div>
             {previewOpen && (
               <>
-                <hr className="my-2.5" />
+                <hr className="my-2.5 border-secondary" />
                 <LikertPreview
                   config={{
                     likert_scale_length: values.likert_scale_length,

@@ -2,28 +2,26 @@ import { getIn, Mutator } from 'final-form';
 import arrayMutators from 'final-form-arrays';
 import { FC, useState } from 'react';
 import { Form } from 'react-final-form';
+import { SubmitButton } from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
 import { Checklist, QuestionAdmin } from 'waldur-js-client';
-
-import { Checkbox, Tabs, TabsList, TabsTrigger, TabsContent } from 'waldur-ui';
-
-import { AtLeast } from '@/core/types';
-import { SubmitButton } from '@/form';
-import { translate } from '@/i18n';
 import {
-  ChecklistQuestionForm,
-  VisibilityQuestion,
-} from '@/marketplace-checklist/types';
-import {
-  CHECKLIST_FLAGS,
-  isDisplayOnlyQuestionType,
-} from '@/marketplace-checklist/utils';
-import { CloseDialogButton } from '@/modal/CloseDialogButton';
-import { ModalDialog } from '@/modal/ModalDialog';
+  Checkbox,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+  CloseDialogButton,
+  ModalDialog,
+} from 'waldur-ui';
 
+import { QUESTION_FORM_FLAGS } from './questionFormFlags';
 import { QuestionGeneralForm } from './QuestionGeneralForm';
 import { QuestionGuidanceForm } from './QuestionGuidanceForm';
 import { QuestionReviewTriggersForm } from './QuestionReviewTriggersForm';
+import { isDisplayOnlyQuestionType } from './questionTypes';
 import { QuestionVisibilityForm } from './QuestionVisibilityForm';
+import { AtLeast, ChecklistQuestionForm, VisibilityQuestion } from './types';
 
 interface QuestionFormProps {
   title: string;
@@ -95,14 +93,10 @@ export const QuestionForm: FC<QuestionFormProps> = ({
         // A title, instructions or section has no answer to guide or review.
         const displayOnly = isDisplayOnlyQuestionType(values.question_type);
         const showUserGuidance =
-          !local && !displayOnly && CHECKLIST_FLAGS.questionFormUserGuidance;
+          !local && !displayOnly && QUESTION_FORM_FLAGS.userGuidance;
         const showTriggers =
-          !local &&
-          !inGroup &&
-          !displayOnly &&
-          CHECKLIST_FLAGS.questionFormTriggers;
-        const showVisibility =
-          !inGroup && CHECKLIST_FLAGS.questionFormVisibility;
+          !local && !inGroup && !displayOnly && QUESTION_FORM_FLAGS.triggers;
+        const showVisibility = !inGroup && QUESTION_FORM_FLAGS.visibility;
         return (
           <form
             onSubmit={(event) => {

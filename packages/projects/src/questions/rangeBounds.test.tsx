@@ -1,9 +1,8 @@
+import { renderWithProviders } from '@/test/harness';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Form } from 'react-final-form';
 import { describe, expect, it } from 'vitest';
-
-import { renderWithProviders } from '@/test/harness';
 
 import { QuestionGeneralForm } from './QuestionGeneralForm';
 

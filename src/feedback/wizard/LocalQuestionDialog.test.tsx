@@ -4,6 +4,9 @@ import { Form } from 'react-final-form';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as sdk from 'waldur-js-client';
 
+import { ChecklistQuestionForm } from 'waldur-projects';
+import { QuestionForm } from 'waldur-projects/question-editor';
+
 import { useModal } from '@/modal/actions';
 import { ModalShell } from '@/modal/ModalShell';
 import { renderWithProviders } from '@/test/harness';
@@ -14,19 +17,9 @@ import { LocalQuestion } from './types';
 
 // The tabs local mode hides are off by flag today; turned on here so the
 // test proves local mode hides them, not the flags.
-vi.mock('@/marketplace-checklist/utils', async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import('@/marketplace-checklist/utils')>();
-  return {
-    ...actual,
-    CHECKLIST_FLAGS: {
-      ...actual.CHECKLIST_FLAGS,
-      questionFormUserGuidance: true,
-      questionFormVisibility: true,
-      questionFormTriggers: true,
-    },
-  };
-});
+vi.mock('../../../packages/projects/src/questions/questionFormFlags', () => ({
+  QUESTION_FORM_FLAGS: { userGuidance: true, visibility: true, triggers: true },
+}));
 
 const sibling: LocalQuestion = {
   key: 'q-sibling',
@@ -177,6 +170,30 @@ describe('LocalQuestionDialog', () => {
       'Visibility',
     ]);
     expect(screen.queryByText('Question order')).not.toBeInTheDocument();
+  });
+
+  // Fails if the flags mock above stops applying, which would let the test
+  // before it pass without local mode hiding anything.
+  it('shows every tab outside local mode', () => {
+    renderWithProviders(
+      <ModalShell open onHide={outerHide}>
+        <QuestionForm
+          title="Add question"
+          initialValues={{ option_keys: [] } as ChecklistQuestionForm}
+          isEdit={false}
+          onSubmit={() => Promise.resolve(true)}
+          onDone={onHide}
+          visibilityQuestions={[]}
+        />
+      </ModalShell>,
+    );
+
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+      'General',
+      'User guidance',
+      'Visibility',
+      'Triggers',
+    ]);
   });
 
   it('offers no file question types', async () => {

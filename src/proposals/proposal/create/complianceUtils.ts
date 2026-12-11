@@ -2,25 +2,23 @@ import { isEqual } from 'es-toolkit';
 import { FormApi } from 'final-form';
 
 import { isE164PhoneNumber } from 'waldur-form';
+import {
+  DependencyCheck,
+  getDependencyCheck,
+  getVisibleQuestions,
+  isAnswerCountMet,
+  isDisplayOnlyQuestionType,
+  isQuestionFileType,
+} from 'waldur-projects';
 
 import { isEmpty } from '@/core/utils';
 import { translate } from '@/i18n';
 import { arrangeBySection } from '@/marketplace-checklist/ChecklistLayout';
 import {
-  DependencyCheck,
-  getDependencyCheck,
-  getVisibleQuestions,
-} from '@/marketplace-checklist/questionDependencies';
-import {
   breaksGroupRules,
   isGroupAnswerComplete,
   RepeatingGroupQuestion,
 } from '@/marketplace-checklist/RepeatingGroupField';
-import {
-  isAnswerCountMet,
-  isDisplayOnlyQuestionType,
-  isQuestionFileType,
-} from '@/marketplace-checklist/utils';
 
 /**
  * True when a compliance answer counts as "answered".

@@ -1,10 +1,10 @@
-import { required } from 'waldur-form';
+import { required, requiredArray } from 'waldur-form';
 
 import { ENV } from '@/core/config';
 import { LATIN_NAME_PATTERN } from '@/core/utils';
 import { translate } from '@/i18n';
 
-export { required };
+export { required, requiredArray };
 
 // Validators receive (value, allValues, meta) from react-final-form; forward all
 // three so composed validators can cross-check other fields in the form.
@@ -60,11 +60,6 @@ export const endAfterStart = (value, allValues?) =>
   value && allValues?.start_date && value < allValues.start_date
     ? translate('End date must not be before the start date.')
     : undefined;
-
-export const requiredArray = (value) =>
-  Array.isArray(value) && value.length
-    ? undefined
-    : translate('This field is required.');
 
 export const maxItems = (n: number) => (value) =>
   Array.isArray(value) && value.length > n

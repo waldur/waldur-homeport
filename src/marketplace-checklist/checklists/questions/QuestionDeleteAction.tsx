@@ -1,7 +1,8 @@
 import { checklistsAdminQuestionsDestroy } from 'waldur-js-client';
 
+import { CHECKLIST_TABLE_ID } from 'waldur-projects';
+
 import { translate } from '@/i18n';
-import { CHECKLIST_TABLE_ID } from '@/marketplace-checklist/constants';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { RemovalActionItem } from '@/resource/actions/RemovalActionItem';
 

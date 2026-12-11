@@ -8,7 +8,13 @@ import {
   legacyPhoneNumberHint,
   submittablePhoneNumber,
 } from 'waldur-form';
-import { getQuestionRangeHint } from 'waldur-projects';
+import {
+  getQuestionRangeHint,
+  DependencyCheck,
+  isQuestionFileType,
+  RANGE_QUESTION_TYPES,
+  useQuestionNumberValidator,
+} from 'waldur-projects';
 import { FormText } from 'waldur-ui';
 
 import { GuidanceText } from '@/core/GuidanceText';
@@ -16,13 +22,7 @@ import { FieldError, FormGroup, SelectField, TextField } from '@/form';
 import { translate } from '@/i18n';
 import { ChecklistFileUpload } from '@/marketplace-checklist/ChecklistFileUpload';
 import { QuestionAnswerField } from '@/marketplace-checklist/QuestionAnswerField';
-import { DependencyCheck } from '@/marketplace-checklist/questionDependencies';
 import { RepeatingGroupField } from '@/marketplace-checklist/RepeatingGroupField';
-import {
-  isQuestionFileType,
-  RANGE_QUESTION_TYPES,
-  useQuestionNumberValidator,
-} from '@/marketplace-checklist/utils';
 
 import { QuestionDependencyHint } from './QuestionDependencyHint';
 

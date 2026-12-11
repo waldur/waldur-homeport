@@ -7,13 +7,13 @@ import {
   proposalReviewsList,
 } from 'waldur-js-client';
 
+import { isDisplayOnlyQuestionType } from 'waldur-projects';
 import { PropertyItem, PropertyList } from 'waldur-ui';
 
 import { SHORT_STALE_TIME } from '@/core/constants';
 import { Link } from '@/core/Link';
 import { translate } from '@/i18n';
 import { CHECKLIST_NO_CONFIGURED_MSG } from '@/marketplace-checklist/constants';
-import { isDisplayOnlyQuestionType } from '@/marketplace-checklist/utils';
 import { propVal } from '@/property/propertyFields';
 import { useProposalStepOwner } from '@/proposals/manage/ProposalStepCell';
 import { ComplianceAnswers } from '@/proposals/proposal/create/ComplianceAnswers';

@@ -1,10 +1,8 @@
 import { FC } from 'react';
+import { NumberGroup, FieldWarning } from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
 
-import { composeValidators } from '@/core/validators';
-import { NumberGroup } from '@/form';
-import { FieldWarning } from '@/form/FieldWarning';
-import { translate } from '@/i18n';
-import { ChecklistQuestionForm } from '@/marketplace-checklist/types';
+import { composeValidators } from '../validators';
 
 import {
   isYesNoOptions,
@@ -12,6 +10,7 @@ import {
   minSelectionsWithinOptions,
   positiveCount,
 } from './countLimits';
+import { ChecklistQuestionForm } from './types';
 
 /**
  * What a minimum count field says: how it works, or, on an optional

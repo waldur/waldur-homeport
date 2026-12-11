@@ -4,13 +4,14 @@ import {
   SurveyQuestionTypeEnum,
 } from 'waldur-js-client';
 
-import { randomUUID } from '@/core/utils';
-import { ChecklistQuestionForm } from '@/marketplace-checklist/types';
 import {
+  ChecklistQuestionForm,
   isQuestionSelectType,
-  questionTypeOptions,
+  getQuestionTypeOptions,
   RANGE_QUESTION_TYPES,
-} from '@/marketplace-checklist/utils';
+} from 'waldur-projects';
+
+import { randomUUID } from '@/core/utils';
 
 import { LocalQuestion, VisibilityQuestion } from './types';
 
@@ -190,7 +191,8 @@ export const toSurveyQuestionRequest = (
 };
 
 export const getTypeLabel = (type: LocalQuestion['question_type']) =>
-  questionTypeOptions.find((option) => option.value === type)?.label ?? type;
+  getQuestionTypeOptions().find((option) => option.value === type)?.label ??
+  type;
 
 export const removeQuestion = (
   questions: LocalQuestion[],

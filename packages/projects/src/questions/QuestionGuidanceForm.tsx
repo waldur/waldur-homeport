@@ -1,13 +1,11 @@
 import { PlusIcon, TrashIcon } from '@phosphor-icons/react';
 import { useCallback } from 'react';
 import { FieldArray, FieldArrayRenderProps } from 'react-final-form-arrays';
-
+import { required, SelectGroup, TextGroup } from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
 import { AlertItem, BaseButton, FormField } from 'waldur-ui';
 
-import { required } from '@/core/validators';
-import { SelectGroup, TextGroup } from '@/form';
-import { translate } from '@/i18n';
-import { ChecklistQuestionForm } from '@/marketplace-checklist/types';
+import { ChecklistQuestionForm } from './types';
 
 interface FieldValue {
   answer?;

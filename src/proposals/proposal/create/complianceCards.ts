@@ -1,11 +1,12 @@
-import { translate } from '@/i18n';
-import { arrangeBySection } from '@/marketplace-checklist/ChecklistLayout';
 import {
   DependencyCheck,
   getDependencyCheck,
   getVisibleQuestions,
-} from '@/marketplace-checklist/questionDependencies';
-import { isDisplayOnlyQuestionType } from '@/marketplace-checklist/utils';
+  isDisplayOnlyQuestionType,
+} from 'waldur-projects';
+
+import { translate } from '@/i18n';
+import { arrangeBySection } from '@/marketplace-checklist/ChecklistLayout';
 
 import { ChecklistQuestion } from './ChecklistQuestionInput';
 import {

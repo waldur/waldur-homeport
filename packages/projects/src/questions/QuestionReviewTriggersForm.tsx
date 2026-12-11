@@ -1,5 +1,5 @@
-import { CommaSeparatedListGroup } from '@/form';
-import { translate } from '@/i18n';
+import { CommaSeparatedListGroup } from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
 
 export const QuestionReviewTriggersForm = () => (
   <CommaSeparatedListGroup

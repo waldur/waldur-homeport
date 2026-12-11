@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   getFilesCountHint,
   getSelectionCountError,
+  getQuestionTypeOptions,
   getSelectionCountHint,
   isAnswerCountMet,
 } from './questionTypes';
@@ -75,5 +76,14 @@ describe('isAnswerCountMet', () => {
   it('needs nothing of a question without a minimum', () => {
     expect(isAnswerCountMet(multiSelect({}), [])).toBe(true);
     expect(isAnswerCountMet({ question_type: 'text_input' }, '')).toBe(true);
+  });
+});
+
+describe('getQuestionTypeOptions', () => {
+  it('offers Date and time as a question type', () => {
+    expect(getQuestionTypeOptions()).toContainEqual({
+      label: 'Date and time',
+      value: 'datetime',
+    });
   });
 });

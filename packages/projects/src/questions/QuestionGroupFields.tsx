@@ -1,16 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { getAllPages } from 'waldur-api-client';
+import { NumberGroup, SelectGroup } from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
 import { checklistsAdminQuestionsList } from 'waldur-js-client';
 
-import { getAllPages } from '@/core/api';
-import { UI_STALE_TIME } from '@/core/constants';
-import { NumberGroup, SelectGroup } from '@/form';
-import { translate } from '@/i18n';
-import { ChecklistQuestionForm } from '@/marketplace-checklist/types';
-import { isDisplayOnlyQuestionType } from '@/marketplace-checklist/utils';
-
 import { getGroupChildren } from './columnRules';
+import { UI_STALE_TIME } from './constants';
 import { QuestionGroupRuleFields } from './QuestionGroupRuleFields';
+import { isDisplayOnlyQuestionType } from './questionTypes';
+import { ChecklistQuestionForm } from './types';
 
 const isBlank = (value) =>
   value === null || value === undefined || value === '';

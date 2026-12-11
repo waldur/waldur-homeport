@@ -18,7 +18,8 @@ import {
 } from '@phosphor-icons/react';
 import { Field } from 'react-final-form';
 import { FieldArray, FieldArrayRenderProps } from 'react-final-form-arrays';
-
+import { required, requiredArray, StringField } from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
 import {
   BaseButton,
   Card,
@@ -28,10 +29,6 @@ import {
   TableCell,
   TableRow,
 } from 'waldur-ui';
-
-import { required, requiredArray } from '@/core/validators';
-import { StringField } from '@/form';
-import { translate } from '@/i18n';
 
 const SortableField = ({ name, index, onRemove, disabled }) => {
   const {

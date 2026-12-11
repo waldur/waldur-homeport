@@ -1,9 +1,8 @@
+import { renderWithProviders } from '@/test/harness';
 import { screen } from '@testing-library/react';
 import arrayMutators from 'final-form-arrays';
 import { Form } from 'react-final-form';
 import { describe, expect, it } from 'vitest';
-
-import { renderWithProviders } from '@/test/harness';
 
 import { QuestionGeneralForm } from './QuestionGeneralForm';
 

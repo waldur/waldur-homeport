@@ -7,11 +7,12 @@ import {
   checklistsAdminQuestionsUpdate,
 } from 'waldur-js-client';
 
+import { QuestionFormDialog } from 'waldur-projects/question-editor';
+
 import { useModal } from '@/modal/actions';
 import { renderWithProviders } from '@/test/harness';
 
 import { QuestionEditAction } from './QuestionEditAction';
-import { QuestionFormDialog } from './QuestionFormDialog';
 
 const row = {
   uuid: 'q1',

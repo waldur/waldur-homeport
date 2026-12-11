@@ -11272,7 +11272,8 @@
   },
   "Boolean": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "label",
+      "feature_area": "questions"
     }
   },
   "Bootable": {
@@ -20698,7 +20699,11 @@
       "feature_area": "policies"
     }
   },
-  "Date and time": {},
+  "Date and time": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Date and time when item usage has ended": {
     "context": {
       "feature_area": "details"
@@ -35541,7 +35546,11 @@
       "feature_area": "coi-settings"
     }
   },
-  "Instructions": {},
+  "Instructions": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Integer": {
     "context": {
       "primary_ui_type": "label"
@@ -38113,7 +38122,7 @@
   },
   "Leave empty for no limit.": {
     "context": {
-      "feature_area": "questions"
+      "feature_area": "openstack"
     }
   },
   "Leave empty for no pool: any amount can be awarded.": {
@@ -38453,7 +38462,11 @@
       "feature_area": "policies"
     }
   },
-  "Likert scale": {},
+  "Likert scale": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Limit": {
     "context": {
       "primary_ui_type": "title",
@@ -43532,7 +43545,11 @@
       "primary_ui_type": "label"
     }
   },
-  "Multiple files": {},
+  "Multiple files": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Multiple offerings on same SLURM cluster": {
     "context": {
       "feature_area": "policies"
@@ -60551,7 +60568,11 @@
       "feature_area": "pubsub"
     }
   },
-  "Rating": {},
+  "Rating": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Raw Usage Reset": {
     "context": {
       "feature_area": "policies"
@@ -61940,7 +61961,7 @@
   },
   "Reload": {
     "context": {
-      "feature_area": "core",
+      "feature_area": "common",
       "action_type": "update"
     }
   },
@@ -62971,7 +62992,7 @@
   },
   "Repeating group": {
     "context": {
-      "feature_area": "questions"
+      "feature_area": "create"
     }
   },
   "Repeats": {
@@ -66445,7 +66466,11 @@
       "feature_area": "dry-run"
     }
   },
-  "Rich text": {},
+  "Rich text": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Right Split": {
     "context": {
       "primary_ui_type": "label"
@@ -88352,7 +88377,7 @@
   },
   "Unable to load data.": {
     "context": {
-      "feature_area": "core"
+      "feature_area": "dashboard"
     }
   },
   "Unable to load demo presets.": {

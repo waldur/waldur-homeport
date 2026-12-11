@@ -3,28 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { ComponentType, useCallback } from 'react';
 import { Field } from 'react-final-form';
 import { FieldArray, FieldArrayRenderProps } from 'react-final-form-arrays';
+import { getAllPages } from 'waldur-api-client';
 import {
-  ChecklistOperators,
-  checklistsAdminQuestionsList,
-  QuestionAdmin,
-  QuestionTypeEnum,
-} from 'waldur-js-client';
-
-import {
-  BaseButton,
-  Card,
-  CardContent,
-  CardHeader,
-  CardToolbar,
-} from 'waldur-ui';
-
-import { getAllPages } from '@/core/api';
-import { UI_STALE_TIME } from '@/core/constants';
-import { LoadingErred } from '@/core/LoadingErred';
-import { LoadingSpinner } from '@/core/LoadingSpinner';
-import { AtLeast } from '@/core/types';
-import { required } from '@/core/validators';
-import {
+  required,
   RadioGroup,
   SelectGroup,
   SelectField,
@@ -35,15 +16,32 @@ import {
   DateTimeGroup,
   FileUploadGroup,
   YearGroup,
-} from '@/form';
-import { FormGroup } from '@/form';
-import { translate } from '@/i18n';
-import { VisibilityQuestion } from '@/marketplace-checklist/types';
+  FormGroup,
+} from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
+import {
+  ChecklistOperators,
+  checklistsAdminQuestionsList,
+  QuestionAdmin,
+  QuestionTypeEnum,
+} from 'waldur-js-client';
+import {
+  BaseButton,
+  Card,
+  CardContent,
+  CardHeader,
+  CardToolbar,
+  LoadingErred,
+  NoResult,
+} from 'waldur-ui';
+
+import { UI_STALE_TIME } from './constants';
+import { EditorLoading } from './EditorLoading';
 import {
   isDisplayOnlyQuestionType,
-  questionConditionOperatorOptions,
-} from '@/marketplace-checklist/utils';
-import { NoResult } from '@/navigation/header/search/NoResult';
+  getConditionOperatorOptions,
+} from './questionTypes';
+import { AtLeast, VisibilityQuestion } from './types';
 
 interface FieldValue {
   depends_on_question?;
@@ -52,12 +50,12 @@ interface FieldValue {
 }
 
 const getConditionOptions = (questionType: QuestionTypeEnum) =>
-  questionType
-    ? questionConditionOperatorOptions.filter(
-        (opt) =>
-          opt.compatible === 'all' || opt.compatible.includes(questionType),
-      )
-    : questionConditionOperatorOptions;
+  getConditionOperatorOptions().filter(
+    (opt) =>
+      !questionType ||
+      opt.compatible === 'all' ||
+      opt.compatible.includes(questionType),
+  );
 
 const questionGroupComponent: Record<
   Exclude<QuestionTypeEnum, 'file'>,
@@ -343,7 +341,7 @@ export const QuestionVisibilityForm = ({
   }
 
   if (isLoading) {
-    return <LoadingSpinner />;
+    return <EditorLoading />;
   } else if (error) {
     return <LoadingErred loadData={refetch} />;
   }

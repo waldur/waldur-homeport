@@ -9,6 +9,8 @@ import {
   // PatchedCreateChecklistRequest,
 } from 'waldur-js-client';
 
+import { isCallFormChecklistType } from 'waldur-projects';
+
 import { required } from '@/core/validators';
 import {
   AsyncSelectGroup,
@@ -25,11 +27,7 @@ import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 
-import {
-  checklistAdminTypeOptions,
-  checklistTypeOptions,
-  isCallFormChecklistType,
-} from '../utils';
+import { checklistAdminTypeOptions, checklistTypeOptions } from '../utils';
 
 const loadOrganizations = organizationAutocomplete({
   field: ['name', 'uuid'],
