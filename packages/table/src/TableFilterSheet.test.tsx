@@ -11,6 +11,7 @@ import { NotifyService } from 'waldur-notifications';
 
 import { setFilter } from './actions';
 import BaseTable from './BaseTable';
+import { StringFilter } from './filters';
 import { createTablesStore } from './store';
 import { useTable } from './useTable';
 import { getSavedFiltersKey } from './utils';
@@ -49,6 +50,31 @@ const openPanel = async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Set filters' }));
   return screen.findByRole('dialog', { name: 'Filters' });
 };
+
+const DefaultFilterHarness = () => {
+  const props = useTable({
+    table: TABLE,
+    fetchData: vi.fn(() => Promise.resolve({ rows: [], resultCount: 0 })),
+    initialFilters: { period: 'Last day' },
+  });
+  return (
+    <BaseTable
+      {...props}
+      columns={[{ title: 'Name', render: () => null }]}
+      filterPosition="sidebar"
+      filters={<StringFilter title="Time period" name="period" />}
+    />
+  );
+};
+
+it('names a default filter before the panel was ever opened', async () => {
+  renderWithProviders(
+    <Provider store={createTablesStore()}>
+      <DefaultFilterHarness />
+    </Provider>,
+  );
+  expect(await screen.findByText('Last day')).toBeVisible();
+});
 
 describe('the table filter panel', () => {
   afterEach(() => localStorage.clear());
