@@ -1,0 +1,61 @@
+{
+  "name": "waldur-call-forms",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A call manager's space for a call's application form, as a standalone micro-app.",
+  "type": "module",
+  "waldur": {
+    "icon": "clipboard-text",
+    "title": "Call forms",
+    "description": "The application forms of the calls you manage.",
+    "visibleTo": {
+      "features": [
+        "marketplace.show_call_management_functionality"
+      ],
+      "roles": [
+        "CALL.MANAGER",
+        "CUSTOMER.CALL_ORGANIZER"
+      ]
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "dev:subpath": "DEV_SUBPATH=1 VITE_API_URL=${VITE_API_URL:-/} vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@phosphor-icons/react": "^2.1.7",
+    "@sentry/react": "^8.55.0",
+    "@tanstack/react-query": "^5.80.6",
+    "final-form": "^4.20.10",
+    "final-form-calculate": "1.3.2",
+    "luxon": "^3.7.2",
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0",
+    "react-dropzone": "^14.3.5",
+    "react-final-form": "^6.5.9",
+    "react-redux": "^8.0.0",
+    "react-select": "^5.10.0",
+    "redux": "^4.2.1",
+    "waldur-api-client": "workspace:*",
+    "waldur-boot-splash": "workspace:*",
+    "waldur-design-tokens": "workspace:*",
+    "waldur-form": "workspace:*",
+    "waldur-i18n-runtime": "workspace:*",
+    "waldur-layout": "workspace:*",
+    "waldur-notifications": "workspace:*",
+    "waldur-shell": "workspace:*",
+    "waldur-table": "workspace:*",
+    "waldur-ui": "workspace:*"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^6.0.2",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5.7.3",
+    "vite": "^8.0.16"
+  }
+}
