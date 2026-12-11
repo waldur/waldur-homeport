@@ -143,8 +143,143 @@ describe('RepeatingGroupField', () => {
   });
 });
 
+describe('RepeatingGroupField rules across rows', () => {
+  const code = group.children[0];
+  const cores = group.children[1];
+  const ruled: RepeatingGroupQuestion = {
+    ...group,
+    max_items: 5,
+    column_totals: [{ question: cores.uuid, max: 100 }],
+    unique_columns: [code.uuid],
+  };
+  const renderRuled = (rows: Record<string, unknown>[], question = ruled) =>
+    renderWithProviders(
+      <Form
+        onSubmit={() => undefined}
+        mutators={{ ...arrayMutators }}
+        initialValues={{ codes: rows }}
+        render={() => <RepeatingGroupField question={question} name="codes" />}
+      />,
+    );
+
+  it('shows the running total of a column against its limit', () => {
+    renderRuled([{ [cores.uuid]: 30 }, { [cores.uuid]: 20.5 }]);
+    expect(
+      screen.getByText('Cores: 50.5 in total, at most 100'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('warns when the rows add up to more than the limit', () => {
+    renderRuled([{ [cores.uuid]: 70 }, { [cores.uuid]: 70 }]);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '“Cores” adds up to 140 over the rows; at most 100 is allowed.',
+    );
+  });
+
+  it('warns while an exact total is not met', () => {
+    renderRuled([{ [cores.uuid]: 60 }], {
+      ...ruled,
+      required: true,
+      column_totals: [{ question: cores.uuid, max: 100, exact: true }],
+    });
+    expect(
+      screen.getByText('Cores: 60 in total, to be exactly 100'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      /exactly 100 to submit/,
+    );
+  });
+
+  it('does not say an optional group stands in the way of submitting', () => {
+    renderRuled([{ [cores.uuid]: 60 }], {
+      ...ruled,
+      required: false,
+      column_totals: [{ question: cores.uuid, max: 100, exact: true }],
+    });
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'The rows must add up to exactly 100 for the answer to count.',
+    );
+    expect(screen.getByRole('status')).not.toHaveTextContent(/to submit/);
+  });
+
+  it('flags a row repeating an earlier answer in a unique column', () => {
+    renderRuled([
+      { [code.uuid]: 'LAMMPS' },
+      { [code.uuid]: 'GROMACS' },
+      { [code.uuid]: ' lammps ' },
+    ]);
+    expect(screen.getByText('Same answer as row 1.')).toBeInTheDocument();
+    // The repeating cell is marked invalid, and points at why.
+    const repeated = screen.getByDisplayValue('lammps');
+    expect(repeated).toHaveAttribute('aria-invalid', 'true');
+    expect(repeated).toHaveAccessibleDescription('Same answer as row 1.');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '“Code” has the same answer in rows 1 and 3; each row needs a different one.',
+    );
+  });
+
+  it('marks a repeated phone number or country invalid', () => {
+    const [day, phone, country] = [
+      'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1',
+      'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa2',
+      'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa3',
+    ];
+    const row = {
+      [day]: '2026-03-01',
+      [phone]: '+3725551234',
+      [country]: 'EE',
+    };
+    renderRuled([row, { ...row }], {
+      ...group,
+      max_items: 5,
+      children: [
+        { uuid: day, description: 'Start', question_type: 'date' },
+        { uuid: phone, description: 'Phone', question_type: 'phone_number' },
+        { uuid: country, description: 'Country', question_type: 'country' },
+      ],
+      unique_columns: [day, phone, country],
+    });
+    expect(screen.getAllByText('Same answer as row 1.')).toHaveLength(3);
+    // The second row repeats the first, and its cells are marked. The date
+    // picker is a plain input in tests (test/mocks/date.tsx); DateField
+    // reads the same `isInvalid` the phone number box does.
+    const [, first, second] = screen.getAllByRole('row');
+    const marked = (row: HTMLElement) =>
+      ['textbox', 'combobox']
+        .flatMap((role) => within(row).queryAllByRole(role))
+        .filter((element) => element.getAttribute('aria-invalid') === 'true')
+        .map((element) => element.getAttribute('aria-label'));
+    expect(marked(first)).toEqual([]);
+    expect(marked(second)).toEqual(['Phone', 'Country']);
+  });
+
+  it('shows nothing for a group without rules', () => {
+    renderRuled([{ [code.uuid]: 'A' }, { [code.uuid]: 'A' }], group);
+    expect(screen.queryByTestId('group-column-rules')).toBeNull();
+  });
+});
+
 describe('isGroupAnswerComplete', () => {
   const code = group.children[0];
+
+  it('needs the rules across rows kept', () => {
+    const cores = group.children[1];
+    const ruled = {
+      ...group,
+      column_totals: [{ question: cores.uuid, max: 10, exact: true }],
+      unique_columns: [code.uuid],
+    };
+    const rows = (a, b, x, y) => [
+      { [code.uuid]: a, [cores.uuid]: x },
+      { [code.uuid]: b, [cores.uuid]: y },
+    ];
+    expect(isGroupAnswerComplete(ruled, rows('A', 'B', 4, 6))).toBe(true);
+    // Short of an exact total, above it, or an answer repeated.
+    expect(isGroupAnswerComplete(ruled, rows('A', 'B', 4, 5))).toBe(false);
+    expect(isGroupAnswerComplete(ruled, rows('A', 'B', 4, 7))).toBe(false);
+    expect(isGroupAnswerComplete(ruled, rows('A', 'a', 4, 6))).toBe(false);
+  });
 
   it('needs every required question answered in each row', () => {
     expect(isGroupAnswerComplete(group, [{ [code.uuid]: 'LAMMPS' }])).toBe(

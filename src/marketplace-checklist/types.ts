@@ -62,6 +62,13 @@ export interface ChecklistQuestionForm {
   section?: string | null;
   min_items?: string;
   max_items?: string;
+  // Repeating group: rules across its rows, naming its questions by UUID
+  column_totals?: Array<{
+    question?: string;
+    max?: string | number;
+    exact?: boolean;
+  }>;
+  unique_columns?: string[];
 }
 
 export type RichTextToolbarLevel = 'minimal' | 'standard' | 'extended';

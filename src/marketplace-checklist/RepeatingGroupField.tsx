@@ -31,6 +31,17 @@ import { RemovalActionButton } from '@/table/RemovalActionButton';
 import { SimpleTable } from '@/table/SimpleTable';
 import { renderFieldOrDash } from '@/table/utils';
 
+import {
+  ColumnTotalState,
+  DuplicateCell,
+  duplicateMessage,
+  breaksColumnRules,
+  findDuplicateCells,
+  getColumnTotals,
+  GroupColumnRules,
+  meetsColumnRules,
+  totalAboveMaxMessage,
+} from './groupColumnRules';
 import { QuestionAnswerField } from './QuestionAnswerField';
 import { DependencyCheck, DependencyInfo } from './questionDependencies';
 
@@ -46,7 +57,9 @@ interface RepeatingGroupChild {
   [key: string]: any;
 }
 
-export interface RepeatingGroupQuestion {
+/** A group with its questions and its rules across rows (see
+ * groupColumnRules). */
+export interface RepeatingGroupQuestion extends GroupColumnRules {
   uuid: string;
   required?: boolean;
   min_items?: number | null;
@@ -75,6 +88,9 @@ interface GroupRow {
   key: string;
   name: string;
   remove: () => void;
+  /** The cells whose answer an earlier row already gave, by question: the
+   * number of that row. */
+  duplicates: Record<string, number>;
 }
 
 const isBlank = (value: unknown) =>
@@ -126,7 +142,9 @@ const sameCell = (a: unknown, b: unknown) =>
 /**
  * Whether the rows answer the group in full, as submitting needs: at least
  * its minimum of rows, and one, and every required question the top-level
- * answers show answered in each. A draft may hold less.
+ * answers show answered in each, and the group's rules across rows kept:
+ * every total within its limit, and met where it must be met exactly, and
+ * no answer repeated in a column that must differ. A draft may hold less.
  */
 export const isGroupAnswerComplete = (
   question: RepeatingGroupQuestion,
@@ -135,9 +153,9 @@ export const isGroupAnswerComplete = (
 ): boolean => {
   if (!Array.isArray(rows) || !rows.length) return false;
   if (rows.length < (question.min_items ?? 0)) return false;
-  const required = getShownChildren(question, meetsDependencies).filter(
-    (child) => child.required,
-  );
+  const shown = getShownChildren(question, meetsDependencies);
+  if (!meetsColumnRules(question, shown, rows)) return false;
+  const required = shown.filter((child) => child.required);
   return rows.every(
     (row) =>
       row &&
@@ -145,6 +163,20 @@ export const isGroupAnswerComplete = (
       required.every((child) => !isBlank((row as Row)[child.uuid])),
   );
 };
+
+/** Whether the rows break a rule across rows that the backend refuses on
+ * save, among the questions the top-level answers show. */
+export const breaksGroupRules = (
+  question: RepeatingGroupQuestion,
+  rows: unknown,
+  meetsDependencies?: DependencyCheck,
+): boolean =>
+  Array.isArray(rows) &&
+  breaksColumnRules(
+    question,
+    getShownChildren(question, meetsDependencies),
+    rows,
+  );
 
 /** Why a cell is invalid, once the applicant has been there. A phone
  * number held to E.164 form for submitting says, when it was saved before
@@ -227,9 +259,14 @@ const RowCell: FC<{
   rowName: string;
   disabled: boolean;
   strictPhoneNumbers: boolean;
-}> = ({ child, rowName, disabled, strictPhoneNumbers }) => {
+  /** The earlier row this cell's answer repeats, in a column that must
+   * differ from row to row. */
+  duplicateOf?: number;
+}> = ({ child, rowName, disabled, strictPhoneNumbers, duplicateOf }) => {
   const strictPhoneNumber =
     strictPhoneNumbers && child.question_type === 'phone_number';
+  const duplicate = duplicateOf !== undefined && !disabled;
+  const duplicateId = `${rowName}.${child.uuid}-duplicate`;
   // A cell's value is kept under its question's UUID, as the API keeps it.
   return (
     <>
@@ -240,11 +277,25 @@ const RowCell: FC<{
         isEqual={sameCell}
         aria-label={child.description}
         validate={strictPhoneNumber ? submittablePhoneNumber : undefined}
+        {...(duplicate
+          ? {
+              // Inputs read the ARIA state, dates and phone numbers
+              // `isInvalid`; either way the cell shows as invalid.
+              'aria-invalid': true,
+              'aria-describedby': duplicateId,
+              isInvalid: true,
+            }
+          : {})}
       />
       <CellError
         name={`${rowName}.${child.uuid}`}
         strictPhoneNumber={strictPhoneNumber}
       />
+      {duplicate && (
+        <FormText variant="warning" className="mt-1" id={duplicateId}>
+          {translate('Same answer as row {row}.', { row: duplicateOf })}
+        </FormText>
+      )}
     </>
   );
 };
@@ -299,6 +350,7 @@ const getColumns = (
             rowName={row.name}
             disabled={disabled}
             strictPhoneNumbers={strictPhoneNumbers}
+            duplicateOf={row.duplicates[child.uuid]}
           />
         </FieldScope>
       </div>
@@ -339,7 +391,8 @@ const CardCell: FC<{
   rowName: string;
   disabled: boolean;
   strictPhoneNumbers: boolean;
-}> = ({ child, rowName, disabled, strictPhoneNumbers }) => {
+  duplicateOf?: number;
+}> = ({ child, rowName, disabled, strictPhoneNumbers, duplicateOf }) => {
   const labelId = useId();
   const grouped = SELF_LABELLED_TYPES.has(child.question_type);
   return (
@@ -356,6 +409,7 @@ const CardCell: FC<{
           rowName={rowName}
           disabled={disabled}
           strictPhoneNumbers={strictPhoneNumbers}
+          duplicateOf={duplicateOf}
         />
       </FieldScope>
     </div>
@@ -401,6 +455,7 @@ const RowCard: FC<{
               rowName={row.name}
               disabled={disabled}
               strictPhoneNumbers={strictPhoneNumbers}
+              duplicateOf={row.duplicates[child.uuid]}
             />
           ))}
         </div>
@@ -465,6 +520,10 @@ const GroupRows: FC<
   }
   keys.current.length = count;
   const atMax = question.max_items != null && count >= question.max_items;
+  // The rules across rows, judged on the questions shown, as the backend
+  // judges them on the answers sent.
+  const totals = getColumnTotals(question, children, fields.value);
+  const duplicates = findDuplicateCells(question, children, fields.value);
   const rows: GroupRow[] = fields.map((name, index) => ({
     key: keys.current[index],
     name,
@@ -472,6 +531,11 @@ const GroupRows: FC<
       keys.current.splice(index, 1);
       fields.remove(index);
     },
+    duplicates: Object.fromEntries(
+      duplicates
+        .filter((duplicate) => duplicate.row === index + 1)
+        .map((duplicate) => [duplicate.column.uuid, duplicate.first]),
+    ),
   }));
   return (
     <div ref={widthRef}>
@@ -494,6 +558,13 @@ const GroupRows: FC<
             ))}
           </div>
         ))}
+      {count > 0 && (
+        <ColumnRuleNotes
+          totals={totals}
+          duplicates={disabled ? [] : duplicates}
+          required={question.required}
+        />
+      )}
       {!disabled && (
         <div>
           <BaseButton
@@ -523,6 +594,69 @@ const GroupRows: FC<
     </div>
   );
 };
+
+/**
+ * The group's rules across rows under its rows: each totalled column's
+ * running total against its limit, with a warning when the rows go over it
+ * or, for a total that must be met exactly, do not meet it; and the answers
+ * repeated in a column that must differ, in the words the backend refuses
+ * them with.
+ */
+const ColumnRuleNotes: FC<{
+  totals: ColumnTotalState[];
+  duplicates: DuplicateCell[];
+  /** Whether the group must be answered to submit: only then does an
+   * exact total stand in the way of submitting. */
+  required?: boolean;
+}> = ({ totals, duplicates, required }) =>
+  totals.length || duplicates.length ? (
+    <div className="mb-2 flex flex-col gap-1" data-testid="group-column-rules">
+      {totals.map((state) => (
+        <div key={state.column.uuid}>
+          <FormText variant="muted" as="div">
+            {state.exact
+              ? translate('{question}: {total} in total, to be exactly {max}', {
+                  question: state.column.description,
+                  total: state.total,
+                  max: state.max,
+                })
+              : translate('{question}: {total} in total, at most {max}', {
+                  question: state.column.description,
+                  total: state.total,
+                  max: state.max,
+                })}
+          </FormText>
+          {state.over ? (
+            <FormText variant="warning" as="div" role="status">
+              {totalAboveMaxMessage(state)}
+            </FormText>
+          ) : state.short ? (
+            <FormText variant="warning" as="div" role="status">
+              {required
+                ? translate(
+                    'The rows must add up to exactly {max} to submit. A draft may be saved before then.',
+                    { max: state.max },
+                  )
+                : translate(
+                    'The rows must add up to exactly {max} for the answer to count. A draft may be saved before then.',
+                    { max: state.max },
+                  )}
+            </FormText>
+          ) : null}
+        </div>
+      ))}
+      {duplicates.map((duplicate) => (
+        <FormText
+          key={`${duplicate.column.uuid}-${duplicate.row}`}
+          variant="warning"
+          as="div"
+          role="status"
+        >
+          {duplicateMessage(duplicate)}
+        </FormText>
+      ))}
+    </div>
+  ) : null;
 
 /**
  * A repeating group answered as rows, as many as the applicant adds within

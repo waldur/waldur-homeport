@@ -12,6 +12,7 @@ import {
   getVisibleQuestions,
 } from '@/marketplace-checklist/questionDependencies';
 import {
+  breaksGroupRules,
   isGroupAnswerComplete,
   RepeatingGroupQuestion,
 } from '@/marketplace-checklist/RepeatingGroupField';
@@ -143,6 +144,18 @@ export const getMissingComplianceAnswers = <Q extends ComplianceQuestion>(
       const name = fieldNameOf(question);
       const value = values?.[name];
       const position = index + 1;
+      // Rows that break a rule across rows are refused, not unfinished,
+      // whether the group is required or not.
+      if (
+        question.question_type === 'repeating_group' &&
+        breaksGroupRules(
+          question as unknown as RepeatingGroupQuestion,
+          value,
+          meetsDependencies,
+        )
+      ) {
+        return [{ ...question, position, invalid: true }];
+      }
       if (
         question.required &&
         !isComplianceQuestionAnswered(question, value, meetsDependencies)

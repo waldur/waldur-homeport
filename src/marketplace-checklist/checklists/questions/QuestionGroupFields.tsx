@@ -9,6 +9,9 @@ import { translate } from '@/i18n';
 import { ChecklistQuestionForm } from '@/marketplace-checklist/types';
 import { isDisplayOnlyQuestionType } from '@/marketplace-checklist/utils';
 
+import { getGroupChildren } from './columnRules';
+import { QuestionGroupRuleFields } from './QuestionGroupRuleFields';
+
 const isBlank = (value) =>
   value === null || value === undefined || value === '';
 
@@ -20,10 +23,10 @@ const notBelowMinItems = (value, allValues) =>
     ? translate('Maximum rows cannot be less than the minimum rows.')
     : undefined;
 
-/** The questions of a checklist of ``questionType``, as select options. */
-const useChecklistQuestionsOfType = (
+/** Every question of a checklist, once loaded. */
+export const useChecklistQuestions = (
   checklistUuid: string | undefined,
-  questionType: string,
+  { fresh = false }: { fresh?: boolean } = {},
 ) => {
   // Shares its cache with the visibility tab, which lists the same questions.
   const { data } = useQuery({
@@ -37,7 +40,17 @@ const useChecklistQuestionsOfType = (
       ),
     staleTime: UI_STALE_TIME,
     enabled: Boolean(checklistUuid),
+    ...(fresh ? { refetchOnMount: 'always' as const } : {}),
   });
+  return data;
+};
+
+/** The questions of a checklist of ``questionType``, as select options. */
+const useChecklistQuestionsOfType = (
+  checklistUuid: string | undefined,
+  questionType: string,
+) => {
+  const data = useChecklistQuestions(checklistUuid);
   return useMemo(
     () =>
       (data || [])
@@ -51,16 +64,25 @@ const useChecklistQuestionsOfType = (
 };
 
 /**
- * A repeating group's row bounds, or, for any other question, the group it
- * is answered in, once per row; and the section a question is shown under.
+ * A repeating group's row bounds and rules across rows, or, for any other
+ * question, the group it is answered in, once per row; and the section a
+ * question is shown under.
  */
 export const QuestionGroupFields = ({
   values,
   checklistUuid,
+  questionUuid,
 }: {
   values: ChecklistQuestionForm;
   checklistUuid?: string;
+  // The question edited; a new one has no questions of its own yet.
+  questionUuid?: string;
 }) => {
+  const questions = useChecklistQuestions(checklistUuid);
+  const groupChildren = useMemo(
+    () => getGroupChildren(questions, questionUuid),
+    [questions, questionUuid],
+  );
   const groups = useChecklistQuestionsOfType(checklistUuid, 'repeating_group');
   const sections = useChecklistQuestionsOfType(checklistUuid, 'section');
   // A question in a repeating group follows its group into a section, and
@@ -96,6 +118,13 @@ export const QuestionGroupFields = ({
           validate={notBelowMinItems}
           space={4}
         />
+        {/* Rules name the group's questions: wait for them to load. */}
+        {(!questionUuid || questions) && (
+          <QuestionGroupRuleFields
+            values={values}
+            groupChildren={groupChildren}
+          />
+        )}
         {sectionField}
       </>
     );

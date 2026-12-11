@@ -36,7 +36,9 @@ import {
 import { useModal } from '@/modal/actions';
 import { useNotify } from '@/store/notify';
 
+import { getGroupChildren, toColumnRulesBody } from './columnRules';
 import { QuestionForm } from './QuestionForm';
+import { useChecklistQuestions } from './QuestionGroupFields';
 
 interface QuestionFormDialogProps {
   resolve: {
@@ -58,6 +60,14 @@ export const QuestionFormDialog: FC<QuestionFormDialogProps> = ({
   const { closeDialog } = useModal();
   const { showSuccess, showErrorResponse } = useNotify();
   const queryClient = useQueryClient();
+  // The group's questions, which its rules across rows name (the general
+  // tab loads the same list).
+  // Fetched afresh on opening: a rule naming a question missing from the
+  // list is dropped on save, so the list must not miss a question that was
+  // added meanwhile.
+  const checklistQuestions = useChecklistQuestions(checklist?.uuid, {
+    fresh: true,
+  });
 
   // Load question dependencies (For edit mode - visibility tab)
   const {
@@ -201,10 +211,25 @@ export const QuestionFormDialog: FC<QuestionFormDialogProps> = ({
         body.parent = null;
         body.min_items = toCount(formData.min_items);
         body.max_items = toCount(formData.max_items);
+        // Sent in full, an empty list clearing them. A new group has no
+        // questions for them to name yet.
+        Object.assign(
+          body,
+          toColumnRulesBody(
+            formData,
+            checklistQuestions
+              ? getGroupChildren(checklistQuestions, question?.uuid)
+              : undefined,
+          ),
+        );
       } else {
         body.parent = formData.parent || null;
         body.min_items = null;
         body.max_items = null;
+        // Rules kept from when it was a group would stop the save, and this
+        // form shows nothing to clear them with.
+        body.column_totals = [];
+        body.unique_columns = [];
       }
       // Sections do not nest, and a repeating group's questions follow it.
       body.section =

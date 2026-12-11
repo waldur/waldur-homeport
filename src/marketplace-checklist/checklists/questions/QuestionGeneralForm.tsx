@@ -77,11 +77,14 @@ export const QuestionGeneralForm = ({
   values,
   checklist,
   local,
+  questionUuid,
 }: {
   values: ChecklistQuestionForm;
   checklist?: AtLeast<Checklist, 'uuid' | 'url' | 'checklist_type'>;
   // The list a local question sits in sets its order.
   local?: boolean;
+  // The saved question edited, whose own questions a group's rules name.
+  questionUuid?: string;
 }) => {
   const isOnboardingCustomer =
     checklist?.checklist_type === 'onboarding_customer';
@@ -140,7 +143,11 @@ export const QuestionGeneralForm = ({
         space={4}
       />
       {!local && (
-        <QuestionGroupFields values={values} checklistUuid={checklist?.uuid} />
+        <QuestionGroupFields
+          values={values}
+          checklistUuid={checklist?.uuid}
+          questionUuid={questionUuid}
+        />
       )}
       {!displayOnly && (
         <BooleanGroup

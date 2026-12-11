@@ -674,6 +674,33 @@ describe('getMissingComplianceAnswers', () => {
       }),
     ).toEqual([]);
   });
+
+  it('lists rows that break a rule across rows as invalid, required or not', () => {
+    const SHARE = 'f0e1d2c3b4a5968778695a4b3c2d1e0f';
+    const group = (required: boolean) =>
+      question('g', required, {
+        question_type: 'repeating_group',
+        column_totals: [{ question: SHARE, max: 100, exact: true }],
+        children: [
+          {
+            uuid: SHARE,
+            description: 'Share',
+            question_type: 'number',
+            required: true,
+          },
+        ],
+      });
+    const listed = (required: boolean, rows) =>
+      getMissingComplianceAnswers([group(required)], {
+        compliance_g: rows,
+      }).map((q) => [q.uuid, q.invalid]);
+    const over = [{ [SHARE]: 70 }, { [SHARE]: 70 }];
+    expect(listed(true, over)).toEqual([['g', true]]);
+    expect(listed(false, over)).toEqual([['g', true]]);
+    // Short of an exact total is unfinished, not refused.
+    expect(listed(true, [{ [SHARE]: 60 }])).toEqual([['g', false]]);
+    expect(listed(false, [{ [SHARE]: 60 }])).toEqual([]);
+  });
 });
 
 describe('phoneNumbersLeftOut', () => {

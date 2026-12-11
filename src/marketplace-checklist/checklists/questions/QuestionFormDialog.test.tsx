@@ -140,5 +140,98 @@ describe('QuestionFormDialog', () => {
       guidance_answer_value: null,
       always_show_guidance: true,
     });
+    // Only a repeating group holds rules across rows: any kept from when
+    // it was one are cleared.
+    expect(body).toMatchObject({ column_totals: [], unique_columns: [] });
+  });
+
+  it("sends a group's rules across rows, leaving out stale ones", async () => {
+    const GROUP = '0123456789abcdef0123456789abcdef';
+    const SHARE = 'f0e1d2c3b4a5968778695a4b3c2d1e0f';
+    const TECH = 'a1b2c3d4e5f60718293a4b5c6d7e8f90';
+    const GONE = '11111111222233334444555555555555';
+    vi.mocked(checklistsAdminQuestionsList).mockResolvedValue({
+      data: [
+        {
+          uuid: SHARE,
+          description: 'Share',
+          question_type: 'number',
+          parent: GROUP,
+          min_value: '0',
+        },
+        {
+          uuid: 'b0000000000000000000000000000000',
+          description: 'Delta',
+          question_type: 'number',
+          parent: GROUP,
+          min_value: null,
+        },
+        {
+          uuid: TECH,
+          description: 'Technology',
+          question_type: 'single_select',
+          parent: GROUP,
+        },
+      ],
+      response: { headers: new Headers() },
+    } as any);
+    vi.mocked(checklistsAdminQuestionDependenciesList).mockResolvedValue({
+      data: [],
+      response: { headers: new Headers() },
+    } as any);
+    vi.mocked(checklistsAdminQuestionsUpdate).mockImplementation(
+      ({ body }) => Promise.resolve({ data: { ...body, uuid: GROUP } }) as any,
+    );
+    const user = userEvent.setup();
+    renderWithProviders(
+      <QuestionFormDialog
+        resolve={{
+          checklist,
+          question: { uuid: GROUP } as any,
+        }}
+        initialValues={{
+          description: 'Technologies',
+          question_type: 'repeating_group',
+          dependency_logic_operator: 'and',
+          column_totals: [{ question: SHARE, max: 100, exact: true }],
+          unique_columns: [TECH, GONE],
+        }}
+      />,
+    );
+
+    expect(await screen.findByText('Column totals')).toBeInTheDocument();
+    await user.type(
+      screen.getByPlaceholderText('Type your question here...'),
+      ' used',
+    );
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    await waitFor(() =>
+      expect(checklistsAdminQuestionsUpdate).toHaveBeenCalled(),
+    );
+    const { body } = vi.mocked(checklistsAdminQuestionsUpdate).mock.calls[0][0];
+    expect(body.column_totals).toEqual([
+      { question: SHARE, max: 100, exact: true },
+    ]);
+    expect(body.unique_columns).toEqual([TECH]);
+  });
+
+  it('says a new group sets its rules once it has questions', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<QuestionFormDialog resolve={{ checklist }} />);
+    await user.type(
+      await screen.findByPlaceholderText('Type your question here...'),
+      'Technologies',
+    );
+    await openAndSelectOption(user, 'Question type', 'Repeating group');
+    expect(
+      screen.getByText(/add questions to the group, then edit the group/),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    await waitFor(() =>
+      expect(checklistsAdminQuestionsCreate).toHaveBeenCalled(),
+    );
+    const { body } = vi.mocked(checklistsAdminQuestionsCreate).mock.calls[0][0];
+    expect(body).toMatchObject({ column_totals: [], unique_columns: [] });
   });
 });

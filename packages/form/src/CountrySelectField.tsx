@@ -35,6 +35,11 @@ interface CountrySelectFieldProps extends FormField {
   placeholder?: string;
   isClearable?: boolean;
   isDisabled?: boolean;
+  /** The select's name, where no label names the field (a table cell). */
+  'aria-label'?: string;
+  /** Marks the answer invalid for a reason of the form around it, such as a
+   * country repeated from another row. */
+  'aria-invalid'?: boolean;
 }
 
 export const CountrySelectField: FC<CountrySelectFieldProps> = ({
@@ -42,6 +47,8 @@ export const CountrySelectField: FC<CountrySelectFieldProps> = ({
   placeholder,
   isClearable = true,
   isDisabled = false,
+  'aria-label': ariaLabel,
+  'aria-invalid': ariaInvalid,
 }) => {
   const { isLoading, data } = useQuery({
     queryKey: ['countries'],
@@ -69,6 +76,8 @@ export const CountrySelectField: FC<CountrySelectFieldProps> = ({
       isLoading={isLoading}
       isClearable={isClearable}
       isDisabled={isDisabled}
+      aria-label={ariaLabel}
+      aria-invalid={ariaInvalid}
     />
   );
 };
