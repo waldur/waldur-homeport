@@ -40,6 +40,7 @@ export const AddUserDialog: FC<AddUserDialogProps> = ({
   roleTypes,
   roles,
   onInviteByMail,
+  scopeLabel,
 }) => {
   const { showError, showErrorResponse } = useNotify();
   const saveUserMutation = useManagedMutation<any, any, AddUserDialogFormData>({
@@ -80,7 +81,13 @@ export const AddUserDialog: FC<AddUserDialogProps> = ({
         <form onSubmit={handleSubmit}>
           <ModalDialog
             title={translate('Add member')}
-            subtitle={translate('Select a user and assign a role.')}
+            subtitle={
+              scopeLabel
+                ? translate('Select a user and assign a role in {scope}.', {
+                    scope: scopeLabel,
+                  })
+                : translate('Select a user and assign a role.')
+            }
             iconNode={<UserCirclePlusIcon weight="bold" />}
             iconColor="success"
             footer={

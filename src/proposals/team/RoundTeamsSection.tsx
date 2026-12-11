@@ -145,6 +145,7 @@ export const RoundTeamsSection: FC<{ call: Call; isReadOnly?: boolean }> = ({
       roles={ROUND_ROLES}
       roleTypes={['round']}
       title={translate('Round team')}
+      scopeLabel={round.name}
       headerActions={
         <>
           <RoundPicker
