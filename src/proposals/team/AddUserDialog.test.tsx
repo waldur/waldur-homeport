@@ -51,6 +51,22 @@ describe('AddUserDialog', () => {
     expect(screen.getByTestId('expiry-hint')).toBeInTheDocument();
   });
 
+  it('names the round a role is granted on', () => {
+    renderWithProviders(
+      <AddUserDialog
+        scope={call}
+        scopeLabel="Round 01.01.2027-01.03.2027"
+        roleTypes={['round']}
+        refetch={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByText(
+        'Select a user and assign a role in Round 01.01.2027-01.03.2027.',
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('offers an invitation when no user matches the search', async () => {
     const user = userEvent.setup();
     const onInviteByMail = vi.fn();

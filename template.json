@@ -69399,6 +69399,16 @@
       "feature_area": "configuration"
     }
   },
+  "Select a user and assign a role in {scope}.": {
+    "context": {
+      "variables": {
+        "scope": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "team"
+    }
+  },
   "Select a user and assign a role.": {
     "context": {
       "feature_area": "team"
