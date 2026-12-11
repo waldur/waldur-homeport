@@ -24,6 +24,7 @@ import {
   REPEATING_GROUP_CHILD_TYPES,
 } from '@/marketplace-checklist/utils';
 
+import { isPdfOnly } from './pdfOnly';
 import { QuestionAnswerOptions } from './QuestionAnswerOptions';
 import { QuestionFileFields } from './QuestionFileFields';
 import { QuestionGroupFields } from './QuestionGroupFields';
@@ -77,12 +78,15 @@ export const QuestionGeneralForm = ({
   values,
   checklist,
   local,
+  pageLimit,
   questionUuid,
 }: {
   values: ChecklistQuestionForm;
   checklist?: AtLeast<Checklist, 'uuid' | 'url' | 'checklist_type'>;
   // The list a local question sits in sets its order.
   local?: boolean;
+  // Whether the editor saves a page limit for PDF files.
+  pageLimit?: boolean;
   // The saved question edited, whose own questions a group's rules name.
   questionUuid?: string;
 }) => {
@@ -233,6 +237,11 @@ export const QuestionGeneralForm = ({
       ) : ['file', 'multiple_files'].includes(values.question_type) ? (
         <QuestionFileFields
           multiple={values.question_type === 'multiple_files'}
+          pageLimit={pageLimit}
+          pdfOnly={isPdfOnly(
+            values.allowed_file_types,
+            values.allowed_mime_types,
+          )}
         />
       ) : null}
       {isOnboardingCustomer && (

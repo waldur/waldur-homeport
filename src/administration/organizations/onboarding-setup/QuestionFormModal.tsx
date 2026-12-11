@@ -58,6 +58,13 @@ export const QuestionFormModal: FC<QuestionFormModalProps> = ({
         order: formData.order,
       };
 
+      // This editor does not show the page limit, so it keeps the stored one
+      // and clears it only where the server would refuse it after a change
+      // of type.
+      if (!['file', 'multiple_files'].includes(formData.question_type)) {
+        questionData.max_pdf_pages = null;
+      }
+
       if (formData.min_value !== undefined) {
         questionData.min_value = String(formData.min_value);
       }

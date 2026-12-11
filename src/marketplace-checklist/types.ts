@@ -56,6 +56,8 @@ export interface ChecklistQuestionForm {
   allowed_mime_types?: string[];
   max_file_size_mb?: string;
   max_files_count?: string;
+  // Only for a question that accepts PDF files alone
+  max_pdf_pages?: string;
   // Repeating group: the group a question belongs to, and a group's row bounds
   parent?: string | null;
   // The section a question is shown under

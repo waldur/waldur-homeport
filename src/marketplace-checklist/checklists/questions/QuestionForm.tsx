@@ -166,6 +166,7 @@ export const QuestionForm: FC<QuestionFormProps> = ({
                       values={values}
                       checklist={checklist}
                       local={local}
+                      pageLimit={!local}
                       questionUuid={question?.uuid}
                     />
                   </TabsContent>
