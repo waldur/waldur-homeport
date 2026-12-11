@@ -7,7 +7,12 @@ import { translate } from '@/i18n';
 import { useNotify } from '@/store/notify';
 import { ActionsMenu } from '@/table/ActionsDropdown';
 
-import { getResourceAccessEndpoints, isSshFormat } from './utils';
+import {
+  endpointHref,
+  getResourceAccessEndpoints,
+  getUnlinkedEndpointReason,
+  isSshFormat,
+} from './utils';
 
 interface Endpoint {
   name?: string;
@@ -74,29 +79,43 @@ export const ResourceAccessButton: FC<ResourceAccessButtonProps> = ({
           isSshFormat(endpoint.url) && resource.username
             ? extendURLWithUsername(endpoint.url)
             : endpoint.url;
+        const href = endpointHref(endpoint.url);
         return (
           // Two menu items side by side, the link and its copy action, so
           // the copy control is not nested inside the link (axe
           // nested-interactive) and arrow keys reach both.
           <div key={index} className="flex items-stretch">
-            <Menu.Item asChild className="flex-1 px-4 py-2.5">
-              <a
-                href={endpoint.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                // On the link, not the row: Radix Slot joins row and link classes.
-                className="text-brand hover:underline"
-              >
-                <span className="flex items-center">
-                  <ArrowSquareOutIcon
-                    size={20}
-                    weight="bold"
-                    className="text-brand me-[12px] shrink-0"
-                  />
+            {href ? (
+              <Menu.Item asChild className="flex-1 px-4 py-2.5">
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  // On the link, not the row: Radix Slot joins row and link classes.
+                  className="text-brand hover:underline"
+                >
+                  <span className="flex items-center">
+                    <ArrowSquareOutIcon
+                      size={20}
+                      weight="bold"
+                      className="text-brand me-[12px] shrink-0"
+                    />
+                    {endpoint.name}
+                  </span>
+                </a>
+              </Menu.Item>
+            ) : (
+              // Not a link: the URL could run script or open another host.
+              <Tooltip label={getUnlinkedEndpointReason()}>
+                <span
+                  className="flex-1 px-4 py-2.5 text-tertiary"
+                  data-testid="endpoint-not-linked"
+                >
                   {endpoint.name}
+                  <span className="sr-only">{getUnlinkedEndpointReason()}</span>
                 </span>
-              </a>
-            </Menu.Item>
+              </Tooltip>
+            )}
             <Menu.CopyItem
               value={getCopyValue(endpoint.url)}
               onCopied={() => showSuccess(translate('Text has been copied'))}

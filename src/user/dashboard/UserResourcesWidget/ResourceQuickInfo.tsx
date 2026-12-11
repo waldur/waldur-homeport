@@ -10,7 +10,13 @@ import {
   Resource,
 } from 'waldur-js-client';
 
-import { BaseButton, PropertyItem, PropertyList, TagList } from 'waldur-ui';
+import {
+  BaseButton,
+  PropertyItem,
+  PropertyList,
+  TagList,
+  Tooltip,
+} from 'waldur-ui';
 
 import { LONG_STALE_TIME } from '@/core/constants';
 import { Link } from '@/core/Link';
@@ -29,7 +35,12 @@ import {
 import { PublicResourceLink } from '@/marketplace/resources/list/PublicResourceLink';
 import { ResourceStateField } from '@/marketplace/resources/list/ResourceStateField';
 import { useModal } from '@/modal/actions';
-import { getResourceAccessEndpoints, isSshFormat } from '@/resource/utils';
+import {
+  endpointHref,
+  getResourceAccessEndpoints,
+  getUnlinkedEndpointReason,
+  isSshFormat,
+} from '@/resource/utils';
 import { router } from '@/router';
 import { useNotify } from '@/store/notify';
 
@@ -146,19 +157,35 @@ export const ResourceQuickInfo: FC<ResourceQuickInfoProps> = ({ resource }) => {
                   >
                     {endpoints.map((endpoint, index) => (
                       <span key={index} className="flex items-center">
-                        <a
-                          href={endpoint.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-brand no-underline flex items-center"
-                        >
-                          <ArrowSquareOutIcon
-                            size={14}
-                            weight="bold"
-                            className="me-1"
-                          />
-                          {endpoint.name}
-                        </a>
+                        {endpointHref(endpoint.url) ? (
+                          <a
+                            href={endpointHref(endpoint.url)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-brand no-underline flex items-center"
+                          >
+                            <ArrowSquareOutIcon
+                              size={14}
+                              weight="bold"
+                              className="me-1"
+                            />
+                            {endpoint.name}
+                          </a>
+                        ) : (
+                          // Not a link: the URL could run script or open
+                          // another host.
+                          <Tooltip label={getUnlinkedEndpointReason()}>
+                            <span
+                              className="text-tertiary"
+                              data-testid="endpoint-not-linked"
+                            >
+                              {endpoint.name}
+                              <span className="sr-only">
+                                {getUnlinkedEndpointReason()}
+                              </span>
+                            </span>
+                          </Tooltip>
+                        )}
                         <BaseButton
                           variant="text-secondary"
                           onClick={() => copyText(endpoint.url)}

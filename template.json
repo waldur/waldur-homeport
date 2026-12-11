@@ -81902,6 +81902,7 @@
       "feature_area": "team"
     }
   },
+  "This address is not opened from here: it could run a script or lead to another site than it shows.": {},
   "This also turns on “Pay earlier invoices” for the project credit, so what is still not covered is paid at the end of each month. Payments are not undone when it is turned off.": {
     "context": {
       "feature_area": "cost-policies"

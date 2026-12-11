@@ -31,6 +31,18 @@ describe('getInferenceEndpoint', () => {
     expect(getInferenceEndpoint(resource)).toBe('https://infer.example.ee/v1');
   });
 
+  it('skips a /v1 endpoint that would send the API key to another host', () => {
+    const resource = {
+      endpoints: [
+        { name: 'slash', url: 'https://evil.example\\@infer.example.ee/v1' },
+        { name: 'ssh', url: 'ssh://infer.example.ee/v1' },
+        { name: 'relative', url: '//evil.example/v1' },
+        { name: 'api', url: 'https://infer.example.ee/v1' },
+      ],
+    } as any;
+    expect(getInferenceEndpoint(resource)).toBe('https://infer.example.ee/v1');
+  });
+
   it('ignores non-/v1 endpoints and returns null when none match', () => {
     expect(
       getInferenceEndpoint({
