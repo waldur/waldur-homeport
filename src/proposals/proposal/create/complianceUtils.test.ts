@@ -9,7 +9,9 @@ import {
   hasValueSaveRefuses,
   isComplianceAnswerFilled,
   phoneNumbersLeftOut,
+  storedFileAnswers,
   withoutRefusedPhoneNumbers,
+  withStoredFiles,
 } from './complianceUtils';
 
 describe('isComplianceAnswerFilled', () => {
@@ -716,5 +718,148 @@ describe('phoneNumbersLeftOut', () => {
         questions,
       ),
     ).toEqual([]);
+  });
+});
+
+describe('storedFileAnswers', () => {
+  const stored = (name: string) => ({ name, stored_file_id: `id-${name}` });
+  const pending = (name: string) => ({ name, content: 'JVBERi0=' });
+  const fileQuestion = (
+    uuid: string,
+    question_type: string,
+    answer_data: unknown,
+  ) => ({
+    uuid,
+    question_type,
+    existing_answer: answer_data === null ? null : { answer_data },
+  });
+
+  it('takes the stored files for an answer sent with a pending upload', () => {
+    const questions = [
+      fileQuestion('one', 'file', stored('plan.pdf')),
+      fileQuestion('many', 'multiple_files', [
+        stored('cv.pdf'),
+        stored('budget.pdf'),
+      ]),
+    ];
+
+    expect(
+      storedFileAnswers(
+        {
+          compliance_one: pending('plan.pdf'),
+          compliance_many: [stored('cv.pdf'), pending('budget.pdf')],
+        },
+        questions,
+      ),
+    ).toEqual({
+      compliance_one: stored('plan.pdf'),
+      compliance_many: [stored('cv.pdf'), stored('budget.pdf')],
+    });
+  });
+
+  it('leaves out an answer sent without a pending upload', () => {
+    expect(
+      storedFileAnswers({ compliance_one: stored('plan.pdf') }, [
+        fileQuestion('one', 'file', stored('plan.pdf')),
+      ]),
+    ).toEqual({});
+  });
+
+  it('leaves out an answer the backend does not hold as stored files', () => {
+    expect(
+      storedFileAnswers(
+        { compliance_one: pending('plan.pdf'), compliance_two: pending('x') },
+        [
+          fileQuestion('one', 'file', null),
+          fileQuestion('two', 'file', pending('x')),
+        ],
+      ),
+    ).toEqual({});
+  });
+
+  it('leaves out an answer stored as other files than the ones sent', () => {
+    const sent = { compliance_many: [stored('cv.pdf'), pending('plan.pdf')] };
+
+    // An older answer, still read from before the save.
+    expect(
+      storedFileAnswers(sent, [
+        fileQuestion('many', 'multiple_files', [stored('cv.pdf')]),
+      ]),
+    ).toEqual({});
+    expect(
+      storedFileAnswers(sent, [
+        fileQuestion('many', 'multiple_files', [
+          stored('cv.pdf'),
+          stored('plan-2.pdf'),
+        ]),
+      ]),
+    ).toEqual({});
+  });
+
+  it('leaves out questions that take no file', () => {
+    expect(
+      storedFileAnswers({ compliance_text: pending('plan.pdf') }, [
+        fileQuestion('text', 'text_input', stored('plan.pdf')),
+      ]),
+    ).toEqual({});
+  });
+});
+
+describe('withStoredFiles', () => {
+  const stored = (name: string) => ({ name, stored_file_id: `id-${name}` });
+  const pending = (name: string) => ({ name, content: 'JVBERi0=' });
+
+  it('takes the stored answer for one still as it was sent', () => {
+    expect(
+      withStoredFiles(
+        pending('plan.pdf'),
+        pending('plan.pdf'),
+        stored('plan.pdf'),
+      ),
+    ).toEqual(stored('plan.pdf'));
+  });
+
+  it('stores each file sent and keeps one added since as pending', () => {
+    const sent = [stored('cv.pdf'), pending('plan.pdf')];
+
+    expect(
+      withStoredFiles([...sent, pending('budget.pdf')], sent, [
+        stored('cv.pdf'),
+        stored('plan.pdf'),
+      ]),
+    ).toEqual([stored('cv.pdf'), stored('plan.pdf'), pending('budget.pdf')]);
+  });
+
+  it('leaves out a file removed since', () => {
+    const sent = [pending('cv.pdf'), pending('plan.pdf')];
+
+    expect(
+      withStoredFiles([pending('plan.pdf')], sent, [
+        stored('cv.pdf'),
+        stored('plan.pdf'),
+      ]),
+    ).toEqual([stored('plan.pdf')]);
+  });
+
+  it('gives each copy of a file picked twice its own stored entry', () => {
+    const sent = [pending('a.pdf'), pending('a.pdf')];
+    const storedCopies = [
+      { name: 'a.pdf', stored_file_id: 'id-1' },
+      { name: 'a.pdf', stored_file_id: 'id-2' },
+    ];
+
+    expect(
+      withStoredFiles([...sent, pending('c.pdf')], sent, storedCopies),
+    ).toEqual([...storedCopies, pending('c.pdf')]);
+  });
+
+  it('keeps a single file replaced since', () => {
+    expect(
+      withStoredFiles(
+        pending('new.pdf'),
+        pending('plan.pdf'),
+        stored('plan.pdf'),
+      ),
+    ).toEqual(pending('new.pdf'));
   });
 });

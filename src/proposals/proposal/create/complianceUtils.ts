@@ -1,3 +1,4 @@
+import { isEqual } from 'es-toolkit';
 import { FormApi } from 'final-form';
 
 import { isE164PhoneNumber } from 'waldur-form';
@@ -14,7 +15,10 @@ import {
   isGroupAnswerComplete,
   RepeatingGroupQuestion,
 } from '@/marketplace-checklist/RepeatingGroupField';
-import { isDisplayOnlyQuestionType } from '@/marketplace-checklist/utils';
+import {
+  isDisplayOnlyQuestionType,
+  isQuestionFileType,
+} from '@/marketplace-checklist/utils';
 
 /**
  * True when a compliance answer counts as "answered".
@@ -56,6 +60,10 @@ export const isComplianceQuestionAnswered = (
 export const hasRequiredComplianceQuestion = (
   questions?: ReadonlyArray<{ required?: boolean }> | null,
 ): boolean => Boolean(questions?.some((question) => question.required));
+
+/** The proposal's checklist with every question, hidden ones included. */
+export const proposalChecklistKey = (proposalUuid: string | undefined) =>
+  ['ProposalChecklist', proposalUuid, 'include_all'] as const;
 
 /** A compliance question as the form needs it to tell what is missing. */
 interface ComplianceQuestion {
@@ -433,5 +441,88 @@ export const hasValueSaveRefuses = (
       );
     }
     return Boolean(state.error) && isComplianceAnswerFilled(state.value);
+  });
+};
+
+/** A file answer's entries: one file is held as an object, several as a list. */
+const fileEntries = (value: unknown): unknown[] =>
+  Array.isArray(value) ? value : value ? [value] : [];
+
+/** A file dropped on the form and not yet stored: its content is inlined. */
+const isPendingUpload = (entry: unknown) =>
+  typeof entry === 'object' && entry !== null && 'content' in entry;
+
+/** A file the backend holds: the entry carries its stored file's id. */
+const isStoredFile = (entry: unknown) =>
+  typeof entry === 'object' &&
+  entry !== null &&
+  typeof (entry as { stored_file_id?: unknown }).stored_file_id === 'string';
+
+/** The file's name, as an entry of either kind carries it. */
+const entryName = (entry: unknown) => (entry as { name?: unknown })?.name;
+
+/**
+ * The file answers a save has stored, per form field, in place of the
+ * pending uploads it sent (`sent`, the form's values): each file question's
+ * answer as the checklist read after the save returns it, for an answer that
+ * held a file not yet stored. Only an answer stored as the files sent, the
+ * same names in the same order, is taken: anything else (an older answer, a
+ * file the backend renamed) leaves the answer as it was sent.
+ */
+export const storedFileAnswers = (
+  sent: Record<string, unknown>,
+  questions?: ReadonlyArray<{
+    uuid: string;
+    question_type?: string;
+    existing_answer?: { answer_data?: unknown } | null;
+  }> | null,
+): Record<string, unknown> => {
+  const stored: Record<string, unknown> = {};
+  (questions || []).forEach((question) => {
+    if (!isQuestionFileType(question.question_type)) return;
+    const name = `compliance_${question.uuid}`;
+    const answer = question.existing_answer?.answer_data;
+    const sentEntries = fileEntries(sent[name]);
+    const storedEntries = fileEntries(answer);
+    if (
+      sentEntries.some(isPendingUpload) &&
+      storedEntries.length === sentEntries.length &&
+      storedEntries.every(isStoredFile) &&
+      storedEntries.every(
+        (entry, index) => entryName(entry) === entryName(sentEntries[index]),
+      )
+    ) {
+      stored[name] = answer;
+    }
+  });
+  return stored;
+};
+
+/**
+ * A file answer as the form holds it once its save is stored (`stored`, from
+ * storedFileAnswers, the entries of `sent` in order): the answer still as it
+ * was sent becomes the stored one, and in a list each entry sent gives way to
+ * its stored entry while a file added since stays pending. A single file
+ * changed since stays as it is.
+ */
+export const withStoredFiles = (
+  current: unknown,
+  sent: unknown,
+  stored: unknown,
+): unknown => {
+  if (isEqual(current, sent)) return stored;
+  if (!Array.isArray(current) || !Array.isArray(sent)) return current;
+  const storedEntries = fileEntries(stored);
+  // The same file picked twice is sent twice and stored twice: each entry
+  // takes the next sent entry equal to it that no other entry took.
+  const taken = new Set<number>();
+  return current.map((entry) => {
+    const index = sent.findIndex(
+      (sentEntry, sentIndex) =>
+        !taken.has(sentIndex) && isEqual(sentEntry, entry),
+    );
+    if (index === -1) return entry;
+    taken.add(index);
+    return storedEntries[index];
   });
 };

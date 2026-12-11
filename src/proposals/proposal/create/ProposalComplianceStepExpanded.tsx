@@ -23,6 +23,7 @@ import {
   complianceQuestionAnchorId,
   isComplianceAnswerRefused,
   isComplianceQuestionAnswered,
+  proposalChecklistKey,
 } from './complianceUtils';
 import { StepHeaderContent } from './StepHeaderContent';
 
@@ -49,7 +50,7 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
     isLoading,
     error,
   } = useQuery({
-    queryKey: ['ProposalChecklist', proposal?.uuid, 'include_all'],
+    queryKey: proposalChecklistKey(proposal?.uuid),
     queryFn: () =>
       proposalProposalsChecklistRetrieve({
         path: { uuid: proposal.uuid },

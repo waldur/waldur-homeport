@@ -7,15 +7,39 @@ import {
 } from 'waldur-js-client';
 
 import { useModal } from '@/modal/actions';
+import { useNotify } from '@/store/notify';
 import { renderWithProviders } from '@/test/harness';
 
 import { ProposalSubmissionStep } from './ProposalSubmissionStep';
 
 // The real steps, compliance header and sidebar; the other sections are
 // stand-ins, so only the checklist decides what changes between the cases.
-vi.mock('./ProposalDetailsOverviewStep', () => ({
-  ProposalDetailsOverviewStep: () => null,
-}));
+// The overview stand-in shows the file answer of the file question cases as
+// the form holds it, starting value and current one: each file by its name
+// and whether it is stored.
+vi.mock('./ProposalDetailsOverviewStep', () => {
+  const describeFiles = (value) =>
+    (Array.isArray(value) ? value : value ? [value] : [])
+      .map(
+        (file) => `${file.name}:${file.stored_file_id ? 'stored' : 'pending'}`,
+      )
+      .join(',');
+  return {
+    ProposalDetailsOverviewStep: ({ params }) => {
+      const { initialValues = {}, values = {} } = params.form.getState();
+      return (
+        <>
+          <span data-testid="plan-initial">
+            {describeFiles(initialValues.compliance_plan)}
+          </span>
+          <span data-testid="plan-value">
+            {describeFiles(values.compliance_plan)}
+          </span>
+        </>
+      );
+    },
+  };
+});
 vi.mock('./ProjectDetailsStep', () => ({ ProjectDetailsStep: () => null }));
 vi.mock('./ProposalTeamStep', () => ({ ProposalTeamStep: () => null }));
 vi.mock('./resource-requests-step/FormResourceRequestsStep', () => ({
@@ -151,6 +175,281 @@ describe('a compliance checklist with a required question', () => {
     expect(progressTicks()).toHaveLength(1);
     expect(headerTicks()).toBe(1);
     expect(submitReasons()).not.toContain('Compliance checklist');
+  });
+});
+
+const fileQuestion = (questionType: 'file' | 'multiple_files') => ({
+  uuid: 'plan',
+  description: 'Project plan',
+  question_type: questionType,
+  required: true,
+  dependencies_info: null,
+  existing_answer: null,
+});
+
+const outcomes = {
+  uuid: 'text',
+  description: 'Outcomes',
+  question_type: 'text_input',
+  required: false,
+  dependencies_info: null,
+  existing_answer: null,
+};
+
+const pdf = (name: string) =>
+  new File(['%PDF-1.4'], name, { type: 'application/pdf' });
+
+const storedFile = (name: string, id = `id-${name}`) => ({
+  name,
+  stored_file_id: id,
+  mime_type: 'application/pdf',
+  size: 8,
+});
+
+const planInitial = () => screen.getByTestId('plan-initial').textContent;
+const planValue = () => screen.getByTestId('plan-value').textContent;
+
+/** Resolves once `ready` holds, checked every few milliseconds. */
+const until = (ready: () => boolean) =>
+  new Promise<void>((resolve, reject) => {
+    const started = Date.now();
+    const check = () => {
+      if (ready()) resolve();
+      else if (Date.now() - started > 3000) reject(new Error('timed out'));
+      else setTimeout(check, 5);
+    };
+    check();
+  });
+
+/**
+ * The checklist as the backend returns it, first as loaded (`loaded`) and,
+ * once submit_answers has taken the answers, with what it stored for the
+ * file question (`stored`; an Error fails the re-read).
+ *
+ * The save settles in one of two orders, by when the proposal refetch ends:
+ * `afterReread` (as on the page, where it goes over the network) once the
+ * form has taken the re-read checklist as its starting values, or `atOnce`
+ * before React has drawn it.
+ */
+const renderWithFileQuestion = (
+  question: ReturnType<typeof fileQuestion>,
+  {
+    loaded = null,
+    stored,
+    settles = 'afterReread',
+  }: {
+    loaded?: unknown;
+    stored: unknown;
+    settles?: 'afterReread' | 'atOnce';
+  },
+) => {
+  const checklist = (answer: unknown) => ({
+    data: {
+      questions: [
+        {
+          ...question,
+          existing_answer: answer ? { answer_data: answer } : null,
+        },
+        outcomes,
+      ],
+    },
+  });
+  vi.mocked(proposalProposalsChecklistRetrieve).mockResolvedValue(
+    checklist(loaded) as any,
+  );
+  vi.mocked(proposalProposalsSubmitAnswers).mockImplementation(() => {
+    if (stored instanceof Error) {
+      vi.mocked(proposalProposalsChecklistRetrieve).mockRejectedValue(stored);
+    } else {
+      vi.mocked(proposalProposalsChecklistRetrieve).mockResolvedValue(
+        checklist(stored) as any,
+      );
+    }
+    return Promise.resolve({} as any);
+  });
+  const refetch = vi.fn(() =>
+    settles === 'atOnce'
+      ? Promise.resolve()
+      : until(() => planInitial() === describeStored(stored)),
+  );
+  return renderWithProviders(
+    <ProposalSubmissionStep proposal={proposal} refetch={refetch} />,
+  );
+};
+
+// What the overview stand-in shows for a stored answer.
+const describeStored = (stored: unknown) =>
+  (Array.isArray(stored) ? stored : [stored])
+    .map((file: any) => `${file.name}:stored`)
+    .join(',');
+
+const draftButton = () => screen.getByRole('button', { name: 'Save as draft' });
+// What the last submit_answers sent for the file question.
+const sentFileAnswer = () =>
+  vi
+    .mocked(proposalProposalsSubmitAnswers)
+    .mock.lastCall[0].body.find(
+      (answer: { question_uuid: string }) => answer.question_uuid === 'plan',
+    )?.answer_data;
+
+describe('a checklist file answer after Save as draft', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    // The open sections are mirrored into the URL, which the test page's
+    // history does not take.
+    const replaceState = vi
+      .spyOn(window.history, 'replaceState')
+      .mockImplementation(() => {});
+    onTestFinished(() => replaceState.mockRestore());
+  });
+
+  it('reads as uploaded, and is not sent again by the next save', async () => {
+    const user = userEvent.setup();
+    renderWithFileQuestion(fileQuestion('file'), {
+      stored: storedFile('plan.pdf'),
+    });
+    await user.upload(
+      await screen.findByLabelText('Upload files'),
+      pdf('plan.pdf'),
+    );
+    expect(await screen.findByText('Pending upload')).toBeInTheDocument();
+
+    await user.click(draftButton());
+
+    expect(await screen.findByText('Uploaded')).toBeInTheDocument();
+    expect(screen.queryByText('Pending upload')).not.toBeInTheDocument();
+    expect(sentFileAnswer()).toHaveProperty('content');
+    await waitFor(() => expect(draftButton()).toBeDisabled());
+
+    await user.click(
+      screen.getByRole('button', { name: /Compliance checklist/ }),
+    );
+    await user.type(screen.getByRole('textbox', { name: 'Outcomes' }), 'More');
+    await user.click(draftButton());
+
+    await waitFor(() =>
+      expect(proposalProposalsSubmitAnswers).toHaveBeenCalledTimes(2),
+    );
+    expect(sentFileAnswer()).toEqual(storedFile('plan.pdf'));
+  });
+
+  it('reads as uploaded when the save settles before the form redraws', async () => {
+    const user = userEvent.setup();
+    renderWithFileQuestion(fileQuestion('file'), {
+      stored: storedFile('plan.pdf'),
+      settles: 'atOnce',
+    });
+    await user.upload(
+      await screen.findByLabelText('Upload files'),
+      pdf('plan.pdf'),
+    );
+
+    await user.click(draftButton());
+
+    expect(await screen.findByText('Uploaded')).toBeInTheDocument();
+    await waitFor(() => expect(draftButton()).toBeDisabled());
+  });
+
+  it('reads as uploaded for every file of a multiple files answer', async () => {
+    const user = userEvent.setup();
+    renderWithFileQuestion(fileQuestion('multiple_files'), {
+      stored: [storedFile('plan.pdf'), storedFile('budget.pdf')],
+    });
+    await user.upload(await screen.findByLabelText('Upload files'), [
+      pdf('plan.pdf'),
+      pdf('budget.pdf'),
+    ]);
+    expect(await screen.findAllByText('Pending upload')).toHaveLength(2);
+
+    await user.click(draftButton());
+
+    await waitFor(() =>
+      expect(screen.getAllByText('Uploaded')).toHaveLength(2),
+    );
+    expect(screen.queryByText('Pending upload')).not.toBeInTheDocument();
+    await waitFor(() => expect(draftButton()).toBeDisabled());
+  });
+
+  it('keeps a file added while the save ran pending beside the stored one', async () => {
+    const user = userEvent.setup();
+    renderWithFileQuestion(fileQuestion('multiple_files'), {
+      stored: [storedFile('plan.pdf')],
+    });
+    // The save waits in submit_answers until the second file is added.
+    let answersTaken: () => void = () => {};
+    const store = vi
+      .mocked(proposalProposalsSubmitAnswers)
+      .getMockImplementation();
+    vi.mocked(proposalProposalsSubmitAnswers).mockImplementation(
+      (...args) =>
+        new Promise((resolve) => {
+          answersTaken = () => resolve(store(...args));
+        }),
+    );
+    const uploader = await screen.findByLabelText('Upload files');
+    await user.upload(uploader, pdf('plan.pdf'));
+    await screen.findByText('plan.pdf');
+
+    await user.click(draftButton());
+    await waitFor(() =>
+      expect(proposalProposalsSubmitAnswers).toHaveBeenCalled(),
+    );
+    await user.upload(uploader, pdf('budget.pdf'));
+    await screen.findByText('budget.pdf');
+    answersTaken();
+
+    await waitFor(() =>
+      expect(planValue()).toBe('plan.pdf:stored,budget.pdf:pending'),
+    );
+    expect(planInitial()).toBe('plan.pdf:stored');
+    await waitFor(() => expect(draftButton()).toBeEnabled());
+  });
+
+  it('stays as sent when the checklist cannot be read again', async () => {
+    // A new version of a stored file, under the same name: the checklist
+    // from before the save holds the old one.
+    const user = userEvent.setup();
+    renderWithFileQuestion(fileQuestion('file'), {
+      loaded: storedFile('plan.pdf', 'id-old'),
+      stored: new Error('Network Error'),
+      settles: 'atOnce',
+    });
+    const { showSuccess } = useNotify();
+    await screen.findByText('Uploaded');
+    await user.upload(screen.getByLabelText('Upload files'), pdf('plan.pdf'));
+    // The file is read in the background before it reaches the form.
+    await waitFor(() => expect(planValue()).toBe('plan.pdf:pending'));
+
+    await user.click(draftButton());
+
+    await waitFor(() => expect(showSuccess).toHaveBeenCalled());
+    expect(planValue()).toBe('plan.pdf:pending');
+  });
+
+  it('stays pending and unsaved when the answers are refused', async () => {
+    const user = userEvent.setup();
+    renderWithFileQuestion(fileQuestion('file'), {
+      stored: storedFile('plan.pdf'),
+      settles: 'atOnce',
+    });
+    const body = { 0: { non_field_errors: ['Not a PDF.'] } };
+    vi.mocked(proposalProposalsSubmitAnswers).mockRejectedValue({
+      ...body,
+      data: body,
+      status: 400,
+    });
+    await user.upload(
+      await screen.findByLabelText('Upload files'),
+      pdf('plan.pdf'),
+    );
+
+    await user.click(draftButton());
+
+    expect(await screen.findByText('Not a PDF.')).toBeInTheDocument();
+    expect(screen.getByText('Pending upload')).toBeInTheDocument();
+    expect(screen.queryByText('Uploaded')).not.toBeInTheDocument();
+    // Still unsaved: Save as draft is offered again once this save ends.
+    await waitFor(() => expect(draftButton()).toBeEnabled());
   });
 });
 
