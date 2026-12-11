@@ -16,9 +16,11 @@ const renderMarkdown = (content: string) =>
   ).container;
 
 // GFM autolinks a bare URL even inside HTML shown as text: such a link's
-// text is its own address, so it hides nothing.
+// text is its own address, so it hides nothing. The autolink can take in the
+// attribute's closing quote, which the href carries percent-encoded.
 const isBareUrlLink = (el: Element) =>
-  el.tagName === 'A' && el.textContent === el.getAttribute('href');
+  el.tagName === 'A' &&
+  el.textContent === decodeURI(el.getAttribute('href') ?? '');
 
 describe('MarkdownBlock with raw HTML in model output', () => {
   it.each([

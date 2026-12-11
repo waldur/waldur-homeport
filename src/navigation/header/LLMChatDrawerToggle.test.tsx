@@ -9,7 +9,7 @@ vi.mock('@/ai-assistant/utils', () => ({
   isAssistantEnabled: vi.fn(),
   isAnonymousVisitor: vi.fn(),
 }));
-vi.mock('@/ai-assistant/components/LLMChatDrawer', () => ({
+vi.mock('@/ai-assistant/components/LLMChatDrawerToolbar', () => ({
   LLMChatDrawerToolbar: () => null,
 }));
 vi.mock('@/navigation/useTabs', () => ({

@@ -11578,15 +11578,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"markdown-to-jsx@npm:^7.7.4":
-  version: 7.7.17
-  resolution: "markdown-to-jsx@npm:7.7.17"
+"markdown-to-jsx@npm:^9.11.0":
+  version: 9.11.0
+  resolution: "markdown-to-jsx@npm:9.11.0"
   peerDependencies:
-    react: ">= 0.14.0"
+    react: ">= 16.0.0"
+    solid-js: ">=1.0.0"
+    vue: ">=3.0.0"
   peerDependenciesMeta:
     react:
       optional: true
-  checksum: 10c0/581c5ee1b3c79445f9f8369dc2882d0289507e702b2fcf2bc276b163a984cdcca2d8463a609c9bf310a31dcbf10c3210721c42c9173d4f12da675d3b56243736
+    react-native:
+      optional: true
+    solid-js:
+      optional: true
+    vue:
+      optional: true
+  checksum: 10c0/6198c073443b4239929e63f0b6bf5e1c4e1d1b83acdb706a88461babde090d0a73447147893de67d1b3030b61a3d98f0c745eea43b834b0a8e8810c364dd1fe9
   languageName: node
   linkType: hard
 
@@ -16367,7 +16375,7 @@ __metadata:
     loglevel: "npm:^1.9.2"
     luxon: "npm:^3.7.2"
     magic-string: "npm:^0.30.21"
-    markdown-to-jsx: "npm:^7.7.4"
+    markdown-to-jsx: "npm:^9.11.0"
     matrix-js-sdk: "npm:~43.0.0"
     mermaid: "npm:^11.16.1"
     modern-screenshot: "npm:4.7.0"

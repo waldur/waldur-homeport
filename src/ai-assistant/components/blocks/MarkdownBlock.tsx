@@ -1,4 +1,4 @@
-import Markdown, { RuleType } from 'markdown-to-jsx';
+import Markdown, { RuleType } from 'markdown-to-jsx/react';
 import { FC } from 'react';
 
 import { UNTRUSTED_MARKDOWN_OPTIONS } from '@/ai-assistant/components/shared/untrustedMarkdown';

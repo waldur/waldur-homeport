@@ -14,7 +14,7 @@ import {
   SparkleIcon,
   WarningCircleIcon,
 } from '@phosphor-icons/react';
-import Markdown from 'markdown-to-jsx';
+import Markdown from 'markdown-to-jsx/react';
 import { FC } from 'react';
 
 import { AlertItem, BaseButton, Tooltip } from 'waldur-ui';

@@ -14,7 +14,7 @@
  * - A link that leaves Waldur shows where it goes after its text: the host
  *   of another site, or the whole address of a mailto: or app link.
  */
-import { MarkdownToJSX } from 'markdown-to-jsx';
+import { MarkdownToJSX } from 'markdown-to-jsx/react';
 import {
   AnchorHTMLAttributes,
   createContext,

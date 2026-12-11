@@ -1,4 +1,4 @@
-import { LLMChatDrawerToolbar } from '@/ai-assistant/components/LLMChatDrawer';
+import { LLMChatDrawerToolbar } from '@/ai-assistant/components/LLMChatDrawerToolbar';
 import { setPendingAssistantSeed } from '@/ai-assistant/logic/assistantSeed';
 import { lazyComponent } from '@/core/lazyComponent';
 import { useDrawer } from '@/drawer/actions';

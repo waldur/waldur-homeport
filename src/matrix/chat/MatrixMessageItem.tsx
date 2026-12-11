@@ -1,6 +1,6 @@
 import { ChecksIcon, FileIcon } from '@phosphor-icons/react';
 import classNames from 'classnames';
-import Markdown from 'markdown-to-jsx';
+import Markdown from 'markdown-to-jsx/react';
 import { FC, Fragment, useMemo } from 'react';
 
 import { Avatar } from 'waldur-ui';
