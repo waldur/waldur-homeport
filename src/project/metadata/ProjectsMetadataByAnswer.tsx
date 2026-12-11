@@ -39,7 +39,6 @@ export const ProjectsMetadataByAnswer: FC<TableWithPortal> = ({ portal }) => {
       hasActionBar={false}
       cardBordered={false}
       fullWidth
-      hasQuery
       tableActions={<ProjectsTableActions customer={currentCustomer} />}
       expandableRow={MetadataByAnswerExpandableRow}
     />
