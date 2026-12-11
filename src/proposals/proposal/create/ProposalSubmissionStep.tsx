@@ -3,15 +3,7 @@ import { useRouter } from '@uirouter/react';
 import { pick } from 'es-toolkit/compat';
 import { FORM_ERROR, Mutator } from 'final-form';
 import arrayMutators from 'final-form-arrays';
-import {
-  createRef,
-  FC,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { createRef, FC, useCallback, useMemo, useRef, useState } from 'react';
 import { Field, Form } from 'react-final-form';
 import {
   proposalProposalsAttachDocument,
@@ -67,8 +59,11 @@ import {
   hasRequiredComplianceQuestion,
   hasValueSaveRefuses,
   phoneNumbersLeftOut,
+  proposalChecklistKey,
+  storedFileAnswers,
   unansweredQuestionErrors,
   withoutRefusedPhoneNumbers,
+  withStoredFiles,
 } from './complianceUtils';
 import { DeleteDraftAction } from './DeleteDraftAction';
 import {
@@ -244,7 +239,7 @@ export const ProposalSubmissionStep: FC<{
 
   // Query the proposal checklist with all questions (including hidden ones for real-time validation)
   const { data: checklistData } = useQuery({
-    queryKey: ['ProposalChecklist', proposal_uuid, 'include_all'],
+    queryKey: proposalChecklistKey(proposal_uuid),
     queryFn: () =>
       proposalProposalsChecklistRetrieve({
         path: { uuid: proposal_uuid },
@@ -376,39 +371,6 @@ export const ProposalSubmissionStep: FC<{
   // them as it starts, and one cancelled at its confirmation keeps them.
   const refusedBeforeSubmit = useRef<Record<string, unknown>>({});
 
-  // Track previous checklistData to detect changes after save
-  const prevChecklistDataRef = useRef(checklistData);
-
-  // Sync compliance form fields when checklistData is refetched (e.g., after saving)
-  // This ensures file uploads show as "Uploaded" instead of "Pending" after save
-  useEffect(() => {
-    if (!formRef.current || !checklistData?.questions) return;
-
-    // Only sync if checklistData has actually changed
-    if (prevChecklistDataRef.current === checklistData) return;
-    prevChecklistDataRef.current = checklistData;
-
-    checklistData.questions.forEach((question) => {
-      const fieldName = `compliance_${question.uuid}`;
-      const answerData = question.existing_answer?.answer_data || null;
-
-      // Update the form field with the new value from backend
-      const currentValue = formRef.current.getState().values[fieldName];
-      // Only update if the current value has 'content' (pending upload) and
-      // the new value has 'stored_file_id' (processed upload)
-      if (
-        currentValue &&
-        typeof currentValue === 'object' &&
-        'content' in currentValue &&
-        answerData &&
-        typeof answerData === 'object' &&
-        'stored_file_id' in answerData
-      ) {
-        formRef.current.change(fieldName, answerData);
-      }
-    });
-  }, [checklistData]);
-
   // Every request, not the page the table shows: the duration is the longest
   // of all of them.
   const { data: resourceRows } = useProposalResourceRows(proposal_uuid);
@@ -420,14 +382,31 @@ export const ProposalSubmissionStep: FC<{
   // after the refetch, and the next save would attach the same files again.
   // Anything typed or dropped while the save ran stays unsaved. The mirrored
   // lists keep their empty start: pristine, the next refetch would empty them.
-  const markSaved = (saved: any, uploaded: File[]) => {
+  // A file answer sent with a pending upload starts from the files the
+  // backend stored instead (`storedFiles`), so it reads as uploaded and the
+  // next save does not send the file again.
+  const markSaved = (
+    saved: any,
+    uploaded: File[],
+    storedFiles: Record<string, unknown>,
+  ) => {
     const form = formRef.current;
     if (!form) return;
     form.batch(() => {
       form.initialize({
         ...saved,
+        ...storedFiles,
         ...pick(form.getState().initialValues, MIRRORED_FIELDS),
         supporting_documentation: undefined,
+      });
+      // A file answer still as it was sent holds the pending upload, which
+      // initialize keeps as an edit. A file added while the save ran stays
+      // pending beside the stored ones.
+      Object.entries(storedFiles).forEach(([name, stored]) => {
+        form.change(
+          name,
+          withStoredFiles(form.getState().values[name], saved[name], stored),
+        );
       });
       const pending: File[] = Object.values(
         form.getState().values.supporting_documentation || {},
@@ -512,6 +491,7 @@ export const ProposalSubmissionStep: FC<{
   // out of the form, or the step would read incomplete in between.
   const settleSaved = useCallback(
     async (formValues: any, uploaded: File[]) => {
+      const rereadFrom = Date.now();
       await queryClient.invalidateQueries({
         queryKey: ['ProposalChecklist', proposal_uuid],
       });
@@ -520,7 +500,20 @@ export const ProposalSubmissionStep: FC<{
       // and a proposal whose verdict reads as before keeps its old object,
       // which would leave that refusal in place.
       await invalidateProposalCanSubmit(queryClient, proposal_uuid);
-      markSaved(formValues, uploaded);
+      // The checklist as just re-read, with the files the save stored. A
+      // re-read that failed leaves the one from before the save, whose files
+      // are not the ones sent: the answers then stay as sent.
+      const checklistKey = proposalChecklistKey(proposal_uuid);
+      const reread = queryClient.getQueryState(checklistKey);
+      const savedChecklist: any =
+        reread?.status === 'success' && reread.dataUpdatedAt >= rereadFrom
+          ? reread.data
+          : undefined;
+      markSaved(
+        formValues,
+        uploaded,
+        storedFileAnswers(formValues, savedChecklist?.questions),
+      );
     },
     // markSaved reads the form through a ref and needs no dependency.
 
