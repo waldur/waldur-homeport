@@ -37,6 +37,7 @@ import { useModal } from '@/modal/actions';
 import { useNotify } from '@/store/notify';
 
 import { getGroupChildren, toColumnRulesBody } from './columnRules';
+import { isPdfOnly } from './pdfOnly';
 import { QuestionForm } from './QuestionForm';
 import { useChecklistQuestions } from './QuestionGroupFields';
 
@@ -193,6 +194,9 @@ export const QuestionFormDialog: FC<QuestionFormDialogProps> = ({
           formData.rich_text_toolbar_level ?? 'standard';
       }
 
+      // A page limit stays only on a file question (see below): the server
+      // refuses one kept from before the type changed.
+      body.max_pdf_pages = null;
       if (['file', 'multiple_files'].includes(formData.question_type)) {
         body.allowed_file_types = formData.allowed_file_types ?? [];
         body.allowed_mime_types = formData.allowed_mime_types ?? [];
@@ -204,6 +208,13 @@ export const QuestionFormDialog: FC<QuestionFormDialogProps> = ({
           formData.question_type === 'multiple_files' &&
           formData.max_files_count
             ? Number(formData.max_files_count)
+            : null;
+        // The server takes a page limit only on a question that accepts PDF
+        // files alone.
+        body.max_pdf_pages =
+          isPdfOnly(body.allowed_file_types, body.allowed_mime_types) &&
+          formData.max_pdf_pages
+            ? Number(formData.max_pdf_pages)
             : null;
       }
 

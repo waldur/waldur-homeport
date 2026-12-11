@@ -3,11 +3,22 @@ import { FC } from 'react';
 import { NumberGroup, CommaSeparatedListGroup } from '@/form';
 import { translate } from '@/i18n';
 
+const positivePages = (value) =>
+  value !== null && value !== undefined && value !== '' && !(Number(value) >= 1)
+    ? translate('Enter a number of at least 1.')
+    : undefined;
+
 // File constraints are validated by the backend (extension format, positive
-// limits, MIME format), so this form only collects the values.
-export const QuestionFileFields: FC<{ multiple?: boolean }> = ({
-  multiple,
-}) => (
+// limits, MIME format), so this form only collects the values. A page limit
+// is taken only where the backend takes it, on a question that accepts PDF
+// files alone, and says so where it is not.
+export const QuestionFileFields: FC<{
+  multiple?: boolean;
+  /** Whether the editor saves a page limit: other editors don't show one. */
+  pageLimit?: boolean;
+  /** Whether the allowed types are PDF alone (see isPdfOnly). */
+  pdfOnly?: boolean;
+}> = ({ multiple, pageLimit, pdfOnly }) => (
   <>
     <CommaSeparatedListGroup
       label={translate('Allowed file extensions')}
@@ -36,6 +47,28 @@ export const QuestionFileFields: FC<{ multiple?: boolean }> = ({
       space={4}
       help={translate('Leave empty for no size limit.')}
     />
+
+    {pageLimit && (
+      <NumberGroup
+        name="max_pdf_pages"
+        min={1}
+        label={translate('Maximum PDF pages')}
+        disabled={!pdfOnly}
+        validate={(value) => (pdfOnly ? positivePages(value) : undefined)}
+        {...(pdfOnly
+          ? {
+              help: translate(
+                'Most pages an uploaded PDF may have. Leave empty for no limit.',
+              ),
+            }
+          : {
+              description: translate(
+                'Pages are counted in PDF files only: to set a page limit, allow .pdf and nothing else above, and no MIME type but application/pdf.',
+              ),
+            })}
+        space={4}
+      />
+    )}
 
     {multiple && (
       <NumberGroup

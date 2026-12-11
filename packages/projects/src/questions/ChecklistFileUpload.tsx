@@ -37,6 +37,7 @@ interface ChecklistFileUploadProps {
     allowed_mime_types?: unknown;
     max_file_size_mb?: number | null;
     max_files_count?: number | null;
+    max_pdf_pages?: number | null;
   };
   /** Called with true when a file is rejected, false when accepted or error cleared. */
   onRejectionChange?: (hasError: boolean) => void;
@@ -121,6 +122,7 @@ const buildUploadMessage = (
   maxSizeMb?: number | null,
   maxCount?: number | null,
   isMultiple?: boolean,
+  maxPdfPages?: number | null,
 ): string => {
   const parts: string[] = [];
 
@@ -133,6 +135,11 @@ const buildUploadMessage = (
 
   if (maxSizeMb) {
     parts.push(translate('max. {size} MB', { size: maxSizeMb }));
+  }
+
+  // Set only on a question that accepts PDF files alone.
+  if (maxPdfPages) {
+    parts.push(translate('max. {count} pages', { count: maxPdfPages }));
   }
 
   if (isMultiple && maxCount) {
@@ -200,12 +207,14 @@ export const ChecklistFileUpload: FC<ChecklistFileUploadProps> = ({
         question.max_file_size_mb,
         question.max_files_count,
         isMultiple,
+        question.max_pdf_pages,
       ),
     [
       allowedFileTypes,
       question.max_file_size_mb,
       question.max_files_count,
       isMultiple,
+      question.max_pdf_pages,
     ],
   );
 

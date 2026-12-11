@@ -26515,6 +26515,7 @@
   },
   "Enter a network in CIDR notation, such as 10.0.0.0/16.": {},
   "Enter a number of at least 0.": {},
+  "Enter a number of at least 1.": {},
   "Enter a number of days.": {},
   "Enter a number.": {
     "context": {
@@ -41453,6 +41454,11 @@
     }
   },
   "Maximum PAT lifetime in days.": {},
+  "Maximum PDF pages": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Maximum RAM for each VM": {
     "context": {
       "feature_area": "vmware"
@@ -43200,6 +43206,11 @@
   "Most networks": {
     "context": {
       "feature_area": "options"
+    }
+  },
+  "Most pages an uploaded PDF may have. Leave empty for no limit.": {
+    "context": {
+      "feature_area": "questions"
     }
   },
   "Most used checklists": {
@@ -53370,6 +53381,11 @@
         }
       },
       "feature_area": "reports"
+    }
+  },
+  "Pages are counted in PDF files only: to set a page limit, allow .pdf and nothing else above, and no MIME type but application/pdf.": {
+    "context": {
+      "feature_area": "questions"
     }
   },
   "Pagination": {
@@ -101717,6 +101733,16 @@
     }
   },
   "max. {count} files": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "questions"
+    }
+  },
+  "max. {count} pages": {
     "context": {
       "variables": {
         "count": {
