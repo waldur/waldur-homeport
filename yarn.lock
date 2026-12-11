@@ -16302,6 +16302,7 @@ __metadata:
   dependencies:
     "@phosphor-icons/react": "npm:^2.1.7"
     "@types/luxon": "npm:^3.7.2"
+    attr-accept: "npm:^3.0.0"
     classnames: "npm:^2.2.5"
     es-toolkit: "npm:^1.52.0"
     react: "npm:^18.3.0"
@@ -16327,9 +16328,6 @@ __metadata:
   dependencies:
     "@assistant-ui/react": "npm:^0.14.26"
     "@codemirror/language": "npm:^6.0.0"
-    "@dnd-kit/core": "npm:^6.3.1"
-    "@dnd-kit/sortable": "npm:^8.0.0"
-    "@dnd-kit/utilities": "npm:^3.2.2"
     "@emoji-mart/data": "npm:^1.2.1"
     "@emoji-mart/react": "npm:^1.1.1"
     "@eslint/js": "npm:^9.39.4"
@@ -16607,13 +16605,18 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "waldur-projects@workspace:packages/projects"
   dependencies:
+    "@dnd-kit/core": "npm:^6.3.1"
+    "@dnd-kit/sortable": "npm:^8.0.0"
+    "@dnd-kit/utilities": "npm:^3.2.2"
     "@phosphor-icons/react": "npm:^2.1.7"
     "@types/luxon": "npm:^3.7.2"
     "@types/react": "npm:^18.3.0"
     es-toolkit: "npm:^1.52.0"
+    final-form-arrays: "npm:^3.1.0"
     luxon: "npm:^3.7.2"
     react: "npm:^18.3.0"
     react-dom: "npm:^18.3.0"
+    react-final-form-arrays: "npm:^3.1.4"
   peerDependencies:
     "@tanstack/react-query": ^5.80.6
     final-form: ^4.20.10

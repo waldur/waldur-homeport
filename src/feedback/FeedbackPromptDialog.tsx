@@ -11,6 +11,7 @@ import {
   QuestionAdmin,
 } from 'waldur-js-client';
 
+import { getVisibleQuestions as visibleQuestionsFor } from 'waldur-projects';
 import { BaseButton, FormText } from 'waldur-ui';
 
 import { GuidanceText } from '@/core/GuidanceText';
@@ -20,7 +21,6 @@ import { composeValidators, required } from '@/core/validators';
 import { FormGroup, SubmitButton } from '@/form';
 import { translate } from '@/i18n';
 import { QuestionAnswerField } from '@/marketplace-checklist/QuestionAnswerField';
-import { getVisibleQuestions as visibleQuestionsFor } from '@/marketplace-checklist/questionDependencies';
 import { useModal } from '@/modal/actions';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';

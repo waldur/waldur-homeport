@@ -1,6 +1,8 @@
 import { FC, useMemo } from 'react';
 import { Checklist, checklistsAdminList } from 'waldur-js-client';
 
+import { CHECKLIST_TABLE_ID } from 'waldur-projects';
+
 import { translate } from '@/i18n';
 import { createFetcher } from '@/table/api';
 import Table from '@/table/Table';
@@ -9,7 +11,6 @@ import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
 import { ChecklistsTableActions } from '../ChecklistsTableActions';
-import { CHECKLIST_TABLE_ID } from '../constants';
 import { CHECKLIST_ADMIN_TYPES, getChecklistTypeLabel } from '../utils';
 
 import { ChecklistExpandableRow } from './ChecklistExpandableRow';

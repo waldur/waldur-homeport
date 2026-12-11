@@ -17,7 +17,8 @@ vi.hoisted(() => {
   }) as typeof document.createEvent;
 });
 
-vi.mock('@/marketplace-checklist/utils', () => ({
+vi.mock('waldur-projects', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('waldur-projects')>()),
   useQuestionNumberValidator: vi.fn(),
 }));
 

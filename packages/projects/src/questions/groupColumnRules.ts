@@ -1,4 +1,4 @@
-import { translate } from '@/i18n';
+import { translate } from 'waldur-i18n-runtime';
 
 /**
  * The rules a repeating group holds its rows to across rows, as the backend

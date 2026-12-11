@@ -5,7 +5,11 @@ import {
   InternationalPhoneNumberField,
   internationalPhoneNumber,
 } from 'waldur-form';
-import { CHECKLIST_MULTI_SELECT_PROPS } from 'waldur-projects';
+import {
+  CHECKLIST_MULTI_SELECT_PROPS,
+  getVisibleQuestions,
+  useQuestionNumberValidator,
+} from 'waldur-projects';
 
 import { GuidanceText } from '@/core/GuidanceText';
 import { markdownToPlainText } from '@/core/sanitize';
@@ -25,8 +29,6 @@ import {
 } from '@/form';
 import { FormGroup } from '@/form/FormGroup';
 import { translate } from '@/i18n';
-import { getVisibleQuestions } from '@/marketplace-checklist/questionDependencies';
-import { useQuestionNumberValidator } from '@/marketplace-checklist/utils';
 
 import { QuestionWithMetadata } from './utils';
 

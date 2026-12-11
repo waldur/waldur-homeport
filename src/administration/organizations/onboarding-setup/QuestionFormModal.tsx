@@ -13,12 +13,12 @@ import {
   onboardingQuestionMetadataUpdate,
 } from 'waldur-js-client';
 
+import { shouldRemoveOnboardingMetadata } from 'waldur-projects';
+import { QuestionGeneralForm } from 'waldur-projects/question-editor';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from 'waldur-ui';
 
 import { SubmitButton } from '@/form';
 import { translate } from '@/i18n';
-import { QuestionGeneralForm } from '@/marketplace-checklist/checklists/questions/QuestionGeneralForm';
-import { shouldRemoveOnboardingMetadata } from '@/marketplace-checklist/onboardingMetadata';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';

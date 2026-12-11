@@ -1,11 +1,13 @@
 import { FC } from 'react';
+import { required, BooleanGroup, RadioGroup, StringGroup } from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
 
-import { required } from '@/core/validators';
-import { BooleanGroup, RadioGroup, StringGroup } from '@/form';
-import { translate } from '@/i18n';
-import { LikertScaleLength } from '@/marketplace-checklist/types';
+import { LikertScaleLength } from './types';
 
-const SCALE_OPTIONS: Array<{ value: LikertScaleLength; label: string }> = [
+const getScaleOptions = (): Array<{
+  value: LikertScaleLength;
+  label: string;
+}> => [
   { value: 3, label: translate('3 point') },
   { value: 5, label: translate('5 point') },
   { value: 7, label: translate('7 point') },
@@ -17,7 +19,7 @@ export const QuestionLikertFields: FC = () => (
       name="likert_scale_length"
       label={translate('Scale length')}
       required
-      options={SCALE_OPTIONS}
+      options={getScaleOptions()}
       orientation="horizontal"
       defaultValue={5}
       space={4}

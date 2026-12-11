@@ -29,7 +29,7 @@ import {
   getMaxSelections,
   getSelectionCountError,
   getSelectionCountHint,
-  isQuestionDisplayOnlyType,
+  isDisplayOnlyQuestionType,
   isQuestionFileType,
   isQuestionLikertType,
   isQuestionSelectType,
@@ -117,7 +117,7 @@ export const QuestionAnswerField = ({
 
   // A title, instructions or section has no answer: the form around it shows
   // its text.
-  if (isQuestionDisplayOnlyType(type)) {
+  if (isDisplayOnlyQuestionType(type)) {
     return null;
   }
 

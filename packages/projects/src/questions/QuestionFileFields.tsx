@@ -1,7 +1,6 @@
 import { FC } from 'react';
-
-import { NumberGroup, CommaSeparatedListGroup } from '@/form';
-import { translate } from '@/i18n';
+import { NumberGroup, CommaSeparatedListGroup } from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
 
 import {
   minCountTexts,

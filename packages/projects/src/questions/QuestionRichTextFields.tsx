@@ -1,10 +1,13 @@
 import { FC } from 'react';
+import { NumberGroup, RadioGroup } from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
 
-import { NumberGroup, RadioGroup } from '@/form';
-import { translate } from '@/i18n';
-import { RichTextToolbarLevel } from '@/marketplace-checklist/types';
+import { RichTextToolbarLevel } from './types';
 
-const TOOLBAR_OPTIONS: Array<{ value: RichTextToolbarLevel; label: string }> = [
+const getToolbarOptions = (): Array<{
+  value: RichTextToolbarLevel;
+  label: string;
+}> => [
   {
     value: 'minimal',
     label: translate('Minimal — bold/italic/lists only'),
@@ -32,7 +35,7 @@ export const QuestionRichTextFields: FC = () => (
     <RadioGroup
       name="rich_text_toolbar_level"
       label={translate('Toolbar level')}
-      options={TOOLBAR_OPTIONS}
+      options={getToolbarOptions()}
       defaultValue="standard"
       space={4}
     />

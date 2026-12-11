@@ -6,7 +6,7 @@ import {
   RichTextToolbarLevelEnum,
 } from 'waldur-js-client';
 
-export type { VisibilityQuestion } from '@/marketplace-checklist/types';
+export type { VisibilityQuestion } from 'waldur-projects';
 
 import type { RuleRow } from '../audience/rules';
 

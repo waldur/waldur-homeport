@@ -6,7 +6,7 @@ import { lazyComponent } from '@/core/lazyComponent';
 import { QUESTION_FORM_ID } from '@/marketplace-checklist/constants';
 
 const QuestionFormDialog = lazyComponent(() =>
-  import('./QuestionFormDialog').then((module) => ({
+  import('waldur-projects/question-editor').then((module) => ({
     default: module.QuestionFormDialog,
   })),
 );

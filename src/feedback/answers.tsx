@@ -1,9 +1,9 @@
 import { ProjectMetadataAnswer } from 'waldur-js-client';
 
+import { getLikertOptions, LikertScaleLength } from 'waldur-projects';
+
 import { ENV } from '@/core/config';
 import { translate } from '@/i18n';
-import { getLikertOptions } from '@/marketplace-checklist/LikertField';
-import { LikertScaleLength } from '@/marketplace-checklist/types';
 
 const isFile = (value): value is { name: string; stored_file_id?: string } =>
   typeof value === 'object' && value !== null && 'name' in value;

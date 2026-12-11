@@ -4,9 +4,10 @@ import arrayMutators from 'final-form-arrays';
 import { Form } from 'react-final-form';
 import { describe, expect, it } from 'vitest';
 
+import { getDependencyCheck } from 'waldur-projects';
+
 import { renderWithProviders } from '@/test/harness';
 
-import { getDependencyCheck } from './questionDependencies';
 import {
   fitsTable,
   getShownChildren,

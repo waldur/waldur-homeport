@@ -10,6 +10,20 @@ import {
   submittablePhoneNumber,
 } from 'waldur-form';
 import {
+  ColumnTotalState,
+  DuplicateCell,
+  duplicateMessage,
+  breaksColumnRules,
+  findDuplicateCells,
+  getColumnTotals,
+  GroupColumnRules,
+  meetsColumnRules,
+  totalAboveMaxMessage,
+  DependencyCheck,
+  DependencyInfo,
+  isAnswerCountMet,
+} from 'waldur-projects';
+import {
   BaseButton,
   Card,
   CardContent,
@@ -31,20 +45,7 @@ import { RemovalActionButton } from '@/table/RemovalActionButton';
 import { SimpleTable } from '@/table/SimpleTable';
 import { renderFieldOrDash } from '@/table/utils';
 
-import {
-  ColumnTotalState,
-  DuplicateCell,
-  duplicateMessage,
-  breaksColumnRules,
-  findDuplicateCells,
-  getColumnTotals,
-  GroupColumnRules,
-  meetsColumnRules,
-  totalAboveMaxMessage,
-} from './groupColumnRules';
 import { QuestionAnswerField } from './QuestionAnswerField';
-import { DependencyCheck, DependencyInfo } from './questionDependencies';
-import { isAnswerCountMet } from './utils';
 
 /** A question of a repeating group: one column of its rows. */
 interface RepeatingGroupChild {

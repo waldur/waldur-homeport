@@ -1,9 +1,9 @@
 import { FC, useMemo } from 'react';
 
+import { DependencyCheck, isDisplayOnlyQuestionType } from 'waldur-projects';
+
 import { translate } from '@/i18n';
 import { ChecklistQuestionList } from '@/marketplace-checklist/ChecklistLayout';
-import { DependencyCheck } from '@/marketplace-checklist/questionDependencies';
-import { isDisplayOnlyQuestionType } from '@/marketplace-checklist/utils';
 
 import {
   ChecklistQuestion,

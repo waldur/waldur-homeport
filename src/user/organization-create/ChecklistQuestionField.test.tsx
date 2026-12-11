@@ -4,7 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { ChecklistQuestionField } from './ChecklistQuestionField';
 
-vi.mock('@/marketplace-checklist/utils', () => ({
+vi.mock('waldur-projects', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('waldur-projects')>()),
   useQuestionNumberValidator: vi.fn(),
 }));
 

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
 import { proposalProposalsChecklistRetrieve } from 'waldur-js-client';
 
+import { getDependencyCheck, getVisibleQuestions } from 'waldur-projects';
 import { AccordionCard } from 'waldur-ui';
 import { StepComponentProps } from 'waldur-wizard';
 
@@ -9,10 +10,6 @@ import { SHORT_STALE_TIME } from '@/core/constants';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 import { CHECKLIST_NO_CONFIGURED_MSG } from '@/marketplace-checklist/constants';
-import {
-  getDependencyCheck,
-  getVisibleQuestions,
-} from '@/marketplace-checklist/questionDependencies';
 import { usesCallVocabulary } from '@/proposals/presentation';
 import { useNotify } from '@/store/notify';
 

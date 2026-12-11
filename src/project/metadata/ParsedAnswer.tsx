@@ -1,8 +1,9 @@
 import { FC } from 'react';
 import { Answer, QuestionAdmin } from 'waldur-js-client';
 
+import { DependencyCheck } from 'waldur-projects';
+
 import { translate } from '@/i18n';
-import { DependencyCheck } from '@/marketplace-checklist/questionDependencies';
 import { RepeatingGroupAnswer } from '@/marketplace-checklist/RepeatingGroupField';
 import { BooleanField } from '@/table/BooleanField';
 import { renderFieldOrDash } from '@/table/utils';

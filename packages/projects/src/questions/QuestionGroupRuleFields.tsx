@@ -1,16 +1,13 @@
 import { PlusIcon, TrashIcon } from '@phosphor-icons/react';
 import { useCallback, useMemo } from 'react';
 import { FieldArray } from 'react-final-form-arrays';
-
+import { required, BooleanGroup, NumberGroup, SelectGroup } from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
 import { BaseButton, FormFieldset, FormLegend, FormText } from 'waldur-ui';
 
-import { required } from '@/core/validators';
-import { BooleanGroup, NumberGroup, SelectGroup } from '@/form';
-import { translate } from '@/i18n';
-import { toHexUuid } from '@/marketplace-checklist/groupColumnRules';
-import { ChecklistQuestionForm } from '@/marketplace-checklist/types';
-
 import { canBeUniqueColumn, canTotalColumn, GroupChild } from './columnRules';
+import { toHexUuid } from './groupColumnRules';
+import { ChecklistQuestionForm } from './types';
 
 const toOption = (child: GroupChild) => ({
   value: toHexUuid(child.uuid) ?? child.uuid,

@@ -6,6 +6,7 @@ import {
   projectsPartialUpdate,
 } from 'waldur-js-client';
 
+import { getDependencyCheck } from 'waldur-projects';
 import { PropertyCard, PropertyItem, PropertyList } from 'waldur-ui';
 
 import { UI_STALE_TIME } from '@/core/constants';
@@ -21,7 +22,6 @@ import {
 } from '@/form/editFields';
 import { translate } from '@/i18n';
 import { CHECKLIST_NO_CONFIGURED_MSG } from '@/marketplace-checklist/constants';
-import { getDependencyCheck } from '@/marketplace-checklist/questionDependencies';
 import { useModal } from '@/modal/actions';
 import { useNotify } from '@/store/notify';
 import { renderFieldOrDash } from '@/table/utils';

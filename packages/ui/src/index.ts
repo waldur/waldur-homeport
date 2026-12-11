@@ -43,6 +43,7 @@ export * from './HelpIcon';
 export * from './IconSquare';
 export * from './Input';
 export * from './LanguageMenu';
+export * from './LoadingErred';
 export * from './LoadingSpinner';
 export * from './Markdown';
 export * from './Menu';

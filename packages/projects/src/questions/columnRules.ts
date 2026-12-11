@@ -1,8 +1,5 @@
-import {
-  toHexUuid,
-  UNIQUE_COLUMN_TYPES,
-} from '@/marketplace-checklist/groupColumnRules';
-import { ChecklistQuestionForm } from '@/marketplace-checklist/types';
+import { toHexUuid, UNIQUE_COLUMN_TYPES } from './groupColumnRules';
+import { ChecklistQuestionForm } from './types';
 
 /** A question of the checklist, as the group's rules need it. */
 export interface GroupChild {

@@ -1,3 +1,6 @@
+import { useModal } from '@/modal/actions';
+import { renderWithProviders } from '@/test/harness';
+import { openAndSelectOption } from '@/test/select';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,10 +12,6 @@ import {
   checklistsAdminQuestionsPartialUpdate,
   checklistsAdminQuestionsUpdate,
 } from 'waldur-js-client';
-
-import { useModal } from '@/modal/actions';
-import { renderWithProviders } from '@/test/harness';
-import { openAndSelectOption } from '@/test/select';
 
 import { QuestionFormDialog } from './QuestionFormDialog';
 
