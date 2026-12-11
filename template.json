@@ -24625,6 +24625,11 @@
       "feature_area": "proposal"
     }
   },
+  "Edit call": {
+    "context": {
+      "feature_area": "update"
+    }
+  },
   "Edit call template": {
     "context": {
       "feature_area": "call-templates"

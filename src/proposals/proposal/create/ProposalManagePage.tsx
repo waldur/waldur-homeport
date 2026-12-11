@@ -45,6 +45,7 @@ import { useCustomer, useUser } from '@/workspace/hooks';
 import { getOpenChangeRequests } from '../changeRequests';
 import { DownloadProposalPdfAction } from '../DownloadProposalPdfAction';
 import { ProposalPreviewAction } from '../preview/ProposalPreviewAction';
+import { ProposalCallMenu } from '../ProposalCallMenu';
 import { ProposalDetails } from '../ProposalDetails';
 import { ProposalRoleBasedTabs } from '../ProposalRoleBasedTabs';
 import { OFFERING_TEAM_PROPOSAL_STATE, useProposalView } from '../proposalView';
@@ -449,7 +450,8 @@ export const ProposalManagePage = () => {
               // A utility, not a decision: beside the title, not in the sidebar.
               actions={
                 isCallManagerView ? (
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap md:flex-nowrap gap-1.5 md:ps-3">
+                    <ProposalCallMenu call={call as any} />
                     {proposal.state !== 'draft' && (
                       <ProposalPreviewAction proposal={proposal} />
                     )}
@@ -520,6 +522,7 @@ export const ProposalManagePage = () => {
             proposal={proposal}
             reviews={submittedReviews}
             review={userReview}
+            call={call as any}
             refetch={refetch}
           />
         )}

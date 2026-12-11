@@ -408,11 +408,18 @@ describe('BreadcrumbTrail collapse', () => {
     Element.prototype,
     'scrollWidth',
   );
+  // A list with the organisation crumbs folded fits a box of 500.
+  let boxWidth = 0;
   beforeAll(() => {
     Object.defineProperty(Element.prototype, 'scrollWidth', {
       configurable: true,
-      get: () => 1000,
+      get(this: Element) {
+        return this.textContent?.includes('Big Corp') ? 1000 : 400;
+      },
     });
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(
+      () => boxWidth,
+    );
     vi.stubGlobal(
       'ResizeObserver',
       class {
@@ -424,9 +431,42 @@ describe('BreadcrumbTrail collapse', () => {
   afterAll(() => {
     Object.defineProperty(Element.prototype, 'scrollWidth', scrollWidth!);
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const callTrail = [
+    { key: 'a', text: 'Organizations', to: '/organizations', foldFirst: true },
+    { key: 'b', text: 'Big Corp', to: '/organizations/bc', foldFirst: true },
+    { key: 'c', text: 'Spring call', to: '/call' },
+    { key: 'd', text: 'Round 1' },
+    { key: 'e', text: 'My proposal', active: true },
+  ];
+
+  it('folds the crumbs marked foldFirst and keeps the others', async () => {
+    boxWidth = 500;
+    const user = userEvent.setup();
+    render(<BreadcrumbTrail items={callTrail} />);
+
+    expect(screen.queryByText('Organizations')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Spring call' })).toBeVisible();
+    expect(screen.getByText('Round 1')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: '...' }));
+    expect(
+      await screen.findByRole('link', { name: 'Big Corp' }),
+    ).toBeInTheDocument();
+  });
+
+  it('folds all but the first and last when that is not enough', () => {
+    boxWidth = 300;
+    render(<BreadcrumbTrail items={callTrail} />);
+
+    expect(screen.getByRole('link', { name: 'Organizations' })).toBeVisible();
+    expect(screen.queryByText('Spring call')).not.toBeInTheDocument();
+    expect(screen.queryByText('Round 1')).not.toBeInTheDocument();
   });
 
   it('folds the middle crumbs into "..." when the trail overflows', async () => {
+    boxWidth = 0;
     const user = userEvent.setup();
     render(
       <BreadcrumbTrail

@@ -32,6 +32,8 @@ export interface IBreadcrumbItem {
   truncate?: boolean;
   /** Always shortens the label to this many characters, with a tooltip. */
   maxLength?: number;
+  /** Folds into the "..." before the other crumbs do. */
+  foldFirst?: boolean;
   /** Title for a `truncate` label; defaults to the text. */
   tooltipText?: string;
 }

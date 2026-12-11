@@ -22,6 +22,7 @@ export const ProposalPreviewAction: FC<{ proposal: Proposal }> = ({
   return (
     <BaseButton
       variant="tertiary"
+      size="lg"
       label={translate('Preview as…')}
       iconNode={<EyeIcon weight="bold" />}
       onClick={() =>
