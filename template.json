@@ -74952,7 +74952,6 @@
   },
   "Submit response": {
     "context": {
-      "primary_ui_type": "title",
       "feature_area": "inputs"
     }
   },
@@ -75025,6 +75024,11 @@
       "feature_area": "inputs"
     }
   },
+  "Submit your response? The answers in the form are saved with it, and it cannot be changed afterwards.": {
+    "context": {
+      "feature_area": "inputs"
+    }
+  },
   "Submitted": {
     "context": {
       "primary_ui_type": "title",
@@ -75065,6 +75069,11 @@
   "Submitted value": {
     "context": {
       "feature_area": "actions"
+    }
+  },
+  "Submitted without a response": {
+    "context": {
+      "feature_area": "inputs"
     }
   },
   "Submitted {date}": {
@@ -77302,6 +77311,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "announcements"
+    }
+  },
+  "The answers were not saved: correct the answers marked.": {
+    "context": {
+      "feature_area": "proposal"
     }
   },
   "The app has no settings.": {},
@@ -90017,7 +90031,6 @@
   },
   "Unable to save checklist answers.": {
     "context": {
-      "primary_ui_type": "error_message",
       "feature_area": "proposal"
     }
   },

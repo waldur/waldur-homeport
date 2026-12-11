@@ -1,17 +1,21 @@
 import { useQuery } from '@tanstack/react-query';
+import { useCurrentStateAndParams } from '@uirouter/react';
+import { FORM_ERROR } from 'final-form';
 import arrayMutators from 'final-form-arrays';
-import { FC, ReactNode, useMemo } from 'react';
+import { FC, ReactNode, useMemo, useRef, useState } from 'react';
 import { Form } from 'react-final-form';
 import {
   proposalProposalsStepChecklistRetrieve,
   proposalProposalsSubmitStepChecklistAnswers,
 } from 'waldur-js-client';
 
-import { AccordionCard } from 'waldur-ui';
+import { AccordionCard, AlertItem } from 'waldur-ui';
 
 import { SHORT_STALE_TIME } from '@/core/constants';
+import { getErrorBody } from '@/core/ErrorMessageFormatter';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { SubmitButton } from '@/form';
+import { NavigationBlocker } from '@/form/NavigationBlocker';
 import { translate } from '@/i18n';
 import { ChecklistQuestionList } from '@/marketplace-checklist/ChecklistLayout';
 import {
@@ -21,6 +25,7 @@ import {
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { Proposal } from '@/proposals/types';
 import { proposalWorkflowStatesKey } from '@/proposals/workflow/queries';
+import { useNotify } from '@/store/notify';
 
 import { useConfirmApplicantChange } from './actingForApplicant';
 import { ComplianceStatusBadge } from './ComplianceStatusBadge';
@@ -109,6 +114,97 @@ export const checklistInitialValues = (questions: any[]) => {
   return values;
 };
 
+const errorMessages = (value: unknown): string[] =>
+  typeof value === 'string'
+    ? [value]
+    : Array.isArray(value)
+      ? value.flatMap(errorMessages)
+      : value && typeof value === 'object'
+        ? Object.values(value).flatMap(errorMessages)
+        : [];
+
+/**
+ * A refused save as the form's submit errors. The backend checks the answers
+ * in the order they were sent and answers with one entry per answer, so each
+ * message goes under its own question; anything else is about the form as a
+ * whole and is shown under it.
+ */
+export const answerSubmitErrors = (
+  error: unknown,
+  answers: ReadonlyArray<{ question_uuid: string }>,
+  /** Whether the form shows a field; a message for one it hides goes above. */
+  isShown: (field: string) => boolean = () => true,
+): Record<string, string> => {
+  const body = getErrorBody(error);
+  const errors: Record<string, string> = {};
+  const general: string[] = [];
+  // One entry per answer sent; a list of bare messages is about the whole.
+  if (Array.isArray(body) && !body.every((item) => typeof item === 'string')) {
+    body.forEach((item, index) => {
+      const messages = errorMessages(item);
+      const answer = answers[index];
+      if (!messages.length) return;
+      const field =
+        answer && complianceFieldName({ uuid: answer.question_uuid });
+      if (field && isShown(field)) {
+        errors[field] = messages.join(' ');
+      } else {
+        general.push(...messages);
+      }
+    });
+  } else if (body) {
+    general.push(...errorMessages(body));
+  }
+  errors[FORM_ERROR] = general.length
+    ? general.join(' ')
+    : Object.keys(errors).length
+      ? translate('The answers were not saved: correct the answers marked.')
+      : translate('Unable to save checklist answers.');
+  return errors;
+};
+
+/**
+ * The answers to send: those given, and a removal for each stored answer the
+ * form now leaves blank, which would otherwise stay stored.
+ */
+export const answersToSave = (
+  values: Record<string, unknown>,
+  initialValues: Record<string, unknown>,
+  questions: Array<{ uuid: string; question_type: string }>,
+) => [
+  ...extractComplianceAnswers(values, { questions }),
+  ...Object.keys(initialValues)
+    .filter(
+      (field) =>
+        values[field] === undefined ||
+        values[field] === null ||
+        values[field] === '',
+    )
+    .map((field) => ({
+      question_uuid: field.replace(/^compliance_/, ''),
+      answer_data: null,
+    })),
+];
+
+/** What a caller's own actions get to submit the step with the form. */
+export interface StepChecklistActions {
+  /**
+   * Saves the form's answers, and then, only if they were saved, runs
+   * ``then``. An invalid or refused answer stops it and is shown on the form.
+   */
+  saveThen(then: () => Promise<unknown>): Promise<void>;
+  /** Whether a save, or what follows it, is under way. */
+  submitting: boolean;
+}
+
+/** Asks before leaving the page the form is on with answers not saved. */
+const UnsavedAnswersBlocker: FC = () => {
+  const { state } = useCurrentStateAndParams();
+  return state?.name ? (
+    <NavigationBlocker exiting={state.name} warnOnUnload />
+  ) : null;
+};
+
 interface StepChecklistSectionProps {
   proposal: Proposal;
   /** The workflow_states row for the step whose checklist is shown. */
@@ -130,6 +226,14 @@ interface StepChecklistSectionProps {
   contributionUuid?: string;
   /** Rendered inside a contribution's card rather than as a card of its own. */
   embedded?: boolean;
+  /**
+   * The caller's actions next to Save answers, such as submitting the step:
+   * they save the form's answers first. Rendered even when there is no form
+   * to save.
+   */
+  renderActions?(actions: StepChecklistActions): ReactNode;
+  /** Ask before leaving the page with answers not saved. */
+  guardUnsaved?: boolean;
 }
 
 export const stepChecklistKey = (
@@ -200,7 +304,10 @@ export const StepChecklistSection: FC<StepChecklistSectionProps> = ({
   refetch,
   contributionUuid,
   embedded,
+  renderActions,
+  guardUnsaved,
 }) => {
+  const { showSuccess } = useNotify();
   const stepQuery = stepChecklistParams(step, contributionUuid);
   const checklistQuery = stepChecklistQuery(
     proposal.uuid,
@@ -240,15 +347,18 @@ export const StepChecklistSection: FC<StepChecklistSectionProps> = ({
     [questions],
   );
 
-  const submitAnswers = useManagedMutation<any, any, Record<string, unknown>>({
-    mutationFn: (values) =>
+  const submitAnswers = useManagedMutation<
+    any,
+    any,
+    ReturnType<typeof extractComplianceAnswers>
+  >({
+    mutationFn: (answers) =>
       proposalProposalsSubmitStepChecklistAnswers({
         path: { uuid: proposal.uuid },
         query: stepQuery,
-        body: extractComplianceAnswers(values, { questions }),
+        body: answers,
       }),
-    successMessage: translate('Checklist answers saved.'),
-    errorMessage: translate('Unable to save checklist answers.'),
+    // A refused save is shown on the form, not in a toast.
     refetch,
     invalidateQueries: [
       { queryKey },
@@ -263,7 +373,14 @@ export const StepChecklistSection: FC<StepChecklistSectionProps> = ({
   const confirmChange = useConfirmApplicantChange(proposal);
   const applicantStep =
     step.kind === 'applicant_action' || step.completer === 'applicant';
+  // What runs once the answers are saved, when a caller's action rather
+  // than Save answers submitted the form. Read as the submit starts, so a
+  // later Save answers never runs it.
+  const afterSave = useRef<(() => Promise<unknown>) | null>(null);
+  const [following, setFollowing] = useState(false);
   const submit = async (values: Record<string, unknown>) => {
+    const then = afterSave.current;
+    afterSave.current = null;
     if (applicantStep) {
       const confirmed = await confirmChange(
         translate("Answer the applicant's checklist for {step}.", {
@@ -272,7 +389,41 @@ export const StepChecklistSection: FC<StepChecklistSectionProps> = ({
       );
       if (!confirmed) return;
     }
-    submitAnswers.mutate(values);
+    const answers = answersToSave(values, initialValues, questions);
+    try {
+      await submitAnswers.mutateAsync(answers);
+    } catch (saveError) {
+      const shown = new Set(
+        getVisibleQuestions(questions, complianceFieldName, values).map(
+          complianceFieldName,
+        ),
+      );
+      return answerSubmitErrors(saveError, answers, (field) =>
+        shown.has(field),
+      );
+    }
+    if (!then) {
+      showSuccess(translate('Checklist answers saved.'));
+      return;
+    }
+    setFollowing(true);
+    try {
+      // The answers are saved whatever happens next; what follows reports
+      // its own failure.
+      await then();
+    } catch {
+      /* reported by the action itself */
+    } finally {
+      setFollowing(false);
+    }
+  };
+
+  // Without a form to save, the caller's actions run as they are.
+  const withoutForm: StepChecklistActions = {
+    saveThen: async (then) => {
+      await then().catch(() => undefined);
+    },
+    submitting: false,
   };
 
   if (isLoading) {
@@ -285,7 +436,7 @@ export const StepChecklistSection: FC<StepChecklistSectionProps> = ({
     );
   }
   if (!showsStepChecklist({ data: checklistData, isLoading, error })) {
-    return null;
+    return renderActions ? <>{renderActions(withoutForm)}</> : null;
   }
 
   return (
@@ -294,10 +445,11 @@ export const StepChecklistSection: FC<StepChecklistSectionProps> = ({
       initialValues={initialValues}
       mutators={{ ...arrayMutators }}
     >
-      {({ handleSubmit, values }) => (
+      {({ handleSubmit, values, form, submitting, submitError }) => (
         // The answers are checked by the form, not the browser: a URL, email
         // or year input would otherwise cancel the submit on its own rules.
         <form onSubmit={handleSubmit} noValidate>
+          {guardUnsaved && canEdit && <UnsavedAnswersBlocker />}
           <ChecklistFrame
             embedded={embedded}
             title={
@@ -310,16 +462,44 @@ export const StepChecklistSection: FC<StepChecklistSectionProps> = ({
               values={values}
               canEdit={canEdit}
             />
-            {canEdit && (
-              <div className="flex justify-end mt-3">
-                <SubmitButton
-                  submitting={submitAnswers.isPending}
-                  label={
-                    embedded
-                      ? translate('Save answers')
-                      : translate('Submit answers')
-                  }
-                />
+            {submitError && (
+              <AlertItem
+                variant="error"
+                type="floating"
+                className="mt-3"
+                title={submitError}
+              />
+            )}
+            {(canEdit || renderActions) && (
+              <div className="flex justify-end gap-2.5 mt-3">
+                {canEdit && (
+                  <SubmitButton
+                    submitting={submitAnswers.isPending && !following}
+                    disabled={following}
+                    // The caller's own action is the primary one.
+                    variant={renderActions ? 'tertiary' : 'primary'}
+                    label={
+                      embedded
+                        ? translate('Save answers')
+                        : translate('Submit answers')
+                    }
+                  />
+                )}
+                {renderActions?.(
+                  canEdit
+                    ? {
+                        saveThen: async (then) => {
+                          afterSave.current = then;
+                          try {
+                            await form.submit();
+                          } finally {
+                            afterSave.current = null;
+                          }
+                        },
+                        submitting: submitting || following,
+                      }
+                    : withoutForm,
+                )}
               </div>
             )}
           </ChecklistFrame>
