@@ -68856,6 +68856,7 @@
       "feature_area": "landing"
     }
   },
+  "Search organizations, projects, resources, calls…": {},
   "Search permissions": {
     "context": {
       "feature_area": "wizard"
@@ -68876,6 +68877,7 @@
       "feature_area": "steps"
     }
   },
+  "Search proposals, calls, reviews…": {},
   "Search results": {
     "context": {
       "feature_area": "async"
