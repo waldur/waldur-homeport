@@ -142,6 +142,26 @@ export const getReviewStateBadgeVariant = (
 export const isReviewInFinalState = (state: ProposalReviewStateEnum) =>
   !['in_review'].includes(state);
 
+/**
+ * Why the user may not submit, send back or comment on a review, or nothing
+ * when they may. As on the server, that is the review's reviewer and staff
+ * only: a call manager reads every review of their call but writes none.
+ */
+export const getReviewActionsLockedReason = (
+  user: Pick<User, 'uuid' | 'is_staff'> | null | undefined,
+  review: { reviewer_uuid?: string | null } | null | undefined,
+): string | undefined => {
+  if (
+    user?.is_staff ||
+    (review?.reviewer_uuid && review.reviewer_uuid === user?.uuid)
+  ) {
+    return undefined;
+  }
+  return translate(
+    'Only the reviewer assigned to this review can submit it, send it back or add comments.',
+  );
+};
+
 export const getRoundStatus = (
   round: NestedRound,
 ): { label: string; value: string; color: BadgeVariant } | null | undefined => {

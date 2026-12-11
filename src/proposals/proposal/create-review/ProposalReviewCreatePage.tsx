@@ -31,7 +31,9 @@ import {
   isCallArchived,
 } from '@/proposals/archivedCall';
 import { ProposalReview } from '@/proposals/types';
+import { getReviewActionsLockedReason } from '@/proposals/utils';
 import { useNotify } from '@/store/notify';
+import { useUser } from '@/workspace/hooks';
 
 import { useShowsComplianceSection } from '../create/ComplianceSummary';
 import { ProposalRoleBasedTabs } from '../ProposalRoleBasedTabs';
@@ -95,6 +97,7 @@ export const ProposalReviewCreatePage = () => {
     (_, i) => stepRefs.current[i] ?? createRef(),
   );
 
+  const user = useUser();
   const { showErrorResponse } = useNotify();
 
   const { openDialog, closeDialog } = useModal();
@@ -124,6 +127,7 @@ export const ProposalReviewCreatePage = () => {
   );
 
   const callArchived = isCallArchived(data?.call);
+  const commentsLocked = !!getReviewActionsLockedReason(user, data?.review);
 
   if (isLoading) {
     return <LoadingSpinner />;
@@ -170,10 +174,12 @@ export const ProposalReviewCreatePage = () => {
                       params={{
                         proposal: data.proposal,
                         reviews: reviewObject ? [reviewObject] : [],
-                        // No comments are added to a review of an archived call.
-                        onAddCommentClick: callArchived
-                          ? undefined
-                          : openCommentFormDialog,
+                        // No comments are added to a review of an archived
+                        // call, nor by anyone but its reviewer and staff.
+                        onAddCommentClick:
+                          callArchived || commentsLocked
+                            ? undefined
+                            : openCommentFormDialog,
                         readOnly: true,
                       }}
                     />

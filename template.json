@@ -50812,6 +50812,7 @@
       "feature_area": "proposal"
     }
   },
+  "Only the reviewer assigned to this review can submit it, send it back or add comments.": {},
   "Only the user can let an app act as them. Stop impersonating to answer this request as yourself.": {
     "context": {
       "feature_area": "oauth"
