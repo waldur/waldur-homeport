@@ -20698,6 +20698,7 @@
       "feature_area": "policies"
     }
   },
+  "Date and time": {},
   "Date and time when item usage has ended": {
     "context": {
       "feature_area": "details"
@@ -29714,11 +29715,7 @@
       "feature_area": "administration"
     }
   },
-  "Feedback survey": {
-    "context": {
-      "primary_ui_type": "label"
-    }
-  },
+  "Feedback survey": {},
   "Feedback to the applicant": {
     "context": {
       "feature_area": "inputs"
@@ -35544,11 +35541,7 @@
       "feature_area": "coi-settings"
     }
   },
-  "Instructions": {
-    "context": {
-      "primary_ui_type": "label"
-    }
-  },
+  "Instructions": {},
   "Integer": {
     "context": {
       "primary_ui_type": "label"
@@ -38460,11 +38453,7 @@
       "feature_area": "policies"
     }
   },
-  "Likert scale": {
-    "context": {
-      "primary_ui_type": "label"
-    }
-  },
+  "Likert scale": {},
   "Limit": {
     "context": {
       "primary_ui_type": "title",
@@ -43529,7 +43518,6 @@
   },
   "Multi select": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "onboarding-setup"
     }
   },
@@ -43544,11 +43532,7 @@
       "primary_ui_type": "label"
     }
   },
-  "Multiple files": {
-    "context": {
-      "primary_ui_type": "label"
-    }
-  },
+  "Multiple files": {},
   "Multiple offerings on same SLURM cluster": {
     "context": {
       "feature_area": "policies"
@@ -49441,11 +49425,7 @@
       "feature_area": "actions"
     }
   },
-  "Offering compliance": {
-    "context": {
-      "primary_ui_type": "label"
-    }
-  },
+  "Offering compliance": {},
   "Offering compliances": {
     "context": {
       "feature_area": "compliance"
@@ -50262,16 +50242,8 @@
       "feature_area": "onboarding-setup"
     }
   },
-  "Onboarding customer data": {
-    "context": {
-      "primary_ui_type": "label"
-    }
-  },
-  "Onboarding intent data": {
-    "context": {
-      "primary_ui_type": "label"
-    }
-  },
+  "Onboarding customer data": {},
+  "Onboarding intent data": {},
   "Onboarding justification approved. Organization created successfully.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -57717,11 +57689,7 @@
       "feature_area": "proposal"
     }
   },
-  "Project compliance": {
-    "context": {
-      "primary_ui_type": "label"
-    }
-  },
+  "Project compliance": {},
   "Project cost": {
     "context": {
       "feature_area": "project"
@@ -58605,11 +58573,7 @@
       "feature_area": "workflow-description"
     }
   },
-  "Proposal compliance": {
-    "context": {
-      "primary_ui_type": "label"
-    }
-  },
+  "Proposal compliance": {},
   "Proposal created successfully": {
     "context": {
       "primary_ui_type": "success_message",
@@ -60587,11 +60551,7 @@
       "feature_area": "pubsub"
     }
   },
-  "Rating": {
-    "context": {
-      "primary_ui_type": "label"
-    }
-  },
+  "Rating": {},
   "Raw Usage Reset": {
     "context": {
       "feature_area": "policies"
@@ -63011,7 +62971,6 @@
   },
   "Repeating group": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "questions"
     }
   },
@@ -66486,11 +66445,7 @@
       "feature_area": "dry-run"
     }
   },
-  "Rich text": {
-    "context": {
-      "primary_ui_type": "label"
-    }
-  },
+  "Rich text": {},
   "Right Split": {
     "context": {
       "primary_ui_type": "label"
@@ -73019,7 +72974,6 @@
   },
   "Single select": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "onboarding-setup"
     }
   },
@@ -77045,7 +76999,6 @@
   },
   "Text area": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "onboarding-setup"
     }
   },
@@ -77063,7 +77016,6 @@
   },
   "Text input": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "onboarding-setup"
     }
   },
@@ -98525,6 +98477,7 @@
       "feature_area": "workflow-steps"
     }
   },
+  "Workflow step form": {},
   "Workflow step removed.": {
     "context": {
       "primary_ui_type": "success_message",
