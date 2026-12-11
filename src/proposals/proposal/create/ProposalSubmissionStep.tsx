@@ -60,6 +60,7 @@ import { useOpenFromRail } from '../useOpenFromRail';
 
 import { ChangeRequestNotice } from './ChangeRequestNotice';
 import {
+  answerErrors,
   complianceErrorsByField,
   extractComplianceAnswers,
   getMissingComplianceAnswers,
@@ -81,10 +82,13 @@ import { createProposalSteps } from './steps';
 import type { RefusedDocument } from './UploadDocumentationFiles';
 import { useGoToComplianceQuestion } from './useGoToComplianceQuestion';
 
-// Check if compliance checklist is complete based on current form values
+// Check if compliance checklist is complete based on current form values:
+// every required question answered, and no answer refused (`errors`, see
+// answerErrors).
 const isComplianceComplete = (
   checklistData: any,
   formValues: Record<string, any>,
+  errors?: Record<string, unknown>,
 ): boolean => {
   if (!checklistData?.questions?.length) {
     return true; // No questions = complete
@@ -96,8 +100,11 @@ const isComplianceComplete = (
     return false;
   }
 
-  return !getMissingComplianceAnswers(checklistData.questions, formValues)
-    .length;
+  return !getMissingComplianceAnswers(
+    checklistData.questions,
+    formValues,
+    errors,
+  ).length;
 };
 
 // The science fields are sent without the rows the applicant added but left
@@ -365,6 +372,9 @@ export const ProposalSubmissionStep: FC<{
 
   // Store form reference for updating fields after save
   const formRef = useRef<any>(null);
+  // The server's refusals standing when Submit was pressed: a submit clears
+  // them as it starts, and one cancelled at its confirmation keeps them.
+  const refusedBeforeSubmit = useRef<Record<string, unknown>>({});
 
   // Track previous checklistData to detect changes after save
   const prevChecklistDataRef = useRef(checklistData);
@@ -697,7 +707,9 @@ export const ProposalSubmissionStep: FC<{
         // Reported as a failed submit, not a successful one, so the form still
         // counts its changes as unsaved and warns before leaving the page.
         // Nothing renders the value; it only marks the submit as failed.
-        return { [FORM_ERROR]: 'cancelled' };
+        // The answers the last save refused are refused still: the submit
+        // cleared them as it started, so they are given back.
+        return { ...refusedBeforeSubmit.current, [FORM_ERROR]: 'cancelled' };
       }
       setRefusedDocuments([]);
       try {
@@ -800,16 +812,25 @@ export const ProposalSubmissionStep: FC<{
         dirtyFields,
         hasValidationErrors,
         errors,
+        submitErrors,
+        dirtyFieldsSinceLastSubmit,
       }) => {
         // Store form reference for use in effects
         formRef.current = form;
         // A value the form refuses is not sent by Save as draft either.
         const saveRefused = hasValueSaveRefuses(form, checklistData?.questions);
+        // An answer the server refused on the last save or submit counts as
+        // invalid until it is edited, as its field shows it: it is not stored.
+        const refusedAnswers = answerErrors(
+          errors,
+          submitErrors,
+          dirtyFieldsSinceLastSubmit,
+        );
 
         const completedSteps = shownSteps.map((step) => {
           // Special handling for compliance step - real-time client-side validation
           if (step.id === 'step-compliance') {
-            return isComplianceComplete(checklistData, values);
+            return isComplianceComplete(checklistData, values, refusedAnswers);
           }
           // A row on its own is not a request. Attaching an offering creates
           // one asking for nothing, which would otherwise tick this step green
@@ -838,7 +859,17 @@ export const ProposalSubmissionStep: FC<{
           // The answers are checked by the form, not the browser: a URL,
           // email or year input would otherwise cancel Submit on its own
           // rules, with no message where the section is closed.
-          <form onSubmit={handleSubmit} noValidate>
+          <form
+            onSubmit={(event) => {
+              refusedBeforeSubmit.current = answerErrors(
+                undefined,
+                submitErrors,
+                dirtyFieldsSinceLastSubmit,
+              );
+              return handleSubmit(event);
+            }}
+            noValidate
+          >
             {/* Filled through change() rather than an input, so registered
                 here: keepDirtyOnReinitialize only keeps registered fields. */}
             <Field
@@ -882,6 +913,7 @@ export const ProposalSubmissionStep: FC<{
                         isRequired: step.required,
                         isOpen: isPanelOpen(step.id),
                         refusedDocuments,
+                        answerErrors: refusedAnswers,
                         onToggle: (isOpen: boolean) =>
                           togglePanel(step.id, isOpen),
                       }}
@@ -923,7 +955,7 @@ export const ProposalSubmissionStep: FC<{
                       ? getMissingComplianceAnswers(
                           checklistData?.questions,
                           values,
-                          errors,
+                          refusedAnswers,
                         )
                       : undefined
                   }
