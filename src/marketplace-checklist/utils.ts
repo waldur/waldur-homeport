@@ -158,6 +158,7 @@ export const CHECKLIST_FLAGS = {
 
 // The question helpers the shared question field uses live with it.
 export {
+  isAnswerCountMet,
   isQuestionFileType,
   isQuestionSelectType,
   RANGE_QUESTION_TYPES,

@@ -40,7 +40,12 @@ export {
 } from './questions/LikertField';
 export {
   CHECKLIST_MULTI_SELECT_PROPS,
+  getFilesCountHint,
+  getMaxSelections,
   getQuestionRangeHint,
+  getSelectionCountError,
+  getSelectionCountHint,
+  isAnswerCountMet,
   isQuestionFileType,
   isQuestionLikertType,
   isQuestionSelectType,

@@ -48,7 +48,13 @@ const group: RepeatingGroupQuestion = {
   ],
 };
 
-const renderGroup = (rows: Record<string, unknown>[]) =>
+// The same, choosing one option at most.
+const capped: RepeatingGroupQuestion = {
+  ...group,
+  children: [{ ...group.children[0], max_selections: 1 }],
+};
+
+const renderGroup = (rows: Record<string, unknown>[], question = group) =>
   renderWithProviders(
     <Form
       onSubmit={() => undefined}
@@ -56,7 +62,7 @@ const renderGroup = (rows: Record<string, unknown>[]) =>
       initialValues={{ rows }}
       render={() => (
         <>
-          <RepeatingGroupField question={group} name="rows" />
+          <RepeatingGroupField question={question} name="rows" />
           <FormValues />
         </>
       )}
@@ -91,6 +97,21 @@ describe('a multi-select in a repeating group row', () => {
 
     await waitFor(() =>
       expect(screen.queryByRole('listbox')).not.toBeInTheDocument(),
+    );
+  });
+
+  it('says how many to choose, and holds back options past the maximum', async () => {
+    const user = userEvent.setup();
+    renderGroup([{}], capped);
+    expect(screen.getByText('Choose up to one option.')).toBeInTheDocument();
+    await user.click(screen.getByRole('combobox'));
+    expect(await screen.findByRole('listbox')).toBeInTheDocument();
+    await user.keyboard('{Enter}');
+    expect(formValues().rows[0].tags).toEqual(['o1']);
+
+    expect(screen.getByRole('option', { name: /Second/ })).toHaveAttribute(
+      'aria-disabled',
+      'true',
     );
   });
 });

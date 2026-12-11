@@ -17,6 +17,7 @@ import {
   RepeatingGroupQuestion,
 } from '@/marketplace-checklist/RepeatingGroupField';
 import {
+  isAnswerCountMet,
   isDisplayOnlyQuestionType,
   isQuestionFileType,
 } from '@/marketplace-checklist/utils';
@@ -38,7 +39,8 @@ export const isComplianceAnswerFilled = (value: unknown): boolean =>
 /**
  * True when a question's answer counts as answered for submitting: a
  * repeating group needs its rows filled in, not only one started, each with
- * the questions the form's answers show (`meetsDependencies`).
+ * the questions the form's answers show (`meetsDependencies`); a
+ * multi-select or multiple files at least their minimum count.
  */
 export const isComplianceQuestionAnswered = (
   question: { question_type?: string },
@@ -51,7 +53,7 @@ export const isComplianceQuestionAnswered = (
         value,
         meetsDependencies,
       )
-    : isComplianceAnswerFilled(value);
+    : isComplianceAnswerFilled(value) && isAnswerCountMet(question, value);
 
 /**
  * True when the checklist asks anything the applicant must answer. A

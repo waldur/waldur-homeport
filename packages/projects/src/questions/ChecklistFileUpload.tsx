@@ -8,7 +8,9 @@ import {
   UploadContainer,
 } from 'waldur-form';
 import { translate } from 'waldur-i18n-runtime';
-import { BaseButton, LoadingSpinner } from 'waldur-ui';
+import { BaseButton, FormText, LoadingSpinner } from 'waldur-ui';
+
+import { getFilesCountHint } from './questionTypes';
 
 // Format for new file uploads (before backend processing)
 interface FileUploadData {
@@ -37,6 +39,7 @@ interface ChecklistFileUploadProps {
     allowed_mime_types?: unknown;
     max_file_size_mb?: number | null;
     max_files_count?: number | null;
+    min_files_count?: number | null;
     max_pdf_pages?: number | null;
   };
   /** Called with true when a file is rejected, false when accepted or error cleared. */
@@ -187,6 +190,7 @@ export const ChecklistFileUpload: FC<ChecklistFileUploadProps> = ({
   const [isProcessing, setIsProcessing] = useState(false);
   const [rejectionError, setRejectionError] = useState<string | null>(null);
   const isMultiple = question.question_type === 'multiple_files';
+  const filesCountHint = getFilesCountHint(question);
   const allowedFileTypes = question.allowed_file_types as string[] | undefined;
   const allowedMimeTypes = question.allowed_mime_types as string[] | undefined;
 
@@ -314,6 +318,16 @@ export const ChecklistFileUpload: FC<ChecklistFileUploadProps> = ({
         accept={acceptConfig}
         disabled={isProcessing}
       />
+      {filesCountHint && (
+        <FormText
+          as="div"
+          variant="muted"
+          className="mt-1"
+          data-testid="question-count-hint"
+        >
+          {filesCountHint}
+        </FormText>
+      )}
       {rejectionError && (
         <div className="text-danger text-xs mt-1">{rejectionError}</div>
       )}

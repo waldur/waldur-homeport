@@ -18,6 +18,7 @@ import {
 } from 'waldur-form';
 import { translate } from 'waldur-i18n-runtime';
 import { QuestionAdmin, QuestionTypeEnum } from 'waldur-js-client';
+import { FormText } from 'waldur-ui';
 
 import { composeValidators } from '../validators';
 
@@ -25,6 +26,9 @@ import { ChecklistFileUpload } from './ChecklistFileUpload';
 import { LikertField } from './LikertField';
 import {
   CHECKLIST_MULTI_SELECT_PROPS,
+  getMaxSelections,
+  getSelectionCountError,
+  getSelectionCountHint,
   isQuestionDisplayOnlyType,
   isQuestionFileType,
   isQuestionLikertType,
@@ -103,6 +107,10 @@ export const QuestionAnswerField = ({
   if (question.required && validateRequired) validators.push(required);
   if (RANGE_QUESTION_TYPES.includes(type)) validators.push(numberValidator);
   if (type === 'phone_number') validators.push(internationalPhoneNumber);
+  const maxSelections = getMaxSelections(question);
+  if (maxSelections !== null) {
+    validators.push((value) => getSelectionCountError(question, value));
+  }
   if (extraValidate) validators.push(extraValidate);
   const validate =
     validators.length > 0 ? composeValidators(...validators) : undefined;
@@ -138,7 +146,12 @@ export const QuestionAnswerField = ({
     );
   }
 
-  return (
+  // How many options to choose, under the field, for the respondent.
+  const countHint = props.disabled
+    ? undefined
+    : getSelectionCountHint(question);
+
+  const field = (
     <Field
       name={name}
       placeholder={
@@ -159,6 +172,15 @@ export const QuestionAnswerField = ({
             isMulti: type === 'multi_select',
             isClearable: !question.required,
             ...(type === 'multi_select' ? CHECKLIST_MULTI_SELECT_PROPS : {}),
+            // Once the most options are chosen, the others wait until one
+            // is removed: the server refuses more.
+            ...(maxSelections !== null
+              ? {
+                  isOptionDisabled: (option, selected) =>
+                    selected.length >= maxSelections &&
+                    !selected.some((chosen) => chosen.uuid === option.uuid),
+                }
+              : {}),
           }
         : {})}
       {...(isQuestionLikertType(type) ? { question } : {})}
@@ -198,5 +220,19 @@ export const QuestionAnswerField = ({
       }
       {...props}
     />
+  );
+  if (!countHint) return field;
+  return (
+    <>
+      {field}
+      <FormText
+        as="div"
+        variant="muted"
+        className="mt-1"
+        data-testid="question-count-hint"
+      >
+        {countHint}
+      </FormText>
+    </>
   );
 };

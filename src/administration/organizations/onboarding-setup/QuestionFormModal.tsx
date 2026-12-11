@@ -58,6 +58,18 @@ export const QuestionFormModal: FC<QuestionFormModalProps> = ({
         order: formData.order,
       };
 
+      // This editor does not show the count limits, so it keeps the stored
+      // ones and clears only those the server would refuse after a change of
+      // type or of "required".
+      if (formData.question_type !== 'multi_select') {
+        questionData.min_selections = null;
+        questionData.max_selections = null;
+      } else if (!formData.required) {
+        questionData.min_selections = null;
+      }
+      if (formData.question_type !== 'multiple_files' || !formData.required) {
+        questionData.min_files_count = null;
+      }
       // This editor does not show the page limit, so it keeps the stored one
       // and clears it only where the server would refuse it after a change
       // of type.

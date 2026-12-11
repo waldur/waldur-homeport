@@ -24,6 +24,9 @@ export interface ChecklistQuestionForm {
   min_value?: string; // Number question type
   max_value?: string; // Number question type
   options?: string[]; // Select question type
+  // Multi-select: how many options an answer chooses
+  min_selections?: string;
+  max_selections?: string;
   // Kept in step with options by the form, so an option keeps its key when
   // others are removed or moved. Only unsaved questions, which have no option
   // uuids yet, carry them.
@@ -56,6 +59,7 @@ export interface ChecklistQuestionForm {
   allowed_mime_types?: string[];
   max_file_size_mb?: string;
   max_files_count?: string;
+  min_files_count?: string;
   // Only for a question that accepts PDF files alone
   max_pdf_pages?: string;
   // Repeating group: the group a question belongs to, and a group's row bounds

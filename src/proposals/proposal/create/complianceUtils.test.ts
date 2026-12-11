@@ -8,6 +8,7 @@ import {
   getMissingComplianceAnswers,
   hasValueSaveRefuses,
   isComplianceAnswerFilled,
+  isComplianceQuestionAnswered,
   phoneNumbersLeftOut,
   storedFileAnswers,
   withoutRefusedPhoneNumbers,
@@ -34,6 +35,27 @@ describe('isComplianceAnswerFilled', () => {
     expect(isComplianceAnswerFilled([])).toBe(false);
     expect(isComplianceAnswerFilled({})).toBe(false);
     expect(isComplianceAnswerFilled(['uuid'])).toBe(true);
+  });
+});
+
+describe('isComplianceQuestionAnswered', () => {
+  it('counts a multi-select below its minimum as unanswered', () => {
+    const question = {
+      question_type: 'multi_select',
+      min_selections: 2,
+      question_options: [{ uuid: 'a' }, { uuid: 'b' }],
+    };
+    expect(isComplianceQuestionAnswered(question, ['a'])).toBe(false);
+    expect(isComplianceQuestionAnswered(question, ['a', 'b'])).toBe(true);
+  });
+
+  it('counts multiple files below their minimum as unanswered', () => {
+    const question = { question_type: 'multiple_files', min_files_count: 2 };
+    expect(
+      isComplianceQuestionAnswered(question, [
+        { name: 'a.pdf', stored_file_id: '1' },
+      ]),
+    ).toBe(false);
   });
 });
 
