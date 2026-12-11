@@ -64,7 +64,7 @@ export const OnboardingJustificationDetails: FC<
       initialValues={{ staff_notes: justification?.staff_notes || '' }}
       render={({ handleSubmit, values }) => (
         <form onSubmit={handleSubmit}>
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex max-sm:flex-col sm:items-center justify-between gap-3 mb-3">
             <div className="flex items-center gap-2.5">
               <h1 className="mb-0 ml-2">
                 {justification
