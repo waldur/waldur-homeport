@@ -324,6 +324,7 @@ function AppShellContent({
   // was never shown. Until
   // /users/me/ answers, an app's pages wait, so they neither flash nor start
   // their requests for a user the app turns out to be off for.
+  // Its navigation and switcher go too: they would change nothing.
   const waitingForUser = Boolean(appName) && !userSettled;
   const offered = !viewer || isMicroAppOffered(appName, viewer, features);
   const appShortcuts = useAppShortcuts({
@@ -379,9 +380,9 @@ function AppShellContent({
                 </QuickShortcutsMenu>
               )}
               {app ? <SidebarAppHeader {...app} /> : null}
-              {sidebarHeader}
+              {offered ? sidebarHeader : null}
             </SidebarHeader>
-            <SidebarContent>{sidebarContent}</SidebarContent>
+            <SidebarContent>{offered ? sidebarContent : null}</SidebarContent>
           </Sidebar>
 
           <SidebarInset className="min-h-0">
@@ -389,7 +390,7 @@ function AppShellContent({
               left={
                 <>
                   <MobileSidebarToggle />
-                  {orgSwitcher ? (
+                  {offered && orgSwitcher ? (
                     <LeadingSwitcher>{orgSwitcher}</LeadingSwitcher>
                   ) : null}
                 </>

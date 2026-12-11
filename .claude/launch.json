@@ -36,6 +36,12 @@
       "runtimeExecutable": "yarn",
       "runtimeArgs": ["workspace", "waldur-ai-inference", "dev:subpath"],
       "port": 5183
+    },
+    {
+      "name": "call-forms",
+      "runtimeExecutable": "yarn",
+      "runtimeArgs": ["workspace", "waldur-call-forms", "dev:subpath"],
+      "port": 5186
     }
   ]
 }

@@ -6436,6 +6436,21 @@
       "feature_area": "configuration"
     }
   },
+  "Applicants fill in only the built-in parts, such as the project details. A form can no longer be chosen, because the call already has proposals.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "Applicants fill in only the built-in parts, such as the project details. Whether a form can still be chosen could not be checked.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "Applicants fill in only the built-in parts, such as the project details. You can choose a form in the general configuration of the call.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Applicants learn the decision": {
     "context": {
       "feature_area": "configuration"
@@ -12192,6 +12207,12 @@
       "feature_area": "transfer"
     }
   },
+  "Call forms": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "call-forms"
+    }
+  },
   "Call imported": {
     "context": {
       "feature_area": "transfer"
@@ -12269,6 +12290,11 @@
   "Call managers": {
     "context": {
       "feature_area": "update"
+    }
+  },
+  "Call managers and call organizers edit the forms of their calls here. Archived calls are read-only and are not listed.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Call managers join the discussion": {
@@ -14010,6 +14036,11 @@
   "Choose a YAML file (.yaml or .yml).": {
     "context": {
       "feature_area": "agent-import"
+    }
+  },
+  "Choose a call": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Choose a country code and enter the number.": {},
@@ -17764,6 +17795,11 @@
       "feature_area": "ai-inference"
     }
   },
+  "Could not be loaded": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Could not cancel the request for {name}.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -17921,6 +17957,11 @@
   "Could not load workflow progress.": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "Could not load your calls": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Could not load your projects": {
@@ -31029,7 +31070,11 @@
       "feature_area": "metrics"
     }
   },
-  "Form": {},
+  "Form": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Form answers": {
     "context": {
       "feature_area": "proposal"
@@ -49038,6 +49083,11 @@
       "feature_area": "administration"
     }
   },
+  "Number of questions": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Number of rounds": {
     "context": {
       "feature_area": "rounds"
@@ -50885,6 +50935,11 @@
   "Open call": {
     "context": {
       "feature_area": "transfer"
+    }
+  },
+  "Open call configuration": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Open calls": {
@@ -77318,6 +77373,11 @@
   },
   "The applicant's labels cannot show counts: the applicant is not told how their evaluation is staffed.": {},
   "The applicant's own step cannot have a discussion: discussions are for the people evaluating the proposal.": {},
+  "The application forms of the calls you manage.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "The assistant is at capacity today. Please try again tomorrow.": {
     "context": {
       "feature_area": "anonymous"
@@ -77596,6 +77656,11 @@
       },
       "feature_area": "provider-calls",
       "has_api_calls": true
+    }
+  },
+  "The call may be archived, or you may not have permission to update it. Choose another call at the top of the page.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "The call names a team per round: the reviewer joins this round's pool.": {
@@ -80297,6 +80362,16 @@
     }
   },
   "The quantity is the limit the customer requests multiplied by the length of the subscription in months, not the plan amount.": {},
+  "The questions applicants answer when they apply to {call}.": {
+    "context": {
+      "variables": {
+        "call": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
   "The queue exists; RabbitMQ statistics are not available.": {
     "context": {
       "feature_area": "pubsub"
@@ -82338,6 +82413,12 @@
   "This call cannot be reported on.": {
     "context": {
       "feature_area": "reports"
+    }
+  },
+  "This call has no form": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "call-forms"
     }
   },
   "This call has no resource pools, so there is nothing to measure awards against. Requests and awards are listed below.": {
@@ -99130,6 +99211,11 @@
       "feature_area": "details"
     }
   },
+  "You cannot edit the form of this call": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "You cannot see who evaluates this proposal.": {
     "context": {
       "feature_area": "evaluators"
@@ -99355,6 +99441,11 @@
       },
       "feature_area": "invitations",
       "action_type": "create"
+    }
+  },
+  "You have no calls to edit": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "You have no key here yet. A project manager can issue you one.": {

@@ -1,5 +1,6 @@
 import {
   ChartPieSliceIcon,
+  ClipboardTextIcon,
   CloudIcon,
   HouseIcon,
   Icon,
@@ -16,6 +17,7 @@ import {
  */
 export const APP_ICONS: Record<string, Icon> = {
   'chart-pie-slice': ChartPieSliceIcon,
+  'clipboard-text': ClipboardTextIcon,
   cloud: CloudIcon,
   house: HouseIcon,
   megaphone: MegaphoneIcon,
