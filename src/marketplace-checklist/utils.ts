@@ -6,29 +6,50 @@ import {
 
 import { translate } from '@/i18n';
 
-export const checklistTypeOptions: Array<{ label; value: ChecklistTypeEnum }> =
-  [
-    { label: translate('Project compliance'), value: 'project_compliance' },
-    { label: translate('Offering compliance'), value: 'offering_compliance' },
-    { label: translate('Proposal compliance'), value: 'proposal_compliance' },
-    { label: translate('Project metadata'), value: 'project_metadata' },
-    {
-      label: translate('Onboarding customer data'),
-      value: 'onboarding_customer',
-    },
-    { label: translate('Onboarding intent data'), value: 'onboarding_intent' },
-    { label: translate('Feedback survey'), value: 'feedback' },
-  ];
+// Keyed by every type the API has, so a type it adds fails to compile until it
+// is named here, rather than showing as a dash in the checklist list.
+const CHECKLIST_TYPE_LABELS: Record<ChecklistTypeEnum, string> = {
+  project_compliance: translate('Project compliance'),
+  offering_compliance: translate('Offering compliance'),
+  proposal_compliance: translate('Proposal compliance'),
+  workflow_step: translate('Workflow step form'),
+  project_metadata: translate('Project metadata'),
+  onboarding_customer: translate('Onboarding customer data'),
+  onboarding_intent: translate('Onboarding intent data'),
+  feedback: translate('Feedback survey'),
+};
 
-// Feedback checklists belong to their survey and are edited through it.
+export const checklistTypeOptions: Array<{ label; value: ChecklistTypeEnum }> =
+  (Object.keys(CHECKLIST_TYPE_LABELS) as ChecklistTypeEnum[]).map((value) => ({
+    label: CHECKLIST_TYPE_LABELS[value],
+    value,
+  }));
+
+export const getChecklistTypeLabel = (type?: ChecklistTypeEnum | null) =>
+  type ? CHECKLIST_TYPE_LABELS[type] : undefined;
+
+// The types a new checklist can take in the admin. Feedback checklists belong
+// to their survey and are authored through it. Nothing in Waldur reads a
+// project compliance checklist, so a new one would reach nobody; existing
+// ones keep their name and stay editable. Workflow step forms are made here
+// and then picked in a call's step settings, which cannot create one.
+const CREATED_IN_ADMIN: Record<ChecklistTypeEnum, boolean> = {
+  project_compliance: false,
+  offering_compliance: true,
+  proposal_compliance: true,
+  workflow_step: true,
+  project_metadata: true,
+  onboarding_customer: true,
+  onboarding_intent: true,
+  feedback: false,
+};
+
 export const checklistAdminTypeOptions = checklistTypeOptions.filter(
-  (opt) => opt.value !== 'feedback',
+  (opt) => CREATED_IN_ADMIN[opt.value],
 );
 
 // Keyed by every type, so a type the API adds fails to compile until it is
-// placed here, rather than silently missing from the admin. The form does not
-// offer workflow-step checklists, but call imports create them, and the admin
-// is where they are listed.
+// placed here, rather than silently missing from the admin.
 const LISTED_IN_ADMIN: Record<ChecklistTypeEnum, boolean> = {
   project_compliance: true,
   proposal_compliance: true,
@@ -54,29 +75,36 @@ const CALL_FORM_CHECKLIST_TYPES: ChecklistTypeEnum[] = [
 export const isCallFormChecklistType = (type?: ChecklistTypeEnum | null) =>
   !!type && CALL_FORM_CHECKLIST_TYPES.includes(type);
 
-export const questionTypeOptions: Array<{ label; value: QuestionTypeEnum }> = [
-  { label: translate('Text input'), value: 'text_input' },
-  { label: translate('Text area'), value: 'text_area' },
-  { label: translate('Number'), value: 'number' },
-  { label: translate('Boolean'), value: 'boolean' },
-  { label: translate('Single select'), value: 'single_select' },
-  { label: translate('Multi select'), value: 'multi_select' },
-  { label: translate('Date'), value: 'date' },
-  { label: translate('File'), value: 'file' },
-  { label: translate('Multiple files'), value: 'multiple_files' },
-  { label: translate('Email'), value: 'email' },
-  { label: translate('Phone number'), value: 'phone_number' },
-  { label: translate('URL'), value: 'url' },
-  { label: translate('Year'), value: 'year' },
-  { label: translate('Country'), value: 'country' },
-  { label: translate('Rating'), value: 'rating' },
-  { label: translate('Likert scale'), value: 'likert' },
-  { label: translate('Rich text'), value: 'rich_text' },
-  { label: translate('Repeating group'), value: 'repeating_group' },
-  { label: translate('Title'), value: 'title' },
-  { label: translate('Instructions'), value: 'instructions' },
-  { label: translate('Section'), value: 'section' },
-];
+// Keyed by every type the API has, so a type it adds fails to compile until it
+// is named here and can be chosen for a question.
+const QUESTION_TYPE_LABELS: Record<QuestionTypeEnum, string> = {
+  text_input: translate('Text input'),
+  text_area: translate('Text area'),
+  number: translate('Number'),
+  boolean: translate('Boolean'),
+  single_select: translate('Single select'),
+  multi_select: translate('Multi select'),
+  date: translate('Date'),
+  datetime: translate('Date and time'),
+  file: translate('File'),
+  multiple_files: translate('Multiple files'),
+  email: translate('Email'),
+  phone_number: translate('Phone number'),
+  url: translate('URL'),
+  year: translate('Year'),
+  country: translate('Country'),
+  rating: translate('Rating'),
+  likert: translate('Likert scale'),
+  rich_text: translate('Rich text'),
+  repeating_group: translate('Repeating group'),
+  title: translate('Title'),
+  instructions: translate('Instructions'),
+  section: translate('Section'),
+};
+
+export const questionTypeOptions: Array<{ label; value: QuestionTypeEnum }> = (
+  Object.keys(QUESTION_TYPE_LABELS) as QuestionTypeEnum[]
+).map((value) => ({ label: QUESTION_TYPE_LABELS[value], value }));
 
 // Shown in a form but never answered: their text is the question's
 // description. The server keeps them from being required or depended on.
