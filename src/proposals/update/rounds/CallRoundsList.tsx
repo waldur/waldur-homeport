@@ -121,7 +121,7 @@ export const CallRoundsList: FC<CallRoundsListProps> = ({
           title: translate('Round'),
           render: ({ row }) => (
             <div className="flex flex-col">
-              <span className="text-primary">{row.name}</span>
+              <span>{row.name}</span>
               <span className="text-quaternary text-xs">{row.slug}</span>
             </div>
           ),
