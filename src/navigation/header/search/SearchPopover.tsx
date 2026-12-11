@@ -1,7 +1,7 @@
 import { LockIcon, PlusIcon, XIcon } from '@phosphor-icons/react';
 import classNames from 'classnames';
 import { groupBy } from 'es-toolkit';
-import { Fragment, useCallback } from 'react';
+import { Fragment, ReactNode, useCallback } from 'react';
 
 import {
   Badge,
@@ -21,6 +21,14 @@ import { translate } from '@/i18n';
 
 import { useFavoritePages } from '../favorite-pages/FavoritePageService';
 
+import {
+  CALL_GROUPS,
+  CallSearchItem,
+  getSearchPlaceholder,
+  MARKETPLACE_LAYOUT,
+  SearchGroup,
+  SearchLayout,
+} from './callSearch';
 import { IpMatch } from './ipMatch';
 import { NoResult } from './NoResult';
 import { RecentSearchItem } from './RecentSearchItem';
@@ -28,10 +36,14 @@ import { useRecentSearch } from './RecentSearchService';
 import { SearchInput } from './SearchInput';
 import { SearchItem } from './SearchItem';
 import { UserSearchImpersonateAction } from './UserSearchImpersonateAction';
-import { SearchResult, UsersSearchResult } from './useSearch';
+import { CallSearchResult, SearchResult, UsersSearchResult } from './useSearch';
 
 interface SearchPopoverProps {
   result: SearchResult;
+  /** Proposals, calls and reviews; left out where they are not searched. */
+  callResult?: CallSearchResult;
+  /** Which groups are searched and in which order. */
+  layout?: SearchLayout;
   usersResult: UsersSearchResult;
   adminResults: SearchableAdminItem[];
   query: string;
@@ -48,6 +60,8 @@ interface TabContentProps
     Partial<ReturnType<typeof useFavoritePages>>,
     Partial<ReturnType<typeof useRecentSearch>> {
   result: SearchResult;
+  callResult?: CallSearchResult;
+  layout?: SearchLayout;
   adminResults?: SearchableAdminItem[];
   isStaffOrSupportUser?: boolean;
   clearSearch(): void;
@@ -124,8 +138,126 @@ const AdminSearchResultItem = ({
   />
 );
 
+const GROUP_TITLES: Record<SearchGroup, () => string> = {
+  proposals: () => translate('Proposals'),
+  calls: () => translate('Calls'),
+  reviews: () => translate('Reviews'),
+  organizations: () => translate('Organizations'),
+  projects: () => translate('Projects'),
+  resources: () => translate('Resources'),
+};
+
+const RECENT_TYPES = {
+  proposals: 'proposal',
+  calls: 'call',
+  reviews: 'review',
+} as const;
+
+type CallGroup = keyof typeof RECENT_TYPES;
+
+const isCallGroup = (group: SearchGroup): group is CallGroup =>
+  CALL_GROUPS.includes(group);
+
+const callGroupData = (
+  callResult: CallSearchResult | undefined,
+  group: CallGroup,
+): { items: CallSearchItem[]; count: number | undefined } => ({
+  items: callResult?.data?.[group] ?? [],
+  count: callResult?.data?.[`${group}Count`],
+});
+
+const CallSearchItems = ({
+  group,
+  items,
+  isFavorite,
+  addFavoritePage,
+  removeFavorite,
+  addRecentSearch,
+  close,
+}: Pick<
+  TabContentProps,
+  'isFavorite' | 'addFavoritePage' | 'removeFavorite' | 'addRecentSearch'
+> & {
+  group: CallGroup;
+  items: CallSearchItem[];
+  close(): void;
+}) =>
+  items.map((item) => (
+    <SearchItem
+      key={item.uuid}
+      to={item.to}
+      params={item.params}
+      title={item.title}
+      subtitle={item.subtitle}
+      isFavorite={isFavorite}
+      addFavoritePage={addFavoritePage}
+      removeFavorite={removeFavorite}
+      onClick={(searchItem) => {
+        addRecentSearch?.(searchItem, RECENT_TYPES[group]);
+        close();
+      }}
+    />
+  ));
+
+/** A group's first three in All results. */
+const CallGroupSection = ({
+  group,
+  callResult,
+  ...props
+}: Pick<
+  TabContentProps,
+  'isFavorite' | 'addFavoritePage' | 'removeFavorite' | 'addRecentSearch'
+> & {
+  group: CallGroup;
+  callResult?: CallSearchResult;
+  close(): void;
+}) => {
+  const { items, count } = callGroupData(callResult, group);
+  return count ? (
+    <CallSearchItems group={group} items={items.slice(0, 3)} {...props} />
+  ) : (
+    <SectionNoResult />
+  );
+};
+
+const CallGroupTabContent = ({
+  group,
+  callResult,
+  clearSearch,
+  isFavorite,
+  addFavoritePage,
+  removeFavorite,
+  addRecentSearch,
+  close,
+}: TabContentProps & { group: CallGroup }) => {
+  const { items, count } = callGroupData(callResult, group);
+  return (
+    <>
+      {count ? (
+        <div className="py-4">
+          <CallSearchItems
+            group={group}
+            items={items}
+            isFavorite={isFavorite}
+            addFavoritePage={addFavoritePage}
+            removeFavorite={removeFavorite}
+            addRecentSearch={addRecentSearch}
+            close={close}
+          />
+        </div>
+      ) : null}
+      <NoResult
+        isVisible={!items.length && callResult?.status !== 'pending'}
+        callback={clearSearch}
+      />
+    </>
+  );
+};
+
 const AllResultsTabContent = ({
   result,
+  callResult,
+  layout = MARKETPLACE_LAYOUT,
   adminResults,
   isStaffOrSupportUser,
   clearSearch,
@@ -141,8 +273,103 @@ const AllResultsTabContent = ({
   close,
 }: TabContentProps) => {
   const hasAnyResults = Boolean(
-    result.data?.resultsCount || adminResults?.length,
+    result.data?.resultsCount ||
+    callResult?.data?.resultsCount ||
+    adminResults?.length,
   );
+  const searchedAll =
+    result.status !== 'pending' &&
+    (!layout.searchesCalls || callResult?.status !== 'pending');
+  // At most three of each group here, each in full on its own tab.
+  const sections: Record<Exclude<SearchGroup, CallGroup>, ReactNode> = {
+    organizations: (
+      <>
+        {result.data?.customersCount ? (
+          result.data.customers.slice(0, 3).map((item) => (
+            <SearchItem
+              key={item.uuid}
+              to="organization.dashboard"
+              params={{ uuid: item.uuid }}
+              title={item.name}
+              subtitle={item.abbreviation}
+              image={item.image}
+              isFavorite={isFavorite}
+              addFavoritePage={addFavoritePage}
+              removeFavorite={removeFavorite}
+              onClick={(item) => {
+                addRecentSearch(item, 'organization');
+                close();
+              }}
+            />
+          ))
+        ) : (
+          <SectionNoResult />
+        )}
+      </>
+    ),
+    projects: (
+      <>
+        {result.data?.projectsCount ? (
+          result.data.projects.slice(0, 3).map((item) => (
+            <SearchItem
+              key={item.uuid}
+              to="project.dashboard"
+              params={{
+                uuid: item.uuid,
+                customer_uuid: item.customer_uuid, // only for the resources filter
+                customer_name: item.customer_name, // only for the resources filter
+              }}
+              title={item.name}
+              subtitle={item.customer_name}
+              image={item.image}
+              isFavorite={isFavorite}
+              addFavoritePage={addFavoritePage}
+              removeFavorite={removeFavorite}
+              onClick={(item) => {
+                addRecentSearch(item, 'project');
+                close();
+              }}
+            />
+          ))
+        ) : (
+          <SectionNoResult />
+        )}
+      </>
+    ),
+    resources: (
+      <>
+        {result.data?.resourcesCount ? (
+          result.data.resources.slice(0, 3).map((resource, resourceIndex) => (
+            <SearchItem
+              key={resourceIndex}
+              to="marketplace-resource-details"
+              params={{
+                resource_uuid: resource.uuid,
+                project_uuid: resource.project_uuid, // only for the resources filter
+                project_name: resource.project_name, // only for the resources filter
+                customer_uuid: resource.customer_uuid, // only for the resources filter
+                customer_name: resource.customer_name, // only for the resources filter
+              }}
+              image={resource.offering_thumbnail}
+              title={resource.name}
+              subtitle={`${resource.customer_name} / ${resource.project_name} / ${resource.category_title}`}
+              linkParams={ipMatchParams(resource.ip_match)}
+              detail={resource.ip_match?.label}
+              isFavorite={isFavorite}
+              addFavoritePage={addFavoritePage}
+              removeFavorite={removeFavorite}
+              onClick={(item) => {
+                addRecentSearch(item, 'resource');
+                close();
+              }}
+            />
+          ))
+        ) : (
+          <SectionNoResult />
+        )}
+      </>
+    ),
+  };
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2">
       <div className="py-4">
@@ -199,92 +426,27 @@ const AllResultsTabContent = ({
       <div className="bg-secondary pb-4">
         {hasAnyResults ? (
           <>
-            <div className="mb-2.5 mt-4">
-              <SectionTitle title={translate('Organizations')} />
-              {result.data?.customersCount ? (
-                result.data.customers.slice(0, 3).map((item) => (
-                  <SearchItem
-                    key={item.uuid}
-                    to="organization.dashboard"
-                    params={{ uuid: item.uuid }}
-                    title={item.name}
-                    subtitle={item.abbreviation}
-                    image={item.image}
+            {layout.groups.map((group, index) => (
+              <div
+                key={group}
+                className={index === 0 ? 'mb-2.5 mt-4' : 'mb-2.5'}
+              >
+                <SectionTitle title={GROUP_TITLES[group]()} />
+                {isCallGroup(group) ? (
+                  <CallGroupSection
+                    group={group}
+                    callResult={callResult}
                     isFavorite={isFavorite}
                     addFavoritePage={addFavoritePage}
                     removeFavorite={removeFavorite}
-                    onClick={(item) => {
-                      addRecentSearch(item, 'organization');
-                      close();
-                    }}
+                    addRecentSearch={addRecentSearch}
+                    close={close}
                   />
-                ))
-              ) : (
-                <SectionNoResult />
-              )}
-            </div>
-            <div className="mb-2.5">
-              <SectionTitle title={translate('Projects')} />
-              {result.data?.projectsCount ? (
-                result.data.projects.slice(0, 3).map((item) => (
-                  <SearchItem
-                    key={item.uuid}
-                    to="project.dashboard"
-                    params={{
-                      uuid: item.uuid,
-                      customer_uuid: item.customer_uuid, // only for the resources filter
-                      customer_name: item.customer_name, // only for the resources filter
-                    }}
-                    title={item.name}
-                    subtitle={item.customer_name}
-                    image={item.image}
-                    isFavorite={isFavorite}
-                    addFavoritePage={addFavoritePage}
-                    removeFavorite={removeFavorite}
-                    onClick={(item) => {
-                      addRecentSearch(item, 'project');
-                      close();
-                    }}
-                  />
-                ))
-              ) : (
-                <SectionNoResult />
-              )}
-            </div>
-            <div className="mb-2.5">
-              <SectionTitle title={translate('Resources')} />
-              {result.data?.resourcesCount ? (
-                result.data.resources
-                  .slice(0, 3)
-                  .map((resource, resourceIndex) => (
-                    <SearchItem
-                      key={resourceIndex}
-                      to="marketplace-resource-details"
-                      params={{
-                        resource_uuid: resource.uuid,
-                        project_uuid: resource.project_uuid, // only for the resources filter
-                        project_name: resource.project_name, // only for the resources filter
-                        customer_uuid: resource.customer_uuid, // only for the resources filter
-                        customer_name: resource.customer_name, // only for the resources filter
-                      }}
-                      image={resource.offering_thumbnail}
-                      title={resource.name}
-                      subtitle={`${resource.customer_name} / ${resource.project_name} / ${resource.category_title}`}
-                      linkParams={ipMatchParams(resource.ip_match)}
-                      detail={resource.ip_match?.label}
-                      isFavorite={isFavorite}
-                      addFavoritePage={addFavoritePage}
-                      removeFavorite={removeFavorite}
-                      onClick={(item) => {
-                        addRecentSearch(item, 'resource');
-                        close();
-                      }}
-                    />
-                  ))
-              ) : (
-                <SectionNoResult />
-              )}
-            </div>
+                ) : (
+                  sections[group]
+                )}
+              </div>
+            ))}
             {isStaffOrSupportUser && Boolean(adminResults?.length) && (
               <div>
                 <SectionTitle title={translate('Administration')} />
@@ -304,7 +466,7 @@ const AllResultsTabContent = ({
           </>
         ) : null}
         <NoResult
-          isVisible={!hasAnyResults && result.status !== 'pending'}
+          isVisible={!hasAnyResults && searchedAll}
           callback={clearSearch}
         />
       </div>
@@ -578,6 +740,8 @@ const AdminTabContent = ({
 
 export const SearchPopover = ({
   result,
+  callResult,
+  layout = MARKETPLACE_LAYOUT,
   usersResult,
   adminResults,
   query,
@@ -603,19 +767,59 @@ export const SearchPopover = ({
   const { recentSearchItems, addRecentSearch, clearRecentSearches } =
     useRecentSearch();
 
+  const groupsCount =
+    result.data?.resultsCount !== undefined ||
+    callResult?.data?.resultsCount !== undefined
+      ? (result.data?.resultsCount ?? 0) + (callResult?.data?.resultsCount ?? 0)
+      : undefined;
   const totalResultsCount =
-    result.data?.resultsCount !== undefined
-      ? result.data.resultsCount + adminResults.length
+    groupsCount !== undefined
+      ? groupsCount + adminResults.length
       : adminResults.length > 0
         ? adminResults.length
         : undefined;
+  const groupCounts: Record<SearchGroup, number | undefined> = {
+    organizations: result.data?.customersCount,
+    projects: result.data?.projectsCount,
+    resources: result.data?.resourcesCount,
+    proposals: callResult?.data?.proposalsCount,
+    calls: callResult?.data?.callsCount,
+    reviews: callResult?.data?.reviewsCount,
+  };
+  const tabProps = {
+    result,
+    callResult,
+    clearSearch,
+    addRecentSearch,
+    isFavorite,
+    addFavoritePage,
+    removeFavorite,
+    close,
+  };
+  const groupContent = (group: SearchGroup) => {
+    if (isCallGroup(group)) {
+      return <CallGroupTabContent group={group} {...tabProps} />;
+    }
+    if (group === 'organizations') {
+      return <OrganizationsTabContent {...tabProps} />;
+    }
+    if (group === 'projects') {
+      return <ProjectsTabContent {...tabProps} />;
+    }
+    return <ResourcesTabContent {...tabProps} />;
+  };
 
   return (
     <div className="pt-4">
       <SearchInput
         query={query}
         setQuery={setQuery}
-        isLoading={result.isLoading || result.isRefetching}
+        placeholder={getSearchPlaceholder(layout)}
+        isLoading={
+          result.isLoading ||
+          result.isRefetching ||
+          Boolean(callResult?.isLoading || callResult?.isRefetching)
+        }
         className="px-4 mb-5"
       />
 
@@ -628,22 +832,20 @@ export const SearchPopover = ({
           <TabsTrigger className="ms-4" value="all" count={totalResultsCount}>
             {translate('All results')}
           </TabsTrigger>
-          <TabsTrigger
-            value="organizations"
-            count={result.data?.customersCount}
-          >
-            {translate('Organizations')}
-          </TabsTrigger>
-          <TabsTrigger value="projects" count={result.data?.projectsCount}>
-            {translate('Projects')}
-          </TabsTrigger>
-          <TabsTrigger
-            className={isStaffOrSupportUser ? undefined : 'me-4'}
-            value="resources"
-            count={result.data?.resourcesCount}
-          >
-            {translate('Resources')}
-          </TabsTrigger>
+          {layout.groups.map((group, index) => (
+            <TabsTrigger
+              key={group}
+              className={
+                !isStaffOrSupportUser && index === layout.groups.length - 1
+                  ? 'me-4'
+                  : undefined
+              }
+              value={group}
+              count={groupCounts[group]}
+            >
+              {GROUP_TITLES[group]()}
+            </TabsTrigger>
+          ))}
           {isStaffOrSupportUser && (
             <>
               <TabsTrigger value="users" count={usersResult?.data?.usersCount}>
@@ -665,6 +867,8 @@ export const SearchPopover = ({
           <TabsContent value="all">
             <AllResultsTabContent
               result={result}
+              callResult={callResult}
+              layout={layout}
               adminResults={adminResults}
               isStaffOrSupportUser={isStaffOrSupportUser}
               clearSearch={clearSearch}
@@ -680,39 +884,11 @@ export const SearchPopover = ({
               close={close}
             />
           </TabsContent>
-          <TabsContent value="organizations">
-            <OrganizationsTabContent
-              result={result}
-              clearSearch={clearSearch}
-              addRecentSearch={addRecentSearch}
-              isFavorite={isFavorite}
-              addFavoritePage={addFavoritePage}
-              removeFavorite={removeFavorite}
-              close={close}
-            />
-          </TabsContent>
-          <TabsContent value="projects">
-            <ProjectsTabContent
-              result={result}
-              clearSearch={clearSearch}
-              addRecentSearch={addRecentSearch}
-              isFavorite={isFavorite}
-              addFavoritePage={addFavoritePage}
-              removeFavorite={removeFavorite}
-              close={close}
-            />
-          </TabsContent>
-          <TabsContent value="resources">
-            <ResourcesTabContent
-              result={result}
-              clearSearch={clearSearch}
-              addRecentSearch={addRecentSearch}
-              isFavorite={isFavorite}
-              addFavoritePage={addFavoritePage}
-              removeFavorite={removeFavorite}
-              close={close}
-            />
-          </TabsContent>
+          {layout.groups.map((group) => (
+            <TabsContent key={group} value={group}>
+              {groupContent(group)}
+            </TabsContent>
+          ))}
           {isStaffOrSupportUser && (
             <>
               <TabsContent value="users">

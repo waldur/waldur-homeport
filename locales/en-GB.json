@@ -575,6 +575,7 @@
   "Saves the offering, its components, plans and agent configuration as an offering template. Secrets, files, screenshots, organizations and resources are left out.": "Saves the offering, its components, plans and agent configuration as an offering template. Secrets, files, screenshots, organisations and resources are left out.",
   "Search and select organization...": "Search and select organisation...",
   "Search by name, programme, organization or tag": "Search by name, programme, organisation or tag",
+  "Search organizations, projects, resources, calls…": "Search organisations, projects, resources, calls…",
   "Security group \"{name}\" rules synchronized from backend: {summary}.": "Security group \"{name}\" rules synchronised from backend: {summary}.",
   "See or customize": "See or customise",
   "Select a preset to quickly configure common policy patterns. You can customize individual settings after applying a preset.": "Select a preset to quickly configure common policy patterns. You can customise individual settings after applying a preset.",

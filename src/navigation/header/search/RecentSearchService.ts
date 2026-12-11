@@ -12,7 +12,15 @@ const MAX_ALLOWED_ITEMS = 5;
 interface RecentSearchItem {
   id: string;
   title: string;
-  type: 'organization' | 'project' | 'resource' | 'user' | 'admin';
+  type:
+    | 'organization'
+    | 'project'
+    | 'resource'
+    | 'proposal'
+    | 'call'
+    | 'review'
+    | 'user'
+    | 'admin';
   to: string;
   params?: { [key: string]: string };
 }

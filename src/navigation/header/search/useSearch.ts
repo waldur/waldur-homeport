@@ -4,6 +4,10 @@ import {
   customersList,
   marketplaceResourcesList,
   projectsList,
+  proposalProposalsList,
+  proposalProtectedCallsList,
+  proposalPublicCallsList,
+  proposalReviewsList,
   usersList,
 } from 'waldur-js-client';
 
@@ -13,9 +17,17 @@ import {
 } from '@/administration/settings/registry';
 import { fetchResultCount } from '@/core/api';
 import { SHORT_STALE_TIME } from '@/core/constants';
+import { canManageCalls } from '@/navigation/sidebar/CallPublicMenu';
 import { RootState } from '@/store/reducers';
 import { useUser } from '@/workspace/hooks';
 
+import {
+  firstTabWithResults,
+  getSearchLayout,
+  toCallItem,
+  toProposalItem,
+  toReviewItem,
+} from './callSearch';
 import { getIpMatch } from './ipMatch';
 
 const queryFn =
@@ -82,6 +94,87 @@ const queryFn =
 
 type QueryResult = ReturnType<typeof queryFn>;
 
+// Each list finds only what the user may already list there, and returns
+// only what a result shows and links by.
+const callQueryFn =
+  (query: string, managesCalls: boolean) =>
+  async ({ signal }) => {
+    const callFields = ['uuid', 'name', 'slug', 'customer_name'] as const;
+    // Settled one by one: a list that fails finds nothing, and the others
+    // still show what they found.
+    const [proposals, calls, reviews] = await Promise.allSettled([
+      proposalProposalsList({
+        signal,
+        query: {
+          query,
+          field: [
+            'uuid',
+            'name',
+            'slug',
+            'call_name',
+            'call_uuid',
+            'call_managing_organisation_uuid',
+            'created_by_uuid',
+          ],
+        },
+      }),
+      managesCalls
+        ? proposalProtectedCallsList({
+            signal,
+            query: { query, field: [...callFields] },
+          })
+        : proposalPublicCallsList({
+            signal,
+            query: { query, field: [...callFields] },
+          }),
+      proposalReviewsList({
+        signal,
+        query: {
+          query,
+          field: [
+            'uuid',
+            'proposal_uuid',
+            'proposal_name',
+            'proposal_slug',
+            'reviewer_uuid',
+            'reviewer_full_name',
+            'anonymous_reviewer_name',
+            'call_uuid',
+            'call_managing_organisation_uuid',
+          ],
+        },
+      }),
+    ]);
+    const rows = <T>(answer: PromiseSettledResult<{ data: T[] }>) =>
+      answer.status === 'fulfilled' ? answer.value.data : [];
+    const count = (
+      answer: PromiseSettledResult<Parameters<typeof fetchResultCount>[0]>,
+    ) => (answer.status === 'fulfilled' ? fetchResultCount(answer.value) : 0);
+    const proposalsCount = count(proposals);
+    const callsCount = count(calls);
+    const reviewsCount = count(reviews);
+    return {
+      proposals: rows(proposals),
+      proposalsCount,
+      calls: rows(calls),
+      callsCount,
+      reviews: rows(reviews),
+      reviewsCount,
+      resultsCount: proposalsCount + callsCount + reviewsCount,
+    };
+  };
+
+type CallRows = Awaited<ReturnType<ReturnType<typeof callQueryFn>>>;
+
+// Where a result opens depends on the user's roles, so the links are made
+// from the rows as they are read, never kept from an earlier user.
+const toCallSearchItems = (rows: CallRows, user, managesCalls: boolean) => ({
+  ...rows,
+  proposals: rows.proposals.map((proposal) => toProposalItem(user, proposal)),
+  calls: rows.calls.map((call) => toCallItem(call, managesCalls)),
+  reviews: rows.reviews.map((review) => toReviewItem(user, review)),
+});
+
 export const useSearch = () => {
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
@@ -93,8 +186,24 @@ export const useSearch = () => {
   }, [query]);
 
   const [activeTab, setActiveTab] = useState('all');
+  // Whether the user chose a tab for this search: until then the search
+  // opens on the first group that found something.
+  // A new query is a new search: typing hands the choice back, while a tab
+  // picked before its results arrive is kept.
+  const [tabPicked, setTabPicked] = useState(false);
+  const pickTab = useCallback((tab: string) => {
+    setTabPicked(true);
+    setActiveTab(tab);
+  }, []);
+  const changeQuery = useCallback((value: string) => {
+    setTabPicked(false);
+    setQuery(value);
+  }, []);
+
   const user = useUser();
   const isStaffOrSupportUser = Boolean(user?.is_staff || user?.is_support);
+  const layout = useMemo(() => getSearchLayout(user), [user]);
+  const managesCalls = canManageCalls(user);
 
   const adminResults = useMemo<SearchableAdminItem[]>(() => {
     if (!show || !isStaffOrSupportUser || !query.trim()) {
@@ -133,6 +242,44 @@ export const useSearch = () => {
     enabled: show && debouncedQuery.length > 0,
   });
 
+  const selectCallItems = useCallback(
+    (rows: CallRows) => toCallSearchItems(rows, user, managesCalls),
+    [user, managesCalls],
+  );
+  const callResult = useQuery({
+    queryKey: ['global-search-calls', debouncedQuery, user?.uuid, managesCalls],
+    queryFn: callQueryFn(debouncedQuery, managesCalls),
+    select: selectCallItems,
+    staleTime: SHORT_STALE_TIME,
+    placeholderData: keepPreviousData,
+    enabled: show && layout.searchesCalls && debouncedQuery.length > 0,
+  });
+
+  // Once every group has answered for this search, found something or
+  // failed, and only until the user picks a tab themselves.
+  const answered = (query: { status: string; isPlaceholderData: boolean }) =>
+    query.status !== 'pending' && !query.isPlaceholderData;
+  const settled =
+    answered(result) && (!layout.searchesCalls || answered(callResult));
+  const counts = {
+    organizations: result.data?.customersCount,
+    projects: result.data?.projectsCount,
+    resources: result.data?.resourcesCount,
+    proposals: callResult.data?.proposalsCount,
+    calls: callResult.data?.callsCount,
+    reviews: callResult.data?.reviewsCount,
+  };
+  const openingTab =
+    debouncedQuery && settled ? firstTabWithResults(layout, counts) : 'all';
+  // Only for the query in the box: while a new one waits out the debounce,
+  // the results still answer the previous one.
+  const current = debouncedQuery === query;
+  useEffect(() => {
+    if (!tabPicked && current && (settled || !debouncedQuery)) {
+      setActiveTab(openingTab);
+    }
+  }, [tabPicked, current, settled, debouncedQuery, openingTab]);
+
   const usersResult = useQuery({
     queryKey: ['global-search-users', debouncedQuery],
     queryFn: async ({ signal }) => {
@@ -165,17 +312,20 @@ export const useSearch = () => {
 
   return {
     query,
-    setQuery,
+    setQuery: changeQuery,
     result,
+    callResult,
+    layout,
     usersResult,
     adminResults,
     show,
     setShow,
     activeTab,
-    setActiveTab,
+    setActiveTab: pickTab,
     isStaffOrSupportUser,
   };
 };
 
 export type SearchResult = ReturnType<typeof useSearch>['result'];
+export type CallSearchResult = ReturnType<typeof useSearch>['callResult'];
 export type UsersSearchResult = ReturnType<typeof useSearch>['usersResult'];
