@@ -185,6 +185,10 @@ export const FeaturesDescription: FeatureSection[] = [
         description: translate('Enabled LEXIS link integrations for offerings.'),
       },
       {
+        key: 'offering_data_quality',
+        description: translate('Check the data of an offering for its provider: prices, units, billing types and site that make it bill other than intended.'),
+      },
+      {
         key: 'realtime_updates',
         description: translate('Enable push-driven UI updates over the event-consumer WebSocket (experimental). When disabled, the UI relies on polling and manual refresh as before. Requires RabbitMQ web-STOMP to be reachable at /rmqws-stomp on the API host.'),
       },

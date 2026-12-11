@@ -200,6 +200,12 @@ export const SettingsDescription = [
         default: false,
         type: 'boolean',
       },
+      {
+        key: 'RESOURCE_ENDING_EMAIL_REMINDERS',
+        description: translate('Days before a resource\'s end date on which its project users are emailed that it is ending, for offerings without their own resource_expiration_reminders. An offering\'s own schedule wins over this setting; when both are empty or invalid, the email goes out 7 days and 1 day before the end. Whole days from 1 to 3650, at most 10 of them. The dashboard does not follow this setting: it uses USER_ACTIONS_DEFAULT_EXPIRATION_REMINDERS.'),
+        default: [7, 1],
+        type: 'list_field',
+      },
     ],
   },
   {
@@ -344,13 +350,13 @@ export const SettingsDescription = [
       },
       {
         key: 'DOCKER_RUN_OPTIONS',
-        description: translate('Options for docker runtime. See also: <https://docker-py.readthedocs.io/en/stable/containers.html#docker.models.containers.ContainerCollection.run>'),
+        description: translate('Options for the script containers, passed to docker-py\'s containers.create: <https://docker-py.readthedocs.io/en/stable/containers.html#docker.models.containers.ContainerCollection.create>. remove, detach, stdout, stderr, stream and auto_remove are ignored. read_only is not supported: the script is copied into the container before it starts.'),
         default: {'mem_limit': '512m'},
         type: 'dict_field',
       },
       {
         key: 'DOCKER_SCRIPT_DIR',
-        description: translate('Path to folder on executor machine where to create temporary submission scripts. If None, uses OS-dependent location. OS X users, see <https://github.com/docker/for-mac/issues/1532>'),
+        description: translate('Not used: scripts are copied into their container. Kept so that existing configuration stays valid.'),
         default: '',
         type: 'string',
       },
@@ -368,7 +374,7 @@ export const SettingsDescription = [
       },
       {
         key: 'DOCKER_VOLUME_NAME',
-        description: translate('A name of the shared volume to store scripts'),
+        description: translate('Not used: scripts are copied into their container rather than shared through a volume. Kept so that existing configuration stays valid.'),
         default: 'waldur-docker-compose_waldur_script_launchzone',
         type: 'string',
       },
@@ -388,6 +394,18 @@ export const SettingsDescription = [
         key: 'K8S_JOB_TIMEOUT',
         description: translate('Timeout for execution of one Kubernetes job in seconds'),
         default: 1800,
+        type: 'integer',
+      },
+      {
+        key: 'K8S_JOB_EPHEMERAL_STORAGE_LIMIT',
+        description: translate('Local disk a script Job may use: its writable layer, logs and scratch files, as a Kubernetes quantity such as 1Gi. The kubelet evicts a pod that exceeds it, and the order fails. Empty means no limit.'),
+        default: '1Gi',
+        type: 'string',
+      },
+      {
+        key: 'SCRIPT_PULL_MIN_INTERVAL',
+        description: translate('Seconds a user must wait after requesting a pull of a script offering\'s resource before requesting another one. 0 turns the limit off.'),
+        default: 300,
         type: 'integer',
       },
     ],
@@ -1304,6 +1322,12 @@ export const SettingsDescription = [
         key: 'REAUTHENTICATION_GRANT_LIFETIME_SECONDS',
         description: translate('How long, in seconds, a re-authentication grant stays usable. Users confirm their identity again, with their password or a passkey, before changing their email, their API token lifetime, their passkeys or their personal access tokens; the grant this returns is good for one such change within this time.'),
         default: 300,
+        type: 'integer',
+      },
+      {
+        key: 'REAUTHENTICATION_REVEAL_REUSE_SECONDS',
+        description: translate('How long, in seconds from its first use, a re-authentication grant for revealing a resource API key or an offering user\'s initial password keeps revealing secrets of the same kind, so that a user who reloads the inference playground or reveals a second key is not asked to confirm their identity again. Each reveal is still logged. 0 makes those grants single-use, like every other. A change applies to grants used from then on; one already in use keeps the window its first use set.'),
+        default: 600,
         type: 'integer',
       },
       {
