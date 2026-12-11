@@ -52,6 +52,16 @@ describe('ChecklistQuestionField', () => {
     expect(screen.getByPlaceholderText('your@email.com')).toBeDefined();
   });
 
+  it('shows guidance as a placeholder without its Markdown', () => {
+    renderField({
+      uuid: 'q8',
+      question_type: 'text_input',
+      description: 'Address',
+      user_guidance: 'Read the **[policy](https://example.org/policy)** first.',
+    });
+    expect(screen.getByPlaceholderText('Read the policy first.')).toBeDefined();
+  });
+
   it('renders DateTimeGroup for datetime type', () => {
     const question = {
       uuid: 'q3',
