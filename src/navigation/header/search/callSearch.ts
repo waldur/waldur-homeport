@@ -168,28 +168,29 @@ export const toProposalItem = (
 };
 
 /**
- * Those who manage calls search the calls they manage and open its
- * management page; everyone else searches the published calls.
+ * A call the user manages opens on its management page, any other on its
+ * public page: a call manager also finds the calls they do not manage.
  */
 export const toCallItem = (
   call: Pick<
     ProtectedCall | PublicCall,
     'uuid' | 'name' | 'slug' | 'customer_name'
   >,
-  managesCalls: boolean,
+  managed: boolean,
 ): CallSearchItem => ({
   uuid: call.uuid,
   title: call.name,
   subtitle: joined(call.slug, call.customer_name),
-  to: managesCalls ? 'protected-call.main' : 'public-call.details',
+  to: managed ? 'protected-call.main' : 'public-call.details',
   params: { call_uuid: call.uuid },
 });
 
 /**
- * A review opens on the review page for its reviewer, on the call-manager
- * proposal page for the call team, and on the proposal's page for its
- * applicants. It names the reviewer only as the list does: the server leaves
- * the name out where the user may not know it.
+ * A review opens on the review page for its reviewer and for those who manage
+ * the call, staff and support included, as the call's review list opens it,
+ * and on the proposal's page for its applicants. It names the reviewer only
+ * as the list does: the server leaves the name out where the user may not
+ * know it.
  */
 export const toReviewItem = (
   user,
@@ -214,23 +215,16 @@ export const toReviewItem = (
       review.reviewer_full_name || review.anonymous_reviewer_name,
     ),
   };
-  if (user && review.reviewer_uuid === user.uuid) {
+  if (
+    (user && review.reviewer_uuid === user.uuid) ||
+    user?.is_staff ||
+    user?.is_support ||
+    callTeamCustomerUuid(user, review)
+  ) {
     return {
       ...base,
       to: 'proposal-review',
       params: { review_uuid: review.uuid },
-    };
-  }
-  const customerUuid = callTeamCustomerUuid(user, review);
-  if (customerUuid) {
-    return {
-      ...base,
-      to: 'call-management.proposal-details',
-      params: {
-        uuid: customerUuid,
-        proposal_uuid: review.proposal_uuid,
-        review_uuid: review.uuid,
-      },
     };
   }
   return {
