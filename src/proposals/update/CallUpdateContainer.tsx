@@ -21,6 +21,8 @@ import { useValidationRedirect } from '@/proposals/validation/useValidationRedir
 import { useUser } from '@/workspace/hooks';
 
 import { CallTabs } from '../details/CallTabs';
+import { CallTeamScopeSetting } from '../team/CallTeamScopeSetting';
+import { RoundTeamsSection } from '../team/RoundTeamsSection';
 import {
   PanelChairBadge,
   SetPanelChairButton,
@@ -217,37 +219,64 @@ const Body = ({ call, refetch, loading }) => {
           // actions PATCH the call, so only it follows the call's edit lock --
           // hidden, like Remove for users who may not remove, rather than shown
           // disabled.
-          component: ({ call, refetch, isReadOnly }) => (
-            <TeamSection
-              scope={call}
-              // The reviewer role puts its holder in the call's reviewer pool
-              // as accepted, and revoking it declines their entry there
-              // (reviewer_membership in mastermind).
-              roles={[
-                RoleEnum.CALL_MANAGER,
-                RoleEnum.CALL_PANEL_MEMBER,
-                RoleEnum.CALL_REVIEWER,
-              ]}
-              roleTypes={['call', 'call_organizer']}
-              title={translate('Call team')}
-              showReviewerProfiles={canReadCallReviewers(user, call)}
-              extraRowActions={
-                isReadOnly
-                  ? undefined
-                  : ({ row }) => (
-                      <SetPanelChairButton
-                        permission={row}
-                        call={call}
-                        refetch={refetch}
-                      />
-                    )
-              }
-              hasExtraRowActions={(row) =>
-                row.role_name === RoleEnum.CALL_PANEL_MEMBER
-              }
-              roleSuffix={(row) => <PanelChairBadge row={row} call={call} />}
-            />
-          ),
+          component: ({ call, refetch, isReadOnly }) => {
+            // On a call whose team is per round, the call names its managers
+            // alone; each round its panel members and reviewers.
+            const perRound = call.team_scope === 'round';
+            return (
+              <>
+                <CallTeamScopeSetting
+                  call={call}
+                  refetch={refetch}
+                  readOnly={isReadOnly}
+                />
+                <TeamSection
+                  scope={call}
+                  // The reviewer role puts its holder in the call's reviewer
+                  // pool as accepted, and revoking it declines their entry
+                  // there (reviewer_membership in mastermind).
+                  roles={
+                    perRound
+                      ? [RoleEnum.CALL_MANAGER]
+                      : [
+                          RoleEnum.CALL_MANAGER,
+                          RoleEnum.CALL_PANEL_MEMBER,
+                          RoleEnum.CALL_REVIEWER,
+                        ]
+                  }
+                  roleTypes={['call', 'call_organizer']}
+                  title={
+                    perRound
+                      ? translate('Call managers')
+                      : translate('Call team')
+                  }
+                  showReviewerProfiles={canReadCallReviewers(user, call)}
+                  extraRowActions={
+                    isReadOnly || perRound
+                      ? undefined
+                      : ({ row }) => (
+                          <SetPanelChairButton
+                            permission={row}
+                            call={call}
+                            refetch={refetch}
+                          />
+                        )
+                  }
+                  hasExtraRowActions={(row) =>
+                    row.role_name === RoleEnum.CALL_PANEL_MEMBER
+                  }
+                  roleSuffix={(row) => (
+                    <PanelChairBadge row={row} call={call} />
+                  )}
+                />
+                {perRound ? (
+                  <div className="mt-5">
+                    <RoundTeamsSection call={call} isReadOnly={isReadOnly} />
+                  </div>
+                ) : null}
+              </>
+            );
+          },
         },
       ].filter(Boolean) as PageBarTab[],
     [call, user],

@@ -140,7 +140,7 @@ export const TeamTableComponent = <
           // contexts only provide the scalar role_name.
           const roles = (row as any).roles;
           return (
-            <span className="inline-flex items-center gap-1.5 flex-wrap">
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
               {Array.isArray(roles) && roles.length > 0 ? (
                 roles.map((grant) => (
                   <span

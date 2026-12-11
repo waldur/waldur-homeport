@@ -31,6 +31,10 @@ export const PermissionOptions = [
         value: 'PROPOSAL.DELETE_PERMISSION',
       },
       {
+        label: translate('Join the call\'s reviewer pool and review the proposals assigned'),
+        value: 'PROPOSAL.REVIEW',
+      },
+      {
         label: translate('List call'),
         value: 'CALL.LIST',
       },
@@ -49,6 +53,10 @@ export const PermissionOptions = [
       {
         label: translate('Manage review'),
         value: 'PROPOSAL.MANAGE_REVIEW',
+      },
+      {
+        label: translate('Sit on the call\'s panel: read its submitted proposals and evaluate them'),
+        value: 'PROPOSAL.EVALUATE',
       },
       {
         label: translate('Update call'),

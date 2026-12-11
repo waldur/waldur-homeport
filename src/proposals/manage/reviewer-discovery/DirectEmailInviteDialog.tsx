@@ -3,7 +3,13 @@ import { Form } from 'react-final-form';
 import { proposalProtectedCallsInviteByEmail } from 'waldur-js-client';
 
 import { composeValidators, email, required } from '@/core/validators';
-import { NumberGroup, SubmitButton, TextGroup, StringGroup } from '@/form';
+import {
+  NumberGroup,
+  SelectGroup,
+  SubmitButton,
+  TextGroup,
+  StringGroup,
+} from '@/form';
 import { translate } from '@/i18n';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
@@ -24,6 +30,8 @@ interface FormValues {
   email: string;
   invitation_message?: string;
   max_assignments?: number;
+  /** On a call whose team is per round: the round whose pool they join. */
+  round?: { value: string; label: string };
 }
 
 // The backend's default workload limit for a new pool member.
@@ -43,6 +51,11 @@ export const DirectEmailInviteDialog = ({
   resolve,
 }: DirectEmailInviteDialogProps) => {
   const { showSuccess } = useNotify();
+  const perRound = resolve.call.team_scope === 'round';
+  const roundOptions = (resolve.call.rounds ?? []).map((round) => ({
+    value: round.uuid,
+    label: round.name,
+  }));
 
   const inviteMutation = useManagedMutation<any, any, FormValues>({
     mutationFn: (values) =>
@@ -58,6 +71,7 @@ export const DirectEmailInviteDialog = ({
           max_assignments: values.max_assignments
             ? Number(values.max_assignments)
             : undefined,
+          ...(perRound && { round: values.round?.value }),
         },
       }),
     errorMessage: translate('Unable to send invitation.'),
@@ -98,12 +112,25 @@ export const DirectEmailInviteDialog = ({
                 <SubmitButton
                   disabled={invalid}
                   submitting={submitting}
-                  label={translate('Send invitation')}
+                  label={translate('Send')}
                 />
               </>
             }
           >
             <div>
+              {perRound ? (
+                <SelectGroup
+                  name="round"
+                  label={translate('Round')}
+                  options={roundOptions}
+                  validate={required}
+                  isClearable={false}
+                  required
+                  description={translate(
+                    "The call names a team per round: the reviewer joins this round's pool.",
+                  )}
+                />
+              ) : null}
               <StringGroup
                 name="email"
                 validate={composeValidators(required, email)}
