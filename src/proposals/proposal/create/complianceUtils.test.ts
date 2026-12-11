@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  answerErrors,
   complianceErrorsByField,
   unansweredQuestionErrors,
   extractComplianceAnswers,
@@ -31,6 +32,36 @@ describe('isComplianceAnswerFilled', () => {
     expect(isComplianceAnswerFilled([])).toBe(false);
     expect(isComplianceAnswerFilled({})).toBe(false);
     expect(isComplianceAnswerFilled(['uuid'])).toBe(true);
+  });
+});
+
+describe('answerErrors', () => {
+  it('keeps a server refusal until the answer is edited', () => {
+    const submitErrors = {
+      compliance_a: ['Too long.'],
+      compliance_b: ['Not a PDF.'],
+    };
+
+    expect(
+      answerErrors(undefined, submitErrors, { compliance_b: true }),
+    ).toEqual({ compliance_a: ['Too long.'] });
+  });
+
+  it("puts a field's own check before the server's refusal", () => {
+    expect(
+      answerErrors(
+        { compliance_a: 'At most 10' },
+        { compliance_a: ['Refused.'], compliance_b: ['Refused.'] },
+        {},
+      ),
+    ).toEqual({ compliance_a: 'At most 10', compliance_b: ['Refused.'] });
+  });
+
+  it('returns the field checks alone when nothing was refused', () => {
+    const errors = { compliance_a: 'At most 10' };
+
+    expect(answerErrors(errors, undefined, undefined)).toBe(errors);
+    expect(answerErrors(undefined, undefined, undefined)).toEqual({});
   });
 });
 

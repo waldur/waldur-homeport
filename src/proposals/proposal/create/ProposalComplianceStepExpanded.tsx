@@ -21,6 +21,7 @@ import { useNotify } from '@/store/notify';
 import { ChecklistQuestionInput } from './ChecklistQuestionInput';
 import {
   complianceQuestionAnchorId,
+  isComplianceAnswerRefused,
   isComplianceQuestionAnswered,
 } from './complianceUtils';
 import { StepHeaderContent } from './StepHeaderContent';
@@ -33,6 +34,10 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
 ) => {
   const proposal = props.params?.proposal;
   const values = props.params?.values;
+  // What refuses an answer, per field: its own check, or the server's on the
+  // last save until the answer is edited (see answerErrors).
+  const answerErrors: Record<string, unknown> | undefined =
+    props.params?.answerErrors;
   const isCompleted = props.params?.isCompleted;
   const isRequired = props.params?.isRequired;
   const isOpen = props.params?.isOpen;
@@ -101,7 +106,8 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
   // The header counts what submitting needs: the visible required
   // questions. Counted with the optional ones, "9/10 answered" read as one
   // required answer missing when only an optional one was. A checklist with
-  // no required question counts all of them.
+  // no required question counts all of them. A refused answer is not
+  // stored, so it is not counted as answered.
   const { answeredCount, totalCount, countsRequired } = useMemo(() => {
     if (!visibleQuestions.length || !values) {
       return { answeredCount: 0, totalCount: 0, countsRequired: false };
@@ -112,19 +118,22 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
     );
     const required = answerable.filter((question) => question.required);
     const counted = required.length ? required : answerable;
-    const answered = counted.filter((question) =>
-      isComplianceQuestionAnswered(
-        question,
-        values[`compliance_${question.uuid}`],
-        meetsDependencies,
-      ),
-    ).length;
+    const answered = counted.filter((question) => {
+      const value = values[`compliance_${question.uuid}`];
+      return (
+        isComplianceQuestionAnswered(question, value, meetsDependencies) &&
+        !isComplianceAnswerRefused(
+          value,
+          answerErrors?.[`compliance_${question.uuid}`],
+        )
+      );
+    }).length;
     return {
       answeredCount: answered,
       totalCount: counted.length,
       countsRequired: required.length > 0,
     };
-  }, [visibleQuestions, values, meetsDependencies]);
+  }, [visibleQuestions, values, meetsDependencies, answerErrors]);
 
   if (!proposal?.uuid) {
     return (

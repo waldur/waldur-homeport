@@ -1,8 +1,12 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
-import { proposalProposalsChecklistRetrieve } from 'waldur-js-client';
+import {
+  proposalProposalsChecklistRetrieve,
+  proposalProposalsSubmitAnswers,
+} from 'waldur-js-client';
 
+import { useModal } from '@/modal/actions';
 import { renderWithProviders } from '@/test/harness';
 
 import { ProposalSubmissionStep } from './ProposalSubmissionStep';
@@ -237,5 +241,144 @@ describe('the missing answers under Submit', () => {
       'Question aInvalid answer',
       'Question d',
     ]);
+  });
+});
+
+describe('an answer the server refused on Save as draft', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    const replaceState = vi
+      .spyOn(window.history, 'replaceState')
+      .mockImplementation(() => {});
+    onTestFinished(() => replaceState.mockRestore());
+  });
+
+  // submit_answers refuses the first answer sent, keyed by its position.
+  const refuseFirstAnswer = (message: string) => {
+    const body = { 0: { non_field_errors: [message] } };
+    vi.mocked(proposalProposalsSubmitAnswers).mockRejectedValue({
+      ...body,
+      data: body,
+      status: 400,
+    });
+  };
+  const listedQuestions = () =>
+    within(screen.getByRole('navigation', { name: 'Before you can submit' }))
+      .getAllByRole('button')
+      .map((item) => item.textContent)
+      .filter((text) => text.startsWith('Question'));
+
+  it('counts as invalid, not answered, until it is edited', async () => {
+    const user = userEvent.setup();
+    refuseFirstAnswer('Too long.');
+    renderWith([
+      question('a', true),
+      { ...question('d', true), existing_answer: { answer_data: 'yes' } },
+    ]);
+    await screen.findByText('1/2 required answered');
+    await user.click(
+      screen.getByRole('button', { name: /Compliance checklist/ }),
+    );
+    const answer = screen.getByRole('textbox', { name: 'Question a' });
+    await user.type(answer, 'an answer');
+    expect(screen.getByText('2/2 required answered')).toBeInTheDocument();
+    expect(progressTicks()).toHaveLength(1);
+
+    await user.click(screen.getByRole('button', { name: 'Save as draft' }));
+
+    expect(await screen.findByText('Too long.')).toBeInTheDocument();
+    expect(screen.getByText('1/2 required answered')).toBeInTheDocument();
+    expect(progressTicks()).toHaveLength(0);
+    expect(listedQuestions()).toEqual(['Question aInvalid answer']);
+
+    await user.type(answer, ', shorter');
+
+    expect(screen.queryByText('Too long.')).not.toBeInTheDocument();
+    expect(screen.getByText('2/2 required answered')).toBeInTheDocument();
+    expect(progressTicks()).toHaveLength(1);
+    expect(stillNeeded()).not.toContain('Question a');
+  });
+
+  it('counts a refused file as invalid until it is removed', async () => {
+    const user = userEvent.setup();
+    const message = 'Project plan (PDF): “plan.pdf” has 4 pages, limit 3.';
+    refuseFirstAnswer(message);
+    renderWith([
+      {
+        ...question('f', true),
+        question_type: 'file',
+        allowed_file_types: ['.pdf'],
+      },
+    ]);
+    await screen.findByText('0/1 required answered');
+    await user.upload(
+      screen.getByLabelText('Upload files'),
+      new File(['%PDF-1.4'], 'plan.pdf', { type: 'application/pdf' }),
+    );
+    expect(await screen.findByText('plan.pdf')).toBeInTheDocument();
+    expect(screen.getByText('1/1 required answered')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Save as draft' }));
+
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(screen.getByText('0/1 required answered')).toBeInTheDocument();
+    expect(progressTicks()).toHaveLength(0);
+    expect(listedQuestions()).toEqual(['Question fInvalid answer']);
+
+    await user.click(screen.getByRole('button', { name: 'Remove' }));
+
+    // Left out now: missing, no longer invalid.
+    expect(screen.queryByText(message)).not.toBeInTheDocument();
+    expect(listedQuestions()).toEqual(['Question f']);
+  });
+
+  it('stays invalid when Submit is cancelled at its confirmation', async () => {
+    const user = userEvent.setup();
+    refuseFirstAnswer('Too long.');
+    renderWith([
+      question('a', false),
+      { ...question('d', true), existing_answer: { answer_data: 'yes' } },
+    ]);
+    await screen.findByText('1/1 required answered');
+    await user.click(
+      screen.getByRole('button', { name: /Compliance checklist/ }),
+    );
+    await user.type(
+      screen.getByRole('textbox', { name: 'Question a' }),
+      'an answer',
+    );
+    await user.click(screen.getByRole('button', { name: 'Save as draft' }));
+    expect(await screen.findByText('Too long.')).toBeInTheDocument();
+    vi.mocked(useModal().confirm).mockRejectedValueOnce(new Error('cancelled'));
+
+    await user.click(screen.getByRole('button', { name: 'Submit' }));
+
+    await waitFor(() => expect(useModal().confirm).toHaveBeenCalled());
+    expect(screen.getByText('Too long.')).toBeInTheDocument();
+    expect(listedQuestions()).toEqual(['Question aInvalid answer']);
+  });
+
+  it('counts as invalid after a refused Submit too', async () => {
+    const user = userEvent.setup();
+    refuseFirstAnswer('Too long.');
+    renderWith([
+      question('a', true),
+      { ...question('d', true), existing_answer: { answer_data: 'yes' } },
+    ]);
+    await screen.findByText('1/2 required answered');
+    await user.click(
+      screen.getByRole('button', { name: /Compliance checklist/ }),
+    );
+    await user.type(
+      screen.getByRole('textbox', { name: 'Question a' }),
+      'an answer',
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Submit' }));
+
+    expect(await screen.findByText('Too long.')).toBeInTheDocument();
+    expect(screen.getByText('1/2 required answered')).toBeInTheDocument();
+    expect(progressTicks()).toHaveLength(0);
+    expect(listedQuestions()).toEqual(['Question aInvalid answer']);
   });
 });

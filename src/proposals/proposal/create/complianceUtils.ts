@@ -75,12 +75,42 @@ const holdsError = (error: unknown): boolean =>
     : Boolean(error);
 
 /**
+ * True when an answer is given but refused (`error` is its field's, see
+ * `answerErrors`). An answer left out is "missing", not "refused", whatever
+ * its field says about it.
+ */
+export const isComplianceAnswerRefused = (
+  value: unknown,
+  error: unknown,
+): boolean => isComplianceAnswerFilled(value) && holdsError(error);
+
+/**
+ * What refuses the form's answers, per field, as the fields show it: each
+ * field's own check (`errors`), and the server's refusal on the last save or
+ * submit (`submitErrors`) until the answer is edited. A refused answer is
+ * still on screen but not stored, so it counts as invalid, not answered.
+ */
+export const answerErrors = (
+  errors: Record<string, unknown> | undefined,
+  submitErrors: Record<string, unknown> | undefined,
+  dirtySinceLastSubmit: Record<string, boolean> | undefined,
+): Record<string, unknown> => {
+  const standing = Object.entries(submitErrors || {}).filter(
+    ([name]) => !dirtySinceLastSubmit?.[name],
+  );
+  if (!standing.length) return errors || {};
+  // A field's own check comes first, as under the field.
+  return { ...Object.fromEntries(standing), ...errors };
+};
+
+/**
  * The compliance questions the form shows that stand in the way of
  * submitting, in the order the form shows them, each with its place among the
  * questions shown (`position`, from 1): a required question left unanswered,
- * and any question whose answer its field refuses (`invalid`; `errors` are
- * the form's field errors). A question its dependencies hide for the current
- * answers is never among them: it cannot be answered, and is not required.
+ * and any question whose answer is refused (`invalid`; `errors` are the
+ * refusals per field, see `answerErrors`). A question its dependencies hide
+ * for the current answers is never among them: it cannot be answered, and is
+ * not required.
  */
 export const getMissingComplianceAnswers = <Q extends ComplianceQuestion>(
   questions: Q[] | null | undefined,
@@ -111,9 +141,7 @@ export const getMissingComplianceAnswers = <Q extends ComplianceQuestion>(
       ) {
         return [{ ...question, position, invalid: false }];
       }
-      // An answer left out is "missing", not "invalid", whatever its field
-      // says about it.
-      if (isComplianceAnswerFilled(value) && holdsError(errors?.[name])) {
+      if (isComplianceAnswerRefused(value, errors?.[name])) {
         return [{ ...question, position, invalid: true }];
       }
       return [];
