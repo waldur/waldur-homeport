@@ -37,18 +37,22 @@ export const NavigationBlocker = ({
 }: NavigationBlockerProps) => {
   const router = useRouter();
   const { confirm } = useModal();
-  const { dirtyFields, submitting, submitSucceeded } = useFormState({
-    subscription: {
-      dirtyFields: true,
-      submitting: true,
-      submitSucceeded: true,
-    },
-  });
+  const { dirtyFields, submitting, submitSucceeded, dirtySinceLastSubmit } =
+    useFormState({
+      subscription: {
+        dirtyFields: true,
+        submitting: true,
+        submitSucceeded: true,
+        dirtySinceLastSubmit: true,
+      },
+    });
 
+  // A submit that succeeded saved what was there; a change made after it is
+  // unsaved again.
   const blocking =
     hasUnsavedChanges(dirtyFields, isTracked) &&
     !submitting &&
-    !submitSucceeded;
+    (!submitSucceeded || dirtySinceLastSubmit);
 
   useEffect(() => {
     if (!blocking) return;
