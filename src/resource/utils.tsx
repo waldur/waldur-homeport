@@ -13,6 +13,38 @@ export const getResourceAccessEndpoints = (resource, offering) => {
   return endpoints;
 };
 
+// The schemes the backend accepts for an endpoint URL.
+const ENDPOINT_PROTOCOLS = [
+  'http:',
+  'https:',
+  'ssh:',
+  'rdp:',
+  'ldap:',
+  'ldaps:',
+];
+
+/** The endpoint URL to link to, or undefined for one that could run script
+ * (`javascript:`, `data:`) or that browsers would open on another host than
+ * it shows (a `\` in it, or a scheme-relative `//host`): only absolute URLs
+ * are linked. Endpoints stored before the backend refused such URLs can
+ * still hold them. */
+export const endpointHref = (url?: string): string | undefined => {
+  if (!url || url.includes('\\')) {
+    return undefined;
+  }
+  try {
+    return ENDPOINT_PROTOCOLS.includes(new URL(url).protocol) ? url : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+/** Why an endpoint is shown without a link. */
+export const getUnlinkedEndpointReason = () =>
+  translate(
+    'This address is not opened from here: it could run a script or lead to another site than it shows.',
+  );
+
 export const isSshFormat = (url) => {
   try {
     const parsedUrl = new URL(url);

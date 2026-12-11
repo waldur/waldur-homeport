@@ -35,4 +35,39 @@ describe('ResourceAccessButton', () => {
     await user.click(copy);
     expect(writeText).toHaveBeenCalledWith('ssh alice@login.example -p 2222');
   });
+
+  it('does not link an endpoint that could run script or open another host', async () => {
+    const user = userEvent.setup();
+    render(
+      <ResourceAccessButton
+        resource={{
+          endpoints: [
+            { name: 'Portal', url: 'https://portal.example.com/' },
+            {
+              name: 'Script',
+              url: 'javascript://portal.example.com/%0aalert(1)',
+            },
+            {
+              name: 'Elsewhere',
+              url: 'https://evil.example\\@portal.example.com/',
+            },
+            { name: 'Relative', url: '//evil.example/' },
+          ],
+        }}
+        offering={{}}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Access resource' }));
+
+    const portal = await screen.findByRole('menuitem', { name: 'Portal' });
+    expect(portal).toHaveAttribute('href', 'https://portal.example.com/');
+    expect(screen.queryByRole('menuitem', { name: 'Script' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Elsewhere' })).toBeNull();
+    const notLinked = screen.getAllByTestId('endpoint-not-linked');
+    expect(notLinked).toHaveLength(3);
+    ['Script', 'Elsewhere', 'Relative'].forEach((name, index) =>
+      expect(notLinked[index]).toHaveTextContent(new RegExp(`^${name}`)),
+    );
+  });
 });
