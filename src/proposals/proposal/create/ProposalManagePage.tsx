@@ -448,9 +448,7 @@ export const ProposalManagePage = () => {
               // A utility, not a decision: beside the title, not in the sidebar.
               actions={
                 isCallManagerView ? (
-                  <div className="md:ps-3">
-                    <ProposalActions proposal={proposal} call={call as any} />
-                  </div>
+                  <ProposalActions proposal={proposal} call={call as any} />
                 ) : undefined
               }
             />

@@ -26,7 +26,7 @@ export const EntityHeader = ({
   actions,
 }: EntityHeaderProps) => (
   <div className={className}>
-    <div className="flex max-md:flex-col md:items-center max-md:gap-3 mb-1">
+    <div className="flex max-md:flex-col md:items-center gap-3 mb-1">
       {/* Inline, so the badge follows the last word of a wrapped title. */}
       <div className="text-2xl">
         <h1 className="mb-0 me-3 inline text-2xl">{title}</h1>

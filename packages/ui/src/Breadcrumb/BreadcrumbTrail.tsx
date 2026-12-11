@@ -503,8 +503,9 @@ interface BreadcrumbTrailProps {
 
 /**
  * A single-line breadcrumb trail that fits its container: the final crumb
- * middle-truncates, and when the leading crumbs don't fit either, everything
- * between the first and last folds into a "..." popover. A lone crumb reads
+ * middle-truncates, and when the leading crumbs don't fit either, the
+ * `foldFirst` ones, then everything between the first and last, fold into a
+ * "..." popover. A lone crumb reads
  * "Go back to …". Router-agnostic: a crumb's `to` becomes a link through
  * `renderLink` (see BreadcrumbsProvider), or a plain href without one.
  */
@@ -537,6 +538,7 @@ const areItemsEqual = (a: IBreadcrumbItem[], b: IBreadcrumbItem[]): boolean => {
       itemA.onClick !== itemB.onClick ||
       itemA.truncate !== itemB.truncate ||
       itemA.maxLength !== itemB.maxLength ||
+      itemA.foldFirst !== itemB.foldFirst ||
       itemA.hideDropdownArrow !== itemB.hideDropdownArrow
     ) {
       return false;
