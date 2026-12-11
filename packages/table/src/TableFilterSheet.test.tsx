@@ -62,7 +62,13 @@ const DefaultFilterHarness = () => {
       {...props}
       columns={[{ title: 'Name', render: () => null }]}
       filterPosition="sidebar"
-      filters={<StringFilter title="Time period" name="period" />}
+      formId={FORM_ID}
+      filters={
+        <>
+          <StringFilter title="Time period" name="period" />
+          <StringFilter title="Owner" name="owner" />
+        </>
+      }
     />
   );
 };
@@ -74,6 +80,34 @@ it('names a default filter before the panel was ever opened', async () => {
     </Provider>,
   );
   expect(await screen.findByText('Last day')).toBeVisible();
+});
+
+it('does not apply a saved filter picked in the panel before Apply', async () => {
+  localStorage.setItem(
+    getSavedFiltersKey(TABLE, FORM_ID),
+    JSON.stringify([
+      { id: 'a', title: 'Mine', date: '2026-01-01', values: { owner: 'Ann' } },
+    ]),
+  );
+  const store = createTablesStore();
+  renderWithProviders(
+    <Provider store={store}>
+      <DefaultFilterHarness />
+    </Provider>,
+  );
+  await screen.findByText('Last day');
+
+  const panel = await openPanel();
+  await userEvent.click(within(panel).getByText('Select saved filter'));
+  await userEvent.click(await screen.findByRole('option', { name: /Mine/ }));
+
+  await waitFor(() =>
+    expect(store.getState().tables[TABLE].filtersStorage).toMatchObject([
+      { name: 'owner', value: 'Ann' },
+    ]),
+  );
+  expect(store.getState().tables[TABLE].applyFilters).toBe(false);
+  localStorage.clear();
 });
 
 describe('the table filter panel', () => {

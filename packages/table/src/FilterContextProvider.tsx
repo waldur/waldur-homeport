@@ -139,7 +139,12 @@ export const FilterContextProvider: FC<
     <TableFilterContext.Provider
       value={{
         table: props.table,
-        selectedSavedFilter: props.selectedSavedFilter,
+        // On phones the panel sets a saved filter's values itself, and only
+        // its Apply may apply them.
+        selectedSavedFilter:
+          props.filterPosition === 'sidebar'
+            ? undefined
+            : props.selectedSavedFilter,
         filterPosition: props.filterPosition,
         form: filtersFormId,
         changeFilterValue,
