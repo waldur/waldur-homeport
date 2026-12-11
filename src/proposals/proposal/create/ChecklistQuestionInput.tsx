@@ -11,6 +11,7 @@ import {
 import { getQuestionRangeHint } from 'waldur-projects';
 import { FormText } from 'waldur-ui';
 
+import { GuidanceText } from '@/core/GuidanceText';
 import { FieldError, FormGroup, SelectField, TextField } from '@/form';
 import { translate } from '@/i18n';
 import { ChecklistFileUpload } from '@/marketplace-checklist/ChecklistFileUpload';
@@ -223,7 +224,7 @@ export const ChecklistQuestionInput: FC<{
       )}
       {question.user_guidance && (
         <FormText as="div" variant="muted">
-          {question.user_guidance}
+          <GuidanceText text={question.user_guidance} />
         </FormText>
       )}
     </FormGroup>

@@ -11,8 +11,9 @@ import {
   QuestionAdmin,
 } from 'waldur-js-client';
 
-import { BaseButton } from 'waldur-ui';
+import { BaseButton, FormText } from 'waldur-ui';
 
+import { GuidanceText } from '@/core/GuidanceText';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { SafeMarkdown } from '@/core/SafeMarkdown';
 import { composeValidators, required } from '@/core/validators';
@@ -177,7 +178,6 @@ export const FeedbackPromptDialog: FC<FeedbackPromptDialogProps> = ({
                 <FormGroup
                   key={question.uuid}
                   label={question.description}
-                  description={question.user_guidance}
                   required={question.required}
                   spaceless={index === visible.length - 1}
                 >
@@ -197,6 +197,13 @@ export const FeedbackPromptDialog: FC<FeedbackPromptDialogProps> = ({
                       question={question as unknown as QuestionAdmin}
                     />
                   )}
+                  {question.user_guidance ? (
+                    // A block (paragraphs, lists), so not the group's
+                    // description, which is inline text in a <small>.
+                    <FormText as="div">
+                      <GuidanceText text={question.user_guidance} />
+                    </FormText>
+                  ) : null}
                 </FormGroup>
               ))
             )}
