@@ -173,15 +173,33 @@ describe('toReviewItem', () => {
     });
   });
 
-  it('opens the call-manager proposal page on the review for the call team', () => {
-    expect(toReviewItem(callManager, review)).toMatchObject({
-      to: 'call-management.proposal-details',
-      params: {
-        uuid: 'org-1',
-        proposal_uuid: 'proposal-1',
-        review_uuid: 'review-1',
-      },
-    });
+  it('opens the review page for the call team, as their review list does', () => {
+    for (const member of [callManager, organizer]) {
+      expect(toReviewItem(member, review)).toMatchObject({
+        to: 'proposal-review',
+        params: { review_uuid: 'review-1' },
+      });
+    }
+  });
+
+  it('opens the review page for staff and support', () => {
+    for (const operator of [
+      { uuid: 'staff', is_staff: true, permissions: [] },
+      { uuid: 'support', is_support: true, permissions: [] },
+    ]) {
+      expect(toReviewItem(operator, review).to).toBe('proposal-review');
+    }
+  });
+
+  it("does not take another call's role for this one", () => {
+    const other = {
+      ...review,
+      call_uuid: 'call-2',
+      call_managing_organisation_uuid: 'cmo-2',
+    };
+    expect(toReviewItem(callManager, other).to).toBe(
+      'proposals.manage-proposal',
+    );
   });
 
   it("opens the proposal's page on the review for its applicant", () => {
@@ -212,7 +230,7 @@ describe('toCallItem', () => {
     customer_name: 'EuroHPC',
   };
 
-  it('opens the management page for those who manage calls', () => {
+  it('opens the management page of a call the user manages', () => {
     expect(toCallItem(call, true)).toMatchObject({
       subtitle: 'regular · EuroHPC',
       to: 'protected-call.main',
@@ -220,7 +238,7 @@ describe('toCallItem', () => {
     });
   });
 
-  it('opens the public page for everyone else', () => {
+  it('opens the public page of any other call', () => {
     expect(toCallItem(call, false).to).toBe('public-call.details');
   });
 });

@@ -94,12 +94,70 @@ const queryFn =
 
 type QueryResult = ReturnType<typeof queryFn>;
 
+const CALL_FIELDS = ['uuid', 'name', 'slug', 'customer_name'] as const;
+// The calls a user can open from the search: the published ones, everyone's,
+// and the calls they manage, drafts included.
+const PUBLISHED_CALL_STATES = ['active', 'archived'] as const;
+
+/**
+ * Those who manage calls find the calls they manage, which open on their
+ * management page, and every other published call, which opens on its public
+ * page. A published call they manage is in both lists: it is shown and
+ * counted once.
+ */
+const searchCalls = async (
+  query: string,
+  managesCalls: boolean,
+  signal: AbortSignal,
+) => {
+  const published = proposalPublicCallsList({
+    signal,
+    query: { query, field: [...CALL_FIELDS] },
+  });
+  if (!managesCalls) {
+    const answer = await published;
+    return {
+      data: answer.data.map((call) => ({ ...call, managed: false })),
+      count: fetchResultCount(answer),
+    };
+  }
+  const [managed, publishedAndManaged, others] = await Promise.all([
+    proposalProtectedCallsList({
+      signal,
+      query: { query, field: [...CALL_FIELDS] },
+    }),
+    // Only counted, to count each published call once.
+    proposalProtectedCallsList({
+      signal,
+      query: {
+        query,
+        state: [...PUBLISHED_CALL_STATES],
+        field: ['uuid'],
+        page_size: 1,
+      },
+    }),
+    published,
+  ]);
+  const managedUuids = new Set(managed.data.map((call) => call.uuid));
+  return {
+    data: [
+      ...managed.data.map((call) => ({ ...call, managed: true })),
+      ...others.data
+        .filter((call) => !managedUuids.has(call.uuid))
+        .map((call) => ({ ...call, managed: false })),
+    ],
+    count:
+      fetchResultCount(managed) +
+      fetchResultCount(others) -
+      fetchResultCount(publishedAndManaged),
+  };
+};
+
 // Each list finds only what the user may already list there, and returns
 // only what a result shows and links by.
 const callQueryFn =
   (query: string, managesCalls: boolean) =>
   async ({ signal }) => {
-    const callFields = ['uuid', 'name', 'slug', 'customer_name'] as const;
     // Settled one by one: a list that fails finds nothing, and the others
     // still show what they found.
     const [proposals, calls, reviews] = await Promise.allSettled([
@@ -118,15 +176,7 @@ const callQueryFn =
           ],
         },
       }),
-      managesCalls
-        ? proposalProtectedCallsList({
-            signal,
-            query: { query, field: [...callFields] },
-          })
-        : proposalPublicCallsList({
-            signal,
-            query: { query, field: [...callFields] },
-          }),
+      searchCalls(query, managesCalls, signal),
       proposalReviewsList({
         signal,
         query: {
@@ -151,7 +201,7 @@ const callQueryFn =
       answer: PromiseSettledResult<Parameters<typeof fetchResultCount>[0]>,
     ) => (answer.status === 'fulfilled' ? fetchResultCount(answer.value) : 0);
     const proposalsCount = count(proposals);
-    const callsCount = count(calls);
+    const callsCount = calls.status === 'fulfilled' ? calls.value.count : 0;
     const reviewsCount = count(reviews);
     return {
       proposals: rows(proposals),
@@ -168,10 +218,10 @@ type CallRows = Awaited<ReturnType<ReturnType<typeof callQueryFn>>>;
 
 // Where a result opens depends on the user's roles, so the links are made
 // from the rows as they are read, never kept from an earlier user.
-const toCallSearchItems = (rows: CallRows, user, managesCalls: boolean) => ({
+const toCallSearchItems = (rows: CallRows, user) => ({
   ...rows,
   proposals: rows.proposals.map((proposal) => toProposalItem(user, proposal)),
-  calls: rows.calls.map((call) => toCallItem(call, managesCalls)),
+  calls: rows.calls.map((call) => toCallItem(call, call.managed)),
   reviews: rows.reviews.map((review) => toReviewItem(user, review)),
 });
 
@@ -243,8 +293,8 @@ export const useSearch = () => {
   });
 
   const selectCallItems = useCallback(
-    (rows: CallRows) => toCallSearchItems(rows, user, managesCalls),
-    [user, managesCalls],
+    (rows: CallRows) => toCallSearchItems(rows, user),
+    [user],
   );
   const callResult = useQuery({
     queryKey: ['global-search-calls', debouncedQuery, user?.uuid, managesCalls],

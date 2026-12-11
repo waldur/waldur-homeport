@@ -188,24 +188,69 @@ describe('useSearch', () => {
     expect(result.current.activeTab).toBe('all');
   });
 
-  it('searches the managed calls for a call manager, the published ones otherwise', async () => {
-    setMode('both');
+  it('searches only the published calls for those who manage none', async () => {
+    setMode('calls');
+    vi.mocked(proposalPublicCallsList).mockImplementation(() =>
+      page([{ uuid: 'c', name: 'Ocean access' }]),
+    );
+    const { result } = search('ocean');
+    await waitFor(() => expect(result.current.activeTab).toBe('calls'), {
+      timeout: 2000,
+    });
+    expect(proposalProtectedCallsList).not.toHaveBeenCalled();
+    expect(result.current.callResult.data.calls).toMatchObject([
+      { uuid: 'c', to: 'public-call.details' },
+    ]);
+  });
+
+  it('finds the calls a call manager manages and every other published one, each once', async () => {
+    setMode('calls');
     user = {
       uuid: 'manager',
       permissions: [
         {
           scope_type: 'call',
           role_name: 'CALL.MANAGER',
-          scope_uuid: 'c',
+          scope_uuid: 'mine',
           customer_uuid: 'org',
         },
       ],
     };
-    search('ocean');
-    await waitFor(() => expect(proposalProtectedCallsList).toHaveBeenCalled(), {
+    // Their draft and their published call, and someone else's.
+    const managed = [
+      { uuid: 'draft', name: 'Ocean draft' },
+      { uuid: 'mine', name: 'Ocean access' },
+    ];
+    vi.mocked(proposalProtectedCallsList).mockImplementation(({ query }) =>
+      query.state ? page([{ uuid: 'mine' }]) : page(managed),
+    );
+    vi.mocked(proposalPublicCallsList).mockImplementation(() =>
+      page([
+        { uuid: 'mine', name: 'Ocean access' },
+        { uuid: 'theirs', name: 'Ocean pilot' },
+      ]),
+    );
+    const { result } = search('ocean');
+    await waitFor(() => expect(result.current.activeTab).toBe('calls'), {
       timeout: 2000,
     });
-    expect(proposalPublicCallsList).not.toHaveBeenCalled();
+    expect(result.current.callResult.data.calls).toMatchObject([
+      { uuid: 'draft', to: 'protected-call.main' },
+      { uuid: 'mine', to: 'protected-call.main' },
+      { uuid: 'theirs', to: 'public-call.details' },
+    ]);
+    expect(result.current.callResult.data.callsCount).toBe(3);
+    // The published calls they manage are only counted.
+    expect(
+      vi
+        .mocked(proposalProtectedCallsList)
+        .mock.calls.map(([options]) => options.query),
+    ).toContainEqual({
+      query: 'ocean',
+      state: ['active', 'archived'],
+      field: ['uuid'],
+      page_size: 1,
+    });
   });
 
   it('neither requests nor shows call objects in marketplace mode', async () => {
