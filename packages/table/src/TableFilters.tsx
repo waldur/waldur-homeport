@@ -62,7 +62,11 @@ export const TableFilters: FunctionComponent<TableFiltersProps> = (props) => {
               {item.component && <item.component />}
             </div>
           ))}
-          {props.filterPosition === 'menu' && (
+          {/* Hidden on phones, but mounted: its fields give the filters set by
+              default or from the URL their label and chip. */}
+          <div
+            className={props.filterPosition === 'menu' ? 'contents' : 'hidden'}
+          >
             <TableFiltersMenu
               table={props.table}
               filters={props.filters}
@@ -73,7 +77,7 @@ export const TableFilters: FunctionComponent<TableFiltersProps> = (props) => {
               applyFiltersFn={props.applyFiltersFn}
               selectedSavedFilter={props.selectedSavedFilter}
             />
-          )}
+          </div>
         </div>
       </div>
       {!props.hideClearFilters && props.filtersStorage.length > 0 && (
