@@ -151,7 +151,7 @@ const DrawerDialog: FunctionComponent<{ context: DrawerContextValue }> = ({
       // popovers and dialogs it opened render outside it.
       if (
         target.closest(
-          '[data-drawer-toggle], [data-radix-popper-content-wrapper], [role=dialog], [role=menu], [role=listbox]',
+          '[data-drawer-toggle], [data-drawer-keep-open], [data-radix-popper-content-wrapper], [role=dialog], [role=menu], [role=listbox]',
         )
       ) {
         return;
@@ -184,6 +184,17 @@ const DrawerDialog: FunctionComponent<{ context: DrawerContextValue }> = ({
       root.removeProperty('--layout-docked-drawer-width');
     };
   }, [besidePage, width]);
+  // Where the open panel's left edge is, for what floats at the window's
+  // right edge (the feedback launcher) to sit beside it rather than under.
+  React.useEffect(() => {
+    if (!isOpen || !drawerProps.shellClass || expanded || !isDesktop || !width)
+      return;
+    const root = document.documentElement.style;
+    root.setProperty('--layout-open-drawer-width', width);
+    return () => {
+      root.removeProperty('--layout-open-drawer-width');
+    };
+  }, [isOpen, drawerProps.shellClass, expanded, isDesktop, width]);
   // The contents switch to their expanded layout (history sidebar, script
   // panel, Team chat dock) by the panel's actual width, so a drawer dragged
   // wide gets it as well as an expanded one. Only where the user chooses the
@@ -310,6 +321,12 @@ const DrawerDialog: FunctionComponent<{ context: DrawerContextValue }> = ({
         // page; only the drawer's own close or Escape closes it.
         onInteractOutside={(event) => {
           if (docked) event.preventDefault();
+          // Focus moving to the feedback launcher, then to the dialog it
+          // opens, leaves a floating drawer open, as a click there does.
+          const target = event.target as Element | null;
+          if (target?.closest('[data-drawer-keep-open], [role=dialog]')) {
+            event.preventDefault();
+          }
         }}
         onPointerDownOutside={(event) => {
           if (isInsidePointerDown(event)) {
@@ -320,7 +337,10 @@ const DrawerDialog: FunctionComponent<{ context: DrawerContextValue }> = ({
           // closes or switches the drawer; dismissing it here first would
           // have that same click open it again.
           const target = event.detail.originalEvent.target as Element | null;
-          if (floating && target?.closest('[data-drawer-toggle]')) {
+          if (
+            floating &&
+            target?.closest('[data-drawer-toggle], [data-drawer-keep-open]')
+          ) {
             event.preventDefault();
           }
         }}
