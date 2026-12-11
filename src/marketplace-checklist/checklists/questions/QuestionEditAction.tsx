@@ -57,6 +57,8 @@ export const QuestionEditAction: FC<QuestionEditActionProps> = ({ row }) => (
       section: r.section ?? null,
       min_items: r.min_items ?? undefined,
       max_items: r.max_items ?? undefined,
+      column_totals: r.column_totals ?? [],
+      unique_columns: r.unique_columns ?? [],
     })}
     size="lg"
     formId={QUESTION_FORM_ID}

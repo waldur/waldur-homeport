@@ -3091,6 +3091,11 @@
       "feature_area": "admin"
     }
   },
+  "Add column total": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Add comment": {
     "context": {
       "feature_area": "comments"
@@ -15024,6 +15029,11 @@
       "feature_area": "admin"
     }
   },
+  "Column totals": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Column {title} was dropped at position {position} of {total}.": {
     "context": {
       "variables": {
@@ -22878,6 +22888,11 @@
       "feature_area": "dry-run"
     }
   },
+  "Different in every row": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Differs from the request": {
     "context": {
       "feature_area": "proposal"
@@ -24188,6 +24203,11 @@
       "feature_area": "create"
     }
   },
+  "Each number question has one total at most.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Each offering the proposal requests gets a contribution of its own, which any member of that offering's team may fill. Needed for the per-offering outcomes.": {
     "context": {
       "feature_area": "workflow-steps"
@@ -24248,6 +24268,11 @@
   "Each round gets a slug based on the call and its start month. You can rename rounds individually after creation.": {
     "context": {
       "feature_area": "rounds"
+    }
+  },
+  "Each row must give a different answer to these questions.": {
+    "context": {
+      "feature_area": "questions"
     }
   },
   "Each scenario is a dry run on a synthetic proposal: nothing is sent and nothing is kept.": {
@@ -26489,6 +26514,7 @@
     }
   },
   "Enter a network in CIDR notation, such as 10.0.0.0/16.": {},
+  "Enter a number of at least 0.": {},
   "Enter a number of days.": {},
   "Enter a number.": {
     "context": {
@@ -27851,6 +27877,11 @@
   "Exact match": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Exactly": {
+    "context": {
+      "feature_area": "questions"
     }
   },
   "Example request": {
@@ -36816,6 +36847,11 @@
       "feature_area": "details"
     }
   },
+  "Its question has left the group or is no longer a number question: the total is dropped on save.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Its questions are added after the ones above.": {
     "context": {
       "feature_area": "wizard"
@@ -41654,6 +41690,7 @@
   "Maximum total": {
     "context": {
       "primary_ui_type": "label",
+      "feature_area": "questions",
       "action_type": "read"
     }
   },
@@ -67245,6 +67282,11 @@
       "feature_area": "feature-rules"
     }
   },
+  "Rules across rows, a column total or answers that differ from row to row, name the questions of the group: add questions to the group, then edit the group to set them.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Rules for the networks behind the customer’s gateway.": {
     "context": {
       "feature_area": "options"
@@ -67831,6 +67873,16 @@
   "Safety margin": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Same answer as row {row}.": {
+    "context": {
+      "variables": {
+        "row": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "marketplace-checklist"
     }
   },
   "Same as STOMP events": {
@@ -71501,6 +71553,16 @@
     }
   },
   "Set the first port of the range too.": {},
+  "Set the minimum value of “{question}” to 0 or more first.": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "questions"
+    }
+  },
   "Set the secret {option}": {
     "context": {
       "variables": {
@@ -78636,6 +78698,11 @@
       "feature_area": "offering-merges"
     }
   },
+  "The group has no number question.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "The group has no recommended keeper.": {
     "context": {
       "feature_area": "offering-merges"
@@ -79184,6 +79251,11 @@
   "The models each service lists for this project, and which of your keys may call them.": {
     "context": {
       "feature_area": "ai-inference"
+    }
+  },
+  "The most the rows may add up to in a number column. With \"Exactly\", the group counts as answered only when they add up to it; a draft may fall short.": {
+    "context": {
+      "feature_area": "questions"
     }
   },
   "The name of the group to which the ticket will be added. If not specified, the first group will be used.": {},
@@ -80481,6 +80553,26 @@
   "The routes proposals have taken through the workflow.": {
     "context": {
       "feature_area": "workflow-description"
+    }
+  },
+  "The rows must add up to exactly {max} for the answer to count. A draft may be saved before then.": {
+    "context": {
+      "variables": {
+        "max": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "marketplace-checklist"
+    }
+  },
+  "The rows must add up to exactly {max} to submit. A draft may be saved before then.": {
+    "context": {
+      "variables": {
+        "max": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "marketplace-checklist"
     }
   },
   "The rows this count covers, with the value each one carries now and the value it carries after the merge.": {
@@ -109575,6 +109667,49 @@
       "feature_area": "create"
     }
   },
+  "{question} (set its minimum value to 0 or more first)": {
+    "context": {
+      "primary_ui_type": "label",
+      "variables": {
+        "question": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "questions"
+    }
+  },
+  "{question}: {total} in total, at most {max}": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        },
+        "total": {
+          "type": "number"
+        },
+        "max": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "marketplace-checklist"
+    }
+  },
+  "{question}: {total} in total, to be exactly {max}": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        },
+        "total": {
+          "type": "number"
+        },
+        "max": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "marketplace-checklist"
+    }
+  },
   "{quota} goes from {used} to {after} of {limit} vCPU.": {
     "context": {
       "variables": {
@@ -111792,6 +111927,46 @@
       "variables": {
         "name": {
           "type": "string"
+        }
+      }
+    }
+  },
+  "“{question}” adds up to {total} over the rows; at most {max} is allowed.": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        },
+        "total": {
+          "type": "number"
+        },
+        "max": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "“{question}” has more than one column total.": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "questions"
+    }
+  },
+  "“{question}” has the same answer in rows {first} and {row}; each row needs a different one.": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        },
+        "first": {
+          "type": "unknown"
+        },
+        "row": {
+          "type": "unknown"
         }
       }
     }

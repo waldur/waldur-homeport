@@ -121,6 +121,9 @@ export interface InternationalPhoneNumberFieldProps {
   disabled?: boolean;
   /** The number box's name, where no label names the field (a table cell). */
   'aria-label'?: string;
+  /** Shown as invalid for a reason of the form around it, such as a number
+   * repeated from another row. */
+  isInvalid?: boolean;
 }
 
 /**
@@ -131,7 +134,14 @@ export interface InternationalPhoneNumberFieldProps {
  */
 export const InternationalPhoneNumberField: FC<
   InternationalPhoneNumberFieldProps
-> = ({ input, meta, placeholder, disabled, 'aria-label': ariaLabel }) => {
+> = ({
+  input,
+  meta,
+  placeholder,
+  disabled,
+  'aria-label': ariaLabel,
+  isInvalid: invalidHere,
+}) => {
   const value = typeof input.value === 'string' ? input.value : '';
   // Named in the UI language; built again only when it changes.
   const locale = getDateLocale();
@@ -180,9 +190,10 @@ export const InternationalPhoneNumberField: FC<
   // An answer saved before numbers were checked is flagged by the form, as
   // a hint rather than an error, until it is changed.
   const isInvalid =
-    meta.touched &&
-    !!meta.error &&
-    !isLegacyPhoneNumber(input.value, meta.initial);
+    !!invalidHere ||
+    (meta.touched &&
+      !!meta.error &&
+      !isLegacyPhoneNumber(input.value, meta.initial));
 
   return (
     // Where the field is narrow (a phone, a table cell) the country code sits

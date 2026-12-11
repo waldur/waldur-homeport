@@ -8,6 +8,7 @@ import type { QuestionTypeEnum } from 'waldur-js-client';
 
 import { renderWithProviders } from '@/test/harness';
 
+import { ChecklistQuestionInput } from './ChecklistQuestionInput';
 import { ProposalComplianceStepExpanded } from './ProposalComplianceStepExpanded';
 
 // The shared date mock is a bare <input>; here the date field must be told
@@ -281,5 +282,42 @@ describe('a phone number question on the proposal form', () => {
       'false',
     );
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});
+
+describe('a repeating group refused by the backend', () => {
+  it("shows the group's own error under it until the rows change", async () => {
+    const share = 'f0e1d2c3b4a5968778695a4b3c2d1e0f';
+    const group = question({
+      uuid: 'g1',
+      description: 'Technologies',
+      question_type: 'repeating_group',
+      max_items: 5,
+      column_totals: [{ question: share, max: 100 }],
+      children: [
+        { uuid: share, description: 'Share (%)', question_type: 'number' },
+      ],
+    });
+    const message =
+      'Technologies: “Share (%)” adds up to 140 over the rows; at most 100 is allowed.';
+    renderWithProviders(
+      <Form
+        // The answers sent are refused as one: the group's message lands on
+        // its field (complianceErrorsByField).
+        onSubmit={() => ({ compliance_g1: [message] })}
+        mutators={{ ...arrayMutators }}
+        initialValues={{
+          compliance_g1: [{ [share]: 70 }, { [share]: 70 }],
+        }}
+        render={({ handleSubmit }) => (
+          <form onSubmit={handleSubmit}>
+            <ChecklistQuestionInput question={group} name="compliance_g1" />
+            <button type="submit">Save</button>
+          </form>
+        )}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
   });
 });
