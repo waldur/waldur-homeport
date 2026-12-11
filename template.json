@@ -6515,7 +6515,7 @@
   "Application form": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "update"
+      "feature_area": "proposal"
     }
   },
   "Application has been created.": {
@@ -110955,6 +110955,16 @@
         }
       },
       "feature_area": "service-desk"
+    }
+  },
+  "{title} (continued)": {
+    "context": {
+      "variables": {
+        "title": {
+          "type": "string"
+        }
+      },
+      "feature_area": "create"
     }
   },
   "{title} action has been scheduled.": {

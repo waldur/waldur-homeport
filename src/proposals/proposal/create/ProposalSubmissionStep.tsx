@@ -3,7 +3,7 @@ import { useRouter } from '@uirouter/react';
 import { pick } from 'es-toolkit/compat';
 import { FORM_ERROR, Mutator } from 'final-form';
 import arrayMutators from 'final-form-arrays';
-import { createRef, FC, useCallback, useMemo, useRef, useState } from 'react';
+import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Field, Form } from 'react-final-form';
 import {
   proposalProposalsAttachDocument,
@@ -16,6 +16,7 @@ import {
 } from 'waldur-js-client';
 
 import { AlertItem } from 'waldur-ui';
+import { StepDefinition } from 'waldur-wizard';
 
 import { formDataOptions } from '@/core/api';
 import { SHORT_STALE_TIME } from '@/core/constants';
@@ -52,6 +53,12 @@ import { useOpenFromRail } from '../useOpenFromRail';
 
 import { ChangeRequestNotice } from './ChangeRequestNotice';
 import {
+  COMPLIANCE_STEP,
+  getComplianceCards,
+  getComplianceParts,
+  getQuestionStep,
+} from './complianceCards';
+import {
   answerErrors,
   complianceErrorsByField,
   extractComplianceAnswers,
@@ -73,7 +80,7 @@ import {
 import { isProposalFieldFilled } from './proposalFields';
 import { ProposalSidebar } from './ProposalSidebar';
 import { toScienceFieldRows, toScienceFieldsBody } from './scienceFields';
-import { createProposalSteps } from './steps';
+import { createComplianceCardStep, createProposalSteps } from './steps';
 import type { RefusedDocument } from './UploadDocumentationFiles';
 import { useGoToComplianceQuestion } from './useGoToComplianceQuestion';
 
@@ -296,6 +303,13 @@ export const ProposalSubmissionStep: FC<{
     checklistData?.questions,
   );
 
+  // A form with sections has a card per section in place of the single
+  // compliance step.
+  const complianceParts = useMemo(
+    () => getComplianceParts(checklistData?.questions),
+    [checklistData],
+  );
+
   // Calculate steps based on whether proposal has meaningful compliance checklist
   const formSteps = useMemo(() => {
     // The compliance step is driven by the checklist query rather than the
@@ -323,7 +337,7 @@ export const ProposalSubmissionStep: FC<{
     const shown: Record<string, boolean> = {
       'step-general': true,
       'step-project': anyFieldUnlocked(changeRequests) || unlocked('documents'),
-      'step-compliance': unlocked('compliance'),
+      [COMPLIANCE_STEP]: unlocked('compliance'),
       'step-resource-requests': unlocked('resources'),
       'step-team': unlocked('team'),
     };
@@ -332,8 +346,13 @@ export const ProposalSubmissionStep: FC<{
 
   // Get panel IDs for accordion URL state management
   const panelIds = useMemo(
-    () => shownSteps.map((step) => step.id),
-    [shownSteps],
+    () =>
+      shownSteps.flatMap((step) =>
+        step.id === COMPLIANCE_STEP && complianceParts
+          ? complianceParts.map((part) => part.id)
+          : step.id,
+      ),
+    [shownSteps, complianceParts],
   );
 
   // Manage accordion open/closed state via URL query params.
@@ -354,16 +373,18 @@ export const ProposalSubmissionStep: FC<{
     [togglePanel],
   );
   const openFromRail = useOpenFromRail(isSectionOpen, openPanel);
-  const goToQuestion = useGoToComplianceQuestion(isSectionOpen, openPanel);
-  const showsCompliance = shownSteps.some(
-    (step) => step.id === 'step-compliance',
+  const stepOfQuestion = useCallback(
+    (uuid: string) => getQuestionStep(complianceParts, uuid),
+    [complianceParts],
   );
-
-  const stepRefs = useRef([]);
-  // Recalculate step refs when steps change (e.g., when compliance step is added)
-  stepRefs.current = useMemo(() => {
-    return shownSteps.map((_, i) => stepRefs.current[i] ?? createRef());
-  }, [shownSteps]);
+  const goToQuestion = useGoToComplianceQuestion(
+    isSectionOpen,
+    openPanel,
+    stepOfQuestion,
+  );
+  const showsCompliance = shownSteps.some(
+    (step) => step.id === COMPLIANCE_STEP,
+  );
 
   // Store form reference for updating fields after save
   const formRef = useRef<any>(null);
@@ -585,19 +606,42 @@ export const ProposalSubmissionStep: FC<{
     );
   };
 
-  // Answers the backend refused, on the fields it named: the compliance
-  // section opens to show them. A refusal naming none is shown as it came.
+  // Opens the cards these answers are in, by the checklist as last read. Not
+  // once the page is left: the open cards are kept in the URL.
+  const isLeft = useRef(false);
+  useEffect(() => {
+    isLeft.current = false;
+    return () => {
+      isLeft.current = true;
+    };
+  }, []);
+  const openAnswers = useCallback(
+    (fields: string[]) => {
+      if (isLeft.current) return;
+      const checklist: any = queryClient.getQueryData(
+        proposalChecklistKey(proposal_uuid),
+      );
+      const parts = getComplianceParts(checklist?.questions);
+      const steps = fields.map((field) =>
+        getQuestionStep(parts, field.replace('compliance_', '')),
+      );
+      new Set(steps.filter(Boolean)).forEach(openPanel);
+    },
+    [queryClient, proposal_uuid, openPanel],
+  );
+
+  // Answers the backend refused, on the fields it named: the cards holding
+  // them open to show them. A refusal naming none is shown as it came.
   const reportComplianceRefusal = useCallback(
     (saved: AttachedDocuments) => {
       // Only a field on screen can show its error: an answer to a question
       // its dependencies hide is still sent, and refused, with nothing to mark.
-      const shown = formRef.current?.getRegisteredFields() ?? [];
-      if (
-        Object.keys(saved.complianceFieldErrors ?? {}).some((name) =>
-          shown.includes(name),
-        )
-      ) {
-        togglePanel('step-compliance', true);
+      const onScreen = formRef.current?.getRegisteredFields() ?? [];
+      const refused = Object.keys(saved.complianceFieldErrors ?? {}).filter(
+        (name) => onScreen.includes(name),
+      );
+      if (refused.length) {
+        openAnswers(refused);
         showError(
           translate(
             'The compliance answers were not saved. Correct the answers marked as invalid.',
@@ -610,7 +654,7 @@ export const ProposalSubmissionStep: FC<{
         );
       }
     },
-    [togglePanel, showError, showErrorResponse],
+    [openAnswers, showError, showErrorResponse],
   );
 
   const { mutate: saveAsDraft, isPending: isSaving } = useMutation({
@@ -755,10 +799,13 @@ export const ProposalSubmissionStep: FC<{
             )
           : undefined;
         if (unanswered) {
-          togglePanel('step-compliance', true);
-          queryClient.invalidateQueries({
-            queryKey: ['ProposalChecklist', proposal_uuid],
-          });
+          openAnswers(Object.keys(unanswered));
+          // Again once re-read, for a question added since the page loaded.
+          queryClient
+            .invalidateQueries({
+              queryKey: ['ProposalChecklist', proposal_uuid],
+            })
+            .then(() => openAnswers(Object.keys(unanswered)));
           invalidateProposalCanSubmit(queryClient, proposal_uuid);
           showError(
             translate(
@@ -781,7 +828,7 @@ export const ProposalSubmissionStep: FC<{
       reportComplianceRefusal,
       router,
       queryClient,
-      togglePanel,
+      openAnswers,
       showError,
       showErrorResponse,
       showSuccess,
@@ -820,9 +867,32 @@ export const ProposalSubmissionStep: FC<{
           dirtyFieldsSinceLastSubmit,
         );
 
-        const completedSteps = shownSteps.map((step) => {
+        // A card its conditions hide, or with nothing to show, drops out
+        // with its Progress entry.
+        const pageSteps = complianceParts
+          ? shownSteps.flatMap((step) =>
+              step.id === COMPLIANCE_STEP
+                ? getComplianceCards(
+                    complianceParts,
+                    checklistData.questions,
+                    values,
+                    checklistData.checklist?.name ||
+                      translate('Application form'),
+                    refusedAnswers,
+                  ).map(createComplianceCardStep)
+                : step,
+            )
+          : shownSteps;
+        const progressSteps = pageSteps.filter(
+          (step) => !step.params?.card?.textOnly,
+        );
+
+        const isStepCompleted = (step: StepDefinition): boolean => {
+          if (step.params?.card) {
+            return step.params.card.completed;
+          }
           // Special handling for compliance step - real-time client-side validation
-          if (step.id === 'step-compliance') {
+          if (step.id === COMPLIANCE_STEP) {
             return isComplianceComplete(checklistData, values, refusedAnswers);
           }
           // A row on its own is not a request. Attaching an offering creates
@@ -846,7 +916,7 @@ export const ProposalSubmissionStep: FC<{
             );
           }
           return true;
-        });
+        };
 
         return (
           // The answers are checked by the form, not the browser: a URL,
@@ -886,15 +956,17 @@ export const ProposalSubmissionStep: FC<{
                 {changesRequested && (
                   <ChangeRequestNotice
                     changeRequests={changeRequests}
+                    isSingleChecklist={!complianceParts}
                     className="mb-4"
                   />
                 )}
-                {shownSteps.map((step, i) => (
-                  <div ref={stepRefs.current[i]} key={step.id}>
+                {pageSteps.map((step) => (
+                  <div key={step.id}>
                     <step.component
                       id={step.id}
                       title={step.label}
                       params={{
+                        ...step.params,
                         proposal,
                         call,
                         refetch,
@@ -902,7 +974,7 @@ export const ProposalSubmissionStep: FC<{
                         form,
                         change: form.change,
                         values,
-                        isCompleted: completedSteps[i],
+                        isCompleted: isStepCompleted(step),
                         isRequired: step.required,
                         isOpen: isPanelOpen(step.id),
                         refusedDocuments,
@@ -917,7 +989,7 @@ export const ProposalSubmissionStep: FC<{
 
               <SidebarLayout.Sidebar>
                 <ProposalSidebar
-                  steps={shownSteps}
+                  steps={progressSteps}
                   onSelectStep={openFromRail}
                   resourceRows={resourceRows as any}
                   fixedDurationDays={fixedDurationDays}
@@ -938,7 +1010,7 @@ export const ProposalSubmissionStep: FC<{
                   editable={proposal.state === 'draft' || changesRequested}
                   changesRequested={changesRequested}
                   submitting={submitting}
-                  completedSteps={completedSteps}
+                  completedSteps={progressSteps.map(isStepCompleted)}
                   hasValidationErrors={hasValidationErrors}
                   hasRefusedValues={saveRefused}
                   canSubmit={canSubmit}

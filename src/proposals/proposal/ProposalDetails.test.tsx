@@ -210,7 +210,7 @@ describe('ProposalDetails read as the applicant view', () => {
               uuid: 'request-1',
               step_name: 'Administrative check',
               message: 'Please rename it.',
-              unlocked_parts: ['field:name'],
+              unlocked_parts: ['field:name', 'compliance'],
               due_at: null,
               is_open: true,
             },
@@ -219,8 +219,11 @@ describe('ProposalDetails read as the applicant view', () => {
         refetch={vi.fn()}
       />,
     );
-    expect(screen.getByTestId('change-request-notice')).toHaveTextContent(
-      'Please rename it.',
+    const notice = screen.getByTestId('change-request-notice');
+    expect(notice).toHaveTextContent('Please rename it.');
+    // The form by the name of its card on this page.
+    expect(notice).toHaveTextContent(
+      'You may edit: Name, Compliance checklist.',
     );
   });
 });

@@ -17,6 +17,7 @@ const goTo = (uuid: string) => {
     useGoToComplianceQuestion(
       () => true,
       () => undefined,
+      () => 'step-compliance',
     ),
   );
   result.current(uuid);

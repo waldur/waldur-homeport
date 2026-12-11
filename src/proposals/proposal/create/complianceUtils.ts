@@ -66,6 +66,10 @@ export const hasRequiredComplianceQuestion = (
 export const proposalChecklistKey = (proposalUuid: string | undefined) =>
   ['ProposalChecklist', proposalUuid, 'include_all'] as const;
 
+/** The proposal form's field holding a compliance question's answer. */
+export const complianceFieldName = (question: { uuid: string }) =>
+  `compliance_${question.uuid}`;
+
 /** A compliance question as the form needs it to tell what is missing. */
 interface ComplianceQuestion {
   uuid: string;
@@ -126,22 +130,21 @@ export const getMissingComplianceAnswers = <Q extends ComplianceQuestion>(
   values: Record<string, unknown>,
   errors?: Record<string, unknown>,
 ): Array<Q & { position: number; invalid: boolean }> => {
-  const fieldNameOf = (question: Q) => `compliance_${question.uuid}`;
   const meetsDependencies = getDependencyCheck(
     questions || [],
-    fieldNameOf,
+    complianceFieldName,
     values || {},
   );
   // A section's questions stand under its heading, wherever their own order
   // puts them; titles, instructions and sections are not questions to count.
   const shown = arrangeBySection(
-    getVisibleQuestions(questions || [], fieldNameOf, values || {}),
+    getVisibleQuestions(questions || [], complianceFieldName, values || {}),
   )
     .flatMap(({ question, members }) => [question, ...members])
     .filter((question) => !isDisplayOnlyQuestionType(question.question_type));
   return shown.flatMap(
     (question, index): Array<Q & { position: number; invalid: boolean }> => {
-      const name = fieldNameOf(question);
+      const name = complianceFieldName(question);
       const value = values?.[name];
       const position = index + 1;
       // Rows that break a rule across rows are refused, not unfinished,

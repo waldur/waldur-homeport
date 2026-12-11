@@ -2,8 +2,6 @@ import { useCallback, useEffect, useRef } from 'react';
 
 import { complianceQuestionAnchorId } from './complianceUtils';
 
-const COMPLIANCE_STEP = 'step-compliance';
-
 // An AccordionCard's body slides open over 250 ms: a question in a section
 // just opened is reached once it is laid out.
 const SLIDE_MS = 300;
@@ -33,13 +31,14 @@ const getQuestionFocusTarget = (
 };
 
 /**
- * Takes the applicant to a compliance question: opens the compliance
- * section when it is closed, brings the question into view and puts the
+ * Takes the applicant to a compliance question: opens the section it is in
+ * (`stepOf`) when that is closed, brings the question into view and puts the
  * focus on its input.
  */
 export const useGoToComplianceQuestion = (
   isOpen: (id: string) => boolean,
   open: (id: string) => void,
+  stepOf: (uuid: string) => string,
 ) => {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -55,13 +54,14 @@ export const useGoToComplianceQuestion = (
         question.scrollIntoView?.({ block: 'center' });
         getQuestionFocusTarget(question)?.focus({ preventScroll: true });
       };
-      if (isOpen(COMPLIANCE_STEP)) {
+      const step = stepOf(uuid);
+      if (isOpen(step)) {
         reveal();
         return;
       }
-      open(COMPLIANCE_STEP);
+      open(step);
       timer.current = setTimeout(reveal, SLIDE_MS);
     },
-    [isOpen, open],
+    [isOpen, open, stepOf],
   );
 };

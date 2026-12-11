@@ -8,27 +8,20 @@ import { StepComponentProps } from 'waldur-wizard';
 import { SHORT_STALE_TIME } from '@/core/constants';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
-import { ChecklistQuestionList } from '@/marketplace-checklist/ChecklistLayout';
 import { CHECKLIST_NO_CONFIGURED_MSG } from '@/marketplace-checklist/constants';
 import {
   getDependencyCheck,
   getVisibleQuestions,
 } from '@/marketplace-checklist/questionDependencies';
-import { isDisplayOnlyQuestionType } from '@/marketplace-checklist/utils';
 import { usesCallVocabulary } from '@/proposals/presentation';
 import { useNotify } from '@/store/notify';
 
-import { ChecklistQuestionInput } from './ChecklistQuestionInput';
 import {
-  complianceQuestionAnchorId,
-  isComplianceAnswerRefused,
-  isComplianceQuestionAnswered,
-  proposalChecklistKey,
-} from './complianceUtils';
+  ComplianceHeaderContent,
+  ComplianceQuestions,
+} from './ComplianceQuestions';
+import { complianceFieldName, proposalChecklistKey } from './complianceUtils';
 import { StepHeaderContent } from './StepHeaderContent';
-
-const complianceFieldName = (question: { uuid: string }) =>
-  `compliance_${question.uuid}`;
 
 export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
   props,
@@ -104,38 +97,6 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
     };
   }, [checklistData, values]);
 
-  // The header counts what submitting needs: the visible required
-  // questions. Counted with the optional ones, "9/10 answered" read as one
-  // required answer missing when only an optional one was. A checklist with
-  // no required question counts all of them. A refused answer is not
-  // stored, so it is not counted as answered.
-  const { answeredCount, totalCount, countsRequired } = useMemo(() => {
-    if (!visibleQuestions.length || !values) {
-      return { answeredCount: 0, totalCount: 0, countsRequired: false };
-    }
-    // Titles, instructions and sections take no answer.
-    const answerable = visibleQuestions.filter(
-      (question) => !isDisplayOnlyQuestionType(question.question_type),
-    );
-    const required = answerable.filter((question) => question.required);
-    const counted = required.length ? required : answerable;
-    const answered = counted.filter((question) => {
-      const value = values[`compliance_${question.uuid}`];
-      return (
-        isComplianceQuestionAnswered(question, value, meetsDependencies) &&
-        !isComplianceAnswerRefused(
-          value,
-          answerErrors?.[`compliance_${question.uuid}`],
-        )
-      );
-    }).length;
-    return {
-      answeredCount: answered,
-      totalCount: counted.length,
-      countsRequired: required.length > 0,
-    };
-  }, [visibleQuestions, values, meetsDependencies, answerErrors]);
-
   if (!proposal?.uuid) {
     return (
       <AccordionCard
@@ -198,43 +159,19 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
       isOpen={isOpen}
       onToggle={onToggle}
       actions={
-        <StepHeaderContent
+        <ComplianceHeaderContent
+          questions={visibleQuestions}
+          meetsDependencies={meetsDependencies}
+          values={values}
+          answerErrors={answerErrors}
           isCompleted={isCompleted}
           isRequired={isRequired}
-          metadata={
-            totalCount === 0
-              ? undefined
-              : countsRequired
-                ? translate('{answered}/{total} required answered', {
-                    answered: answeredCount,
-                    total: totalCount,
-                  })
-                : isRequired === false
-                  ? translate('Optional · {answered}/{total} answered', {
-                      answered: answeredCount,
-                      total: totalCount,
-                    })
-                  : translate('{answered}/{total} answered', {
-                      answered: answeredCount,
-                      total: totalCount,
-                    })
-          }
         />
       }
     >
-      <ChecklistQuestionList
+      <ComplianceQuestions
         questions={visibleQuestions}
-        renderQuestion={(question) => (
-          // Where the list of missing answers takes the applicant.
-          <div id={complianceQuestionAnchorId(question.uuid)}>
-            <ChecklistQuestionInput
-              question={question}
-              name={`compliance_${question.uuid}`}
-              strictPhoneNumbers
-              meetsDependencies={meetsDependencies}
-            />
-          </div>
-        )}
+        meetsDependencies={meetsDependencies}
       />
     </AccordionCard>
   );

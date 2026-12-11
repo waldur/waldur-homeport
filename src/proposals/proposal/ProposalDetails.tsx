@@ -452,6 +452,8 @@ export const ProposalDetails = ({
             getOpenChangeRequests(proposal).length > 0 && (
               <ChangeRequestNotice
                 changeRequests={getOpenChangeRequests(proposal)}
+                // Read, the form is one card, with sections or without.
+                isSingleChecklist
                 className="mb-4"
               />
             )}

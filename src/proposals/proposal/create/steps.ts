@@ -3,6 +3,8 @@ import { StepDefinition } from 'waldur-wizard';
 import { translate } from '@/i18n';
 import { Call, ProposalFieldConfig } from '@/proposals/types';
 
+import { ComplianceCard } from './complianceCards';
+import { ComplianceCardStep } from './ComplianceCardStep';
 import { ProjectDetailsStep } from './ProjectDetailsStep';
 import { ProposalComplianceStepExpanded } from './ProposalComplianceStepExpanded';
 import { ProposalDetailsOverviewStep } from './ProposalDetailsOverviewStep';
@@ -14,6 +16,18 @@ import {
 } from './proposalFields';
 import { ProposalTeamStep } from './ProposalTeamStep';
 import { FormResourceRequestsStep } from './resource-requests-step/FormResourceRequestsStep';
+
+/** A card of a call's form that has sections, in place of the single
+ * compliance step. */
+export const createComplianceCardStep = (
+  card: ComplianceCard,
+): StepDefinition => ({
+  label: card.title,
+  id: card.id,
+  component: ComplianceCardStep,
+  required: card.required,
+  params: { card },
+});
 
 export const createProposalSteps = (
   call?: Pick<Call, 'compliance_checklist'> & {
