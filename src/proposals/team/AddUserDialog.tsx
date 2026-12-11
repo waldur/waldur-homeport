@@ -16,8 +16,10 @@ import { useManagedMutation } from '@/modal/useManagedMutation';
 import { ExpirationTimeGroup } from '@/project/team/ExpirationTimeGroup';
 import { RoleGroup } from '@/project/team/RoleGroup';
 import { UserListOptionInline } from '@/project/team/UserListOptionInline';
+import { useNotify } from '@/store/notify';
 
 import { ProposalExpiryHint } from './ProposalExpiryHint';
+import { getRefusals } from './refusals';
 import { addTeamUser, getTeamScopeType } from './teamApi';
 import { AddUserDialogProps } from './types';
 
@@ -39,6 +41,7 @@ export const AddUserDialog: FC<AddUserDialogProps> = ({
   roles,
   onInviteByMail,
 }) => {
+  const { showError, showErrorResponse } = useNotify();
   const saveUserMutation = useManagedMutation<any, any, AddUserDialogFormData>({
     mutationFn: (formData) =>
       addTeamUser(getTeamScopeType(roleTypes), scope.uuid, {
@@ -47,7 +50,16 @@ export const AddUserDialog: FC<AddUserDialogProps> = ({
         role: roles && roles.length === 1 ? roles[0] : formData.role.name,
       }),
     successMessage: translate('User has been added.'),
-    errorMessage: translate('Unable to add user.'),
+    // A refused grant says why in the backend's words (no contract for the
+    // round, not in good standing); anything else as usual.
+    onError: (error) => {
+      const refusals = getRefusals(error);
+      if (refusals.length) {
+        showError(`${translate('Unable to add user.')} ${refusals.join(' ')}`);
+      } else {
+        showErrorResponse(error, translate('Unable to add user.'));
+      }
+    },
     refetch,
   });
 
@@ -58,7 +70,10 @@ export const AddUserDialog: FC<AddUserDialogProps> = ({
 
   return (
     <Form<AddUserDialogFormData>
-      onSubmit={(values) => saveUserMutation.mutateAsync(values)}
+      // The mutation reports a failure itself; the form only waits for it.
+      onSubmit={(values) =>
+        saveUserMutation.mutateAsync(values).catch(() => undefined)
+      }
       initialValues={initialValues}
     >
       {({ handleSubmit, submitting, invalid }) => (

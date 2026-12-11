@@ -33,9 +33,7 @@ describe('DirectEmailInviteDialog', () => {
       screen.getByRole('textbox', { name: /Email address/ }),
       'ada@example.com',
     );
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Send invitation' }),
-    );
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
 
     await waitFor(() =>
       expect(proposalProtectedCallsInviteByEmail).toHaveBeenCalledWith({
@@ -58,9 +56,7 @@ describe('DirectEmailInviteDialog', () => {
     );
     await userEvent.clear(maxAssignments());
     await userEvent.type(maxAssignments(), '8');
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Send invitation' }),
-    );
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
 
     await waitFor(() =>
       expect(proposalProtectedCallsInviteByEmail).toHaveBeenCalledWith(

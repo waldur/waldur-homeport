@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  callRoundsDeleteUser,
   proposalProposalsDeleteUser,
   proposalProtectedCallsDeleteUser,
 } from 'waldur-js-client';
@@ -51,6 +52,18 @@ describe('proposal team API', () => {
     expect(proposalProtectedCallsDeleteUser).toHaveBeenCalledWith({
       path: { uuid: 'call-1' },
       body: { user: 'u', role: 'CALL.REVIEWER' },
+    });
+  });
+
+  it("reaches a round's team through the round", async () => {
+    expect(getTeamScopeType(['round'])).toBe('round');
+    await deleteTeamUser('round', 'round-1', {
+      user: 'u',
+      role: 'ROUND.REVIEWER',
+    });
+    expect(callRoundsDeleteUser).toHaveBeenCalledWith({
+      path: { uuid: 'round-1' },
+      body: { user: 'u', role: 'ROUND.REVIEWER' },
     });
   });
 

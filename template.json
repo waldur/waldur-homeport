@@ -12268,7 +12268,7 @@
   },
   "Call managers": {
     "context": {
-      "feature_area": "workflow"
+      "feature_area": "update"
     }
   },
   "Call managers join the discussion": {
@@ -17271,6 +17271,11 @@
   "Copy round schedule and configuration only; no proposals follow.": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "Copy team from": {
+    "context": {
+      "feature_area": "team"
     }
   },
   "Copy the password now: it will not be shown again.": {
@@ -27330,6 +27335,11 @@
     }
   },
   "Evaluation form": {},
+  "Evaluation has begun in a round of the call, so its team stays where it is named.": {
+    "context": {
+      "feature_area": "team"
+    }
+  },
   "Evaluation history": {
     "context": {
       "feature_area": "policies"
@@ -27710,6 +27720,11 @@
   "Every room you haven't set on its own follows this.": {
     "context": {
       "feature_area": "chat"
+    }
+  },
+  "Every round": {
+    "context": {
+      "feature_area": "reviewer-pool"
     }
   },
   "Every saved version of the workflow.": {
@@ -36979,6 +36994,12 @@
   "Join the call in progress": {
     "context": {
       "feature_area": "commands"
+    }
+  },
+  "Join the call's reviewer pool and review the proposals assigned": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
     }
   },
   "Join the pool": {
@@ -46831,6 +46852,11 @@
       "feature_area": "chat"
     }
   },
+  "No round": {
+    "context": {
+      "feature_area": "team"
+    }
+  },
   "No round is open for submissions: the last one closed on {date}.": {
     "context": {
       "variables": {
@@ -47287,6 +47313,11 @@
         }
       },
       "feature_area": "provider-calls"
+    }
+  },
+  "Nobody could be copied:": {
+    "context": {
+      "feature_area": "team"
     }
   },
   "Nobody eligible matches.": {
@@ -53385,6 +53416,11 @@
       "feature_area": "workflow"
     }
   },
+  "Panel members and reviewers": {
+    "context": {
+      "feature_area": "team"
+    }
+  },
   "Panel members join the discussion": {
     "context": {
       "feature_area": "workflow-steps"
@@ -54376,6 +54412,11 @@
   "Per resource; keeps the number of series bounded.": {
     "context": {
       "feature_area": "metrics"
+    }
+  },
+  "Per round": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Per service provider": {
@@ -66934,6 +66975,11 @@
       "feature_area": "workflow-description"
     }
   },
+  "Round team": {
+    "context": {
+      "feature_area": "team"
+    }
+  },
   "Round with cut-off {date}": {
     "context": {
       "primary_ui_type": "label",
@@ -66971,6 +67017,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "rounds"
+    }
+  },
+  "Rounds that get the team": {
+    "context": {
+      "feature_area": "team"
     }
   },
   "Route": {},
@@ -72752,6 +72803,12 @@
       "primary_ui_type": "label"
     }
   },
+  "Sit on the call's panel: read its submitted proposals and evaluate them": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
   "Site": {
     "context": {
       "feature_area": "common"
@@ -75452,6 +75509,11 @@
       "feature_area": "integration"
     }
   },
+  "Switching to per round moves the panel members, reviewers, panel chair seats and reviewer pool to the rounds you pick; the other rounds start with no team. It cannot be switched again once a round has begun evaluation.": {
+    "context": {
+      "feature_area": "team"
+    }
+  },
   "Switzerland": {},
   "Sync": {
     "context": {
@@ -76221,6 +76283,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "actions"
+    }
+  },
+  "Team settings": {
+    "context": {
+      "feature_area": "team"
     }
   },
   "Team slots": {
@@ -77334,6 +77401,11 @@
       "feature_area": "details"
     }
   },
+  "The call has no rounds yet: add a round, then name its team here.": {
+    "context": {
+      "feature_area": "team"
+    }
+  },
   "The call is active, so its allocation decision stays on the step it is on.": {},
   "The call is archived: its evaluation is closed until the call is activated again.": {},
   "The call is connecting.": {
@@ -77361,6 +77433,11 @@
       },
       "feature_area": "provider-calls",
       "has_api_calls": true
+    }
+  },
+  "The call names a team per round: the reviewer joins this round's pool.": {
+    "context": {
+      "feature_area": "reviewer-discovery"
     }
   },
   "The call needs proposals and accepted pool members with a reviewer profile.": {
@@ -79427,6 +79504,11 @@
       "feature_area": "manage"
     }
   },
+  "The other rounds start with no team. Give a round its team once its members may read the round's proposals.": {
+    "context": {
+      "feature_area": "team"
+    }
+  },
   "The outcome you record stands in for the work the step is still waiting for.": {
     "context": {
       "feature_area": "workflow"
@@ -80452,6 +80534,11 @@
       "feature_area": "site-agent"
     }
   },
+  "The same for every round": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "The same node groups as {datacenter}, with the flavors of this site.": {
     "context": {
       "variables": {
@@ -80902,6 +80989,17 @@
   "The target's order form knows every answer key of the sources.": {
     "context": {
       "feature_area": "wizard"
+    }
+  },
+  "The team has been copied, except for:": {
+    "context": {
+      "feature_area": "team"
+    }
+  },
+  "The team has been copied.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "team"
     }
   },
   "The team is fixed after submission; the call manager can change it.": {
@@ -86296,6 +86394,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "wizard"
+    }
+  },
+  "Unable to copy the team.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "team"
     }
   },
   "Unable to count the users this rule matches.": {
