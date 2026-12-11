@@ -14,7 +14,11 @@ import { useCallFixedDuration } from '@/proposals/callQueries';
 import { ProposalCostTotal } from '@/proposals/ProposalCostTotal';
 import { Proposal, ProposalReview } from '@/proposals/types';
 import { useProposalResourceRows } from '@/proposals/useProposalResourceRows';
-import { isReviewInFinalState } from '@/proposals/utils';
+import {
+  getReviewActionsLockedReason,
+  isReviewInFinalState,
+} from '@/proposals/utils';
+import { useUser } from '@/workspace/hooks';
 
 import { SubmitReviewDialog } from './SubmitReviewDialog';
 
@@ -34,6 +38,10 @@ export const CreatePageSidebar: FC<CreatePageSidebarProps> = ({
   refetch,
 }) => {
   const archived = useArchivedCallReason();
+  const user = useUser();
+  // A call manager opens the review too, but only its reviewer (or staff)
+  // may act on it: the buttons stay, disabled, to say who can.
+  const lockedReason = archived || getReviewActionsLockedReason(user, review);
   const { openDialog } = useModal();
   // A stable identity matters: ScrollSpyNav re-derives the sections it
   // tracks whenever this array changes.
@@ -83,16 +91,16 @@ export const CreatePageSidebar: FC<CreatePageSidebarProps> = ({
               openDialog(SubmitReviewDialog, { resolve: { review, refetch } })
             }
             label={translate('Submit review')}
-            disabled={!!archived}
-            disabledReason={archived}
+            disabled={!!lockedReason}
+            disabledReason={lockedReason}
             variant="primary"
             className="w-full mt-1.5"
             size="lg"
           />
           <BaseButton
             onClick={() => rejectMutation.mutate()}
-            disabled={!!archived}
-            disabledReason={archived}
+            disabled={!!lockedReason}
+            disabledReason={lockedReason}
             label={translate('Send back')}
             variant="danger"
             className="w-full mt-1.5"

@@ -9,6 +9,7 @@ import {
   getActiveRound,
   getCallStatus,
   getNonCanceledProposalStates,
+  getReviewActionsLockedReason,
   getReviewStateBadgeVariant,
   getRoundsWithStatus,
   getRoundStatus,
@@ -54,6 +55,46 @@ describe('isReviewInFinalState', () => {
     expect(isReviewInFinalState('in_review')).toBe(false);
     expect(isReviewInFinalState('submitted')).toBe(true);
     expect(isReviewInFinalState('rejected')).toBe(true);
+  });
+});
+
+describe('getReviewActionsLockedReason', () => {
+  const review = { reviewer_uuid: 'reviewer' };
+
+  it('lets the reviewer act on their own review', () => {
+    expect(
+      getReviewActionsLockedReason(
+        { uuid: 'reviewer', is_staff: false },
+        review,
+      ),
+    ).toBeUndefined();
+  });
+
+  it('lets staff act on any review', () => {
+    expect(
+      getReviewActionsLockedReason({ uuid: 'admin', is_staff: true }, review),
+    ).toBeUndefined();
+  });
+
+  it('explains why anyone else, a call manager say, may not', () => {
+    expect(
+      getReviewActionsLockedReason(
+        { uuid: 'manager', is_staff: false },
+        review,
+      ),
+    ).toMatch(/Only the reviewer/);
+    expect(getReviewActionsLockedReason(undefined, review)).toMatch(
+      /Only the reviewer/,
+    );
+  });
+
+  it('matches no one to a review without a reviewer', () => {
+    expect(
+      getReviewActionsLockedReason(
+        { uuid: undefined, is_staff: false },
+        { reviewer_uuid: null },
+      ),
+    ).toMatch(/Only the reviewer/);
   });
 });
 
