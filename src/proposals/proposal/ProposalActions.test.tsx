@@ -7,13 +7,17 @@ import { PermissionEnum } from '@/permissions/enums';
 import { renderWithProviders } from '@/test/harness';
 import { useUser } from '@/workspace/hooks';
 
-import { ProposalCallMenu } from './ProposalCallMenu';
+import { ProposalActions } from './ProposalActions';
 
 const call = {
   uuid: 'call-uuid',
   manager_uuid: 'managing-org-uuid',
   customer_uuid: 'customer-uuid',
 } as any;
+
+const proposal = { uuid: 'proposal-uuid', state: 'submitted' } as any;
+// What the menu holds whatever the call allows.
+const own = ['Preview as…', 'Download PDF'];
 
 const signInAs = (user: object) =>
   vi.mocked(useUser).mockReturnValue(user as any);
@@ -30,13 +34,13 @@ const withRole = (role_name: string) => ({
 });
 
 const entries = async () => {
-  await userEvent.click(screen.getByRole('button', { name: 'Call' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
   return (await screen.findAllByRole('menuitem')).map(
     (item) => item.textContent,
   );
 };
 
-describe('ProposalCallMenu', () => {
+describe('ProposalActions', () => {
   beforeEach(() => {
     vi.spyOn(ENV, 'roles', 'get').mockReturnValue([
       { name: 'CALL.ROUND_CLOSER', permissions: [PermissionEnum.CLOSE_ROUNDS] },
@@ -50,21 +54,27 @@ describe('ProposalCallMenu', () => {
     ['support', { is_support: true, permissions: [] }],
   ])('leads %s to every page of the call', async (_, user) => {
     signInAs(user);
-    renderWithProviders(<ProposalCallMenu call={call} />);
-    expect(await entries()).toEqual(['Manage', 'Validation', 'Edit']);
+    renderWithProviders(<ProposalActions proposal={proposal} call={call} />);
+    expect(await entries()).toEqual([
+      'Manage call',
+      'Validation',
+      'Edit call',
+      ...own,
+    ]);
   });
 
   it('leads a round closer to the Edit page only', async () => {
     signInAs(withRole('CALL.ROUND_CLOSER'));
-    renderWithProviders(<ProposalCallMenu call={call} />);
-    expect(await entries()).toEqual(['Edit']);
+    renderWithProviders(<ProposalActions proposal={proposal} call={call} />);
+    expect(await entries()).toEqual(['Edit call', ...own]);
   });
 
-  it('is hidden from a reviewer, and until the call loads', () => {
-    signInAs(withRole('CALL.REVIEWER'));
-    renderWithProviders(<ProposalCallMenu call={call} />);
-    signInAs(withRole('CALL.MANAGER'));
-    renderWithProviders(<ProposalCallMenu />);
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  it.each([
+    ['a reviewer', 'CALL.REVIEWER', call],
+    ['anyone until the call loads', 'CALL.MANAGER', undefined],
+  ])('leads %s to no page of the call', async (_, role, loaded) => {
+    signInAs(withRole(role));
+    renderWithProviders(<ProposalActions proposal={proposal} call={loaded} />);
+    expect(await entries()).toEqual(own);
   });
 });

@@ -26,13 +26,13 @@ export const EntityHeader = ({
   actions,
 }: EntityHeaderProps) => (
   <div className={className}>
-    <div className="flex items-center mb-1">
+    <div className="flex max-md:flex-col md:items-center max-md:gap-3 mb-1">
       {/* Inline, so the badge follows the last word of a wrapped title. */}
       <div className="text-2xl">
         <h1 className="mb-0 me-3 inline text-2xl">{title}</h1>
         <span className="inline-flex align-middle">{badge}</span>
       </div>
-      {actions && <div className="ms-auto">{actions}</div>}
+      {actions && <div className="md:ms-auto">{actions}</div>}
     </div>
     <p className="text-sm text-quaternary mb-1">
       {idLabel ?? translate('ID')}: {slug}{' '}

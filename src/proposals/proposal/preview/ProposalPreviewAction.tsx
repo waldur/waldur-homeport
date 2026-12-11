@@ -1,12 +1,11 @@
 import { EyeIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
 
-import { BaseButton } from 'waldur-ui';
-
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { Proposal } from '@/proposals/types';
+import { ActionItem } from '@/resource/actions/ActionItem';
 
 const ProposalPreviewDialog = lazyComponent(() =>
   import('./ProposalPreviewDialog').then((module) => ({
@@ -20,12 +19,10 @@ export const ProposalPreviewAction: FC<{ proposal: Proposal }> = ({
 }) => {
   const { openDialog } = useModal();
   return (
-    <BaseButton
-      variant="tertiary"
-      size="lg"
-      label={translate('Preview as…')}
+    <ActionItem
+      title={translate('Preview as…')}
       iconNode={<EyeIcon weight="bold" />}
-      onClick={() =>
+      action={() =>
         openDialog(ProposalPreviewDialog, {
           resolve: { proposalUuid: proposal.uuid, proposalName: proposal.name },
           size: 'xl',
