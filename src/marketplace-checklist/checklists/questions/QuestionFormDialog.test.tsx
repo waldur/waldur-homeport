@@ -3,8 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   checklistsAdminQuestionDependenciesList,
+  checklistsAdminQuestionOptionsCreate,
   checklistsAdminQuestionsCreate,
   checklistsAdminQuestionsList,
+  checklistsAdminQuestionsPartialUpdate,
   checklistsAdminQuestionsUpdate,
 } from 'waldur-js-client';
 
@@ -233,5 +235,66 @@ describe('QuestionFormDialog', () => {
     );
     const { body } = vi.mocked(checklistsAdminQuestionsCreate).mock.calls[0][0];
     expect(body).toMatchObject({ column_totals: [], unique_columns: [] });
+  });
+
+  it('keeps the stored minimum until new options allow a higher one', async () => {
+    const options = ['A', 'B', 'C'].map((label, order) => ({
+      uuid: `option-${order}`,
+      label,
+      order,
+    }));
+    const question = {
+      uuid: 'question-uuid',
+      url: '/questions/1/',
+      description: 'Pick',
+      question_type: 'multi_select',
+      required: true,
+      min_selections: 2,
+      question_options: options,
+    } as any;
+    vi.mocked(checklistsAdminQuestionsUpdate).mockImplementation(
+      ({ body }) => Promise.resolve({ data: { ...question, ...body } }) as any,
+    );
+    vi.mocked(checklistsAdminQuestionDependenciesList).mockResolvedValue({
+      data: [],
+    } as any);
+    vi.mocked(checklistsAdminQuestionOptionsCreate).mockResolvedValue({
+      data: {},
+    } as any);
+    vi.mocked(checklistsAdminQuestionsPartialUpdate).mockImplementation(
+      ({ body }) => Promise.resolve({ data: { ...question, ...body } }) as any,
+    );
+    const user = userEvent.setup();
+    renderWithProviders(
+      <QuestionFormDialog
+        resolve={{ checklist, question }}
+        initialValues={
+          {
+            description: 'Pick',
+            question_type: 'multi_select',
+            required: true,
+            options: ['A', 'B', 'C', 'D'],
+            min_selections: '4',
+          } as any
+        }
+      />,
+    );
+
+    // Saving is offered once something changed.
+    await user.type(
+      await screen.findByPlaceholderText('Type your question here...'),
+      '?',
+    );
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    await waitFor(() =>
+      expect(checklistsAdminQuestionsPartialUpdate).toHaveBeenCalledWith({
+        path: { uuid: 'question-uuid' },
+        body: { min_selections: 4 },
+      }),
+    );
+    const { body } = vi.mocked(checklistsAdminQuestionsUpdate).mock.calls[0][0];
+    expect(body).not.toHaveProperty('min_selections');
+    expect(checklistsAdminQuestionOptionsCreate).toHaveBeenCalledTimes(1);
   });
 });

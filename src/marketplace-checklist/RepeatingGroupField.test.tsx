@@ -293,6 +293,25 @@ describe('isGroupAnswerComplete', () => {
     ).toBe(false);
   });
 
+  it('needs a required multi-select to reach its minimum in each row', () => {
+    const tags = {
+      uuid: 'tags',
+      description: 'Tags',
+      question_type: 'multi_select',
+      required: true,
+      min_selections: 2,
+      question_options: [
+        { uuid: 'o1', label: 'First' },
+        { uuid: 'o2', label: 'Second' },
+      ],
+    };
+    const withTags = { ...group, children: [tags] };
+    expect(isGroupAnswerComplete(withTags, [{ tags: ['o1'] }])).toBe(false);
+    expect(isGroupAnswerComplete(withTags, [{ tags: ['o1', 'o2'] }])).toBe(
+      true,
+    );
+  });
+
   it('needs at least the minimum of rows, and one', () => {
     expect(isGroupAnswerComplete(group, [])).toBe(false);
     expect(

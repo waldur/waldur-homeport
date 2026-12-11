@@ -14160,8 +14160,23 @@
     }
   },
   "Choose at least one model, or All models.": {},
+  "Choose at least one option.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Choose at least one part.": {},
   "Choose at least one period customers can set a limit for.": {},
+  "Choose at least {count} options.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "questions"
+    }
+  },
   "Choose at least {min} stars.": {
     "context": {
       "variables": {
@@ -14170,6 +14185,16 @@
         }
       },
       "feature_area": "feedback"
+    }
+  },
+  "Choose at most one option.": {},
+  "Choose at most {count} options.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
     }
   },
   "Choose date": {
@@ -14216,6 +14241,11 @@
       }
     }
   },
+  "Choose one option.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Choose per service provider when your offerings share one user directory: a person then has a single account, with the same username and POSIX UID, on all of them.": {},
   "Choose specific proposals to find matching reviewers.": {},
   "Choose the date range (defaults to last 12 months)": {
@@ -14242,6 +14272,21 @@
   "Choose the username to keep for each person. Their accounts on the other offerings are renamed to it and take over its POSIX UID and home directory.": {
     "context": {
       "feature_area": "accounts"
+    }
+  },
+  "Choose up to one option.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
+  "Choose up to {count} options.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "questions"
     }
   },
   "Choose what happens when the periodic usage policy fires first.": {
@@ -14298,6 +14343,28 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "micro-app-poc"
+    }
+  },
+  "Choose {count} options.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "questions"
+    }
+  },
+  "Choose {min} to {max} options.": {
+    "context": {
+      "variables": {
+        "min": {
+          "type": "unknown"
+        },
+        "max": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "Choose...": {
@@ -29690,6 +29757,7 @@
       "feature_area": "hpc"
     }
   },
+  "Fewer may be saved in a draft, but the question counts as answered only from this many. Leave empty for no minimum.": {},
   "Fewest workers on each site; 1 when empty": {
     "context": {
       "feature_area": "options"
@@ -41687,6 +41755,11 @@
     }
   },
   "Maximum rows cannot be less than the minimum rows.": {},
+  "Maximum selections": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Maximum size in megabytes for a markdown image upload.": {},
   "Maximum time limit in minutes": {
     "context": {
@@ -42682,6 +42755,11 @@
       "feature_area": "partitions"
     }
   },
+  "Minimum number of files": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Minimum number of reviewers that must be assigned to each proposal": {},
   "Minimum number of shared publications required to trigger a co-authorship conflict": {
     "context": {
@@ -42728,6 +42806,11 @@
   "Minimum score threshold": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "Minimum selections": {
+    "context": {
+      "feature_area": "questions"
     }
   },
   "Minimum stability": {
@@ -50367,6 +50450,7 @@
       "feature_area": "create"
     }
   },
+  "Only a required question has a minimum: an optional one may be left unanswered. Mark the question as required to set one.": {},
   "Only a round of an active call can be closed.": {
     "context": {
       "feature_area": "rounds"
@@ -79259,6 +79343,7 @@
       "action_type": "read"
     }
   },
+  "The minimum cannot be greater than the maximum.": {},
   "The minimum port number should not exceed the maximum port number.": {
     "context": {
       "feature_area": "rule-editor"
@@ -79509,6 +79594,11 @@
   "The option must be an earlier option that can decide whether this one is shown.": {
     "context": {
       "feature_area": "options"
+    }
+  },
+  "The options are Yes and No, and a multi-select lets both be chosen. Use the Boolean question type for a yes/no question, or set the maximum selections to 1.": {
+    "context": {
+      "feature_area": "questions"
     }
   },
   "The options below apply only to OpenStack instances ({count} of the selected resources).": {
@@ -81756,6 +81846,15 @@
   "There are not namespaces in this project yet.": {
     "context": {
       "feature_area": "rancher"
+    }
+  },
+  "There are only {count} options to choose from.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
     }
   },
   "There are two ways to add reviewers to your pool:": {
@@ -93040,6 +93139,16 @@
   "Upload an image to represent the offering visually.": {
     "context": {
       "feature_area": "overview"
+    }
+  },
+  "Upload at least one file.": {},
+  "Upload at least {count} files.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
     }
   },
   "Upload failed, please try again": {

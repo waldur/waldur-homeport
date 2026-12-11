@@ -44,6 +44,9 @@ export const QuestionEditAction: FC<QuestionEditActionProps> = ({ row }) => (
       allowed_mime_types: r.allowed_mime_types ?? [],
       max_file_size_mb: r.max_file_size_mb ?? undefined,
       max_files_count: r.max_files_count ?? undefined,
+      min_files_count: r.min_files_count ?? undefined,
+      min_selections: r.min_selections ?? undefined,
+      max_selections: r.max_selections ?? undefined,
       max_pdf_pages: r.max_pdf_pages ?? undefined,
       // Saving sends these for their types: left out here, an edit would reset
       // them to the defaults.

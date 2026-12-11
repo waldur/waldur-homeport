@@ -3,22 +3,32 @@ import { FC } from 'react';
 import { NumberGroup, CommaSeparatedListGroup } from '@/form';
 import { translate } from '@/i18n';
 
+import {
+  minCountTexts,
+  validateMinFilesCount,
+} from './QuestionSelectionFields';
+
 const positivePages = (value) =>
   value !== null && value !== undefined && value !== '' && !(Number(value) >= 1)
     ? translate('Enter a number of at least 1.')
     : undefined;
 
 // File constraints are validated by the backend (extension format, positive
-// limits, MIME format), so this form only collects the values. A page limit
-// is taken only where the backend takes it, on a question that accepts PDF
-// files alone, and says so where it is not.
+// limits, MIME format), so this form only collects the values; the minimum
+// count, which only a required question has, is checked here too. A page
+// limit is taken only where the backend takes it, on a question that accepts
+// PDF files alone, and says so where it is not.
 export const QuestionFileFields: FC<{
   multiple?: boolean;
+  /** Whether the question is required, which a minimum count needs. */
+  required?: boolean;
+  /** Whether the editor saves a minimum count of files. */
+  countLimits?: boolean;
   /** Whether the editor saves a page limit: other editors don't show one. */
   pageLimit?: boolean;
   /** Whether the allowed types are PDF alone (see isPdfOnly). */
   pdfOnly?: boolean;
-}> = ({ multiple, pageLimit, pdfOnly }) => (
+}> = ({ multiple, required, countLimits, pageLimit, pdfOnly }) => (
   <>
     <CommaSeparatedListGroup
       label={translate('Allowed file extensions')}
@@ -47,6 +57,19 @@ export const QuestionFileFields: FC<{
       space={4}
       help={translate('Leave empty for no size limit.')}
     />
+
+    {multiple && countLimits && (
+      <NumberGroup
+        name="min_files_count"
+        min={1}
+        label={translate('Minimum number of files')}
+        disabled={!required}
+        {...minCountTexts(required)}
+        validate={validateMinFilesCount}
+        forceTouched
+        space={4}
+      />
+    )}
 
     {pageLimit && (
       <NumberGroup

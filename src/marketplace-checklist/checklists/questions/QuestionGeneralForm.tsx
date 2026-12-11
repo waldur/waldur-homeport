@@ -30,6 +30,10 @@ import { QuestionFileFields } from './QuestionFileFields';
 import { QuestionGroupFields } from './QuestionGroupFields';
 import { QuestionLikertFields } from './QuestionLikertFields';
 import { QuestionRichTextFields } from './QuestionRichTextFields';
+import {
+  QuestionSelectionFields,
+  YesNoOptionsWarning,
+} from './QuestionSelectionFields';
 
 // The server refuses a question of only spaces as blank.
 const requiredText = (value) =>
@@ -78,6 +82,7 @@ export const QuestionGeneralForm = ({
   values,
   checklist,
   local,
+  countLimits,
   pageLimit,
   questionUuid,
 }: {
@@ -85,6 +90,8 @@ export const QuestionGeneralForm = ({
   checklist?: AtLeast<Checklist, 'uuid' | 'url' | 'checklist_type'>;
   // The list a local question sits in sets its order.
   local?: boolean;
+  // Whether the editor saves how many options or files an answer holds.
+  countLimits?: boolean;
   // Whether the editor saves a page limit for PDF files.
   pageLimit?: boolean;
   // The saved question edited, whose own questions a group's rules name.
@@ -174,7 +181,15 @@ export const QuestionGeneralForm = ({
         />
       )}
       {['single_select', 'multi_select'].includes(values.question_type) ? (
-        <QuestionAnswerOptions />
+        <>
+          <QuestionAnswerOptions />
+          {values.question_type === 'multi_select' && (
+            <div className="mt-4">
+              {countLimits && <YesNoOptionsWarning options={values.options} />}
+              {countLimits && <QuestionSelectionFields values={values} />}
+            </div>
+          )}
+        </>
       ) : RANGE_QUESTION_TYPES.includes(values.question_type) ? (
         <>
           <NumberGroup
@@ -237,6 +252,8 @@ export const QuestionGeneralForm = ({
       ) : ['file', 'multiple_files'].includes(values.question_type) ? (
         <QuestionFileFields
           multiple={values.question_type === 'multiple_files'}
+          required={values.required}
+          countLimits={countLimits}
           pageLimit={pageLimit}
           pdfOnly={isPdfOnly(
             values.allowed_file_types,

@@ -44,6 +44,7 @@ import {
 } from './groupColumnRules';
 import { QuestionAnswerField } from './QuestionAnswerField';
 import { DependencyCheck, DependencyInfo } from './questionDependencies';
+import { isAnswerCountMet } from './utils';
 
 /** A question of a repeating group: one column of its rows. */
 interface RepeatingGroupChild {
@@ -142,9 +143,10 @@ const sameCell = (a: unknown, b: unknown) =>
 /**
  * Whether the rows answer the group in full, as submitting needs: at least
  * its minimum of rows, and one, and every required question the top-level
- * answers show answered in each, and the group's rules across rows kept:
- * every total within its limit, and met where it must be met exactly, and
- * no answer repeated in a column that must differ. A draft may hold less.
+ * answers show answered in each, a multi-select with at least its minimum
+ * of options, and the group's rules across rows kept: every total within
+ * its limit, and met where it must be met exactly, and no answer repeated in
+ * a column that must differ. A draft may hold less.
  */
 export const isGroupAnswerComplete = (
   question: RepeatingGroupQuestion,
@@ -160,7 +162,11 @@ export const isGroupAnswerComplete = (
     (row) =>
       row &&
       typeof row === 'object' &&
-      required.every((child) => !isBlank((row as Row)[child.uuid])),
+      required.every(
+        (child) =>
+          !isBlank((row as Row)[child.uuid]) &&
+          isAnswerCountMet(child, (row as Row)[child.uuid]),
+      ),
   );
 };
 

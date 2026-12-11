@@ -11,6 +11,7 @@ import {
   checklistsAdminQuestionOptionsDestroy,
   checklistsAdminQuestionOptionsPartialUpdate,
   checklistsAdminQuestionsCreate,
+  checklistsAdminQuestionsPartialUpdate,
   checklistsAdminQuestionsUpdate,
   onboardingQuestionMetadataCreate,
   onboardingQuestionMetadataDestroy,
@@ -37,6 +38,7 @@ import { useModal } from '@/modal/actions';
 import { useNotify } from '@/store/notify';
 
 import { getGroupChildren, toColumnRulesBody } from './columnRules';
+import { toCountLimit } from './countLimits';
 import { isPdfOnly } from './pdfOnly';
 import { QuestionForm } from './QuestionForm';
 import { useChecklistQuestions } from './QuestionGroupFields';
@@ -218,6 +220,36 @@ export const QuestionFormDialog: FC<QuestionFormDialogProps> = ({
             : null;
       }
 
+      // Counts are kept only on their own type, and a minimum only on a
+      // required question: the server refuses them anywhere else.
+      const isMultiSelect = formData.question_type === 'multi_select';
+      body.min_selections =
+        isMultiSelect && formData.required
+          ? toCountLimit(formData.min_selections)
+          : null;
+      body.max_selections = isMultiSelect
+        ? toCountLimit(formData.max_selections)
+        : null;
+      body.min_files_count =
+        formData.question_type === 'multiple_files' && formData.required
+          ? toCountLimit(formData.min_files_count)
+          : null;
+      // The server checks a minimum of options against the options it holds,
+      // and this save may add some only after the question: a minimum above
+      // those is set once the options are saved.
+      const minSelections = body.min_selections;
+      const storedOptions = (savedQuestion || question)?.question_options;
+      const deferMinSelections =
+        isEdit &&
+        minSelections !== null &&
+        minSelections > (storedOptions?.length ?? 0);
+      if (deferMinSelections) {
+        // Left out rather than cleared, so that the stored minimum holds until
+        // the new one is set: it is below the stored options, and so below the
+        // new maximum as well.
+        delete body.min_selections;
+      }
+
       if (formData.question_type === 'repeating_group') {
         body.parent = null;
         body.min_items = toCount(formData.min_items);
@@ -326,6 +358,13 @@ export const QuestionFormDialog: FC<QuestionFormDialogProps> = ({
         }
 
         await Promise.all(optionsPromises);
+      }
+
+      if (deferMinSelections) {
+        saved = await checklistsAdminQuestionsPartialUpdate({
+          path: { uuid: saved.uuid },
+          body: { min_selections: minSelections },
+        }).then((response) => response.data);
       }
 
       // Save visibility options (dependencies)
