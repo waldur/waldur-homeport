@@ -96,7 +96,7 @@
     "livekit-client": "2.20.0",
     "loglevel": "^1.9.2",
     "luxon": "^3.7.2",
-    "markdown-to-jsx": "^7.7.4",
+    "markdown-to-jsx": "^9.11.0",
     "matrix-js-sdk": "~43.0.0",
     "mermaid": "^11.16.1",
     "modern-screenshot": "4.7.0",
