@@ -54,7 +54,6 @@ export enum MarketplaceFeatures {
   lexis_links = 'marketplace.lexis_links',
   offering_data_quality = 'marketplace.offering_data_quality',
   realtime_updates = 'marketplace.realtime_updates',
-  show_call_grant_reason = 'marketplace.show_call_grant_reason',
   show_call_management_functionality = 'marketplace.show_call_management_functionality',
   show_experimental_ui_components = 'marketplace.show_experimental_ui_components',
   show_managed_projects = 'marketplace.show_managed_projects',

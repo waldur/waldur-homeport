@@ -193,10 +193,6 @@ export const FeaturesDescription: FeatureSection[] = [
         description: translate('Enable push-driven UI updates over the event-consumer WebSocket (experimental). When disabled, the UI relies on polling and manual refresh as before. Requires RabbitMQ web-STOMP to be reachable at /rmqws-stomp on the API host.'),
       },
       {
-        key: 'show_call_grant_reason',
-        description: translate('In call and proposal teams, let whoever adds a member record why the role is granted, such as the expert\'s signed contract, and show it in the team list.'),
-      },
-      {
         key: 'show_call_management_functionality',
         description: translate('Show call management: the call-managing organization\'s workspace, providers\' requests for offerings, and proposal reports. Independent of SERVICE_ACCESS_MODE, which governs how applicants reach services.'),
       },
