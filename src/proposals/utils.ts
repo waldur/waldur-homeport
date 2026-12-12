@@ -142,6 +142,12 @@ export const getReviewStateBadgeVariant = (
 export const isReviewInFinalState = (state: ProposalReviewStateEnum) =>
   !['in_review'].includes(state);
 
+/** Whether the user is the reviewer the review is assigned to. */
+export const isOwnReview = (
+  user: Pick<User, 'uuid'> | null | undefined,
+  review: { reviewer_uuid?: string | null } | null | undefined,
+): boolean => !!review?.reviewer_uuid && review.reviewer_uuid === user?.uuid;
+
 /**
  * Why the user may not submit, send back or comment on a review, or nothing
  * when they may. As on the server, that is the review's reviewer and staff
@@ -151,10 +157,7 @@ export const getReviewActionsLockedReason = (
   user: Pick<User, 'uuid' | 'is_staff'> | null | undefined,
   review: { reviewer_uuid?: string | null } | null | undefined,
 ): string | undefined => {
-  if (
-    user?.is_staff ||
-    (review?.reviewer_uuid && review.reviewer_uuid === user?.uuid)
-  ) {
+  if (user?.is_staff || isOwnReview(user, review)) {
     return undefined;
   }
   return translate(

@@ -13,6 +13,7 @@ import {
   getReviewStateBadgeVariant,
   getRoundsWithStatus,
   getRoundStatus,
+  isOwnReview,
   isReviewInFinalState,
 } from './utils';
 
@@ -55,6 +56,20 @@ describe('isReviewInFinalState', () => {
     expect(isReviewInFinalState('in_review')).toBe(false);
     expect(isReviewInFinalState('submitted')).toBe(true);
     expect(isReviewInFinalState('rejected')).toBe(true);
+  });
+});
+
+describe('isOwnReview', () => {
+  it('matches the reviewer the review is assigned to', () => {
+    expect(isOwnReview({ uuid: 'r' }, { reviewer_uuid: 'r' })).toBe(true);
+    expect(isOwnReview({ uuid: 'm' }, { reviewer_uuid: 'r' })).toBe(false);
+  });
+
+  it('matches no one to a review without a reviewer', () => {
+    expect(isOwnReview({ uuid: undefined }, { reviewer_uuid: null })).toBe(
+      false,
+    );
+    expect(isOwnReview(undefined, undefined)).toBe(false);
   });
 });
 

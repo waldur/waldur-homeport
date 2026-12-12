@@ -5,9 +5,11 @@ import { Proposal, ProposalReview } from '@/proposals/types';
 import {
   formatReviewState,
   getReviewStateBadgeVariant,
+  isOwnReview,
   isReviewInFinalState,
 } from '@/proposals/utils';
 import { WorkflowStepBadge } from '@/proposals/workflow/WorkflowStepBadge';
+import { useUser } from '@/workspace/hooks';
 
 import { EntityHeader } from '../EntityHeader';
 
@@ -24,12 +26,19 @@ export const ReviewHeader = ({
 }: ReviewHeaderProps) => {
   const variant = getReviewStateBadgeVariant(review.state);
   const disabled = isReviewInFinalState(review.state);
+  const user = useUser();
 
-  const helpText = !disabled
-    ? translate(
-        'Please review the application below. If you want to add a comment to a specific field, click on the comment action in the corresponding field.',
-      )
-    : undefined;
+  // The instructions are the reviewer's; a call manager or staff opening
+  // someone else's review is told whose it is instead.
+  const helpText = disabled
+    ? undefined
+    : isOwnReview(user, review)
+      ? translate(
+          'Please review the application below. If you want to add a comment to a specific field, click on the comment action in the corresponding field.',
+        )
+      : translate(
+          "You are viewing another reviewer's review. Their comments on specific fields are shown under those fields.",
+        );
 
   return (
     <EntityHeader

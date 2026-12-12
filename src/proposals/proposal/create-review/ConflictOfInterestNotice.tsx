@@ -5,7 +5,8 @@ import { AlertItem } from 'waldur-ui';
 import { translate } from '@/i18n';
 import { CoiDeclaration } from '@/proposals/coi-declaration/CoiDeclaration';
 import { ProposalReview } from '@/proposals/types';
-import { isReviewInFinalState } from '@/proposals/utils';
+import { isOwnReview, isReviewInFinalState } from '@/proposals/utils';
+import { useUser } from '@/workspace/hooks';
 
 interface ConflictOfInterestNoticeProps {
   review: ProposalReview;
@@ -24,6 +25,7 @@ interface ConflictOfInterestNoticeProps {
 export const ConflictOfInterestNotice: FC<ConflictOfInterestNoticeProps> = ({
   review,
 }) => {
+  const user = useUser();
   if (
     !review?.coi_confirmation_required ||
     review.coi_confirmed ||
@@ -40,9 +42,13 @@ export const ConflictOfInterestNotice: FC<ConflictOfInterestNoticeProps> = ({
       title={translate('This call requires a conflict of interest declaration')}
       body={
         <>
-          {translate(
-            'You will be asked to confirm you have no conflict of interest with this proposal before your review can be submitted. If you do have one, decline the review now rather than reading further.',
-          )}
+          {isOwnReview(user, review)
+            ? translate(
+                'You will be asked to confirm you have no conflict of interest with this proposal before your review can be submitted. If you do have one, decline the review now rather than reading further.',
+              )
+            : translate(
+                'The reviewer will be asked to confirm they have no conflict of interest with this proposal before the review can be submitted.',
+              )}
           {review.coi_declaration_text ? (
             <div className="mt-2.5">
               <CoiDeclaration
