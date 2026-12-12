@@ -13,6 +13,10 @@ import { translate } from '@/i18n';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
+import {
+  GrantReasonGroup,
+  grantReasonPayload,
+} from '@/permissions/grantReason';
 import { ExpirationTimeGroup } from '@/project/team/ExpirationTimeGroup';
 import { RoleGroup } from '@/project/team/RoleGroup';
 import { UserListOptionInline } from '@/project/team/UserListOptionInline';
@@ -27,6 +31,7 @@ interface AddUserDialogFormData {
   role: RoleDetails;
   expiration_time: string;
   user: any;
+  reason?: string;
 }
 
 const getOptionLabel = (option) =>
@@ -49,6 +54,9 @@ export const AddUserDialog: FC<AddUserDialogProps> = ({
         user: formData.user.uuid,
         expiration_time: formData.expiration_time,
         role: roles && roles.length === 1 ? roles[0] : formData.role.name,
+        // Kept with the grant and shown in the team list, e.g. the signed
+        // contract a reviewer's access rests on.
+        ...grantReasonPayload(formData.reason),
       }),
     successMessage: translate('User has been added.'),
     // A refused grant says why in the backend's words (no contract for the
@@ -132,6 +140,7 @@ export const AddUserDialog: FC<AddUserDialogProps> = ({
             {roles && roles.length === 1 ? null : (
               <RoleGroup types={roleTypes} roleNames={roles} />
             )}
+            <GrantReasonGroup />
             <ExpirationTimeGroup />
             {getTeamScopeType(roleTypes) === 'proposal' && (
               <ProposalExpiryHint proposal={scope} />

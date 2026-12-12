@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ENV } from '@/core/config';
 import { renderWithProviders } from '@/test/harness';
 
 import { UsersList } from './UsersList';
@@ -30,8 +31,13 @@ const scope = {
 };
 
 describe('UsersList', () => {
+  const features = ENV.FEATURES;
+  beforeEach(() => {
+    ENV.FEATURES = { marketplace: { show_call_grant_reason: true } } as any;
+  });
   afterEach(() => {
     tableProps.value = null;
+    ENV.FEATURES = features;
   });
 
   it('declares row actions before any row has loaded', () => {
@@ -81,5 +87,22 @@ describe('UsersList', () => {
       />,
     );
     expect(canRemoveHook).toHaveBeenLastCalledWith(scope, true);
+  });
+
+  it('shows why each role was granted', () => {
+    renderWithProviders(
+      <UsersList table={{ rows: [] }} scope={scope} scopeType="call" />,
+    );
+    expect(tableProps.value.extraColumns.map((column) => column.id)).toEqual([
+      'grant_reason',
+    ]);
+  });
+
+  it('has no reason column while the feature is off', () => {
+    ENV.FEATURES = {} as any;
+    renderWithProviders(
+      <UsersList table={{ rows: [] }} scope={scope} scopeType="call" />,
+    );
+    expect(tableProps.value.extraColumns).toBeUndefined();
   });
 });

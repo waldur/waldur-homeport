@@ -1047,6 +1047,16 @@
     }
   },
   "A conflict is a person who has different usernames on different offerings of this service provider, for example because the offerings generate usernames differently.": {},
+  "A contract keeps what it covers. Delete it and add another for a different round.": {
+    "context": {
+      "feature_area": "expert-contracts"
+    }
+  },
+  "A contract stays with its expert. Delete it and add another for someone else.": {
+    "context": {
+      "feature_area": "expert-contracts"
+    }
+  },
   "A cost policy": {
     "context": {
       "feature_area": "details"
@@ -1205,6 +1215,11 @@
   "A one-time fee applied on activation.": {
     "context": {
       "feature_area": "plan"
+    }
+  },
+  "A panel member's or reviewer's role on a round or on the call, or an evaluator's role on a proposal, is granted only to an expert whose contract for that round, or for the whole call, is recorded as signed. Contracts are recorded in the Expert contracts tab, which also lists roles granted before without one.": {
+    "context": {
+      "feature_area": "configuration"
     }
   },
   "A parameter must be a mapping of its fields.": {
@@ -3217,6 +3232,11 @@
   "Add evaluator role": {
     "context": {
       "feature_area": "proposal-roles"
+    }
+  },
+  "Add expert contract": {
+    "context": {
+      "feature_area": "expert-contracts"
     }
   },
   "Add expertise keyword": {
@@ -6445,6 +6465,7 @@
       "feature_area": "review"
     }
   },
+  "Applicant not shown": {},
   "Applicant submits the changes": {
     "context": {
       "primary_ui_type": "label",
@@ -6474,7 +6495,7 @@
   },
   "Applicants": {
     "context": {
-      "feature_area": "configuration"
+      "feature_area": "review"
     }
   },
   "Applicants can request": {
@@ -13907,6 +13928,7 @@
       "feature_area": "feedback"
     }
   },
+  "Check the proposal for any conflict of interest before it opens to you.": {},
   "Check user access": {
     "context": {
       "feature_area": "openportal"
@@ -17303,6 +17325,11 @@
       "feature_area": "list"
     }
   },
+  "Contracts can be recorded ahead. Turn on \"Experts need a signed contract\" in General configuration, under Panel and experts, to grant panel and reviewer roles only on a signed one.": {
+    "context": {
+      "feature_area": "expert-contracts"
+    }
+  },
   "Contributes": {},
   "Contribution": {
     "context": {
@@ -18516,6 +18543,12 @@
           "type": "unknown"
         }
       }
+    }
+  },
+  "Covers": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "expert-contracts"
     }
   },
   "Covers {paths}": {
@@ -22103,6 +22136,12 @@
       "feature_area": "event-subscriptions"
     }
   },
+  "Delete expert contract": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "expert-contracts"
+    }
+  },
   "Delete file": {
     "context": {
       "primary_ui_type": "title",
@@ -22432,6 +22471,19 @@
   "Delete the collector? Reports already sent through it are kept.": {
     "context": {
       "feature_area": "collectors"
+    }
+  },
+  "Delete the contract of {expert} for {scope}? Roles already granted are kept, and listed as granted without a signed contract while the call requires one.": {
+    "context": {
+      "variables": {
+        "expert": {
+          "type": "unknown"
+        },
+        "scope": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "expert-contracts"
     }
   },
   "Delete the credit of {name}?": {
@@ -25059,6 +25111,11 @@
   "Edit event subscription": {
     "context": {
       "feature_area": "event-subscriptions"
+    }
+  },
+  "Edit expert contract": {
+    "context": {
+      "feature_area": "expert-contracts"
     }
   },
   "Edit external gateway": {
@@ -28117,9 +28174,19 @@
       "feature_area": "proposal"
     }
   },
+  "Every proposal of the round": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Every proposal of the round, ranked or not, in the columns Import CSV reads back.": {
     "context": {
       "feature_area": "ranking"
+    }
+  },
+  "Every proposal of the round: each panel member reads every submitted proposal of the rounds they sit for. Only proposals routed to the member's panel: a member reads only the proposals routed to a domain panel they sit on, so a domain panel's chair sees their domain alone. The round's panel chair and vice-chair read every proposal of their round either way.": {
+    "context": {
+      "feature_area": "configuration"
     }
   },
   "Every proposal requests exactly this amount and cannot change it.": {
@@ -28557,7 +28624,19 @@
   },
   "Expert": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "title",
+      "feature_area": "expert-contracts"
+    }
+  },
+  "Expert contracts": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "update"
+    }
+  },
+  "Expert contracts are managed by those who can update the call.": {
+    "context": {
+      "feature_area": "expert-contracts"
     }
   },
   "Expert review": {},
@@ -28599,6 +28678,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "reviewer-pool"
+    }
+  },
+  "Experts need a signed contract": {
+    "context": {
+      "feature_area": "configuration"
     }
   },
   "Expiration": {
@@ -31237,6 +31321,11 @@
       "feature_area": "roles"
     }
   },
+  "For example, EHPC-2026-123": {
+    "context": {
+      "feature_area": "expert-contracts"
+    }
+  },
   "For example, attach the signed letter of support": {
     "context": {
       "feature_area": "workflow"
@@ -31250,6 +31339,11 @@
   "For example, conditions of the recommendation": {
     "context": {
       "feature_area": "ranking"
+    }
+  },
+  "For example, contract EHPC-2026-123": {
+    "context": {
+      "feature_area": "permissions"
     }
   },
   "For example, the board changed the outcome when adopting the list": {
@@ -33031,6 +33125,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "options"
+    }
+  },
+  "Has access": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Has any answer": {
@@ -35063,6 +35162,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "workflow-steps"
+    }
+  },
+  "In call and proposal teams, let whoever adds a member record why the role is granted, such as the expert's signed contract, and show it in the team list.": {
+    "context": {
+      "feature_area": "features"
     }
   },
   "In draft": {
@@ -45306,7 +45410,11 @@
       "feature_area": "assignments"
     }
   },
-  "No access": {},
+  "No access": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "No access info.": {},
   "No access subnets found.": {
     "context": {
@@ -50805,6 +50913,11 @@
       "feature_area": "service-providers"
     }
   },
+  "One round of the call, or every round of it.": {
+    "context": {
+      "feature_area": "expert-contracts"
+    }
+  },
   "One row has a warning.": {
     "context": {
       "feature_area": "create"
@@ -51075,6 +51188,11 @@
   "Only projects without existing resources can be removed.": {
     "context": {
       "feature_area": "manage"
+    }
+  },
+  "Only proposals routed to the member's panel": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Only resources of offerings mapped to an Arrow vendor are shown": {
@@ -52255,6 +52373,11 @@
       "feature_area": "proposals"
     }
   },
+  "Optional. If left empty, the call's handling of the type decides it.": {
+    "context": {
+      "feature_area": "review"
+    }
+  },
   "Optional. Limit the token to actions on the listed organizations, projects, calls and so on. Leave empty for a token that is not restricted to any entity; only then can it carry the global staff or support permissions.": {
     "context": {
       "feature_area": "wizard"
@@ -52289,6 +52412,11 @@
   "Optional. When set, allocations of this offering get Jobs, Files, Insights, Cluster and Software tabs that work on the cluster as the signed-in user through FirecREST v2. The FirecREST URL must also be allowed by staff in Marketplace settings → HPC workspace, and users must sign in through the identity provider FirecREST trusts.": {
     "context": {
       "feature_area": "integration"
+    }
+  },
+  "Optional. Why the role is granted, such as the reference of the signed contract. Shown in the team list and kept in the audit log.": {
+    "context": {
+      "feature_area": "permissions"
     }
   },
   "Optional. Without one, a deadline that has passed is cleared and one still ahead is kept.": {
@@ -53978,6 +54106,11 @@
       "feature_area": "discussions"
     }
   },
+  "Panel and experts": {
+    "context": {
+      "feature_area": "configuration"
+    }
+  },
   "Panel chair": {
     "context": {
       "feature_area": "workflow-check"
@@ -54015,6 +54148,11 @@
       "feature_area": "team"
     }
   },
+  "Panel members and reviewers of the call or of its rounds whose contract for where they hold the role is not recorded as signed: granted before the call required contracts, or whose contract was unsigned or deleted since. Follows the round picked above.": {
+    "context": {
+      "feature_area": "expert-contracts"
+    }
+  },
   "Panel members join the discussion": {
     "context": {
       "feature_area": "workflow-steps"
@@ -54023,6 +54161,11 @@
   "Panel members of the call": {
     "context": {
       "feature_area": "proposal-roles"
+    }
+  },
+  "Panel members read": {
+    "context": {
+      "feature_area": "configuration"
     }
   },
   "Panel review": {},
@@ -54866,6 +55009,12 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "call-management"
+    }
+  },
+  "Pending signature": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "expert-contracts"
     }
   },
   "Pending since": {
@@ -61762,6 +61911,7 @@
   },
   "Reference": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "mappings"
     }
   },
@@ -63649,6 +63799,18 @@
       "feature_area": "details"
     }
   },
+  "Report a conflict of interest": {
+    "context": {
+      "feature_area": "review"
+    }
+  },
+  "Report conflict": {
+    "context": {
+      "primary_ui_type": "submit_button",
+      "feature_area": "review",
+      "action_type": "create"
+    }
+  },
   "Report has been sent": {
     "context": {
       "primary_ui_type": "success_message",
@@ -64277,6 +64439,11 @@
   "Requested project name": {
     "context": {
       "feature_area": "invitations"
+    }
+  },
+  "Requested resources": {
+    "context": {
+      "feature_area": "review"
     }
   },
   "Requested {requested} · Awarded {awarded}": {
@@ -67413,6 +67580,11 @@
   "Roles this rule granted will be revoked the next time a user who no longer matches signs in. Roles granted by a person, and roles granted by other rules, are never touched.": {
     "context": {
       "feature_area": "auto-provisioning-rules"
+    }
+  },
+  "Roles without a signed contract": {
+    "context": {
+      "feature_area": "expert-contracts"
     }
   },
   "Roles – {call}": {
@@ -70791,6 +70963,11 @@
       "feature_area": "wizard"
     }
   },
+  "Select the type of conflict": {
+    "context": {
+      "feature_area": "review"
+    }
+  },
   "Select the vendor offering to determine which Arrow licenses to show and which Waldur offering to import into.": {
     "context": {
       "feature_area": "import"
@@ -73472,6 +73649,16 @@
       "feature_area": "integration"
     }
   },
+  "Signature": {
+    "context": {
+      "feature_area": "generated"
+    }
+  },
+  "Signed": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Signed in as": {
     "context": {
       "feature_area": "oauth"
@@ -73485,6 +73672,12 @@
         }
       },
       "feature_area": "passkeys"
+    }
+  },
+  "Signed on": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "expert-contracts"
     }
   },
   "Silenced": {
@@ -78121,6 +78314,11 @@
       }
     }
   },
+  "The call does not require expert contracts.": {
+    "context": {
+      "feature_area": "expert-contracts"
+    }
+  },
   "The call has been created.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -78520,6 +78718,12 @@
       "feature_area": "integration"
     }
   },
+  "The conflict of interest has been reported. The proposal is closed to you until the call's managers settle it.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "review"
+    }
+  },
   "The conflict will be marked as a false positive and removed from active review.": {
     "context": {
       "feature_area": "coi-review"
@@ -78546,6 +78750,24 @@
     }
   },
   "The consumption of one Arrow license in one month, for one Waldur resource. Holds the provisional amounts from the consumption API and, once the billing export arrives, the final amounts.": {},
+  "The contract has been deleted.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "expert-contracts"
+    }
+  },
+  "The contract has been recorded.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "expert-contracts"
+    }
+  },
+  "The contract has been updated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "expert-contracts"
+    }
+  },
   "The contribution cannot be submitted yet": {
     "context": {
       "feature_area": "contributions"
@@ -86406,6 +86628,11 @@
   },
   "Type of AI Assistant backend. For example: vllm, openai, ollama.": {},
   "Type of a comment.": {},
+  "Type of conflict": {
+    "context": {
+      "feature_area": "review"
+    }
+  },
   "Type of console access protocol used by OpenStack (novnc, xvpvnc, spice-html5, rdp-html5, serial)": {
     "context": {
       "feature_area": "steps"
@@ -88350,6 +88577,12 @@
       "feature_area": "call-templates"
     }
   },
+  "Unable to delete the contract.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "expert-contracts"
+    }
+  },
   "Unable to delete the evaluator role.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -89870,6 +90103,12 @@
       "feature_area": "lifecycle"
     }
   },
+  "Unable to record the contract.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "expert-contracts"
+    }
+  },
   "Unable to recover project.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -90386,6 +90625,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "actions"
+    }
+  },
+  "Unable to report the conflict of interest.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "review"
     }
   },
   "Unable to request changes.": {
@@ -92329,6 +92574,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "service-desk"
+    }
+  },
+  "Unable to update the contract.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "expert-contracts"
     }
   },
   "Unable to update the evaluator role.": {
@@ -97906,6 +98157,11 @@
       "feature_area": "expert-workspace"
     }
   },
+  "What the conflict is, for the call's managers.": {
+    "context": {
+      "feature_area": "review"
+    }
+  },
   "What the earlier steps this step reads produced for this proposal.": {
     "context": {
       "feature_area": "inputs"
@@ -98300,6 +98556,11 @@
       "feature_area": "cost-policies"
     }
   },
+  "When the contract was fully signed. Leave empty while it is not.": {
+    "context": {
+      "feature_area": "expert-contracts"
+    }
+  },
   "When the next stage is skipped, its condition not holding: {step}.": {
     "context": {
       "variables": {
@@ -98503,6 +98764,11 @@
   "While paused, you get no chat email and Waldur shows no chat notifications. Unread messages wait until the pause ends.": {
     "context": {
       "feature_area": "chat"
+    }
+  },
+  "While the call requires contracts, an expert gets a panel member's or reviewer's role on a round only once their contract for that round, or for the whole call, is signed.": {
+    "context": {
+      "feature_area": "expert-contracts"
     }
   },
   "While the proposal is a draft, the role is revoked on {date} and the member drops out of the team. Once the proposal is submitted, team roles no longer expire.": {
@@ -98883,6 +99149,16 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "user-roles"
+    }
+  },
+  "With the proposal {proposal}. Your role on it gives no access from now on, until the call's managers settle the conflict.": {
+    "context": {
+      "variables": {
+        "proposal": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "review"
     }
   },
   "Withdraw": {
@@ -102218,6 +102494,11 @@
       "feature_area": "events"
     }
   },
+  "expert contracts": {
+    "context": {
+      "feature_area": "expert-contracts"
+    }
+  },
   "expertise keywords": {
     "context": {
       "feature_area": "team"
@@ -103720,6 +104001,11 @@
       "feature_area": "roles"
     }
   },
+  "roles without a signed contract": {
+    "context": {
+      "feature_area": "expert-contracts"
+    }
+  },
   "round": {
     "context": {
       "feature_area": "schedule"
@@ -104232,6 +104518,11 @@
   "the token has been revoked": {
     "context": {
       "feature_area": "auth"
+    }
+  },
+  "the whole call": {
+    "context": {
+      "feature_area": "expert-contracts"
     }
   },
   "there": {

@@ -48,6 +48,7 @@ import { ProposalFieldsSection } from './configuration/ProposalFieldsSection';
 import { CallDocumentsSection } from './documents/CallDocumentsSection';
 import { CallEligibilitySection } from './eligibility/CallEligibilitySection';
 import { ReviewerEligibilitySection } from './eligibility/ReviewerEligibilitySection';
+import { ExpertContractsSection } from './expert-contracts/ExpertContractsSection';
 import { CallGeneralSection } from './general/CallGeneralSection';
 import { MatchingSection } from './matching/MatchingSection';
 import { CallOfferingsSection } from './offerings/CallOfferingsSection';
@@ -294,6 +295,14 @@ const Body = ({ call, refetch, loading }) => {
               </>
             );
           },
+        },
+        // The experts' contracts, on which a call requiring them grants
+        // panel and reviewer roles. Read and managed with UPDATE_CALL, so
+        // hidden from those without it; read-only on an archived call.
+        canUpdateCall(user, call) && {
+          key: 'expert-contracts',
+          title: translate('Expert contracts'),
+          component: ExpertContractsSection,
         },
       ].filter(Boolean) as PageBarTab[],
     [call, user],

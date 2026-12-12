@@ -3,7 +3,10 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/harness';
 
-import { MyEvaluatorRolesPage } from './MyEvaluatorRolesPage';
+import {
+  canReportConflict,
+  MyEvaluatorRolesPage,
+} from './MyEvaluatorRolesPage';
 
 const { rows, tableProps } = vi.hoisted(() => ({
   rows: [
@@ -18,6 +21,9 @@ const { rows, tableProps } = vi.hoisted(() => ({
       coi_confirmed_at: '2026-10-01T00:00:00Z',
       coi_declaration_only: false,
       awaits_coi_confirmation: false,
+      has_standing_conflict: false,
+      is_active: true,
+      conflict_check: null,
       created: '2026-10-01T00:00:00Z',
     },
     {
@@ -31,7 +37,30 @@ const { rows, tableProps } = vi.hoisted(() => ({
       coi_confirmed_at: null,
       coi_declaration_only: false,
       awaits_coi_confirmation: true,
+      is_active: true,
+      conflict_check: {
+        proposal_name: 'Waiting proposal',
+        project_summary: 'Simulating plasma turbulence.',
+        applicants: [{ full_name: 'Ada Applicant', organization: 'Uni A' }],
+        requested_offerings: ['LUMI-C'],
+      },
       created: '2026-10-02T00:00:00Z',
+    },
+    {
+      uuid: 'conflicted',
+      proposal_uuid: 'p3',
+      proposal_name: 'Conflicted proposal',
+      call_name: 'Call C',
+      role_name: 'Second rapporteur',
+      is_lead: false,
+      coi_confirmation_required: true,
+      coi_confirmed_at: '2026-10-01T00:00:00Z',
+      coi_declaration_only: false,
+      awaits_coi_confirmation: false,
+      has_standing_conflict: true,
+      is_active: true,
+      conflict_check: null,
+      created: '2026-10-03T00:00:00Z',
     },
   ] as any[],
   tableProps: { value: null as any },
@@ -45,7 +74,12 @@ vi.mock('waldur-table/src/useTable', () => ({
 }));
 
 vi.mock('@/table/Table', () => ({
-  default: ({ columns, rowActions }) => (
+  default: ({
+    columns,
+    rowActions,
+    expandableRow: ExpandableRow,
+    isRowExpandable,
+  }) => (
     <>
       {rows.map((row) => (
         <div key={row.uuid} data-testid={`row-${row.uuid}`}>
@@ -55,6 +89,7 @@ vi.mock('@/table/Table', () => ({
           {rowActions({ row, fetch: vi.fn() }) ? (
             <span>has actions</span>
           ) : null}
+          {isRowExpandable(row) ? <ExpandableRow row={row} /> : null}
         </div>
       ))}
     </>
@@ -86,9 +121,57 @@ describe('MyEvaluatorRolesPage', () => {
     expect(
       screen.queryByRole('link', { name: 'Waiting proposal' }),
     ).not.toBeInTheDocument();
-    expect(screen.getByText('Waiting proposal')).toBeInTheDocument();
+    expect(screen.getAllByText('Waiting proposal')[0]).toBeInTheDocument();
     expect(screen.getByText('Awaiting confirmation')).toBeInTheDocument();
     expect(screen.getByTestId('row-waiting')).toHaveTextContent('has actions');
-    expect(screen.getByTestId('row-open')).not.toHaveTextContent('has actions');
+    // A conflict may come to light after the confirmation: still reportable.
+    expect(screen.getByTestId('row-open')).toHaveTextContent('has actions');
+  });
+
+  it('shows what the holder checks for a conflict before confirming', () => {
+    renderWithProviders(<MyEvaluatorRolesPage />);
+    const waiting = screen.getByTestId('row-waiting');
+    expect(waiting).toHaveTextContent('Simulating plasma turbulence.');
+    expect(waiting).toHaveTextContent('Ada Applicant — Uni A');
+    expect(waiting).toHaveTextContent('LUMI-C');
+    // Only the role awaiting the confirmation carries a check.
+    expect(screen.getAllByTestId('conflict-check')).toHaveLength(1);
+  });
+
+  it('closes the proposal once a conflict is on record', () => {
+    renderWithProviders(<MyEvaluatorRolesPage />);
+    expect(
+      screen.queryByRole('link', { name: 'Conflicted proposal' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText('Conflict recorded: no access'),
+    ).toBeInTheDocument();
+    // Already on record: nothing left to confirm or report.
+    expect(screen.getByTestId('row-conflicted')).not.toHaveTextContent(
+      'has actions',
+    );
+  });
+});
+
+describe('canReportConflict', () => {
+  it('allows a report before or after confirming, not twice or once revoked', () => {
+    expect(
+      canReportConflict({
+        is_active: true,
+        has_standing_conflict: false,
+      } as any),
+    ).toBe(true);
+    expect(
+      canReportConflict({
+        is_active: true,
+        has_standing_conflict: true,
+      } as any),
+    ).toBe(false);
+    expect(
+      canReportConflict({
+        is_active: false,
+        has_standing_conflict: false,
+      } as any),
+    ).toBe(false);
   });
 });

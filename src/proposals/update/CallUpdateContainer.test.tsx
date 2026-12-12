@@ -81,6 +81,10 @@ describe('CallUpdateContainer access', () => {
     expect(await screen.findByTestId('call-edit-tab')).toHaveTextContent(
       'read-only',
     );
+    // The expert contracts are read with CALL.UPDATE only.
+    expect(tabsSeen.current.map((tab) => tab.key)).not.toContain(
+      'expert-contracts',
+    );
   });
 
   it('opens the page editable to a call manager', async () => {
@@ -153,6 +157,7 @@ describe('CallUpdateContainer access', () => {
       ],
       ['allocation', ['allocation-settings', 'role_mapping']],
       ['team', []],
+      ['expert-contracts', []],
     ]);
   });
 });

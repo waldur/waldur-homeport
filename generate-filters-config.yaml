@@ -683,6 +683,29 @@ overrides:
         rejected: Rejected
         invited: Invited
 
+  proposal_expert_contracts:
+    filters:
+      - round_uuid
+      - is_signed
+      - has_access
+    round_uuid:
+      label: Round
+      name: round
+      operationId: proposal_protected_calls_rounds_list
+      searchParam: false
+      extraPath:
+        uuid: props.call.uuid
+    is_signed:
+      label: Signature
+      enumOverrides:
+        'true': Signed
+        'false': Pending signature
+    has_access:
+      label: Access
+      enumOverrides:
+        'true': Has access
+        'false': No access
+
   conflicts_of_interest:
     filters:
       - round_uuid

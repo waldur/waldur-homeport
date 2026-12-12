@@ -37,6 +37,8 @@ export interface GenericPermission extends BasePermission {
   created_by_username: string;
   created: string;
   expiration_time: string;
+  /** Why the role was granted, as its granter gave it; empty when not said. */
+  grant_reason?: string;
 }
 
 export interface PermissionRequest {
