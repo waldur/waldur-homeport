@@ -134,6 +134,20 @@ export const states: StateDeclaration[] = [
     },
   },
   {
+    name: 'call-management.working-calendar',
+    url: 'working-calendar/',
+    component: lazyComponent(() =>
+      import('./call-management/working-calendar/WorkingCalendarPanel').then(
+        (module) => ({
+          default: module.WorkingCalendarPanel,
+        }),
+      ),
+    ),
+    data: {
+      breadcrumb: () => translate('Working calendar'),
+    },
+  },
+  {
     name: 'call-management.call-list',
     url: 'calls/?{state}',
     // The state tabs rewrite ?state; without `dynamic` UI-Router would remount
