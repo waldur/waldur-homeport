@@ -1,31 +1,22 @@
 import { FC, useCallback, useMemo, useState } from 'react';
 import {
+  EligibleCustomer,
   EligibleProject,
   matrixRoomsCreate,
+  matrixRoomsEligibleCustomersList,
   matrixRoomsEligibleProjectsList,
 } from 'waldur-js-client';
 
 import { AlertItem, FormField, FormLabel } from 'waldur-ui';
 
+import { LoadingErred } from '@/core/LoadingErred';
 import { SubmitButton } from '@/form';
-import { AsyncSelect } from '@/form/select';
+import { AsyncSelect, createLoadOptions } from '@/form/select';
 import { translate } from '@/i18n';
-import { organizationAutocomplete } from '@/marketplace/common/autocompletes';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { useNotify } from '@/store/notify';
-
-const loadEligibleProjects = async (customerUuid: string, query: string) => {
-  const res = await matrixRoomsEligibleProjectsList({
-    query: { customer_uuid: customerUuid },
-  });
-  const projects: EligibleProject[] = res.data ?? [];
-  const filtered = query
-    ? projects.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()))
-    : projects;
-  return { options: filtered, hasMore: false };
-};
 
 interface AdminCreateMatrixRoomDialogProps {
   resolve: {
@@ -52,17 +43,43 @@ export const AdminCreateMatrixRoomDialog: FC<
   AdminCreateMatrixRoomDialogProps
 > = ({ resolve }) => {
   const { showErrorResponse } = useNotify();
-  const [customer, setCustomer] = useState<any>(null);
-  const [project, setProject] = useState<any>(null);
+  const [customer, setCustomer] = useState<EligibleCustomer>(null);
+  const [project, setProject] = useState<EligibleProject>(null);
   const [error, setError] = useState<string>(null);
+
+  const [loadFailed, setLoadFailed] = useState(false);
+
+  // createLoadOptions turns a failed request into an empty list, which would
+  // read as "No organizations found".
+  const reportFailure = useCallback(
+    <Options, Response>(list: (options: Options) => Promise<Response>) =>
+      (options: Options) =>
+        list(options).catch((e) => {
+          setLoadFailed(true);
+          throw e;
+        }),
+    [],
+  );
 
   const loadOrganizations = useMemo(
     () =>
-      organizationAutocomplete({
-        field: ['name', 'uuid', 'url'],
-        o: 'name',
-      }),
-    [],
+      createLoadOptions(
+        reportFailure(matrixRoomsEligibleCustomersList),
+        'name',
+      ),
+    [reportFailure],
+  );
+
+  const loadProjects = useMemo(
+    () =>
+      createLoadOptions(
+        reportFailure(matrixRoomsEligibleProjectsList),
+        'name',
+        {
+          customer_uuid: customer?.uuid,
+        },
+      ),
+    [reportFailure, customer],
   );
 
   const handleCustomerChange = useCallback((value) => {
@@ -125,40 +142,49 @@ export const AdminCreateMatrixRoomDialog: FC<
         )}
       </p>
       {error && <AlertItem type="floating" variant="error" title={error} />}
-      <FormField className="mb-3">
-        <FormLabel>{translate('Organization')}</FormLabel>
-        <AsyncSelect
-          placeholder={translate('Select organization...')}
-          noOptionsMessage={() => translate('No organizations found')}
-          loadOptions={loadOrganizations}
-          value={customer}
-          onChange={handleCustomerChange}
-          getOptionValue={(option) => option.uuid}
-          getOptionLabel={(option) => option.name}
-          isClearable
+      {loadFailed ? (
+        <LoadingErred
+          message={translate('Unable to load projects')}
+          loadData={() => setLoadFailed(false)}
         />
-      </FormField>
-      <FormField>
-        <FormLabel>{translate('Project')}</FormLabel>
-        <AsyncSelect
-          key={customer?.uuid}
-          placeholder={
-            customer
-              ? translate('Select project...')
-              : translate('Select organization first')
-          }
-          noOptionsMessage={() =>
-            translate('No projects available for a new chat room')
-          }
-          loadOptions={(query) => loadEligibleProjects(customer.uuid, query)}
-          value={project}
-          onChange={handleProjectChange}
-          getOptionValue={(option) => option.uuid}
-          getOptionLabel={(option) => option.name}
-          isDisabled={!customer}
-          isClearable
-        />
-      </FormField>
+      ) : (
+        <>
+          <FormField className="mb-3">
+            <FormLabel>{translate('Organization')}</FormLabel>
+            <AsyncSelect
+              placeholder={translate('Select organization...')}
+              noOptionsMessage={() => translate('No organizations found')}
+              loadOptions={loadOrganizations}
+              value={customer}
+              onChange={handleCustomerChange}
+              getOptionValue={(option) => option.uuid}
+              getOptionLabel={(option) => option.name}
+              isClearable
+            />
+          </FormField>
+          <FormField>
+            <FormLabel>{translate('Project')}</FormLabel>
+            <AsyncSelect
+              key={customer?.uuid}
+              placeholder={
+                customer
+                  ? translate('Select project...')
+                  : translate('Select organization first')
+              }
+              noOptionsMessage={() =>
+                translate('No projects available for a new chat room')
+              }
+              loadOptions={loadProjects}
+              value={project}
+              onChange={handleProjectChange}
+              getOptionValue={(option) => option.uuid}
+              getOptionLabel={(option) => option.name}
+              isDisabled={!customer}
+              isClearable
+            />
+          </FormField>
+        </>
+      )}
     </ModalDialog>
   );
 };
