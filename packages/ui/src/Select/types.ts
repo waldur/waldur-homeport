@@ -22,7 +22,8 @@ interface SelectFieldMeta {
 
 /** What this package adds to every react-select flavour. */
 interface SelectExtraProps {
-  size?: 'sm';
+  /** Default: the md control height; lg stands beside lg buttons. */
+  size?: 'sm' | 'lg';
   variant?: 'tableFilter' | 'tableCell';
   /** `tableFilter` only: keep the inline menu permanently open (default). */
   menuAlwaysOpen?: boolean;

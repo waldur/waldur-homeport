@@ -381,7 +381,7 @@ const DiagramTab: FC = () => {
 };
 
 const TimelineTab: FC = () => {
-  const { description, call } = useValidation();
+  const { description, call, canConfigure } = useValidation();
   return (
     <ValidationPanel
       title={translate('Timeline')}
@@ -389,7 +389,12 @@ const TimelineTab: FC = () => {
         "How long the workflow takes against the round's dates.",
       )}
     >
-      <WorkflowTimelinePanel description={description} name={call.name} />
+      <WorkflowTimelinePanel
+        description={description}
+        name={call.name}
+        callUuid={call.uuid}
+        canEdit={canConfigure}
+      />
     </ValidationPanel>
   );
 };

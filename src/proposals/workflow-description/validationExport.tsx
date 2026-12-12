@@ -1,3 +1,4 @@
+import { FilePdfIcon } from '@phosphor-icons/react';
 import {
   createContext,
   ReactNode,
@@ -8,6 +9,10 @@ import {
   useState,
 } from 'react';
 
+import { useExportDialog } from 'waldur-table/src/useExportDialog';
+import { Menu } from 'waldur-ui';
+
+import { ExportMenu } from '@/core/diagram/ExportMenu';
 import { downloadFile } from '@/form/upload/FileDownloader';
 import { translate } from '@/i18n';
 import { Call } from '@/proposals/types';
@@ -34,6 +39,12 @@ const useValidationReport = (call: Call): TableFullExport =>
     [call.url, call.slug, call.uuid],
   );
 
+/** A drawing the panel shows: what its Export downloads as PNG or SVG. */
+interface Drawing {
+  getSvg(): SVGSVGElement | null;
+  name: string;
+}
+
 interface ExportSlot {
   /** Where in the panel's header a table puts its Export. */
   element: HTMLElement | null;
@@ -41,6 +52,8 @@ interface ExportSlot {
   /** Says a table's Export is in the header; the returned call takes it
    * back. */
   claim(): () => void;
+  /** Puts a drawing in the panel's Export; the returned call takes it out. */
+  offerDrawing(drawing: Drawing): () => void;
 }
 
 const ExportSlotContext = createContext<ExportSlot | null>(null);
@@ -57,21 +70,59 @@ export const useValidationExport = (
   const report = useValidationReport(call);
   const [element, setElement] = useState<HTMLElement | null>(null);
   const [claims, setClaims] = useState(0);
+  const [drawing, setDrawing] = useState<Drawing | null>(null);
+  const openExportDialog = useExportDialog();
   const claim = useCallback(() => {
     setClaims((count) => count + 1);
     return () => setClaims((count) => count - 1);
   }, []);
+  const offerDrawing = useCallback((offered: Drawing) => {
+    setDrawing(offered);
+    return () =>
+      setDrawing((current) => (current === offered ? null : current));
+  }, []);
   const slot = useMemo<ExportSlot>(
-    () => ({ element, report, claim }),
-    [element, report, claim],
+    () => ({ element, report, claim, offerDrawing }),
+    [element, report, claim, offerDrawing],
   );
   const button = (
     <>
       <span ref={setElement} className="contents" />
-      {claims ? null : <TableExportButton fullExport={report} />}
+      {claims ? null : drawing ? (
+        // A drawing's PNG and SVG, and the report, under the one Export.
+        <ExportMenu getSvg={drawing.getSvg} name={drawing.name}>
+          <Menu.Separator />
+          <Menu.Item
+            icon={<FilePdfIcon weight="bold" />}
+            onSelect={() =>
+              openExportDialog(undefined, 'clipboard', { fullExport: report })
+            }
+          >
+            {report.label}
+          </Menu.Item>
+        </ExportMenu>
+      ) : (
+        <TableExportButton fullExport={report} />
+      )}
     </>
   );
   return { button, slot };
+};
+
+/**
+ * Puts a drawing's PNG and SVG in the Export of the validation panel around
+ * it. False outside one, where the view shows its own Export menu.
+ */
+export const useValidationDrawingExport = (
+  getSvg: () => SVGSVGElement | null,
+  name: string,
+): boolean => {
+  const slot = useContext(ExportSlotContext);
+  const offerDrawing = slot?.offerDrawing;
+  // A stable `getSvg` (reading a ref) keeps the drawing while its name is.
+  const drawing = useMemo(() => ({ getSvg, name }), [getSvg, name]);
+  useLayoutEffect(() => offerDrawing?.(drawing), [offerDrawing, drawing]);
+  return Boolean(offerDrawing);
 };
 
 /** Around a validation panel's content, with `useValidationExport`'s slot. */

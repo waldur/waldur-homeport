@@ -1,10 +1,16 @@
 import { FC, Ref, useId, useMemo } from 'react';
 
-import { formatDate, parseDate } from '@/core/dateUtils';
+import { formatDate, formatDateTime, parseDate } from '@/core/dateUtils';
 import { DiagramPalette, useDiagramPalette } from '@/core/diagram/palette';
 import { translate } from '@/i18n';
+import {
+  attentionWarnings,
+  scheduleSourceLabel,
+  scheduleSourceMark,
+  scheduleWarningLabel,
+} from '@/proposals/round/schedule/roundSchedule';
 
-import { dayTicks, RoundPlan } from './schedule';
+import { dayTicks, PlannedRow, RoundPlan } from './schedule';
 
 const LABEL_WIDTH = 220;
 const CHART_WIDTH = 640;
@@ -26,6 +32,10 @@ const ganttStyle = (p: DiagramPalette) => `
 .wg-marker { stroke: ${p.lineStrong}; stroke-dasharray: 4 3; }
 .wg-decision { stroke: ${p.negative}; stroke-width: 1.5; }
 .wg-decision-text { fill: ${p.negativeText}; font: 600 11px sans-serif; }
+.wg-dayoff { fill: ${p.line}; opacity: 0.9; }
+.wg-warning { fill: ${p.negativeText}; font: 600 11px sans-serif; }
+.wg-editable { cursor: pointer; }
+.wg-editable:focus-visible { outline: 2px solid ${p.accentStrong}; outline-offset: 1px; }
 `;
 
 // Roughly the width of a character of the bold 11px labels, to tell
@@ -39,7 +49,10 @@ const truncate = (text: string, length: number) =>
 export const WorkflowGantt: FC<{
   plan: RoundPlan;
   svgRef?: Ref<SVGSVGElement>;
-}> = ({ plan, svgRef }) => {
+  /** Given to those who may change the round's schedule: a bar then opens
+   * its step's schedule in the round. */
+  onEditRow?(row: PlannedRow): void;
+}> = ({ plan, svgRef, onEditRow }) => {
   const palette = useDiagramPalette();
   const style = useMemo(() => ganttStyle(palette), [palette]);
   const listId = useId();
@@ -48,13 +61,17 @@ export const WorkflowGantt: FC<{
   const dayX = (day: number) => LABEL_WIDTH + day * scale;
   const height = TOP + plan.rows.length * ROW_HEIGHT + 16;
   const width = LABEL_WIDTH + CHART_WIDTH + 20;
+  const origin = plan.anchor ?? plan.cutoff;
   const tickLabel = (day: number) =>
-    plan.cutoff
-      ? formatDate(parseDate(plan.cutoff).plus({ days: day }))
+    origin
+      ? formatDate(parseDate(origin).plus({ days: day }))
       : translate('Day {day}', { day });
+  const editable = (row: PlannedRow) => Boolean(onEditRow && row.scheduled);
   const decisionLabel =
     plan.decisionDay != null
-      ? translate('Decision due, day {day}', { day: plan.decisionDay })
+      ? translate('Decision due, day {day}', {
+          day: Math.round(plan.decisionDay),
+        })
       : '';
   // Right of its line while it fits; otherwise ending at the line, so a
   // decision due near the end of the chart is not cut off. It sits above
@@ -99,20 +116,52 @@ export const WorkflowGantt: FC<{
           </pattern>
         </defs>
         <rect className="wg-bg" width={width} height={height} />
-        {dayTicks(span).map((day) => (
-          <g key={day}>
-            <line
-              className="wg-grid"
-              x1={dayX(day)}
-              x2={dayX(day)}
-              y1={TOP - 8}
-              y2={height - 8}
-            />
-            <text className="wg-muted" x={dayX(day) + 2} y={TOP - 12}>
-              {tickLabel(day)}
-            </text>
-          </g>
-        ))}
+        {(plan.daysOff ?? [])
+          .filter((off) => off.day + 1 > 0 && off.day < span)
+          .map((off) => (
+            <rect
+              key={off.date}
+              className="wg-dayoff"
+              data-testid="gantt-day-off"
+              data-kind={off.kind}
+              x={dayX(Math.max(0, off.day))}
+              y={TOP - 8}
+              width={Math.max(
+                1,
+                (Math.min(off.day + 1, span) - Math.max(0, off.day)) * scale,
+              )}
+              height={height - TOP}
+            >
+              <title>{`${formatDate(parseDate(off.date))}: ${off.name}`}</title>
+            </rect>
+          ))}
+        {dayTicks(span).map((day) => {
+          const label = tickLabel(day);
+          // Right of its line while it fits, else ending at it, so the
+          // last date is not cut off at the drawing's edge.
+          const fits =
+            dayX(day) + 2 + label.length * LABEL_CHAR_WIDTH <= width - 4;
+          return (
+            <g key={day}>
+              <line
+                className="wg-grid"
+                x1={dayX(day)}
+                x2={dayX(day)}
+                y1={TOP - 8}
+                y2={height - 8}
+              />
+              <text
+                className="wg-muted"
+                x={fits ? dayX(day) + 2 : dayX(day) - 2}
+                y={TOP - 12}
+                textAnchor={fits ? 'start' : 'end'}
+                data-testid="gantt-tick-label"
+              >
+                {label}
+              </text>
+            </g>
+          );
+        })}
         <line
           className="wg-marker"
           x1={dayX(0)}
@@ -162,24 +211,60 @@ export const WorkflowGantt: FC<{
           ]
             .filter(Boolean)
             .join(' ');
+          const warnings = row.scheduled
+            ? attentionWarnings(row.scheduled)
+            : [];
+          const mark = row.scheduled
+            ? scheduleSourceMark(row.scheduled.source)
+            : '';
+          const canEdit = editable(row);
           return (
             <g
               key={row.key}
               data-testid={`gantt-row-${row.key}`}
               data-late={row.late ? 'true' : 'false'}
               data-critical={row.critical ? 'true' : 'false'}
+              data-source={row.scheduled?.source ?? undefined}
+              className={canEdit ? 'wg-editable' : undefined}
+              role={canEdit ? 'button' : undefined}
+              tabIndex={canEdit ? 0 : undefined}
+              aria-label={
+                canEdit
+                  ? translate('Change the schedule of {step}', {
+                      step: row.name,
+                    })
+                  : undefined
+              }
+              onClick={canEdit ? () => onEditRow(row) : undefined}
+              onKeyDown={
+                canEdit
+                  ? (event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        onEditRow(row);
+                      }
+                    }
+                  : undefined
+              }
             >
               <title>
                 {[
                   row.name,
                   translate('Day {start} to {end}', {
-                    start: row.start,
-                    end: row.end,
+                    start: Math.round(row.start),
+                    end: Math.round(row.end),
                   }),
                   row.conditional ? translate('If its condition holds') : null,
                   row.critical ? translate('On the critical path') : null,
                   row.roundScoped ? translate('Once per round') : null,
                   row.late ? translate('Ends after the decision is due') : null,
+                  row.scheduled?.due_at
+                    ? translate('Due {date} ({source})', {
+                        date: formatDateTime(row.scheduled.due_at),
+                        source: scheduleSourceLabel(row.scheduled.source),
+                      })
+                    : null,
+                  ...warnings.map(scheduleWarningLabel),
                 ]
                   .filter(Boolean)
                   .join('\n')}
@@ -207,9 +292,16 @@ export const WorkflowGantt: FC<{
                   }
                 />
               )}
-              {row.roundScoped ? (
+              {row.roundScoped || mark || warnings.length ? (
                 <text className="wg-muted" x={dayX(row.end) + 6} y={y + 16}>
-                  {translate('once per round')}
+                  {warnings.length ? (
+                    <tspan className="wg-warning" data-testid="gantt-warning">
+                      {'⚠ '}
+                    </tspan>
+                  ) : null}
+                  {[mark, row.roundScoped ? translate('once per round') : '']
+                    .filter(Boolean)
+                    .join(' · ')}
                 </text>
               ) : null}
             </g>
@@ -219,7 +311,7 @@ export const WorkflowGantt: FC<{
       <GanttText
         id={listId}
         plan={plan}
-        dayLabel={plan.cutoff ? tickLabel : undefined}
+        dayLabel={origin ? tickLabel : undefined}
       />
     </div>
   );
@@ -241,20 +333,29 @@ const GanttText: FC<{
           row.noDuration
             ? translate('{step}: on day {day}, no duration', {
                 step: row.name,
-                day: row.start,
+                day: Math.round(row.start),
               })
             : translate('{step}: day {start} to day {end}, {days} days', {
                 step: row.name,
-                start: row.start,
-                end: row.end,
-                days: row.end - row.start,
+                start: Math.round(row.start),
+                end: Math.round(row.end),
+                days: Math.round(row.end - row.start),
               }),
-          dayLabel && !row.noDuration
-            ? translate('{start} to {end}', {
-                start: dayLabel(row.start),
-                end: dayLabel(row.end),
+          row.scheduled?.due_at
+            ? translate('{start} to {end}, {source}', {
+                start: formatDateTime(row.scheduled.start),
+                end: formatDateTime(row.scheduled.due_at),
+                source: scheduleSourceLabel(row.scheduled.source),
               })
-            : null,
+            : dayLabel && !row.noDuration
+              ? translate('{start} to {end}', {
+                  start: dayLabel(row.start),
+                  end: dayLabel(row.end),
+                })
+              : null,
+          ...(row.scheduled
+            ? attentionWarnings(row.scheduled).map(scheduleWarningLabel)
+            : []),
           row.conditional ? translate('if its condition holds') : null,
           row.critical ? translate('on the critical path') : null,
           row.roundScoped ? translate('once per round') : null,
@@ -264,9 +365,22 @@ const GanttText: FC<{
           .join('; ')}
       </li>
     ))}
+    {plan.daysOff?.length ? (
+      <li>
+        {translate('Days off: {days}', {
+          days:
+            plan.daysOff
+              .filter((off) => off.kind !== 'weekend')
+              .map((off) => `${formatDate(parseDate(off.date))} (${off.name})`)
+              .join(', ') || translate('weekends only'),
+        })}
+      </li>
+    ) : null}
     {plan.decisionDay != null ? (
       <li>
-        {translate('Decision due, day {day}', { day: plan.decisionDay })}
+        {translate('Decision due, day {day}', {
+          day: Math.round(plan.decisionDay),
+        })}
         {dayLabel ? ` (${dayLabel(plan.decisionDay)})` : null}
       </li>
     ) : null}
