@@ -34,6 +34,7 @@ import { ROOM_STATE_VARIANT, stateLabel } from '@/matrix/MatrixRoomStateBadge';
 import { canOpenInExternalClient } from '@/matrix/utils';
 import { useModal } from '@/modal/actions';
 import { NoResult } from '@/navigation/header/search/NoResult';
+import { TableRefreshButton } from '@/table/TableRefreshButton';
 import {
   getProject,
   getUser,
@@ -171,19 +172,23 @@ const RoomDetails: FC<{
   canManage: boolean;
   staff: boolean;
   refetch(): void;
-}> = ({ room, canManage, staff, refetch }) => (
+  refreshing: boolean;
+}> = ({ room, canManage, staff, refetch, refreshing }) => (
   <>
     <PropertyCard
       bordered
       title={translate('Chat room')}
       className="mb-5"
       actions={
-        <RoomActions
-          room={room}
-          canManage={canManage}
-          staff={staff}
-          refetch={refetch}
-        />
+        <div className="flex items-center gap-1.5">
+          <TableRefreshButton fetch={refetch} loading={refreshing} />
+          <RoomActions
+            room={room}
+            canManage={canManage}
+            staff={staff}
+            refetch={refetch}
+          />
+        </div>
       }
     >
       <PropertyList>
@@ -226,6 +231,7 @@ export const ProjectMatrixChat: FC = () => {
   const {
     data: rooms,
     isLoading,
+    isFetching,
     error,
     refetch: refetchQuery,
   } = useProjectMatrixRooms(project?.uuid);
@@ -279,6 +285,7 @@ export const ProjectMatrixChat: FC = () => {
       canManage={canManageMatrixRoom(user, project)}
       staff={staff}
       refetch={refetch}
+      refreshing={isFetching}
     />
   );
 };

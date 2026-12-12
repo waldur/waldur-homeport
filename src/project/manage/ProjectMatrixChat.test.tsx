@@ -17,14 +17,14 @@ import { ProjectMatrixChat } from './ProjectMatrixChat';
 // that turns it into a real button. Every Chat room card action is a plain
 // ActionItem inside the "All actions" dropdown, so it only exists in the DOM
 // once that menu is open — hence the click in openRoomMenu.
-const h = vi.hoisted(() => ({ rooms: [] as MatrixRoom[] }));
+const h = vi.hoisted(() => ({ rooms: [] as MatrixRoom[], refetch: vi.fn() }));
 
 vi.mock('@/matrix/chat/useProjectMatrixRooms', () => ({
   useProjectMatrixRooms: () => ({
     data: h.rooms,
     isLoading: false,
     error: null,
-    refetch: vi.fn(),
+    refetch: h.refetch,
   }),
 }));
 
@@ -302,6 +302,18 @@ describe('ProjectMatrixChat', () => {
     renderTab('disabling');
 
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+  });
+
+  // Room creation finishes in the background and nothing polls for it.
+  it('refreshes the room from the chat room card', async () => {
+    // A manager sees no History exports card, so this is the room's button.
+    renderTab('creating', MANAGER);
+
+    await userEvent
+      .setup()
+      .click(screen.getByRole('button', { name: 'Refresh' }));
+
+    expect(h.refetch).toHaveBeenCalledOnce();
   });
 
   it('promotes Re-enable out of the menu while the room is archived', async () => {
