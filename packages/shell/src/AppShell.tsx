@@ -309,6 +309,7 @@ function AppShellContent({
             isStaff: currentUser.isStaff,
             isSupport: currentUser.isSupport,
             roleNames: currentUser.roleNames,
+            positions: currentUser.positions,
             microApps: currentUser.microApps,
           }
         : null,

@@ -66,6 +66,8 @@ const entryOf = (name) => {
     visibleTo: {
       features: asStrings(visibleTo.features),
       roles: asStrings(visibleTo.roles),
+      // Kinds of expert position on a call (users/me call_positions).
+      positions: asStrings(visibleTo.positions),
       staffOnly: visibleTo.staffOnly === true,
     },
     settings: settingsOf(waldur.settings),

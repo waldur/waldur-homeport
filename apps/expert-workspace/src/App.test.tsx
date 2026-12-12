@@ -1,0 +1,252 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor } from '@testing-library/react';
+import { Provider } from 'react-redux';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  callReviewerPoolsList,
+  externalLinksList,
+  myAssignmentBatchesList,
+  myAssignmentBatchesRetrieve,
+  proposalExpertContractsList,
+  proposalMyTasksList,
+  proposalRoleAssignmentsList,
+  rolesList,
+  usersMeRetrieve,
+} from 'waldur-js-client';
+import { createTablesStore } from 'waldur-table';
+
+import { App } from './App';
+
+const page = (data: unknown[]) =>
+  ({
+    data,
+    response: { headers: new Headers({ 'x-result-count': `${data.length}` }) },
+  }) as any;
+
+const role = (uuid: string, proposal: string, call: string, extra = {}) => ({
+  uuid,
+  proposal_name: proposal,
+  call_uuid: call,
+  call_name: `Call ${call}`,
+  role_name: 'Lead rapporteur',
+  is_lead: true,
+  awaits_coi_confirmation: true,
+  coi_declaration_text: '',
+  ...extra,
+});
+
+const task = (key: string, needed: string, extra = {}) => ({
+  key,
+  needed,
+  needed_label: `Task ${key}`,
+  detail: '',
+  proposal_name: `Proposal ${key}`,
+  call_uuid: 'regular',
+  call_name: 'Call regular',
+  round_uuid: 'r1',
+  round_name: 'Cut-off 2027-03',
+  step_name: 'Individual report',
+  due_at: '2027-05-10T00:00:00Z',
+  is_overdue: false,
+  target: 'proposal',
+  target_section: null,
+  target_uuid: null,
+  proposal_uuid: `p-${key}`,
+  ...extra,
+});
+
+const renderApp = () =>
+  render(
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      }
+    >
+      <Provider store={createTablesStore()}>
+        <App />
+      </Provider>
+    </QueryClientProvider>,
+  );
+
+describe('Expert workspace: Tasks', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(usersMeRetrieve).mockResolvedValue({
+      data: {
+        uuid: 'expert-1',
+        is_staff: false,
+        permissions: [],
+        call_positions: ['evaluator_role'],
+        micro_apps: { 'expert-workspace': true },
+      },
+    } as any);
+    vi.mocked(rolesList).mockResolvedValue(page([]));
+    vi.mocked(externalLinksList).mockResolvedValue(page([]));
+    vi.mocked(proposalExpertContractsList).mockResolvedValue(page([]));
+    vi.mocked(proposalRoleAssignmentsList).mockResolvedValue(page([]));
+    vi.mocked(callReviewerPoolsList).mockResolvedValue(page([]));
+    vi.mocked(myAssignmentBatchesList).mockResolvedValue({ data: [] } as any);
+    vi.mocked(proposalMyTasksList).mockResolvedValue(page([]));
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('says so when nothing is waiting, and is not an error', async () => {
+    renderApp();
+    expect(await screen.findByText('Nothing is waiting for you')).toBeTruthy();
+    expect(screen.queryByText('Could not load your tasks')).toBeNull();
+  });
+
+  it('asks for the user’s own roles, invitations, open batches and unsigned contracts', async () => {
+    renderApp();
+    await screen.findByText('Nothing is waiting for you');
+    expect(
+      vi.mocked(proposalRoleAssignmentsList).mock.calls[0][0].query,
+    ).toMatchObject({ user_uuid: 'expert-1', is_active: true });
+    expect(
+      vi.mocked(callReviewerPoolsList).mock.calls[0][0].query,
+    ).toMatchObject({ my_invitations: true, invitation_status: ['pending'] });
+    expect(
+      vi.mocked(myAssignmentBatchesList).mock.calls[0][0].query,
+    ).toMatchObject({ status: ['sent'] });
+    expect(
+      vi.mocked(proposalExpertContractsList).mock.calls[0][0].query,
+    ).toMatchObject({ user_uuid: 'expert-1', is_signed: false });
+  });
+
+  it('lists only the roles still to confirm, grouped by call', async () => {
+    vi.mocked(proposalRoleAssignmentsList).mockResolvedValue(
+      page([
+        role('a1', 'Wind farm wake modelling', 'regular'),
+        role('a2', 'Confirmed one', 'regular', {
+          awaits_coi_confirmation: false,
+        }),
+        role('a3', 'Turbulence closure learning', 'other', {
+          is_lead: false,
+          role_name: 'Second rapporteur',
+        }),
+      ]),
+    );
+    renderApp();
+    await screen.findByText('Wind farm wake modelling');
+    expect(
+      screen
+        .getAllByTestId('conflicts-group')
+        .map((group) => group.textContent),
+    ).toEqual(['Call regular', 'Call other']);
+    expect(screen.queryByText('Confirmed one')).toBeNull();
+    expect(screen.getByText('Second rapporteur')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'No conflict' })).toHaveLength(
+      2,
+    );
+  });
+
+  it('lists reports by call and cut-off, and counts the rest for the portal', async () => {
+    vi.mocked(proposalMyTasksList).mockResolvedValue(
+      page([
+        task('1', 'contribute'),
+        task('2', 'review', {
+          round_uuid: 'r2',
+          round_name: 'Cut-off 2027-09',
+        }),
+        task('3', 'confirm_no_coi'),
+        task('4', 'respond'),
+      ]),
+    );
+    renderApp();
+    await screen.findByText('Reports to write');
+    expect(
+      screen.getAllByTestId('reports-group').map((group) => group.textContent),
+    ).toEqual([
+      'Call regular · Cut-off 2027-03',
+      'Call regular · Cut-off 2027-09',
+    ]);
+    // Confirming a conflict has a group of its own; responding is not an
+    // expert's work.
+    expect(screen.queryByText(/Task 3/)).toBeNull();
+    expect(screen.queryByText(/Task 4/)).toBeNull();
+    expect(screen.getByText(/Other tasks in the portal: 1,/)).toBeTruthy();
+  });
+
+  it('shows the pending proposals of an open assignment batch', async () => {
+    vi.mocked(myAssignmentBatchesList).mockResolvedValue({
+      data: [{ uuid: 'batch-1' }],
+    } as any);
+    vi.mocked(myAssignmentBatchesRetrieve).mockResolvedValue({
+      data: {
+        uuid: 'batch-1',
+        call_uuid: 'regular',
+        call_name: 'Call regular',
+        items: [
+          {
+            uuid: 'i1',
+            proposal_name: 'Ocean mixing',
+            status: 'pending',
+            is_expired: false,
+            expires_at: null,
+          },
+          {
+            uuid: 'i2',
+            proposal_name: 'Already accepted',
+            status: 'accepted',
+            is_expired: false,
+            expires_at: null,
+          },
+        ],
+      },
+    } as any);
+    renderApp();
+    expect(await screen.findByText('Review Ocean mixing')).toBeTruthy();
+    expect(screen.queryByText('Review Already accepted')).toBeNull();
+  });
+
+  it('counts no assignment past its deadline, as the page shows none', async () => {
+    vi.mocked(myAssignmentBatchesList).mockResolvedValue({
+      data: [{ uuid: 'batch-1' }],
+    } as any);
+    vi.mocked(myAssignmentBatchesRetrieve).mockResolvedValue({
+      data: {
+        uuid: 'batch-1',
+        call_uuid: 'regular',
+        call_name: 'Call regular',
+        items: [
+          {
+            uuid: 'i1',
+            proposal_name: 'Expired already',
+            status: 'pending',
+            is_expired: true,
+            expires_at: null,
+          },
+        ],
+      },
+    } as any);
+    vi.mocked(proposalMyTasksList).mockResolvedValue(
+      page([task('1', 'contribute')]),
+    );
+    renderApp();
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: /^Tasks/ }).textContent,
+      ).toMatch(/Tasks\D*1\D*$/),
+    );
+    expect(screen.queryByText('Review Expired already')).toBeNull();
+  });
+
+  it('counts the open work in the sidebar', async () => {
+    vi.mocked(proposalRoleAssignmentsList).mockResolvedValue(
+      page([role('a1', 'Wind farm wake modelling', 'regular')]),
+    );
+    vi.mocked(proposalMyTasksList).mockResolvedValue(
+      page([task('1', 'contribute')]),
+    );
+    renderApp();
+    await screen.findByText('Wind farm wake modelling');
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: /^Tasks/ }).textContent,
+      ).toContain('2'),
+    );
+  });
+});

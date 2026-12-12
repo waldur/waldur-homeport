@@ -6,6 +6,7 @@ import {
   proposalRoleAssignmentsList,
 } from 'waldur-js-client';
 
+import { myEvaluatorRolesFilter } from 'waldur-proposals';
 import { Badge } from 'waldur-ui';
 
 import { formatDate } from '@/core/dateUtils';
@@ -74,7 +75,7 @@ export const MyEvaluatorRolesPage: FC = () => {
   const user = useUser();
 
   const filter = useMemo(
-    () => ({ user_uuid: user?.uuid, is_active: true }),
+    () => myEvaluatorRolesFilter(user?.uuid),
     [user?.uuid],
   );
 

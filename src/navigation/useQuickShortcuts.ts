@@ -36,7 +36,10 @@ export const useQuickShortcuts = () => {
             isSupport: Boolean(user.is_support),
             roleNames: activeRoleNames(user.permissions),
             // The store holds /users/me/ narrowed to User (see
-            // UsersService.getCurrentUser); the operator's settings ride along.
+            // UsersService.getCurrentUser); the positions and the operator's
+            // settings ride along.
+            positions: (user as Partial<Pick<UserMe, 'call_positions'>>)
+              .call_positions,
             microApps: (user as Partial<Pick<UserMe, 'micro_apps'>>).micro_apps,
           }
         : null,
