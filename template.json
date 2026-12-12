@@ -4483,6 +4483,11 @@
       "feature_area": "diagram"
     }
   },
+  "After the decision date": {
+    "context": {
+      "feature_area": "calendar"
+    }
+  },
   "After the load": {
     "context": {
       "primary_ui_type": "title"
@@ -5058,7 +5063,7 @@
   "All rounds": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "reports"
+      "feature_area": "calendar"
     }
   },
   "All rules, in the order they are asked": {
@@ -12172,9 +12177,35 @@
       "feature_area": "common"
     }
   },
+  "Calendar": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "update"
+    }
+  },
+  "Calendar apps subscribed to it stop receiving your calls’ dates.": {
+    "context": {
+      "feature_area": "calendar"
+    }
+  },
+  "Calendar feed": {
+    "context": {
+      "feature_area": "calendar"
+    }
+  },
+  "Calendar link": {
+    "context": {
+      "feature_area": "calendar"
+    }
+  },
   "Calendar month": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Calendar of the call": {
+    "context": {
+      "feature_area": "calendar"
     }
   },
   "Calendar quarter": {
@@ -12477,6 +12508,7 @@
     }
   },
   "Call update": {},
+  "Call's day off": {},
   "Call's duration": {
     "context": {
       "feature_area": "schedule"
@@ -17419,6 +17451,11 @@
       "feature_area": "ai-inference"
     }
   },
+  "Copy link": {
+    "context": {
+      "feature_area": "calendar"
+    }
+  },
   "Copy mermaid source": {
     "context": {
       "feature_area": "TenantTopology"
@@ -17477,6 +17514,11 @@
   "Copy team from": {
     "context": {
       "feature_area": "team"
+    }
+  },
+  "Copy the link now": {
+    "context": {
+      "feature_area": "calendar"
     }
   },
   "Copy the password now: it will not be shown again.": {
@@ -20455,7 +20497,7 @@
   "Cut-off": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "offering-requests"
+      "feature_area": "calendar"
     }
   },
   "Cut-off to evaluation": {
@@ -21210,6 +21252,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "organizations"
+    }
+  },
+  "Decision due": {
+    "context": {
+      "feature_area": "calendar"
     }
   },
   "Decision due, day {day}": {
@@ -35064,6 +35111,7 @@
     }
   },
   "In your Matrix client, enter the homeserver and sign in with single sign-on.": {},
+  "In your calendar app, add a calendar from a URL (subscribe) and paste the link. The app reads it again every few hours.": {},
   "In-depth analysis of organization quota limits and usage projections": {
     "context": {
       "feature_area": "reporting"
@@ -36921,6 +36969,11 @@
       "feature_area": "common"
     }
   },
+  "It is shown only this once. Anyone who has it sees the dates of your calls, so keep it to yourself.": {
+    "context": {
+      "feature_area": "calendar"
+    }
+  },
   "It is stored encrypted and never shown with the other settings.": {
     "context": {
       "feature_area": "common"
@@ -38091,6 +38144,11 @@
       "feature_area": "pubsub"
     }
   },
+  "Last read by a calendar app": {
+    "context": {
+      "feature_area": "calendar"
+    }
+  },
   "Last reported": {
     "context": {
       "primary_ui_type": "title",
@@ -39132,6 +39190,11 @@
   "Link URL in hero section of HomePort landing page.": {},
   "Link URL to support portal. Rendered as a shortcut on dashboard": {},
   "Link invoice": {},
+  "Link made": {
+    "context": {
+      "feature_area": "calendar"
+    }
+  },
   "Link resources": {
     "context": {
       "feature_area": "mappings"
@@ -40498,6 +40561,11 @@
   "Make a decision first: a scenario is a path.": {
     "context": {
       "feature_area": "dry-run"
+    }
+  },
+  "Make a link": {
+    "context": {
+      "feature_area": "calendar"
     }
   },
   "Make available": {
@@ -44978,6 +45046,11 @@
   "Next hop (IP)": {
     "context": {
       "feature_area": "openstack-tenant"
+    }
+  },
+  "Next month": {
+    "context": {
+      "feature_area": "calendar"
     }
   },
   "Next page": {
@@ -57299,6 +57372,11 @@
       "feature_area": "projects"
     }
   },
+  "Previous month": {
+    "context": {
+      "feature_area": "calendar"
+    }
+  },
   "Previous months": {
     "context": {
       "feature_area": "cost-policies"
@@ -63306,6 +63384,11 @@
       "feature_area": "ai-inference"
     }
   },
+  "Replace link": {
+    "context": {
+      "feature_area": "calendar"
+    }
+  },
   "Replace placeholder values with actual credentials and settings.": {
     "context": {
       "feature_area": "site-agent"
@@ -63324,6 +63407,12 @@
   "Replace the key": {
     "context": {
       "feature_area": "ai-inference"
+    }
+  },
+  "Replace the link?": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "calendar"
     }
   },
   "Replace the secret placeholder with the key revealed on the API keys tab. Buckets are addressed path-style, which every client above supports.": {
@@ -66691,6 +66780,12 @@
       "feature_area": "affiliations"
     }
   },
+  "Revoke the link?": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "calendar"
+    }
+  },
   "Revoke token": {
     "context": {
       "primary_ui_type": "title",
@@ -67389,6 +67484,11 @@
   "Round opened, to the offering team": {
     "context": {
       "feature_area": "workflow-description"
+    }
+  },
+  "Round opens": {
+    "context": {
+      "feature_area": "calendar"
     }
   },
   "Round pool": {
@@ -72205,6 +72305,16 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "offering-templates"
+    }
+  },
+  "Shaded days are not worked: weekends, public holidays and closures of the managing organization, and the call’s own days off. Deadlines fall at the end of a working day, {timezone} time.": {
+    "context": {
+      "variables": {
+        "timezone": {
+          "type": "date"
+        }
+      },
+      "feature_area": "calendar"
     }
   },
   "Share": {
@@ -77862,6 +77972,12 @@
       "feature_area": "organization-create"
     }
   },
+  "The calendar link has been revoked.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "calendar"
+    }
+  },
   "The call allocates on the round's fixed date, so its rounds need a cut-off.": {},
   "The call cannot be activated": {
     "context": {
@@ -79410,6 +79526,11 @@
       "feature_area": "releases"
     }
   },
+  "The link you have now stops working. Calendar apps subscribed to it need the new one.": {
+    "context": {
+      "feature_area": "calendar"
+    }
+  },
   "The list is published for an external firewall to enforce. This portal does not block traffic on it.": {
     "context": {
       "feature_area": "details"
@@ -79530,6 +79651,11 @@
   "The managers of the offerings accepted into the call. Each offering’s provider manages its team in the marketplace; the call cannot invite them.": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "The managing organization counts durations in calendar days.": {
+    "context": {
+      "feature_area": "calendar"
     }
   },
   "The mapped email is trusted at sign-in: it can link the login to an existing account with the same email, accept invitations sent to it, and decide whether the user may sign in at all. Map it only if the identity provider guarantees the value is the address of the user, for example a single-tenant Entra ID application whose sign-in names are the email addresses of its users.": {
@@ -83433,6 +83559,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "ai-inference"
+    }
+  },
+  "This month is shown.": {
+    "context": {
+      "feature_area": "calendar"
     }
   },
   "This month's credit consumption": {
@@ -89293,6 +89424,12 @@
       "feature_area": "saml2"
     }
   },
+  "Unable to make a calendar link.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "calendar"
+    }
+  },
   "Unable to mark order as done.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -90302,6 +90439,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "team"
+    }
+  },
+  "Unable to revoke the calendar link.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "calendar"
     }
   },
   "Unable to revoke the evaluator.": {
@@ -96826,6 +96969,11 @@
       "feature_area": "proposal"
     }
   },
+  "Waiting for the last change to finish.": {
+    "context": {
+      "feature_area": "calendar"
+    }
+  },
   "Waiting for the project": {
     "context": {
       "primary_ui_type": "label",
@@ -99861,6 +100009,11 @@
       "action_type": "create"
     }
   },
+  "You have no calendar link.": {
+    "context": {
+      "feature_area": "calendar"
+    }
+  },
   "You have no calls to edit": {
     "context": {
       "feature_area": "call-forms"
@@ -100269,6 +100422,11 @@
   "Your date of birth": {
     "context": {
       "feature_area": "support"
+    }
+  },
+  "Your deadlines, panel meetings, cut-offs and decision dates, in the calendar app you use: for the calls you manage, and the steps you take part in elsewhere. Nothing of any proposal.": {
+    "context": {
+      "feature_area": "calendar"
     }
   },
   "Your details help us confirm your authorization to represent the organization and make the onboarding process faster and more reliable.": {},
@@ -111462,6 +111620,15 @@
       "feature_area": "lifecycle"
     }
   },
+  "{step} due": {
+    "context": {
+      "variables": {
+        "step": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "{step} ends with {outcomes}": {
     "context": {
       "variables": {
@@ -111541,6 +111708,41 @@
         }
       },
       "feature_area": "reports"
+    }
+  },
+  "{step}, {round}: due {date}": {
+    "context": {
+      "variables": {
+        "step": {
+          "type": "unknown"
+        },
+        "round": {
+          "type": "unknown"
+        },
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "calendar"
+    }
+  },
+  "{step}, {round}: from {start} to {end}": {
+    "context": {
+      "variables": {
+        "step": {
+          "type": "unknown"
+        },
+        "round": {
+          "type": "unknown"
+        },
+        "start": {
+          "type": "unknown"
+        },
+        "end": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "calendar"
     }
   },
   "{step}: contributions": {

@@ -6,6 +6,7 @@ import { proposalProtectedCallsRetrieve } from 'waldur-js-client';
 
 import { AlertItem, useBreadcrumbs } from 'waldur-ui';
 
+import { lazyComponent } from '@/core/lazyComponent';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { AccessDeniedPage } from '@/error/AccessDeniedPage';
 import { InvalidRoutePage } from '@/error/InvalidRoutePage';
@@ -31,6 +32,7 @@ import { TeamSection } from '../team/TeamSection';
 import {
   canOpenCallEditPage,
   canReadCallReviewers,
+  canReadCallWorkflow,
   canUpdateCall,
   useCallBreadcrumbItems,
 } from '../utils';
@@ -77,6 +79,12 @@ const PageHero = ({ call, refetch }) => (
   </>
 );
 
+const CallCalendarTab = lazyComponent(() =>
+  import('@/proposals/calendar/CallCalendarTab').then((module) => ({
+    default: module.CallCalendarTab,
+  })),
+);
+
 const Body = ({ call, refetch, loading }) => {
   const user = useUser();
 
@@ -120,6 +128,15 @@ const Body = ({ call, refetch, loading }) => {
           ),
           component: CallRoundsList,
         },
+        // Read as the workflow description is: by those who configure the
+        // call, staff and support (the backend answers anyone else 404).
+        canReadCallWorkflow(user, call)
+          ? {
+              key: 'calendar',
+              title: translate('Calendar'),
+              component: CallCalendarTab,
+            }
+          : null,
         {
           key: 'application',
           title: translate('Application form'),
