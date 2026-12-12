@@ -80633,6 +80633,11 @@
       "feature_area": "reviewer-suggestions"
     }
   },
+  "The reviewer will be asked to confirm they have no conflict of interest with this proposal before the review can be submitted.": {
+    "context": {
+      "feature_area": "create-review"
+    }
+  },
   "The reviewer will be permanently removed from this proposal.": {
     "context": {
       "feature_area": "coi-review"
@@ -99107,6 +99112,11 @@
         }
       },
       "feature_area": "join-organization"
+    }
+  },
+  "You are viewing another reviewer's review. Their comments on specific fields are shown under those fields.": {
+    "context": {
+      "feature_area": "create-review"
     }
   },
   "You are viewing the chart in log scale mode.": {
