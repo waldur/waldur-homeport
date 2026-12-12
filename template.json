@@ -6199,6 +6199,16 @@
       "feature_area": "blocks"
     }
   },
+  "Answer by {date}": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "expert-workspace"
+    }
+  },
   "Answer has been updated.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -7091,6 +7101,16 @@
         }
       },
       "feature_area": "review"
+    }
+  },
+  "Are you sure you want to decline the invitation to review proposals for \"{call}\"?": {
+    "context": {
+      "variables": {
+        "call": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "expert-workspace"
     }
   },
   "Are you sure you want to decline this invitation to review proposals for \"{call}\"?\n\nBy declining, you will not receive proposal assignments for this call. You can be re-invited later if needed.": {
@@ -8987,6 +9007,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "evaluators"
+    }
+  },
+  "Assigned proposals": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "Assigned reviewer": {
@@ -12590,6 +12615,11 @@
   "Calls need this offering’s managers, and it has none": {
     "context": {
       "feature_area": "provider-calls"
+    }
+  },
+  "Calls that invite you to their reviewer pool, and proposals offered to you for review.": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "Calls this offering is in": {
@@ -16543,6 +16573,11 @@
       "feature_area": "auth"
     }
   },
+  "Confirm you have no conflict of interest": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "Confirmation": {
     "context": {
       "primary_ui_type": "title",
@@ -16606,6 +16641,11 @@
   "Conflict": {
     "context": {
       "feature_area": "reviewer-discovery"
+    }
+  },
+  "Conflict confirmations, invitations and reports appear here as calls give them to you.": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "Conflict detection failed. Please try again.": {
@@ -17243,6 +17283,11 @@
   },
   "Continue?": {},
   "Continuously open": {},
+  "Contract not signed yet": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "Contract sum": {
     "context": {
       "feature_area": "payment-profiles"
@@ -18124,6 +18169,11 @@
     "context": {
       "feature_area": "provider-calls",
       "has_api_calls": true
+    }
+  },
+  "Could not load your tasks": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "Could not open the conversation. Please try again.": {
@@ -28511,6 +28561,12 @@
     }
   },
   "Expert review": {},
+  "Expert workspace": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "expert-workspace"
+    }
+  },
   "Expertise": {
     "context": {
       "primary_ui_type": "title",
@@ -34131,7 +34187,7 @@
   },
   "IN THE PORTAL": {
     "context": {
-      "feature_area": "provider-calls",
+      "feature_area": "expert-workspace",
       "has_api_calls": true
     }
   },
@@ -37430,6 +37486,11 @@
   "Join the pool": {
     "context": {
       "feature_area": "invitations"
+    }
+  },
+  "Join the reviewer pool": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "Join the room first to open it in a Matrix client.": {
@@ -48934,6 +48995,11 @@
       "feature_area": "workflow-description"
     }
   },
+  "Nothing is waiting for you": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "Nothing is waiting for you.": {
     "context": {
       "feature_area": "provider-calls"
@@ -51551,6 +51617,7 @@
       "feature_area": "reviewer-registry"
     }
   },
+  "Open your tasks": {},
   "Open {step}": {
     "context": {
       "variables": {
@@ -53151,6 +53218,15 @@
   "Other social sciences": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Other tasks in the portal: {count}, such as work for an applicant or a call team.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      }
     }
   },
   "Others": {
@@ -61695,6 +61771,16 @@
     }
   },
   "Reference code, else call slug": {},
+  "Reference {reference}": {
+    "context": {
+      "variables": {
+        "reference": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "expert-workspace"
+    }
+  },
   "Referenced resources": {
     "context": {
       "feature_area": "options"
@@ -63663,6 +63749,11 @@
   "Reports released to the applicant, such as the consolidated report or final feedback.": {
     "context": {
       "feature_area": "inputs"
+    }
+  },
+  "Reports to write": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "Reports usage from the backend to Waldur.": {},
@@ -66376,6 +66467,16 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "ai-assistant"
+    }
+  },
+  "Review {proposal}": {
+    "context": {
+      "variables": {
+        "proposal": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "expert-workspace"
     }
   },
   "Review, {index}": {
@@ -69529,6 +69630,11 @@
   "See the mail": {
     "context": {
       "feature_area": "mail"
+    }
+  },
+  "See the proposals you hold a role on": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "Seems you don't have any resources yet": {
@@ -80775,6 +80881,11 @@
     }
   },
   "The proposal is not submitted yet.": {},
+  "The proposal opens to you once you confirm. Until then you see its title only.": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "The proposal page as a role of its call sees it now. It is read as an example person given the role: nobody real is viewed as, and nothing is saved or sent.": {
     "context": {
       "feature_area": "preview"
@@ -80816,6 +80927,11 @@
         }
       },
       "feature_area": "rounds"
+    }
+  },
+  "The proposals of these calls open to you once your contract is signed. The peer-review office records the signature.": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "The proposals of this tunnel. Change them only to match your gateway.": {
@@ -92979,6 +93095,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Unsigned": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "Unsubmitted drafts are canceled.": {
     "context": {
       "feature_area": "rounds"
@@ -97048,6 +97169,11 @@
       "has_api_calls": true
     }
   },
+  "Waiting for your contract": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "Waiting for your device to respond.": {
     "context": {
       "feature_area": "auth"
@@ -97773,6 +97899,11 @@
   "What the call awards per component and round.": {
     "context": {
       "feature_area": "resource-pools"
+    }
+  },
+  "What the calls you serve on are waiting for from you.": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "What the earlier steps this step reads produced for this proposal.": {
@@ -100653,6 +100784,11 @@
       "feature_area": "access"
     }
   },
+  "Your reports and reviews, soonest due first. Each opens where it is written.": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "Your request has been submitted and is awaiting organization approval.": {
     "context": {
       "feature_area": "resource-pending"
@@ -100757,6 +100893,16 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "ai-inference"
+    }
+  },
+  "Your tasks": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
+  "Your tasks as an expert of a call: conflicts to confirm, invitations and reports.": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "Your team has no open assessments.": {
@@ -104930,6 +105076,19 @@
       "has_api_calls": true
     }
   },
+  "{call} · {round}": {
+    "context": {
+      "variables": {
+        "call": {
+          "type": "unknown"
+        },
+        "round": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "expert-workspace"
+    }
+  },
   "{cap}{unit}": {
     "context": {
       "variables": {
@@ -107280,6 +107439,16 @@
         }
       },
       "feature_area": "UserResourcesWidget"
+    }
+  },
+  "{count} to confirm": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "expert-workspace"
     }
   },
   "{count} unanswered": {
@@ -111909,6 +112078,19 @@
         }
       },
       "feature_area": "service-desk"
+    }
+  },
+  "{task}: {proposal}": {
+    "context": {
+      "variables": {
+        "task": {
+          "type": "unknown"
+        },
+        "proposal": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "expert-workspace"
     }
   },
   "{title} (continued)": {

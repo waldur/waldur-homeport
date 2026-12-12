@@ -22,8 +22,13 @@ export interface MicroAppEntry {
     /** Feature flags ("section.key") that must all be on. */
     features: string[];
     /** Role names (e.g. "OFFERING.MANAGER") of which the user holds one;
-     * empty for every signed-in user. Staff and support pass. */
+     * empty, with no positions either, for every signed-in user. Staff and
+     * support pass. */
     roles: string[];
+    /** Kinds of expert position on a call (/users/me/ call_positions, e.g.
+     * "evaluator_role") of which the user holds one: an app is offered for a
+     * role or a position. Absent in a registry written before they existed. */
+    positions?: string[];
     /** Staff and support only. */
     staffOnly: boolean;
   };
@@ -54,6 +59,9 @@ export interface ShortcutsViewer {
   isSupport?: boolean;
   /** The names of the roles the viewer holds now. */
   roleNames: string[];
+  /** The kinds of expert position the viewer holds on calls not archived,
+   * from /users/me/ call_positions. */
+  positions?: string[];
   /** The operator's settings for the viewer, from /users/me/ micro_apps. */
   microApps?: MicroAppSettings;
 }
@@ -116,8 +124,15 @@ export const isMicroAppVisible = (
   }
   const privileged = viewer.isStaff || Boolean(viewer.isSupport);
   if (app.visibleTo.staffOnly) return privileged;
-  if (privileged || app.visibleTo.roles.length === 0) return true;
-  return app.visibleTo.roles.some((role) => viewer.roleNames.includes(role));
+  const positions = app.visibleTo.positions ?? [];
+  if (privileged) return true;
+  if (app.visibleTo.roles.length === 0 && positions.length === 0) return true;
+  // A role or a position: most of a call's experts hold no role a role
+  // check would find (a rapporteur, a panel chair).
+  return (
+    app.visibleTo.roles.some((role) => viewer.roleNames.includes(role)) ||
+    positions.some((position) => viewer.positions?.includes(position))
+  );
 };
 
 /**

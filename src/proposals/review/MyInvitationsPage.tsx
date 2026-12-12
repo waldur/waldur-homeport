@@ -1,6 +1,8 @@
 import { FC, useMemo } from 'react';
 import { CallReviewerPool, callReviewerPoolsList } from 'waldur-js-client';
 
+import { MY_POOL_INVITATIONS_FILTER } from 'waldur-proposals';
+
 import { formatDate, formatDateTime } from '@/core/dateUtils';
 import { translate } from '@/i18n';
 import { InvitationStatusBadge } from '@/proposals/update/reviewer-pool/InvitationStatusBadge';
@@ -66,7 +68,7 @@ export const MyInvitationsPage: FC = () => {
 
   const filter = useMemo(
     () => ({
-      my_invitations: true,
+      ...MY_POOL_INVITATIONS_FILTER,
       ...formFilters,
     }),
     [formFilters],

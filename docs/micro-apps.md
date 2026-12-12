@@ -270,6 +270,7 @@ Whatever the setting, an app is only ever listed for the users its
     "visibleTo": {
       "features": ["marketplace.show_call_management_functionality"],
       "roles": ["OFFERING.MANAGER", "OFFERING.EVALUATOR"],
+      "positions": [],
       "staffOnly": false
     }
   }
@@ -283,8 +284,26 @@ Whatever the setting, an app is only ever listed for the users its
   Without one, or with a name the set lacks, the menu shows the title's
   initials. A new icon is added to that set.
 - **`features`**: feature flags (`section.key`) that must all be on.
-- **`roles`**: the user must hold one of these roles (any scope); empty
-  means every signed-in user. Staff and support always pass.
+- **`roles`**: the user must hold one of these roles (any scope); empty,
+  with no `positions` either, means every signed-in user. Staff and support
+  always pass.
+- **`positions`**: kinds of expert position on a call, of which the user
+  holds one on a call that is not archived; `users/me` answers them as
+  `call_positions`. An app is offered for one of its `roles` **or** one of
+  its `positions`. Most of a call's experts hold no role a role check would
+  find, so an app for them names these:
+
+  | Position          | Held by                                                                                                                                |
+  | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+  | `evaluator_role`  | an evaluator role on a proposal (a lead or second rapporteur), not revoked; one still to confirm having no conflict of interest counts |
+  | `panel_chair`     | the panel chair or vice-chair of a call or a round, or a panel's chair                                                                 |
+  | `expert_contract` | an expert contract on the call, signed or not                                                                                          |
+  | `reviewer_pool`   | an accepted place in the call's reviewer pool                                                                                          |
+
+  Like the roles, positions decide what the menu offers, not what the user
+  may do: granting a role just to list an app would also grant access, which
+  expert contracts must control.
+
 - **`staffOnly`**: staff and support only, whatever `roles` says.
 
 The registry is `micro-apps.json` next to the portal's `index.html`,
@@ -299,8 +318,8 @@ written by `scripts/micro-apps-registry.mjs`:
   lists only the links.
 
 The visibility rules are evaluated in the browser from `users/me` (the
-user's active roles, the user's own feature flags and `micro_apps`) and the
-runtime feature flags; they decide what the menu offers, not who may use an
+user's active roles, `call_positions`, the user's own feature flags and
+`micro_apps`) and the runtime feature flags; they decide what the menu offers, not who may use an
 app. `AppShell` also shows "not available" to a signed-in user whose
 `micro_apps` entry for the app is `false`, or who has no entry for it while
 `user.show_micro_apps` is off for them; staff and support can open an app
