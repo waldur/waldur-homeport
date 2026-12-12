@@ -28,6 +28,8 @@ export const EVENT_KINDS: Record<string, string[]> = {
     'infosystem_dependency_confirmed',
     'infosystem_dependency_dismissed',
     'infosystem_dependency_deleted',
+    'infosystem_dependency_unbacked',
+    'infosystem_dependency_backed',
   ],
   dr_configuration: [
     'dr_policy_updated',

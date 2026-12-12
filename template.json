@@ -41460,6 +41460,7 @@
   },
   "List prices": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "calculator"
     }
   },
@@ -49832,6 +49833,11 @@
       "feature_area": "openstack-tenant"
     }
   },
+  "No rule admits it": {
+    "context": {
+      "feature_area": "topology"
+    }
+  },
   "No run was recorded for this validation.": {
     "context": {
       "feature_area": "dr"
@@ -49870,6 +49876,16 @@
   "No security rules configured": {
     "context": {
       "feature_area": "common"
+    }
+  },
+  "No security-group rule has admitted this connection since {date}.": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "topology"
     }
   },
   "No selector": {
@@ -77065,7 +77081,6 @@
   },
   "Sizing": {
     "context": {
-      "primary_ui_type": "title",
       "feature_area": "admin"
     }
   },
@@ -97940,7 +97955,7 @@
   "Updating internal IPs": {},
   "Updating prices…": {
     "context": {
-      "feature_area": "forecast"
+      "feature_area": "calculator"
     }
   },
   "Updating quotas": {},
@@ -105195,7 +105210,6 @@
   },
   "Your own functions": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "calculator"
     }
   },

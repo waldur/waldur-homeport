@@ -11,6 +11,7 @@ import {
 import { Badge, BaseButton } from 'waldur-ui';
 
 import { CreateModalButton } from '@/core/buttons';
+import { formatDateTime } from '@/core/dateUtils';
 import { lazyComponent } from '@/core/lazyComponent';
 import { EditAction } from '@/form/EditAction';
 import { formatJsxTemplate, translate } from '@/i18n';
@@ -154,6 +155,28 @@ const DeleteDependencyAction: FC<RowProps> = ({ row, refetch }) => {
   );
 };
 
+/** When the security-group rules stopped admitting the connection; the
+ * field is newer than the published SDK. */
+const lostRuleSince = (row: Dependency): string | null =>
+  (row as Dependency & { unbacked_since?: string | null }).unbacked_since ??
+  null;
+
+/** A connection the rules once admitted and admit no longer. */
+const LostRuleBadge: FC<{ row: Dependency }> = ({ row }) => {
+  const since = lostRuleSince(row);
+  return since ? (
+    <Badge
+      variant="danger"
+      title={translate(
+        'No security-group rule has admitted this connection since {date}.',
+        { date: formatDateTime(since) },
+      )}
+    >
+      {translate('No rule admits it')}
+    </Badge>
+  ) : null;
+};
+
 const StatusCell: FC<{
   row: Dependency;
   canManage: boolean;
@@ -162,11 +185,13 @@ const StatusCell: FC<{
   row.confirmed ? (
     <span className="inline-flex flex-wrap items-center gap-2">
       <Badge variant="success">{translate('Confirmed')}</Badge>
+      <LostRuleBadge row={row} />
       {isWeak(detailOf(row)) && <WeakBadge reason={detailOf(row)?.reason} />}
     </span>
   ) : (
     <span className="inline-flex flex-wrap items-center gap-2">
       <Badge variant="warning">{translate('Suggestion')}</Badge>
+      <LostRuleBadge row={row} />
       {isWeak(detailOf(row)) && <WeakBadge reason={detailOf(row)?.reason} />}
       {canManage && <ReviewButtons row={row} refetch={refetch} />}
     </span>
