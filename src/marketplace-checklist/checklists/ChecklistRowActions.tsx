@@ -5,6 +5,7 @@ import { CHECKLIST_FLAGS } from '../utils';
 import { AddQuestionAction } from './AddQuestionAction';
 import { ChecklistChangeStatusAction } from './ChecklistChangeStatusAction';
 import { ChecklistDeleteAction } from './ChecklistDeleteAction';
+import { ChecklistDuplicateAction } from './ChecklistDuplicateAction';
 import { ChecklistEditAction } from './ChecklistEditAction';
 
 export const ChecklistRowActions = ({ row, fetch }) => {
@@ -15,6 +16,7 @@ export const ChecklistRowActions = ({ row, fetch }) => {
       actions={[
         AddQuestionAction,
         ChecklistEditAction,
+        ChecklistDuplicateAction,
         CHECKLIST_FLAGS.checklistActionChangeStatus &&
           ChecklistChangeStatusAction,
         ChecklistDeleteAction,
