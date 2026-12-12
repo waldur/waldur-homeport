@@ -1,16 +1,31 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { proposalProtectedCallsAddUser } from 'waldur-js-client';
 
+import { ENV } from '@/core/config';
 import { renderWithProviders } from '@/test/harness';
 
 import { AddUserDialog } from './AddUserDialog';
 
 vi.mock('@/customer/team/utils', () => ({
-  usersAutocomplete: vi.fn(() =>
-    Promise.resolve({ options: [], hasMore: false }),
+  usersAutocomplete: vi.fn((query: string) =>
+    Promise.resolve({
+      options: query?.startsWith('expert')
+        ? [{ uuid: 'expert-uuid', full_name: 'Expert Example' }]
+        : [],
+      hasMore: false,
+    }),
   ),
 }));
+
+/** Picks the expert, gives a reason and submits. */
+const addExpertWithReason = async (user, reason: string) => {
+  await user.type(screen.getAllByRole('combobox')[0], 'expert');
+  await user.click(await screen.findByText('Expert Example'));
+  await user.type(screen.getByLabelText(/Reason/), reason);
+  await user.click(screen.getByRole('button', { name: 'Add role' }));
+};
 
 const call = {
   url: '/api/proposal-protected-calls/call-uuid/',
@@ -29,6 +44,11 @@ vi.mock('./ProposalExpiryHint', () => ({
 }));
 
 describe('AddUserDialog', () => {
+  const features = ENV.FEATURES;
+  afterEach(() => {
+    ENV.FEATURES = features;
+  });
+
   it('explains the expiry against the project length only for a proposal', () => {
     renderWithProviders(
       <AddUserDialog scope={call} roleTypes={['call']} refetch={vi.fn()} />,
@@ -98,5 +118,43 @@ describe('AddUserDialog', () => {
     expect(
       screen.queryByRole('button', { name: 'Invite them by email' }),
     ).toBeNull();
+  });
+
+  it('has no reason field while the feature is off', () => {
+    ENV.FEATURES = {} as any;
+    renderWithProviders(
+      <AddUserDialog
+        scope={call}
+        roleTypes={['call']}
+        roles={['CALL.REVIEWER']}
+        refetch={vi.fn()}
+      />,
+    );
+    expect(screen.queryByLabelText(/Reason/)).not.toBeInTheDocument();
+  });
+
+  it('records why the role is granted', async () => {
+    ENV.FEATURES = { marketplace: { show_call_grant_reason: true } } as any;
+    const user = userEvent.setup();
+    vi.mocked(proposalProtectedCallsAddUser).mockResolvedValueOnce({} as any);
+    renderWithProviders(
+      <AddUserDialog
+        scope={call}
+        roleTypes={['call']}
+        roles={['CALL.REVIEWER']}
+        refetch={vi.fn()}
+      />,
+    );
+    await addExpertWithReason(user, '  Contract EHPC-2026-123  ');
+    await waitFor(() =>
+      expect(proposalProtectedCallsAddUser).toHaveBeenCalledWith({
+        path: { uuid: 'call-uuid' },
+        body: expect.objectContaining({
+          user: 'expert-uuid',
+          role: 'CALL.REVIEWER',
+          reason: 'Contract EHPC-2026-123',
+        }),
+      }),
+    );
   });
 });

@@ -1,7 +1,11 @@
-import { FC, ReactNode } from 'react';
+import { FC, ReactNode, useMemo } from 'react';
 
 import { TeamTableComponent } from '@/customer/team/TeamTableComponent';
 import { translate } from '@/i18n';
+import {
+  getGrantReasonColumn,
+  isGrantReasonEnabled,
+} from '@/permissions/grantReason';
 import { GenericPermission } from '@/permissions/types';
 import { ActionsMenu } from '@/table/ActionsDropdown';
 
@@ -68,11 +72,19 @@ export const UsersList: FC<UsersListProps> = ({
     canRemoveRow ? canRemoveRow(row) : canRemoveMember;
   const rowHasExtra = (row: GenericPermission) =>
     Boolean(ExtraRowActions) && (hasExtraRowActions?.(row) ?? true);
+  // Stable: the team table rebuilds its columns when this changes.
+  const showGrantReason = isGrantReasonEnabled();
+  const extraColumns = useMemo(
+    () =>
+      showGrantReason ? [getGrantReasonColumn<GenericPermission>()] : undefined,
+    [showGrantReason],
+  );
   return (
     <TeamTableComponent<GenericPermission>
       {...table}
       hideRole={hideRole}
       hideExpiration={hideExpiration}
+      extraColumns={extraColumns}
       userFieldPrefix="user_"
       title={translate('Users')}
       verboseName={translate('users')}

@@ -143,6 +143,19 @@ const getEvaluationStartOptions = () => [
 ];
 
 /**
+ * Which proposals a panel member reads as the panel. With domain panels, a
+ * member reads only the proposals routed to a panel they sit on; the round's
+ * panel chair and vice-chair seats read every proposal either way.
+ */
+const getPanelReadsOptions = () => [
+  { value: 'all', label: translate('Every proposal of the round') },
+  {
+    value: 'own_panel',
+    label: translate("Only proposals routed to the member's panel"),
+  },
+];
+
+/**
  * The proposal roles whose holders a call copies (Cc) on every mail to the
  * applicant. The proposal manager is the principal investigator.
  */
@@ -244,6 +257,7 @@ export const GeneralConfigurationSection: FC<
     [props.call.allowed_duration_months],
   );
   const evaluationStartOptions = useMemo(getEvaluationStartOptions, []);
+  const panelReadsOptions = useMemo(getPanelReadsOptions, []);
   const publishResultsOptions = useMemo(getPublishResultsOptions, []);
   const undecidedAtCompletionOptions = useMemo(
     getUndecidedAtCompletionOptions,
@@ -366,6 +380,34 @@ export const GeneralConfigurationSection: FC<
               }
               validate={validateReviewScale}
               renderValue={describeScale}
+            />
+          </TabbedSection.Tab>
+          <TabbedSection.Tab id="panel" title={translate('Panel and experts')}>
+            <SelectEditField
+              name="panel_reads"
+              label={translate('Panel members read')}
+              description={translate(
+                "Every proposal of the round: each panel member reads every submitted proposal of the rounds they sit for. Only proposals routed to the member's panel: a member reads only the proposals routed to a domain panel they sit on, so a domain panel's chair sees their domain alone. The round's panel chair and vice-chair read every proposal of their round either way.",
+              )}
+              options={panelReadsOptions}
+              simpleValue
+              isClearable={false}
+              disabled={props.isReadOnly}
+              renderValue={(value) =>
+                panelReadsOptions.find((o) => o.value === value)?.label ||
+                panelReadsOptions[0].label
+              }
+            />
+            <BooleanEditField
+              name="requires_expert_contract"
+              label={translate('Experts need a signed contract')}
+              description={translate(
+                "A panel member's or reviewer's role on a round or on the call, or an evaluator's role on a proposal, is granted only to an expert whose contract for that round, or for the whole call, is recorded as signed. Contracts are recorded in the Expert contracts tab, which also lists roles granted before without one.",
+              )}
+              disabled={props.isReadOnly}
+              renderValue={(value) =>
+                value ? translate('Yes') : translate('No')
+              }
             />
           </TabbedSection.Tab>
           <TabbedSection.Tab

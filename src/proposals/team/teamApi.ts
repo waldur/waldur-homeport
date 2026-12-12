@@ -38,7 +38,13 @@ export const listTeamUsersApi = (scopeType: TeamScopeType) =>
 export const addTeamUser = (
   scopeType: TeamScopeType,
   scopeUuid: string,
-  body: { user: string; role: string; expiration_time?: string | null },
+  body: {
+    user: string;
+    role: string;
+    expiration_time?: string | null;
+    /** Why the role is granted, e.g. the signed contract it rests on. */
+    reason?: string;
+  },
 ) =>
   scopeType === 'proposal'
     ? proposalProposalsAddUser({ path: { uuid: scopeUuid }, body })
