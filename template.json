@@ -1075,6 +1075,11 @@
       "feature_area": "dashboard"
     }
   },
+  "A deadline counted in working days ends at the end of the working day here.": {
+    "context": {
+      "feature_area": "working-calendar"
+    }
+  },
   "A deleted key cannot be edited.": {
     "context": {
       "feature_area": "api-keys"
@@ -1145,7 +1150,6 @@
   },
   "A minimal guaranteed credit reduction per month.": {},
   "A minimum amount deducted monthly, calculated based on the end date. Updated on the start of the month.": {},
-  "A name of the shared volume to store scripts": {},
   "A negative outcome ends it: {end}.": {
     "context": {
       "variables": {
@@ -3086,6 +3090,11 @@
       "feature_area": "auto-provisioning-rules"
     }
   },
+  "Add closure": {
+    "context": {
+      "feature_area": "working-calendar"
+    }
+  },
   "Add column": {
     "context": {
       "feature_area": "admin"
@@ -3125,6 +3134,11 @@
   "Add data volume": {
     "context": {
       "feature_area": "create"
+    }
+  },
+  "Add date": {
+    "context": {
+      "feature_area": "working-calendar"
     }
   },
   "Add dedicated firewall nodes in front of the cluster.": {
@@ -12440,6 +12454,11 @@
     }
   },
   "Call update": {},
+  "Call's own day off": {
+    "context": {
+      "feature_area": "working-calendar"
+    }
+  },
   "Call-wide pool": {
     "context": {
       "feature_area": "reports"
@@ -13778,6 +13797,11 @@
       "feature_area": "agent-import"
     }
   },
+  "Check the data of an offering for its provider: prices, units, billing types and site that make it bill other than intended.": {
+    "context": {
+      "feature_area": "features"
+    }
+  },
   "Check the image for personal or secret data before sending.": {
     "context": {
       "feature_area": "feedback"
@@ -14045,6 +14069,11 @@
     }
   },
   "Choose a country code and enter the number.": {},
+  "Choose a country first.": {
+    "context": {
+      "feature_area": "working-calendar"
+    }
+  },
   "Choose a project from the dropdown above to view resource usage details.": {
     "context": {
       "feature_area": "project-detail"
@@ -14843,6 +14872,16 @@
       "feature_area": "Dialog"
     }
   },
+  "Closure": {
+    "context": {
+      "feature_area": "working-calendar"
+    }
+  },
+  "Closures": {
+    "context": {
+      "feature_area": "working-calendar"
+    }
+  },
   "Cloud": {
     "context": {
       "feature_area": "steps"
@@ -14990,6 +15029,11 @@
     }
   },
   "Code is too short.": {},
+  "Code of the country's region whose own public holidays count too, e.g. BY for Bavaria. Leave empty for the national holidays only.": {
+    "context": {
+      "feature_area": "working-calendar"
+    }
+  },
   "Code should consist of latin symbols, numbers, dashes and underscores.": {},
   "Collaboration": {
     "context": {
@@ -18147,6 +18191,16 @@
       "feature_area": "integration"
     }
   },
+  "Count working days": {
+    "context": {
+      "feature_area": "working-calendar"
+    }
+  },
+  "Count working days is off, so deadlines do not skip these days yet.": {
+    "context": {
+      "feature_area": "working-calendar"
+    }
+  },
   "Counted from the day the resource is granted.": {
     "context": {
       "feature_area": "plan"
@@ -20845,6 +20899,7 @@
     }
   },
   "Days an archived offering metric keeps its data before it is purged.": {},
+  "Days before a resource's end date on which its project users are emailed that it is ending, for offerings without their own resource_expiration_reminders. An offering's own schedule wins over this setting; when both are empty or invalid, the email goes out 7 days and 1 day before the end. Whole days from 1 to 3650, at most 10 of them. The dashboard does not follow this setting: it uses USER_ACTIONS_DEFAULT_EXPIRATION_REMINDERS.": {},
   "Days before the deadline": {
     "context": {
       "feature_area": "mail"
@@ -20865,6 +20920,11 @@
   "Days per step": {
     "context": {
       "feature_area": "reports"
+    }
+  },
+  "Days the organization does not work besides weekends and public holidays, such as a winter closure.": {
+    "context": {
+      "feature_area": "working-calendar"
     }
   },
   "Days the prompt stays hidden after it is shown or postponed.": {
@@ -30467,6 +30527,11 @@
       "feature_area": "connected-apps"
     }
   },
+  "First day": {
+    "context": {
+      "feature_area": "working-calendar"
+    }
+  },
   "First day of billing month (date)": {},
   "First month to pay. Empty: from the first invoice.": {
     "context": {
@@ -33513,6 +33578,7 @@
     }
   },
   "How long, in minutes, an address that reached PASSWORD_FAILURES_PER_ADDRESS_LIMIT is refused password sign-in, re-authentication with a password and the admin login.": {},
+  "How long, in seconds from its first use, a re-authentication grant for revealing a resource API key or an offering user's initial password keeps revealing secrets of the same kind, so that a user who reloads the inference playground or reveals a second key is not asked to confirm their identity again. Each reveal is still logged. 0 makes those grants single-use, like every other. A change applies to grants used from then on; one already in use keeps the window its first use set.": {},
   "How long, in seconds, a re-authentication grant stays usable. Users confirm their identity again, with their password or a passkey, before changing their email, their API token lifetime, their passkeys or their personal access tokens; the grant this returns is good for one such change within this time.": {},
   "How maintenance notifications are delivered.": {},
   "How many days ahead a deadline counts as due soon: for reviews on the call manager dashboard, where past-due reviews are always included, and for the tasks in My tasks, where past-due tasks count as overdue instead.": {},
@@ -33625,6 +33691,11 @@
   "How the allocation decision is held to the call's resource pools. Soft lets a call manager approve an award past what remains, with an override and a reason. Hard refuses it; only staff may override. Changing it affects only later decisions.": {
     "context": {
       "feature_area": "configuration"
+    }
+  },
+  "How the deadlines of this organization's calls count. Counting working days skips weekends, public holidays and closures, and a deadline falls at the end of a working day in the organization's time zone. A call can add days off of its own.": {
+    "context": {
+      "feature_area": "working-calendar"
     }
   },
   "How the federated user field finds the Keystone user: as its ID (UUIDs without dashes), as the third-party keystone-keycloak-backend identity driver assigns it; by name in the federated user domain; or, with Keystone federation, as the shadow user created at the first OpenStack login, by identity provider, protocol and subject.": {
@@ -39679,6 +39750,7 @@
       "feature_area": "remote-offering-sync"
     }
   },
+  "Local disk a script Job may use: its writable layer, logs and scratch files, as a Kubernetes quantity such as 1Gi. The kubelet evicts a pod that exceeds it, and the order fails. Empty means no limit.": {},
   "Local identifier": {
     "context": {
       "feature_area": "managed-projects"
@@ -44018,6 +44090,11 @@
       "feature_area": "create"
     }
   },
+  "Name, e.g. Summer closure": {
+    "context": {
+      "feature_area": "working-calendar"
+    }
+  },
   "Name:": {
     "context": {
       "feature_area": "single-import"
@@ -45588,6 +45665,11 @@
   "No data to show yet.": {
     "context": {
       "feature_area": "charts"
+    }
+  },
+  "No days off": {
+    "context": {
+      "feature_area": "working-calendar"
     }
   },
   "No deadline": {
@@ -48426,6 +48508,8 @@
       "feature_area": "proposal-roles"
     }
   },
+  "Not used: scripts are copied into their container rather than shared through a volume. Kept so that existing configuration stays valid.": {},
+  "Not used: scripts are copied into their container. Kept so that existing configuration stays valid.": {},
   "Not valid JSON.": {
     "context": {
       "feature_area": "integration"
@@ -49334,6 +49418,11 @@
   "Off track": {
     "context": {
       "feature_area": "reports"
+    }
+  },
+  "Off: step durations are calendar days from the moment a step starts.": {
+    "context": {
+      "feature_area": "working-calendar"
     }
   },
   "Offer": {
@@ -51952,7 +52041,7 @@
     }
   },
   "Options for docker client. See also: <https://docker-py.readthedocs.io/en/stable/client.html#docker.client.DockerClient>": {},
-  "Options for docker runtime. See also: <https://docker-py.readthedocs.io/en/stable/containers.html#docker.models.containers.ContainerCollection.run>": {},
+  "Options for the script containers, passed to docker-py's containers.create: <https://docker-py.readthedocs.io/en/stable/containers.html#docker.models.containers.ContainerCollection.create>. remove, detach, stdout, stderr, stream and auto_remove are ignored. read_only is not supported: the script is copied into the container before it starts.": {},
   "Options have been updated": {
     "context": {
       "primary_ui_type": "success_message",
@@ -53913,7 +54002,6 @@
     }
   },
   "Path to Kubernetes configuration file": {},
-  "Path to folder on executor machine where to create temporary submission scripts. If None, uses OS-dependent location. OS X users, see <https://github.com/docker/for-mac/issues/1532>": {},
   "Paths": {
     "context": {
       "primary_ui_type": "title",
@@ -59475,6 +59563,26 @@
       "feature_area": "review"
     }
   },
+  "Public holiday": {
+    "context": {
+      "feature_area": "working-calendar"
+    }
+  },
+  "Public holidays of": {
+    "context": {
+      "feature_area": "working-calendar"
+    }
+  },
+  "Public holidays the organization works anyway.": {
+    "context": {
+      "feature_area": "working-calendar"
+    }
+  },
+  "Public holidays worked": {
+    "context": {
+      "feature_area": "working-calendar"
+    }
+  },
   "Public homeserver URL": {
     "context": {
       "feature_area": "matrix"
@@ -61451,6 +61559,11 @@
       "feature_area": "service-providers"
     }
   },
+  "Region": {
+    "context": {
+      "feature_area": "working-calendar"
+    }
+  },
   "Register as a customer of our portal and provide your cloud services through the service catalog.": {},
   "Register as service provider": {
     "context": {
@@ -62294,6 +62407,11 @@
       "feature_area": "proposal"
     }
   },
+  "Remove closure": {
+    "context": {
+      "feature_area": "working-calendar"
+    }
+  },
   "Remove component": {
     "context": {
       "feature_area": "options"
@@ -62302,6 +62420,11 @@
   "Remove condition": {
     "context": {
       "feature_area": "audience"
+    }
+  },
+  "Remove date": {
+    "context": {
+      "feature_area": "working-calendar"
     }
   },
   "Remove documents": {
@@ -68905,6 +69028,7 @@
     }
   },
   "Seconds a streaming request may go without receiving anything from the LLM or sending anything to the client before it times out.": {},
+  "Seconds a user must wait after requesting a pull of a script offering's resource before requesting another one. 0 turns the limit off.": {},
   "Seconds to cache successful token introspection results. Reduces load on the introspection endpoint. Set to 0 to disable caching. Default: 300 (5 minutes).": {},
   "Secret": {
     "context": {
@@ -78279,6 +78403,11 @@
       "feature_area": "cost-policies"
     }
   },
+  "The country whose public holidays are not worked. Leave empty for none.": {
+    "context": {
+      "feature_area": "working-calendar"
+    }
+  },
   "The credit has expired, so nothing is drawn from it any more and there is no rate to project from.": {
     "context": {
       "feature_area": "views"
@@ -78347,6 +78476,11 @@
   "The date when the resource provisioning will be initiated. This offering requires a start date.": {
     "context": {
       "feature_area": "steps"
+    }
+  },
+  "The days a deadline counted in working days skips: closures and public holidays, less those the organization works. A call's own days off are on its calendar.": {
+    "context": {
+      "feature_area": "working-calendar"
     }
   },
   "The deadline must be in the future.": {},
@@ -79725,6 +79859,11 @@
       "feature_area": "policy-watch"
     }
   },
+  "The organization does not manage calls.": {
+    "context": {
+      "feature_area": "working-calendar"
+    }
+  },
   "The organization group has been created.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -79745,6 +79884,11 @@
   "The organization is matched by exact name against the user.organization claim from the identity provider. The user must also be registered through a method listed in PROTECT_USER_DETAILS_FOR_REGISTRATION_METHODS.": {
     "context": {
       "feature_area": "auto-provisioning-rules"
+    }
+  },
+  "The organization works every day in the coming year besides its weekends.": {
+    "context": {
+      "feature_area": "working-calendar"
     }
   },
   "The organization {organization} is not mapped to an Arrow customer. Map it on the Customer Mappings tab first.": {
@@ -92534,6 +92678,11 @@
       "feature_area": "common"
     }
   },
+  "Upcoming days off": {
+    "context": {
+      "feature_area": "working-calendar"
+    }
+  },
   "Update": {
     "context": {
       "primary_ui_type": "submit_button",
@@ -96845,6 +96994,21 @@
       "primary_ui_type": "label"
     }
   },
+  "Weekdays that are not worked.": {
+    "context": {
+      "feature_area": "working-calendar"
+    }
+  },
+  "Weekend": {
+    "context": {
+      "feature_area": "working-calendar"
+    }
+  },
+  "Weekend days": {
+    "context": {
+      "feature_area": "working-calendar"
+    }
+  },
   "Weekly": {
     "context": {
       "primary_ui_type": "label",
@@ -98523,6 +98687,11 @@
   "Workflow steps and transitions": {
     "context": {
       "feature_area": "diagram"
+    }
+  },
+  "Working calendar": {
+    "context": {
+      "feature_area": "working-calendar"
     }
   },
   "Working directory": {
@@ -110954,6 +111123,22 @@
         }
       },
       "feature_area": "DatePicker"
+    }
+  },
+  "{start} to {end}, in {timezone}.": {
+    "context": {
+      "variables": {
+        "start": {
+          "type": "unknown"
+        },
+        "end": {
+          "type": "unknown"
+        },
+        "timezone": {
+          "type": "date"
+        }
+      },
+      "feature_area": "working-calendar"
     }
   },
   "{step} ({count})": {
