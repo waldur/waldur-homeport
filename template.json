@@ -1105,6 +1105,18 @@
       "feature_area": "lifecycle"
     }
   },
+  "A duration for this round": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "schedule"
+    }
+  },
+  "A fixed due date": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "schedule"
+    }
+  },
   "A form is attached": {
     "context": {
       "feature_area": "workflow-steps"
@@ -1316,6 +1328,11 @@
     }
   },
   "A rule that does not create a project must grant an organization role.": {},
+  "A running deadline differs from the schedule": {
+    "context": {
+      "feature_area": "steps"
+    }
+  },
   "A score is a number from {min} to {max} in steps of {step}.": {
     "context": {
       "variables": {
@@ -6725,6 +6742,12 @@
   "Apply preset": {
     "context": {
       "feature_area": "roles"
+    }
+  },
+  "Apply the schedule": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "steps"
     }
   },
   "Apply to All Organization Groups": {
@@ -12454,6 +12477,11 @@
     }
   },
   "Call update": {},
+  "Call's duration": {
+    "context": {
+      "feature_area": "schedule"
+    }
+  },
   "Call's own day off": {
     "context": {
       "feature_area": "working-calendar"
@@ -13389,6 +13417,16 @@
       "feature_area": "cost-policies"
     }
   },
+  "Change the schedule of {step}": {
+    "context": {
+      "variables": {
+        "step": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "diagram"
+    }
+  },
   "Change the settings and preview what they do before applying them. Nothing is saved until you apply.": {
     "context": {
       "feature_area": "accounts"
@@ -14074,6 +14112,11 @@
       "feature_area": "working-calendar"
     }
   },
+  "Choose a date.": {
+    "context": {
+      "feature_area": "schedule"
+    }
+  },
   "Choose a project from the dropdown above to view resource usage details.": {
     "context": {
       "feature_area": "project-detail"
@@ -14675,6 +14718,11 @@
       "feature_area": "screenshot"
     }
   },
+  "Click a step to change its duration or due date in this round.": {
+    "context": {
+      "feature_area": "diagram"
+    }
+  },
   "Click or type to open this conversation here": {
     "context": {
       "feature_area": "chat"
@@ -15239,6 +15287,11 @@
   "Combined worker + storage": {
     "context": {
       "feature_area": "common"
+    }
+  },
+  "Comes from": {
+    "context": {
+      "feature_area": "schedule"
     }
   },
   "Comma separated values that trigger this question": {
@@ -18206,6 +18259,11 @@
       "feature_area": "plan"
     }
   },
+  "Counted from when the step starts; the steps after it move with it. Only this round changes.": {
+    "context": {
+      "feature_area": "schedule"
+    }
+  },
   "Counted period:": {
     "context": {
       "feature_area": "cost-policies"
@@ -20917,6 +20975,16 @@
     }
   },
   "Days of inactivity after which pseudonymous bookkeeping rows (SessionBinding, AnonymousChatBudget) are purged. Active blocks are always retained until they expire. Set to -1 to disable.": {},
+  "Days off: {days}": {
+    "context": {
+      "variables": {
+        "days": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "diagram"
+    }
+  },
   "Days per step": {
     "context": {
       "feature_area": "reports"
@@ -24091,10 +24159,25 @@
       "feature_area": "discussions"
     }
   },
+  "Due after the round's decision date.": {
+    "context": {
+      "feature_area": "schedule"
+    }
+  },
+  "Due before the step starts.": {
+    "context": {
+      "feature_area": "schedule"
+    }
+  },
   "Due date": {
     "context": {
       "primary_ui_type": "title",
       "feature_area": "details"
+    }
+  },
+  "Due date comes from": {
+    "context": {
+      "feature_area": "schedule"
     }
   },
   "Due date of {step} in {round}": {
@@ -24154,6 +24237,19 @@
         }
       },
       "feature_area": "contributions"
+    }
+  },
+  "Due {date} ({source})": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        },
+        "source": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "diagram"
     }
   },
   "Due {date}.": {
@@ -24265,7 +24361,17 @@
       "feature_area": "workflow-steps"
     }
   },
+  "Duration in days": {
+    "context": {
+      "feature_area": "schedule"
+    }
+  },
   "Duration in seconds of delay between pull user attempts.": {},
+  "Duration in working days": {
+    "context": {
+      "feature_area": "schedule"
+    }
+  },
   "Duration step": {
     "context": {
       "feature_area": "update"
@@ -24289,6 +24395,21 @@
         }
       },
       "feature_area": "rounds"
+    }
+  },
+  "Durations count calendar days: the working calendar of the call is off.": {
+    "context": {
+      "feature_area": "diagram"
+    }
+  },
+  "Durations count working days ({timezone}); weekends, public holidays and closures are shaded.": {
+    "context": {
+      "variables": {
+        "timezone": {
+          "type": "date"
+        }
+      },
+      "feature_area": "diagram"
     }
   },
   "Durations the applicant chooses from": {
@@ -28505,7 +28626,7 @@
   "Export": {
     "context": {
       "primary_ui_type": "submit_button",
-      "feature_area": "bulk",
+      "feature_area": "diagram",
       "action_type": "create"
     }
   },
@@ -30665,7 +30786,8 @@
   },
   "Fixed date": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "label",
+      "feature_area": "schedule"
     }
   },
   "Fixed duration": {
@@ -31910,6 +32032,11 @@
   "Give a subject and a text body to send it.": {
     "context": {
       "feature_area": "mail"
+    }
+  },
+  "Give at least one day.": {
+    "context": {
+      "feature_area": "schedule"
     }
   },
   "Give every project with a resource on your offerings one POSIX group, with a GID from the service provider’s POSIX ID pool. Turning it on also creates the groups of projects already using your offerings.": {
@@ -43537,6 +43664,11 @@
       "feature_area": "dry-run"
     }
   },
+  "Move the running deadline to the date the schedule now gives it? Its reminders are sent again.": {
+    "context": {
+      "feature_area": "steps"
+    }
+  },
   "Move the {count} proposal(s) waiting after {step} on to their next step?": {
     "context": {
       "variables": {
@@ -43583,6 +43715,16 @@
         }
       },
       "feature_area": "project"
+    }
+  },
+  "Move {count} running deadlines to the dates the schedule now gives them? Their reminders are sent again.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "steps"
     }
   },
   "Moved": {},
@@ -45756,7 +45898,12 @@
   },
   "No duration": {
     "context": {
-      "feature_area": "diagram"
+      "feature_area": "schedule"
+    }
+  },
+  "No duration: the step adds no time.": {
+    "context": {
+      "feature_area": "schedule"
     }
   },
   "No egress rules": {
@@ -55612,6 +55759,11 @@
       "primary_ui_type": "title"
     }
   },
+  "Planned due date": {
+    "context": {
+      "feature_area": "schedule"
+    }
+  },
   "Planned maintenance windows and service updates": {
     "context": {
       "feature_area": "announcements"
@@ -55624,6 +55776,11 @@
           "type": "unknown"
         }
       }
+    }
+  },
+  "Planned start": {
+    "context": {
+      "feature_area": "schedule"
     }
   },
   "Planned timeline": {
@@ -67309,6 +67466,11 @@
       "feature_area": "diagram"
     }
   },
+  "Round's duration": {
+    "context": {
+      "feature_area": "schedule"
+    }
+  },
   "Round's results adopted": {
     "context": {
       "feature_area": "workflow-description"
@@ -68483,6 +68645,19 @@
       "primary_ui_type": "submit_button",
       "feature_area": "broadcasts",
       "action_type": "create"
+    }
+  },
+  "Schedule of {step} in {round}": {
+    "context": {
+      "variables": {
+        "step": {
+          "type": "unknown"
+        },
+        "round": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "schedule"
     }
   },
   "Schedule termination of existing resources": {
@@ -77853,6 +78028,12 @@
       "feature_area": "call"
     }
   },
+  "The call's duration": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "schedule"
+    }
+  },
   "The call's managers, managed in its Team tab.": {
     "context": {
       "feature_area": "workflow-steps"
@@ -78489,6 +78670,22 @@
       "feature_area": "steps"
     }
   },
+  "The deadline of the step for every proposal of the round.": {
+    "context": {
+      "feature_area": "schedule"
+    }
+  },
+  "The deadline of the step for every proposal of the round. A date on a non-working day moves to the end of the next working day.": {
+    "context": {
+      "feature_area": "schedule"
+    }
+  },
+  "The deadlines have been moved.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "steps"
+    }
+  },
   "The decision has been reopened.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -78881,6 +79078,11 @@
   "The first invoice": {
     "context": {
       "feature_area": "manage"
+    }
+  },
+  "The fixed date falls on a non-working day: moved to the next working day.": {
+    "context": {
+      "feature_area": "schedule"
     }
   },
   "The following VM snapshots will also be deleted: {backups}.": {
@@ -81018,6 +81220,12 @@
       "feature_area": "scenarios"
     }
   },
+  "The schedule has been saved.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "schedule"
+    }
+  },
   "The science domain has been created.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -81804,6 +82012,11 @@
   "The workflow must have exactly one enabled allocation decision to activate the call": {
     "context": {
       "feature_area": "update"
+    }
+  },
+  "The working calendar changed after these steps started. Their deadlines stay as they are until they are applied.": {
+    "context": {
+      "feature_area": "steps"
     }
   },
   "The {count} busiest reviewers": {
@@ -89158,6 +89371,12 @@
       "feature_area": "mass-actions"
     }
   },
+  "Unable to move the deadlines.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "steps"
+    }
+  },
   "Unable to move the proposals on.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -90317,6 +90536,12 @@
   "Unable to save the rule": {
     "context": {
       "feature_area": "sram"
+    }
+  },
+  "Unable to save the schedule.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "schedule"
     }
   },
   "Unable to save the standing.": {
@@ -101740,6 +101965,11 @@
       "feature_area": "common"
     }
   },
+  "fixed": {
+    "context": {
+      "feature_area": "schedule"
+    }
+  },
   "flavors": {
     "context": {
       "feature_area": "common"
@@ -103154,7 +103384,7 @@
   },
   "round": {
     "context": {
-      "feature_area": "diagram"
+      "feature_area": "schedule"
     }
   },
   "rounds": {
@@ -104016,6 +104246,11 @@
   "week": {
     "context": {
       "feature_area": "common"
+    }
+  },
+  "weekends only": {
+    "context": {
+      "feature_area": "diagram"
     }
   },
   "when usage ≥": {
@@ -106550,6 +106785,26 @@
       }
     }
   },
+  "{count} running deadline(s) differ from the schedule: apply them from the round's Steps tab.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "diagram"
+    }
+  },
+  "{count} running deadlines differ from the schedule": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "steps"
+    }
+  },
   "{count} s": {
     "context": {
       "variables": {
@@ -107128,6 +107383,16 @@
           "type": "unknown"
         }
       }
+    }
+  },
+  "{days} working days": {
+    "context": {
+      "variables": {
+        "days": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "schedule"
     }
   },
   "{description} The template uses {backend}.": {
@@ -111139,6 +111404,22 @@
         }
       },
       "feature_area": "working-calendar"
+    }
+  },
+  "{start} to {end}, {source}": {
+    "context": {
+      "variables": {
+        "start": {
+          "type": "unknown"
+        },
+        "end": {
+          "type": "unknown"
+        },
+        "source": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "diagram"
     }
   },
   "{step} ({count})": {
