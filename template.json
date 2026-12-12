@@ -14036,6 +14036,12 @@
       "feature_area": "checklists"
     }
   },
+  "Checklist has been duplicated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "checklists"
+    }
+  },
   "Checklist has been updated.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -17439,6 +17445,11 @@
   "Copy endpoint": {
     "context": {
       "feature_area": "ai-inference"
+    }
+  },
+  "Copy forms": {
+    "context": {
+      "feature_area": "details"
     }
   },
   "Copy invitation link": {
@@ -32092,6 +32103,11 @@
     }
   },
   "Give personal access tokens to every user. While off, only users with the per-user personal access tokens flag can create and use them.": {},
+  "Give the new call its own copies of the forms instead of sharing them.": {
+    "context": {
+      "feature_area": "details"
+    }
+  },
   "Give the virtual machine a name to create it.": {
     "context": {
       "feature_area": "my-infrastructure"
@@ -60455,6 +60471,12 @@
       "feature_area": "onboarding-setup"
     }
   },
+  "Question has been duplicated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "questions"
+    }
+  },
   "Question has been updated.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -88425,6 +88447,18 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "details"
+    }
+  },
+  "Unable to duplicate checklist.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "checklists"
+    }
+  },
+  "Unable to duplicate question.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "questions"
     }
   },
   "Unable to edit comment.": {

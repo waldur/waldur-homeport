@@ -32,6 +32,7 @@ interface FormValues {
   copy_coi_configuration: boolean;
   copy_matching_configuration: boolean;
   copy_assignment_configuration: boolean;
+  copy_forms: boolean;
 }
 
 const defaultSelections = {
@@ -46,6 +47,7 @@ const defaultSelections = {
   copy_coi_configuration: true,
   copy_matching_configuration: true,
   copy_assignment_configuration: true,
+  copy_forms: false,
 };
 
 export const DuplicateCallDialog: FC<DuplicateCallDialogProps> = ({
@@ -141,6 +143,13 @@ export const DuplicateCallDialog: FC<DuplicateCallDialogProps> = ({
                   label={translate('Workflow steps')}
                   description={translate(
                     'Copy the proposal evaluation step definitions.',
+                  )}
+                />
+                <BooleanGroup
+                  name="copy_forms"
+                  label={translate('Copy forms')}
+                  description={translate(
+                    'Give the new call its own copies of the forms instead of sharing them.',
                   )}
                 />
                 <BooleanGroup
