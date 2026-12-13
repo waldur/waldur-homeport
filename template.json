@@ -3714,8 +3714,13 @@
       "feature_area": "connected-apps"
     }
   },
-  "Add this entry to the list under offerings: in the agent's existing config.yaml, next to the offerings it already serves.": {
+  "Add this entry to the list under offerings: in the agent's existing configuration file, {path}, next to the offerings it already serves.": {
     "context": {
+      "variables": {
+        "path": {
+          "type": "url"
+        }
+      },
       "feature_area": "agent-tokens"
     }
   },
@@ -66099,6 +66104,16 @@
       "feature_area": "my-infrastructure"
     }
   },
+  "Restart the agent's services to apply it, on a systemd host with {command}.": {
+    "context": {
+      "variables": {
+        "command": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "site-agent"
+    }
+  },
   "Restart the refresh-glauth-config service service to apply the new configuration.": {
     "context": {
       "feature_area": "site-agent"
@@ -66107,11 +66122,6 @@
   "Restart the tunnel": {
     "context": {
       "primary_ui_type": "label"
-    }
-  },
-  "Restart the waldur-site-agent service to apply the new configuration.": {
-    "context": {
-      "feature_area": "site-agent"
     }
   },
   "Restart the waldur-site-agent service.": {
@@ -69051,8 +69061,13 @@
       "feature_area": "site-agent"
     }
   },
-  "Save this file as config.yaml in your waldur-site-agent installation directory.": {
+  "Save this file on the agent host as {path}, the file the agent reads.": {
     "context": {
+      "variables": {
+        "path": {
+          "type": "url"
+        }
+      },
       "feature_area": "site-agent"
     }
   },
