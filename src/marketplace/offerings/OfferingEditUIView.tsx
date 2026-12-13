@@ -65,6 +65,11 @@ const TosManagementSection = lazyComponent(() =>
     default: module.TosManagementSection,
   })),
 );
+const ReleasesSection = lazyComponent(() =>
+  import('./update/releases/ReleasesSection').then((module) => ({
+    default: module.ReleasesSection,
+  })),
+);
 const OfferingEndpointsSection = lazyComponent(() =>
   import('./update/endpoints/OfferingEndpointsSection').then((module) => ({
     default: module.OfferingEndpointsSection,
@@ -294,6 +299,12 @@ const getTabs = (offering: Offering): PageBarTab[] =>
       title: translate('Resource options'),
     },
     { key: 'roles', component: RolesSection, title: translate('Roles') },
+    // Once the offering publishes releases (Integration → Operations).
+    offering.plugin_options?.releases_enabled && {
+      key: 'releases',
+      component: ReleasesSection,
+      title: translate('Releases'),
+    },
     isFeatureVisible(MarketplaceFeatures.display_user_tos) && {
       key: 'tos_management',
       component: TosManagementSection,

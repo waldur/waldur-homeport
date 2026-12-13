@@ -6,6 +6,7 @@ export {
   NotifyService,
   show,
   showError,
+  formatErrorResponse,
   showErrorResponse,
   setErrorResponseFormatter,
   showInfo,

@@ -102,6 +102,13 @@ export interface ResourcePickerProps {
   summary?: ReactNode;
 }
 
+/** The machine a volume is attached to, as its backend metadata names it. */
+const attachedTo = (resource: Resource) =>
+  normalizeUuid(
+    (resource.backend_metadata as Record<string, unknown> | undefined)
+      ?.instance_uuid,
+  );
+
 /**
  * The resources to discover components from, in the standard table: its
  * search, its filters (project, offering, category, state), its pages and
@@ -131,6 +138,9 @@ export const ResourcePicker: FC<ResourcePickerProps> = ({
   summary,
 }) => {
   const [showHeld, setShowHeld] = useState(false);
+  // Volumes come with the machines they are attached to, so the list starts
+  // with what runs (machines, clusters, services) and shows volumes on request.
+  const [showVolumes, setShowVolumes] = useState(false);
   const shareable = useCallback(
     (resource: Resource) => {
       const holder = held.get(normalizeUuid(resource.uuid));
@@ -146,6 +156,22 @@ export const ResourcePicker: FC<ResourcePickerProps> = ({
   );
   // Hidden until asked for: held resources whose component cannot be shared.
   const heldCount = resources.filter(isLocked).length;
+  const isVolume = useCallback(
+    (resource: Resource) => getResourceKind(resource) === 'volume',
+    [],
+  );
+  const volumeCount = resources.filter(isVolume).length;
+  // The machines chosen, by the scope a volume's metadata names.
+  const chosenMachines = useMemo(
+    () =>
+      new Set(
+        resources
+          .filter((resource) => chosen.has(normalizeUuid(resource.uuid)))
+          .map((resource) => normalizeUuid(resource.resource_uuid))
+          .filter(Boolean),
+      ),
+    [resources, chosen],
+  );
 
   const values = useFilterValues(InfosystemDiscoverResourcesFilterFormId);
   const filter = useMemo(
@@ -177,13 +203,28 @@ export const ResourcePicker: FC<ResourcePickerProps> = ({
       allRows.filter(
         (row) =>
           (showHeld || !isLocked(row)) &&
+          // A volume of a chosen machine stays listed, so what came with
+          // the machine can be seen and taken out.
+          (showVolumes ||
+            !isVolume(row) ||
+            chosen.has(normalizeUuid(row.uuid)) ||
+            chosenMachines.has(attachedTo(row))) &&
           matches(filter.project_uuid, row.project_uuid) &&
           matches(filter.offering_uuid, row.offering_uuid) &&
           matches(filter.category_uuid, row.category_uuid) &&
           (!filter.state?.length ||
             (filter.state as string[]).includes(row.state)),
       ),
-    [allRows, showHeld, isLocked, filter],
+    [
+      allRows,
+      showHeld,
+      isLocked,
+      showVolumes,
+      isVolume,
+      chosen,
+      chosenMachines,
+      filter,
+    ],
   );
 
   const tableProps = useTable({
@@ -324,15 +365,31 @@ export const ResourcePicker: FC<ResourcePickerProps> = ({
         />
       }
       tableActions={
-        heldCount > 0 ? (
-          <Switch
-            label={translate(
-              'Show resources already in an infosystem ({count})',
-              { count: heldCount },
+        heldCount > 0 || volumeCount > 0 ? (
+          <div className="flex flex-wrap items-center gap-4">
+            {volumeCount > 0 && (
+              <Switch
+                label={translate('Show volumes ({count})', {
+                  count: volumeCount,
+                })}
+                tooltip={translate(
+                  'Volumes attached to a chosen VM are added with it.',
+                )}
+                checked={showVolumes}
+                onCheckedChange={setShowVolumes}
+              />
             )}
-            checked={showHeld}
-            onCheckedChange={setShowHeld}
-          />
+            {heldCount > 0 && (
+              <Switch
+                label={translate(
+                  'Show resources already in an infosystem ({count})',
+                  { count: heldCount },
+                )}
+                checked={showHeld}
+                onCheckedChange={setShowHeld}
+              />
+            )}
+          </div>
         ) : null
       }
       showPageSizeSelector

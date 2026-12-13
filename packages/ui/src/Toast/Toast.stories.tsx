@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
+import { expect, waitFor } from 'storybook/test';
 
 import { Toast, ToastProvider, ToastViewport } from './Toast';
 
@@ -48,7 +49,26 @@ export default meta;
 
 type Story = StoryObj<typeof Toast>;
 
-export const Playground: Story = {};
+/** The ✕ belongs in the top right corner, whatever the toast holds. */
+const checkDismissCorner: Story['play'] = async ({ canvasElement }) => {
+  const toasts = await waitFor(() => {
+    const found = canvasElement.querySelectorAll('[data-slot="toast"]');
+    expect(found.length).toBeGreaterThan(0);
+    return [...found];
+  });
+  for (const toast of toasts) {
+    const dismiss = toast.querySelector('button[aria-label="Dismiss"]');
+    // Waits out the enter animation, which slides the toast in.
+    await waitFor(() => {
+      const box = toast.getBoundingClientRect();
+      const button = dismiss.getBoundingClientRect();
+      expect(button.top - box.top).toBeLessThanOrEqual(20);
+      expect(box.right - button.right).toBeLessThanOrEqual(20);
+    });
+  }
+};
+
+export const Playground: Story = { play: checkDismissCorner };
 
 export const VariantMatrix: Story = {
   render: () => (
@@ -67,6 +87,7 @@ export const VariantMatrix: Story = {
 };
 
 export const SupportingMessage: Story = {
+  play: checkDismissCorner,
   args: {
     variant: 'success',
     title: "We've just released a new feature",
@@ -76,6 +97,7 @@ export const SupportingMessage: Story = {
 };
 
 export const ActionButtons: Story = {
+  play: checkDismissCorner,
   render: () => (
     <>
       <Toast

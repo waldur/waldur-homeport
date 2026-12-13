@@ -6,6 +6,7 @@ import { Badge } from 'waldur-ui';
 import { formatDate } from '@/core/dateUtils';
 import { Link } from '@/core/Link';
 import { translate } from '@/i18n';
+import { CalendarFeedButton } from '@/proposals/calendar/CalendarFeedButton';
 import { OFFERING_TEAM_PROPOSAL_STATE } from '@/proposals/proposal/proposalView';
 import { requestSection } from '@/proposals/proposal/requestedSection';
 import { createFetcher } from '@/table/api';
@@ -249,6 +250,8 @@ export const MyTasksPage: FC = () => {
         // A strip of one tab says nothing: shown only with a second one.
         tabs={tabs.length > 1 ? tabs : undefined}
         filters={<ProposalMyTasksFilter />}
+        // The person's own feed of the dates of their calls.
+        tableActions={<CalendarFeedButton />}
         verboseName={translate('tasks')}
         emptyMessage={
           filter.due

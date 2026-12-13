@@ -4,7 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { ChecklistQuestionField } from './ChecklistQuestionField';
 
-vi.mock('@/marketplace-checklist/utils', () => ({
+vi.mock('waldur-projects', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('waldur-projects')>()),
   useQuestionNumberValidator: vi.fn(),
 }));
 
@@ -50,6 +51,16 @@ describe('ChecklistQuestionField', () => {
     renderField(question);
     expect(screen.getByLabelText(/Email address/)).toBeDefined();
     expect(screen.getByPlaceholderText('your@email.com')).toBeDefined();
+  });
+
+  it('shows guidance as a placeholder without its Markdown', () => {
+    renderField({
+      uuid: 'q8',
+      question_type: 'text_input',
+      description: 'Address',
+      user_guidance: 'Read the **[policy](https://example.org/policy)** first.',
+    });
+    expect(screen.getByPlaceholderText('Read the policy first.')).toBeDefined();
   });
 
   it('renders DateTimeGroup for datetime type', () => {

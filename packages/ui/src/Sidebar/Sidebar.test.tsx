@@ -1,5 +1,5 @@
 /* eslint-disable testing-library/no-container, testing-library/no-node-access */
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useEffect, useState } from 'react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -258,6 +258,28 @@ describe('SidebarRoot (<Sidebar />)', () => {
     expect(
       screen.queryByRole('button', { name: /close/i }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('SidebarNavItem', () => {
+  it('closes the mobile drawer once chosen', async () => {
+    setViewport('mobile');
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(
+      <SidebarProvider>
+        <SidebarTrigger />
+        <Sidebar>
+          <SidebarNavItem label="Application form" onClick={onClick} />
+        </Sidebar>
+      </SidebarProvider>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Toggle sidebar' }));
+    await user.click(screen.getByRole('button', { name: 'Application form' }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
   });
 });
 

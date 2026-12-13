@@ -1,0 +1,1 @@
+export { CountryFlagIcon } from './CountryFlagIcon';

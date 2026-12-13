@@ -7,10 +7,8 @@ import {
   FeedbackReportStateEnum,
   FeedbackReportsListData,
   SentimentEnum,
-  User,
   customersList,
   feedbackCollectorsList,
-  usersList,
 } from 'waldur-js-client';
 
 import { createLoadOptions } from '@/form/select/createLoadOptions';
@@ -135,21 +133,6 @@ export const FeedbackReportsFilter: FunctionComponent<
       isClearable={true}
       placeholder={translate('Organization')}
     />
-    <AsyncSelectFilter
-      title={translate('Assignee')}
-      name="assignee"
-      getValueLabel={(value: User) =>
-        value?.full_name || value?.username || value?.email
-      }
-      loadOptions={createLoadOptions(usersList, 'query')}
-      defaultOptions
-      getOptionValue={(option: User) => String(option.uuid || '')}
-      getOptionLabel={(option: User) =>
-        String(option.full_name || option.username || option.email || '')
-      }
-      isClearable={true}
-      placeholder={translate('Assignee')}
-    />
     <StringFilter
       title={translate('Tag')}
       name="tag"
@@ -197,7 +180,6 @@ export interface FeedbackReportsFilterFormData {
   sentiment: SentimentOption[];
   collector: FeedbackCollector;
   customer: Customer;
-  assignee: User;
   tag: string;
   route_name: string;
   created_range: { min?: string; max?: string };
@@ -223,9 +205,6 @@ export const selectFeedbackReportsFilter = (
     }
     if (values.customer) {
       filter.customer_uuid = values.customer.uuid;
-    }
-    if (values.assignee) {
-      filter.assignee_uuid = values.assignee.uuid;
     }
     if (values.tag) {
       filter.tag = values.tag;

@@ -12,7 +12,7 @@ import { ControlRows } from './ControlRows';
 import { FixedRows } from './FixedRows';
 import { PlanDetailsTableProps, PlanPeriod } from './types';
 import { UsageRows } from './UsageRows';
-import { useComponentsDetailPrices } from './utils';
+import { getBasePlanPeriod, useComponentsDetailPrices } from './utils';
 
 export const PeriodicTab = ({
   periodic,
@@ -20,6 +20,7 @@ export const PeriodicTab = ({
   customer,
   periodKeys,
   periods,
+  unit,
   viewMode,
   readOnlyLimits,
   concealBillingInfo = false,
@@ -34,8 +35,30 @@ export const PeriodicTab = ({
 } & Pick<
   PlanDetailsTableProps,
   'periodKeys' | 'periods' | 'viewMode' | 'offering'
->) => {
+> &
+  Partial<Pick<PlanDetailsTableProps, 'unit'>>) => {
   const [selectedPeriod, setSelectedPeriod] = useState<PlanPeriod>('monthly');
+
+  // A quarterly or annual limit is billed once per its period, so its tab
+  // states that period's cost; the other tabs state the plan's own period
+  // (a month, or a quarter on a plan priced per quarter), which the yearly
+  // estimate can switch to a year.
+  const ownLimitPeriod =
+    periodKeys.includes('monthly') &&
+    (limitPeriod === 'quarterly' || limitPeriod === 'annual');
+  const basePeriod = getBasePlanPeriod(periodKeys, unit);
+  // The rows' prices: the plan's own period, or a year for the estimate.
+  const period: PlanPeriod | undefined =
+    selectedPeriod === 'annual' && periodKeys.includes('annual')
+      ? 'annual'
+      : basePeriod;
+  const totalPeriod: PlanPeriod | undefined = ownLimitPeriod
+    ? limitPeriod === 'annual'
+      ? 'annual'
+      : 'quarterly'
+    : period;
+  const canSwitchPeriod =
+    !ownLimitPeriod && Boolean(basePeriod) && periods.length > 1;
 
   const activeFixedPriceProfile =
     customer && getActiveFixedPricePaymentProfile(customer.payment_profiles);
@@ -46,9 +69,9 @@ export const PeriodicTab = ({
     customer?.display_billing_info_in_projects === false;
 
   const activePriceIndex = useMemo(() => {
-    const index = periodKeys.indexOf(selectedPeriod);
+    const index = periodKeys.indexOf(period);
     return index > -1 ? index : 0;
-  }, [periodKeys, selectedPeriod]);
+  }, [periodKeys, period]);
 
   /**
    * Total amount for the selected limitPeriod.
@@ -73,6 +96,13 @@ export const PeriodicTab = ({
     ? periodic.limitedRows
     : periodic.limitedRowsByPeriod[limitPeriod].rows;
 
+  const totalAmount = ownLimitPeriod
+    ? limitedRows.reduce(
+        (sum, row) => sum + (row.limitPeriodPrice ?? row.subTotal),
+        0,
+      )
+    : totalPeriods[activePriceIndex];
+
   // Configurable components contribute nothing until a quantity is chosen, so
   // the sum below is the cheapest the plan can be rather than its price. On the
   // order form the customer supplies the quantities, so the sum is exact.
@@ -92,7 +122,7 @@ export const PeriodicTab = ({
                   hidePrices={Boolean(
                     activeFixedPriceProfile || shouldConcealPrices,
                   )}
-                  period={selectedPeriod}
+                  period={period}
                   activePriceIndex={activePriceIndex}
                 />
               )}
@@ -102,7 +132,7 @@ export const PeriodicTab = ({
                 <UsageRows
                   components={periodic.usageRows}
                   hidePrices={shouldConcealPrices}
-                  period={selectedPeriod}
+                  period={period}
                 />
               )}
             </>
@@ -115,7 +145,7 @@ export const PeriodicTab = ({
             hidePrices={Boolean(shouldConcealPrices)}
             viewMode={viewMode}
             readOnlyLimits={readOnlyLimits}
-            period={selectedPeriod}
+            period={period}
             activePriceIndex={activePriceIndex}
             offering={offering}
           />
@@ -123,9 +153,9 @@ export const PeriodicTab = ({
 
         {!activeFixedPriceProfile && !shouldConcealPrices ? (
           <ComponentRowTotal
-            amount={totalPeriods[activePriceIndex]}
-            period={selectedPeriod}
-            setPeriod={periods.length > 1 ? setSelectedPeriod : null}
+            amount={totalAmount}
+            period={totalPeriod}
+            setPeriod={canSwitchPeriod ? setSelectedPeriod : null}
             isFloor={isFloor}
             hasUsage={
               (!limitPeriod || limitPeriod === 'month') &&

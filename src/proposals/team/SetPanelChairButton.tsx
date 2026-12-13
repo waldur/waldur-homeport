@@ -1,6 +1,9 @@
 import { CrownIcon, CrownSimpleIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
-import { proposalProtectedCallsPartialUpdate } from 'waldur-js-client';
+import {
+  callRoundsSetPanelChairs,
+  proposalProtectedCallsPartialUpdate,
+} from 'waldur-js-client';
 
 import { Badge } from 'waldur-ui';
 
@@ -11,14 +14,29 @@ import { GenericPermission } from '@/permissions/types';
 import { Call } from '@/proposals/types';
 import { ActionItem } from '@/resource/actions/ActionItem';
 
+/** Whoever names the panel chair seats: the call, or one of its rounds on
+ * a call whose team is per round. */
+interface ChairSeats {
+  uuid: string;
+  panel_chair_uuid?: string | null;
+  panel_vice_chair_uuid?: string | null;
+}
+
 interface SetPanelChairButtonProps {
   permission: GenericPermission;
   call: Call;
+  /** The round whose seats these are, on a call whose team is per round. */
+  round?: ChairSeats;
   /** Re-fetch the call so the chair pointers (and their badges) update. */
   refetch?: () => void;
 }
 
 type Seat = 'panel_chair' | 'panel_vice_chair';
+
+const PANEL_MEMBER_ROLES: string[] = [
+  RoleEnum.CALL_PANEL_MEMBER,
+  RoleEnum.ROUND_PANEL_MEMBER,
+];
 
 /**
  * One panel member can be flagged as chair of the call's review panel, and
@@ -30,23 +48,27 @@ type Seat = 'panel_chair' | 'panel_vice_chair';
 export const SetPanelChairButton: FC<SetPanelChairButtonProps> = ({
   permission,
   call,
+  round,
   refetch,
 }) => {
   const user = permission.user_uuid;
-  const isChair = call.panel_chair_uuid === user;
-  const isViceChair = call.panel_vice_chair_uuid === user;
+  const seats: ChairSeats = round ?? call;
+  const isChair = seats.panel_chair_uuid === user;
+  const isViceChair = seats.panel_vice_chair_uuid === user;
   const mutation = useManagedMutation<any, any, Partial<Record<Seat, any>>>({
     mutationFn: (body) =>
-      proposalProtectedCallsPartialUpdate({
-        path: { uuid: call.uuid },
-        body,
-      }),
+      round
+        ? callRoundsSetPanelChairs({ path: { uuid: round.uuid }, body })
+        : proposalProtectedCallsPartialUpdate({
+            path: { uuid: call.uuid },
+            body,
+          }),
     successMessage: translate('Panel chairs have been updated.'),
     errorMessage: translate('Unable to update panel chairs.'),
     refetch,
   });
 
-  if (permission.role_name !== RoleEnum.CALL_PANEL_MEMBER) {
+  if (!PANEL_MEMBER_ROLES.includes(permission.role_name)) {
     return null;
   }
 
@@ -98,9 +120,10 @@ export const SetPanelChairButton: FC<SetPanelChairButtonProps> = ({
  */
 export const PanelChairBadge: FC<{
   row: Pick<GenericPermission, 'role_name' | 'user_uuid'>;
-  call: Pick<Call, 'panel_chair_uuid' | 'panel_vice_chair_uuid'>;
+  /** The call, or the round whose seats these are. */
+  call: Pick<ChairSeats, 'panel_chair_uuid' | 'panel_vice_chair_uuid'>;
 }> = ({ row, call }) => {
-  if (row.role_name !== RoleEnum.CALL_PANEL_MEMBER || !row.user_uuid) {
+  if (!PANEL_MEMBER_ROLES.includes(row.role_name) || !row.user_uuid) {
     return null;
   }
   const label =
@@ -110,7 +133,7 @@ export const PanelChairBadge: FC<{
         ? translate('Vice-chair')
         : null;
   return label ? (
-    <Badge variant="primary" size="sm" shape="pill" tone="outline">
+    <Badge variant="neutral" shape="pill" tone="outline">
       {label}
     </Badge>
   ) : null;

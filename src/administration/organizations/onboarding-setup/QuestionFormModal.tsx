@@ -13,12 +13,12 @@ import {
   onboardingQuestionMetadataUpdate,
 } from 'waldur-js-client';
 
+import { shouldRemoveOnboardingMetadata } from 'waldur-projects';
+import { QuestionGeneralForm } from 'waldur-projects/question-editor';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from 'waldur-ui';
 
 import { SubmitButton } from '@/form';
 import { translate } from '@/i18n';
-import { QuestionGeneralForm } from '@/marketplace-checklist/checklists/questions/QuestionGeneralForm';
-import { shouldRemoveOnboardingMetadata } from '@/marketplace-checklist/onboardingMetadata';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
@@ -57,6 +57,25 @@ export const QuestionFormModal: FC<QuestionFormModalProps> = ({
         required: formData.required,
         order: formData.order,
       };
+
+      // This editor does not show the count limits, so it keeps the stored
+      // ones and clears only those the server would refuse after a change of
+      // type or of "required".
+      if (formData.question_type !== 'multi_select') {
+        questionData.min_selections = null;
+        questionData.max_selections = null;
+      } else if (!formData.required) {
+        questionData.min_selections = null;
+      }
+      if (formData.question_type !== 'multiple_files' || !formData.required) {
+        questionData.min_files_count = null;
+      }
+      // This editor does not show the page limit, so it keeps the stored one
+      // and clears it only where the server would refuse it after a change
+      // of type.
+      if (!['file', 'multiple_files'].includes(formData.question_type)) {
+        questionData.max_pdf_pages = null;
+      }
 
       if (formData.min_value !== undefined) {
         questionData.min_value = String(formData.min_value);

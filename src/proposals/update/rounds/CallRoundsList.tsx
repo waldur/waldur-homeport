@@ -118,9 +118,15 @@ export const CallRoundsList: FC<CallRoundsListProps> = ({
       // let the cells wrap instead.
       columns={[
         {
-          title: translate('Round ID'),
-          render: ({ row }) => <span className="font-medium">{row.slug}</span>,
+          title: translate('Round'),
+          render: ({ row }) => (
+            <div className="flex flex-col">
+              <span>{row.name}</span>
+              <span className="text-quaternary text-xs">{row.slug}</span>
+            </div>
+          ),
           copyField: (row) => row.slug,
+          ellipsis: false,
         },
         {
           title: translate('Start date'),

@@ -265,6 +265,32 @@ describe('question list helpers', () => {
     });
   });
 
+  it('copies a not_empty condition on a select question', () => {
+    const anyAnswer: LocalQuestion = {
+      ...dependant,
+      conditions: [
+        {
+          depends_on: 'q-single',
+          operator: 'not_empty',
+          required_answer_value: [],
+        },
+      ],
+    };
+
+    const [copied, copiedDependant] = copyQuestions(
+      [],
+      [single, anyAnswer],
+    ).questions;
+
+    expect(copiedDependant.conditions).toEqual([
+      {
+        depends_on: copied.key,
+        operator: 'not_empty',
+        required_answer_value: [],
+      },
+    ]);
+  });
+
   it('skips the questions whose text is already in the survey', () => {
     const existing = { ...boolean, key: 'q-mine', description: ' Why?' };
 
@@ -432,6 +458,31 @@ describe('question list helpers', () => {
     );
 
     expect(result.conditions.map((c) => c.depends_on)).toEqual(['q-boolean']);
+  });
+
+  it('keeps a not_empty condition through option and type edits', () => {
+    const dependant: LocalQuestion = {
+      ...boolean,
+      key: 'q-dependant',
+      description: 'Why?',
+      conditions: [
+        {
+          depends_on: 'q-single',
+          operator: 'not_empty',
+          required_answer_value: [],
+        },
+      ],
+    };
+    const retyped = {
+      ...single,
+      question_type: 'text_input' as const,
+      options: [],
+    };
+
+    for (const edited of [editOptions([['Newest']]), retyped]) {
+      const [, result] = pruneStaleConditions([edited, dependant], single);
+      expect(result.conditions).toEqual(dependant.conditions);
+    }
   });
 
   it('fills the fields a survey question leaves out', () => {

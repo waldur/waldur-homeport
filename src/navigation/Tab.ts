@@ -12,4 +12,6 @@ export interface Tab extends TabCountProps {
   disabledReason?: ReactNode;
   visible?: boolean;
   children?: Tab[];
+  /** In a dropdown, a section caption over the items that follow it. */
+  heading?: boolean;
 }

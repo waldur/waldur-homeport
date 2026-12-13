@@ -1,4 +1,4 @@
-import { CaretRightIcon } from '@phosphor-icons/react';
+import { CaretDownIcon, CaretRightIcon } from '@phosphor-icons/react';
 import classNames from 'classnames';
 import { isEqual } from 'es-toolkit';
 import React, {
@@ -215,12 +215,24 @@ const TableSidebarFilterItem: FC<PropsWithChildren<TableFilterItemProps>> = ({
   // rows rendering empty and disappearing. The legacy accordion body
   // mounted everything, so this used to need a manual `isExpanded` gate.
   return (
-    <AccordionItem value={props.name}>
-      <AccordionTrigger>{props.title}</AccordionTrigger>
-      <AccordionContent>
+    <AccordionItem value={props.name} className="last:border-b">
+      <AccordionTrigger
+        className="px-0 py-6 data-[state=open]:pb-4 font-medium text-secondary hover:bg-transparent data-[state=open]:bg-transparent data-[state=open]:text-secondary dark:data-[state=open]:text-secondary"
+        icon={
+          <CaretDownIcon
+            size={20}
+            weight="regular"
+            aria-hidden="true"
+            className="shrink-0 text-quinary transition-transform duration-200 group-data-[state=open]:rotate-180"
+          />
+        }
+      >
+        {props.title}
+      </AccordionTrigger>
+      <AccordionContent className="px-0 pt-0 pb-6">
         <div
           data-slot="filter-field"
-          className={classNames(props.showValueBadge && 'mb-1.5')}
+          className={classNames(props.showValueBadge && 'mb-4')}
         >
           {props.children}
         </div>

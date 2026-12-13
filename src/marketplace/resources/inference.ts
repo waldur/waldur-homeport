@@ -1,5 +1,7 @@
 import { Offering, Resource } from 'waldur-js-client';
 
+import { endpointHref } from '@/resource/utils';
+
 // Shared helpers for inference-service resources: offerings that opted into the
 // "Enable inference service view" flag. The flag rides on the resource as
 // offering_plugin_options.expose_inference_playground — the key is kept for
@@ -24,9 +26,13 @@ export const getInferenceEndpoint = (
     ...(resource?.endpoints ?? []),
     ...(offering?.endpoints ?? []),
   ];
+  // The revealed API key is sent to this endpoint, so it must be an http(s)
+  // URL that opens the host it shows.
   const match = endpoints.find(
     (endpoint: any) =>
       typeof endpoint?.url === 'string' &&
+      /^https?:/i.test(endpoint.url) &&
+      endpointHref(endpoint.url) !== undefined &&
       endpoint.url.replace(/\/+$/, '').endsWith('/v1'),
   );
   return match ? match.url.replace(/\/+$/, '') : null;

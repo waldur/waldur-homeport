@@ -9,6 +9,7 @@ import {
 
 import { initApiClient } from './client';
 import { getAuthCoreConfig } from './config';
+import { forgetAllGrants } from './keptGrants';
 
 export async function exchangeToken(code: string) {
   const response = await apiAuthTokenExchange({ body: { code } });
@@ -88,4 +89,6 @@ export function clearAuthTokens() {
   const config = getAuthCoreConfig();
   config.storage.token.remove();
   config.storage.method.remove();
+  // Grants kept for the session that just ended are of no use to the next.
+  forgetAllGrants();
 }

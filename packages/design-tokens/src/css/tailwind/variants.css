@@ -71,5 +71,8 @@
      <html> while it sits beside the page; none docked, 0. */
   :root {
     --layout-docked-drawer-width: 0px;
+    /* The open floating drawer's width, which the feedback launcher keeps
+       clear of (src/drawer/DrawerRoot.tsx); none open, 0. */
+    --layout-open-drawer-width: 0px;
   }
 }

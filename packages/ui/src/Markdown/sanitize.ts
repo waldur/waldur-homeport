@@ -9,13 +9,14 @@
  *  - Raw HTML from the server               → sanitizeHtml()
  *  - Markdown from the server               → parseMarkdown() / parseMarkdownInline()
  *  - Markdown, links only (announcement bar) → parseMarkdownLinksOnly()
+ *  - Form guidance (Markdown, HTML escaped) → parseGuidanceMarkdown()
  *  - Strip all tags, keep text              → stripHtml()
  *  - HTML as one line of display text      → htmlToPlainText()
  *  - Markdown as one line of display text  → markdownToPlainText()
  */
 
 import DOMPurify, { type Config as DOMPurifyConfig } from 'dompurify';
-import { marked } from 'marked';
+import { Marked, marked, Renderer } from 'marked';
 
 /** HTML tags that are safe to render in user-authored content. */
 const ALLOWED_TAGS = [
@@ -101,6 +102,138 @@ export const parseMarkdown = (markdown: string): string => {
     // marked recurses per nesting level and overflows the stack on input such
     // as thousands of `>`. Show the text unformatted instead of crashing.
     return sanitizeHtml(markdown);
+  }
+};
+
+const escapeHtml = (text: string): string =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+/** Web and mail links, and relative paths; no other scheme. */
+const GUIDANCE_URI_REGEXP = /^(?:(?:https?|mailto):|[^a-z]|[a-z][^:]*$)/i;
+
+/** A mail link, the one kind that does not open in a new tab. */
+const MAILTO = /^mailto:/i;
+
+/** A character reference's code point, or U+FFFD if there is none such. */
+const fromCodePoint = (code: number): string =>
+  Number.isInteger(code) && code >= 0 && code <= 0x10ffff
+    ? String.fromCodePoint(code)
+    : '\uFFFD';
+
+/**
+ * A guidance link's address as its author may have disguised it: with
+ * percent-encoding, character references (`javascript&#x3a;`) or spaces and
+ * control characters in the scheme.
+ */
+const normalizeHref = (href: string): string => {
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(href);
+  } catch {
+    // A lone or malformed `%` (`?pct=50%`): check the address as written.
+    decoded = href;
+  }
+  return (
+    decoded
+      .replace(/&#x([\da-f]+);?/gi, (_, hex) =>
+        fromCodePoint(parseInt(hex, 16)),
+      )
+      .replace(/&#(\d+);?/g, (_, dec) => fromCodePoint(Number(dec)))
+      .replace(/&colon;?/gi, ':')
+      // eslint-disable-next-line no-control-regex
+      .replace(/[\u0000-\u0020]/g, '')
+  );
+};
+
+/**
+ * Markdown for form guidance: GitHub-flavoured, so bare URLs become links,
+ * and every line break kept. Raw HTML is escaped (shown as typed); a link
+ * to any address but a web page, a mail address or a relative path is left
+ * as its text. Every link but a mail link opens in a new tab: guidance sits
+ * beside a form whose answers may not be saved yet. A private
+ * instance, so `marked`'s global options stay as parseMarkdown expects them.
+ */
+const guidanceMarked = new Marked({
+  gfm: true,
+  breaks: true,
+  renderer: {
+    // Inline tags and whole HTML blocks alike: shown as typed, with the
+    // block's own line breaks kept.
+    html({ text }) {
+      return escapeHtml(text.replace(/\n+$/, '')).replace(/\r?\n/g, '<br>');
+    },
+    link(token) {
+      const href = normalizeHref(token.href);
+      if (!GUIDANCE_URI_REGEXP.test(href)) {
+        return this.parser.parseInline(token.tokens);
+      }
+      // marked's own link, which encodes the address and title as it should.
+      const html = Renderer.prototype.link.call(this, token);
+      return MAILTO.test(href)
+        ? html
+        : html.replace(/^<a /, '<a target="_blank" rel="noopener noreferrer" ');
+    },
+    // No images in guidance: an image shows as its description.
+    image({ text }) {
+      return escapeHtml(text);
+    },
+  },
+});
+
+/**
+ * Guidance needs no headings: a heading keeps its text, as a line of its
+ * own. Images were turned into their descriptions above.
+ */
+const GUIDANCE_PURIFY_CONFIG: DOMPurifyConfig = {
+  ALLOWED_TAGS: [
+    'p',
+    'br',
+    'strong',
+    'em',
+    'b',
+    'i',
+    'del',
+    'ul',
+    'ol',
+    'li',
+    'a',
+    'code',
+    'pre',
+    'table',
+    'thead',
+    'tbody',
+    'tr',
+    'th',
+    'td',
+  ],
+  // `start`: a list may begin at any number (`3. c`, `2024. A year`).
+  ALLOWED_ATTR: ['href', 'title', 'target', 'rel', 'start'],
+  ALLOW_DATA_ATTR: false,
+  ALLOWED_URI_REGEXP: GUIDANCE_URI_REGEXP,
+};
+
+/**
+ * Convert the guidance or instructions written for a form (checklist
+ * question guidance, say) to safe HTML: links, bold, italic and lists, with
+ * line breaks kept and any HTML in the text escaped rather than rendered.
+ *
+ * Pipeline: markdown → marked (GFM, breaks, HTML escaped) → DOMPurify
+ * (guidance allowlist) → safe HTML string
+ */
+export const parseGuidanceMarkdown = (markdown: string): string => {
+  try {
+    return DOMPurify.sanitize(
+      guidanceMarked.parse(markdown, { async: false }) as string,
+      GUIDANCE_PURIFY_CONFIG,
+    );
+  } catch {
+    // See parseMarkdown: deeply nested input overflows marked's stack.
+    return escapeHtml(markdown).replace(/\r?\n/g, '<br>');
   }
 };
 

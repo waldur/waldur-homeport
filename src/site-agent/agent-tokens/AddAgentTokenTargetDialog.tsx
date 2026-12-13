@@ -16,6 +16,7 @@ import { SubmitButton } from '@/form/SubmitButton';
 import { translate } from '@/i18n';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
+import { AGENT_CONFIG_PATH } from '@/site-agent/constants';
 import { SiteAgentConfigView } from '@/site-agent/SiteAgentConfigPreview';
 import {
   buildSiteAgentOfferingEntry,
@@ -110,7 +111,8 @@ export const AddAgentTokenTargetDialog = ({
           height={140}
           nextSteps={[
             translate(
-              "Add this entry to the list under offerings: in the agent's existing config.yaml, next to the offerings it already serves.",
+              "Add this entry to the list under offerings: in the agent's existing configuration file, {path}, next to the offerings it already serves.",
+              { path: AGENT_CONFIG_PATH },
             ),
             translate(
               'Set waldur_api_token to the token the agent already uses for them.',

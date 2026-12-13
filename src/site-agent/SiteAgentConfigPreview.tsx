@@ -15,6 +15,8 @@ import { translate } from '@/i18n';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 
+import { AGENT_CONFIG_PATH, AGENT_RESTART_COMMAND } from './constants';
+
 interface SiteAgentConfigPreviewProps {
   config: string;
   onBack: () => void;
@@ -152,12 +154,14 @@ export const SiteAgentConfigView: FC<SiteAgentConfigViewProps> = ({
               )}
               <li>
                 {translate(
-                  'Save this file as config.yaml in your waldur-site-agent installation directory.',
+                  'Save this file on the agent host as {path}, the file the agent reads.',
+                  { path: AGENT_CONFIG_PATH },
                 )}
               </li>
               <li>
                 {translate(
-                  'Restart the waldur-site-agent service to apply the new configuration.',
+                  "Restart the agent's services to apply it, on a systemd host with {command}.",
+                  { command: AGENT_RESTART_COMMAND },
                 )}
               </li>
             </>

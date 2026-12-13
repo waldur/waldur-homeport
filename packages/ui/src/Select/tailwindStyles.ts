@@ -22,7 +22,7 @@ import { cn } from '../cn';
  * not eyeballed.
  */
 export interface SelectTailwindConfigOptions {
-  size?: 'sm';
+  size?: 'sm' | 'lg';
   variant?: 'tableFilter' | 'tableCell';
   hasError?: boolean;
 }
@@ -36,6 +36,7 @@ export const getSelectTailwindClassNames = <
 ): ClassNamesConfig<Option, IsMulti, Group> => {
   const { size, variant, hasError = false } = options;
   const isSm = size === 'sm';
+  const isLg = size === 'lg';
   const isTableFilter = variant === 'tableFilter';
   // Shorter control for selects embedded in a table row, so they don't
   // blow out the row height (K8sSecurityRulesField.tsx's protocol/
@@ -65,7 +66,9 @@ export const getSelectTailwindClassNames = <
           ? 'min-h-[35px]! m-[1px] px-[11px] py-[6px] text-sm'
           : isSm
             ? 'min-h-[var(--control-height-sm)]! px-[8px] py-[1px] text-sm'
-            : 'min-h-[var(--control-height-md)]! px-[11px] py-[5px] text-sm',
+            : isLg
+              ? 'min-h-[var(--control-height-lg)]! px-[11px] py-[9px] text-sm'
+              : 'min-h-[var(--control-height-md)]! px-[11px] py-[5px] text-sm',
         // The default, hover, focus, invalid and disabled states are the
         // Input's (waldur-design-tokens/input.css).
         hasError

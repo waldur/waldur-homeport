@@ -88,6 +88,7 @@ export const Toast = ({
       data-slot="toast"
       data-variant={variant}
       className={cn(
+        'relative',
         'data-[state=open]:animate-[waldur-toast-enter_.2s_ease-out]',
         'data-[state=closed]:animate-[waldur-toast-exit_.15s_ease-in]',
         // Live-follows the drag. A completed swipe (data-swipe=end) stops
@@ -102,7 +103,7 @@ export const Toast = ({
       )}
     >
       <AlertItem
-        className="items-start gap-3 rounded-xl bg-card shadow-[var(--overlay-shadow)]"
+        className="items-start gap-3 rounded-xl bg-card pr-12 shadow-[var(--overlay-shadow)]"
         iconSize="md"
         iconClassName="-m-[9px]"
         type="floating"
@@ -144,23 +145,22 @@ export const Toast = ({
             </RadixToast.Description>
           ) : undefined
         }
-        actions={
-          // The mock dismisses with a 20px glyph, not a full-size icon
-          // button — smaller than BaseButton's own icon-only 'sm' (28px),
-          // so this stays a plain button rather than going through it.
-          <RadixToast.Close asChild>
-            <Tooltip label={translate('Dismiss')}>
-              <button
-                type="button"
-                aria-label={translate('Dismiss')}
-                className="inline-flex size-5 items-center justify-center text-quinary"
-              >
-                <XIcon size={20} weight="regular" />
-              </button>
-            </Tooltip>
-          </RadixToast.Close>
-        }
       />
+      {/* Top right, beside the title: a floating AlertItem puts its
+          actions under the text, which is for "Dismiss  Reply" buttons. The
+          mock dismisses with a 20px glyph, smaller than BaseButton's
+          icon-only 'sm' (28px), so this stays a plain button. */}
+      <RadixToast.Close asChild>
+        <Tooltip label={translate('Dismiss')}>
+          <button
+            type="button"
+            aria-label={translate('Dismiss')}
+            className="absolute top-4 right-4 inline-flex size-5 items-center justify-center text-quinary"
+          >
+            <XIcon size={20} weight="regular" />
+          </button>
+        </Tooltip>
+      </RadixToast.Close>
     </RadixToast.Root>
   );
 };

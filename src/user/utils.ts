@@ -17,6 +17,7 @@ const ROLE_COLORS: Record<string, BadgeVariant> = {
   'PROPOSAL.ADMIN': 'purple',
   'PROPOSAL.MANAGER': 'moss',
   'PROPOSAL.MEMBER': 'blue',
+  'ROUND.REVIEWER': 'blue',
   Reviewer: 'blue',
 };
 

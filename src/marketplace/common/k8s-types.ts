@@ -138,6 +138,14 @@ const DEFAULT_K8S_CONFIGURATION: K8sDefaultConfiguration = {
 // Dynamic configuration functions
 
 /**
+ * Whether customers pick the cluster's Kubernetes version. The offering may
+ * leave it to something else, such as the release the order names.
+ */
+export const isKubernetesVersionChosen = (
+  defaultConfigs?: K8sDefaultConfiguration,
+): boolean => defaultConfigs?.kubernetes_version_enabled !== false;
+
+/**
  * Get available Kubernetes versions based on configuration
  */
 export const getAvailableKubernetesVersions = (
@@ -170,6 +178,10 @@ export const validateK8sConfiguration = (
   defaultConfigs?: K8sDefaultConfiguration,
 ): string[] => {
   const warnings: string[] = [];
+  // No versions are needed where customers pick none.
+  if (!isKubernetesVersionChosen(defaultConfigs)) {
+    return warnings;
+  }
 
   if (
     !defaultConfigs?.available_kubernetes_versions ||
@@ -377,7 +389,10 @@ export const createDefaultClusterConfig = (
   // among its options) while the form silently holds a version the offering
   // does not support. An empty string keeps the field unset, so the required
   // check in validateMultiDatacenterConfiguration reports it.
-  const [defaultVersion] = getAvailableKubernetesVersions(defaultConfigs);
+  // None where the offering decides the version.
+  const [defaultVersion] = isKubernetesVersionChosen(defaultConfigs)
+    ? getAvailableKubernetesVersions(defaultConfigs)
+    : [];
 
   return {
     kubernetes_version: defaultVersion?.value ?? '',
@@ -1272,7 +1287,7 @@ export const validateMultiDatacenterConfiguration = (
 ): string[] => {
   const errors: string[] = [];
 
-  if (!config.kubernetes_version) {
+  if (!config.kubernetes_version && isKubernetesVersionChosen(defaultConfigs)) {
     errors.push('Kubernetes version must be selected');
   }
 

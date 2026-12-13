@@ -968,6 +968,10 @@ describe('ImportAgentConfigurationDialog', () => {
     expect(invalidate).toHaveBeenCalledWith({
       queryKey: ['site-agent-config', OFFERING_UUID],
     });
+    // The new configuration version changes whether the agent must restart.
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: ['agent-configuration-status'],
+    });
     expect(useNotify().showSuccess).toHaveBeenCalledWith(
       'Agent configuration has been imported.',
     );

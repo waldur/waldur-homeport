@@ -6,6 +6,7 @@ import { proposalProtectedCallsRetrieve } from 'waldur-js-client';
 
 import { AlertItem, useBreadcrumbs } from 'waldur-ui';
 
+import { lazyComponent } from '@/core/lazyComponent';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { AccessDeniedPage } from '@/error/AccessDeniedPage';
 import { InvalidRoutePage } from '@/error/InvalidRoutePage';
@@ -21,6 +22,8 @@ import { useValidationRedirect } from '@/proposals/validation/useValidationRedir
 import { useUser } from '@/workspace/hooks';
 
 import { CallTabs } from '../details/CallTabs';
+import { CallTeamScopeSetting } from '../team/CallTeamScopeSetting';
+import { RoundTeamsSection } from '../team/RoundTeamsSection';
 import {
   PanelChairBadge,
   SetPanelChairButton,
@@ -29,6 +32,7 @@ import { TeamSection } from '../team/TeamSection';
 import {
   canOpenCallEditPage,
   canReadCallReviewers,
+  canReadCallWorkflow,
   canUpdateCall,
   useCallBreadcrumbItems,
 } from '../utils';
@@ -42,8 +46,10 @@ import { CallResourceTemplates } from './configuration/CallResourceTemplates';
 import { GeneralConfigurationSection } from './configuration/GeneralConfigurationSection';
 import { ProposalFieldsSection } from './configuration/ProposalFieldsSection';
 import { CallDocumentsSection } from './documents/CallDocumentsSection';
+import { EditInCallFormsLink, useCallFormsHref } from './EditInCallFormsLink';
 import { CallEligibilitySection } from './eligibility/CallEligibilitySection';
 import { ReviewerEligibilitySection } from './eligibility/ReviewerEligibilitySection';
+import { ExpertContractsSection } from './expert-contracts/ExpertContractsSection';
 import { CallGeneralSection } from './general/CallGeneralSection';
 import { MatchingSection } from './matching/MatchingSection';
 import { CallOfferingsSection } from './offerings/CallOfferingsSection';
@@ -52,6 +58,22 @@ import { CallProposalRolesSection } from './proposal-roles/CallProposalRolesSect
 import { CallRoleMappingsList } from './role-mapping/CallRoleMappingsList';
 import { CallRoundsList } from './rounds/CallRoundsList';
 import { WorkflowStepsSection } from './workflow-steps/WorkflowStepsSection';
+
+/** On the Application form tabs: the form's questions are edited in the
+ * Call forms app. */
+const CallFormsNotice = ({ call }) =>
+  useCallFormsHref(call) ? (
+    <AlertItem
+      variant="info"
+      iconSize="sm"
+      iconClassName="mt-0"
+      title={translate(
+        'The questions of the application form are edited in Call forms.',
+      )}
+      actions={<EditInCallFormsLink call={call} />}
+      className="mb-6"
+    />
+  ) : null;
 
 const PageHero = ({ call, refetch }) => (
   <>
@@ -73,6 +95,12 @@ const PageHero = ({ call, refetch }) => (
       <CallUpdateHero call={call} refetch={refetch} />
     </div>
   </>
+);
+
+const CallCalendarTab = lazyComponent(() =>
+  import('@/proposals/calendar/CallCalendarTab').then((module) => ({
+    default: module.CallCalendarTab,
+  })),
 );
 
 const Body = ({ call, refetch, loading }) => {
@@ -118,6 +146,15 @@ const Body = ({ call, refetch, loading }) => {
           ),
           component: CallRoundsList,
         },
+        // Read as the workflow description is: by those who configure the
+        // call, staff and support (the backend answers anyone else 404).
+        canReadCallWorkflow(user, call)
+          ? {
+              key: 'calendar',
+              title: translate('Calendar'),
+              component: CallCalendarTab,
+            }
+          : null,
         {
           key: 'application',
           title: translate('Application form'),
@@ -217,37 +254,72 @@ const Body = ({ call, refetch, loading }) => {
           // actions PATCH the call, so only it follows the call's edit lock --
           // hidden, like Remove for users who may not remove, rather than shown
           // disabled.
-          component: ({ call, refetch, isReadOnly }) => (
-            <TeamSection
-              scope={call}
-              // The reviewer role puts its holder in the call's reviewer pool
-              // as accepted, and revoking it declines their entry there
-              // (reviewer_membership in mastermind).
-              roles={[
-                RoleEnum.CALL_MANAGER,
-                RoleEnum.CALL_PANEL_MEMBER,
-                RoleEnum.CALL_REVIEWER,
-              ]}
-              roleTypes={['call', 'call_organizer']}
-              title={translate('Call team')}
-              showReviewerProfiles={canReadCallReviewers(user, call)}
-              extraRowActions={
-                isReadOnly
-                  ? undefined
-                  : ({ row }) => (
-                      <SetPanelChairButton
-                        permission={row}
-                        call={call}
-                        refetch={refetch}
-                      />
-                    )
-              }
-              hasExtraRowActions={(row) =>
-                row.role_name === RoleEnum.CALL_PANEL_MEMBER
-              }
-              roleSuffix={(row) => <PanelChairBadge row={row} call={call} />}
-            />
-          ),
+          component: ({ call, refetch, isReadOnly }) => {
+            // On a call whose team is per round, the call names its managers
+            // alone; each round its panel members and reviewers.
+            const perRound = call.team_scope === 'round';
+            return (
+              <>
+                <CallTeamScopeSetting
+                  call={call}
+                  refetch={refetch}
+                  readOnly={isReadOnly}
+                />
+                <TeamSection
+                  scope={call}
+                  // The reviewer role puts its holder in the call's reviewer
+                  // pool as accepted, and revoking it declines their entry
+                  // there (reviewer_membership in mastermind).
+                  roles={
+                    perRound
+                      ? [RoleEnum.CALL_MANAGER]
+                      : [
+                          RoleEnum.CALL_MANAGER,
+                          RoleEnum.CALL_PANEL_MEMBER,
+                          RoleEnum.CALL_REVIEWER,
+                        ]
+                  }
+                  roleTypes={['call', 'call_organizer']}
+                  title={
+                    perRound
+                      ? translate('Call managers')
+                      : translate('Call team')
+                  }
+                  showReviewerProfiles={canReadCallReviewers(user, call)}
+                  extraRowActions={
+                    isReadOnly || perRound
+                      ? undefined
+                      : ({ row }) => (
+                          <SetPanelChairButton
+                            permission={row}
+                            call={call}
+                            refetch={refetch}
+                          />
+                        )
+                  }
+                  hasExtraRowActions={(row) =>
+                    row.role_name === RoleEnum.CALL_PANEL_MEMBER
+                  }
+                  roleSuffix={(row) => (
+                    <PanelChairBadge row={row} call={call} />
+                  )}
+                />
+                {perRound ? (
+                  <div className="mt-5">
+                    <RoundTeamsSection call={call} isReadOnly={isReadOnly} />
+                  </div>
+                ) : null}
+              </>
+            );
+          },
+        },
+        // The experts' contracts, on which a call requiring them grants
+        // panel and reviewer roles. Read and managed with UPDATE_CALL, so
+        // hidden from those without it; read-only on an archived call.
+        canUpdateCall(user, call) && {
+          key: 'expert-contracts',
+          title: translate('Expert contracts'),
+          component: ExpertContractsSection,
         },
       ].filter(Boolean) as PageBarTab[],
     [call, user],
@@ -256,9 +328,15 @@ const Body = ({ call, refetch, loading }) => {
   const breadcrumbItems = useCallBreadcrumbItems(call);
   useBreadcrumbs(breadcrumbItems);
 
-  const {
-    tabSpec: { component: Component },
-  } = usePageTabsTransmitter(tabs);
+  const { tabSpec } = usePageTabsTransmitter(tabs);
+  const Component = tabSpec.component;
+  const applicationTabKeys = useMemo(
+    () =>
+      tabs
+        .find((tab) => tab.key === 'application')
+        ?.children?.map((tab) => tab.key) ?? [],
+    [tabs],
+  );
   useValidationRedirect();
 
   const canUpdate = canUpdateCall(user, call);
@@ -277,6 +355,9 @@ const Body = ({ call, refetch, loading }) => {
       <LayoutSlot name="hero">
         <PageHero call={call} refetch={refetch} />
       </LayoutSlot>
+      {!isReadOnly && applicationTabKeys.includes(tabSpec?.key) && (
+        <CallFormsNotice call={call} />
+      )}
       <Component
         call={call}
         refetch={refetch}

@@ -1,8 +1,9 @@
 import { FC, useMemo } from 'react';
 
+import { ChecklistQuestionForm } from 'waldur-projects';
+import { QuestionForm } from 'waldur-projects/question-editor';
+
 import { translate } from '@/i18n';
-import { QuestionForm } from '@/marketplace-checklist/checklists/questions/QuestionForm';
-import { ChecklistQuestionForm } from '@/marketplace-checklist/types';
 import { ModalShell } from '@/modal/ModalShell';
 
 import {

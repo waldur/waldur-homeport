@@ -132,4 +132,16 @@ describe('StepAnswerValue', () => {
     render(<StepAnswerValue answer={answer('Resolved', 'Resolved')} />);
     expect(screen.getByText('Resolved')).toBeInTheDocument();
   });
+
+  it('shows a stored phone number with its calling code apart', () => {
+    render(
+      <StepAnswerValue
+        answer={{
+          ...answer('+3725551234', '+3725551234'),
+          question_type: 'phone_number',
+        }}
+      />,
+    );
+    expect(screen.getByText('+372 5551234')).toBeInTheDocument();
+  });
 });

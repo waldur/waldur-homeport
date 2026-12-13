@@ -22,10 +22,14 @@ interface SelectFieldMeta {
 
 /** What this package adds to every react-select flavour. */
 interface SelectExtraProps {
-  size?: 'sm';
+  /** Default: the md control height; lg stands beside lg buttons. */
+  size?: 'sm' | 'lg';
   variant?: 'tableFilter' | 'tableCell';
   /** `tableFilter` only: keep the inline menu permanently open (default). */
   menuAlwaysOpen?: boolean;
+  /** Keep options in their given order instead of lifting the selected ones
+   * to the top of an open menu (a checklist whose rows must not move). */
+  keepOptionOrder?: boolean;
   input?: SelectFieldInputProps;
   meta?: SelectFieldMeta;
   disabled?: boolean;

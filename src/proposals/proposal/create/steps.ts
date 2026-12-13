@@ -3,6 +3,8 @@ import { StepDefinition } from 'waldur-wizard';
 import { translate } from '@/i18n';
 import { Call, ProposalFieldConfig } from '@/proposals/types';
 
+import { ComplianceCard } from './complianceCards';
+import { ComplianceCardStep } from './ComplianceCardStep';
 import { ProjectDetailsStep } from './ProjectDetailsStep';
 import { ProposalComplianceStepExpanded } from './ProposalComplianceStepExpanded';
 import { ProposalDetailsOverviewStep } from './ProposalDetailsOverviewStep';
@@ -15,11 +17,31 @@ import {
 import { ProposalTeamStep } from './ProposalTeamStep';
 import { FormResourceRequestsStep } from './resource-requests-step/FormResourceRequestsStep';
 
+/** A card of a call's form that has sections, in place of the single
+ * compliance step. */
+export const createComplianceCardStep = (
+  card: ComplianceCard,
+): StepDefinition => ({
+  label: card.title,
+  id: card.id,
+  component: ComplianceCardStep,
+  required: card.required,
+  params: { card },
+});
+
 export const createProposalSteps = (
   call?: Pick<Call, 'compliance_checklist'> & {
     proposal_field_config?: ProposalFieldConfig;
     allowed_duration_months?: number[] | null;
   },
+  {
+    complianceRequired = true,
+  }: {
+    /** Whether the checklist has a question the applicant must answer.
+     * Without one the compliance step is optional: it neither blocks
+     * submitting nor reads as complete. */
+    complianceRequired?: boolean;
+  } = {},
 ): StepDefinition[] => {
   // Which fields the Project details step asks for, and which of them block
   // submission, is per-call configuration rather than a constant.
@@ -69,7 +91,7 @@ export const createProposalSteps = (
       id: 'step-compliance',
       component: ProposalComplianceStepExpanded,
       fields: ['compliance_questions'], // Placeholder field for compliance questions
-      required: true, // Compliance step completion is validated via backend is_completed status
+      required: complianceRequired,
       requiredFields: [], // Validation handled via backend completion status, not individual fields
     };
 

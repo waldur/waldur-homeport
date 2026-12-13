@@ -133,6 +133,8 @@ export interface QuickShortcutsMenuProps {
   children: (trigger: ReactNode) => ReactNode;
   /** Extra classes for the trigger, e.g. to hide it in a collapsed rail. */
   triggerClassName?: string;
+  /** Where the trigger sits: the sidebar's brand row, or the top bar. */
+  placement?: 'sidebar' | 'header';
 }
 
 /**
@@ -146,6 +148,7 @@ export const QuickShortcutsMenu = ({
   links,
   children,
   triggerClassName,
+  placement = 'sidebar',
 }: QuickShortcutsMenuProps) => {
   const label = translate('Quick shortcuts');
   const trigger =
@@ -154,8 +157,12 @@ export const QuickShortcutsMenu = ({
         <IconButton
           icon={<SquaresFourIcon size={24} weight="bold" />}
           label={label}
-          variant="base"
-          className={`${SIDEBAR_ICON_BUTTON_CLASSNAME} ${triggerClassName ?? ''}`}
+          variant={placement === 'header' ? 'header' : 'base'}
+          className={
+            placement === 'header'
+              ? triggerClassName
+              : `${SIDEBAR_ICON_BUTTON_CLASSNAME} ${triggerClassName ?? ''}`
+          }
         />
       </Menu.Trigger>
     ) : null;

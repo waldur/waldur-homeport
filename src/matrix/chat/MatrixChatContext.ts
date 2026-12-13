@@ -21,6 +21,7 @@ export const MatrixChatContext = createContext<MatrixChatContextValue>({
   deniedRoomUuids: new Set(),
   failedRoomUuid: null,
   cryptoState: 'off',
+  recovering: false,
   resetCryptoIdentity: async () => {},
   importCryptoRecoveryKey: async () => {},
 });

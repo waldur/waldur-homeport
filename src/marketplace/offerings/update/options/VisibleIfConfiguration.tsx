@@ -9,10 +9,13 @@ import { FormGroup } from '@/form';
 import { FieldError } from '@/form/FieldError';
 import { Select } from '@/form/select';
 import { translate } from '@/i18n';
-import { getVisibleIfSource } from '@/marketplace/common/optionVisibility';
+import {
+  getVisibleIfSource,
+  isNotEmptyRule,
+} from '@/marketplace/common/optionVisibility';
 import { RemovalActionButton } from '@/table/RemovalActionButton';
 
-import { getVisibleIfCandidates } from './validation';
+import { canCheckVisibleIfValues, getVisibleIfCandidates } from './validation';
 
 interface VisibleIfConfigurationProps {
   options?: OfferingOptions;
@@ -83,9 +86,26 @@ const ValuesField: FC<{ parent: any }> = ({ parent }) => {
 };
 
 /**
+ * The fixed condition of a rule on an option that has no values to pick
+ * from, such as a text or a resource reference: it must have a value.
+ */
+const HasValueCondition: FC = () => {
+  const choice = { value: 'not_empty', label: translate('Has a value') };
+  return (
+    <Select
+      value={choice}
+      options={[choice]}
+      aria-label={translate('Condition')}
+      isDisabled
+      isClearable={false}
+    />
+  );
+};
+
+/**
  * "Show only when" rule of an offering option: the option is shown to the
  * customer only when an earlier boolean or select option has one of the
- * chosen values.
+ * chosen values, or when an earlier option of another type has a value.
  */
 export const VisibleIfConfiguration: FC<VisibleIfConfigurationProps> = ({
   options,
@@ -128,7 +148,7 @@ export const VisibleIfConfiguration: FC<VisibleIfConfigurationProps> = ({
           </>
         ) : (
           translate(
-            'Show this option only for certain answers to an earlier option.',
+            'Show this option only when an earlier option has a value, or one of the values you pick.',
           )
         )
       }
@@ -149,6 +169,14 @@ export const VisibleIfConfiguration: FC<VisibleIfConfigurationProps> = ({
                     form.batch(() => {
                       input.onChange(choice?.value);
                       form.change('visible_if.values', []);
+                      // An option without values to pick from can only be
+                      // checked for having one.
+                      form.change(
+                        'visible_if.operator',
+                        canCheckVisibleIfValues(choice?.value, options)
+                          ? undefined
+                          : 'not_empty',
+                      );
                     });
                   }}
                   options={fieldChoices}
@@ -161,8 +189,14 @@ export const VisibleIfConfiguration: FC<VisibleIfConfigurationProps> = ({
             <RuleError name="visible_if.field" />
           </div>
           <div className="flex-1 min-w-0">
-            {parent ? <ValuesField parent={parent} /> : null}
-            {parent ? <RuleError name="visible_if.values" /> : null}
+            {isNotEmptyRule(rule) ? (
+              <HasValueCondition />
+            ) : parent ? (
+              <>
+                <ValuesField parent={parent} />
+                <RuleError name="visible_if.values" />
+              </>
+            ) : null}
           </div>
           <div className="shrink-0">
             <RemovalActionButton

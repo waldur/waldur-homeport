@@ -1,6 +1,8 @@
 import { FC, useMemo } from 'react';
 import { Checklist, checklistsAdminList } from 'waldur-js-client';
 
+import { CHECKLIST_TABLE_ID } from 'waldur-projects';
+
 import { translate } from '@/i18n';
 import { createFetcher } from '@/table/api';
 import Table from '@/table/Table';
@@ -9,8 +11,7 @@ import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
 import { ChecklistsTableActions } from '../ChecklistsTableActions';
-import { CHECKLIST_TABLE_ID } from '../constants';
-import { CHECKLIST_ADMIN_TYPES, checklistTypeOptions } from '../utils';
+import { CHECKLIST_ADMIN_TYPES, getChecklistTypeLabel } from '../utils';
 
 import { ChecklistExpandableRow } from './ChecklistExpandableRow';
 import { ChecklistRowActions } from './ChecklistRowActions';
@@ -38,12 +39,8 @@ export const ChecklistsTable: FC<TableWithPortal> = ({ portal }) => {
         },
         {
           title: translate('Checklist type'),
-          render: ({ row }) => {
-            const option = checklistTypeOptions.find(
-              (opt) => opt.value === row.checklist_type,
-            );
-            return renderFieldOrDash(option?.label);
-          },
+          render: ({ row }) =>
+            renderFieldOrDash(getChecklistTypeLabel(row.checklist_type)),
         },
         {
           title: translate('Organization'),

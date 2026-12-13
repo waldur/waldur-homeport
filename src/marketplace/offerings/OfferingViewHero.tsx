@@ -26,6 +26,7 @@ import {
 import { translate } from '@/i18n';
 import { canViewOfferingPages } from '@/marketplace/canUseMarketplaceShopUi';
 import { ParentLink } from '@/marketplace/resources/details/ParentResourceLink';
+import { canSeeAccountWarnings } from '@/marketplace/service-providers/offering-users/AccountWarningBadges';
 import { AnnouncementBar } from '@/navigation/header/announcements/AnnouncementBar';
 import { PAGE_CONTAINER_CLASSNAME } from '@/navigation/pageContainer';
 import { LayoutSlot } from '@/navigation/slots';
@@ -42,6 +43,7 @@ import { getLabel } from '../common/registry';
 
 import { RequestAccessButton } from './access/RequestAccessButton';
 import { OfferingStateActions } from './actions/OfferingStateActions';
+import { OfferingSetupWarnings } from './details/OfferingSetupWarnings';
 import { OfferingAccessButton } from './OfferingAccessButton';
 import { OfferingExtraActionsButton } from './OfferingExtraActionsButton';
 import { OfferingStateField } from './OfferingStateField';
@@ -135,6 +137,11 @@ export const OfferingViewHero: FC<OfferingViewHeroProps> = (props) => {
           />
         </LayoutSlot>
       )}
+      {!props.isPublic &&
+        canSeeAccountWarnings(user, {
+          customerId: offering.customer_uuid,
+          offeringId: offering.uuid,
+        }) && <OfferingSetupWarnings offering={offering} isAdmin={isAdmin} />}
       {canManageAndEditOfferings && (
         <TabNav
           activeKey={state.name}

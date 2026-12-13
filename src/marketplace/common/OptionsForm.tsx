@@ -1,6 +1,10 @@
 import { FC, useCallback, useEffect, useMemo } from 'react';
 import { Field, useForm, useFormState } from 'react-final-form';
-import { OfferingOptions, OptionGroupEnum } from 'waldur-js-client';
+import {
+  OfferingOptions,
+  OptionGroupEnum,
+  ReleaseStabilityEnum,
+} from 'waldur-js-client';
 
 import {
   AttributeValidator,
@@ -27,6 +31,7 @@ import { SwitchField } from '@/form/SwitchField';
 import { TimeSelectField } from '@/form/TimeSelectField';
 import { translate } from '@/i18n';
 import { formatIntField, parseIntField } from '@/marketplace/common/utils';
+import { ReleaseOptionField } from '@/marketplace/releases/ReleaseOptionField';
 import { INSTANCE_TYPE, TENANT_TYPE } from '@/openstack/constants';
 import { useCustomer } from '@/workspace/hooks';
 
@@ -323,6 +328,8 @@ export const getComponentAndParams = (
     // A provider's form (an order's approval): references are listed
     // through the provider's view of the resources.
     providerSide?: boolean;
+    // The least stable release the offering lets an order name.
+    releaseMinimumStability?: ReleaseStabilityEnum | null;
   } = {},
 ) => {
   let OptionField: FC<Partial<FormGroupProps>> = StringField;
@@ -516,6 +523,16 @@ export const getComponentAndParams = (
         validate: (value) => validateSecretValue(value, option.default_configs),
       };
       break;
+    // The release the order asks for, under its reserved name.
+    case 'release':
+      OptionField = ReleaseOptionField as FC<Partial<FormGroupProps>>;
+      params = {
+        offeringUuid: context.offeringUuid,
+        minimumStability: context.releaseMinimumStability,
+        releaseLabel: option.label,
+        isRequired: Boolean(option.required),
+      };
+      break;
     case 'ipsec_vpn_config':
       OptionField = IpsecVpnConfigField;
       params = {
@@ -570,6 +587,7 @@ export const OptionsForm = ({
   offeringUuid,
   projectUuid,
   group,
+  releaseMinimumStability,
 }: {
   options: OfferingOptions;
   customer?: DeployFormData['customer'];
@@ -604,6 +622,9 @@ export const OptionsForm = ({
   // inputs are hidden is still worked out over all of them, as a rule may
   // refer to an input of another group.
   group?: OptionGroupEnum;
+  // The least stable release the offering lets an order name, for its
+  // release option.
+  releaseMinimumStability?: ReleaseStabilityEnum | null;
 }) => {
   const { values } = useFormState({ subscription: { values: true } });
   const form = useForm();
@@ -673,6 +694,10 @@ export const OptionsForm = ({
           if (option.type === 'secret' && !secretInputs) {
             return null;
           }
+          // A release is named when ordering, on the order form alone.
+          if (option.type === 'release' && !orderForm) {
+            return null;
+          }
           const { OptionField, params } = getComponentAndParams(
             option,
             key,
@@ -685,6 +710,9 @@ export const OptionsForm = ({
               offeringUuid: offeringUuid ?? values?.offering?.uuid,
               projectUuid: projectUuid ?? values?.project?.uuid,
               providerSide,
+              releaseMinimumStability:
+                releaseMinimumStability ??
+                values?.offering?.plugin_options?.release_minimum_stability,
             },
           );
 

@@ -16,6 +16,7 @@ import { ModalDialog } from '@/modal/ModalDialog';
 
 import { MeasuredUnitInput } from './MeasuredUnitInput';
 import { Component, PlanPeriod } from './types';
+import { getPlanPeriodSuffix } from './utils';
 
 interface OwnProps {
   resolve: {
@@ -28,11 +29,7 @@ interface OwnProps {
 export const EstimateUsageComponentDialog: FC<OwnProps> = (props) => {
   const [qty, setQty] = useState(props.resolve.component.amount);
 
-  const perPeriod = !props.resolve.period
-    ? ''
-    : props.resolve.period === 'annual'
-      ? ' /year'
-      : ' /mo';
+  const perPeriod = getPlanPeriodSuffix(props.resolve.period);
 
   return (
     <ModalDialog

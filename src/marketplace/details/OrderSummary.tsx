@@ -12,7 +12,11 @@ import { FormStepProps } from '../deploy/types';
 
 import { OrderSubmitButton } from './OrderSubmitButton';
 import { OrderSummaryPlanRows } from './plan/OrderSummaryPlanRows';
-import { useOrderPrices, useComponentsDetailPrices } from './plan/utils';
+import {
+  getOrderTotals,
+  useComponentsDetailPrices,
+  useOrderPrices,
+} from './plan/utils';
 import { OrderSummaryProps } from './types';
 
 export const SummaryTable: FC<OrderSummaryProps> = (props) => {
@@ -33,14 +37,12 @@ export const SummaryTable: FC<OrderSummaryProps> = (props) => {
 };
 
 const OrderCheckout: FC<OrderSummaryProps> = (props) => {
-  const { periodic, oneTime } = useComponentsDetailPrices(props.prices);
-
-  const monthlyPriceIndex = Math.max(
-    props.prices.periodKeys.indexOf('monthly'),
-    0,
+  const detailPrices = useComponentsDetailPrices(props.prices);
+  const { periodic } = detailPrices;
+  const { monthlyRecurring, total } = getOrderTotals(
+    props.prices,
+    detailPrices,
   );
-  const monthlyRecurring = periodic.totalPeriods[monthlyPriceIndex] || 0;
-  const total = monthlyRecurring + oneTime.oneTimeTotal;
   const hasUsage = periodic.usageRows.length > 0;
   const totalLabel = hasUsage
     ? total

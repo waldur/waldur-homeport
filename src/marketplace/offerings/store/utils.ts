@@ -220,8 +220,11 @@ export const formatOption = (option: OptionFormData) => {
     }
   }
 
-  // A rule without a referenced option is an unfinished one; drop it.
-  if (visible_if?.field && visible_if.values?.length) {
+  // A rule without a referenced option is an unfinished one; drop it. A
+  // "has a value" rule has no values to send.
+  if (visible_if?.field && visible_if.operator === 'not_empty') {
+    item.visible_if = { field: visible_if.field, operator: 'not_empty' };
+  } else if (visible_if?.field && visible_if.values?.length) {
     item.visible_if = { field: visible_if.field, values: visible_if.values };
   }
 

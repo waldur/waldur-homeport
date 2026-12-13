@@ -284,10 +284,18 @@ describe('InfosystemDiscoverDialog', () => {
         within(rowOf('api-1')).getByRole('checkbox', { name: 'Select row' }),
       ).not.toBeChecked(),
     );
+    // With no machine chosen, the volume is listed again only on request.
+    await waitFor(() =>
+      expect(screen.queryByText('db-1-data')).not.toBeInTheDocument(),
+    );
+    expect(screen.queryByText(/\(\d+\) Selected/)).not.toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole('checkbox', { name: 'Show volumes (1)' }),
+    );
+    await screen.findByText('db-1-data');
     expect(
       within(rowOf('db-1-data')).getByRole('checkbox', { name: 'Select row' }),
     ).not.toBeChecked();
-    expect(screen.queryByText(/\(\d+\) Selected/)).not.toBeInTheDocument();
   });
 
   it('discovers for an infosystem of the whole organization, with no project', async () => {

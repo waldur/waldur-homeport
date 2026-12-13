@@ -1,7 +1,9 @@
 import { AsyncSelect } from 'waldur-ui';
 
+import { CommaSeparatedListField } from './CommaSeparatedListField';
 import { DateField } from './DateField';
 import { DateTimeField } from './DateTimeField';
+import { FileUploadField } from './FileUploadField';
 import { NumberField } from './NumberField';
 import { RadioGroupField } from './RadioGroupField';
 import { SecretField } from './SecretField';
@@ -10,6 +12,7 @@ import { StringField } from './StringField';
 import { SwitchField } from './SwitchField';
 import { TextField } from './TextField';
 import { withFormGroup } from './withFormGroup';
+import { YearField } from './YearField';
 
 export * from './FormGroup';
 export * from './withFormGroup';
@@ -38,9 +41,13 @@ export * from './CountrySelectField';
 export * from './EmailField';
 export * from './formatPhoneNumber';
 export * from './PhoneNumberField';
+export * from './InternationalPhoneNumberField';
 export * from './YearField';
+export * from './CommaSeparatedListField';
+export * from './FileUploadField';
 export * from './upload/AttachmentCard';
 export * from './upload/UploadContainer';
+export * from './editField';
 
 // Group components combining field adapter with FormGroup and Field
 export const StringGroup = withFormGroup(StringField);
@@ -57,3 +64,6 @@ export const DateGroup = withFormGroup(DateField);
 export const DateTimeGroup = withFormGroup(DateTimeField);
 export const SecretGroup = withFormGroup(SecretField);
 export const AsyncSelectGroup = withFormGroup(AsyncSelect);
+export const CommaSeparatedListGroup = withFormGroup(CommaSeparatedListField);
+export const FileUploadGroup = withFormGroup(FileUploadField);
+export const YearGroup = withFormGroup(YearField);

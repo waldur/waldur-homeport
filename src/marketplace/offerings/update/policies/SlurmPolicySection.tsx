@@ -47,6 +47,11 @@ import { useUser } from '@/workspace/hooks';
 
 import { OfferingSectionProps } from '../types';
 
+import {
+  getLimitTypeOptions,
+  getSlurmActionOptions,
+  LIMIT_TYPE_NONE,
+} from './slurmPolicyOptions';
 import { SlurmPolicyStatusSummary } from './SlurmPolicyStatusSummary';
 import {
   TresBillingWeightsField,
@@ -155,6 +160,7 @@ const PolicyInfoDropdown: FC<{
     openDialog(SlurmPolicyPreviewDialog, {
       resolve: {
         formValues: {
+          limit_type: formState.values.limit_type,
           grace_ratio: formState.values.grace_ratio,
           carryover_factor: formState.values.carryover_factor,
           carryover_enabled: formState.values.carryover_enabled,
@@ -282,11 +288,7 @@ interface SlurmPolicyFormData {
   period: PolicyPeriodEnum;
 }
 
-const limitTypeOptions = [
-  { value: 'GrpTRESMins', label: translate('Group TRES Minutes') },
-  { value: 'MaxTRESMins', label: translate('Max TRES Minutes') },
-  { value: 'GrpTRES', label: translate('Group TRES (concurrent)') },
-];
+const limitTypeOptions = getLimitTypeOptions();
 
 // Policy presets for quick configuration
 interface PolicyPreset {
@@ -374,28 +376,7 @@ const policyPresets: PolicyPreset[] = [
   },
 ];
 
-const slurmActionOptions = [
-  {
-    value: 'notify_organization_owners',
-    label: translate('Notify organization owners'),
-  },
-  {
-    value: 'notify_external_user',
-    label: translate('Notify external user'),
-  },
-  {
-    value: 'block_creation_of_new_resources',
-    label: translate('Block creation of new resources'),
-  },
-  {
-    value: 'request_slurm_resource_downscaling',
-    label: translate('Request SLURM resource downscaling (slowdown QoS)'),
-  },
-  {
-    value: 'request_slurm_resource_pausing',
-    label: translate('Request SLURM resource pausing (blocked QoS)'),
-  },
-];
+const slurmActionOptions = getSlurmActionOptions();
 
 const defaultValues: SlurmPolicyFormData = {
   limit_type: 'GrpTRESMins' as LimitTypeEnum,
@@ -756,20 +737,31 @@ export const SlurmPolicySection: FC<OfferingSectionProps> = ({
               getOptionLabel={(option) => option.label}
               simpleValue
               label={translate('Limit Type')}
+              help={translate(
+                'SLURM limit the policy writes to each resource account on every sync, raised by grace and carryover. With None the policy writes no limit and enforces usage only through its actions. SLURM still enforces the limit the site agent sets when a resource is created or its limits change: the plain allocation, without grace or carryover.',
+              )}
               required
             />
 
-            <BooleanGroup
-              name="tres_billing_enabled"
-              label={translate('TRES Billing Enabled')}
-              help={translate(
-                'Use TRES billing units instead of raw TRES values',
-              )}
-            />
+            <Field name="limit_type" subscription={{ value: true }}>
+              {({ input: limitTypeInput }) =>
+                limitTypeInput.value !== LIMIT_TYPE_NONE && (
+                  <>
+                    <BooleanGroup
+                      name="tres_billing_enabled"
+                      label={translate('TRES Billing Enabled')}
+                      help={translate(
+                        'Use TRES billing units instead of raw TRES values',
+                      )}
+                    />
 
-            <Field name="tres_billing_enabled">
-              {({ input: tresBillingInput }) =>
-                tresBillingInput.value && <TresBillingWeightsField />
+                    <Field name="tres_billing_enabled">
+                      {({ input: tresBillingInput }) =>
+                        tresBillingInput.value && <TresBillingWeightsField />
+                      }
+                    </Field>
+                  </>
+                )
               }
             </Field>
 

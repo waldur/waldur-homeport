@@ -1,30 +1,34 @@
 import { useQuery } from '@tanstack/react-query';
-import { FC } from 'react';
-import { proposalProposalsChecklistRetrieve } from 'waldur-js-client';
+import { FC, useMemo } from 'react';
+import {
+  proposalProposalsChecklistRetrieve,
+  QuestionWithAnswer,
+} from 'waldur-js-client';
 
-import { AccordionCard, PropertyItem, PropertyList } from 'waldur-ui';
+import {
+  getVisibleQuestions,
+  isDisplayOnlyQuestionType,
+} from 'waldur-projects';
+import { AccordionCard } from 'waldur-ui';
 
 import { SHORT_STALE_TIME } from '@/core/constants';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 import { CHECKLIST_NO_CONFIGURED_MSG } from '@/marketplace-checklist/constants';
-import { ParsedAnswer } from '@/project/metadata/ParsedAnswer';
 import { usesCallVocabulary } from '@/proposals/presentation';
 import { Proposal } from '@/proposals/types';
 import { useNotify } from '@/store/notify';
 
 import { sectionOpenProps, useSectionOpenState } from '../sectionOpen';
 
-import { proposalHasCompliance } from './complianceUtils';
-
-/** Rendered twice below — the loading card and the loaded one — so the two
- *  cannot drift apart when the wording changes. */
-const complianceSubtitle = () =>
-  usesCallVocabulary()
-    ? translate('Compliance questions answered during proposal submission.')
-    : translate(
-        'Compliance questions answered when the request was submitted.',
-      );
+import { ChecklistQuestion } from './ChecklistQuestionInput';
+import { ComplianceAnswers } from './ComplianceAnswers';
+import {
+  COMPLIANCE_STEP,
+  getComplianceParts,
+  titleComplianceParts,
+} from './complianceCards';
+import { complianceFieldName, proposalHasCompliance } from './complianceUtils';
 
 /**
  * The applicant's compliance answers. Resolves to null when the call has no
@@ -39,8 +43,10 @@ const useProposalComplianceChecklist = (
   const { showErrorResponse } = useNotify();
 
   return useQuery({
-    queryKey: ['ProposalChecklistSummary', proposalUuid],
+    queryKey: ['ProposalChecklistSummary', proposalUuid, 'include_all'],
     queryFn: () =>
+      // The whole form, as the applicant's form loads it: what the answers
+      // hide is worked out here, so the form splits into the same parts.
       proposalProposalsChecklistRetrieve({
         path: { uuid: proposalUuid },
         query: { include_all: true },
@@ -62,7 +68,7 @@ const useProposalComplianceChecklist = (
           }
           showErrorResponse(
             err,
-            translate('Unable to load compliance checklist.'),
+            translate('Unable to load the application form.'),
           );
           throw err;
         }),
@@ -72,6 +78,16 @@ const useProposalComplianceChecklist = (
   });
 };
 
+type ComplianceProposal = Pick<
+  Proposal,
+  'uuid' | 'compliance_status' | 'reads_own_offerings_only'
+>;
+
+// A provider reading only its own offerings' part is never given the
+// applicant's compliance answers: not asked for them either.
+const mayHaveCompliance = (proposal: ComplianceProposal | undefined) =>
+  proposalHasCompliance(proposal) && !proposal?.reads_own_offerings_only;
+
 /**
  * Whether a page lists the compliance section for the current viewer: the
  * proposal was submitted under a checklist and the viewer may read the
@@ -80,19 +96,102 @@ const useProposalComplianceChecklist = (
  * renders nothing for the navigation to point at.
  */
 export const useShowsComplianceSection = (
-  proposal:
-    | Pick<Proposal, 'uuid' | 'compliance_status' | 'reads_own_offerings_only'>
-    | undefined,
+  proposal: ComplianceProposal | undefined,
 ): boolean => {
-  // A provider reading only its own offerings' part is never given the
-  // applicant's compliance answers: not asked for them either.
-  const mayHaveCompliance =
-    proposalHasCompliance(proposal) && !proposal?.reads_own_offerings_only;
+  const enabled = mayHaveCompliance(proposal);
   const { data, error } = useProposalComplianceChecklist(
     proposal?.uuid,
-    mayHaveCompliance,
+    enabled,
   );
-  return mayHaveCompliance && data !== null && !error;
+  return enabled && data !== null && !error;
+};
+
+const answersSubtitle = () =>
+  usesCallVocabulary()
+    ? translate('Questions answered during proposal submission.')
+    : translate('Questions answered when the request was submitted.');
+
+/** A part of a form with sections, read as a box of the form's card. */
+interface AnswerBox {
+  id: string;
+  title: string;
+  subtitle?: string;
+  questions: QuestionWithAnswer[];
+}
+
+/**
+ * The questions the saved answers show, and for a form with sections the
+ * parts with answers to show, split and titled as on the applicant's form
+ * (see titleComplianceParts): parts come from the whole form, so a hidden
+ * section still ends the part before it.
+ */
+const getFormAnswers = (
+  questions: QuestionWithAnswer[],
+  formName: string,
+): { shown: QuestionWithAnswer[]; boxes: AnswerBox[] } => {
+  const shown = getVisibleQuestions(
+    questions,
+    complianceFieldName,
+    Object.fromEntries(
+      questions.map((question) => [
+        complianceFieldName(question),
+        question.existing_answer?.answer_data ?? null,
+      ]),
+    ),
+  );
+  const parts = getComplianceParts(questions);
+  if (!parts) return { shown, boxes: [] };
+  const visible = new Set<unknown>(shown);
+  const hasAnswers = ({ items }: { items: ChecklistQuestion[] }) =>
+    items.some(
+      (item) =>
+        visible.has(item) && !isDisplayOnlyQuestionType(item.question_type),
+    );
+  // Left out before titling, so no box is "(continued)" from one not shown.
+  const boxes = titleComplianceParts(
+    parts.filter(hasAnswers),
+    (question) => visible.has(question),
+    formName,
+  ).map(({ id, title, subtitle, items }) => ({
+    id,
+    title,
+    subtitle,
+    questions: items as QuestionWithAnswer[],
+  }));
+  return { shown, boxes };
+};
+
+/** The form's answers: a box per part of a form with sections, else a list. */
+const FormAnswers: FC<{
+  questions: QuestionWithAnswer[];
+  formName: string;
+}> = ({ questions, formName }) => {
+  const { shown, boxes } = useMemo(
+    () => getFormAnswers(questions, formName),
+    [questions, formName],
+  );
+  if (!boxes.length) {
+    return <ComplianceAnswers questions={shown} />;
+  }
+  return (
+    <div className="flex flex-col gap-4" data-testid="application-form-boxes">
+      {boxes.map((box) => (
+        <section
+          key={box.id}
+          aria-label={box.title}
+          className="border border-secondary rounded-lg p-4 flex flex-col gap-2.5 wrap-anywhere"
+        >
+          <div>
+            <h5 className="mb-1">{box.title}</h5>
+            {box.subtitle && (
+              <div className="text-quaternary text-xs">{box.subtitle}</div>
+            )}
+          </div>
+          <ComplianceAnswers questions={box.questions} nested />
+        </section>
+      ))}
+    </div>
+  );
 };
 
 interface ComplianceSummaryProps {
@@ -102,55 +201,34 @@ interface ComplianceSummaryProps {
   id?: string;
 }
 
+/**
+ * The application form's answers as one card. A form with sections shows
+ * them as boxes inside it. Nothing when the viewer may not read the answers.
+ */
 export const ComplianceSummary: FC<ComplianceSummaryProps> = ({
   proposal,
-  id,
+  id = COMPLIANCE_STEP,
 }) => {
   const openState = useSectionOpenState();
-  const {
-    data: checklistData,
-    isLoading,
-    error,
-  } = useProposalComplianceChecklist(proposal.uuid);
-
-  if (isLoading) {
-    return (
-      <AccordionCard
-        id={id}
-        title={translate('Compliance checklist')}
-        subtitle={complianceSubtitle()}
-        {...sectionOpenProps(openState, 'step-compliance', false)}
-      >
-        <LoadingSpinner />
-      </AccordionCard>
-    );
-  }
-
-  if (error || !checklistData) {
-    return null; // Don't show anything if no compliance checklist
-  }
-
+  const { data, isLoading, error } = useProposalComplianceChecklist(
+    proposal.uuid,
+  );
+  if (!isLoading && (error || !data)) return null;
   return (
     <AccordionCard
       id={id}
-      title={translate('Compliance checklist')}
-      subtitle={complianceSubtitle()}
-      {...sectionOpenProps(openState, 'step-compliance', false)}
+      title={translate('Application form')}
+      subtitle={answersSubtitle()}
+      {...sectionOpenProps(openState, COMPLIANCE_STEP, false)}
     >
-      <PropertyList>
-        {checklistData.questions?.map((question) => (
-          <PropertyItem
-            key={question.uuid}
-            label={question.description}
-            value={
-              <ParsedAnswer
-                question={question as any}
-                answer={question.existing_answer as any}
-              />
-            }
-          />
-        ))}
-      </PropertyList>
+      {data ? (
+        <FormAnswers
+          questions={data.questions}
+          formName={data.checklist?.name || translate('Application form')}
+        />
+      ) : (
+        <LoadingSpinner />
+      )}
     </AccordionCard>
   );
 };

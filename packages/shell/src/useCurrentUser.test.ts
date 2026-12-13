@@ -32,4 +32,12 @@ describe('toCurrentUser', () => {
   it('lists only the active roles', () => {
     expect(toCurrentUser(me()).roleNames).toEqual(['OFFERING.MANAGER']);
   });
+
+  it('carries the expert positions, none when the answer has none', () => {
+    expect(
+      toCurrentUser(me({ call_positions: ['evaluator_role', 'panel_chair'] }))
+        .positions,
+    ).toEqual(['evaluator_role', 'panel_chair']);
+    expect(toCurrentUser(me()).positions).toEqual([]);
+  });
 });

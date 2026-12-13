@@ -2,8 +2,10 @@ import {
   ArchiveIcon,
   CopyIcon,
   DownloadSimpleIcon,
+  PencilSimpleIcon,
 } from '@phosphor-icons/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCurrentStateAndParams, useRouter } from '@uirouter/react';
 import { FC, useCallback } from 'react';
 import {
   callProposalProjectRoleMappingsCount,
@@ -28,7 +30,7 @@ import { ActionsMenu } from '@/table/ActionsDropdown';
 import { useUser } from '@/workspace/hooks';
 
 import { Call } from '../types';
-import { canUpdateCall } from '../utils';
+import { canOpenCallEditPage, canUpdateCall } from '../utils';
 import {
   callWorkflowStepsKey,
   fetchCallWorkflowSteps,
@@ -70,6 +72,8 @@ export const CallActions: FC<CallActionsProps> = ({
   className,
 }) => {
   const { confirm, openDialog } = useModal();
+  const router = useRouter();
+  const { state } = useCurrentStateAndParams();
 
   const { showErrorResponse, showSuccess } = useNotify();
 
@@ -241,6 +245,20 @@ export const CallActions: FC<CallActionsProps> = ({
     openDialog(ExportCallDialog, { resolve: { call } });
   }, [openDialog, call]);
 
+  // Not on the Edit page itself.
+  const editItem = state.name !== 'protected-call.main' &&
+    canOpenCallEditPage(user, call) && (
+      <ActionItem
+        title={translate('Edit call')}
+        action={() =>
+          router.stateService.go('protected-call.main', {
+            call_uuid: call.uuid,
+          })
+        }
+        iconNode={<PencilSimpleIcon weight="bold" />}
+      />
+    );
+
   // Exporting reads the whole configuration, so it takes the same right as
   // editing it.
   const exportItem = (
@@ -279,6 +297,7 @@ export const CallActions: FC<CallActionsProps> = ({
         variant="secondary"
         toggleClassName={className}
       >
+        {editItem}
         <ActionItem
           title={activateTitle}
           action={() => editCallState('activate', translate('Activate'))}
@@ -314,6 +333,7 @@ export const CallActions: FC<CallActionsProps> = ({
         variant="secondary"
         toggleClassName={className}
       >
+        {editItem}
         <ActionItem
           title={activateTitle}
           action={() => editCallState('activate', translate('Activate'))}
@@ -340,6 +360,7 @@ export const CallActions: FC<CallActionsProps> = ({
       variant="secondary"
       toggleClassName={className}
     >
+      {editItem}
       <ActionItem
         title={translate('Duplicate call')}
         action={handleDuplicate}

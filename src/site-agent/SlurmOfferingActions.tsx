@@ -61,6 +61,7 @@ export const SlurmOfferingActions: FC<SlurmOfferingActionsProps> = ({
       resolve: {
         provider: {
           uuid: serviceProvider.uuid,
+          customer_uuid: serviceProvider.customer_uuid,
           customer_name: serviceProvider.customer_name,
         },
         fixedOffering: {

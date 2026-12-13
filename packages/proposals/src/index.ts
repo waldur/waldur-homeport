@@ -1,7 +1,7 @@
 /**
  * Proposal workflow pieces shared by the portal and the micro-apps: the
- * contribution queries, their outcome and status wording, and the dialogs
- * a contributor acts through. Router-free and store-free: what an
+ * contribution queries, their outcome and status wording, the dialogs
+ * a contributor acts through, and the lists of an expert's open work. Router-free and store-free: what an
  * app knows (who is signed in, where its pages are) comes in as props, and
  * links go through waldur-ui's LinkProvider.
  */
@@ -18,3 +18,5 @@ export * from './contributions/useContributionActions';
 export * from './contributions/ContributionActLock';
 export * from './contributions/contributionText';
 export * from './contributions/RequestedFromOffering';
+export * from './expert/expertTasks';
+export * from './expert/queries';

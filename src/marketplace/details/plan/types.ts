@@ -25,6 +25,12 @@ export interface Component extends OfferingComponent {
    * fallback in that case and must not be presented as an included quantity.
    */
   quantityUnknown?: boolean;
+  /**
+   * What one billing of a limit component costs: `subTotal` over its limit
+   * period (a quarterly limit is billed once a quarter, for the whole quarter).
+   * Per plan unit when the plan has no monthly period to derive it from.
+   */
+  limitPeriodPrice?: number;
   discountApplied?: boolean;
   discountAmount?: number;
   discountPercent?: number;
@@ -37,6 +43,13 @@ export interface PricesData {
   total: number;
   totalPeriods: number[];
   periodKeys: string[];
+  /**
+   * How many plan units (hour, day, …) each of `periods` spans: a component's
+   * `subTotal` is per plan unit, and its `prices[i]` is `subTotal × multipliers[i]`.
+   */
+  multipliers: number[];
+  /** The plan's billing unit (hour, day, month, quarter, …); '' without a plan. */
+  unit: string;
 }
 
 export interface PlanDetailsTableProps extends PricesData {
@@ -57,4 +70,6 @@ export interface PlanDetailsTableProps extends PricesData {
   }>;
 }
 
-export type PlanPeriod = 'monthly' | 'annual';
+/** The period a plan's recurring prices are stated in: 'quarterly' only on a
+ * plan priced per quarter, which has no monthly period. */
+export type PlanPeriod = 'monthly' | 'quarterly' | 'annual';

@@ -13,11 +13,17 @@ import { translate } from '@/i18n';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
+import {
+  GrantReasonGroup,
+  grantReasonPayload,
+} from '@/permissions/grantReason';
 import { ExpirationTimeGroup } from '@/project/team/ExpirationTimeGroup';
 import { RoleGroup } from '@/project/team/RoleGroup';
 import { UserListOptionInline } from '@/project/team/UserListOptionInline';
+import { useNotify } from '@/store/notify';
 
 import { ProposalExpiryHint } from './ProposalExpiryHint';
+import { getRefusals } from './refusals';
 import { addTeamUser, getTeamScopeType } from './teamApi';
 import { AddUserDialogProps } from './types';
 
@@ -25,6 +31,7 @@ interface AddUserDialogFormData {
   role: RoleDetails;
   expiration_time: string;
   user: any;
+  reason?: string;
 }
 
 const getOptionLabel = (option) =>
@@ -38,16 +45,30 @@ export const AddUserDialog: FC<AddUserDialogProps> = ({
   roleTypes,
   roles,
   onInviteByMail,
+  scopeLabel,
 }) => {
+  const { showError, showErrorResponse } = useNotify();
   const saveUserMutation = useManagedMutation<any, any, AddUserDialogFormData>({
     mutationFn: (formData) =>
       addTeamUser(getTeamScopeType(roleTypes), scope.uuid, {
         user: formData.user.uuid,
         expiration_time: formData.expiration_time,
         role: roles && roles.length === 1 ? roles[0] : formData.role.name,
+        // Kept with the grant and shown in the team list, e.g. the signed
+        // contract a reviewer's access rests on.
+        ...grantReasonPayload(formData.reason),
       }),
     successMessage: translate('User has been added.'),
-    errorMessage: translate('Unable to add user.'),
+    // A refused grant says why in the backend's words (no contract for the
+    // round, not in good standing); anything else as usual.
+    onError: (error) => {
+      const refusals = getRefusals(error);
+      if (refusals.length) {
+        showError(`${translate('Unable to add user.')} ${refusals.join(' ')}`);
+      } else {
+        showErrorResponse(error, translate('Unable to add user.'));
+      }
+    },
     refetch,
   });
 
@@ -58,14 +79,23 @@ export const AddUserDialog: FC<AddUserDialogProps> = ({
 
   return (
     <Form<AddUserDialogFormData>
-      onSubmit={(values) => saveUserMutation.mutateAsync(values)}
+      // The mutation reports a failure itself; the form only waits for it.
+      onSubmit={(values) =>
+        saveUserMutation.mutateAsync(values).catch(() => undefined)
+      }
       initialValues={initialValues}
     >
       {({ handleSubmit, submitting, invalid }) => (
         <form onSubmit={handleSubmit}>
           <ModalDialog
             title={translate('Add member')}
-            subtitle={translate('Select a user and assign a role.')}
+            subtitle={
+              scopeLabel
+                ? translate('Select a user and assign a role in {scope}.', {
+                    scope: scopeLabel,
+                  })
+                : translate('Select a user and assign a role.')
+            }
             iconNode={<UserCirclePlusIcon weight="bold" />}
             iconColor="success"
             footer={
@@ -110,6 +140,7 @@ export const AddUserDialog: FC<AddUserDialogProps> = ({
             {roles && roles.length === 1 ? null : (
               <RoleGroup types={roleTypes} roleNames={roles} />
             )}
+            <GrantReasonGroup />
             <ExpirationTimeGroup />
             {getTeamScopeType(roleTypes) === 'proposal' && (
               <ProposalExpiryHint proposal={scope} />

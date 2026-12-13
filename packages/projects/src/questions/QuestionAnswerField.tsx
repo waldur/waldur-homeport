@@ -1,3 +1,4 @@
+import { LinkIcon } from '@phosphor-icons/react';
 import { ComponentType } from 'react';
 import { Field } from 'react-final-form';
 import {
@@ -5,8 +6,9 @@ import {
   DateField,
   DateTimeField,
   EmailField,
+  InternationalPhoneNumberField,
+  internationalPhoneNumber,
   NumberField,
-  PhoneNumberField,
   required,
   SelectField,
   StringField,
@@ -16,18 +18,30 @@ import {
 } from 'waldur-form';
 import { translate } from 'waldur-i18n-runtime';
 import { QuestionAdmin, QuestionTypeEnum } from 'waldur-js-client';
+import { FormText } from 'waldur-ui';
 
 import { composeValidators } from '../validators';
 
 import { ChecklistFileUpload } from './ChecklistFileUpload';
 import { LikertField } from './LikertField';
 import {
+  CHECKLIST_MULTI_SELECT_PROPS,
+  getMaxSelections,
+  getSelectionCountError,
+  getSelectionCountHint,
+  isDisplayOnlyQuestionType,
   isQuestionFileType,
   isQuestionLikertType,
   isQuestionSelectType,
   RANGE_QUESTION_TYPES,
   useQuestionNumberValidator,
 } from './questionTypes';
+
+/** A web address: the browser's URL input (its keyboard, its autofill),
+ * marked with a link. */
+const UrlField = (props) => (
+  <StringField {...props} type="url" icon={<LinkIcon weight="bold" />} />
+);
 
 /** The field each question type is answered in. File questions have their
  * own upload (ChecklistFileUpload). Rich text is a plain text area here: an
@@ -41,15 +55,23 @@ const QUESTION_COMPONENTS: Partial<Record<QuestionTypeEnum, ComponentType>> = {
   datetime: DateTimeField,
   single_select: SelectField,
   multi_select: SelectField,
-  url: StringField,
+  url: UrlField,
   email: EmailField,
   country: CountrySelectField,
-  phone_number: PhoneNumberField,
+  phone_number: InternationalPhoneNumberField,
   year: YearField,
   rating: NumberField,
   likert: LikertField as ComponentType,
   rich_text: TextField,
 };
+
+const TEXT_QUESTION_TYPES: string[] = [
+  'text_input',
+  'text_area',
+  'url',
+  'email',
+  'number',
+];
 
 type OwnProps = {
   question: QuestionAdmin;
@@ -57,6 +79,14 @@ type OwnProps = {
   /** Fields that replace the default for a question type: the portal's rich
    * text editor for `rich_text`. */
   components?: Partial<Record<QuestionTypeEnum, ComponentType<any>>>;
+  /** A check of the caller's, run after the field's own: it adds to them,
+   * it never replaces them. */
+  validate?: (value: any, allValues?: any, meta?: any) => any;
+  /** Whether an unanswered required question is an error here (it is by
+   * default). A form that counts it as a part left to complete, and lets a
+   * draft be saved without it, turns this off; the answer's own checks (its
+   * range, its form) still run. */
+  validateRequired?: boolean;
 } & Record<string, any>;
 
 /** One checklist question as a form field, by its type, with its required
@@ -65,6 +95,8 @@ export const QuestionAnswerField = ({
   question,
   name,
   components,
+  validate: extraValidate,
+  validateRequired = true,
   ...props
 }: OwnProps) => {
   const type = question.question_type;
@@ -72,10 +104,22 @@ export const QuestionAnswerField = ({
   const numberValidator = useQuestionNumberValidator(question);
 
   const validators = [];
-  if (question.required) validators.push(required);
+  if (question.required && validateRequired) validators.push(required);
   if (RANGE_QUESTION_TYPES.includes(type)) validators.push(numberValidator);
+  if (type === 'phone_number') validators.push(internationalPhoneNumber);
+  const maxSelections = getMaxSelections(question);
+  if (maxSelections !== null) {
+    validators.push((value) => getSelectionCountError(question, value));
+  }
+  if (extraValidate) validators.push(extraValidate);
   const validate =
     validators.length > 0 ? composeValidators(...validators) : undefined;
+
+  // A title, instructions or section has no answer: the form around it shows
+  // its text.
+  if (isDisplayOnlyQuestionType(type)) {
+    return null;
+  }
 
   // File uploads need base64 conversion and multiple-file handling, so they use
   // a dedicated component rather than the generic field map.
@@ -83,7 +127,14 @@ export const QuestionAnswerField = ({
     return (
       <Field
         name={name}
-        validate={question.required ? required : undefined}
+        validate={
+          question.required && validateRequired
+            ? composeValidators(
+                required,
+                ...(extraValidate ? [extraValidate] : []),
+              )
+            : extraValidate
+        }
         render={({ input }) => (
           <ChecklistFileUpload
             input={input}
@@ -95,7 +146,12 @@ export const QuestionAnswerField = ({
     );
   }
 
-  return (
+  // How many options to choose, under the field, for the respondent.
+  const countHint = props.disabled
+    ? undefined
+    : getSelectionCountHint(question);
+
+  const field = (
     <Field
       name={name}
       placeholder={
@@ -115,29 +171,48 @@ export const QuestionAnswerField = ({
             simpleValue: true,
             isMulti: type === 'multi_select',
             isClearable: !question.required,
+            ...(type === 'multi_select' ? CHECKLIST_MULTI_SELECT_PROPS : {}),
+            // Once the most options are chosen, the others wait until one
+            // is removed: the server refuses more.
+            ...(maxSelections !== null
+              ? {
+                  isOptionDisabled: (option, selected) =>
+                    selected.length >= maxSelections &&
+                    !selected.some((chosen) => chosen.uuid === option.uuid),
+                }
+              : {}),
           }
         : {})}
       {...(isQuestionLikertType(type) ? { question } : {})}
       {...(type === 'year'
         ? {
-            minYear: question.min_value
-              ? Number(question.min_value)
-              : undefined,
-            maxYear: question.max_value
-              ? Number(question.max_value)
-              : undefined,
+            minYear:
+              question.min_value != null && question.min_value !== ''
+                ? Number(question.min_value)
+                : undefined,
+            maxYear:
+              question.max_value != null && question.max_value !== ''
+                ? Number(question.max_value)
+                : undefined,
           }
         : {})}
       validate={validate}
       format={(value) => {
         if (type === 'single_select' && value) return value[0];
         if (type === 'multi_select' && !value?.length) return [];
+        // A text box with no answer shows an empty string, not undefined,
+        // so it stays a controlled input when an answer is cleared or
+        // arrives later (a row of a repeating group that moved up, say).
+        if (value == null && TEXT_QUESTION_TYPES.includes(type)) return '';
         return value;
       }}
+      // A number, year or rating is kept as a number: the year box hands
+      // over its text, which saved as is would not equal a number elsewhere
+      // (a visibility rule, a review trigger).
       parse={(value) =>
         [null, undefined, '', []].includes(value)
           ? null
-          : type === 'number'
+          : RANGE_QUESTION_TYPES.includes(type)
             ? Number(value)
             : type === 'single_select'
               ? [value]
@@ -145,5 +220,19 @@ export const QuestionAnswerField = ({
       }
       {...props}
     />
+  );
+  if (!countHint) return field;
+  return (
+    <>
+      {field}
+      <FormText
+        as="div"
+        variant="muted"
+        className="mt-1"
+        data-testid="question-count-hint"
+      >
+        {countHint}
+      </FormText>
+    </>
   );
 };

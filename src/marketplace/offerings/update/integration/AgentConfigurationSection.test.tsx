@@ -30,7 +30,7 @@ const editButtons = vi.hoisted(
     >,
 );
 
-vi.mock('@/form/FieldEditButton', () => ({
+vi.mock('waldur-form/src/editField/FieldEditButton', () => ({
   FieldEditButton: ({
     name,
     scope,
@@ -465,6 +465,23 @@ describe('AgentConfigurationSection', () => {
     expect(savedConfiguration()).toEqual({
       ...current,
       agent_settings: { omit_anomalous_usage_components: true },
+    });
+  });
+
+  it('saves the release changes switch with the agent settings', async () => {
+    openTab('agent-settings');
+    const current = { ...configuration, reporting_backend: 'waldur' };
+    vi.mocked(marketplaceProviderOfferingsRetrieve).mockResolvedValue({
+      data: { agent_configuration: current },
+    } as any);
+    renderSection();
+    await editButtons[
+      'agent_configuration.agent_settings.release_changes_enabled'
+    ].save(true);
+
+    expect(savedConfiguration()).toEqual({
+      ...current,
+      agent_settings: { release_changes_enabled: true },
     });
   });
 

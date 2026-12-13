@@ -2,8 +2,8 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  marketplaceProviderOfferingsList,
   marketplaceServiceProvidersGenerateSiteAgentConfig,
-  marketplaceServiceProvidersOfferingsList,
 } from 'waldur-js-client';
 
 import { renderWithProviders } from '@/test/harness';
@@ -22,7 +22,11 @@ const renderDialog = () =>
 
 const renderProviderDialog = () =>
   renderWithProviders(
-    <SiteAgentConfigDialog resolve={{ provider: { uuid: 'provider-uuid' } }} />,
+    <SiteAgentConfigDialog
+      resolve={{
+        provider: { uuid: 'provider-uuid', customer_uuid: 'customer-uuid' },
+      }}
+    />,
   );
 
 describe('SiteAgentConfigDialog', () => {
@@ -31,10 +35,10 @@ describe('SiteAgentConfigDialog', () => {
     vi.mocked(
       marketplaceServiceProvidersGenerateSiteAgentConfig,
     ).mockResolvedValue({ data: 'offerings: []\n' } as any);
-    vi.mocked(marketplaceServiceProvidersOfferingsList).mockResolvedValue({
+    vi.mocked(marketplaceProviderOfferingsList).mockResolvedValue({
       data: [
-        { uuid: 'dora-q', name: 'alps-dora-q' },
-        { uuid: 'dora-u', name: 'alps-dora-u' },
+        { uuid: 'cluster-q', name: 'cluster-q' },
+        { uuid: 'cluster-u', name: 'cluster-u' },
       ],
     } as any);
   });
@@ -83,10 +87,10 @@ describe('SiteAgentConfigDialog', () => {
       name: 'Generate Configuration',
     });
     expect(generate).toBeDisabled();
-    await userEvent.type(screen.getByTestId('backend-id'), ' alps-dora ');
+    await userEvent.type(screen.getByTestId('backend-id'), ' cluster- ');
     const body = await sentBody();
     expect(body).toEqual(
-      expect.objectContaining({ backend_id_startswith: 'alps-dora' }),
+      expect.objectContaining({ backend_id_startswith: 'cluster-' }),
     );
     expect(body).not.toHaveProperty('offering_uuids');
     expect(body).not.toHaveProperty('backend_id');
@@ -99,18 +103,60 @@ describe('SiteAgentConfigDialog', () => {
       screen.getByTestId('backend-id-match'),
       'exact',
     );
-    await userEvent.type(screen.getByTestId('backend-id'), 'alps-dora-q');
+    await userEvent.type(screen.getByTestId('backend-id'), 'cluster-q');
     const body = await sentBody();
-    expect(body).toEqual(
-      expect.objectContaining({ backend_id: 'alps-dora-q' }),
-    );
+    expect(body).toEqual(expect.objectContaining({ backend_id: 'cluster-q' }));
     expect(body).not.toHaveProperty('backend_id_startswith');
   });
 
   it('still picks offerings one by one by default', async () => {
     renderProviderDialog();
-    await userEvent.click(await screen.findByLabelText(/alps-dora-u/));
+    await userEvent.click(await screen.findByLabelText(/cluster-u/));
     const body = await sentBody();
-    expect(body.offering_uuids).toEqual(['dora-u']);
+    expect(body.offering_uuids).toEqual(['cluster-u']);
+  });
+
+  it("lists the provider's site agent offerings, billable and shared or not", async () => {
+    renderProviderDialog();
+    expect(await screen.findByLabelText(/cluster-q/)).toBeInTheDocument();
+    const query = vi.mocked(marketplaceProviderOfferingsList).mock.calls[0][0]
+      .query;
+    expect(query).toMatchObject({
+      customer_uuid: 'customer-uuid',
+      type: ['Marketplace.SiteAgent'],
+      page: 1,
+    });
+    expect(query).not.toHaveProperty('billable');
+    expect(query).not.toHaveProperty('shared');
+    expect(query.state).not.toContain('Archived');
+    expect(query.state).toEqual(
+      expect.arrayContaining(['Draft', 'Active', 'Paused', 'Unavailable']),
+    );
+  });
+
+  it('loads no list for a dialog opened for one offering', async () => {
+    renderDialog();
+    expect(await screen.findByText('HPC cluster')).toBeInTheDocument();
+    expect(marketplaceProviderOfferingsList).not.toHaveBeenCalled();
+  });
+
+  it('suggests a neutral backend ID', async () => {
+    renderProviderDialog();
+    await userEvent.click(await screen.findByLabelText(/By backend ID/));
+    expect(screen.getByTestId('backend-id')).toHaveAttribute(
+      'placeholder',
+      'cluster-',
+    );
+  });
+
+  it('names the file the generated header names in its next steps', async () => {
+    renderDialog();
+    await sentBody();
+    expect(
+      await screen.findByText(
+        /Save this file on the agent host as \/etc\/waldur\/waldur-site-agent-config\.yaml/,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/config\.yaml in your/)).not.toBeInTheDocument();
   });
 });

@@ -21,6 +21,7 @@ import { sectionOpenProps, useSectionOpenState } from '../sectionOpen';
 import { CommentSection } from './CommentSection';
 import { DocumentationFiles } from './DocumentationFiles';
 import { getFieldStates, shouldRenderField } from './proposalFields';
+import { formatScienceFields } from './scienceFields';
 
 const ChangePanelDialog = lazyComponent(() =>
   import('./ChangePanelDialog').then((module) => ({
@@ -128,19 +129,17 @@ export const ProjectDetailsSummary: FC<ProjectDetailsSummaryProps> = ({
 
       {shouldRenderField(
         fieldStates,
-        'science_sub_domain',
-        proposal.science_sub_domain,
+        'science_fields',
+        proposal.science_fields,
       ) && (
         <ReadOnlyFormControl
-          label={translate('Science domain')}
+          label={translate('Science fields')}
           value={renderFieldOrDash(
-            proposal.science_sub_domain_name
-              ? [proposal.science_domain_name, proposal.science_sub_domain_name]
-                  .filter(Boolean)
-                  .join(' > ')
-              : null,
+            formatScienceFields(proposal.science_fields) || null,
           )}
-          tooltip={translate('Main research field of the project.')}
+          tooltip={translate(
+            'Research fields of the project, each with its share. The largest share decides the panel.',
+          )}
           actions={
             <div className="w-[42.5px]">
               {/* Dummy spacing to align with other fields. */}

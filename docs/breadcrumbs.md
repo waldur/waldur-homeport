@@ -59,6 +59,7 @@ useBreadcrumbs(breadcrumbItems);
 | `active`            | The current page: not a link, marked `aria-current="page"`, and [middle-truncated](#layout) to fit. Usually the last crumb. |
 | `dropdown`          | Content of a popover the crumb opens: a node, or `(close) => node` to close it from inside (after picking an item).         |
 | `hideDropdownArrow` | Drops the caret next to a dropdown crumb.                                                                                   |
+| `foldFirst`         | Folds into the `...` before the other crumbs do, for a level that matters less than the ones after it.                      |
 | `truncate`          | Caps the label at 320px with an end ellipsis; `tooltipText` (or the text) becomes its `title`.                              |
 | `maxLength`         | Shortens a label more than five characters over it to this many (`Norther...ortium`), with the whole text in a tooltip.     |
 
@@ -99,7 +100,7 @@ The trail is one line that always fits its container:
 
 1. Leading crumbs keep their natural width. A `truncate` crumb is capped at 320px.
 2. The last crumb shrinks. When it is the `active` one, its text middle-truncates (`Quantum Error Corr…ulations (Create)`) with `MiddleTruncate`, so the end of a long resource name stays readable.
-3. When the leading crumbs don't fit either, everything between the first and the last folds into a `...` crumb whose popover lists them. The trail expands again once there is room for the whole of it, and starts expanded whenever its items change.
+3. When the leading crumbs don't fit either, the crumbs marked `foldFirst` fold into a `...` crumb; if there are none, or that is not enough, everything between the first and the last folds into a `...` crumb whose popover lists them. The trail expands again once there is room for the whole of it, and starts expanded whenever its items change.
 4. A trail of one crumb reads "Go back to …" with a back caret.
 
 This needs a width-constrained parent: the trail's container must be a flex item that can shrink (`min-w-0`), which the root app's header provides. The collapse is measured with a `ResizeObserver` on the list, so it follows the container, not the window.

@@ -52,6 +52,18 @@
         "dev:subpath"
       ],
       "port": 5185
+    },
+    {
+      "name": "call-forms",
+      "runtimeExecutable": "yarn",
+      "runtimeArgs": ["workspace", "waldur-call-forms", "dev:subpath"],
+      "port": 5186
+    },
+    {
+      "name": "expert-workspace",
+      "runtimeExecutable": "yarn",
+      "runtimeArgs": ["workspace", "waldur-expert-workspace", "dev:subpath"],
+      "port": 5187
     }
   ]
 }

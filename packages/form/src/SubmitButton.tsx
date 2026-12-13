@@ -1,4 +1,4 @@
-import { FC, ReactNode } from 'react';
+import { forwardRef, ReactNode } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { BaseButton, ButtonVariant, cn } from 'waldur-ui';
 
@@ -42,45 +42,56 @@ interface SubmitButtonProps {
  * SubmitButton - for form submission.
  * Defaults to large size (`size="lg"`).
  * Pass `size="sm"` for compact form contexts (popovers, inline forms).
+ *
+ * Forwards its ref to the <button>, so it can be the child of a Tooltip or
+ * another Radix `asChild` trigger: without the ref the bubble has nothing to
+ * position against and opens off screen.
  */
-export const SubmitButton: FC<SubmitButtonProps> = ({
-  submitting,
-  label,
-  children,
-  id,
-  disabled,
-  invalid,
-  disabledReason,
-  variant = 'primary',
-  className,
-  type = 'submit',
-  form,
-  onClick,
-  iconNode,
-  iconOnLeft = false,
-  size = 'lg',
-  ...rest
-}) => (
-  <BaseButton
-    id={id}
-    label={children || label || translate('Submit')}
-    onClick={onClick}
-    iconNode={iconNode}
-    iconRight={!iconOnLeft}
-    className={cn(
-      // A large SubmitButton is a dialog/form footer action: it carries the
-      // same width floor as the CloseDialogButton beside it. A small one is
-      // for a popover or an inline form, where the floor would be wrong.
-      size === 'lg' && 'min-w-dialog-action',
+export const SubmitButton = forwardRef<HTMLButtonElement, SubmitButtonProps>(
+  (
+    {
+      submitting,
+      label,
+      children,
+      id,
+      disabled,
+      invalid,
+      disabledReason,
+      variant = 'primary',
       className,
-    )}
-    disabled={disabled || invalid}
-    disabledReason={disabledReason}
-    variant={variant}
-    pending={submitting}
-    size={size}
-    type={type}
-    form={form}
-    {...rest}
-  />
+      type = 'submit',
+      form,
+      onClick,
+      iconNode,
+      iconOnLeft = false,
+      size = 'lg',
+      ...rest
+    },
+    ref,
+  ) => (
+    <BaseButton
+      ref={ref}
+      id={id}
+      label={children || label || translate('Submit')}
+      onClick={onClick}
+      iconNode={iconNode}
+      iconRight={!iconOnLeft}
+      className={cn(
+        // A large SubmitButton is a dialog/form footer action: it carries the
+        // same width floor as the CloseDialogButton beside it. A small one is
+        // for a popover or an inline form, where the floor would be wrong.
+        size === 'lg' && 'min-w-dialog-action',
+        className,
+      )}
+      disabled={disabled || invalid}
+      disabledReason={disabledReason}
+      variant={variant}
+      pending={submitting}
+      size={size}
+      type={type}
+      form={form}
+      {...rest}
+    />
+  ),
 );
+SubmitButton.displayName = 'SubmitButton';

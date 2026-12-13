@@ -23,6 +23,7 @@ import {
   mapCallTransitionToMessage,
   mapEventToMessage,
   resolveMemberName,
+  UNDECRYPTABLE_MESSAGE_TYPE,
 } from './utils';
 
 /**
@@ -30,7 +31,9 @@ import {
  * local echo with its later remote echo. The two share a `txnId` but differ in
  * `eventId` (the local echo has a transient `~`-prefixed id), so matching on
  * either avoids appending a duplicate row when the server acks. Derived
- * reaction state is preserved across the swap.
+ * reaction state is preserved across the swap. A message on screen is not
+ * replaced by a failure to decrypt it: a new session can fail on a key the
+ * old one had, until it reads the key from the backup.
  */
 function upsertMessage(
   prev: MatrixChatMessage[],
@@ -41,6 +44,12 @@ function upsertMessage(
       m.eventId === msg.eventId || (msg.txnId != null && m.txnId === msg.txnId),
   );
   if (idx === -1) return [...prev, msg];
+  if (
+    msg.type === UNDECRYPTABLE_MESSAGE_TYPE &&
+    prev[idx].type !== UNDECRYPTABLE_MESSAGE_TYPE
+  ) {
+    return prev;
+  }
   const next = prev.slice();
   next[idx] = {
     ...msg,
@@ -183,9 +192,20 @@ function mapTimeline(
   }));
 }
 
+/** Merge a new session's rows into the rows kept on screen for the room. */
+const mergeRows = (
+  prev: MatrixChatMessage[],
+  rows: MatrixChatMessage[],
+  timeline: any[],
+) => rows.reduce((merged, row) => placeMessage(merged, row, timeline), prev);
+
 export function useMatrixRoom() {
-  const { client, activeRoomId, activeRoomUuid, connectionState } =
+  const { client, activeRoomId, activeRoomUuid, connectionState, recovering } =
     useMatrixClient();
+  // Read in the load effect without re-running it: the flag clears after the
+  // new session's rows are merged, and a re-run would replace them.
+  const recoveringRef = useRef(recovering);
+  recoveringRef.current = recovering;
   const memberNames = useRoomMemberNames(activeRoomUuid);
   // Latest name map, read inside the typing listener without re-subscribing
   // it every time the map reloads.
@@ -201,6 +221,14 @@ export function useMatrixRoom() {
   // Which room `messages` currently holds — guards against rendering a
   // previous room's history while activeRoomId has already moved on.
   const [loadedRoomId, setLoadedRoomId] = useState<string | null>(null);
+  const loadedRoomIdRef = useRef(loadedRoomId);
+  loadedRoomIdRef.current = loadedRoomId;
+  // The rows on screen were kept through a session restart: they may hold
+  // history and messages the new session hasn't read, so its rows are merged
+  // into them, not put in their place.
+  const restoredRef = useRef(false);
+  // A session restart is under way and this view holds the room's rows.
+  const restoring = Boolean(recovering) && loadedRoomId !== null;
   // Latest activeRoomId for closure-safe checks inside long-running awaits.
   const activeRoomIdRef = useRef<string | null>(activeRoomId);
   activeRoomIdRef.current = activeRoomId;
@@ -216,8 +244,14 @@ export function useMatrixRoom() {
 
   // Load initial messages from room timeline (resets state on room change)
   useEffect(() => {
-    // Reset state for the new room
-    setMessages([]);
+    // A session restart keeps the room this view holds on screen; the new
+    // session's rows are merged into it below.
+    const restarting =
+      recoveringRef.current && loadedRoomIdRef.current !== null;
+    if (!restarting) {
+      setMessages([]);
+      restoredRef.current = false;
+    }
     setTypingUsers([]);
     setHasOlderMessages(true);
     lastReceiptEventIdRef.current = null;
@@ -239,13 +273,16 @@ export function useMatrixRoom() {
     const timeline = room.getLiveTimeline().getEvents();
     rememberReactionTargets(reactionTargetsRef.current, timeline);
     rememberEditTargets(editTargetsRef.current, timeline);
-    setMessages(
-      mapTimeline(
-        timeline,
-        room,
-        client.getUserId() ?? '',
-        editTargetsRef.current,
-      ),
+    const rows = mapTimeline(
+      timeline,
+      room,
+      client.getUserId() ?? '',
+      editTargetsRef.current,
+    );
+    restoredRef.current =
+      restarting && loadedRoomIdRef.current === activeRoomId;
+    setMessages((prev) =>
+      restoredRef.current ? mergeRows(prev, rows, timeline) : rows,
     );
     setLoading(false);
     setLoadedRoomId(activeRoomId);
@@ -539,7 +576,9 @@ export function useMatrixRoom() {
       if (timeline.length === beforeCount) {
         setHasOlderMessages(false);
       }
-      setMessages(mapped);
+      setMessages((prev) =>
+        restoredRef.current ? mergeRows(prev, mapped, timeline) : mapped,
+      );
     } catch {
       if (activeRoomIdRef.current !== targetRoomId) return;
       // Scrollback may fail if we've reached the beginning
@@ -570,8 +609,10 @@ export function useMatrixRoom() {
     typingUsers,
     markRoomRead,
     // Stay "loading" until `messages` reflects the active room, so stale
-    // history never flashes during a room switch.
-    loading: loading || loadedRoomId !== activeRoomId,
+    // history never flashes during a room switch. A session restart keeps the
+    // same room's history instead.
+    loading: !restoring && (loading || loadedRoomId !== activeRoomId),
+    restoring,
     loadingOlder,
     hasOlderMessages,
     loadOlderMessages,

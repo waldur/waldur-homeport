@@ -49,7 +49,7 @@ interface ProposalSectionsInput {
   activeStep: ProposalWorkflowStepInstance | undefined;
   isApplicant: boolean;
   onApplicantTeam: boolean;
-  /** The viewer may read the compliance answers. */
+  /** The viewer may read the answers to the application form. */
   hasCompliance: boolean;
   /** The viewer may read the proposal's team. */
   teamReadable: boolean;
@@ -98,7 +98,7 @@ const isDecided = (
  * - once it is decided, the outcome, the award and the released reports;
  * - the applicant's released feedback, and reports the viewer may release;
  * - the details overview always; the submission's own details, resources,
- *   compliance answers and team are reference, folded.
+ *   application form and team are reference, folded.
  */
 export const getOpenByDefault = ({
   proposal,
@@ -265,11 +265,7 @@ export const useProposalSections = (
   );
   add(true, 'step-general', translate('Details overview'));
   add(true, 'step-project', translate('Project details'));
-  add(
-    input.hasCompliance,
-    'step-compliance',
-    translate('Compliance checklist'),
-  );
+  add(input.hasCompliance, 'step-compliance', translate('Application form'));
   add(true, 'step-resource-requests', translate('Resource requests'));
   add(
     input.canQueryAwards && input.awardShown,

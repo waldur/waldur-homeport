@@ -1,10 +1,11 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { proposalProtectedCallsPartialUpdate } from 'waldur-js-client';
 
 import { EditFieldDialog } from '@/form/EditFieldDialog';
 import { useModal } from '@/modal/actions';
+import { useNotify } from '@/store/notify';
 import { renderWithProviders } from '@/test/harness';
 import { openAndSelectOption } from '@/test/select';
 
@@ -103,6 +104,137 @@ describe('ProposalFieldsSection', () => {
         body: { proposal_field_config: { field_project_summary: 'required' } },
       }),
     );
+  });
+
+  it('says every format is accepted when the call names none', () => {
+    renderSection('optional');
+    expect(screen.getByText('Every format')).toBeInTheDocument();
+  });
+
+  it('lists the formats the call accepts', () => {
+    renderWithProviders(
+      <ProposalFieldsSection
+        call={{
+          ...callWith('optional'),
+          proposal_field_config: {
+            supporting_documentation_types: ['pdf', 'docx'],
+          },
+        }}
+        refetch={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('PDF, DOCX')).toBeInTheDocument();
+  });
+
+  const openFormats = async (user, call = callWith('optional')) => {
+    renderWithProviders(
+      <ProposalFieldsSection call={call} refetch={vi.fn()} />,
+    );
+    await user.click(screen.getByTestId('edit-supporting_documentation_types'));
+    const { openDialog: open } = useModal();
+    const [, dialogProps] = vi.mocked(open).mock.lastCall as any;
+    renderWithProviders(<EditFieldDialog {...dialogProps} />);
+  };
+
+  it('saves the ticked formats in the field config', async () => {
+    const user = userEvent.setup();
+    vi.mocked(proposalProtectedCallsPartialUpdate).mockResolvedValue({
+      data: {},
+    } as any);
+    await openFormats(user);
+
+    // Every format is a checkbox: nothing opens over the dialog's buttons,
+    // so the next click after a pick is the one meant for Confirm.
+    await user.click(screen.getByRole('checkbox', { name: 'DOCX' }));
+    await user.click(screen.getByRole('checkbox', { name: 'PDF' }));
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    await waitFor(() =>
+      expect(proposalProtectedCallsPartialUpdate).toHaveBeenCalledWith({
+        path: { uuid: 'call-uuid' },
+        body: {
+          proposal_field_config: {
+            supporting_documentation_types: ['pdf', 'docx'],
+          },
+        },
+      }),
+    );
+  });
+
+  it('names the formats group after its row', async () => {
+    const user = userEvent.setup();
+    await openFormats(user);
+    expect(
+      screen.getByRole('group', { name: 'Supporting documentation formats' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+  });
+
+  it('keeps the saved formats once the call has proposals', async () => {
+    const user = userEvent.setup();
+    await openFormats(user, {
+      ...callWith('optional'),
+      has_proposals: true,
+      proposal_field_config: { supporting_documentation_types: ['pdf'] },
+    });
+    expect(
+      screen.getByText(
+        'This call has proposals: formats can be added but not removed.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'PDF' })).toBeDisabled();
+    expect(screen.getByRole('checkbox', { name: 'PNG' })).toBeEnabled();
+  });
+
+  it('shows every format ticked when a call with proposals accepts them all', async () => {
+    const user = userEvent.setup();
+    await openFormats(user, { ...callWith('optional'), has_proposals: true });
+    const boxes = within(
+      screen.getByRole('group', { name: 'Supporting documentation formats' }),
+    ).getAllByRole('checkbox');
+    expect(boxes).toHaveLength(6);
+    boxes.forEach((box) => {
+      expect(box).toBeChecked();
+      expect(box).toBeDisabled();
+    });
+    expect(
+      screen.getByText(
+        'This call has proposals and accepts every format: the formats can no longer be restricted.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('says next to the boxes that none ticked accepts every format', async () => {
+    const user = userEvent.setup();
+    await openFormats(user);
+    const note = 'None ticked: every format is accepted.';
+    expect(screen.getByText(note)).toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox', { name: 'PDF' }));
+    expect(screen.queryByText(note)).not.toBeInTheDocument();
+  });
+
+  it("shows the server's refusal of the formats as it wrote it", async () => {
+    const user = userEvent.setup();
+    const message =
+      'This call already has proposals, which may hold documents in the formats you removed.';
+    vi.mocked(proposalProtectedCallsPartialUpdate).mockRejectedValue({
+      status: 400,
+      statusText: 'Bad Request',
+      proposal_field_config: [message],
+    });
+    const { showError, showErrorResponse } = useNotify();
+    await openFormats(user);
+    await user.click(screen.getByRole('checkbox', { name: 'PDF' }));
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    await waitFor(() =>
+      expect(showError).toHaveBeenCalledWith(
+        `Unable to update Project details fields. ${message}`,
+      ),
+    );
+    expect(showErrorResponse).not.toHaveBeenCalled();
+    // Under the field in the dialog too.
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
   });
 
   it('disables the edit button on a read-only call and says why', () => {

@@ -55,9 +55,24 @@ const pagination = (state = INITIAL_STATE, action): TableState => {
       };
 
     case actions.SET_FILTER_QUERY:
+      // A new search starts on page 1 in the same update, so that the
+      // table's request key takes both at once and the list is fetched once.
+      // Reset by BaseTable after the search, the page changed the key a
+      // second time: from page 3 the search was fetched on page 3, then on
+      // page 1.
+      if ((action.payload.query || '') === (state.query || '')) {
+        return {
+          ...state,
+          query: action.payload.query,
+        };
+      }
       return {
         ...state,
         query: action.payload.query,
+        pagination: {
+          ...state.pagination,
+          currentPage: 1,
+        },
       };
 
     case actions.RESET_PAGINATION:

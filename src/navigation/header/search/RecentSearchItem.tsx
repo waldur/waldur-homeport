@@ -2,7 +2,10 @@ import {
   ArrowClockwiseIcon,
   BuildingsIcon,
   ClipboardTextIcon,
+  FileTextIcon,
   GearSixIcon,
+  MegaphoneIcon,
+  NotePencilIcon,
   SquaresFourIcon,
   UserIcon,
 } from '@phosphor-icons/react';
@@ -38,6 +41,20 @@ export const RecentSearchItem = ({ item }) => {
         />
       ) : item.type === 'project' ? (
         <ClipboardTextIcon
+          size={22}
+          weight="bold"
+          className="text-secondary me-3"
+        />
+      ) : item.type === 'proposal' ? (
+        <FileTextIcon size={22} weight="bold" className="text-secondary me-3" />
+      ) : item.type === 'call' ? (
+        <MegaphoneIcon
+          size={22}
+          weight="bold"
+          className="text-secondary me-3"
+        />
+      ) : item.type === 'review' ? (
+        <NotePencilIcon
           size={22}
           weight="bold"
           className="text-secondary me-3"

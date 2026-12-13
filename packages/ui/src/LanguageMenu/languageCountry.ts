@@ -1,0 +1,27 @@
+/** The country whose flag stands for each language the backend offers. */
+export const LanguageCountry: Record<string, string> = {
+  ar: 'sa',
+  bg: 'bg',
+  cs: 'cz',
+  da: 'dk',
+  de: 'de',
+  el: 'gr',
+  // en is US English; en-gb (enabled separately) gets the UK flag.
+  en: 'us',
+  'en-gb': 'gb',
+  es: 'es',
+  et: 'ee',
+  fr: 'fr',
+  hr: 'hr',
+  it: 'it',
+  km: 'kh',
+  lt: 'lt',
+  lv: 'lv',
+  mk: 'mk',
+  nb: 'no',
+  ru: 'ru',
+  sl: 'si',
+  sq: 'al',
+  sv: 'se',
+  uk: 'ua',
+};

@@ -1,11 +1,7 @@
 import { WarningCircleIcon } from '@phosphor-icons/react';
 import { FC, useMemo } from 'react';
 import { useFormState } from 'react-final-form';
-import {
-  CallWorkflowStep,
-  StepKind,
-  WorkflowDescriptionRule,
-} from 'waldur-js-client';
+import { CallWorkflowStep, StepKind } from 'waldur-js-client';
 
 import { AlertItem, PropertyItem, PropertyList } from 'waldur-ui';
 
@@ -27,11 +23,6 @@ import {
 } from '@/proposals/workflow/constants';
 import { countStatusLabels } from '@/proposals/workflow/statusLabels';
 import { fromStepForm } from '@/proposals/workflow-description/formAdapter';
-import {
-  recipientLabel,
-  triggerLabel,
-} from '@/proposals/workflow-description/mail/labels';
-import { stepMailRules } from '@/proposals/workflow-description/mail/StepMailsSection';
 import { useCallWorkflowDescription } from '@/proposals/workflow-description/queries';
 import { formatStepSummary } from '@/proposals/workflow-description/summary';
 
@@ -265,57 +256,19 @@ export const StepCheckPage: FC<CheckPageProps> = ({
               onClick={() => onChange(page)}
             />
           </div>
-          {page === 'emails' ? (
-            <EmailsSummary
-              rules={
-                description
-                  ? stepMailRules(description, step?.key ?? '')
-                  : undefined
-              }
-            />
-          ) : (
-            <PropertyList variant="summary" termWidth="md">
-              {pageFields(page, kind, values, { showEnableSwitch }).map(
-                (field) => (
-                  <PropertyItem
-                    key={field}
-                    label={labels[field] ?? field}
-                    value={format(field)}
-                  />
-                ),
-              )}
-            </PropertyList>
-          )}
+          <PropertyList variant="summary" termWidth="md">
+            {pageFields(page, kind, values, { showEnableSwitch }).map(
+              (field) => (
+                <PropertyItem
+                  key={field}
+                  label={labels[field] ?? field}
+                  value={format(field)}
+                />
+              ),
+            )}
+          </PropertyList>
         </section>
       ))}
     </div>
   );
 };
-
-/** The step's emails on the Check page: each event, and who is mailed.
- * No rules yet (the call's description is loading or failed) says so rather
- * than that the step sends no email. */
-const EmailsSummary: FC<{ rules?: WorkflowDescriptionRule[] }> = ({ rules }) =>
-  rules === undefined ? (
-    <p className="text-quaternary mb-0">
-      {translate("The step's emails are not available.")}
-    </p>
-  ) : rules.length ? (
-    <PropertyList variant="summary" termWidth="md">
-      {rules.map((rule, index) => (
-        <PropertyItem
-          key={index}
-          label={triggerLabel(rule.trigger, rule.days_before)}
-          value={
-            recipientLabel(rule.recipient) +
-            (rule.proposal_role ? ` (${rule.proposal_role})` : '') +
-            (rule.enabled ? '' : ` · ${translate('Disabled')}`)
-          }
-        />
-      ))}
-    </PropertyList>
-  ) : (
-    <p className="text-quaternary mb-0">
-      {translate('The step sends no email.')}
-    </p>
-  );

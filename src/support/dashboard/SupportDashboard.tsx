@@ -4,6 +4,7 @@ import { BroadcastList } from '@/broadcasts/BroadcastList';
 import { ENV } from '@/core/config';
 import { translate } from '@/i18n';
 import { IssuesList } from '@/issues/list/IssuesList';
+import { AccountsNeedingAttentionCard } from '@/marketplace/service-providers/offering-users/AccountsNeedingAttentionCard';
 import { PAGE_SIZE_COMPACT } from '@/table/constants';
 import { useUser } from '@/workspace/hooks';
 
@@ -16,6 +17,7 @@ export const SupportDashboard: FC = () => {
   return (
     <>
       {isSupportEnabled ? <SupportStatistics /> : null}
+      <AccountsNeedingAttentionCard state="support-offering-users" />
       {isSupportEnabled ? (
         <IssuesList
           className="mb-4"

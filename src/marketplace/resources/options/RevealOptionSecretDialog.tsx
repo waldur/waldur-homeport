@@ -4,12 +4,16 @@ import {
   marketplaceResourcesRevealOptionSecret,
 } from 'waldur-js-client';
 
-import { FormField, FormLabel, FormText } from 'waldur-ui';
+import {
+  CopyField,
+  CopyToClipboardButton,
+  FormField,
+  FormLabel,
+  FormText,
+} from 'waldur-ui';
 
-import { CopyToClipboardButton } from '@/core/CopyToClipboardButton';
 import { getErrorBody } from '@/core/ErrorMessageFormatter';
 import { LoadingSpinnerSimple } from '@/core/LoadingSpinner';
-import { BaseSecretField } from '@/form';
 import { translate } from '@/i18n';
 import { flattenErrors } from '@/marketplace/common/ipsecVpn';
 import { SecretTextarea } from '@/marketplace/common/SecretOptionField';
@@ -84,16 +88,13 @@ export const RevealOptionSecretDialog: FC<OptionSecretDialogProps> = ({
     >
       <FormField className="mb-1.5">
         <FormLabel>{optionLabel}</FormLabel>
-        {state.status === 'ready' ? (
+        {state.status === 'ready' && !multiline ? (
+          <CopyField value={state.value} secret />
+        ) : state.status === 'ready' ? (
           <div className="flex items-start self-stretch gap-1.5">
-            {multiline ? (
-              <div className="grow">
-                <SecretTextarea value={state.value} readOnly />
-              </div>
-            ) : (
-              // readOnly, not disabled: a disabled input cannot be selected.
-              <BaseSecretField value={state.value} readOnly className="grow" />
-            )}
+            <div className="grow">
+              <SecretTextarea value={state.value} readOnly />
+            </div>
             <CopyToClipboardButton
               value={state.value}
               size={20}

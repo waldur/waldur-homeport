@@ -1,8 +1,9 @@
 import { screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { DASH_ESCAPE_CODE } from '@/table/constants';
 import { renderWithProviders } from '@/test/harness';
+import { useUser } from '@/workspace/hooks';
 
 import { ProposalDetailsOverviewStep } from './ProposalDetailsOverviewStep';
 
@@ -85,5 +86,32 @@ describe('ProposalDetailsOverviewStep', () => {
     renderStep({ ...baseProposal, round: null });
 
     expect(screen.getByText('Jane Roe')).toBeInTheDocument();
+  });
+
+  describe('links to the call', () => {
+    const proposal = { ...baseProposal, round: { name: 'Round 1' } };
+    const managedCall = { uuid: 'call-uuid' };
+    const links = () =>
+      screen.queryAllByText(/Battery Materials Call|Round 1/, {
+        selector: 'a',
+      });
+
+    it('are there for the call team', () => {
+      vi.mocked(useUser).mockReturnValue({ is_staff: true } as any);
+      renderStep(proposal, { managedCall });
+      expect(links()).toHaveLength(2);
+    });
+
+    it('are left out for someone its pages refuse', () => {
+      vi.mocked(useUser).mockReturnValue({ permissions: [] } as any);
+      renderStep(proposal, { managedCall });
+      expect(links()).toHaveLength(0);
+    });
+
+    it("are left out of the applicant's view", () => {
+      vi.mocked(useUser).mockReturnValue({ is_staff: true } as any);
+      renderStep(proposal);
+      expect(links()).toHaveLength(0);
+    });
   });
 });

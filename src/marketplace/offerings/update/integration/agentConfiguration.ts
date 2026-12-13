@@ -57,6 +57,7 @@ export const AGENT_SWITCH_DEFAULTS = {
     username_reconciliation_enabled: false,
     preserve_unmanaged_backend_users: false,
     omit_anomalous_usage_components: false,
+    release_changes_enabled: false,
   },
 } as const;
 

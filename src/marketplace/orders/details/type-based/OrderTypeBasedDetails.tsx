@@ -5,6 +5,7 @@ import { getOrderType } from '../../utils';
 import { LimitsUpdate } from './LimitsUpdate';
 import { OptionsUpdate } from './OptionsUpdate';
 import { OrderTypeBasedProps } from './OrderCommonFields';
+import { ReleaseChange } from './ReleaseChange';
 import { ResourceCreation } from './ResourceCreation';
 import { ResourceRenewal } from './ResourceRenewal';
 import { ResourceTerminate } from './ResourceTerminate';
@@ -30,6 +31,9 @@ export const OrderTypeBasedDetails = ({
   }
   if (orderType.type === 'options_update') {
     return <OptionsUpdate order={order} offering={offering} />;
+  }
+  if (orderType.type === 'release_change') {
+    return <ReleaseChange order={order} offering={offering} />;
   }
   if (orderType.type === 'switch_plan') {
     return <SwitchPlan order={order} offering={offering} />;

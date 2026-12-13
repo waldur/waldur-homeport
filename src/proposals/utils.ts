@@ -142,6 +142,29 @@ export const getReviewStateBadgeVariant = (
 export const isReviewInFinalState = (state: ProposalReviewStateEnum) =>
   !['in_review'].includes(state);
 
+/** Whether the user is the reviewer the review is assigned to. */
+export const isOwnReview = (
+  user: Pick<User, 'uuid'> | null | undefined,
+  review: { reviewer_uuid?: string | null } | null | undefined,
+): boolean => !!review?.reviewer_uuid && review.reviewer_uuid === user?.uuid;
+
+/**
+ * Why the user may not submit, send back or comment on a review, or nothing
+ * when they may. As on the server, that is the review's reviewer and staff
+ * only: a call manager reads every review of their call but writes none.
+ */
+export const getReviewActionsLockedReason = (
+  user: Pick<User, 'uuid' | 'is_staff'> | null | undefined,
+  review: { reviewer_uuid?: string | null } | null | undefined,
+): string | undefined => {
+  if (user?.is_staff || isOwnReview(user, review)) {
+    return undefined;
+  }
+  return translate(
+    'Only the reviewer assigned to this review can submit it, send it back or add comments.',
+  );
+};
+
 export const getRoundStatus = (
   round: NestedRound,
 ): { label: string; value: string; color: BadgeVariant } | null | undefined => {
@@ -298,6 +321,12 @@ export const canReadCallReports = (user: User, call: Call): boolean =>
 /** Mirrors the backend gate on the export endpoints. Narrower than
  * `canAccessCallManagement`, which also admits organization owners. */
 export const canExportCall = (user: User, call: Call): boolean =>
+  canUpdateCall(user, call) || Boolean(checkIsStaffOrSupport(user));
+
+/** Mirrors the backend's `_may_read_call_workflow`: the call's workflow
+ * configuration and its calendar are for the call's team, staff and
+ * support, never the panel, reviewers or applicants. */
+export const canReadCallWorkflow = (user: User, call: Call): boolean =>
   canUpdateCall(user, call) || Boolean(checkIsStaffOrSupport(user));
 
 /**

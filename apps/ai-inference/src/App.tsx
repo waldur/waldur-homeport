@@ -18,7 +18,7 @@ import {
   useCreatableCustomers,
 } from 'waldur-projects';
 import { appIcon, AppShell } from 'waldur-shell';
-import { BaseButton, LinkProvider, NoResult, WaldurLogo } from 'waldur-ui';
+import { BaseButton, LinkProvider, NoResult } from 'waldur-ui';
 
 import { portal } from './links';
 import { AddServicePage } from './pages/AddServicePage';
@@ -117,7 +117,6 @@ export const App = () => {
           ),
         }}
         logoutHref={portal.logout()}
-        logo={<WaldurLogo />}
         orgSwitcher={
           <ScopeSwitcher
             label={translate('Organizations')}

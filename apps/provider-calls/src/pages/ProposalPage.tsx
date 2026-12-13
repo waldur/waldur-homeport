@@ -341,8 +341,16 @@ export const ProposalPage = ({
                 value={data.created_by_name}
               />
               <PropertyList.Item
-                label={translate('Science domain')}
-                value={data.science_domain_name}
+                label={translate('Science fields')}
+                value={
+                  data.science_fields?.length
+                    ? data.science_fields
+                        .map(
+                          (field) => `${field.sub_domain_name} ${field.share}%`,
+                        )
+                        .join('; ')
+                    : null
+                }
               />
               <PropertyList.Item
                 label={translate('Submitted')}

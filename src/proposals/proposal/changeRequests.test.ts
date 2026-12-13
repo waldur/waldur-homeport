@@ -81,5 +81,6 @@ describe('change request helpers', () => {
   it('names the parts', () => {
     expect(changeRequestPartLabel('field:project_summary')).toBe('Summary');
     expect(changeRequestPartLabel('team')).toBe('Project team');
+    expect(changeRequestPartLabel('compliance')).toBe('Application form');
   });
 });

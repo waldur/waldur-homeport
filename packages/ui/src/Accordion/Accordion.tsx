@@ -1,6 +1,11 @@
 import { CaretDownIcon } from '@phosphor-icons/react';
 import * as AccordionPrimitive from '@radix-ui/react-accordion';
-import { ComponentPropsWithoutRef, ElementRef, forwardRef } from 'react';
+import {
+  ComponentPropsWithoutRef,
+  ElementRef,
+  forwardRef,
+  ReactNode,
+} from 'react';
 
 import { cn } from '../cn';
 import { unscrollPanel } from '../unscrollPanel';
@@ -38,12 +43,15 @@ export interface AccordionTriggerProps extends ComponentPropsWithoutRef<
 > {
   /** Classes for the heading element wrapping the trigger button. */
   headerClassName?: string;
+  /** Replaces the default caret. Add `group-data-[state=open]:rotate-180`
+   * to keep it turning on open. */
+  icon?: ReactNode;
 }
 
 export const AccordionTrigger = forwardRef<
   ElementRef<typeof AccordionPrimitive.Trigger>,
   AccordionTriggerProps
->(({ className, headerClassName, children, ...props }, ref) => (
+>(({ className, headerClassName, icon, children, ...props }, ref) => (
   // Radix renders an <h3>; reset heading margin and type
   // so the trigger's own classes decide the look.
   <AccordionPrimitive.Header
@@ -62,12 +70,14 @@ export const AccordionTrigger = forwardRef<
       {...props}
     >
       {children}
-      <CaretDownIcon
-        size={16}
-        weight="bold"
-        aria-hidden="true"
-        className="shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180"
-      />
+      {icon ?? (
+        <CaretDownIcon
+          size={16}
+          weight="bold"
+          aria-hidden="true"
+          className="shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180"
+        />
+      )}
     </AccordionPrimitive.Trigger>
   </AccordionPrimitive.Header>
 ));

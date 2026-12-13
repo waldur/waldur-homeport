@@ -32,11 +32,12 @@ export const getSentimentOptions = (): {
  */
 export const getCommentPrompt = (
   sentiment?: FeedbackSentiment,
-): { description: string; missing?: string } => {
+): { description: string; missing: string } => {
   switch (sentiment) {
     case 'positive':
       return {
         description: translate('What works well, and how does it help you?'),
+        missing: translate('Describe what works well.'),
       };
     case 'idea':
       return {

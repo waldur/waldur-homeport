@@ -268,6 +268,13 @@ export const LifecyclePolicySection: FC<OfferingEditPanelProps> = (props) => {
           id="lifecycle"
           title={translate('Resource lifecycle')}
         >
+          <BooleanEditField
+            name="plugin_options.releases_enabled"
+            label={translate('Publish releases')}
+            description={translate(
+              'Lets the offering publish releases on its Releases tab. Customers pick one through a Release input in User input, and move a resource to another release under the rules on the Releases tab.',
+            )}
+          />
           {ENV.plugins.WALDUR_CORE.ENABLE_ORDER_START_DATE && (
             <BooleanEditField
               name="plugin_options.is_order_start_date_required"

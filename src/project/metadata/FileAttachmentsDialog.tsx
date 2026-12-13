@@ -6,7 +6,7 @@ import { translate } from '@/i18n';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 
-import { downloadMediaFile, FileAttachment } from './ParsedAnswer';
+import { downloadMediaFile, FileAttachment } from './AnswerValue';
 
 interface FileAttachmentsDialogProps {
   resolve: {

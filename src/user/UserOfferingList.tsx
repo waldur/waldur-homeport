@@ -8,6 +8,7 @@ import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 import { OfferingUserStateField } from '@/marketplace/OfferingUserStateField';
 import { PROVIDER_OFFERING_USERS_FORM_ID } from '@/marketplace/service-providers/constants';
+import { getAccountWarningsColumn } from '@/marketplace/service-providers/offering-users/AccountWarningBadges';
 import { OfferingUsersExpandableRow } from '@/marketplace/service-providers/offering-users/OfferingUsersExpandableRow';
 import { ProviderOfferingUsersFilter } from '@/marketplace/service-providers/offering-users/ProviderOfferingUsersFilter';
 import { createFetcher } from '@/table/api';
@@ -17,6 +18,7 @@ import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 import { createAttentionOfferingUsersFetcher } from '@/user/createAttentionOfferingUsersFetcher';
 import { useUser } from '@/workspace/hooks';
+import { checkIsStaffOrSupport } from '@/workspace/selectors';
 
 import { UserPosixIdentitiesButton } from './UserPosixIdentitiesButton';
 
@@ -40,6 +42,10 @@ export const UserOfferingList: FunctionComponent<OwnProps> = ({
   const currentUser = useUser();
   const user = props.user || currentUser;
   const filterValues = useFilterValues('UserOfferingList');
+  // Staff and support helping somebody see what is wrong with their accounts;
+  // the API sends no warnings to the account holder.
+  const showWarnings =
+    checkIsStaffOrSupport(currentUser) && user?.uuid !== currentUser?.uuid;
 
   const initialFilters = useMemo(() => {
     if (filterAttention || !params?.filterState) {
@@ -53,9 +59,12 @@ export const UserOfferingList: FunctionComponent<OwnProps> = ({
       provider_uuid: filterValues?.provider?.customer_uuid,
       offering_uuid: filterValues?.offering?.uuid,
       state: filterValues?.state?.map((option) => option.value),
+      warning: showWarnings
+        ? filterValues?.warning?.map((option) => option.value)
+        : undefined,
       user_uuid: user?.uuid,
     }),
-    [filterValues, user],
+    [filterValues, user, showWarnings],
   );
 
   const fetchData = useMemo(() => {
@@ -99,6 +108,7 @@ export const UserOfferingList: FunctionComponent<OwnProps> = ({
       title: translate('State'),
       render: OfferingUserStateField,
     },
+    showWarnings && getAccountWarningsColumn(),
     isFeatureVisible(MarketplaceFeatures.display_user_tos) && {
       title: translate('Consent status'),
       render: ({ row }) => (
@@ -121,7 +131,10 @@ export const UserOfferingList: FunctionComponent<OwnProps> = ({
       cardBordered={cardBordered}
       filters={
         filterAttention ? undefined : (
-          <ProviderOfferingUsersFilter hasOrganizationColumn={true} />
+          <ProviderOfferingUsersFilter
+            hasOrganizationColumn={true}
+            hasWarningFilter={showWarnings}
+          />
         )
       }
       expandableRow={OfferingUsersExpandableRow}

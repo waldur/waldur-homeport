@@ -12,9 +12,18 @@ import {
 } from 'waldur-ui';
 import { Badge } from 'waldur-ui';
 
-import { EditFieldProvider, SelectEditField } from '@/form/editFields';
+import { getFieldErrorMessages } from '@/core/ErrorMessageFormatter';
+import {
+  EditFieldProvider,
+  SelectEditField,
+  withEditField,
+} from '@/form/editFields';
 import { translate } from '@/i18n';
 import { useManagedMutation } from '@/modal/useManagedMutation';
+import {
+  DocumentFormat,
+  formatDocumentFormats,
+} from '@/proposals/proposal/create/documentFormats';
 import {
   Call,
   ProposalFieldMetadata,
@@ -22,7 +31,9 @@ import {
   ProposalFieldUsage,
 } from '@/proposals/types';
 import { getCallReadOnlyReason } from '@/proposals/utils';
+import { useNotify } from '@/store/notify';
 
+import { DocumentFormatsField } from './DocumentFormatsField';
 import {
   getFieldLabel,
   getStateLabel,
@@ -106,6 +117,8 @@ const DialogUsageList: FC<{ usage: ProposalFieldUsage[] }> = ({ usage }) => {
   return <UsageList usage={usage} state={values.value} all />;
 };
 
+const DocumentFormatsEditField = withEditField(DocumentFormatsField);
+
 export const ProposalFieldsSection: FC<ProposalFieldsSectionProps> = ({
   call,
   refetch,
@@ -118,24 +131,47 @@ export const ProposalFieldsSection: FC<ProposalFieldsSectionProps> = ({
 
   // The states keyed as the update body expects them, for the edit fields.
   const scope = useMemo(
-    () =>
-      Object.fromEntries(
+    () => ({
+      ...Object.fromEntries(
         metadata.map((row) => [`field_${row.field}`, row.state]),
       ),
-    [metadata],
+      supporting_documentation_types:
+        call.proposal_field_config?.supporting_documentation_types ?? [],
+    }),
+    [metadata, call],
   );
 
   const { mutateAsync: update } = useManagedMutation({
-    mutationFn: (body: Record<string, ProposalFieldState>) =>
+    mutationFn: (body: Record<string, ProposalFieldState | DocumentFormat[]>) =>
       proposalProtectedCallsPartialUpdate({
         path: { uuid: call.uuid },
         body: { proposal_field_config: body },
       }),
     refetch,
     successMessage: translate('Project details fields have been updated.'),
-    errorMessage: translate('Unable to update Project details fields.'),
     closeModal: false,
   });
+
+  // A refusal names the field config it refused; its message reads on its
+  // own, without the status and the field's name in front of it. It shows
+  // under the field in the dialog too.
+  const { showError, showErrorResponse } = useNotify();
+  const save = (body: Record<string, ProposalFieldState | DocumentFormat[]>) =>
+    update(body).catch((error) => {
+      const messages = getFieldErrorMessages(error, 'proposal_field_config');
+      if (!messages.length) {
+        showErrorResponse(
+          error,
+          translate('Unable to update Project details fields.'),
+        );
+        throw error;
+      }
+      const message = messages.join(' ');
+      showError(
+        `${translate('Unable to update Project details fields.')} ${message}`,
+      );
+      throw { ...error, fieldError: message };
+    });
 
   if (!metadata.length) {
     return null;
@@ -170,7 +206,7 @@ export const ProposalFieldsSection: FC<ProposalFieldsSectionProps> = ({
         />
         <EditFieldProvider
           scope={scope}
-          callback={update}
+          callback={save}
           readOnlyReason={isReadOnly ? getCallReadOnlyReason(call) : undefined}
         >
           {metadata.map((row) => (
@@ -199,6 +235,33 @@ export const ProposalFieldsSection: FC<ProposalFieldsSectionProps> = ({
               )}
             />
           ))}
+          <DocumentFormatsEditField
+            name="supporting_documentation_types"
+            label={translate('Supporting documentation formats')}
+            // What none ticked means, and why some boxes cannot be
+            // unticked, is said by the field itself, by the boxes.
+            description={
+              call.has_proposals
+                ? translate(
+                    'The file formats applicants may upload supporting documents in.',
+                  )
+                : translate(
+                    'The file formats applicants may upload supporting documents in. They cannot be narrowed once the call has proposals.',
+                  )
+            }
+            descriptionTooltip={false}
+            dialogSize="sm"
+            hasProposals={call.has_proposals}
+            savedFormats={scope.supporting_documentation_types}
+            // Unticking every format accepts every format.
+            emptyValue={[]}
+            disabled={isReadOnly}
+            renderValue={(formats?: DocumentFormat[]) =>
+              formats?.length
+                ? formatDocumentFormats(formats)
+                : translate('Every format')
+            }
+          />
         </EditFieldProvider>
       </PropertyList>
     </PropertyCard>

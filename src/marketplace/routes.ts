@@ -94,13 +94,15 @@ export const states: StateDeclaration[] = [
   },
   {
     name: 'marketplace-offering-details',
-    url: 'marketplace-provider-offering-details/:offering_uuid/?tab&customerTab&team_tab',
+    url: 'marketplace-provider-offering-details/:offering_uuid/?tab&customerTab&team_tab&users_tab',
     params: {
       tab: { dynamic: true },
       customerTab: { dynamic: true },
       // Sub-tab of the Team tab (active / invitations / log). Dynamic so
       // switching it re-renders only the tab body, not the whole page.
       team_tab: { dynamic: true },
+      // Accounts or Missing on the Users tab.
+      users_tab: { dynamic: true },
     },
     component: lazyComponent(() =>
       import('./offerings/details/OfferingContainer').then((module) => ({
@@ -205,7 +207,10 @@ export const states: StateDeclaration[] = [
   },
   {
     name: 'public.marketplace-category-group',
-    url: '/marketplace-category-group/:group_uuid/',
+    url: '/marketplace-category-group/:group_uuid/?category',
+    params: {
+      category: { dynamic: true },
+    },
     component: lazyComponent(() =>
       import('./category/CategoryGroupPage').then((module) => ({
         default: module.CategoryGroupPage,
@@ -1238,10 +1243,11 @@ export const states: StateDeclaration[] = [
   },
   {
     name: 'admin-marketplace-offering-details',
-    url: 'offerings/:offering_uuid/?tab&customerTab',
+    url: 'offerings/:offering_uuid/?tab&customerTab&users_tab',
     params: {
       tab: { dynamic: true },
       customerTab: { dynamic: true },
+      users_tab: { dynamic: true },
     },
     component: lazyComponent(() =>
       import('./offerings/details/OfferingContainer').then((module) => ({

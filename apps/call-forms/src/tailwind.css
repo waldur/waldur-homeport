@@ -1,0 +1,11 @@
+@import 'tailwindcss';
+@import 'waldur-design-tokens/index.css';
+
+/* Tailwind does not scan workspace packages by itself: without these, shared
+   components render with classes that have no rules. */
+@source '../../../packages/ui/src';
+@source '../../../packages/layout/src';
+@source '../../../packages/shell/src';
+@source '../../../packages/feedback/src';
+@source '../../../packages/form/src';
+@source '../../../packages/table/src';

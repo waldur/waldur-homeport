@@ -6,6 +6,7 @@ import { IconButton, Popover, PopoverAnchor, PopoverContent } from 'waldur-ui';
 import { translate } from '@/i18n';
 import { getTabbableAfter, getTabbables } from '@/navigation/tabbables';
 
+import { getSearchPlaceholder } from './callSearch';
 import { SearchInput } from './SearchInput';
 import { SearchPopover } from './SearchPopover';
 import { useSearch } from './useSearch';
@@ -22,6 +23,8 @@ export const SearchToggle = ({ compact }: SearchToggleProps) => {
     query,
     setQuery,
     result,
+    callResult,
+    layout,
     usersResult,
     adminResults,
     show,
@@ -129,7 +132,14 @@ export const SearchToggle = ({ compact }: SearchToggleProps) => {
               <SearchInput
                 query={query}
                 setQuery={setQuery}
-                isLoading={show && (result.isLoading || result.isRefetching)}
+                placeholder={getSearchPlaceholder(layout)}
+                isLoading={
+                  show &&
+                  (result.isLoading ||
+                    result.isRefetching ||
+                    callResult.isLoading ||
+                    callResult.isRefetching)
+                }
                 className="hidden lg:block w-[325px]"
                 showShortcut={!show}
                 onOpen={() => setShow(true)}
@@ -160,6 +170,8 @@ export const SearchToggle = ({ compact }: SearchToggleProps) => {
       >
         <SearchPopover
           result={result}
+          callResult={callResult}
+          layout={layout}
           usersResult={usersResult}
           adminResults={adminResults}
           query={query}

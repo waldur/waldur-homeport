@@ -17,7 +17,6 @@ import {
   IBreadcrumbItem,
   SidebarSection,
   useBreadcrumbs,
-  WaldurLogo,
 } from 'waldur-ui';
 
 import { callsCrumb } from './components';
@@ -140,7 +139,6 @@ export const App = () => {
           ),
         }}
         logoutHref={portal.logout()}
-        logo={<WaldurLogo />}
         sidebarContent={
           <>
             <SidebarSection>

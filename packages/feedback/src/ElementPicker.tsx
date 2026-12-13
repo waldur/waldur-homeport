@@ -53,11 +53,10 @@ export const ElementPicker: FC<ElementPickerProps> = ({
         },
       });
     };
-    // Menus and selects open on press, not on click.
+    // Menus and selects open on press; a dialog underneath closes on one.
     const swallow = (event: Event) => {
-      if (!target(event)) return;
-      event.preventDefault();
       event.stopPropagation();
+      if (target(event)) event.preventDefault();
     };
     const pressEvents = ['pointerdown', 'mousedown', 'mouseup', 'touchstart'];
     const onKey = (event: KeyboardEvent) => {
@@ -68,7 +67,8 @@ export const ElementPicker: FC<ElementPickerProps> = ({
     };
     document.addEventListener('mousemove', onMove, true);
     document.addEventListener('click', onClick, true);
-    document.addEventListener('keydown', onKey, true);
+    // Before a dialog underneath takes Esc.
+    window.addEventListener('keydown', onKey, true);
     pressEvents.forEach((name) =>
       document.addEventListener(name, swallow, true),
     );
@@ -77,7 +77,7 @@ export const ElementPicker: FC<ElementPickerProps> = ({
     return () => {
       document.removeEventListener('mousemove', onMove, true);
       document.removeEventListener('click', onClick, true);
-      document.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('keydown', onKey, true);
       pressEvents.forEach((name) =>
         document.removeEventListener(name, swallow, true),
       );
@@ -103,7 +103,7 @@ export const ElementPicker: FC<ElementPickerProps> = ({
         {...{ [PICKER_ATTRIBUTE]: '' }}
         role="dialog"
         aria-label={translate('Point at an element')}
-        className="fixed top-4 left-1/2 -translate-x-1/2 z-modal flex items-center gap-4 rounded-lg border border-secondary bg-primary px-4 py-3 shadow-lg"
+        className="pointer-events-auto fixed top-4 left-1/2 -translate-x-1/2 z-modal flex items-center gap-4 rounded-lg border border-secondary bg-primary px-4 py-3 shadow-lg"
       >
         <span className="text-sm text-secondary">
           {translate(

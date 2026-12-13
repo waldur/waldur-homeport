@@ -100,3 +100,34 @@ describe('formatOrderForCreate network options', () => {
     expect(body.attributes).toMatchObject({ vpn, nets: ['10.20.0.0/16'] });
   });
 });
+
+describe('formatOrderForCreate release', () => {
+  const releaseOptions = {
+    order: ['name', 'release_version'],
+    options: {
+      name: { type: 'string', label: 'Name' },
+      release_version: { type: 'release', label: 'Release' },
+    },
+  };
+
+  it('sends the release picked in the release input of an offering that publishes releases', () => {
+    const offering = {
+      ...makeOffering(releaseOptions),
+      plugin_options: { releases_enabled: true },
+    };
+    const body = formatOrderForCreate(offering, {
+      attributes: { name: 'x', release_version: '1.2.0' },
+    } as any);
+    expect(body.attributes).toMatchObject({
+      name: 'x',
+      release_version: '1.2.0',
+    });
+  });
+
+  it('sends no release while the offering publishes none', () => {
+    const body = formatOrderForCreate(makeOffering(releaseOptions), {
+      attributes: { name: 'x', release_version: '1.2.0' },
+    } as any);
+    expect(body.attributes).toEqual({ name: 'x' });
+  });
+});

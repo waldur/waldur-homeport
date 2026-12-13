@@ -1,7 +1,12 @@
 // @vitest-environment node
+import fs from 'node:fs';
+import path from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import {
+  AREAS,
+  SHARED,
   selectE2eSuites,
   suitesForPipeline,
 } from '../scripts/select-e2e-suites.mjs';
@@ -78,5 +83,82 @@ describe('suitesForPipeline', () => {
     };
 
     expect(suitesForPipeline(env, unreadable)).toBe('all');
+  });
+});
+
+describe('reporting area', () => {
+  // Static imports, and lazy ones (`import('...')`), as the code base writes
+  // them. A lazy import from a shared file (routes.ts loading a page) is
+  // loaded only on a reporting screen; one from elsewhere is not.
+  const STATIC_IMPORT = /(?:from\s+|^import\s+)'([^']+)'/gm;
+  const ANY_IMPORT = /(?:from\s+|^import\s+|import\s*\(\s*)'([^']+)'/gm;
+  const SOURCE = /\.(tsx?|mjs|js)$/;
+  const root = path.resolve(__dirname, '..');
+
+  const walk = (dir: string): string[] =>
+    fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        return entry.name === 'node_modules' ? [] : walk(full);
+      }
+      return SOURCE.test(entry.name) ? [full] : [];
+    });
+
+  // The repository-relative file an import resolves to, if it is a file.
+  const resolve = (from: string, specifier: string) => {
+    let base: string;
+    if (specifier.startsWith('@/')) {
+      base = path.join(root, 'src', specifier.slice(2));
+    } else if (specifier.startsWith('.')) {
+      base = path.resolve(path.dirname(from), specifier);
+    } else {
+      return undefined;
+    }
+    const candidates = ['', '.ts', '.tsx', '/index.ts', '/index.tsx'].map(
+      (suffix) => base + suffix,
+    );
+    const found = candidates.find(
+      (candidate) =>
+        fs.existsSync(candidate) && fs.statSync(candidate).isFile(),
+    );
+    return found && path.relative(root, found).split(path.sep).join('/');
+  };
+
+  const importsOf = (file: string, pattern: RegExp) =>
+    [...fs.readFileSync(file, 'utf8').matchAll(pattern)]
+      .map((match) => resolve(file, match[1]))
+      .filter((target): target is string => Boolean(target));
+
+  const isTest = (file: string) =>
+    /(\.test\.tsx?|\.stories\.tsx)$|\/__snapshots__\/|\/src\/test\//.test(file);
+
+  it('is reached from elsewhere only through its shared files', () => {
+    const [folder] = AREAS.reporting;
+    const importers = [
+      ...walk(path.join(root, 'src')),
+      ...walk(path.join(root, 'packages')),
+    ].filter((file) => !isTest(file));
+    const reached = new Set<string>();
+    for (const file of importers) {
+      const relative = path.relative(root, file).split(path.sep).join('/');
+      const fromShared = SHARED.includes(relative);
+      if (relative.startsWith(folder) && !fromShared) continue;
+      const pattern = fromShared ? STATIC_IMPORT : ANY_IMPORT;
+      for (const target of importsOf(file, pattern)) {
+        if (target.startsWith(folder)) reached.add(target);
+      }
+    }
+    expect([...reached].filter((file) => !SHARED.includes(file))).toEqual([]);
+  });
+
+  it.each([
+    ['src/reporting/provider/ProviderOverviewPage.tsx'],
+    ['src/reporting/usage-trends/UsageTrendsPage.tsx'],
+  ])('selects the reporting suite for %s', (file) => {
+    expect(selectE2eSuites([file])).toBe('reporting');
+  });
+
+  it.each(SHARED.map((file) => [file]))('selects all for %s', (file) => {
+    expect(selectE2eSuites([file])).toBe('all');
   });
 });

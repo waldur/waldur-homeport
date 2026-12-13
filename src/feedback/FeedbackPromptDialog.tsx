@@ -11,15 +11,16 @@ import {
   QuestionAdmin,
 } from 'waldur-js-client';
 
-import { BaseButton } from 'waldur-ui';
+import { getVisibleQuestions as visibleQuestionsFor } from 'waldur-projects';
+import { BaseButton, FormText } from 'waldur-ui';
 
+import { GuidanceText } from '@/core/GuidanceText';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { SafeMarkdown } from '@/core/SafeMarkdown';
 import { composeValidators, required } from '@/core/validators';
 import { FormGroup, SubmitButton } from '@/form';
 import { translate } from '@/i18n';
 import { QuestionAnswerField } from '@/marketplace-checklist/QuestionAnswerField';
-import { getVisibleQuestions as visibleQuestionsFor } from '@/marketplace-checklist/questionDependencies';
 import { useModal } from '@/modal/actions';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
@@ -49,18 +50,6 @@ export const FeedbackPromptDialog: FC<FeedbackPromptDialogProps> = ({
     refetchOnWindowFocus: false,
   });
 
-  const fieldNames = useMemo(
-    () =>
-      (data?.questions || []).reduce(
-        (acc, question) => {
-          acc[question.description] = fieldName(question.uuid);
-          return acc;
-        },
-        {} as Record<string, string>,
-      ),
-    [data],
-  );
-
   // Answers kept by an earlier "Later" pre-fill the form.
   const initialValues = useMemo(
     () =>
@@ -86,7 +75,11 @@ export const FeedbackPromptDialog: FC<FeedbackPromptDialogProps> = ({
   );
 
   const getVisibleQuestions = (values) =>
-    visibleQuestionsFor(data?.questions || [], fieldNames, values || {});
+    visibleQuestionsFor(
+      data?.questions || [],
+      (question) => fieldName(question.uuid),
+      values || {},
+    );
 
   const toAnswers = (values) =>
     buildAnswers(
@@ -185,7 +178,6 @@ export const FeedbackPromptDialog: FC<FeedbackPromptDialogProps> = ({
                 <FormGroup
                   key={question.uuid}
                   label={question.description}
-                  description={question.user_guidance}
                   required={question.required}
                   spaceless={index === visible.length - 1}
                 >
@@ -205,6 +197,13 @@ export const FeedbackPromptDialog: FC<FeedbackPromptDialogProps> = ({
                       question={question as unknown as QuestionAdmin}
                     />
                   )}
+                  {question.user_guidance ? (
+                    // A block (paragraphs, lists), so not the group's
+                    // description, which is inline text in a <small>.
+                    <FormText as="div">
+                      <GuidanceText text={question.user_guidance} />
+                    </FormText>
+                  ) : null}
                 </FormGroup>
               ))
             )}

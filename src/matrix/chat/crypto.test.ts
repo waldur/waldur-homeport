@@ -15,6 +15,7 @@ import {
   startCrypto,
   WrongRecoveryKey,
 } from './crypto';
+import { DEHYDRATION_DEFERRED } from './dehydrationGuard';
 
 vi.mock('@sentry/react', () => ({ captureMessage: vi.fn() }));
 
@@ -468,6 +469,29 @@ describe('chat encryption', () => {
     expect(JSON.stringify(vi.mocked(captureMessage).mock.calls)).not.toContain(
       'falsey',
     );
+    warn.mockRestore();
+  });
+
+  it('unlocks at once when the dehydrated device upload is deferred', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const client = makeClient({ identity: true });
+    client.crypto.startDehydration = vi.fn(() =>
+      Promise.reject(
+        Object.assign(new Error('deferred'), {
+          errcode: DEHYDRATION_DEFERRED,
+        }),
+      ),
+    );
+
+    expect(
+      await setUpEncryption(
+        client,
+        { recovery_key: KEY },
+        new SecretStorageKeyHolder(),
+      ),
+    ).toBe('ready');
+    expect(warn).not.toHaveBeenCalled();
+    expect(captureMessage).not.toHaveBeenCalled();
     warn.mockRestore();
   });
 

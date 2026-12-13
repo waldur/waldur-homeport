@@ -1,10 +1,11 @@
-import { useMemo } from 'react';
+import { FC, useMemo } from 'react';
 import { feedbackReportsList } from 'waldur-js-client';
 
 import { useMicroApps } from 'waldur-shell';
 import { Code, PropertyItem } from 'waldur-ui';
 
-import { formatDateTime } from '@/core/dateUtils';
+import { tabTableProps } from '@/administration/tabTableProps';
+import { formatDate, formatDateTime } from '@/core/dateUtils';
 import { Link } from '@/core/Link';
 import { AttachmentItem } from '@/form/upload/AttachmentItem';
 import { translate } from '@/i18n';
@@ -17,15 +18,24 @@ import {
   selectFeedbackReportsFilter,
 } from '@/table/generated/FeedbackReportsFilter';
 import Table from '@/table/Table';
-import { Column } from '@/table/types';
+import { Column, TableWithPortal } from '@/table/types';
 import { useFilterValues } from '@/table/useFilterValues';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
-import { ReportStateBadge, SentimentBadge } from '../labels';
+import {
+  getReportStateLabel,
+  getSentimentLabel,
+  ReportStateBadge,
+  SentimentBadge,
+} from '../labels';
 import { FeedbackReport } from '../types';
 
-import { FeedbackReportActions } from './FeedbackReportActions';
+import { getAnonymizedExport } from './anonymizedExport';
+import {
+  FeedbackBulkActions,
+  FeedbackReportActions,
+} from './FeedbackReportActions';
 
 const contextRows = (row: FeedbackReport) =>
   [
@@ -40,6 +50,10 @@ const contextRows = (row: FeedbackReport) =>
 
 const FeedbackReportExpandableRow = ({ row }: { row: FeedbackReport }) => (
   <ExpandableContainer asTable>
+    <PropertyItem
+      label={translate('Sent')}
+      value={propVal.date(row.created, { precision: 'datetime' })}
+    />
     <PropertyItem label={translate('Comment')} value={row.comment} />
     {row.screenshot && (
       <PropertyItem
@@ -114,7 +128,7 @@ const FeedbackReportExpandableRow = ({ row }: { row: FeedbackReport }) => (
 );
 
 /** Every report sent through a collector, for staff and support to triage. */
-export const FeedbackInbox = () => {
+export const FeedbackInbox: FC<Partial<TableWithPortal>> = ({ portal }) => {
   const values = useFilterValues(FeedbackReportsFilterFormId);
   const deployedApps = useMicroApps(import.meta.env.BASE_URL);
   const microApps = useMemo(
@@ -122,6 +136,7 @@ export const FeedbackInbox = () => {
     [deployedApps],
   );
   const filter = useMemo(() => selectFeedbackReportsFilter(values), [values]);
+  const fullExport = useMemo(() => getAnonymizedExport(filter), [filter]);
   const tableProps = useTable({
     table: 'FeedbackInbox',
     fetchData: createFetcher(feedbackReportsList),
@@ -133,42 +148,70 @@ export const FeedbackInbox = () => {
       title: translate('From'),
       render: ({ row }) => (
         <div className="flex flex-col">
-          <span className="text-primary">
-            {renderFieldOrDash(row.user_full_name)}
+          <span>{renderFieldOrDash(row.user_full_name)}</span>
+          <span className="text-quaternary">
+            {renderFieldOrDash(row.organization_names.join(', '))}
           </span>
-          <span>{renderFieldOrDash(row.organization_names.join(', '))}</span>
         </div>
       ),
+      export: 'user_full_name',
+    },
+    {
+      visible: false,
+      title: translate('Organization'),
+      render: null,
+      export: (row) => row.organization_names.join(', '),
+    },
+    // Widths keep every column in view; the time sent is in the details.
+    {
+      title: translate('Sent'),
+      width: '110px',
+      render: ({ row }) => formatDate(row.created),
+      export: (row) => formatDateTime(row.created),
     },
     {
       title: translate('Sentiment'),
       render: ({ row }) => <SentimentBadge sentiment={row.sentiment} />,
+      export: (row) => getSentimentLabel(row.sentiment),
+    },
+    {
+      visible: false,
+      title: translate('Comment'),
+      render: null,
+      export: 'comment',
     },
     {
       title: translate('Page'),
+      width: '150px',
       render: ({ row }) =>
         renderFieldOrDash(row.context.element?.page ?? row.context.path),
+      export: (row) => row.context.element?.page ?? row.context.path,
     },
     {
       title: translate('State'),
+      width: '110px',
       render: ({ row }) => <ReportStateBadge state={row.state} />,
+      export: (row) => getReportStateLabel(row.state),
     },
     {
-      title: translate('Assignee'),
-      render: ({ row }) => renderFieldOrDash(row.assignee_full_name),
-    },
-    {
-      title: translate('Sent'),
-      render: ({ row }) => formatDateTime(row.created),
+      title: translate('Version'),
+      width: '110px',
+      render: ({ row }) => renderFieldOrDash(row.backend_version),
+      export: 'backend_version',
     },
   ];
 
   return (
     <Table<FeedbackReport>
       {...tableProps}
+      {...tabTableProps(portal)}
       columns={columns}
       verboseName={translate('feedback')}
       hasQuery
+      enableExport
+      fullExport={fullExport}
+      enableMultiSelect
+      multiSelectActions={FeedbackBulkActions}
       filters={<FeedbackReportsFilter microApps={microApps} />}
       formId={FeedbackReportsFilterFormId}
       expandableRow={FeedbackReportExpandableRow}

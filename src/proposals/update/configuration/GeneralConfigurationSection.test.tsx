@@ -341,6 +341,99 @@ describe('GeneralConfigurationSection draft carry-over', () => {
   });
 });
 
+describe('GeneralConfigurationSection panel reads', () => {
+  const call = {
+    uuid: 'call-uuid',
+    customer_uuid: 'customer-uuid',
+    evaluation_start: 'on_submission',
+    order_author: 'applicant',
+    has_proposals: false,
+    panel_reads: 'all',
+  } as any;
+
+  it('shows which proposals panel members read', async () => {
+    renderWithProviders(
+      <GeneralConfigurationSection
+        call={{ ...call, panel_reads: 'own_panel' }}
+        refetch={vi.fn()}
+      />,
+    );
+    await openTab('Panel and experts');
+    expect(screen.getByText('Panel members read')).toBeInTheDocument();
+    expect(
+      screen.getByText("Only proposals routed to the member's panel"),
+    ).toBeInTheDocument();
+  });
+
+  it('saves the choice on the call', async () => {
+    const user = userEvent.setup();
+    vi.mocked(proposalProtectedCallsPartialUpdate).mockResolvedValue({
+      data: {},
+    } as any);
+    renderWithProviders(
+      <GeneralConfigurationSection call={call} refetch={vi.fn()} />,
+    );
+    await openTab('Panel and experts');
+    await user.click(screen.getByTestId('edit-panel_reads'));
+    const { openDialog } = useModal();
+    const [, dialogProps] = vi.mocked(openDialog).mock.lastCall as any;
+    renderWithProviders(<EditFieldDialog {...dialogProps} />);
+
+    await openAndSelectOption(
+      user,
+      /^Panel members read/,
+      "Only proposals routed to the member's panel",
+    );
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    await waitFor(() =>
+      expect(proposalProtectedCallsPartialUpdate).toHaveBeenCalledWith({
+        path: { uuid: 'call-uuid' },
+        body: { panel_reads: 'own_panel' },
+      }),
+    );
+  });
+});
+
+describe('GeneralConfigurationSection expert contracts', () => {
+  const call = {
+    uuid: 'call-uuid',
+    customer_uuid: 'customer-uuid',
+    evaluation_start: 'on_submission',
+    order_author: 'applicant',
+    has_proposals: false,
+    requires_expert_contract: false,
+  } as any;
+
+  it('saves whether experts need a signed contract', async () => {
+    const user = userEvent.setup();
+    vi.mocked(proposalProtectedCallsPartialUpdate).mockResolvedValue({
+      data: {},
+    } as any);
+    renderWithProviders(
+      <GeneralConfigurationSection call={call} refetch={vi.fn()} />,
+    );
+    await openTab('Panel and experts');
+    expect(
+      screen.getByText('Experts need a signed contract'),
+    ).toBeInTheDocument();
+    await user.click(screen.getByTestId('edit-requires_expert_contract'));
+    const { openDialog } = useModal();
+    const [, dialogProps] = vi.mocked(openDialog).mock.lastCall as any;
+    renderWithProviders(<EditFieldDialog {...dialogProps} />);
+
+    await user.click(screen.getByRole('checkbox'));
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    await waitFor(() =>
+      expect(proposalProtectedCallsPartialUpdate).toHaveBeenCalledWith({
+        path: { uuid: 'call-uuid' },
+        body: { requires_expert_contract: true },
+      }),
+    );
+  });
+});
+
 describe('GeneralConfigurationSection groups and search', () => {
   const call = {
     uuid: 'call-uuid',
@@ -357,6 +450,7 @@ describe('GeneralConfigurationSection groups and search', () => {
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       'Duration',
       'Evaluation',
+      'Panel and experts',
       'Decisions and rounds',
       'Compliance',
       'Applicants',

@@ -37,6 +37,9 @@ export const Step2SelectOffering: FC<Step2Props> = ({
           'components',
           'attributes',
           'plans',
+          // Whether the offering publishes releases, which decides whether an
+          // imported release is kept.
+          'plugin_options',
         ) as any,
       }),
     [customer],

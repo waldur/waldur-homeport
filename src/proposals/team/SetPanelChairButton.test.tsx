@@ -1,7 +1,10 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { proposalProtectedCallsPartialUpdate } from 'waldur-js-client';
+import {
+  callRoundsSetPanelChairs,
+  proposalProtectedCallsPartialUpdate,
+} from 'waldur-js-client';
 
 import { RoleEnum } from '@/permissions/enums';
 import { inActionsMenu, renderWithProviders } from '@/test/harness';
@@ -113,6 +116,49 @@ describe('SetPanelChairButton', () => {
       path: { uuid: 'call-1' },
       body: { panel_vice_chair: null },
     });
+  });
+});
+
+describe('SetPanelChairButton on a round', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    captured.value = null;
+  });
+
+  it("sets the round's chair through the round, not the call", async () => {
+    renderWithProviders(
+      inActionsMenu(
+        <SetPanelChairButton
+          permission={
+            {
+              user_uuid: 'user-1',
+              role_name: RoleEnum.ROUND_PANEL_MEMBER,
+            } as any
+          }
+          call={{ uuid: 'call-1', panel_chair_uuid: '' } as any}
+          round={{ uuid: 'round-1', panel_chair_uuid: null }}
+          refetch={vi.fn()}
+        />,
+      ),
+    );
+    await userEvent.click(screen.getByText('Set as panel chair'));
+    const [body] = mutate.mock.calls[0];
+    captured.value.mutationFn(body);
+    expect(callRoundsSetPanelChairs).toHaveBeenCalledWith({
+      path: { uuid: 'round-1' },
+      body: { panel_chair: 'user-1' },
+    });
+    expect(proposalProtectedCallsPartialUpdate).not.toHaveBeenCalled();
+  });
+
+  it("marks the round's chair on the round panel member's row", () => {
+    renderWithProviders(
+      <PanelChairBadge
+        row={{ user_uuid: 'chair', role_name: RoleEnum.ROUND_PANEL_MEMBER }}
+        call={{ panel_chair_uuid: 'chair', panel_vice_chair_uuid: null }}
+      />,
+    );
+    expect(screen.getByText('Chair')).toBeInTheDocument();
   });
 });
 

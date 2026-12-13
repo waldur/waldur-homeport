@@ -2,13 +2,22 @@
   "name": "waldur-projects",
   "version": "1.0.0",
   "private": true,
-  "description": "Project creation for Waldur frontend apps: the create-project wizard and the check of who may create one, shared by the portal and the micro-apps",
+  "description": "Project creation for Waldur frontend apps: the create-project wizard and the check of who may create one, shared by the portal and the micro-apps; and checklist questions, with their editor in waldur-projects/question-editor",
   "type": "module",
   "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./question-editor": "./src/questions/editor.ts"
+  },
   "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^8.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@phosphor-icons/react": "^2.1.7",
     "es-toolkit": "^1.52.0",
-    "luxon": "^3.7.2"
+    "final-form-arrays": "^3.1.0",
+    "luxon": "^3.7.2",
+    "react-final-form-arrays": "^3.1.4"
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5.80.6",

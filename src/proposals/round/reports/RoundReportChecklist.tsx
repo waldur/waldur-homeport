@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import arrayMutators from 'final-form-arrays';
 import { FC, useMemo } from 'react';
 import { Form } from 'react-final-form';
 import {
@@ -65,9 +66,12 @@ export const RoundReportChecklist: FC<{
     <Form
       onSubmit={(values) => save.mutate(values)}
       initialValues={initialValues}
+      mutators={{ ...arrayMutators }}
     >
       {({ handleSubmit, values }) => (
-        <form onSubmit={handleSubmit}>
+        // The answers are checked by the form, not the browser: a URL, email
+        // or year input would otherwise cancel the submit on its own rules.
+        <form onSubmit={handleSubmit} noValidate>
           <div className="flex justify-between items-center mb-3">
             <h5 className="mb-0">{data?.checklist?.name}</h5>
             {data?.completion ? (

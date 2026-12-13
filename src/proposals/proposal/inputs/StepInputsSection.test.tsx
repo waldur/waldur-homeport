@@ -18,9 +18,13 @@ import {
 import { ReleasedReportsSection } from './ReleasedReportsSection';
 import { StepInputsSection } from './StepInputsSection';
 
-vi.mock('../StepChecklistSection', () => ({
-  StepChecklistSection: ({ canEdit }) => (
-    <div>{canEdit ? 'Response form' : 'Response read-only'}</div>
+vi.mock('../StepChecklistSection', async (importOriginal) => ({
+  ...(await importOriginal()),
+  StepChecklistSection: ({ canEdit, renderActions }) => (
+    <div>
+      {canEdit ? 'Response form' : 'Response read-only'}
+      {renderActions?.({ saveThen: (then) => then(), submitting: false })}
+    </div>
   ),
 }));
 

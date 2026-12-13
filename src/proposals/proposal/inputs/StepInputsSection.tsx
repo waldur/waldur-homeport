@@ -1,4 +1,5 @@
 import { PaperPlaneTiltIcon } from '@phosphor-icons/react';
+import { useQuery } from '@tanstack/react-query';
 import { FC } from 'react';
 import {
   OutcomeEnum,
@@ -19,6 +20,7 @@ import {
 
 import { formatDate, formatDateTime } from '@/core/dateUtils';
 import { translate } from '@/i18n';
+import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { useArchivedCallReason } from '@/proposals/archivedCall';
 import { formatScore, reviewScaleOf } from '@/proposals/review/reviewScale';
@@ -30,9 +32,14 @@ import {
   proposalContributionsKey,
   useStepContributionAnswers,
 } from '../contributions/queries';
+import { isComplianceAnswerFilled } from '../create/complianceUtils';
 import { runPartUnlocked } from '../postAward';
 import { sectionOpenProps, useSectionOpenState } from '../sectionOpen';
-import { StepChecklistSection } from '../StepChecklistSection';
+import {
+  StepChecklistActions,
+  StepChecklistSection,
+  stepChecklistQuery,
+} from '../StepChecklistSection';
 
 import {
   isResponseStep,
@@ -200,6 +207,21 @@ const InputsList: FC<{ outputs: StepInput[] }> = ({ outputs }) => (
   </div>
 );
 
+/** Whether a contribution carries anything to read: an answer or a comment. */
+const hasContent = (contribution: StepContributionWithAnswers) =>
+  Boolean(contribution.comment) ||
+  (contribution.answers ?? []).some((answer) => answer.answer_display);
+
+/** Whether a step's form, as its checklist reads, holds any stored answer. */
+const hasStoredAnswers = (
+  checklist:
+    | { questions?: Array<{ existing_answer?: { answer_data?: unknown } }> }
+    | undefined,
+) =>
+  (checklist?.questions ?? []).some((question) =>
+    isComplianceAnswerFilled(question.existing_answer?.answer_data),
+  );
+
 interface StepCardProps {
   proposal: Proposal;
   step: ProposalWorkflowStepInstance;
@@ -243,18 +265,39 @@ const ResponseStepCard: FC<StepCardProps> = ({
     hasForm && !isApplicant && !active,
   );
   const unanswered = step.checklist_status?.unanswered_required_count ?? 0;
+  const canEdit =
+    (active ||
+      // Changes asked in an extension request or final report reopen its
+      // form to the team.
+      (Boolean(step.run_uuid) && runPartUnlocked(proposal, 'run_form'))) &&
+    isApplicant;
+  // A step done with nothing in its form says so, rather than only that it
+  // was submitted. The applicant's form reads the same checklist the form
+  // section does; the cache shares it.
+  const done = step.status === 'completed' && step.outcome !== 'no_response';
+  const { data: ownChecklist } = useQuery({
+    ...stepChecklistQuery(proposal.uuid, step),
+    enabled: hasForm && isApplicant && done,
+  });
+  const submittedEmpty =
+    hasForm &&
+    done &&
+    (isApplicant
+      ? ownChecklist !== undefined && !hasStoredAnswers(ownChecklist)
+      : // Only a read that succeeded says nothing was given.
+        !!responses &&
+        !Object.values(responses).some(
+          (response) => response.status !== 'declined' && hasContent(response),
+        ));
 
-  const submit = useManagedMutation<any, any, void>({
+  const { confirm } = useModal();
+  const complete = useManagedMutation<any, any, void>({
     mutationFn: () =>
       proposalProposalsCompleteWorkflowStep({
         path: { uuid: proposal.uuid },
         body: { step_uuid: step.uuid, outcome },
       }),
     refetch,
-    confirmation: {
-      title: translate('Submit response'),
-      body: translate('Submit your response? It cannot be changed afterwards.'),
-    },
     successMessage: translate('Response submitted.'),
     errorMessage: translate('Unable to submit the response.'),
     invalidateQueries: [
@@ -263,6 +306,47 @@ const ResponseStepCard: FC<StepCardProps> = ({
       { queryKey: stepInputsKey(proposal.uuid, step.call_step_uuid) },
     ],
   });
+
+  // The answers in the form are saved as part of submitting: typed and not
+  // saved, they would otherwise be lost with the step completed.
+  const submit = async (form?: StepChecklistActions) => {
+    try {
+      await confirm(
+        translate('Submit response'),
+        form
+          ? translate(
+              'Submit your response? The answers in the form are saved with it, and it cannot be changed afterwards.',
+            )
+          : translate('Submit your response? It cannot be changed afterwards.'),
+      );
+    } catch {
+      return;
+    }
+    if (form) {
+      await form.saveThen(() => complete.mutateAsync());
+    } else {
+      await complete.mutateAsync().catch(() => undefined);
+    }
+  };
+
+  const submitButton = (form?: StepChecklistActions) => (
+    <BaseButton
+      variant="primary"
+      label={translate('Submit response')}
+      iconNode={<PaperPlaneTiltIcon weight="bold" />}
+      onClick={() => submit(form)}
+      pending={form ? form.submitting : complete.isPending}
+      disabled={(hasForm && unanswered > 0) || !!archived}
+      disabledReason={
+        archived
+          ? archived
+          : hasForm && unanswered > 0
+            ? translate('Save answers to the required questions first.')
+            : undefined
+      }
+    />
+  );
+  const submits = active && isApplicant;
 
   if (!showsStepInputs({ data: outputs, isError })) {
     return null;
@@ -278,9 +362,11 @@ const ResponseStepCard: FC<StepCardProps> = ({
             })
           : step.outcome === 'no_response'
             ? translate('The step ended without a response.')
-            : step.outcome === 'submitted'
-              ? translate('The response has been submitted.')
-              : undefined
+            : submittedEmpty
+              ? translate('Submitted without a response')
+              : step.outcome === 'submitted'
+                ? translate('The response has been submitted.')
+                : undefined
       }
       {...sectionOpenProps(
         openState,
@@ -300,27 +386,34 @@ const ResponseStepCard: FC<StepCardProps> = ({
             )}
           />
         )}
-        {!isApplicant &&
-          Object.values(responses ?? {})
-            .filter((response) => response.status !== 'declined')
-            .map((response) => (
-              <ContributionOutput key={response.uuid} contribution={response} />
-            ))}
-        {hasForm && isApplicant && (
-          <StepChecklistSection
-            proposal={proposal}
-            step={step}
-            canEdit={
-              (active ||
-                // Changes asked in an extension request or final report
-                // reopen its form to the team.
-                (Boolean(step.run_uuid) &&
-                  runPartUnlocked(proposal, 'run_form'))) &&
-              isApplicant
-            }
-            refetch={refetch}
-            embedded
+        {submittedEmpty && !canEdit ? (
+          <EmptyState
+            size="sm"
+            message={translate('Submitted without a response')}
           />
+        ) : (
+          <>
+            {!isApplicant &&
+              Object.values(responses ?? {})
+                .filter((response) => response.status !== 'declined')
+                .map((response) => (
+                  <ContributionOutput
+                    key={response.uuid}
+                    contribution={response}
+                  />
+                ))}
+            {hasForm && isApplicant && (
+              <StepChecklistSection
+                proposal={proposal}
+                step={step}
+                canEdit={canEdit}
+                refetch={refetch}
+                embedded
+                guardUnsaved
+                renderActions={submits ? submitButton : undefined}
+              />
+            )}
+          </>
         )}
         {active && !isApplicant && (
           <AlertItem
@@ -329,24 +422,8 @@ const ResponseStepCard: FC<StepCardProps> = ({
             title={translate("The proposal's applicant submits the response.")}
           />
         )}
-        {active && isApplicant && (
-          <div className="flex justify-end">
-            <BaseButton
-              variant="primary"
-              label={translate('Submit response')}
-              iconNode={<PaperPlaneTiltIcon weight="bold" />}
-              onClick={() => submit.mutate()}
-              pending={submit.isPending}
-              disabled={(hasForm && unanswered > 0) || !!archived}
-              disabledReason={
-                archived
-                  ? archived
-                  : hasForm && unanswered > 0
-                    ? translate('Save answers to the required questions first.')
-                    : undefined
-              }
-            />
-          </div>
+        {submits && !hasForm && (
+          <div className="flex justify-end">{submitButton()}</div>
         )}
       </div>
     </AccordionCard>

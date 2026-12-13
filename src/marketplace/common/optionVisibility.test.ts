@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   getHiddenOptionKeys,
   getVisibleIfSource,
+  hasNoValueForVisibility,
   omitHiddenOptionValues,
   optionValueMatches,
   splitVisibleIfField,
@@ -233,5 +234,106 @@ describe('rules on a key inside a cluster option', () => {
       choices: ['1-datacenter', '3-datacenter'],
     });
     expect(getVisibleIfSource('k8s_cluster.unknown', options)).toBeUndefined();
+  });
+});
+
+describe('rules on whether an option has a value', () => {
+  const uuid = '9f0e1ab6c0a64b0bb8b8b1fd4f1a1e7a';
+  const withReference: any = {
+    platform: { type: 'resource_reference', label: 'Platform' },
+    cluster: {
+      type: 'k8s_cluster_config',
+      label: 'Cluster',
+      required: true,
+      visible_if: { field: 'platform', operator: 'not_empty' },
+    },
+  };
+
+  it('hides the cluster until a resource is selected', () => {
+    for (const platform of [undefined, null, []]) {
+      expect(getHiddenOptionKeys(withReference, { platform })).toEqual(
+        new Set(['cluster']),
+      );
+    }
+    expect(getHiddenOptionKeys(withReference, { platform: [uuid] })).toEqual(
+      new Set(),
+    );
+  });
+
+  it('counts false and 0 as values, blank text and empty objects as none', () => {
+    expect(hasNoValueForVisibility(false)).toBe(false);
+    expect(hasNoValueForVisibility(0)).toBe(false);
+    expect(hasNoValueForVisibility('x')).toBe(false);
+    expect(hasNoValueForVisibility([{ uuid }])).toBe(false);
+    expect(hasNoValueForVisibility({ value: 'a' })).toBe(false);
+    for (const value of ['', '  ', [], {}, null, undefined]) {
+      expect(hasNoValueForVisibility(value)).toBe(true);
+    }
+  });
+
+  it('ignores the values of a "has a value" rule', () => {
+    const rule: any = {
+      first: { type: 'string' },
+      second: {
+        type: 'string',
+        visible_if: { field: 'first', operator: 'not_empty', values: ['y'] },
+      },
+    };
+    expect(getHiddenOptionKeys(rule, { first: 'x' })).toEqual(new Set());
+  });
+
+  it('hides the option while the option it depends on is hidden', () => {
+    const chain: any = {
+      enabled: { type: 'boolean' },
+      first: {
+        type: 'string',
+        visible_if: { field: 'enabled', values: [true] },
+      },
+      second: {
+        type: 'string',
+        visible_if: { field: 'first', operator: 'not_empty' },
+      },
+    };
+    expect(getHiddenOptionKeys(chain, { enabled: false, first: 'x' })).toEqual(
+      new Set(['first', 'second']),
+    );
+    expect(getHiddenOptionKeys(chain, { enabled: true, first: 'x' })).toEqual(
+      new Set(),
+    );
+  });
+
+  it('reads a rule with the in operator as one without', () => {
+    const explicit: any = {
+      backups: { type: 'boolean' },
+      account: {
+        type: 'string',
+        visible_if: { field: 'backups', operator: 'in', values: [true] },
+      },
+    };
+    expect(getHiddenOptionKeys(explicit, { backups: true })).toEqual(new Set());
+    expect(getHiddenOptionKeys(explicit, { backups: false })).toEqual(
+      new Set(['account']),
+    );
+  });
+
+  it('hides an option whose rule has an unknown operator or names a key', () => {
+    const odd: any = {
+      first: { type: 'string' },
+      second: {
+        type: 'string',
+        visible_if: { field: 'first', operator: 'gt' },
+      },
+      cluster: { type: 'k8s_cluster_config' },
+      third: {
+        type: 'string',
+        visible_if: { field: 'cluster.topology', operator: 'not_empty' },
+      },
+    };
+    expect(
+      getHiddenOptionKeys(odd, {
+        first: 'x',
+        cluster: { topology: '3-datacenter' },
+      }),
+    ).toEqual(new Set(['second', 'third']));
   });
 });

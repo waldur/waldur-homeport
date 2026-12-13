@@ -95,7 +95,9 @@ export const notificationTabIntro = (value: string): string =>
     'always-sent': translate('Mail sent whatever the rules say.'),
   })[value];
 
-const CustomisedMark: FC = () => (
+/** That the call words the mail itself; ``forStep`` when the rule's step
+ * words it for itself, in place of the call's wording. */
+const CustomisedMark: FC<{ forStep?: boolean }> = ({ forStep }) => (
   <Badge
     variant="neutral"
     size="sm"
@@ -103,7 +105,7 @@ const CustomisedMark: FC = () => (
     tone="outline"
     data-testid="mail-customised"
   >
-    {translate('Customized')}
+    {forStep ? translate('Customized for this step') : translate('Customized')}
   </Badge>
 );
 
@@ -153,7 +155,7 @@ const RuleCell: FC<{
             <span>{ruleLabel(rule)}</span>
           )}
         </Tooltip>
-        {rule.customised && <CustomisedMark />}
+        {rule.customised && <CustomisedMark forStep={rule.step_customised} />}
       </span>
     ))}
   </div>

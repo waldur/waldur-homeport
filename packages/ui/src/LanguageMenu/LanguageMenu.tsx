@@ -1,8 +1,9 @@
 import { LanguageOption, translate } from 'waldur-i18n-runtime';
 
-import { Menu } from '../Menu';
+import { CountryFlagIcon } from '../CountryFlagIcon';
+import { Menu, MenuDisclosure } from '../Menu';
 
-import { getLanguageFlag } from './languageFlags';
+import { LanguageCountry } from './languageCountry';
 
 export type { LanguageOption };
 
@@ -13,12 +14,11 @@ export interface LanguageMenuProps {
 }
 
 /**
- * The language row of the user menu, as in the main app's
- * LanguageSelectorDropdown.tsx: a "Language" row showing the current
- * language in a gray pill, opening a submenu of every language. The
- * current language is highlighted like the main app's current row, with
- * no check mark; Radix still gives each row role="menuitemradio" and
- * aria-checked.
+ * The user menu's language row, in the portal and in every micro-app: a
+ * "Language" row showing the current language in a pill, opening a flyout
+ * (a drill-down with Back on a phone) with a row per language. The current
+ * language is highlighted and marked `aria-current`. Goes inside a
+ * MenuDisclosure.Content.
  */
 export function LanguageMenu({
   currentLanguage,
@@ -26,40 +26,44 @@ export function LanguageMenu({
   onLanguageChange,
 }: LanguageMenuProps) {
   return (
-    <Menu.Sub>
-      <Menu.SubTrigger>
-        {translate('Language')}
-        {/* gray-100, 11px, 3px x 10px, gap 6.5px, as the main app's pill. */}
-        <span className="ms-auto flex items-center gap-[6.5px] rounded-lg bg-[var(--menu-item-light-bg)] px-[9.75px] py-[3.25px] text-xs">
-          {currentLanguage.label}
-          <span aria-hidden="true">
-            {getLanguageFlag(currentLanguage.code)}
+    <MenuDisclosure.Section
+      label={
+        <span className="relative flex grow items-center">
+          {translate('Language')}
+          <span className="absolute end-0 top-1/2 flex -translate-y-1/2 items-center justify-center gap-2 rounded-lg bg-tertiary px-3 py-1 text-xs dark:bg-quaternary">
+            {currentLanguage.label}
+            <CountryFlagIcon
+              countryCode={LanguageCountry[currentLanguage.code]}
+              size="sm"
+            />
           </span>
         </span>
-      </Menu.SubTrigger>
-      <Menu.SubContent className="py-[12px] text-sm font-medium w-[175px]">
-        <Menu.RadioGroup
-          value={currentLanguage.code}
-          onValueChange={(code) => {
-            const language = languageChoices.find(
-              (choice) => choice.code === code,
-            );
-            if (language) {
-              onLanguageChange(language);
-            }
-          }}
-        >
-          {languageChoices.map((language) => (
-            <Menu.RadioItem key={language.code} value={language.code}>
-              {/* The main app's 20px flag with 13px after it. */}
-              <span aria-hidden="true" className="me-[13px] w-[20px]">
-                {getLanguageFlag(language.code)}
-              </span>
-              {language.label}
-            </Menu.RadioItem>
-          ))}
-        </Menu.RadioGroup>
-      </Menu.SubContent>
-    </Menu.Sub>
+      }
+      title={translate('Language')}
+      backLabel={translate('Back')}
+      contentClassName="w-44 py-3 font-medium"
+    >
+      {languageChoices.map((language) => {
+        const current = language.code === currentLanguage.code;
+        return (
+          <Menu.Item
+            key={language.code}
+            className={current ? 'active' : undefined}
+            aria-current={current || undefined}
+            onSelect={() => onLanguageChange(language)}
+          >
+            {/* The small flag is scaled, so it keeps its 24px box: 8px more
+                makes the 12px gap to the label. */}
+            <span className="relative flex shrink-0 items-center me-2">
+              <CountryFlagIcon
+                countryCode={LanguageCountry[language.code]}
+                size="sm"
+              />
+            </span>
+            {language.label}
+          </Menu.Item>
+        );
+      })}
+    </MenuDisclosure.Section>
   );
 }

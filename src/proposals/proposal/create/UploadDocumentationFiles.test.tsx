@@ -21,7 +21,47 @@ const renderUpload = (pending: File[] = []) => {
   return onChange;
 };
 
+const docx = (name: string) =>
+  new File(['PK'], name, {
+    type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    lastModified: 1,
+  });
+
 describe('UploadDocumentationFiles', () => {
+  it('offers every format when the call sets none', () => {
+    renderUpload();
+
+    const accept = screen.getByLabelText('Upload files').getAttribute('accept');
+    expect(accept).toContain('.pdf');
+    expect(accept).toContain('.docx');
+    expect(
+      screen.getByText('PDF, PNG, JPG/JPEG, DOC, DOCX, ODT (max. 25 MB)'),
+    ).toBeInTheDocument();
+  });
+
+  it('offers only the formats the call accepts', async () => {
+    const onChange = vi.fn();
+    renderWithProviders(
+      <UploadDocumentationFiles
+        input={{ value: [], onChange }}
+        proposal={{ uuid: 'p1', supporting_documentation: [] }}
+        formats={['pdf']}
+      />,
+    );
+    const input = screen.getByLabelText('Upload files');
+
+    expect(input.getAttribute('accept')).toContain('.pdf');
+    expect(input.getAttribute('accept')).not.toContain('.docx');
+    expect(screen.getByText('PDF (max. 25 MB)')).toBeInTheDocument();
+
+    await userEvent.upload(input, docx('budget.docx'));
+    await userEvent.upload(input, pdf('cv.pdf'));
+
+    await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
+    const [files] = onChange.mock.lastCall;
+    expect(files.map((file: File) => file.name)).toEqual(['cv.pdf']);
+  });
+
   it('lists a file dropped twice once and says so', async () => {
     const cv = pdf('cv.pdf');
     const onChange = renderUpload([cv]);
@@ -104,5 +144,63 @@ describe('UploadDocumentationFiles', () => {
       'cv.pdf',
       'budget.pdf',
     ]);
+  });
+});
+
+describe('a file the upload area refuses', () => {
+  it('is named in an error with the formats the call accepts', async () => {
+    const user = userEvent.setup({ applyAccept: false });
+    const onChange = vi.fn();
+    renderWithProviders(
+      <UploadDocumentationFiles
+        input={{ value: [], onChange }}
+        proposal={{ uuid: 'p1', supporting_documentation: [] }}
+        formats={['pdf']}
+      />,
+    );
+
+    await user.upload(screen.getByLabelText('Upload files'), docx('plan.docx'));
+
+    await waitFor(() =>
+      expect(useNotify().showError).toHaveBeenCalledWith(
+        'plan.docx was not added: its format is not accepted. Accepted formats: PDF.',
+      ),
+    );
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('is named in an error with the size limit when too large', async () => {
+    const user = userEvent.setup({ applyAccept: false });
+    const big = pdf('big.pdf');
+    Object.defineProperty(big, 'size', { value: 26 * 1024 * 1024 });
+    renderUpload();
+
+    await user.upload(screen.getByLabelText('Upload files'), big);
+
+    await waitFor(() =>
+      expect(useNotify().showError).toHaveBeenCalledWith(
+        'big.pdf was not added: it is larger than 25 MB.',
+      ),
+    );
+  });
+
+  it('names a file the last save could not attach, with why', () => {
+    renderWithProviders(
+      <UploadDocumentationFiles
+        input={{ value: [], onChange: vi.fn() }}
+        proposal={{ uuid: 'p1', supporting_documentation: [] }}
+        refused={[
+          {
+            name: 'renamed-docx.pdf',
+            reason:
+              "This file is not a valid PDF file: its content doesn't match its extension.",
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByTestId('refused-document')).toHaveTextContent(
+      // The server's reason is a sentence of its own, and may hold a colon.
+      "renamed-docx.pdf was not attached. This file is not a valid PDF file: its content doesn't match its extension.",
+    );
   });
 });

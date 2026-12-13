@@ -13,12 +13,15 @@ vi.mock('@/user/UsersService', () => ({
   resetUserCache: resetUserCacheMock,
 }));
 
+import {
+  ReauthenticationCancelled,
+  requestReauthentication,
+} from 'waldur-shell';
+
 import { ENV } from '@/core/config';
 import { BOOTSTRAP_QUERY_KEY, queryClient } from '@/core/queryClient';
 import { RESET_SESSION } from '@/store/reducers';
 
-import { ReauthenticationCancelled } from './reauthentication/api';
-import { requestReauthentication } from './reauthentication/prompt';
 import { resetSessionState } from './sessionReset';
 
 describe('resetSessionState', () => {
@@ -44,6 +47,7 @@ describe('resetSessionState', () => {
     const waiting = requestReauthentication({
       action: 'change_email',
       methods: ['password'],
+      reuseSeconds: 0,
     }).catch((reason) => reason);
 
     resetSessionState({ queries: false });

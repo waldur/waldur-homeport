@@ -26,7 +26,10 @@ import {
   getFormLimitSerializer,
 } from '@/marketplace/common/registry';
 import { LimitParser, Limits } from '@/marketplace/common/types';
-import { getBillingPeriods } from '@/marketplace/common/utils';
+import {
+  getBillingPeriods,
+  getLimitPeriodMultiplier,
+} from '@/marketplace/common/utils';
 import {
   getEffectiveComponents,
   resolvePlanComponents,
@@ -374,32 +377,6 @@ const getPeriodTotalLabel = (
   }
 };
 
-/**
- * Pick the right multiplier from the plan_unit-derived array of periods so that
- * subTotal × multiplier matches the customer's actual billing cycle.
- *
- * `subTotal = plan.prices[component.type] × limit` is denominated in plan_unit
- * (per day for plan.unit='day', per month for plan.unit='month', etc.). To bill
- * monthly we need to scale by 30 for day-plans, by 1 for month-plans, etc.
- *
- * For `quarterly`/`total` there is no key in the existing periods table, so we
- * derive them from the monthly multiplier (3×) and 1× respectively. This matches
- * the convention used by OrderSummaryPlanRows for the order summary.
- */
-const getPeriodMultiplier = (
-  chargeMode: ChargeMode,
-  periodKeys: string[],
-  multipliers: number[],
-): number => {
-  if (chargeMode === 'total') return 1;
-  const monthlyIdx = periodKeys.indexOf('monthly');
-  const monthlyMult = monthlyIdx >= 0 ? multipliers[monthlyIdx] : 1;
-  if (chargeMode === 'quarterly') return monthlyMult * 3;
-  const targetKey = chargeMode === 'month' ? 'monthly' : chargeMode; // 'annual'
-  const idx = periodKeys.indexOf(targetKey);
-  return idx >= 0 ? multipliers[idx] : monthlyMult;
-};
-
 const resolveChargeMode = (component: {
   is_prepaid?: boolean;
   limit_period?: LimitPeriodEnum | string | null;
@@ -454,7 +431,7 @@ export const getLimitChangeData = (
     const periodMultiplier =
       chargeMode === 'prepaid'
         ? (remainingMonths ?? 0)
-        : getPeriodMultiplier(chargeMode, periodKeys, multipliers);
+        : getLimitPeriodMultiplier(chargeMode, periodKeys, multipliers);
 
     const periodPrice = periodMultiplier * subTotal;
     const periodChangedPrice = periodMultiplier * changedSubTotal;

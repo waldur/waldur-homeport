@@ -12,6 +12,14 @@ import { useUser } from '@/workspace/hooks';
 
 import { AdministrationLanguages } from './AdministrationLanguages';
 
+vi.mock('@/i18n/useLanguageSelector', () => ({
+  useLanguageSelector: () => ({
+    currentLanguage: { code: 'en', label: 'English' },
+    languageChoices: [{ code: 'en', label: 'English' }],
+    setLanguage: vi.fn(),
+  }),
+}));
+
 describe('AdministrationLanguages', () => {
   beforeEach(() => {
     vi.mocked(useUser).mockReturnValue({ is_staff: true } as any);

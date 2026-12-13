@@ -81,6 +81,10 @@ describe('CallUpdateContainer access', () => {
     expect(await screen.findByTestId('call-edit-tab')).toHaveTextContent(
       'read-only',
     );
+    // The expert contracts are read with CALL.UPDATE only.
+    expect(tabsSeen.current.map((tab) => tab.key)).not.toContain(
+      'expert-contracts',
+    );
   });
 
   it('opens the page editable to a call manager', async () => {
@@ -102,6 +106,17 @@ describe('CallUpdateContainer access', () => {
     expect(screen.queryByTestId('call-edit-tab')).not.toBeInTheDocument();
   });
 
+  it('shows the calendar only to those who may read it', async () => {
+    // CALL.CLOSE_ROUNDS opens the page, but not CALL.UPDATE: the backend
+    // answers its calendar 404, so there is no tab to open.
+    vi.mocked(useUser).mockReturnValue({
+      permissions: [onCall('CALL.ROUND_CLOSER')],
+    } as any);
+    renderWithProviders(<CallUpdateContainer />);
+    await screen.findByTestId('call-edit-tab');
+    expect(tabsSeen.current.map(({ key }) => key)).not.toContain('calendar');
+  });
+
   it('groups the tabs by what they configure', async () => {
     vi.mocked(useUser).mockReturnValue({
       is_staff: true,
@@ -118,6 +133,7 @@ describe('CallUpdateContainer access', () => {
     expect(layout).toEqual([
       ['call', ['general', 'general-config', 'documents']],
       ['rounds', []],
+      ['calendar', []],
       [
         'application',
         [
@@ -141,6 +157,7 @@ describe('CallUpdateContainer access', () => {
       ],
       ['allocation', ['allocation-settings', 'role_mapping']],
       ['team', []],
+      ['expert-contracts', []],
     ]);
   });
 });

@@ -5,6 +5,7 @@ import { BaseButton, PropertyItem, PropertyList, StepCard } from 'waldur-ui';
 import { StepComponentProps } from 'waldur-wizard';
 
 import { lazyComponent } from '@/core/lazyComponent';
+import { Link } from '@/core/Link';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { EndingField } from '@/proposals/EndingField';
@@ -17,7 +18,12 @@ import {
   useProjectDuration,
 } from '@/proposals/ProjectDurationNote';
 import { isOpenEnded } from '@/proposals/roundCutoff';
-import { Proposal } from '@/proposals/types';
+import { Call, Proposal } from '@/proposals/types';
+import {
+  canAccessCallManagement,
+  canOpenCallEditPage,
+} from '@/proposals/utils';
+import { useUser } from '@/workspace/hooks';
 
 import { isReviewStep } from '../reviewStage';
 
@@ -92,6 +98,9 @@ export const ProposalDetailsOverviewStep = (props: StepComponentProps) => {
     (workflowStates?.some(isReviewStep) ?? false) ||
     props.params.reviews?.length > 0;
   const projectDuration = useProjectDuration(proposal);
+  // Given on the call team's view only, to lead back to the call.
+  const call: Call | undefined = props.params.managedCall;
+  const user = useUser();
   return (
     <StepCard
       id={props.id}
@@ -125,7 +134,17 @@ export const ProposalDetailsOverviewStep = (props: StepComponentProps) => {
         {showsCallContext() && (
           <PropertyItem
             label={translate('Call name')}
-            value={proposal.call_name}
+            value={
+              call && canAccessCallManagement(user, call) ? (
+                <Link
+                  state="protected-call.manage"
+                  params={{ call_uuid: call.uuid }}
+                  label={proposal.call_name}
+                />
+              ) : (
+                proposal.call_name
+              )
+            }
           />
         )}
         <PropertyItem
@@ -145,7 +164,19 @@ export const ProposalDetailsOverviewStep = (props: StepComponentProps) => {
         {showsCallContext() && (
           <PropertyItem
             label={translate('Round reference')}
-            value={proposal.round?.name}
+            value={
+              proposal.round?.name &&
+              call &&
+              canOpenCallEditPage(user, call) ? (
+                <Link
+                  state="protected-call.main"
+                  params={{ call_uuid: call.uuid, tab: 'rounds' }}
+                  label={proposal.round.name}
+                />
+              ) : (
+                proposal.round?.name
+              )
+            }
             hideIfEmpty={false}
           />
         )}

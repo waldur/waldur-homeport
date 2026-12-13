@@ -125,7 +125,7 @@ export const AppFooter: FunctionComponent = () => {
       data-testid="app-footer"
       data-slot="app-footer"
       // Room for the floating feedback button above the footer.
-      className="flex flex-col bg-primary border-t border-t-secondary print:hidden [body[data-feedback-launcher]_&]:mt-16"
+      className="flex flex-col bg-primary border-t border-t-secondary print:hidden [body[data-feedback-launcher]_&]:mt-18"
     >
       {/* The security alert shows at the top of the page, with the
           announcements. */}
