@@ -3,9 +3,12 @@ import { NotificationPreview } from 'waldur-js-client';
 
 import { Card, PropertyItem, PropertyList, Tabs } from 'waldur-ui';
 
+import { formatDateTime } from '@/core/dateUtils';
 import { translate } from '@/i18n';
 import { propVal } from '@/property/propertyFields';
 import { useTheme } from '@/theme/useTheme';
+
+import { deadlineSourceLabel } from '../dry-run/dryRun';
 
 import { sourceLabel } from './labels';
 
@@ -62,6 +65,12 @@ const useFramedHtml = (html: string) => {
   }, [html, theme]);
 };
 
+/** Where the example deadline of a step's mail comes from. */
+const mailDeadlineSourceLabel = (source: string | null | undefined) =>
+  source === 'example'
+    ? translate('an example: the step has no duration or due date')
+    : deadlineSourceLabel(source);
+
 /** The label column of the mail's fields, so their values line up. */
 const LABEL_WIDTH = '120px';
 
@@ -71,7 +80,12 @@ const LABEL_WIDTH = '120px';
  */
 const MailFields: FC<{
   mail: Pick<NotificationPreview, 'subject'> &
-    Partial<Pick<NotificationPreview, 'source' | 'enabled'>>;
+    Partial<
+      Pick<
+        NotificationPreview,
+        'source' | 'enabled' | 'deadline' | 'deadline_source'
+      >
+    >;
 }> = ({ mail }) => (
   <>
     <PropertyItem
@@ -82,6 +96,21 @@ const MailFields: FC<{
       <PropertyItem
         label={translate('Wording')}
         value={sourceLabel(mail.source)}
+      />
+    )}
+    {mail.deadline && (
+      <PropertyItem
+        label={translate('Deadline')}
+        value={
+          <span data-testid="mail-deadline">
+            {[
+              formatDateTime(mail.deadline),
+              mailDeadlineSourceLabel(mail.deadline_source),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
+        }
       />
     )}
     {mail.enabled === false && (
@@ -100,7 +129,12 @@ const MailFields: FC<{
  */
 export const MailView: FC<{
   mail: Pick<NotificationPreview, 'subject' | 'text' | 'html'> &
-    Partial<Pick<NotificationPreview, 'source' | 'enabled'>>;
+    Partial<
+      Pick<
+        NotificationPreview,
+        'source' | 'enabled' | 'deadline' | 'deadline_source'
+      >
+    >;
   /** Leave out the subject and its marks, for a row that shows them already. */
   hideSubject?: boolean;
   /**

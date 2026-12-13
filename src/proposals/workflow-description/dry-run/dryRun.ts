@@ -1,11 +1,14 @@
+import { DateTime } from 'luxon';
 import {
   DryRunActionRequest,
   DryRunCoverage,
   DryRunLogEntry,
   DryRunStepState,
+  WorkflowDryRun,
   WorkflowDryRunParametersRequest,
 } from 'waldur-js-client';
 
+import { formatDate, formatDateTime } from '@/core/dateUtils';
 import { translate } from '@/i18n';
 
 /** Outcomes that end a workflow, or a contribution, negatively. */
@@ -27,9 +30,11 @@ export const dryRunRequest = (
   actions: DryRunActionRequest[],
   offerings: string[] | null,
   viewAs: ViewAs | null,
+  round: string | null = null,
 ): WorkflowDryRunParametersRequest => ({
   actions,
   ...(offerings ? { requested_offerings: offerings } : {}),
+  ...(round ? { round } : {}),
   ...(viewAs
     ? {
         view_as: {
@@ -224,4 +229,84 @@ export const stepDays = (step: DryRunStepState) => {
     start: step.started_day,
     end,
   });
+};
+
+type RunCalendar = Pick<WorkflowDryRun, 'started_at' | 'timezone'>;
+
+const inCalendar = (instant: string, run: RunCalendar) =>
+  DateTime.fromISO(instant, { setZone: true }).setZone(run.timezone || 'UTC');
+
+/** The date day `day` of the run falls on, read in the calendar's time
+ * zone, as the backend counts the days. */
+export const runDate = (run: RunCalendar, day: number) =>
+  run.started_at
+    ? formatDate(
+        inCalendar(run.started_at, run).startOf('day').plus({ days: day }),
+      )
+    : null;
+
+/** "18 · 11 Jan 2027": a day of the run and its date. */
+export const runDayLabel = (run: RunCalendar, day: number) =>
+  [String(day), runDate(run, day)].filter(Boolean).join(' · ');
+
+/** Where a step's deadline comes from, in words. */
+export const deadlineSourceLabel = (source: string | null | undefined) => {
+  if (source === 'fixed') return translate("the round's fixed due date");
+  if (source === 'round_duration') return translate("the round's duration");
+  if (source === 'call') return translate("the call's duration");
+  return null;
+};
+
+/** "Day 18 · 11 Jan 2027, 23:59 · 10 working days, the call's duration":
+ * when a running step is due, and why. */
+export const deadlineSummary = (
+  step: Pick<
+    DryRunStepState,
+    'deadline_day' | 'deadline' | 'deadline_source' | 'duration_in_days'
+  >,
+  run: RunCalendar & Pick<WorkflowDryRun, 'working_days'>,
+) => {
+  if (step.deadline_day == null || !step.deadline) return null;
+  const length =
+    step.deadline_source === 'fixed' || !step.duration_in_days
+      ? null
+      : run.working_days
+        ? step.duration_in_days === 1
+          ? translate('1 working day')
+          : translate('{count} working days', { count: step.duration_in_days })
+        : step.duration_in_days === 1
+          ? translate('1 day')
+          : translate('{count} days', { count: step.duration_in_days });
+  return [
+    translate('Day {day}', { day: step.deadline_day }),
+    formatDateTime(inCalendar(step.deadline, run)),
+    [length, deadlineSourceLabel(step.deadline_source)]
+      .filter(Boolean)
+      .join(', '),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+};
+
+/** What the run's days are: day 0, and which days its deadlines count. */
+export const runCalendarNote = (
+  run: RunCalendar & Pick<WorkflowDryRun, 'working_days' | 'round'>,
+) => {
+  const start = run.started_at
+    ? translate('Day 0 is {date}, when evaluation starts.', {
+        date: runDate(run, 0),
+      })
+    : null;
+  const days = run.working_days
+    ? translate(
+        "Deadlines count working days on the organization's calendar, in {timezone}.",
+        { timezone: run.timezone },
+      )
+    : translate('Deadlines count calendar days.');
+  const round = run.round
+    ? translate('Durations and fixed due dates follow the round {name}.', {
+        name: run.round.name,
+      })
+    : null;
+  return [start, days, round].filter(Boolean).join(' ');
 };

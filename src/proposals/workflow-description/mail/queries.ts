@@ -21,6 +21,9 @@ export interface MailTarget {
   daysBefore?: number | null;
   mailType?: string;
   variant?: string;
+  /** The round whose schedule gives a step's deadline; the latest when
+   * left out. */
+  round?: string | null;
 }
 
 const mailPreviewKey = (callUuid: string, target?: MailTarget) =>
@@ -41,6 +44,7 @@ export const previewQuery = (target: MailTarget) =>
         ...(target.daysBefore != null
           ? { days_before: target.daysBefore }
           : {}),
+        ...(target.round ? { round: target.round } : {}),
       }
     : { mail_type: target.mailType, variant: target.variant ?? '' };
 

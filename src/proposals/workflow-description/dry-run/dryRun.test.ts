@@ -4,9 +4,13 @@ import {
   actionsBeforeStep,
   actionsUpTo,
   coverageCounts,
+  deadlineSummary,
   dryRunRequest,
   EMPTY_COVERAGE,
   mergeCoverage,
+  runCalendarNote,
+  runDate,
+  runDayLabel,
   stepRowKey,
   stepRunLabel,
   stepStatusLabel,
@@ -29,6 +33,10 @@ describe('dry run path', () => {
       actions: [],
       requested_offerings: ['o1'],
       view_as: { role: 'applicant', offering: null },
+    });
+    expect(dryRunRequest([], null, null, 'r1')).toEqual({
+      actions: [],
+      round: 'r1',
     });
   });
 
@@ -115,6 +123,62 @@ describe('step status', () => {
     // An accepted proposal may still ask for an extension.
     expect(stepStatusLabel(step('pending', 'extension'), 'accepted')).toBe(
       'Pending',
+    );
+  });
+});
+
+describe('days of the run', () => {
+  const run = {
+    started_at: '2026-12-24T09:00:00Z',
+    timezone: 'Europe/Luxembourg',
+    working_days: true,
+    round: null,
+  };
+
+  it('dates a day in the calendar time zone', () => {
+    expect(runDate(run, 0)).toBe('24 Dec 2026');
+    expect(runDate(run, 18)).toBe('11 Jan 2027');
+    // Late in the evening in UTC is already the next day in Luxembourg.
+    expect(runDate({ ...run, started_at: '2026-12-24T23:30:00Z' }, 0)).toBe(
+      '25 Dec 2026',
+    );
+    expect(runDayLabel(run, 18)).toBe('18 · 11 Jan 2027');
+    expect(runDayLabel({ ...run, started_at: undefined } as any, 3)).toBe('3');
+  });
+
+  it('says when a step is due and why', () => {
+    const step = {
+      deadline_day: 18,
+      deadline: '2027-01-11T22:59:59Z',
+      deadline_source: 'call' as const,
+      duration_in_days: 10,
+    };
+    expect(deadlineSummary(step, run)).toBe(
+      "Day 18 · 11 Jan 2027, 23:59 · 10 working days, the call's duration",
+    );
+    expect(
+      deadlineSummary(
+        { ...step, deadline_source: 'round_duration', duration_in_days: 1 },
+        { ...run, working_days: false },
+      ),
+    ).toBe("Day 18 · 11 Jan 2027, 23:59 · 1 day, the round's duration");
+    expect(deadlineSummary({ ...step, deadline_source: 'fixed' }, run)).toBe(
+      "Day 18 · 11 Jan 2027, 23:59 · the round's fixed due date",
+    );
+    expect(
+      deadlineSummary({ ...step, deadline_day: null, deadline: null }, run),
+    ).toBeNull();
+  });
+
+  it('names the round the run follows', () => {
+    expect(
+      runCalendarNote({
+        ...run,
+        working_days: false,
+        round: { uuid: 'r1', name: 'Spring' },
+      }),
+    ).toBe(
+      'Day 0 is 24 Dec 2026, when evaluation starts. Deadlines count calendar days. Durations and fixed due dates follow the round Spring.',
     );
   });
 });

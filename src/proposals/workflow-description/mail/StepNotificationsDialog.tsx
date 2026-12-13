@@ -22,7 +22,13 @@ import {
   WorkflowDescription,
 } from 'waldur-js-client';
 
-import { AlertItem, Badge, BaseButton, ProgressStep } from 'waldur-ui';
+import {
+  AlertItem,
+  Badge,
+  BaseButton,
+  NativeSelect,
+  ProgressStep,
+} from 'waldur-ui';
 import { WizardStepIndicator } from 'waldur-wizard';
 
 import { DirtyFormContext } from '@/core/DirtyFormContext';
@@ -240,8 +246,29 @@ const MailList: FC<{
 const PreviewPage: FC<{
   rule: CallWorkflowStepNotificationRule;
   preview: ReturnType<typeof useMailPreview>;
-}> = ({ rule, preview }) => (
+  /** The call's rounds: the deadline follows the schedule of the one
+   * picked, the latest by default. */
+  rounds: { uuid: string; name: string }[];
+  round: string | null;
+  onRoundChange(round: string | null): void;
+}> = ({ rule, preview, rounds, round, onRoundChange }) => (
   <div className="flex flex-col gap-3" data-testid="step-notification-preview">
+    {rounds.length > 1 && (
+      <NativeSelect
+        size="sm"
+        fit
+        value={round ?? ''}
+        onChange={(event) => onRoundChange(event.target.value || null)}
+        aria-label={translate('Round schedule')}
+      >
+        <option value="">{translate('Latest round')}</option>
+        {rounds.map((callRound) => (
+          <option key={callRound.uuid} value={callRound.uuid}>
+            {callRound.name}
+          </option>
+        ))}
+      </NativeSelect>
+    )}
     {rule.is_enabled === false && (
       <AlertItem
         variant="warning"
@@ -387,7 +414,11 @@ export const StepNotificationsDialog: FC<Props> = ({ resolve }) => {
     [confirm, setDirty],
   );
 
-  const target = rule ? ruleTarget(rule, stepKey, stepName) : undefined;
+  // The round whose schedule gives the step's deadline in the preview.
+  const [round, setRound] = useState<string | null>(null);
+  const target = rule
+    ? { ...ruleTarget(rule, stepKey, stepName), round }
+    : undefined;
   const preview = useMailPreview(callUuid, target ?? {}, Boolean(target));
   const [footer, setFooter] = useState<HTMLDivElement | null>(null);
 
@@ -470,7 +501,13 @@ export const StepNotificationsDialog: FC<Props> = ({ resolve }) => {
         onDirtyChange={setDirty}
       />
     ) : (
-      <PreviewPage rule={rule} preview={preview} />
+      <PreviewPage
+        rule={rule}
+        preview={preview}
+        rounds={call?.rounds ?? []}
+        round={round}
+        onRoundChange={setRound}
+      />
     )
   ) : (
     <MailList
