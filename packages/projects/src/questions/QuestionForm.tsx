@@ -1,11 +1,13 @@
 import { getIn, Mutator } from 'final-form';
 import arrayMutators from 'final-form-arrays';
-import { FC, useState } from 'react';
-import { Form } from 'react-final-form';
+import { FC, ReactNode, useState } from 'react';
+import { Form, FormSpy } from 'react-final-form';
 import { SubmitButton } from 'waldur-form';
 import { translate } from 'waldur-i18n-runtime';
 import { Checklist, QuestionAdmin } from 'waldur-js-client';
 import {
+  AlertItem,
+  BaseButton,
   Checkbox,
   Tabs,
   TabsList,
@@ -15,6 +17,7 @@ import {
   ModalDialog,
 } from 'waldur-ui';
 
+import { useAnsweredLock } from './answeredLock';
 import { QUESTION_FORM_FLAGS } from './questionFormFlags';
 import { QuestionGeneralForm } from './QuestionGeneralForm';
 import { QuestionGuidanceForm } from './QuestionGuidanceForm';
@@ -36,6 +39,14 @@ interface QuestionFormProps {
   visibilityQuestions?: VisibilityQuestion[];
   // Unsaved questions: no answer guidance, no review triggers, no order.
   local?: boolean;
+  // A dialog of its own, or a panel beside the page (the Call forms app).
+  layout?: 'dialog' | 'panel';
+  // The panel's Cancel and Escape; the dialog closes itself.
+  onCancel?(): void;
+  // Told whenever the form gains or loses unsaved changes.
+  onDirtyChange?(dirty: boolean): void;
+  // More of the panel's footer actions, such as Delete.
+  panelActions?: ReactNode;
 }
 
 // Option keys follow every add, removal and move of an option, which the
@@ -68,8 +79,13 @@ export const QuestionForm: FC<QuestionFormProps> = ({
   question,
   visibilityQuestions,
   local,
+  layout = 'dialog',
+  onCancel,
+  onDirtyChange,
+  panelActions,
 }) => {
   const [createAnother, setCreateAnother] = useState(false);
+  const lock = useAnsweredLock();
 
   return (
     <Form
@@ -97,6 +113,67 @@ export const QuestionForm: FC<QuestionFormProps> = ({
         const showTriggers =
           !local && !inGroup && !displayOnly && QUESTION_FORM_FLAGS.triggers;
         const showVisibility = !inGroup && QUESTION_FORM_FLAGS.visibility;
+        const tabs = (
+          <Tabs mount="visited" defaultValue="general">
+            <TabsList className="mb-4">
+              <TabsTrigger value="general">{translate('General')}</TabsTrigger>
+              {showUserGuidance && (
+                <TabsTrigger value="user-guidance">
+                  {translate('User guidance')}
+                </TabsTrigger>
+              )}
+              {showVisibility && (
+                <TabsTrigger value="visibility">
+                  {translate('Visibility')}
+                </TabsTrigger>
+              )}
+              {showTriggers && (
+                <TabsTrigger value="triggers">
+                  {translate('Triggers')}
+                </TabsTrigger>
+              )}
+            </TabsList>
+            <div className="tab-content">
+              <TabsContent value="general">
+                <QuestionGeneralForm
+                  values={values}
+                  checklist={checklist}
+                  local={local}
+                  countLimits={!local}
+                  pageLimit={!local}
+                  questionUuid={question?.uuid}
+                />
+              </TabsContent>
+              {showUserGuidance && (
+                <TabsContent value="user-guidance">
+                  <QuestionGuidanceForm values={values} />
+                </TabsContent>
+              )}
+              {showVisibility && (
+                <TabsContent value="visibility">
+                  <QuestionVisibilityForm
+                    checklistUuid={checklist?.uuid}
+                    question={question}
+                    questions={visibilityQuestions}
+                  />
+                </TabsContent>
+              )}
+              {showTriggers && (
+                <TabsContent value="triggers">
+                  <QuestionReviewTriggersForm />
+                </TabsContent>
+              )}
+            </div>
+          </Tabs>
+        );
+        const submit = (
+          <SubmitButton
+            disabled={invalid || pristine}
+            submitting={submitting}
+            label={isEdit ? translate('Save changes') : translate('Confirm')}
+            variant="primary"
+          />
+        );
         return (
           <form
             onSubmit={(event) => {
@@ -105,88 +182,87 @@ export const QuestionForm: FC<QuestionFormProps> = ({
               event.stopPropagation();
               return handleSubmit(event);
             }}
-          >
-            <ModalDialog
-              title={title}
-              bodyClassName="h-[500px] max-h-[500px]"
-              footer={
-                <>
-                  {!isEdit && (
-                    <Checkbox
-                      label={translate('Create another')}
-                      disabled={submitting}
-                      checked={createAnother}
-                      onCheckedChange={setCreateAnother}
-                      className="me-auto"
-                      id="check-another"
-                    />
-                  )}
-                  <CloseDialogButton />
-                  <SubmitButton
-                    disabled={invalid || pristine}
-                    submitting={submitting}
-                    label={
-                      isEdit ? translate('Save changes') : translate('Confirm')
+            onKeyDown={
+              layout === 'panel'
+                ? (event) => {
+                    // A select's open menu takes its own Escape first.
+                    if (event.key === 'Escape' && !event.defaultPrevented) {
+                      event.stopPropagation();
+                      onCancel?.();
                     }
-                    variant="primary"
-                  />
-                </>
-              }
-            >
-              <Tabs mount="visited" defaultValue="general">
-                <TabsList className="mb-4">
-                  <TabsTrigger value="general">
-                    {translate('General')}
-                  </TabsTrigger>
-                  {showUserGuidance && (
-                    <TabsTrigger value="user-guidance">
-                      {translate('User guidance')}
-                    </TabsTrigger>
-                  )}
-                  {showVisibility && (
-                    <TabsTrigger value="visibility">
-                      {translate('Visibility')}
-                    </TabsTrigger>
-                  )}
-                  {showTriggers && (
-                    <TabsTrigger value="triggers">
-                      {translate('Triggers')}
-                    </TabsTrigger>
-                  )}
-                </TabsList>
-                <div className="tab-content">
-                  <TabsContent value="general">
-                    <QuestionGeneralForm
-                      values={values}
-                      checklist={checklist}
-                      local={local}
-                      countLimits={!local}
-                      pageLimit={!local}
-                      questionUuid={question?.uuid}
+                  }
+                : undefined
+            }
+            className={layout === 'panel' ? 'flex h-full flex-col' : undefined}
+          >
+            {onDirtyChange && (
+              <FormSpy
+                subscription={{ dirty: true }}
+                onChange={({ dirty }) => onDirtyChange(dirty)}
+              />
+            )}
+            {layout === 'panel' ? (
+              <section
+                aria-label={title}
+                className="flex min-h-0 flex-1 flex-col"
+              >
+                <h2
+                  tabIndex={-1}
+                  className="border-b border-secondary px-6 py-4 text-lg font-semibold"
+                >
+                  {title}
+                </h2>
+                <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
+                  {lock.answers && (
+                    <AlertItem
+                      type="floating"
+                      variant="info"
+                      iconSize="sm"
+                      className="mb-4"
+                      title={translate('People have answered this question')}
+                      body={translate(
+                        'You can still change its wording and help, rename its options and add new ones. Its answer type, limits, conditions and options stay, and it cannot be deleted.',
+                      )}
                     />
-                  </TabsContent>
-                  {showUserGuidance && (
-                    <TabsContent value="user-guidance">
-                      <QuestionGuidanceForm values={values} />
-                    </TabsContent>
                   )}
-                  {showVisibility && (
-                    <TabsContent value="visibility">
-                      <QuestionVisibilityForm
-                        checklistUuid={checklist?.uuid}
-                        question={question}
-                        questions={visibilityQuestions}
-                      />
-                    </TabsContent>
-                  )}
-                  {showTriggers && (
-                    <TabsContent value="triggers">
-                      <QuestionReviewTriggersForm />
-                    </TabsContent>
-                  )}
+                  {tabs}
                 </div>
-              </Tabs>
-            </ModalDialog>
+                <div className="flex items-center gap-2 border-t border-secondary px-6 py-4">
+                  <div className="me-auto">{panelActions}</div>
+                  <BaseButton
+                    variant="tertiary"
+                    label={translate('Cancel')}
+                    disabled={submitting}
+                    disabledReason={translate('The question is being saved.')}
+                    onClick={onCancel}
+                  />
+                  {submit}
+                </div>
+              </section>
+            ) : (
+              <ModalDialog
+                title={title}
+                bodyClassName="h-[500px] max-h-[500px]"
+                footer={
+                  <>
+                    {!isEdit && (
+                      <Checkbox
+                        label={translate('Create another')}
+                        disabled={submitting}
+                        checked={createAnother}
+                        onCheckedChange={setCreateAnother}
+                        className="me-auto"
+                        id="check-another"
+                      />
+                    )}
+                    <CloseDialogButton />
+                    {submit}
+                  </>
+                }
+              >
+                {tabs}
+              </ModalDialog>
+            )}
           </form>
         );
       }}

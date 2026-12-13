@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { isEqual } from 'es-toolkit';
-import { FC, useMemo, useState } from 'react';
+import { FC, ReactNode, useMemo, useState } from 'react';
 import { getAllPages, MAX_PAGE_SIZE } from 'waldur-api-client';
 import { translate } from 'waldur-i18n-runtime';
 import {
@@ -25,6 +25,11 @@ import {
 import { useNotify } from 'waldur-notifications';
 import { LoadingErred, useModal } from 'waldur-ui';
 
+import {
+  AnsweredLock,
+  AnsweredLockContext,
+  NO_ANSWERED_LOCK,
+} from './answeredLock';
 import { getGroupChildren, toColumnRulesBody } from './columnRules';
 import { CHECKLIST_TABLE_ID, STALE_TIME } from './constants';
 import { toCountLimit } from './countLimits';
@@ -33,6 +38,7 @@ import { shouldRemoveOnboardingMetadata } from './onboardingMetadata';
 import { isPdfOnly } from './pdfOnly';
 import { QuestionForm } from './QuestionForm';
 import { useChecklistQuestions } from './QuestionGroupFields';
+import { questionMessages } from './questionMessages';
 import {
   isDisplayOnlyQuestionType,
   RANGE_QUESTION_TYPES,
@@ -47,16 +53,44 @@ interface QuestionFormDialogProps {
   initialValues?: ChecklistQuestionForm;
 }
 
+interface QuestionEditorProps {
+  checklist: AtLeast<Checklist, 'uuid' | 'url'>;
+  question?: QuestionAdmin;
+  initialValues?: ChecklistQuestionForm;
+  layout?: 'dialog' | 'panel';
+  // In place of "Add question", "Edit section" and the like.
+  title?: string;
+  // After a save, unless "Create another" keeps the form open.
+  onDone(): void;
+  // The panel's Cancel and Escape.
+  onCancel?(): void;
+  onDirtyChange?(dirty: boolean): void;
+  panelActions?: ReactNode;
+  // Each stored question, so the page can show it at once.
+  onSaved?(question: QuestionAdmin): void;
+  // What a form people have answered keeps; nothing by default.
+  answeredLock?: AnsweredLock;
+}
+
 const toBound = (value) =>
   value === null || value === undefined || value === '' ? null : value;
 
 const toCount = (value) => (toBound(value) === null ? null : Number(value));
 
-export const QuestionFormDialog: FC<QuestionFormDialogProps> = ({
-  resolve: { checklist, question },
+/** The question editor, as a dialog of its own or a panel beside a page. */
+export const QuestionEditor: FC<QuestionEditorProps> = ({
+  checklist,
+  question,
   initialValues,
+  layout = 'dialog',
+  title,
+  onDone,
+  onCancel,
+  onDirtyChange,
+  panelActions,
+  onSaved,
+  answeredLock = NO_ANSWERED_LOCK,
 }) => {
-  const { closeDialog } = useModal();
   const { showSuccess, showErrorResponse } = useNotify();
   const queryClient = useQueryClient();
   // The group's questions, which its rules across rows name (the general
@@ -506,11 +540,9 @@ export const QuestionFormDialog: FC<QuestionFormDialogProps> = ({
         queryKey: ['table', 'ChecklistQuestions-' + checklist.uuid],
       });
 
-      showSuccess(
-        isEdit
-          ? translate('Question has been updated.')
-          : translate('Question has been added.'),
-      );
+      onSaved?.(saved);
+      const messages = questionMessages(formData.question_type);
+      showSuccess(isEdit ? messages.updated : messages.added);
       // Only a retry after a partial failure reuses it; "Create another"
       // must create a new question.
       setSavedQuestion(null);
@@ -534,15 +566,40 @@ export const QuestionFormDialog: FC<QuestionFormDialogProps> = ({
     return <LoadingErred loadData={refetchMetadata} />;
   }
 
+  const messages = questionMessages(
+    question?.question_type ?? initialValues?.question_type,
+  );
+  const heading = isEdit ? messages.edit : messages.add;
   return (
-    <QuestionForm
-      title={isEdit ? translate('Edit question') : translate('Add question')}
-      initialValues={initialValuesWithDeps}
-      isEdit={isEdit}
-      onSubmit={onSubmit}
-      onDone={closeDialog}
+    <AnsweredLockContext.Provider value={answeredLock}>
+      <QuestionForm
+        title={title ?? heading}
+        initialValues={initialValuesWithDeps}
+        isEdit={isEdit}
+        onSubmit={onSubmit}
+        onDone={onDone}
+        checklist={checklist}
+        question={question || savedQuestion}
+        layout={layout}
+        onCancel={onCancel}
+        onDirtyChange={onDirtyChange}
+        panelActions={panelActions}
+      />
+    </AnsweredLockContext.Provider>
+  );
+};
+
+export const QuestionFormDialog: FC<QuestionFormDialogProps> = ({
+  resolve: { checklist, question },
+  initialValues,
+}) => {
+  const { closeDialog } = useModal();
+  return (
+    <QuestionEditor
       checklist={checklist}
-      question={question || savedQuestion}
+      question={question}
+      initialValues={initialValues}
+      onDone={closeDialog}
     />
   );
 };

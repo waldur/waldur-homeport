@@ -5,6 +5,7 @@ import { required, BooleanGroup, NumberGroup, SelectGroup } from 'waldur-form';
 import { translate } from 'waldur-i18n-runtime';
 import { BaseButton, FormFieldset, FormLegend, FormText } from 'waldur-ui';
 
+import { useAnsweredLock } from './answeredLock';
 import { canBeUniqueColumn, canTotalColumn, GroupChild } from './columnRules';
 import { toHexUuid } from './groupColumnRules';
 import { ChecklistQuestionForm } from './types';
@@ -32,6 +33,7 @@ export const QuestionGroupRuleFields = ({
   values: ChecklistQuestionForm;
   groupChildren: GroupChild[];
 }) => {
+  const lock = useAnsweredLock();
   const numberChildren = useMemo(
     () => groupChildren.filter((child) => child.question_type === 'number'),
     [groupChildren],
@@ -129,6 +131,7 @@ export const QuestionGroupRuleFields = ({
                     label={translate('Question')}
                     className="grow"
                     required
+                    disabled={lock.answers}
                     {...(isStaleTotal(fields.value?.[index]?.question)
                       ? {
                           description: translate(
@@ -182,6 +185,7 @@ export const QuestionGroupRuleFields = ({
         simpleValue
         isMulti
         isClearable
+        disabled={lock.answers}
         label={translate('Different in every row')}
         help={translate(
           'Each row must give a different answer to these questions.',

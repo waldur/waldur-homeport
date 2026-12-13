@@ -2,6 +2,7 @@ import { FC } from 'react';
 import { required, BooleanGroup, RadioGroup, StringGroup } from 'waldur-form';
 import { translate } from 'waldur-i18n-runtime';
 
+import { AnsweredFields } from './AnsweredFields';
 import { LikertScaleLength } from './types';
 
 const getScaleOptions = (): Array<{
@@ -15,15 +16,17 @@ const getScaleOptions = (): Array<{
 
 export const QuestionLikertFields: FC = () => (
   <>
-    <RadioGroup
-      name="likert_scale_length"
-      label={translate('Scale length')}
-      required
-      options={getScaleOptions()}
-      orientation="horizontal"
-      defaultValue={5}
-      space={4}
-    />
+    <AnsweredFields>
+      <RadioGroup
+        name="likert_scale_length"
+        label={translate('Scale length')}
+        required
+        options={getScaleOptions()}
+        orientation="horizontal"
+        defaultValue={5}
+        space={4}
+      />
+    </AnsweredFields>
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5">
       <div>
         <StringGroup
@@ -46,10 +49,12 @@ export const QuestionLikertFields: FC = () => (
         />
       </div>
     </div>
-    <BooleanGroup
-      name="likert_allow_na"
-      label={translate('Allow "N/A" answer')}
-      space={4}
-    />
+    <AnsweredFields>
+      <BooleanGroup
+        name="likert_allow_na"
+        label={translate('Allow "N/A" answer')}
+        space={4}
+      />
+    </AnsweredFields>
   </>
 );

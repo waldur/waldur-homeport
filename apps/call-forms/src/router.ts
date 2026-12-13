@@ -7,7 +7,10 @@ interface Route {
 
 const router = createAppRouter<Route>({
   appName: 'call-forms',
-  parse: (_path, params) => ({ callUuid: params.get('call') || undefined }),
+  // The API writes uuids without dashes; a pasted one may have them.
+  parse: (_path, params) => ({
+    callUuid: params.get('call')?.replace(/-/g, '').toLowerCase() || undefined,
+  }),
 });
 
 export const { useRoute, navigate, replace, renderLink } = router;

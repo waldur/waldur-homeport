@@ -7,3 +7,7 @@ export const callFormPickerUrl = (callUuid: string) =>
   portal.page(
     `/call/${callUuid}/edit/?tab=general-config&config_tab=compliance`,
   );
+
+/** A tab of the call's settings in the portal, by its `?tab=` key. */
+export const callSettingsUrl = (callUuid: string, tab: string) =>
+  portal.page(`/call/${callUuid}/edit/?tab=${tab}`);

@@ -35,6 +35,7 @@ import {
   NoResult,
 } from 'waldur-ui';
 
+import { useAnsweredLock } from './answeredLock';
 import { UI_STALE_TIME } from './constants';
 import { EditorLoading } from './EditorLoading';
 import {
@@ -94,6 +95,9 @@ export const FieldsListGroup = ({
 }: FieldArrayRenderProps<FieldValue, HTMLElement> & {
   questions: VisibilityQuestion[];
 }) => {
+  // On a form people have answered, the conditions of an answered or
+  // required question stay as they are (see AnsweredLock).
+  const locked = useAnsweredLock().conditions;
   const addDisabled =
     fields.value?.some(
       (v) =>
@@ -126,7 +130,14 @@ export const FieldsListGroup = ({
   );
 
   return (
-    <>
+    <fieldset disabled={locked} className="contents">
+      {locked && (
+        <p className="mb-4 text-sm text-tertiary">
+          {translate(
+            'People have answered this form, so the conditions of this question cannot change.',
+          )}
+        </p>
+      )}
       <div className="mb-4">
         <RadioGroup
           name="dependency_logic_operator"
@@ -218,6 +229,7 @@ export const FieldsListGroup = ({
                       getOptionValue={(option) => option.url}
                       getOptionLabel={(option) => option.description}
                       simpleValue
+                      isDisabled={locked}
                     />
                   )}
                 />
@@ -227,7 +239,7 @@ export const FieldsListGroup = ({
                 options={getConditionOptions(selectedQuestion?.question_type)}
                 simpleValue
                 validate={required}
-                isDisabled={!fields.value[i]?.depends_on_question}
+                isDisabled={locked || !fields.value[i]?.depends_on_question}
                 label={translate('Condition')}
               />
               {(() => {
@@ -251,7 +263,7 @@ export const FieldsListGroup = ({
                     spaceless
                     name={`${name}.required_answer_value`}
                     validate={required}
-                    disabled={!fields.value[i]?.operator}
+                    disabled={locked || !fields.value[i]?.operator}
                     format={(value) =>
                       value &&
                       selectedQuestion?.question_type === 'single_select'
@@ -267,7 +279,7 @@ export const FieldsListGroup = ({
                     }
                     {...(isSelectType
                       ? {
-                          isDisabled: !fields.value[i]?.operator,
+                          isDisabled: locked || !fields.value[i]?.operator,
                           options: selectedQuestion?.question_options,
                           getOptionValue: (opt) => opt.uuid,
                           simpleValue: true,
@@ -295,7 +307,7 @@ export const FieldsListGroup = ({
           size="sm"
         />
       </div>
-    </>
+    </fieldset>
   );
 };
 

@@ -1,7 +1,7 @@
 import { CopyIcon } from '@phosphor-icons/react';
 import { checklistsAdminQuestionsDuplicate } from 'waldur-js-client';
 
-import { CHECKLIST_TABLE_ID } from 'waldur-projects';
+import { CHECKLIST_TABLE_ID, questionInitialValues } from 'waldur-projects';
 
 import { translate } from '@/i18n';
 import { QUESTION_FORM_ID } from '@/marketplace-checklist/constants';
@@ -12,7 +12,6 @@ import { ActionItem } from '@/resource/actions/ActionItem';
 import {
   QuestionFormDialog,
   questionDialogResolve,
-  questionInitialValues,
 } from './QuestionEditAction';
 
 export const QuestionDuplicateAction = ({ row, refetch }) => {

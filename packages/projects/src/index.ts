@@ -32,6 +32,8 @@ export {
 export { AddProjectAction, useAddProject } from './useAddProject';
 export type { AddProjectAction as AddProjectActionProps } from './useAddProject';
 export { QuestionAnswerField } from './questions/QuestionAnswerField';
+export { questionInitialValues } from './questions/questionInitialValues';
+export { questionMessages } from './questions/questionMessages';
 export { ChecklistFileUpload } from './questions/ChecklistFileUpload';
 export {
   getLikertOptions,

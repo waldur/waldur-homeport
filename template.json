@@ -765,6 +765,11 @@
       "feature_area": "dry-run"
     }
   },
+  "1 submission has answers to this form": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "1 user": {
     "context": {
       "feature_area": "roles"
@@ -3294,6 +3299,11 @@
       "feature_area": "providers"
     }
   },
+  "Add instructions": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Add it to your AI client. The client opens Waldur and asks you to approve it. Approved clients appear below.": {
     "context": {
       "feature_area": "connected-apps"
@@ -3717,6 +3727,11 @@
   "Add time period": {
     "context": {
       "feature_area": "booking"
+    }
+  },
+  "Add title": {
+    "context": {
+      "feature_area": "questions"
     }
   },
   "Add title, description, and attachments": {},
@@ -6553,6 +6568,11 @@
       "feature_area": "plans"
     }
   },
+  "Applicants will no longer see it.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Applicants will see these reviews while they respond, even though this call hides reviews.": {
     "context": {
       "feature_area": "workflow-steps"
@@ -6598,6 +6618,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "proposal"
+    }
+  },
+  "Application form outline": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Application has been created.": {
@@ -11682,7 +11707,11 @@
       "feature_area": "reviewer-pool"
     }
   },
-  "Built in": {},
+  "Built in": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Builtin components are billed as configured on the Components tab.": {},
   "Bulgaria": {},
   "Bulk import": {
@@ -14207,6 +14236,11 @@
       "feature_area": "schedule"
     }
   },
+  "Choose a part of the form to change it, or add a new one.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Choose a project from the dropdown above to view resource usage details.": {
     "context": {
       "feature_area": "project-detail"
@@ -15365,6 +15399,16 @@
         }
       },
       "feature_area": "table"
+    }
+  },
+  "Columns of {group}": {
+    "context": {
+      "variables": {
+        "group": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
     }
   },
   "Combined": {
@@ -18018,11 +18062,6 @@
       "feature_area": "ai-inference"
     }
   },
-  "Could not be loaded": {
-    "context": {
-      "feature_area": "call-forms"
-    }
-  },
   "Could not cancel the request for {name}.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -18160,6 +18199,11 @@
   "Could not load the costs": {
     "context": {
       "feature_area": "my-infrastructure"
+    }
+  },
+  "Could not load the form": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Could not load the inference services": {
@@ -22564,9 +22608,29 @@
       "feature_area": "feature-rules"
     }
   },
+  "Delete these instructions?": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Delete this organization credit?": {
     "context": {
       "feature_area": "credits"
+    }
+  },
+  "Delete this question?": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
+  "Delete this section?": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
+  "Delete this title?": {
+    "context": {
+      "feature_area": "questions"
     }
   },
   "Delete user": {
@@ -23489,6 +23553,11 @@
   "Discard and switch": {
     "context": {
       "feature_area": "integration"
+    }
+  },
+  "Discard changes": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Discard recording": {
@@ -25148,9 +25217,19 @@
       "feature_area": "configuration"
     }
   },
+  "Edit in Call forms": {
+    "context": {
+      "feature_area": "update"
+    }
+  },
   "Edit in SCIM settings": {
     "context": {
       "feature_area": "sram"
+    }
+  },
+  "Edit instructions": {
+    "context": {
+      "feature_area": "questions"
     }
   },
   "Edit issue status": {
@@ -25613,6 +25692,11 @@
   "Edit the rule": {
     "context": {
       "feature_area": "mail"
+    }
+  },
+  "Edit title": {
+    "context": {
+      "feature_area": "questions"
     }
   },
   "Edit user": {
@@ -35970,6 +36054,22 @@
   },
   "Instructions": {
     "context": {
+      "primary_ui_type": "label",
+      "feature_area": "questions"
+    }
+  },
+  "Instructions have been added.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
+  "Instructions have been deleted.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
+  "Instructions have been updated.": {
+    "context": {
       "feature_area": "questions"
     }
   },
@@ -37362,6 +37462,11 @@
   "Its actions run at the next evaluation of the policy.": {
     "context": {
       "feature_area": "cost-policies"
+    }
+  },
+  "Its columns are deleted with it.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Its disks and everything on them are removed, and its public address is released. This cannot be undone.": {
@@ -47771,6 +47876,11 @@
       "action_type": "create"
     }
   },
+  "No text yet": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "No threads have been judged yet.": {
     "context": {
       "feature_area": "ai-assistant"
@@ -49153,6 +49263,11 @@
       "feature_area": "provider-calls"
     }
   },
+  "Nothing selected": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Nothing stops the call from being activated: {summary}, which do not block.": {
     "context": {
       "variables": {
@@ -49586,11 +49701,6 @@
   "Number of offerings": {
     "context": {
       "feature_area": "administration"
-    }
-  },
-  "Number of questions": {
-    "context": {
-      "feature_area": "call-forms"
     }
   },
   "Number of rounds": {
@@ -55079,6 +55189,27 @@
       "feature_area": "assignments"
     }
   },
+  "People have answered this form, so a question cannot become required.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
+  "People have answered this form, so the conditions of this question cannot change.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
+  "People have answered this question": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
+  "People have answered this question, so it cannot be deleted.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "People have answered this question, so this cannot change.": {},
   "People who hold the role evaluate a proposal, for example as its lead or second rapporteur. They are not part of the applicant team.": {
     "context": {
       "feature_area": "proposal-roles"
@@ -60680,7 +60811,6 @@
   },
   "Question has been added.": {
     "context": {
-      "primary_ui_type": "success_message",
       "feature_area": "questions"
     }
   },
@@ -60737,6 +60867,16 @@
   "Questions for the current workflow step. Additional questions may appear based on answers.": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "Questions of {section}": {
+    "context": {
+      "variables": {
+        "section": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
     }
   },
   "Queue": {
@@ -69644,6 +69784,21 @@
       "feature_area": "project-digest"
     }
   },
+  "Section has been added.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
+  "Section has been deleted.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
+  "Section has been updated.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Section name": {},
   "Sections": {
     "context": {
@@ -72982,6 +73137,7 @@
       "feature_area": "integration"
     }
   },
+  "Show each user, in their list of notifications, the mail sent to their address before it was recorded against their account: only mail sent since they took the address, while no other account has it, and never sensitive mail or mail that carried a secret. Mail sent to a wrong address can then be read by whoever holds that address. It trusts the addresses accounts hold, including those set by identity providers or staff without proof that the user owns the mailbox: turn it on only where every source of addresses verifies them. Turning it off deletes what users have marked as read of that mail.": {},
   "Show end date field in project create dialog.": {
     "context": {
       "feature_area": "features"
@@ -80681,6 +80837,11 @@
       "feature_area": "cost-policies"
     }
   },
+  "The people who will work on the project, and their roles.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "The person it is handed to can no longer fill it in, and is told. What they wrote stays.": {
     "context": {
       "feature_area": "contributions"
@@ -81075,6 +81236,11 @@
       "feature_area": "steps"
     }
   },
+  "The project’s title, summary and other details. Which of them applicants give is set in the call.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "The proposal ends {state}": {
     "context": {
       "variables": {
@@ -81208,13 +81374,33 @@
     }
   },
   "The quantity is the limit the customer requests multiplied by the length of the subscription in months, not the plan amount.": {},
-  "The questions applicants answer when they apply to {call}.": {
+  "The question has changes that are not saved.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "The question is being saved.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
+  "The questions applicants answer when they apply to {call}, between the parts every application has.": {
     "context": {
       "variables": {
         "call": {
           "type": "unknown"
         }
       },
+      "feature_area": "call-forms"
+    }
+  },
+  "The questions of the application form are edited in Call forms.": {
+    "context": {
+      "feature_area": "update"
+    }
+  },
+  "The questions of the section stay in the form, outside any section.": {
+    "context": {
       "feature_area": "call-forms"
     }
   },
@@ -81384,6 +81570,11 @@
     }
   },
   "The resource's usage reached its limit. It resumes on its own once usage is under the limit again: when a limit is raised or a new period begins.": {},
+  "The resources applicants ask for, from the offerings of the call.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "The resources are scheduled for termination on this date, so the day before is the last full day of use.": {
     "context": {
       "feature_area": "mass-actions"
@@ -83685,6 +83876,16 @@
       "feature_area": "s3-browser"
     }
   },
+  "This form has no questions yet.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "This form is shared": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "This identity provider does not expose its supported claims in the discovery document. You can manually add claim names below based on your IdP documentation.": {
     "context": {
       "feature_area": "steps"
@@ -85182,6 +85383,21 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "changelog"
+    }
+  },
+  "Title has been added.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
+  "Title has been deleted.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
+  "Title has been updated.": {
+    "context": {
+      "feature_area": "questions"
     }
   },
   "Title input / output tokens": {
@@ -88629,6 +88845,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "create"
+    }
+  },
+  "Unable to delete the question.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "call-forms"
     }
   },
   "Unable to delete the request.": {
@@ -93396,6 +93618,11 @@
   "Untitled": {
     "context": {
       "feature_area": "ai-assistant"
+    }
+  },
+  "Untitled section": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Unusable": {
@@ -100191,6 +100418,16 @@
   "You can review the list of affected resources before confirming.": {
     "context": {
       "feature_area": "actions"
+    }
+  },
+  "You can still change its wording and help, rename its options and add new ones. Its answer type, limits, conditions and options stay, and it cannot be deleted.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
+  "You can still change wording and help, rename and add options, and add optional questions. Answered questions keep their answer type, limits and conditions and cannot be deleted, and no question can become required.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "You can view reports of {count} organizations. Pick one from the filter above to load the reports recommended for that organization.": {
@@ -107675,6 +107912,16 @@
       "feature_area": "workflow-steps"
     }
   },
+  "{count} submissions have answers to this form": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
   "{count} tag(s) have been deleted.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -108426,6 +108673,16 @@
         }
       },
       "feature_area": "create"
+    }
+  },
+  "{form} is also used by other calls or by the whole portal, so a change to it would change their application forms too. Only staff can change it.": {
+    "context": {
+      "variables": {
+        "form": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
     }
   },
   "{found}/{total} important": {
