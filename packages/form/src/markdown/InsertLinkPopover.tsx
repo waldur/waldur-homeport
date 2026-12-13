@@ -18,13 +18,16 @@ import * as Tooltip from '@radix-ui/react-tooltip';
 import classNames from 'classnames';
 import { useState, FC, useEffect, forwardRef } from 'react';
 import { Field, Form } from 'react-final-form';
+import { translate } from 'waldur-i18n-runtime';
+import {
+  BaseButton,
+  FormField,
+  FormLabel,
+  ModalBody,
+  ModalShell,
+} from 'waldur-ui';
 
-import { BaseButton, FormField, FormLabel, ModalBody } from 'waldur-ui';
-
-import { translate } from '@/i18n';
-import { ModalShell } from '@/modal/ModalShell';
-
-import { StringField } from './StringField';
+import { StringField } from '../StringField';
 
 const LinkEditForm = ({ initialUrl, onCancel }) => {
   const updateLink = usePublisher(updateLink$);

@@ -360,7 +360,7 @@ export function auditGhostTokens(options = {}) {
     if (
       file.includes('.test.') ||
       file.includes('.stories.') ||
-      file.includes('MarkdownEditor.scss')
+      file.includes('markdown/MarkdownEditor.css')
     ) {
       continue;
     }

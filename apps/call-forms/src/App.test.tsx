@@ -3,6 +3,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as sdk from 'waldur-js-client';
 import {
   checklistsAdminQuestionDependenciesList,
   checklistsAdminQuestionsCreate,
@@ -134,14 +135,16 @@ const setUrl = (url: string) => {
   window.location.href = new URL(url, 'http://localhost/').href;
 };
 
+/** The query cache of the last app rendered. */
+let queryClient: QueryClient;
+
 const renderAt = (href: string) => {
   replace(href);
+  queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   return render(
-    <QueryClientProvider
-      client={
-        new QueryClient({ defaultOptions: { queries: { retry: false } } })
-      }
-    >
+    <QueryClientProvider client={queryClient}>
       <Provider store={createTablesStore()}>
         <App />
       </Provider>
@@ -721,6 +724,194 @@ describe('Call forms', () => {
     expect(await screen.findByText('This form is shared')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Add' })).toBeNull();
     expect(checklistsAdminQuestionsList).not.toHaveBeenCalled();
+  });
+
+  describe('Preview', () => {
+    const preview = () => within(screen.getByTestId('preview-panel'));
+
+    /** How many times each SDK call was made, to see that none is made. */
+    const sdkCalls = () =>
+      Object.fromEntries(
+        Object.entries(sdk)
+          .filter(([, value]) => vi.isMockFunction(value))
+          .map(([name, value]) => [
+            name,
+            (value as ReturnType<typeof vi.fn>).mock.calls.length,
+          ]),
+      );
+
+    it('shows the settings or the preview, and opens an added part in its settings', async () => {
+      renderApp();
+      await screen.findByText('Describe your aims');
+      const settings = screen.getByRole('complementary', { name: 'Settings' });
+      const previewAside = screen.getByRole('complementary', {
+        name: 'Preview',
+      });
+      expect(settings.className).not.toContain('hidden');
+      expect(previewAside.className).toContain('hidden');
+
+      await userEvent.click(screen.getByRole('radio', { name: 'Preview' }));
+      expect(settings.className).toContain('hidden');
+      expect(previewAside.className).not.toContain('hidden');
+
+      // Choosing another part keeps the preview.
+      await userEvent.click(screen.getByText('Final remarks'));
+      expect(previewAside.className).not.toContain('hidden');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+      await userEvent.click(
+        await screen.findByRole('menuitem', { name: 'Title' }),
+      );
+      await waitFor(() => expect(settings.className).not.toContain('hidden'));
+      expect(previewAside.className).toContain('hidden');
+    });
+
+    it('asks for a part of the form to preview', async () => {
+      renderApp();
+      await screen.findByText('Describe your aims');
+      expect(preview().getByText('Nothing to preview')).toBeTruthy();
+      expect(
+        preview()
+          .getByRole('link', { name: /Preview the whole application/ })
+          .getAttribute('href'),
+      ).toContain('/call/autumn/validation/?tab=dry-run');
+    });
+
+    it('shows the questions an answer shows, and Reset hides them again', async () => {
+      renderApp();
+      await userEvent.click(await screen.findByText('Describe your aims'));
+      await waitFor(() =>
+        expect(preview().getByText('Describe your aims')).toBeTruthy(),
+      );
+      // The section the question is in, as applicants see it.
+      expect(preview().getByText('Your science')).toBeTruthy();
+      expect(preview().queryByText('Any ethics issues?')).toBeNull();
+
+      await userEvent.type(preview().getByRole('textbox'), 'Cure colds');
+      expect(await preview().findByText('Any ethics issues?')).toBeTruthy();
+
+      await userEvent.click(preview().getByRole('button', { name: 'Reset' }));
+      await waitFor(() =>
+        expect(preview().queryByText('Any ethics issues?')).toBeNull(),
+      );
+      expect((preview().getByRole('textbox') as HTMLInputElement).value).toBe(
+        '',
+      );
+    });
+
+    it('shows what makes a conditional question appear', async () => {
+      renderApp();
+      await userEvent.click(await screen.findByText('Any ethics issues?'));
+      expect(
+        await preview().findByText('Hidden for these answers'),
+      ).toBeTruthy();
+      await waitFor(() =>
+        expect(preview().getByText('Describe your aims')).toBeTruthy(),
+      );
+
+      await userEvent.type(preview().getByRole('textbox'), 'Cure colds');
+      expect(await preview().findByTestId('preview-selected')).toBeTruthy();
+      expect(preview().getByText('Any ethics issues?')).toBeTruthy();
+      expect(preview().queryByText('Hidden for these answers')).toBeNull();
+    });
+
+    it('shows the unsaved changes of the settings panel', async () => {
+      renderApp();
+      await userEvent.click(await screen.findByText('Describe your aims'));
+      await userEvent.type(
+        await screen.findByDisplayValue('Describe your aims'),
+        ' in detail',
+      );
+      expect(
+        await preview().findByText('Describe your aims in detail'),
+      ).toBeTruthy();
+    });
+
+    it('drops discarded changes, even while the settings load again', async () => {
+      renderApp();
+      await userEvent.click(await screen.findByText('Describe your aims'));
+      await userEvent.type(
+        await screen.findByDisplayValue('Describe your aims'),
+        ' in detail',
+      );
+      expect(
+        await preview().findByText('Describe your aims in detail'),
+      ).toBeTruthy();
+
+      // Cancel, discarding the change.
+      await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+      expect(await screen.findByText('Nothing selected')).toBeTruthy();
+
+      // Back to it once its settings have left the cache: they load again.
+      queryClient.removeQueries({ queryKey: ['QuestionDeps', 'aims'] });
+      const conditionsOf = vi
+        .mocked(checklistsAdminQuestionDependenciesList)
+        .getMockImplementation()!;
+      vi.mocked(checklistsAdminQuestionDependenciesList).mockImplementation(
+        (options) =>
+          options.query?.question_uuid === 'aims'
+            ? (new Promise(() => undefined) as any)
+            : conditionsOf(options),
+      );
+      await userEvent.click(screen.getByText('Describe your aims'));
+      expect(await preview().findByText('Describe your aims')).toBeTruthy();
+      expect(preview().queryByText('Describe your aims in detail')).toBeNull();
+    });
+
+    it('previews a whole section, its repeating group too', async () => {
+      renderApp();
+      await userEvent.click(await screen.findByText('Your science'));
+      await waitFor(() =>
+        expect(preview().getByText('Describe your aims')).toBeTruthy(),
+      );
+      expect(preview().getByText('Publications')).toBeTruthy();
+      expect(preview().getByRole('button', { name: 'Add row' })).toBeTruthy();
+    });
+
+    it('sends and saves nothing, a file question included', async () => {
+      vi.mocked(checklistsAdminQuestionsList).mockResolvedValue(
+        page([
+          ...QUESTIONS,
+          question('cv', 'file', 'Your CV', 7, {
+            allowed_file_types: ['.pdf'],
+          }),
+        ]),
+      );
+      renderApp();
+      await userEvent.click(await screen.findByText('Your CV'));
+      // The settings panel has loaded what it needs.
+      expect(await screen.findByDisplayValue('Your CV')).toBeTruthy();
+      await waitFor(() => expect(preview().getByText('Your CV')).toBeTruthy());
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      const before = sdkCalls();
+
+      const input = screen
+        .getByTestId('preview-panel')
+        // eslint-disable-next-line testing-library/no-node-access
+        .querySelector<HTMLInputElement>('input[type="file"]');
+      await userEvent.upload(
+        input,
+        new File(['%PDF-1.4'], 'cv.pdf', { type: 'application/pdf' }),
+      );
+      expect(await preview().findByText(/cv\.pdf/)).toBeTruthy();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(sdkCalls()).toEqual(before);
+    });
+
+    it('sends nothing for answers tried', async () => {
+      renderApp();
+      await userEvent.click(await screen.findByText('Describe your aims'));
+      expect(
+        await screen.findByDisplayValue('Describe your aims'),
+      ).toBeTruthy();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      const before = sdkCalls();
+
+      await userEvent.type(preview().getByRole('textbox'), 'Cure colds{Enter}');
+      expect(await preview().findByText('Any ethics issues?')).toBeTruthy();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(sdkCalls()).toEqual(before);
+    });
   });
 
   describe('on a form people have answered', () => {

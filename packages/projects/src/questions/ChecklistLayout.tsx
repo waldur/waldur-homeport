@@ -1,7 +1,7 @@
 import { Fragment, ReactNode } from 'react';
-
-import { isDisplayOnlyQuestionType } from 'waldur-projects';
 import { cn, FormText, PropertyItem, PropertyList } from 'waldur-ui';
+
+import { isDisplayOnlyQuestionType } from './questionTypes';
 
 export interface LayoutQuestion {
   uuid?: string;

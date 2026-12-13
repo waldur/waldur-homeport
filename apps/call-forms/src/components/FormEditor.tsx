@@ -3,14 +3,16 @@ import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { QuestionTypeEnum } from 'waldur-js-client';
 import { QueryState } from 'waldur-layout';
+import { ChecklistQuestionForm } from 'waldur-projects';
 import { AnsweredLock } from 'waldur-projects/question-editor';
-import { AlertItem, Menu, NoResult } from 'waldur-ui';
+import { AlertItem, Menu, NoResult, SegmentedControl, cn } from 'waldur-ui';
 
 import { FormQuestion, nextOrder } from '../outline';
+import { buildPreviewQuestions, DRAFT_UUID } from '../preview';
 import {
   EditableForm as Form,
-  useConditionalQuestions,
   useFormAccess,
+  useFormConditions,
   useFormQuestions,
   useIsStaff,
 } from '../queries';
@@ -22,6 +24,7 @@ import {
 import { useFitToWindow } from '../useFitToWindow';
 
 import { FormOutline } from './FormOutline';
+import { PreviewPanel } from './PreviewPanel';
 import { Selection, SettingsPanel } from './SettingsPanel';
 
 const ADD_OPTIONS: Array<{ type: QuestionTypeEnum; label: () => string }> = [
@@ -41,6 +44,10 @@ const sectionOf = (selection: Selection | null) => {
     ? question.uuid
     : (question.section ?? null);
 };
+
+/** Tells one selection's panel from the next (see SettingsPanel's key). */
+const selectionKey = (selection: Selection) =>
+  selection.kind === 'edit' ? selection.question.uuid : `new-${selection.id}`;
 
 /**
  * What a form people have answered keeps of the selected question, for an
@@ -90,8 +97,20 @@ const EditableForm = ({
     () => questions.data?.map((question) => question.url),
     [questions.data],
   );
-  const conditional = useConditionalQuestions(form.uuid, urls);
+  const conditions = useFormConditions(form.uuid, urls);
+  const conditional = useMemo(
+    () => new Set(conditions.data?.map((condition) => condition.question)),
+    [conditions.data],
+  );
   const [selection, setSelection] = useState<Selection | null>(null);
+  // The open question's settings as edited, by its panel's key.
+  const [draft, setDraft] = useState<{
+    key: string;
+    values: ChecklistQuestionForm;
+  } | null>(null);
+  // The settings and the preview take turns beside the outline; choosing
+  // another part keeps the one shown.
+  const [view, setView] = useState<'settings' | 'preview'>('settings');
   const adds = useRef(0);
   const aside = useFitToWindow();
   const staff = useIsStaff();
@@ -115,6 +134,12 @@ const EditableForm = ({
     return () => window.removeEventListener('beforeunload', warn);
   }, [selection]);
 
+  /** Opens another part, or none. Edits made to the last one are gone. */
+  const open = (next: Selection | null) => {
+    setSelection(next);
+    setDraft(null);
+  };
+
   /** Leaves the open question, asking first when it has unsaved changes. */
   const select = async (next: Selection | null) => {
     // The open question again: nothing to leave, nothing to discard.
@@ -128,11 +153,28 @@ const EditableForm = ({
     if (!(await confirmDiscard())) {
       return;
     }
-    setSelection(next);
+    open(next);
   };
 
-  const add = (type: QuestionTypeEnum) =>
-    select({
+  const key = selection ? selectionKey(selection) : undefined;
+  const previewQuestions = useMemo(
+    () =>
+      buildPreviewQuestions(
+        questions.data ?? [],
+        conditions.data ?? [],
+        selection && draft?.key === key
+          ? {
+              question:
+                selection.kind === 'edit' ? selection.question : undefined,
+              values: draft.values,
+            }
+          : undefined,
+      ),
+    [questions.data, conditions.data, selection, draft, key],
+  );
+
+  const add = async (type: QuestionTypeEnum) => {
+    await select({
       kind: 'new',
       id: ++adds.current,
       type,
@@ -140,6 +182,9 @@ const EditableForm = ({
       // A section does not go into another one.
       section: type === 'section' ? null : sectionOf(selection),
     });
+    // A new part starts in its settings.
+    setView('settings');
+  };
 
   return (
     <>
@@ -195,7 +240,7 @@ const EditableForm = ({
               callUuid={callUuid}
               builtIns={builtIns}
               questions={questions.data as FormQuestion[]}
-              conditional={conditional.data ?? new Set()}
+              conditional={conditional}
               selectedUuid={
                 selection?.kind === 'edit' ? selection.question.uuid : undefined
               }
@@ -208,51 +253,88 @@ const EditableForm = ({
                 })
               }
             />
-            <aside
-              ref={aside}
-              aria-label={translate('Settings')}
-              className="rounded-xl border border-secondary bg-primary lg:sticky lg:top-4"
-            >
-              {selection ? (
-                <SettingsPanel
-                  // A panel of its own for each question and each add: no
-                  // edits or saved state carry over from the last one.
-                  key={
-                    selection.kind === 'edit'
+            {/* Sticky and as tall as the window, so Save stays in view. */}
+            <div ref={aside} className="flex flex-col gap-4 lg:sticky lg:top-4">
+              <SegmentedControl<'settings' | 'preview'>
+                aria-label={translate('Show')}
+                fullWidth
+                options={[
+                  { value: 'settings', label: translate('Settings') },
+                  { value: 'preview', label: translate('Preview') },
+                ]}
+                value={view}
+                onValueChange={setView}
+              />
+              <aside
+                aria-label={translate('Settings')}
+                className={cn(
+                  'min-h-0 flex-1 rounded-xl border border-secondary bg-primary',
+                  view !== 'settings' && 'hidden',
+                )}
+              >
+                {selection ? (
+                  <SettingsPanel
+                    // A panel of its own for each question and each add: no
+                    // edits or saved state carry over from the last one.
+                    key={
+                      selection.kind === 'edit'
+                        ? selection.question.uuid
+                        : `new-${selection.id}`
+                    }
+                    form={form}
+                    selection={selection}
+                    answeredLock={
+                      limited
+                        ? answeredLockOf(selection, questions.data)
+                        : undefined
+                    }
+                    onClose={() => {
+                      setUnsavedChanges(false);
+                      open(null);
+                    }}
+                    onCreated={(question) => {
+                      setUnsavedChanges(false);
+                      open({ kind: 'edit', question });
+                    }}
+                    onCancel={() => select(null)}
+                    onDirtyChange={(value) => {
+                      setUnsavedChanges(value);
+                    }}
+                    onValuesChange={(values) =>
+                      setDraft({ key: selectionKey(selection), values })
+                    }
+                  />
+                ) : (
+                  <NoResult
+                    icon={<CursorClickIcon weight="bold" size={24} />}
+                    title={translate('Nothing selected')}
+                    message={translate(
+                      'Choose a part of the form to change it, or add a new one.',
+                    )}
+                    noAction
+                  />
+                )}
+              </aside>
+              <aside
+                aria-label={translate('Preview')}
+                className={cn(
+                  'min-h-0 flex-1 rounded-xl border border-secondary bg-primary',
+                  view !== 'preview' && 'hidden',
+                )}
+              >
+                <PreviewPanel
+                  callUuid={callUuid}
+                  questions={previewQuestions}
+                  selectedUuid={
+                    selection?.kind === 'edit'
                       ? selection.question.uuid
-                      : `new-${selection.id}`
+                      : selection
+                        ? DRAFT_UUID
+                        : undefined
                   }
-                  form={form}
-                  selection={selection}
-                  answeredLock={
-                    limited
-                      ? answeredLockOf(selection, questions.data)
-                      : undefined
-                  }
-                  onClose={() => {
-                    setUnsavedChanges(false);
-                    setSelection(null);
-                  }}
-                  onCreated={(question) => {
-                    setUnsavedChanges(false);
-                    setSelection({ kind: 'edit', question });
-                  }}
-                  onCancel={() => select(null)}
-                  onDirtyChange={(value) => {
-                    setUnsavedChanges(value);
-                  }}
                 />
-              ) : (
-                <NoResult
-                  icon={<CursorClickIcon weight="bold" size={24} />}
-                  title={translate('Nothing selected')}
-                  message={translate(
-                    'Choose a part of the form to change it, or add a new one.',
-                  )}
-                  noAction
-                />
-              )}
-            </aside>
+              </aside>
+            </div>
           </div>
         )}
       </QueryState>

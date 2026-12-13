@@ -14,11 +14,10 @@ import {
   ChecklistTypeEnum,
 } from 'waldur-js-client';
 
-import { Badge, BaseButton } from 'waldur-ui';
+import { Badge, BaseButton, GuidanceText } from 'waldur-ui';
 
 import { AddButton } from '@/core/AddButton';
 import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
-import { GuidanceText } from '@/core/GuidanceText';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';

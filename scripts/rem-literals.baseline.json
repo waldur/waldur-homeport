@@ -47,7 +47,6 @@
   "src/dashboard/hero/PublicDashboardHero.scss": 1,
   "src/drawer/DrawerRoot.tsx": 9,
   "src/form/ImageField.scss": 4,
-  "src/form/MarkdownEditor.scss": 1,
   "src/form/TabbedSection.tsx": 1,
   "src/marketplace/category/HeroSection.scss": 3,
   "src/marketplace/deploy/steps/BoxRadioField.scss": 5,

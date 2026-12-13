@@ -9,7 +9,11 @@ import {
   proposalProposalsSubmitStepChecklistAnswers,
 } from 'waldur-js-client';
 
-import { getDependencyCheck, getVisibleQuestions } from 'waldur-projects';
+import {
+  ChecklistQuestionList,
+  getDependencyCheck,
+  getVisibleQuestions,
+} from 'waldur-projects';
 import { AccordionCard, AlertItem } from 'waldur-ui';
 
 import { SHORT_STALE_TIME } from '@/core/constants';
@@ -18,7 +22,6 @@ import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { SubmitButton } from '@/form';
 import { NavigationBlocker } from '@/form/NavigationBlocker';
 import { translate } from '@/i18n';
-import { ChecklistQuestionList } from '@/marketplace-checklist/ChecklistLayout';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { Proposal } from '@/proposals/types';
 import { proposalWorkflowStatesKey } from '@/proposals/workflow/queries';

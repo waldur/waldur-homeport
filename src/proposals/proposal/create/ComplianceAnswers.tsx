@@ -1,10 +1,12 @@
 import { FC } from 'react';
 
-import { isDisplayOnlyQuestionType } from 'waldur-projects';
+import {
+  ChecklistAnswerList,
+  isDisplayOnlyQuestionType,
+} from 'waldur-projects';
 import { EmptyState } from 'waldur-ui';
 
 import { translate } from '@/i18n';
-import { ChecklistAnswerList } from '@/marketplace-checklist/ChecklistLayout';
 import { ParsedAnswer } from '@/project/metadata/ParsedAnswer';
 
 /** A proposal's answers to the application form, under the form's headings.
