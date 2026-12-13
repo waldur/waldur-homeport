@@ -4,6 +4,10 @@ import { projectsRetrieve, User } from 'waldur-js-client';
 import { STALE_TIME } from '@/core/constants';
 import { isFeatureVisible } from '@/features/connect';
 import { MarketplaceFeatures } from '@/FeaturesEnums';
+import {
+  canSeeProjectBilling,
+  PROJECT_BILLING_FIELDS,
+} from '@/permissions/projectBillingVisibility';
 import { useUser } from '@/workspace/hooks';
 
 /**
@@ -54,7 +58,7 @@ export const useShouldConcealPrices = (
     queryFn: () =>
       projectsRetrieve({
         path: { uuid: projectUuid },
-        query: { field: ['customer_display_billing_info_in_projects'] },
+        query: { field: [...PROJECT_BILLING_FIELDS] },
       })
         .then((response) => response.data)
         .catch((error) => {
@@ -69,8 +73,5 @@ export const useShouldConcealPrices = (
     staleTime: STALE_TIME,
   });
 
-  return (
-    globalConceal ||
-    project?.customer_display_billing_info_in_projects === false
-  );
+  return globalConceal || (!!project && !canSeeProjectBilling(user, project));
 };

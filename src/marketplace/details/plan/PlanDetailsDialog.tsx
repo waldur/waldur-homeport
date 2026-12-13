@@ -17,8 +17,13 @@ import { BillingPeriod } from '@/marketplace/common/BillingPeriod';
 import { getFormLimitParser } from '@/marketplace/common/registry';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
+import {
+  canSeeProjectBilling,
+  PROJECT_BILLING_FIELDS,
+} from '@/permissions/projectBillingVisibility';
 import { propVal } from '@/property/propertyFields';
 import { VersionHistoryButton } from '@/version-history';
+import { useUser } from '@/workspace/hooks';
 
 import { getPlanBillingLabel } from './billingMode';
 import { PureDetailsTable } from './PlanDetailsTable';
@@ -75,6 +80,7 @@ async function loadData(resourceId: string) {
 }
 
 export const PlanDetailsDialog: React.FC<PlanDetailsDialogProps> = (props) => {
+  const user = useUser();
   const { data, isLoading, error } = useQuery({
     queryKey: ['resource-plan-data', props.resolve.resourceId],
     queryFn: () => loadData(props.resolve.resourceId),
@@ -89,7 +95,7 @@ export const PlanDetailsDialog: React.FC<PlanDetailsDialogProps> = (props) => {
       data?.resource?.project_uuid
         ? projectsRetrieve({
             path: { uuid: data.resource.project_uuid },
-            query: { field: ['customer_display_billing_info_in_projects'] },
+            query: { field: [...PROJECT_BILLING_FIELDS] },
           }).then((response) => response.data)
         : null,
     enabled: !!data?.resource?.project_uuid,
@@ -99,7 +105,7 @@ export const PlanDetailsDialog: React.FC<PlanDetailsDialogProps> = (props) => {
 
   const concealBillingInfo =
     isFeatureVisible(MarketplaceFeatures.conceal_prices) ||
-    project?.customer_display_billing_info_in_projects === false;
+    (!!project && !canSeeProjectBilling(user, project));
 
   return (
     <ModalDialog

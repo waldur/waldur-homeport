@@ -1,10 +1,11 @@
 import { createElement, FC } from 'react';
 
 import { defaultCurrency } from '@/core/formatCurrency';
-import { isFeatureVisible } from '@/features/connect';
-import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
-import { useOrderFormData } from '@/marketplace/deploy/selectors';
+import {
+  useConcealOrderFormPrices,
+  useOrderFormData,
+} from '@/marketplace/deploy/selectors';
 import { DASH_ESCAPE_CODE } from '@/table/constants';
 
 import { DeployPageTotalCard } from '../deploy/DeployPageTotalCard';
@@ -67,12 +68,8 @@ export const OrderSummary: FC<{
   onlyDetails?: boolean;
   [key: string]: any;
 }> = (props) => {
-  const formData = useOrderFormData();
-  const customer = formData?.customer;
   const prices = useOrderPrices(props);
-  const shouldConcealPrices =
-    isFeatureVisible(MarketplaceFeatures.conceal_prices) ||
-    customer?.display_billing_info_in_projects === false;
+  const shouldConcealPrices = useConcealOrderFormPrices();
 
   const summaryProps: OrderSummaryProps = {
     ...props,

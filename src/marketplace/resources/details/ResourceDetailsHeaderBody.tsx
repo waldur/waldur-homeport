@@ -11,6 +11,10 @@ import { PropertyItem, PropertyList } from 'waldur-ui';
 
 import { STALE_TIME } from '@/core/constants';
 import { translate } from '@/i18n';
+import {
+  canSeeProjectBilling,
+  PROJECT_BILLING_FIELDS,
+} from '@/permissions/projectBillingVisibility';
 import { useUser } from '@/workspace/hooks';
 
 import { BackendIdField } from './BackendIdField';
@@ -41,7 +45,7 @@ export const ResourceDetailsHeaderBody: FunctionComponent<
       resource.project_uuid
         ? projectsRetrieve({
             path: { uuid: resource.project_uuid },
-            query: { field: ['customer_display_billing_info_in_projects'] },
+            query: { field: [...PROJECT_BILLING_FIELDS] },
           }).then((response) => response.data)
         : null,
     enabled: !providerView,
@@ -73,9 +77,7 @@ export const ResourceDetailsHeaderBody: FunctionComponent<
       <PropertyList variant="summary" termWidth="25%">
         <OfferingDetailsField
           offering={offering}
-          concealBillingInfo={
-            project?.customer_display_billing_info_in_projects === false
-          }
+          concealBillingInfo={!!project && !canSeeProjectBilling(user, project)}
         />
         <ReleaseVersionField resource={resource} />
         <BackendIdField resource={resource} offering={offering} />

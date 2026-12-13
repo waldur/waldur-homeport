@@ -23919,11 +23919,6 @@
       "feature_area": "features"
     }
   },
-  "Display billing info in projects": {
-    "context": {
-      "feature_area": "details"
-    }
-  },
   "Display label (e.g., Country)": {
     "context": {
       "feature_area": "options"
@@ -28483,6 +28478,11 @@
   },
   "Everyone (anonymous)": {},
   "Everyone evaluating on the call reads the proposal's step list.": {},
+  "Everyone in the project": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Everyone is signed out, you included. While the preset loads, the portal is unavailable; then it opens the sign-in page.": {
     "context": {
       "feature_area": "demo-presets"
@@ -48292,6 +48292,11 @@
       "feature_area": "sram"
     }
   },
+  "Nobody in the project": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Nobody is eligible for this role on this proposal yet.": {
     "context": {
       "feature_area": "evaluators"
@@ -58595,6 +58600,11 @@
       "feature_area": "credits"
     }
   },
+  "Project costs shown to": {
+    "context": {
+      "feature_area": "details"
+    }
+  },
   "Project could not be moved.": {
     "context": {
       "feature_area": "project"
@@ -58977,6 +58987,11 @@
     }
   },
   "Project manager": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
+  "Project managers and administrators": {
     "context": {
       "primary_ui_type": "label"
     }
@@ -99388,6 +99403,11 @@
   "Who added or removed whom, and when.": {
     "context": {
       "feature_area": "team"
+    }
+  },
+  "Who among a project's own users sees its costs and credit. Organization owners always see them in the organization.": {
+    "context": {
+      "feature_area": "details"
     }
   },
   "Who can access": {

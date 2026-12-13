@@ -7,8 +7,8 @@ import { useUser } from '@/workspace/hooks';
 
 import { useShouldConcealPrices } from './useShouldConcealPrices';
 
-const role = (scope_type: string, scope_uuid: string) => ({
-  role_name: 'ANY',
+const role = (scope_type: string, scope_uuid: string, role_name = 'ANY') => ({
+  role_name,
   scope_type,
   scope_uuid,
 });
@@ -25,6 +25,10 @@ const users = {
   owner: {
     is_staff: false,
     permissions: [role('customer', 'customer-uuid')],
+  },
+  projectManager: {
+    is_staff: false,
+    permissions: [role('project', 'project-uuid', 'PROJECT.MANAGER')],
   },
 };
 
@@ -63,6 +67,28 @@ describe('useShouldConcealPrices', () => {
       expect(projectsRetrieve).toHaveBeenCalledWith(
         expect.objectContaining({ path: { uuid: 'project-uuid' } }),
       );
+    },
+  );
+
+  it.each([
+    ['projectMember', true],
+    ['projectManager', false],
+    ['owner', false],
+  ] as const)(
+    'with costs shown to managers only, conceals for a %s: %s',
+    async (name, concealed) => {
+      vi.mocked(projectsRetrieve).mockResolvedValue({
+        data: {
+          uuid: 'project-uuid',
+          customer_uuid: 'customer-uuid',
+          customer_project_billing_visibility: 'managers',
+          customer_display_billing_info_in_projects: true,
+        },
+      } as any);
+      const { result } = render(name);
+
+      await waitFor(() => expect(projectsRetrieve).toHaveBeenCalled());
+      await waitFor(() => expect(result.current).toBe(concealed));
     },
   );
 });
