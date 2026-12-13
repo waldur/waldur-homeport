@@ -1,4 +1,3 @@
-import { captureMessage } from '@sentry/react';
 import type { MatrixClient } from 'matrix-js-sdk';
 import type { GeneratedSecretStorageKey } from 'matrix-js-sdk/lib/crypto-api';
 import type { UIAuthCallback } from 'matrix-js-sdk/lib/interactive-auth';
@@ -8,6 +7,8 @@ import {
   matrixCryptoLease,
   matrixCryptoLeaseRelease,
 } from 'waldur-js-client';
+
+import { reportDehydrationFailure } from './dehydrationGuard';
 
 /**
  * End-to-end encryption for the chat drawer.
@@ -211,21 +212,13 @@ const startDehydration = async (
       return;
     }
     // Rehydrating picks up the room keys sent while the user had no drawer
-    // open, and leaves a fresh dehydrated device behind.
+    // open. The new dehydrated device follows once they are in the backup
+    // (DehydrationGuard).
     await crypto.startDehydration(
       createNewKey ? { createNewKey: true } : { rehydrate: true },
     );
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.warn('Matrix chat could not start device dehydration:', error);
-    // Reported so a failure that persists is seen: messages sent while the
-    // user has no drawer open then never reach them. The error's kind only,
-    // never its message, which comes from crypto code.
-    captureMessage('Matrix chat could not start device dehydration', {
-      level: 'warning',
-      tags: { feature: 'matrix-chat' },
-      extra: { error: (error as Error)?.name ?? typeof error },
-    });
+    reportDehydrationFailure(error);
   }
 };
 

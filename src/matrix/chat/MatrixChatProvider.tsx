@@ -21,7 +21,8 @@ import {
   setUpEncryption,
   startCrypto,
 } from './crypto';
-import { homeserverFetch } from './homeserverFetch';
+import { DehydrationGuard } from './dehydrationGuard';
+import { createHomeserverFetch } from './homeserverFetch';
 import { MatrixChatContext } from './MatrixChatContext';
 import { getMatrixErrorMessage } from './matrixErrorMessage';
 import {
@@ -178,6 +179,7 @@ export const MatrixChatProvider: FC<PropsWithChildren> = ({ children }) => {
   const [cryptoState, setCryptoState] = useState<CryptoState>('off');
   // The client's secret-storage key, and its encryption setup while in flight.
   const keyHolderRef = useRef<SecretStorageKeyHolder | null>(null);
+  const dehydrationGuardRef = useRef<DehydrationGuard | null>(null);
   const cryptoSetupRef = useRef<Promise<unknown> | null>(null);
   const cryptoRetryRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastCryptoRestartRef = useRef(0);
@@ -239,6 +241,8 @@ export const MatrixChatProvider: FC<PropsWithChildren> = ({ children }) => {
     }
     cryptoSetupRef.current = null;
     keyHolderRef.current = null;
+    dehydrationGuardRef.current?.stop();
+    dehydrationGuardRef.current = null;
     setCryptoState('off');
     connectingRef.current = false;
   }, []);
@@ -425,6 +429,7 @@ export const MatrixChatProvider: FC<PropsWithChildren> = ({ children }) => {
         // The secret-storage key lives in this holder, in memory only, for
         // the life of the client.
         const keyHolder = new SecretStorageKeyHolder();
+        const dehydrationGuard = new DehydrationGuard();
         const client = sdk.createClient({
           baseUrl: session.homeserver_url,
           userId: session.matrix_user_id,
@@ -436,8 +441,9 @@ export const MatrixChatProvider: FC<PropsWithChildren> = ({ children }) => {
           logger: quietMatrixLogger,
           ...(Store ? { store: new Store({ localStorage: undefined }) } : {}),
           cryptoCallbacks: keyHolder.callbacks,
-          fetchFn: homeserverFetch,
+          fetchFn: createHomeserverFetch(dehydrationGuard),
         });
+        dehydrationGuard.attach(client);
 
         const refreshes = installTokenRefresh(
           client,
@@ -476,6 +482,8 @@ export const MatrixChatProvider: FC<PropsWithChildren> = ({ children }) => {
         }
         clientRef.current = client;
         keyHolderRef.current = keyHolder;
+        dehydrationGuardRef.current?.stop();
+        dehydrationGuardRef.current = dehydrationGuard;
         // Client assigned — the duplicate-creation window is closed; further
         // connect() calls are now gated by the clientRef.current guard above.
         connectingRef.current = false;
