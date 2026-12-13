@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo, useState } from 'react';
 import {
+  marketplaceProviderOfferingsList,
   marketplaceServiceProvidersGenerateSiteAgentConfig,
-  marketplaceServiceProvidersOfferingsList,
+  OfferingState,
 } from 'waldur-js-client';
 
 import {
@@ -17,6 +18,7 @@ import {
   RadioGroup,
 } from 'waldur-ui';
 
+import { getAllPages } from '@/core/api';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { BaseInputField } from '@/form/InputField';
 import { translate } from '@/i18n';
@@ -51,7 +53,7 @@ const getSourceOptions = () => [
 ];
 
 // How the offerings are chosen: one by one, or by backend ID, which picks
-// every offering of a cluster (alps-dora-q, alps-dora-u, ...) by its prefix.
+// every offering of a cluster (cluster-q, cluster-u, ...) by its prefix.
 type SelectionMode = 'pick' | 'backend_id';
 type BackendIdMatch = 'startswith' | 'exact';
 
@@ -74,10 +76,20 @@ const getMatchOptions = () => [
   { value: 'exact' as const, label: translate('Is exactly') },
 ];
 
+// Every state but Archived, which a backend ID match leaves out too.
+const LISTED_STATES: OfferingState[] = [
+  'Draft',
+  'Active',
+  'Paused',
+  'Unavailable',
+];
+
 interface SiteAgentConfigDialogProps {
   resolve: {
     provider: {
       uuid: string;
+      /** The provider's organization, whose offerings are listed. */
+      customer_uuid?: string;
       customer_name?: string;
     };
     /** When provided, this offering is pre-selected and fixed (cannot be deselected) */
@@ -111,16 +123,25 @@ export const SiteAgentConfigDialog: FC<SiteAgentConfigDialogProps> = ({
   const [timezone, setTimezone] = useState('');
   const [generatedConfig, setGeneratedConfig] = useState<string | null>(null);
 
-  // Fetch the site agent offerings of this service provider
+  // Every site agent offering of the provider, as the provider sees them,
+  // billable and shared or not: the generator takes them all. Not needed
+  // when the dialog is opened for one offering.
   const { data: offerings, isLoading: offeringsLoading } = useQuery({
-    queryKey: ['site-agent-offerings', provider.uuid],
-    queryFn: async () => {
-      const response = await marketplaceServiceProvidersOfferingsList({
-        path: { service_provider_uuid: provider.uuid },
-        query: { type: [SITE_AGENT_PLUGIN] },
-      });
-      return response.data;
-    },
+    queryKey: ['site-agent-offerings', provider.customer_uuid],
+    queryFn: () =>
+      getAllPages((page) =>
+        marketplaceProviderOfferingsList({
+          query: {
+            page,
+            customer_uuid: provider.customer_uuid,
+            type: [SITE_AGENT_PLUGIN],
+            state: LISTED_STATES,
+            field: ['uuid', 'name'],
+            o: ['name'],
+          },
+        }),
+      ),
+    enabled: !fixedOffering && Boolean(provider.customer_uuid),
   });
 
   // Generate config mutation
@@ -289,7 +310,7 @@ export const SiteAgentConfigDialog: FC<SiteAgentConfigDialogProps> = ({
                 </NativeSelect>
                 <BaseInputField
                   containerClassName="sm:col-span-2"
-                  placeholder="alps-dora"
+                  placeholder="cluster-"
                   value={backendId}
                   onChange={(e) => setBackendId(e.target.value)}
                   aria-label={translate('Backend ID')}

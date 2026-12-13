@@ -3704,8 +3704,13 @@
       "feature_area": "connected-apps"
     }
   },
-  "Add this entry to the list under offerings: in the agent's existing config.yaml, next to the offerings it already serves.": {
+  "Add this entry to the list under offerings: in the agent's existing configuration file, {path}, next to the offerings it already serves.": {
     "context": {
+      "variables": {
+        "path": {
+          "type": "url"
+        }
+      },
       "feature_area": "agent-tokens"
     }
   },
@@ -65939,6 +65944,16 @@
       "feature_area": "my-infrastructure"
     }
   },
+  "Restart the agent's services to apply it, on a systemd host with {command}.": {
+    "context": {
+      "variables": {
+        "command": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "site-agent"
+    }
+  },
   "Restart the refresh-glauth-config service service to apply the new configuration.": {
     "context": {
       "feature_area": "site-agent"
@@ -65947,11 +65962,6 @@
   "Restart the tunnel": {
     "context": {
       "primary_ui_type": "label"
-    }
-  },
-  "Restart the waldur-site-agent service to apply the new configuration.": {
-    "context": {
-      "feature_area": "site-agent"
     }
   },
   "Restart the waldur-site-agent service.": {
@@ -68891,8 +68901,13 @@
       "feature_area": "site-agent"
     }
   },
-  "Save this file as config.yaml in your waldur-site-agent installation directory.": {
+  "Save this file on the agent host as {path}, the file the agent reads.": {
     "context": {
+      "variables": {
+        "path": {
+          "type": "url"
+        }
+      },
       "feature_area": "site-agent"
     }
   },
@@ -72982,6 +72997,7 @@
       "feature_area": "integration"
     }
   },
+  "Show each user, in their list of notifications, the mail sent to their address before it was recorded against their account: only mail sent since they took the address, while no other account has it, and never sensitive mail or mail that carried a secret. Mail sent to a wrong address can then be read by whoever holds that address. It trusts the addresses accounts hold, including those set by identity providers or staff without proof that the user owns the mailbox: turn it on only where every source of addresses verifies them. Turning it off deletes what users have marked as read of that mail.": {},
   "Show end date field in project create dialog.": {
     "context": {
       "feature_area": "features"

@@ -46,6 +46,7 @@ const GenerateFileButton: FC<{ offering: ProviderOfferingDetails }> = ({
           resolve: {
             provider: {
               uuid: serviceProvider.uuid,
+              customer_uuid: serviceProvider.customer_uuid,
               customer_name: serviceProvider.customer_name,
             },
             fixedOffering: { uuid: offering.uuid, name: offering.name },

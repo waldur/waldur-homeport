@@ -1,5 +1,11 @@
 export const SITE_AGENT_PLUGIN = 'Marketplace.SiteAgent';
 
+// Where the agent reads its configuration, as the generated file's header
+// says, and how its services are restarted on a host that runs them as
+// systemd units.
+export const AGENT_CONFIG_PATH = '/etc/waldur/waldur-site-agent-config.yaml';
+export const AGENT_RESTART_COMMAND = "systemctl restart 'waldur-agent-*'";
+
 // Former name of the site-agent offering type. Recognised when the backend
 // returns it, never sent: requests use SITE_AGENT_PLUGIN.
 export const LEGACY_SITE_AGENT_PLUGIN = 'Marketplace.Slurm';
