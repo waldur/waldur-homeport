@@ -787,6 +787,11 @@
       "feature_area": "chat"
     }
   },
+  "1 working day": {
+    "context": {
+      "feature_area": "dry-run"
+    }
+  },
   "10 - Very positive": {
     "context": {
       "primary_ui_type": "label"
@@ -21099,6 +21104,16 @@
       "feature_area": "reports"
     }
   },
+  "Day 0 is {date}, when evaluation starts.": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "dry-run"
+    }
+  },
   "Day of month": {
     "context": {
       "feature_area": "project-digest"
@@ -21290,6 +21305,11 @@
       "feature_area": "database-stats"
     }
   },
+  "Deadline": {
+    "context": {
+      "feature_area": "mail"
+    }
+  },
   "Deadline approaching": {
     "context": {
       "feature_area": "mail"
@@ -21299,6 +21319,21 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "assignments"
+    }
+  },
+  "Deadlines count calendar days.": {
+    "context": {
+      "feature_area": "dry-run"
+    }
+  },
+  "Deadlines count working days on the organization's calendar, in {timezone}.": {
+    "context": {
+      "variables": {
+        "timezone": {
+          "type": "date"
+        }
+      },
+      "feature_area": "dry-run"
     }
   },
   "Deadlocks": {
@@ -24461,11 +24496,6 @@
       "feature_area": "UserPendingActionsList"
     }
   },
-  "Due on day": {
-    "context": {
-      "feature_area": "dry-run"
-    }
-  },
   "Due soon": {
     "context": {
       "primary_ui_type": "label"
@@ -24647,6 +24677,16 @@
         }
       },
       "feature_area": "rounds"
+    }
+  },
+  "Durations and fixed due dates follow the round {name}.": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "dry-run"
     }
   },
   "Durations count calendar days: the working calendar of the call is off.": {
@@ -38615,6 +38655,12 @@
         }
       },
       "feature_area": "growth"
+    }
+  },
+  "Latest round": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "dry-run"
     }
   },
   "Latest value": {
@@ -68026,6 +68072,11 @@
           "type": "unknown"
         }
       }
+    }
+  },
+  "Round schedule": {
+    "context": {
+      "feature_area": "dry-run"
     }
   },
   "Round schedule and settings; no proposals.": {},
@@ -101738,6 +101789,7 @@
       "feature_area": "workflow-steps"
     }
   },
+  "an example: the step has no duration or due date": {},
   "an hour": {
     "context": {
       "feature_area": "chat"
@@ -104742,6 +104794,7 @@
       "feature_area": "anonymous"
     }
   },
+  "the call's duration": {},
   "the call's setting": {
     "context": {
       "feature_area": "lifecycle"
@@ -104822,6 +104875,8 @@
       "feature_area": "reviewer-suggestions"
     }
   },
+  "the round's duration": {},
+  "the round's fixed due date": {},
   "the round's review duration": {
     "context": {
       "feature_area": "diagram"
@@ -108231,6 +108286,16 @@
         }
       },
       "feature_area": "affiliated-organizations"
+    }
+  },
+  "{count} working days": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "dry-run"
     }
   },
   "{count} written to cache": {

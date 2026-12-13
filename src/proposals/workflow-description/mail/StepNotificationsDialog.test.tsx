@@ -176,6 +176,54 @@ describe('StepNotificationsDialog', () => {
     expect(await screen.findByTestId('step-notification-pages')).toBeVisible();
   });
 
+  it("shows the mail's deadline and follows the round picked", async () => {
+    const user = userEvent.setup();
+    vi.mocked(sdk.proposalProtectedCallsRetrieve).mockResolvedValue({
+      data: {
+        uuid: 'call-uuid',
+        state: 'active',
+        rounds: [
+          { uuid: 'spring', name: 'Spring round' },
+          { uuid: 'autumn', name: 'Autumn round' },
+        ],
+      },
+    } as any);
+    vi.mocked(
+      sdk.proposalProtectedCallsNotificationPreviewRetrieve,
+    ).mockResolvedValue({
+      data: {
+        key: 'workflow_step_event:applicant',
+        label: 'Workflow step event, to the applicant',
+        subject: 'Reminder',
+        text: 'Hello',
+        html: '<p>Hello</p>',
+        source: 'step',
+        deadline: '2027-01-11T22:59:59+00:00',
+        deadline_source: 'round_duration',
+      },
+    } as any);
+    renderDialog({
+      mail: { trigger: 'deadline_approaching', recipient: 'applicant' },
+    });
+    // In the reader's own time zone, as the portal shows a time.
+    expect(await screen.findByTestId('mail-deadline')).toHaveTextContent(
+      /^1[12] Jan 2027, \d\d:59 · the round's duration$/,
+    );
+    await user.selectOptions(
+      await screen.findByRole('combobox', { name: 'Round schedule' }),
+      'autumn',
+    );
+    await waitFor(() =>
+      expect(
+        sdk.proposalProtectedCallsNotificationPreviewRetrieve,
+      ).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          query: expect.objectContaining({ round: 'autumn' }),
+        }),
+      ),
+    );
+  });
+
   it("goes from a mail's rule back to the step's mails", async () => {
     const user = userEvent.setup();
     renderDialog();

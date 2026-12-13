@@ -64,9 +64,20 @@ const RUNS = [
   {
     proposal_state: 'in_review',
     day: 0,
+    started_at: '2026-12-24T09:00:00Z',
+    working_days: true,
+    timezone: 'Europe/Luxembourg',
+    round: null,
     requested_offerings: [],
     steps: [
-      stepState('administrative_check', 'Administrative check', 'active'),
+      {
+        ...stepState('administrative_check', 'Administrative check', 'active'),
+        // Ten working days on Luxembourg's calendar, over Christmas.
+        deadline_day: 18,
+        deadline: '2027-01-11T22:59:59Z',
+        deadline_source: 'call',
+        duration_in_days: 10,
+      },
       stepState('technical_assessment', 'Technical assessment', 'pending'),
     ],
     next: {
@@ -144,12 +155,17 @@ const RUNS = [
   },
 ];
 
+const requests = vi.hoisted(() => [] as any[]);
+
 vi.mock('./queries', () => ({
-  useWorkflowDryRun: (_call: string, request: { actions: unknown[] }) => ({
-    data: RUNS[Math.min(request.actions.length, RUNS.length - 1)],
-    error: null,
-    isFetching: false,
-  }),
+  useWorkflowDryRun: (_call: string, request: { actions: unknown[] }) => {
+    requests.push(request);
+    return {
+      data: RUNS[Math.min(request.actions.length, RUNS.length - 1)],
+      error: null,
+      isFetching: false,
+    };
+  },
 }));
 
 const Wrapper = ({ children }: { children: ReactNode }) => (
@@ -159,10 +175,10 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
   </Provider>
 );
 
-const renderPanel = () =>
+const renderPanel = (rounds: { uuid: string; name: string }[] = []) =>
   renderWithProviders(
     <DryRunPanel
-      call={{ uuid: 'call', offerings: [] } as any}
+      call={{ uuid: 'call', offerings: [], rounds } as any}
       description={DESCRIPTION as any}
     />,
     { wrapper: Wrapper },
@@ -227,5 +243,47 @@ describe('DryRunPanel accessibility', () => {
     expect(await screen.findByTestId('mail-view')).toBeInTheDocument();
     expect(screen.queryByTestId('mail-subject')).toBeNull();
     expect(screen.getAllByText('No').length).toBeGreaterThan(0);
+  });
+});
+
+describe('DryRunPanel dates', () => {
+  it('says what day 0 is and which days the deadlines count', () => {
+    renderPanel();
+    const note = screen.getByTestId('dry-run-calendar');
+    expect(note).toHaveTextContent('Day 0 is 24 Dec 2026');
+    expect(note).toHaveTextContent(
+      "Deadlines count working days on the organization's calendar, in Europe/Luxembourg.",
+    );
+  });
+
+  it('shows when the step is due, on the calendar and why', () => {
+    renderPanel();
+    expect(
+      screen.getAllByText(
+        "Day 18 · 11 Jan 2027, 23:59 · 10 working days, the call's duration",
+      ).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it('follows the step schedule of the round picked', async () => {
+    const user = userEvent.setup();
+    renderPanel([
+      { uuid: 'spring', name: 'Spring round' },
+      { uuid: 'autumn', name: 'Autumn round' },
+    ]);
+    const picker = screen.getByRole('combobox', { name: 'Round schedule' });
+    expect(requests[requests.length - 1].round).toBeUndefined();
+    await user.click(picker);
+    await user.click(await screen.findByText('Autumn round'));
+    await waitFor(() =>
+      expect(requests[requests.length - 1].round).toBe('autumn'),
+    );
+  });
+
+  it('offers no round picker for a call with one round', () => {
+    renderPanel([{ uuid: 'spring', name: 'Spring round' }]);
+    expect(
+      screen.queryByRole('combobox', { name: 'Round schedule' }),
+    ).toBeNull();
   });
 });
