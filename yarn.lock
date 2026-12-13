@@ -16348,6 +16348,7 @@ __metadata:
     es-toolkit: "npm:^1.52.0"
     react: "npm:^18.3.0"
     react-dom: "npm:^18.3.0"
+    waldur-auth-core: "workspace:*"
   peerDependencies:
     "@tanstack/react-query": ^5.80.6
     final-form: ^4.20.10

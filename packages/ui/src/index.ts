@@ -62,6 +62,7 @@ export * from './SegmentedControl';
 export * from './Select';
 export * from './Sheet';
 export * from './Sidebar';
+export * from './StaffOnlyIndicator';
 export * from './StatCard';
 export * from './StatusBadge';
 export * from './Steps';

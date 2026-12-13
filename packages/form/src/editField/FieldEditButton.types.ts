@@ -1,6 +1,5 @@
 import { FC } from 'react';
 import { FieldRenderProps } from 'react-final-form';
-
 import { ModalSize, PropertyItemProps } from 'waldur-ui';
 
 export interface FieldEditButtonProps extends Partial<

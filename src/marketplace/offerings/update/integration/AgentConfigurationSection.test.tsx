@@ -30,7 +30,7 @@ const editButtons = vi.hoisted(
     >,
 );
 
-vi.mock('@/form/FieldEditButton', () => ({
+vi.mock('waldur-form/src/editField/FieldEditButton', () => ({
   FieldEditButton: ({
     name,
     scope,

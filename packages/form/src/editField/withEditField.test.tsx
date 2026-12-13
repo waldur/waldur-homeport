@@ -1,13 +1,12 @@
-import { screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { FieldRenderProps } from 'react-final-form';
 import { describe, expect, it, vi } from 'vitest';
+import { DASH } from 'waldur-ui';
 
-import { DASH_ESCAPE_CODE } from '@/table/constants';
-import { renderWithProviders } from '@/test/harness';
+import { CommaSeparatedListField } from '../CommaSeparatedListField';
+import { NumberField } from '../NumberField';
 
-import { CommaSeparatedListField } from './CommaSeparatedListField';
 import { EditFieldProvider } from './EditFieldContext';
-import { NumberField } from './NumberField';
 import { withEditField } from './withEditField';
 
 // Mock PropertyItem from waldur-ui to easily inspect what props it received
@@ -48,7 +47,7 @@ describe('withEditField', () => {
       .mockImplementation(() => {});
 
     expect(() => {
-      renderWithProviders(<EnhancedField name="test" label="Test" />);
+      render(<EnhancedField name="test" label="Test" />);
     }).toThrow(/"scope" and "callback" must be provided/);
 
     consoleError.mockRestore();
@@ -58,7 +57,7 @@ describe('withEditField', () => {
     const scope = { test: 'initial value' };
     const callback = vi.fn();
 
-    renderWithProviders(
+    render(
       <EditFieldProvider scope={scope} callback={callback}>
         <EnhancedField
           name="test"
@@ -77,7 +76,7 @@ describe('withEditField', () => {
   });
 
   it('shows the value at a nested name, and keeps falsy values', () => {
-    renderWithProviders(
+    render(
       <EditFieldProvider
         scope={{
           service_attributes: { backend_url: 'https://x', debug: false },
@@ -106,7 +105,7 @@ describe('withEditField', () => {
     const scope = { test: 'initial value' };
     const callback = vi.fn();
 
-    renderWithProviders(
+    render(
       <EditFieldProvider scope={scope} callback={callback}>
         <EnhancedField
           name="test"
@@ -123,13 +122,13 @@ describe('withEditField', () => {
     const scope = { test: null };
     const callback = vi.fn();
 
-    renderWithProviders(
+    render(
       <EditFieldProvider scope={scope} callback={callback}>
         <EnhancedField name="test" label="Test" renderValue={() => null} />
       </EditFieldProvider>,
     );
 
-    expect(screen.getByTestId('fti-value')).toHaveTextContent(DASH_ESCAPE_CODE);
+    expect(screen.getByTestId('fti-value')).toHaveTextContent(DASH);
   });
 
   it('renders option labels (not raw values) for multi-select arrays', () => {
@@ -142,7 +141,7 @@ describe('withEditField', () => {
     const scope = { roles: ['a', 'c'] };
     const callback = vi.fn();
 
-    renderWithProviders(
+    render(
       <EditFieldProvider scope={scope} callback={callback}>
         <EnhancedSelect
           name="roles"
@@ -164,7 +163,7 @@ describe('withEditField', () => {
     const scope = { notification_emails: 'info@agri.ee,alt@agri.ee' };
     const callback = vi.fn();
 
-    renderWithProviders(
+    render(
       <EditFieldProvider scope={scope} callback={callback}>
         <CommaSeparatedEditField
           name="notification_emails"
@@ -183,7 +182,7 @@ describe('withEditField', () => {
     const scope = { notification_emails: ['info@agri.ee', 'alt@agri.ee'] };
     const callback = vi.fn();
 
-    renderWithProviders(
+    render(
       <EditFieldProvider scope={scope} callback={callback}>
         <CommaSeparatedEditField
           name="notification_emails"
@@ -197,9 +196,34 @@ describe('withEditField', () => {
     );
   });
 
+  describe('isStaffOnly', () => {
+    const renderStaffOnly = (isStaff?: boolean) =>
+      render(
+        <EditFieldProvider
+          scope={{ test: 'x' }}
+          callback={vi.fn()}
+          isStaff={isStaff}
+        >
+          <EnhancedField name="test" label="Test" isStaffOnly />
+        </EditFieldProvider>,
+      );
+
+    it('is editable for staff, with the staff marker', () => {
+      renderStaffOnly(true);
+      expect(screen.getByTestId('field-edit-button')).toBeInTheDocument();
+      expect(screen.getByLabelText('Staff action')).toBeInTheDocument();
+    });
+
+    it('is read-only for everyone else, with only the marker', () => {
+      renderStaffOnly();
+      expect(screen.queryByTestId('field-edit-button')).not.toBeInTheDocument();
+      expect(screen.getByLabelText('Staff action')).toBeInTheDocument();
+    });
+  });
+
   describe('emptyValue', () => {
     const renderField = (node) => {
-      renderWithProviders(
+      render(
         <EditFieldProvider scope={{ test: 'x', limit: 1 }} callback={vi.fn()}>
           {node}
         </EditFieldProvider>,
@@ -234,7 +258,7 @@ describe('withEditField', () => {
     const scope = { notification_emails: null };
     const callback = vi.fn();
 
-    renderWithProviders(
+    render(
       <EditFieldProvider scope={scope} callback={callback}>
         <CommaSeparatedEditField
           name="notification_emails"
