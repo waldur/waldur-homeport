@@ -55,6 +55,10 @@ export const formatObjective = (value: string | null | undefined) => {
   return formatDurationSeconds(Number(parsed.amount) * size, 'long');
 };
 
+// These badges say a sentence, not a word: let it wrap inside a narrow card
+// instead of running past its edge.
+const WRAP = 'whitespace-normal justify-start text-start';
+
 /**
  * How fresh the newest backup is against the RPO: "Last backup 12 minutes
  * ago · RPO 4h" in green, in red with the moment the RPO was exceeded when it
@@ -81,6 +85,7 @@ export const ProtectionStatusBadge: FC<{
       <Badge
         variant="danger"
         tooltip={last}
+        className={WRAP}
         data-testid="dr-protection-status"
         data-state="stale"
       >
@@ -100,6 +105,7 @@ export const ProtectionStatusBadge: FC<{
   return (
     <Badge
       variant={status.status === 'ok' ? 'success' : 'neutral'}
+      className={WRAP}
       data-testid="dr-protection-status"
       data-state={status.status}
     >
@@ -141,7 +147,11 @@ export const LastValidationBadge: FC<{ policy: DrPolicy }> = ({ policy }) => {
   const last = policy.last_validation;
   if (!last) {
     return (
-      <Badge variant="neutral" data-testid="dr-last-validation">
+      <Badge
+        variant="neutral"
+        className={WRAP}
+        data-testid="dr-last-validation"
+      >
         {translate('Not validated yet')}
       </Badge>
     );
@@ -158,6 +168,7 @@ export const LastValidationBadge: FC<{ policy: DrPolicy }> = ({ policy }) => {
     <Badge
       // Failed and inconclusive alike: neither shows the system recovers.
       variant={last.verdict === 'passed' ? 'success' : 'danger'}
+      className={WRAP}
       data-testid="dr-last-validation"
       data-state={last.verdict}
     >
