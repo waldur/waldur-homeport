@@ -64,12 +64,9 @@
     "@livekit/components-core": "^0.12.13",
     "@livekit/components-react": "^2.9.19",
     "@livekit/components-styles": "^1.2.0",
-    "@mdxeditor/editor": "^3.52.3",
     "@monaco-editor/react": "^4.7.0",
     "@phosphor-icons/react": "^2.1.7",
     "@radix-ui/react-dialog": "^1.1.23",
-    "@radix-ui/react-popover": "^1.1.19",
-    "@radix-ui/react-tooltip": "^1.2.16",
     "@sentry/react": "^8.55.0",
     "@simplewebauthn/browser": "^13.3.0",
     "@stomp/stompjs": "^7.3.0",
@@ -345,7 +342,7 @@
           "packages/design-tokens/**/*.css",
           "src/tailwind.css",
           "apps/*/src/tailwind.css",
-          "src/form/MarkdownEditor.scss"
+          "packages/form/src/markdown/MarkdownEditor.css"
         ],
         "rules": {
           "property-disallowed-list": [

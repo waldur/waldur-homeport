@@ -3056,7 +3056,7 @@
   "Add at least one question.": {},
   "Add at least one row.": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Add at least one worker group to configure this datacenter": {
@@ -3071,7 +3071,7 @@
           "type": "number"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Add at most {count} rows.": {
@@ -3595,7 +3595,7 @@
   },
   "Add row": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Add rule": {
@@ -6574,6 +6574,11 @@
       "feature_area": "offerings"
     }
   },
+  "Applicants see it once the answers below meet its conditions.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Applicants see this step as \"{name}\".": {
     "context": {
       "variables": {
@@ -8845,6 +8850,11 @@
   "As a service provider, we do not retain access or any backdoor to your VM, meaning we cannot add, modify, or recover SSH keys for you after creation. Managing system access is strictly the client's responsibility.": {
     "context": {
       "feature_area": "deploy"
+    }
+  },
+  "As applicants see it. Try answers to see what they show; nothing is saved.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "As each decision is made": {
@@ -14282,6 +14292,11 @@
       "feature_area": "call-forms"
     }
   },
+  "Choose a part of the form to see it as applicants do.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Choose a project from the dropdown above to view resource usage details.": {
     "context": {
       "feature_area": "project-detail"
@@ -17579,7 +17594,7 @@
   },
   "Copied!": {
     "context": {
-      "feature_area": "form"
+      "feature_area": "site-agent"
     }
   },
   "Copy": {
@@ -25364,12 +25379,12 @@
   },
   "Edit link": {
     "context": {
-      "feature_area": "form"
+      "feature_area": "markdown"
     }
   },
   "Edit link URL": {
     "context": {
-      "feature_area": "form"
+      "feature_area": "markdown"
     }
   },
   "Edit listener": {
@@ -33622,6 +33637,11 @@
   "Hidden by the offering's user attribute settings.": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "Hidden for these answers": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Hidden from the applicant": {
@@ -49070,7 +49090,7 @@
   },
   "Not saved until it's a valid number.": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Not sent for 1 proposal": {
@@ -49482,6 +49502,11 @@
   "Nothing to plot — no limit-based components with caps and explicit period bounds.": {
     "context": {
       "feature_area": "views"
+    }
+  },
+  "Nothing to preview": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Nothing to read from this step.": {
@@ -57852,6 +57877,11 @@
       "feature_area": "billing"
     }
   },
+  "Preview the whole application": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Preview {proposal} as…": {
     "context": {
       "variables": {
@@ -63332,7 +63362,7 @@
   },
   "Remove link": {
     "context": {
-      "feature_area": "form"
+      "feature_area": "markdown"
     }
   },
   "Remove listener": {
@@ -63418,7 +63448,7 @@
   },
   "Remove row": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Remove rule": {
@@ -69090,7 +69120,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Same as STOMP events": {
@@ -73886,7 +73916,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "questions"
     }
   },
   "Shown below": {
@@ -74962,7 +74992,7 @@
   },
   "Staff action": {
     "context": {
-      "feature_area": "core"
+      "feature_area": "actions"
     }
   },
   "Staff actions": {
@@ -82096,7 +82126,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "The rows must add up to exactly {max} to submit. A draft may be saved before then.": {
@@ -82106,7 +82136,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "The rows this count covers, with the value each one carries now and the value it carries after the merge.": {
@@ -83671,7 +83701,7 @@
           "type": "number"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "This app asks for access Waldur does not offer": {
@@ -102014,7 +102044,7 @@
   },
   "and": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "workflow-steps"
     }
   },
   "and {count} more": {
@@ -111726,7 +111756,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "{question}: {total} in total, to be exactly {max}": {
@@ -111742,7 +111772,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "{quota} goes from {used} to {after} of {limit} vCPU.": {

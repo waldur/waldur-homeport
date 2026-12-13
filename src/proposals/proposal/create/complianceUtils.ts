@@ -3,22 +3,20 @@ import { FormApi } from 'final-form';
 
 import { isE164PhoneNumber } from 'waldur-form';
 import {
+  arrangeBySection,
+  breaksGroupRules,
   DependencyCheck,
   getDependencyCheck,
   getVisibleQuestions,
   isAnswerCountMet,
   isDisplayOnlyQuestionType,
+  isGroupAnswerComplete,
   isQuestionFileType,
+  RepeatingGroupQuestion,
 } from 'waldur-projects';
 
 import { isEmpty } from '@/core/utils';
 import { translate } from '@/i18n';
-import { arrangeBySection } from '@/marketplace-checklist/ChecklistLayout';
-import {
-  breaksGroupRules,
-  isGroupAnswerComplete,
-  RepeatingGroupQuestion,
-} from '@/marketplace-checklist/RepeatingGroupField';
 
 /**
  * True when a compliance answer counts as "answered".

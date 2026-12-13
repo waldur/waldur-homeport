@@ -2,6 +2,8 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { fitsTable, RepeatingGroupQuestion } from 'waldur-projects';
+
 import { ENV } from '@/core/config';
 import {
   formatDate,
@@ -12,11 +14,7 @@ import { downloadFile } from '@/form/upload/FileDownloader';
 import { useModal } from '@/modal/actions';
 import { renderWithProviders } from '@/test/harness';
 
-import {
-  fitsTable,
-  RepeatingGroupAnswer,
-  RepeatingGroupQuestion,
-} from './RepeatingGroupField';
+import { RepeatingGroupAnswer } from './RepeatingGroupAnswer';
 
 vi.mock('@/form/upload/FileDownloader', () => ({ downloadFile: vi.fn() }));
 

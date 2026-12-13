@@ -1,5 +1,5 @@
 import { LinkIcon } from '@phosphor-icons/react';
-import { ComponentType } from 'react';
+import { ComponentType, useContext } from 'react';
 import { Field } from 'react-final-form';
 import {
   CountrySelectField,
@@ -22,6 +22,7 @@ import { FormText } from 'waldur-ui';
 
 import { composeValidators } from '../validators';
 
+import { AnswerComponentsContext } from './answerComponents';
 import { ChecklistFileUpload } from './ChecklistFileUpload';
 import { LikertField } from './LikertField';
 import {
@@ -44,8 +45,9 @@ const UrlField = (props) => (
 );
 
 /** The field each question type is answered in. File questions have their
- * own upload (ChecklistFileUpload). Rich text is a plain text area here: an
- * app with a rich editor (the portal's) passes it in `components`. */
+ * own upload (ChecklistFileUpload). Rich text is a plain text area here: a
+ * form with the rich editor (RichTextAnswer) passes it in `components` or
+ * AnswerComponentsContext. */
 const QUESTION_COMPONENTS: Partial<Record<QuestionTypeEnum, ComponentType>> = {
   text_input: StringField,
   text_area: TextField,
@@ -102,6 +104,7 @@ export const QuestionAnswerField = ({
   const type = question.question_type;
   const isSelectType = isQuestionSelectType(type);
   const numberValidator = useQuestionNumberValidator(question);
+  const formComponents = useContext(AnswerComponentsContext);
 
   const validators = [];
   if (question.required && validateRequired) validators.push(required);
@@ -162,7 +165,10 @@ export const QuestionAnswerField = ({
             : undefined
       }
       component={
-        (components?.[type] || QUESTION_COMPONENTS[type] || StringField) as any
+        (components?.[type] ||
+          formComponents[type] ||
+          QUESTION_COMPONENTS[type] ||
+          StringField) as any
       }
       {...(isSelectType
         ? {

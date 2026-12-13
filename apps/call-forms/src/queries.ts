@@ -213,11 +213,11 @@ export const useFormQuestions = (formUuid: string, enabled: boolean) =>
   );
 
 /**
- * The questions of the form that are shown only under a condition. The
- * conditions cannot be listed by form, so all the user may read are listed
- * and kept to the form's questions.
+ * The conditions of the form's questions: what shows each question. They
+ * cannot be listed by form, so all the user may read are listed and kept to
+ * the form's questions.
  */
-export const useConditionalQuestions = (
+export const useFormConditions = (
   formUuid: string,
   questionUrls: string[] | undefined,
 ) =>
@@ -231,11 +231,7 @@ export const useConditionalQuestions = (
       );
       const ofForm = new Set(questionUrls);
       // By URL: a condition names its question by URL alone.
-      return new Set(
-        conditions
-          .map((condition) => condition.question)
-          .filter((url) => ofForm.has(url)),
-      );
+      return conditions.filter((condition) => ofForm.has(condition.question));
     },
     enabled: Boolean(questionUrls),
     ...REFRESH_ON_RETURN,

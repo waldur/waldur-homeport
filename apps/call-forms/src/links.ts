@@ -9,3 +9,7 @@ export const callSettingsUrl = (callUuid: string, tab: string) =>
 /** Where the portal sets a call's workflow steps, their forms included. */
 export const callStepsSettingsUrl = (callUuid: string) =>
   callSettingsUrl(callUuid, 'steps-settings');
+
+/** The portal's dry run of the call's whole workflow, application included. */
+export const callDryRunUrl = (callUuid: string) =>
+  portal.page(`/call/${callUuid}/validation/?tab=dry-run`);

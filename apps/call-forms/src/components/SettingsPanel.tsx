@@ -9,7 +9,11 @@ import {
   QuestionTypeEnum,
 } from 'waldur-js-client';
 import { useNotify } from 'waldur-notifications';
-import { questionInitialValues, questionMessages } from 'waldur-projects';
+import {
+  ChecklistQuestionForm,
+  questionInitialValues,
+  questionMessages,
+} from 'waldur-projects';
 import { AnsweredLock, QuestionEditor } from 'waldur-projects/question-editor';
 import { BaseButton, useModal } from 'waldur-ui';
 
@@ -39,6 +43,8 @@ interface SettingsPanelProps {
   /** Cancel or Escape: the page asks first when there are unsaved changes. */
   onCancel(): void;
   onDirtyChange(dirty: boolean): void;
+  /** The question's settings as they are edited, for the preview. */
+  onValuesChange?(values: ChecklistQuestionForm): void;
 }
 
 const DeleteButton = ({
@@ -120,6 +126,7 @@ export const SettingsPanel = ({
   onCreated,
   onCancel,
   onDirtyChange,
+  onValuesChange,
   answeredLock,
 }: SettingsPanelProps) => {
   const created = useRef<QuestionAdmin>(null);
@@ -190,6 +197,7 @@ export const SettingsPanel = ({
         }}
         onCancel={onCancel}
         onDirtyChange={onDirtyChange}
+        onValuesChange={onValuesChange}
         onSaved={(saved) => {
           if (!question) {
             created.current = saved;

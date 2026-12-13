@@ -65,6 +65,8 @@ interface QuestionEditorProps {
   // The panel's Cancel and Escape.
   onCancel?(): void;
   onDirtyChange?(dirty: boolean): void;
+  // Told the form's values as they are edited, saved or not.
+  onValuesChange?(values: ChecklistQuestionForm): void;
   panelActions?: ReactNode;
   // Each stored question, so the page can show it at once.
   onSaved?(question: QuestionAdmin): void;
@@ -87,6 +89,7 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
   onDone,
   onCancel,
   onDirtyChange,
+  onValuesChange,
   panelActions,
   onSaved,
   answeredLock = NO_ANSWERED_LOCK,
@@ -583,6 +586,7 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
         layout={layout}
         onCancel={onCancel}
         onDirtyChange={onDirtyChange}
+        onValuesChange={onValuesChange}
         panelActions={panelActions}
       />
     </AnsweredLockContext.Provider>

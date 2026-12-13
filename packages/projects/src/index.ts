@@ -32,6 +32,31 @@ export {
 export { AddProjectAction, useAddProject } from './useAddProject';
 export type { AddProjectAction as AddProjectActionProps } from './useAddProject';
 export { QuestionAnswerField } from './questions/QuestionAnswerField';
+export { AnswerComponentsContext } from './questions/answerComponents';
+export type { AnswerComponents } from './questions/answerComponents';
+export { RichTextAnswer } from './questions/RichTextAnswer';
+export { ChecklistQuestionInput } from './questions/ChecklistQuestionInput';
+export type { ChecklistQuestion } from './questions/ChecklistQuestionInput';
+export { QuestionDependencyHint } from './questions/QuestionDependencyHint';
+export {
+  arrangeBySection,
+  ChecklistAnswerList,
+  ChecklistQuestionList,
+} from './questions/ChecklistLayout';
+export type { LayoutBlock, LayoutQuestion } from './questions/ChecklistLayout';
+export {
+  breaksGroupRules,
+  fitsTable,
+  getShownChildren,
+  isGroupAnswerComplete,
+  RepeatingGroupField,
+  validateGroupRows,
+} from './questions/RepeatingGroupField';
+export type {
+  RepeatingGroupChild,
+  RepeatingGroupQuestion,
+  Row as RepeatingGroupRow,
+} from './questions/RepeatingGroupField';
 export { questionInitialValues } from './questions/questionInitialValues';
 export { questionMessages } from './questions/questionMessages';
 export { ChecklistFileUpload } from './questions/ChecklistFileUpload';

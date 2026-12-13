@@ -3,26 +3,13 @@ import { isEqual } from 'es-toolkit';
 import { FC, useId, useMemo, useRef } from 'react';
 import { Field } from 'react-final-form';
 import { FieldArray, FieldArrayRenderProps } from 'react-final-form-arrays';
-
 import {
   isLegacyPhoneNumber,
   legacyPhoneNumberHint,
   submittablePhoneNumber,
 } from 'waldur-form';
-import {
-  ColumnTotalState,
-  DuplicateCell,
-  duplicateMessage,
-  breaksColumnRules,
-  findDuplicateCells,
-  getColumnTotals,
-  GroupColumnRules,
-  meetsColumnRules,
-  totalAboveMaxMessage,
-  DependencyCheck,
-  DependencyInfo,
-  isAnswerCountMet,
-} from 'waldur-projects';
+import { translate } from 'waldur-i18n-runtime';
+import { RemovalActionButton, SimpleTable } from 'waldur-table';
 import {
   BaseButton,
   Card,
@@ -34,21 +21,26 @@ import {
   FieldScope,
   FormLabel,
   FormText,
-  PropertyItem,
-  PropertyList,
   useElementWidth,
 } from 'waldur-ui';
 
-import { translate } from '@/i18n';
-import { AnswerValue } from '@/project/metadata/AnswerValue';
-import { RemovalActionButton } from '@/table/RemovalActionButton';
-import { SimpleTable } from '@/table/SimpleTable';
-import { renderFieldOrDash } from '@/table/utils';
-
+import {
+  breaksColumnRules,
+  ColumnTotalState,
+  DuplicateCell,
+  duplicateMessage,
+  findDuplicateCells,
+  getColumnTotals,
+  GroupColumnRules,
+  meetsColumnRules,
+  totalAboveMaxMessage,
+} from './groupColumnRules';
 import { QuestionAnswerField } from './QuestionAnswerField';
+import { DependencyCheck, DependencyInfo } from './questionDependencies';
+import { isAnswerCountMet } from './questionTypes';
 
 /** A question of a repeating group: one column of its rows. */
-interface RepeatingGroupChild {
+export interface RepeatingGroupChild {
   uuid: string;
   description: string;
   question_type: string;
@@ -69,7 +61,7 @@ export interface RepeatingGroupQuestion extends GroupColumnRules {
   children?: RepeatingGroupChild[];
 }
 
-type Row = Record<string, unknown>;
+export type Row = Record<string, unknown>;
 
 const ALWAYS_SHOWN: DependencyCheck = () => true;
 
@@ -705,72 +697,3 @@ export const RepeatingGroupField: FC<{
     )}
   </FieldArray>
 );
-
-/** A cell's answer as its question's type reads it (see AnswerValue), or
- * nothing for a blank cell: the table and the card show their own dash. */
-const cellValue = (child: RepeatingGroupChild, value: unknown) =>
-  isBlank(value) ? undefined : <AnswerValue question={child} value={value} />;
-
-/** A repeating group's saved rows, read-only: a column per question while
- * the questions fit side by side, as the form lays them out, and a card per
- * row of labelled answers otherwise. Each answer reads as it would outside a
- * group: a file downloads, a date is the reader's locale's. A question the
- * top-level answers hide is left out, its kept answers with it, where the
- * reader has those answers (`meetsDependencies`). */
-export const RepeatingGroupAnswer: FC<{
-  question: RepeatingGroupQuestion;
-  rows: unknown;
-  meetsDependencies?: DependencyCheck;
-}> = ({ question, rows, meetsDependencies }) => {
-  const children = getShownChildren(question, meetsDependencies);
-  if (!Array.isArray(rows) || !rows.length) {
-    return <>{translate('N/A')}</>;
-  }
-  if (!fitsTable(children)) {
-    return (
-      <div className="flex flex-col gap-3">
-        {rows.map((row, index) => {
-          const title = translate('Row {number}', { number: index + 1 });
-          return (
-            <Card
-              key={index}
-              bordered
-              size="sm"
-              role="group"
-              aria-label={title}
-            >
-              <CardHeader>
-                <CardTitle as="div">{title}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                {/* A property sheet: a blank answer shows as a dash. */}
-                <PropertyList>
-                  {children.map((child) => (
-                    <PropertyItem
-                      key={child.uuid}
-                      label={child.description}
-                      value={cellValue(child, row?.[child.uuid])}
-                    />
-                  ))}
-                </PropertyList>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
-    );
-  }
-  return (
-    <Card variant="table" bordered>
-      <SimpleTable<{ key: number; row: Row }>
-        rows={rows.map((row, index) => ({ key: index, row }))}
-        rowKey="key"
-        columns={children.map((child) => ({
-          title: child.description,
-          render: ({ row }) =>
-            renderFieldOrDash(cellValue(child, row.row?.[child.uuid])),
-        }))}
-      />
-    </Card>
-  );
-};

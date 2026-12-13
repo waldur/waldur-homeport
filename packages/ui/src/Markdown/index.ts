@@ -1,3 +1,4 @@
+export { GuidanceText } from './GuidanceText';
 export { SafeMarkdown } from './SafeMarkdown';
 export {
   htmlToPlainText,

@@ -5,17 +5,18 @@ import arrayMutators from 'final-form-arrays';
 import { Form } from 'react-final-form';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { FormGroup } from '@/form';
-import { renderWithProviders } from '@/test/harness';
-
 import {
   fitsTable,
   isGroupAnswerComplete,
-  RepeatingGroupAnswer,
   RepeatingGroupField,
   RepeatingGroupQuestion,
   validateGroupRows,
-} from './RepeatingGroupField';
+} from 'waldur-projects';
+
+import { FormGroup } from '@/form';
+import { renderWithProviders } from '@/test/harness';
+
+import { RepeatingGroupAnswer } from './RepeatingGroupAnswer';
 
 const group: RepeatingGroupQuestion = {
   uuid: 'group',
