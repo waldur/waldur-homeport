@@ -1,10 +1,9 @@
-import { screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders } from '@/test/harness';
+import { StringField } from '../StringField';
 
 import { FieldEditButton } from './FieldEditButton';
-import { StringField } from './StringField';
 
 const baseProps = {
   scope: { name: 'Alice' },
@@ -15,14 +14,14 @@ const baseProps = {
 
 describe('FieldEditButton', () => {
   it('is named after the field it edits', () => {
-    renderWithProviders(<FieldEditButton {...baseProps} title="Full name" />);
+    render(<FieldEditButton {...baseProps} title="Full name" />);
     expect(
       screen.getByRole('button', { name: 'Edit Full name' }),
     ).toBeInTheDocument();
   });
 
   it('keeps that name while disabled, and says why in the tooltip', () => {
-    renderWithProviders(
+    render(
       <FieldEditButton
         {...baseProps}
         title="Full name"
@@ -38,9 +37,7 @@ describe('FieldEditButton', () => {
   });
 
   it('falls back to "Edit" when the label is not text', () => {
-    renderWithProviders(
-      <FieldEditButton {...baseProps} label={<span>Full name</span>} />,
-    );
+    render(<FieldEditButton {...baseProps} label={<span>Full name</span>} />);
     expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
   });
 });

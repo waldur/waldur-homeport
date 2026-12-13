@@ -47,6 +47,7 @@ export * from './CommaSeparatedListField';
 export * from './FileUploadField';
 export * from './upload/AttachmentCard';
 export * from './upload/UploadContainer';
+export * from './editField';
 
 // Group components combining field adapter with FormGroup and Field
 export const StringGroup = withFormGroup(StringField);

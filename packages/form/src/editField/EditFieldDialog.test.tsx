@@ -1,29 +1,26 @@
-import { screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { required } from '@/core/validators';
-import { renderWithProviders } from '@/test/harness';
+import { NumberField } from '../NumberField';
+import { required } from '../required';
+import { StringField } from '../StringField';
 
 import { EditFieldDialog } from './EditFieldDialog';
 import { FieldEditButtonProps } from './FieldEditButton.types';
-import { NumberField } from './NumberField';
-import { StringField } from './StringField';
 
-vi.mock('@/modal/ModalDialog', () => ({
+vi.mock('waldur-ui', async (importOriginal) => ({
+  ...(await importOriginal<any>()),
   ModalDialog: ({ children, footer }: any) => (
     <div>
       {children}
       {footer}
     </div>
   ),
-}));
-
-vi.mock('@/modal/CloseDialogButton', () => ({
   CloseDialogButton: () => <button type="button">Cancel</button>,
 }));
 
-vi.mock('@/form', () => ({
+vi.mock('../SubmitButton', () => ({
   SubmitButton: ({ label, disabled }: any) => (
     <button type="submit" disabled={disabled}>
       {label}
@@ -32,7 +29,7 @@ vi.mock('@/form', () => ({
 }));
 
 const renderDialog = (resolve: Partial<FieldEditButtonProps>) =>
-  renderWithProviders(
+  render(
     <EditFieldDialog
       resolve={
         {
