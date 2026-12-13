@@ -1,9 +1,10 @@
-import { translate } from '@/i18n';
+import { translate } from 'waldur-i18n-runtime';
+
 import {
   ProposalFieldName,
   ProposalFieldState,
   ProposalFieldUsage,
-} from '@/proposals/types';
+} from '../types';
 
 /** Field labels, matching the wording of the applicant's Project details step. */
 export const getFieldLabel = (field: ProposalFieldName): string =>

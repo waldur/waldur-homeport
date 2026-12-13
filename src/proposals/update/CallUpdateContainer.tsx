@@ -4,6 +4,7 @@ import classNames from 'classnames';
 import { FunctionComponent, useMemo } from 'react';
 import { proposalProtectedCallsRetrieve } from 'waldur-js-client';
 
+import { ProposalFieldsSection } from 'waldur-proposals';
 import { AlertItem, useBreadcrumbs } from 'waldur-ui';
 
 import { lazyComponent } from '@/core/lazyComponent';
@@ -44,7 +45,6 @@ import { COISettingsSection } from './coi-settings/COISettingsSection';
 import { AllocationSettingsSection } from './configuration/AllocationSettingsSection';
 import { CallResourceTemplates } from './configuration/CallResourceTemplates';
 import { GeneralConfigurationSection } from './configuration/GeneralConfigurationSection';
-import { ProposalFieldsSection } from './configuration/ProposalFieldsSection';
 import { CallDocumentsSection } from './documents/CallDocumentsSection';
 import { EditInCallFormsLink, useCallFormsHref } from './EditInCallFormsLink';
 import { CallEligibilitySection } from './eligibility/CallEligibilitySection';

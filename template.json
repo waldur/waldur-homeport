@@ -18260,6 +18260,11 @@
       "feature_area": "reports"
     }
   },
+  "Could not load the Project details fields": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Could not load the choices for a new VM.": {
     "context": {
       "feature_area": "my-infrastructure"
@@ -80024,6 +80029,16 @@
   "The first invoice": {
     "context": {
       "feature_area": "manage"
+    }
+  },
+  "The first part of every application to {call}: which of the project’s details applicants give, and in which formats they upload supporting documents.": {
+    "context": {
+      "variables": {
+        "call": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
     }
   },
   "The fixed date falls on a non-working day: moved to the next working day.": {

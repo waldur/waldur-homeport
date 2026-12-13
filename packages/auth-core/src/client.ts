@@ -205,6 +205,26 @@ export const getErrorBody = (error): Record<string, any> | undefined => {
   return Object.keys(body).length ? body : undefined;
 };
 
+/** Every message in a part of an error body, however DRF nests them. */
+const collectMessages = (value: unknown): string[] => {
+  if (value === null || value === undefined || value === '') return [];
+  if (typeof value !== 'object') return [String(value)];
+  if (Array.isArray(value)) return value.flatMap(collectMessages);
+  return Object.values(value).flatMap(collectMessages);
+};
+
+/**
+ * What a refused request said about one of the fields it sent, as the
+ * backend wrote it: the messages under `field` in the body (nested ones
+ * too), without the status and the field's name a formatter puts in front
+ * of them. Empty when the body says nothing about that field, so the caller
+ * reports the error as it is.
+ */
+export const getFieldErrorMessages = (error, field: string): string[] => {
+  const body = getErrorBody(error);
+  return body ? collectMessages(body[field]) : [];
+};
+
 // Endpoints that are part of *becoming* authenticated. A 401 from any of them
 // means "these credentials did not work", not "your session expired", so it
 // must not trigger a logout. Missing one is not cosmetic: during a passkey

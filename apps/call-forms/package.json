@@ -47,6 +47,7 @@
     "waldur-layout": "workspace:*",
     "waldur-notifications": "workspace:*",
     "waldur-projects": "workspace:*",
+    "waldur-proposals": "workspace:*",
     "waldur-runtime-config": "workspace:*",
     "waldur-shell": "workspace:*",
     "waldur-table": "workspace:*",

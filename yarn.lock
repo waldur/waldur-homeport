@@ -16242,6 +16242,7 @@ __metadata:
     waldur-layout: "workspace:*"
     waldur-notifications: "workspace:*"
     waldur-projects: "workspace:*"
+    waldur-proposals: "workspace:*"
     waldur-runtime-config: "workspace:*"
     waldur-shell: "workspace:*"
     waldur-table: "workspace:*"
@@ -16687,12 +16688,14 @@ __metadata:
     react: "npm:^18.3.0"
     react-dom: "npm:^18.3.0"
   peerDependencies:
+    "@phosphor-icons/react": ^2.1.7
     "@tanstack/react-query": ^5.80.6
     final-form: ^4.20.10
     react: ^18.3.0
     react-dom: ^18.3.0
     react-final-form: ^6.5.9
     waldur-api-client: "workspace:*"
+    waldur-auth-core: "workspace:*"
     waldur-form: "workspace:*"
     waldur-i18n-runtime: "workspace:*"
     waldur-notifications: "workspace:*"

@@ -11,6 +11,7 @@ import { AppLink, Badge, cn } from 'waldur-ui';
 
 import { callSettingsUrl } from '../links';
 import { buildOutline, FormQuestion, OutlineNode } from '../outline';
+import { projectDetailsHref } from '../router';
 
 const ITEM_SELECTOR = '[data-outline-item]';
 const OUTLINE_SELECTOR = '[data-outline]';
@@ -52,11 +53,14 @@ const BuiltInPart = ({
   title,
   description,
   settings,
+  inApp = false,
 }: {
   icon: ReactNode;
   title: string;
   description: string;
   settings?: string;
+  /** The settings are a page of this app, not the portal's. */
+  inApp?: boolean;
 }) => (
   <li>
     <div
@@ -81,7 +85,7 @@ const BuiltInPart = ({
           className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand"
         >
           {translate('Settings')}
-          <ArrowSquareOutIcon weight="bold" aria-hidden="true" />
+          {!inApp && <ArrowSquareOutIcon weight="bold" aria-hidden="true" />}
         </AppLink>
       )}
     </div>
@@ -241,7 +245,8 @@ export const FormOutline = ({
           description={translate(
             'The project’s title, summary and other details. Which of them applicants give is set in the call.',
           )}
-          settings={callSettingsUrl(callUuid, 'proposal-fields')}
+          settings={projectDetailsHref(callUuid)}
+          inApp
         />
       )}
       {nodes.length ? (

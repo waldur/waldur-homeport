@@ -20,3 +20,8 @@ export * from './contributions/contributionText';
 export * from './contributions/RequestedFromOffering';
 export * from './expert/expertTasks';
 export * from './expert/queries';
+export * from './configuration/callReadOnly';
+export * from './configuration/documentFormats';
+export * from './configuration/DocumentFormatsField';
+export * from './configuration/proposalFieldCopy';
+export * from './configuration/ProposalFieldsSection';
