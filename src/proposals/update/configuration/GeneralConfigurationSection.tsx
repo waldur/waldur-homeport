@@ -27,6 +27,8 @@ import { Call } from '@/proposals/types';
 import { useUpdateCall } from '@/proposals/update/useUpdateCall';
 import { getCallReadOnlyReason } from '@/proposals/utils';
 
+import { EditInCallFormsLink } from '../EditInCallFormsLink';
+
 import {
   parseReviewScale,
   ReviewScaleField,
@@ -498,6 +500,9 @@ export const GeneralConfigurationSection: FC<
                 translate('Not configured')
               }
             />
+            {!props.isReadOnly && (
+              <EditInCallFormsLink call={props.call} className="mb-4" />
+            )}
             <TextEditField
               name="coi_declaration_text"
               label={translate('Conflict-of-interest declaration')}

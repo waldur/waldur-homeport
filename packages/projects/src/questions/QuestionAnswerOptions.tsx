@@ -16,7 +16,7 @@ import {
   PlusIcon,
   TrashIcon,
 } from '@phosphor-icons/react';
-import { Field } from 'react-final-form';
+import { Field, useFormState } from 'react-final-form';
 import { FieldArray, FieldArrayRenderProps } from 'react-final-form-arrays';
 import { required, requiredArray, StringField } from 'waldur-form';
 import { translate } from 'waldur-i18n-runtime';
@@ -30,7 +30,16 @@ import {
   TableRow,
 } from 'waldur-ui';
 
-const SortableField = ({ name, index, onRemove, disabled }) => {
+import { answeredReason, useAnsweredLock } from './answeredLock';
+
+const SortableField = ({
+  name,
+  index,
+  onRemove,
+  disabled,
+  disabledReason,
+  fixed,
+}) => {
   const {
     attributes,
     listeners,
@@ -57,14 +66,20 @@ const SortableField = ({ name, index, onRemove, disabled }) => {
       <TableCell
         width={30}
         ref={setActivatorNodeRef}
-        {...listeners}
-        className={isDragging ? 'cursor-grabbing' : 'cursor-grab'}
+        // Moving an option would rename the stored ones, which are kept by
+        // position, under the answers already given.
+        {...(fixed ? {} : listeners)}
+        className={
+          fixed ? undefined : isDragging ? 'cursor-grabbing' : 'cursor-grab'
+        }
       >
-        <DotsSixVerticalIcon
-          size={24}
-          weight="bold"
-          className="text-quaternary"
-        />
+        {!fixed && (
+          <DotsSixVerticalIcon
+            size={24}
+            weight="bold"
+            className="text-quaternary"
+          />
+        )}
       </TableCell>
       <TableCell>
         <Field name={name} validate={required}>
@@ -78,7 +93,7 @@ const SortableField = ({ name, index, onRemove, disabled }) => {
           iconNode={<TrashIcon weight="bold" />}
           variant="text-danger"
           disabled={disabled}
-          disabledReason={translate('At least two options are required')}
+          disabledReason={disabledReason}
           size="lg"
         />
       </TableCell>
@@ -90,6 +105,13 @@ const DraggableFieldsListGroup = ({
   fields,
 }: FieldArrayRenderProps<string, HTMLElement>) => {
   const sensors = useSensors(useSensor(PointerSensor));
+  const lock = useAnsweredLock();
+  // Options are stored by position: the first ones are the stored options,
+  // which an answered question keeps.
+  const { initialValues } = useFormState({
+    subscription: { initialValues: true },
+  });
+  const storedCount = lock.answers ? (initialValues?.options?.length ?? 0) : 0;
   const addDisabled = fields.value?.some((v) => !v);
 
   if (fields.length === 0) {
@@ -133,7 +155,13 @@ const DraggableFieldsListGroup = ({
                     index={index}
                     name={name}
                     onRemove={() => removeRow(index)}
-                    disabled={fields.length < 2}
+                    fixed={lock.answers}
+                    disabled={fields.length < 2 || index < storedCount}
+                    disabledReason={
+                      index < storedCount
+                        ? answeredReason()
+                        : translate('At least two options are required')
+                    }
                   />
                 ))}
               </SortableContext>

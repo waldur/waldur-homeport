@@ -2,6 +2,7 @@ import { FC } from 'react';
 import { NumberGroup, RadioGroup } from 'waldur-form';
 import { translate } from 'waldur-i18n-runtime';
 
+import { AnsweredFields } from './AnsweredFields';
 import { RichTextToolbarLevel } from './types';
 
 const getToolbarOptions = (): Array<{
@@ -24,14 +25,16 @@ const getToolbarOptions = (): Array<{
 
 export const QuestionRichTextFields: FC = () => (
   <>
-    <NumberGroup
-      name="rich_text_char_limit"
-      placeholder="5000"
-      min={1}
-      label={translate('Character limit')}
-      space={4}
-      help={translate('Leave empty for no limit.')}
-    />
+    <AnsweredFields>
+      <NumberGroup
+        name="rich_text_char_limit"
+        placeholder="5000"
+        min={1}
+        label={translate('Character limit')}
+        space={4}
+        help={translate('Leave empty for no limit.')}
+      />
+    </AnsweredFields>
     <RadioGroup
       name="rich_text_toolbar_level"
       label={translate('Toolbar level')}

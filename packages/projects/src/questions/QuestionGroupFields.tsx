@@ -5,6 +5,8 @@ import { NumberGroup, SelectGroup } from 'waldur-form';
 import { translate } from 'waldur-i18n-runtime';
 import { checklistsAdminQuestionsList } from 'waldur-js-client';
 
+import { AnsweredFields } from './AnsweredFields';
+import { useAnsweredLock } from './answeredLock';
 import { getGroupChildren } from './columnRules';
 import { UI_STALE_TIME } from './constants';
 import { QuestionGroupRuleFields } from './QuestionGroupRuleFields';
@@ -78,6 +80,7 @@ export const QuestionGroupFields = ({
   questionUuid?: string;
 }) => {
   const questions = useChecklistQuestions(checklistUuid);
+  const lock = useAnsweredLock();
   const groupChildren = useMemo(
     () => getGroupChildren(questions, questionUuid),
     [questions, questionUuid],
@@ -103,27 +106,29 @@ export const QuestionGroupFields = ({
   if (values.question_type === 'repeating_group') {
     return (
       <>
-        <NumberGroup
-          name="min_items"
-          placeholder="0"
-          min={0}
-          label={translate('Minimum rows')}
-          space={4}
-        />
-        <NumberGroup
-          name="max_items"
-          min={1}
-          label={translate('Maximum rows')}
-          validate={notBelowMinItems}
-          space={4}
-        />
-        {/* Rules name the group's questions: wait for them to load. */}
-        {(!questionUuid || questions) && (
-          <QuestionGroupRuleFields
-            values={values}
-            groupChildren={groupChildren}
+        <AnsweredFields>
+          <NumberGroup
+            name="min_items"
+            placeholder="0"
+            min={0}
+            label={translate('Minimum rows')}
+            space={4}
           />
-        )}
+          <NumberGroup
+            name="max_items"
+            min={1}
+            label={translate('Maximum rows')}
+            validate={notBelowMinItems}
+            space={4}
+          />
+          {/* Rules name the group's questions: wait for them to load. */}
+          {(!questionUuid || questions) && (
+            <QuestionGroupRuleFields
+              values={values}
+              groupChildren={groupChildren}
+            />
+          )}
+        </AnsweredFields>
         {sectionField}
       </>
     );
@@ -138,6 +143,7 @@ export const QuestionGroupFields = ({
             options={groups}
             simpleValue
             isClearable
+            disabled={lock.answers}
             label={translate('Repeating group')}
             help={translate(
               'Ask this question once per row of a repeating group. Leave empty to ask it on its own.',

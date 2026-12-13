@@ -2,8 +2,11 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { getAllPages, MAX_PAGE_SIZE } from 'waldur-api-client';
 import {
+  Checklist,
+  checklistsAdminQuestionDependenciesList,
+  checklistsAdminQuestionsList,
+  checklistsAdminRetrieve,
   ProtectedCall,
-  proposalProtectedCallsAvailableComplianceChecklistsList,
   proposalProtectedCallsList,
   proposalProtectedCallsRetrieve,
 } from 'waldur-js-client';
@@ -18,6 +21,10 @@ export const CALL_FORMS_QUERY_KEY = 'call-forms';
  * usually open in another tab: read them again on every return to this one.
  */
 const REFRESH_ON_RETURN = { refetchOnWindowFocus: 'always' } as const;
+
+/** Staff change a form people have answered freely (waldur-mastermind#1586). */
+export const useIsStaff = () =>
+  Boolean(useGrants(REFRESH_ON_RETURN).data?.isStaff);
 
 export type EditableCall = Pick<
   ProtectedCall,
@@ -77,30 +84,6 @@ export const useEditableCalls = () => {
 };
 
 /**
- * The call's form as its organization's list of forms describes it; null when
- * the list leaves it out.
- */
-export const useCallForm = (call: EditableCall) =>
-  useQuery({
-    queryKey: [
-      CALL_FORMS_QUERY_KEY,
-      'form',
-      call.customer_uuid,
-      call.compliance_checklist,
-    ],
-    queryFn: async () => {
-      const { data } =
-        await proposalProtectedCallsAvailableComplianceChecklistsList({
-          query: { customer_uuid: call.customer_uuid },
-        });
-      return (
-        data?.find((form) => form.uuid === call.compliance_checklist) ?? null
-      );
-    },
-    ...REFRESH_ON_RETURN,
-  });
-
-/**
  * Whether the call has proposals, after which its form can no longer be
  * chosen. Asked for one call at a time: the list would count them per call.
  */
@@ -114,5 +97,99 @@ export const useHasProposals = (callUuid: string) =>
       });
       return Boolean(data?.has_proposals);
     },
+    ...REFRESH_ON_RETURN,
+  });
+
+/** The form as the page edits it. */
+export type EditableForm = Pick<
+  Checklist,
+  'uuid' | 'url' | 'name' | 'checklist_type' | 'answered_completions_count'
+>;
+
+/**
+ * Whether the user may edit the form: staff may edit every form, anyone else
+ * only the forms their calls own (waldur-mastermind#1585). The checklist
+ * administration also serves call managers the shared forms their call uses,
+ * with `can_edit` false (waldur-mastermind#1586); those, and forms it does not
+ * serve them at all, are read-only.
+ */
+export const useFormAccess = (formUuid: string) =>
+  useQuery({
+    queryKey: [CALL_FORMS_QUERY_KEY, 'access', formUuid],
+    queryFn: async (): Promise<
+      { access: 'edit'; form: EditableForm } | { access: 'read-only' }
+    > => {
+      try {
+        const { data } = await checklistsAdminRetrieve({
+          path: { uuid: formUuid },
+        });
+        return data.can_edit === false
+          ? { access: 'read-only' }
+          : { access: 'edit', form: data };
+      } catch (error) {
+        if ([403, 404].includes(error?.response?.status)) {
+          return { access: 'read-only' };
+        }
+        throw error;
+      }
+    },
+    ...REFRESH_ON_RETURN,
+  });
+
+/**
+ * The form's questions. The question editor reads and refreshes them under
+ * the same key, so the outline follows every save.
+ */
+/** Every list of the form's conditions, whatever its questions. */
+export const formConditionsKey = (formUuid: string) => [
+  CALL_FORMS_QUERY_KEY,
+  'conditions',
+  formUuid,
+];
+
+export const formQuestionsKey = (formUuid: string) => [
+  'ChecklistQuestions',
+  formUuid,
+];
+
+export const useFormQuestions = (formUuid: string, enabled: boolean) =>
+  useQuery({
+    queryKey: formQuestionsKey(formUuid),
+    queryFn: () =>
+      getAllPages((page) =>
+        checklistsAdminQuestionsList({
+          query: { checklist_uuid: formUuid, page, page_size: MAX_PAGE_SIZE },
+        }),
+      ),
+    enabled,
+    ...REFRESH_ON_RETURN,
+  });
+
+/**
+ * The questions of the form that are shown only under a condition. The
+ * conditions cannot be listed by form, so all the user may read are listed
+ * and kept to the form's questions.
+ */
+export const useConditionalQuestions = (
+  formUuid: string,
+  questionUrls: string[] | undefined,
+) =>
+  useQuery({
+    queryKey: [...formConditionsKey(formUuid), questionUrls],
+    queryFn: async () => {
+      const conditions = await getAllPages((page) =>
+        checklistsAdminQuestionDependenciesList({
+          query: { page, page_size: MAX_PAGE_SIZE },
+        }),
+      );
+      const ofForm = new Set(questionUrls);
+      // By URL: a condition names its question by URL alone.
+      return new Set(
+        conditions
+          .map((condition) => condition.question)
+          .filter((url) => ofForm.has(url)),
+      );
+    },
+    enabled: Boolean(questionUrls),
     ...REFRESH_ON_RETURN,
   });

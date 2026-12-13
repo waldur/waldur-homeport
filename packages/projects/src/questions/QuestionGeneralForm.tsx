@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useFormState } from 'react-final-form';
 import {
   required,
   StringGroup,
@@ -11,6 +12,8 @@ import { translate } from 'waldur-i18n-runtime';
 import { Checklist } from 'waldur-js-client';
 import { ButtonCaret } from 'waldur-ui';
 
+import { AnsweredFields } from './AnsweredFields';
+import { useAnsweredLock } from './answeredLock';
 import { LikertPreview } from './LikertField';
 import { isPdfOnly } from './pdfOnly';
 import { QuestionAnswerOptions } from './QuestionAnswerOptions';
@@ -106,6 +109,13 @@ export const QuestionGeneralForm = ({
     checklist?.checklist_type === 'onboarding_customer';
   const isOnboardingIntent = checklist?.checklist_type === 'onboarding_intent';
   const [previewOpen, setPreviewOpen] = useState(true);
+  const lock = useAnsweredLock();
+  const { initialValues } = useFormState({
+    subscription: { initialValues: true },
+  });
+  // On a form people have answered, a question stays optional: answers
+  // given before would be missing it.
+  const requiredLocked = lock.required && !initialValues?.required;
   const displayOnly = isDisplayOnlyQuestionType(values.question_type);
   const typeOptions = getTypeOptions({
     local,
@@ -155,6 +165,7 @@ export const QuestionGeneralForm = ({
         simpleValue
         label={translate('Question type')}
         required
+        disabled={lock.answers}
         space={4}
       />
       {!local && (
@@ -171,6 +182,14 @@ export const QuestionGeneralForm = ({
             values.parent
               ? translate('Is required in every row?')
               : translate('Is required?')
+          }
+          disabled={requiredLocked}
+          description={
+            requiredLocked
+              ? translate(
+                  'People have answered this form, so a question cannot become required.',
+                )
+              : undefined
           }
           space={4}
         />
@@ -190,12 +209,16 @@ export const QuestionGeneralForm = ({
           {values.question_type === 'multi_select' && (
             <div className="mt-4">
               {countLimits && <YesNoOptionsWarning options={values.options} />}
-              {countLimits && <QuestionSelectionFields values={values} />}
+              {countLimits && (
+                <AnsweredFields>
+                  <QuestionSelectionFields values={values} />
+                </AnsweredFields>
+              )}
             </div>
           )}
         </>
       ) : RANGE_QUESTION_TYPES.includes(values.question_type) ? (
-        <>
+        <AnsweredFields>
           <NumberGroup
             name="min_value"
             placeholder="0"
@@ -209,7 +232,7 @@ export const QuestionGeneralForm = ({
             validate={notBelowMin}
             space={4}
           />
-        </>
+        </AnsweredFields>
       ) : values.question_type === 'likert' ? (
         <>
           <QuestionLikertFields />
@@ -254,16 +277,18 @@ export const QuestionGeneralForm = ({
       ) : values.question_type === 'rich_text' ? (
         <QuestionRichTextFields />
       ) : ['file', 'multiple_files'].includes(values.question_type) ? (
-        <QuestionFileFields
-          multiple={values.question_type === 'multiple_files'}
-          required={values.required}
-          countLimits={countLimits}
-          pageLimit={pageLimit}
-          pdfOnly={isPdfOnly(
-            values.allowed_file_types,
-            values.allowed_mime_types,
-          )}
-        />
+        <AnsweredFields>
+          <QuestionFileFields
+            multiple={values.question_type === 'multiple_files'}
+            required={values.required}
+            countLimits={countLimits}
+            pageLimit={pageLimit}
+            pdfOnly={isPdfOnly(
+              values.allowed_file_types,
+              values.allowed_mime_types,
+            )}
+          />
+        </AnsweredFields>
       ) : null}
       {isOnboardingCustomer && (
         <StringGroup

@@ -45,9 +45,12 @@
     "waldur-i18n-runtime": "workspace:*",
     "waldur-layout": "workspace:*",
     "waldur-notifications": "workspace:*",
+    "waldur-projects": "workspace:*",
+    "waldur-runtime-config": "workspace:*",
     "waldur-shell": "workspace:*",
     "waldur-table": "workspace:*",
-    "waldur-ui": "workspace:*"
+    "waldur-ui": "workspace:*",
+    "waldur-wizard": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",

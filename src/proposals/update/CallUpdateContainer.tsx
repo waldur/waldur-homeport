@@ -46,6 +46,7 @@ import { CallResourceTemplates } from './configuration/CallResourceTemplates';
 import { GeneralConfigurationSection } from './configuration/GeneralConfigurationSection';
 import { ProposalFieldsSection } from './configuration/ProposalFieldsSection';
 import { CallDocumentsSection } from './documents/CallDocumentsSection';
+import { EditInCallFormsLink, useCallFormsHref } from './EditInCallFormsLink';
 import { CallEligibilitySection } from './eligibility/CallEligibilitySection';
 import { ReviewerEligibilitySection } from './eligibility/ReviewerEligibilitySection';
 import { ExpertContractsSection } from './expert-contracts/ExpertContractsSection';
@@ -57,6 +58,22 @@ import { CallProposalRolesSection } from './proposal-roles/CallProposalRolesSect
 import { CallRoleMappingsList } from './role-mapping/CallRoleMappingsList';
 import { CallRoundsList } from './rounds/CallRoundsList';
 import { WorkflowStepsSection } from './workflow-steps/WorkflowStepsSection';
+
+/** On the Application form tabs: the form's questions are edited in the
+ * Call forms app. */
+const CallFormsNotice = ({ call }) =>
+  useCallFormsHref(call) ? (
+    <AlertItem
+      variant="info"
+      iconSize="sm"
+      iconClassName="mt-0"
+      title={translate(
+        'The questions of the application form are edited in Call forms.',
+      )}
+      actions={<EditInCallFormsLink call={call} />}
+      className="mb-6"
+    />
+  ) : null;
 
 const PageHero = ({ call, refetch }) => (
   <>
@@ -311,9 +328,15 @@ const Body = ({ call, refetch, loading }) => {
   const breadcrumbItems = useCallBreadcrumbItems(call);
   useBreadcrumbs(breadcrumbItems);
 
-  const {
-    tabSpec: { component: Component },
-  } = usePageTabsTransmitter(tabs);
+  const { tabSpec } = usePageTabsTransmitter(tabs);
+  const Component = tabSpec.component;
+  const applicationTabKeys = useMemo(
+    () =>
+      tabs
+        .find((tab) => tab.key === 'application')
+        ?.children?.map((tab) => tab.key) ?? [],
+    [tabs],
+  );
   useValidationRedirect();
 
   const canUpdate = canUpdateCall(user, call);
@@ -332,6 +355,9 @@ const Body = ({ call, refetch, loading }) => {
       <LayoutSlot name="hero">
         <PageHero call={call} refetch={refetch} />
       </LayoutSlot>
+      {!isReadOnly && applicationTabKeys.includes(tabSpec?.key) && (
+        <CallFormsNotice call={call} />
+      )}
       <Component
         call={call}
         refetch={refetch}
