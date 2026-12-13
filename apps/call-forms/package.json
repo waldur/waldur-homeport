@@ -2,12 +2,12 @@
   "name": "waldur-call-forms",
   "version": "0.0.0",
   "private": true,
-  "description": "A call manager's space for a call's application form, as a standalone micro-app.",
+  "description": "A call manager's space for a call's application and step forms, as a standalone micro-app.",
   "type": "module",
   "waldur": {
     "icon": "clipboard-text",
     "title": "Call forms",
-    "description": "The application forms of the calls you manage.",
+    "description": "The application and step forms of the calls you manage.",
     "visibleTo": {
       "features": [
         "marketplace.show_call_management_functionality"

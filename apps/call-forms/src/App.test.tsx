@@ -14,6 +14,7 @@ import {
   externalLinksList,
   proposalProtectedCallsList,
   proposalProtectedCallsRetrieve,
+  proposalProtectedCallsWorkflowStepsList,
   rolesList,
   usersMeRetrieve,
 } from 'waldur-js-client';
@@ -21,7 +22,7 @@ import { createTablesStore } from 'waldur-table';
 import { useModal } from 'waldur-ui';
 
 import { App } from './App';
-import { formHref, replace } from './router';
+import { formHref, replace, stepFormHref, stepsHref } from './router';
 
 const page = (data: unknown[]) =>
   ({
@@ -80,6 +81,34 @@ const QUESTIONS = [
   question('remarks', 'title', 'Final remarks', 5),
 ];
 
+const step = (
+  uuid: string,
+  name: string,
+  order: number,
+  checklist: string | null = null,
+  extra: object = {},
+) => ({
+  uuid,
+  name,
+  order,
+  is_enabled: true,
+  checklist,
+  checklist_name: checklist ? `Form ${checklist}` : null,
+  checklist_required: true,
+  ...extra,
+});
+
+// Stored out of order: the list follows the workflow order.
+const STEPS = [
+  step('decision', 'Allocation decision', 4),
+  step('admin', 'Administrative check', 1),
+  step('tech', 'Technical assessment', 2, 'step-form'),
+  step('report', 'Final report', 5, 'report-form', {
+    checklist_required: false,
+  }),
+  step('panel', 'Panel review', 3, 'step-form', { is_enabled: false }),
+];
+
 const managerOf = (...uuids: string[]) =>
   uuids.map((scope_uuid) => ({
     role_name: 'CALL.MANAGER',
@@ -103,8 +132,8 @@ const setUrl = (url: string) => {
   window.location.href = new URL(url, 'http://localhost/').href;
 };
 
-const renderApp = (callUuid?: string) => {
-  replace(formHref(callUuid));
+const renderAt = (href: string) => {
+  replace(href);
   return render(
     <QueryClientProvider
       client={
@@ -117,6 +146,8 @@ const renderApp = (callUuid?: string) => {
     </QueryClientProvider>,
   );
 };
+
+const renderApp = (callUuid?: string) => renderAt(formHref(callUuid));
 
 /** Coming back to the app's browser tab. */
 const returnToTab = () =>
@@ -165,6 +196,9 @@ describe('Call forms', () => {
         }) as any,
     );
     vi.mocked(checklistsAdminQuestionsList).mockResolvedValue(page(QUESTIONS));
+    vi.mocked(proposalProtectedCallsWorkflowStepsList).mockResolvedValue({
+      data: STEPS,
+    } as any);
     vi.mocked(checklistsAdminQuestionDependenciesList).mockImplementation(
       ({ query }) =>
         Promise.resolve(
@@ -820,6 +854,270 @@ describe('Call forms', () => {
       expect(isDisabled(screen.getByRole('button', { name: 'Delete' }))).toBe(
         false,
       );
+    });
+  });
+
+  describe('Step forms', () => {
+    const stepRows = () =>
+      within(screen.getByRole('list', { name: 'Workflow steps' }))
+        .getAllByRole('listitem')
+        .map((row) => row.textContent);
+
+    it('lists every step in workflow order, with its form or "No form"', async () => {
+      renderAt(stepsHref('autumn'));
+      await screen.findByRole('list', { name: 'Workflow steps' });
+      const rows = stepRows();
+      expect(
+        rows.map((row) => row.match(/^\d(.+?)(Off|Form|No form)/)[1]),
+      ).toEqual([
+        'Administrative check',
+        'Technical assessment',
+        'Panel review',
+        'Allocation decision',
+        'Final report',
+      ]);
+      expect(rows[0]).toContain('No form');
+      expect(rows[1]).toContain('Form step-form');
+      expect(rows[1]).toContain('Required to complete the step');
+      expect(rows[2]).toContain('Off');
+      expect(rows[4]).toContain('Advisory');
+      // Every row leads to where the portal sets the step's form.
+      expect(
+        screen
+          .getAllByRole('link', { name: 'Steps & settings' })
+          .map((link) => link.getAttribute('href')),
+      ).toEqual(
+        Array(5).fill(
+          expect.stringContaining('/call/autumn/edit/?tab=steps-settings'),
+        ),
+      );
+    });
+
+    it('counts the steps with a form in the menu', async () => {
+      renderApp();
+      const item = await screen.findByRole('button', { name: /Step forms/ });
+      await waitFor(() => expect(item.textContent).toContain('3'));
+    });
+
+    it('opens a step form from the menu and the list', async () => {
+      renderApp();
+      await screen.findByText('Form of Autumn call');
+      await userEvent.click(
+        await screen.findByRole('button', { name: /Step forms/ }),
+      );
+      expect(window.location.pathname).toBe('/steps/');
+      await userEvent.click(
+        await screen.findByRole('link', { name: 'Form report-form' }),
+      );
+      expect(window.location.pathname).toBe('/steps/report/');
+      expect(await screen.findByText('Describe your aims')).toBeTruthy();
+      expect(
+        vi.mocked(checklistsAdminRetrieve).mock.calls.at(-1)[0].path.uuid,
+      ).toBe('report-form');
+      // No built-in parts of the application on a step's form.
+      expect(screen.queryByText('Project details')).toBeNull();
+      expect(screen.getByText(/It is advisory/)).toBeTruthy();
+    });
+
+    it('opens the form a link names, and edits it in the same panel', async () => {
+      renderAt(stepFormHref('autumn', 'tech'));
+      await userEvent.click(await screen.findByText('Describe your aims'));
+      expect(
+        await screen.findByRole('region', { name: 'Edit question' }),
+      ).toBeTruthy();
+      expect(
+        vi.mocked(checklistsAdminQuestionsList).mock.calls.at(-1)[0].query
+          .checklist_uuid,
+      ).toBe('step-form');
+    });
+
+    it('names the other steps that use the same form', async () => {
+      renderAt(stepFormHref('autumn', 'tech'));
+      expect(
+        await screen.findByText('This form is used in more places of the call'),
+      ).toBeTruthy();
+      expect(
+        screen.getByText('A change here also changes it for: Panel review.'),
+      ).toBeTruthy();
+    });
+
+    it('names the application form when a step uses it too', async () => {
+      vi.mocked(proposalProtectedCallsWorkflowStepsList).mockResolvedValue({
+        data: [step('tech', 'Technical assessment', 1, 'form-1')],
+      } as any);
+      renderAt(stepFormHref('autumn', 'tech'));
+      expect(
+        await screen.findByText(
+          'A change here also changes it for: the application form.',
+        ),
+      ).toBeTruthy();
+    });
+
+    it('says nothing of other steps for a form only one step uses', async () => {
+      renderAt(stepFormHref('autumn', 'report'));
+      await screen.findByText('Describe your aims');
+      expect(
+        screen.queryByText('This form is used in more places of the call'),
+      ).toBeNull();
+    });
+
+    it('shows a shared step form read-only and says why', async () => {
+      vi.mocked(checklistsAdminRetrieve).mockResolvedValue({
+        data: { uuid: 'report-form', can_edit: false },
+      } as any);
+      renderAt(stepFormHref('autumn', 'report'));
+      expect(await screen.findByText('This form is shared')).toBeTruthy();
+      expect(screen.getByText(/Form report-form is also used/)).toBeTruthy();
+      expect(screen.queryByText('Describe your aims')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Add' })).toBeNull();
+    });
+
+    it('explains a step without a form', async () => {
+      renderAt(stepFormHref('autumn', 'admin'));
+      expect(await screen.findByText('This step has no form')).toBeTruthy();
+      expect(
+        screen
+          .getByRole('link', { name: 'Open Steps & settings' })
+          .getAttribute('href'),
+      ).toContain('/call/autumn/edit/?tab=steps-settings');
+      expect(checklistsAdminRetrieve).not.toHaveBeenCalled();
+    });
+
+    it('explains a step that is not in the call', async () => {
+      renderAt(stepFormHref('autumn', 'gone'));
+      expect(
+        await screen.findByText('This step is not in the call'),
+      ).toBeTruthy();
+    });
+
+    it('applies the rules for a form with answers', async () => {
+      vi.mocked(checklistsAdminRetrieve).mockResolvedValue({
+        data: {
+          uuid: 'report-form',
+          url: '/checklists/report-form/',
+          name: 'Form report-form',
+          can_edit: true,
+          answered_completions_count: 2,
+        },
+      } as any);
+      renderAt(stepFormHref('autumn', 'report'));
+      expect(
+        await screen.findByText('2 submissions have answers to this form'),
+      ).toBeTruthy();
+    });
+
+    it('keeps the step list when switching calls', async () => {
+      renderAt(stepsHref('autumn'));
+      await screen.findByRole('list', { name: 'Workflow steps' });
+      await userEvent.click(
+        screen.getByRole('button', { name: /Autumn call/ }),
+      );
+      await userEvent.click(
+        screen.getByRole('menuitemradio', { name: 'Spring call' }),
+      );
+      expect(window.location.pathname).toBe('/steps/');
+      expect(callInUrl()).toBe('spring');
+    });
+  });
+
+  describe('Unsaved changes when leaving the page', () => {
+    /** Opens a question of the open form and changes its text. */
+    const editAims = async () => {
+      await userEvent.click(await screen.findByText('Describe your aims'));
+      await userEvent.type(
+        await screen.findByDisplayValue('Describe your aims'),
+        ' in detail',
+      );
+    };
+
+    it('asks before the menu opens another page', async () => {
+      renderApp();
+      await editAims();
+
+      confirm().mockRejectedValueOnce(undefined);
+      await userEvent.click(screen.getByRole('button', { name: /Step forms/ }));
+      expect(confirm()).toHaveBeenCalledWith(
+        'Discard your changes?',
+        expect.anything(),
+        expect.anything(),
+      );
+      expect(window.location.pathname).toBe('/');
+      expect(
+        screen.getByDisplayValue('Describe your aims in detail'),
+      ).toBeTruthy();
+
+      await userEvent.click(screen.getByRole('button', { name: /Step forms/ }));
+      await waitFor(() => expect(window.location.pathname).toBe('/steps/'));
+      expect(
+        await screen.findByRole('list', { name: 'Workflow steps' }),
+      ).toBeTruthy();
+    });
+
+    it('asks before switching to another call', async () => {
+      renderApp();
+      await editAims();
+      confirm().mockRejectedValueOnce(undefined);
+      await userEvent.click(
+        screen.getByRole('button', { name: /Autumn call/ }),
+      );
+      await userEvent.click(
+        screen.getByRole('menuitemradio', { name: 'Spring call' }),
+      );
+      expect(confirm()).toHaveBeenCalledTimes(1);
+      expect(callInUrl()).toBe('autumn');
+      expect(
+        screen.getByDisplayValue('Describe your aims in detail'),
+      ).toBeTruthy();
+    });
+
+    it('asks before a link leaves a step form', async () => {
+      renderAt(stepFormHref('autumn', 'tech'));
+      await editAims();
+      confirm().mockRejectedValueOnce(undefined);
+      const crumb = (
+        await screen.findAllByRole('link', { name: 'Step forms' })
+      )[0];
+      await userEvent.click(crumb);
+      expect(confirm()).toHaveBeenCalledTimes(1);
+      expect(window.location.pathname).toBe('/steps/tech/');
+
+      await userEvent.click(crumb);
+      await waitFor(() => expect(window.location.pathname).toBe('/steps/'));
+    });
+
+    it('asks nothing when there is nothing to lose', async () => {
+      renderApp();
+      await screen.findByText('Describe your aims');
+      await userEvent.click(screen.getByRole('button', { name: /Step forms/ }));
+      await waitFor(() => expect(window.location.pathname).toBe('/steps/'));
+      expect(confirm()).not.toHaveBeenCalled();
+    });
+
+    it('keeps the open step form when a reload on returning fails', async () => {
+      renderAt(stepFormHref('autumn', 'tech'));
+      await editAims();
+      vi.mocked(proposalProtectedCallsWorkflowStepsList).mockRejectedValue(
+        new Error('502'),
+      );
+      vi.mocked(checklistsAdminRetrieve).mockRejectedValue(new Error('502'));
+      vi.mocked(checklistsAdminQuestionsList).mockRejectedValue(
+        new Error('502'),
+      );
+      const reloads = vi.mocked(proposalProtectedCallsWorkflowStepsList).mock
+        .calls.length;
+      returnToTab();
+      await waitFor(() =>
+        expect(
+          vi.mocked(proposalProtectedCallsWorkflowStepsList).mock.calls.length,
+        ).toBeGreaterThan(reloads),
+      );
+      expect(
+        screen.queryByText('Could not load the workflow steps'),
+      ).toBeNull();
+      expect(screen.queryByText('Could not load the form')).toBeNull();
+      expect(
+        screen.getByDisplayValue('Describe your aims in detail'),
+      ).toBeTruthy();
     });
   });
 

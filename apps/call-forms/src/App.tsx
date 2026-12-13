@@ -1,4 +1,8 @@
-import { ClipboardTextIcon, LockIcon } from '@phosphor-icons/react';
+import {
+  ClipboardTextIcon,
+  FlowArrowIcon,
+  LockIcon,
+} from '@phosphor-icons/react';
 import { useEffect } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { QueryState, ScopeSwitcher } from 'waldur-layout';
@@ -12,8 +16,16 @@ import {
 
 import { portal } from './links';
 import { ApplicationFormPage } from './pages/ApplicationFormPage';
-import { EditableCall, useEditableCalls } from './queries';
-import { formHref, navigate, renderLink, replace, useRoute } from './router';
+import { StepFormsPage } from './pages/StepFormsPage';
+import { EditableCall, useCallSteps, useEditableCalls } from './queries';
+import {
+  formHref,
+  leaveTo,
+  renderLink,
+  replace,
+  stepsHref,
+  useRoute,
+} from './router';
 
 const NoCalls = () => (
   <NoResult
@@ -54,8 +66,39 @@ const callLabel = (call: EditableCall, calls: EditableCall[]) => {
     : `${call.name} (${call.customer_name}, ${call.slug})`;
 };
 
+/** The menu entry of the step forms, with how many steps have a form. */
+const StepFormsNavItem = ({
+  callUuid,
+  active,
+  onList,
+}: {
+  callUuid: string;
+  active: boolean;
+  /** The list itself is open, not one step's form. */
+  onList: boolean;
+}) => {
+  const steps = useCallSteps(callUuid);
+  const withForm = steps.data?.filter((step) => step.checklist).length;
+  return (
+    <SidebarNavItem
+      icon={<FlowArrowIcon size={20} weight="bold" />}
+      label={translate('Step forms')}
+      count={withForm || undefined}
+      active={active}
+      onClick={() => {
+        const href = stepsHref(callUuid);
+        // The list already open: no history entry for Back to stop at.
+        return onList ? replace(href) : leaveTo(href);
+      }}
+    />
+  );
+};
+
 export const App = () => {
-  const { callUuid } = useRoute();
+  const route = useRoute();
+  const { callUuid } = route;
+  const onSteps = route.page !== 'application';
+  const pageHref = onSteps ? stepsHref : formHref;
   const calls = useEditableCalls();
   const list = calls.data ?? [];
   // A call named in the URL is never swapped for another one: the user would
@@ -64,9 +107,9 @@ export const App = () => {
 
   useEffect(() => {
     if (call && !callUuid) {
-      replace(formHref(call.uuid));
+      replace(pageHref(call.uuid));
     }
-  }, [call, callUuid]);
+  }, [call, callUuid, pageHref]);
 
   return (
     <LinkProvider renderLink={renderLink}>
@@ -76,7 +119,7 @@ export const App = () => {
           icon: appIcon('clipboard-text'),
           title: translate('Call forms'),
           description: translate(
-            'The application forms of the calls you manage.',
+            'The application and step forms of the calls you manage.',
           ),
         }}
         logoutHref={portal.logout()}
@@ -85,10 +128,21 @@ export const App = () => {
             <SidebarNavItem
               icon={<ClipboardTextIcon size={20} weight="bold" />}
               label={translate('Application form')}
-              active
+              active={!onSteps}
               // The page already open: no history entry for Back to stop at.
-              onClick={() => replace(formHref(callUuid))}
+              onClick={() =>
+                onSteps
+                  ? leaveTo(formHref(callUuid))
+                  : replace(formHref(callUuid))
+              }
             />
+            {call && (
+              <StepFormsNavItem
+                callUuid={call.uuid}
+                active={onSteps}
+                onList={route.page === 'steps'}
+              />
+            )}
           </SidebarSection>
         }
         orgSwitcher={
@@ -100,8 +154,9 @@ export const App = () => {
             }))}
             selectedId={call?.uuid}
             onSelect={(uuid) => {
+              // Another call's same page; a step is the call's own.
               if (uuid !== call?.uuid) {
-                navigate(formHref(uuid));
+                void leaveTo(pageHref(uuid));
               }
             }}
             placeholder={list.length ? translate('Choose a call') : undefined}
@@ -115,7 +170,17 @@ export const App = () => {
           isEmpty={!call}
           empty={list.length ? <CallNotEditable /> : <NoCalls />}
         >
-          {() => <ApplicationFormPage key={call.uuid} call={call} />}
+          {() =>
+            onSteps ? (
+              <StepFormsPage
+                key={call.uuid}
+                call={call}
+                stepUuid={route.page === 'step' ? route.stepUuid : undefined}
+              />
+            ) : (
+              <ApplicationFormPage key={call.uuid} call={call} />
+            )
+          }
         </QueryState>
       </AppShell>
     </LinkProvider>

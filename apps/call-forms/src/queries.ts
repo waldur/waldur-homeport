@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { getAllPages, MAX_PAGE_SIZE } from 'waldur-api-client';
 import {
+  CallWorkflowStep,
   Checklist,
   checklistsAdminQuestionDependenciesList,
   checklistsAdminQuestionsList,
@@ -9,6 +10,7 @@ import {
   ProtectedCall,
   proposalProtectedCallsList,
   proposalProtectedCallsRetrieve,
+  proposalProtectedCallsWorkflowStepsList,
 } from 'waldur-js-client';
 import { useGrants } from 'waldur-shell';
 
@@ -21,6 +23,18 @@ export const CALL_FORMS_QUERY_KEY = 'call-forms';
  * usually open in another tab: read them again on every return to this one.
  */
 const REFRESH_ON_RETURN = { refetchOnWindowFocus: 'always' } as const;
+
+/**
+ * A query for a page to show: only a failed first load is an error. A reload,
+ * as on every return to the tab, that fails keeps the loaded page and any
+ * unsaved changes on it.
+ */
+const keepLoadedOnError = <Q extends { isLoadingError: boolean }>(
+  query: Q,
+) => ({
+  ...query,
+  isError: query.isLoadingError,
+});
 
 /** Staff change a form people have answered freely (waldur-mastermind#1586). */
 export const useIsStaff = () =>
@@ -100,6 +114,33 @@ export const useHasProposals = (callUuid: string) =>
     ...REFRESH_ON_RETURN,
   });
 
+/** A workflow step as the step forms pages show it. */
+export type CallStep = Pick<
+  CallWorkflowStep,
+  | 'uuid'
+  | 'name'
+  | 'order'
+  | 'is_enabled'
+  | 'checklist'
+  | 'checklist_name'
+  | 'checklist_required'
+>;
+
+/** The call's workflow steps, in the order the workflow runs them. */
+export const useCallSteps = (callUuid: string) =>
+  keepLoadedOnError(
+    useQuery<CallStep[]>({
+      queryKey: [CALL_FORMS_QUERY_KEY, 'steps', callUuid],
+      queryFn: async () => {
+        const { data } = await proposalProtectedCallsWorkflowStepsList({
+          path: { uuid: callUuid },
+        });
+        return [...(data ?? [])].sort((a, b) => a.order - b.order);
+      },
+      ...REFRESH_ON_RETURN,
+    }),
+  );
+
 /** The form as the page edits it. */
 export type EditableForm = Pick<
   Checklist,
@@ -114,27 +155,29 @@ export type EditableForm = Pick<
  * serve them at all, are read-only.
  */
 export const useFormAccess = (formUuid: string) =>
-  useQuery({
-    queryKey: [CALL_FORMS_QUERY_KEY, 'access', formUuid],
-    queryFn: async (): Promise<
-      { access: 'edit'; form: EditableForm } | { access: 'read-only' }
-    > => {
-      try {
-        const { data } = await checklistsAdminRetrieve({
-          path: { uuid: formUuid },
-        });
-        return data.can_edit === false
-          ? { access: 'read-only' }
-          : { access: 'edit', form: data };
-      } catch (error) {
-        if ([403, 404].includes(error?.response?.status)) {
-          return { access: 'read-only' };
+  keepLoadedOnError(
+    useQuery({
+      queryKey: [CALL_FORMS_QUERY_KEY, 'access', formUuid],
+      queryFn: async (): Promise<
+        { access: 'edit'; form: EditableForm } | { access: 'read-only' }
+      > => {
+        try {
+          const { data } = await checklistsAdminRetrieve({
+            path: { uuid: formUuid },
+          });
+          return data.can_edit === false
+            ? { access: 'read-only' }
+            : { access: 'edit', form: data };
+        } catch (error) {
+          if ([403, 404].includes(error?.response?.status)) {
+            return { access: 'read-only' };
+          }
+          throw error;
         }
-        throw error;
-      }
-    },
-    ...REFRESH_ON_RETURN,
-  });
+      },
+      ...REFRESH_ON_RETURN,
+    }),
+  );
 
 /**
  * The form's questions. The question editor reads and refreshes them under
@@ -153,17 +196,19 @@ export const formQuestionsKey = (formUuid: string) => [
 ];
 
 export const useFormQuestions = (formUuid: string, enabled: boolean) =>
-  useQuery({
-    queryKey: formQuestionsKey(formUuid),
-    queryFn: () =>
-      getAllPages((page) =>
-        checklistsAdminQuestionsList({
-          query: { checklist_uuid: formUuid, page, page_size: MAX_PAGE_SIZE },
-        }),
-      ),
-    enabled,
-    ...REFRESH_ON_RETURN,
-  });
+  keepLoadedOnError(
+    useQuery({
+      queryKey: formQuestionsKey(formUuid),
+      queryFn: () =>
+        getAllPages((page) =>
+          checklistsAdminQuestionsList({
+            query: { checklist_uuid: formUuid, page, page_size: MAX_PAGE_SIZE },
+          }),
+        ),
+      enabled,
+      ...REFRESH_ON_RETURN,
+    }),
+  );
 
 /**
  * The questions of the form that are shown only under a condition. The
