@@ -1,16 +1,16 @@
-import { ClipboardTextIcon, LockIcon } from '@phosphor-icons/react';
+import {
+  ClipboardTextIcon,
+  CopySimpleIcon,
+  LockIcon,
+  PlusIcon,
+} from '@phosphor-icons/react';
+import { useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { Page, PageHeader } from 'waldur-layout';
-import {
-  AppLink,
-  BaseButton,
-  buttonVariants,
-  LoadingSpinner,
-  NoResult,
-} from 'waldur-ui';
+import { BaseButton, LoadingSpinner, NoResult } from 'waldur-ui';
 
 import { FormEditor } from '../components/FormEditor';
-import { callFormPickerUrl } from '../links';
+import { NewFormDialog, useStartForm } from '../components/NewFormDialog';
 import { EditableCall, useHasProposals } from '../queries';
 
 const NoForm = ({ call }: { call: EditableCall }) => {
@@ -55,39 +55,118 @@ const NoForm = ({ call }: { call: EditableCall }) => {
     <NoResult
       {...state}
       message={translate(
-        'Applicants fill in only the built-in parts, such as the project details. You can choose a form in the general configuration of the call.',
+        'Applicants fill in only the built-in parts, such as the project details. Start a form of the call’s own from a template, from another call or blank.',
       )}
-      actions={
-        <AppLink
-          to={callFormPickerUrl(call.uuid)}
-          className={buttonVariants({ variant: 'tertiary', size: 'lg' })}
-        >
-          {translate('Open call configuration')}
-        </AppLink>
+      actions={<NewFormButton call={call} variant="primary" />}
+    />
+  );
+};
+
+/** Opens the New form dialog. */
+const NewFormButton = ({
+  call,
+  label,
+  variant = 'tertiary',
+}: {
+  call: EditableCall;
+  label?: string;
+  variant?: 'primary' | 'secondary' | 'tertiary';
+}) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <BaseButton
+        variant={variant}
+        size="lg"
+        label={label ?? translate('New form')}
+        iconNode={<PlusIcon weight="bold" />}
+        onClick={() => setOpen(true)}
+      />
+      <NewFormDialog call={call} open={open} onClose={() => setOpen(false)} />
+    </>
+  );
+};
+
+/** Gives the call its own copy of the shared form it uses. */
+const OwnCopyButton = ({
+  call,
+  variant = 'primary',
+}: {
+  call: EditableCall;
+  variant?: 'primary' | 'secondary' | 'tertiary';
+}) => {
+  const { start, isPending } = useStartForm(call);
+  return (
+    <BaseButton
+      variant={variant}
+      size="lg"
+      label={translate('Make our own copy')}
+      iconNode={<CopySimpleIcon weight="bold" />}
+      pending={isPending}
+      onClick={() =>
+        start({
+          source: 'template',
+          checklist: call.compliance_checklist,
+          name: call.compliance_checklist_name,
+        })
       }
     />
   );
 };
 
+/**
+ * Starting or replacing the form, while the call has no proposals: once it
+ * has, its form can no longer change.
+ */
+const FormActions = ({ call }: { call: EditableCall }) => {
+  const proposals = useHasProposals(call.uuid);
+  if (proposals.data !== false) {
+    return null;
+  }
+  return (
+    <>
+      {call.compliance_checklist_shared && (
+        <OwnCopyButton call={call} variant="secondary" />
+      )}
+      <NewFormButton call={call} label={translate('Replace form')} />
+    </>
+  );
+};
+
 /** A form the user cannot change here, such as one other calls use too. */
-const SharedForm = ({ call }: { call: EditableCall }) => (
-  <NoResult
-    icon={<LockIcon weight="bold" size={24} />}
-    title={translate('This form is shared')}
-    message={translate(
-      '{form} is also used by other calls or by the whole portal, so a change to it would change their application forms too. Only staff can change it.',
-      { form: call.compliance_checklist_name },
-    )}
-    actions={
-      <AppLink
-        to={callFormPickerUrl(call.uuid)}
-        className={buttonVariants({ variant: 'tertiary', size: 'lg' })}
-      >
-        {translate('Open call configuration')}
-      </AppLink>
-    }
-  />
-);
+const SharedForm = ({ call }: { call: EditableCall }) => {
+  const proposals = useHasProposals(call.uuid);
+  const canChange = proposals.data === false;
+  return (
+    <NoResult
+      icon={<LockIcon weight="bold" size={24} />}
+      title={translate('This form is shared')}
+      message={
+        canChange
+          ? translate(
+              '{form} is also used by other calls or by the whole portal, so only staff can change it. Make a copy of your own to edit it here; the other calls keep the original.',
+              { form: call.compliance_checklist_name },
+            )
+          : translate(
+              '{form} is also used by other calls or by the whole portal, so only staff can change it. The call already has proposals, so it can no longer switch to a copy of its own.',
+              { form: call.compliance_checklist_name },
+            )
+      }
+      actions={
+        canChange ? (
+          <div className="flex flex-wrap justify-center gap-3">
+            <OwnCopyButton call={call} />
+            <NewFormButton
+              call={call}
+              label={translate('Start another form')}
+            />
+          </div>
+        ) : undefined
+      }
+      noAction={!canChange}
+    />
+  );
+};
 
 export const ApplicationFormPage = ({ call }: { call: EditableCall }) => (
   <Page>
@@ -107,6 +186,7 @@ export const ApplicationFormPage = ({ call }: { call: EditableCall }) => (
         callUuid={call.uuid}
         formUuid={call.compliance_checklist}
         builtIns
+        actions={<FormActions call={call} />}
         readOnly={<SharedForm call={call} />}
       />
     ) : (
