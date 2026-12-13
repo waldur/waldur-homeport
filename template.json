@@ -1006,6 +1006,16 @@
       "feature_area": "call-templates"
     }
   },
+  "A change here also changes it for: {uses}.": {
+    "context": {
+      "variables": {
+        "uses": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
   "A change is added to or taken from granted credit, and can lower the total only by the granted credit left. Record a prepayment with Top up instead.": {
     "context": {
       "feature_area": "credits"
@@ -5150,6 +5160,11 @@
   "All statuses": {
     "context": {
       "feature_area": "review"
+    }
+  },
+  "All step forms": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "All the user's citizenships": {
@@ -18247,6 +18262,11 @@
   "Could not load the trends": {
     "context": {
       "feature_area": "ai-inference"
+    }
+  },
+  "Could not load the workflow steps": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Could not load workflow progress.": {
@@ -31634,6 +31654,11 @@
       "feature_area": "proposal"
     }
   },
+  "Form outline": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Form progress": {
     "context": {
       "feature_area": "wizard"
@@ -37355,6 +37380,11 @@
   "It may have been deleted, or it belongs to another project.": {
     "context": {
       "feature_area": "my-infrastructure"
+    }
+  },
+  "It may have been removed from the call’s workflow. Choose a step from the list.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "It may have changed meanwhile. Close this and try again.": {
@@ -46511,6 +46541,11 @@
       "feature_area": "blocks"
     }
   },
+  "No form": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "No free floating IPs": {
     "context": {
       "feature_area": "actions"
@@ -51615,6 +51650,11 @@
   "Open (default)": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Open Steps & settings": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Open again": {
@@ -64883,6 +64923,7 @@
       "feature_area": "integration"
     }
   },
+  "Required to complete the step": {},
   "Required. This is an administrative override: the account will not be reactivated automatically by the system, even if the user regains roles.": {
     "context": {
       "feature_area": "create-user-steps"
@@ -75374,6 +75415,12 @@
       "feature_area": "mail"
     }
   },
+  "Step forms": {
+    "context": {
+      "primary_ui_type": "text_content",
+      "feature_area": "call-forms"
+    }
+  },
   "Step inputs": {
     "context": {
       "feature_area": "dry-run"
@@ -75493,6 +75540,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "update"
+    }
+  },
+  "Steps are added in the call’s Steps & settings.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Steps decided in bulk": {
@@ -78406,7 +78458,7 @@
   },
   "The applicant's labels cannot show counts: the applicant is not told how their evaluation is staffed.": {},
   "The applicant's own step cannot have a discussion: discussions are for the people evaluating the proposal.": {},
-  "The application forms of the calls you manage.": {
+  "The application and step forms of the calls you manage.": {
     "context": {
       "feature_area": "call-forms"
     }
@@ -79931,6 +79983,26 @@
         }
       },
       "feature_area": "manage"
+    }
+  },
+  "The form filled in on this step. It is advisory: the step can be completed without answering it.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "The form filled in on this step. Its required questions must be answered before the step can be completed.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "The forms evaluators and applicants fill in on the workflow steps of {call}, in the order the steps run. A step’s form is chosen in the call’s Steps & settings.": {
+    "context": {
+      "variables": {
+        "call": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
     }
   },
   "The four role backends and backend_settings, saved in one request. Use it to switch to a backend whose settings the current one refuses, or that requires settings the current one does not know. A role left blank is cleared. Secrets stay in the agent configuration file.": {
@@ -82327,6 +82399,11 @@
       "feature_area": "inputs"
     }
   },
+  "The step is completed without a form. You can choose one in the call’s Steps & settings.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "The step is hidden from applicants, who see it as 'Internal check' whatever it is labeled. Make it visible to applicants to label it for them.": {
     "context": {
       "feature_area": "workflow-steps"
@@ -83618,6 +83695,11 @@
       "feature_area": "reports"
     }
   },
+  "This call has no workflow steps": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "This call has proposals and accepts every format: the formats can no longer be restricted.": {
     "context": {
       "feature_area": "configuration"
@@ -84021,6 +84103,11 @@
     }
   },
   "This form is shared": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "This form is used in more places of the call": {
     "context": {
       "feature_area": "call-forms"
     }
@@ -84961,6 +85048,11 @@
       "feature_area": "actions"
     }
   },
+  "This step has no form": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "This step has no form: submitting it only confirms the step is done.": {
     "context": {
       "feature_area": "inputs"
@@ -84974,6 +85066,11 @@
   "This step is finished.": {
     "context": {
       "feature_area": "dry-run"
+    }
+  },
+  "This step is not in the call": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "This step is the applicant's to answer. The applicant is told that you answered it on their behalf, with your name and your reason.": {
@@ -104789,6 +104886,11 @@
       "feature_area": "create"
     }
   },
+  "the application form": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "the assistant": {
     "context": {
       "feature_area": "anonymous"
@@ -108864,6 +108966,16 @@
     }
   },
   "{form} is also used by other calls or by the whole portal, so a change to it would change their application forms too. Only staff can change it.": {
+    "context": {
+      "variables": {
+        "form": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
+  "{form} is also used by other calls or by the whole portal, so a change to it would change their steps too. Only staff can change it.": {
     "context": {
       "variables": {
         "form": {

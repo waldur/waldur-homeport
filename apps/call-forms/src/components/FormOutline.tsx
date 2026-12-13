@@ -194,6 +194,8 @@ const OutlineItem = (props: ItemProps) => {
 
 interface FormOutlineProps {
   callUuid: string;
+  /** The application's built-in parts, around the form's own questions. */
+  builtIns?: boolean;
   questions: FormQuestion[];
   /** URLs of the questions shown only under a condition. */
   conditional: Set<string>;
@@ -202,11 +204,13 @@ interface FormOutlineProps {
 }
 
 /**
- * The application in the order applicants fill it in: the built-in project
- * details, the call's form, then the built-in resource requests and team.
+ * The form in the order it is filled in. With `builtIns`, the application as
+ * applicants see it: the built-in project details, the call's form, then the
+ * built-in resource requests and team.
  */
 export const FormOutline = ({
   callUuid,
+  builtIns = false,
   questions,
   conditional,
   selectedUuid,
@@ -223,17 +227,23 @@ export const FormOutline = ({
   return (
     <ol
       className="flex flex-col gap-2"
-      aria-label={translate('Application form outline')}
+      aria-label={
+        builtIns
+          ? translate('Application form outline')
+          : translate('Form outline')
+      }
       data-outline
     >
-      <BuiltInPart
-        icon={<IdentificationCardIcon size={20} weight="bold" />}
-        title={translate('Project details')}
-        description={translate(
-          'The project’s title, summary and other details. Which of them applicants give is set in the call.',
-        )}
-        settings={callSettingsUrl(callUuid, 'proposal-fields')}
-      />
+      {builtIns && (
+        <BuiltInPart
+          icon={<IdentificationCardIcon size={20} weight="bold" />}
+          title={translate('Project details')}
+          description={translate(
+            'The project’s title, summary and other details. Which of them applicants give is set in the call.',
+          )}
+          settings={callSettingsUrl(callUuid, 'proposal-fields')}
+        />
+      )}
       {nodes.length ? (
         nodes.map((node) => (
           <OutlineItem
@@ -250,21 +260,25 @@ export const FormOutline = ({
           {translate('This form has no questions yet.')}
         </li>
       )}
-      <BuiltInPart
-        icon={<CubeIcon size={20} weight="bold" />}
-        title={translate('Resource requests')}
-        description={translate(
-          'The resources applicants ask for, from the offerings of the call.',
-        )}
-        settings={callSettingsUrl(callUuid, 'offerings')}
-      />
-      <BuiltInPart
-        icon={<UsersThreeIcon size={20} weight="bold" />}
-        title={translate('Project team')}
-        description={translate(
-          'The people who will work on the project, and their roles.',
-        )}
-      />
+      {builtIns && (
+        <>
+          <BuiltInPart
+            icon={<CubeIcon size={20} weight="bold" />}
+            title={translate('Resource requests')}
+            description={translate(
+              'The resources applicants ask for, from the offerings of the call.',
+            )}
+            settings={callSettingsUrl(callUuid, 'offerings')}
+          />
+          <BuiltInPart
+            icon={<UsersThreeIcon size={20} weight="bold" />}
+            title={translate('Project team')}
+            description={translate(
+              'The people who will work on the project, and their roles.',
+            )}
+          />
+        </>
+      )}
     </ol>
   );
 };
