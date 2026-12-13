@@ -15978,8 +15978,6 @@
       "feature_area": "offering-users"
     }
   },
-  "Compliance questions answered during proposal submission.": {},
-  "Compliance questions answered when the request was submitted.": {},
   "Compliance rate": {
     "context": {
       "primary_ui_type": "title",
@@ -45981,11 +45979,6 @@
       "feature_area": "mass-actions"
     }
   },
-  "No compliance questions.": {
-    "context": {
-      "feature_area": "create"
-    }
-  },
   "No components to pool": {
     "context": {
       "feature_area": "resource-pools"
@@ -47316,6 +47309,11 @@
   "No publications added.": {
     "context": {
       "feature_area": "team"
+    }
+  },
+  "No questions to show.": {
+    "context": {
+      "feature_area": "create"
     }
   },
   "No questions yet": {
@@ -60884,6 +60882,8 @@
       "feature_area": "wizard"
     }
   },
+  "Questions answered during proposal submission.": {},
+  "Questions answered when the request was submitted.": {},
   "Questions for the current workflow step. Additional questions may appear based on answers.": {
     "context": {
       "feature_area": "proposal"
@@ -89851,6 +89851,12 @@
   "Unable to load the agent's configuration.": {
     "context": {
       "feature_area": "integration"
+    }
+  },
+  "Unable to load the application form.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "create"
     }
   },
   "Unable to load the application options for this offering.": {

@@ -1,4 +1,5 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { proposalProposalsChecklistRetrieve } from 'waldur-js-client';
 
@@ -72,10 +73,10 @@ describe('ReviewComplianceStep', () => {
     expect(
       await screen.findByText('Does the project handle personal data?'),
     ).toBeInTheDocument();
-    // Asked without include_all, which returns the questions, titles and
-    // sections the answers hide too.
+    // The whole form: the card hides what the answers hide itself.
     expect(proposalProposalsChecklistRetrieve).toHaveBeenCalledWith({
       path: { uuid: 'proposal-1' },
+      query: { include_all: true },
     });
   });
 
@@ -96,9 +97,51 @@ describe('ReviewComplianceStep', () => {
     renderStep();
 
     expect(
-      await screen.findByText('No compliance questions.'),
+      await screen.findByText('No questions to show.'),
     ).toBeInTheDocument();
     expect(screen.queryByText('Before you start')).toBeNull();
+  });
+
+  it('shows a form with sections as a box per section', async () => {
+    const question = (uuid: string, section: string, answer: string) => ({
+      uuid,
+      description: `Question ${uuid}`,
+      question_type: 'text_input',
+      section,
+      existing_answer: { answer_data: answer },
+    });
+    const section = (uuid: string, description: string) => ({
+      uuid,
+      description,
+      question_type: 'section',
+      section: null,
+      existing_answer: null,
+    });
+    vi.mocked(proposalProposalsChecklistRetrieve).mockResolvedValue({
+      data: {
+        checklist: { uuid: 'form', name: 'Eligibility form' },
+        questions: [
+          section('s1', 'Institution'),
+          question('a1', 's1', 'Tartu'),
+          section('s2', 'Funding'),
+          question('b1', 's2', 'Grant'),
+        ],
+      },
+    } as any);
+
+    renderStep();
+    await userEvent.click(
+      await screen.findByRole('button', { name: /^Application form/ }),
+    );
+
+    const boxes = within(
+      await screen.findByTestId('application-form-boxes'),
+    ).getAllByRole('region');
+    expect(boxes.map((box) => box.getAttribute('aria-label'))).toEqual([
+      'Institution',
+      'Funding',
+    ]);
+    expect(within(boxes[1]).getByText('Grant')).toBeInTheDocument();
   });
 
   it('hides itself when the backend denies access', async () => {

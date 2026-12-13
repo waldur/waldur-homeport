@@ -72,7 +72,7 @@ describe('ProposalReviewCreatePage compliance navigation', () => {
     renderWithProviders(<ProposalReviewCreatePage />);
 
     expect(
-      within(await progress()).getByText('Compliance checklist'),
+      within(await progress()).getByText('Application form'),
     ).toBeInTheDocument();
   });
 
@@ -87,7 +87,7 @@ describe('ProposalReviewCreatePage compliance navigation', () => {
       expect(proposalProposalsChecklistRetrieve).toHaveBeenCalled(),
     );
     expect(
-      within(await progress()).getByText('Compliance checklist'),
+      within(await progress()).getByText('Application form'),
     ).toBeInTheDocument();
   });
 
@@ -101,7 +101,7 @@ describe('ProposalReviewCreatePage compliance navigation', () => {
     const nav = await progress();
     await waitFor(() =>
       expect(
-        within(nav).queryByText('Compliance checklist'),
+        within(nav).queryByText('Application form'),
       ).not.toBeInTheDocument(),
     );
     expect(within(nav).getByText('Project team')).toBeInTheDocument();

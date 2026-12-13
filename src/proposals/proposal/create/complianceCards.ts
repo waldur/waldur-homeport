@@ -85,10 +85,48 @@ export const getQuestionStep = (
     ? parts.find((part) => part.items.some((item) => item.uuid === uuid))?.id
     : COMPLIANCE_STEP;
 
+/** A card's header and what is shown under it. */
+export interface TitledPart {
+  id: string;
+  title: string;
+  subtitle?: string;
+  /** In form order, without the title or section the header shows. */
+  items: ChecklistQuestion[];
+}
+
 /**
- * The cards of a form with sections for the current answers. A run of
+ * The parts with something to show, each with its card's header. A run of
  * questions outside any section is titled by the title it starts with, else
- * by the form's name. A card with a refused answer (`errors`, see
+ * by the form's name; a title used twice gets "(continued)" the second time.
+ */
+export const titleComplianceParts = (
+  parts: CompliancePart[],
+  isShown: (question: ChecklistQuestion) => boolean,
+  formName: string,
+): TitledPart[] => {
+  const titles = new Set<string>();
+  return parts.flatMap(({ id, section, items }) => {
+    if (section && !isShown(section)) return [];
+    const shown = items.filter(isShown);
+    const heading =
+      section ??
+      (shown[0]?.question_type === 'title' ? shown.shift() : undefined);
+    const subtitle = heading?.user_guidance || undefined;
+    // A title is worth a card on its own, a section's heading is not.
+    if (!shown.length && !subtitle && (section || !heading)) return [];
+
+    const name = heading?.description || formName;
+    const title = titles.has(name)
+      ? translate('{title} (continued)', { title: name })
+      : name;
+    titles.add(name);
+    return { id, title, subtitle, items: shown };
+  });
+};
+
+/**
+ * The cards of a form with sections for the current answers, titled as
+ * titleComplianceParts says. A card with a refused answer (`errors`, see
  * answerErrors) is not completed.
  */
 export const getComplianceCards = (
@@ -111,24 +149,12 @@ export const getComplianceCards = (
       ({ uuid }) => uuid,
     ),
   );
-  const titles = new Set<string>();
 
-  return parts.flatMap(({ id, section, items }) => {
-    if (section && !visible.has(section)) return [];
-    const shown = items.filter((question) => visible.has(question));
-    const heading =
-      section ??
-      (shown[0]?.question_type === 'title' ? shown.shift() : undefined);
-    const subtitle = heading?.user_guidance || undefined;
-    // A title is worth a card on its own, a section's heading is not.
-    if (!shown.length && !subtitle && (section || !heading)) return [];
-
-    const name = heading?.description || formName;
-    const title = titles.has(name)
-      ? translate('{title} (continued)', { title: name })
-      : name;
-    titles.add(name);
-
+  return titleComplianceParts(
+    parts,
+    (question) => visible.has(question),
+    formName,
+  ).map(({ id, title, subtitle, items: shown }) => {
     const answerable = shown.filter(isAnswerable);
     const required = answerable.some((question) => question.required);
     return {

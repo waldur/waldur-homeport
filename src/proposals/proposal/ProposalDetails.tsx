@@ -448,15 +448,13 @@ export const ProposalDetails = ({
           {preview && proposal.state !== 'draft' && (
             <ProposalViewNotice proposal={proposal} preview />
           )}
-          {/* What the applicant was asked to change, as their own page says
-              it above the reopened form: here, where the page is read
-              rather than edited -- a preview of the applicant's view, say. */}
+          {/* What the applicant was asked to change, the parts named as this
+              page's cards: here it is read, not edited -- a preview of the
+              applicant's view, say. */}
           {view === 'applicant' &&
             getOpenChangeRequests(proposal).length > 0 && (
               <ChangeRequestNotice
                 changeRequests={getOpenChangeRequests(proposal)}
-                // Read, the form is one card, with sections or without.
-                isSingleChecklist
                 className="mb-4"
               />
             )}
@@ -501,11 +499,7 @@ export const ProposalDetails = ({
             canChangePanel={canChangePanel && !archived}
             refetch={refetch}
           />
-          {hasCompliance && (
-            <div id="step-compliance">
-              <ComplianceSummary proposal={proposal} />
-            </div>
-          )}
+          {hasCompliance && <ComplianceSummary proposal={proposal} />}
           <ResourceRequestsSummary
             proposal={proposal}
             reviews={reviews}
