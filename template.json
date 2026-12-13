@@ -47522,8 +47522,8 @@
   "No questions": {
     "context": {
       "feature_area": "offerings"
-      }
-    },
+    }
+  },
   "No questions to show.": {
     "context": {
       "feature_area": "create"
@@ -61144,8 +61144,8 @@
         }
       },
       "feature_area": "call-forms"
-      }
-    },
+    }
+  },
   "Questions to answer: edit the request": {
     "context": {
       "feature_area": "resource-requests-step"
@@ -81827,14 +81827,14 @@
       "feature_area": "update"
     }
   },
-  "The questions of the section stay in the form, outside any section.": {
-    "context": {
-      "feature_area": "call-forms"
-      }
-    },
   "The questions of the request are not loaded.": {
     "context": {
       "feature_area": "resource-requests-step"
+    }
+  },
+  "The questions of the section stay in the form, outside any section.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "The queue exists; RabbitMQ statistics are not available.": {
