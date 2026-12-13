@@ -10,9 +10,8 @@ import {
 import {
   AlertItem,
   BaseButton,
-  CopyButton,
+  CopyField,
   FormText,
-  Input,
   PropertyItem,
   PropertyList,
 } from 'waldur-ui';
@@ -37,19 +36,11 @@ const NewLink: FC<{ created: CalendarFeedCreated }> = ({ created }) => (
         'It is shown only this once. Anyone who has it sees the dates of your calls, so keep it to yourself.',
       )}
     />
-    <div className="flex items-center gap-2">
-      <Input
-        readOnly
-        value={created.url}
-        aria-label={translate('Calendar link')}
-        onFocus={(event) => event.target.select()}
-      />
-      <CopyButton
-        value={created.url}
-        label={translate('Copy link')}
-        copiedLabel={translate('Copied')}
-      />
-    </div>
+    <CopyField
+      value={created.url}
+      aria-label={translate('Calendar link')}
+      copyLabel={translate('Copy link')}
+    />
     <FormText as="p">
       {translate(
         'In your calendar app, add a calendar from a URL (subscribe) and paste the link. The app reads it again every few hours.',

@@ -28918,7 +28918,7 @@
   "Export": {
     "context": {
       "primary_ui_type": "submit_button",
-      "feature_area": "diagram",
+      "feature_area": "bulk",
       "action_type": "create"
     }
   },
@@ -68854,7 +68854,7 @@
   },
   "SVG": {
     "context": {
-      "feature_area": "diagram"
+      "feature_area": "SvgExport"
     }
   },
   "SVG, PNG, JPG or GIF (max. 800x400px)": {

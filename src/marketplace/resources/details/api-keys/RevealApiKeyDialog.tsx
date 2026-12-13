@@ -1,11 +1,15 @@
 import { ArrowsClockwiseIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 
-import { BaseButton, FormField, FormLabel, FormText } from 'waldur-ui';
+import {
+  BaseButton,
+  CopyField,
+  FormField,
+  FormLabel,
+  FormText,
+} from 'waldur-ui';
 
-import { CopyToClipboardButton } from '@/core/CopyToClipboardButton';
 import { LoadingSpinnerSimple } from '@/core/LoadingSpinner';
-import { BaseSecretField } from '@/form';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { ModalDialog } from '@/modal/ModalDialog';
@@ -27,8 +31,8 @@ interface OwnProps {
 }
 
 // Reveal follows the service-account model (ServiceAccountShowInfoDialog): the
-// secret is shown in a masked BaseSecretField (built-in show/hide) with a copy
-// button. The dialog opens immediately and stays in a loading/disabled state
+// secret is shown in a masked CopyField (built-in show/hide and a copy
+// button). The dialog opens immediately and stays in a loading/disabled state
 // until the (audit-logged) reveal request returns the actual key.
 export const RevealApiKeyDialog = ({ resolve }: OwnProps) => {
   const { closeDialog } = useModal();
@@ -82,18 +86,7 @@ export const RevealApiKeyDialog = ({ resolve }: OwnProps) => {
       <FormField className="mb-1.5">
         <FormLabel>{translate('Key')}</FormLabel>
         {ready ? (
-          <div className="flex items-center self-stretch gap-1.5">
-            {/* readOnly, not disabled: a disabled input renders its text muted
-                and cannot be selected, so the key is both hard to read and
-                impossible to copy by hand. */}
-            <BaseSecretField value={value} readOnly className="grow" />
-            <CopyToClipboardButton
-              value={value}
-              size={20}
-              buttonVariant="text-secondary"
-              onlyButton
-            />
-          </div>
+          <CopyField value={value} secret />
         ) : status === 'error' ? (
           <div className="text-danger">
             {translate('Unable to reveal the API key.')}
