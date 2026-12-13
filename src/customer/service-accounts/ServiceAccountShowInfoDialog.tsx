@@ -1,7 +1,11 @@
-import { FormField, FormLabel, FormText, SingleProperty } from 'waldur-ui';
+import {
+  CopyField,
+  FormField,
+  FormLabel,
+  FormText,
+  SingleProperty,
+} from 'waldur-ui';
 
-import { CopyToClipboardButton } from '@/core/CopyToClipboardButton';
-import { BaseSecretField } from '@/form';
 import { BaseInputField } from '@/form/InputField';
 import { translate } from '@/i18n';
 import { ModalDialog } from '@/modal/ModalDialog';
@@ -21,16 +25,7 @@ export const ServiceAccountShowInfoDialog = ({ resolve }: OwnProps) => {
       </FormField>
       <FormField className="mb-5.5">
         <FormLabel>{translate('API token')}</FormLabel>
-        <div className="flex items-center self-stretch gap-1.5">
-          <BaseSecretField value={resolve.token} disabled className="grow" />
-
-          <CopyToClipboardButton
-            value={resolve.token}
-            size={20}
-            buttonVariant="text-secondary"
-            onlyButton
-          />
-        </div>
+        <CopyField value={resolve.token} secret />
         <FormText variant="muted">
           {translate(
             "This token won't be shown again, but you can regenerate it later.",

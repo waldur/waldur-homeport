@@ -28824,7 +28824,7 @@
   "Export": {
     "context": {
       "primary_ui_type": "submit_button",
-      "feature_area": "diagram",
+      "feature_area": "bulk",
       "action_type": "create"
     }
   },
@@ -68684,7 +68684,7 @@
   },
   "SVG": {
     "context": {
-      "feature_area": "diagram"
+      "feature_area": "SvgExport"
     }
   },
   "SVG, PNG, JPG or GIF (max. 800x400px)": {
@@ -72982,6 +72982,7 @@
       "feature_area": "integration"
     }
   },
+  "Show each user, in their list of notifications, the mail sent to their address before it was recorded against their account: only mail sent since they took the address, while no other account has it, and never sensitive mail or mail that carried a secret. Mail sent to a wrong address can then be read by whoever holds that address. It trusts the addresses accounts hold, including those set by identity providers or staff without proof that the user owns the mailbox: turn it on only where every source of addresses verifies them. Turning it off deletes what users have marked as read of that mail.": {},
   "Show end date field in project create dialog.": {
     "context": {
       "feature_area": "features"
