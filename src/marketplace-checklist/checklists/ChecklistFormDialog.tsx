@@ -9,6 +9,8 @@ import {
   // PatchedCreateChecklistRequest,
 } from 'waldur-js-client';
 
+import { isCallFormChecklistType } from 'waldur-projects';
+
 import { required } from '@/core/validators';
 import {
   AsyncSelectGroup,
@@ -25,7 +27,7 @@ import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 
-import { checklistAdminTypeOptions, isCallFormChecklistType } from '../utils';
+import { checklistAdminTypeOptions, checklistTypeOptions } from '../utils';
 
 const loadOrganizations = organizationAutocomplete({
   field: ['name', 'uuid'],
@@ -81,15 +83,21 @@ export const ChecklistFormDialog: FC<ChecklistFormDialogProps> = ({
   });
 
   const showExperimentalUiComponents = isExperimentalUiComponentsVisible();
-  const allowedChecklistTypeOptions = useMemo(
-    () =>
-      showExperimentalUiComponents
-        ? checklistAdminTypeOptions
-        : checklistAdminTypeOptions.filter(
-            (opt) => opt.value === 'project_metadata',
-          ),
-    [],
-  );
+  const currentType = initialValues?.checklist_type;
+  const allowedChecklistTypeOptions = useMemo(() => {
+    const offered = showExperimentalUiComponents
+      ? checklistAdminTypeOptions
+      : checklistAdminTypeOptions.filter(
+          (opt) => opt.value === 'project_metadata',
+        );
+    // A checklist being edited keeps its type, even one no longer offered
+    // for new checklists, so it is shown and saved unchanged.
+    return checklistTypeOptions.filter(
+      (opt) =>
+        opt.value === currentType ||
+        offered.some((offeredOpt) => offeredOpt.value === opt.value),
+    );
+  }, [showExperimentalUiComponents, currentType]);
 
   return (
     <Form

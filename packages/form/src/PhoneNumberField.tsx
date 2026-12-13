@@ -1,5 +1,5 @@
 import { PhoneIcon } from '@phosphor-icons/react';
-import { FC, useCallback } from 'react';
+import { FC, useCallback, useRef } from 'react';
 import { FieldRenderProps } from 'react-final-form';
 
 import { formatPhoneNumber } from './formatPhoneNumber';
@@ -32,12 +32,23 @@ export const PhoneNumberField: FC<PhoneNumberFieldProps> = ({
   meta,
   ...rest
 }) => {
+  // Only a number typed here is regrouped: one loaded into the field stays as
+  // it was saved when the field is merely visited.
+  const typed = useRef(false);
+  const handleChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      typed.current = true;
+      input.onChange(e);
+    },
+    [input],
+  );
   const handleBlur = useCallback(
     (e: React.FocusEvent<HTMLInputElement>) => {
-      const formatted = formatPhoneNumber(e.target.value);
+      const formatted = typed.current && formatPhoneNumber(e.target.value);
       if (formatted && formatted !== e.target.value) {
         input.onChange(formatted);
       }
+      typed.current = false;
       input.onBlur(e);
     },
     [input],
@@ -48,6 +59,7 @@ export const PhoneNumberField: FC<PhoneNumberFieldProps> = ({
       isInvalid={meta.touched && !!meta.error}
       {...rest}
       {...input}
+      onChange={handleChange}
       onBlur={handleBlur}
     />
   );

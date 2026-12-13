@@ -5,6 +5,7 @@ import { CallReviewerPool, callReviewerPoolsList } from 'waldur-js-client';
 import { translate } from '@/i18n';
 import { Call } from '@/proposals/types';
 import { canManageCallReviews } from '@/proposals/utils';
+import { SelectFilter } from '@/table';
 import { createFetcher } from '@/table/api';
 import {
   CallReviewerPoolsFilter,
@@ -44,12 +45,24 @@ const ReviewerPoolSectionTable: FC<ReviewerPoolSectionProps> = ({ call }) => {
 
   const tabs = useReviewerPoolTabs();
 
+  // On a call whose team is per round, each round has its own pool.
+  const perRound = call.team_scope === 'round';
+  const roundOptions = useMemo(
+    () =>
+      // Earliest first, as the rounds follow each other.
+      [...(call.rounds ?? [])]
+        .sort((a, b) => a.start_time.localeCompare(b.start_time))
+        .map((round) => ({ value: round.uuid, label: round.name })),
+    [call.rounds],
+  );
+
   const filter = useMemo(
     () => ({
       call_uuid: call.uuid,
+      ...(perRound && values.round && { round_uuid: values.round.value }),
       ...formFilters,
     }),
-    [formFilters],
+    [formFilters, perRound, values.round],
   );
 
   const tableProps = useTable({
@@ -72,6 +85,21 @@ const ReviewerPoolSectionTable: FC<ReviewerPoolSectionProps> = ({ call }) => {
           'reviewer_standing',
         ],
       },
+      ...(perRound
+        ? [
+            {
+              id: 'round',
+              title: translate('Round'),
+              render: ({ row }: { row: CallReviewerPool }) => (
+                <span>{row.round_name ?? translate('Every round')}</span>
+              ),
+              filter: 'round',
+              inlineFilter: (row: CallReviewerPool) =>
+                roundOptions.find((option) => option.value === row.round_uuid),
+              keys: ['round_name', 'round_uuid'],
+            },
+          ]
+        : []),
       {
         id: 'status',
         title: translate('Status'),
@@ -144,7 +172,7 @@ const ReviewerPoolSectionTable: FC<ReviewerPoolSectionProps> = ({ call }) => {
         optional: true,
       },
     ],
-    [call],
+    [call, perRound],
   );
 
   // The expanded row links each conflict's proposal into the call's
@@ -163,7 +191,21 @@ const ReviewerPoolSectionTable: FC<ReviewerPoolSectionProps> = ({ call }) => {
       verboseName={translate('reviewer pool members')}
       showPageSizeSelector
       hasQuery
-      filters={<CallReviewerPoolsFilter />}
+      filters={
+        <>
+          <CallReviewerPoolsFilter />
+          {perRound ? (
+            <SelectFilter
+              title={translate('Round')}
+              name="round"
+              placeholder={translate('All rounds')}
+              options={roundOptions}
+              getValueLabel={(value) => value?.label}
+              isClearable
+            />
+          ) : null}
+        </>
+      }
       hasOptionalColumns
       expandableRow={ExpandableRow}
       rowActions={({ row }: { row: CallReviewerPoolExtended }) => (

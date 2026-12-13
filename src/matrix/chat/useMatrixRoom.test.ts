@@ -1,11 +1,12 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   CALL_ENDED_MESSAGE_TYPE,
   CALL_STARTED_MESSAGE_TYPE,
 } from './call/callTimeline';
 import { useMatrixRoom } from './useMatrixRoom';
+import { UNDECRYPTABLE_MESSAGE_TYPE } from './utils';
 
 const ROOM_ID = '!room:server';
 const ME = '@me:server';
@@ -40,13 +41,17 @@ const { client, room, timeline, currentState } = vi.hoisted(() => {
   return { client, room, timeline, currentState };
 });
 
+// A test that swaps the session sets this; the others get the one above.
+const session = vi.hoisted(() => ({ value: null as any }));
+
 vi.mock('./useMatrixClient', () => ({
-  useMatrixClient: () => ({
-    client,
-    activeRoomId: ROOM_ID,
-    activeRoomUuid: 'room-uuid',
-    connectionState: 'connected',
-  }),
+  useMatrixClient: () =>
+    session.value ?? {
+      client,
+      activeRoomId: ROOM_ID,
+      activeRoomUuid: 'room-uuid',
+      connectionState: 'connected',
+    },
 }));
 
 vi.mock('./useRoomMemberNames', () => ({
@@ -595,5 +600,149 @@ describe('useMatrixRoom call rows', () => {
     );
 
     expect(result.current.messages).toBe(before);
+  });
+});
+
+// What matrix-js-sdk hands over for a message it could not decrypt.
+function undecryptableEvent(eventId: string, ts = 0) {
+  return {
+    ...messageEvent(eventId, ts),
+    isDecryptionFailure: () => true,
+    getRoomId: () => ROOM_ID,
+    getContent: () => ({ msgtype: 'm.bad.encrypted', body: '** Unable **' }),
+  };
+}
+
+// A session of its own: a client whose room holds the given events.
+function makeSession(events: any[]) {
+  const listeners = new Map<string, Set<(...args: any[]) => void>>();
+  const sessionRoom = {
+    roomId: ROOM_ID,
+    getLiveTimeline: () => ({ getEvents: () => events }),
+    currentState: { getStateEvents: () => [] },
+    findEventById: (id: string) => events.find((e) => e.getId() === id),
+    getMember: () => null,
+  };
+  const sessionClient = {
+    getRoom: () => sessionRoom,
+    scrollback: async () => {},
+    getUserId: () => ME,
+    on: (name: string, fn: (...args: any[]) => void) => {
+      if (!listeners.has(name)) listeners.set(name, new Set());
+      listeners.get(name)!.add(fn);
+    },
+    removeListener: (name: string, fn: (...args: any[]) => void) => {
+      listeners.get(name)?.delete(fn);
+    },
+    emit: (name: string, ...args: any[]) => {
+      listeners.get(name)?.forEach((fn) => fn(...args));
+    },
+  };
+  return { client: sessionClient, room: sessionRoom };
+}
+
+const openOn = (sessionClient: any, recovering = false) => ({
+  client: sessionClient,
+  activeRoomId: ROOM_ID,
+  activeRoomUuid: 'room-uuid',
+  connectionState: 'connected',
+  recovering,
+});
+
+const restarting = {
+  client: null,
+  activeRoomId: null,
+  activeRoomUuid: null,
+  connectionState: 'connecting',
+  recovering: true,
+};
+
+const readable = (messages: any[]) =>
+  messages.map((m) => m.type !== UNDECRYPTABLE_MESSAGE_TYPE);
+
+describe('useMatrixRoom through a session restart', () => {
+  afterEach(() => {
+    session.value = null;
+  });
+
+  it('keeps the room on screen while the new session starts', async () => {
+    const before = makeSession([messageEvent('m1'), undecryptableEvent('m2')]);
+    session.value = openOn(before.client);
+    const { result, rerender } = renderHook(() => useMatrixRoom());
+    await waitFor(() => expect(result.current.messages).toHaveLength(2));
+
+    session.value = restarting;
+    rerender();
+
+    expect(result.current.loading).toBe(false);
+    expect(result.current.restoring).toBe(true);
+    expect(readable(result.current.messages)).toEqual([true, false]);
+  });
+
+  it('is loading when it starts during a restart', () => {
+    session.value = restarting;
+    const { result } = renderHook(() => useMatrixRoom());
+
+    expect(result.current.loading).toBe(true);
+    expect(result.current.restoring).toBe(false);
+  });
+
+  it('keeps the rows it restored when older messages load', async () => {
+    const before = makeSession([
+      messageEvent('m1'),
+      messageEvent('m2'),
+      undecryptableEvent('m3'),
+    ]);
+    session.value = openOn(before.client);
+    const { result, rerender } = renderHook(() => useMatrixRoom());
+    await waitFor(() => expect(result.current.messages).toHaveLength(3));
+    session.value = restarting;
+    rerender();
+    // The new session's window starts at m2, which it can't read yet.
+    const after = makeSession([undecryptableEvent('m2'), messageEvent('m3')]);
+    session.value = openOn(after.client, true);
+    rerender();
+    session.value = openOn(after.client);
+    rerender();
+
+    await act(() => result.current.loadOlderMessages());
+
+    expect(result.current.messages.map((m) => m.eventId)).toEqual([
+      'm1',
+      'm2',
+      'm3',
+    ]);
+    expect(readable(result.current.messages)).toEqual([true, true, true]);
+  });
+
+  it('changes only the message the new session can read', async () => {
+    const before = makeSession([messageEvent('m1'), undecryptableEvent('m2')]);
+    session.value = openOn(before.client);
+    const { result, rerender } = renderHook(() => useMatrixRoom());
+    await waitFor(() => expect(result.current.messages).toHaveLength(2));
+    session.value = restarting;
+    rerender();
+
+    // The new session reads m2, and has not got m1's key from the backup yet.
+    const after = makeSession([undecryptableEvent('m1'), messageEvent('m2')]);
+    session.value = openOn(after.client, true);
+    rerender();
+
+    expect(result.current.messages.map((m) => m.eventId)).toEqual(['m1', 'm2']);
+    expect(readable(result.current.messages)).toEqual([true, true]);
+  });
+
+  it('does not turn a message on screen back into a decryption failure', async () => {
+    const events: any[] = [messageEvent('m1')];
+    const current = makeSession(events);
+    session.value = openOn(current.client);
+    const { result } = renderHook(() => useMatrixRoom());
+    await waitFor(() => expect(result.current.messages).toHaveLength(1));
+
+    const failed = undecryptableEvent('m1');
+    events[0] = failed;
+    act(() => current.client.emit('Event.decrypted', failed));
+
+    expect(readable(result.current.messages)).toEqual([true]);
   });
 });

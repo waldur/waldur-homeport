@@ -32,7 +32,6 @@ export const OfferingDetailsField = ({
             <span>{truncate(offering.name)}</span>
           </Tooltip>{' '}
           <LinkButton
-            variant="subtle"
             onClick={() =>
               openDialog(OfferingDetailsDialog, {
                 resolve: { offering, concealBillingInfo },
@@ -40,7 +39,7 @@ export const OfferingDetailsField = ({
               })
             }
           >
-            [{translate('Show offering')}]
+            {translate('Show offering')}
           </LinkButton>
         </>
       }

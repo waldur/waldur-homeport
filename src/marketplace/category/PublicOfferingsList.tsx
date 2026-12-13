@@ -22,7 +22,7 @@ import { createFetcher } from '@/table/api';
 import { BooleanField } from '@/table/BooleanField';
 import { SLUG_COLUMN } from '@/table/slug';
 import Table from '@/table/Table';
-import { Column } from '@/table/types';
+import { Column, TableTab } from '@/table/types';
 import { useFilterValues } from '@/table/useFilterValues';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
@@ -116,6 +116,8 @@ export const PublicOfferingsList: FunctionComponent<{
   initialMode?;
   variant?: CardStyleType;
   title?: string;
+  subtitle?: string;
+  tabs?: TableTab[];
   onTagClick?(tag: NestedTag): void;
   /** Actions in the list's header, such as adding an offering. */
   tableActions?: ReactNode;
@@ -126,6 +128,8 @@ export const PublicOfferingsList: FunctionComponent<{
   initialMode,
   variant,
   title,
+  subtitle,
+  tabs,
   onTagClick,
   tableActions,
 }) => {
@@ -275,6 +279,8 @@ export const PublicOfferingsList: FunctionComponent<{
       initialMode={initialMode === 'table' ? 'table' : 'grid'}
       showPageSizeSelector={true}
       title={title || translate('Offerings')}
+      subtitle={subtitle}
+      tabs={tabs}
       rowActions={RowActions}
       tableActions={tableActions}
       hasOptionalColumns

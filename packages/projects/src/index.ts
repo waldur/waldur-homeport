@@ -32,6 +32,8 @@ export {
 export { AddProjectAction, useAddProject } from './useAddProject';
 export type { AddProjectAction as AddProjectActionProps } from './useAddProject';
 export { QuestionAnswerField } from './questions/QuestionAnswerField';
+export { questionInitialValues } from './questions/questionInitialValues';
+export { questionMessages } from './questions/questionMessages';
 export { ChecklistFileUpload } from './questions/ChecklistFileUpload';
 export {
   getLikertOptions,
@@ -39,10 +41,49 @@ export {
   LikertPreview,
 } from './questions/LikertField';
 export {
+  CHECKLIST_MULTI_SELECT_PROPS,
+  getFilesCountHint,
+  getMaxSelections,
+  getQuestionRangeHint,
+  getQuestionTypeOptions,
+  getSelectionCountError,
+  getSelectionCountHint,
+  isAnswerCountMet,
+  isCallFormChecklistType,
+  isDisplayOnlyQuestionType,
   isQuestionFileType,
   isQuestionLikertType,
   isQuestionSelectType,
   RANGE_QUESTION_TYPES,
   useQuestionNumberValidator,
 } from './questions/questionTypes';
-export type { LikertConfig, LikertScaleLength } from './questions/types';
+export {
+  getDependencyCheck,
+  getVisibleQuestions,
+} from './questions/questionDependencies';
+export type {
+  DependencyCheck,
+  DependencyCondition,
+  DependencyInfo,
+} from './questions/questionDependencies';
+export {
+  breaksColumnRules,
+  duplicateMessage,
+  findDuplicateCells,
+  getColumnTotals,
+  meetsColumnRules,
+  totalAboveMaxMessage,
+} from './questions/groupColumnRules';
+export type {
+  ColumnTotalState,
+  DuplicateCell,
+  GroupColumnRules,
+} from './questions/groupColumnRules';
+export { CHECKLIST_TABLE_ID } from './questions/constants';
+export { shouldRemoveOnboardingMetadata } from './questions/onboardingMetadata';
+export type {
+  ChecklistQuestionForm,
+  LikertConfig,
+  LikertScaleLength,
+  VisibilityQuestion,
+} from './questions/types';

@@ -36,7 +36,8 @@ vi.mock('./useProviderCallScopes', () => ({
   useProviderCallScopes: vi.fn(() => []),
 }));
 
-vi.mock('waldur-ui', () => ({
+vi.mock('waldur-ui', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('waldur-ui')>()),
   SidebarMenuAccordion: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
   ),

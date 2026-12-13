@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 
+import { Avatar } from 'waldur-ui';
+
 import { get } from '@/core/api';
-import { Image } from '@/core/Image';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 
@@ -54,7 +55,14 @@ export const ImageFetcher = ({ url, name, thumb = false, iconSize = 20 }) => {
         <p>{error}</p>
       ) : imageUrl ? (
         thumb ? (
-          <Image size={iconSize} src={imageUrl} />
+          // One thin border: the avatar's double frame fills a picture this small.
+          <Avatar
+            src={imageUrl}
+            size={iconSize}
+            shape="square"
+            bordered={false}
+            className="rounded-sm border border-secondary"
+          />
         ) : (
           <img src={imageUrl} alt={name} className="max-w-full h-auto" />
         )

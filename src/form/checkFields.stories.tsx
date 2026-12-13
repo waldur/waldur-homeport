@@ -3,10 +3,10 @@ import { useState } from 'react';
 import { Field, Form, FormSpy, useForm } from 'react-final-form';
 import { expect, userEvent, within } from 'storybook/test';
 
+import { QuestionLikertFields } from 'waldur-projects/question-editor';
 import { Code } from 'waldur-ui';
 
 import { ModelsField } from '@/marketplace/resources/details/api-keys/keySettingsFields';
-import { QuestionLikertFields } from '@/marketplace-checklist/checklists/questions/QuestionLikertFields';
 
 import { SwitchField } from './SwitchField';
 

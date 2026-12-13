@@ -503,8 +503,9 @@ interface BreadcrumbTrailProps {
 
 /**
  * A single-line breadcrumb trail that fits its container: the final crumb
- * middle-truncates, and when the leading crumbs don't fit either, everything
- * between the first and last folds into a "..." popover. A lone crumb reads
+ * middle-truncates, and when the leading crumbs don't fit either, the
+ * `foldFirst` ones, then everything between the first and last, fold into a
+ * "..." popover. A lone crumb reads
  * "Go back to …". Router-agnostic: a crumb's `to` becomes a link through
  * `renderLink` (see BreadcrumbsProvider), or a plain href without one.
  */
@@ -537,6 +538,7 @@ const areItemsEqual = (a: IBreadcrumbItem[], b: IBreadcrumbItem[]): boolean => {
       itemA.onClick !== itemB.onClick ||
       itemA.truncate !== itemB.truncate ||
       itemA.maxLength !== itemB.maxLength ||
+      itemA.foldFirst !== itemB.foldFirst ||
       itemA.hideDropdownArrow !== itemB.hideDropdownArrow
     ) {
       return false;
@@ -545,15 +547,33 @@ const areItemsEqual = (a: IBreadcrumbItem[], b: IBreadcrumbItem[]): boolean => {
   return true;
 };
 
+/** The trail with the crumbs `isFolded` picks behind one "..." crumb. */
+const foldCrumbs = (
+  items: IBreadcrumbItem[],
+  isFolded: (item: IBreadcrumbItem, index: number) => boolean,
+): IBreadcrumbItem[] => {
+  const hidden = items.filter(isFolded);
+  const more: IBreadcrumbItem = {
+    key: 'collapsed-middle',
+    text: '...',
+    dropdown: <BreadcrumbHiddenItems items={hidden} />,
+    hideDropdownArrow: true,
+  };
+  return items.flatMap((item, index) =>
+    item === hidden[0] ? [more] : isFolded(item, index) ? [] : [item],
+  );
+};
+
 const Trail: FC<{ items: IBreadcrumbItem[]; className?: string }> = ({
   items,
   className,
 }) => {
   const listRef = useRef<HTMLOListElement>(null);
-  const [collapsed, setCollapsed] = useState(false);
-  // Width of the full (uncollapsed) list, recorded while expanded. Used as the
-  // threshold for expanding back so the collapse doesn't flip-flop at the edge.
-  const fullWidthRef = useRef(0);
+  // How far the trail is folded: an index into `layouts`.
+  const [level, setLevel] = useState(0);
+  // Width each layout needed when it overflowed. Used as the threshold for
+  // expanding back so the collapse doesn't flip-flop at the edge.
+  const widthsRef = useRef<number[]>([]);
 
   // When the trail itself changes (navigation), start expanded and re-measure
   // from scratch — otherwise a now-short trail could stay collapsed, judged
@@ -561,25 +581,40 @@ const Trail: FC<{ items: IBreadcrumbItem[]; className?: string }> = ({
   const [measuredItems, setMeasuredItems] = useState(items);
   if (!areItemsEqual(measuredItems, items)) {
     setMeasuredItems(items);
-    setCollapsed(false);
+    setLevel(0);
   }
+
+  // From the whole trail to the most folded one.
+  const layouts = useMemo<IBreadcrumbItem[][]>(() => {
+    // Need at least first + one middle + last to have anything to collapse.
+    if (items.length <= 2) return [items];
+    return [
+      items,
+      ...(items.some((item) => item.foldFirst)
+        ? [foldCrumbs(items, (item) => Boolean(item.foldFirst))]
+        : []),
+      foldCrumbs(items, (_, index) => index > 0 && index < items.length - 1),
+    ];
+  }, [items]);
+  const lastLevel = layouts.length - 1;
 
   // Content-based collapse. The final item always shrinks / middle-truncates to
   // fit, so the list only genuinely overflows when the *leading* items don't
-  // fit. Then everything between the first and last item folds into a single
-  // "..." popover, giving the "first / … / last" layout.
+  // fit. Then the `foldFirst` items fold into a "..." popover and, if that is
+  // not enough, everything between the first and last item does instead.
   useLayoutEffect(() => {
     const list = listRef.current;
     if (!list || typeof ResizeObserver === 'undefined') return;
 
     const measure = () => {
-      if (!collapsed) {
-        fullWidthRef.current = list.scrollWidth;
-        if (list.scrollWidth > list.clientWidth + 1) {
-          setCollapsed(true);
-        }
-      } else if (list.clientWidth >= fullWidthRef.current) {
-        setCollapsed(false);
+      if (level < lastLevel && list.scrollWidth > list.clientWidth + 1) {
+        widthsRef.current[level] = list.scrollWidth;
+        setLevel(level + 1);
+      } else if (
+        level > 0 &&
+        list.clientWidth >= widthsRef.current[level - 1]
+      ) {
+        setLevel(level - 1);
       }
     };
 
@@ -587,24 +622,9 @@ const Trail: FC<{ items: IBreadcrumbItem[]; className?: string }> = ({
     const observer = new ResizeObserver(measure);
     observer.observe(list);
     return () => observer.disconnect();
-  }, [collapsed, measuredItems]);
+  }, [level, lastLevel, measuredItems]);
 
-  const shown = useMemo<IBreadcrumbItem[]>(() => {
-    // Need at least first + one middle + last to have anything to collapse.
-    if (!collapsed || items.length <= 2) {
-      return items;
-    }
-    return [
-      items[0],
-      {
-        key: 'collapsed-middle',
-        text: '...',
-        dropdown: <BreadcrumbHiddenItems items={items.slice(1, -1)} />,
-        hideDropdownArrow: true,
-      },
-      items[items.length - 1],
-    ];
-  }, [items, collapsed]);
+  const shown = layouts[Math.min(level, lastLevel)];
 
   if (!items.length) {
     return null;

@@ -40,6 +40,7 @@ export interface OptionFormData {
   }>;
   visible_if?: {
     field?: string;
+    operator?: 'in' | 'not_empty';
     values?: Array<boolean | string>;
   };
   unique?: boolean;

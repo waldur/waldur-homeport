@@ -1,4 +1,4 @@
-import Markdown, { RuleType } from 'markdown-to-jsx';
+import Markdown, { RuleType } from 'markdown-to-jsx/react';
 
 import { CodeBlock } from '@/core/CodeBlock';
 import { formatTemplate } from '@/i18n/translate';

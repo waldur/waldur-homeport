@@ -200,6 +200,12 @@ export const SettingsDescription = [
         default: false,
         type: 'boolean',
       },
+      {
+        key: 'RESOURCE_ENDING_EMAIL_REMINDERS',
+        description: translate('Days before a resource\'s end date on which its project users are emailed that it is ending, for offerings without their own resource_expiration_reminders. An offering\'s own schedule wins over this setting; when both are empty or invalid, the email goes out 7 days and 1 day before the end. Whole days from 1 to 3650, at most 10 of them. The dashboard does not follow this setting: it uses USER_ACTIONS_DEFAULT_EXPIRATION_REMINDERS.'),
+        default: [7, 1],
+        type: 'list_field',
+      },
     ],
   },
   {
@@ -344,13 +350,13 @@ export const SettingsDescription = [
       },
       {
         key: 'DOCKER_RUN_OPTIONS',
-        description: translate('Options for docker runtime. See also: <https://docker-py.readthedocs.io/en/stable/containers.html#docker.models.containers.ContainerCollection.run>'),
+        description: translate('Options for the script containers, passed to docker-py\'s containers.create: <https://docker-py.readthedocs.io/en/stable/containers.html#docker.models.containers.ContainerCollection.create>. remove, detach, stdout, stderr, stream and auto_remove are ignored. read_only is not supported: the script is copied into the container before it starts.'),
         default: {'mem_limit': '512m'},
         type: 'dict_field',
       },
       {
         key: 'DOCKER_SCRIPT_DIR',
-        description: translate('Path to folder on executor machine where to create temporary submission scripts. If None, uses OS-dependent location. OS X users, see <https://github.com/docker/for-mac/issues/1532>'),
+        description: translate('Not used: scripts are copied into their container. Kept so that existing configuration stays valid.'),
         default: '',
         type: 'string',
       },
@@ -368,7 +374,7 @@ export const SettingsDescription = [
       },
       {
         key: 'DOCKER_VOLUME_NAME',
-        description: translate('A name of the shared volume to store scripts'),
+        description: translate('Not used: scripts are copied into their container rather than shared through a volume. Kept so that existing configuration stays valid.'),
         default: 'waldur-docker-compose_waldur_script_launchzone',
         type: 'string',
       },
@@ -388,6 +394,18 @@ export const SettingsDescription = [
         key: 'K8S_JOB_TIMEOUT',
         description: translate('Timeout for execution of one Kubernetes job in seconds'),
         default: 1800,
+        type: 'integer',
+      },
+      {
+        key: 'K8S_JOB_EPHEMERAL_STORAGE_LIMIT',
+        description: translate('Local disk a script Job may use: its writable layer, logs and scratch files, as a Kubernetes quantity such as 1Gi. The kubelet evicts a pod that exceeds it, and the order fails. Empty means no limit.'),
+        default: '1Gi',
+        type: 'string',
+      },
+      {
+        key: 'SCRIPT_PULL_MIN_INTERVAL',
+        description: translate('Seconds a user must wait after requesting a pull of a script offering\'s resource before requesting another one. 0 turns the limit off.'),
+        default: 300,
         type: 'integer',
       },
     ],
@@ -425,6 +443,12 @@ export const SettingsDescription = [
         default: ['AdminAnnouncement'],
         type: 'multiple_choice_field',
         options: [{ value: 'AdminAnnouncement', label: 'AdminAnnouncement' }, { value: 'BroadcastMessage', label: 'BroadcastMessage' }],
+      },
+      {
+        key: 'NOTIFICATIONS_MATCH_BY_ADDRESS',
+        description: translate('Show each user, in their list of notifications, the mail sent to their address before it was recorded against their account: only mail sent since they took the address, while no other account has it, and never sensitive mail or mail that carried a secret. Mail sent to a wrong address can then be read by whoever holds that address. It trusts the addresses accounts hold, including those set by identity providers or staff without proof that the user owns the mailbox: turn it on only where every source of addresses verifies them. Turning it off deletes what users have marked as read of that mail.'),
+        default: false,
+        type: 'boolean',
       },
     ],
   },
@@ -1068,14 +1092,14 @@ export const SettingsDescription = [
         description: translate('Project details fields a new call requires by default. Applied when the call is created; changing this never alters an existing call.'),
         default: ['project_summary'],
         type: 'multiple_choice_field',
-        options: [{ value: 'project_summary', label: 'Summary' }, { value: 'description', label: 'Description' }, { value: 'science_sub_domain', label: 'Science domain' }, { value: 'supporting_documentation', label: 'Supporting documentation' }],
+        options: [{ value: 'project_summary', label: 'Summary' }, { value: 'description', label: 'Description' }, { value: 'science_fields', label: 'Science fields' }, { value: 'supporting_documentation', label: 'Supporting documentation' }],
       },
       {
         key: 'DEFAULT_PROPOSAL_HIDDEN_FIELDS',
         description: translate('Project details fields a new call does not ask for at all. Applied when the call is created; changing this never alters an existing call.'),
         default: [],
         type: 'multiple_choice_field',
-        options: [{ value: 'project_summary', label: 'Summary' }, { value: 'description', label: 'Description' }, { value: 'science_sub_domain', label: 'Science domain' }, { value: 'supporting_documentation', label: 'Supporting documentation' }],
+        options: [{ value: 'project_summary', label: 'Summary' }, { value: 'description', label: 'Description' }, { value: 'science_fields', label: 'Science fields' }, { value: 'supporting_documentation', label: 'Supporting documentation' }],
       },
       {
         key: 'REVIEWER_PROFILES_ENABLED',
@@ -1307,6 +1331,12 @@ export const SettingsDescription = [
         type: 'integer',
       },
       {
+        key: 'REAUTHENTICATION_REVEAL_REUSE_SECONDS',
+        description: translate('How long, in seconds from its first use, a re-authentication grant for revealing a resource API key or an offering user\'s initial password keeps revealing secrets of the same kind, so that a user who reloads the inference playground or reveals a second key is not asked to confirm their identity again. Each reveal is still logged. 0 makes those grants single-use, like every other. A change applies to grants used from then on; one already in use keeps the window its first use set.'),
+        default: 600,
+        type: 'integer',
+      },
+      {
         key: 'PASSWORD_FAILURES_PER_ADDRESS_LIMIT',
         description: translate('How many failed password attempts one client address may make, across all usernames, within PASSWORD_FAILURES_PER_ADDRESS_WINDOW_MINUTES of its first. An address that reaches it gets 429 from password sign-in, re-authentication with a password and the admin login for PASSWORD_FAILURES_PER_ADDRESS_COOLOFF_MINUTES, and is then counted afresh. Successful attempts do not count. IPv6 addresses count per /64. 0 turns the limit off. Accounts are locked separately, after 5 failures, for 10 minutes.'),
         default: 50,
@@ -1340,6 +1370,12 @@ export const SettingsDescription = [
         description: translate('Do not allow a user to hold multiple roles within the same scope (project or organization). Applies to invitations, permission requests and direct role assignment. When enabled, users can still get roles in different scopes but cannot have multiple roles in the same scope.'),
         default: false,
         type: 'boolean',
+      },
+      {
+        key: 'INVITATION_REMINDER_HOURS_BEFORE_EXPIRATION',
+        description: translate('How many hours before a pending invitation expires its reminder email is sent. Each invitation gets at most one reminder, and none once it has expired. No reminder is sent if this is not shorter than the invitation lifetime. Set to 0 to disable reminders.'),
+        default: 72,
+        type: 'integer',
       },
       {
         key: 'ONLY_ONE_PROJECT_MANAGER',

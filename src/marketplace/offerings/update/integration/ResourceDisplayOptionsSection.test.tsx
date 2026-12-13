@@ -6,7 +6,7 @@ import { renderWithProviders } from '@/test/harness';
 import { ResourceDisplayOptionsSection } from './ResourceDisplayOptionsSection';
 
 // The edit dialog starts from the value the button hands it; expose that.
-vi.mock('@/form/FieldEditButton', () => ({
+vi.mock('waldur-form/src/editField/FieldEditButton', () => ({
   FieldEditButton: ({ name, scope }: any) => (
     <button
       type="button"

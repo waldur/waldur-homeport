@@ -4,13 +4,13 @@ import { UIRouter, UIView } from '@uirouter/react';
 import { FunctionComponent, Suspense } from 'react';
 import { Provider } from 'react-redux';
 
+import { ReauthenticationRoot } from 'waldur-shell';
 import { LinkProvider } from 'waldur-ui';
 
 import { DemoResetOverlay } from '@/administration/demo-presets/DemoResetOverlay';
 import { AnonymousThreadProvider } from '@/ai-assistant/anonymous/AnonymousThreadProvider';
 import { ThreadProvider } from '@/ai-assistant/logic/ThreadProvider';
 import { ThreadRuntimeProvider } from '@/ai-assistant/logic/ThreadRuntimeProvider';
-import { ReauthenticationRoot } from '@/auth/reauthentication/ReauthenticationRoot';
 import { BootSplashGate } from '@/BootSplashGate';
 import { AppCopyFeedback } from '@/core/CopyFeedback';
 import { renderStateLink } from '@/core/Link';

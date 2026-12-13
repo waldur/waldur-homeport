@@ -1,17 +1,17 @@
 import { forwardRef, FunctionComponent } from 'react';
 
-import { Avatar, Badge, Menu, MenuDisclosure } from 'waldur-ui';
+import { Avatar, Badge, LanguageMenu, Menu, MenuDisclosure } from 'waldur-ui';
 
 import { ENV } from '@/core/config';
 import { ImagePlaceholder } from '@/core/ImagePlaceholder';
 import { Link } from '@/core/Link';
 import { SendFeedbackMenuItem } from '@/feedback/widget/SendFeedbackMenuItem';
 import { translate } from '@/i18n';
+import { useLanguageSelector } from '@/i18n/useLanguageSelector';
 import { NavMenuLink } from '@/navigation/NavMenu';
 import { ThemeSwitcher } from '@/theme/ThemeSwitcher';
 import { useUser } from '@/workspace/hooks';
 
-import { LanguageSelectorDropdown } from './LanguageSelectorDropdown';
 import { LogoutMenuItem } from './LogoutMenuItem';
 import { UserDropdownMenuItems } from './UserDropdownMenuItems';
 import { UserIpAddress } from './UserIpAddress';
@@ -103,6 +103,8 @@ const UserMenuHeader = ({ user }: { user: ReturnType<typeof useUser> }) => (
  */
 export const UserDropdownMenu: FunctionComponent = () => {
   const user = useUser();
+  const { currentLanguage, languageChoices, setLanguage } =
+    useLanguageSelector();
   return (
     <MenuDisclosure>
       <MenuDisclosure.Trigger asChild>
@@ -134,7 +136,13 @@ export const UserDropdownMenu: FunctionComponent = () => {
 
         <Menu.Separator />
 
-        <LanguageSelectorDropdown />
+        {currentLanguage && (
+          <LanguageMenu
+            currentLanguage={currentLanguage}
+            languageChoices={languageChoices}
+            onLanguageChange={setLanguage}
+          />
+        )}
 
         <SendFeedbackMenuItem />
 

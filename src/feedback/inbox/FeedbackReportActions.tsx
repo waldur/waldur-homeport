@@ -4,7 +4,6 @@ import {
   CopyIcon,
   FlagIcon,
   TagIcon,
-  UserIcon,
 } from '@phosphor-icons/react';
 import { FC } from 'react';
 import { feedbackReportsEscalate } from 'waldur-js-client';
@@ -12,11 +11,13 @@ import { feedbackReportsEscalate } from 'waldur-js-client';
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
 import { hasSupport } from '@/issues/hooks';
+import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { ActionItem } from '@/resource/actions/ActionItem';
 import { DialogActionItem } from '@/resource/actions/DialogActionItem';
-import { ActionsDropdown } from '@/table/ActionsDropdown';
+import { ActionsDropdown, ActionsMenu } from '@/table/ActionsDropdown';
 
+import { isReportClosed } from '../labels';
 import { FeedbackReport } from '../types';
 
 import type { TriageMode } from './TriageDialog';
@@ -27,14 +28,12 @@ const TriageDialog = lazyComponent(() =>
   })),
 );
 
-const CLOSED = ['done', 'wont_fix', 'duplicate'];
-
 const triage = (mode: TriageMode, title: string, icon: JSX.Element) => {
   const Action: FC<{ row: FeedbackReport; refetch }> = ({ row, refetch }) => (
     <DialogActionItem
       title={title}
       modalComponent={TriageDialog}
-      dialogSize={mode === 'state' || mode === 'assign' ? 'sm' : undefined}
+      dialogSize={mode === 'state' ? 'sm' : undefined}
       resource={row}
       extraResolve={{ refetch, mode }}
       iconNode={icon}
@@ -47,11 +46,6 @@ const SetStateAction = triage(
   'state',
   translate('Set state'),
   <FlagIcon weight="bold" />,
-);
-const AssignAction = triage(
-  'assign',
-  translate('Assign'),
-  <UserIcon weight="bold" />,
 );
 const TagsAction = triage(
   'tags',
@@ -104,19 +98,65 @@ export const FeedbackReportActions: FC<{ row: FeedbackReport; refetch }> = ({
   row,
   refetch,
 }) => {
-  const closed = CLOSED.includes(row.state);
+  const closed = isReportClosed(row);
   return (
     <ActionsDropdown
       row={row}
       refetch={refetch}
       actions={[
         SetStateAction,
-        AssignAction,
         TagsAction,
         !closed && DuplicateAction,
         !closed && CloseAction,
         hasSupport() && EscalateAction,
       ].filter(Boolean)}
     />
+  );
+};
+
+/** For the selected rows; as in the row menu, a closed report stays closed. */
+export const FeedbackBulkActions: FC<{ rows: FeedbackReport[]; refetch }> = ({
+  rows,
+  refetch,
+}) => {
+  const { openDialog } = useModal();
+  const open = rows.filter((row) => !isReportClosed(row));
+  const item = (
+    mode: TriageMode,
+    title: string,
+    iconNode: JSX.Element,
+    targets = open,
+  ) => (
+    <ActionItem
+      title={title}
+      iconNode={iconNode}
+      disabled={!targets.length}
+      tooltip={
+        targets.length
+          ? undefined
+          : translate('All of the selected feedback is closed.')
+      }
+      action={() =>
+        openDialog(TriageDialog, {
+          resolve: { rows: targets, refetch, mode },
+          size: mode === 'state' ? 'sm' : undefined,
+        })
+      }
+    />
+  );
+  return (
+    <ActionsMenu toggle="labeled" side="bottom" variant="primary">
+      {item('state', translate('Set state'), <FlagIcon weight="bold" />, rows)}
+      {item(
+        'duplicate',
+        translate('Mark as duplicate'),
+        <CopyIcon weight="bold" />,
+      )}
+      {item(
+        'close',
+        translate('Close with a reply'),
+        <CheckCircleIcon weight="bold" />,
+      )}
+    </ActionsMenu>
   );
 };

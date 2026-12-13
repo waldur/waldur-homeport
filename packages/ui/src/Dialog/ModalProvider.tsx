@@ -54,8 +54,12 @@ const getReturnFocusTarget = (): HTMLElement | null => {
  * Holds the one open dialog and the one open confirmation, for
  * `useModal()`/`ModalService` to open and ModalRoot/ConfirmModalRoot to
  * render. Mount it once, around the app and the two roots.
+ * `isolated`: a nested one for dialogs over the app's, not ModalService's.
  */
-export const ModalProvider: FC<{ children: ReactNode }> = ({ children }) => {
+export const ModalProvider: FC<{ children: ReactNode; isolated?: boolean }> = ({
+  children,
+  isolated = false,
+}) => {
   const [modalComponent, setModalComponent] = useState<
     ComponentType<any> | string | null
   >(null);
@@ -117,11 +121,12 @@ export const ModalProvider: FC<{ children: ReactNode }> = ({ children }) => {
   );
 
   useLayoutEffect(() => {
+    if (isolated) return;
     setModalServiceTarget({ openDialog, closeDialog, confirm });
     return () => {
       setModalServiceTarget(null);
     };
-  }, [openDialog, closeDialog, confirm]);
+  }, [isolated, openDialog, closeDialog, confirm]);
 
   // Two contexts: the actions never change, so the hundreds of components
   // that only open or close dialogs don't re-render when one opens; the

@@ -3,6 +3,7 @@ import { useFormState } from 'react-final-form';
 import { required } from '@/core/validators';
 import { SelectGroup } from '@/form';
 import { translate } from '@/i18n';
+import { RELEASE_ATTRIBUTE } from '@/marketplace/releases/utils';
 
 import { formatOptionWithDescription } from '../formatOptionWithDescription';
 
@@ -21,10 +22,18 @@ import {
  * is offered when there is one, described for that role. Kubernetes Egress
  * Rules pair with the offering's one Kubernetes configuration order option.
  */
-export const getOptionTypes = (resourceType, offering) => {
+export const getOptionTypes = (resourceType, offering, optionKey?: string) => {
   if (resourceType !== 'resource_options') {
+    // One release option, under the name the backend reserves for it: a new
+    // one while the offering has none, or the one being edited. Another
+    // option cannot become it, as it keeps its own name.
+    const canPickRelease = optionKey
+      ? optionKey === RELEASE_ATTRIBUTE
+      : !offering?.options?.options?.[RELEASE_ATTRIBUTE];
     return FIELD_TYPES.filter(
-      (type) => !RESOURCE_ONLY_FIELD_TYPES.includes(type.value),
+      (type) =>
+        !RESOURCE_ONLY_FIELD_TYPES.includes(type.value) &&
+        (type.value !== 'release' || canPickRelease),
     );
   }
   const canPair = getFormulaOrderOptions(offering).length > 0;
@@ -44,12 +53,14 @@ export const getOptionTypes = (resourceType, offering) => {
 export const OptionTypeGroup = ({
   resourceType,
   offering,
+  optionKey,
 }: {
   resourceType?: 'options' | 'resource_options';
   offering?;
+  optionKey?: string;
 }) => {
   const { values } = useFormState({ subscription: { values: true } });
-  const types = getOptionTypes(resourceType, offering);
+  const types = getOptionTypes(resourceType, offering, optionKey);
   const selected = types.find((type) => type.value === values.type?.value);
   return (
     <SelectGroup

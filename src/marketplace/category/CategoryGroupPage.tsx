@@ -24,7 +24,6 @@ import { getMarketplaceTitle } from '../title';
 import { useMarketplacePublicTabs } from '../utils';
 
 import { CategoryGroupOfferingsList } from './CategoryGroupOfferingsList';
-import { HeroSection } from './HeroSection';
 
 export const CategoryGroupPage: FunctionComponent = () => {
   const {
@@ -94,7 +93,6 @@ export const CategoryGroupPage: FunctionComponent = () => {
   return (
     <CardStyleProvider cardStyle={cardStyle}>
       <MarketplaceScopeBar />
-      <HeroSection item={queryResult.data} />
       <div className={classNames(PAGE_CONTAINER_CLASSNAME, 'py-5')}>
         <CategoryGroupOfferingsList categoryGroup={queryResult.data} />
       </div>

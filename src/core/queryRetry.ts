@@ -1,10 +1,13 @@
+import { ReauthenticationCancelled } from 'waldur-shell';
+
 import { isDemoResetError } from '@/administration/demo-presets/resetState';
 
 /**
  * The app's retry rule for queries, with a configurable limit: a 4xx
  * (403/404/400/...) is deterministic, so retrying it only repeats the failure
  * and any error toast or redirect; transient and server errors are retried up
- * to `limit` times.
+ * to `limit` times. A request the user declined to confirm ("Confirm it's
+ * you", cancelled) is not retried either: retrying would ask them again.
  */
 export const retryServerErrors =
   (limit = 3) =>
@@ -12,6 +15,9 @@ export const retryServerErrors =
     // The API is paused while a demo preset loads; the reset overlay polls
     // the load's status instead.
     if (isDemoResetError(error)) {
+      return false;
+    }
+    if (error instanceof ReauthenticationCancelled) {
       return false;
     }
     const status = error?.response?.status ?? error?.status;

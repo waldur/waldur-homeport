@@ -1,10 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { FC, ReactNode, useCallback, useMemo, useRef } from 'react';
-import {
-  proposalProposalsListUsersList,
-  proposalProtectedCallsListUsersList,
-  userInvitationsList,
-} from 'waldur-js-client';
+import { userInvitationsList } from 'waldur-js-client';
 
 import {
   Card,
@@ -21,6 +17,7 @@ import { translate } from '@/i18n';
 import { GenericInvitationContext } from '@/invitations/types';
 import { RoleEnum } from '@/permissions/enums';
 import { GenericPermission } from '@/permissions/types';
+import { emptyTableFetcher } from '@/provider-helpdesk/common/emptyTableFetcher';
 import { createFetcher } from '@/table/api';
 import { EmbeddedTabs } from '@/table/EmbeddedTabs';
 import { TableNav } from '@/table/TableNav';
@@ -33,14 +30,15 @@ import { Proposal, ProposalReview } from '../types';
 
 import { InvitationsList } from './InvitationsList';
 import { ReviewerExpandableRow } from './ReviewerExpandableRow';
-import { getTeamScopeType } from './teamApi';
+import { getTeamScopeType, listTeamUsersApi } from './teamApi';
 import { TeamDropdownActions } from './TeamDropdownActions';
 import { TEAM_EVENT_TYPES } from './teamRules';
 import { useProposalTeamRules } from './useProposalTeamRules';
 import { UsersList } from './UsersList';
 
 const isReviewerRow = (row: GenericPermission) =>
-  row.role_name === RoleEnum.CALL_REVIEWER;
+  row.role_name === RoleEnum.CALL_REVIEWER ||
+  row.role_name === RoleEnum.ROUND_REVIEWER;
 
 export const TeamSection: FC<
   GenericInvitationContext & {
@@ -58,6 +56,11 @@ export const TeamSection: FC<
      * for those the backend shows the call's reviewers to, as for anyone
      * else it would always be empty. */
     showReviewerProfiles?: boolean;
+    /** Who may add and remove members, when the scope's team is run from
+     * another scope: a round's from its call. */
+    canManageMembers?: boolean;
+    /** Controls shown in the card header before the add menu. */
+    headerActions?: ReactNode;
   }
 > = (props) => {
   const queryClient = useQueryClient();
@@ -105,12 +108,9 @@ export const TeamSection: FC<
 
   const usersTable = useTable({
     table: `UserList${props.title}`,
-    fetchData: createFetcher(
-      roleType === 'proposal'
-        ? proposalProposalsListUsersList
-        : proposalProtectedCallsListUsersList,
-      { path: { uuid: props.scope.uuid } },
-    ),
+    fetchData: createFetcher(listTeamUsersApi(scopeType), {
+      path: { uuid: props.scope.uuid },
+    }),
     filter: usersFilter,
     onFetch: onUsersFetch,
   });
@@ -121,7 +121,11 @@ export const TeamSection: FC<
   );
   const invitationsTable = useTable({
     table: `UserInvitations${props.title}`,
-    fetchData: createFetcher(userInvitationsList),
+    // A round has no invitations of its own, and the API refuses it as a scope.
+    fetchData:
+      scopeType === 'round'
+        ? emptyTableFetcher
+        : createFetcher(userInvitationsList),
     queryField: 'email',
     filter: invitationsFilter,
   });
@@ -147,7 +151,10 @@ export const TeamSection: FC<
   const showTeamActions = !props.readOnlyMode && (!rules || rules.dropdown);
   // Invitations and the change log are for those who manage the team.
   const showManagementTabs =
-    !props.readOnlyMode && (!rules || rules.canManageTeam);
+    !props.readOnlyMode &&
+    (!rules || rules.canManageTeam) &&
+    // A round has no invitations of its own; its changes are on the call's.
+    scopeType !== 'round';
 
   return (
     <Card bordered id={props.id}>
@@ -156,12 +163,18 @@ export const TeamSection: FC<
           <h3>{props.title}</h3>
         </CardTitle>
         <CardToolbar className="gap-3">
+          {props.headerActions}
           {showTeamActions ? (
             <TeamDropdownActions
               refetchUsers={refetchUsers}
               refetchInvitations={invitationsTable.fetch}
               {...props}
               {...rules?.dropdown}
+              {...(props.canManageMembers !== undefined && {
+                canAddUser: props.canManageMembers,
+                // An invitation names a call, not one of its rounds.
+                canInvite: scopeType === 'round' ? false : undefined,
+              })}
             />
           ) : props.onAddCommentClick ? (
             <AddCommentButton
@@ -224,7 +237,8 @@ export const TeamSection: FC<
                     fullWidth
                     expandableRow={
                       props.showReviewerProfiles &&
-                      props.roles?.includes(RoleEnum.CALL_REVIEWER)
+                      (props.roles?.includes(RoleEnum.CALL_REVIEWER) ||
+                        props.roles?.includes(RoleEnum.ROUND_REVIEWER))
                         ? ReviewerExpandableRow
                         : undefined
                     }
@@ -234,7 +248,12 @@ export const TeamSection: FC<
                     extraRowActions={props.extraRowActions}
                     hasExtraRowActions={props.hasExtraRowActions}
                     roleSuffix={props.roleSuffix}
-                    canRemoveRow={rules?.canRemoveRow}
+                    canRemoveRow={
+                      rules?.canRemoveRow ??
+                      (props.canManageMembers !== undefined
+                        ? () => props.canManageMembers
+                        : undefined)
+                    }
                     getRemoveDisabledReason={rules?.getRemoveDisabledReason}
                     scopeType={scopeType}
                     refetch={refetchUsers}

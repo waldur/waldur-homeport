@@ -10,7 +10,7 @@ import { ActionItem } from '@/resource/actions/ActionItem';
 import { QUESTION_FORM_ID } from '../constants';
 
 const QuestionFormDialog = lazyComponent(() =>
-  import('./questions/QuestionFormDialog').then((module) => ({
+  import('waldur-projects/question-editor').then((module) => ({
     default: module.QuestionFormDialog,
   })),
 );

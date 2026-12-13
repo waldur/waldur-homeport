@@ -48,7 +48,7 @@ describe('proposal field states', () => {
 
     expect(states.project_summary).toBe('required');
     expect(states.description).toBe('optional');
-    expect(states.science_sub_domain).toBe('optional');
+    expect(states.science_fields).toBe('optional');
     expect(states.supporting_documentation).toBe('optional');
   });
 
@@ -61,7 +61,7 @@ describe('proposal field states', () => {
     expect(states.project_summary).toBe('optional');
     expect(states.description).toBe('hidden');
     // Unspecified keys keep the default rather than becoming undefined.
-    expect(states.science_sub_domain).toBe('optional');
+    expect(states.science_fields).toBe('optional');
   });
 
   it('treats a hidden field as neither visible nor required', () => {
@@ -75,7 +75,7 @@ describe('proposal field states', () => {
     const states = getFieldStates({
       field_project_summary: 'hidden',
       field_description: 'hidden',
-      field_science_sub_domain: 'hidden',
+      field_science_fields: 'hidden',
       field_supporting_documentation: 'hidden',
     });
 
@@ -93,7 +93,7 @@ describe('proposal field states', () => {
     expect(getTrackedFields(states)).toEqual([
       'name',
       'project_summary',
-      'science_sub_domain',
+      'science_fields',
     ]);
   });
 
@@ -130,14 +130,17 @@ describe('proposal field states', () => {
     expect(isProposalFieldFilled('name', { name: 'P' })).toBe(true);
     expect(isProposalFieldFilled('name', { name: '' })).toBe(false);
     expect(isProposalFieldFilled('name', undefined)).toBe(false);
-    expect(isProposalFieldFilled('science_sub_domain', {})).toBe(false);
+    expect(isProposalFieldFilled('science_fields', {})).toBe(false);
     expect(
-      isProposalFieldFilled('science_sub_domain', {
-        science_sub_domain: { uuid: 's1' },
+      isProposalFieldFilled('science_fields', {
+        science_fields: [{ sub_domain: 's1', share: 100 }],
       }),
     ).toBe(true);
+    // A row added but left without a sub-domain.
     expect(
-      isProposalFieldFilled('science_sub_domain', { science_sub_domain: {} }),
+      isProposalFieldFilled('science_fields', {
+        science_fields: [{ sub_domain: null, share: 100 }],
+      }),
     ).toBe(false);
   });
 
@@ -172,12 +175,12 @@ describe('proposal field states', () => {
 
   it('promotes a configured field into the required set', () => {
     // project_summary is required by default, so it stays alongside.
-    const states = getFieldStates({ field_science_sub_domain: 'required' });
+    const states = getFieldStates({ field_science_fields: 'required' });
 
     expect(getRequiredFields(states)).toEqual([
       'name',
       'project_summary',
-      'science_sub_domain',
+      'science_fields',
     ]);
   });
 });
@@ -186,30 +189,24 @@ describe('proposal field states', () => {
 // deployment without the project feature counted a field it never showed.
 describe('science domain without the project.science_domain feature', () => {
   it('asks for one the call requires', () => {
-    const states = getFieldStates(
-      { field_science_sub_domain: 'required' },
-      false,
-    );
+    const states = getFieldStates({ field_science_fields: 'required' }, false);
 
-    expect(isFieldVisible(states, 'science_sub_domain')).toBe(true);
-    expect(getRequiredFields(states)).toContain('science_sub_domain');
+    expect(isFieldVisible(states, 'science_fields')).toBe(true);
+    expect(getRequiredFields(states)).toContain('science_fields');
   });
 
   it('neither shows nor counts one the call merely offers', () => {
     // Optional is the default, so this is every call that never set it.
     const states = getFieldStates(undefined, false);
 
-    expect(isFieldVisible(states, 'science_sub_domain')).toBe(false);
-    expect(getTrackedFields(states)).not.toContain('science_sub_domain');
+    expect(isFieldVisible(states, 'science_fields')).toBe(false);
+    expect(getTrackedFields(states)).not.toContain('science_fields');
   });
 
   it('keeps one the call hides hidden', () => {
-    const states = getFieldStates(
-      { field_science_sub_domain: 'hidden' },
-      false,
-    );
+    const states = getFieldStates({ field_science_fields: 'hidden' }, false);
 
-    expect(isFieldVisible(states, 'science_sub_domain')).toBe(false);
+    expect(isFieldVisible(states, 'science_fields')).toBe(false);
   });
 });
 

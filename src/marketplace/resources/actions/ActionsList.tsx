@@ -2,6 +2,7 @@ import { EditResourceEndDateAction } from '@/marketplace/resources/actions/EditR
 import { MoveResourceAction } from '@/marketplace/resources/actions/MoveResourceAction';
 import { SyncResourceAction } from '@/marketplace/resources/actions/SyncResourceAction';
 import { ChangePlanAction } from '@/marketplace/resources/change-plan/ChangePlanAction';
+import { ChangeReleaseAction } from '@/marketplace/resources/change-release/ChangeReleaseAction';
 import { EditResourceMetadataAction } from '@/marketplace/resources/EditResourceMetadataAction';
 import { CreateLexisLinkAction } from '@/marketplace/resources/lexis/CreateLexisLinkAction';
 import { SubmitReportAction } from '@/marketplace/resources/report/SubmitReportAction';
@@ -41,6 +42,7 @@ export const ActionsList = [
   MoveResourceAction,
   SubmitReportAction,
   ChangePlanAction,
+  ChangeReleaseAction,
   ChangeLimitsAction,
   SetSpendingLimitsAction,
   RequestLimitsChangeAction,
@@ -62,6 +64,7 @@ export const ActionsList = [
 export const CustomerResourceActions = [
   EditAction,
   ChangePlanAction,
+  ChangeReleaseAction,
   ChangeLimitsAction,
   SetSpendingLimitsAction,
   RequestLimitsChangeAction,

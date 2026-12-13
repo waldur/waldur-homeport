@@ -41,8 +41,11 @@ import {
   useExternalLinks,
   useMicroAppEntry,
 } from './microApps';
+import { portalUrl } from './portalUrl';
 import { QuickShortcutsMenu, useAppShortcuts } from './QuickShortcutsMenu';
+import { ReauthenticationRoot } from './reauthentication/ReauthenticationRoot';
 import { ShellErrorBoundary } from './ShellErrorBoundary';
+import { getSidebarLogoSources, SidebarLogo } from './SidebarLogo';
 import {
   CurrentUserProvider,
   useCurrentUser,
@@ -50,13 +53,14 @@ import {
 } from './useCurrentUser';
 import { UserMenu } from './UserMenu';
 import { ShellLanguageProvider } from './useShellLanguage';
-import { ShellThemeProvider } from './useShellTheme';
+import { ShellThemeProvider, useShellTheme } from './useShellTheme';
 
 export interface AppShellProps {
   /** Rendered centered in the sidebar's brand row (SidebarBrand), above
-   * sidebarHeader — the app's or tenant's own logo, so it stays a slot
-   * rather than a hardcoded Waldur mark. The row itself, and with it the
-   * sidebar's collapse toggle, renders either way. */
+   * sidebarHeader. By default the deployment's own sidebar logo (its
+   * SIDEBAR_LOGO settings, as in the portal), linking to the portal's
+   * profile page. The row itself, and with it the sidebar's collapse
+   * toggle, renders either way. */
   logo?: ReactNode;
   /** The app's directory under apps/ (e.g. "provider-calls"). The quick
    * shortcuts menu leaves it out of its Apps group and offers the portal
@@ -248,6 +252,35 @@ function ShellBreadcrumbs({ phone = false }: { phone?: boolean }) {
   );
 }
 
+/**
+ * The deployment's sidebar logo, from its branding settings and the
+ * current theme, linking to the portal's profile page as the portal's own
+ * logo does.
+ */
+function BrandLogo({
+  appName,
+  runtimeConfig,
+}: {
+  appName?: string;
+  runtimeConfig?: RuntimeConfigData;
+}) {
+  const { theme } = useShellTheme();
+  const settings = runtimeConfig?.plugins?.WALDUR_CORE ?? {};
+  const { logo, mobileLogo } = getSidebarLogoSources(settings, theme);
+  const content = (
+    <SidebarLogo
+      logo={logo}
+      mobileLogo={mobileLogo}
+      title={settings.SHORT_PAGE_TITLE}
+    />
+  );
+  return appName ? (
+    <a href={portalUrl(appName, '/profile/')}>{content}</a>
+  ) : (
+    content
+  );
+}
+
 /** Where the app is served (Vite's BASE_URL), read without assuming the
  * app's tsconfig has Vite's client types. */
 const appBaseUrl = () =>
@@ -279,6 +312,7 @@ function AppShellContent({
             isStaff: currentUser.isStaff,
             isSupport: currentUser.isSupport,
             roleNames: currentUser.roleNames,
+            positions: currentUser.positions,
             microApps: currentUser.microApps,
           }
         : null,
@@ -294,6 +328,7 @@ function AppShellContent({
   // was never shown. Until
   // /users/me/ answers, an app's pages wait, so they neither flash nor start
   // their requests for a user the app turns out to be off for.
+  // Its navigation and switcher go too: they would change nothing.
   const registry = useMicroAppEntry(portalBase(appBaseUrl(), appName), appName);
   const waitingForUser = Boolean(appName) && (!userSettled || !registry.loaded);
   // Opened by its address, an app also needs the features it lists in the
@@ -311,6 +346,9 @@ function AppShellContent({
     portalTitle: runtimeConfig?.plugins?.WALDUR_CORE?.SHORT_PAGE_TITLE,
   });
   const links = useExternalLinks(!onShortcutsClick && Boolean(currentUser));
+  const brandLogo = logo ?? (
+    <BrandLogo appName={appName} runtimeConfig={runtimeConfig} />
+  );
   return (
     // The app's dialog host: page content opens dialogs with useModal() /
     // ModalService and confirm(), as in waldur-homeport, and the two roots
@@ -333,7 +371,7 @@ function AppShellContent({
             <SidebarHeader className="gap-4">
               {onShortcutsClick ? (
                 <SidebarBrand
-                  logo={logo}
+                  logo={brandLogo}
                   onShortcutsClick={onShortcutsClick}
                   shortcutsLabel={translate('Quick shortcuts')}
                 />
@@ -345,7 +383,7 @@ function AppShellContent({
                 >
                   {(trigger) => (
                     <SidebarBrand
-                      logo={logo}
+                      logo={brandLogo}
                       shortcutsButton={trigger}
                       shortcutsLabel={translate('Quick shortcuts')}
                     />
@@ -353,9 +391,9 @@ function AppShellContent({
                 </QuickShortcutsMenu>
               )}
               {app ? <SidebarAppHeader {...app} /> : null}
-              {sidebarHeader}
+              {offered ? sidebarHeader : null}
             </SidebarHeader>
-            <SidebarContent>{sidebarContent}</SidebarContent>
+            <SidebarContent>{offered ? sidebarContent : null}</SidebarContent>
           </Sidebar>
 
           <SidebarInset className="min-h-0">
@@ -363,7 +401,7 @@ function AppShellContent({
               left={
                 <>
                   <MobileSidebarToggle />
-                  {orgSwitcher ? (
+                  {offered && orgSwitcher ? (
                     <LeadingSwitcher>{orgSwitcher}</LeadingSwitcher>
                   ) : null}
                 </>
@@ -440,6 +478,7 @@ function AppShellContent({
         </SidebarProvider>
         <ModalRoot errorBoundary={ShellErrorBoundary} />
         <ConfirmModalRoot errorBoundary={ShellErrorBoundary} />
+        <ReauthenticationRoot />
       </BreadcrumbsProvider>
     </ModalProvider>
   );

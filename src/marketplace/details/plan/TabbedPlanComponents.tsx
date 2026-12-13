@@ -81,6 +81,7 @@ const PureDetailsTable: FunctionComponent<PlanDetailsTableProps> = (props) => {
                   readOnlyLimits={props.readOnlyLimits}
                   periodKeys={props.periodKeys}
                   periods={props.periods}
+                  unit={props.unit}
                   concealBillingInfo
                   offering={props.offering}
                 />
@@ -133,6 +134,7 @@ const PureDetailsTable: FunctionComponent<PlanDetailsTableProps> = (props) => {
               readOnlyLimits={props.readOnlyLimits}
               periodKeys={props.periodKeys}
               periods={props.periods}
+              unit={props.unit}
               concealBillingInfo={props.concealBillingInfo}
               offering={props.offering}
             />

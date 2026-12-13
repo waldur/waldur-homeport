@@ -23,7 +23,13 @@ export const ComponentRowTotal = (props: {
 }) => {
   const amount =
     defaultCurrency(props.amount ?? 0) +
-    (props.period ? (props.period === 'annual' ? ' /year' : ' /month') : '');
+    (props.period === 'annual'
+      ? ' /year'
+      : props.period === 'quarterly'
+        ? ' /quarter'
+        : props.period
+          ? ' /month'
+          : '');
   const usageAmount = props.hasUsage
     ? props.amount
       ? translate('{amount} + usage', { amount })

@@ -35,16 +35,33 @@ describe('PhoneNumberField', () => {
     expect(inputElement).toBeInTheDocument();
   });
 
-  it('formats phone number on blur', async () => {
+  it('formats a typed phone number on blur', async () => {
     const user = userEvent.setup();
-    const mockInput = createMockInput('+12025551234');
+    const mockInput = createMockInput('+1202555123');
+    render(<PhoneNumberField input={mockInput as any} meta={{} as any} />);
+
+    const inputElement = screen.getByRole('textbox');
+    await user.type(inputElement, '4');
+    mockInput.value = '+12025551234';
+    // The controlled value as the form would now hold it.
+    inputElement.setAttribute('value', '+12025551234');
+    (inputElement as HTMLInputElement).value = '+12025551234';
+    await user.tab();
+
+    expect(mockInput.onChange).toHaveBeenCalledWith('+1 202 555 1234');
+    expect(mockInput.onBlur).toHaveBeenCalled();
+  });
+
+  it('leaves a loaded number as it was when the field is only visited', async () => {
+    const user = userEvent.setup();
+    const mockInput = createMockInput('+372 5555 5555');
     render(<PhoneNumberField input={mockInput as any} meta={{} as any} />);
 
     const inputElement = screen.getByRole('textbox');
     inputElement.focus();
     await user.tab();
 
-    expect(mockInput.onChange).toHaveBeenCalledWith('+1 202 555 1234');
+    expect(mockInput.onChange).not.toHaveBeenCalled();
     expect(mockInput.onBlur).toHaveBeenCalled();
   });
 

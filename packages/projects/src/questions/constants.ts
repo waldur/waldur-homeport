@@ -1,0 +1,5 @@
+/** The checklist admin's table, refreshed when a question is added. */
+export const CHECKLIST_TABLE_ID = 'ChecklistsTable';
+
+export const UI_STALE_TIME = 3 * 60_000;
+export const STALE_TIME = 5 * 60_000;

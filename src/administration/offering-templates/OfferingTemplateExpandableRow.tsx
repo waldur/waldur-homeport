@@ -9,6 +9,7 @@ import { renderFieldOrDash } from '@/table/utils';
 import { OfferingTemplateFindingsTable } from './OfferingTemplateFindings';
 import { OfferingTemplateParametersTable } from './OfferingTemplateParametersTable';
 import { documentList } from './templateDocument';
+import { TemplateUsagePolicy } from './TemplateUsagePolicy';
 
 type DocumentRow = Record<string, unknown>;
 
@@ -123,6 +124,9 @@ export const OfferingTemplateExpandableRow: FC<{ row: OfferingTemplate }> = ({
           scrollable={false}
         />
       </Section>
+      <div className="mt-5">
+        <TemplateUsagePolicy document={row.document} />
+      </div>
     </ExpandableContainer>
   );
 };

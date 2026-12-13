@@ -30,10 +30,11 @@ export const TableHeaderExpander: FC<TableHeaderExpanderProps> = ({
     onClick={onToggleAll}
     className="group/expander inline-flex items-center justify-center min-w-[24px] min-h-[24px] -my-0.5 mr-3 ml-0 p-0 border-0 bg-transparent text-inherit cursor-pointer"
   >
+    {/* `!`: the header cell paints its sort and pin icons text-quinary. */}
     <CaretDownIcon
       size={20}
       weight="bold"
-      className="transition-transform duration-300 group-aria-expanded/expander:rotate-180"
+      className="!text-quaternary transition-transform duration-300 group-aria-expanded/expander:rotate-180"
     />
   </button>
 );
@@ -64,7 +65,7 @@ export const TableRowExpander: FC<TableRowExpanderProps> = ({
     <CaretDownIcon
       size={20}
       weight="bold"
-      className="transition-transform duration-300 group-aria-expanded/expander:rotate-180"
+      className="text-quaternary transition-transform duration-300 group-aria-expanded/expander:rotate-180"
       aria-hidden="true"
     />
   </button>

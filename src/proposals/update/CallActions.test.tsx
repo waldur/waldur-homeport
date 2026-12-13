@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useCurrentStateAndParams } from '@uirouter/react';
 import { ReactElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -120,5 +121,33 @@ describe('CallActions activate label', () => {
     renderWithProviders(<CallActions call={call} refetch={vi.fn()} />);
     await userEvent.click(screen.getByRole('button'));
     expect(await screen.findByRole('menuitem', { name: label })).toBeTruthy();
+  });
+});
+
+describe('CallActions edit', () => {
+  const open = async (stateName: string, user: object) => {
+    vi.mocked(useUser).mockReturnValue(user as any);
+    vi.mocked(useCurrentStateAndParams).mockReturnValue({
+      state: { name: stateName },
+      params: {},
+    } as any);
+    renderWithProviders(<CallActions call={{ ...call, state: 'active' }} />);
+    await userEvent.click(screen.getByRole('button'));
+    await screen.findByRole('menuitem', { name: 'Duplicate call' });
+    return screen.queryByRole('menuitem', { name: 'Edit call' });
+  };
+
+  it('is offered on the Manage page', async () => {
+    expect(
+      await open('protected-call.manage', { is_staff: true }),
+    ).toBeInTheDocument();
+  });
+
+  it('is left out on the Edit page itself', async () => {
+    expect(await open('protected-call.main', { is_staff: true })).toBeNull();
+  });
+
+  it('is left out for someone the Edit page refuses', async () => {
+    expect(await open('protected-call.manage', { permissions: [] })).toBeNull();
   });
 });

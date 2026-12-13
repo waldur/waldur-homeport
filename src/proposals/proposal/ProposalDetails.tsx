@@ -104,6 +104,7 @@ import {
 } from './sectionOpen';
 import { stepActionAccess } from './stepActions';
 import { StepChecklistSection } from './StepChecklistSection';
+import { useOpenFromRail } from './useOpenFromRail';
 import { useProposalSections } from './useProposalSections';
 import { WithdrawProposalAction } from './WithdrawProposalAction';
 import { WorkflowStepActions } from './WorkflowStepActions';
@@ -113,6 +114,8 @@ interface ProposalDetails {
   reviews?: ProposalReview[];
   /** The viewer's own review, if any — drives the "Submit review" action. */
   review?: ProposalReview;
+  /** The proposal's call, for the call team's links to its pages. */
+  call?: Call;
   isLoading?;
   error?;
   refetch;
@@ -122,6 +125,7 @@ export const ProposalDetails = ({
   proposal,
   reviews = [],
   review,
+  call,
   isLoading,
   error,
   refetch,
@@ -423,10 +427,11 @@ export const ProposalDetails = ({
     [toggled, openByDefault, targetSection],
   );
   // Picking a section in the rail opens it, as well as scrolling to it.
-  const openFromRail = useCallback(
+  const openSection = useCallback(
     (id: string) => setToggled((current) => ({ ...current, [id]: true })),
     [],
   );
+  const openFromRail = useOpenFromRail(openState.isOpen, openSection);
 
   if (isLoading) {
     return <LoadingSpinner />;
@@ -443,9 +448,9 @@ export const ProposalDetails = ({
           {preview && proposal.state !== 'draft' && (
             <ProposalViewNotice proposal={proposal} preview />
           )}
-          {/* What the applicant was asked to change, as their own page says
-              it above the reopened form: here, where the page is read
-              rather than edited -- a preview of the applicant's view, say. */}
+          {/* What the applicant was asked to change, the parts named as this
+              page's cards: here it is read, not edited -- a preview of the
+              applicant's view, say. */}
           {view === 'applicant' &&
             getOpenChangeRequests(proposal).length > 0 && (
               <ChangeRequestNotice
@@ -485,6 +490,7 @@ export const ProposalDetails = ({
               applicantReadsReviews,
               workflowStates,
               reviews,
+              managedCall: isCallManagerView ? call : undefined,
             }}
           />
           <ProjectDetailsSummary
@@ -493,11 +499,7 @@ export const ProposalDetails = ({
             canChangePanel={canChangePanel && !archived}
             refetch={refetch}
           />
-          {hasCompliance && (
-            <div id="step-compliance">
-              <ComplianceSummary proposal={proposal} />
-            </div>
-          )}
+          {hasCompliance && <ComplianceSummary proposal={proposal} />}
           <ResourceRequestsSummary
             proposal={proposal}
             reviews={reviews}

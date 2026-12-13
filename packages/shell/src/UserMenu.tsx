@@ -7,6 +7,8 @@ import {
   cn,
   LanguageMenu,
   Menu,
+  MenuDisclosure,
+  SwitchVisual,
 } from 'waldur-ui';
 
 import { CurrentUser, useCurrentUser } from './useCurrentUser';
@@ -78,8 +80,8 @@ export function UserMenu({
     useShellLanguage();
 
   return (
-    <Menu>
-      <Menu.Trigger asChild>
+    <MenuDisclosure>
+      <MenuDisclosure.Trigger asChild>
         <button type="button" className="flex items-center gap-3">
           <Avatar
             // size-9 (36px), not AvatarRoot's own size-8 default — splits
@@ -120,11 +122,12 @@ export function UserMenu({
             </div>
           )}
         </button>
-      </Menu.Trigger>
+      </MenuDisclosure.Trigger>
       {/* The main app's user menu (UserDropdown.tsx): 275px wide, a header
           block, then the language row, the dark-theme toggle and the
-          token/IP rows, split by separators. */}
-      <Menu.Content
+          token/IP rows, split by separators. A disclosure, as there: the
+          keyboard Tabs through its rows. */}
+      <MenuDisclosure.Content
         align="end"
         className="py-[12px] text-sm font-medium w-[275px]"
       >
@@ -160,15 +163,20 @@ export function UserMenu({
             <Menu.Separator />
           </>
         )}
-        {/* A menuitemcheckbox showing a switch; choosing it keeps the
+        {/* A switch, as the portal's ThemeSwitcher; choosing it keeps the
             menu open. */}
-        <Menu.CheckboxItem
-          checked={theme === 'dark'}
-          onCheckedChange={toggleTheme}
-          className="text-[var(--menu-item-strong-text)]"
+        <Menu.Item
+          role="switch"
+          aria-checked={theme === 'dark'}
+          className="gap-[7.15px] text-[var(--menu-item-strong-text)]"
+          onSelect={(event) => {
+            event.preventDefault();
+            toggleTheme();
+          }}
         >
+          <SwitchVisual checked={theme === 'dark'} />
           {translate('Dark theme')}
-        </Menu.CheckboxItem>
+        </Menu.Item>
         {currentUser && <Menu.Separator />}
         {currentUser?.token && (
           // The label, a masked field and a Copy button, as the look of
@@ -234,7 +242,7 @@ export function UserMenu({
             </Menu.Item>
           </>
         )}
-      </Menu.Content>
-    </Menu>
+      </MenuDisclosure.Content>
+    </MenuDisclosure>
   );
 }

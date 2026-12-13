@@ -1,8 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  answerErrors,
+  complianceErrorsByField,
+  unansweredQuestionErrors,
   extractComplianceAnswers,
+  getMissingComplianceAnswers,
+  hasValueSaveRefuses,
   isComplianceAnswerFilled,
+  isComplianceQuestionAnswered,
+  phoneNumbersLeftOut,
+  storedFileAnswers,
+  withoutRefusedPhoneNumbers,
+  withStoredFiles,
 } from './complianceUtils';
 
 describe('isComplianceAnswerFilled', () => {
@@ -25,6 +35,57 @@ describe('isComplianceAnswerFilled', () => {
     expect(isComplianceAnswerFilled([])).toBe(false);
     expect(isComplianceAnswerFilled({})).toBe(false);
     expect(isComplianceAnswerFilled(['uuid'])).toBe(true);
+  });
+});
+
+describe('isComplianceQuestionAnswered', () => {
+  it('counts a multi-select below its minimum as unanswered', () => {
+    const question = {
+      question_type: 'multi_select',
+      min_selections: 2,
+      question_options: [{ uuid: 'a' }, { uuid: 'b' }],
+    };
+    expect(isComplianceQuestionAnswered(question, ['a'])).toBe(false);
+    expect(isComplianceQuestionAnswered(question, ['a', 'b'])).toBe(true);
+  });
+
+  it('counts multiple files below their minimum as unanswered', () => {
+    const question = { question_type: 'multiple_files', min_files_count: 2 };
+    expect(
+      isComplianceQuestionAnswered(question, [
+        { name: 'a.pdf', stored_file_id: '1' },
+      ]),
+    ).toBe(false);
+  });
+});
+
+describe('answerErrors', () => {
+  it('keeps a server refusal until the answer is edited', () => {
+    const submitErrors = {
+      compliance_a: ['Too long.'],
+      compliance_b: ['Not a PDF.'],
+    };
+
+    expect(
+      answerErrors(undefined, submitErrors, { compliance_b: true }),
+    ).toEqual({ compliance_a: ['Too long.'] });
+  });
+
+  it("puts a field's own check before the server's refusal", () => {
+    expect(
+      answerErrors(
+        { compliance_a: 'At most 10' },
+        { compliance_a: ['Refused.'], compliance_b: ['Refused.'] },
+        {},
+      ),
+    ).toEqual({ compliance_a: 'At most 10', compliance_b: ['Refused.'] });
+  });
+
+  it('returns the field checks alone when nothing was refused', () => {
+    const errors = { compliance_a: 'At most 10' };
+
+    expect(answerErrors(errors, undefined, undefined)).toBe(errors);
+    expect(answerErrors(undefined, undefined, undefined)).toEqual({});
   });
 });
 
@@ -291,5 +352,563 @@ describe('extractComplianceAnswers', () => {
         answer_data: ['opt1', 'opt2'],
       });
     });
+  });
+});
+
+describe('complianceErrorsByField', () => {
+  const sent = [{ question_uuid: 'a' }, { question_uuid: 'b' }];
+
+  it('puts each refusal on the answer it belongs to, as the API sends it', () => {
+    // What submit_answers returns: the refused answers keyed by position.
+    expect(
+      complianceErrorsByField(
+        { 1: { non_field_errors: ['Answer value is not valid'] } },
+        sent,
+      ),
+    ).toEqual({ compliance_b: ['Answer value is not valid'] });
+  });
+
+  it('reads a list with an entry per answer as well', () => {
+    expect(
+      complianceErrorsByField(
+        [{}, { non_field_errors: ['Answer value is not valid'] }],
+        sent,
+      ),
+    ).toEqual({ compliance_b: ['Answer value is not valid'] });
+  });
+
+  it('names no field for a body that is not an entry per answer', () => {
+    expect(
+      complianceErrorsByField({ detail: 'No checklist configured' }, sent),
+    ).toBeUndefined();
+    expect(
+      complianceErrorsByField({ 5: { x: ['out of the list'] } }, sent),
+    ).toBeUndefined();
+    expect(complianceErrorsByField([{}, {}], sent)).toBeUndefined();
+  });
+});
+
+describe('unansweredQuestionErrors', () => {
+  it('marks each question a refused submit lists as unanswered', () => {
+    expect(
+      unansweredQuestionErrors(
+        {
+          compliance_checklist: [
+            'Answer the required questions: 2 unanswered.',
+          ],
+          unanswered_questions: [
+            { uuid: 'q1', description: 'Ethics approval' },
+            { uuid: 'q2', description: 'Data plan' },
+          ],
+        },
+        'Answer this question',
+      ),
+    ).toEqual({
+      compliance_q1: ['Answer this question'],
+      compliance_q2: ['Answer this question'],
+    });
+  });
+
+  it('leaves any other refusal alone', () => {
+    expect(
+      unansweredQuestionErrors(['The round is closed.'], 'x'),
+    ).toBeUndefined();
+    expect(
+      unansweredQuestionErrors({ unanswered_questions: [] }, 'x'),
+    ).toBeUndefined();
+    expect(unansweredQuestionErrors(undefined, 'x')).toBeUndefined();
+  });
+});
+
+describe('hasValueSaveRefuses', () => {
+  const form = (fields: Record<string, { error?: string; value: unknown }>) =>
+    ({
+      getRegisteredFields: () => Object.keys(fields),
+      getFieldState: (name: string) => fields[name],
+    }) as any;
+  const group = {
+    uuid: 'g',
+    question_type: 'repeating_group',
+    max_items: 2,
+  };
+
+  it('holds back a value its check refuses', () => {
+    expect(
+      hasValueSaveRefuses(
+        form({ compliance_n: { error: 'Must be between 1 and 5.', value: 9 } }),
+      ),
+    ).toBe(true);
+  });
+
+  it('lets a draft leave a required answer out', () => {
+    expect(
+      hasValueSaveRefuses(
+        form({ compliance_n: { error: 'Required', value: null } }),
+      ),
+    ).toBe(false);
+  });
+
+  it('lets a draft hold fewer rows than a group asks for, not more than it allows', () => {
+    expect(
+      hasValueSaveRefuses(
+        form({
+          compliance_g: { error: 'Add at least 3 rows.', value: [{}] },
+        }),
+        [group],
+      ),
+    ).toBe(false);
+    expect(
+      hasValueSaveRefuses(
+        form({
+          compliance_g: { error: 'Add at most 2 rows.', value: [{}, {}, {}] },
+        }),
+        [group],
+      ),
+    ).toBe(true);
+  });
+
+  it('lets a draft be saved past an invalid phone number', () => {
+    const contacts = {
+      uuid: 'c',
+      question_type: 'repeating_group',
+      children: [{ uuid: 'tel', question_type: 'phone_number' }],
+    };
+    expect(
+      hasValueSaveRefuses(
+        form({
+          compliance_p: { error: 'Enter a valid phone number', value: '12' },
+          'compliance_c[0].tel': { error: 'Enter a valid one', value: '12' },
+        }),
+        [{ uuid: 'p', question_type: 'phone_number' }, contacts],
+      ),
+    ).toBe(false);
+  });
+});
+
+describe('withoutRefusedPhoneNumbers', () => {
+  const questions = [
+    { uuid: 'p', question_type: 'phone_number' },
+    {
+      uuid: 'c',
+      question_type: 'repeating_group',
+      children: [
+        { uuid: 'name', question_type: 'text_input' },
+        { uuid: 'tel', question_type: 'phone_number' },
+      ],
+    },
+  ];
+
+  it('keeps the saved number in place of one changed to an invalid one', () => {
+    expect(
+      withoutRefusedPhoneNumbers(
+        { compliance_p: '12', other: 'x' },
+        { compliance_p: '+3725551234' },
+        questions,
+      ),
+    ).toEqual({ compliance_p: '+3725551234', other: 'x' });
+  });
+
+  it('sends a valid number and an unchanged legacy one as they are', () => {
+    const values = { compliance_p: '+49301234567' };
+    expect(withoutRefusedPhoneNumbers(values, {}, questions)).toBe(values);
+    const legacy = { compliance_p: '040-123 4567' };
+    expect(withoutRefusedPhoneNumbers(legacy, legacy, questions)).toBe(legacy);
+  });
+
+  it('keeps the row of a group, with its saved number', () => {
+    const saved = [{ name: 'Jane', tel: '040-123 4567' }];
+    expect(
+      withoutRefusedPhoneNumbers(
+        {
+          compliance_c: [
+            { name: 'Jane Doe', tel: '12' },
+            { name: 'Lise', tel: '+49301234567' },
+            { name: 'Otto', tel: 'abc' },
+          ],
+        },
+        { compliance_c: saved },
+        questions,
+      ).compliance_c,
+    ).toEqual([
+      { name: 'Jane Doe', tel: '040-123 4567' },
+      { name: 'Lise', tel: '+49301234567' },
+      { name: 'Otto', tel: undefined },
+    ]);
+  });
+});
+
+describe('getMissingComplianceAnswers', () => {
+  const question = (uuid: string, required: boolean, extra = {}) => ({
+    uuid,
+    description: `Question ${uuid}`,
+    question_type: 'text_input',
+    required,
+    dependencies_info: null,
+    ...extra,
+  });
+  // Shown only once question a is answered "yes".
+  const dependent = question('c', true, {
+    dependencies_info: {
+      logic: 'and',
+      conditions: [
+        {
+          question_uuid: 'a',
+          question_description: 'Question a',
+          operator: 'equals',
+          required_value: 'yes',
+        },
+      ],
+    },
+  });
+  const questions = [question('a', true), question('b', false), dependent];
+
+  const uuids = (values) =>
+    getMissingComplianceAnswers(questions, values).map((q) => q.uuid);
+
+  it('lists the required questions left unanswered, not the optional ones', () => {
+    expect(uuids({})).toEqual(['a']);
+  });
+
+  it('gives each its place among the questions shown', () => {
+    expect(
+      getMissingComplianceAnswers(questions, { compliance_a: 'yes' }).map(
+        (q) => [q.uuid, q.position],
+      ),
+    ).toEqual([['c', 3]]);
+  });
+
+  it('follows the form: a section keeps its questions, and no heading counts', () => {
+    const layout = (uuid: string, question_type: string) =>
+      question(uuid, false, { question_type });
+    expect(
+      getMissingComplianceAnswers(
+        [
+          layout('title', 'title'),
+          layout('team', 'section'),
+          question('loose', true),
+          question('lead', true, { section: 'team' }),
+        ],
+        {},
+      ).map((q) => [q.uuid, q.position]),
+    ).toEqual([
+      ['lead', 1],
+      ['loose', 2],
+    ]);
+  });
+
+  it('leaves out a question once it is answered, a "No" too', () => {
+    expect(
+      getMissingComplianceAnswers(
+        [question('a', true, { question_type: 'boolean' })],
+        { compliance_a: false },
+      ),
+    ).toEqual([]);
+  });
+
+  it('never lists a question its dependencies hide', () => {
+    expect(uuids({ compliance_a: 'no' })).toEqual([]);
+    expect(uuids({ compliance_a: 'yes' })).toEqual(['c']);
+  });
+
+  it('lists nothing without a checklist', () => {
+    expect(getMissingComplianceAnswers(undefined, {})).toEqual([]);
+  });
+
+  const listed = (values, errors) =>
+    getMissingComplianceAnswers(questions, values, errors).map((q) => [
+      q.uuid,
+      q.invalid,
+    ]);
+
+  it('keeps listing an answer its field refuses, marked invalid', () => {
+    expect(
+      listed(
+        { compliance_a: '+372 1' },
+        { compliance_a: 'Enter a valid phone number.' },
+      ),
+    ).toEqual([['a', true]]);
+  });
+
+  it('lists an optional question whose answer is refused too', () => {
+    expect(
+      listed(
+        { compliance_a: 'no', compliance_b: '12' },
+        { compliance_b: 'Must be between 1 and 5.' },
+      ),
+    ).toEqual([['b', true]]);
+  });
+
+  it('reads a refused row of a repeating group as an error', () => {
+    expect(
+      listed(
+        { compliance_a: 'no', compliance_b: [{ name: 'x' }] },
+        { compliance_b: [undefined, { name: 'Too long.' }] },
+      ),
+    ).toEqual([['b', true]]);
+    expect(
+      listed(
+        { compliance_a: 'no', compliance_b: [{ name: 'x' }] },
+        { compliance_b: [undefined] },
+      ),
+    ).toEqual([]);
+  });
+
+  it('lists an answer left out as missing, not invalid', () => {
+    expect(listed({}, { compliance_a: 'This field is required.' })).toEqual([
+      ['a', false],
+    ]);
+  });
+
+  it('does not wait for a question of a group the answers hide', () => {
+    const group = question('g', true, {
+      question_type: 'repeating_group',
+      children: [
+        {
+          uuid: 'hours',
+          description: 'Core hours',
+          question_type: 'number',
+          required: true,
+          dependencies_info: {
+            logic: 'and',
+            conditions: [
+              {
+                question_uuid: 'a',
+                question_description: 'Question a',
+                operator: 'equals',
+                required_value: 'yes',
+              },
+            ],
+          },
+        },
+      ],
+    });
+    const rows = [{}, {}];
+    const missing = (values) =>
+      getMissingComplianceAnswers([question('a', true), group], values).map(
+        (q) => q.uuid,
+      );
+    expect(missing({ compliance_a: 'no', compliance_g: rows })).toEqual([]);
+    expect(missing({ compliance_a: 'yes', compliance_g: rows })).toEqual(['g']);
+    expect(
+      missing({
+        compliance_a: 'yes',
+        compliance_g: [{ hours: 1 }, { hours: 2 }],
+      }),
+    ).toEqual([]);
+  });
+
+  it('lists rows that break a rule across rows as invalid, required or not', () => {
+    const SHARE = 'f0e1d2c3b4a5968778695a4b3c2d1e0f';
+    const group = (required: boolean) =>
+      question('g', required, {
+        question_type: 'repeating_group',
+        column_totals: [{ question: SHARE, max: 100, exact: true }],
+        children: [
+          {
+            uuid: SHARE,
+            description: 'Share',
+            question_type: 'number',
+            required: true,
+          },
+        ],
+      });
+    const listed = (required: boolean, rows) =>
+      getMissingComplianceAnswers([group(required)], {
+        compliance_g: rows,
+      }).map((q) => [q.uuid, q.invalid]);
+    const over = [{ [SHARE]: 70 }, { [SHARE]: 70 }];
+    expect(listed(true, over)).toEqual([['g', true]]);
+    expect(listed(false, over)).toEqual([['g', true]]);
+    // Short of an exact total is unfinished, not refused.
+    expect(listed(true, [{ [SHARE]: 60 }])).toEqual([['g', false]]);
+    expect(listed(false, [{ [SHARE]: 60 }])).toEqual([]);
+  });
+});
+
+describe('phoneNumbersLeftOut', () => {
+  const questions = [
+    { uuid: 'p', question_type: 'phone_number', description: 'Contact phone' },
+    {
+      uuid: 'c',
+      question_type: 'repeating_group',
+      description: 'Additional contacts',
+      children: [
+        { uuid: 'name', question_type: 'text_input', description: 'Name' },
+        { uuid: 'tel', question_type: 'phone_number', description: 'Phone' },
+      ],
+    },
+  ];
+
+  it('names each number a draft save left out', () => {
+    const values = {
+      compliance_p: '12',
+      compliance_c: [
+        { name: 'Jane', tel: '+49301234567' },
+        { name: 'Otto', tel: 'abc' },
+      ],
+    };
+    const sent = withoutRefusedPhoneNumbers(
+      values,
+      { compliance_p: '+3725551234' },
+      questions,
+    );
+    expect(phoneNumbersLeftOut(values, sent, questions)).toEqual([
+      'Contact phone',
+      'Additional contacts, row 2: Phone',
+    ]);
+  });
+
+  it('names none when every number is sent', () => {
+    const values = { compliance_p: '+3725551234' };
+    expect(
+      phoneNumbersLeftOut(
+        values,
+        withoutRefusedPhoneNumbers(values, {}, questions),
+        questions,
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe('storedFileAnswers', () => {
+  const stored = (name: string) => ({ name, stored_file_id: `id-${name}` });
+  const pending = (name: string) => ({ name, content: 'JVBERi0=' });
+  const fileQuestion = (
+    uuid: string,
+    question_type: string,
+    answer_data: unknown,
+  ) => ({
+    uuid,
+    question_type,
+    existing_answer: answer_data === null ? null : { answer_data },
+  });
+
+  it('takes the stored files for an answer sent with a pending upload', () => {
+    const questions = [
+      fileQuestion('one', 'file', stored('plan.pdf')),
+      fileQuestion('many', 'multiple_files', [
+        stored('cv.pdf'),
+        stored('budget.pdf'),
+      ]),
+    ];
+
+    expect(
+      storedFileAnswers(
+        {
+          compliance_one: pending('plan.pdf'),
+          compliance_many: [stored('cv.pdf'), pending('budget.pdf')],
+        },
+        questions,
+      ),
+    ).toEqual({
+      compliance_one: stored('plan.pdf'),
+      compliance_many: [stored('cv.pdf'), stored('budget.pdf')],
+    });
+  });
+
+  it('leaves out an answer sent without a pending upload', () => {
+    expect(
+      storedFileAnswers({ compliance_one: stored('plan.pdf') }, [
+        fileQuestion('one', 'file', stored('plan.pdf')),
+      ]),
+    ).toEqual({});
+  });
+
+  it('leaves out an answer the backend does not hold as stored files', () => {
+    expect(
+      storedFileAnswers(
+        { compliance_one: pending('plan.pdf'), compliance_two: pending('x') },
+        [
+          fileQuestion('one', 'file', null),
+          fileQuestion('two', 'file', pending('x')),
+        ],
+      ),
+    ).toEqual({});
+  });
+
+  it('leaves out an answer stored as other files than the ones sent', () => {
+    const sent = { compliance_many: [stored('cv.pdf'), pending('plan.pdf')] };
+
+    // An older answer, still read from before the save.
+    expect(
+      storedFileAnswers(sent, [
+        fileQuestion('many', 'multiple_files', [stored('cv.pdf')]),
+      ]),
+    ).toEqual({});
+    expect(
+      storedFileAnswers(sent, [
+        fileQuestion('many', 'multiple_files', [
+          stored('cv.pdf'),
+          stored('plan-2.pdf'),
+        ]),
+      ]),
+    ).toEqual({});
+  });
+
+  it('leaves out questions that take no file', () => {
+    expect(
+      storedFileAnswers({ compliance_text: pending('plan.pdf') }, [
+        fileQuestion('text', 'text_input', stored('plan.pdf')),
+      ]),
+    ).toEqual({});
+  });
+});
+
+describe('withStoredFiles', () => {
+  const stored = (name: string) => ({ name, stored_file_id: `id-${name}` });
+  const pending = (name: string) => ({ name, content: 'JVBERi0=' });
+
+  it('takes the stored answer for one still as it was sent', () => {
+    expect(
+      withStoredFiles(
+        pending('plan.pdf'),
+        pending('plan.pdf'),
+        stored('plan.pdf'),
+      ),
+    ).toEqual(stored('plan.pdf'));
+  });
+
+  it('stores each file sent and keeps one added since as pending', () => {
+    const sent = [stored('cv.pdf'), pending('plan.pdf')];
+
+    expect(
+      withStoredFiles([...sent, pending('budget.pdf')], sent, [
+        stored('cv.pdf'),
+        stored('plan.pdf'),
+      ]),
+    ).toEqual([stored('cv.pdf'), stored('plan.pdf'), pending('budget.pdf')]);
+  });
+
+  it('leaves out a file removed since', () => {
+    const sent = [pending('cv.pdf'), pending('plan.pdf')];
+
+    expect(
+      withStoredFiles([pending('plan.pdf')], sent, [
+        stored('cv.pdf'),
+        stored('plan.pdf'),
+      ]),
+    ).toEqual([stored('plan.pdf')]);
+  });
+
+  it('gives each copy of a file picked twice its own stored entry', () => {
+    const sent = [pending('a.pdf'), pending('a.pdf')];
+    const storedCopies = [
+      { name: 'a.pdf', stored_file_id: 'id-1' },
+      { name: 'a.pdf', stored_file_id: 'id-2' },
+    ];
+
+    expect(
+      withStoredFiles([...sent, pending('c.pdf')], sent, storedCopies),
+    ).toEqual([...storedCopies, pending('c.pdf')]);
+  });
+
+  it('keeps a single file replaced since', () => {
+    expect(
+      withStoredFiles(
+        pending('new.pdf'),
+        pending('plan.pdf'),
+        stored('plan.pdf'),
+      ),
+    ).toEqual(pending('new.pdf'));
   });
 });

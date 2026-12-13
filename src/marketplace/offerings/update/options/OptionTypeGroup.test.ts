@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { getOptionTypes } from './OptionTypeGroup';
 
-const typesOf = (resourceType, offering) =>
-  getOptionTypes(resourceType, offering).map((type) => type.value);
+const typesOf = (resourceType, offering, optionKey?: string) =>
+  getOptionTypes(resourceType, offering, optionKey).map((type) => type.value);
 
 const withFormula = {
   options: {
@@ -62,5 +62,27 @@ describe('getOptionTypes', () => {
     expect(typesOf('resource_options', twoClusters)).not.toContain(
       'k8s_egress_rules',
     );
+  });
+
+  it('offers one release option, under its reserved name', () => {
+    const withRelease = {
+      options: {
+        options: {
+          release_version: { type: 'release', label: 'Platform version' },
+          size: { type: 'integer', label: 'Size' },
+        },
+      },
+    };
+    expect(typesOf('options', {})).toContain('release');
+    // A second one would need the same name.
+    expect(typesOf('options', withRelease)).not.toContain('release');
+    // The one being edited keeps its type.
+    expect(typesOf('options', withRelease, 'release_version')).toContain(
+      'release',
+    );
+    // Another option keeps its own name, so it cannot become one.
+    expect(typesOf('options', withRelease, 'size')).not.toContain('release');
+    expect(typesOf('options', {}, 'size')).not.toContain('release');
+    expect(typesOf('resource_options', {})).not.toContain('release');
   });
 });

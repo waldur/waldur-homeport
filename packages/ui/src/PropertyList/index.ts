@@ -56,6 +56,16 @@ export {
   type ListFormatOptions,
   type ListValue,
 } from './formats/list';
+export {
+  formatDurationText,
+  formatDurationValue,
+  formatFileSizeValue,
+  formatPercentValue,
+  type DurationFormatOptions,
+  type FileSizeFormatOptions,
+  type NumberValue,
+  type PercentFormatOptions,
+} from './formats/measure';
 export { formatStateValue, type StateFormatOptions } from './formats/state';
 export {
   formatCodeValue,

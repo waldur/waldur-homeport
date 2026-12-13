@@ -17,7 +17,7 @@ export const ReviewerNameAndEmail: FC<ReviewerNameAndEmailProps> = ({
   if (hasProfile) {
     return (
       <div>
-        <div className="font-medium text-primary flex items-center gap-1.5">
+        <div className="text-primary flex items-center gap-1.5">
           {row.reviewer_name}
           <ReviewerStandingBadge standing={row.reviewer_standing} />
         </div>
@@ -29,7 +29,7 @@ export const ReviewerNameAndEmail: FC<ReviewerNameAndEmailProps> = ({
   // Email invitation without profile
   return (
     <div>
-      <div className="font-medium text-primary">
+      <div className="text-primary">
         {row.invited_email || row.reviewer_email}
       </div>
       {row.invited_user_name && (

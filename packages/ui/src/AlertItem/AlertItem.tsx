@@ -3,8 +3,10 @@ import {
   InfoIcon,
   WarningCircleIcon,
   WarningOctagonIcon,
+  XIcon,
 } from '@phosphor-icons/react';
 import { forwardRef, HTMLAttributes, ReactNode } from 'react';
+import { translate } from 'waldur-i18n-runtime';
 
 import { cn } from '../cn';
 import {
@@ -12,6 +14,7 @@ import {
   FeaturedIconSize,
   FeaturedIconVariant,
 } from '../FeaturedIcon';
+import { Tooltip } from '../Tooltip';
 
 export type AlertItemVariant = 'info' | 'success' | 'warning' | 'error';
 export type AlertItemType = 'full-width' | 'floating';
@@ -37,6 +40,8 @@ export interface AlertItemProps extends Omit<
    * holds for any icon size. Not for alerts with `actions`.
    */
   centered?: boolean;
+  /** Shows a close X at the top right, as on a Toast. */
+  onDismiss?: () => void;
 }
 
 const ALERT_ICON: Record<
@@ -78,6 +83,7 @@ export const AlertItem = forwardRef<HTMLDivElement, AlertItemProps>(
       iconSize = 'lg',
       iconClassName,
       centered = false,
+      onDismiss,
       ...props
     },
     ref,
@@ -133,6 +139,18 @@ export const AlertItem = forwardRef<HTMLDivElement, AlertItemProps>(
           <div className="flex items-start pr-[2px] gap-[0.924rem]">
             {actions}
           </div>
+        )}
+        {onDismiss && (
+          <Tooltip label={translate('Dismiss')}>
+            <button
+              type="button"
+              aria-label={translate('Dismiss')}
+              onClick={onDismiss}
+              className="inline-flex size-5 shrink-0 items-center justify-center text-quinary"
+            >
+              <XIcon size={20} weight="regular" />
+            </button>
+          </Tooltip>
         )}
         {centered && !actions && (
           // `invisible` keeps the space but hides it from screen readers too;

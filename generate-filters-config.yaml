@@ -405,7 +405,6 @@ overrides:
       - sentiment
       - collector_uuid
       - customer_uuid
-      - assignee_uuid
       - tag
       - route_name
       - created_after
@@ -417,8 +416,6 @@ overrides:
       operationId: feedback_collectors_list
     customer_uuid:
       label: Organization
-    assignee_uuid:
-      label: Assignee
     tag:
       label: Tag
     route_name:
@@ -700,6 +697,29 @@ overrides:
         rejected: Rejected
         invited: Invited
 
+  proposal_expert_contracts:
+    filters:
+      - round_uuid
+      - is_signed
+      - has_access
+    round_uuid:
+      label: Round
+      name: round
+      operationId: proposal_protected_calls_rounds_list
+      searchParam: false
+      extraPath:
+        uuid: props.call.uuid
+    is_signed:
+      label: Signature
+      enumOverrides:
+        'true': Signed
+        'false': Pending signature
+    has_access:
+      label: Access
+      enumOverrides:
+        'true': Has access
+        'false': No access
+
   conflicts_of_interest:
     filters:
       - round_uuid
@@ -960,6 +980,7 @@ overrides:
       - organization_uuid
       - created_by_uuid
       - panel_uuid
+      - science_domain_uuid
       - post_award_status
       - final_report_overdue
     post_award_status:
@@ -1019,6 +1040,12 @@ overrides:
       extraPath:
         uuid: props.callUuid
       searchParam: false
+    # Any of a proposal's science fields, not only the primary one.
+    science_domain_uuid:
+      label: Science domain
+      name: science_domain
+      facet: science_domain
+      operationId: science_domains_list
 
   proposal_public_calls:
     initialValues:

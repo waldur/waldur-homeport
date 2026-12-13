@@ -1,35 +1,18 @@
-import { createContext, FC, PropsWithChildren, useContext } from 'react';
+import { ComponentProps, FC } from 'react';
 
-interface EditFieldContextValue {
-  /** The object being edited, e.g. an offering, a resource, etc. */
-  scope: Record<string, any>;
-  /** The callback to persist field changes. */
-  callback(formData: any): Promise<any>;
-  /** Tooltip shown on a disabled edit control to explain why fields in this
-   * scope are read-only (e.g. "This call is active and cannot be edited."). */
-  readOnlyReason?: string;
-}
+import { EditFieldProvider as BaseEditFieldProvider } from 'waldur-form';
 
-const EditFieldContext = createContext<EditFieldContextValue | null>(null);
+import { useUser } from '@/workspace/hooks';
+
+export { useEditFieldContext } from 'waldur-form';
 
 /**
- * Provides `scope` (the object being edited) and `callback` (the persist function)
- * to all descendant EditField components, eliminating prop drilling.
- *
- * @example
- * ```tsx
- * <EditFieldProvider scope={offering} callback={update}>
- *   <StringEditField name="service_attributes.backend_url" label="API URL" />
- *   <SecretEditField name="service_attributes.password" label="Password" />
- * </EditFieldProvider>
- * ```
+ * waldur-form's provider, told whether the signed-in user is staff, so a
+ * staff-only field is editable for staff and read-only for everyone else.
  */
 export const EditFieldProvider: FC<
-  PropsWithChildren<EditFieldContextValue>
-> = ({ scope, callback, readOnlyReason, children }) => (
-  <EditFieldContext.Provider value={{ scope, callback, readOnlyReason }}>
-    {children}
-  </EditFieldContext.Provider>
-);
-
-export const useEditFieldContext = () => useContext(EditFieldContext);
+  ComponentProps<typeof BaseEditFieldProvider>
+> = (props) => {
+  const user = useUser();
+  return <BaseEditFieldProvider isStaff={user?.is_staff} {...props} />;
+};

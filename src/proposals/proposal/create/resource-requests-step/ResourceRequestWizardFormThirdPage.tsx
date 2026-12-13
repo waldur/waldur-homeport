@@ -6,6 +6,7 @@ import { WizardForm, WizardFormStepProps } from 'waldur-wizard';
 import { translate } from '@/i18n';
 import { getAllModelsOption } from '@/marketplace/common/modelSelection';
 import { OptionsForm } from '@/marketplace/common/OptionsForm';
+import { getOfferingForOrderForm } from '@/marketplace/releases/utils';
 import { PREPAID_DURATION_MONTHS } from '@/proposals/prepaidDuration';
 import { PurchaseOrderFields } from '@/proposals/PurchaseOrderFields';
 import { getPurchaseOrderRequirement } from '@/proposals/purchaseOrderRequirement';
@@ -22,7 +23,9 @@ export const ResourceRequestWizardFormThirdPage: FunctionComponent<
     subscription: { values: true },
   });
   const { mainOffering, offering, plan, limits, attributes } = values;
-  const _offering = mainOffering || offering;
+  // Without the release option while the offering publishes no releases,
+  // as in the order form.
+  const _offering = getOfferingForOrderForm(mainOffering || offering);
 
   const { showPurchaseOrder, isRequired } = getPurchaseOrderRequirement(
     offering,

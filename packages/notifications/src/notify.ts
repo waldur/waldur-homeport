@@ -13,7 +13,7 @@ export interface ToastOptions {
   duration?: number;
 }
 
-let formatErrorResponse = (error: unknown): string =>
+let errorResponseFormatter = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
 /**
@@ -25,8 +25,15 @@ let formatErrorResponse = (error: unknown): string =>
 export const setErrorResponseFormatter = (
   formatter: (error: unknown) => string,
 ) => {
-  formatErrorResponse = formatter;
+  errorResponseFormatter = formatter;
 };
+
+/**
+ * The text the app's registered formatter (setErrorResponseFormatter) gives
+ * for an API error, for a component that shows it in place of a toast.
+ */
+export const formatErrorResponse = (error: unknown): string =>
+  errorResponseFormatter(error);
 
 /** An error toast for a failed request: `message`, then the error's details. */
 export const showErrorResponse = (

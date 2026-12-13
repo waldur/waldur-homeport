@@ -5,6 +5,7 @@ import {
   feedbackCollectorsList,
 } from 'waldur-js-client';
 
+import { tabTableProps } from '@/administration/tabTableProps';
 import { CreateModalButton, EditModalButton } from '@/core/buttons';
 import { formatDateTime } from '@/core/dateUtils';
 import { lazyComponent } from '@/core/lazyComponent';
@@ -15,7 +16,7 @@ import { RemovalActionItem } from '@/resource/actions/RemovalActionItem';
 import { ActionsDropdown } from '@/table/ActionsDropdown';
 import { createFetcher } from '@/table/api';
 import Table from '@/table/Table';
-import { Column } from '@/table/types';
+import { Column, TableWithPortal } from '@/table/types';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
@@ -91,7 +92,9 @@ const renderStatus = ({ row }: { row: FeedbackCollector }) => {
 };
 
 /** Who may send in-context feedback, and how; staff and support edit them. */
-export const FeedbackCollectorsList = () => {
+export const FeedbackCollectorsList: FunctionComponent<
+  Partial<TableWithPortal>
+> = ({ portal }) => {
   const tableProps = useTable({
     table: 'FeedbackCollectors',
     fetchData: createFetcher(feedbackCollectorsList),
@@ -129,6 +132,7 @@ export const FeedbackCollectorsList = () => {
   return (
     <Table<FeedbackCollector>
       {...tableProps}
+      {...tabTableProps(portal)}
       columns={columns}
       verboseName={translate('feedback collectors')}
       hasQuery

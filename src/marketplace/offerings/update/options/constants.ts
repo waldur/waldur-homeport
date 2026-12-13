@@ -154,6 +154,13 @@ export const FIELD_TYPES: Array<{
     ),
   },
   {
+    value: 'release',
+    label: translate('Release'),
+    description: translate(
+      'The customer picks one of the releases the offering publishes, with its changelog. Its label is what customers see a release called, and required makes every order name one. Shown once the offering publishes releases (Integration → Operations).',
+    ),
+  },
+  {
     value: 'secret',
     label: translate('Secret'),
     description: translate(
@@ -162,8 +169,12 @@ export const FIELD_TYPES: Array<{
   },
 ];
 
-// A sum has no value of its own to change after ordering.
-export const ORDER_ONLY_FIELD_TYPES: OptionFieldTypeEnum[] = ['component_sum'];
+// A sum has no value of its own to change after ordering, and a release is
+// changed with its own action, under the offering's release rules.
+export const ORDER_ONLY_FIELD_TYPES: OptionFieldTypeEnum[] = [
+  'component_sum',
+  'release',
+];
 
 // Egress rules are ordered in the Kubernetes configuration; this type only
 // changes them on an existing resource.

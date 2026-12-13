@@ -6,7 +6,7 @@ import { cn } from '../cn';
 import { IconSquare } from '../IconSquare';
 import { Tooltip } from '../Tooltip';
 
-import { useSidebarSubDepth } from './context';
+import { useSidebar, useSidebarSubDepth } from './context';
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -164,7 +164,8 @@ export interface SidebarNavItemProps {
 }
 
 /**
- * Standard clickable navigation item with icon, label, and badge.
+ * Standard clickable navigation item with icon, label, and badge. On a phone,
+ * choosing one closes the drawer, which would otherwise stay over the page.
  */
 export const SidebarNavItem = ({
   icon,
@@ -173,25 +174,31 @@ export const SidebarNavItem = ({
   count,
   onClick,
   href,
-}: SidebarNavItemProps) => (
-  <SidebarMenuItem>
-    <SidebarMenuButton
-      asChild={!!href}
-      active={active}
-      tooltip={label}
-      onClick={onClick}
-      type={href ? undefined : 'button'}
-    >
-      {href ? (
-        <a href={href}>
+}: SidebarNavItemProps) => {
+  const { setOpenMobile } = useSidebar();
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton
+        asChild={!!href}
+        active={active}
+        tooltip={label}
+        onClick={() => {
+          onClick?.();
+          setOpenMobile(false);
+        }}
+        type={href ? undefined : 'button'}
+      >
+        {href ? (
+          <a href={href}>
+            <SidebarMenuItemContent icon={icon} label={label} badge={count} />
+          </a>
+        ) : (
           <SidebarMenuItemContent icon={icon} label={label} badge={count} />
-        </a>
-      ) : (
-        <SidebarMenuItemContent icon={icon} label={label} badge={count} />
-      )}
-    </SidebarMenuButton>
-  </SidebarMenuItem>
-);
+        )}
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  );
+};
 
 /**
  * Props for `SidebarMenuLinkItem`.

@@ -1,4 +1,4 @@
-import { ShieldCheckIcon } from '@phosphor-icons/react';
+import { ShieldCheckIcon, WarningOctagonIcon } from '@phosphor-icons/react';
 import { FC, useMemo } from 'react';
 import {
   ProposalRoleAssignment,
@@ -6,11 +6,14 @@ import {
   proposalRoleAssignmentsList,
 } from 'waldur-js-client';
 
+import { myEvaluatorRolesFilter } from 'waldur-proposals';
 import { Badge } from 'waldur-ui';
 
 import { formatDate } from '@/core/dateUtils';
+import { lazyComponent } from '@/core/lazyComponent';
 import { Link } from '@/core/Link';
 import { translate } from '@/i18n';
+import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { ActionItem } from '@/resource/actions/ActionItem';
 import { ActionsDropdown } from '@/table/ActionsDropdown';
@@ -24,9 +27,54 @@ import { getArchivedCallReason, isRowOfArchivedCall } from '../archivedCall';
 import { CoiDeclaration } from '../coi-declaration/CoiDeclaration';
 import { coiStateLabel } from '../proposal-roles/constants';
 
+import { ConflictCheckCard } from './ConflictCheckCard';
 import { MyReviewsLayout } from './MyReviewsLayout';
 import { useMyWorkTitle } from './myWorkTitle';
 import { useMyReviewsTabs } from './tabs';
+
+const ReportConflictDialog = lazyComponent(() =>
+  import('./ReportConflictDialog').then((module) => ({
+    default: module.ReportConflictDialog,
+  })),
+);
+
+/** Whether the role opens its proposal to the holder now. */
+const opensProposal = (row: ProposalRoleAssignment) =>
+  !row.awaits_coi_confirmation && !row.has_standing_conflict;
+
+/**
+ * A conflict can be reported while the role awaits the confirmation, or after
+ * it: one may come to light later. Not once one is on record.
+ */
+export const canReportConflict = (row: ProposalRoleAssignment) =>
+  row.is_active && !row.has_standing_conflict;
+
+const ReportConflictAction: FC<{
+  row: ProposalRoleAssignment;
+  refetch(): void;
+}> = ({ row, refetch }) => {
+  const { openDialog } = useModal();
+  return (
+    <ActionItem
+      title={translate('Report a conflict of interest')}
+      action={() =>
+        openDialog(ReportConflictDialog, {
+          resolve: { assignment: row, refetch },
+          size: 'md',
+        })
+      }
+      disabled={isRowOfArchivedCall(row)}
+      tooltip={isRowOfArchivedCall(row) ? getArchivedCallReason() : undefined}
+      iconNode={<WarningOctagonIcon weight="bold" />}
+      className="text-danger"
+    />
+  );
+};
+
+/** What the holder reads to decide on a conflict, before the proposal opens
+ * to them. */
+const ConflictCheckRow: FC<{ row: ProposalRoleAssignment }> = ({ row }) =>
+  row.conflict_check ? <ConflictCheckCard check={row.conflict_check} /> : null;
 
 const ConfirmNoConflictAction: FC<{
   row: ProposalRoleAssignment;
@@ -39,13 +87,20 @@ const ConfirmNoConflictAction: FC<{
     confirmation: {
       title: translate('Confirm no conflict of interest'),
       body: (
-        <CoiDeclaration
-          text={row.coi_declaration_text}
-          fallback={translate(
-            'I confirm that I have no conflict of interest with the proposal {proposal}: no personal, professional or financial tie to its applicants that could bias my evaluation.',
-            { proposal: row.proposal_name },
-          )}
-        />
+        <>
+          {row.conflict_check ? (
+            <div className="mb-4">
+              <ConflictCheckCard check={row.conflict_check} />
+            </div>
+          ) : null}
+          <CoiDeclaration
+            text={row.coi_declaration_text}
+            fallback={translate(
+              'I confirm that I have no conflict of interest with the proposal {proposal}: no personal, professional or financial tie to its applicants that could bias my evaluation.',
+              { proposal: row.proposal_name },
+            )}
+          />
+        </>
       ),
     },
     successMessage: translate('Thank you. The proposal is now open to you.'),
@@ -74,7 +129,7 @@ export const MyEvaluatorRolesPage: FC = () => {
   const user = useUser();
 
   const filter = useMemo(
-    () => ({ user_uuid: user?.uuid, is_active: true }),
+    () => myEvaluatorRolesFilter(user?.uuid),
     [user?.uuid],
   );
 
@@ -88,7 +143,7 @@ export const MyEvaluatorRolesPage: FC = () => {
     {
       title: translate('Proposal'),
       render: ({ row }) =>
-        row.awaits_coi_confirmation ? (
+        !opensProposal(row) ? (
           <span className="font-medium text-primary">{row.proposal_name}</span>
         ) : (
           <Link
@@ -118,7 +173,11 @@ export const MyEvaluatorRolesPage: FC = () => {
     {
       title: translate('Conflict of interest'),
       render: ({ row }) =>
-        row.awaits_coi_confirmation ? (
+        row.has_standing_conflict ? (
+          <Badge variant="danger" size="sm" shape="pill" tone="outline">
+            {coiStateLabel(row)}
+          </Badge>
+        ) : row.awaits_coi_confirmation ? (
           <Badge variant="warning" size="sm" shape="pill" tone="outline">
             {coiStateLabel(row)}
           </Badge>
@@ -141,18 +200,27 @@ export const MyEvaluatorRolesPage: FC = () => {
         tabs={tabs}
         verboseName={translate('evaluator roles')}
         rowActions={({ row, fetch }) =>
-          row.awaits_coi_confirmation ? (
+          canReportConflict(row) ? (
             <ActionsDropdown
               row={row}
               refetch={fetch}
               actions={[
+                ...(row.awaits_coi_confirmation
+                  ? [
+                      ({ row, refetch }) => (
+                        <ConfirmNoConflictAction row={row} refetch={refetch} />
+                      ),
+                    ]
+                  : []),
                 ({ row, refetch }) => (
-                  <ConfirmNoConflictAction row={row} refetch={refetch} />
+                  <ReportConflictAction row={row} refetch={refetch} />
                 ),
               ]}
             />
           ) : null
         }
+        expandableRow={ConflictCheckRow}
+        isRowExpandable={(row) => Boolean(row.conflict_check)}
       />
     </MyReviewsLayout>
   );

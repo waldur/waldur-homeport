@@ -1,9 +1,9 @@
-import { FC, useId, useMemo, useRef, useState } from 'react';
+import { FC, useCallback, useId, useMemo, useRef, useState } from 'react';
 import { WorkflowDescription } from 'waldur-js-client';
 
 import { Select, Switch } from 'waldur-ui';
 
-import { ExportButtons } from '@/core/diagram/ExportButtons';
+import { ExportMenu } from '@/core/diagram/ExportMenu';
 import { paletteVars, useDiagramPalette } from '@/core/diagram/palette';
 import { ScrollRegion } from '@/core/diagram/ScrollRegion';
 import { translate } from '@/i18n';
@@ -11,6 +11,7 @@ import { translate } from '@/i18n';
 import { PanelHeaderControls } from '../PanelHeaderControls';
 import { useCallWorkflowProgress } from '../queries';
 import { OpenStep } from '../RoleMatrix';
+import { useValidationDrawingExport } from '../validationExport';
 
 import { describeDiagram, DiagramTextList } from './diagramText';
 import { progressByStep, progressLegend } from './overlay';
@@ -83,6 +84,9 @@ export const WorkflowDiagramPanel: FC<{
   showDisabled?: boolean;
 }> = ({ description, name, callUuid, onOpenStep, showDisabled }) => {
   const svgRef = useRef<SVGSVGElement>(null);
+  const getSvg = useCallback(() => svgRef.current, []);
+  // On the Validation page the panel's own Export carries PNG and SVG.
+  const exportedByPanel = useValidationDrawingExport(getSvg, name);
   const listId = useId();
   const layout = useDiagramLayout(description, showDisabled);
   const steps = useMemo(() => describeDiagram(layout), [layout]);
@@ -126,6 +130,7 @@ export const WorkflowDiagramPanel: FC<{
               onChange={(option: any) => setRoundUuid(option?.value ?? null)}
               isClearable={false}
               isSearchable={false}
+              size="lg"
             />
           </div>
         ) : null}
@@ -141,9 +146,11 @@ export const WorkflowDiagramPanel: FC<{
             {translate('Progress could not be loaded.')}
           </span>
         ) : null}
-        <div className="ms-auto flex gap-1.5">
-          <ExportButtons getSvg={() => svgRef.current} name={name} />
-        </div>
+        {exportedByPanel ? null : (
+          <div className="ms-auto flex gap-1.5">
+            <ExportMenu getSvg={getSvg} name={name} />
+          </div>
+        )}
       </PanelHeaderControls>
       <ScrollRegion
         className="workflow-diagram-scroll"

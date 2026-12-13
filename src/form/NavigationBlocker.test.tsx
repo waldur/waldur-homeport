@@ -18,6 +18,9 @@ const renderForm = (props: { warnOnUnload?: boolean } = {}) => {
       render={({ form }) => (
         <>
           <Field name="description" component="input" aria-label="Desc" />
+          <button type="button" onClick={() => form.submit()}>
+            Save
+          </button>
           <Field name="users" component="input" aria-label="Users" />
           <button type="button" onClick={() => form.change('users', 'x')}>
             Mirror
@@ -85,6 +88,18 @@ describe('NavigationBlocker', () => {
 
     renderForm({ warnOnUnload: true });
     await userEvent.type(screen.getByLabelText('Desc'), ' edited');
+    expect(unloadPrevented()).toBe(true);
+  });
+
+  it('asks again for a change made after a save', async () => {
+    renderForm({ warnOnUnload: true });
+    const input = screen.getByLabelText('Desc');
+
+    await userEvent.type(input, '!');
+    await userEvent.click(screen.getByText('Save'));
+    expect(unloadPrevented()).toBe(false);
+
+    await userEvent.type(input, '?');
     expect(unloadPrevented()).toBe(true);
   });
 

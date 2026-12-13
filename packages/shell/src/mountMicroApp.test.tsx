@@ -9,6 +9,7 @@ import {
   mountMicroApp,
   portalLoginRedirect,
 } from './mountMicroApp';
+import { ReauthenticationCancelled } from './reauthentication/api';
 
 vi.mock('./bootstrap', () => ({ bootstrapMicroApp: vi.fn() }));
 
@@ -60,7 +61,18 @@ describe('createMicroAppQueryClient', () => {
 
   it('does not refetch on focus, and retries once', () => {
     const queries = createMicroAppQueryClient().getDefaultOptions().queries;
-    expect(queries).toMatchObject({ refetchOnWindowFocus: false, retry: 1 });
+    const retry = queries.retry as (count: number, error: unknown) => boolean;
+    expect(queries).toMatchObject({ refetchOnWindowFocus: false });
+    expect(retry(0, new Error('Failed'))).toBe(true);
+    expect(retry(1, new Error('Failed'))).toBe(false);
+  });
+
+  it('does not retry a query the user declined to confirm', () => {
+    const queries = createMicroAppQueryClient().getDefaultOptions().queries;
+    const retry = queries.retry as (count: number, error: unknown) => boolean;
+    expect(retry(0, new ReauthenticationCancelled('Not confirmed.'))).toBe(
+      false,
+    );
   });
 });
 

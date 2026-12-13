@@ -18,6 +18,7 @@ import { Badge, BaseButton } from 'waldur-ui';
 
 import { AddButton } from '@/core/AddButton';
 import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
+import { GuidanceText } from '@/core/GuidanceText';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
@@ -362,7 +363,10 @@ export const BaseQuestionsTable: FC<BaseQuestionsTableProps> = ({
         <div className="flex flex-col">
           <span className="font-medium text-sm mb-1">{row.description}</span>
           {row.user_guidance && (
-            <span className="text-tertiary text-xs">{row.user_guidance}</span>
+            <GuidanceText
+              text={row.user_guidance}
+              className="text-tertiary text-xs"
+            />
           )}
         </div>
       ),

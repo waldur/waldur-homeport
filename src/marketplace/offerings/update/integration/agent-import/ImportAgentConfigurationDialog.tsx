@@ -281,6 +281,7 @@ export const ImportAgentConfigurationDialog: FC<
     invalidateQueries: [
       { queryKey: ['site-agent-config', offeringUuid] },
       { queryKey: ['slurm-policies', offeringUuid] },
+      { queryKey: ['agent-configuration-status'] },
     ],
     onError: (error) => {
       const refusal = describeImportRefusal(error);

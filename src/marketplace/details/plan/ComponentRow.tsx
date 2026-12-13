@@ -13,6 +13,7 @@ import { useCustomer } from '@/workspace/hooks';
 
 import { ComponentCost } from './ComponentCost';
 import { Component, PlanPeriod } from './types';
+import { getPlanPeriodSuffix } from './utils';
 
 interface ComponentRowProps {
   offeringComponent: Component;
@@ -66,11 +67,7 @@ export const ComponentRow2: React.FC<PropsWithChildren<ComponentRowProps>> = (
   const componentTotalPrice =
     props.offeringComponent.prices[props.activePriceIndex];
 
-  const perPeriod = !props.period
-    ? ''
-    : props.period === 'annual'
-      ? translate(' /year')
-      : translate(' /mo');
+  const perPeriod = getPlanPeriodSuffix(props.period);
 
   const limitPeriod = props.offeringComponent.limit_period as LimitPeriodEnum;
   const perLimitPeriod =
@@ -101,7 +98,8 @@ export const ComponentRow2: React.FC<PropsWithChildren<ComponentRowProps>> = (
               {': '}
               {formatCurrency(
                 perLimitPeriod
-                  ? props.offeringComponent.subTotal
+                  ? (props.offeringComponent.limitPeriodPrice ??
+                      props.offeringComponent.subTotal)
                   : componentTotalPrice,
                 ENV.plugins.WALDUR_CORE.CURRENCY_NAME,
                 4,

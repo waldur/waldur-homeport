@@ -71,6 +71,46 @@ describe('isMicroAppVisible', () => {
     ).toBe(true);
   });
 
+  it('offers an app by a role or by an expert position', () => {
+    const forExperts = app({
+      roles: ['CALL.REVIEWER'],
+      positions: ['evaluator_role', 'panel_chair'],
+    });
+    const expert = (positions: string[], roleNames: string[] = []) => ({
+      isStaff: false,
+      roleNames,
+      positions,
+    });
+    expect(isMicroAppVisible(forExperts, expert(['panel_chair']), ON)).toBe(
+      true,
+    );
+    expect(isMicroAppVisible(forExperts, expert(['evaluator_role']), ON)).toBe(
+      true,
+    );
+    expect(
+      isMicroAppVisible(forExperts, expert([], ['CALL.REVIEWER']), ON),
+    ).toBe(true);
+    expect(isMicroAppVisible(forExperts, expert(['reviewer_pool']), ON)).toBe(
+      false,
+    );
+    expect(isMicroAppVisible(forExperts, expert([]), ON)).toBe(false);
+    // A viewer from before positions existed holds none.
+    expect(isMicroAppVisible(forExperts, viewer(), ON)).toBe(false);
+  });
+
+  it('needs a position when the app names positions and no roles', () => {
+    const chairsOnly = app({ positions: ['panel_chair'] });
+    expect(isMicroAppVisible(chairsOnly, viewer(), ON)).toBe(false);
+    expect(
+      isMicroAppVisible(
+        chairsOnly,
+        { isStaff: false, roleNames: [], positions: ['panel_chair'] },
+        ON,
+      ),
+    ).toBe(true);
+    expect(isMicroAppVisible(chairsOnly, viewer([], true), ON)).toBe(true);
+  });
+
   it('keeps a staff-only app from everyone else, whatever their roles', () => {
     const staffOnly = app({ staffOnly: true, roles: ['OFFERING.MANAGER'] });
     expect(isMicroAppVisible(staffOnly, viewer(['OFFERING.MANAGER']), ON)).toBe(

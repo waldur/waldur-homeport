@@ -1,0 +1,549 @@
+import {
+  CheckIcon,
+  ShieldCheckIcon,
+  TrayIcon,
+  XIcon,
+} from '@phosphor-icons/react';
+import { ReactNode } from 'react';
+import { formatDate, formatDaysUntil, translate } from 'waldur-i18n-runtime';
+import {
+  assignmentItemsAccept,
+  assignmentItemsDecline,
+  CallReviewerPool,
+  callReviewerPoolsAccept,
+  callReviewerPoolsDecline,
+  ExpertContract,
+  MyAssignmentBatchDetail,
+  MyAssignmentItem,
+  MyTask,
+  ProposalRoleAssignment,
+  proposalRoleAssignmentsConfirmNoConflict,
+} from 'waldur-js-client';
+import { Page, PageHeader, QueryState, SectionCard } from 'waldur-layout';
+import { CallGroup, CoiDeclaration, groupByCall } from 'waldur-proposals';
+import { useManagedMutation } from 'waldur-shell';
+import { Badge, BaseButton, NoResult, TextLink } from 'waldur-ui';
+
+import {
+  portalReviewsUrl,
+  portalEvaluatorRolesUrl,
+  reportTaskUrl,
+} from '../links';
+import { ExpertTasks, useExpertTasks } from '../queries';
+
+/** A call and its cut-off, over the rows they hold. */
+const CallGroupList = <T,>({
+  name,
+  groups,
+  renderItem,
+}: {
+  /** Which list: names each group's heading for tests. */
+  name: string;
+  groups: CallGroup<T>[];
+  renderItem: (item: T) => ReactNode;
+}) => (
+  <div className="flex flex-col gap-4">
+    {groups.map((group) => (
+      <div key={group.key} className="flex flex-col">
+        <h4
+          className="mb-1 text-sm font-semibold text-tertiary"
+          data-testid={`${name}-group`}
+        >
+          {group.roundName
+            ? translate('{call} · {round}', {
+                call: group.callName,
+                round: group.roundName,
+              })
+            : group.callName}
+        </h4>
+        <ul className="m-0 flex list-none flex-col p-0">
+          {group.items.map(renderItem)}
+        </ul>
+      </div>
+    ))}
+  </div>
+);
+
+/** One piece of work: what it is on the left, what to do on the right. */
+const TaskRow = ({
+  title,
+  detail,
+  actions,
+}: {
+  title: ReactNode;
+  detail?: ReactNode;
+  actions?: ReactNode;
+}) => (
+  <li className="flex flex-wrap items-center justify-between gap-3 border-b border-divider py-3 last:border-b-0">
+    <div className="flex min-w-0 flex-col gap-0.5">
+      <div className="font-medium text-primary">{title}</div>
+      {detail ? <div className="text-sm text-quaternary">{detail}</div> : null}
+    </div>
+    {actions ? (
+      <div className="flex flex-wrap items-center gap-2">{actions}</div>
+    ) : null}
+  </li>
+);
+
+const Due = ({ at, overdue }: { at: string | null; overdue?: boolean }) =>
+  at ? (
+    <span className="flex items-center gap-1.5 text-sm">
+      <span>{translate('Due {date}', { date: formatDate(at) })}</span>
+      {overdue ? (
+        <Badge variant="danger" size="sm" shape="pill">
+          {translate('Overdue')}
+        </Badge>
+      ) : (
+        <span className="text-quaternary">{formatDaysUntil(at)}</span>
+      )}
+    </span>
+  ) : null;
+
+const ContractsSection = ({ contracts }: { contracts: ExpertContract[] }) => (
+  <SectionCard
+    title={translate('Waiting for your contract')}
+    description={translate(
+      'The proposals of these calls open to you once your contract is signed. The peer-review office records the signature.',
+    )}
+  >
+    <CallGroupList
+      name="contracts"
+      groups={groupByCall(contracts, (contract) => ({
+        callUuid: contract.call,
+        callName: contract.call_name,
+        roundUuid: contract.round,
+        roundName: contract.round_name,
+      }))}
+      renderItem={(contract) => (
+        <TaskRow
+          key={contract.uuid}
+          title={translate('Contract not signed yet')}
+          detail={
+            contract.reference
+              ? translate('Reference {reference}', {
+                  reference: contract.reference,
+                })
+              : undefined
+          }
+          actions={
+            <Badge variant="warning" shape="pill">
+              {translate('Unsigned')}
+            </Badge>
+          }
+        />
+      )}
+    />
+  </SectionCard>
+);
+
+const ConfirmNoConflictButton = ({
+  role,
+}: {
+  role: ProposalRoleAssignment;
+}) => {
+  const { mutate, isPending } = useManagedMutation<unknown, unknown, void>({
+    mutationFn: () =>
+      proposalRoleAssignmentsConfirmNoConflict({ path: { uuid: role.uuid } }),
+    confirmation: {
+      title: translate('Confirm no conflict of interest'),
+      body: (
+        <CoiDeclaration
+          text={role.coi_declaration_text}
+          fallback={translate(
+            'I confirm that I have no conflict of interest with the proposal {proposal}: no personal, professional or financial tie to its applicants that could bias my evaluation.',
+            { proposal: role.proposal_name },
+          )}
+        />
+      ),
+      options: {
+        positiveButton: translate('Confirm'),
+        positiveButtonVariant: 'primary',
+      },
+    },
+    successMessage: translate('Thank you. The proposal is now open to you.'),
+    errorMessage: translate('Unable to confirm.'),
+  });
+  return (
+    <BaseButton
+      label={translate('No conflict')}
+      iconNode={<ShieldCheckIcon weight="bold" />}
+      variant="primary"
+      size="sm"
+      pending={isPending}
+      onClick={() => mutate()}
+    />
+  );
+};
+
+const ConflictsSection = ({
+  conflicts,
+}: {
+  conflicts: ProposalRoleAssignment[];
+}) => (
+  <SectionCard
+    title={translate('Confirm you have no conflict of interest')}
+    description={translate(
+      'The proposal opens to you once you confirm. Until then you see its title only.',
+    )}
+    actions={
+      <Badge variant="warning" shape="pill">
+        {translate('{count} to confirm', { count: conflicts.length })}
+      </Badge>
+    }
+  >
+    <CallGroupList
+      name="conflicts"
+      groups={groupByCall(conflicts, (role) => ({
+        callUuid: role.call_uuid,
+        callName: role.call_name,
+      }))}
+      renderItem={(role) => (
+        <TaskRow
+          key={role.uuid}
+          title={role.proposal_name}
+          detail={role.role_name}
+          actions={<ConfirmNoConflictButton role={role} />}
+        />
+      )}
+    />
+  </SectionCard>
+);
+
+/** Declining asks why, optionally: the call team reads it. */
+const declineReasonOptions = () => ({
+  positiveButton: translate('Decline'),
+  positiveButtonVariant: 'danger' as const,
+  showInput: true,
+  inputLabel: translate('Reason'),
+  inputPlaceholder: translate('Optional, for example a conflict of interest'),
+  inputRequired: false,
+});
+
+const declineReason = (result: { input?: string } | void) =>
+  (result && result.input?.trim()) || translate('User declined');
+
+const PoolInvitationActions = ({
+  invitation,
+}: {
+  invitation: CallReviewerPool;
+}) => {
+  const accept = useManagedMutation<unknown, unknown, void>({
+    mutationFn: () =>
+      callReviewerPoolsAccept({ path: { uuid: invitation.uuid }, body: [] }),
+    confirmation: {
+      title: translate('Accept invitation'),
+      body: translate(
+        'By accepting this invitation to review proposals for "{call}", you agree to:\n\n• Review assigned proposals within the specified deadlines\n• Maintain confidentiality of proposal contents\n• Declare any conflicts of interest',
+        { call: invitation.call_name },
+      ),
+      options: {
+        positiveButton: translate('Accept'),
+        positiveButtonVariant: 'primary',
+      },
+    },
+    successMessage: translate('Invitation accepted.'),
+    errorMessage: translate('Unable to accept invitation.'),
+  });
+  const decline = useManagedMutation<
+    unknown,
+    unknown,
+    { input?: string } | void
+  >({
+    mutationFn: (result) =>
+      callReviewerPoolsDecline({
+        path: { uuid: invitation.uuid },
+        body: { reason: declineReason(result) },
+      }),
+    confirmation: {
+      title: translate('Decline invitation'),
+      body: translate(
+        'Are you sure you want to decline the invitation to review proposals for "{call}"?',
+        { call: invitation.call_name },
+      ),
+      options: declineReasonOptions(),
+    },
+    successMessage: translate('Invitation declined.'),
+    errorMessage: translate('Unable to decline invitation.'),
+  });
+  return (
+    <>
+      <BaseButton
+        label={translate('Decline')}
+        iconNode={<XIcon weight="bold" />}
+        variant="secondary"
+        size="sm"
+        pending={decline.isPending}
+        onClick={() => decline.mutate()}
+      />
+      <BaseButton
+        label={translate('Accept')}
+        iconNode={<CheckIcon weight="bold" />}
+        variant="primary"
+        size="sm"
+        pending={accept.isPending}
+        onClick={() => accept.mutate()}
+      />
+    </>
+  );
+};
+
+const AssignmentItemActions = ({ item }: { item: MyAssignmentItem }) => {
+  const accept = useManagedMutation<unknown, unknown, void>({
+    mutationFn: () => assignmentItemsAccept({ path: { uuid: item.uuid } }),
+    successMessage: translate('Assignment accepted.'),
+    errorMessage: translate('Unable to accept.'),
+  });
+  const decline = useManagedMutation<
+    unknown,
+    unknown,
+    { input?: string } | void
+  >({
+    mutationFn: (result) =>
+      assignmentItemsDecline({
+        path: { uuid: item.uuid },
+        body: { reason: declineReason(result) },
+      }),
+    confirmation: {
+      title: translate('Decline assignment'),
+      body: translate(
+        'Are you sure you want to decline reviewing this proposal: {proposal}?',
+        { proposal: item.proposal_name },
+      ),
+      options: declineReasonOptions(),
+    },
+    successMessage: translate('Assignment declined.'),
+    errorMessage: translate('Unable to decline.'),
+  });
+  return (
+    <>
+      <BaseButton
+        label={translate('Decline')}
+        iconNode={<XIcon weight="bold" />}
+        variant="secondary"
+        size="sm"
+        pending={decline.isPending}
+        onClick={() => decline.mutate()}
+      />
+      <BaseButton
+        label={translate('Accept')}
+        iconNode={<CheckIcon weight="bold" />}
+        variant="primary"
+        size="sm"
+        pending={accept.isPending}
+        onClick={() => accept.mutate()}
+      />
+    </>
+  );
+};
+
+type Invitation =
+  | { kind: 'pool'; invitation: CallReviewerPool }
+  | {
+      kind: 'assignment';
+      batch: MyAssignmentBatchDetail;
+      item: MyAssignmentItem;
+    };
+
+const invitationsOf = (
+  invitations: CallReviewerPool[],
+  batches: MyAssignmentBatchDetail[],
+): Invitation[] => [
+  ...invitations.map((invitation) => ({ kind: 'pool' as const, invitation })),
+  ...batches.flatMap((batch) =>
+    batch.items
+      .filter((item) => item.status === 'pending' && !item.is_expired)
+      .map((item) => ({ kind: 'assignment' as const, batch, item })),
+  ),
+];
+
+const InvitationsSection = ({ items }: { items: Invitation[] }) => (
+  <SectionCard
+    title={translate('Invitations')}
+    description={translate(
+      'Calls that invite you to their reviewer pool, and proposals offered to you for review.',
+    )}
+  >
+    <CallGroupList
+      name="invitations"
+      groups={groupByCall(items, (entry) =>
+        entry.kind === 'pool'
+          ? {
+              callUuid: entry.invitation.call_uuid,
+              callName: entry.invitation.call_name,
+              roundUuid: entry.invitation.round_uuid,
+              roundName: entry.invitation.round_name,
+            }
+          : {
+              callUuid: entry.batch.call_uuid,
+              callName: entry.batch.call_name,
+            },
+      )}
+      renderItem={(entry) =>
+        entry.kind === 'pool' ? (
+          <TaskRow
+            key={entry.invitation.uuid}
+            title={translate('Join the reviewer pool')}
+            detail={
+              entry.invitation.invitation_expires_at
+                ? translate('Answer by {date}', {
+                    date: formatDate(entry.invitation.invitation_expires_at),
+                  })
+                : undefined
+            }
+            actions={<PoolInvitationActions invitation={entry.invitation} />}
+          />
+        ) : (
+          <TaskRow
+            key={entry.item.uuid}
+            title={translate('Review {proposal}', {
+              proposal: entry.item.proposal_name,
+            })}
+            detail={
+              entry.item.expires_at
+                ? translate('Answer by {date}', {
+                    date: formatDate(entry.item.expires_at),
+                  })
+                : undefined
+            }
+            actions={<AssignmentItemActions item={entry.item} />}
+          />
+        )
+      }
+    />
+  </SectionCard>
+);
+
+const ReportsSection = ({ reports }: { reports: MyTask[] }) => (
+  <SectionCard
+    title={translate('Reports to write')}
+    description={translate(
+      'Your reports and reviews, soonest due first. Each opens where it is written.',
+    )}
+  >
+    <CallGroupList
+      name="reports"
+      groups={groupByCall(reports, (task) => ({
+        callUuid: task.call_uuid,
+        callName: task.call_name,
+        roundUuid: task.round_uuid,
+        roundName: task.round_name,
+      }))}
+      renderItem={(task) => {
+        const href = reportTaskUrl(task);
+        return (
+          <TaskRow
+            key={task.key}
+            title={
+              task.proposal_name
+                ? translate('{task}: {proposal}', {
+                    task: task.needed_label,
+                    proposal: task.proposal_name,
+                  })
+                : task.needed_label
+            }
+            detail={
+              [task.step_name, task.detail].filter(Boolean).join(' · ') ||
+              undefined
+            }
+            actions={
+              <>
+                <Due at={task.due_at} overdue={task.is_overdue} />
+                {href ? (
+                  <TextLink to={href}>{translate('Open')}</TextLink>
+                ) : null}
+              </>
+            }
+          />
+        );
+      }}
+    />
+  </SectionCard>
+);
+
+const OtherWork = ({ count }: { count: number }) => (
+  <p className="mb-0 text-sm text-quaternary">
+    {translate(
+      'Other tasks in the portal: {count}, such as work for an applicant or a call team.',
+      { count },
+    )}{' '}
+    <TextLink to={portalReviewsUrl()}>{translate('Open your tasks')}</TextLink>
+  </p>
+);
+
+const NothingToDo = () => (
+  <NoResult
+    icon={<TrayIcon weight="bold" size={24} />}
+    title={translate('Nothing is waiting for you')}
+    message={
+      <>
+        {translate(
+          'Conflict confirmations, invitations and reports appear here as calls give them to you.',
+        )}{' '}
+        <TextLink to={portalEvaluatorRolesUrl()}>
+          {translate('See the proposals you hold a role on')}
+        </TextLink>
+      </>
+    }
+    noAction
+  />
+);
+
+/** Whether the page has anything to show besides the other tasks' line. */
+const hasExpertWork = (tasks: ExpertTasks) =>
+  tasks.contracts.length > 0 ||
+  tasks.conflicts.length > 0 ||
+  tasks.invitations.length > 0 ||
+  tasks.assignments.some((batch) =>
+    batch.items.some((item) => item.status === 'pending' && !item.is_expired),
+  ) ||
+  tasks.reports.length > 0;
+
+/**
+ * Everything a call's expert has to do, by kind and, within each, by call and
+ * cut-off: contracts waiting for a signature, conflicts of interest to
+ * confirm, invitations and assignments to answer, reports to write. Answers
+ * are given here; reports are still written in the portal.
+ */
+export const TasksPage = () => {
+  const tasks = useExpertTasks();
+  const invitations = invitationsOf(tasks.invitations, tasks.assignments);
+  return (
+    <Page>
+      <PageHeader
+        title={translate('Your tasks')}
+        description={translate(
+          'What the calls you serve on are waiting for from you.',
+        )}
+      />
+      <QueryState
+        query={tasks}
+        errorTitle={translate('Could not load your tasks')}
+        isEmpty={!hasExpertWork(tasks)}
+        empty={
+          <div className="flex flex-col gap-4">
+            <NothingToDo />
+            {tasks.otherCount ? <OtherWork count={tasks.otherCount} /> : null}
+          </div>
+        }
+      >
+        {() => (
+          <div className="flex flex-col gap-5">
+            {tasks.contracts.length ? (
+              <ContractsSection contracts={tasks.contracts} />
+            ) : null}
+            {tasks.conflicts.length ? (
+              <ConflictsSection conflicts={tasks.conflicts} />
+            ) : null}
+            {invitations.length ? (
+              <InvitationsSection items={invitations} />
+            ) : null}
+            {tasks.reports.length ? (
+              <ReportsSection reports={tasks.reports} />
+            ) : null}
+            {tasks.otherCount ? <OtherWork count={tasks.otherCount} /> : null}
+          </div>
+        )}
+      </QueryState>
+    </Page>
+  );
+};

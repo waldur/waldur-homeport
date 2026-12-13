@@ -463,6 +463,52 @@ const OnUnlessFalseSwitch = ({
   );
 };
 
+/**
+ * Whether customers pick the cluster's Kubernetes version, and from which
+ * versions. Off where something else decides it, such as the offering's
+ * release.
+ */
+const KubernetesVersionSection = ({ name }: { name: string }) => {
+  const {
+    input: { value: enabled },
+  } = useField<boolean | undefined>(`${name}.kubernetes_version_enabled`, {
+    subscription: { value: true },
+  });
+  return (
+    <K8sFormSection
+      title={translate('Kubernetes Version Configuration')}
+      topSeparator
+    >
+      <OnUnlessFalseSwitch
+        name={`${name}.kubernetes_version_enabled`}
+        label={translate('Customers pick the Kubernetes version')}
+        description={translate(
+          'Turn it off where something else decides the version, such as the release the order names. The order form then asks for no version.',
+        )}
+      />
+      {enabled !== false && (
+        <StringGroup
+          space={4}
+          required
+          label={translate('Available Kubernetes Versions')}
+          tooltipEnd
+          help={translate(
+            'Enter comma-separated list of Kubernetes versions (e.g., 1.32.0,1.33.0,1.34.0). This controls which versions users can select when creating clusters.',
+          )}
+          validate={(value) =>
+            required(value) &&
+            translate(
+              'Users cannot create clusters until Kubernetes versions are configured.',
+            )
+          }
+          name={`${name}.available_kubernetes_versions`}
+          placeholder="1.32.0,1.33.0,1.34.0"
+        />
+      )}
+    </K8sFormSection>
+  );
+};
+
 const AccessRulesPolicySection = ({ name }: { name: string }) => (
   <K8sFormSection
     title={translate('Access rules')}
@@ -542,6 +588,13 @@ export const K8sDefaultsConfiguration: React.FC<{
   } = useField<LoadBalancerModeEnum>(`${name}.load_balancer_mode`, {
     subscription: { value: true },
   });
+  // The guide asks for versions; with the version not chosen by customers,
+  // nothing in it is required.
+  const {
+    input: { value: versionEnabled },
+  } = useField<boolean | undefined>(`${name}.kubernetes_version_enabled`, {
+    subscription: { value: true },
+  });
   return (
     <>
       <K8sFormSection
@@ -550,37 +603,39 @@ export const K8sDefaultsConfiguration: React.FC<{
           'Configure default resource allocations for controller nodes, load balancers, and storage volumes. These values will be used as defaults when users create new clusters.',
         )}
       >
-        <AlertItem
-          variant="info"
-          type="floating"
-          // Same 17.5px step the fields below use.
-          className="mb-4"
-          title={translate('Configuration Guide')}
-          body={
-            <>
-              <p className="mb-1.5">
-                {translate(
-                  'To make this Kubernetes option fully functional, you need to configure:',
-                )}
-              </p>
-              <ul className="mb-1.5">
-                <li>
-                  <strong>{translate('Kubernetes Versions')}</strong>{' '}
-                  {translate('(Required - see section below)')}
-                </li>
-                <li>
-                  <strong>{translate('Default Resource Sizing')}</strong>{' '}
-                  {translate('(Optional - improves user experience)')}
-                </li>
-              </ul>
-              <p className="mb-0">
-                {translate(
-                  'Without Kubernetes versions configured, users will see a warning and cannot create clusters.',
-                )}
-              </p>
-            </>
-          }
-        />
+        {versionEnabled !== false && (
+          <AlertItem
+            variant="info"
+            type="floating"
+            // Same 17.5px step the fields below use.
+            className="mb-4"
+            title={translate('Configuration Guide')}
+            body={
+              <>
+                <p className="mb-1.5">
+                  {translate(
+                    'To make this Kubernetes option fully functional, you need to configure:',
+                  )}
+                </p>
+                <ul className="mb-1.5">
+                  <li>
+                    <strong>{translate('Kubernetes Versions')}</strong>{' '}
+                    {translate('(Required - see section below)')}
+                  </li>
+                  <li>
+                    <strong>{translate('Default Resource Sizing')}</strong>{' '}
+                    {translate('(Optional - improves user experience)')}
+                  </li>
+                </ul>
+                <p className="mb-0">
+                  {translate(
+                    'Without Kubernetes versions configured, users will see a warning and cannot create clusters.',
+                  )}
+                </p>
+              </>
+            }
+          />
+        )}
         <SelectGroup
           space={4}
           name={`${name}.topology_mode`}
@@ -875,32 +930,7 @@ export const K8sDefaultsConfiguration: React.FC<{
         </div>
       </K8sFormSection>
 
-      <K8sFormSection
-        title={translate('Kubernetes Version Configuration')}
-        topSeparator
-      >
-        <div>
-          <div>
-            <StringGroup
-              space={4}
-              required
-              label={translate('Available Kubernetes Versions')}
-              tooltipEnd
-              help={translate(
-                'Enter comma-separated list of Kubernetes versions (e.g., 1.32.0,1.33.0,1.34.0). This controls which versions users can select when creating clusters.',
-              )}
-              validate={(value) =>
-                required(value) &&
-                translate(
-                  'Users cannot create clusters until Kubernetes versions are configured.',
-                )
-              }
-              name={`${name}.available_kubernetes_versions`}
-              placeholder="1.32.0,1.33.0,1.34.0"
-            />
-          </div>
-        </div>
-      </K8sFormSection>
+      <KubernetesVersionSection name={name} />
 
       <AccessRulesPolicySection name={name} />
       <EgressPolicySection name={name} />

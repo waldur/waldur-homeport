@@ -13,7 +13,6 @@ import {
   PropertyList,
   SidebarModeCard,
   StatCardGrid,
-  WaldurLogo,
 } from 'waldur-ui';
 
 import { BillingContactCard } from './BillingContactCard';
@@ -30,8 +29,8 @@ import { getModeSubtitle, getWorkspaceModes } from './workspaceModes';
  * brand row with its shortcuts button and collapse toggle, the TopBar's
  * right-side Apps/Help/Notifications/UserMenu cluster, current user,
  * theme, language) is entirely waldur-shell's <AppShell> — this file
- * doesn't touch any of those three. It passes the brand row's one
- * app-owned slot, the logo (waldur-ui's WaldurLogo).
+ * doesn't touch any of those three, and leaves the brand row's logo to
+ * AppShell, which shows the deployment's own.
  *
  * The sidebar's mode card opens the workspace picker (waldur-ui's
  * ModePickerDialog, filled from workspaceModes.tsx) and really does
@@ -140,7 +139,6 @@ export const OrgDashboardMock = () => {
   return (
     <AppShell
       appName="micro-app-poc"
-      logo={<WaldurLogo />}
       sidebarHeader={
         <SidebarModeCard
           icon={currentMode?.icon}

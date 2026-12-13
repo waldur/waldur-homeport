@@ -14,7 +14,7 @@ vi.mock('./UploadDocumentationFiles', () => ({
 const fieldConfig = {
   field_project_summary: 'required',
   field_description: 'optional',
-  field_science_sub_domain: 'hidden',
+  field_science_fields: 'hidden',
   field_supporting_documentation: 'hidden',
 };
 

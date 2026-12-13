@@ -1,15 +1,13 @@
 import { FunctionComponent, useMemo, useState } from 'react';
 import { overrideSettings } from 'waldur-js-client';
 
-import { Switch } from 'waldur-ui';
+import { CountryFlagIcon, LanguageCountry, Switch } from 'waldur-ui';
 
 import { ENV } from '@/core/config';
-import { CountryFlagIcon } from '@/core/CountryFlagIcon';
 import { Panel } from '@/core/Panel';
 import { SaveButton } from '@/core/SaveButton';
 import { translate } from '@/i18n';
 import { useLanguageSelector } from '@/i18n/useLanguageSelector';
-import { LanguageCountry } from '@/navigation/header/LanguageSelectorDropdown';
 import { useNotify } from '@/store/notify';
 import { TableQuery } from '@/table/TableQuery';
 import { useUser } from '@/workspace/hooks';

@@ -29,6 +29,7 @@ import {
 import { initSentry, SentryInitOptions } from 'waldur-telemetry';
 
 import { formatApiError } from './formatApiError';
+import { requestReauthentication } from './reauthentication/prompt';
 import { createSharedStorage } from './sharedStorage';
 import {
   isConfiguredSidebarStyle,
@@ -128,6 +129,10 @@ export function bootstrapMicroApp(
     isConfigLoaded: config.isConfigLoaded ?? (() => true),
     isOidcAccessTokenEnabled: config.isOidcAccessTokenEnabled ?? (() => false),
     onSessionExpired,
+    // A request the API refuses until the user confirms it is them (revealing
+    // an API key, say) asks in "Confirm it's you", which AppShell renders,
+    // and is sent again with the grant. Without it the 401 reached the app.
+    onReauthenticationRequired: requestReauthentication,
   });
 
   if (config.requireSession && !tokenStorage.get()) {

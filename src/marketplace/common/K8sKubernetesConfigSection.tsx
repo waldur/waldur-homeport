@@ -15,6 +15,7 @@ import {
   getLoadBalancerMode,
   validateK8sConfiguration,
   isK8sConfigurationComplete,
+  isKubernetesVersionChosen,
 } from './k8s-types';
 import { K8sFormSection } from './K8sFormSection';
 
@@ -79,25 +80,27 @@ export const K8sKubernetesConfigSection: React.FC<
 
       {/* Kubernetes Version Selection */}
       <K8sFormSection title={translate('Kubernetes configuration')}>
-        <FormGroup label={translate('Kubernetes version')} required space={4}>
-          <SelectField
-            input={{
-              value: kubernetesVersion,
-              onChange: onKubernetesVersionChange,
-              onBlur: () => {},
-            }}
-            placeholder={
-              isConfigComplete
-                ? translate('Select kubernetes version...')
-                : translate(
-                    'Configuration incomplete - please configure offering settings',
-                  )
-            }
-            simpleValue
-            isDisabled={!isConfigComplete}
-            options={getAvailableKubernetesVersions(defaultConfigs)}
-          />
-        </FormGroup>
+        {isKubernetesVersionChosen(defaultConfigs) && (
+          <FormGroup label={translate('Kubernetes version')} required space={4}>
+            <SelectField
+              input={{
+                value: kubernetesVersion,
+                onChange: onKubernetesVersionChange,
+                onBlur: () => {},
+              }}
+              placeholder={
+                isConfigComplete
+                  ? translate('Select kubernetes version...')
+                  : translate(
+                      'Configuration incomplete - please configure offering settings',
+                    )
+              }
+              simpleValue
+              isDisabled={!isConfigComplete}
+              options={getAvailableKubernetesVersions(defaultConfigs)}
+            />
+          </FormGroup>
+        )}
 
         {onTopologyChange && (
           <FormGroup

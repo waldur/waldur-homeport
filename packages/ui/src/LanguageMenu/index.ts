@@ -1,3 +1,3 @@
 export { LanguageMenu } from './LanguageMenu';
 export type { LanguageMenuProps, LanguageOption } from './LanguageMenu';
-export { getLanguageFlag } from './languageFlags';
+export { LanguageCountry } from './languageCountry';

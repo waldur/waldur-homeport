@@ -65,9 +65,9 @@ export const TableFilterActions: React.FC<TableFilterActionsProps> = (
   return (
     <div className="flex items-center gap-1.5">
       <BaseButton
-        size="sm"
+        size="lg"
         variant="text-primary"
-        className="me-auto"
+        className="me-auto px-0"
         onClick={saveFilter}
         label={
           selectedSavedFilter
@@ -76,13 +76,13 @@ export const TableFilterActions: React.FC<TableFilterActionsProps> = (
         }
       />
       <BaseButton
-        size="sm"
-        variant="secondary"
+        size="lg"
+        variant="tertiary"
         onClick={props.close}
         label={translate('Cancel')}
       />
       <BaseButton
-        size="sm"
+        size="lg"
         variant="primary"
         onClick={props.apply}
         label={translate('Apply')}

@@ -26,7 +26,12 @@ export const SiteAgentConfigAction: FC<SiteAgentConfigActionProps> = ({
       title={translate('Generate Site Agent Config')}
       action={() => {
         openDialog(SiteAgentConfigDialog, {
-          resolve: { provider: { uuid: serviceProvider?.uuid } },
+          resolve: {
+            provider: {
+              uuid: serviceProvider?.uuid,
+              customer_uuid: serviceProvider?.customer_uuid,
+            },
+          },
           size: 'lg',
         });
       }}

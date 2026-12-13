@@ -4,7 +4,9 @@ import React, {
   ReactNode,
   useCallback,
   useEffect,
+  useImperativeHandle,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { translate } from 'waldur-i18n-runtime';
@@ -162,14 +164,34 @@ export const ScrollSpyNav = forwardRef<HTMLElement, ScrollSpyNavProps>(
       };
     }, [releaseClickedTab]);
 
-    if (!items.length) return null;
-
     const currentActiveKey =
       clickedTabId || controlledActiveKey || visibleSectionId;
 
+    const navRef = useRef<HTMLElement>(null);
+    useImperativeHandle(ref, () => navRef.current);
+
+    // A nav limited in height keeps its active entry in view, unless the
+    // pointer is in it: the reader is looking for another. Only the nav is
+    // scrolled, where scrollIntoView would move the page too.
+    useEffect(() => {
+      const nav = navRef.current;
+      const entry = nav?.querySelector('[aria-current="true"]');
+      if (!entry || nav.scrollHeight <= nav.clientHeight) return;
+      if (nav.matches(':hover')) return;
+      const box = nav.getBoundingClientRect();
+      const { top, bottom } = entry.getBoundingClientRect();
+      if (top < box.top) {
+        nav.scrollTop += top - box.top;
+      } else if (bottom > box.bottom) {
+        nav.scrollTop += bottom - box.bottom;
+      }
+    }, [currentActiveKey]);
+
+    if (!items.length) return null;
+
     return (
       <nav
-        ref={ref}
+        ref={navRef}
         aria-label={ariaLabel || translate('Page sections')}
         className={className}
         {...rest}

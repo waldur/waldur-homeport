@@ -7,8 +7,10 @@
   "main": "src/index.ts",
   "dependencies": {
     "@phosphor-icons/react": "^2.1.7",
+    "attr-accept": "^3.0.0",
     "classnames": "^2.2.5",
-    "es-toolkit": "^1.52.0"
+    "es-toolkit": "^1.52.0",
+    "waldur-auth-core": "workspace:*"
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5.80.6",

@@ -40,26 +40,61 @@ export const countSelectedFilterValues = (filterValues, key) => {
 
 interface CategoryItem {
   title: string;
-  to: string;
-  params?: { category_uuid?: string; initialMode?: string };
+  to?: string;
+  params?: {
+    category_uuid?: string;
+    group_uuid?: string;
+    category?: string;
+    initialMode?: string;
+  };
+  heading?: boolean;
 }
 
+const byTitle = (a: { title: string }, b: { title: string }) =>
+  a.title.localeCompare(b.title);
+
+/**
+ * The Offerings menu: each category group is a caption over its categories,
+ * which open the group page on their own tab; categories outside any group
+ * link to their own page.
+ */
 export const getCategoryItems = (
   categories: Pick<Category, 'uuid' | 'group' | 'title'>[],
+  categoryGroups: Pick<CategoryGroup, 'uuid' | 'title' | 'url'>[] = [],
 ) => {
   if (!categories.length) return [];
-  const children: CategoryItem[] = categories
-    .sort((a, b) => (a.title > b.title ? 1 : b.title > a.title ? -1 : 0))
-    .map((category) => ({
-      title: category.title,
-      to: 'public.marketplace-category',
-      params: { category_uuid: category.uuid },
-    }));
+  const children: CategoryItem[] = [
+    {
+      title: translate('All offerings'),
+      to: 'public.offerings',
+      params: { initialMode: 'table' },
+    },
+    ...categories
+      .filter(
+        (category) =>
+          !categoryGroups.some((group) => group.url === category.group),
+      )
+      .sort(byTitle)
+      .map((category) => ({
+        title: category.title,
+        to: 'public.marketplace-category',
+        params: { category_uuid: category.uuid },
+      })),
+  ];
 
-  children.unshift({
-    title: translate('All offerings'),
-    to: 'public.offerings',
-    params: { initialMode: 'table' },
+  [...categoryGroups].sort(byTitle).forEach((group) => {
+    const members = categories
+      .filter((category) => category.group === group.url)
+      .sort(byTitle);
+    if (!members.length) return;
+    children.push(
+      { title: group.title, heading: true },
+      ...members.map((category) => ({
+        title: category.title,
+        to: 'public.marketplace-category-group',
+        params: { group_uuid: group.uuid, category: category.uuid },
+      })),
+    );
   });
 
   return [

@@ -1,4 +1,5 @@
 import { XIcon } from '@phosphor-icons/react';
+import classNames from 'classnames';
 import { FunctionComponent, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
 import { translate } from 'waldur-i18n-runtime';
@@ -52,13 +53,20 @@ export const TableFilters: FunctionComponent<TableFiltersProps> = (props) => {
           {props.filtersStorage.map((item) => (
             <div
               key={item.name}
-              className="flex items-center flex-nowrap font-semibold text-primary text-xs gap-1.5"
+              className={classNames(
+                'flex items-center font-semibold text-primary text-xs gap-1.5',
+                isMd ? 'flex-nowrap' : 'flex-wrap',
+              )}
             >
               {item.label}
               {item.component && <item.component />}
             </div>
           ))}
-          {props.filterPosition === 'menu' && (
+          {/* Hidden on phones, but mounted: its fields give the filters set by
+              default or from the URL their label and chip. */}
+          <div
+            className={props.filterPosition === 'menu' ? 'contents' : 'hidden'}
+          >
             <TableFiltersMenu
               table={props.table}
               filters={props.filters}
@@ -69,7 +77,7 @@ export const TableFilters: FunctionComponent<TableFiltersProps> = (props) => {
               applyFiltersFn={props.applyFiltersFn}
               selectedSavedFilter={props.selectedSavedFilter}
             />
-          )}
+          </div>
         </div>
       </div>
       {!props.hideClearFilters && props.filtersStorage.length > 0 && (

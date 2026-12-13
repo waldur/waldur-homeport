@@ -23,6 +23,7 @@ export const ExternalLink: FunctionComponent<ExternalLinkProps> = (props) => (
     href={props.url}
     target="_blank"
     rel="noopener noreferrer"
+    data-slot={props.buttonVariant ? 'button-link' : undefined}
     className={cn(
       // Icon and label on one line, whether or not a CSS reset makes the
       // icon a block (the micro-apps load Tailwind's preflight).

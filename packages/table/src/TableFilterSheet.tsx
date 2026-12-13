@@ -68,20 +68,19 @@ export const TableFilterSheet: FC<TableFilterSheetProps> = ({
           }
         }}
       >
-        <div className="flex items-center justify-between gap-1.5 min-h-[70px] mx-5 py-1.5 border-b border-b-secondary">
-          <div>
-            <SheetTitle className="text-lg">{translate('Filters')}</SheetTitle>
-            <SheetDescription className="font-medium text-quaternary">
-              {translate('Apply filters to table data')}
-            </SheetDescription>
-          </div>
+        <div className="mx-6 pt-6 pe-10">
+          <SheetTitle className="text-xl">{translate('Filters')}</SheetTitle>
+          <SheetDescription className="mt-1 mb-0 text-tertiary">
+            {translate('Apply filters to table data')}
+          </SheetDescription>
           <SheetClose asChild>
             <BaseButton
-              iconNode={<XIcon weight="bold" />}
+              iconNode={<XIcon weight="regular" className="text-quinary" />}
               tooltip={translate('Close')}
               tooltipSide="bottom"
-              size="sm"
-              variant="tertiary"
+              size="lg"
+              variant="tertiary-ghost"
+              className="absolute top-2.5 right-2.5"
             />
           </SheetClose>
         </div>

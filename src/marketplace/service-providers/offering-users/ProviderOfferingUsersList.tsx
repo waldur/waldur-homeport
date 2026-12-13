@@ -1,7 +1,8 @@
-import { FunctionComponent, useMemo } from 'react';
+import { FunctionComponent, useCallback, useMemo } from 'react';
 import {
   marketplaceOfferingUsersFacetsList,
   marketplaceOfferingUsersList,
+  WarningsEnum,
 } from 'waldur-js-client';
 
 import { Tooltip } from 'waldur-ui';
@@ -25,11 +26,16 @@ import {
 import { ProviderAccountButton } from '@/marketplace/service-providers/accounts/ProviderAccountLink';
 import { createFetcher } from '@/table/api';
 import Table from '@/table/Table';
-import { TableWithPortal } from '@/table/types';
+import { TableTab, TableWithPortal } from '@/table/types';
 import { useFilterValues } from '@/table/useFilterValues';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
+import { useUser } from '@/workspace/hooks';
 
+import {
+  canSeeAccountWarnings,
+  getAccountWarningsColumn,
+} from './AccountWarningBadges';
 import { CreateProviderOfferingUserButton } from './CreateProviderOfferingUserButton';
 import { OfferingUsersExpandableRow } from './OfferingUsersExpandableRow';
 import {
@@ -55,6 +61,8 @@ const mandatoryFields = [
   // columns are shown.
   'service_provider_account_uuid',
   'service_provider_account_username',
+  // Staff, support and the offering's provider see them; empty for others.
+  'warnings',
 ];
 
 export const ProviderOfferingUsersList: FunctionComponent<
@@ -71,9 +79,34 @@ export const ProviderOfferingUsersList: FunctionComponent<
       has_compliance_requirements?: boolean;
     };
     tableActions?: React.ReactNode | ((tableProps: any) => React.ReactNode);
+    /** Warnings to filter by where the table has no filter bar, i.e. on an
+     * offering's page; they replace the filter bar's choice. */
+    warning?: WarningsEnum[];
+    /** Tabs in the table's own panel, e.g. Accounts and Missing on an
+     * offering's Users tab. */
+    tabs?: TableTab[];
+    /** Called whenever the table fetches again, e.g. after a row action, for
+     * what is derived from the same accounts outside the table. */
+    onRefetch?(): void;
   }
-> = ({ provider, hasOrganizationColumn, portal, offering, tableActions }) => {
+> = ({
+  provider,
+  hasOrganizationColumn,
+  portal,
+  offering,
+  tableActions,
+  warning,
+  tabs,
+  onRefetch,
+}) => {
   const values = useFilterValues('marketplace-offering-users');
+  const user = useUser();
+  const showWarnings = canSeeAccountWarnings(user, {
+    customerId: hasOrganizationColumn
+      ? undefined
+      : offering?.customer_uuid || provider?.customer_uuid,
+    offeringId: offering?.uuid,
+  });
   const filterValues = values;
 
   // POSIX columns are hidden when the (single) offering manages no POSIX
@@ -90,10 +123,25 @@ export const ProviderOfferingUsersList: FunctionComponent<
       offering_uuid: offering?.uuid || filterValues?.offering?.uuid,
       state: filterValues?.state?.map((option) => option.value),
       has_complete_profile: filterValues?.has_complete_profile,
+      // On an offering's page only its banner chips filter: the table id is
+      // shared with the provider-wide list, whose stored filter (set there or
+      // by the dashboard card) would apply unseen with no filter bar here.
+      warning: !showWarnings
+        ? undefined
+        : offering
+          ? warning
+          : filterValues?.warning?.map((option) => option.value),
     }),
-    [provider, filterValues, offering, hasOrganizationColumn],
+    [
+      provider,
+      filterValues,
+      offering,
+      hasOrganizationColumn,
+      warning,
+      showWarnings,
+    ],
   );
-  const tableProps = useTable({
+  const table = useTable({
     table: 'marketplace-offering-users',
     syncFiltersToURL: true,
     fetchData: createFetcher(marketplaceOfferingUsersList),
@@ -102,6 +150,16 @@ export const ProviderOfferingUsersList: FunctionComponent<
     queryField: 'query',
     mandatoryFields,
   });
+  // Row actions, the refresh button and Create all fetch through this.
+  const { fetch: fetchTable } = table;
+  const fetch = useCallback(
+    (force?: boolean) => {
+      fetchTable(force);
+      onRefetch?.();
+    },
+    [fetchTable, onRefetch],
+  );
+  const tableProps = useMemo(() => ({ ...table, fetch }), [table, fetch]);
   const offeringColumn = !offering
     ? [
         {
@@ -267,6 +325,9 @@ export const ProviderOfferingUsersList: FunctionComponent<
       id: 'username',
       keys: ['username'],
     },
+    // Right after the account's username: what is wrong with an account is
+    // what a provider opens this table for.
+    ...(showWarnings ? [getAccountWarningsColumn()] : []),
     ...(showPosixColumns
       ? [
           {
@@ -335,11 +396,13 @@ export const ProviderOfferingUsersList: FunctionComponent<
       columns={columns}
       title={translate('Offering users')}
       verboseName={translate('Offering users')}
+      tabs={tabs}
       showPageSizeSelector={true}
       filters={
         !offering ? (
           <ProviderOfferingUsersFilter
             hasOrganizationColumn={hasOrganizationColumn}
+            hasWarningFilter={showWarnings}
           />
         ) : undefined
       }

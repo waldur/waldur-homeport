@@ -1,0 +1,319 @@
+import { useState } from 'react';
+import { useFormState } from 'react-final-form';
+import {
+  required,
+  StringGroup,
+  TextGroup,
+  SelectGroup,
+  BooleanGroup,
+  NumberGroup,
+} from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
+import { Checklist } from 'waldur-js-client';
+import { ButtonCaret } from 'waldur-ui';
+
+import { AnsweredFields } from './AnsweredFields';
+import { useAnsweredLock } from './answeredLock';
+import { LikertPreview } from './LikertField';
+import { isPdfOnly } from './pdfOnly';
+import { QuestionAnswerOptions } from './QuestionAnswerOptions';
+import { QuestionFileFields } from './QuestionFileFields';
+import { QuestionGroupFields } from './QuestionGroupFields';
+import { QuestionLikertFields } from './QuestionLikertFields';
+import { QuestionRichTextFields } from './QuestionRichTextFields';
+import {
+  QuestionSelectionFields,
+  YesNoOptionsWarning,
+} from './QuestionSelectionFields';
+import {
+  isCallFormChecklistType,
+  isDisplayOnlyQuestionType,
+  isQuestionFileType,
+  getQuestionTypeOptions,
+  RANGE_QUESTION_TYPES,
+  REPEATING_GROUP_CHILD_TYPES,
+} from './questionTypes';
+import { AtLeast, ChecklistQuestionForm } from './types';
+
+// The server refuses a question of only spaces as blank.
+const requiredText = (value) =>
+  required(typeof value === 'string' ? value.trim() : value);
+
+const isBlank = (value) =>
+  value === null || value === undefined || value === '';
+
+// Either bound may be left out; equal bounds are allowed, as on the server.
+const notBelowMin = (value, allValues) =>
+  !isBlank(value) &&
+  !isBlank(allValues.min_value) &&
+  Number(value) < Number(allValues.min_value)
+    ? translate('Maximum value cannot be less than the minimum value.')
+    : undefined;
+
+// The server keeps a description up to this length.
+const DESCRIPTION_LENGTH = 4096;
+
+const descriptionLabels = {
+  title: () => translate('Title'),
+  instructions: () => translate('Instructions'),
+  section: () => translate('Section name'),
+};
+
+/** The types to choose from, by where the question sits. */
+const getTypeOptions = ({
+  local,
+  inGroup,
+  layoutElements,
+}: {
+  local?: boolean;
+  inGroup: boolean;
+  layoutElements: boolean;
+}) =>
+  getQuestionTypeOptions().filter(({ value }) => {
+    // Unsaved questions have nowhere to keep uploads yet, nor a group or
+    // section to hold questions of its own; and a survey has no layout
+    // elements.
+    if (local) {
+      return (
+        !isQuestionFileType(value) &&
+        value !== 'repeating_group' &&
+        !isDisplayOnlyQuestionType(value)
+      );
+    }
+    // A question inside a repeating group takes a plain value per row.
+    if (inGroup) return REPEATING_GROUP_CHILD_TYPES.includes(value);
+    // Only the forms of calls lay out titles, instructions and sections.
+    return layoutElements || !isDisplayOnlyQuestionType(value);
+  });
+
+export const QuestionGeneralForm = ({
+  values,
+  checklist,
+  local,
+  countLimits,
+  pageLimit,
+  questionUuid,
+}: {
+  values: ChecklistQuestionForm;
+  checklist?: AtLeast<Checklist, 'uuid' | 'url' | 'checklist_type'>;
+  // The list a local question sits in sets its order.
+  local?: boolean;
+  // Whether the editor saves how many options or files an answer holds.
+  countLimits?: boolean;
+  // Whether the editor saves a page limit for PDF files.
+  pageLimit?: boolean;
+  // The saved question edited, whose own questions a group's rules name.
+  questionUuid?: string;
+}) => {
+  const isOnboardingCustomer =
+    checklist?.checklist_type === 'onboarding_customer';
+  const isOnboardingIntent = checklist?.checklist_type === 'onboarding_intent';
+  const [previewOpen, setPreviewOpen] = useState(true);
+  const lock = useAnsweredLock();
+  const { initialValues } = useFormState({
+    subscription: { initialValues: true },
+  });
+  // On a form people have answered, a question stays optional: answers
+  // given before would be missing it.
+  const requiredLocked = lock.required && !initialValues?.required;
+  const displayOnly = isDisplayOnlyQuestionType(values.question_type);
+  const typeOptions = getTypeOptions({
+    local,
+    inGroup: Boolean(values.parent),
+    layoutElements:
+      isCallFormChecklistType(checklist?.checklist_type) || displayOnly,
+  });
+
+  return (
+    <>
+      {values.question_type === 'instructions' ? (
+        <TextGroup
+          name="description"
+          placeholder={translate('Explain what the next questions ask...')}
+          maxLength={DESCRIPTION_LENGTH}
+          validate={requiredText}
+          label={descriptionLabels.instructions()}
+          required
+          space={4}
+        />
+      ) : (
+        <StringGroup
+          name="description"
+          placeholder={
+            displayOnly ? undefined : translate('Type your question here...')
+          }
+          maxLength={150}
+          validate={requiredText}
+          label={
+            descriptionLabels[values.question_type]?.() || translate('Question')
+          }
+          required
+          space={4}
+        />
+      )}
+      <TextGroup
+        name="user_guidance"
+        placeholder={translate('Input placeholder help text for user...')}
+        maxLength={300}
+        label={translate('User guidance')}
+        space={4}
+      />
+      <SelectGroup
+        name="question_type"
+        options={typeOptions}
+        validate={required}
+        simpleValue
+        label={translate('Question type')}
+        required
+        disabled={lock.answers}
+        space={4}
+      />
+      {!local && (
+        <QuestionGroupFields
+          values={values}
+          checklistUuid={checklist?.uuid}
+          questionUuid={questionUuid}
+        />
+      )}
+      {!displayOnly && (
+        <BooleanGroup
+          name="required"
+          label={
+            values.parent
+              ? translate('Is required in every row?')
+              : translate('Is required?')
+          }
+          disabled={requiredLocked}
+          description={
+            requiredLocked
+              ? translate(
+                  'People have answered this form, so a question cannot become required.',
+                )
+              : undefined
+          }
+          space={4}
+        />
+      )}
+      {!local && (
+        <NumberGroup
+          name="order"
+          placeholder="0"
+          min={0}
+          label={translate('Question order')}
+          space={4}
+        />
+      )}
+      {['single_select', 'multi_select'].includes(values.question_type) ? (
+        <>
+          <QuestionAnswerOptions />
+          {values.question_type === 'multi_select' && (
+            <div className="mt-4">
+              {countLimits && <YesNoOptionsWarning options={values.options} />}
+              {countLimits && (
+                <AnsweredFields>
+                  <QuestionSelectionFields values={values} />
+                </AnsweredFields>
+              )}
+            </div>
+          )}
+        </>
+      ) : RANGE_QUESTION_TYPES.includes(values.question_type) ? (
+        <AnsweredFields>
+          <NumberGroup
+            name="min_value"
+            placeholder="0"
+            label={translate('Min value')}
+            space={4}
+          />
+          <NumberGroup
+            name="max_value"
+            label={translate('Max value')}
+            placeholder="0"
+            validate={notBelowMin}
+            space={4}
+          />
+        </AnsweredFields>
+      ) : values.question_type === 'likert' ? (
+        <>
+          <QuestionLikertFields />
+          <hr className="my-4 border-secondary" />
+          <div
+            className="bg-tertiary dark:bg-quaternary border border-secondary rounded-lg p-2.5 mb-4"
+            style={{ borderColor: 'var(--border-secondary)' }}
+          >
+            <div
+              role="button"
+              tabIndex={0}
+              className="flex justify-between items-center cursor-pointer"
+              onClick={() => setPreviewOpen((v) => !v)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setPreviewOpen((v) => !v);
+                }
+              }}
+              aria-expanded={previewOpen}
+            >
+              <span className="text-sm text-secondary font-semibold">
+                {translate('Preview')}
+              </span>
+              <ButtonCaret isOpen={previewOpen} />
+            </div>
+            {previewOpen && (
+              <>
+                <hr className="my-2.5 border-secondary" />
+                <LikertPreview
+                  config={{
+                    likert_scale_length: values.likert_scale_length,
+                    likert_low_label: values.likert_low_label,
+                    likert_high_label: values.likert_high_label,
+                    likert_allow_na: values.likert_allow_na,
+                  }}
+                />
+              </>
+            )}
+          </div>
+        </>
+      ) : values.question_type === 'rich_text' ? (
+        <QuestionRichTextFields />
+      ) : ['file', 'multiple_files'].includes(values.question_type) ? (
+        <AnsweredFields>
+          <QuestionFileFields
+            multiple={values.question_type === 'multiple_files'}
+            required={values.required}
+            countLimits={countLimits}
+            pageLimit={pageLimit}
+            pdfOnly={isPdfOnly(
+              values.allowed_file_types,
+              values.allowed_mime_types,
+            )}
+          />
+        </AnsweredFields>
+      ) : null}
+      {isOnboardingCustomer && (
+        <StringGroup
+          name="maps_to_customer_field"
+          placeholder="e.g., vat_code"
+          required
+          label={translate('Customer field mapping for onboarding')}
+          space={4}
+          help={translate(
+            "Customer model field name to map this answer to the Customer object (e.g., 'registration_code', 'email', 'vat_code').",
+          )}
+        />
+      )}
+      {isOnboardingIntent && (
+        <StringGroup
+          name="intent_field"
+          placeholder="e.g., intent"
+          required
+          label={translate('Intent field mapping for onboarding')}
+          space={4}
+          help={translate(
+            "Intent/purpose field to map the answer to the verification metadata (e.g., 'intent', 'registration_purpose').",
+          )}
+        />
+      )}
+    </>
+  );
+};

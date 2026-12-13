@@ -14,7 +14,7 @@ export const MobileQuickShortcuts: FunctionComponent = () => {
   const { apps, links } = useQuickShortcuts();
   if (!isMobile) return null;
   return (
-    <QuickShortcutsMenu apps={apps} links={links}>
+    <QuickShortcutsMenu apps={apps} links={links} placement="header">
       {(trigger) => trigger}
     </QuickShortcutsMenu>
   );

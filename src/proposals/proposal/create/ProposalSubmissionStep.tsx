@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@uirouter/react';
 import { pick } from 'es-toolkit/compat';
-import { FORM_ERROR } from 'final-form';
-import { createRef, FC, useCallback, useEffect, useMemo, useRef } from 'react';
+import { FORM_ERROR, Mutator } from 'final-form';
+import arrayMutators from 'final-form-arrays';
+import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Field, Form } from 'react-final-form';
 import {
   proposalProposalsAttachDocument,
@@ -15,19 +16,26 @@ import {
 } from 'waldur-js-client';
 
 import { AlertItem } from 'waldur-ui';
+import { StepDefinition } from 'waldur-wizard';
 
 import { formDataOptions } from '@/core/api';
 import { SHORT_STALE_TIME } from '@/core/constants';
+import {
+  getErrorBody,
+  getFieldErrorMessages,
+} from '@/core/ErrorMessageFormatter';
 import { useAccordionUrlState } from '@/core/useAccordionUrlState';
 import { hasUnsavedChanges, NavigationBlocker } from '@/form/NavigationBlocker';
 import { SidebarLayout } from '@/form/SidebarLayout';
 import { translate } from '@/i18n';
-import { getVisibleQuestions } from '@/marketplace-checklist/questionDependencies';
 import { useModal } from '@/modal/actions';
 import { useCallFixedDuration } from '@/proposals/callQueries';
 import { usesCallVocabulary, requestListState } from '@/proposals/presentation';
 import { isRequestComplete } from '@/proposals/requestedResourceOptions';
-import { useProposalCanSubmit } from '@/proposals/useProposalCanSubmit';
+import {
+  invalidateProposalCanSubmit,
+  useProposalCanSubmit,
+} from '@/proposals/useProposalCanSubmit';
 import { useProposalResourceRows } from '@/proposals/useProposalResourceRows';
 import { useNotify } from '@/store/notify';
 
@@ -41,11 +49,28 @@ import {
   getOpenChangeRequests,
   isPartEditable,
 } from '../changeRequests';
+import { useOpenFromRail } from '../useOpenFromRail';
 
 import { ChangeRequestNotice } from './ChangeRequestNotice';
 import {
+  COMPLIANCE_STEP,
+  getComplianceCards,
+  getComplianceParts,
+  getQuestionStep,
+} from './complianceCards';
+import {
+  answerErrors,
+  complianceErrorsByField,
   extractComplianceAnswers,
-  isComplianceAnswerFilled,
+  getMissingComplianceAnswers,
+  hasRequiredComplianceQuestion,
+  hasValueSaveRefuses,
+  phoneNumbersLeftOut,
+  proposalChecklistKey,
+  storedFileAnswers,
+  unansweredQuestionErrors,
+  withoutRefusedPhoneNumbers,
+  withStoredFiles,
 } from './complianceUtils';
 import { DeleteDraftAction } from './DeleteDraftAction';
 import {
@@ -54,58 +79,66 @@ import {
 } from './documentDuplicates';
 import { isProposalFieldFilled } from './proposalFields';
 import { ProposalSidebar } from './ProposalSidebar';
-import { createProposalSteps } from './steps';
+import { toScienceFieldRows, toScienceFieldsBody } from './scienceFields';
+import { createComplianceCardStep, createProposalSteps } from './steps';
+import type { RefusedDocument } from './UploadDocumentationFiles';
+import { useGoToComplianceQuestion } from './useGoToComplianceQuestion';
 
-// Check if compliance checklist is complete based on current form values
+// Check if compliance checklist is complete based on current form values:
+// every required question answered, and no answer refused (`errors`, see
+// answerErrors).
 const isComplianceComplete = (
   checklistData: any,
   formValues: Record<string, any>,
+  errors?: Record<string, unknown>,
 ): boolean => {
   if (!checklistData?.questions?.length) {
     return true; // No questions = complete
   }
 
-  // Build map of question description to field name for dependency lookup
-  const questionDescToFieldName: Record<string, string> = {};
-  checklistData.questions.forEach((q: any) => {
-    questionDescToFieldName[q.description] = `compliance_${q.uuid}`;
-  });
+  // Nothing to complete: an optional checklist never reads as done, or the
+  // tick sits next to "0/N answered".
+  if (!hasRequiredComplianceQuestion(checklistData.questions)) {
+    return false;
+  }
 
-  // Get visible required questions
-  const visibleRequiredQuestions = getVisibleQuestions(
+  return !getMissingComplianceAnswers(
     checklistData.questions,
-    questionDescToFieldName,
     formValues,
-  ).filter((q: any) => q.required);
-
-  // Check if all visible required questions have answers
-  return visibleRequiredQuestions.every((question: any) => {
-    const fieldName = `compliance_${question.uuid}`;
-    return isComplianceAnswerFilled(formValues[fieldName]);
-  });
+    errors,
+  ).length;
 };
 
-// The picker holds the sub-domain as an option object while the API takes a
-// bare uuid. A plain string is passed through: clearing a value the form never
-// wrapped would silently drop the applicant's science domain.
-const toProjectDetailsBody = (formValues: any) => {
-  const subDomain = formValues.science_sub_domain;
-  return {
-    ...formValues,
-    science_sub_domain:
-      typeof subDomain === 'string' ? subDomain : (subDomain?.uuid ?? null),
-  };
-};
+// The science fields are sent without the rows the applicant added but left
+// without a sub-domain.
+const toProjectDetailsBody = (formValues: any) => ({
+  ...formValues,
+  science_fields: toScienceFieldsBody(formValues.science_fields),
+});
 
 interface AttachedDocuments {
   uploaded: File[];
   refused: { file: File; error: unknown }[];
+  /** Why the compliance answers were refused, when they were. */
+  complianceError?: unknown;
+  /** The refusal per field, when the backend named the answers it refused. */
+  complianceFieldErrors?: Record<string, string[]>;
 }
 
 const NOTHING_ATTACHED: AttachedDocuments = { uploaded: [], refused: [] };
 
 /** A file the backend would not take: a duplicate, a wrong type. */
 const isRefusal = (error: any) => error?.status === 400;
+
+const describeRefusedDocument = ({
+  file,
+  error,
+}: AttachedDocuments['refused'][number]): RefusedDocument => ({
+  name: file.name,
+  // The message for the file field reads on its own, without the status
+  // and the field's name in front of it.
+  reason: getFieldErrorMessages(error, 'file').join(' ') || undefined,
+});
 
 /**
  * Uploads the pending files one at a time, so a file repeated within one save
@@ -143,7 +176,9 @@ const submitComplianceAnswers = async (
   checklistData?: {
     questions?: Array<{ uuid: string; question_type: string }>;
   },
-) => {
+): Promise<
+  Pick<AttachedDocuments, 'complianceError' | 'complianceFieldErrors'>
+> => {
   const complianceAnswers = extractComplianceAnswers(formData, checklistData);
 
   if (complianceAnswers.length > 0) {
@@ -152,15 +187,34 @@ const submitComplianceAnswers = async (
         path: { uuid: proposal_uuid },
         body: complianceAnswers,
       });
-    } catch {
-      // Don't throw - compliance errors shouldn't block main proposal saving
+    } catch (error) {
+      // Refused answers don't hold back the rest of the save; the caller
+      // reports them instead of a success, on the fields they name.
+      return {
+        complianceError: error,
+        complianceFieldErrors: isRefusal(error)
+          ? complianceErrorsByField(getErrorBody(error), complianceAnswers)
+          : undefined,
+      };
     }
   }
+  return {};
 };
 
 // What only Save as draft or Submit sends. Resource requests and the team are
 // saved by their own dialogs; the form just mirrors them for the step ticks.
 const MIRRORED_FIELDS = ['resources', 'resources_init', 'users'];
+// The science fields and a checklist's repeating groups are field arrays.
+// Save as draft is not the form's submit, so it marks the answers the backend
+// refused through a mutator, as a refused submit would: each shows its error
+// until it is edited (dirtySinceLastSubmit).
+const FORM_MUTATORS: Record<string, Mutator> = {
+  ...arrayMutators,
+  setSubmitErrors: ([errors, sent], state) => {
+    state.formState.submitErrors = errors;
+    state.formState.lastSubmittedValues = errors ? { ...sent } : undefined;
+  },
+};
 const isSavedByDraft = (field: string) =>
   !MIRRORED_FIELDS.some(
     (name) =>
@@ -184,14 +238,15 @@ export const ProposalSubmissionStep: FC<{
   const actingForApplicant = useActingForApplicant(proposal);
   const confirmApplicantChange = useConfirmApplicantChange(proposal);
 
-  const { showError, showErrorResponse, showSuccess } = useNotify();
+  const { showError, showErrorResponse, showRedirectMessage, showSuccess } =
+    useNotify();
 
   const queryClient = useQueryClient();
   const proposal_uuid = proposal.uuid;
 
   // Query the proposal checklist with all questions (including hidden ones for real-time validation)
   const { data: checklistData } = useQuery({
-    queryKey: ['ProposalChecklist', proposal_uuid, 'include_all'],
+    queryKey: proposalChecklistKey(proposal_uuid),
     queryFn: () =>
       proposalProposalsChecklistRetrieve({
         path: { uuid: proposal_uuid },
@@ -217,14 +272,7 @@ export const ProposalSubmissionStep: FC<{
       name: proposal.name,
       description: proposal.description,
       project_summary: proposal.project_summary,
-      // The picker works with option objects; the API takes a bare uuid, so the
-      // value is unwrapped again in toProjectDetailsBody before it is sent.
-      science_sub_domain: proposal.science_sub_domain
-        ? {
-            uuid: proposal.science_sub_domain,
-            name: proposal.science_sub_domain_name,
-          }
-        : null,
+      science_fields: toScienceFieldRows(proposal.science_fields),
       // One of the call's allowed_duration_months; null where it offers none.
       requested_duration_months: proposal.requested_duration_months ?? null,
       resources: [],
@@ -235,19 +283,10 @@ export const ProposalSubmissionStep: FC<{
     // Add compliance answers to initial values if available
     if (checklistData?.questions) {
       checklistData.questions.forEach((question) => {
-        const fieldName = `compliance_${question.uuid}`;
-        let answerData = question.existing_answer?.answer_data ?? null;
-
-        // Transform single_select arrays to single values for UI display
-        if (
-          question.question_type === 'single_select' &&
-          Array.isArray(answerData) &&
-          answerData.length > 0
-        ) {
-          answerData = answerData[0]; // Convert ["uuid"] to "uuid" for SelectField
-        }
-
-        baseValues[fieldName] = answerData;
+        // As the API keeps it, a single select's `[uuid]` too: the question
+        // field holds it that way, and so do the visibility rules.
+        baseValues[`compliance_${question.uuid}`] =
+          question.existing_answer?.answer_data ?? null;
       });
     }
 
@@ -260,16 +299,30 @@ export const ProposalSubmissionStep: FC<{
     checklistData.questions &&
     checklistData.questions.length > 0;
 
+  const complianceRequired = hasRequiredComplianceQuestion(
+    checklistData?.questions,
+  );
+
+  // A form with sections has a card per section in place of the single
+  // compliance step.
+  const complianceParts = useMemo(
+    () => getComplianceParts(checklistData?.questions),
+    [checklistData],
+  );
+
   // Calculate steps based on whether proposal has meaningful compliance checklist
   const formSteps = useMemo(() => {
     // The compliance step is driven by the checklist query rather than the
     // call's own flag, so a synthetic value stands in for it; the field config
     // comes from the real call.
-    return createProposalSteps({
-      compliance_checklist: shouldAddComplianceStep ? 'exists' : undefined,
-      proposal_field_config: call?.proposal_field_config,
-    });
-  }, [shouldAddComplianceStep, call]);
+    return createProposalSteps(
+      {
+        compliance_checklist: shouldAddComplianceStep ? 'exists' : undefined,
+        proposal_field_config: call?.proposal_field_config,
+      },
+      { complianceRequired },
+    );
+  }, [shouldAddComplianceStep, complianceRequired, call]);
 
   // Changes asked of a submitted proposal reopen only the sections holding
   // a part they unlock; a draft shows them all.
@@ -284,7 +337,7 @@ export const ProposalSubmissionStep: FC<{
     const shown: Record<string, boolean> = {
       'step-general': true,
       'step-project': anyFieldUnlocked(changeRequests) || unlocked('documents'),
-      'step-compliance': unlocked('compliance'),
+      [COMPLIANCE_STEP]: unlocked('compliance'),
       'step-resource-requests': unlocked('resources'),
       'step-team': unlocked('team'),
     };
@@ -293,8 +346,13 @@ export const ProposalSubmissionStep: FC<{
 
   // Get panel IDs for accordion URL state management
   const panelIds = useMemo(
-    () => shownSteps.map((step) => step.id),
-    [shownSteps],
+    () =>
+      shownSteps.flatMap((step) =>
+        step.id === COMPLIANCE_STEP && complianceParts
+          ? complianceParts.map((part) => part.id)
+          : step.id,
+      ),
+    [shownSteps, complianceParts],
   );
 
   // Manage accordion open/closed state via URL query params.
@@ -304,57 +362,35 @@ export const ProposalSubmissionStep: FC<{
   const { isPanelOpen, togglePanel } = useAccordionUrlState(panelIds, [
     'step-project',
   ]);
-
-  const stepRefs = useRef([]);
-  // Recalculate step refs when steps change (e.g., when compliance step is added)
-  stepRefs.current = useMemo(() => {
-    return shownSteps.map((_, i) => stepRefs.current[i] ?? createRef());
-  }, [shownSteps]);
+  // Picking a section in Progress opens it, as well as scrolling to it.
+  // Details overview does not fold: there is nothing to open.
+  const isSectionOpen = useCallback(
+    (id: string) => id === 'step-general' || isPanelOpen(id),
+    [isPanelOpen],
+  );
+  const openPanel = useCallback(
+    (id: string) => togglePanel(id, true),
+    [togglePanel],
+  );
+  const openFromRail = useOpenFromRail(isSectionOpen, openPanel);
+  const stepOfQuestion = useCallback(
+    (uuid: string) => getQuestionStep(complianceParts, uuid),
+    [complianceParts],
+  );
+  const goToQuestion = useGoToComplianceQuestion(
+    isSectionOpen,
+    openPanel,
+    stepOfQuestion,
+  );
+  const showsCompliance = shownSteps.some(
+    (step) => step.id === COMPLIANCE_STEP,
+  );
 
   // Store form reference for updating fields after save
   const formRef = useRef<any>(null);
-
-  // Track previous checklistData to detect changes after save
-  const prevChecklistDataRef = useRef(checklistData);
-
-  // Sync compliance form fields when checklistData is refetched (e.g., after saving)
-  // This ensures file uploads show as "Uploaded" instead of "Pending" after save
-  useEffect(() => {
-    if (!formRef.current || !checklistData?.questions) return;
-
-    // Only sync if checklistData has actually changed
-    if (prevChecklistDataRef.current === checklistData) return;
-    prevChecklistDataRef.current = checklistData;
-
-    checklistData.questions.forEach((question) => {
-      const fieldName = `compliance_${question.uuid}`;
-      let answerData = question.existing_answer?.answer_data || null;
-
-      // Transform single_select arrays to single values for UI display
-      if (
-        question.question_type === 'single_select' &&
-        Array.isArray(answerData) &&
-        answerData.length > 0
-      ) {
-        answerData = answerData[0];
-      }
-
-      // Update the form field with the new value from backend
-      const currentValue = formRef.current.getState().values[fieldName];
-      // Only update if the current value has 'content' (pending upload) and
-      // the new value has 'stored_file_id' (processed upload)
-      if (
-        currentValue &&
-        typeof currentValue === 'object' &&
-        'content' in currentValue &&
-        answerData &&
-        typeof answerData === 'object' &&
-        'stored_file_id' in answerData
-      ) {
-        formRef.current.change(fieldName, answerData);
-      }
-    });
-  }, [checklistData]);
+  // The server's refusals standing when Submit was pressed: a submit clears
+  // them as it starts, and one cancelled at its confirmation keeps them.
+  const refusedBeforeSubmit = useRef<Record<string, unknown>>({});
 
   // Every request, not the page the table shows: the duration is the longest
   // of all of them.
@@ -367,14 +403,31 @@ export const ProposalSubmissionStep: FC<{
   // after the refetch, and the next save would attach the same files again.
   // Anything typed or dropped while the save ran stays unsaved. The mirrored
   // lists keep their empty start: pristine, the next refetch would empty them.
-  const markSaved = (saved: any, uploaded: File[]) => {
+  // A file answer sent with a pending upload starts from the files the
+  // backend stored instead (`storedFiles`), so it reads as uploaded and the
+  // next save does not send the file again.
+  const markSaved = (
+    saved: any,
+    uploaded: File[],
+    storedFiles: Record<string, unknown>,
+  ) => {
     const form = formRef.current;
     if (!form) return;
     form.batch(() => {
       form.initialize({
         ...saved,
+        ...storedFiles,
         ...pick(form.getState().initialValues, MIRRORED_FIELDS),
         supporting_documentation: undefined,
+      });
+      // A file answer still as it was sent holds the pending upload, which
+      // initialize keeps as an edit. A file added while the save ran stays
+      // pending beside the stored ones.
+      Object.entries(storedFiles).forEach(([name, stored]) => {
+        form.change(
+          name,
+          withStoredFiles(form.getState().values[name], saved[name], stored),
+        );
       });
       const pending: File[] = Object.values(
         form.getState().values.supporting_documentation || {},
@@ -394,36 +447,64 @@ export const ProposalSubmissionStep: FC<{
           body: toProjectDetailsBody(formValues),
         });
       }
-      if (isPartEditable(proposal, 'compliance')) {
-        await submitComplianceAnswers(proposal_uuid, formValues, checklistData);
-      }
-      if (isPartEditable(proposal, 'documents')) {
-        return attachDocuments(
-          proposal_uuid,
-          formValues.supporting_documentation,
-        );
-      }
-      return NOTHING_ATTACHED;
+      const compliance = isPartEditable(proposal, 'compliance')
+        ? await submitComplianceAnswers(
+            proposal_uuid,
+            formValues,
+            checklistData,
+          )
+        : {};
+      const attached = isPartEditable(proposal, 'documents')
+        ? await attachDocuments(
+            proposal_uuid,
+            formValues.supporting_documentation,
+          )
+        : NOTHING_ATTACHED;
+      return { ...attached, ...compliance };
     },
     [proposal, proposal_uuid, changesRequested, changeRequests, checklistData],
   );
 
+  // A refused file, named with why, as the backend wrote it: under the
+  // uploader until the next save, and in the save's notice.
+  const [refusedDocuments, setRefusedDocuments] = useState<RefusedDocument[]>(
+    [],
+  );
+
   // One notice, whether one file was refused or a whole folder of them.
+  // A save that kept the rest says so, in place of its success notice.
   const reportRefusedDocuments = useCallback(
-    (refused: AttachedDocuments['refused']) => {
+    (refused: AttachedDocuments['refused'], restSaved: boolean) => {
       if (!refused.length) return;
+      const described = refused.map(describeRefusedDocument);
+      const rest = restSaved
+        ? ` ${translate('The rest of your changes were saved.')}`
+        : '';
+      if (described.every((item) => item.reason)) {
+        showError(
+          described
+            .map(({ name, reason }) =>
+              translate('{file} was not attached. {reason}', {
+                file: name,
+                reason,
+              }),
+            )
+            .join(' ') + rest,
+        );
+        return;
+      }
       const names = refused.map(({ file }) => file.name).join(', ');
       showErrorResponse(
         refused[0].error,
-        refused.length === 1
+        (refused.length === 1
           ? translate('{file} was not attached', { file: names })
           : translate('{count} files were not attached: {files}', {
               count: refused.length,
               files: names,
-            }),
+            })) + rest,
       );
     },
-    [showErrorResponse],
+    [showError, showErrorResponse],
   );
 
   // What a save leaves behind once the backend has it: the compliance answers
@@ -431,31 +512,54 @@ export const ProposalSubmissionStep: FC<{
   // out of the form, or the step would read incomplete in between.
   const settleSaved = useCallback(
     async (formValues: any, uploaded: File[]) => {
+      const rereadFrom = Date.now();
       await queryClient.invalidateQueries({
         queryKey: ['ProposalChecklist', proposal_uuid],
       });
       if (refetch) await refetch();
-      markSaved(formValues, uploaded);
+      // Reloaded on its own too: a refused submit reloads only the verdict,
+      // and a proposal whose verdict reads as before keeps its old object,
+      // which would leave that refusal in place.
+      await invalidateProposalCanSubmit(queryClient, proposal_uuid);
+      // The checklist as just re-read, with the files the save stored. A
+      // re-read that failed leaves the one from before the save, whose files
+      // are not the ones sent: the answers then stay as sent.
+      const checklistKey = proposalChecklistKey(proposal_uuid);
+      const reread = queryClient.getQueryState(checklistKey);
+      const savedChecklist: any =
+        reread?.status === 'success' && reread.dataUpdatedAt >= rereadFrom
+          ? reread.data
+          : undefined;
+      markSaved(
+        formValues,
+        uploaded,
+        storedFileAnswers(formValues, savedChecklist?.questions),
+      );
     },
     // markSaved reads the form through a ref and needs no dependency.
 
     [queryClient, proposal_uuid, refetch],
   );
 
-  // A refused file that is a copy of a document the proposal holds leaves
-  // the pending list: nothing more can come of it. Any other refused file
-  // stays, for the applicant to remove or replace. Returns how many do.
+  // A refused file leaves the pending list: saving it again would be
+  // refused again. A copy of a document the proposal holds is reported as
+  // one; any other is named under the uploader with why, for the applicant
+  // to replace. Returns how many of those there are.
   const settleAttached = useCallback(
     async (
       formValues: any,
       { uploaded, refused }: AttachedDocuments,
+      restSaved = false,
     ): Promise<number> => {
       const duplicates = await duplicatesOfAttached(
         refused.map(({ file }) => file),
         uploaded,
         proposal.supporting_documentation ?? [],
       );
-      await settleSaved(formValues, [...uploaded, ...duplicates]);
+      await settleSaved(formValues, [
+        ...uploaded,
+        ...refused.map(({ file }) => file),
+      ]);
       if (duplicates.length) {
         const names = duplicates.map((file) => documentDisplayName(file.name));
         showError(
@@ -473,7 +577,8 @@ export const ProposalSubmissionStep: FC<{
       const remaining = refused.filter(
         ({ file }) => !duplicates.includes(file),
       );
-      reportRefusedDocuments(remaining);
+      setRefusedDocuments(remaining.map(describeRefusedDocument));
+      reportRefusedDocuments(remaining, restSaved);
       return remaining.length;
     },
     [
@@ -484,10 +589,127 @@ export const ProposalSubmissionStep: FC<{
     ],
   );
 
+  // What a save left on the server: refused compliance answers keep their
+  // last saved values as the form's start, so they still count as unsaved
+  // and can be corrected and saved again.
+  const savedPart = (
+    formValues: any,
+    { complianceError }: AttachedDocuments,
+  ) => {
+    if (!complianceError) return formValues;
+    const initial = formRef.current?.getState().initialValues || {};
+    return Object.fromEntries(
+      Object.entries(formValues).map(([key, value]) => [
+        key,
+        key.startsWith('compliance_') ? initial[key] : value,
+      ]),
+    );
+  };
+
+  // Opens the cards these answers are in, by the checklist as last read. Not
+  // once the page is left: the open cards are kept in the URL.
+  const isLeft = useRef(false);
+  useEffect(() => {
+    isLeft.current = false;
+    return () => {
+      isLeft.current = true;
+    };
+  }, []);
+  const openAnswers = useCallback(
+    (fields: string[]) => {
+      if (isLeft.current) return;
+      const checklist: any = queryClient.getQueryData(
+        proposalChecklistKey(proposal_uuid),
+      );
+      const parts = getComplianceParts(checklist?.questions);
+      const steps = fields.map((field) =>
+        getQuestionStep(parts, field.replace('compliance_', '')),
+      );
+      new Set(steps.filter(Boolean)).forEach(openPanel);
+    },
+    [queryClient, proposal_uuid, openPanel],
+  );
+
+  // Answers the backend refused, on the fields it named: the cards holding
+  // them open to show them. A refusal naming none is shown as it came.
+  const reportComplianceRefusal = useCallback(
+    (saved: AttachedDocuments) => {
+      // Only a field on screen can show its error: an answer to a question
+      // its dependencies hide is still sent, and refused, with nothing to mark.
+      const onScreen = formRef.current?.getRegisteredFields() ?? [];
+      const refused = Object.keys(saved.complianceFieldErrors ?? {}).filter(
+        (name) => onScreen.includes(name),
+      );
+      if (refused.length) {
+        openAnswers(refused);
+        showError(
+          translate(
+            'The compliance answers were not saved. Correct the answers marked as invalid.',
+          ),
+        );
+      } else {
+        showErrorResponse(
+          saved.complianceError,
+          translate('The compliance answers were not saved'),
+        );
+      }
+    },
+    [openAnswers, showError, showErrorResponse],
+  );
+
   const { mutate: saveAsDraft, isPending: isSaving } = useMutation({
     mutationFn: async (formValues: any) => {
+      // What the last save refused is judged again by this one.
+      formRef.current?.mutators.setSubmitErrors(undefined);
+      setRefusedDocuments([]);
       try {
-        await settleAttached(formValues, await saveEditableParts(formValues));
+        // A phone number the backend would refuse is left as it was saved,
+        // so the rest of the draft is saved; its field says it was not.
+        const sent = withoutRefusedPhoneNumbers(
+          formValues,
+          formRef.current?.getState().initialValues || {},
+          checklistData?.questions,
+        );
+        const saved = await saveEditableParts(sent);
+        const refusedCount = await settleAttached(
+          savedPart(sent, saved),
+          saved,
+          !saved.complianceError,
+        );
+        if (saved.complianceError) {
+          if (saved.complianceFieldErrors) {
+            formRef.current?.mutators.setSubmitErrors(
+              saved.complianceFieldErrors,
+              formValues,
+            );
+          }
+          reportComplianceRefusal(saved);
+          return;
+        }
+        // The refusal's notice says the rest was saved.
+        if (refusedCount) return;
+        // Saved in part: a plain success would hide that the numbers typed
+        // were not saved.
+        const leftOut = phoneNumbersLeftOut(
+          formValues,
+          sent,
+          checklistData?.questions,
+        );
+        if (leftOut.length) {
+          showRedirectMessage(
+            usesCallVocabulary()
+              ? translate('Proposal saved, except:')
+              : translate('Access request saved, except:'),
+            leftOut.length === 1
+              ? translate('{questions} (not a valid number).', {
+                  questions: leftOut[0],
+                })
+              : translate('{questions} (not valid numbers).', {
+                  questions: leftOut.join('; '),
+                }),
+          );
+          return;
+        }
         showSuccess(
           usesCallVocabulary()
             ? translate('Proposal updated successfully')
@@ -522,10 +744,21 @@ export const ProposalSubmissionStep: FC<{
         // Reported as a failed submit, not a successful one, so the form still
         // counts its changes as unsaved and warns before leaving the page.
         // Nothing renders the value; it only marks the submit as failed.
-        return { [FORM_ERROR]: 'cancelled' };
+        // The answers the last save refused are refused still: the submit
+        // cleared them as it started, so they are given back.
+        return { ...refusedBeforeSubmit.current, [FORM_ERROR]: 'cancelled' };
       }
+      setRefusedDocuments([]);
       try {
         const attached = await saveEditableParts(formValues);
+        if (attached.complianceError) {
+          await settleAttached(savedPart(formValues, attached), attached);
+          reportComplianceRefusal(attached);
+          return {
+            ...attached.complianceFieldErrors,
+            [FORM_ERROR]: 'compliance',
+          };
+        }
         // A file refused for anything but being a copy of a document the
         // proposal already holds keeps the applicant on the page: what was
         // saved leaves the form as after a draft save, that file stays
@@ -556,6 +789,31 @@ export const ProposalSubmissionStep: FC<{
         // Send the applicant to their proposals list instead.
         router.stateService.go(requestListState());
       } catch (error) {
+        // Required questions the form did not count as unanswered (one added
+        // to the checklist since the page loaded, say): each is marked on its
+        // field, and the verdict reloaded so the list under Submit has them.
+        const unanswered = isRefusal(error)
+          ? unansweredQuestionErrors(
+              getErrorBody(error),
+              translate('Answer this question to submit.'),
+            )
+          : undefined;
+        if (unanswered) {
+          openAnswers(Object.keys(unanswered));
+          // Again once re-read, for a question added since the page loaded.
+          queryClient
+            .invalidateQueries({
+              queryKey: ['ProposalChecklist', proposal_uuid],
+            })
+            .then(() => openAnswers(Object.keys(unanswered)));
+          invalidateProposalCanSubmit(queryClient, proposal_uuid);
+          showError(
+            translate(
+              'Not submitted: answer the compliance questions marked as required.',
+            ),
+          );
+          return { ...unanswered, [FORM_ERROR]: 'compliance' };
+        }
         showErrorResponse(error, translate('Something went wrong'));
         return { [FORM_ERROR]: error };
       }
@@ -567,13 +825,20 @@ export const ProposalSubmissionStep: FC<{
       saveEditableParts,
       settleSaved,
       reportRefusedDocuments,
+      reportComplianceRefusal,
       router,
+      queryClient,
+      openAnswers,
+      showError,
+      showErrorResponse,
+      showSuccess,
     ],
   );
 
   return (
     <Form
       onSubmit={submitForm}
+      mutators={FORM_MUTATORS}
       initialValues={initialValues}
       // initialValues is rebuilt whenever the proposal or checklist is refetched
       // (after Save as draft, or on a revisit). Without this the reset drops
@@ -586,14 +851,49 @@ export const ProposalSubmissionStep: FC<{
         values,
         dirtyFields,
         hasValidationErrors,
+        errors,
+        submitErrors,
+        dirtyFieldsSinceLastSubmit,
       }) => {
         // Store form reference for use in effects
         formRef.current = form;
+        // A value the form refuses is not sent by Save as draft either.
+        const saveRefused = hasValueSaveRefuses(form, checklistData?.questions);
+        // An answer the server refused on the last save or submit counts as
+        // invalid until it is edited, as its field shows it: it is not stored.
+        const refusedAnswers = answerErrors(
+          errors,
+          submitErrors,
+          dirtyFieldsSinceLastSubmit,
+        );
 
-        const completedSteps = shownSteps.map((step) => {
+        // A card its conditions hide, or with nothing to show, drops out
+        // with its Progress entry.
+        const pageSteps = complianceParts
+          ? shownSteps.flatMap((step) =>
+              step.id === COMPLIANCE_STEP
+                ? getComplianceCards(
+                    complianceParts,
+                    checklistData.questions,
+                    values,
+                    checklistData.checklist?.name ||
+                      translate('Application form'),
+                    refusedAnswers,
+                  ).map(createComplianceCardStep)
+                : step,
+            )
+          : shownSteps;
+        const progressSteps = pageSteps.filter(
+          (step) => !step.params?.card?.textOnly,
+        );
+
+        const isStepCompleted = (step: StepDefinition): boolean => {
+          if (step.params?.card) {
+            return step.params.card.completed;
+          }
           // Special handling for compliance step - real-time client-side validation
-          if (step.id === 'step-compliance') {
-            return isComplianceComplete(checklistData, values);
+          if (step.id === COMPLIANCE_STEP) {
+            return isComplianceComplete(checklistData, values, refusedAnswers);
           }
           // A row on its own is not a request. Attaching an offering creates
           // one asking for nothing, which would otherwise tick this step green
@@ -616,10 +916,23 @@ export const ProposalSubmissionStep: FC<{
             );
           }
           return true;
-        });
+        };
 
         return (
-          <form onSubmit={handleSubmit}>
+          // The answers are checked by the form, not the browser: a URL,
+          // email or year input would otherwise cancel Submit on its own
+          // rules, with no message where the section is closed.
+          <form
+            onSubmit={(event) => {
+              refusedBeforeSubmit.current = answerErrors(
+                undefined,
+                submitErrors,
+                dirtyFieldsSinceLastSubmit,
+              );
+              return handleSubmit(event);
+            }}
+            noValidate
+          >
             {/* Filled through change() rather than an input, so registered
                 here: keepDirtyOnReinitialize only keeps registered fields. */}
             <Field
@@ -643,15 +956,17 @@ export const ProposalSubmissionStep: FC<{
                 {changesRequested && (
                   <ChangeRequestNotice
                     changeRequests={changeRequests}
+                    isSingleChecklist={!complianceParts}
                     className="mb-4"
                   />
                 )}
-                {shownSteps.map((step, i) => (
-                  <div ref={stepRefs.current[i]} key={step.id}>
+                {pageSteps.map((step) => (
+                  <div key={step.id}>
                     <step.component
                       id={step.id}
                       title={step.label}
                       params={{
+                        ...step.params,
                         proposal,
                         call,
                         refetch,
@@ -659,9 +974,11 @@ export const ProposalSubmissionStep: FC<{
                         form,
                         change: form.change,
                         values,
-                        isCompleted: completedSteps[i],
+                        isCompleted: isStepCompleted(step),
                         isRequired: step.required,
                         isOpen: isPanelOpen(step.id),
+                        refusedDocuments,
+                        answerErrors: refusedAnswers,
                         onToggle: (isOpen: boolean) =>
                           togglePanel(step.id, isOpen),
                       }}
@@ -672,7 +989,8 @@ export const ProposalSubmissionStep: FC<{
 
               <SidebarLayout.Sidebar>
                 <ProposalSidebar
-                  steps={shownSteps}
+                  steps={progressSteps}
+                  onSelectStep={openFromRail}
                   resourceRows={resourceRows as any}
                   fixedDurationDays={fixedDurationDays}
                   chosenDurationMonths={values?.requested_duration_months}
@@ -682,7 +1000,7 @@ export const ProposalSubmissionStep: FC<{
                         'Save your changes to the project details, compliance answers and documents.',
                       ),
                     );
-                    if (confirmed) saveAsDraft(values);
+                    if (confirmed && !saveRefused) saveAsDraft(values);
                   }}
                   isSaving={isSaving}
                   hasUnsavedChanges={hasUnsavedChanges(
@@ -692,10 +1010,21 @@ export const ProposalSubmissionStep: FC<{
                   editable={proposal.state === 'draft' || changesRequested}
                   changesRequested={changesRequested}
                   submitting={submitting}
-                  completedSteps={completedSteps}
+                  completedSteps={progressSteps.map(isStepCompleted)}
                   hasValidationErrors={hasValidationErrors}
+                  hasRefusedValues={saveRefused}
                   canSubmit={canSubmit}
                   canSubmitProposal={canSubmitProposal}
+                  missingAnswers={
+                    showsCompliance
+                      ? getMissingComplianceAnswers(
+                          checklistData?.questions,
+                          values,
+                          refusedAnswers,
+                        )
+                      : undefined
+                  }
+                  onSelectMissingAnswer={goToQuestion}
                   deleteAction={
                     proposal.state === 'draft' && canSubmitProposal ? (
                       <DeleteDraftAction proposal={proposal} />

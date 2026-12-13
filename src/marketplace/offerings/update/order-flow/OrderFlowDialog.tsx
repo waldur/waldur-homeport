@@ -17,7 +17,7 @@ import {
   useModalHide,
 } from 'waldur-ui';
 
-import { ExportButtons } from '@/core/diagram/ExportButtons';
+import { ExportMenu } from '@/core/diagram/ExportMenu';
 import { paletteVars, useDiagramPalette } from '@/core/diagram/palette';
 import { ScrollRegion } from '@/core/diagram/ScrollRegion';
 import { LoadingErred } from '@/core/LoadingErred';
@@ -310,7 +310,7 @@ export const OrderFlowDialog: FC<{
         { offering: offering.name },
       )}
       footer={
-        <ExportButtons
+        <ExportMenu
           getSvg={() => svgRef.current}
           name={`${offering.name} order flow`}
         />

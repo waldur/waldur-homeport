@@ -1,0 +1,219 @@
+import { TrashIcon } from '@phosphor-icons/react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo, useRef } from 'react';
+import { translate } from 'waldur-i18n-runtime';
+import {
+  checklistsAdminQuestionsDestroy,
+  checklistsAdminQuestionsRetrieve,
+  QuestionAdmin,
+  QuestionTypeEnum,
+} from 'waldur-js-client';
+import { useNotify } from 'waldur-notifications';
+import { questionInitialValues, questionMessages } from 'waldur-projects';
+import { AnsweredLock, QuestionEditor } from 'waldur-projects/question-editor';
+import { BaseButton, useModal } from 'waldur-ui';
+
+import { EditableForm, formConditionsKey, formQuestionsKey } from '../queries';
+
+/** What the panel shows: a question of the form, or one being added. */
+export type Selection =
+  | { kind: 'edit'; question: QuestionAdmin }
+  | {
+      kind: 'new';
+      /** Tells one add from the next, so each gets an editor of its own. */
+      id: number;
+      type: QuestionTypeEnum;
+      order: number;
+      section?: string | null;
+    };
+
+interface SettingsPanelProps {
+  form: EditableForm;
+  selection: Selection;
+  /** What a form people have answered keeps of the selected question. */
+  answeredLock?: AnsweredLock;
+  /** After a save of an existing question, or a delete. */
+  onClose(): void;
+  /** After a new question is saved: it opens, where the outline shows it. */
+  onCreated(question: QuestionAdmin): void;
+  /** Cancel or Escape: the page asks first when there are unsaved changes. */
+  onCancel(): void;
+  onDirtyChange(dirty: boolean): void;
+}
+
+const DeleteButton = ({
+  form,
+  question,
+  onDeleted,
+  answered,
+}: {
+  form: SettingsPanelProps['form'];
+  question: QuestionAdmin;
+  onDeleted(): void;
+  // People have answered it: the server refuses to delete it.
+  answered?: boolean;
+}) => {
+  const { confirm } = useModal();
+  const { showSuccess, showErrorResponse } = useNotify();
+  const queryClient = useQueryClient();
+  const remove = useMutation({
+    mutationFn: () =>
+      checklistsAdminQuestionsDestroy({ path: { uuid: question.uuid } }),
+    onSuccess: async () => {
+      showSuccess(questionMessages(question.question_type).deleted);
+      onDeleted();
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: formQuestionsKey(form.uuid),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: formConditionsKey(form.uuid),
+        }),
+      ]);
+    },
+    // The server says why, such as a form people have answered.
+    onError: (error) =>
+      showErrorResponse(error, translate('Unable to delete the question.')),
+  });
+  return (
+    <BaseButton
+      variant="text-danger"
+      label={translate('Delete')}
+      iconNode={<TrashIcon weight="bold" />}
+      pending={remove.isPending}
+      disabled={answered}
+      disabledReason={translate(
+        'People have answered this question, so it cannot be deleted.',
+      )}
+      onClick={async () => {
+        try {
+          await confirm(
+            questionMessages(question.question_type).confirmDelete,
+            {
+              section: () =>
+                translate(
+                  'The questions of the section stay in the form, outside any section.',
+                ),
+              repeating_group: () =>
+                translate('Its columns are deleted with it.'),
+            }[question.question_type]?.() ??
+              translate('Applicants will no longer see it.'),
+            { forDeletion: true },
+          );
+        } catch {
+          return;
+        }
+        remove.mutate();
+      }}
+    />
+  );
+};
+
+/**
+ * The shared question editor (waldur-projects/question-editor) beside the
+ * outline, for the selected question or the one being added.
+ */
+export const SettingsPanel = ({
+  form,
+  selection,
+  onClose,
+  onCreated,
+  onCancel,
+  onDirtyChange,
+  answeredLock,
+}: SettingsPanelProps) => {
+  const created = useRef<QuestionAdmin>(null);
+  const queryClient = useQueryClient();
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Keyboard users land in the panel they opened.
+    panel.current?.querySelector<HTMLElement>('h2')?.focus();
+  }, []);
+
+  const question = selection.kind === 'edit' ? selection.question : undefined;
+  // Once per selection: new values on a refetch would reset the form and
+  // drop what the user has typed.
+  const initialValues = useMemo(
+    () =>
+      selection.kind === 'edit'
+        ? questionInitialValues(selection.question)
+        : {
+            question_type: selection.type,
+            description: '',
+            required: false,
+            order: selection.order,
+            section: selection.section ?? null,
+            dependency_logic_operator: 'and' as const,
+          },
+    [selection],
+  );
+  const messages = questionMessages(
+    selection.kind === 'edit'
+      ? selection.question.question_type
+      : selection.type,
+  );
+  const title = selection.kind === 'edit' ? messages.edit : messages.add;
+
+  return (
+    <div
+      ref={panel}
+      className="flex h-full flex-col [&_h2]:outline-none"
+      data-testid="settings-panel"
+    >
+      <QuestionEditor
+        checklist={form}
+        question={question}
+        initialValues={initialValues}
+        layout="panel"
+        title={title}
+        answeredLock={answeredLock}
+        onDone={async () => {
+          if (!created.current) {
+            onClose();
+            return;
+          }
+          // The create response predates the question's options and
+          // conditions: open the question as it is stored now.
+          const saved = created.current;
+          created.current = null;
+          let stored: QuestionAdmin | undefined;
+          try {
+            stored = (
+              await checklistsAdminQuestionsRetrieve({
+                path: { uuid: saved.uuid },
+              })
+            ).data;
+          } catch {
+            // Opening it as created beats not opening it at all.
+          }
+          onCreated(stored ?? saved);
+        }}
+        onCancel={onCancel}
+        onDirtyChange={onDirtyChange}
+        onSaved={(saved) => {
+          if (!question) {
+            created.current = saved;
+          }
+          return Promise.all([
+            queryClient.invalidateQueries({
+              queryKey: formQuestionsKey(form.uuid),
+            }),
+            queryClient.invalidateQueries({
+              queryKey: formConditionsKey(form.uuid),
+            }),
+          ]);
+        }}
+        panelActions={
+          question ? (
+            <DeleteButton
+              form={form}
+              question={question}
+              onDeleted={onClose}
+              answered={answeredLock?.answers}
+            />
+          ) : null
+        }
+      />
+    </div>
+  );
+};

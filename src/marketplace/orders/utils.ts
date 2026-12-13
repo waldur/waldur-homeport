@@ -15,6 +15,7 @@ interface OrderType {
     | 'limits_update'
     | 'options_update'
     | 'switch_plan'
+    | 'release_change'
     | 'terminate'
     | 'restore';
   variant: BadgeVariant;
@@ -42,6 +43,14 @@ export const getOrderType = (order: OrderDetails): OrderType => {
           label: translate('Update resource limits'),
           type: 'limits_update',
           variant: 'purple',
+        };
+      } else if (order.order_subtype === 'release_change') {
+        // An option change that holds only the release: checked before the
+        // generic option change it also is.
+        return {
+          label: translate('Change resource release'),
+          type: 'release_change',
+          variant: 'indigo',
         };
       } else if (attributes.new_options) {
         return {

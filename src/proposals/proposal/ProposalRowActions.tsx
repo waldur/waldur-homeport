@@ -91,7 +91,7 @@ export const ProposalRowActions = ({ row, refetch }) => {
           iconNode={<EnvelopeSimpleIcon weight="bold" />}
         />
       )}
-      <DownloadProposalPdfAction proposal={row} asDropdownItem />
+      <DownloadProposalPdfAction proposal={row} />
     </ActionsMenu>
   );
 };

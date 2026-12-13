@@ -7,7 +7,6 @@ import {
   RectangleIcon,
   TextTIcon,
   TrashIcon,
-  XIcon,
 } from '@phosphor-icons/react';
 import {
   CSSProperties,
@@ -55,8 +54,7 @@ const getColors = (): MarkColors => {
   return {
     highlight: getCssVar('--bg-brand-solid'),
     arrow: theme.danger,
-    // The page's text colour: dark in light mode, light in dark mode.
-    text: theme.text,
+    text: theme.danger,
     // Hidden areas stay dark in either theme.
     hide: getCssVar('--color-gray-900'),
     dim: theme.shadow(0.35),
@@ -75,7 +73,8 @@ type Gesture =
     }
   | { kind: 'handle'; index: number; handle: number; origin: Mark };
 
-// A crop is picked by its edge only, so the marks inside it stay usable.
+// A crop is picked by its edge only, so the marks inside it stay usable; so
+// is a highlight while another tool is on, to type or draw inside it.
 const isNearEdge = (
   box: { x: number; y: number; w: number; h: number },
   x: number,
@@ -280,7 +279,7 @@ export const ScreenshotEditorDialog: FC<{
     });
   }, [bitmap, shown, colors, selected, marks, stroke, handleFill]);
 
-  // The × sits on the displayed picture, which is scaled down.
+  // The remove button sits on the displayed picture, which is scaled down.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!bitmap || !canvas) return;
@@ -334,7 +333,10 @@ export const ScreenshotEditorDialog: FC<{
     const reach = stroke * 3;
     for (let index = marks.length - 1; index >= 0; index--) {
       const mark = marks[index];
-      if (mark.tool === 'crop') {
+      if (
+        mark.tool === 'crop' ||
+        (mark.tool === 'highlight' && tool !== 'highlight')
+      ) {
         if (isNearEdge(mark, x, y, reach)) return index;
         continue;
       }
@@ -535,7 +537,7 @@ export const ScreenshotEditorDialog: FC<{
     }
   };
 
-  // The × shows on the mark under the pointer and on the selected one.
+  // The remove button shows on the mark under the pointer and on the selected one.
   const closable = hovered ?? selected;
   const closeAt = (() => {
     const mark = closable === undefined ? undefined : marks[closable];
@@ -689,7 +691,7 @@ export const ScreenshotEditorDialog: FC<{
             onClick={redo}
           />
           <BaseButton
-            variant="tertiary-ghost"
+            variant="text-danger"
             size="sm"
             iconNode={<TrashIcon weight="bold" />}
             tooltip={translate('Delete selected')}
@@ -743,7 +745,8 @@ export const ScreenshotEditorDialog: FC<{
                   {
                     '--x': `${typing.x * scale}px`,
                     '--y': `${typing.y * scale}px`,
-                    // The finished label's size, so typing looks like it.
+                    // The finished label's look, so typing looks like it.
+                    '--color': colors.text,
                     '--size': `${stroke * 7 * scale}px`,
                     '--pad': `${((stroke * 7) / 3) * scale}px`,
                   } as CSSProperties
@@ -765,7 +768,7 @@ export const ScreenshotEditorDialog: FC<{
                       placeLabel();
                     }
                   }}
-                  className="h-auto w-auto rounded-none border-0 bg-transparent p-[var(--pad)] text-[length:var(--size)] leading-none font-semibold text-primary shadow-none outline-none focus:[box-shadow:none] hover:border-0 placeholder:text-quaternary"
+                  className="h-auto w-auto rounded-none border-0 bg-transparent p-[var(--pad)] text-[length:var(--size)] leading-none font-semibold text-[color:var(--color)] shadow-none outline-none focus:[box-shadow:none] hover:border-0 placeholder:text-quaternary"
                 />
               </div>
             )}
@@ -780,11 +783,10 @@ export const ScreenshotEditorDialog: FC<{
                 }
               >
                 <BaseButton
-                  variant="secondary"
+                  variant="danger"
                   size="sm"
-                  iconNode={<XIcon weight="bold" />}
+                  iconNode={<TrashIcon weight="bold" />}
                   tooltip={translate('Remove')}
-                  className="rounded-full shadow-sm"
                   onClick={() => removeMark(closable)}
                 />
               </div>

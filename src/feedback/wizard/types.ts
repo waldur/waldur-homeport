@@ -6,7 +6,7 @@ import {
   RichTextToolbarLevelEnum,
 } from 'waldur-js-client';
 
-export type { VisibilityQuestion } from '@/marketplace-checklist/types';
+export type { VisibilityQuestion } from 'waldur-projects';
 
 import type { RuleRow } from '../audience/rules';
 
@@ -18,8 +18,9 @@ interface LocalQuestionOption {
 interface LocalQuestionCondition {
   depends_on: string;
   operator: ChecklistOperators;
-  // Option keys for select questions, as the backend holds option uuids.
-  required_answer_value: unknown;
+  // Option keys for select questions, as the backend holds option uuids;
+  // not_empty has none.
+  required_answer_value?: unknown;
 }
 
 // A question kept in the wizard's form state until the survey is saved. Keys

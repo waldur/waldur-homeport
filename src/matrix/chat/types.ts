@@ -131,6 +131,12 @@ export interface MatrixChatContextValue {
   /** End-to-end encryption of the current client; see `./crypto`. */
   cryptoState: CryptoState;
   /**
+   * The session is being replaced to read messages it refused (see
+   * `./untrustedSenderRecovery`): the room on screen stays, and the new
+   * session's rows replace its rows once it has the room.
+   */
+  recovering: boolean;
+  /**
    * Replace an encryption identity Waldur can't unlock. Only on the user's
    * explicit request: the keys only the old backup held are lost.
    */

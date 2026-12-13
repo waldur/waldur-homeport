@@ -29,7 +29,8 @@ export const useProposalContributions = (proposalUuid: string) =>
 
 /**
  * The contributions to one step with their form answers, keyed by
- * contribution. Only for a step that has a form.
+ * contribution. Only for a step that has a form. Null when they could not be
+ * read: refused, or failed.
  */
 export const useStepContributionAnswers = (
   proposalUuid: string,
@@ -48,7 +49,9 @@ export const useStepContributionAnswers = (
             (response.data ?? []).map((row) => [row.uuid, row]),
           ),
         )
-        .catch(() => ({}) as Record<string, StepContributionWithAnswers>),
+        .catch(
+          () => null as Record<string, StepContributionWithAnswers> | null,
+        ),
     refetchOnWindowFocus: false,
     enabled,
   });

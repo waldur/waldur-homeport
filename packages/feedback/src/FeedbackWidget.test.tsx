@@ -46,6 +46,12 @@ describe('FeedbackWidget', () => {
     expect(draft.removed).toEqual(['browser']);
   });
 
+  it('forgets an earlier failed capture once an element is picked', async () => {
+    pickFrom({ step: 'show', captureFailed: true, context: {}, removed: [] });
+    await userEvent.click(screen.getByTestId('target'));
+    expect(lastResolve().draft.captureFailed).toBe(false);
+  });
+
   it('brings the dialog back unchanged when picking is cancelled with Esc', async () => {
     const draft: FeedbackDraft = {
       step: 'show',

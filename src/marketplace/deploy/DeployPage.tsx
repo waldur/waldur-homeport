@@ -38,6 +38,7 @@ import { translate } from '@/i18n';
 import { splitOptionErrors } from '@/marketplace/common/optionErrors';
 import { getHiddenOptionKeys } from '@/marketplace/common/optionVisibility';
 import { getDefaultSpendingLimits } from '@/marketplace/common/spendingLimits';
+import { getOfferingForOrderForm } from '@/marketplace/releases/utils';
 import { useModal } from '@/modal/actions';
 import { INSTANCE_TYPE } from '@/openstack/constants';
 import { calculateSystemVolumeSize } from '@/openstack/openstack-instance/utils';
@@ -177,7 +178,7 @@ export const BaseDeployPage = ({
     [selectedOffering?.options?.options, formData?.attributes],
   );
 
-  const formSteps = useMemo(
+  const typeFormSteps = useMemo(
     () =>
       inputFormSteps
         .filter((step) =>
@@ -235,6 +236,8 @@ export const BaseDeployPage = ({
       hiddenOptionKey,
     ],
   );
+
+  const formSteps = typeFormSteps;
 
   const stepRefs = useRef([]);
   stepRefs.current = formSteps.map(
@@ -689,7 +692,9 @@ export const DeployPage: FC<DeployPageProps> = (props) => {
       keepDirtyOnReinitialize
       subscription={{ values: true }}
       render={({ values, handleSubmit }) => {
-        const selectedOffering = values.offering || props.offering;
+        const selectedOffering = getOfferingForOrderForm(
+          values.offering || props.offering,
+        );
         const OrderFormComponent = getOrderFormComponent(selectedOffering.type);
 
         if (!OrderFormComponent) {

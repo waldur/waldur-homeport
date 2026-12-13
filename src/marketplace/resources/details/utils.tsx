@@ -3,6 +3,7 @@ import { Resource } from 'waldur-js-client';
 
 import { formatDate } from '@/core/dateUtils';
 import { translate } from '@/i18n';
+import { getReleaseOf } from '@/marketplace/releases/utils';
 import { CreatedField } from '@/resource/summary/CreatedField';
 import { formatResourceType } from '@/resource/utils';
 
@@ -97,6 +98,15 @@ export const getResourceSummaryFields = ({
       label: null,
       value: null,
       custom: <PlanDetailsField resource={resource} offering={offering} />,
+    },
+    {
+      // The release the resource runs, for an offering that publishes them.
+      name: 'release_version',
+      label: resource.offering_release_settings?.label || translate('Release'),
+      value: resource.offering_release_settings?.enabled
+        ? getReleaseOf(resource.options)
+        : null,
+      hasCopy: true,
     },
     {
       name: 'status',

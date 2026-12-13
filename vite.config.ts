@@ -135,6 +135,19 @@ export default defineConfig({
         changeOrigin: true,
         ws: true,
       },
+      // apps/call-forms, same arrangement (its dev:subpath script).
+      '/call-forms': {
+        target: 'http://localhost:5186',
+        changeOrigin: true,
+        ws: true,
+      },
+      // apps/expert-workspace, same arrangement (its dev:subpath script).
+      // EXPERT_WORKSPACE_PORT moves it, for a machine where 5187 is taken.
+      '/expert-workspace': {
+        target: `http://localhost:${process.env.EXPERT_WORKSPACE_PORT || 5187}`,
+        changeOrigin: true,
+        ws: true,
+      },
     },
   },
   plugins,

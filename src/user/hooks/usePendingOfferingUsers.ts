@@ -13,7 +13,14 @@ export const usePendingOfferingUsers = () => {
       user?.uuid
         ? fetchAttentionRequiredOfferingUsers({
             userUuid: user.uuid,
-            field: ['uuid'],
+            field: [
+              'uuid',
+              'offering_name',
+              'state',
+              'runtime_state',
+              'service_provider_comment',
+              'service_provider_comment_url',
+            ],
           })
         : [],
     enabled: !!user?.uuid,

@@ -1,15 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
 import { useCurrentStateAndParams } from '@uirouter/react';
-import {
-  createContext,
-  FC,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-} from 'react';
+import { createContext, FC, useContext, useMemo, useState } from 'react';
 
-import { AlertItem, IBreadcrumbItem, TabNav, useBreadcrumbs } from 'waldur-ui';
+import { AlertItem, IBreadcrumbItem, useBreadcrumbs } from 'waldur-ui';
 
 import { Link } from '@/core/Link';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
@@ -21,25 +13,13 @@ import { NoResult } from '@/navigation/header/search/NoResult';
 import { useTitle } from '@/navigation/title';
 import { Call } from '@/proposals/types';
 import { useCallBreadcrumbItems } from '@/proposals/utils';
-import {
-  callWorkflowStepsKey,
-  fetchCallWorkflowSteps,
-} from '@/proposals/workflow/queries';
 import { CALL_VALIDATION_STATE } from '@/proposals/workflow-check/WorkflowCheckPanel';
 import { useUser } from '@/workspace/hooks';
 
-import { PanelHeaderSlotProvider } from '../PanelHeaderControls';
-
 import { MailCustomisePane } from './MailCustomisePane';
 import { canEditMailOf, previewErrorText } from './MailDialog';
-import { CALL_MAIL_STATE, mailTargetFromParams, mailTitle } from './mailPage';
-import { MailRulePane } from './MailRulePane';
+import { mailTargetFromParams, mailTitle } from './mailPage';
 import { MailTarget, useCallForMail, useMailPreview } from './queries';
-
-/** A pane's Save and Cancel, at the foot of its panel. */
-const PanelFooter: FC<{ setSlot(element: HTMLDivElement | null): void }> = ({
-  setSlot,
-}) => <div ref={setSlot} className="flex flex-wrap justify-end gap-1.5 mt-3" />;
 
 interface MailPageContextValue {
   call: Call;
@@ -48,48 +28,6 @@ interface MailPageContextValue {
 }
 
 const MailPageContext = createContext<MailPageContextValue>(null);
-
-const RulesTab: FC = () => {
-  const { call, target } = useContext(MailPageContext);
-  const { data: steps } = useQuery({
-    queryKey: callWorkflowStepsKey(call.uuid),
-    queryFn: () => fetchCallWorkflowSteps(call.uuid),
-    enabled: Boolean(target.step),
-    refetchOnWindowFocus: false,
-  });
-  const step = steps?.find((candidate) => candidate.key === target.step);
-  const [footer, setFooter] = useState<HTMLDivElement | null>(null);
-  const [header, setHeader] = useState<HTMLDivElement | null>(null);
-  const ignoreEditing = useCallback(() => undefined, []);
-  return (
-    <Panel
-      cardBordered
-      // The rules' Add sits here (PanelHeaderControls in MailRulePane).
-      actions={<div ref={setHeader} className="contents" />}
-      bodyClassName="pt-0"
-      title={translate('Rules')}
-      subtitle={translate('Who is told of which event of {step}.', {
-        step: target.stepName ?? target.step,
-      })}
-      subtitleClassName="font-normal"
-    >
-      <PanelHeaderSlotProvider value={{ slot: header }}>
-        {step ? (
-          <MailRulePane
-            callUuid={call.uuid}
-            step={step}
-            target={target}
-            footerSlot={footer}
-            onEditingChange={ignoreEditing}
-          />
-        ) : (
-          <LoadingSpinner />
-        )}
-      </PanelHeaderSlotProvider>
-      <PanelFooter setSlot={setFooter} />
-    </Panel>
-  );
-};
 
 const WordingTab: FC = () => {
   const { call, target, preview } = useContext(MailPageContext);
@@ -175,15 +113,6 @@ const Body: FC<{ call: Call; target: MailTarget }> = ({ call, target }) => {
   const title = mailTitle(target, preview.data?.label);
   useBreadcrumbs(useMailBreadcrumbItems(call));
   useTitle(title);
-  // Rules and wording are changed apart, each with its own Save: a tab each.
-  const { params } = useCurrentStateAndParams();
-  const tabs = [
-    ...(target.step
-      ? [{ key: 'rules', title: translate('Rules'), Component: RulesTab }]
-      : []),
-    { key: 'wording', title: translate('Wording'), Component: WordingTab },
-  ];
-  const active = tabs.find((tab) => tab.key === params.tab) ?? tabs[0];
   const context = useMemo(
     () => ({ call, target, preview }),
     [call, target, preview],
@@ -192,34 +121,25 @@ const Body: FC<{ call: Call; target: MailTarget }> = ({ call, target }) => {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className={tabs.length > 1 ? 'mb-4 text-2xl' : 'mb-0 text-2xl'}>
-          {title}
-        </h1>
-        {/* One tab (a mail with no step has no rules) needs no strip. */}
-        {tabs.length > 1 && (
-          <TabNav
-            items={tabs.map((tab) => ({
-              key: tab.key,
-              title: tab.title,
-              link: (
-                <Link
-                  state={CALL_MAIL_STATE}
-                  params={{ ...params, tab: tab.key }}
-                />
-              ),
-              active: tab.key === active.key,
-            }))}
-          />
+        <h1 className="mb-0 text-2xl">{title}</h1>
+        {target.step && (
+          // A step's mail is changed in the step's notifications, its rules
+          // with it; an older link still words it here.
+          <p className="text-quaternary text-sm mt-1.5 mb-0">
+            {translate(
+              "The rules of a step's mail are changed from the step's Notifications action, on the call's workflow steps.",
+            )}
+          </p>
         )}
       </div>
       <MailPageContext.Provider value={context}>
-        <active.Component />
+        <WordingTab />
       </MailPageContext.Provider>
     </div>
   );
 };
 
-/** One mail of a call: the rules that send it and the call's wording of it. */
+/** One mail of a call: the call's wording of it. */
 export const CallMailPage: FC = () => {
   const { params } = useCurrentStateAndParams();
   const user = useUser();

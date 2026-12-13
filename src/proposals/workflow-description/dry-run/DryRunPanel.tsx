@@ -39,6 +39,7 @@ import {
   AlertItem,
   BaseButton,
   FormLabel,
+  FormText,
   PropertyItem,
   PropertyList,
   Select,
@@ -79,9 +80,13 @@ import {
   actionsUpTo,
   coverageCounts,
   CoverageTotals,
+  deadlineSummary,
   dryRunRequest,
   EMPTY_COVERAGE,
   mergeCoverage,
+  runCalendarNote,
+  runDate,
+  runDayLabel,
   stepDays,
   stepRowKey,
   stepRunLabel,
@@ -259,6 +264,14 @@ const DryRunStepper: FC<{
   );
 };
 
+/** A day of the run, with the date it falls on beneath. */
+const RunDay: FC<{ day: number; run?: WorkflowDryRun }> = ({ day, run }) => (
+  <>
+    {day}
+    {run && <div className="text-xs text-tertiary">{runDate(run, day)}</div>}
+  </>
+);
+
 const RewindAction: FC<{ title: string; onRewind(): void }> = ({
   title,
   onRewind,
@@ -274,13 +287,14 @@ const RewindAction: FC<{ title: string; onRewind(): void }> = ({
 
 const LogTable: FC<{
   entries: DryRunLogEntry[];
+  run?: WorkflowDryRun;
   rewindOf(entry: DryRunLogEntry): (() => void) | undefined;
-}> = ({ entries, rewindOf }) => {
+}> = ({ entries, run, rewindOf }) => {
   const tableProps = useRowsTable('DryRunLog', entries, entries);
   const columns: Column<DryRunLogEntry>[] = [
     {
       title: translate('Day'),
-      render: ({ row }) => <>{row.day}</>,
+      render: ({ row }) => <RunDay day={row.day} run={run} />,
     },
     {
       title: translate('Event'),
@@ -585,13 +599,14 @@ const NextActions: FC<{
       ) : (
         <PropertyItem label={translate('Step')} value={step.name} />
       )}
-      <PropertyItem label={translate('Day')} value={String(data.day)} />
       <PropertyItem
-        label={translate('Due on day')}
+        label={translate('Day')}
+        value={runDayLabel(data, data.day)}
+      />
+      <PropertyItem
+        label={translate('Due')}
         value={
-          byKey[step.step]?.deadline_day != null
-            ? String(byKey[step.step].deadline_day)
-            : null
+          byKey[step.step] ? deadlineSummary(byKey[step.step], data) : null
         }
       />
     </PropertyList>
@@ -868,7 +883,7 @@ const NextActions: FC<{
                     />
                     <PropertyItem
                       label={translate('Day')}
-                      value={String(data.day)}
+                      value={runDayLabel(data, data.day)}
                     />
                   </PropertyList>
                 </div>
@@ -903,7 +918,7 @@ const NextActions: FC<{
                           count: lastMessages.length,
                         })}
                 </p>
-                <MessagesTable messages={lastMessages} compact />
+                <MessagesTable messages={lastMessages} run={data} compact />
               </div>
             )}
             {/* The wizard's footer (OrganizationCreatePage): Back, at the
@@ -944,10 +959,11 @@ const audienceText = (message: DryRunMessage) =>
 
 const MessagesTable: FC<{
   messages: DryRunMessage[];
+  run?: WorkflowDryRun;
   /** The few emails of the last decision, beside it: a bordered table as
    * tall as its rows, as the step's contributions table. */
   compact?: boolean;
-}> = ({ messages, compact }) => {
+}> = ({ messages, run, compact }) => {
   const tableProps = useRowsTable(
     compact ? 'DryRunLastMessages' : 'DryRunMessages',
     messages,
@@ -972,8 +988,8 @@ const MessagesTable: FC<{
     },
     {
       title: translate('Day'),
-      width: '10%',
-      render: ({ row }) => <>{row.day}</>,
+      width: '14%',
+      render: ({ row }) => <RunDay day={row.day} run={run} />,
     },
     {
       title: translate('Audience'),
@@ -1064,6 +1080,8 @@ export const DryRunPanel: FC<{
   const [actions, setActions] = useState<DryRunActionRequest[]>([]);
   const [offerings, setOfferings] = useState<string[] | null>(null);
   const [viewAs, setViewAs] = useState<ViewAs | null>(null);
+  // The round whose step schedule the run follows; the latest by default.
+  const [round, setRound] = useState<string | null>(null);
   const [totals, setTotals] = useState<CoverageTotals>(EMPTY_COVERAGE);
   const [shown, setShown] = useState<WorkflowDryRun>();
   // How many decisions the shown run holds: until the next run arrives,
@@ -1078,8 +1096,8 @@ export const DryRunPanel: FC<{
   const acted = useRef(false);
 
   const request = useMemo(
-    () => dryRunRequest(actions, offerings, viewAs),
-    [actions, offerings, viewAs],
+    () => dryRunRequest(actions, offerings, viewAs, round),
+    [actions, offerings, viewAs, round],
   );
   const { data, error, isFetching } = useWorkflowDryRun(call.uuid, request);
 
@@ -1123,6 +1141,16 @@ export const DryRunPanel: FC<{
           label: offering.offering_name,
         })),
     [call.offerings],
+  );
+  const roundOptions = useMemo(
+    () => [
+      { value: null, label: translate('Latest round') },
+      ...(call.rounds ?? []).map((callRound) => ({
+        value: callRound.uuid,
+        label: callRound.name,
+      })),
+    ],
+    [call.rounds],
   );
   const roleOptions = useMemo(
     () => [
@@ -1219,6 +1247,22 @@ export const DryRunPanel: FC<{
             }}
           />
         </div>
+        {roundOptions.length > 2 && (
+          <div className="min-w-[200px]">
+            <FormLabel className="text-xs" htmlFor={`${ids}-round`}>
+              {translate('Round schedule')}
+            </FormLabel>
+            <Select
+              inputId={`${ids}-round`}
+              aria-label={translate('Round schedule')}
+              options={roundOptions}
+              value={roundOptions.find((option) => option.value === round)}
+              onChange={(option: any) => setRound(option?.value ?? null)}
+              isClearable={false}
+              isSearchable={false}
+            />
+          </div>
+        )}
         <div className="min-w-[240px]">
           <FormLabel className="text-xs" htmlFor={`${ids}-view-as`}>
             {translate('View as')}
@@ -1261,6 +1305,11 @@ export const DryRunPanel: FC<{
           </div>
         )}
       </div>
+      {current && (
+        <FormText className="-mt-2" data-testid="dry-run-calendar">
+          {runCalendarNote(current)}
+        </FormText>
+      )}
       {!current ? (
         <LoadingSpinner />
       ) : (
@@ -1373,6 +1422,7 @@ export const DryRunPanel: FC<{
                   title: translate('History'),
                   content: (
                     <LogTable
+                      run={current}
                       entries={current.log.filter(
                         (entry) => entry.kind !== 'notification',
                       )}
@@ -1388,7 +1438,9 @@ export const DryRunPanel: FC<{
                   value: 'messages',
                   title: translate('Emails'),
                   count: current.messages.length,
-                  content: <MessagesTable messages={current.messages} />,
+                  content: (
+                    <MessagesTable messages={current.messages} run={current} />
+                  ),
                 },
                 {
                   value: 'coverage',

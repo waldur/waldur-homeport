@@ -1,6 +1,18 @@
 import { FC, useMemo } from 'react';
 import { Field } from 'react-final-form';
 
+import {
+  InternationalPhoneNumberField,
+  internationalPhoneNumber,
+} from 'waldur-form';
+import {
+  CHECKLIST_MULTI_SELECT_PROPS,
+  getVisibleQuestions,
+  useQuestionNumberValidator,
+} from 'waldur-projects';
+
+import { GuidanceText } from '@/core/GuidanceText';
+import { markdownToPlainText } from '@/core/sanitize';
 import { composeValidators, email, required } from '@/core/validators';
 import {
   BooleanGroup,
@@ -16,10 +28,7 @@ import {
   YearGroup,
 } from '@/form';
 import { FormGroup } from '@/form/FormGroup';
-import { PhoneNumberField } from '@/form/PhoneNumberField';
 import { translate } from '@/i18n';
-import { getVisibleQuestions } from '@/marketplace-checklist/questionDependencies';
-import { useQuestionNumberValidator } from '@/marketplace-checklist/utils';
 
 import { QuestionWithMetadata } from './utils';
 
@@ -45,21 +54,12 @@ export const ChecklistQuestionField: FC<ChecklistQuestionFieldProps> = ({
       return true;
     }
 
-    // Build a map of question description to form field name for dependency lookup
-    const questionDescToFieldName = allQuestions.reduce(
-      (acc, q) => {
-        acc[q.description] = `question_${q.uuid}`;
-        return acc;
-      },
-      {} as Record<string, string>,
-    );
-
     const questions = allQuestions.some((q) => q.uuid === question.uuid)
       ? allQuestions
       : [...allQuestions, question];
     return getVisibleQuestions(
       questions,
-      questionDescToFieldName,
+      (q) => `question_${q.uuid}`,
       formValues,
     ).some((q) => q.uuid === question.uuid);
   }, [question, allQuestions, formValues]);
@@ -71,6 +71,7 @@ export const ChecklistQuestionField: FC<ChecklistQuestionFieldProps> = ({
   const validators = [];
   if (isRequired) validators.push(required);
   if (type === 'email') validators.push(email);
+  if (type === 'phone_number') validators.push(internationalPhoneNumber);
   if (type === 'number' && numberValidator) validators.push(numberValidator);
 
   const commonProps = {
@@ -81,8 +82,12 @@ export const ChecklistQuestionField: FC<ChecklistQuestionFieldProps> = ({
       validators.length > 0 ? composeValidators(...validators) : undefined,
   };
 
-  const placeholder =
-    question.user_guidance || translate('Type your answer here');
+  // Guidance is Markdown; a placeholder holds only its words, without the
+  // syntax of a link or emphasis.
+  const guidance = question.user_guidance
+    ? markdownToPlainText(question.user_guidance)
+    : undefined;
+  const placeholder = guidance || translate('Type your answer here');
 
   switch (type) {
     case 'text_input':
@@ -128,6 +133,7 @@ export const ChecklistQuestionField: FC<ChecklistQuestionFieldProps> = ({
           key={question.uuid}
           simpleValue
           isMulti
+          {...CHECKLIST_MULTI_SELECT_PROPS}
           isClearable={!isRequired}
           options={(
             question.question_options as
@@ -161,7 +167,7 @@ export const ChecklistQuestionField: FC<ChecklistQuestionFieldProps> = ({
         <YearGroup
           {...commonProps}
           key={question.uuid}
-          placeholder={question.user_guidance}
+          placeholder={guidance}
         />
       );
 
@@ -170,7 +176,11 @@ export const ChecklistQuestionField: FC<ChecklistQuestionFieldProps> = ({
         <BooleanGroup
           {...commonProps}
           key={question.uuid}
-          description={question.user_guidance}
+          description={
+            question.user_guidance ? (
+              <GuidanceText text={question.user_guidance} />
+            ) : undefined
+          }
         />
       );
 
@@ -179,7 +189,7 @@ export const ChecklistQuestionField: FC<ChecklistQuestionFieldProps> = ({
         <EmailGroup
           {...commonProps}
           key={question.uuid}
-          placeholder={question.user_guidance}
+          placeholder={guidance}
         />
       );
 
@@ -188,10 +198,10 @@ export const ChecklistQuestionField: FC<ChecklistQuestionFieldProps> = ({
         <Field {...commonProps} key={question.uuid}>
           {({ input, meta }) => (
             <FormGroup {...commonProps} meta={meta} controlId={input.name}>
-              <PhoneNumberField
+              <InternationalPhoneNumberField
                 input={input}
                 meta={meta}
-                placeholder={question.user_guidance}
+                placeholder={guidance}
               />
             </FormGroup>
           )}
@@ -203,7 +213,7 @@ export const ChecklistQuestionField: FC<ChecklistQuestionFieldProps> = ({
         <StringGroup
           {...commonProps}
           key={question.uuid}
-          placeholder={question.user_guidance}
+          placeholder={guidance}
           type="url"
         />
       );

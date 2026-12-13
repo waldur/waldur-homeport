@@ -6,6 +6,7 @@ import {
   marketplaceUserOfferingConsentsList,
   OfferingUser,
   QuestionWithAnswer,
+  WarningsEnum,
 } from 'waldur-js-client';
 
 import { Badge, PropertyItem, PropertyList, Code } from 'waldur-ui';
@@ -34,6 +35,25 @@ import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
 import { AnswerRowActions } from './AnswerRowActions';
+import { ACCOUNT_WARNINGS } from './warnings';
+
+const AccountWarningList = ({ warnings }: { warnings: WarningsEnum[] }) => (
+  <ul className="m-0 flex list-none flex-col gap-1 p-0">
+    {warnings.map((code) => (
+      <li key={code}>
+        <span className="font-medium">
+          {ACCOUNT_WARNINGS[code]?.label() ?? code}
+        </span>
+        {ACCOUNT_WARNINGS[code] ? (
+          <span className="text-tertiary">
+            {' '}
+            — {ACCOUNT_WARNINGS[code].help()}
+          </span>
+        ) : null}
+      </li>
+    ))}
+  </ul>
+);
 
 export const PosixGroupsTable = ({
   offeringUser,
@@ -277,6 +297,13 @@ export const OfferingUsersExpandableRow = ({
             />
           </>
         )}
+        {offeringUser.warnings?.length ? (
+          <PropertyItem
+            label={translate('Warnings')}
+            value={<AccountWarningList warnings={offeringUser.warnings} />}
+            className="align-baseline"
+          />
+        ) : null}
         <PropertyItem
           label={translate('Comment')}
           value={
@@ -288,7 +315,6 @@ export const OfferingUsersExpandableRow = ({
             ) : null
           }
           className="align-baseline"
-          placeholder="N/A"
           hideIfEmpty={false}
         />
         <PropertyItem

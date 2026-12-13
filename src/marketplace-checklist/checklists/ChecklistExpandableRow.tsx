@@ -5,13 +5,13 @@ import {
   QuestionAdmin,
 } from 'waldur-js-client';
 
+import { getQuestionTypeOptions } from 'waldur-projects';
+
 import { translate } from '@/i18n';
 import { createFetcher } from '@/table/api';
 import { ExpandableContainer } from '@/table/ExpandableContainer';
 import Table from '@/table/Table';
 import { useTable } from '@/table/useTable';
-
-import { questionTypeOptions } from '../utils';
 
 import { QuestionRowActions } from './questions/QuestionRowActions';
 
@@ -37,8 +37,9 @@ export const ChecklistExpandableRow: FC<{
           {
             title: translate('Question type'),
             render: ({ row }) =>
-              questionTypeOptions.find((q) => q.value === row.question_type)
-                ?.label || row.question_type,
+              getQuestionTypeOptions().find(
+                (q) => q.value === row.question_type,
+              )?.label || row.question_type,
           },
           {
             title: translate('Display order'),

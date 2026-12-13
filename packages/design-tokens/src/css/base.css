@@ -86,4 +86,15 @@
     color: var(--text-brand-secondary);
     text-decoration: underline;
   }
+
+  /* The hand over anything clickable, as the portal's reboot sets it. Tailwind's
+     preflight leaves buttons with the browser's arrow. */
+  button:not(:disabled),
+  [type='button']:not(:disabled),
+  [type='reset']:not(:disabled),
+  [type='submit']:not(:disabled),
+  [role='button']:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
 }

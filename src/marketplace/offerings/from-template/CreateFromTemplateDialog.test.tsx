@@ -269,6 +269,36 @@ describe('CreateFromTemplateDialog', () => {
     });
   });
 
+  it('shows the periodic usage policy the offering is created with', async () => {
+    const result = dryRunResult();
+    vi.mocked(marketplaceOfferingTemplatesCreateOffering).mockResolvedValue({
+      data: {
+        ...result,
+        document: {
+          ...result.document,
+          slurm_periodic_usage_policy: {
+            apply_to_all: true,
+            actions:
+              'notify_organization_owners,request_slurm_resource_pausing',
+            limit_type: 'GrpTRESMins',
+            grace_ratio: 0.2,
+          },
+        },
+      },
+    } as any);
+    const user = userEvent.setup();
+    renderDialog();
+    await fillUpToRoles(user);
+    await next(user);
+    const policy = await screen.findByTestId('template-usage-policy');
+    expect(policy).toHaveTextContent(
+      'The offering is created with this SLURM periodic usage policy.',
+    );
+    expect(policy).toHaveTextContent(
+      'Notify organization owners, Request SLURM resource pausing (blocked QoS)',
+    );
+  });
+
   it('keeps Create off while the rules find an error', async () => {
     vi.mocked(marketplaceOfferingTemplatesCreateOffering).mockResolvedValue({
       data: dryRunResult([

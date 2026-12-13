@@ -15,10 +15,14 @@ import { ErrorBoundary } from 'waldur-telemetry';
 import {
   BaseButton,
   CloseDialogButton,
+  cn,
+  ConfirmModalRoot,
   formatShortcut,
   LoadingSpinner,
   matchesShortcut,
   ModalDialog,
+  ModalProvider,
+  ModalRoot,
   Shortcut,
   useBreadcrumbItems,
   useMediaQuery,
@@ -149,14 +153,28 @@ export interface FeedbackWidgetProps {
 /**
  * The widget's entry points (floating launcher, keyboard shortcut, the user
  * menu item through `openFeedbackWidget`) and the step where the dialog
- * steps aside to point at an element.
+ * steps aside to point at an element, over any open dialog.
  */
-export const FeedbackWidget: FC<FeedbackWidgetProps> = ({
+export const FeedbackWidget: FC<FeedbackWidgetProps> = (props) => {
+  const { modalComponent } = useModalState();
+  return (
+    <ModalProvider isolated>
+      <FeedbackWidgetInner {...props} overDialog={Boolean(modalComponent)} />
+      <ModalRoot />
+      <ConfirmModalRoot />
+    </ModalProvider>
+  );
+};
+
+const FeedbackWidgetInner: FC<
+  FeedbackWidgetProps & { overDialog: boolean }
+> = ({
   collector,
   captureContext,
   getFallbackPage,
   allowLauncher = true,
   onSent,
+  overDialog,
 }) => {
   const { openDialog, closeDialog } = useModal();
   const { modalComponent } = useModalState();
@@ -238,7 +256,7 @@ export const FeedbackWidget: FC<FeedbackWidgetProps> = ({
     [collector, openDialog, closeDialog, onSent],
   );
 
-  // Never over another dialog, nor while the widget has stepped aside.
+  // Never twice, nor while the widget has stepped aside.
   const busy = Boolean(picking || capturing || modalComponent);
   const open = useCallback(() => {
     if (!collector || busy) return;
@@ -257,6 +275,7 @@ export const FeedbackWidget: FC<FeedbackWidgetProps> = ({
       const draft = {
         ...picking,
         element,
+        captureFailed: false,
         removed: picking.removed.filter((key) => key !== 'element'),
       };
       // Where screenshots are allowed, the pick also takes one, with the
@@ -326,13 +345,22 @@ export const FeedbackWidget: FC<FeedbackWidgetProps> = ({
 
   return (
     <>
-      {showLauncher && !picking && !capturing && (
+      {showLauncher && !busy && (
+        // Above an open dialog, whose outside press would close it.
         <div
-          className="fixed bottom-[calc(var(--footer-overlap)+24px)] right-6 z-header print:hidden"
+          className={cn(
+            // Beside an open drawer (--layout-open-drawer-width), not under it.
+            'pointer-events-auto fixed bottom-[calc(var(--footer-overlap)+24px)] right-[calc(var(--layout-open-drawer-width,0px)+24px)] print:hidden',
+            overDialog ? 'z-confirm-backdrop' : 'z-header',
+          )}
           style={{ '--footer-overlap': `${footerOverlap}px` } as CSSProperties}
+          // Opening it leaves a floating drawer open.
+          data-drawer-keep-open
+          onPointerDown={(event) => event.stopPropagation()}
         >
           <BaseButton
             variant="tertiary"
+            size="lg"
             iconNode={<ChatCircleDotsIcon weight="bold" />}
             tooltip={translate('Send feedback ({shortcut})', {
               shortcut: getFeedbackShortcutHint(),

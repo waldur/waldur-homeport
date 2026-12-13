@@ -1,10 +1,12 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { FC, ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { Call } from '@/proposals/types';
 
 import {
+  useValidationDrawingExport,
   useValidationExport,
   useValidationTableExport,
   ValidationExportProvider,
@@ -27,6 +29,13 @@ const Panel: FC<{ children?: ReactNode }> = ({ children }) => {
 let seen: ReturnType<typeof useValidationTableExport>;
 const TableStub = () => {
   seen = useValidationTableExport();
+  return null;
+};
+
+let inPanel: boolean;
+const getSvg = () => null;
+const DrawingStub = () => {
+  inPanel = useValidationDrawingExport(getSvg, 'timeline');
   return null;
 };
 
@@ -53,5 +62,24 @@ describe('validation export', () => {
   it('adds nothing to a table outside a validation panel', () => {
     render(<TableStub />);
     expect(seen).toEqual({});
+  });
+
+  it("puts a drawing's PNG and SVG in the panel's one Export", async () => {
+    render(
+      <Panel>
+        <DrawingStub />
+      </Panel>,
+    );
+    expect(inPanel).toBe(true);
+    expect(screen.getAllByRole('button', { name: /Export/ })).toHaveLength(1);
+    await userEvent.click(screen.getByRole('button', { name: 'Export' }));
+    expect(
+      screen.getAllByRole('menuitem').map((item) => item.textContent),
+    ).toEqual(['PNG', 'SVG', 'Validation report']);
+  });
+
+  it('leaves a drawing outside a validation panel its own Export', () => {
+    render(<DrawingStub />);
+    expect(inPanel).toBe(false);
   });
 });

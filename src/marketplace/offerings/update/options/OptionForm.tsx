@@ -10,6 +10,7 @@ import {
   getOptionGroupLabel,
   OPTION_GROUPS,
 } from '@/marketplace/common/optionGroups';
+import { RELEASE_ATTRIBUTE } from '@/marketplace/releases/utils';
 
 import { InternalNamePrefill } from '../../InternalNamePrefill';
 
@@ -101,6 +102,16 @@ const NameFields = ({
   const pairing =
     resourceType === 'resource_options' &&
     values.type?.value === 'component_formula';
+  // A release option holds the release under the one name the backend
+  // reserves for it, which no other option may take.
+  const isRelease = values.type?.value === 'release';
+  useEffect(() => {
+    if (isRelease && values.name !== RELEASE_ATTRIBUTE) {
+      form.change('name', RELEASE_ATTRIBUTE);
+    } else if (!isRelease && !optionKey && values.name === RELEASE_ATTRIBUTE) {
+      form.change('name', undefined);
+    }
+  }, [form, isRelease, optionKey, values.name]);
   // One resource option per order option: those already paired are left
   // out, except the one being edited.
   const candidates = getFormulaOrderOptions(offering).filter(
@@ -119,6 +130,9 @@ const NameFields = ({
       form.change('name', undefined);
     }
   }, [form, stale]);
+  if (isRelease) {
+    return null;
+  }
   if (pairing) {
     return (
       <SelectGroup
@@ -147,6 +161,24 @@ const NameFields = ({
       <InternalNameField />
       <InternalNamePrefill source="label" target="name" />
     </>
+  );
+};
+
+// A release option is always shown: hidden, it would be left out of the
+// order, which a required one then refuses for a field the customer cannot
+// see. A rule set before the type changed is dropped with it.
+const VisibilityRule = ({ options, optionKey }) => {
+  const { values } = useFormState({ subscription: { values: true } });
+  const form = useForm();
+  const isRelease = values.type?.value === 'release';
+  const hasRule = Boolean(values.visible_if);
+  useEffect(() => {
+    if (isRelease && hasRule) {
+      form.change('visible_if', undefined);
+    }
+  }, [form, isRelease, hasRule]);
+  return isRelease ? null : (
+    <VisibleIfConfiguration options={options} optionKey={optionKey} />
   );
 };
 
@@ -202,7 +234,11 @@ export const OptionBasicsForm = ({
       optionKey={optionKey}
     />
     <StringGroup label={translate('Description')} name="help_text" />
-    <OptionTypeGroup resourceType={resourceType} offering={offering} />
+    <OptionTypeGroup
+      resourceType={resourceType}
+      offering={offering}
+      optionKey={optionKey}
+    />
     {resourceType === 'options' ? (
       <SelectGroup
         name="group"
@@ -219,10 +255,7 @@ export const OptionBasicsForm = ({
         placeholder={getOptionGroupLabel('main')}
       />
     ) : null}
-    <VisibleIfConfiguration
-      options={offering?.[resourceType]}
-      optionKey={optionKey}
-    />
+    <VisibilityRule options={offering?.[resourceType]} optionKey={optionKey} />
     {resourceType === 'options' ? <RequiredGroup /> : null}
     <UniqueField />
     <DependentsError />

@@ -106,18 +106,20 @@ export const useCallManagedProposalBreadcrumbItems = (
 
   return useMemo(
     () => [
-      getOrganizationsBreadcrumbItem(),
+      { ...getOrganizationsBreadcrumbItem(), foldFirst: true },
       call?.customer_uuid
-        ? getOrganizationBreadcrumbItem({
-            uuid: call.customer_uuid,
-            name: call?.customer_name || '...',
-          })
-        : { key: 'organization.dashboard', text: '...' },
+        ? {
+            ...getOrganizationBreadcrumbItem({
+              uuid: call.customer_uuid,
+              name: call?.customer_name || '...',
+            }),
+            foldFirst: true,
+          }
+        : { key: 'organization.dashboard', text: '...', foldFirst: true },
       // No 'Calls for proposals' crumb between the organisation and the call:
-      // five crumbs already overflow the header at common widths, and the
-      // Breadcrumbs component answers overflow by folding *everything* between
-      // the first and last into a popover — which would hide the call and the
-      // round, the two this chain exists to show. The call crumb leads into
+      // five crumbs already overflow the header at common widths. The
+      // organisation crumbs fold first, so the call and the round, the two
+      // this chain exists to show, stay in sight. The call crumb leads into
       // the call anyway, and its list is one level up from there.
       {
         key: 'call',

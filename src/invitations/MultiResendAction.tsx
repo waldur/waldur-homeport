@@ -8,75 +8,68 @@ import { ActionItem } from '@/resource/actions/ActionItem';
 import { useUser, useCustomer, useProject } from '@/workspace/hooks';
 
 import { InvitationPolicyService } from './actions/InvitationPolicyService';
+import {
+  invitationCanBeSent,
+  multiInvitationIsFirstSend,
+  multiInvitationSendTitle,
+  multiInvitationSendTooltip,
+} from './invitationSend';
 
-const statesForResend = ['pending', 'expired', 'canceled'];
-
-const isAnyDisabled = (user, customer, project, rows) => {
-  return rows.some((invitation) => {
-    return (
-      !InvitationPolicyService.canManageInvitation(
-        { user, customer, project },
-        invitation,
-      ) || statesForResend.indexOf(invitation.state) === -1
-    );
-  });
-};
-
-const showTooltip = (user, customer, project, rows) => {
-  let hasPermission = true;
-  let hasAvailableState = true;
-
-  for (const invitation of rows) {
-    if (
-      !InvitationPolicyService.canManageInvitation(
-        { user, customer, project },
-        invitation,
-      )
-    ) {
-      hasPermission = false;
-    } else if (statesForResend.indexOf(invitation.state) === -1) {
-      hasAvailableState = false;
-    }
-    if (!hasPermission) {
-      return translate("You don't have permission to send this invitation.");
-    }
-    if (!hasAvailableState) {
-      return translate(
-        'Only pending, expired and canceled invitations can be sent again.',
-      );
-    }
-  }
-  return translate('Resend all selected invitations.');
-};
+const sendContext = (user, customer, project, rows) =>
+  rows.map((invitation) => ({
+    state: invitation.state,
+    canManage: InvitationPolicyService.canManageInvitation(
+      { user, customer, project },
+      invitation,
+    ),
+  }));
 
 export const MultiResendAction = ({ rows, refetch }) => {
   const user = useUser();
   const customer = useCustomer();
   const project = useProject();
 
+  const context = useMemo(
+    () => sendContext(user, customer, project, rows),
+    [user, customer, project, rows],
+  );
+
   const disabled = useMemo(() => {
-    return isAnyDisabled(user, customer, project, rows);
-  }, [user, customer, project, rows]);
+    return context.some(
+      (row) => !row.canManage || !invitationCanBeSent(row.state),
+    );
+  }, [context]);
 
   const tooltip = useMemo(() => {
-    return showTooltip(user, customer, project, rows);
-  }, [user, customer, project, rows]);
+    return multiInvitationSendTooltip(context);
+  }, [context]);
+
+  const states = context.map((row) => row.state);
+  const firstSend = multiInvitationIsFirstSend(states);
 
   const { mutate, isPending } = useBatchMutation<Invitation, void>({
     rows,
     refetch,
     mutationFn: (row) => userInvitationsSend({ path: { uuid: row.uuid } }),
-    successMessage: translate('Invitations have been sent again.'),
+    successMessage: firstSend
+      ? translate('Invitations have been sent.')
+      : translate('Invitations have been sent again.'),
     renderPartialSuccessMessage: (n) =>
-      translate('{n} invitations have been sent again.', { n }),
-    errorMessage: translate('Unable to resend invitations.'),
+      firstSend
+        ? translate('{n} invitations have been sent.', { n })
+        : translate('{n} invitations have been sent again.', { n }),
+    errorMessage: firstSend
+      ? translate('Unable to send invitations.')
+      : translate('Unable to resend invitations.'),
     renderErrorMessage: (n) =>
-      translate('{n} invitations could not be resent.', { n }),
+      firstSend
+        ? translate('{n} invitations could not be sent.', { n })
+        : translate('{n} invitations could not be resent.', { n }),
   });
 
   return (
     <ActionItem
-      title={translate('Resend')}
+      title={multiInvitationSendTitle(states)}
       action={mutate}
       iconNode={<ShareIcon weight="bold" />}
       disabled={disabled || isPending}

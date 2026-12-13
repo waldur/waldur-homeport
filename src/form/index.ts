@@ -2,10 +2,8 @@ import { ComponentProps } from 'react';
 
 import { lazyOnce } from '@/core/lazyOnce';
 
-import { CommaSeparatedListField } from './CommaSeparatedListField';
 import { CountrySelectField } from './CountrySelectField';
 import { EmailField } from './EmailField';
-import { FileUploadField } from './FileUploadField';
 import { ImageField } from './ImageField';
 import type MarkdownEditor from './MarkdownEditor';
 import type { MonacoField } from './MonacoField';
@@ -16,18 +14,20 @@ import { StringField } from './StringField';
 import { TextField } from './TextField';
 import { TimezoneField } from './TimezoneField';
 import { withFormGroup } from './withFormGroup';
-import { YearField } from './YearField';
 
 export {
   AsyncSelectGroup,
   BooleanGroup,
+  CommaSeparatedListGroup,
   DateGroup,
   DateTimeGroup,
   FieldError,
+  FileUploadGroup,
   NumberGroup,
   RadioGroup,
   SecretGroup,
   SubmitButton,
+  YearGroup,
 } from 'waldur-form';
 
 export { FormGroup } from './FormGroup';
@@ -63,6 +63,3 @@ export const MonacoGroup = withFormGroup(LazyMonacoField);
 export const TimezoneGroup = withFormGroup(TimezoneField);
 export const EmailGroup = withFormGroup(EmailField);
 export const ImageGroup = withFormGroup(ImageField);
-export const CommaSeparatedListGroup = withFormGroup(CommaSeparatedListField);
-export const FileUploadGroup = withFormGroup(FileUploadField);
-export const YearGroup = withFormGroup(YearField);

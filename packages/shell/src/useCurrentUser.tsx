@@ -23,6 +23,9 @@ export interface CurrentUser {
   /** The names of the user's active roles, for the quick shortcuts menu's
    * visibility rules (see microApps.ts). */
   roleNames: string[];
+  /** The kinds of expert position the user holds on calls, for the same
+   * rules. */
+  positions: string[];
   /** The user's values of the user-scoped feature flags. */
   features?: Record<string, Record<string, boolean>>;
   /** The operator's micro-app settings for the user (see microApps.ts). */
@@ -73,6 +76,7 @@ export const toCurrentUser = (data: UsersMeData): CurrentUser => ({
   token: data.token ?? undefined,
   ipAddress: data.ip_address,
   roleNames: activeRoleNames(data.permissions),
+  positions: data.call_positions ?? [],
   features: data.features,
   microApps: data.micro_apps,
   microAppConfig: data.micro_app_config,
