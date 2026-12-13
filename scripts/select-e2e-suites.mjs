@@ -9,12 +9,31 @@ import { fileURLToPath } from 'node:url';
 
 // Screens that only one family of suites drives. A change confined to them
 // runs those suites; the names are integration-testing's areas.
-const AREAS = {
+export const AREAS = {
   openstack: ['src/openstack/'],
   vmware: ['src/vmware/'],
   matrix: ['src/matrix/'],
   calls: ['src/proposals/', 'src/reviewer/'],
+  // The reporting screens: of all the suites, only the read-only one opens
+  // them (waldur/waldur-mastermind#1653). Their pages load lazily from
+  // routes.ts; the files in SHARED below are loaded on every page.
+  reporting: ['src/reporting/'],
 };
+
+// Files inside an area's folders that the rest of the portal imports, so a
+// change to one can affect any suite. For src/reporting/ a test
+// (src/selectE2eSuites.test.ts) fails when code outside it imports a file
+// there that is not listed here, or a listed file imports one that is not.
+export const SHARED = [
+  // The router and the sidebar's Reporting menu, on every page.
+  'src/reporting/routes.ts',
+  'src/reporting/access.ts',
+  'src/reporting/screens.ts',
+  // Arrow billing and the support assistant's dashboard.
+  'src/reporting/usage-monitoring/utils.ts',
+  'src/reporting/orders/OrdersFilter.tsx',
+  'src/reporting/orders/dateRangePresets.ts',
+];
 
 // Outside src/, these change the image every suite runs on.
 const IMAGE_FILES = [
@@ -56,6 +75,7 @@ export function selectE2eSuites(files) {
     }
     if (file.startsWith('src/')) {
       if (TEST_FILE.test(file)) continue;
+      if (SHARED.includes(file)) return 'all';
       const area = Object.keys(AREAS).find((name) =>
         AREAS[name].some((root) => file.startsWith(root)),
       );
@@ -70,7 +90,9 @@ export function selectE2eSuites(files) {
 
 function changedFiles(base) {
   const diff = () =>
-    execFileSync('git', ['diff', '--name-only', base, 'HEAD'], {
+    // --no-renames lists a moved file under its old path too: moving a
+    // shared file into src/reporting/ must still count where it came from.
+    execFileSync('git', ['diff', '--name-only', '--no-renames', base, 'HEAD'], {
       encoding: 'utf8',
     });
   try {
