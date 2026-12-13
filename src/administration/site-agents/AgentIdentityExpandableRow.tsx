@@ -19,6 +19,7 @@ import { translate } from '@/i18n';
 import { DASH_ESCAPE_CODE } from '@/table/constants';
 import { ExpandableContainer } from '@/table/ExpandableContainer';
 
+import { AgentConfigurationStatusSection } from './AgentConfigurationStatusTable';
 import { AgentQueuesTable } from './AgentQueuesTable';
 import { useAgentConnectionStats } from './useAgentConnectionStats';
 
@@ -101,6 +102,9 @@ export const AgentIdentityExpandableRow: FC<
     <ExpandableContainer>
       <div className="mb-3">
         <EventDeliverySection agentUuid={row.uuid} />
+      </div>
+      <div className="mb-3">
+        <AgentConfigurationStatusSection identityUuid={row.uuid} />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5">
         <div>

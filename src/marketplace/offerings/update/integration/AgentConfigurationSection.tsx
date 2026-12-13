@@ -169,7 +169,12 @@ export const AgentConfigurationSection: FC<OfferingEditPanelProps> = ({
     },
     successMessage: translate('Agent configuration has been updated.'),
     refetch,
-    invalidateQueries: [{ queryKey: ['site-agent-config', offering.uuid] }],
+    // A saved change is a new configuration version: the agent's restart
+    // status depends on it.
+    invalidateQueries: [
+      { queryKey: ['site-agent-config', offering.uuid] },
+      { queryKey: ['agent-configuration-status'] },
+    ],
   });
 
   // Every save goes through here: one change, laid over the configuration as
