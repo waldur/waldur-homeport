@@ -167,7 +167,7 @@ const LostRuleBadge: FC<{ row: Dependency }> = ({ row }) => {
   return since ? (
     <Badge
       variant="danger"
-      title={translate(
+      tooltip={translate(
         'No security-group rule has admitted this connection since {date}.',
         { date: formatDateTime(since) },
       )}
