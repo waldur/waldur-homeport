@@ -109,6 +109,7 @@ describe('MatrixChatProvider encryption', () => {
   afterEach(() => {
     vi.clearAllMocks();
     vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   it('starts crypto before syncing and sets it up after the first sync', async () => {
@@ -126,6 +127,31 @@ describe('MatrixChatProvider encryption', () => {
     );
     expect(setUpEncryption).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(ctx.cryptoState).toBe('ready'));
+  });
+
+  it('gives each client a fetch that defers the dehydrated device upload after rehydration', async () => {
+    await connectAndSync();
+    const { fetchFn } = h.createClient.mock.calls[0][0];
+    const fetchMock = vi.fn(() => Promise.resolve(new Response('{}')));
+    vi.stubGlobal('fetch', fetchMock);
+    const upload = () =>
+      fetchFn(
+        'https://chat.example.com/_matrix/client/unstable/org.matrix.msc3814.v1/dehydrated_device',
+        { method: 'PUT', body: '{}' },
+      );
+
+    await upload();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    h.client.handlers['dehydration.RehydrationProgress'](1, 1);
+    expect((await upload()).status).toBe(409);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    act(() => ctx.disconnect());
+    expect(h.client.removeListener).toHaveBeenCalledWith(
+      'dehydration.RehydrationProgress',
+      expect.any(Function),
+    );
   });
 
   it('keeps chatting without encryption when crypto cannot start', async () => {

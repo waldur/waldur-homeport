@@ -1,9 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { homeserverFetch } from './homeserverFetch';
+import { DEHYDRATION_DEFERRED } from './dehydrationGuard';
+import { createHomeserverFetch } from './homeserverFetch';
 
-const EVENTS =
-  'https://chat.example.com/_matrix/client/unstable/org.matrix.msc3814.v1/dehydrated_device/DEHYDRATED/events';
+const homeserverFetch = createHomeserverFetch();
+
+const DEHYDRATED_DEVICE =
+  'https://chat.example.com/_matrix/client/unstable/org.matrix.msc3814.v1/dehydrated_device';
+const EVENTS = `${DEHYDRATED_DEVICE}/DEHYDRATED/events`;
 
 describe('homeserverFetch', () => {
   const fetchMock = vi.fn();
@@ -115,5 +119,41 @@ describe('homeserverFetch', () => {
 
     expect(response.status).toBe(403);
     expect(await response.json()).toEqual({ errcode: 'M_FORBIDDEN' });
+  });
+
+  describe('the dehydrated device upload', () => {
+    const holding = (holds: boolean) =>
+      createHomeserverFetch({ deferUpload: () => holds });
+
+    it('answers it without sending while the guard holds it', async () => {
+      const response = await holding(true)(DEHYDRATED_DEVICE, {
+        method: 'PUT',
+        body: '{}',
+      });
+
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(response.status).toBe(409);
+      expect((await response.json()).errcode).toBe(DEHYDRATION_DEFERRED);
+    });
+
+    it('sends it once the guard lets it go', async () => {
+      const init = { method: 'PUT', body: '{}' };
+
+      await holding(false)(DEHYDRATED_DEVICE, init);
+
+      expect(fetchMock).toHaveBeenCalledWith(DEHYDRATED_DEVICE, init);
+    });
+
+    it('leaves reading and deleting the device alone', async () => {
+      const fetchHeld = holding(true);
+
+      await fetchHeld(DEHYDRATED_DEVICE, { method: 'GET' });
+      await fetchHeld(DEHYDRATED_DEVICE, { method: 'DELETE' });
+
+      expect(fetchMock.mock.calls.map(([, init]) => init.method)).toEqual([
+        'GET',
+        'DELETE',
+      ]);
+    });
   });
 });
