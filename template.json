@@ -6654,7 +6654,7 @@
   "Applies to": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "details"
+      "feature_area": "offering-templates"
     }
   },
   "Applies to all deployments.": {
@@ -13058,7 +13058,7 @@
   "Carryover": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "policies"
+      "feature_area": "offering-templates"
     }
   },
   "Carryover Calculation": {
@@ -13089,7 +13089,7 @@
   "Carryover factor": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "policies"
+      "feature_area": "offering-templates"
     }
   },
   "Carryover formula": {
@@ -15940,7 +15940,7 @@
   "Component": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "component-policies"
+      "feature_area": "offering-templates"
     }
   },
   "Component Formula": {
@@ -28139,6 +28139,11 @@
       "feature_area": "configuration"
     }
   },
+  "Every organization": {
+    "context": {
+      "feature_area": "offering-templates"
+    }
+  },
   "Every organization, project, offering, user and API token is deleted and replaced with the preset’s, and everyone is signed out. Settings the deployment owns are kept.": {
     "context": {
       "feature_area": "demo-presets"
@@ -32568,7 +32573,7 @@
   "Grace ratio": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "policies"
+      "feature_area": "offering-templates"
     }
   },
   "Gradient Background": {
@@ -39021,7 +39026,7 @@
   "Limit type": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "policies"
+      "feature_area": "offering-templates"
     }
   },
   "Limit usage": {
@@ -46836,6 +46841,11 @@
   "No organization runs a call yet.": {
     "context": {
       "feature_area": "reports"
+    }
+  },
+  "No organization until organization groups are added to the policy": {
+    "context": {
+      "feature_area": "offering-templates"
     }
   },
   "No organizational access. This user is not a member of any organization or project.": {
@@ -55289,7 +55299,7 @@
   },
   "Periodic usage policy": {
     "context": {
-      "feature_area": "agent-import"
+      "feature_area": "offering-templates"
     }
   },
   "Periodically take usernames from the backend.": {
@@ -60616,6 +60626,11 @@
       "feature_area": "offerings"
     }
   },
+  "QoS strategy": {
+    "context": {
+      "feature_area": "offering-templates"
+    }
+  },
   "Qty": {
     "context": {
       "primary_ui_type": "title",
@@ -64785,6 +64800,11 @@
   "Reset raw usage at period transitions (PriorityUsageResetPeriod=None)": {
     "context": {
       "feature_area": "policies"
+    }
+  },
+  "Reset raw usage each period": {
+    "context": {
+      "feature_area": "offering-templates"
     }
   },
   "Reset settings to default": {
@@ -72982,6 +73002,7 @@
       "feature_area": "integration"
     }
   },
+  "Show each user, in their list of notifications, the mail sent to their address before it was recorded against their account: only mail sent since they took the address, while no other account has it, and never sensitive mail or mail that carried a secret. Mail sent to a wrong address can then be read by whoever holds that address. It trusts the addresses accounts hold, including those set by identity providers or staff without proof that the user owns the mailbox: turn it on only where every source of addresses verifies them. Turning it off deletes what users have marked as read of that mail.": {},
   "Show end date field in project create dialog.": {
     "context": {
       "feature_area": "features"
@@ -76857,7 +76878,12 @@
   "TRES billing": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "policies"
+      "feature_area": "offering-templates"
+    }
+  },
+  "TRES billing weights": {
+    "context": {
+      "feature_area": "offering-templates"
     }
   },
   "TRES limits": {
@@ -80431,6 +80457,11 @@
     }
   },
   "The offering in the export format, as JSON or YAML, with its agent configuration and parameters. Changing it creates a new version.": {
+    "context": {
+      "feature_area": "offering-templates"
+    }
+  },
+  "The offering is created with this SLURM periodic usage policy.": {
     "context": {
       "feature_area": "offering-templates"
     }

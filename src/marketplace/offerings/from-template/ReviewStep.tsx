@@ -10,6 +10,7 @@ import { AlertItem, BaseButton, PropertyItem, PropertyList } from 'waldur-ui';
 import { WizardModal, WizardStepProps } from 'waldur-wizard';
 
 import { ConfigurationFindingsTable } from '@/administration/offering-templates/OfferingTemplateFindings';
+import { TemplateUsagePolicy } from '@/administration/offering-templates/TemplateUsagePolicy';
 import { defaultCurrency } from '@/core/formatCurrency';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
@@ -124,6 +125,11 @@ const ResolvedOffering: FC<{
                 : defaultCurrency(row.price),
           },
         ]}
+      />
+      <TemplateUsagePolicy
+        document={result.document}
+        createdWithOffering
+        headingClassName="text-base font-semibold mt-6 mb-2"
       />
     </>
   );
