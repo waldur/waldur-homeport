@@ -15,6 +15,7 @@ import { MarketplaceFeatures, ProjectFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 import { useOrganizationAndProjectAutocompletesForResources } from '@/navigation/sidebar/resources-filter/utils';
 import { useTitle } from '@/navigation/title';
+import { canSeeProjectBilling } from '@/permissions/projectBillingVisibility';
 import { BatchProjectActions } from '@/project/BatchProjectActions';
 import { PROJECTS_LIST } from '@/project/constants';
 import { GlobalProjectCreateButton } from '@/project/create/GlobalProjectCreateButton';
@@ -89,6 +90,7 @@ export const ProjectsList = () => {
       'customer_uuid',
       'customer_name',
       'customer_display_billing_info_in_projects',
+      'customer_project_billing_visibility',
       // The grid view's ProjectCard always shows a cost estimation row, while
       // the table column for it only exists when project.estimated_cost is on.
       // Without this the field is never requested and the card renders a
@@ -242,7 +244,7 @@ export const ProjectsList = () => {
     columns.push({
       title: translate('Cost estimation'),
       render: ({ row }) =>
-        row.customer_display_billing_info_in_projects === false ? (
+        !canSeeProjectBilling(user, row) ? (
           <>{DASH_ESCAPE_CODE}</>
         ) : (
           <>
@@ -257,7 +259,7 @@ export const ProjectsList = () => {
       keys: ['billing_price_estimate'],
       id: 'cost_estimation',
       export: (row) =>
-        row.customer_display_billing_info_in_projects === false
+        !canSeeProjectBilling(user, row)
           ? DASH_ESCAPE_CODE
           : defaultCurrency(
               (row.billing_price_estimate &&

@@ -28,6 +28,7 @@ import {
 import { LayoutSlot } from '@/navigation/slots';
 import { PageBarTab } from '@/navigation/types';
 import { usePageTabsTransmitter } from '@/navigation/usePageTabsTransmitter';
+import { canSeeBillingInCustomerProjects } from '@/permissions/projectBillingVisibility';
 import { useUser } from '@/workspace/hooks';
 
 import { isProposalRequestEnabled } from '../serviceAccessMode';
@@ -286,16 +287,21 @@ export const OfferingPublicUIView = () => {
           hasActiveTos = false;
         }
 
-        // Check if all user's organizations conceal billing info
+        // Conceal prices when none of the user's organizations shows project
+        // costs to the user: nowhere to order this offering with prices shown.
         try {
           const customers = await customersList({
             query: {
-              field: ['uuid', 'display_billing_info_in_projects'],
+              field: [
+                'uuid',
+                'project_billing_visibility',
+                'display_billing_info_in_projects',
+              ],
             },
           }).then((response) => response.data);
           if (customers.length > 0) {
-            concealPricing = customers.every(
-              (c) => c.display_billing_info_in_projects === false,
+            concealPricing = !customers.some((c) =>
+              canSeeBillingInCustomerProjects(user, c),
             );
           }
         } catch {

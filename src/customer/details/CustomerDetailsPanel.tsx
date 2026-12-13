@@ -21,6 +21,7 @@ import {
   CountryEditField,
   EditFieldProvider,
   NumberEditField,
+  SelectEditField,
   StringEditField,
   TextEditField,
 } from '@/form/editFields';
@@ -34,6 +35,7 @@ import { useSetCustomer, useUser } from '@/workspace/hooks';
 import { CustomerLocationRow } from './CustomerLocationRow';
 import { CustomerMediaPanel } from './CustomerMediaPanel';
 import { CustomerOrganizationGroupsRow } from './CustomerOrganizationGroupsRow';
+import { getProjectBillingVisibilityOptions } from './projectBillingVisibilityOptions';
 import { StaffOnlyIndicator } from './StaffOnlyIndicator';
 import { CustomerEditPanelProps } from './types';
 
@@ -52,7 +54,7 @@ const useTabStats = (isStaff: boolean) => {
     const address = 11; // address, country, city, state, parish, street, house_nr, postal, apartment_nr, household, location
 
     let settings = 2; // grace_period_days, default_affiliations
-    if (isStaff) settings += 5; // max_service_accounts, allow_project_invitations_before_start, display_billing_info_in_projects, project_slug_template, project_metadata_checklist
+    if (isStaff) settings += 5; // max_service_accounts, allow_project_invitations_before_start, project_billing_visibility, project_slug_template, project_metadata_checklist
 
     const identifiers = 5; // uuid, slug, registration_code, agreement_number, sponsor_number
 
@@ -270,9 +272,20 @@ const SettingsTab: FC<CustomerEditPanelProps> = (props) => {
         }
       />
       {user?.is_staff && (
-        <BooleanEditField
-          name="display_billing_info_in_projects"
-          label={translate('Display billing info in projects')}
+        <SelectEditField
+          name="project_billing_visibility"
+          label={translate('Project costs shown to')}
+          description={translate(
+            "Who among a project's own users sees its costs and credit. Organization owners always see them in the organization.",
+          )}
+          options={getProjectBillingVisibilityOptions()}
+          simpleValue
+          isClearable={false}
+          renderValue={(value: string) =>
+            getProjectBillingVisibilityOptions().find(
+              (option) => option.value === value,
+            )?.label ?? value
+          }
           isStaffOnly
         />
       )}

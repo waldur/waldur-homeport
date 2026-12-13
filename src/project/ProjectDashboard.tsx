@@ -26,6 +26,7 @@ import { useModal } from '@/modal/actions';
 import { PermissionEnum } from '@/permissions/enums';
 import { hasPermission } from '@/permissions/hasPermission';
 import { isReadOnlyProjectReader } from '@/permissions/isReadOnlyProjectReader';
+import { canSeeProjectBilling } from '@/permissions/projectBillingVisibility';
 import { canViewTeam } from '@/permissions/teamVisibility';
 import { useUser, useProject } from '@/workspace/hooks';
 
@@ -181,8 +182,7 @@ export const ProjectDashboard: FunctionComponent<{}> = () => {
   // A call manager reading what their call allocated is not shown its money:
   // the API leaves the cost and credit figures out for them.
   const isCallReader = isReadOnlyProjectReader(user, project);
-  const showBillingInfo =
-    project.customer_display_billing_info_in_projects && !isCallReader;
+  const showBillingInfo = canSeeProjectBilling(user, project) && !isCallReader;
 
   if (!project || !user) {
     return null;

@@ -815,6 +815,7 @@
   "When enabled, this policy applies to all organization groups. When disabled, you can select specific groups.": "When enabled, this policy applies to all organisation groups. When disabled, you can select specific groups.",
   "When restrictions are configured, only users matching at least one criterion can become members. If multiple restriction types are configured, matching any one of them is sufficient (OR logic). Project-level restrictions are applied in addition to organization-level restrictions.": "When restrictions are configured, only users matching at least one criterion can become members. If multiple restriction types are configured, matching any one of them is sufficient (OR logic). Project-level restrictions are applied in addition to organisation-level restrictions.",
   "While a month runs, each license gets one \"{prefix}\" item on that month's invoice, updated on every consumption sync (Estimate).": "While a month runs, each licence gets one \"{prefix}\" item on that month's invoice, updated on every consumption sync (Estimate).",
+  "Who among a project's own users sees its costs and credit. Organization owners always see them in the organization.": "Who among a project's own users sees its costs and credit. Organisation owners always see them in the organisation.",
   "Widget field allows to customize table cell rendering": "Widget field allows to customise table cell rendering",
   "With license ref (backend_id)": "With licence ref (backend_id)",
   "With license ref (backend_id):": "With licence ref (backend_id):",
