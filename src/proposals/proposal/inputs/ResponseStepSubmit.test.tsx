@@ -13,7 +13,7 @@ import {
 import { useModal } from '@/modal/actions';
 import { renderWithProviders } from '@/test/harness';
 
-import { answerSubmitErrors, answersToSave } from '../StepChecklistSection';
+import { answerSubmitErrors } from '../StepChecklistSection';
 
 import { StepInputsSection } from './StepInputsSection';
 
@@ -352,25 +352,5 @@ describe('answerSubmitErrors', () => {
         answers,
       ),
     ).toEqual({ 'FINAL_FORM/form-error': 'It is no longer open.' });
-  });
-});
-
-describe('answersToSave', () => {
-  const questions = [
-    { uuid: 'a', question_type: 'text_area' },
-    { uuid: 'b', question_type: 'text_area' },
-  ];
-
-  it('removes a stored answer the form now leaves blank', () => {
-    expect(
-      answersToSave(
-        { compliance_a: 'New' },
-        { compliance_a: 'Old', compliance_b: 'Stored' },
-        questions,
-      ),
-    ).toEqual([
-      { question_uuid: 'a', answer_data: 'New' },
-      { question_uuid: 'b', answer_data: null },
-    ]);
   });
 });

@@ -681,3 +681,56 @@ describe('an answer the server refused on Save as draft', () => {
     expect(listedQuestions()).toEqual(['Question aInvalid answer']);
   });
 });
+
+describe('an answer cleared before Save as draft', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    const replaceState = vi
+      .spyOn(window.history, 'replaceState')
+      .mockImplementation(() => {});
+    onTestFinished(() => replaceState.mockRestore());
+  });
+
+  const answered = (uuid: string, questionType: string, answer: unknown) => ({
+    ...question(uuid, false),
+    question_type: questionType,
+    existing_answer: { answer_data: answer },
+  });
+
+  it('is sent as no answer, which deletes the stored one', async () => {
+    const user = userEvent.setup();
+    vi.mocked(proposalProposalsSubmitAnswers).mockResolvedValue({} as any);
+    renderWith([
+      answered('text', 'text_input', 'Old text'),
+      answered('number', 'number', 42),
+      answered('plan', 'file', storedFile('plan.pdf')),
+      answered('kept', 'text_input', 'Kept'),
+      question('blank', false),
+    ]);
+    await user.click(
+      await screen.findByRole('button', { name: /Compliance checklist/ }),
+    );
+
+    await user.clear(screen.getByRole('textbox', { name: 'Question text' }));
+    await user.clear(
+      screen.getByRole('spinbutton', { name: 'Question number' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Remove' }));
+    await user.click(draftButton());
+
+    await waitFor(() =>
+      expect(proposalProposalsSubmitAnswers).toHaveBeenCalledTimes(1),
+    );
+    const sent = vi.mocked(proposalProposalsSubmitAnswers).mock.lastCall[0]
+      .body;
+    expect(sent).toHaveLength(4);
+    expect(sent).toEqual(
+      expect.arrayContaining([
+        { question_uuid: 'text', answer_data: null },
+        { question_uuid: 'number', answer_data: null },
+        { question_uuid: 'plan', answer_data: null },
+        { question_uuid: 'kept', answer_data: 'Kept' },
+      ]),
+    );
+  });
+});

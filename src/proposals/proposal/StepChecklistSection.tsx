@@ -163,29 +163,6 @@ export const answerSubmitErrors = (
   return errors;
 };
 
-/**
- * The answers to send: those given, and a removal for each stored answer the
- * form now leaves blank, which would otherwise stay stored.
- */
-export const answersToSave = (
-  values: Record<string, unknown>,
-  initialValues: Record<string, unknown>,
-  questions: Array<{ uuid: string; question_type: string }>,
-) => [
-  ...extractComplianceAnswers(values, { questions }),
-  ...Object.keys(initialValues)
-    .filter(
-      (field) =>
-        values[field] === undefined ||
-        values[field] === null ||
-        values[field] === '',
-    )
-    .map((field) => ({
-      question_uuid: field.replace(/^compliance_/, ''),
-      answer_data: null,
-    })),
-];
-
 /** What a caller's own actions get to submit the step with the form. */
 export interface StepChecklistActions {
   /**
@@ -389,7 +366,7 @@ export const StepChecklistSection: FC<StepChecklistSectionProps> = ({
       );
       if (!confirmed) return;
     }
-    const answers = answersToSave(values, initialValues, questions);
+    const answers = extractComplianceAnswers(values, { questions });
     try {
       await submitAnswers.mutateAsync(answers);
     } catch (saveError) {
