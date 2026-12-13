@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { proposalProposalsResourceChecklistRetrieve } from 'waldur-js-client';
 
 import { renderWithProviders } from '@/test/harness';
 
@@ -65,5 +66,57 @@ describe('ResourceRequestExpandableRow', () => {
     );
 
     expect(screen.queryByText('Requested amounts')).not.toBeInTheDocument();
+  });
+});
+
+describe('ResourceRequestExpandableRow request questions', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  const asking = () =>
+    request({
+      requested_offering: {
+        ...request().requested_offering,
+        request_checklist: 'form-1',
+      },
+    });
+
+  it('lists the answers to the questions its offering asks', async () => {
+    vi.mocked(proposalProposalsResourceChecklistRetrieve).mockResolvedValue({
+      data: {
+        checklist: { uuid: 'form-1', name: 'Partition details' },
+        questions: [
+          {
+            uuid: 'q1',
+            description: 'Expected number of jobs',
+            question_type: 'number',
+            required: true,
+            order: 1,
+            existing_answer: { answer_data: 120 },
+          },
+        ],
+      },
+    } as any);
+
+    renderWithProviders(
+      <ResourceRequestExpandableRow row={asking()} proposalUuid="p1" />,
+    );
+
+    expect(await screen.findByText('Request details')).toBeInTheDocument();
+    expect(screen.getByText('Expected number of jobs')).toBeInTheDocument();
+    expect(screen.getByText('120')).toBeInTheDocument();
+    expect(proposalProposalsResourceChecklistRetrieve).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: { uuid: 'p1', obj_uuid: 'request-1' },
+      }),
+    );
+  });
+
+  it('reads no answers for an offering that asks nothing', () => {
+    renderWithProviders(
+      <ResourceRequestExpandableRow row={request()} proposalUuid="p1" />,
+    );
+
+    expect(screen.queryByText('Request details')).not.toBeInTheDocument();
+    expect(proposalProposalsResourceChecklistRetrieve).not.toHaveBeenCalled();
   });
 });

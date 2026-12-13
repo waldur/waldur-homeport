@@ -50,6 +50,10 @@ export interface CallOffering {
   components?: Offering['components'];
   /** Set by the call manager, seeded from the offering's upload requirement. */
   require_purchase_order?: boolean;
+  /** The form whose questions each request for the offering answers; null
+   * when the offering asks none. */
+  request_checklist?: string | null;
+  request_checklist_name?: string | null;
 }
 
 export interface CallOfferingFormData {

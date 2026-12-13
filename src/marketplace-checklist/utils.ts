@@ -13,6 +13,7 @@ const CHECKLIST_TYPE_LABELS: Record<ChecklistTypeEnum, string> = {
   onboarding_customer: translate('Onboarding customer data'),
   onboarding_intent: translate('Onboarding intent data'),
   feedback: translate('Feedback survey'),
+  resource_request: translate('Resource request form'),
 };
 
 export const checklistTypeOptions: Array<{ label; value: ChecklistTypeEnum }> =
@@ -38,6 +39,8 @@ const CREATED_IN_ADMIN: Record<ChecklistTypeEnum, boolean> = {
   onboarding_customer: true,
   onboarding_intent: true,
   feedback: false,
+  // Picked for a call offering, asked on each resource request.
+  resource_request: true,
 };
 
 export const checklistAdminTypeOptions = checklistTypeOptions.filter(
@@ -54,6 +57,7 @@ const LISTED_IN_ADMIN: Record<ChecklistTypeEnum, boolean> = {
   onboarding_customer: true,
   onboarding_intent: true,
   workflow_step: true,
+  resource_request: true,
   feedback: false,
 };
 
