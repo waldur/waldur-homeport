@@ -40,6 +40,14 @@ export class DehydrationGuard {
     if (roomKeyCount > 0) this.rehydratedKeys = true;
   };
 
+  /**
+   * The old dehydrated device is kept and still holds the keys read from it,
+   * so a new session would read them from it again.
+   */
+  get holdingOldDevice() {
+    return this.rehydratedKeys || this.waiting;
+  }
+
   attach(client: MatrixClient) {
     this.client = client;
     client.on(REHYDRATION_PROGRESS as any, this.onRehydrationProgress);

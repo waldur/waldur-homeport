@@ -33,6 +33,10 @@ import {
   startSession,
 } from './session';
 import { MatrixConnectionState } from './types';
+import {
+  chatSessionBusy,
+  watchUntrustedSenders,
+} from './untrustedSenderRecovery';
 
 // Logger passed to createClient so the SDK's per-client paths
 // (FetchHttpApi, sync, queue, etc.) don't spam the console.
@@ -62,6 +66,11 @@ const CRYPTO_RESTART_WINDOW_MS = 60_000;
 // instead: something keeps signing it out, and retrying would only pile up
 // homeserver devices.
 const SIGN_OUT_RECONNECT_WINDOW_MS = 60_000;
+
+// A restart to read refused messages waits this long after the last one: the
+// sender picks which device a message claims, so refusals alone can't be
+// trusted to stop coming, and each restart mints a device.
+const RECOVERY_RESTART_WINDOW_MS = 60_000;
 
 // matrix-js-sdk submodules (GroupCallEventHandler, MatrixRTCSession,
 // PushProcessor, ...) import a global `loglevel`-backed logger directly,
@@ -177,12 +186,17 @@ export const MatrixChatProvider: FC<PropsWithChildren> = ({ children }) => {
   );
   const [failedRoomUuid, setFailedRoomUuid] = useState<string | null>(null);
   const [cryptoState, setCryptoState] = useState<CryptoState>('off');
+  const [recovering, setRecovering] = useState(false);
+  const lastRecoveryRestartRef = useRef(0);
   // The client's secret-storage key, and its encryption setup while in flight.
   const keyHolderRef = useRef<SecretStorageKeyHolder | null>(null);
   const dehydrationGuardRef = useRef<DehydrationGuard | null>(null);
   const cryptoSetupRef = useRef<Promise<unknown> | null>(null);
   const cryptoRetryRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastCryptoRestartRef = useRef(0);
+  // Kept across sessions, so a message a new session can't read either does
+  // not restart it again.
+  const untrustedSenderTriedRef = useRef(new Set<string>());
 
   const user = useUser();
   const currentUserUuidRef = useRef<string | null | undefined>(user?.uuid);
@@ -259,6 +273,7 @@ export const MatrixChatProvider: FC<PropsWithChildren> = ({ children }) => {
     setError(null);
     setDeniedRoomUuids(new Set());
     setFailedRoomUuid(null);
+    setRecovering(false);
     lastSignOutReconnectRef.current = 0;
   }, [releaseClient]);
 
@@ -270,6 +285,7 @@ export const MatrixChatProvider: FC<PropsWithChildren> = ({ children }) => {
     setActiveRoomId(null);
     setError(null);
     setFailedRoomUuid(null);
+    setRecovering(false);
   }, [releaseClient]);
 
   // Tear down on Waldur logout / user switch. AuthService.clearAuthCache
@@ -286,6 +302,10 @@ export const MatrixChatProvider: FC<PropsWithChildren> = ({ children }) => {
     const newUuid = user?.uuid ?? null;
     if (currentUserUuidRef.current !== newUuid) {
       currentUserUuidRef.current = newUuid;
+      // Room key sessions are shared by every member of a room, so a message
+      // the previous user's session tried is still new to this one.
+      untrustedSenderTriedRef.current.clear();
+      lastRecoveryRestartRef.current = 0;
       if (clientRef.current || connectionStateRef.current !== 'idle') {
         clientRef.current?.logout?.(true).catch(() => {
           // Best effort: unrevoked, the access token still expires within
@@ -387,12 +407,18 @@ export const MatrixChatProvider: FC<PropsWithChildren> = ({ children }) => {
       setFailedRoomUuid(null);
 
       // Replace the client with one on a new Waldur session, keeping the room
-      // on screen, or else the room the user had open or was opening.
-      const restartSession = (fallbackRoomUuid: string) => {
+      // on screen, or else the room the user had open or was opening. With
+      // `keepRoom`, the room's messages stay shown until the new session has
+      // them (see `recovering`).
+      const restartSession = (
+        fallbackRoomUuid: string,
+        { keepRoom = false } = {},
+      ) => {
         const openRoomUuid =
           roomViewsRef.current.at(-1)?.roomUuid ??
           requestedRoomUuidRef.current ??
           activeRoomUuidRef.current;
+        if (keepRoom && openRoomUuid) setRecovering(true);
         releaseClient();
         setActiveRoomId(null);
         void connect(openRoomUuid ?? fallbackRoomUuid, {
@@ -547,6 +573,23 @@ export const MatrixChatProvider: FC<PropsWithChildren> = ({ children }) => {
                 return;
               }
               setCryptoState(state);
+              if (state === 'ready') {
+                watchUntrustedSenders(client, {
+                  tried: untrustedSenderTriedRef.current,
+                  isCurrent: () => clientRef.current === client,
+                  // A new session would rehydrate the old dehydrated device
+                  // and get the refused key from it again, not the backup.
+                  isBusy: () =>
+                    chatSessionBusy(client) ||
+                    dehydrationGuard.holdingOldDevice ||
+                    Date.now() - lastRecoveryRestartRef.current <
+                      RECOVERY_RESTART_WINDOW_MS,
+                  onRecover: () => {
+                    lastRecoveryRestartRef.current = Date.now();
+                    restartSession(roomUuid, { keepRoom: true });
+                  },
+                });
+              }
             })
             .catch((e) => {
               if (clientRef.current !== client) return;
@@ -774,6 +817,13 @@ export const MatrixChatProvider: FC<PropsWithChildren> = ({ children }) => {
     };
   }, []);
 
+  // A recovery restart is over once the new session has connected, with the
+  // room open if it could open it, or has failed, so that what went wrong
+  // shows. The room is open before the connection counts as connected.
+  useEffect(() => {
+    if (recovering && connectionState !== 'connecting') setRecovering(false);
+  }, [recovering, connectionState]);
+
   const contextValue = useMemo(
     () => ({
       client: clientRef.current,
@@ -790,6 +840,7 @@ export const MatrixChatProvider: FC<PropsWithChildren> = ({ children }) => {
       deniedRoomUuids,
       failedRoomUuid,
       cryptoState,
+      recovering,
       resetCryptoIdentity,
       importCryptoRecoveryKey,
     }),
@@ -807,6 +858,7 @@ export const MatrixChatProvider: FC<PropsWithChildren> = ({ children }) => {
       deniedRoomUuids,
       failedRoomUuid,
       cryptoState,
+      recovering,
       resetCryptoIdentity,
       importCryptoRecoveryKey,
     ],

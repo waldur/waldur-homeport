@@ -70,8 +70,38 @@ const makeClient = () => {
     logout: vi.fn(() => Promise.resolve()),
     getRoom: vi.fn(() => ({ getMyMembership: () => 'join' })),
     joinRoom: vi.fn(),
+    getRooms: vi.fn((): any[] => []),
+    getCrypto: vi.fn(() => ({
+      getActiveSessionBackupVersion: () => Promise.resolve('1'),
+    })),
+    // The sender's device list no longer holds the device it sent from.
+    downloadKeysForUsers: vi.fn(() =>
+      Promise.resolve({ device_keys: { '@bob:example.com': {} } }),
+    ),
+    getUserId: vi.fn(() => '@alice:example.com'),
+    getDeviceId: vi.fn(() => 'WALDUR_WEB_A'),
+    getCurrentUploads: vi.fn((): any[] => []),
+    http: { authedRequest: vi.fn((): Promise<unknown> => Promise.resolve({})) },
   };
 };
+
+// A room holding a message refused because its sender's device is gone.
+const failingRoom = (sessionId: string) => ({
+  roomId: '!room:example.com',
+  getPendingEvents: () => [],
+  getVersion: () => '10',
+  currentState: { getStateEvents: () => null },
+  getLiveTimeline: () => ({
+    getEvents: () => [
+      {
+        getRoomId: () => '!room:example.com',
+        getSender: () => '@bob:example.com',
+        getWireContent: () => ({ session_id: sessionId, device_id: 'GONE' }),
+        decryptionFailureReason: 'UNSIGNED_SENDER_DEVICE',
+      },
+    ],
+  }),
+});
 
 let ctx: MatrixChatContextValue;
 const Probe: FC = () => {
@@ -322,5 +352,208 @@ describe('MatrixChatProvider encryption', () => {
       await vi.advanceTimersByTimeAsync(10_000);
     });
     expect(client.stopClient).toHaveBeenCalled();
+  });
+
+  it('starts a new session when a message from a signed-out device is in the backup', async () => {
+    h.createClient.mockImplementation(() => {
+      h.client = makeClient();
+      h.client.getRooms.mockReturnValue([failingRoom('s1')]);
+      return h.client;
+    });
+
+    await connectAndSync();
+
+    await waitFor(() => expect(h.createClient).toHaveBeenCalledTimes(2));
+  });
+
+  it('marks the restart as a recovery until the new session has the room', async () => {
+    h.createClient.mockImplementation(() => {
+      h.client = makeClient();
+      h.client.getRooms.mockReturnValue([failingRoom('s1')]);
+      return h.client;
+    });
+
+    await connectAndSync();
+    await waitFor(() => expect(h.createClient).toHaveBeenCalledTimes(2));
+    expect(ctx.recovering).toBe(true);
+
+    await act(async () => {
+      await h.client.handlers.sync('PREPARED');
+    });
+
+    await waitFor(() => expect(ctx.recovering).toBe(false));
+  });
+
+  it('ends the recovery when the Waldur user changes during it', async () => {
+    h.createClient.mockImplementation(() => {
+      h.client = makeClient();
+      h.client.getRooms.mockReturnValue([failingRoom('s1')]);
+      return h.client;
+    });
+    const { rerender } = render(
+      <MatrixChatProvider>
+        <Probe />
+      </MatrixChatProvider>,
+    );
+    await act(() => ctx.connect('room-uuid'));
+    await act(async () => {
+      await h.client.handlers.sync('PREPARED');
+    });
+    await waitFor(() => expect(ctx.recovering).toBe(true));
+
+    vi.mocked(useUser).mockReturnValue({ uuid: 'user-2' } as any);
+    rerender(
+      <MatrixChatProvider>
+        <Probe />
+      </MatrixChatProvider>,
+    );
+
+    expect(ctx.recovering).toBe(false);
+  });
+
+  it('keeps no room on screen when the background session restarts', async () => {
+    h.createClient.mockImplementation(() => {
+      h.client = makeClient();
+      h.client.getRooms.mockReturnValue([failingRoom('s1')]);
+      return h.client;
+    });
+    render(
+      <MatrixChatProvider>
+        <Probe />
+      </MatrixChatProvider>,
+    );
+    await act(() => ctx.connect('room-uuid', { activate: false }));
+    await act(async () => {
+      await h.client.handlers.sync('PREPARED');
+    });
+
+    await waitFor(() => expect(h.createClient).toHaveBeenCalledTimes(2));
+    expect(ctx.recovering).toBe(false);
+  });
+
+  it('waits a minute before restarting again for another message', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    let sessions = 0;
+    h.createClient.mockImplementation(() => {
+      h.client = makeClient();
+      sessions += 1;
+      h.client.getRooms.mockReturnValue([failingRoom(`s${sessions}`)]);
+      return h.client;
+    });
+
+    await connectAndSync();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000);
+    });
+    expect(h.createClient).toHaveBeenCalledTimes(2);
+    await act(async () => {
+      await h.client.handlers.sync('PREPARED');
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(30_000);
+    });
+    expect(h.createClient).toHaveBeenCalledTimes(2);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(35_000);
+    });
+    expect(h.createClient).toHaveBeenCalledTimes(3);
+  });
+
+  it('restarts only once the old dehydrated device is replaced', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    h.createClient.mockImplementation(() => {
+      h.client = makeClient();
+      h.client.getRooms.mockReturnValue([failingRoom('s1')]);
+      return h.client;
+    });
+    // This session read room keys from the old dehydrated device, which
+    // stays until they are backed up: a session started before then would
+    // read the refused key from it again.
+    vi.mocked(setUpEncryption).mockImplementation(() => {
+      h.client.handlers['dehydration.RehydrationProgress'](1, 1);
+      return Promise.resolve('ready');
+    });
+
+    await connectAndSync();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10_000);
+    });
+
+    expect(h.createClient).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not restart again for the same message', async () => {
+    h.createClient.mockImplementation(() => {
+      h.client = makeClient();
+      h.client.getRooms.mockReturnValue([failingRoom('s1')]);
+      return h.client;
+    });
+
+    await connectAndSync();
+    await waitFor(() => expect(h.createClient).toHaveBeenCalledTimes(2));
+    await act(async () => {
+      await h.client.handlers.sync('PREPARED');
+    });
+    await waitFor(() => expect(ctx.cryptoState).toBe('ready'));
+
+    expect(h.createClient).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the session when no message was refused for its sender', async () => {
+    await connectAndSync();
+    await waitFor(() => expect(ctx.cryptoState).toBe('ready'));
+
+    expect(h.client.http.authedRequest).not.toHaveBeenCalled();
+    expect(h.createClient).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the session while the backup lacks the key', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    h.createClient.mockImplementation(() => {
+      h.client = makeClient();
+      h.client.getRooms.mockReturnValue([failingRoom('s1')]);
+      h.client.http.authedRequest.mockRejectedValue({ httpStatus: 404 });
+      return h.client;
+    });
+
+    await connectAndSync();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(30_000);
+    });
+
+    expect(h.client.http.authedRequest).toHaveBeenCalled();
+    expect(h.createClient).toHaveBeenCalledTimes(1);
+  });
+
+  it('tries the same message again for the next Waldur user', async () => {
+    h.createClient.mockImplementation(() => {
+      h.client = makeClient();
+      h.client.getRooms.mockReturnValue([failingRoom('s1')]);
+      return h.client;
+    });
+    const { rerender } = render(
+      <MatrixChatProvider>
+        <Probe />
+      </MatrixChatProvider>,
+    );
+    await act(() => ctx.connect('room-uuid'));
+    await act(async () => {
+      await h.client.handlers.sync('PREPARED');
+    });
+    await waitFor(() => expect(h.createClient).toHaveBeenCalledTimes(2));
+
+    vi.mocked(useUser).mockReturnValue({ uuid: 'user-2' } as any);
+    rerender(
+      <MatrixChatProvider>
+        <Probe />
+      </MatrixChatProvider>,
+    );
+    await act(() => ctx.connect('room-uuid'));
+    await act(async () => {
+      await h.client.handlers.sync('PREPARED');
+    });
+
+    await waitFor(() => expect(h.createClient).toHaveBeenCalledTimes(4));
   });
 });
