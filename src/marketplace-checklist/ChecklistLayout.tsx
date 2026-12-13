@@ -128,14 +128,17 @@ export const ChecklistQuestionList = <Q extends LayoutQuestion>({
  * A form's answers to read: a section's under its heading, a title heading
  * the answers after it, in a section too. A heading with no answers under it
  * is left out, and so are instructions: they speak to whoever fills the form
- * in. ``renderAnswer`` draws the value of one answer.
+ * in. ``renderAnswer`` draws the value of one answer. ``nested``: the answers
+ * are under a heading of the page's, so their titles are drawn quieter.
  */
 export const ChecklistAnswerList = <Q extends LayoutQuestion>({
   questions,
   renderAnswer,
+  nested = false,
 }: {
   questions: Q[];
   renderAnswer: (question: Q) => ReactNode;
+  nested?: boolean;
 }) => {
   const isAnswerable = (question: Q) =>
     !isDisplayOnlyQuestionType(question.question_type);
@@ -202,5 +205,9 @@ export const ChecklistAnswerList = <Q extends LayoutQuestion>({
     endRun();
     return parts;
   };
-  return <div className="flex flex-col gap-6">{draw(questions, 'h5')}</div>;
+  return (
+    <div className="flex flex-col gap-6">
+      {draw(questions, nested ? 'h6' : 'h5')}
+    </div>
+  );
 };

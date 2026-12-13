@@ -10,8 +10,8 @@ import { ReviewActivityStep } from './ReviewActivityStep';
 import { ReviewComplianceStep } from './ReviewComplianceStep';
 import { ReviewTeamStep } from './ReviewTeamStep';
 
-/** `withCompliance`: the proposal was submitted under a compliance checklist
- *  (see `proposalHasCompliance`). */
+/** `withCompliance`: the proposal was submitted under an application form
+ *  (see `proposalHasCompliance`), shown here as one card. */
 export const createReviewSteps = (withCompliance = false): StepDefinition[] => {
   const steps: StepDefinition[] = [
     {
@@ -44,7 +44,7 @@ export const createReviewSteps = (withCompliance = false): StepDefinition[] => {
   // Same position as in the applicant's form: after project details.
   if (withCompliance) {
     steps.splice(2, 0, {
-      label: translate('Compliance checklist'),
+      label: translate('Application form'),
       id: 'step-compliance',
       component: ReviewComplianceStep,
     });
