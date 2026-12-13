@@ -56,6 +56,7 @@ export const REPEATING_GROUP_CHILD_TYPES: QuestionTypeEnum[] = [
 const CALL_FORM_CHECKLIST_TYPES: ChecklistTypeEnum[] = [
   'proposal_compliance',
   'workflow_step',
+  'resource_request',
 ];
 
 export const isCallFormChecklistType = (type?: ChecklistTypeEnum | null) =>

@@ -79,6 +79,10 @@ import {
 } from './documentDuplicates';
 import { isProposalFieldFilled } from './proposalFields';
 import { ProposalSidebar } from './ProposalSidebar';
+import {
+  areRequestAnswersComplete,
+  useRequestAnswersCompletion,
+} from './resource-requests-step/requestAnswers';
 import { toScienceFieldRows, toScienceFieldsBody } from './scienceFields';
 import { createComplianceCardStep, createProposalSteps } from './steps';
 import type { RefusedDocument } from './UploadDocumentationFiles';
@@ -395,6 +399,11 @@ export const ProposalSubmissionStep: FC<{
   // Every request, not the page the table shows: the duration is the longest
   // of all of them.
   const { data: resourceRows } = useProposalResourceRows(proposal_uuid);
+  // Whether each request has answered the questions its offering asks.
+  const requestAnswersCompleted = useRequestAnswersCompletion(
+    proposal_uuid,
+    resourceRows,
+  );
   const fixedDurationDays = useCallFixedDuration(proposal.call_uuid);
   const { data: canSubmit } = useProposalCanSubmit(proposal);
 
@@ -908,7 +917,11 @@ export const ProposalSubmissionStep: FC<{
           // loads.
           if (step.id === 'step-resource-requests') {
             const rows = resourceRows ?? values?.resources_init ?? [];
-            return rows.length > 0 && rows.every(isRequestComplete);
+            return (
+              rows.length > 0 &&
+              rows.every(isRequestComplete) &&
+              areRequestAnswersComplete(rows, requestAnswersCompleted)
+            );
           }
           if (step.required && step.requiredFields?.length) {
             return step.requiredFields.every((fieldName) =>

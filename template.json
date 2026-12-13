@@ -1348,6 +1348,11 @@
       "feature_area": "proposal"
     }
   },
+  "A resource request form whose questions the applicant answers on each request for this offering. Cannot be changed once a proposal has requested the offering.": {
+    "context": {
+      "feature_area": "offerings"
+    }
+  },
   "A reversal cannot exceed the paid credit of {balance}.": {
     "context": {
       "variables": {
@@ -6286,6 +6291,11 @@
       "feature_area": "offering-merges"
     }
   },
+  "Answer questions": {
+    "context": {
+      "feature_area": "resource-requests-step"
+    }
+  },
   "Answer submitted.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -6312,6 +6322,15 @@
       "primary_ui_type": "submit_button",
       "feature_area": "feedback",
       "action_type": "create"
+    }
+  },
+  "Answer the required questions: {questions}": {
+    "context": {
+      "variables": {
+        "questions": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "Answer this question to submit.": {
@@ -28770,7 +28789,7 @@
       "feature_area": "table"
     }
   },
-  "Expand an offering to set what a proposal may request of each of its components.": {
+  "Expand an offering to set what a proposal may request of each of its components, and the questions asked on each request.": {
     "context": {
       "feature_area": "offerings"
     }
@@ -47500,6 +47519,11 @@
       "feature_area": "team"
     }
   },
+  "No questions": {
+    "context": {
+      "feature_area": "offerings"
+      }
+    },
   "No questions to show.": {
     "context": {
       "feature_area": "create"
@@ -61120,6 +61144,11 @@
         }
       },
       "feature_area": "call-forms"
+      }
+    },
+  "Questions to answer: edit the request": {
+    "context": {
+      "feature_area": "resource-requests-step"
     }
   },
   "Queue": {
@@ -64419,12 +64448,23 @@
   "Request detail": {},
   "Request details": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "offering-requests"
     }
   },
   "Request details overview": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "Request details: {offering}": {
+    "context": {
+      "variables": {
+        "offering": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "resource-requests-step"
     }
   },
   "Request downscaling of SLURM allocations": {},
@@ -64561,6 +64601,18 @@
   "Request publishing": {
     "context": {
       "feature_area": "actions"
+    }
+  },
+  "Request questions": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "offerings"
+    }
+  },
+  "Request questions have been updated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "offerings"
     }
   },
   "Request restriction of project member access to resources": {
@@ -65747,6 +65799,7 @@
       "feature_area": "requests"
     }
   },
+  "Resource request form": {},
   "Resource request has been deleted.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -78499,6 +78552,12 @@
       "feature_area": "announcements"
     }
   },
+  "The answers have been saved.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "resource-requests-step"
+    }
+  },
   "The answers were not saved: correct the answers marked.": {
     "context": {
       "feature_area": "proposal"
@@ -81771,6 +81830,11 @@
   "The questions of the section stay in the form, outside any section.": {
     "context": {
       "feature_area": "call-forms"
+      }
+    },
+  "The questions of the request are not loaded.": {
+    "context": {
+      "feature_area": "resource-requests-step"
     }
   },
   "The queue exists; RabbitMQ statistics are not available.": {
@@ -81881,6 +81945,12 @@
   "The request is being processed": {
     "context": {
       "feature_area": "project"
+    }
+  },
+  "The request is saved, but its answers were not.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "resource-requests-step"
     }
   },
   "The request was refused.": {
@@ -84576,6 +84646,11 @@
   "This offering accepts network destinations only.": {
     "context": {
       "feature_area": "common"
+    }
+  },
+  "This offering asks no questions of a request.": {
+    "context": {
+      "feature_area": "resource-requests-step"
     }
   },
   "This offering cannot be subscribed to for less than {count} months, which is longer than the call allows.": {
@@ -90297,6 +90372,11 @@
       "feature_area": "accounts"
     }
   },
+  "Unable to load the questions of the request.": {
+    "context": {
+      "feature_area": "resource-requests-step"
+    }
+  },
   "Unable to load the released reports.": {
     "context": {
       "feature_area": "inputs"
@@ -91618,7 +91698,7 @@
   "Unable to save the answers.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "reports"
+      "feature_area": "resource-requests-step"
     }
   },
   "Unable to save the awarded resource.": {
@@ -92973,6 +93053,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "remote-offering-sync"
+    }
+  },
+  "Unable to update request questions.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "offerings"
     }
   },
   "Unable to update request status.": {

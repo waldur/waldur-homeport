@@ -19,7 +19,7 @@ import { OwnOfferingsNote } from '../OwnOfferingsNote';
 import { sectionOpenProps, useSectionOpenState } from '../sectionOpen';
 
 import { resourceRequestColumns } from './resource-requests-step/resourceRequestColumns';
-import { ResourceRequestExpandableRow } from './resource-requests-step/ResourceRequestExpandableRow';
+import { requestExpandableRowFor } from './resource-requests-step/ResourceRequestExpandableRow';
 
 // The same columns the applicant filled the table under, so a reviewer or
 // manager weighs the same figures. Provider and category stay in the expanded
@@ -97,6 +97,11 @@ export const ResourceRequestsSummary = ({
       ),
     [awardRows],
   );
+  // The answers to the offering's questions are read with the proposal.
+  const ExpandableRow = useMemo(
+    () => requestExpandableRowFor(proposal.uuid),
+    [proposal.uuid],
+  );
   const tableProps = useTable({
     // Its own key: the applicant's editable table keeps separate state.
     table: 'ProposalResourcesSummary',
@@ -156,7 +161,7 @@ export const ResourceRequestsSummary = ({
         hasActionBar={false}
         columns={tableColumns}
         hideRefresh
-        expandableRow={ResourceRequestExpandableRow}
+        expandableRow={ExpandableRow}
         minHeight="auto"
       />
       {/* About every request, not a row of them: below the table. */}
