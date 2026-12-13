@@ -12,8 +12,10 @@ import {
   checklistsAdminQuestionsList,
   checklistsAdminRetrieve,
   externalLinksList,
+  proposalProtectedCallsAvailableComplianceChecklistsList,
   proposalProtectedCallsList,
   proposalProtectedCallsRetrieve,
+  proposalProtectedCallsStartApplicationForm,
   proposalProtectedCallsWorkflowStepsList,
   rolesList,
   usersMeRetrieve,
@@ -243,10 +245,8 @@ describe('Call forms', () => {
     renderApp('spring');
     expect(await screen.findByText('This call has no form')).toBeTruthy();
     expect(
-      screen
-        .getByRole('link', { name: 'Open call configuration' })
-        .getAttribute('href'),
-    ).toContain('/call/spring/edit/?tab=general-config');
+      await screen.findByRole('button', { name: 'New form' }),
+    ).toBeTruthy();
     expect(callInUrl()).toBe('spring');
   });
 
@@ -255,30 +255,26 @@ describe('Call forms', () => {
     expect(await screen.findByText('This call has no form')).toBeTruthy();
   });
 
-  it('does not send the user to a form picker the portal has locked', async () => {
+  it('offers no new form once the call has proposals', async () => {
     vi.mocked(proposalProtectedCallsRetrieve).mockResolvedValue({
       data: { has_proposals: true },
     } as any);
     renderApp('spring');
     expect(await screen.findByText(/can no longer be chosen/)).toBeTruthy();
-    expect(
-      screen.queryByRole('link', { name: 'Open call configuration' }),
-    ).toBeNull();
+    expect(screen.queryByRole('button', { name: 'New form' })).toBeNull();
   });
 
-  it('offers no form picker while it cannot tell whether one is locked', async () => {
+  it('offers no new form while it cannot tell whether one is locked', async () => {
     vi.mocked(proposalProtectedCallsRetrieve).mockRejectedValueOnce(
       new Error('502'),
     );
     renderApp('spring');
     expect(await screen.findByText(/could not be checked/)).toBeTruthy();
-    expect(
-      screen.queryByRole('link', { name: 'Open call configuration' }),
-    ).toBeNull();
+    expect(screen.queryByRole('button', { name: 'New form' })).toBeNull();
 
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(
-      await screen.findByRole('link', { name: 'Open call configuration' }),
+      await screen.findByRole('button', { name: 'New form' }),
     ).toBeTruthy();
   });
 
@@ -1118,6 +1114,180 @@ describe('Call forms', () => {
       expect(
         screen.getByDisplayValue('Describe your aims in detail'),
       ).toBeTruthy();
+    });
+  });
+
+  describe('starting a form of the call’s own', () => {
+    beforeEach(() => {
+      vi.mocked(proposalProtectedCallsStartApplicationForm).mockResolvedValue({
+        data: {},
+      } as any);
+      vi.mocked(
+        proposalProtectedCallsAvailableComplianceChecklistsList,
+      ).mockResolvedValue({
+        data: [{ uuid: 'template-1', name: 'Portal form', questions_count: 4 }],
+      } as any);
+    });
+
+    const openDialog = async (label = 'New form') => {
+      await userEvent.click(await screen.findByRole('button', { name: label }));
+      return screen.findByRole('dialog');
+    };
+
+    it('copies a template, named after it', async () => {
+      renderApp('spring');
+      const dialog = await openDialog();
+      await userEvent.selectOptions(
+        await within(dialog).findByRole('combobox'),
+        'template-1',
+      );
+      expect(
+        (within(dialog).getByRole('textbox') as HTMLInputElement).value,
+      ).toBe('Portal form');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: 'Create form' }),
+      );
+      await waitFor(() =>
+        expect(proposalProtectedCallsStartApplicationForm).toHaveBeenCalledWith(
+          {
+            path: { uuid: 'spring' },
+            body: {
+              source: 'template',
+              checklist: 'template-1',
+              call: undefined,
+              name: 'Portal form',
+              replace: false,
+            },
+          },
+        ),
+      );
+      // Nothing to replace: no question asked.
+      expect(confirm()).not.toHaveBeenCalled();
+      expect(
+        vi.mocked(proposalProtectedCallsAvailableComplianceChecklistsList).mock
+          .calls[0][0].query,
+      ).toEqual({ customer_uuid: 'customer-1', call_uuid: 'spring' });
+    });
+
+    it('copies the form of another call the user manages', async () => {
+      renderApp('spring');
+      const dialog = await openDialog();
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: /From another call/ }),
+      );
+      const select = within(dialog).getByRole('combobox');
+      // Only calls the user may update, and not this one.
+      expect(
+        within(select)
+          .getAllByRole('option')
+          .map((option) => option.textContent),
+      ).toEqual(['Choose a call', 'Autumn call: Form of Autumn call']);
+      await userEvent.selectOptions(select, 'autumn');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: 'Create form' }),
+      );
+      await waitFor(() =>
+        expect(
+          vi.mocked(proposalProtectedCallsStartApplicationForm).mock.calls[0][0]
+            .body,
+        ).toMatchObject({
+          source: 'call',
+          call: 'autumn',
+          name: 'Form of Autumn call',
+        }),
+      );
+    });
+
+    it('starts a blank form once it has a name', async () => {
+      renderApp('spring');
+      const dialog = await openDialog();
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: /Blank form/ }),
+      );
+      const create = within(dialog).getByRole('button', {
+        name: 'Create form',
+      });
+      await userEvent.click(create);
+      expect(proposalProtectedCallsStartApplicationForm).not.toHaveBeenCalled();
+      await userEvent.type(within(dialog).getByRole('textbox'), 'Our form');
+      await userEvent.click(create);
+      await waitFor(() =>
+        expect(
+          vi.mocked(proposalProtectedCallsStartApplicationForm).mock.calls[0][0]
+            .body,
+        ).toMatchObject({ source: 'blank', name: 'Our form' }),
+      );
+    });
+
+    it('asks before replacing an own form, which is deleted', async () => {
+      confirm().mockRejectedValueOnce(undefined);
+      renderApp();
+      const dialog = await openDialog('Replace form');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: /Blank form/ }),
+      );
+      await userEvent.type(within(dialog).getByRole('textbox'), 'New one');
+      const create = within(dialog).getByRole('button', {
+        name: 'Create form',
+      });
+      await userEvent.click(create);
+      expect(confirm()).toHaveBeenCalledWith(
+        'Replace Form of Autumn call?',
+        expect.stringContaining('it is deleted'),
+        expect.anything(),
+      );
+      expect(proposalProtectedCallsStartApplicationForm).not.toHaveBeenCalled();
+
+      await userEvent.click(create);
+      await waitFor(() =>
+        expect(
+          vi.mocked(proposalProtectedCallsStartApplicationForm).mock.calls[0][0]
+            .body,
+        ).toMatchObject({ source: 'blank', replace: true }),
+      );
+    });
+
+    it('makes an own copy of a shared form, which stays for the others', async () => {
+      vi.mocked(proposalProtectedCallsList).mockResolvedValue(
+        page([{ ...CALLS[0], compliance_checklist_shared: true }]),
+      );
+      vi.mocked(checklistsAdminRetrieve).mockResolvedValue({
+        data: { uuid: 'form-1', name: 'Form of Autumn call', can_edit: false },
+      } as any);
+      renderApp();
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'Make our own copy' }),
+      );
+      expect(confirm()).toHaveBeenCalledWith(
+        'Replace Form of Autumn call?',
+        expect.stringContaining('stays available'),
+        expect.anything(),
+      );
+      await waitFor(() =>
+        expect(proposalProtectedCallsStartApplicationForm).toHaveBeenCalledWith(
+          {
+            path: { uuid: 'autumn' },
+            body: {
+              source: 'template',
+              checklist: 'form-1',
+              name: 'Form of Autumn call',
+              replace: true,
+            },
+          },
+        ),
+      );
+    });
+
+    it('offers neither once the call has proposals', async () => {
+      vi.mocked(proposalProtectedCallsRetrieve).mockResolvedValue({
+        data: { has_proposals: true },
+      } as any);
+      renderApp();
+      expect(await screen.findByText('Describe your aims')).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Replace form' })).toBeNull();
+      expect(
+        screen.queryByRole('button', { name: 'Make our own copy' }),
+      ).toBeNull();
     });
   });
 

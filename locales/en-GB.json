@@ -2,6 +2,7 @@
   "1 behavioral change, {cosmetic} cosmetic.": "1 behavioural change, {cosmetic} cosmetic.",
   "1 organization": "1 organisation",
   "A daily check runs at 08:00 server time. On the scheduled day, the system collects data for each project in the organization. Archived and blocked organizations are skipped.": "A daily check runs at 08:00 server time. On the scheduled day, the system collects data for each project in the organisation. Archived and blocked organisations are skipped.",
+  "A form shared by the portal or by your organization.": "A form shared by the portal or by your organisation.",
   "A rule that does not create a project must grant an organization role.": "A rule that does not create a project must grant an organisation role.",
   "A site-wide role cannot manage an organization's team.": "A site-wide role cannot manage an organisation's team.",
   "A user matches when every group of criteria you fill in matches: listed users, organizations, roles and identity attributes": "A user matches when every group of criteria you fill in matches: listed users, organisations, roles and identity attributes",

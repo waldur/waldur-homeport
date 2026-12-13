@@ -75,6 +75,7 @@ interface EditableFormProps {
   form: Form;
   builtIns: boolean;
   notice?: ReactNode;
+  actions?: ReactNode;
 }
 
 const EditableForm = ({
@@ -82,6 +83,7 @@ const EditableForm = ({
   form,
   builtIns,
   notice,
+  actions,
 }: EditableFormProps) => {
   const questions = useFormQuestions(form.uuid, true);
   const urls = useMemo(
@@ -146,21 +148,24 @@ const EditableForm = ({
           <span className="text-tertiary">{translate('Form')}: </span>
           <span className="font-semibold">{form.name}</span>
         </p>
-        <Menu>
-          <Menu.TriggerButton variant="primary" size="lg">
-            <span className="inline-flex items-center gap-2">
-              <PlusIcon weight="bold" aria-hidden="true" />
-              {translate('Add')}
-            </span>
-          </Menu.TriggerButton>
-          <Menu.Content look="actions" side="bottom" align="end">
-            {ADD_OPTIONS.map((option) => (
-              <Menu.Item key={option.type} onSelect={() => add(option.type)}>
-                {option.label()}
-              </Menu.Item>
-            ))}
-          </Menu.Content>
-        </Menu>
+        <div className="flex flex-wrap items-center gap-3">
+          {actions}
+          <Menu>
+            <Menu.TriggerButton variant="primary" size="lg">
+              <span className="inline-flex items-center gap-2">
+                <PlusIcon weight="bold" aria-hidden="true" />
+                {translate('Add')}
+              </span>
+            </Menu.TriggerButton>
+            <Menu.Content look="actions" side="bottom" align="end">
+              {ADD_OPTIONS.map((option) => (
+                <Menu.Item key={option.type} onSelect={() => add(option.type)}>
+                  {option.label()}
+                </Menu.Item>
+              ))}
+            </Menu.Content>
+          </Menu>
+        </div>
       </div>
       {limited && (
         <AlertItem
@@ -264,6 +269,8 @@ interface FormEditorProps {
   readOnly: ReactNode;
   /** Shown above the outline, such as which other steps use the form. */
   notice?: ReactNode;
+  /** Shown next to Add, such as replacing the form. */
+  actions?: ReactNode;
 }
 
 /**
@@ -276,6 +283,7 @@ export const FormEditor = ({
   builtIns = false,
   readOnly,
   notice,
+  actions,
 }: FormEditorProps) => {
   const access = useFormAccess(formUuid);
   return (
@@ -290,6 +298,7 @@ export const FormEditor = ({
             form={access.data.form}
             builtIns={builtIns}
             notice={notice}
+            actions={actions}
           />
         ) : (
           readOnly

@@ -50,6 +50,7 @@ export type EditableCall = Pick<
   | 'customer_name'
   | 'compliance_checklist'
   | 'compliance_checklist_name'
+  | 'compliance_checklist_shared'
 >;
 
 /**
@@ -75,6 +76,7 @@ export const useEditableCalls = () => {
               'customer_name',
               'compliance_checklist',
               'compliance_checklist_name',
+              'compliance_checklist_shared',
             ],
             o: ['name'],
             page,

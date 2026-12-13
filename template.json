@@ -1152,6 +1152,7 @@
       "feature_area": "workflow-steps"
     }
   },
+  "A form shared by the portal or by your organization.": {},
   "A gauge is a level read at a moment; a counter counts what happened. Fixed once data exists.": {
     "context": {
       "feature_area": "metrics"
@@ -6553,12 +6554,12 @@
       "feature_area": "call-forms"
     }
   },
-  "Applicants fill in only the built-in parts, such as the project details. Whether a form can still be chosen could not be checked.": {
+  "Applicants fill in only the built-in parts, such as the project details. Start a form of the call’s own from a template, from another call or blank.": {
     "context": {
       "feature_area": "call-forms"
     }
   },
-  "Applicants fill in only the built-in parts, such as the project details. You can choose a form in the general configuration of the call.": {
+  "Applicants fill in only the built-in parts, such as the project details. Whether a form can still be chosen could not be checked.": {
     "context": {
       "feature_area": "call-forms"
     }
@@ -11300,6 +11301,11 @@
       "feature_area": "call-management"
     }
   },
+  "Blank form": {
+    "context": {
+      "primary_ui_type": "title"
+    }
+  },
   "Blind review": {
     "context": {
       "feature_area": "workflow-steps"
@@ -14366,6 +14372,11 @@
       "feature_area": "access"
     }
   },
+  "Choose a template": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Choose a template first": {
     "context": {
       "feature_area": "resource-requests-step"
@@ -14555,6 +14566,11 @@
   "Choose what should be restored along with the project:": {
     "context": {
       "feature_area": "project"
+    }
+  },
+  "Choose what the form starts from, and give it a name.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Choose what this call asks applicants for. Name and project duration are always required. A field cannot be made required once the call has proposals.": {
@@ -18365,6 +18381,12 @@
       "action_type": "read"
     }
   },
+  "Could not start the form.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "call-forms"
+    }
+  },
   "Could not start {name}.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -18923,6 +18945,11 @@
   "Create floating IP": {
     "context": {
       "feature_area": "actions"
+    }
+  },
+  "Create form": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Create from template": {
@@ -31854,6 +31881,16 @@
       "feature_area": "booking"
     }
   },
+  "From a template": {
+    "context": {
+      "primary_ui_type": "title"
+    }
+  },
+  "From another call": {
+    "context": {
+      "primary_ui_type": "title"
+    }
+  },
   "From call {call}, proposal {proposal}": {
     "context": {
       "variables": {
@@ -40974,6 +41011,11 @@
       "feature_area": "features"
     }
   },
+  "Make our own copy": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Make payments menu visible for staff users only.": {
     "context": {
       "feature_area": "features"
@@ -45140,6 +45182,11 @@
       "feature_area": "actions"
     }
   },
+  "New form": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "New half month plan fee": {
     "context": {
       "feature_area": "resource-pending"
@@ -48503,6 +48550,11 @@
       "feature_area": "ai-inference"
     }
   },
+  "None of your other calls has a form.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "None of your permissions can be restricted to an entity.": {
     "context": {
       "feature_area": "wizard"
@@ -51684,11 +51736,6 @@
   "Open call": {
     "context": {
       "feature_area": "transfer"
-    }
-  },
-  "Open call configuration": {
-    "context": {
-      "feature_area": "call-forms"
     }
   },
   "Open calls": {
@@ -63914,6 +63961,11 @@
       "feature_area": "s3-browser"
     }
   },
+  "Replace form": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Replace key": {
     "context": {
       "feature_area": "ai-inference"
@@ -63968,6 +64020,16 @@
   "Replace with": {
     "context": {
       "feature_area": "article-codes"
+    }
+  },
+  "Replace {form}?": {
+    "context": {
+      "variables": {
+        "form": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
     }
   },
   "Replace {name}?": {
@@ -75090,6 +75152,11 @@
       "feature_area": "maintenance"
     }
   },
+  "Start another form": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Start call": {
     "context": {
       "feature_area": "chat"
@@ -75149,6 +75216,11 @@
       "feature_area": "discussions"
     }
   },
+  "Start from": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Start from a template": {
     "context": {
       "feature_area": "from-template"
@@ -75181,6 +75253,7 @@
       "feature_area": "deploy"
     }
   },
+  "Start with no questions.": {},
   "Start-end date": {
     "context": {
       "feature_area": "project"
@@ -78463,6 +78536,7 @@
       "feature_area": "call-forms"
     }
   },
+  "The application form of a call you manage.": {},
   "The assistant is at capacity today. Please try again tomorrow.": {
     "context": {
       "feature_area": "anonymous"
@@ -78658,6 +78732,12 @@
   "The call does not require expert contracts.": {
     "context": {
       "feature_area": "expert-contracts"
+    }
+  },
+  "The call has a form of its own.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "call-forms"
     }
   },
   "The call has been created.": {
@@ -79991,6 +80071,11 @@
     }
   },
   "The form filled in on this step. Its required questions must be answered before the step can be completed.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "The form is the call’s own: changing it changes no other call, and the source stays as it is.": {
     "context": {
       "feature_area": "call-forms"
     }
@@ -83178,6 +83263,11 @@
       "feature_area": "provider"
     }
   },
+  "There are no templates to copy.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "There are no {verboseName} yet.": {
     "context": {
       "variables": {
@@ -83745,6 +83835,16 @@
   "This call restricts who may apply. Check the terms before submitting.": {
     "context": {
       "feature_area": "access"
+    }
+  },
+  "This call stops using {form}. It stays available to the other calls and the portal.": {
+    "context": {
+      "variables": {
+        "form": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
     }
   },
   "This call takes requests through its resource templates. Choose one in the resource requests step.": {
@@ -108965,7 +109065,7 @@
       "feature_area": "create"
     }
   },
-  "{form} is also used by other calls or by the whole portal, so a change to it would change their application forms too. Only staff can change it.": {
+  "{form} belongs to this call only, so it is deleted with its questions.": {
     "context": {
       "variables": {
         "form": {
@@ -108976,6 +109076,26 @@
     }
   },
   "{form} is also used by other calls or by the whole portal, so a change to it would change their steps too. Only staff can change it.": {
+    "context": {
+      "variables": {
+        "form": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
+  "{form} is also used by other calls or by the whole portal, so only staff can change it. Make a copy of your own to edit it here; the other calls keep the original.": {
+    "context": {
+      "variables": {
+        "form": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
+  "{form} is also used by other calls or by the whole portal, so only staff can change it. The call already has proposals, so it can no longer switch to a copy of its own.": {
     "context": {
       "variables": {
         "form": {
