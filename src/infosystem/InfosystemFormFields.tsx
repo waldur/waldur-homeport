@@ -1,6 +1,8 @@
-import { FC, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { FC, useEffect, useMemo } from 'react';
 import { useForm, useFormState } from 'react-final-form';
 import {
+  customersList,
   EnvironmentKindEnum,
   InfosystemEnvironment,
   InfosystemStateEnum,
@@ -123,6 +125,22 @@ const ProjectField: FC<{ customerUuid?: string; disabled?: boolean }> = ({
   );
 };
 
+/** The user's organization when they have exactly one, else null. */
+const useOnlyOrganization = (): NamedRef | null => {
+  const { data } = useQuery({
+    queryKey: ['infosystem', 'only-organization'],
+    queryFn: () =>
+      customersList({
+        query: { field: ['uuid', 'name'], page_size: 2 },
+      }).then((response) => {
+        const rows = response?.data || [];
+        return rows.length === 1 ? rows[0] : null;
+      }),
+    staleTime: 60 * 1000,
+  });
+  return data ?? null;
+};
+
 /** The organization, for a form that does not know it yet. Choosing one
  * clears what belonged to the previous one: the project, by default. */
 export const OrganizationField: FC<{
@@ -131,6 +149,14 @@ export const OrganizationField: FC<{
 }> = ({ disabled, onChange }) => {
   const form = useForm<InfosystemFormValues>();
   const loadOrganizations = useMemo(() => organizationAutocomplete(), []);
+  const onlyOrganization = useOnlyOrganization();
+  // With one organization to choose from there is nothing to ask: take it,
+  // unless the field already holds a choice.
+  useEffect(() => {
+    if (onlyOrganization && !form.getState().values.customer) {
+      form.change('customer', onlyOrganization);
+    }
+  }, [onlyOrganization, form]);
   return (
     <AsyncSelectGroup
       name="customer"
