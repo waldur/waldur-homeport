@@ -6,6 +6,7 @@ import { FieldArray, FieldArrayRenderProps } from 'react-final-form-arrays';
 import { getAllPages } from 'waldur-api-client';
 import {
   required,
+  requiredArray,
   RadioGroup,
   SelectGroup,
   SelectField,
@@ -49,6 +50,13 @@ interface FieldValue {
   operator?: ChecklistOperators;
   required_answer_value?;
 }
+
+// The value of a condition on a select question is a list of option UUIDs:
+// the options to match. A single-select question takes one option as its
+// answer, but a condition on it ("is one of", "is not one of") may name
+// several.
+const isSelectQuestionType = (questionType: QuestionTypeEnum) =>
+  questionType === 'single_select' || questionType === 'multi_select';
 
 const getConditionOptions = (questionType: QuestionTypeEnum) =>
   getConditionOperatorOptions().filter(
@@ -104,8 +112,10 @@ export const FieldsListGroup = ({
         !v.depends_on_question ||
         !v.operator ||
         (v.operator !== 'not_empty' &&
-          !v.required_answer_value &&
-          ![false, 0].includes(v.required_answer_value)),
+          ((!v.required_answer_value &&
+            ![false, 0].includes(v.required_answer_value)) ||
+            (Array.isArray(v.required_answer_value) &&
+              !v.required_answer_value.length))),
     ) || fields?.length >= questions?.length;
 
   const addRow = () => {
@@ -169,7 +179,7 @@ export const FieldsListGroup = ({
           (q) => q.url === fields.value[i]?.depends_on_question,
         );
 
-        const isSelectType = ['single_select', 'multi_select'].includes(
+        const isSelectType = isSelectQuestionType(
           selectedQuestion?.question_type,
         );
 
@@ -216,7 +226,7 @@ export const FieldsListGroup = ({
                               required_answer_value:
                                 question.question_type === 'boolean'
                                   ? false
-                                  : question.question_type === 'multi_select'
+                                  : isSelectQuestionType(question.question_type)
                                     ? []
                                     : undefined,
                             });
@@ -262,20 +272,12 @@ export const FieldsListGroup = ({
                     }
                     spaceless
                     name={`${name}.required_answer_value`}
-                    validate={required}
+                    validate={isSelectType ? requiredArray : required}
                     disabled={locked || !fields.value[i]?.operator}
-                    format={(value) =>
-                      value &&
-                      selectedQuestion?.question_type === 'single_select'
-                        ? value[0]
-                        : value
-                    }
                     parse={(value) =>
                       selectedQuestion?.question_type === 'number'
                         ? Number(value)
-                        : selectedQuestion?.question_type === 'single_select'
-                          ? [value]
-                          : value
+                        : value
                     }
                     {...(isSelectType
                       ? {
@@ -283,8 +285,7 @@ export const FieldsListGroup = ({
                           options: selectedQuestion?.question_options,
                           getOptionValue: (opt) => opt.uuid,
                           simpleValue: true,
-                          isMulti:
-                            selectedQuestion?.question_type === 'multi_select',
+                          isMulti: true,
                         }
                       : {})}
                   />
