@@ -444,6 +444,12 @@ export const SettingsDescription = [
         type: 'multiple_choice_field',
         options: [{ value: 'AdminAnnouncement', label: 'AdminAnnouncement' }, { value: 'BroadcastMessage', label: 'BroadcastMessage' }],
       },
+      {
+        key: 'NOTIFICATIONS_MATCH_BY_ADDRESS',
+        description: translate('Show each user, in their list of notifications, the mail sent to their address before it was recorded against their account: only mail sent since they took the address, while no other account has it, and never sensitive mail or mail that carried a secret. Mail sent to a wrong address can then be read by whoever holds that address. It trusts the addresses accounts hold, including those set by identity providers or staff without proof that the user owns the mailbox: turn it on only where every source of addresses verifies them. Turning it off deletes what users have marked as read of that mail.'),
+        default: false,
+        type: 'boolean',
+      },
     ],
   },
   {
