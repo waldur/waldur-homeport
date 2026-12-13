@@ -130,6 +130,7 @@ export const MatrixChatDrawer: FC<MatrixChatDrawerProps> = ({
     loadingOlder,
     hasOlderMessages,
     loadOlderMessages,
+    restoring,
   } = useMatrixRoom();
   const messageActions = useMatrixMessageActionsValue(messages);
 
@@ -249,7 +250,7 @@ export const MatrixChatDrawer: FC<MatrixChatDrawerProps> = ({
               onBack={onBack}
             />
 
-            {messages.length > 0 && (
+            {messages.length > 0 && !restoring && (
               <MatrixSyncStatus state={connectionState} error={error} />
             )}
 
@@ -344,9 +345,10 @@ export const MatrixChatDrawer: FC<MatrixChatDrawerProps> = ({
                       memberNames={resolvedMemberNames}
                       memberImages={memberImages}
                       loading={
-                        loading ||
-                        connectionState === 'connecting' ||
-                        roomNotOpen
+                        !restoring &&
+                        (loading ||
+                          connectionState === 'connecting' ||
+                          roomNotOpen)
                       }
                       loadingOlder={loadingOlder}
                       hasOlderMessages={hasOlderMessages}

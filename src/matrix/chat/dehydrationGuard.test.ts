@@ -110,6 +110,33 @@ describe('DehydrationGuard', () => {
     expect(client.crypto.startDehydration).toHaveBeenCalledTimes(1);
   });
 
+  it('holds the old device from rehydration until it is replaced', async () => {
+    const client = makeClient();
+    const guard = new DehydrationGuard();
+    guard.attach(client);
+    expect(guard.holdingOldDevice).toBe(false);
+
+    rehydrate(client, 2);
+    expect(guard.holdingOldDevice).toBe(true);
+
+    guard.deferUpload();
+    await vi.advanceTimersByTimeAsync(BACKUP_CHECK_INTERVAL_MS);
+
+    expect(guard.holdingOldDevice).toBe(false);
+  });
+
+  it('stops holding the old device once it gives up waiting', async () => {
+    const client = makeClient({ version: null });
+    const guard = new DehydrationGuard();
+    guard.attach(client);
+    rehydrate(client, 2);
+
+    guard.deferUpload();
+    await vi.advanceTimersByTimeAsync(BACKUP_CHECK_INTERVAL_MS);
+
+    expect(guard.holdingOldDevice).toBe(false);
+  });
+
   it('waits only once, however often the upload is tried', async () => {
     const client = makeClient();
     const guard = new DehydrationGuard();

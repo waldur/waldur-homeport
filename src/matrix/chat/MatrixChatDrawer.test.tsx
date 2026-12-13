@@ -64,7 +64,9 @@ vi.mock('./MatrixTypingIndicator', () => ({
 }));
 
 vi.mock('./MatrixSyncStatus', () => ({
-  MatrixSyncStatus: () => null,
+  MatrixSyncStatus: ({ state }: { state: string }) => (
+    <div data-testid="sync-status" data-state={state} />
+  ),
 }));
 
 vi.mock('./MatrixChatHeader', () => ({
@@ -407,5 +409,42 @@ describe('MatrixChatDrawer — desktop notifications offer', () => {
     render(<MatrixChatDrawer roomUuid="room-1" />);
     expect(screen.getByTestId('message-input')).toBeInTheDocument();
     expect(screen.queryByTestId('desktop-notice')).not.toBeInTheDocument();
+  });
+});
+
+describe('MatrixChatDrawer — a session restart', () => {
+  const restarting = () => {
+    h.matrixClient.connectionState = 'connecting';
+    h.matrixClient.activeRoomId = null;
+    h.matrixClient.activeRoomUuid = null;
+    h.matrixClient.recovering = true;
+  };
+
+  it('keeps the conversation it holds on screen with no connecting notice', () => {
+    restarting();
+    h.room.restoring = true;
+    h.room.messages = [
+      { eventId: 'm1', sender: '@o:s', body: 'hey', timestamp: 0 },
+    ];
+
+    render(<MatrixChatDrawer roomUuid="room-1" />);
+
+    expect(screen.getByTestId('message-list')).toHaveAttribute(
+      'data-loading',
+      'false',
+    );
+    expect(screen.queryByTestId('sync-status')).not.toBeInTheDocument();
+  });
+
+  it('shows a spinner when it holds no conversation yet', () => {
+    restarting();
+    h.room.restoring = false;
+
+    render(<MatrixChatDrawer roomUuid="room-1" />);
+
+    expect(screen.getByTestId('message-list')).toHaveAttribute(
+      'data-loading',
+      'true',
+    );
   });
 });
