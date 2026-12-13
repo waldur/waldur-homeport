@@ -12567,6 +12567,11 @@
       "feature_area": "workflow"
     }
   },
+  "Call roles": {
+    "context": {
+      "primary_ui_type": "title"
+    }
+  },
   "Call setting": {},
   "Call setting: panel chair and vice-chair.": {},
   "Call setting: reviews are visible to applicants.": {},
@@ -50499,6 +50504,11 @@
     }
   },
   "Offering role groups": {},
+  "Offering roles": {
+    "context": {
+      "primary_ui_type": "title"
+    }
+  },
   "Offering setting": {},
   "Offering shared?": {
     "context": {
@@ -53341,8 +53351,7 @@
   },
   "Organization roles": {
     "context": {
-      "primary_ui_type": "title",
-      "feature_area": "support"
+      "primary_ui_type": "title"
     }
   },
   "Organization running the call": {
@@ -53470,11 +53479,6 @@
   "Organizations holding it": {
     "context": {
       "feature_area": "hygiene"
-    }
-  },
-  "Organizations owner": {
-    "context": {
-      "feature_area": "support"
     }
   },
   "Organizations: {names}": {
@@ -59513,6 +59517,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "role-mapping"
+    }
+  },
+  "Proposal roles": {
+    "context": {
+      "primary_ui_type": "title"
     }
   },
   "Proposal roles told": {
@@ -69812,6 +69821,11 @@
       "feature_area": "usage"
     }
   },
+  "Search calls, organizations, projects, proposals, offerings...": {
+    "context": {
+      "feature_area": "support"
+    }
+  },
   "Search chats...": {
     "context": {
       "feature_area": "ai-assistant"
@@ -70903,11 +70917,6 @@
       "feature_area": "policies"
     }
   },
-  "Select organization roles": {
-    "context": {
-      "feature_area": "team"
-    }
-  },
   "Select organization(s)": {
     "context": {
       "feature_area": "cost-policies"
@@ -70966,11 +70975,6 @@
   "Select project": {
     "context": {
       "feature_area": "managed-projects"
-    }
-  },
-  "Select project roles": {
-    "context": {
-      "feature_area": "team"
     }
   },
   "Select project(s)": {
@@ -71052,11 +71056,6 @@
       "feature_area": "assignments"
     }
   },
-  "Select role": {
-    "context": {
-      "feature_area": "support"
-    }
-  },
   "Select role status": {
     "context": {
       "feature_area": "affiliations"
@@ -71065,6 +71064,11 @@
   "Select role...": {
     "context": {
       "feature_area": "invitations"
+    }
+  },
+  "Select roles": {
+    "context": {
+      "feature_area": "support"
     }
   },
   "Select roles...": {
@@ -71150,6 +71154,11 @@
   "Select specific organizations to target": {
     "context": {
       "feature_area": "broadcasts"
+    }
+  },
+  "Select staff or support": {
+    "context": {
+      "feature_area": "support"
     }
   },
   "Select state...": {
@@ -74917,6 +74926,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "organizations"
+    }
+  },
+  "Staff or support": {
+    "context": {
+      "feature_area": "support"
     }
   },
   "Staff orders skip it": {},
@@ -112170,19 +112184,6 @@
         }
       },
       "feature_area": "proposal"
-    }
-  },
-  "{role} ({name})": {
-    "context": {
-      "variables": {
-        "role": {
-          "type": "unknown"
-        },
-        "name": {
-          "type": "string"
-        }
-      },
-      "feature_area": "support"
     }
   },
   "{role} does not see {step}": {
