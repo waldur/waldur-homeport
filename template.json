@@ -4677,6 +4677,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Agent runs the current configuration": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "Agent service": {
     "context": {
       "feature_area": "site-agents"
@@ -10593,6 +10598,11 @@
       "feature_area": "resources"
     }
   },
+  "Backend setting": {
+    "context": {
+      "feature_area": "site-agents"
+    }
+  },
   "Backend settings": {
     "context": {
       "feature_area": "integration"
@@ -16419,6 +16429,16 @@
   "Configuration source": {
     "context": {
       "feature_area": "site-agent"
+    }
+  },
+  "Configuration the agent runs": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
+  "Configuration version": {
+    "context": {
+      "feature_area": "site-agents"
     }
   },
   "Configurations have been updated": {
@@ -39989,6 +40009,12 @@
       "feature_area": "offering-templates"
     }
   },
+  "Loaded version": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "site-agents"
+    }
+  },
   "Loaded {count} call templates.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -47138,6 +47164,11 @@
   "No problems detected": {
     "context": {
       "feature_area": "email"
+    }
+  },
+  "No process of this agent has reported the configuration it loaded. Only an agent that reads its configuration from Waldur reports it.": {
+    "context": {
+      "feature_area": "site-agents"
     }
   },
   "No processing log entries.": {
@@ -63998,7 +64029,8 @@
   },
   "Reported": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "title",
+      "feature_area": "site-agents"
     }
   },
   "Reported by {offering}": {
@@ -66102,6 +66134,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "my-infrastructure"
+    }
+  },
+  "Restart needed": {
+    "context": {
+      "feature_area": "site-agents"
     }
   },
   "Restart the agent's services to apply it, on a systemd host with {command}.": {
@@ -68500,6 +68537,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "hpc"
+    }
+  },
+  "Runs the current configuration": {
+    "context": {
+      "feature_area": "site-agents"
     }
   },
   "Runtime state": {
@@ -72694,7 +72736,7 @@
   "Setting": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "workflow-check"
+      "feature_area": "site-agents"
     }
   },
   "Settings": {
@@ -82155,6 +82197,7 @@
   },
   "The site agent of this offering has not contacted Waldur for over an hour, so the warnings may be out of date. Check that it is running.": {},
   "The site agent of this offering has stopped reporting to Waldur.": {},
+  "The site agent reads its configuration when it starts. A change made in Waldur reaches it after its services are restarted.": {},
   "The site agent syncs this offering, but has not synced this resource for longer than expected.": {},
   "The site agent will reconcile all resources of offering {name} with the backend: missing accounts will be recreated and user memberships and limits will be re-applied. Are you sure?": {
     "context": {
@@ -89863,6 +89906,11 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "access"
+    }
+  },
+  "Unable to load the configuration status": {
+    "context": {
+      "feature_area": "site-agents"
     }
   },
   "Unable to load the default goal.": {
@@ -97863,6 +97911,11 @@
       "feature_area": "chat"
     }
   },
+  "Waldur no longer keeps the version this process loaded, so the changes cannot be listed.": {
+    "context": {
+      "feature_area": "site-agents"
+    }
+  },
   "Waldur offering": {
     "context": {
       "feature_area": "vendorOfferings"
@@ -101612,6 +101665,11 @@
       "feature_area": "chat"
     }
   },
+  "added": {
+    "context": {
+      "feature_area": "site-agents"
+    }
+  },
   "added {values}": {
     "context": {
       "variables": {
@@ -102005,6 +102063,11 @@
   "catalogs": {
     "context": {
       "feature_area": "catalog"
+    }
+  },
+  "changed": {
+    "context": {
+      "feature_area": "site-agents"
     }
   },
   "changelog entries": {
@@ -103585,7 +103648,11 @@
       "feature_area": "views"
     }
   },
-  "off": {},
+  "off": {
+    "context": {
+      "feature_area": "site-agents"
+    }
+  },
   "offering accounts": {
     "context": {
       "feature_area": "accounts"
@@ -104121,6 +104188,11 @@
   "remove": {
     "context": {
       "feature_area": "chat"
+    }
+  },
+  "removed": {
+    "context": {
+      "feature_area": "site-agents"
     }
   },
   "removed {values}": {
@@ -113554,6 +113626,37 @@
         }
       },
       "feature_area": "reports"
+    }
+  },
+  "{what} {how} ({fields})": {
+    "context": {
+      "variables": {
+        "what": {
+          "type": "unknown"
+        },
+        "how": {
+          "type": "unknown"
+        },
+        "fields": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "{what}: {old} → {new}": {
+    "context": {
+      "variables": {
+        "what": {
+          "type": "unknown"
+        },
+        "old": {
+          "type": "unknown"
+        },
+        "new": {
+          "type": "unknown"
+        }
+      },
+      "action_type": "create"
     }
   },
   "~{days} days": {
