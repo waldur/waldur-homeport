@@ -1,13 +1,12 @@
+import { renderWithProviders } from '@/test/harness';
+import { openAndSelectOption } from '@/test/select';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { EditFieldDialog } from 'waldur-form';
 import { proposalProtectedCallsPartialUpdate } from 'waldur-js-client';
-
-import { EditFieldDialog } from '@/form/EditFieldDialog';
-import { useModal } from '@/modal/actions';
-import { useNotify } from '@/store/notify';
-import { renderWithProviders } from '@/test/harness';
-import { openAndSelectOption } from '@/test/select';
+import { useNotify } from 'waldur-notifications';
+import { useModal } from 'waldur-ui';
 
 import { ProposalFieldsSection } from './ProposalFieldsSection';
 

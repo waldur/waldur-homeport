@@ -5,6 +5,7 @@ import { confirmDiscard, hasUnsavedChanges } from './unsavedChanges';
 
 type Page =
   | { page: 'application' }
+  | { page: 'project-details' }
   | { page: 'steps' }
   | { page: 'step'; stepUuid: string };
 
@@ -19,6 +20,9 @@ const normalizeUuid = (uuid: string | null | undefined) =>
 
 const parsePage = (path: string): Page => {
   const [first, second] = path.split('/').filter(Boolean);
+  if (first === 'project-details') {
+    return { page: 'project-details' };
+  }
   if (first !== 'steps') {
     return { page: 'application' };
   }
@@ -73,6 +77,10 @@ export const renderLink = (to: string) => {
 /** The application form page of a call. */
 export const formHref = (callUuid?: string) =>
   router.href('', { call: callUuid });
+
+/** Which Project details fields the call asks applicants for. */
+export const projectDetailsHref = (callUuid?: string) =>
+  router.href('project-details/', { call: callUuid });
 
 /** The list of a call's workflow steps and their forms. */
 export const stepsHref = (callUuid?: string) =>

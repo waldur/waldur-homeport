@@ -15,6 +15,7 @@ import {
   externalLinksList,
   proposalProtectedCallsAvailableComplianceChecklistsList,
   proposalProtectedCallsList,
+  proposalProtectedCallsPartialUpdate,
   proposalProtectedCallsRetrieve,
   proposalProtectedCallsStartApplicationForm,
   proposalProtectedCallsWorkflowStepsList,
@@ -25,7 +26,13 @@ import { createTablesStore } from 'waldur-table';
 import { useModal } from 'waldur-ui';
 
 import { App } from './App';
-import { formHref, replace, stepFormHref, stepsHref } from './router';
+import {
+  formHref,
+  projectDetailsHref,
+  replace,
+  stepFormHref,
+  stepsHref,
+} from './router';
 
 const page = (data: unknown[]) =>
   ({
@@ -427,14 +434,14 @@ describe('Call forms', () => {
     expect(ethics.textContent).toContain('Boolean');
   });
 
-  it('links the built-in parts to their settings in the portal', async () => {
+  it('links the built-in parts to their settings, here or in the portal', async () => {
     renderApp();
     await screen.findByText('Describe your aims');
     const links = screen
       .getAllByRole('link', { name: 'Settings' })
       .map((link) => link.getAttribute('href'));
     expect(links).toEqual([
-      expect.stringContaining('/call/autumn/edit/?tab=proposal-fields'),
+      projectDetailsHref('autumn'),
       expect.stringContaining('/call/autumn/edit/?tab=offerings'),
     ]);
   });
@@ -1041,6 +1048,105 @@ describe('Call forms', () => {
       expect(isDisabled(screen.getByRole('button', { name: 'Delete' }))).toBe(
         false,
       );
+    });
+  });
+
+  describe('Project details fields', () => {
+    const FIELDS = {
+      uuid: 'autumn',
+      state: 'active',
+      has_proposals: false,
+      proposal_field_config: { supporting_documentation_types: ['pdf'] },
+      proposal_field_metadata: [
+        {
+          field: 'project_summary',
+          state: 'optional',
+          allowed_states: ['required', 'optional', 'hidden'],
+          usage: ['applicant_form'],
+          locked_reason: '',
+        },
+      ],
+    };
+
+    beforeEach(() => {
+      vi.mocked(proposalProtectedCallsRetrieve).mockImplementation(
+        ({ path, query }) =>
+          Promise.resolve({
+            data: query?.field?.includes('proposal_field_metadata')
+              ? { ...FIELDS, uuid: path.uuid }
+              : { has_proposals: false },
+          }) as any,
+      );
+    });
+
+    it('opens from the Project details part of the outline', async () => {
+      renderApp('autumn');
+      await screen.findByText('Describe your aims');
+      // The first built-in part is the Project details.
+      await userEvent.click(
+        screen.getAllByRole('link', { name: 'Settings' })[0],
+      );
+      expect(
+        await screen.findByRole('heading', { name: 'Project details' }),
+      ).toBeTruthy();
+      expect(window.location.pathname).toContain('/project-details/');
+      expect(callInUrl()).toBe('autumn');
+    });
+
+    it('shows which fields the call asks for and its formats', async () => {
+      renderAt(projectDetailsHref('autumn'));
+      expect(await screen.findByText('Summary')).toBeTruthy();
+      expect(screen.getByText('Optional')).toBeTruthy();
+      expect(screen.getByText('PDF')).toBeTruthy();
+      expect(
+        screen
+          .getByRole('button', { name: 'Project details fields' })
+          .getAttribute('data-active'),
+      ).toBe('true');
+    });
+
+    it('saves a field as the portal does', async () => {
+      vi.mocked(proposalProtectedCallsPartialUpdate).mockResolvedValue({
+        data: {},
+      } as any);
+      renderAt(projectDetailsHref('autumn'));
+      await userEvent.click(
+        await screen.findByTestId('edit-field_project_summary'),
+      );
+      const [, dialog] = vi.mocked(useModal().openDialog).mock.lastCall as any;
+      await act(() =>
+        dialog.resolve.callback({ field_project_summary: 'required' }),
+      );
+      expect(proposalProtectedCallsPartialUpdate).toHaveBeenCalledWith({
+        path: { uuid: 'autumn' },
+        body: { proposal_field_config: { field_project_summary: 'required' } },
+      });
+    });
+
+    it('stays on the page when another call is chosen', async () => {
+      renderAt(projectDetailsHref('autumn'));
+      await screen.findByText('Summary');
+      await userEvent.click(
+        screen.getByRole('button', { name: /Autumn call/ }),
+      );
+      await userEvent.click(
+        screen.getByRole('menuitemradio', { name: 'Spring call' }),
+      );
+      await waitFor(() => expect(callInUrl()).toBe('spring'));
+      expect(window.location.pathname).toContain('/project-details/');
+      expect(
+        await screen.findByText(/first part of every application to Spring/),
+      ).toBeTruthy();
+    });
+
+    it('opens from the sidebar', async () => {
+      renderApp('autumn');
+      await screen.findByText('Describe your aims');
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Project details fields' }),
+      );
+      expect(await screen.findByText('Summary')).toBeTruthy();
+      expect(window.history.pushState).toHaveBeenCalledTimes(1);
     });
   });
 

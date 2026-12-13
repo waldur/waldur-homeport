@@ -12,6 +12,7 @@ import {
   proposalProtectedCallsRetrieve,
   proposalProtectedCallsWorkflowStepsList,
 } from 'waldur-js-client';
+import { ProposalFieldsCall } from 'waldur-proposals';
 import { useGrants } from 'waldur-shell';
 
 import { canUpdateCall } from './permissions';
@@ -115,6 +116,33 @@ export const useHasProposals = (callUuid: string) =>
     },
     ...REFRESH_ON_RETURN,
   });
+
+/**
+ * What the Project details fields page edits: which fields the call asks
+ * for and in which formats, and whether it has proposals, which limits both.
+ */
+export const useProjectDetailsFields = (callUuid: string) =>
+  keepLoadedOnError(
+    useQuery<ProposalFieldsCall>({
+      queryKey: [CALL_FORMS_QUERY_KEY, 'project-details', callUuid],
+      queryFn: async () => {
+        const { data } = await proposalProtectedCallsRetrieve({
+          path: { uuid: callUuid },
+          query: {
+            field: [
+              'uuid',
+              'state',
+              'has_proposals',
+              'proposal_field_metadata',
+              'proposal_field_config',
+            ],
+          },
+        });
+        return data;
+      },
+      ...REFRESH_ON_RETURN,
+    }),
+  );
 
 /** A workflow step as the step forms pages show it. */
 export type CallStep = Pick<

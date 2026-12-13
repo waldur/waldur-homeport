@@ -1,6 +1,7 @@
 import {
   ClipboardTextIcon,
   FlowArrowIcon,
+  IdentificationCardIcon,
   LockIcon,
 } from '@phosphor-icons/react';
 import { useEffect } from 'react';
@@ -16,11 +17,13 @@ import {
 
 import { portal } from './links';
 import { ApplicationFormPage } from './pages/ApplicationFormPage';
+import { ProjectDetailsPage } from './pages/ProjectDetailsPage';
 import { StepFormsPage } from './pages/StepFormsPage';
 import { EditableCall, useCallSteps, useEditableCalls } from './queries';
 import {
   formHref,
   leaveTo,
+  projectDetailsHref,
   renderLink,
   replace,
   stepsHref,
@@ -97,8 +100,17 @@ const StepFormsNavItem = ({
 export const App = () => {
   const route = useRoute();
   const { callUuid } = route;
-  const onSteps = route.page !== 'application';
-  const pageHref = onSteps ? stepsHref : formHref;
+  const onSteps = route.page === 'steps' || route.page === 'step';
+  // Another call opens on the same page; a step is the call's own.
+  const pageHref = onSteps
+    ? stepsHref
+    : route.page === 'project-details'
+      ? projectDetailsHref
+      : formHref;
+  /** Opens a page of the sidebar: the one open already adds no history
+   * entry for Back to stop at. */
+  const openPage = (href: string, open: boolean) =>
+    open ? replace(href) : leaveTo(href);
   const calls = useEditableCalls();
   const list = calls.data ?? [];
   // A call named in the URL is never swapped for another one: the user would
@@ -128,12 +140,20 @@ export const App = () => {
             <SidebarNavItem
               icon={<ClipboardTextIcon size={20} weight="bold" />}
               label={translate('Application form')}
-              active={!onSteps}
-              // The page already open: no history entry for Back to stop at.
+              active={route.page === 'application'}
               onClick={() =>
-                onSteps
-                  ? leaveTo(formHref(callUuid))
-                  : replace(formHref(callUuid))
+                openPage(formHref(callUuid), route.page === 'application')
+              }
+            />
+            <SidebarNavItem
+              icon={<IdentificationCardIcon size={20} weight="bold" />}
+              label={translate('Project details fields')}
+              active={route.page === 'project-details'}
+              onClick={() =>
+                openPage(
+                  projectDetailsHref(callUuid),
+                  route.page === 'project-details',
+                )
               }
             />
             {call && (
@@ -154,7 +174,6 @@ export const App = () => {
             }))}
             selectedId={call?.uuid}
             onSelect={(uuid) => {
-              // Another call's same page; a step is the call's own.
               if (uuid !== call?.uuid) {
                 void leaveTo(pageHref(uuid));
               }
@@ -177,6 +196,8 @@ export const App = () => {
                 call={call}
                 stepUuid={route.page === 'step' ? route.stepUuid : undefined}
               />
+            ) : route.page === 'project-details' ? (
+              <ProjectDetailsPage key={call.uuid} call={call} />
             ) : (
               <ApplicationFormPage key={call.uuid} call={call} />
             )
