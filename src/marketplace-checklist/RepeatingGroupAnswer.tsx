@@ -3,6 +3,7 @@ import { FC } from 'react';
 import {
   DependencyCheck,
   fitsTable,
+  getRowShownChildren,
   getShownChildren,
   RepeatingGroupChild,
   RepeatingGroupQuestion,
@@ -38,7 +39,8 @@ const cellValue = (child: RepeatingGroupChild, value: unknown) =>
  * row of labelled answers otherwise. Each answer reads as it would outside a
  * group: a file downloads, a date is the reader's locale's. A question the
  * top-level answers hide is left out, its kept answers with it, where the
- * reader has those answers (`meetsDependencies`). */
+ * reader has those answers (`meetsDependencies`), and so is one a row's own
+ * answers hide in it. */
 export const RepeatingGroupAnswer: FC<{
   question: RepeatingGroupQuestion;
   rows: unknown;
@@ -48,6 +50,9 @@ export const RepeatingGroupAnswer: FC<{
   if (!Array.isArray(rows) || !rows.length) {
     return <>{translate('N/A')}</>;
   }
+  const rowShown = rows.map(
+    (row) => new Set(getRowShownChildren(question, row, meetsDependencies)),
+  );
   if (!fitsTable(children)) {
     return (
       <div className="flex flex-col gap-3">
@@ -67,13 +72,15 @@ export const RepeatingGroupAnswer: FC<{
               <CardContent>
                 {/* A property sheet: a blank answer shows as a dash. */}
                 <PropertyList>
-                  {children.map((child) => (
-                    <PropertyItem
-                      key={child.uuid}
-                      label={child.description}
-                      value={cellValue(child, row?.[child.uuid])}
-                    />
-                  ))}
+                  {children
+                    .filter((child) => rowShown[index].has(child))
+                    .map((child) => (
+                      <PropertyItem
+                        key={child.uuid}
+                        label={child.description}
+                        value={cellValue(child, row?.[child.uuid])}
+                      />
+                    ))}
                 </PropertyList>
               </CardContent>
             </Card>
@@ -87,11 +94,17 @@ export const RepeatingGroupAnswer: FC<{
       <SimpleTable<{ key: number; row: Row }>
         rows={rows.map((row, index) => ({ key: index, row }))}
         rowKey="key"
-        columns={children.map((child) => ({
-          title: child.description,
-          render: ({ row }) =>
-            renderFieldOrDash(cellValue(child, row.row?.[child.uuid])),
-        }))}
+        columns={children
+          .filter((child) => rowShown.some((shown) => shown.has(child)))
+          .map((child) => ({
+            title: child.description,
+            render: ({ row }) =>
+              renderFieldOrDash(
+                rowShown[row.key].has(child)
+                  ? cellValue(child, row.row?.[child.uuid])
+                  : undefined,
+              ),
+          }))}
       />
     </Card>
   );
