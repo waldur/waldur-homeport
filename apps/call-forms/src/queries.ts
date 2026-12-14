@@ -154,6 +154,8 @@ export type CallStep = Pick<
   | 'checklist'
   | 'checklist_name'
   | 'checklist_required'
+  | 'checklist_shared'
+  | 'checklist_locked'
 >;
 
 /** The call's workflow steps, in the order the workflow runs them. */
