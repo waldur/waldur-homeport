@@ -1,6 +1,6 @@
 import { XIcon } from '@phosphor-icons/react';
 import classNames from 'classnames';
-import { createElement, useCallback } from 'react';
+import { createElement, useCallback, useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import {
   BaseButton,
@@ -17,13 +17,28 @@ import { TableFilterButton } from '../../TableFilterButton';
 import { TableQuery } from '../../TableQuery';
 import { TableRefreshButton } from '../../TableRefreshButton';
 
+import { TableHeaderMenu } from './TableHeaderMenu';
+import { useTableButtonsProps } from './useTableButtonsProps';
+
 /**
  * Renders the table actions section (multi-select, query, action buttons).
  * Used within the Card.Header toolbar area.
  *
  * @internal
  */
-export function TableToolbarActions() {
+export function TableToolbarActions({
+  phoneLayout,
+  menuInRow,
+  exportInMenu,
+  onExportFitChange,
+}: {
+  /** On a phone: the labelled buttons that fit; the tools are in a ⋮. */
+  phoneLayout?: boolean;
+  /** No title row: the ⋮ ends the button row. */
+  menuInRow?: boolean;
+  exportInMenu?: boolean;
+  onExportFitChange?(fits: boolean): void;
+} = {}) {
   const {
     config,
     actions,
@@ -35,16 +50,10 @@ export function TableToolbarActions() {
     showFilterMenuToggle,
     loading,
     portal,
-    // Pass through all props needed by TableButtons
-    rows,
-    columns,
-    activeColumns,
-    columnPositions,
-    mode,
-    filter,
     filterPosition,
     filtersStorage,
   } = useTableContext();
+  const buttonsProps = useTableButtonsProps();
 
   const isSm = usePageBreakpointDown('sm');
 
@@ -147,6 +156,8 @@ export function TableToolbarActions() {
               {config.hideTitle && !config.hideRefresh && !portal?.refresh && (
                 <TableRefreshButton fetch={actions.fetch} loading={loading} />
               )}
+              {/* No title row: the ⋮ joins the search, as refresh does. */}
+              {menuInRow && <TableHeaderMenu exportInMenu={exportInMenu} />}
               {/* Filter button next to search (only on larger screens) */}
               {showFilterButtonNextToSearch && (
                 <TableFilterButton
@@ -161,42 +172,18 @@ export function TableToolbarActions() {
           {showActionsColumn && (
             <div className="flex page-sm:justify-end page-max-sm:flex-wrap page-max-sm:w-full whitespace-nowrap gap-3 page-max-sm:gap-4 [@container_page_(width<352px)]:gap-2">
               <TableButtons
-                table={config.table}
-                rows={rows}
-                columns={columns}
-                activeColumns={activeColumns}
-                columnPositions={columnPositions}
-                toggleColumn={actions.toggleColumn}
-                swapColumns={actions.swapColumns}
-                initColumnPositions={actions.initColumnPositions}
-                resetColumns={actions.resetColumns}
-                hasOptionalColumns={config.hasOptionalColumns}
-                enableExport={config.enableExport}
-                fullExport={config.fullExport}
-                showExportInDropdown={config.showExportInDropdown}
-                dropdownActionsSize={config.dropdownActionsSize}
-                gridItem={slots.gridItem}
-                mode={mode}
-                setDisplayMode={actions.setDisplayMode}
-                filter={filter}
-                filters={slots.filters}
-                formId={config.formId}
-                filterPosition={filterPosition}
-                filtersStorage={filtersStorage}
-                setFilter={actions.setFilter}
-                applyFiltersFn={actions.applyFiltersFn}
-                renderFiltersDrawer={actions.renderFiltersDrawer}
-                openFiltersDrawer={actions.openFiltersDrawer}
-                showFilterMenuToggle={showFilterMenuToggle}
-                toggleFilterMenu={actions.toggleFilterMenu}
-                tableActions={slots.tableActions}
-                dropdownActions={slots.dropdownActions}
-                enableMultiSelect={config.enableMultiSelect}
-                multiSelectActions={slots.multiSelectActions}
-                fetch={actions.fetch}
-                standalone={config.standalone}
-                standaloneActionsInTable={config.standaloneActionsInTable}
+                {...buttonsProps}
                 renderFilterButton={isSm || !config.hasQuery}
+                phoneLayout={phoneLayout}
+                menu={
+                  menuInRow &&
+                  !config.hasQuery && (
+                    <div className="ms-auto">
+                      <TableHeaderMenu exportInMenu={exportInMenu} />
+                    </div>
+                  )
+                }
+                onExportFitChange={onExportFitChange}
               />
             </div>
           )}
@@ -217,10 +204,18 @@ function useToolbarHasActions() {
  *
  * @internal
  */
-export function TableToolbarTitle() {
+export function TableToolbarTitle({
+  menuInHeader,
+  exportInMenu,
+  hasRow = true,
+}: {
+  menuInHeader?: boolean;
+  exportInMenu?: boolean;
+  hasRow?: boolean;
+}) {
   const { config, actions, display, showTitle, portal, loading } =
     useTableContext();
-  const hasActions = useToolbarHasActions();
+  const hasActions = useToolbarHasActions() && hasRow;
 
   if (!showTitle) {
     return null;
@@ -256,6 +251,7 @@ export function TableToolbarTitle() {
         {!config.hideRefresh && !portal?.refresh && (
           <TableRefreshButton fetch={actions.fetch} loading={loading} />
         )}
+        {menuInHeader && <TableHeaderMenu exportInMenu={exportInMenu} />}
       </CardTitle>
     </div>
   );
@@ -268,8 +264,21 @@ export function TableToolbarTitle() {
  * @internal
  */
 export function TableToolbar() {
-  const { config, display, portal } = useTableContext();
-  const hasActions = useToolbarHasActions();
+  const { config, display, portal, slots, showTitle, selectedRows } =
+    useTableContext();
+  const isSm = usePageBreakpointDown('sm');
+  // On a phone the title row holds the ⋮ menu; the row below holds the
+  // labelled buttons that fit, and the search.
+  const phoneLayout = isSm && !portal?.toolbar;
+  const menuInHeader = phoneLayout && showTitle;
+  const [exportFits, setExportFits] = useState(true);
+  const hasRow =
+    !menuInHeader ||
+    config.hasQuery ||
+    config.enableExport ||
+    Boolean(slots.tableActions) ||
+    (selectedRows?.length > 0 && Boolean(slots.multiSelectActions));
+  const hasActions = useToolbarHasActions() && hasRow;
 
   if (!config.hasActionBar) {
     return null;
@@ -290,8 +299,19 @@ export function TableToolbar() {
           hasActions && 'page-max-sm:mb-0',
         )}
       >
-        <TableToolbarTitle />
-        {!portal?.toolbar && <TableToolbarActions />}
+        <TableToolbarTitle
+          menuInHeader={menuInHeader}
+          exportInMenu={!exportFits}
+          hasRow={hasRow}
+        />
+        {!portal?.toolbar && hasRow && (
+          <TableToolbarActions
+            phoneLayout={phoneLayout}
+            menuInRow={phoneLayout && !showTitle}
+            exportInMenu={!exportFits}
+            onExportFitChange={setExportFits}
+          />
+        )}
       </CardToolbar>
     </CardHeader>
   );

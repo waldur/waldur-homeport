@@ -294,7 +294,8 @@ const ColumnsPopover = ({
   );
 };
 
-export const TableColumnButton: FC<TableProps> = ({
+/** The visible-columns editor with its reset, for any popover to hold. */
+export const TableColumnsPanel: FC<Partial<TableProps>> = ({
   columns,
   activeColumns,
   toggleColumn,
@@ -303,7 +304,6 @@ export const TableColumnButton: FC<TableProps> = ({
   initColumnPositions,
   resetColumns,
   rowActions,
-  mode,
 }) => {
   const handleReset = () => {
     resetColumns();
@@ -318,35 +318,39 @@ export const TableColumnButton: FC<TableProps> = ({
     }
   };
   return (
-    <Popover>
-      {/* BaseButton's own `tooltip` prop wraps the button in its own
-          Tooltip internally — Radix's nested asChild composition delivers
-          Popover's props down to the underlying <button>. */}
-      <PopoverTrigger asChild disabled={mode !== 'table'}>
-        <BaseButton
-          disabled={mode !== 'table'}
-          variant="tertiary"
-          size="lg"
-          tooltip={translate('Toggle visible columns')}
-          iconNode={<GearIcon weight="bold" />}
-        />
-      </PopoverTrigger>
-      <PopoverContent
-        side="bottom"
-        align="end"
-        sideOffset={2}
-        aria-label={translate('Visible columns')}
-      >
-        <ColumnsPopover
-          columns={columns}
-          activeColumns={activeColumns}
-          toggleColumn={toggleColumn}
-          swapColumns={swapColumns}
-          columnPositions={columnPositions}
-          hasActions={Boolean(rowActions)}
-          resetColumns={handleReset}
-        />
-      </PopoverContent>
-    </Popover>
+    <ColumnsPopover
+      columns={columns}
+      activeColumns={activeColumns}
+      toggleColumn={toggleColumn}
+      swapColumns={swapColumns}
+      columnPositions={columnPositions}
+      hasActions={Boolean(rowActions)}
+      resetColumns={handleReset}
+    />
   );
 };
+
+export const TableColumnButton: FC<TableProps> = (props) => (
+  <Popover>
+    {/* BaseButton's own `tooltip` prop wraps the button in its own
+        Tooltip internally — Radix's nested asChild composition delivers
+        Popover's props down to the underlying <button>. */}
+    <PopoverTrigger asChild disabled={props.mode !== 'table'}>
+      <BaseButton
+        disabled={props.mode !== 'table'}
+        variant="tertiary"
+        size="lg"
+        tooltip={translate('Toggle visible columns')}
+        iconNode={<GearIcon weight="bold" />}
+      />
+    </PopoverTrigger>
+    <PopoverContent
+      side="bottom"
+      align="end"
+      sideOffset={2}
+      aria-label={translate('Visible columns')}
+    >
+      <TableColumnsPanel {...props} />
+    </PopoverContent>
+  </Popover>
+);

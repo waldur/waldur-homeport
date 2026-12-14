@@ -307,9 +307,9 @@ describe('Table', () => {
 
     const openPicker = async () => {
       const user = userEvent.setup();
-      await user.click(
-        screen.getByRole('button', { name: 'Toggle visible columns' }),
-      );
+      // jsdom measures the page 0px wide: a phone, where Settings is in ⋮.
+      await user.click(screen.getByRole('button', { name: 'Actions' }));
+      await user.click(screen.getByRole('menuitem', { name: 'Settings' }));
       const list = await screen.findByRole('list', { name: 'Columns' });
       return { user, list };
     };
