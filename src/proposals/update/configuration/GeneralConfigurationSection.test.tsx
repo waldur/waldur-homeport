@@ -1,23 +1,17 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import {
-  proposalProtectedCallsAvailableComplianceChecklistsList,
-  proposalProtectedCallsPartialUpdate,
-} from 'waldur-js-client';
+import { proposalProtectedCallsPartialUpdate } from 'waldur-js-client';
 
 import { EditFieldDialog } from '@/form/EditFieldDialog';
 import { useModal } from '@/modal/actions';
 import { renderWithProviders } from '@/test/harness';
-import { getSelectByLabel, openAndSelectOption } from '@/test/select';
-import { mockListResponse } from '@/test/utils';
+import { openAndSelectOption } from '@/test/select';
 
 import {
   GeneralConfigurationSection,
   exclusiveDurationPolicy,
-  formatComplianceChecklist,
   formatOrderAuthorUser,
-  normalizeComplianceChecklist,
   normalizeOrderAuthorUser,
   validateFixedDuration,
 } from './GeneralConfigurationSection';
@@ -103,134 +97,27 @@ describe('normalizeOrderAuthorUser', () => {
   });
 });
 
-describe('formatComplianceChecklist', () => {
-  const call = { compliance_checklist_name: 'Administrative Eligibility' };
-
-  it('turns the stored UUID into an option the picker can display', () => {
-    expect(formatComplianceChecklist('cb2', call)).toEqual({
-      uuid: 'cb2',
-      name: 'Administrative Eligibility',
-    });
-  });
-
-  it('keeps a freshly picked checklist as it is', () => {
-    const picked = { uuid: 'cb1', name: 'Research Ethics' };
-    expect(formatComplianceChecklist(picked, call)).toBe(picked);
-  });
-
-  it('shows nothing selected when no checklist is set', () => {
-    expect(formatComplianceChecklist(null, call)).toBeNull();
-    expect(formatComplianceChecklist(undefined, call)).toBeNull();
-  });
-
-  it('falls back to the UUID when the call carries no checklist name', () => {
-    expect(
-      formatComplianceChecklist('cb2', { compliance_checklist_name: null }),
-    ).toEqual({ uuid: 'cb2', name: 'cb2' });
-  });
-});
-
-describe('normalizeComplianceChecklist', () => {
-  it('submits the UUID of a picked checklist, not the option object', () => {
-    expect(
-      normalizeComplianceChecklist({ uuid: 'cb2', name: 'Administrative' }),
-    ).toBe('cb2');
-  });
-
-  it('passes an unchanged UUID through', () => {
-    expect(normalizeComplianceChecklist('cb2')).toBe('cb2');
-  });
-
-  it('submits null for a cleared checklist', () => {
-    expect(normalizeComplianceChecklist(null)).toBeNull();
-    expect(normalizeComplianceChecklist(undefined)).toBeNull();
-    expect(normalizeComplianceChecklist('')).toBeNull();
-  });
-});
-
 // The settings are grouped in tabs; only the open tab is mounted.
 const openTab = (name: string) =>
   userEvent.setup().click(screen.getByRole('tab', { name }));
 
-describe('GeneralConfigurationSection compliance checklist', () => {
-  const call = {
-    uuid: 'call-uuid',
-    customer_uuid: 'customer-uuid',
-    evaluation_start: 'on_submission',
-    order_author: 'applicant',
-    has_proposals: false,
-    compliance_checklist: null,
-    compliance_checklist_name: null,
-  } as any;
-
-  const openChecklistDialog = async (user, callProps) => {
+describe('GeneralConfigurationSection compliance tab', () => {
+  it('points to the Application form tab, where the form is picked', async () => {
     renderWithProviders(
-      <GeneralConfigurationSection call={callProps} refetch={vi.fn()} />,
+      <GeneralConfigurationSection
+        call={{ uuid: 'call-uuid', has_proposals: false } as any}
+        refetch={vi.fn()}
+      />,
     );
     await openTab('Compliance');
-    await user.click(screen.getByTestId('edit-compliance_checklist'));
-    const { openDialog } = useModal();
-    const [, dialogProps] = vi.mocked(openDialog).mock.lastCall as any;
-    renderWithProviders(<EditFieldDialog {...dialogProps} />);
-  };
 
-  it('saves the picked checklist as its UUID', async () => {
-    const user = userEvent.setup();
-    vi.mocked(
-      proposalProtectedCallsAvailableComplianceChecklistsList,
-    ).mockResolvedValue(
-      mockListResponse([{ uuid: 'cb2', name: 'Administrative Eligibility' }]),
-    );
-    vi.mocked(proposalProtectedCallsPartialUpdate).mockResolvedValue({
-      data: {},
-    } as any);
-    await openChecklistDialog(user, call);
-
-    await openAndSelectOption(
-      user,
-      /^Compliance checklist/,
-      'Administrative Eligibility',
-    );
-    await user.click(screen.getByRole('button', { name: 'Confirm' }));
-
-    await waitFor(() => {
-      expect(proposalProtectedCallsPartialUpdate).toHaveBeenCalledWith({
-        path: { uuid: 'call-uuid' },
-        body: { compliance_checklist: 'cb2' },
-      });
-    });
-  });
-
-  it('opens on the current checklist and clears it as null', async () => {
-    const user = userEvent.setup();
-    vi.mocked(
-      proposalProtectedCallsAvailableComplianceChecklistsList,
-    ).mockResolvedValue(mockListResponse([]));
-    vi.mocked(proposalProtectedCallsPartialUpdate).mockResolvedValue({
-      data: {},
-    } as any);
-    await openChecklistDialog(user, {
-      ...call,
-      compliance_checklist: 'cb2',
-      compliance_checklist_name: 'Administrative Eligibility',
-    });
-
-    // The stored UUID is shown as the checklist's name, not as an empty box.
-    const picker = getSelectByLabel(/^Compliance checklist/);
+    expect(screen.queryByTestId('edit-compliance_checklist')).toBeNull();
     expect(
-      within(picker).getAllByText('Administrative Eligibility').length,
-    ).toBeGreaterThan(0);
-
-    await user.click(within(picker).getByRole('combobox'));
-    await user.keyboard('{Backspace}');
-    await user.click(screen.getByRole('button', { name: 'Confirm' }));
-
-    await waitFor(() => {
-      expect(proposalProtectedCallsPartialUpdate).toHaveBeenCalledWith({
-        path: { uuid: 'call-uuid' },
-        body: { compliance_checklist: null },
-      });
-    });
+      screen.getByRole('link', { name: 'Application form' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Conflict-of-interest declaration'),
+    ).toBeInTheDocument();
   });
 });
 

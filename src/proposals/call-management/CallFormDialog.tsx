@@ -222,15 +222,13 @@ export const CallFormDialog: FC<CallFormDialogProps> = ({
               )}
 
               <SelectGroup
-                label={translate('Compliance checklist')}
+                label={translate('Application form')}
                 name="compliance_checklist"
                 options={checklistOptions}
                 isClearable={true}
-                placeholder={translate(
-                  'Select compliance checklist (optional)',
-                )}
+                placeholder={translate('Select an application form (optional)')}
                 description={translate(
-                  'Optional checklist that proposal applicants must complete for compliance evaluation. Can be changed only before any proposals are submitted.',
+                  'The form applicants fill in for a proposal. Can only be changed when no proposals exist for this call.',
                 )}
                 isDisabled={submitting}
               />

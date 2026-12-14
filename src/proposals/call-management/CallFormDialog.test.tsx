@@ -170,7 +170,7 @@ describe('CallFormDialog', () => {
     renderDialog({ resolve: { refetch: vi.fn() } });
 
     expect(
-      await screen.findByLabelText(/Compliance checklist/i),
+      await screen.findByLabelText(/Application form/i),
     ).toBeInTheDocument();
   });
 

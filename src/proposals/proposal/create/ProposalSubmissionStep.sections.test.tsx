@@ -157,15 +157,13 @@ describe('a call form with sections', () => {
       'Project team',
     ]);
     expect(card('Section B')).toBeInTheDocument();
-    expect(screen.queryByText('Compliance checklist')).toBeNull();
+    expect(screen.queryByText('Application form')).toBeNull();
   });
 
   it('keeps the single card for a form without sections', async () => {
     renderWith([question('a1', { required: true })]);
-    await waitFor(() =>
-      expect(card('Compliance checklist')).toBeInTheDocument(),
-    );
-    expect(progressEntries()).toContain('Compliance checklist');
+    await waitFor(() => expect(card('Application form')).toBeInTheDocument());
+    expect(progressEntries()).toContain('Application form');
     expect(progressEntries()).not.toContain('Eligibility');
   });
 
@@ -426,12 +424,10 @@ describe('a call form with sections', () => {
 
     it('names the single card of a form without sections from the start', async () => {
       renderWith([question('a1')], unlocking('compliance'));
-      const notice = 'You may edit: Compliance checklist.';
-      expect(card('Compliance checklist')).toBeUndefined();
+      const notice = 'You may edit: Application form.';
+      expect(card('Application form')).toBeUndefined();
       expect(screen.getByText(notice)).toBeInTheDocument();
-      await waitFor(() =>
-        expect(card('Compliance checklist')).toBeInTheDocument(),
-      );
+      await waitFor(() => expect(card('Application form')).toBeInTheDocument());
       expect(screen.getByText(notice)).toBeInTheDocument();
     });
   });
