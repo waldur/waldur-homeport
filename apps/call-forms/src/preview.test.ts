@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { ChecklistQuestionForm } from 'waldur-projects';
 
 import {
   buildPreviewQuestions,
@@ -159,6 +160,29 @@ describe('buildPreviewQuestions', () => {
         expect.objectContaining({ question_uuid: 'kind', operator: 'equals' }),
       ],
     });
+  });
+
+  it('shows the open question where a move put it, or where it was edited to', () => {
+    // Opened at the top; moved in the outline to the end of the form.
+    const opened = QUESTIONS[0];
+    const moved = QUESTIONS.map((item) =>
+      item.uuid === 'kind' ? { ...item, order: 9 } : item,
+    );
+    const values: ChecklistQuestionForm = {
+      description: 'Which kind?',
+      question_type: 'single_select',
+      order: 1,
+      section: null,
+      dependency_logic_operator: 'and',
+    };
+    const last = (draft: ChecklistQuestionForm) =>
+      buildPreviewQuestions(moved, CONDITIONS, {
+        question: opened,
+        values: draft,
+      }).at(-1).uuid;
+    expect(last(values)).toBe('kind');
+    // An order changed in the editor is the one shown.
+    expect(last({ ...values, order: 0 })).toBe('other');
   });
 
   it('adds a question being added, where its order puts it', () => {

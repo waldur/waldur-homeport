@@ -1,16 +1,29 @@
 import { CursorClickIcon, PlusIcon } from '@phosphor-icons/react';
+import { useQueryClient } from '@tanstack/react-query';
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
-import { QuestionTypeEnum } from 'waldur-js-client';
+import {
+  checklistsAdminReorder,
+  QuestionAdmin,
+  QuestionTypeEnum,
+} from 'waldur-js-client';
 import { QueryState } from 'waldur-layout';
+import { useNotify } from 'waldur-notifications';
 import { ChecklistQuestionForm } from 'waldur-projects';
 import { AnsweredLock } from 'waldur-projects/question-editor';
 import { AlertItem, Menu, NoResult, SegmentedControl, cn } from 'waldur-ui';
 
-import { buildOutline, FormQuestion, nextOrder } from '../outline';
+import {
+  applyPlacements,
+  buildOutline,
+  FormQuestion,
+  nextOrder,
+  Placement,
+} from '../outline';
 import { buildPreviewQuestions, DRAFT_UUID } from '../preview';
 import {
   EditableForm as Form,
+  formQuestionsKey,
   useFormAccess,
   useFormConditions,
   useFormQuestions,
@@ -189,6 +202,63 @@ const EditableForm = ({
     [questions.data, conditions.data, selection, draft, key],
   );
 
+  const queryClient = useQueryClient();
+  const { showErrorResponse } = useNotify();
+  // Bumped to open the selected question afresh after a move.
+  const [reopened, setReopened] = useState(0);
+
+  /**
+   * Saves a move of the outline. The open question's editor sends only what
+   * was changed in it, so a move stays; but if the move took that question
+   * to another section, the editor's Section field is out of date, so the
+   * question is opened afresh, once its unsaved changes, if any, may go.
+   */
+  const reorder = async (placements: Placement[]): Promise<boolean> => {
+    const open = selection?.kind === 'edit' ? selection.question : undefined;
+    const reopen =
+      open &&
+      placements.some(
+        (placement) =>
+          placement.uuid === open.uuid &&
+          placement.section !== (open.section ?? null),
+      );
+    const unsaved = hasUnsavedChanges();
+    if (reopen && !(await confirmDiscard())) {
+      return false;
+    }
+    const key = formQuestionsKey(form.uuid);
+    // A reload under way would bring back the order from before the move.
+    await queryClient.cancelQueries({ queryKey: key });
+    const before = queryClient.getQueryData<QuestionAdmin[]>(key);
+    queryClient.setQueryData<QuestionAdmin[]>(key, (data) =>
+      data ? applyPlacements(data, placements) : data,
+    );
+    let stored: QuestionAdmin[];
+    try {
+      stored = (
+        await checklistsAdminReorder({
+          path: { uuid: form.uuid },
+          body: { questions: placements },
+        })
+      ).data;
+    } catch (error) {
+      queryClient.setQueryData(key, before);
+      // The open question stays as it was, its changes still unsaved.
+      setUnsavedChanges(unsaved);
+      showErrorResponse(error, translate('Unable to move the question.'));
+      return false;
+    }
+    await queryClient.cancelQueries({ queryKey: key });
+    queryClient.setQueryData(key, stored);
+    const fresh = reopen && stored.find((item) => item.uuid === open.uuid);
+    if (fresh) {
+      setSelection({ kind: 'edit', question: fresh });
+      setDraft(null);
+      setReopened((value) => value + 1);
+    }
+    return true;
+  };
+
   const add = async (type: QuestionTypeEnum) => {
     await select({
       kind: 'new',
@@ -260,6 +330,7 @@ const EditableForm = ({
               selectedUuid={
                 selection?.kind === 'edit' ? selection.question.uuid : undefined
               }
+              onReorder={reorder}
               onSelect={(question) =>
                 select({
                   kind: 'edit',
@@ -294,7 +365,7 @@ const EditableForm = ({
                     // edits or saved state carry over from the last one.
                     key={
                       selection.kind === 'edit'
-                        ? selection.question.uuid
+                        ? `${selection.question.uuid}-${reopened}`
                         : `new-${selection.id}`
                     }
                     form={form}

@@ -11,10 +11,11 @@ import * as sdk from 'waldur-js-client';
 import {
   checklistsAdminQuestionDependenciesList,
   checklistsAdminQuestionsCreate,
-  checklistsAdminQuestionsUpdate,
+  checklistsAdminQuestionsPartialUpdate,
   checklistsAdminQuestionsRetrieve,
   checklistsAdminQuestionsDestroy,
   checklistsAdminQuestionsList,
+  checklistsAdminReorder,
   checklistsAdminRetrieve,
   externalLinksList,
   proposalProtectedCallsAvailableComplianceChecklistsList,
@@ -40,6 +41,7 @@ import {
   stepFormHref,
   stepsHref,
 } from './router';
+import { hasUnsavedChanges } from './unsavedChanges';
 
 const page = (data: unknown[]) =>
   ({
@@ -481,6 +483,310 @@ describe('Call forms', () => {
     ).toBeTruthy();
   });
 
+  describe('moving questions', () => {
+    const moveUp = async (description: string, steps: number) => {
+      screen.getByRole('button', { name: `Move ${description}` }).focus();
+      await userEvent.keyboard(' ');
+      for (let index = 0; index < steps; index++) {
+        await userEvent.keyboard('{ArrowUp}');
+      }
+      await userEvent.keyboard(' ');
+    };
+
+    const outlineText = () =>
+      screen.getByRole('list', { name: 'Application form outline' })
+        .textContent;
+
+    it('moves a question with the keyboard and saves the whole form', async () => {
+      vi.mocked(checklistsAdminReorder).mockImplementation(
+        ({ body }) =>
+          Promise.resolve({
+            data: body.questions.map(({ uuid, section }, index) => ({
+              ...QUESTIONS.find((item) => item.uuid === uuid),
+              order: index + 1,
+              section,
+            })),
+          }) as any,
+      );
+      renderApp();
+      await screen.findByText('Describe your aims');
+      await moveUp('Any ethics issues?', 1);
+
+      await waitFor(() =>
+        expect(checklistsAdminReorder).toHaveBeenCalledTimes(1),
+      );
+      const request = vi.mocked(checklistsAdminReorder).mock.calls[0][0];
+      expect(request.path.uuid).toBe('form-1');
+      expect(request.body.questions).toEqual([
+        { uuid: 'science', section: null },
+        { uuid: 'aims', section: 'science' },
+        { uuid: 'papers', section: 'science' },
+        { uuid: 'ethics', section: null },
+        { uuid: 'remarks', section: null },
+      ]);
+      await waitFor(() =>
+        expect(outlineText()).toMatch(/Any ethics issues\?.*Final remarks/),
+      );
+    });
+
+    it('moves a question into a section', async () => {
+      vi.mocked(checklistsAdminReorder).mockReturnValue(
+        new Promise(() => undefined),
+      );
+      renderApp();
+      await screen.findByText('Describe your aims');
+      await moveUp('Final remarks', 1);
+
+      await waitFor(() =>
+        expect(checklistsAdminReorder).toHaveBeenCalledTimes(1),
+      );
+      const { questions } = vi.mocked(checklistsAdminReorder).mock.calls[0][0]
+        .body;
+      expect(questions).toContainEqual({ uuid: 'remarks', section: 'science' });
+      // Shown where it was dropped while the move is saved.
+      expect(
+        screen.getByRole('list', { name: 'Questions of Your science' })
+          .textContent,
+      ).toContain('Final remarks');
+    });
+
+    it('puts the outline back and says why when the move is refused', async () => {
+      vi.mocked(checklistsAdminReorder).mockRejectedValue(
+        new Error('The question would depend on itself through a section.'),
+      );
+      renderApp();
+      await waitFor(() => expect(outlineText()).toContain('Conditional'));
+      const before = outlineText();
+      await moveUp('Any ethics issues?', 1);
+
+      await waitFor(() =>
+        expect(checklistsAdminReorder).toHaveBeenCalledTimes(1),
+      );
+      await waitFor(() => expect(outlineText()).toBe(before));
+      expect(useNotify().showErrorResponse).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: 'The question would depend on itself through a section.',
+        }),
+        'Unable to move the question.',
+      );
+      expect(screen.getByTestId('move-announcement').textContent).toBe(
+        'Any ethics issues? was not moved. It is back in its place.',
+      );
+    });
+
+    it('cancels a keyboard move with Escape, saving nothing', async () => {
+      renderApp();
+      await waitFor(() => expect(outlineText()).toContain('Conditional'));
+      const before = outlineText();
+      const handle = screen.getByRole('button', { name: 'Move Final remarks' });
+      handle.focus();
+      await userEvent.keyboard(' ');
+      expect(screen.getByTestId('move-announcement').textContent).toMatch(
+        /^Picked up Final remarks\. Final remarks is at position 2 of 3 in the form\./,
+      );
+      await userEvent.keyboard('{ArrowUp}');
+      expect(screen.getByTestId('move-announcement').textContent).toBe(
+        'Final remarks is at position 3 of 3 in section Your science.',
+      );
+      expect(
+        screen
+          .getByRole('button', { name: 'Move Final remarks' })
+          .matches(':focus'),
+      ).toBe(true);
+      await userEvent.keyboard('{Escape}');
+      expect(screen.getByTestId('move-announcement').textContent).toBe(
+        'Moving Final remarks was canceled. It is back in its place.',
+      );
+      expect(outlineText()).toBe(before);
+      expect(checklistsAdminReorder).not.toHaveBeenCalled();
+    });
+
+    const storeMoves = () =>
+      vi.mocked(checklistsAdminReorder).mockImplementation(
+        ({ body }) =>
+          Promise.resolve({
+            data: body.questions.map(({ uuid, section }, index) => ({
+              ...QUESTIONS.find((item) => item.uuid === uuid),
+              order: index + 1,
+              section,
+            })),
+          }) as any,
+      );
+
+    const editAims = async () => {
+      renderApp();
+      await userEvent.click(await screen.findByText('Describe your aims'));
+      await userEvent.type(
+        await screen.findByDisplayValue('Describe your aims'),
+        ' in detail',
+      );
+    };
+
+    it('moves other questions without touching the open one', async () => {
+      storeMoves();
+      await editAims();
+
+      await moveUp('Any ethics issues?', 1);
+      await waitFor(() =>
+        expect(checklistsAdminReorder).toHaveBeenCalledTimes(1),
+      );
+      expect(confirm()).not.toHaveBeenCalled();
+      expect(
+        screen.getByDisplayValue('Describe your aims in detail'),
+      ).toBeTruthy();
+    });
+
+    it('asks before moving the open question to another section', async () => {
+      storeMoves();
+      await editAims();
+
+      // Kept: nothing is saved and the changes stay.
+      confirm().mockRejectedValueOnce(undefined);
+      await moveUp('Describe your aims', 1);
+      await waitFor(() => expect(confirm()).toHaveBeenCalledTimes(1));
+      expect(checklistsAdminReorder).not.toHaveBeenCalled();
+      expect(
+        screen.getByDisplayValue('Describe your aims in detail'),
+      ).toBeTruthy();
+
+      // Discarded: the move is saved and the question opens as stored, out
+      // of the section.
+      await moveUp('Describe your aims', 1);
+      await waitFor(() =>
+        expect(checklistsAdminReorder).toHaveBeenCalledTimes(1),
+      );
+      expect(
+        vi
+          .mocked(checklistsAdminReorder)
+          .mock.calls[0][0].body.questions.find(({ uuid }) => uuid === 'aims'),
+      ).toEqual({ uuid: 'aims', section: null });
+      expect(
+        await screen.findByDisplayValue('Describe your aims'),
+      ).toBeTruthy();
+    });
+
+    it('keeps the open question’s changes when its move is refused', async () => {
+      vi.mocked(checklistsAdminReorder).mockRejectedValue(new Error('Refused'));
+      await editAims();
+      await moveUp('Describe your aims', 1);
+      await waitFor(() =>
+        expect(checklistsAdminReorder).toHaveBeenCalledTimes(1),
+      );
+      await waitFor(() =>
+        expect(screen.getByTestId('move-announcement').textContent).toBe(
+          'Describe your aims was not moved. It is back in its place.',
+        ),
+      );
+      expect(
+        screen.getByDisplayValue('Describe your aims in detail'),
+      ).toBeTruthy();
+      // Leaving the question still asks first.
+      expect(hasUnsavedChanges()).toBe(true);
+    });
+
+    it('keeps a move when a reload started before it comes back', async () => {
+      storeMoves();
+      renderApp();
+      await screen.findByText('Describe your aims');
+      const loads = vi.mocked(checklistsAdminQuestionsList).mock.calls.length;
+      let reload: (value: unknown) => void;
+      vi.mocked(checklistsAdminQuestionsList).mockReturnValueOnce(
+        new Promise((resolve) => {
+          reload = resolve;
+        }) as any,
+      );
+      returnToTab();
+      await waitFor(() =>
+        expect(checklistsAdminQuestionsList).toHaveBeenCalledTimes(loads + 1),
+      );
+
+      await moveUp('Any ethics issues?', 1);
+      await waitFor(() =>
+        expect(checklistsAdminReorder).toHaveBeenCalledTimes(1),
+      );
+      await waitFor(() =>
+        expect(outlineText()).toMatch(/Any ethics issues\?.*Final remarks/),
+      );
+      // The reload read the form before the move.
+      await act(() => reload(page(QUESTIONS)));
+      await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+      expect(outlineText()).toMatch(/Any ethics issues\?.*Final remarks/);
+    });
+
+    it('waits for a move to be saved before the next', async () => {
+      let settle: (value: unknown) => void;
+      vi.mocked(checklistsAdminReorder).mockReturnValueOnce(
+        new Promise((resolve) => {
+          settle = resolve;
+        }) as any,
+      );
+      renderApp();
+      await screen.findByText('Describe your aims');
+      await moveUp('Any ethics issues?', 1);
+      await waitFor(() =>
+        expect(checklistsAdminReorder).toHaveBeenCalledTimes(1),
+      );
+
+      const handle = () =>
+        screen.getByRole('button', { name: 'Move Final remarks' });
+      expect(handle().getAttribute('aria-disabled')).toBe('true');
+      handle().focus();
+      await userEvent.keyboard(' ');
+      expect(handle().getAttribute('aria-pressed')).toBe('false');
+
+      const { body } = vi.mocked(checklistsAdminReorder).mock.calls[0][0];
+      await act(() =>
+        settle({
+          data: body.questions.map(({ uuid, section }, index) => ({
+            ...QUESTIONS.find((item) => item.uuid === uuid),
+            order: index + 1,
+            section,
+          })),
+        }),
+      );
+      await waitFor(() =>
+        expect(handle().getAttribute('aria-disabled')).toBe('false'),
+      );
+      handle().focus();
+      await userEvent.keyboard(' ');
+      expect(handle().getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('ends a keyboard move when someone else adds a question meanwhile', async () => {
+      renderApp();
+      await screen.findByText('Describe your aims');
+      screen.getByRole('button', { name: 'Move Final remarks' }).focus();
+      await userEvent.keyboard(' ');
+      await userEvent.keyboard('{ArrowUp}');
+
+      vi.mocked(checklistsAdminQuestionsList).mockResolvedValue(
+        page([...QUESTIONS, question('budget', 'number', 'Total budget', 7)]),
+      );
+      returnToTab();
+      expect(await screen.findByText('Total budget')).toBeTruthy();
+      expect(screen.getByTestId('move-announcement').textContent).toBe(
+        'Moving Final remarks was canceled. It is back in its place.',
+      );
+      expect(
+        screen
+          .getByRole('button', { name: 'Move Final remarks' })
+          .getAttribute('aria-pressed'),
+      ).toBe('false');
+      expect(checklistsAdminReorder).not.toHaveBeenCalled();
+    });
+
+    it('offers no move for a repeating group’s columns', async () => {
+      renderApp();
+      await screen.findByText('Title of publication');
+      expect(
+        screen.queryByRole('button', { name: 'Move Title of publication' }),
+      ).toBeNull();
+      expect(
+        screen.getByRole('button', { name: 'Move Publications' }),
+      ).toBeTruthy();
+    });
+  });
+
   it('opens the selected question in the settings panel', async () => {
     renderApp();
     await userEvent.click(await screen.findByText('Describe your aims'));
@@ -601,7 +907,7 @@ describe('Call forms', () => {
     ).toBe('true');
 
     // A later save of another question closes the panel, as usual.
-    vi.mocked(checklistsAdminQuestionsUpdate).mockResolvedValue({
+    vi.mocked(checklistsAdminQuestionsPartialUpdate).mockResolvedValue({
       data: QUESTIONS[5],
     } as any);
     await userEvent.click(screen.getByText('Final remarks'));

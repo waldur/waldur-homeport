@@ -311,6 +311,7 @@
   "Metric from the catalog": "Metric from the catalogue",
   "Move to organization": "Move to organisation",
   "Move {count} project(s) to organization": "Move {count} project(s) to organisation",
+  "Moving {question} was canceled. It is back in its place.": "Moving {question} was cancelled. It is back in its place.",
   "Must be set on Resource for the scheduled consumption sync, and becomes the consumption record's license reference, which reconciliation matches against \"ARS Subscription ID\". Billing sync also links export lines to the resource by it. Import and linking do not set it.": "Must be set on Resource for the scheduled consumption sync, and becomes the consumption record's licence reference, which reconciliation matches against \"ARS Subscription ID\". Billing sync also links export lines to the resource by it. Import and linking do not set it.",
   "Name of the organization role whose permissions SRAM placeholder roles copy. Empty gives placeholders no permissions. Placeholders are refreshed on the next push or by 'waldur sram_resync'.": "Name of the organisation role whose permissions SRAM placeholder roles copy. Empty gives placeholders no permissions. Placeholders are refreshed on the next push or by 'waldur sram_resync'.",
   "Networks this organization trusts. Each entry says what it is trusted for: signing in to the portal, reaching resources of a given offering, or both.": "Networks this organisation trusts. Each entry says what it is trusted for: signing in to the portal, reaching resources of a given offering, or both.",
