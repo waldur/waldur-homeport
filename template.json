@@ -57721,11 +57721,6 @@
       "feature_area": "reports"
     }
   },
-  "Preparing the document...": {
-    "context": {
-      "feature_area": "proposal"
-    }
-  },
   "Preparing the passkey challenge.": {
     "context": {
       "primary_ui_type": "submit_button",
