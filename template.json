@@ -49076,7 +49076,11 @@
       "feature_area": "my-infrastructure"
     }
   },
-  "Not ordered for this project. Ask your service provider to add it.": {},
+  "Not ordered for this project. Ask your service provider to add it.": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Not overridden": {
     "context": {
       "primary_ui_type": "label"
