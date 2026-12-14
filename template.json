@@ -18182,6 +18182,11 @@
       "feature_area": "my-infrastructure"
     }
   },
+  "Could not check the forms": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Could not connect to the call.": {
     "context": {
       "feature_area": "call"
@@ -27811,7 +27816,7 @@
   },
   "Errors": {
     "context": {
-      "primary_ui_type": "label",
+      "primary_ui_type": "title",
       "feature_area": "consumption"
     }
   },
@@ -31752,6 +31757,11 @@
       "feature_area": "proposal"
     }
   },
+  "Form checks": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Form outline": {
     "context": {
       "feature_area": "call-forms"
@@ -31763,6 +31773,15 @@
     }
   },
   "Form required": {},
+  "Form: {form}": {
+    "context": {
+      "variables": {
+        "form": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "Format": {
     "context": {
       "feature_area": "table"
@@ -43793,6 +43812,16 @@
       "feature_area": "proposals"
     }
   },
+  "Mistakes in the forms of {call} that only show once people fill them in. None of them stops the call from being activated.": {
+    "context": {
+      "variables": {
+        "call": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
   "Mitigation": {
     "context": {
       "feature_area": "changelog"
@@ -47037,6 +47066,11 @@
   "No microphone was found.": {
     "context": {
       "action_type": "read"
+    }
+  },
+  "No mistakes found in the forms": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "No models": {
@@ -51782,6 +51816,11 @@
       "feature_area": "ai-inference"
     }
   },
+  "Only those who may change the call change its forms.": {
+    "context": {
+      "feature_area": "workflow-description"
+    }
+  },
   "Only those who may change the call open its steps.": {
     "context": {
       "feature_area": "workflow-check"
@@ -51937,6 +51976,11 @@
   "Open here": {
     "context": {
       "feature_area": "chat"
+    }
+  },
+  "Open in Call forms": {
+    "context": {
+      "feature_area": "workflow-check"
     }
   },
   "Open in Matrix client": {
@@ -73980,6 +74024,16 @@
       "feature_area": "shared"
     }
   },
+  "Show {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
   "Showing first {count} rows with mapped values": {
     "context": {
       "variables": {
@@ -78444,6 +78498,11 @@
       "feature_area": "deploy"
     }
   },
+  "The Call forms app changes the forms of a call, and it is not offered to you.": {
+    "context": {
+      "feature_area": "workflow-check"
+    }
+  },
   "The Component Formula order option whose value customers can change after ordering.": {
     "context": {
       "feature_area": "options"
@@ -79240,6 +79299,11 @@
   "The checks found only warnings, which may be intended.": {
     "context": {
       "feature_area": "site-agent"
+    }
+  },
+  "The checks read the application form and the step forms this call owns. Forms other calls use too are left to staff.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "The chosen call or round is not one you can report on here.": {
@@ -80301,6 +80365,11 @@
         }
       },
       "feature_area": "call-forms"
+    }
+  },
+  "The forms of an archived call are not changed.": {
+    "context": {
+      "feature_area": "workflow-description"
     }
   },
   "The four role backends and backend_settings, saved in one request. Use it to switch to a backend whose settings the current one refuses, or that requires settings the current one does not know. A role left blank is cleared. Secrets stay in the agent configuration file.": {
@@ -109463,6 +109532,19 @@
         }
       },
       "feature_area": "pagination"
+    }
+  },
+  "{group} ({count})": {
+    "context": {
+      "variables": {
+        "group": {
+          "type": "unknown"
+        },
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "call-forms"
     }
   },
   "{group}, row {row}: {question}": {

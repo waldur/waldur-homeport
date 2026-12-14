@@ -70,14 +70,23 @@ interface FindingActionsProps {
   onAction?: () => void;
   /** Why a step cannot be opened here, when it cannot. */
   stepUnavailableReason?: string;
+  /** The Call forms app's Form checks page of the call, which opens a form
+   * finding's question; null when the user cannot change the call's forms
+   * there. */
+  formChecksHref?: string | null;
+  /** Why the forms cannot be opened in Call forms, when they cannot. */
+  formChecksUnavailableReason?: string;
 }
 
-const FindingActions: FC<FindingActionsProps> = ({
+/** The menu of a finding's row: the setting that fixes it. */
+export const FindingActions: FC<FindingActionsProps> = ({
   finding,
   onOpenStep,
   onOpenNotifications,
   onAction,
   stepUnavailableReason,
+  formChecksHref,
+  formChecksUnavailableReason,
 }) => {
   const openTab = useOpenCallTab();
   const openValidationTab = useOpenValidationTab();
@@ -114,6 +123,30 @@ const FindingActions: FC<FindingActionsProps> = ({
               : openValidationTab('notifications'),
           )}
           iconNode={icon}
+        />
+      </ActionsDropdown>
+    );
+  }
+  if (target.kind === 'form') {
+    return (
+      <ActionsDropdown>
+        <ActionItem
+          title={translate('Open in Call forms')}
+          action={run(() => {
+            if (formChecksHref) {
+              window.location.assign(formChecksHref);
+            }
+          })}
+          iconNode={icon}
+          disabled={!formChecksHref}
+          tooltip={
+            formChecksHref
+              ? undefined
+              : (formChecksUnavailableReason ??
+                translate(
+                  'The Call forms app changes the forms of a call, and it is not offered to you.',
+                ))
+          }
         />
       </ActionsDropdown>
     );
@@ -267,7 +300,17 @@ export const WorkflowCheckPanel: FC<{
   onOpenNotifications?: () => void;
   /** A line above the findings, e.g. which sub-tabs have nothing to show. */
   hint?: ReactNode;
-}> = ({ check, showNotes, onOpenStep, onOpenNotifications, hint }) => {
+  formChecksHref?: string | null;
+  formChecksUnavailableReason?: string;
+}> = ({
+  check,
+  showNotes,
+  onOpenStep,
+  onOpenNotifications,
+  hint,
+  formChecksHref,
+  formChecksUnavailableReason,
+}) => {
   const findings = useMemo(
     () =>
       check.findings.filter(
@@ -283,6 +326,8 @@ export const WorkflowCheckPanel: FC<{
         findings={findings}
         onOpenStep={onOpenStep}
         onOpenNotifications={onOpenNotifications}
+        formChecksHref={formChecksHref}
+        formChecksUnavailableReason={formChecksUnavailableReason}
       />
     </section>
   );

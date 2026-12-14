@@ -2,6 +2,7 @@ import {
   ClipboardTextIcon,
   FlowArrowIcon,
   IdentificationCardIcon,
+  ListChecksIcon,
   LockIcon,
 } from '@phosphor-icons/react';
 import { useEffect } from 'react';
@@ -17,10 +18,17 @@ import {
 
 import { portal } from './links';
 import { ApplicationFormPage } from './pages/ApplicationFormPage';
+import { FormChecksPage } from './pages/FormChecksPage';
 import { ProjectDetailsPage } from './pages/ProjectDetailsPage';
 import { StepFormsPage } from './pages/StepFormsPage';
-import { EditableCall, useCallSteps, useEditableCalls } from './queries';
 import {
+  EditableCall,
+  useCallSteps,
+  useEditableCalls,
+  useFormChecks,
+} from './queries';
+import {
+  checksHref,
   formHref,
   leaveTo,
   projectDetailsHref,
@@ -97,6 +105,32 @@ const StepFormsNavItem = ({
   );
 };
 
+/** The menu entry of the form checks, with how many warnings they found. */
+const FormChecksNavItem = ({
+  callUuid,
+  active,
+}: {
+  callUuid: string;
+  active: boolean;
+}) => {
+  const checks = useFormChecks(callUuid);
+  const warnings = checks.data?.filter(
+    (finding) => finding.severity !== 'info',
+  ).length;
+  return (
+    <SidebarNavItem
+      icon={<ListChecksIcon size={20} weight="bold" />}
+      label={translate('Form checks')}
+      count={warnings || undefined}
+      active={active}
+      onClick={() => {
+        const href = checksHref(callUuid);
+        return active ? replace(href) : leaveTo(href);
+      }}
+    />
+  );
+};
+
 export const App = () => {
   const route = useRoute();
   const { callUuid } = route;
@@ -106,7 +140,9 @@ export const App = () => {
     ? stepsHref
     : route.page === 'project-details'
       ? projectDetailsHref
-      : formHref;
+      : route.page === 'checks'
+        ? checksHref
+        : formHref;
   /** Opens a page of the sidebar: the one open already adds no history
    * entry for Back to stop at. */
   const openPage = (href: string, open: boolean) =>
@@ -163,6 +199,12 @@ export const App = () => {
                 onList={route.page === 'steps'}
               />
             )}
+            {call && (
+              <FormChecksNavItem
+                callUuid={call.uuid}
+                active={route.page === 'checks'}
+              />
+            )}
           </SidebarSection>
         }
         orgSwitcher={
@@ -195,11 +237,18 @@ export const App = () => {
                 key={call.uuid}
                 call={call}
                 stepUuid={route.page === 'step' ? route.stepUuid : undefined}
+                questionUuid={route.questionUuid}
               />
             ) : route.page === 'project-details' ? (
               <ProjectDetailsPage key={call.uuid} call={call} />
+            ) : route.page === 'checks' ? (
+              <FormChecksPage key={call.uuid} call={call} />
             ) : (
-              <ApplicationFormPage key={call.uuid} call={call} />
+              <ApplicationFormPage
+                key={call.uuid}
+                call={call}
+                questionUuid={route.questionUuid}
+              />
             )
           }
         </QueryState>

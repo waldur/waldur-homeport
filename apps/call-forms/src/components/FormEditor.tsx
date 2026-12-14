@@ -24,6 +24,7 @@ import { buildPreviewQuestions, DRAFT_UUID } from '../preview';
 import {
   EditableForm as Form,
   formQuestionsKey,
+  invalidateFormChecks,
   useFormAccess,
   useFormConditions,
   useFormQuestions,
@@ -96,6 +97,7 @@ interface EditableFormProps {
   builtIns: boolean;
   notice?: ReactNode;
   actions?: ReactNode;
+  questionUuid?: string;
 }
 
 const EditableForm = ({
@@ -104,6 +106,7 @@ const EditableForm = ({
   builtIns,
   notice,
   actions,
+  questionUuid,
 }: EditableFormProps) => {
   const questions = useFormQuestions(form.uuid, true);
   const urls = useMemo(
@@ -134,21 +137,58 @@ const EditableForm = ({
   // Nothing is left unsaved once the editor closes, whichever way.
   useEffect(() => () => setUnsavedChanges(false), []);
 
-  // A form opens on its first part, once: closing the panel, or the
-  // questions reloading on a return to the tab, leaves the selection alone.
+  // A form opens on its first part, or on the question the link names, once:
+  // closing the panel, or the questions reloading on a return to the tab,
+  // leaves the selection alone.
   const opened = useRef<string | null>(null);
+  const reloadedFor = useRef<string | null>(null);
+  const { refetch: reloadQuestions, isFetching: questionsLoading } = questions;
   useEffect(() => {
-    if (!questions.data || opened.current === form.uuid) {
+    const target = `${form.uuid}/${questionUuid ?? ''}`;
+    if (!questions.data || opened.current === target) {
       return;
     }
-    opened.current = form.uuid;
-    const [first] = buildOutline(questions.data);
+    const formOpened = opened.current?.startsWith(`${form.uuid}/`);
+    const named = questionUuid
+      ? questions.data.find((question) => question.uuid === questionUuid)
+      : undefined;
+    // Questions read before the linked one was added: read them again,
+    // once, before opening the form on its first part.
+    if (questionUuid && !named) {
+      if (questionsLoading) {
+        return;
+      }
+      if (reloadedFor.current !== target) {
+        reloadedFor.current = target;
+        void reloadQuestions();
+        return;
+      }
+    }
+    opened.current = target;
+    if (named) {
+      // Leaving the page that linked here already asked about unsaved
+      // changes.
+      setSelection({ kind: 'edit', question: named });
+      setDraft(null);
+      setView('settings');
+      return;
+    }
+    if (formOpened) {
+      return;
+    }
+    const [top] = buildOutline(questions.data);
     // A part the user chose meanwhile, such as one being added, stays.
     setSelection(
       (current) =>
-        current ?? (first ? { kind: 'edit', question: first.question } : null),
+        current ?? (top ? { kind: 'edit', question: top.question } : null),
     );
-  }, [form.uuid, questions.data]);
+  }, [
+    form.uuid,
+    questionUuid,
+    questions.data,
+    questionsLoading,
+    reloadQuestions,
+  ]);
 
   useEffect(() => {
     if (!selection) {
@@ -250,6 +290,8 @@ const EditableForm = ({
     }
     await queryClient.cancelQueries({ queryKey: key });
     queryClient.setQueryData(key, stored);
+    // A question moved into a section, or out of one, changes the findings.
+    void invalidateFormChecks(queryClient);
     const fresh = reopen && stored.find((item) => item.uuid === open.uuid);
     if (fresh) {
       setSelection({ kind: 'edit', question: fresh });
@@ -440,6 +482,8 @@ interface FormEditorProps {
   notice?: ReactNode;
   /** Shown next to Add, such as replacing the form. */
   actions?: ReactNode;
+  /** The question to open the form on; its first part otherwise. */
+  questionUuid?: string;
 }
 
 /**
@@ -453,6 +497,7 @@ export const FormEditor = ({
   readOnly,
   notice,
   actions,
+  questionUuid,
 }: FormEditorProps) => {
   const access = useFormAccess(formUuid);
   return (
@@ -468,6 +513,7 @@ export const FormEditor = ({
             builtIns={builtIns}
             notice={notice}
             actions={actions}
+            questionUuid={questionUuid}
           />
         ) : (
           readOnly

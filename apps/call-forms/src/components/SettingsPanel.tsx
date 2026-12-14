@@ -17,7 +17,12 @@ import {
 import { AnsweredLock, QuestionEditor } from 'waldur-projects/question-editor';
 import { BaseButton, useModal } from 'waldur-ui';
 
-import { EditableForm, formConditionsKey, formQuestionsKey } from '../queries';
+import {
+  EditableForm,
+  formConditionsKey,
+  formQuestionsKey,
+  invalidateFormChecks,
+} from '../queries';
 
 /** What the panel shows: a question of the form, or one being added. */
 export type Selection =
@@ -75,6 +80,7 @@ const DeleteButton = ({
         queryClient.invalidateQueries({
           queryKey: formConditionsKey(form.uuid),
         }),
+        invalidateFormChecks(queryClient),
       ]);
     },
     // The server says why, such as a form people have answered.
@@ -209,6 +215,7 @@ export const SettingsPanel = ({
             queryClient.invalidateQueries({
               queryKey: formConditionsKey(form.uuid),
             }),
+            invalidateFormChecks(queryClient),
           ]);
         }}
         panelActions={

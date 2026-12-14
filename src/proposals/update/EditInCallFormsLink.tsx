@@ -22,6 +22,18 @@ export const useCallFormsHref = (
     : null;
 };
 
+/**
+ * The Call forms app's page of what the checks found in the call's forms,
+ * for users who are offered the app.
+ */
+export const useCallFormChecksHref = (callUuid: string) => {
+  const { apps } = useQuickShortcuts();
+  const app = apps.find((item) => item.key === CALL_FORMS_APP);
+  return app
+    ? `${app.href.replace(/\/?$/, '/')}checks/?call=${encodeURIComponent(callUuid)}`
+    : null;
+};
+
 export const EditInCallFormsLink = ({
   call,
   className,

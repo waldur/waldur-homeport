@@ -407,9 +407,11 @@ const NoStepForm = (props: StepProps) => {
 const StepForm = ({
   call,
   stepUuid,
+  questionUuid,
 }: {
   call: EditableCall;
   stepUuid: string;
+  questionUuid?: string;
 }) => {
   const steps = useCallSteps(call.uuid);
   const step = steps.data?.find((item) => item.uuid === stepUuid);
@@ -476,6 +478,7 @@ const StepForm = ({
               key={step.checklist}
               callUuid={call.uuid}
               formUuid={step.checklist}
+              questionUuid={questionUuid}
               readOnly={
                 <SharedStepForm call={call} step={step} steps={steps.data} />
               }
@@ -509,12 +512,15 @@ const StepForm = ({
 export const StepFormsPage = ({
   call,
   stepUuid,
+  questionUuid,
 }: {
   call: EditableCall;
   stepUuid?: string;
+  /** The question of the step's form to open it on. */
+  questionUuid?: string;
 }) =>
   stepUuid ? (
-    <StepForm call={call} stepUuid={stepUuid} />
+    <StepForm call={call} stepUuid={stepUuid} questionUuid={questionUuid} />
   ) : (
     <StepList call={call} />
   );
