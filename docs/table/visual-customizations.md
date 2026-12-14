@@ -108,6 +108,15 @@ For list actions that affect the table globally, instead of using `tableActions`
 />
 ```
 
+### On a phone
+
+The toolbar lays itself out; a table passes the same props at every width.
+
+- **Title row:** title, refresh, then ⋮ at the end. The ⋮ holds the filter, column settings, grid/table mode, the `dropdownActions`, and Export when it does not fit below. It appears only when it holds something.
+- **Button row:** Export, then the `tableActions`, so Add is last. A labelled button stays a button while the row fits it; only what does not fit goes into ⋮.
+- **Search row:** the search box always takes its own full-width row.
+- **No title** (`hideTitle`, `standalone`, the page's own heading above): there is no title row, so refresh and ⋮ sit at the end of the search row, or of the button row when there is no search.
+
 ---
 
 ## Cache & Pagination Modifiers
