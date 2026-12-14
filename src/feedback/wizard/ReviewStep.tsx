@@ -43,7 +43,7 @@ export const ReviewStep: FC<WizardStepProps> = (props) => {
       submitTooltip={submitReason}
     >
       <PropertyCard bordered title={translate('Details')} className="mb-3">
-        <PropertyList variant="summary" termWidth="md">
+        <PropertyList variant="summary" termWidth="md" className="pt-4">
           <PropertyItem
             label={translate('Name')}
             value={propVal.text(values.name)}
@@ -59,7 +59,7 @@ export const ReviewStep: FC<WizardStepProps> = (props) => {
         title={translate('Audience & schedule')}
         className="mb-3"
       >
-        <PropertyList variant="summary" termWidth="md">
+        <PropertyList variant="summary" termWidth="md" className="pt-4">
           <PropertyItem
             label={translate('Starts at')}
             value={propVal.date(values.starts_at, { precision: 'datetime' })}
