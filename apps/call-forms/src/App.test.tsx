@@ -1,4 +1,8 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  focusManager,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
@@ -18,10 +22,13 @@ import {
   proposalProtectedCallsPartialUpdate,
   proposalProtectedCallsRetrieve,
   proposalProtectedCallsStartApplicationForm,
+  proposalProtectedCallsStepChecklistsList,
   proposalProtectedCallsWorkflowStepsList,
+  proposalProtectedCallsWorkflowStepsStartForm,
   rolesList,
   usersMeRetrieve,
 } from 'waldur-js-client';
+import { useNotify } from 'waldur-notifications';
 import { createTablesStore } from 'waldur-table';
 import { useModal } from 'waldur-ui';
 
@@ -160,6 +167,10 @@ const renderAt = (href: string) => {
 };
 
 const renderApp = (callUuid?: string) => renderAt(formHref(callUuid));
+
+/** The text of the outline item open in the settings panel, if any. */
+const selectedItem = () =>
+  screen.queryByRole('button', { current: true })?.textContent;
 
 /** Coming back to the app's browser tab. */
 const returnToTab = () =>
@@ -406,7 +417,7 @@ describe('Call forms', () => {
     const outline = await screen.findByRole('list', {
       name: 'Application form outline',
     });
-    await screen.findByText('Describe your aims');
+    await within(outline).findByText('Describe your aims');
     expect(outline.textContent).toMatch(
       /^Project details.*Your science.*Describe your aims.*Publications.*Title of publication.*Final remarks.*Any ethics issues\?.*Resource requests.*Project team/,
     );
@@ -775,8 +786,10 @@ describe('Call forms', () => {
 
     it('asks for a part of the form to preview', async () => {
       renderApp();
-      await screen.findByText('Describe your aims');
-      expect(preview().getByText('Nothing to preview')).toBeTruthy();
+      // The form opens on its first part; with the panel closed, none is chosen.
+      await waitFor(() => expect(selectedItem()).toContain('Your science'));
+      await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+      expect(await preview().findByText('Nothing to preview')).toBeTruthy();
       expect(
         preview()
           .getByRole('link', { name: /Preview the whole application/ })
@@ -1150,6 +1163,12 @@ describe('Call forms', () => {
     });
   });
 
+  it('opens the application form on its first part', async () => {
+    renderApp();
+    await screen.findByText('Form of Autumn call');
+    await waitFor(() => expect(selectedItem()).toContain('Your science'));
+  });
+
   describe('Step forms', () => {
     const stepRows = () =>
       within(screen.getByRole('list', { name: 'Workflow steps' }))
@@ -1200,16 +1219,55 @@ describe('Call forms', () => {
       );
       expect(window.location.pathname).toBe('/steps/');
       await userEvent.click(
-        await screen.findByRole('link', { name: 'Form report-form' }),
+        await screen.findByRole('link', { name: /^Final report/ }),
       );
       expect(window.location.pathname).toBe('/steps/report/');
-      expect(await screen.findByText('Describe your aims')).toBeTruthy();
+      const outline = await screen.findByRole('list', { name: 'Form outline' });
+      expect(
+        await within(outline).findByText('Describe your aims'),
+      ).toBeTruthy();
       expect(
         vi.mocked(checklistsAdminRetrieve).mock.calls.at(-1)[0].path.uuid,
       ).toBe('report-form');
       // No built-in parts of the application on a step's form.
       expect(screen.queryByText('Project details')).toBeNull();
       expect(screen.getByText(/It is advisory/)).toBeTruthy();
+    });
+
+    it('opens a step without a form from the list', async () => {
+      renderAt(stepsHref('autumn'));
+      await userEvent.click(
+        await screen.findByRole('link', { name: /^Administrative check/ }),
+      );
+      expect(await screen.findByText('This step has no form')).toBeTruthy();
+      expect(window.location.pathname).toBe('/steps/admin/');
+    });
+
+    it('opens a step form on its first part, in outline order', async () => {
+      renderAt(stepFormHref('autumn', 'tech'));
+      await waitFor(() => expect(selectedItem()).toContain('Your science'));
+      expect(screen.queryByText('Nothing selected')).toBeNull();
+    });
+
+    it('leaves a closed panel closed when the questions reload', async () => {
+      renderAt(stepFormHref('autumn', 'tech'));
+      await waitFor(() => expect(selectedItem()).toContain('Your science'));
+      await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+      expect(await screen.findByText('Nothing selected')).toBeTruthy();
+
+      const loads = vi.mocked(checklistsAdminQuestionsList).mock.calls.length;
+      act(() => {
+        focusManager.setFocused(false);
+        focusManager.setFocused(true);
+      });
+      await waitFor(() =>
+        expect(
+          vi.mocked(checklistsAdminQuestionsList).mock.calls.length,
+        ).toBeGreaterThan(loads),
+      );
+      expect(screen.getByText('Nothing selected')).toBeTruthy();
+      expect(selectedItem()).toBeUndefined();
+      act(() => focusManager.setFocused(undefined));
     });
 
     it('opens the form a link names, and edits it in the same panel', async () => {
@@ -1553,7 +1611,7 @@ describe('Call forms', () => {
       } as any);
       renderApp();
       await userEvent.click(
-        await screen.findByRole('button', { name: 'Make our own copy' }),
+        await screen.findByRole('button', { name: 'Make a copy' }),
       );
       expect(confirm()).toHaveBeenCalledWith(
         'Replace Form of Autumn call?',
@@ -1582,9 +1640,354 @@ describe('Call forms', () => {
       renderApp();
       expect(await screen.findByText('Describe your aims')).toBeTruthy();
       expect(screen.queryByRole('button', { name: 'Replace form' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Make a copy' })).toBeNull();
+    });
+  });
+
+  describe('starting a step form of the call’s own', () => {
+    beforeEach(() => {
+      vi.mocked(proposalProtectedCallsWorkflowStepsStartForm).mockResolvedValue(
+        { data: {} } as any,
+      );
+      vi.mocked(proposalProtectedCallsStepChecklistsList).mockResolvedValue({
+        data: [{ uuid: 'step-template', name: 'Portal step form' }],
+      } as any);
+    });
+
+    const startedWith = () =>
+      vi.mocked(proposalProtectedCallsWorkflowStepsStartForm).mock.calls[0][0];
+
+    const withSteps = (...steps: object[]) =>
+      vi.mocked(proposalProtectedCallsWorkflowStepsList).mockResolvedValue({
+        data: steps,
+      } as any);
+
+    it('adds a form from a template to a step without one, and opens it', async () => {
+      renderAt(stepsHref('autumn'));
+      const row = (
+        await screen.findAllByRole('button', { name: 'Add a form' })
+      )[0];
+      await userEvent.click(row);
+      const dialog = await screen.findByRole('dialog');
       expect(
-        screen.queryByRole('button', { name: 'Make our own copy' }),
+        within(dialog).getByText('Autumn call: Administrative check'),
+      ).toBeTruthy();
+      await userEvent.selectOptions(
+        await within(dialog).findByRole('combobox'),
+        'step-template',
+      );
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: 'Create form' }),
+      );
+      await waitFor(() =>
+        expect(
+          proposalProtectedCallsWorkflowStepsStartForm,
+        ).toHaveBeenCalledWith({
+          path: { uuid: 'autumn', obj_uuid: 'admin' },
+          body: {
+            source: 'template',
+            checklist: 'step-template',
+            name: 'Portal step form',
+            replace: false,
+          },
+        }),
+      );
+      expect(confirm()).not.toHaveBeenCalled();
+      expect(
+        vi.mocked(proposalProtectedCallsStepChecklistsList).mock.calls[0][0]
+          .query,
+      ).toEqual({ customer_uuid: 'customer-1', call_uuid: 'autumn' });
+      await waitFor(() =>
+        expect(window.location.pathname).toBe('/steps/admin/'),
+      );
+    });
+
+    const blankStepForm = async () => {
+      renderAt(stepsHref('autumn'));
+      await userEvent.click(
+        (await screen.findAllByRole('button', { name: 'Add a form' }))[0],
+      );
+      const dialog = await screen.findByRole('dialog');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: /Blank form/ }),
+      );
+      await userEvent.type(within(dialog).getByRole('textbox'), 'Ours');
+      return within(dialog).getByRole('button', { name: 'Create form' });
+    };
+
+    it('sends one request for a double click', async () => {
+      const create = await blankStepForm();
+      // No pause between the clicks, as in a browser: React has not
+      // re-rendered the pending button when the second one lands.
+      await userEvent.setup({ delay: null }).dblClick(create);
+      await waitFor(() =>
+        expect(window.location.pathname).toBe('/steps/admin/'),
+      );
+      expect(
+        proposalProtectedCallsWorkflowStepsStartForm,
+      ).toHaveBeenCalledTimes(1);
+    });
+
+    it('reloads the steps when the server refuses, a form being set meanwhile', async () => {
+      vi.mocked(proposalProtectedCallsWorkflowStepsStartForm).mockRejectedValue(
+        {
+          response: {
+            status: 400,
+            data: { replace: ['This step already has a form.'] },
+          },
+        },
+      );
+      const create = await blankStepForm();
+      const loads = vi.mocked(proposalProtectedCallsWorkflowStepsList).mock
+        .calls.length;
+      await userEvent.click(create);
+      await waitFor(() =>
+        expect(
+          vi.mocked(proposalProtectedCallsWorkflowStepsList).mock.calls.length,
+        ).toBeGreaterThan(loads),
+      );
+      expect(useNotify().showError).toHaveBeenCalledWith(
+        expect.stringMatching(/another form was set meanwhile/),
+      );
+      // Nothing more is asked or sent: the user chooses again on the page.
+      expect(
+        proposalProtectedCallsWorkflowStepsStartForm,
+      ).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks before a new form drops unsaved changes', async () => {
+      // Two steps use the form: this one may make a copy of its own.
+      renderAt(stepFormHref('autumn', 'tech'));
+      await userEvent.type(
+        await screen.findByDisplayValue('Your science'),
+        ' in detail',
+      );
+      confirm().mockRejectedValueOnce(undefined);
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Make a copy for this step' }),
+      );
+      expect(confirm()).toHaveBeenCalledWith(
+        'Discard your changes?',
+        expect.anything(),
+        expect.anything(),
+      );
+      expect(
+        proposalProtectedCallsWorkflowStepsStartForm,
+      ).not.toHaveBeenCalled();
+      expect(screen.getByDisplayValue('Your science in detail')).toBeTruthy();
+    });
+
+    it('copies the form of another step, picked by call and step', async () => {
+      renderAt(stepFormHref('autumn', 'admin'));
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'Add a form' }),
+      );
+      const dialog = await screen.findByRole('dialog');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: /From another step/ }),
+      );
+      const [callSelect, stepSelect] = within(dialog).getAllByRole('combobox');
+      expect((callSelect as HTMLSelectElement).value).toBe('autumn');
+      await waitFor(() =>
+        expect(
+          within(stepSelect)
+            .getAllByRole('option')
+            .map((option) => option.textContent),
+        ).toEqual([
+          'Choose a step',
+          'Technical assessment: Form step-form',
+          'Panel review: Form step-form',
+          'Final report: Form report-form',
+        ]),
+      );
+      await userEvent.selectOptions(stepSelect, 'report');
+      expect(
+        (within(dialog).getByRole('textbox') as HTMLInputElement).value,
+      ).toBe('Form report-form');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: 'Create form' }),
+      );
+      await waitFor(() =>
+        expect(startedWith().body).toMatchObject({
+          source: 'step',
+          step: 'report',
+          name: 'Form report-form',
+          replace: false,
+        }),
+      );
+    });
+
+    it('starts a blank step form once it has a name', async () => {
+      renderAt(stepFormHref('autumn', 'admin'));
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'Add a form' }),
+      );
+      const dialog = await screen.findByRole('dialog');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: /Blank form/ }),
+      );
+      await userEvent.type(within(dialog).getByRole('textbox'), 'Checks');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: 'Create form' }),
+      );
+      await waitFor(() =>
+        expect(startedWith().body).toMatchObject({
+          source: 'blank',
+          name: 'Checks',
+        }),
+      );
+    });
+
+    it('makes a copy for a step whose form other steps use, which they keep', async () => {
+      renderAt(stepFormHref('autumn', 'tech'));
+      await userEvent.click(
+        await screen.findByRole('button', {
+          name: 'Make a copy for this step',
+        }),
+      );
+      expect(confirm()).toHaveBeenCalledWith(
+        'Replace Form step-form?',
+        'This step stops using Form step-form. It stays on: Panel review.',
+        expect.anything(),
+      );
+      await waitFor(() =>
+        expect(startedWith()).toEqual({
+          path: { uuid: 'autumn', obj_uuid: 'tech' },
+          body: {
+            source: 'step',
+            step: 'tech',
+            name: 'Form step-form',
+            replace: true,
+          },
+        }),
+      );
+    });
+
+    it('asks before replacing a form only this step uses, which is deleted', async () => {
+      confirm().mockRejectedValueOnce(undefined);
+      renderAt(stepFormHref('autumn', 'report'));
+      expect(
+        screen.queryByRole('button', { name: 'Make a copy for this step' }),
       ).toBeNull();
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'Replace form' }),
+      );
+      const dialog = await screen.findByRole('dialog');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: /Blank form/ }),
+      );
+      await userEvent.type(within(dialog).getByRole('textbox'), 'New one');
+      const create = within(dialog).getByRole('button', {
+        name: 'Create form',
+      });
+      await userEvent.click(create);
+      expect(confirm()).toHaveBeenCalledWith(
+        'Replace Form report-form?',
+        expect.stringContaining('it is deleted'),
+        expect.anything(),
+      );
+      expect(
+        proposalProtectedCallsWorkflowStepsStartForm,
+      ).not.toHaveBeenCalled();
+      await userEvent.click(create);
+      await waitFor(() =>
+        expect(startedWith().body).toMatchObject({
+          source: 'blank',
+          replace: true,
+        }),
+      );
+    });
+
+    it('makes an own copy of a shared step form, which stays for the others', async () => {
+      withSteps(
+        step('report', 'Final report', 1, 'report-form', {
+          checklist_shared: true,
+        }),
+      );
+      vi.mocked(checklistsAdminRetrieve).mockResolvedValue({
+        data: { uuid: 'report-form', can_edit: false },
+      } as any);
+      renderAt(stepFormHref('autumn', 'report'));
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'Make a copy' }),
+      );
+      expect(confirm()).toHaveBeenCalledWith(
+        'Replace Form report-form?',
+        expect.stringContaining('stays available'),
+        expect.anything(),
+      );
+      await waitFor(() =>
+        expect(startedWith().body).toEqual({
+          source: 'step',
+          step: 'report',
+          name: 'Form report-form',
+          replace: true,
+        }),
+      );
+    });
+
+    it('offers no change of form once proposals have reached the step', async () => {
+      withSteps(
+        step('tech', 'Technical assessment', 1, 'step-form', {
+          checklist_locked: true,
+        }),
+        step('panel', 'Panel review', 2, 'step-form'),
+        step('admin', 'Administrative check', 3, null, {
+          checklist_locked: true,
+        }),
+      );
+      renderAt(stepFormHref('autumn', 'tech'));
+      expect(
+        await screen.findByText('Proposals have reached this step'),
+      ).toBeTruthy();
+      await screen.findByText('Describe your aims');
+      expect(screen.queryByRole('button', { name: 'Replace form' })).toBeNull();
+      expect(
+        screen.queryByRole('button', { name: 'Make a copy for this step' }),
+      ).toBeNull();
+    });
+
+    it('marks fixed and shared forms in the step list', async () => {
+      withSteps(
+        step('tech', 'Technical assessment', 1, 'step-form', {
+          checklist_locked: true,
+          checklist_shared: true,
+        }),
+        step('admin', 'Administrative check', 2, null, {
+          checklist_locked: true,
+        }),
+        step('report', 'Final report', 3, 'report-form'),
+      );
+      renderAt(stepsHref('autumn'));
+      const link = (name: RegExp) => screen.findByRole('link', { name });
+      // The tooltips' sentences are read out too: they show on hover only.
+      expect((await link(/^Technical assessment/)).textContent).toMatch(
+        /Proposals have reached this step.*Shared.*Also used by other calls/,
+      );
+      expect((await link(/^Administrative check/)).textContent).toContain(
+        'Proposals have reached this step',
+      );
+      const report = (await link(/^Final report/)).textContent;
+      expect(report).not.toContain('Proposals have reached');
+      expect(report).not.toContain('Shared');
+    });
+
+    it('offers no form to a step without one that proposals have reached', async () => {
+      withSteps(
+        step('admin', 'Administrative check', 1, null, {
+          checklist_locked: true,
+        }),
+        step('decision', 'Allocation decision', 2),
+      );
+      renderAt(stepsHref('autumn'));
+      await screen.findByRole('list', { name: 'Workflow steps' });
+      // Only the step proposals have not reached gets the button.
+      expect(
+        await screen.findAllByRole('button', { name: 'Add a form' }),
+      ).toHaveLength(1);
+      replace(stepFormHref('autumn', 'admin'));
+      expect(await screen.findByText(/Proposals have reached it/)).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Add a form' })).toBeNull();
     });
   });
 

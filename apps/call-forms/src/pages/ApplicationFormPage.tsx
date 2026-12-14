@@ -100,7 +100,7 @@ const OwnCopyButton = ({
     <BaseButton
       variant={variant}
       size="lg"
-      label={translate('Make our own copy')}
+      label={translate('Make a copy')}
       iconNode={<CopySimpleIcon weight="bold" />}
       pending={isPending}
       onClick={() =>

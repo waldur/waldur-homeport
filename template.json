@@ -1440,6 +1440,7 @@
   },
   "A snapshot of all messages in a room, read and decrypted by the Matrix bot and saved as an encrypted JSON file. Optionally includes media files in a ZIP archive. Can be triggered manually, on a schedule, or automatically when a room is disabled or its project is deleted. Exports older than the retention period are deleted, except the newest of each room.": {},
   "A step done by the requested offerings' teams cannot have a discussion: one room would hold the teams of every offering the proposal requests.": {},
+  "A step form shared by the portal or by your organization.": {},
   "A step is decided for at most {max} proposals at once. Select fewer, or filter the list first.": {
     "context": {
       "variables": {
@@ -2929,6 +2930,11 @@
   "Add a detailed explanation of what the offering includes.": {
     "context": {
       "feature_area": "overview"
+    }
+  },
+  "Add a form": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Add a link": {
@@ -5843,6 +5849,7 @@
       "feature_area": "agent-import"
     }
   },
+  "Also used by other calls or by the whole portal.": {},
   "Alternative names": {
     "context": {
       "feature_area": "reviewer"
@@ -14406,6 +14413,11 @@
       "feature_area": "ai-inference"
     }
   },
+  "Choose a step": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Choose a submission deadline": {
     "context": {
       "feature_area": "access"
@@ -18426,6 +18438,12 @@
     }
   },
   "Could not start the form.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "call-forms"
+    }
+  },
+  "Could not start the form: another form was set meanwhile. The page shows it now.": {
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "call-forms"
@@ -31935,6 +31953,11 @@
       "primary_ui_type": "title"
     }
   },
+  "From another step": {
+    "context": {
+      "primary_ui_type": "title"
+    }
+  },
   "From call {call}, proposal {proposal}": {
     "context": {
       "variables": {
@@ -37659,6 +37682,11 @@
     }
   },
   "Its evaluation is closed until the call is activated again. The award stage continues: the award response, provisioning, extensions and the final report.": {},
+  "Its form holds their answers, so it can no longer be replaced.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Its outcome": {
     "context": {
       "primary_ui_type": "label",
@@ -41040,6 +41068,16 @@
       "feature_area": "hpc"
     }
   },
+  "Make a copy": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "Make a copy for this step": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Make a decision first: a scenario is a path.": {
     "context": {
       "feature_area": "dry-run"
@@ -41058,11 +41096,6 @@
   "Make civil number field mandatory in invitation creation form.": {
     "context": {
       "feature_area": "features"
-    }
-  },
-  "Make our own copy": {
-    "context": {
-      "feature_area": "call-forms"
     }
   },
   "Make payments menu visible for staff users only.": {
@@ -47522,8 +47555,8 @@
   "No questions": {
     "context": {
       "feature_area": "offerings"
-      }
-    },
+    }
+  },
   "No questions to show.": {
     "context": {
       "feature_area": "create"
@@ -48011,6 +48044,11 @@
   "No step comes before this one.": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "No step of this call has a form.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "No step of this call has been decided in bulk yet.": {
@@ -59743,6 +59781,12 @@
       "feature_area": "reports"
     }
   },
+  "Proposals have reached this step": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "Proposals have reached this step, so its form can no longer be replaced.": {},
   "Proposals in the call can no longer request the offering.": {
     "context": {
       "feature_area": "offering-requests"
@@ -61144,8 +61188,8 @@
         }
       },
       "feature_area": "call-forms"
-      }
-    },
+    }
+  },
   "Questions to answer: edit the request": {
     "context": {
       "feature_area": "resource-requests-step"
@@ -80213,7 +80257,8 @@
       "feature_area": "call-forms"
     }
   },
-  "The forms evaluators and applicants fill in on the workflow steps of {call}, in the order the steps run. A step’s form is chosen in the call’s Steps & settings.": {
+  "The form of a step of a call you manage.": {},
+  "The forms evaluators and applicants fill in on the workflow steps of {call}, in the order the steps run. Start a step’s own form here, or choose one in the call’s Steps & settings.": {
     "context": {
       "variables": {
         "call": {
@@ -81827,14 +81872,14 @@
       "feature_area": "update"
     }
   },
-  "The questions of the section stay in the form, outside any section.": {
-    "context": {
-      "feature_area": "call-forms"
-      }
-    },
   "The questions of the request are not loaded.": {
     "context": {
       "feature_area": "resource-requests-step"
+    }
+  },
+  "The questions of the section stay in the form, outside any section.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "The queue exists; RabbitMQ statistics are not available.": {
@@ -82628,7 +82673,18 @@
       "feature_area": "inputs"
     }
   },
-  "The step is completed without a form. You can choose one in the call’s Steps & settings.": {
+  "The step has a form of its own.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "call-forms"
+    }
+  },
+  "The step is completed without a form. Proposals have reached it, so it can no longer get one.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "The step is completed without a form. Start one of the call’s own from a template, another step or blank, or choose one in the call’s Steps & settings.": {
     "context": {
       "feature_area": "call-forms"
     }
@@ -85330,6 +85386,27 @@
   "This step runs once per round: it is completed by its round reports, or by the call managers for the round, from the round's row on the call's Rounds tab.": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "This step stops using {form}. It stays available to the other calls and the portal.": {
+    "context": {
+      "variables": {
+        "form": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "This step stops using {form}. It stays on: {uses}.": {
+    "context": {
+      "variables": {
+        "form": {
+          "type": "unknown"
+        },
+        "uses": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "This step words the mail itself. Last changed by {who}.": {
@@ -109240,7 +109317,26 @@
       "feature_area": "call-forms"
     }
   },
-  "{form} is also used by other calls or by the whole portal, so a change to it would change their steps too. Only staff can change it.": {
+  "{form} belongs to this step only, so it is deleted with its questions.": {
+    "context": {
+      "variables": {
+        "form": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "{form} is also used by other calls or by the whole portal, so a change to it would change their steps too. Only staff can change it. Make a copy of your own to edit it here; the others keep the original.": {
+    "context": {
+      "variables": {
+        "form": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
+  "{form} is also used by other calls or by the whole portal, so a change to it would change their steps too. Only staff can change it. Proposals have reached this step, so it can no longer switch to a copy of its own.": {
     "context": {
       "variables": {
         "form": {

@@ -7,7 +7,7 @@ import { ChecklistQuestionForm } from 'waldur-projects';
 import { AnsweredLock } from 'waldur-projects/question-editor';
 import { AlertItem, Menu, NoResult, SegmentedControl, cn } from 'waldur-ui';
 
-import { FormQuestion, nextOrder } from '../outline';
+import { buildOutline, FormQuestion, nextOrder } from '../outline';
 import { buildPreviewQuestions, DRAFT_UUID } from '../preview';
 import {
   EditableForm as Form,
@@ -120,6 +120,22 @@ const EditableForm = ({
 
   // Nothing is left unsaved once the editor closes, whichever way.
   useEffect(() => () => setUnsavedChanges(false), []);
+
+  // A form opens on its first part, once: closing the panel, or the
+  // questions reloading on a return to the tab, leaves the selection alone.
+  const opened = useRef<string | null>(null);
+  useEffect(() => {
+    if (!questions.data || opened.current === form.uuid) {
+      return;
+    }
+    opened.current = form.uuid;
+    const [first] = buildOutline(questions.data);
+    // A part the user chose meanwhile, such as one being added, stays.
+    setSelection(
+      (current) =>
+        current ?? (first ? { kind: 'edit', question: first.question } : null),
+    );
+  }, [form.uuid, questions.data]);
 
   useEffect(() => {
     if (!selection) {
