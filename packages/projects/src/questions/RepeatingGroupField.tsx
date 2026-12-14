@@ -1,7 +1,8 @@
 import { PlusIcon } from '@phosphor-icons/react';
 import { isEqual } from 'es-toolkit';
-import { FC, useId, useMemo, useRef } from 'react';
-import { Field } from 'react-final-form';
+import { getIn } from 'final-form';
+import { FC, useEffect, useId, useMemo, useRef } from 'react';
+import { Field, useForm } from 'react-final-form';
 import { FieldArray, FieldArrayRenderProps } from 'react-final-form-arrays';
 import {
   isLegacyPhoneNumber,
@@ -33,10 +34,16 @@ import {
   getColumnTotals,
   GroupColumnRules,
   meetsColumnRules,
+  toHexUuid,
   totalAboveMaxMessage,
 } from './groupColumnRules';
 import { QuestionAnswerField } from './QuestionAnswerField';
-import { DependencyCheck, DependencyInfo } from './questionDependencies';
+import {
+  DependencyCheck,
+  DependencyCondition,
+  DependencyInfo,
+  evaluateCondition,
+} from './questionDependencies';
 import { isAnswerCountMet } from './questionTypes';
 
 /** A question of a repeating group: one column of its rows. */
@@ -46,7 +53,8 @@ export interface RepeatingGroupChild {
   question_type: string;
   required?: boolean;
   question_options?: { uuid: string; label: string }[];
-  /** The top-level answers that show it, as a top-level question's. */
+  /** The answers that show it: those to top-level questions, in every row,
+   * and those to other questions of the group, in their own row. */
   dependencies_info?: DependencyInfo | null;
   [key: string]: any;
 }
@@ -66,17 +74,114 @@ export type Row = Record<string, unknown>;
 const ALWAYS_SHOWN: DependencyCheck = () => true;
 
 /**
- * The questions of a group the form's top-level answers show. One they hide
- * is left out of every row, as a hidden top-level question is left out of the
- * form: not asked, not required, and its answers in the rows kept.
+ * Which questions of the group are shown: in `row`, by its own answers to
+ * the questions of the group that a condition names, and by the form's
+ * top-level answers to the others (`meetsDependencies`). Without a row, a
+ * condition on a question of the group counts as met while that question
+ * may be shown: the questions shown in some row, if not in all.
+ */
+const getShownIn = (
+  question: RepeatingGroupQuestion,
+  meetsDependencies: DependencyCheck,
+  row?: unknown,
+): RepeatingGroupChild[] => {
+  const children = question.children || [];
+  const byHex = new Map(
+    children.map((child) => [toHexUuid(child.uuid) ?? child.uuid, child]),
+  );
+  const cells = row && typeof row === 'object' ? (row as Row) : undefined;
+  const siblingOf = (condition: DependencyCondition) =>
+    condition.question_uuid
+      ? byHex.get(toHexUuid(condition.question_uuid) ?? condition.question_uuid)
+      : undefined;
+  const shown = new Map<RepeatingGroupChild, boolean>();
+  const isShown = (child: RepeatingGroupChild): boolean => {
+    if (!shown.has(child)) {
+      shown.set(child, false); // a dependency cycle hides its questions
+      const info = child.dependencies_info;
+      let result = true;
+      if (info?.conditions?.length) {
+        const results = info.conditions.map((condition) => {
+          const sibling = siblingOf(condition);
+          if (!sibling) {
+            return meetsDependencies({ logic: 'and', conditions: [condition] });
+          }
+          if (!isShown(sibling)) return false;
+          return row === undefined
+            ? true
+            : evaluateCondition(condition, cells?.[sibling.uuid]);
+        });
+        result =
+          info.logic === 'or' ? results.some(Boolean) : results.every(Boolean);
+      }
+      shown.set(child, result);
+    }
+    return shown.get(child);
+  };
+  return children.filter(isShown);
+};
+
+/**
+ * The questions of a group the form's top-level answers show, in some row if
+ * not in all: one shown only for an answer of its own row is among them. One
+ * the top-level answers hide is left out of every row, as a hidden top-level
+ * question is left out of the form: not asked, not required, and its answers
+ * in the rows kept.
  */
 export const getShownChildren = (
   question: RepeatingGroupQuestion,
   meetsDependencies: DependencyCheck = ALWAYS_SHOWN,
-): RepeatingGroupChild[] =>
-  (question.children || []).filter((child) =>
-    meetsDependencies(child.dependencies_info),
+): RepeatingGroupChild[] => getShownIn(question, meetsDependencies);
+
+/**
+ * The questions of a group shown in `row`: those the top-level answers show
+ * whose conditions on other questions of the group the row's answers meet,
+ * as the backend decides it row by row. A question hidden in a row is not
+ * asked there and not required.
+ */
+export const getRowShownChildren = (
+  question: RepeatingGroupQuestion,
+  row: unknown,
+  meetsDependencies: DependencyCheck = ALWAYS_SHOWN,
+): RepeatingGroupChild[] => getShownIn(question, meetsDependencies, row ?? {});
+
+/** Whether `key` names a question of the group. */
+const isGroupQuestion = (question: RepeatingGroupQuestion, key: string) =>
+  (question.children || []).some(
+    (child) =>
+      (toHexUuid(child.uuid) ?? child.uuid) === (toHexUuid(key) ?? key),
   );
+
+/**
+ * The rows with only the cells each shows, and the questions shown in at
+ * least one of them: what the group's rules across rows are judged on, as
+ * the backend judges them.
+ */
+const shownCells = (
+  question: RepeatingGroupQuestion,
+  rows: unknown[],
+  meetsDependencies?: DependencyCheck,
+) => {
+  const columns = new Set<RepeatingGroupChild>();
+  const shownRows = rows.map((row) => {
+    if (!row || typeof row !== 'object') return row;
+    const shown = getRowShownChildren(question, row, meetsDependencies);
+    shown.forEach((child) => columns.add(child));
+    const keep = new Set(
+      shown.map((child) => toHexUuid(child.uuid) ?? child.uuid),
+    );
+    return Object.fromEntries(
+      Object.entries(row as Row).filter(
+        ([key]) =>
+          !isGroupQuestion(question, key) || keep.has(toHexUuid(key) ?? key),
+      ),
+    );
+  });
+  return {
+    rows: shownRows,
+    columns: (question.children || []).filter((child) => columns.has(child)),
+  };
+};
 
 interface GroupRow {
   key: string;
@@ -85,6 +190,9 @@ interface GroupRow {
   /** The cells whose answer an earlier row already gave, by question: the
    * number of that row. */
   duplicates: Record<string, number>;
+  /** The questions the row shows, by UUID: its own answers may hide some
+   * the form's top-level answers show. */
+  shown: Set<string>;
 }
 
 const isBlank = (value: unknown) =>
@@ -135,9 +243,9 @@ const sameCell = (a: unknown, b: unknown) =>
 
 /**
  * Whether the rows answer the group in full, as submitting needs: at least
- * its minimum of rows, and one, and every required question the top-level
- * answers show answered in each, a multi-select with at least its minimum
- * of options, and the group's rules across rows kept: every total within
+ * its minimum of rows, and one, and every required question a row shows
+ * answered in it, a multi-select with at least its minimum of options, and
+ * the group's rules across rows kept on the cells shown: every total within
  * its limit, and met where it must be met exactly, and no answer repeated in
  * a column that must differ. A draft may hold less.
  */
@@ -148,34 +256,33 @@ export const isGroupAnswerComplete = (
 ): boolean => {
   if (!Array.isArray(rows) || !rows.length) return false;
   if (rows.length < (question.min_items ?? 0)) return false;
-  const shown = getShownChildren(question, meetsDependencies);
-  if (!meetsColumnRules(question, shown, rows)) return false;
-  const required = shown.filter((child) => child.required);
+  const shown = shownCells(question, rows, meetsDependencies);
+  if (!meetsColumnRules(question, shown.columns, shown.rows)) return false;
   return rows.every(
     (row) =>
       row &&
       typeof row === 'object' &&
-      required.every(
-        (child) =>
-          !isBlank((row as Row)[child.uuid]) &&
-          isAnswerCountMet(child, (row as Row)[child.uuid]),
-      ),
+      getRowShownChildren(question, row, meetsDependencies)
+        .filter((child) => child.required)
+        .every(
+          (child) =>
+            !isBlank((row as Row)[child.uuid]) &&
+            isAnswerCountMet(child, (row as Row)[child.uuid]),
+        ),
   );
 };
 
 /** Whether the rows break a rule across rows that the backend refuses on
- * save, among the questions the top-level answers show. */
+ * save, among the cells each row shows. */
 export const breaksGroupRules = (
   question: RepeatingGroupQuestion,
   rows: unknown,
   meetsDependencies?: DependencyCheck,
-): boolean =>
-  Array.isArray(rows) &&
-  breaksColumnRules(
-    question,
-    getShownChildren(question, meetsDependencies),
-    rows,
-  );
+): boolean => {
+  if (!Array.isArray(rows)) return false;
+  const shown = shownCells(question, rows, meetsDependencies);
+  return breaksColumnRules(question, shown.columns, shown.rows);
+};
 
 /** Why a cell is invalid, once the applicant has been there. A phone
  * number held to E.164 form for submitting says, when it was saved before
@@ -341,19 +448,21 @@ const getColumns = (
     title: child.required ? `${child.description} *` : child.description,
     // Each cell is a field of its own, named after its column: in a scope
     // of its own, the group's label does not name its first cell.
-    render: ({ row }: { row: GroupRow }) => (
-      <div className={cellMinWidth(child.question_type)}>
-        <FieldScope>
-          <RowCell
-            child={child}
-            rowName={row.name}
-            disabled={disabled}
-            strictPhoneNumbers={strictPhoneNumbers}
-            duplicateOf={row.duplicates[child.uuid]}
-          />
-        </FieldScope>
-      </div>
-    ),
+    // A question the row's own answers hide is not asked in it.
+    render: ({ row }: { row: GroupRow }) =>
+      row.shown.has(child.uuid) ? (
+        <div className={cellMinWidth(child.question_type)}>
+          <FieldScope>
+            <RowCell
+              child={child}
+              rowName={row.name}
+              disabled={disabled}
+              strictPhoneNumbers={strictPhoneNumbers}
+              duplicateOf={row.duplicates[child.uuid]}
+            />
+          </FieldScope>
+        </div>
+      ) : null,
   })),
   ...(disabled
     ? []
@@ -447,16 +556,18 @@ const RowCard: FC<{
       </CardHeader>
       <CardContent className="@container">
         <div className="grid grid-cols-1 gap-x-4 gap-y-3 @xl:grid-cols-2">
-          {questions.map((child) => (
-            <CardCell
-              key={child.uuid}
-              child={child}
-              rowName={row.name}
-              disabled={disabled}
-              strictPhoneNumbers={strictPhoneNumbers}
-              duplicateOf={row.duplicates[child.uuid]}
-            />
-          ))}
+          {questions
+            .filter((child) => row.shown.has(child.uuid))
+            .map((child) => (
+              <CardCell
+                key={child.uuid}
+                child={child}
+                rowName={row.name}
+                disabled={disabled}
+                strictPhoneNumbers={strictPhoneNumbers}
+                duplicateOf={row.duplicates[child.uuid]}
+              />
+            ))}
         </div>
       </CardContent>
     </Card>
@@ -472,6 +583,62 @@ const RowCard: FC<{
  */
 const SCROLL_EDGES =
   '[--scroll-edge:color-mix(in_srgb,var(--shadow-color)_18%,transparent)] dark:[--scroll-edge:color-mix(in_srgb,var(--text-primary)_22%,transparent)] [&_div:has(>table)]:[background:linear-gradient(to_right,var(--card-surface-bg,var(--bg-primary))_30%,transparent)_left/32px_100%_no-repeat_local,linear-gradient(to_left,var(--card-surface-bg,var(--bg-primary))_30%,transparent)_right/32px_100%_no-repeat_local,radial-gradient(farthest-side_at_0_50%,var(--scroll-edge),transparent)_left/12px_100%_no-repeat_scroll,radial-gradient(farthest-side_at_100%_50%,var(--scroll-edge),transparent)_right/12px_100%_no-repeat_scroll]';
+
+/**
+ * Clears a cell once its row's own answers hide it: the answer no longer
+ * applies, and is not saved. A cell hidden when the form opens keeps what
+ * was stored, and one hidden by a change of the top-level answers keeps its
+ * answer, as a hidden top-level question does, even where a rule joins them
+ * to the row's answers with "or".
+ */
+const useDropCellsHiddenByTheirRow = (
+  name: string,
+  keys: string[],
+  children: RepeatingGroupChild[],
+  rowShown: Set<string>[],
+  values: unknown[],
+  disabled: boolean,
+) => {
+  const form = useForm();
+  const previous = useRef(
+    new Map<string, { hidden: Set<string>; answers: string }>(),
+  );
+  // Each row's answers, and which questions it hides of those the top-level
+  // answers may show, as a string, so that the effect runs only when they
+  // change.
+  const stateKey = JSON.stringify(
+    keys.map((key, index) => [
+      key,
+      children
+        .filter((child) => !rowShown[index]?.has(child.uuid))
+        .map((child) => child.uuid),
+      JSON.stringify(values[index] ?? null),
+    ]),
+  );
+  useEffect(() => {
+    const now = new Map<string, { hidden: Set<string>; answers: string }>();
+    (JSON.parse(stateKey) as [string, string[], string][]).forEach(
+      ([key, hidden, answers], index) => {
+        const cells = new Set(hidden);
+        now.set(key, { hidden: cells, answers });
+        const before = previous.current.get(key);
+        // Only a change of the row's own answers hides a cell by its row:
+        // one made outside the group leaves the row as it was.
+        if (!before || disabled || before.answers === answers) return;
+        cells.forEach((uuid) => {
+          const field = `${name}[${index}].${uuid}`;
+          if (
+            !before.hidden.has(uuid) &&
+            !isBlank(getIn(form.getState().values, field))
+          ) {
+            form.change(field, undefined);
+          }
+        });
+      },
+    );
+    previous.current = now;
+  }, [stateKey, name, form, disabled]);
+};
 
 const GroupRows: FC<
   FieldArrayRenderProps<Row, HTMLElement> & {
@@ -499,6 +666,29 @@ const GroupRows: FC<
     const shown = new Set(shownKey.split(' '));
     return (question.children || []).filter((child) => shown.has(child.uuid));
   }, [question.children, shownKey]);
+  const values = Array.isArray(fields.value) ? fields.value : [];
+  // The questions each row shows, and the cells the rules across rows are
+  // judged on: a row's own answers may hide a question in it.
+  const rowShown = values.map(
+    (row) =>
+      new Set(
+        getRowShownChildren(question, row, meetsDependencies).map(
+          (child) => child.uuid,
+        ),
+      ),
+  );
+  const judged = shownCells(question, values, meetsDependencies);
+  // A column no row shows is left out of the table. Whether the rows are a
+  // table goes by every question that may be shown, so that it does not
+  // change as rows are answered.
+  const usedKey = children
+    .filter((child) => rowShown.some((shown) => shown.has(child.uuid)))
+    .map((child) => child.uuid)
+    .join(' ');
+  const tableColumns = useMemo(() => {
+    const used = new Set(usedKey.split(' '));
+    return children.filter((child) => used.has(child.uuid));
+  }, [children, usedKey]);
   // The width the rows have. Unmeasured (0: not laid out yet, or no layout
   // at all, as in tests) counts as room enough.
   const [widthRef, width] = useElementWidth();
@@ -506,8 +696,8 @@ const GroupRows: FC<
     fitsTable(children) &&
     (width === 0 || width >= tableMinWidth(children, disabled));
   const columns = useMemo(
-    () => getColumns(children, disabled, strictPhoneNumbers),
-    [children, disabled, strictPhoneNumbers],
+    () => getColumns(tableColumns, disabled, strictPhoneNumbers),
+    [tableColumns, disabled, strictPhoneNumbers],
   );
   // Rows are named by position, which shifts when one is removed; a key of
   // its own keeps each row's inputs with it, not with the position.
@@ -519,13 +709,22 @@ const GroupRows: FC<
   }
   keys.current.length = count;
   const atMax = question.max_items != null && count >= question.max_items;
-  // The rules across rows, judged on the questions shown, as the backend
+  // The rules across rows, judged on the cells shown, as the backend
   // judges them on the answers sent.
-  const totals = getColumnTotals(question, children, fields.value);
-  const duplicates = findDuplicateCells(question, children, fields.value);
+  const totals = getColumnTotals(question, judged.columns, judged.rows);
+  const duplicates = findDuplicateCells(question, judged.columns, judged.rows);
+  useDropCellsHiddenByTheirRow(
+    fields.name,
+    keys.current,
+    children,
+    rowShown,
+    values,
+    disabled,
+  );
   const rows: GroupRow[] = fields.map((name, index) => ({
     key: keys.current[index],
     name,
+    shown: rowShown[index] ?? new Set(),
     remove: () => {
       keys.current.splice(index, 1);
       fields.remove(index);

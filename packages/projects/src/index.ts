@@ -47,6 +47,7 @@ export type { LayoutBlock, LayoutQuestion } from './questions/ChecklistLayout';
 export {
   breaksGroupRules,
   fitsTable,
+  getRowShownChildren,
   getShownChildren,
   isGroupAnswerComplete,
   RepeatingGroupField,
