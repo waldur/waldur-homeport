@@ -229,9 +229,10 @@ function ShellBreadcrumbs({ phone = false }: { phone?: boolean }) {
         phone
           ? 'flex h-14 shrink-0 items-center overflow-hidden border-b border-secondary bg-primary px-4'
           : cn(
-              'ms-4 flex min-w-0 grow items-center gap-4 overflow-hidden',
-              // Beside a shown switcher, whose own 6px padding is part of the
-              // space: 16px each side of the divider.
+              // At the bar's padding alone, in line with the page below; beside
+              // a shown switcher, whose own 6px padding is part of the space,
+              // 16px each side of the divider.
+              'flex min-w-0 grow items-center gap-4 overflow-hidden',
               '[header:has([data-slot=org-switcher]:not(:empty))_&]:ms-2.5',
             )
       }
