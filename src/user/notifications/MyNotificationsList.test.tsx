@@ -48,4 +48,14 @@ describe('MyNotificationsList', () => {
     renderList({ notification_key: '' });
     expect(screen.getByText('Other')).toBeInTheDocument();
   });
+
+  it('labels mail matched by address', () => {
+    renderList({ matched_by_address: true });
+    expect(screen.getByText('Address match')).toBeInTheDocument();
+  });
+
+  it('does not label a notification recorded for the user', () => {
+    renderList({ matched_by_address: false });
+    expect(screen.queryByText('Address match')).not.toBeInTheDocument();
+  });
 });
