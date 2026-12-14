@@ -194,7 +194,7 @@ const DraftDetails: FC<{ proposal: Proposal }> = ({ proposal }) => {
           </PropertyItem>
         ) : null}
         {compliance?.has_checklist ? (
-          <PropertyItem label={translate('Compliance checklist')}>
+          <PropertyItem label={translate('Application form')}>
             {compliance.is_completed
               ? translate('Complete')
               : translate('{percentage}% complete', {

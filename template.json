@@ -6679,7 +6679,7 @@
   "Application form": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "proposal"
+      "feature_area": "call-management"
     }
   },
   "Application form outline": {
@@ -16055,7 +16055,6 @@
   },
   "Compliance": {
     "context": {
-      "primary_ui_type": "title",
       "feature_area": "organizations-compliance"
     }
   },
@@ -41899,7 +41898,7 @@
       "feature_area": "import-usage"
     }
   },
-  "Matched by checklist name on import.": {},
+  "Matched by form name on import.": {},
   "Matched expertise keywords": {
     "context": {
       "feature_area": "reviewer-discovery"
@@ -49271,7 +49270,7 @@
       "feature_area": "reports"
     }
   },
-  "Not submitted: answer the compliance questions marked as required.": {
+  "Not submitted: answer the questions of the application form marked as required.": {
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "create"
@@ -52636,16 +52635,6 @@
   "Optional abstract for text-based expertise matching": {
     "context": {
       "feature_area": "reviewer"
-    }
-  },
-  "Optional checklist for proposal compliance evaluation. Can only be changed when no proposals exist for this call.": {
-    "context": {
-      "feature_area": "configuration"
-    }
-  },
-  "Optional checklist that proposal applicants must complete for compliance evaluation. Can be changed only before any proposals are submitted.": {
-    "context": {
-      "feature_area": "call-management"
     }
   },
   "Optional comma-separated list of CIDR networks, e.g. 203.0.113.0/24. Leave empty to allow any source.": {
@@ -69423,7 +69412,7 @@
       "feature_area": "site-agent"
     }
   },
-  "Save your changes to the project details, compliance answers and documents.": {
+  "Save your changes to the project details, application form and documents.": {
     "context": {
       "feature_area": "create"
     }
@@ -70723,6 +70712,11 @@
       "feature_area": "groups"
     }
   },
+  "Select an application form (optional)": {
+    "context": {
+      "feature_area": "call-management"
+    }
+  },
   "Select an image...": {
     "context": {
       "feature_area": "blocks"
@@ -70854,11 +70848,6 @@
   "Select column": {
     "context": {
       "feature_area": "import-usage"
-    }
-  },
-  "Select compliance checklist (optional)": {
-    "context": {
-      "feature_area": "call-management"
     }
   },
   "Select component": {
@@ -78602,6 +78591,18 @@
       "feature_area": "resource-requests-step"
     }
   },
+  "The answers to the application form were not saved": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "create"
+    }
+  },
+  "The answers to the application form were not saved. Correct the answers marked as invalid.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "create"
+    }
+  },
   "The answers were not saved: correct the answers marked.": {
     "context": {
       "feature_area": "proposal"
@@ -78701,6 +78702,16 @@
   "The application and step forms of the calls you manage.": {
     "context": {
       "feature_area": "call-forms"
+    }
+  },
+  "The application form cannot be changed once proposals exist for this call.": {
+    "context": {
+      "feature_area": "configuration"
+    }
+  },
+  "The application form is picked on the <Link>Application form</Link> tab.": {
+    "context": {
+      "feature_area": "configuration"
     }
   },
   "The application form of a call you manage.": {},
@@ -79254,23 +79265,6 @@
   "The columns shown in the table, in any format.": {
     "context": {
       "feature_area": "table"
-    }
-  },
-  "The compliance answers were not saved": {
-    "context": {
-      "primary_ui_type": "error_message",
-      "feature_area": "create"
-    }
-  },
-  "The compliance answers were not saved. Correct the answers marked as invalid.": {
-    "context": {
-      "primary_ui_type": "error_message",
-      "feature_area": "create"
-    }
-  },
-  "The compliance checklist cannot be changed once proposals exist for this call.": {
-    "context": {
-      "feature_area": "configuration"
     }
   },
   "The component rule has been removed.": {
@@ -80240,6 +80234,11 @@
         }
       },
       "feature_area": "manage"
+    }
+  },
+  "The form applicants fill in for a proposal. Can only be changed when no proposals exist for this call.": {
+    "context": {
+      "feature_area": "call-management"
     }
   },
   "The form filled in on this step. It is advisory: the step can be completed without answering it.": {
@@ -90008,12 +90007,6 @@
   "Unable to load comments.": {
     "context": {
       "feature_area": "comments"
-    }
-  },
-  "Unable to load compliance checklist.": {
-    "context": {
-      "primary_ui_type": "error_message",
-      "feature_area": "create"
     }
   },
   "Unable to load connection data": {

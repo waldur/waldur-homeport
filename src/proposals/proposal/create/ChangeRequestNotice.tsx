@@ -14,27 +14,12 @@ const earliestDue = (requests: ProposalChangeRequest[]) =>
     .filter((due): due is string => Boolean(due))
     .sort((a, b) => new Date(a).getTime() - new Date(b).getTime())[0];
 
-interface FormParts {
-  /** The page shows the call's form as one card, the compliance checklist. */
-  isSingleChecklist?: boolean;
-}
-
-const RequestBody: FC<{ request: ProposalChangeRequest } & FormParts> = ({
-  request,
-  isSingleChecklist,
-}) => (
+const RequestBody: FC<{ request: ProposalChangeRequest }> = ({ request }) => (
   <>
     <p className="mb-1.5 whitespace-pre-wrap">{request.message}</p>
     <p className="mb-1">
       {translate('You may edit: {parts}.', {
-        // Named as the cards below the notice are.
-        parts: request.unlocked_parts
-          .map((part) =>
-            part === 'compliance' && isSingleChecklist
-              ? translate('Compliance checklist')
-              : changeRequestPartLabel(part),
-          )
-          .join(', '),
+        parts: request.unlocked_parts.map(changeRequestPartLabel).join(', '),
       })}
     </p>
   </>
@@ -45,12 +30,10 @@ const RequestBody: FC<{ request: ProposalChangeRequest } & FormParts> = ({
  * steps of a stage may each ask at once: their requests are listed
  * together, and one submission answers them all.
  */
-export const ChangeRequestNotice: FC<
-  {
-    changeRequests: ProposalChangeRequest[];
-    className?: string;
-  } & FormParts
-> = ({ changeRequests, isSingleChecklist, className }) => {
+export const ChangeRequestNotice: FC<{
+  changeRequests: ProposalChangeRequest[];
+  className?: string;
+}> = ({ changeRequests, className }) => {
   const due = earliestDue(changeRequests);
   const single = changeRequests.length === 1;
   return (
@@ -69,10 +52,7 @@ export const ChangeRequestNotice: FC<
       body={
         <>
           {single ? (
-            <RequestBody
-              request={changeRequests[0]}
-              isSingleChecklist={isSingleChecklist}
-            />
+            <RequestBody request={changeRequests[0]} />
           ) : (
             changeRequests.map((request) => (
               <div
@@ -81,10 +61,7 @@ export const ChangeRequestNotice: FC<
                 data-testid="change-request-notice-item"
               >
                 <p className="font-medium mb-1">{request.step_name}</p>
-                <RequestBody
-                  request={request}
-                  isSingleChecklist={isSingleChecklist}
-                />
+                <RequestBody request={request} />
                 {request.due_at && (
                   <p className="mb-0">
                     {translate('Due {date}.', {

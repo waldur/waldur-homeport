@@ -653,13 +653,13 @@ export const ProposalSubmissionStep: FC<{
         openAnswers(refused);
         showError(
           translate(
-            'The compliance answers were not saved. Correct the answers marked as invalid.',
+            'The answers to the application form were not saved. Correct the answers marked as invalid.',
           ),
         );
       } else {
         showErrorResponse(
           saved.complianceError,
-          translate('The compliance answers were not saved'),
+          translate('The answers to the application form were not saved'),
         );
       }
     },
@@ -818,7 +818,7 @@ export const ProposalSubmissionStep: FC<{
           invalidateProposalCanSubmit(queryClient, proposal_uuid);
           showError(
             translate(
-              'Not submitted: answer the compliance questions marked as required.',
+              'Not submitted: answer the questions of the application form marked as required.',
             ),
           );
           return { ...unanswered, [FORM_ERROR]: 'compliance' };
@@ -969,7 +969,6 @@ export const ProposalSubmissionStep: FC<{
                 {changesRequested && (
                   <ChangeRequestNotice
                     changeRequests={changeRequests}
-                    isSingleChecklist={!complianceParts}
                     className="mb-4"
                   />
                 )}
@@ -1010,7 +1009,7 @@ export const ProposalSubmissionStep: FC<{
                   saveAsDraft={async () => {
                     const confirmed = await confirmApplicantChange(
                       translate(
-                        'Save your changes to the project details, compliance answers and documents.',
+                        'Save your changes to the project details, application form and documents.',
                       ),
                     );
                     if (confirmed && !saveRefused) saveAsDraft(values);

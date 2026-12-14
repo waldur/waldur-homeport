@@ -214,7 +214,7 @@ export const CallProposalsList: FC<CallProposalsListProps> = ({ call }) => {
         ...(hasComplianceChecklist
           ? [
               {
-                title: translate('Compliance'),
+                title: translate('Application form'),
                 render: ({ row }) => (
                   <ComplianceStatusBadge status={row.compliance_status} />
                 ),

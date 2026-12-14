@@ -1,7 +1,7 @@
 import { FC, useMemo } from 'react';
-import { proposalProtectedCallsAvailableComplianceChecklistsList } from 'waldur-js-client';
 
 import { getErrorBody } from '@/core/ErrorMessageFormatter';
+import { Link } from '@/core/Link';
 import {
   AsyncSelectEditField,
   BooleanEditField,
@@ -10,10 +10,9 @@ import {
   SelectEditField,
   TextEditField,
 } from '@/form/editFields';
-import { createLoadOptions } from '@/form/select/createLoadOptions';
 import { TabbedSection } from '@/form/TabbedSection';
 import { withEditField } from '@/form/withEditField';
-import { translate } from '@/i18n';
+import { formatJsx, translate } from '@/i18n';
 import { userAutocomplete } from '@/marketplace/common/autocompletes';
 import { RoleEnum } from '@/permissions/enums';
 import { CallDurationPolicy } from '@/proposals/CallDurationPolicy';
@@ -26,8 +25,6 @@ import {
 import { Call } from '@/proposals/types';
 import { useUpdateCall } from '@/proposals/update/useUpdateCall';
 import { getCallReadOnlyReason } from '@/proposals/utils';
-
-import { EditInCallFormsLink } from '../EditInCallFormsLink';
 
 import {
   parseReviewScale,
@@ -182,28 +179,6 @@ const normalizeUuidChoice = (value: any) => value?.uuid ?? (value || null);
 /** The API takes the contact as a bare UUID, or `null` to clear it. */
 export const normalizeOrderAuthorUser = normalizeUuidChoice;
 
-/**
- * The call stores its compliance checklist as a bare UUID, but the picker can
- * only display an option object. Seed one from the call's own checklist name,
- * or from the UUID itself when the name is missing, so the box never shows a
- * blank chip.
- */
-export const formatComplianceChecklist = (
-  value: any,
-  call: Pick<Call, 'compliance_checklist_name'>,
-) => {
-  if (!value) {
-    return null;
-  }
-  if (typeof value === 'string') {
-    return { uuid: value, name: call.compliance_checklist_name || value };
-  }
-  return value;
-};
-
-/** The API takes the checklist as a bare UUID, or `null` to clear it. */
-export const normalizeComplianceChecklist = normalizeUuidChoice;
-
 interface GeneralConfigurationSectionProps {
   call: Call;
   refetch: () => void;
@@ -217,11 +192,6 @@ export const GeneralConfigurationSection: FC<
 
   const handleSubmit = (formData: Record<string, any>) => {
     const body = { ...formData };
-    if ('compliance_checklist' in body) {
-      body.compliance_checklist = normalizeComplianceChecklist(
-        body.compliance_checklist,
-      );
-    }
     if ('order_author_user' in body) {
       body.order_author_user = normalizeOrderAuthorUser(body.order_author_user);
     }
@@ -264,19 +234,6 @@ export const GeneralConfigurationSection: FC<
   const undecidedAtCompletionOptions = useMemo(
     getUndecidedAtCompletionOptions,
     [],
-  );
-
-  const loadComplianceChecklists = useMemo(
-    () =>
-      createLoadOptions(
-        proposalProtectedCallsAvailableComplianceChecklistsList,
-        'name',
-        {
-          checklist_type: 'proposal_compliance',
-          customer_uuid: props.call.customer_uuid,
-        },
-      ),
-    [props.call.customer_uuid],
   );
 
   return (
@@ -474,35 +431,23 @@ export const GeneralConfigurationSection: FC<
             />
           </TabbedSection.Tab>
           <TabbedSection.Tab id="compliance" title={translate('Compliance')}>
-            <AsyncSelectEditField
-              name="compliance_checklist"
-              label={translate('Compliance checklist')}
-              description={translate(
-                'Optional checklist for proposal compliance evaluation. Can only be changed when no proposals exist for this call.',
+            {/* The application form was picked here before it moved to the
+                Application form tab; old links to this tab still lead to it. */}
+            <p className="mb-4 text-sm text-tertiary">
+              {translate(
+                'The application form is picked on the <Link>Application form</Link> tab.',
+                {
+                  Link: (text) => (
+                    <Link
+                      state="protected-call.main"
+                      params={{ tab: 'application-form', config_tab: null }}
+                      label={text}
+                    />
+                  ),
+                },
+                formatJsx,
               )}
-              loadOptions={loadComplianceChecklists}
-              getOptionValue={(option) => option.uuid}
-              getOptionLabel={(option) => option.name}
-              format={(value) => formatComplianceChecklist(value, props.call)}
-              emptyValue={null}
-              isClearable={true}
-              placeholder={translate('Select compliance checklist (optional)')}
-              disabled={props.isReadOnly || props.call.has_proposals}
-              tooltip={
-                !props.isReadOnly && props.call.has_proposals
-                  ? translate(
-                      'The compliance checklist cannot be changed once proposals exist for this call.',
-                    )
-                  : undefined
-              }
-              renderValue={() =>
-                props.call.compliance_checklist_name ||
-                translate('Not configured')
-              }
-            />
-            {!props.isReadOnly && (
-              <EditInCallFormsLink call={props.call} className="mb-4" />
-            )}
+            </p>
             <TextEditField
               name="coi_declaration_text"
               label={translate('Conflict-of-interest declaration')}
