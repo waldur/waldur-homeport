@@ -123,6 +123,16 @@ export const buildPreviewQuestions = (
   }));
   if (draft) {
     const { values } = draft;
+    // A move in the outline leaves the editor as it was: the question's
+    // place is where it is stored, unless the editor changed it.
+    const opened = draft.question;
+    const now = questions.find((question) => question.uuid === draftUuid);
+    const order =
+      now && opened && values.order === opened.order ? now.order : values.order;
+    const section =
+      now && opened && (values.section ?? null) === (opened.section ?? null)
+        ? (now.section ?? null)
+        : (values.section ?? null);
     // The form drops an emptied field from its values: every setting the
     // editor holds comes from them, so a cleared one shows as none rather
     // than as the stored value.
@@ -144,7 +154,8 @@ export const buildPreviewQuestions = (
       url: draftUrl,
       description: values.description ?? '',
       question_type: values.question_type,
-      section: values.section ?? null,
+      order,
+      section,
       parent: values.parent ?? null,
       question_options: draftOptions(draft),
       dependencies_info: dependenciesInfo(

@@ -24520,6 +24520,16 @@
     }
   },
   "Drop your ticket draft (reply to it if you have several)": {},
+  "Dropped {question}.": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
   "Dry run": {
     "context": {
       "primary_ui_type": "title",
@@ -44314,7 +44324,27 @@
       "feature_area": "steps"
     }
   },
+  "Move {question}": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
   "Moved": {},
+  "Moving {question} was canceled. It is back in its place.": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
   "Mr": {
     "context": {
       "primary_ui_type": "label"
@@ -47556,6 +47586,11 @@
       "feature_area": "offerings"
     }
   },
+  "No questions in this section yet.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "No questions to show.": {
     "context": {
       "feature_area": "create"
@@ -48139,11 +48174,7 @@
       "action_type": "create"
     }
   },
-  "No text yet": {
-    "context": {
-      "feature_area": "call-forms"
-    }
-  },
+  "No text yet": {},
   "No threads have been judged yet.": {
     "context": {
       "feature_area": "ai-assistant"
@@ -56260,6 +56291,16 @@
         }
       },
       "feature_area": "table"
+    }
+  },
+  "Picked up {question}.": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
     }
   },
   "Pie": {
@@ -86096,6 +86137,11 @@
       "feature_area": "debug"
     }
   },
+  "To move it, press space or enter, then the up and down arrow keys, also into or out of a section. Press space or enter again to drop it, or escape to cancel.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "To period": {
     "context": {
       "feature_area": "consumption"
@@ -90696,6 +90742,12 @@
       "feature_area": "steps"
     }
   },
+  "Unable to move the question.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "call-forms"
+    }
+  },
   "Unable to move workflow step.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -94197,11 +94249,7 @@
       "feature_area": "ai-assistant"
     }
   },
-  "Untitled section": {
-    "context": {
-      "feature_area": "call-forms"
-    }
-  },
+  "Untitled section": {},
   "Unusable": {
     "context": {
       "feature_area": "passkeys"
@@ -95631,6 +95679,11 @@
   "Use the exported file: fill in rank, final score, notes and the recommended amounts. Rows without a rank are left out, and rankings not in the file stay as they are.": {
     "context": {
       "feature_area": "ranking"
+    }
+  },
+  "Use the up and down arrow keys to move it, space or enter to drop it, escape to cancel.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Use these tabs to manage different aspects of the reviewer pool:": {
@@ -111945,6 +111998,80 @@
         }
       },
       "feature_area": "questions"
+    }
+  },
+  "{question} is at position {position} of {count} in section {section}.": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        },
+        "position": {
+          "type": "unknown"
+        },
+        "count": {
+          "type": "number"
+        },
+        "section": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
+  "{question} is at position {position} of {count} in the form.": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        },
+        "position": {
+          "type": "unknown"
+        },
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
+  "{question} moves to position {position} in section {section}.": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        },
+        "position": {
+          "type": "unknown"
+        },
+        "section": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
+  "{question} moves to position {position} in the form.": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        },
+        "position": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
+  "{question} was not moved. It is back in its place.": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
     }
   },
   "{question}: {total} in total, at most {max}": {

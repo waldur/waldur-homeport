@@ -16213,6 +16213,9 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "waldur-call-forms@workspace:apps/call-forms"
   dependencies:
+    "@dnd-kit/core": "npm:^6.3.1"
+    "@dnd-kit/sortable": "npm:^8.0.0"
+    "@dnd-kit/utilities": "npm:^3.2.2"
     "@phosphor-icons/react": "npm:^2.1.7"
     "@sentry/react": "npm:^8.55.0"
     "@tailwindcss/vite": "npm:^4.3.3"
@@ -16505,7 +16508,7 @@ __metadata:
     waldur-feedback: "workspace:*"
     waldur-form: "workspace:*"
     waldur-i18n-runtime: "workspace:*"
-    waldur-js-client: "npm:8.1.5-rc.13.dev.20261213203104.872"
+    waldur-js-client: "npm:8.1.5-rc.13.dev.20261214080523.874"
     waldur-notifications: "workspace:*"
     waldur-projects: "workspace:*"
     waldur-proposals: "workspace:*"
@@ -16530,10 +16533,10 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"waldur-js-client@npm:8.1.5-rc.13.dev.20261213203104.872":
-  version: 8.1.5-rc.13.dev.20261213203104.872
-  resolution: "waldur-js-client@npm:8.1.5-rc.13.dev.20261213203104.872"
-  checksum: 10c0/150441d2b6b641cd0324f0fe7b0461dcb56bb70f7727edd555533224c7769b4f6a2f15825e1aa0516a857e81b75b3804a50a9e365e4d27318f8004882739b58c
+"waldur-js-client@npm:8.1.5-rc.13.dev.20261214080523.874":
+  version: 8.1.5-rc.13.dev.20261214080523.874
+  resolution: "waldur-js-client@npm:8.1.5-rc.13.dev.20261214080523.874"
+  checksum: 10c0/e238f32f9b610301ca7dcd882f4507759340f3cb3cee3b183fd30485e85fa9f0da91be4bb73572b081d7e0268bab1ce3b300344cb053f9c91dbc67c6cebe6b53
   languageName: node
   linkType: hard
 

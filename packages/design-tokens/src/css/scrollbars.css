@@ -1,0 +1,55 @@
+/**
+ * Scrollbars, in the portal and every micro-app alike.
+ *
+ * The theme's color-scheme first: what stays native (a scrollbar on an
+ * element below, a form control's popup) is then drawn dark in dark mode,
+ * not as the browser's light default.
+ *
+ * On desktop, thin scrollbars with a thumb in the theme's colours and no
+ * track; the window's own included, as the portal scrolls the window and a
+ * micro-app its shell. Below lg the platform's own scrollbars are left
+ * alone. In the base layer, so a utility that hides one
+ * ([scrollbar-width:none]) still wins.
+ */
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  @media (min-width: 992px) {
+    :is(html, main, span, ol, ul, pre, div) {
+      scrollbar-width: thin;
+      scrollbar-color: var(--bg-quaternary) transparent;
+    }
+
+    :is(html, main, span, ol, ul, pre, div):hover {
+      scrollbar-color: color-mix(
+          in srgb,
+          var(--bg-quaternary) 96%,
+          var(--shadow-color)
+        )
+        transparent;
+    }
+
+    :is(html, main, span, ol, ul, pre, div)::-webkit-scrollbar {
+      width: 0.4rem;
+      height: 0.4rem;
+    }
+
+    :is(html, main, span, ol, ul, pre, div)::-webkit-scrollbar-thumb {
+      background-color: var(--bg-quaternary);
+    }
+
+    :is(html, main, span, ol, ul, pre, div):hover::-webkit-scrollbar-thumb {
+      background-color: color-mix(
+        in srgb,
+        var(--bg-quaternary) 96%,
+        var(--shadow-color)
+      );
+    }
+  }
+}
