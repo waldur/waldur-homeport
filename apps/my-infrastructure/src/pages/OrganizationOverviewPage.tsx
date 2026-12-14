@@ -189,13 +189,15 @@ export const OrganizationOverviewPage = ({
         errorTitle={translate('Could not load the compute quotas')}
         isEmpty={!tenants.data?.length}
         empty={
-          <NoResult
-            title={translate('No compute quota yet')}
-            message={translate(
-              'No project of this organization has a compute quota yet. Ask your service provider to add one.',
-            )}
-            noAction
-          />
+          <SectionCard title={translate('Compute quotas')}>
+            <NoResult
+              title={translate('No compute quota yet')}
+              message={translate(
+                'No project of this organization has a compute quota yet. Ask your service provider to add one.',
+              )}
+              noAction
+            />
+          </SectionCard>
         }
       >
         {() => (
