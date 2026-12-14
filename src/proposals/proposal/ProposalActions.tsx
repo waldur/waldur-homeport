@@ -1,12 +1,13 @@
 import {
+  CircleNotchIcon,
   GearSixIcon,
   ListChecksIcon,
   PencilSimpleIcon,
 } from '@phosphor-icons/react';
 import { useRouter } from '@uirouter/react';
-import { FC } from 'react';
+import { FC, useState } from 'react';
 
-import { Menu } from 'waldur-ui';
+import { getButtonIconSize, Menu } from 'waldur-ui';
 
 import { translate } from '@/i18n';
 import { Call, Proposal } from '@/proposals/types';
@@ -29,12 +30,30 @@ export const ProposalActions: FC<{ proposal: Proposal; call?: Call }> = ({
 }) => {
   const user = useUser();
   const router = useRouter();
+  const [preparingPdf, setPreparingPdf] = useState(false);
 
   const open = (state: string) => () =>
     router.stateService.go(state, { call_uuid: call.uuid });
 
   return (
-    <ActionsMenu toggle="labeled" side="bottom">
+    <ActionsMenu
+      toggle="labeled"
+      side="bottom"
+      label={
+        preparingPdf ? (
+          <>
+            {/* The library's loading indicator: a brand arc, no track. */}
+            <CircleNotchIcon
+              size={getButtonIconSize()}
+              weight="bold"
+              className="shrink-0 animate-spin text-[var(--fg-brand-primary)]"
+              aria-hidden
+            />
+            {translate('Actions')}
+          </>
+        ) : undefined
+      }
+    >
       {call && canAccessCallManagement(user, call) && (
         <>
           <ActionItem
@@ -63,7 +82,10 @@ export const ProposalActions: FC<{ proposal: Proposal; call?: Call }> = ({
       {proposal.state !== 'draft' && (
         <ProposalPreviewAction proposal={proposal} />
       )}
-      <DownloadProposalPdfAction proposal={proposal} />
+      <DownloadProposalPdfAction
+        proposal={proposal}
+        onPreparingChange={setPreparingPdf}
+      />
     </ActionsMenu>
   );
 };

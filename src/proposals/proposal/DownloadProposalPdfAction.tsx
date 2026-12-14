@@ -1,5 +1,5 @@
 import { FilePdfIcon } from '@phosphor-icons/react';
-import { FC, useState } from 'react';
+import { FC } from 'react';
 
 import { ENV } from '@/core/config';
 import { downloadFile } from '@/form/upload/FileDownloader';
@@ -10,6 +10,9 @@ import { useNotify } from '@/store/notify';
 
 interface DownloadProposalPdfActionProps {
   proposal: Pick<Proposal, 'uuid' | 'slug' | 'name'> & Partial<Proposal>;
+  /** Told when the document starts and stops being prepared: the menu
+   * closes on the click, so its toggle shows the progress. */
+  onPreparingChange?: (preparing: boolean) => void;
 }
 
 /** The server renders the document from what the API gives the reader, so
@@ -18,14 +21,20 @@ interface DownloadProposalPdfActionProps {
 const proposalPdfUrl = (uuid: string) =>
   `${ENV.apiEndpoint}api/proposal-proposals/${uuid}/pdf/`;
 
+/** Proposals whose PDF is being rendered. Kept outside the component: the
+ * menu unmounts its items when it closes, which would drop local state. */
+const preparing = new Set<string>();
+
 export const DownloadProposalPdfAction: FC<DownloadProposalPdfActionProps> = ({
   proposal,
+  onPreparingChange,
 }) => {
-  const [preparing, setPreparing] = useState(false);
   const { showErrorResponse } = useNotify();
 
   const download = async () => {
-    setPreparing(true);
+    if (preparing.has(proposal.uuid)) return;
+    preparing.add(proposal.uuid);
+    onPreparingChange?.(true);
     try {
       await downloadFile(
         proposalPdfUrl(proposal.uuid),
@@ -34,7 +43,8 @@ export const DownloadProposalPdfAction: FC<DownloadProposalPdfActionProps> = ({
     } catch (error) {
       showErrorResponse(error, translate('Unable to export the proposal.'));
     } finally {
-      setPreparing(false);
+      preparing.delete(proposal.uuid);
+      onPreparingChange?.(false);
     }
   };
 
@@ -43,8 +53,6 @@ export const DownloadProposalPdfAction: FC<DownloadProposalPdfActionProps> = ({
       title={translate('Download PDF')}
       action={download}
       iconNode={<FilePdfIcon weight="bold" />}
-      disabled={preparing}
-      tooltip={preparing ? translate('Preparing the document...') : undefined}
     />
   );
 };
