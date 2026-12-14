@@ -24,6 +24,7 @@ import {
   proposalProtectedCallsRetrieve,
   proposalProtectedCallsStartApplicationForm,
   proposalProtectedCallsStepChecklistsList,
+  proposalProtectedCallsWorkflowCheckRetrieve,
   proposalProtectedCallsWorkflowStepsList,
   proposalProtectedCallsWorkflowStepsStartForm,
   rolesList,
@@ -35,6 +36,7 @@ import { useModal } from 'waldur-ui';
 
 import { App } from './App';
 import {
+  checksHref,
   formHref,
   projectDetailsHref,
   replace,
@@ -108,6 +110,7 @@ const step = (
   extra: object = {},
 ) => ({
   uuid,
+  key: uuid,
   name,
   order,
   is_enabled: true,
@@ -223,6 +226,9 @@ describe('Call forms', () => {
     vi.mocked(checklistsAdminQuestionsList).mockResolvedValue(page(QUESTIONS));
     vi.mocked(proposalProtectedCallsWorkflowStepsList).mockResolvedValue({
       data: STEPS,
+    } as any);
+    vi.mocked(proposalProtectedCallsWorkflowCheckRetrieve).mockResolvedValue({
+      data: { findings: [] },
     } as any);
     vi.mocked(checklistsAdminQuestionDependenciesList).mockImplementation(
       ({ query }) =>
@@ -1473,6 +1479,196 @@ describe('Call forms', () => {
     renderApp();
     await screen.findByText('Form of Autumn call');
     await waitFor(() => expect(selectedItem()).toContain('Your science'));
+  });
+
+  describe('Form checks', () => {
+    const finding = (
+      code: string,
+      severity: string,
+      message: string,
+      extra: object = {},
+    ) => ({
+      code,
+      title: `Title of ${code}`,
+      severity,
+      step: null,
+      step_name: null,
+      field: null,
+      message,
+      because: [],
+      form: 'Form of Autumn call',
+      form_uuid: 'form-1',
+      question: null,
+      question_uuid: null,
+      ...extra,
+    });
+
+    const FINDINGS = [
+      finding('form_file_any_type', 'warning', 'Aims accept any file.', {
+        question: 'Describe your aims',
+        question_uuid: 'aims',
+      }),
+      finding('form_questions_outside_sections', 'info', 'Outside.', {
+        form: 'Form step-form',
+        form_uuid: 'step-form',
+        question: 'Any ethics issues?',
+        question_uuid: 'ethics',
+      }),
+      finding('form_empty', 'warning', 'Another form is empty.', {
+        form: 'Somewhere else',
+        form_uuid: 'gone',
+      }),
+      // The rest of the workflow check is the portal's.
+      { ...finding('no_round', 'error', 'No round.'), form: null },
+    ];
+
+    beforeEach(() => {
+      vi.mocked(proposalProtectedCallsWorkflowCheckRetrieve).mockResolvedValue({
+        data: { findings: FINDINGS },
+      } as any);
+    });
+
+    it("lists the findings about the call's forms, warnings first", async () => {
+      renderAt(checksHref('autumn'));
+      const warnings = await screen.findByRole('region', { name: 'Warnings' });
+      expect(
+        within(warnings)
+          .getAllByRole('listitem')
+          .map((row) => row.dataset.code),
+      ).toEqual(['form_file_any_type', 'form_empty']);
+      const notes = screen.getByRole('region', { name: 'Notes' });
+      expect(within(notes).getByText('Outside.')).toBeTruthy();
+      expect(screen.queryByText('No round.')).toBeNull();
+      expect(screen.queryByRole('region', { name: 'Errors' })).toBeNull();
+      expect(
+        vi.mocked(proposalProtectedCallsWorkflowCheckRetrieve).mock.calls[0][0]
+          .path.uuid,
+      ).toBe('autumn');
+    });
+
+    it('counts the warnings in the menu', async () => {
+      renderApp();
+      const item = await screen.findByRole('button', { name: /Form checks/ });
+      await waitFor(() => expect(item.textContent).toContain('2'));
+    });
+
+    it('says so when the forms have no mistakes', async () => {
+      vi.mocked(proposalProtectedCallsWorkflowCheckRetrieve).mockResolvedValue({
+        data: { findings: [FINDINGS[3]] },
+      } as any);
+      renderAt(checksHref('autumn'));
+      expect(
+        await screen.findByText('No mistakes found in the forms'),
+      ).toBeTruthy();
+    });
+
+    it('opens from the menu and stays on it when another call is chosen', async () => {
+      renderApp();
+      await screen.findByText('Form of Autumn call');
+      await userEvent.click(
+        await screen.findByRole('button', { name: /Form checks/ }),
+      );
+      expect(window.location.pathname).toBe('/checks/');
+      await screen.findByRole('region', { name: 'Warnings' });
+      await userEvent.click(
+        screen.getByRole('button', { name: /Autumn call/ }),
+      );
+      await userEvent.click(
+        await screen.findByRole('menuitemradio', { name: 'Spring call' }),
+      );
+      await waitFor(() => expect(callInUrl()).toBe('spring'));
+      expect(window.location.pathname).toBe('/checks/');
+    });
+
+    it("opens the application form on the finding's question", async () => {
+      renderAt(checksHref('autumn'));
+      await userEvent.click(
+        await screen.findByRole('link', { name: 'Show Describe your aims' }),
+      );
+      expect(window.location.pathname).toBe('/');
+      await waitFor(() =>
+        expect(selectedItem()).toContain('Describe your aims'),
+      );
+    });
+
+    it("opens the form of the first step that uses it, on the finding's question", async () => {
+      renderAt(checksHref('autumn'));
+      // The step form's link waits for the call's steps.
+      await userEvent.click(
+        await screen.findByRole('link', { name: 'Show Any ethics issues?' }),
+      );
+      expect(window.location.pathname).toBe('/steps/tech/');
+      await waitFor(() =>
+        expect(selectedItem()).toContain('Any ethics issues?'),
+      );
+    });
+
+    it('opens the step the finding names, when another uses the form too', async () => {
+      vi.mocked(proposalProtectedCallsWorkflowCheckRetrieve).mockResolvedValue({
+        data: {
+          findings: [
+            finding(
+              'form_required_without_required_question',
+              'info',
+              'Nothing required.',
+              { form_uuid: 'step-form', step: 'panel' },
+            ),
+          ],
+        },
+      } as any);
+      renderAt(checksHref('autumn'));
+      await userEvent.click(
+        await screen.findByRole('link', { name: 'Show Form of Autumn call' }),
+      );
+      expect(window.location.pathname).toBe('/steps/panel/');
+    });
+
+    it('offers no Show for a form the call no longer uses', async () => {
+      renderAt(checksHref('autumn'));
+      // The step forms' links, which wait for the steps, are there.
+      await screen.findByRole('link', { name: 'Show Any ethics issues?' });
+      expect(
+        screen.queryByRole('link', { name: /Show Somewhere else/ }),
+      ).toBeNull();
+    });
+
+    it('reads the checks again once a question is saved', async () => {
+      vi.mocked(checklistsAdminQuestionsPartialUpdate).mockResolvedValue({
+        data: QUESTIONS[5],
+      } as any);
+      renderApp();
+      await screen.findByText('Final remarks');
+      await waitFor(() =>
+        expect(proposalProtectedCallsWorkflowCheckRetrieve).toHaveBeenCalled(),
+      );
+      const checks = vi.mocked(proposalProtectedCallsWorkflowCheckRetrieve).mock
+        .calls.length;
+      await userEvent.click(screen.getByText('Final remarks'));
+      await userEvent.type(
+        await screen.findByDisplayValue('Final remarks'),
+        ' and thanks',
+      );
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Save changes' }),
+      );
+      await waitFor(() =>
+        expect(
+          vi.mocked(proposalProtectedCallsWorkflowCheckRetrieve).mock.calls
+            .length,
+        ).toBeGreaterThan(checks),
+      );
+    });
+
+    it('reads the questions again for a question added since they were read', async () => {
+      const late = question('late', 'text_input', 'Added in another tab', 6);
+      vi.mocked(checklistsAdminQuestionsList)
+        .mockResolvedValueOnce(page(QUESTIONS) as any)
+        .mockResolvedValue(page([...QUESTIONS, late]) as any);
+      renderAt(formHref('autumn', 'late'));
+      await waitFor(() =>
+        expect(selectedItem()).toContain('Added in another tab'),
+      );
+    });
   });
 
   describe('Step forms', () => {

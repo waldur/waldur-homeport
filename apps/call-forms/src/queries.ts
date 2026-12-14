@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { QueryClient, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { getAllPages, MAX_PAGE_SIZE } from 'waldur-api-client';
 import {
@@ -10,7 +10,9 @@ import {
   ProtectedCall,
   proposalProtectedCallsList,
   proposalProtectedCallsRetrieve,
+  proposalProtectedCallsWorkflowCheckRetrieve,
   proposalProtectedCallsWorkflowStepsList,
+  WorkflowCheckFinding,
 } from 'waldur-js-client';
 import { ProposalFieldsCall } from 'waldur-proposals';
 import { useGrants } from 'waldur-shell';
@@ -148,6 +150,7 @@ export const useProjectDetailsFields = (callUuid: string) =>
 export type CallStep = Pick<
   CallWorkflowStep,
   | 'uuid'
+  | 'key'
   | 'name'
   | 'order'
   | 'is_enabled'
@@ -168,6 +171,39 @@ export const useCallSteps = (callUuid: string) =>
           path: { uuid: callUuid },
         });
         return [...(data ?? [])].sort((a, b) => a.order - b.order);
+      },
+      ...REFRESH_ON_RETURN,
+    }),
+  );
+
+const FORM_CHECKS_KEY = [CALL_FORMS_QUERY_KEY, 'form-checks'];
+
+/**
+ * Reads the form checks again, after a change to a form's questions: saving
+ * and moving a question call the API directly, so nothing else does.
+ */
+export const invalidateFormChecks = (queryClient: QueryClient) =>
+  queryClient.invalidateQueries({ queryKey: FORM_CHECKS_KEY });
+
+/** A finding of the workflow check about a question or a whole form. */
+export type FormFinding = WorkflowCheckFinding & { form: string };
+
+/**
+ * What the workflow check finds in the call's forms (waldur-mastermind#1608).
+ * The check also covers the rest of the workflow; the portal's Validation
+ * page shows that. Forms other calls use too are not checked.
+ */
+export const useFormChecks = (callUuid: string) =>
+  keepLoadedOnError(
+    useQuery<FormFinding[]>({
+      queryKey: [...FORM_CHECKS_KEY, callUuid],
+      queryFn: async () => {
+        const { data } = await proposalProtectedCallsWorkflowCheckRetrieve({
+          path: { uuid: callUuid },
+        });
+        return (data?.findings ?? []).filter(
+          (finding): finding is FormFinding => Boolean(finding.form),
+        );
       },
       ...REFRESH_ON_RETURN,
     }),

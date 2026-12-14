@@ -20,10 +20,36 @@ const finding = (
   field: null,
   message: 'Message',
   because: [],
+  form: null,
+  form_uuid: null,
+  question: null,
+  question_uuid: null,
   ...values,
 });
 
+const formFinding = (values: Partial<WorkflowCheckFinding> = {}) =>
+  finding({
+    severity: 'warning',
+    form: 'Application',
+    form_uuid: 'form-1',
+    question: 'Your CV',
+    question_uuid: 'question-1',
+    ...values,
+  });
+
 describe('findingTarget', () => {
+  it('opens a form finding in the Call forms app', () => {
+    expect(findingTarget(formFinding())).toEqual({ kind: 'form' });
+  });
+
+  it('opens the step of a form finding about a step setting', () => {
+    expect(
+      findingTarget(
+        formFinding({ step: 'review', field: 'checklist_required' }),
+      ),
+    ).toMatchObject({ kind: 'step', step: 'review' });
+  });
+
   it('opens a step finding on the dialog page holding its field', () => {
     expect(
       findingTarget(finding({ step: 'review', field: 'min_contributions' })),
@@ -95,6 +121,17 @@ describe('summaryText', () => {
 });
 
 describe('findingWhere', () => {
+  it("names a form finding's form and question", () => {
+    expect(findingWhere(formFinding())).toEqual({
+      scope: 'Form: Application',
+      setting: 'Your CV',
+    });
+    expect(findingWhere(formFinding({ question: null }))).toEqual({
+      scope: 'Form: Application',
+      setting: null,
+    });
+  });
+
   it("names a step finding's step and setting", () => {
     const value = finding({
       step: 'panel',

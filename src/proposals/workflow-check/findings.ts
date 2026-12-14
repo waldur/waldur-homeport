@@ -72,11 +72,13 @@ const callFieldTab = (field: string | null): string | undefined =>
 
 /** Where a finding's fix is: a page of a step's dialog, the Validation
  * tab's notification matrix (the step dialog does not edit notification
- * rules), or a call tab. */
+ * rules), a call tab, or a question of one of the call's forms, which the
+ * Call forms app edits. */
 export type FindingTarget =
   | { kind: 'step'; step: string; page: StepFormPage; field?: string }
   | { kind: 'notifications'; step: string }
-  | { kind: 'call'; tab: string; page: 'edit' | 'manage' };
+  | { kind: 'call'; tab: string; page: 'edit' | 'manage' }
+  | { kind: 'form' };
 
 const NOTIFICATION_FIELDS = [
   'notification_rules',
@@ -99,6 +101,9 @@ export const findingTarget = (
       page: page ?? 'basics',
       field: page ? (finding.field ?? undefined) : undefined,
     };
+  }
+  if (finding.form) {
+    return { kind: 'form' };
   }
   const tab = callFieldTab(finding.field);
   return tab
@@ -152,24 +157,31 @@ const callFieldLabel = (field: string): string =>
     reviewer_identity_visible_to_submitters: translate('Reviewer identity'),
   })[field] ?? field.replace(/_/g, ' ');
 
-/** Where a finding is, in words: the step or the call, and the setting. */
+/** Where a finding is, in words: the step, the form or the call, and the
+ * setting or the form's question. */
 export const findingWhere = (
   finding: WorkflowCheckFinding,
-): { scope: string; setting: string | null } => ({
-  scope: finding.step
-    ? (finding.step_name ?? finding.step)
-    : translate('Call settings'),
-  setting: finding.field
-    ? finding.step
-      ? findingTrigger(finding)
-        ? translate('{setting}, on {event}', {
-            setting: stepFieldLabel(finding.field),
-            event: findingTrigger(finding),
-          })
-        : stepFieldLabel(finding.field)
-      : callFieldLabel(finding.field)
-    : null,
-});
+): { scope: string; setting: string | null } =>
+  !finding.step && finding.form
+    ? {
+        scope: translate('Form: {form}', { form: finding.form }),
+        setting: finding.question ?? null,
+      }
+    : {
+        scope: finding.step
+          ? (finding.step_name ?? finding.step)
+          : translate('Call settings'),
+        setting: finding.field
+          ? finding.step
+            ? findingTrigger(finding)
+              ? translate('{setting}, on {event}', {
+                  setting: stepFieldLabel(finding.field),
+                  event: findingTrigger(finding),
+                })
+              : stepFieldLabel(finding.field)
+            : callFieldLabel(finding.field)
+          : null,
+      };
 
 const SEVERITY_ORDER: Record<WorkflowCheckSeverity, number> = {
   error: 0,
