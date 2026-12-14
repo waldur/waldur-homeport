@@ -55,6 +55,7 @@ export const QuestionResults: FC<{
       title={translate('Results by question')}
       verboseName={translate('questions')}
       minHeight="auto"
+      hideRefresh
       placeholderHasRetry={false}
     />
   );
