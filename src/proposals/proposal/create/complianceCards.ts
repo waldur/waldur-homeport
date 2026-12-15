@@ -1,4 +1,5 @@
 import {
+  arrangeBySection,
   DependencyCheck,
   getDependencyCheck,
   getVisibleQuestions,
@@ -6,7 +7,6 @@ import {
 } from 'waldur-projects';
 
 import { translate } from '@/i18n';
-import { arrangeBySection } from '@/marketplace-checklist/ChecklistLayout';
 
 import { ChecklistQuestion } from './ChecklistQuestionInput';
 import {

@@ -1,6 +1,8 @@
 import {
   ClipboardTextIcon,
   FlowArrowIcon,
+  IdentificationCardIcon,
+  ListChecksIcon,
   LockIcon,
 } from '@phosphor-icons/react';
 import { useEffect } from 'react';
@@ -16,11 +18,20 @@ import {
 
 import { portal } from './links';
 import { ApplicationFormPage } from './pages/ApplicationFormPage';
+import { FormChecksPage } from './pages/FormChecksPage';
+import { ProjectDetailsPage } from './pages/ProjectDetailsPage';
 import { StepFormsPage } from './pages/StepFormsPage';
-import { EditableCall, useCallSteps, useEditableCalls } from './queries';
 import {
+  EditableCall,
+  useCallSteps,
+  useEditableCalls,
+  useFormChecks,
+} from './queries';
+import {
+  checksHref,
   formHref,
   leaveTo,
+  projectDetailsHref,
   renderLink,
   replace,
   stepsHref,
@@ -94,11 +105,48 @@ const StepFormsNavItem = ({
   );
 };
 
+/** The menu entry of the form checks, with how many warnings they found. */
+const FormChecksNavItem = ({
+  callUuid,
+  active,
+}: {
+  callUuid: string;
+  active: boolean;
+}) => {
+  const checks = useFormChecks(callUuid);
+  const warnings = checks.data?.filter(
+    (finding) => finding.severity !== 'info',
+  ).length;
+  return (
+    <SidebarNavItem
+      icon={<ListChecksIcon size={20} weight="bold" />}
+      label={translate('Form checks')}
+      count={warnings || undefined}
+      active={active}
+      onClick={() => {
+        const href = checksHref(callUuid);
+        return active ? replace(href) : leaveTo(href);
+      }}
+    />
+  );
+};
+
 export const App = () => {
   const route = useRoute();
   const { callUuid } = route;
-  const onSteps = route.page !== 'application';
-  const pageHref = onSteps ? stepsHref : formHref;
+  const onSteps = route.page === 'steps' || route.page === 'step';
+  // Another call opens on the same page; a step is the call's own.
+  const pageHref = onSteps
+    ? stepsHref
+    : route.page === 'project-details'
+      ? projectDetailsHref
+      : route.page === 'checks'
+        ? checksHref
+        : formHref;
+  /** Opens a page of the sidebar: the one open already adds no history
+   * entry for Back to stop at. */
+  const openPage = (href: string, open: boolean) =>
+    open ? replace(href) : leaveTo(href);
   const calls = useEditableCalls();
   const list = calls.data ?? [];
   // A call named in the URL is never swapped for another one: the user would
@@ -128,12 +176,20 @@ export const App = () => {
             <SidebarNavItem
               icon={<ClipboardTextIcon size={20} weight="bold" />}
               label={translate('Application form')}
-              active={!onSteps}
-              // The page already open: no history entry for Back to stop at.
+              active={route.page === 'application'}
               onClick={() =>
-                onSteps
-                  ? leaveTo(formHref(callUuid))
-                  : replace(formHref(callUuid))
+                openPage(formHref(callUuid), route.page === 'application')
+              }
+            />
+            <SidebarNavItem
+              icon={<IdentificationCardIcon size={20} weight="bold" />}
+              label={translate('Project details fields')}
+              active={route.page === 'project-details'}
+              onClick={() =>
+                openPage(
+                  projectDetailsHref(callUuid),
+                  route.page === 'project-details',
+                )
               }
             />
             {call && (
@@ -141,6 +197,12 @@ export const App = () => {
                 callUuid={call.uuid}
                 active={onSteps}
                 onList={route.page === 'steps'}
+              />
+            )}
+            {call && (
+              <FormChecksNavItem
+                callUuid={call.uuid}
+                active={route.page === 'checks'}
               />
             )}
           </SidebarSection>
@@ -154,7 +216,6 @@ export const App = () => {
             }))}
             selectedId={call?.uuid}
             onSelect={(uuid) => {
-              // Another call's same page; a step is the call's own.
               if (uuid !== call?.uuid) {
                 void leaveTo(pageHref(uuid));
               }
@@ -176,9 +237,18 @@ export const App = () => {
                 key={call.uuid}
                 call={call}
                 stepUuid={route.page === 'step' ? route.stepUuid : undefined}
+                questionUuid={route.questionUuid}
               />
+            ) : route.page === 'project-details' ? (
+              <ProjectDetailsPage key={call.uuid} call={call} />
+            ) : route.page === 'checks' ? (
+              <FormChecksPage key={call.uuid} call={call} />
             ) : (
-              <ApplicationFormPage key={call.uuid} call={call} />
+              <ApplicationFormPage
+                key={call.uuid}
+                call={call}
+                questionUuid={route.questionUuid}
+              />
             )
           }
         </QueryState>

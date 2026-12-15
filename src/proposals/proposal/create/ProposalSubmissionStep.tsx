@@ -79,6 +79,10 @@ import {
 } from './documentDuplicates';
 import { isProposalFieldFilled } from './proposalFields';
 import { ProposalSidebar } from './ProposalSidebar';
+import {
+  areRequestAnswersComplete,
+  useRequestAnswersCompletion,
+} from './resource-requests-step/requestAnswers';
 import { toScienceFieldRows, toScienceFieldsBody } from './scienceFields';
 import { createComplianceCardStep, createProposalSteps } from './steps';
 import type { RefusedDocument } from './UploadDocumentationFiles';
@@ -173,9 +177,7 @@ const attachDocuments = async (
 const submitComplianceAnswers = async (
   proposal_uuid: string,
   formData: Record<string, unknown>,
-  checklistData?: {
-    questions?: Array<{ uuid: string; question_type: string }>;
-  },
+  checklistData?: Parameters<typeof extractComplianceAnswers>[1],
 ): Promise<
   Pick<AttachedDocuments, 'complianceError' | 'complianceFieldErrors'>
 > => {
@@ -395,6 +397,11 @@ export const ProposalSubmissionStep: FC<{
   // Every request, not the page the table shows: the duration is the longest
   // of all of them.
   const { data: resourceRows } = useProposalResourceRows(proposal_uuid);
+  // Whether each request has answered the questions its offering asks.
+  const requestAnswersCompleted = useRequestAnswersCompletion(
+    proposal_uuid,
+    resourceRows,
+  );
   const fixedDurationDays = useCallFixedDuration(proposal.call_uuid);
   const { data: canSubmit } = useProposalCanSubmit(proposal);
 
@@ -644,13 +651,13 @@ export const ProposalSubmissionStep: FC<{
         openAnswers(refused);
         showError(
           translate(
-            'The compliance answers were not saved. Correct the answers marked as invalid.',
+            'The answers to the application form were not saved. Correct the answers marked as invalid.',
           ),
         );
       } else {
         showErrorResponse(
           saved.complianceError,
-          translate('The compliance answers were not saved'),
+          translate('The answers to the application form were not saved'),
         );
       }
     },
@@ -809,7 +816,7 @@ export const ProposalSubmissionStep: FC<{
           invalidateProposalCanSubmit(queryClient, proposal_uuid);
           showError(
             translate(
-              'Not submitted: answer the compliance questions marked as required.',
+              'Not submitted: answer the questions of the application form marked as required.',
             ),
           );
           return { ...unanswered, [FORM_ERROR]: 'compliance' };
@@ -908,7 +915,11 @@ export const ProposalSubmissionStep: FC<{
           // loads.
           if (step.id === 'step-resource-requests') {
             const rows = resourceRows ?? values?.resources_init ?? [];
-            return rows.length > 0 && rows.every(isRequestComplete);
+            return (
+              rows.length > 0 &&
+              rows.every(isRequestComplete) &&
+              areRequestAnswersComplete(rows, requestAnswersCompleted)
+            );
           }
           if (step.required && step.requiredFields?.length) {
             return step.requiredFields.every((fieldName) =>
@@ -956,7 +967,6 @@ export const ProposalSubmissionStep: FC<{
                 {changesRequested && (
                   <ChangeRequestNotice
                     changeRequests={changeRequests}
-                    isSingleChecklist={!complianceParts}
                     className="mb-4"
                   />
                 )}
@@ -997,7 +1007,7 @@ export const ProposalSubmissionStep: FC<{
                   saveAsDraft={async () => {
                     const confirmed = await confirmApplicantChange(
                       translate(
-                        'Save your changes to the project details, compliance answers and documents.',
+                        'Save your changes to the project details, application form and documents.',
                       ),
                     );
                     if (confirmed && !saveRefused) saveAsDraft(values);

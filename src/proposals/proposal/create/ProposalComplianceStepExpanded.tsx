@@ -63,7 +63,7 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
           }
           showErrorResponse(
             err,
-            translate('Unable to load compliance checklist.'),
+            translate('Unable to load the application form.'),
           );
           throw err;
         }),
@@ -98,7 +98,7 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
     return (
       <AccordionCard
         id="step-compliance"
-        title={translate('Compliance checklist')}
+        title={translate('Application form')}
         subtitle={translate(
           'Additional questions may appear based on your answers.',
         )}
@@ -124,7 +124,7 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
     return (
       <AccordionCard
         id="step-compliance"
-        title={translate('Compliance checklist')}
+        title={translate('Application form')}
         subtitle={translate(
           'Additional questions may appear based on your answers.',
         )}
@@ -149,7 +149,7 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
   return (
     <AccordionCard
       id="step-compliance"
-      title={translate('Compliance checklist')}
+      title={translate('Application form')}
       subtitle={translate(
         'Additional questions may appear based on your answers.',
       )}

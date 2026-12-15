@@ -9,11 +9,20 @@ import {
   QuestionTypeEnum,
 } from 'waldur-js-client';
 import { useNotify } from 'waldur-notifications';
-import { questionInitialValues, questionMessages } from 'waldur-projects';
+import {
+  ChecklistQuestionForm,
+  questionInitialValues,
+  questionMessages,
+} from 'waldur-projects';
 import { AnsweredLock, QuestionEditor } from 'waldur-projects/question-editor';
 import { BaseButton, useModal } from 'waldur-ui';
 
-import { EditableForm, formConditionsKey, formQuestionsKey } from '../queries';
+import {
+  EditableForm,
+  formConditionsKey,
+  formQuestionsKey,
+  invalidateFormChecks,
+} from '../queries';
 
 /** What the panel shows: a question of the form, or one being added. */
 export type Selection =
@@ -39,6 +48,8 @@ interface SettingsPanelProps {
   /** Cancel or Escape: the page asks first when there are unsaved changes. */
   onCancel(): void;
   onDirtyChange(dirty: boolean): void;
+  /** The question's settings as they are edited, for the preview. */
+  onValuesChange?(values: ChecklistQuestionForm): void;
 }
 
 const DeleteButton = ({
@@ -69,6 +80,7 @@ const DeleteButton = ({
         queryClient.invalidateQueries({
           queryKey: formConditionsKey(form.uuid),
         }),
+        invalidateFormChecks(queryClient),
       ]);
     },
     // The server says why, such as a form people have answered.
@@ -120,6 +132,7 @@ export const SettingsPanel = ({
   onCreated,
   onCancel,
   onDirtyChange,
+  onValuesChange,
   answeredLock,
 }: SettingsPanelProps) => {
   const created = useRef<QuestionAdmin>(null);
@@ -190,6 +203,7 @@ export const SettingsPanel = ({
         }}
         onCancel={onCancel}
         onDirtyChange={onDirtyChange}
+        onValuesChange={onValuesChange}
         onSaved={(saved) => {
           if (!question) {
             created.current = saved;
@@ -201,6 +215,7 @@ export const SettingsPanel = ({
             queryClient.invalidateQueries({
               queryKey: formConditionsKey(form.uuid),
             }),
+            invalidateFormChecks(queryClient),
           ]);
         }}
         panelActions={

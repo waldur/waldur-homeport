@@ -137,6 +137,7 @@ describe('CallUpdateContainer access', () => {
       [
         'application',
         [
+          'application-form',
           'proposal-fields',
           'applicant-eligibility',
           'applicant-visibility',

@@ -79,6 +79,12 @@ export const CallOfferingsSection: FC<CallOfferingsSectionProps> = (props) => {
           render: CallOfferingPurchaseOrderField,
         },
         {
+          title: translate('Request questions'),
+          render: ({ row }) => (
+            <>{renderFieldOrDash(row.request_checklist_name)}</>
+          ),
+        },
+        {
           title: translate('Requested by'),
           render: ({ row }) => <>{renderFieldOrDash(row.created_by_name)}</>,
         },
@@ -93,7 +99,7 @@ export const CallOfferingsSection: FC<CallOfferingsSectionProps> = (props) => {
       ]}
       title={translate('Offerings')}
       subtitle={translate(
-        'Expand an offering to set what a proposal may request of each of its components.',
+        'Expand an offering to set what a proposal may request of each of its components, and the questions asked on each request.',
       )}
       verboseName={translate('Offerings')}
       tableActions={

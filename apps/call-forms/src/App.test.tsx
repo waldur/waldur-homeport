@@ -1,30 +1,49 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  focusManager,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as sdk from 'waldur-js-client';
 import {
   checklistsAdminQuestionDependenciesList,
   checklistsAdminQuestionsCreate,
-  checklistsAdminQuestionsUpdate,
+  checklistsAdminQuestionsPartialUpdate,
   checklistsAdminQuestionsRetrieve,
   checklistsAdminQuestionsDestroy,
   checklistsAdminQuestionsList,
+  checklistsAdminReorder,
   checklistsAdminRetrieve,
   externalLinksList,
   proposalProtectedCallsAvailableComplianceChecklistsList,
   proposalProtectedCallsList,
+  proposalProtectedCallsPartialUpdate,
   proposalProtectedCallsRetrieve,
   proposalProtectedCallsStartApplicationForm,
+  proposalProtectedCallsStepChecklistsList,
+  proposalProtectedCallsWorkflowCheckRetrieve,
   proposalProtectedCallsWorkflowStepsList,
+  proposalProtectedCallsWorkflowStepsStartForm,
   rolesList,
   usersMeRetrieve,
 } from 'waldur-js-client';
+import { useNotify } from 'waldur-notifications';
 import { createTablesStore } from 'waldur-table';
 import { useModal } from 'waldur-ui';
 
 import { App } from './App';
-import { formHref, replace, stepFormHref, stepsHref } from './router';
+import {
+  checksHref,
+  formHref,
+  projectDetailsHref,
+  replace,
+  stepFormHref,
+  stepsHref,
+} from './router';
+import { hasUnsavedChanges } from './unsavedChanges';
 
 const page = (data: unknown[]) =>
   ({
@@ -91,6 +110,7 @@ const step = (
   extra: object = {},
 ) => ({
   uuid,
+  key: uuid,
   name,
   order,
   is_enabled: true,
@@ -134,14 +154,16 @@ const setUrl = (url: string) => {
   window.location.href = new URL(url, 'http://localhost/').href;
 };
 
+/** The query cache of the last app rendered. */
+let queryClient: QueryClient;
+
 const renderAt = (href: string) => {
   replace(href);
+  queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   return render(
-    <QueryClientProvider
-      client={
-        new QueryClient({ defaultOptions: { queries: { retry: false } } })
-      }
-    >
+    <QueryClientProvider client={queryClient}>
       <Provider store={createTablesStore()}>
         <App />
       </Provider>
@@ -150,6 +172,10 @@ const renderAt = (href: string) => {
 };
 
 const renderApp = (callUuid?: string) => renderAt(formHref(callUuid));
+
+/** The text of the outline item open in the settings panel, if any. */
+const selectedItem = () =>
+  screen.queryByRole('button', { current: true })?.textContent;
 
 /** Coming back to the app's browser tab. */
 const returnToTab = () =>
@@ -200,6 +226,9 @@ describe('Call forms', () => {
     vi.mocked(checklistsAdminQuestionsList).mockResolvedValue(page(QUESTIONS));
     vi.mocked(proposalProtectedCallsWorkflowStepsList).mockResolvedValue({
       data: STEPS,
+    } as any);
+    vi.mocked(proposalProtectedCallsWorkflowCheckRetrieve).mockResolvedValue({
+      data: { findings: [] },
     } as any);
     vi.mocked(checklistsAdminQuestionDependenciesList).mockImplementation(
       ({ query }) =>
@@ -396,7 +425,7 @@ describe('Call forms', () => {
     const outline = await screen.findByRole('list', {
       name: 'Application form outline',
     });
-    await screen.findByText('Describe your aims');
+    await within(outline).findByText('Describe your aims');
     expect(outline.textContent).toMatch(
       /^Project details.*Your science.*Describe your aims.*Publications.*Title of publication.*Final remarks.*Any ethics issues\?.*Resource requests.*Project team/,
     );
@@ -424,14 +453,14 @@ describe('Call forms', () => {
     expect(ethics.textContent).toContain('Boolean');
   });
 
-  it('links the built-in parts to their settings in the portal', async () => {
+  it('links the built-in parts to their settings, here or in the portal', async () => {
     renderApp();
     await screen.findByText('Describe your aims');
     const links = screen
       .getAllByRole('link', { name: 'Settings' })
       .map((link) => link.getAttribute('href'));
     expect(links).toEqual([
-      expect.stringContaining('/call/autumn/edit/?tab=proposal-fields'),
+      projectDetailsHref('autumn'),
       expect.stringContaining('/call/autumn/edit/?tab=offerings'),
     ]);
   });
@@ -458,6 +487,310 @@ describe('Call forms', () => {
     expect(
       await screen.findByRole('region', { name: 'Edit question' }),
     ).toBeTruthy();
+  });
+
+  describe('moving questions', () => {
+    const moveUp = async (description: string, steps: number) => {
+      screen.getByRole('button', { name: `Move ${description}` }).focus();
+      await userEvent.keyboard(' ');
+      for (let index = 0; index < steps; index++) {
+        await userEvent.keyboard('{ArrowUp}');
+      }
+      await userEvent.keyboard(' ');
+    };
+
+    const outlineText = () =>
+      screen.getByRole('list', { name: 'Application form outline' })
+        .textContent;
+
+    it('moves a question with the keyboard and saves the whole form', async () => {
+      vi.mocked(checklistsAdminReorder).mockImplementation(
+        ({ body }) =>
+          Promise.resolve({
+            data: body.questions.map(({ uuid, section }, index) => ({
+              ...QUESTIONS.find((item) => item.uuid === uuid),
+              order: index + 1,
+              section,
+            })),
+          }) as any,
+      );
+      renderApp();
+      await screen.findByText('Describe your aims');
+      await moveUp('Any ethics issues?', 1);
+
+      await waitFor(() =>
+        expect(checklistsAdminReorder).toHaveBeenCalledTimes(1),
+      );
+      const request = vi.mocked(checklistsAdminReorder).mock.calls[0][0];
+      expect(request.path.uuid).toBe('form-1');
+      expect(request.body.questions).toEqual([
+        { uuid: 'science', section: null },
+        { uuid: 'aims', section: 'science' },
+        { uuid: 'papers', section: 'science' },
+        { uuid: 'ethics', section: null },
+        { uuid: 'remarks', section: null },
+      ]);
+      await waitFor(() =>
+        expect(outlineText()).toMatch(/Any ethics issues\?.*Final remarks/),
+      );
+    });
+
+    it('moves a question into a section', async () => {
+      vi.mocked(checklistsAdminReorder).mockReturnValue(
+        new Promise(() => undefined),
+      );
+      renderApp();
+      await screen.findByText('Describe your aims');
+      await moveUp('Final remarks', 1);
+
+      await waitFor(() =>
+        expect(checklistsAdminReorder).toHaveBeenCalledTimes(1),
+      );
+      const { questions } = vi.mocked(checklistsAdminReorder).mock.calls[0][0]
+        .body;
+      expect(questions).toContainEqual({ uuid: 'remarks', section: 'science' });
+      // Shown where it was dropped while the move is saved.
+      expect(
+        screen.getByRole('list', { name: 'Questions of Your science' })
+          .textContent,
+      ).toContain('Final remarks');
+    });
+
+    it('puts the outline back and says why when the move is refused', async () => {
+      vi.mocked(checklistsAdminReorder).mockRejectedValue(
+        new Error('The question would depend on itself through a section.'),
+      );
+      renderApp();
+      await waitFor(() => expect(outlineText()).toContain('Conditional'));
+      const before = outlineText();
+      await moveUp('Any ethics issues?', 1);
+
+      await waitFor(() =>
+        expect(checklistsAdminReorder).toHaveBeenCalledTimes(1),
+      );
+      await waitFor(() => expect(outlineText()).toBe(before));
+      expect(useNotify().showErrorResponse).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: 'The question would depend on itself through a section.',
+        }),
+        'Unable to move the question.',
+      );
+      expect(screen.getByTestId('move-announcement').textContent).toBe(
+        'Any ethics issues? was not moved. It is back in its place.',
+      );
+    });
+
+    it('cancels a keyboard move with Escape, saving nothing', async () => {
+      renderApp();
+      await waitFor(() => expect(outlineText()).toContain('Conditional'));
+      const before = outlineText();
+      const handle = screen.getByRole('button', { name: 'Move Final remarks' });
+      handle.focus();
+      await userEvent.keyboard(' ');
+      expect(screen.getByTestId('move-announcement').textContent).toMatch(
+        /^Picked up Final remarks\. Final remarks is at position 2 of 3 in the form\./,
+      );
+      await userEvent.keyboard('{ArrowUp}');
+      expect(screen.getByTestId('move-announcement').textContent).toBe(
+        'Final remarks is at position 3 of 3 in section Your science.',
+      );
+      expect(
+        screen
+          .getByRole('button', { name: 'Move Final remarks' })
+          .matches(':focus'),
+      ).toBe(true);
+      await userEvent.keyboard('{Escape}');
+      expect(screen.getByTestId('move-announcement').textContent).toBe(
+        'Moving Final remarks was canceled. It is back in its place.',
+      );
+      expect(outlineText()).toBe(before);
+      expect(checklistsAdminReorder).not.toHaveBeenCalled();
+    });
+
+    const storeMoves = () =>
+      vi.mocked(checklistsAdminReorder).mockImplementation(
+        ({ body }) =>
+          Promise.resolve({
+            data: body.questions.map(({ uuid, section }, index) => ({
+              ...QUESTIONS.find((item) => item.uuid === uuid),
+              order: index + 1,
+              section,
+            })),
+          }) as any,
+      );
+
+    const editAims = async () => {
+      renderApp();
+      await userEvent.click(await screen.findByText('Describe your aims'));
+      await userEvent.type(
+        await screen.findByDisplayValue('Describe your aims'),
+        ' in detail',
+      );
+    };
+
+    it('moves other questions without touching the open one', async () => {
+      storeMoves();
+      await editAims();
+
+      await moveUp('Any ethics issues?', 1);
+      await waitFor(() =>
+        expect(checklistsAdminReorder).toHaveBeenCalledTimes(1),
+      );
+      expect(confirm()).not.toHaveBeenCalled();
+      expect(
+        screen.getByDisplayValue('Describe your aims in detail'),
+      ).toBeTruthy();
+    });
+
+    it('asks before moving the open question to another section', async () => {
+      storeMoves();
+      await editAims();
+
+      // Kept: nothing is saved and the changes stay.
+      confirm().mockRejectedValueOnce(undefined);
+      await moveUp('Describe your aims', 1);
+      await waitFor(() => expect(confirm()).toHaveBeenCalledTimes(1));
+      expect(checklistsAdminReorder).not.toHaveBeenCalled();
+      expect(
+        screen.getByDisplayValue('Describe your aims in detail'),
+      ).toBeTruthy();
+
+      // Discarded: the move is saved and the question opens as stored, out
+      // of the section.
+      await moveUp('Describe your aims', 1);
+      await waitFor(() =>
+        expect(checklistsAdminReorder).toHaveBeenCalledTimes(1),
+      );
+      expect(
+        vi
+          .mocked(checklistsAdminReorder)
+          .mock.calls[0][0].body.questions.find(({ uuid }) => uuid === 'aims'),
+      ).toEqual({ uuid: 'aims', section: null });
+      expect(
+        await screen.findByDisplayValue('Describe your aims'),
+      ).toBeTruthy();
+    });
+
+    it('keeps the open question’s changes when its move is refused', async () => {
+      vi.mocked(checklistsAdminReorder).mockRejectedValue(new Error('Refused'));
+      await editAims();
+      await moveUp('Describe your aims', 1);
+      await waitFor(() =>
+        expect(checklistsAdminReorder).toHaveBeenCalledTimes(1),
+      );
+      await waitFor(() =>
+        expect(screen.getByTestId('move-announcement').textContent).toBe(
+          'Describe your aims was not moved. It is back in its place.',
+        ),
+      );
+      expect(
+        screen.getByDisplayValue('Describe your aims in detail'),
+      ).toBeTruthy();
+      // Leaving the question still asks first.
+      expect(hasUnsavedChanges()).toBe(true);
+    });
+
+    it('keeps a move when a reload started before it comes back', async () => {
+      storeMoves();
+      renderApp();
+      await screen.findByText('Describe your aims');
+      const loads = vi.mocked(checklistsAdminQuestionsList).mock.calls.length;
+      let reload: (value: unknown) => void;
+      vi.mocked(checklistsAdminQuestionsList).mockReturnValueOnce(
+        new Promise((resolve) => {
+          reload = resolve;
+        }) as any,
+      );
+      returnToTab();
+      await waitFor(() =>
+        expect(checklistsAdminQuestionsList).toHaveBeenCalledTimes(loads + 1),
+      );
+
+      await moveUp('Any ethics issues?', 1);
+      await waitFor(() =>
+        expect(checklistsAdminReorder).toHaveBeenCalledTimes(1),
+      );
+      await waitFor(() =>
+        expect(outlineText()).toMatch(/Any ethics issues\?.*Final remarks/),
+      );
+      // The reload read the form before the move.
+      await act(() => reload(page(QUESTIONS)));
+      await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+      expect(outlineText()).toMatch(/Any ethics issues\?.*Final remarks/);
+    });
+
+    it('waits for a move to be saved before the next', async () => {
+      let settle: (value: unknown) => void;
+      vi.mocked(checklistsAdminReorder).mockReturnValueOnce(
+        new Promise((resolve) => {
+          settle = resolve;
+        }) as any,
+      );
+      renderApp();
+      await screen.findByText('Describe your aims');
+      await moveUp('Any ethics issues?', 1);
+      await waitFor(() =>
+        expect(checklistsAdminReorder).toHaveBeenCalledTimes(1),
+      );
+
+      const handle = () =>
+        screen.getByRole('button', { name: 'Move Final remarks' });
+      expect(handle().getAttribute('aria-disabled')).toBe('true');
+      handle().focus();
+      await userEvent.keyboard(' ');
+      expect(handle().getAttribute('aria-pressed')).toBe('false');
+
+      const { body } = vi.mocked(checklistsAdminReorder).mock.calls[0][0];
+      await act(() =>
+        settle({
+          data: body.questions.map(({ uuid, section }, index) => ({
+            ...QUESTIONS.find((item) => item.uuid === uuid),
+            order: index + 1,
+            section,
+          })),
+        }),
+      );
+      await waitFor(() =>
+        expect(handle().getAttribute('aria-disabled')).toBe('false'),
+      );
+      handle().focus();
+      await userEvent.keyboard(' ');
+      expect(handle().getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('ends a keyboard move when someone else adds a question meanwhile', async () => {
+      renderApp();
+      await screen.findByText('Describe your aims');
+      screen.getByRole('button', { name: 'Move Final remarks' }).focus();
+      await userEvent.keyboard(' ');
+      await userEvent.keyboard('{ArrowUp}');
+
+      vi.mocked(checklistsAdminQuestionsList).mockResolvedValue(
+        page([...QUESTIONS, question('budget', 'number', 'Total budget', 7)]),
+      );
+      returnToTab();
+      expect(await screen.findByText('Total budget')).toBeTruthy();
+      expect(screen.getByTestId('move-announcement').textContent).toBe(
+        'Moving Final remarks was canceled. It is back in its place.',
+      );
+      expect(
+        screen
+          .getByRole('button', { name: 'Move Final remarks' })
+          .getAttribute('aria-pressed'),
+      ).toBe('false');
+      expect(checklistsAdminReorder).not.toHaveBeenCalled();
+    });
+
+    it('offers no move for a repeating group’s columns', async () => {
+      renderApp();
+      await screen.findByText('Title of publication');
+      expect(
+        screen.queryByRole('button', { name: 'Move Title of publication' }),
+      ).toBeNull();
+      expect(
+        screen.getByRole('button', { name: 'Move Publications' }),
+      ).toBeTruthy();
+    });
   });
 
   it('opens the selected question in the settings panel', async () => {
@@ -580,7 +913,7 @@ describe('Call forms', () => {
     ).toBe('true');
 
     // A later save of another question closes the panel, as usual.
-    vi.mocked(checklistsAdminQuestionsUpdate).mockResolvedValue({
+    vi.mocked(checklistsAdminQuestionsPartialUpdate).mockResolvedValue({
       data: QUESTIONS[5],
     } as any);
     await userEvent.click(screen.getByText('Final remarks'));
@@ -723,6 +1056,196 @@ describe('Call forms', () => {
     expect(checklistsAdminQuestionsList).not.toHaveBeenCalled();
   });
 
+  describe('Preview', () => {
+    const preview = () => within(screen.getByTestId('preview-panel'));
+
+    /** How many times each SDK call was made, to see that none is made. */
+    const sdkCalls = () =>
+      Object.fromEntries(
+        Object.entries(sdk)
+          .filter(([, value]) => vi.isMockFunction(value))
+          .map(([name, value]) => [
+            name,
+            (value as ReturnType<typeof vi.fn>).mock.calls.length,
+          ]),
+      );
+
+    it('shows the settings or the preview, and opens an added part in its settings', async () => {
+      renderApp();
+      await screen.findByText('Describe your aims');
+      const settings = screen.getByRole('complementary', { name: 'Settings' });
+      const previewAside = screen.getByRole('complementary', {
+        name: 'Preview',
+      });
+      expect(settings.className).not.toContain('hidden');
+      expect(previewAside.className).toContain('hidden');
+
+      await userEvent.click(screen.getByRole('radio', { name: 'Preview' }));
+      expect(settings.className).toContain('hidden');
+      expect(previewAside.className).not.toContain('hidden');
+
+      // Choosing another part keeps the preview.
+      await userEvent.click(screen.getByText('Final remarks'));
+      expect(previewAside.className).not.toContain('hidden');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+      await userEvent.click(
+        await screen.findByRole('menuitem', { name: 'Title' }),
+      );
+      await waitFor(() => expect(settings.className).not.toContain('hidden'));
+      expect(previewAside.className).toContain('hidden');
+    });
+
+    it('asks for a part of the form to preview', async () => {
+      renderApp();
+      // The form opens on its first part; with the panel closed, none is chosen.
+      await waitFor(() => expect(selectedItem()).toContain('Your science'));
+      await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+      expect(await preview().findByText('Nothing to preview')).toBeTruthy();
+      expect(
+        preview()
+          .getByRole('link', { name: /Preview the whole application/ })
+          .getAttribute('href'),
+      ).toContain('/call/autumn/validation/?tab=dry-run');
+    });
+
+    it('shows the questions an answer shows, and Reset hides them again', async () => {
+      renderApp();
+      await userEvent.click(await screen.findByText('Describe your aims'));
+      await waitFor(() =>
+        expect(preview().getByText('Describe your aims')).toBeTruthy(),
+      );
+      // The section the question is in, as applicants see it.
+      expect(preview().getByText('Your science')).toBeTruthy();
+      expect(preview().queryByText('Any ethics issues?')).toBeNull();
+
+      await userEvent.type(preview().getByRole('textbox'), 'Cure colds');
+      expect(await preview().findByText('Any ethics issues?')).toBeTruthy();
+
+      await userEvent.click(preview().getByRole('button', { name: 'Reset' }));
+      await waitFor(() =>
+        expect(preview().queryByText('Any ethics issues?')).toBeNull(),
+      );
+      expect((preview().getByRole('textbox') as HTMLInputElement).value).toBe(
+        '',
+      );
+    });
+
+    it('shows what makes a conditional question appear', async () => {
+      renderApp();
+      await userEvent.click(await screen.findByText('Any ethics issues?'));
+      expect(
+        await preview().findByText('Hidden for these answers'),
+      ).toBeTruthy();
+      await waitFor(() =>
+        expect(preview().getByText('Describe your aims')).toBeTruthy(),
+      );
+
+      await userEvent.type(preview().getByRole('textbox'), 'Cure colds');
+      expect(await preview().findByTestId('preview-selected')).toBeTruthy();
+      expect(preview().getByText('Any ethics issues?')).toBeTruthy();
+      expect(preview().queryByText('Hidden for these answers')).toBeNull();
+    });
+
+    it('shows the unsaved changes of the settings panel', async () => {
+      renderApp();
+      await userEvent.click(await screen.findByText('Describe your aims'));
+      await userEvent.type(
+        await screen.findByDisplayValue('Describe your aims'),
+        ' in detail',
+      );
+      expect(
+        await preview().findByText('Describe your aims in detail'),
+      ).toBeTruthy();
+    });
+
+    it('drops discarded changes, even while the settings load again', async () => {
+      renderApp();
+      await userEvent.click(await screen.findByText('Describe your aims'));
+      await userEvent.type(
+        await screen.findByDisplayValue('Describe your aims'),
+        ' in detail',
+      );
+      expect(
+        await preview().findByText('Describe your aims in detail'),
+      ).toBeTruthy();
+
+      // Cancel, discarding the change.
+      await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+      expect(await screen.findByText('Nothing selected')).toBeTruthy();
+
+      // Back to it once its settings have left the cache: they load again.
+      queryClient.removeQueries({ queryKey: ['QuestionDeps', 'aims'] });
+      const conditionsOf = vi
+        .mocked(checklistsAdminQuestionDependenciesList)
+        .getMockImplementation()!;
+      vi.mocked(checklistsAdminQuestionDependenciesList).mockImplementation(
+        (options) =>
+          options.query?.question_uuid === 'aims'
+            ? (new Promise(() => undefined) as any)
+            : conditionsOf(options),
+      );
+      await userEvent.click(screen.getByText('Describe your aims'));
+      expect(await preview().findByText('Describe your aims')).toBeTruthy();
+      expect(preview().queryByText('Describe your aims in detail')).toBeNull();
+    });
+
+    it('previews a whole section, its repeating group too', async () => {
+      renderApp();
+      await userEvent.click(await screen.findByText('Your science'));
+      await waitFor(() =>
+        expect(preview().getByText('Describe your aims')).toBeTruthy(),
+      );
+      expect(preview().getByText('Publications')).toBeTruthy();
+      expect(preview().getByRole('button', { name: 'Add row' })).toBeTruthy();
+    });
+
+    it('sends and saves nothing, a file question included', async () => {
+      vi.mocked(checklistsAdminQuestionsList).mockResolvedValue(
+        page([
+          ...QUESTIONS,
+          question('cv', 'file', 'Your CV', 7, {
+            allowed_file_types: ['.pdf'],
+          }),
+        ]),
+      );
+      renderApp();
+      await userEvent.click(await screen.findByText('Your CV'));
+      // The settings panel has loaded what it needs.
+      expect(await screen.findByDisplayValue('Your CV')).toBeTruthy();
+      await waitFor(() => expect(preview().getByText('Your CV')).toBeTruthy());
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      const before = sdkCalls();
+
+      const input = screen
+        .getByTestId('preview-panel')
+        // eslint-disable-next-line testing-library/no-node-access
+        .querySelector<HTMLInputElement>('input[type="file"]');
+      await userEvent.upload(
+        input,
+        new File(['%PDF-1.4'], 'cv.pdf', { type: 'application/pdf' }),
+      );
+      expect(await preview().findByText(/cv\.pdf/)).toBeTruthy();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(sdkCalls()).toEqual(before);
+    });
+
+    it('sends nothing for answers tried', async () => {
+      renderApp();
+      await userEvent.click(await screen.findByText('Describe your aims'));
+      expect(
+        await screen.findByDisplayValue('Describe your aims'),
+      ).toBeTruthy();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      const before = sdkCalls();
+
+      await userEvent.type(preview().getByRole('textbox'), 'Cure colds{Enter}');
+      expect(await preview().findByText('Any ethics issues?')).toBeTruthy();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(sdkCalls()).toEqual(before);
+    });
+  });
+
   describe('on a form people have answered', () => {
     const answeredForm = (count: number) =>
       vi.mocked(checklistsAdminRetrieve).mockResolvedValue({
@@ -853,6 +1376,301 @@ describe('Call forms', () => {
     });
   });
 
+  describe('Project details fields', () => {
+    const FIELDS = {
+      uuid: 'autumn',
+      state: 'active',
+      has_proposals: false,
+      proposal_field_config: { supporting_documentation_types: ['pdf'] },
+      proposal_field_metadata: [
+        {
+          field: 'project_summary',
+          state: 'optional',
+          allowed_states: ['required', 'optional', 'hidden'],
+          usage: ['applicant_form'],
+          locked_reason: '',
+        },
+      ],
+    };
+
+    beforeEach(() => {
+      vi.mocked(proposalProtectedCallsRetrieve).mockImplementation(
+        ({ path, query }) =>
+          Promise.resolve({
+            data: query?.field?.includes('proposal_field_metadata')
+              ? { ...FIELDS, uuid: path.uuid }
+              : { has_proposals: false },
+          }) as any,
+      );
+    });
+
+    it('opens from the Project details part of the outline', async () => {
+      renderApp('autumn');
+      await screen.findByText('Describe your aims');
+      // The first built-in part is the Project details.
+      await userEvent.click(
+        screen.getAllByRole('link', { name: 'Settings' })[0],
+      );
+      expect(
+        await screen.findByRole('heading', { name: 'Project details' }),
+      ).toBeTruthy();
+      expect(window.location.pathname).toContain('/project-details/');
+      expect(callInUrl()).toBe('autumn');
+    });
+
+    it('shows which fields the call asks for and its formats', async () => {
+      renderAt(projectDetailsHref('autumn'));
+      expect(await screen.findByText('Summary')).toBeTruthy();
+      expect(screen.getByText('Optional')).toBeTruthy();
+      expect(screen.getByText('PDF')).toBeTruthy();
+      expect(
+        screen
+          .getByRole('button', { name: 'Project details fields' })
+          .getAttribute('data-active'),
+      ).toBe('true');
+    });
+
+    it('saves a field as the portal does', async () => {
+      vi.mocked(proposalProtectedCallsPartialUpdate).mockResolvedValue({
+        data: {},
+      } as any);
+      renderAt(projectDetailsHref('autumn'));
+      await userEvent.click(
+        await screen.findByTestId('edit-field_project_summary'),
+      );
+      const [, dialog] = vi.mocked(useModal().openDialog).mock.lastCall as any;
+      await act(() =>
+        dialog.resolve.callback({ field_project_summary: 'required' }),
+      );
+      expect(proposalProtectedCallsPartialUpdate).toHaveBeenCalledWith({
+        path: { uuid: 'autumn' },
+        body: { proposal_field_config: { field_project_summary: 'required' } },
+      });
+    });
+
+    it('stays on the page when another call is chosen', async () => {
+      renderAt(projectDetailsHref('autumn'));
+      await screen.findByText('Summary');
+      await userEvent.click(
+        screen.getByRole('button', { name: /Autumn call/ }),
+      );
+      await userEvent.click(
+        screen.getByRole('menuitemradio', { name: 'Spring call' }),
+      );
+      await waitFor(() => expect(callInUrl()).toBe('spring'));
+      expect(window.location.pathname).toContain('/project-details/');
+      expect(
+        await screen.findByText(/first part of every application to Spring/),
+      ).toBeTruthy();
+    });
+
+    it('opens from the sidebar', async () => {
+      renderApp('autumn');
+      await screen.findByText('Describe your aims');
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Project details fields' }),
+      );
+      expect(await screen.findByText('Summary')).toBeTruthy();
+      expect(window.history.pushState).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('opens the application form on its first part', async () => {
+    renderApp();
+    await screen.findByText('Form of Autumn call');
+    await waitFor(() => expect(selectedItem()).toContain('Your science'));
+  });
+
+  describe('Form checks', () => {
+    const finding = (
+      code: string,
+      severity: string,
+      message: string,
+      extra: object = {},
+    ) => ({
+      code,
+      title: `Title of ${code}`,
+      severity,
+      step: null,
+      step_name: null,
+      field: null,
+      message,
+      because: [],
+      form: 'Form of Autumn call',
+      form_uuid: 'form-1',
+      question: null,
+      question_uuid: null,
+      ...extra,
+    });
+
+    const FINDINGS = [
+      finding('form_file_any_type', 'warning', 'Aims accept any file.', {
+        question: 'Describe your aims',
+        question_uuid: 'aims',
+      }),
+      finding('form_questions_outside_sections', 'info', 'Outside.', {
+        form: 'Form step-form',
+        form_uuid: 'step-form',
+        question: 'Any ethics issues?',
+        question_uuid: 'ethics',
+      }),
+      finding('form_empty', 'warning', 'Another form is empty.', {
+        form: 'Somewhere else',
+        form_uuid: 'gone',
+      }),
+      // The rest of the workflow check is the portal's.
+      { ...finding('no_round', 'error', 'No round.'), form: null },
+    ];
+
+    beforeEach(() => {
+      vi.mocked(proposalProtectedCallsWorkflowCheckRetrieve).mockResolvedValue({
+        data: { findings: FINDINGS },
+      } as any);
+    });
+
+    it("lists the findings about the call's forms, warnings first", async () => {
+      renderAt(checksHref('autumn'));
+      const warnings = await screen.findByRole('region', { name: 'Warnings' });
+      expect(
+        within(warnings)
+          .getAllByRole('listitem')
+          .map((row) => row.dataset.code),
+      ).toEqual(['form_file_any_type', 'form_empty']);
+      const notes = screen.getByRole('region', { name: 'Notes' });
+      expect(within(notes).getByText('Outside.')).toBeTruthy();
+      expect(screen.queryByText('No round.')).toBeNull();
+      expect(screen.queryByRole('region', { name: 'Errors' })).toBeNull();
+      expect(
+        vi.mocked(proposalProtectedCallsWorkflowCheckRetrieve).mock.calls[0][0]
+          .path.uuid,
+      ).toBe('autumn');
+    });
+
+    it('counts the warnings in the menu', async () => {
+      renderApp();
+      const item = await screen.findByRole('button', { name: /Form checks/ });
+      await waitFor(() => expect(item.textContent).toContain('2'));
+    });
+
+    it('says so when the forms have no mistakes', async () => {
+      vi.mocked(proposalProtectedCallsWorkflowCheckRetrieve).mockResolvedValue({
+        data: { findings: [FINDINGS[3]] },
+      } as any);
+      renderAt(checksHref('autumn'));
+      expect(
+        await screen.findByText('No mistakes found in the forms'),
+      ).toBeTruthy();
+    });
+
+    it('opens from the menu and stays on it when another call is chosen', async () => {
+      renderApp();
+      await screen.findByText('Form of Autumn call');
+      await userEvent.click(
+        await screen.findByRole('button', { name: /Form checks/ }),
+      );
+      expect(window.location.pathname).toBe('/checks/');
+      await screen.findByRole('region', { name: 'Warnings' });
+      await userEvent.click(
+        screen.getByRole('button', { name: /Autumn call/ }),
+      );
+      await userEvent.click(
+        await screen.findByRole('menuitemradio', { name: 'Spring call' }),
+      );
+      await waitFor(() => expect(callInUrl()).toBe('spring'));
+      expect(window.location.pathname).toBe('/checks/');
+    });
+
+    it("opens the application form on the finding's question", async () => {
+      renderAt(checksHref('autumn'));
+      await userEvent.click(
+        await screen.findByRole('link', { name: 'Show Describe your aims' }),
+      );
+      expect(window.location.pathname).toBe('/');
+      await waitFor(() =>
+        expect(selectedItem()).toContain('Describe your aims'),
+      );
+    });
+
+    it("opens the form of the first step that uses it, on the finding's question", async () => {
+      renderAt(checksHref('autumn'));
+      // The step form's link waits for the call's steps.
+      await userEvent.click(
+        await screen.findByRole('link', { name: 'Show Any ethics issues?' }),
+      );
+      expect(window.location.pathname).toBe('/steps/tech/');
+      await waitFor(() =>
+        expect(selectedItem()).toContain('Any ethics issues?'),
+      );
+    });
+
+    it('opens the step the finding names, when another uses the form too', async () => {
+      vi.mocked(proposalProtectedCallsWorkflowCheckRetrieve).mockResolvedValue({
+        data: {
+          findings: [
+            finding(
+              'form_required_without_required_question',
+              'info',
+              'Nothing required.',
+              { form_uuid: 'step-form', step: 'panel' },
+            ),
+          ],
+        },
+      } as any);
+      renderAt(checksHref('autumn'));
+      await userEvent.click(
+        await screen.findByRole('link', { name: 'Show Form of Autumn call' }),
+      );
+      expect(window.location.pathname).toBe('/steps/panel/');
+    });
+
+    it('offers no Show for a form the call no longer uses', async () => {
+      renderAt(checksHref('autumn'));
+      // The step forms' links, which wait for the steps, are there.
+      await screen.findByRole('link', { name: 'Show Any ethics issues?' });
+      expect(
+        screen.queryByRole('link', { name: /Show Somewhere else/ }),
+      ).toBeNull();
+    });
+
+    it('reads the checks again once a question is saved', async () => {
+      vi.mocked(checklistsAdminQuestionsPartialUpdate).mockResolvedValue({
+        data: QUESTIONS[5],
+      } as any);
+      renderApp();
+      await screen.findByText('Final remarks');
+      await waitFor(() =>
+        expect(proposalProtectedCallsWorkflowCheckRetrieve).toHaveBeenCalled(),
+      );
+      const checks = vi.mocked(proposalProtectedCallsWorkflowCheckRetrieve).mock
+        .calls.length;
+      await userEvent.click(screen.getByText('Final remarks'));
+      await userEvent.type(
+        await screen.findByDisplayValue('Final remarks'),
+        ' and thanks',
+      );
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Save changes' }),
+      );
+      await waitFor(() =>
+        expect(
+          vi.mocked(proposalProtectedCallsWorkflowCheckRetrieve).mock.calls
+            .length,
+        ).toBeGreaterThan(checks),
+      );
+    });
+
+    it('reads the questions again for a question added since they were read', async () => {
+      const late = question('late', 'text_input', 'Added in another tab', 6);
+      vi.mocked(checklistsAdminQuestionsList)
+        .mockResolvedValueOnce(page(QUESTIONS) as any)
+        .mockResolvedValue(page([...QUESTIONS, late]) as any);
+      renderAt(formHref('autumn', 'late'));
+      await waitFor(() =>
+        expect(selectedItem()).toContain('Added in another tab'),
+      );
+    });
+  });
+
   describe('Step forms', () => {
     const stepRows = () =>
       within(screen.getByRole('list', { name: 'Workflow steps' }))
@@ -903,16 +1721,55 @@ describe('Call forms', () => {
       );
       expect(window.location.pathname).toBe('/steps/');
       await userEvent.click(
-        await screen.findByRole('link', { name: 'Form report-form' }),
+        await screen.findByRole('link', { name: /^Final report/ }),
       );
       expect(window.location.pathname).toBe('/steps/report/');
-      expect(await screen.findByText('Describe your aims')).toBeTruthy();
+      const outline = await screen.findByRole('list', { name: 'Form outline' });
+      expect(
+        await within(outline).findByText('Describe your aims'),
+      ).toBeTruthy();
       expect(
         vi.mocked(checklistsAdminRetrieve).mock.calls.at(-1)[0].path.uuid,
       ).toBe('report-form');
       // No built-in parts of the application on a step's form.
       expect(screen.queryByText('Project details')).toBeNull();
       expect(screen.getByText(/It is advisory/)).toBeTruthy();
+    });
+
+    it('opens a step without a form from the list', async () => {
+      renderAt(stepsHref('autumn'));
+      await userEvent.click(
+        await screen.findByRole('link', { name: /^Administrative check/ }),
+      );
+      expect(await screen.findByText('This step has no form')).toBeTruthy();
+      expect(window.location.pathname).toBe('/steps/admin/');
+    });
+
+    it('opens a step form on its first part, in outline order', async () => {
+      renderAt(stepFormHref('autumn', 'tech'));
+      await waitFor(() => expect(selectedItem()).toContain('Your science'));
+      expect(screen.queryByText('Nothing selected')).toBeNull();
+    });
+
+    it('leaves a closed panel closed when the questions reload', async () => {
+      renderAt(stepFormHref('autumn', 'tech'));
+      await waitFor(() => expect(selectedItem()).toContain('Your science'));
+      await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+      expect(await screen.findByText('Nothing selected')).toBeTruthy();
+
+      const loads = vi.mocked(checklistsAdminQuestionsList).mock.calls.length;
+      act(() => {
+        focusManager.setFocused(false);
+        focusManager.setFocused(true);
+      });
+      await waitFor(() =>
+        expect(
+          vi.mocked(checklistsAdminQuestionsList).mock.calls.length,
+        ).toBeGreaterThan(loads),
+      );
+      expect(screen.getByText('Nothing selected')).toBeTruthy();
+      expect(selectedItem()).toBeUndefined();
+      act(() => focusManager.setFocused(undefined));
     });
 
     it('opens the form a link names, and edits it in the same panel', async () => {
@@ -1256,7 +2113,7 @@ describe('Call forms', () => {
       } as any);
       renderApp();
       await userEvent.click(
-        await screen.findByRole('button', { name: 'Make our own copy' }),
+        await screen.findByRole('button', { name: 'Make a copy' }),
       );
       expect(confirm()).toHaveBeenCalledWith(
         'Replace Form of Autumn call?',
@@ -1285,9 +2142,354 @@ describe('Call forms', () => {
       renderApp();
       expect(await screen.findByText('Describe your aims')).toBeTruthy();
       expect(screen.queryByRole('button', { name: 'Replace form' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Make a copy' })).toBeNull();
+    });
+  });
+
+  describe('starting a step form of the call’s own', () => {
+    beforeEach(() => {
+      vi.mocked(proposalProtectedCallsWorkflowStepsStartForm).mockResolvedValue(
+        { data: {} } as any,
+      );
+      vi.mocked(proposalProtectedCallsStepChecklistsList).mockResolvedValue({
+        data: [{ uuid: 'step-template', name: 'Portal step form' }],
+      } as any);
+    });
+
+    const startedWith = () =>
+      vi.mocked(proposalProtectedCallsWorkflowStepsStartForm).mock.calls[0][0];
+
+    const withSteps = (...steps: object[]) =>
+      vi.mocked(proposalProtectedCallsWorkflowStepsList).mockResolvedValue({
+        data: steps,
+      } as any);
+
+    it('adds a form from a template to a step without one, and opens it', async () => {
+      renderAt(stepsHref('autumn'));
+      const row = (
+        await screen.findAllByRole('button', { name: 'Add a form' })
+      )[0];
+      await userEvent.click(row);
+      const dialog = await screen.findByRole('dialog');
       expect(
-        screen.queryByRole('button', { name: 'Make our own copy' }),
+        within(dialog).getByText('Autumn call: Administrative check'),
+      ).toBeTruthy();
+      await userEvent.selectOptions(
+        await within(dialog).findByRole('combobox'),
+        'step-template',
+      );
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: 'Create form' }),
+      );
+      await waitFor(() =>
+        expect(
+          proposalProtectedCallsWorkflowStepsStartForm,
+        ).toHaveBeenCalledWith({
+          path: { uuid: 'autumn', obj_uuid: 'admin' },
+          body: {
+            source: 'template',
+            checklist: 'step-template',
+            name: 'Portal step form',
+            replace: false,
+          },
+        }),
+      );
+      expect(confirm()).not.toHaveBeenCalled();
+      expect(
+        vi.mocked(proposalProtectedCallsStepChecklistsList).mock.calls[0][0]
+          .query,
+      ).toEqual({ customer_uuid: 'customer-1', call_uuid: 'autumn' });
+      await waitFor(() =>
+        expect(window.location.pathname).toBe('/steps/admin/'),
+      );
+    });
+
+    const blankStepForm = async () => {
+      renderAt(stepsHref('autumn'));
+      await userEvent.click(
+        (await screen.findAllByRole('button', { name: 'Add a form' }))[0],
+      );
+      const dialog = await screen.findByRole('dialog');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: /Blank form/ }),
+      );
+      await userEvent.type(within(dialog).getByRole('textbox'), 'Ours');
+      return within(dialog).getByRole('button', { name: 'Create form' });
+    };
+
+    it('sends one request for a double click', async () => {
+      const create = await blankStepForm();
+      // No pause between the clicks, as in a browser: React has not
+      // re-rendered the pending button when the second one lands.
+      await userEvent.setup({ delay: null }).dblClick(create);
+      await waitFor(() =>
+        expect(window.location.pathname).toBe('/steps/admin/'),
+      );
+      expect(
+        proposalProtectedCallsWorkflowStepsStartForm,
+      ).toHaveBeenCalledTimes(1);
+    });
+
+    it('reloads the steps when the server refuses, a form being set meanwhile', async () => {
+      vi.mocked(proposalProtectedCallsWorkflowStepsStartForm).mockRejectedValue(
+        {
+          response: {
+            status: 400,
+            data: { replace: ['This step already has a form.'] },
+          },
+        },
+      );
+      const create = await blankStepForm();
+      const loads = vi.mocked(proposalProtectedCallsWorkflowStepsList).mock
+        .calls.length;
+      await userEvent.click(create);
+      await waitFor(() =>
+        expect(
+          vi.mocked(proposalProtectedCallsWorkflowStepsList).mock.calls.length,
+        ).toBeGreaterThan(loads),
+      );
+      expect(useNotify().showError).toHaveBeenCalledWith(
+        expect.stringMatching(/another form was set meanwhile/),
+      );
+      // Nothing more is asked or sent: the user chooses again on the page.
+      expect(
+        proposalProtectedCallsWorkflowStepsStartForm,
+      ).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks before a new form drops unsaved changes', async () => {
+      // Two steps use the form: this one may make a copy of its own.
+      renderAt(stepFormHref('autumn', 'tech'));
+      await userEvent.type(
+        await screen.findByDisplayValue('Your science'),
+        ' in detail',
+      );
+      confirm().mockRejectedValueOnce(undefined);
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Make a copy for this step' }),
+      );
+      expect(confirm()).toHaveBeenCalledWith(
+        'Discard your changes?',
+        expect.anything(),
+        expect.anything(),
+      );
+      expect(
+        proposalProtectedCallsWorkflowStepsStartForm,
+      ).not.toHaveBeenCalled();
+      expect(screen.getByDisplayValue('Your science in detail')).toBeTruthy();
+    });
+
+    it('copies the form of another step, picked by call and step', async () => {
+      renderAt(stepFormHref('autumn', 'admin'));
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'Add a form' }),
+      );
+      const dialog = await screen.findByRole('dialog');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: /From another step/ }),
+      );
+      const [callSelect, stepSelect] = within(dialog).getAllByRole('combobox');
+      expect((callSelect as HTMLSelectElement).value).toBe('autumn');
+      await waitFor(() =>
+        expect(
+          within(stepSelect)
+            .getAllByRole('option')
+            .map((option) => option.textContent),
+        ).toEqual([
+          'Choose a step',
+          'Technical assessment: Form step-form',
+          'Panel review: Form step-form',
+          'Final report: Form report-form',
+        ]),
+      );
+      await userEvent.selectOptions(stepSelect, 'report');
+      expect(
+        (within(dialog).getByRole('textbox') as HTMLInputElement).value,
+      ).toBe('Form report-form');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: 'Create form' }),
+      );
+      await waitFor(() =>
+        expect(startedWith().body).toMatchObject({
+          source: 'step',
+          step: 'report',
+          name: 'Form report-form',
+          replace: false,
+        }),
+      );
+    });
+
+    it('starts a blank step form once it has a name', async () => {
+      renderAt(stepFormHref('autumn', 'admin'));
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'Add a form' }),
+      );
+      const dialog = await screen.findByRole('dialog');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: /Blank form/ }),
+      );
+      await userEvent.type(within(dialog).getByRole('textbox'), 'Checks');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: 'Create form' }),
+      );
+      await waitFor(() =>
+        expect(startedWith().body).toMatchObject({
+          source: 'blank',
+          name: 'Checks',
+        }),
+      );
+    });
+
+    it('makes a copy for a step whose form other steps use, which they keep', async () => {
+      renderAt(stepFormHref('autumn', 'tech'));
+      await userEvent.click(
+        await screen.findByRole('button', {
+          name: 'Make a copy for this step',
+        }),
+      );
+      expect(confirm()).toHaveBeenCalledWith(
+        'Replace Form step-form?',
+        'This step stops using Form step-form. It stays on: Panel review.',
+        expect.anything(),
+      );
+      await waitFor(() =>
+        expect(startedWith()).toEqual({
+          path: { uuid: 'autumn', obj_uuid: 'tech' },
+          body: {
+            source: 'step',
+            step: 'tech',
+            name: 'Form step-form',
+            replace: true,
+          },
+        }),
+      );
+    });
+
+    it('asks before replacing a form only this step uses, which is deleted', async () => {
+      confirm().mockRejectedValueOnce(undefined);
+      renderAt(stepFormHref('autumn', 'report'));
+      expect(
+        screen.queryByRole('button', { name: 'Make a copy for this step' }),
       ).toBeNull();
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'Replace form' }),
+      );
+      const dialog = await screen.findByRole('dialog');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: /Blank form/ }),
+      );
+      await userEvent.type(within(dialog).getByRole('textbox'), 'New one');
+      const create = within(dialog).getByRole('button', {
+        name: 'Create form',
+      });
+      await userEvent.click(create);
+      expect(confirm()).toHaveBeenCalledWith(
+        'Replace Form report-form?',
+        expect.stringContaining('it is deleted'),
+        expect.anything(),
+      );
+      expect(
+        proposalProtectedCallsWorkflowStepsStartForm,
+      ).not.toHaveBeenCalled();
+      await userEvent.click(create);
+      await waitFor(() =>
+        expect(startedWith().body).toMatchObject({
+          source: 'blank',
+          replace: true,
+        }),
+      );
+    });
+
+    it('makes an own copy of a shared step form, which stays for the others', async () => {
+      withSteps(
+        step('report', 'Final report', 1, 'report-form', {
+          checklist_shared: true,
+        }),
+      );
+      vi.mocked(checklistsAdminRetrieve).mockResolvedValue({
+        data: { uuid: 'report-form', can_edit: false },
+      } as any);
+      renderAt(stepFormHref('autumn', 'report'));
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'Make a copy' }),
+      );
+      expect(confirm()).toHaveBeenCalledWith(
+        'Replace Form report-form?',
+        expect.stringContaining('stays available'),
+        expect.anything(),
+      );
+      await waitFor(() =>
+        expect(startedWith().body).toEqual({
+          source: 'step',
+          step: 'report',
+          name: 'Form report-form',
+          replace: true,
+        }),
+      );
+    });
+
+    it('offers no change of form once proposals have reached the step', async () => {
+      withSteps(
+        step('tech', 'Technical assessment', 1, 'step-form', {
+          checklist_locked: true,
+        }),
+        step('panel', 'Panel review', 2, 'step-form'),
+        step('admin', 'Administrative check', 3, null, {
+          checklist_locked: true,
+        }),
+      );
+      renderAt(stepFormHref('autumn', 'tech'));
+      expect(
+        await screen.findByText('Proposals have reached this step'),
+      ).toBeTruthy();
+      await screen.findByText('Describe your aims');
+      expect(screen.queryByRole('button', { name: 'Replace form' })).toBeNull();
+      expect(
+        screen.queryByRole('button', { name: 'Make a copy for this step' }),
+      ).toBeNull();
+    });
+
+    it('marks fixed and shared forms in the step list', async () => {
+      withSteps(
+        step('tech', 'Technical assessment', 1, 'step-form', {
+          checklist_locked: true,
+          checklist_shared: true,
+        }),
+        step('admin', 'Administrative check', 2, null, {
+          checklist_locked: true,
+        }),
+        step('report', 'Final report', 3, 'report-form'),
+      );
+      renderAt(stepsHref('autumn'));
+      const link = (name: RegExp) => screen.findByRole('link', { name });
+      // The tooltips' sentences are read out too: they show on hover only.
+      expect((await link(/^Technical assessment/)).textContent).toMatch(
+        /Proposals have reached this step.*Shared.*Also used by other calls/,
+      );
+      expect((await link(/^Administrative check/)).textContent).toContain(
+        'Proposals have reached this step',
+      );
+      const report = (await link(/^Final report/)).textContent;
+      expect(report).not.toContain('Proposals have reached');
+      expect(report).not.toContain('Shared');
+    });
+
+    it('offers no form to a step without one that proposals have reached', async () => {
+      withSteps(
+        step('admin', 'Administrative check', 1, null, {
+          checklist_locked: true,
+        }),
+        step('decision', 'Allocation decision', 2),
+      );
+      renderAt(stepsHref('autumn'));
+      await screen.findByRole('list', { name: 'Workflow steps' });
+      // Only the step proposals have not reached gets the button.
+      expect(
+        await screen.findAllByRole('button', { name: 'Add a form' }),
+      ).toHaveLength(1);
+      replace(stepFormHref('autumn', 'admin'));
+      expect(await screen.findByText(/Proposals have reached it/)).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Add a form' })).toBeNull();
     });
   });
 

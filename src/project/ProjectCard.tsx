@@ -10,6 +10,7 @@ import { ModelCard1 } from '@/core/ModelCard1';
 import { isFeatureVisible } from '@/features/connect';
 import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
+import { canSeeProjectBilling } from '@/permissions/projectBillingVisibility';
 import { propVal } from '@/property/propertyFields';
 import { renderFieldOrDash } from '@/table/utils';
 import { useUser } from '@/workspace/hooks';
@@ -34,7 +35,7 @@ export const ProjectCard: FunctionComponent<ProjectCardProps> = ({
   const router = useRouter();
   const shouldConcealPrices =
     isFeatureVisible(MarketplaceFeatures.conceal_prices) ||
-    project.customer_display_billing_info_in_projects === false;
+    !canSeeProjectBilling(user, project);
   const canEdit = canEditProject(user, {
     customer: { uuid: project.customer_uuid },
     project,

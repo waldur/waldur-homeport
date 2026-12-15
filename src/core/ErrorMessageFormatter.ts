@@ -1,4 +1,4 @@
-import { getErrorBody } from 'waldur-auth-core';
+import { getErrorBody, getFieldErrorMessages } from 'waldur-auth-core';
 
 import { ENV } from '@/core/config';
 import { translate } from '@/i18n';
@@ -16,9 +16,9 @@ export const formatErrorObject = (error) =>
     .join(', ');
 
 // The response body as the API sent it, without the envelope waldur-auth-core's
-// error interceptor spreads it into. Re-exported so the app's many readers
-// keep importing it from here.
-export { getErrorBody };
+// error interceptor spreads it into, and the messages it holds for one field.
+// Re-exported so the app's many readers keep importing them from here.
+export { getErrorBody, getFieldErrorMessages };
 
 export const format = (error, parseResponse?) => {
   /*
@@ -99,24 +99,4 @@ export const format = (error, parseResponse?) => {
   }
 
   return message;
-};
-
-/** Every message in a part of an error body, however DRF nests them. */
-const collectMessages = (value: unknown): string[] => {
-  if (value === null || value === undefined || value === '') return [];
-  if (typeof value !== 'object') return [String(value)];
-  if (Array.isArray(value)) return value.flatMap(collectMessages);
-  return Object.values(value).flatMap(collectMessages);
-};
-
-/**
- * What a refused request said about one of the fields it sent, as the
- * backend wrote it: the messages under `field` in the body (nested ones
- * too), without the status and the field's name that `format` puts in front
- * of them. Empty when the body says nothing about that field, so the caller
- * reports the error as it is.
- */
-export const getFieldErrorMessages = (error, field: string): string[] => {
-  const body = getErrorBody(error);
-  return body ? collectMessages(body[field]) : [];
 };

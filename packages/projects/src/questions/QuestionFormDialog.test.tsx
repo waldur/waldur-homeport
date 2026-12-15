@@ -10,7 +10,6 @@ import {
   checklistsAdminQuestionsCreate,
   checklistsAdminQuestionsList,
   checklistsAdminQuestionsPartialUpdate,
-  checklistsAdminQuestionsUpdate,
 } from 'waldur-js-client';
 
 import { QuestionFormDialog } from './QuestionFormDialog';
@@ -103,7 +102,7 @@ describe('QuestionFormDialog', () => {
       data: [],
       response: { headers: new Headers() },
     } as any);
-    vi.mocked(checklistsAdminQuestionsUpdate).mockImplementation(
+    vi.mocked(checklistsAdminQuestionsPartialUpdate).mockImplementation(
       ({ body }) => Promise.resolve({ data: { ...body, uuid: 'q1' } }) as any,
     );
     const user = userEvent.setup();
@@ -119,6 +118,8 @@ describe('QuestionFormDialog', () => {
           required: true,
           review_answer_value: 'yes',
           dependency_logic_operator: 'and',
+          // Kept from when it was a group.
+          unique_columns: ['0123456789abcdef0123456789abcdef'],
         }}
       />,
     );
@@ -128,9 +129,10 @@ describe('QuestionFormDialog', () => {
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
     await waitFor(() =>
-      expect(checklistsAdminQuestionsUpdate).toHaveBeenCalled(),
+      expect(checklistsAdminQuestionsPartialUpdate).toHaveBeenCalled(),
     );
-    const { body } = vi.mocked(checklistsAdminQuestionsUpdate).mock.calls[0][0];
+    const { body } = vi.mocked(checklistsAdminQuestionsPartialUpdate).mock
+      .calls[0][0];
     expect(body).toMatchObject({
       question_type: 'title',
       required: false,
@@ -141,9 +143,47 @@ describe('QuestionFormDialog', () => {
       guidance_answer_value: null,
       always_show_guidance: true,
     });
-    // Only a repeating group holds rules across rows: any kept from when
-    // it was one are cleared.
-    expect(body).toMatchObject({ column_totals: [], unique_columns: [] });
+    // Only a repeating group holds rules across rows: one kept from when it
+    // was one is cleared.
+    expect(body).toMatchObject({ unique_columns: [] });
+    expect(body).not.toHaveProperty('column_totals');
+  });
+
+  it('sends only what was changed, so a move made meanwhile stays', async () => {
+    vi.mocked(checklistsAdminQuestionDependenciesList).mockResolvedValue({
+      data: [],
+      response: { headers: new Headers() },
+    } as any);
+    vi.mocked(checklistsAdminQuestionsPartialUpdate).mockImplementation(
+      ({ body }) => Promise.resolve({ data: { ...body, uuid: 'q1' } }) as any,
+    );
+    const user = userEvent.setup();
+    renderWithProviders(
+      <QuestionFormDialog
+        resolve={{ checklist, question: { uuid: 'q1' } as any }}
+        initialValues={{
+          description: 'Budget',
+          question_type: 'number',
+          required: true,
+          order: 3,
+          section: 'details',
+          dependency_logic_operator: 'and',
+        }}
+      />,
+    );
+
+    await user.type(
+      await screen.findByPlaceholderText('Type your question here...'),
+      ' in euros',
+    );
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    await waitFor(() =>
+      expect(checklistsAdminQuestionsPartialUpdate).toHaveBeenCalledWith({
+        path: { uuid: 'q1' },
+        body: { description: 'Budget in euros' },
+      }),
+    );
   });
 
   it("sends a group's rules across rows, leaving out stale ones", async () => {
@@ -180,7 +220,7 @@ describe('QuestionFormDialog', () => {
       data: [],
       response: { headers: new Headers() },
     } as any);
-    vi.mocked(checklistsAdminQuestionsUpdate).mockImplementation(
+    vi.mocked(checklistsAdminQuestionsPartialUpdate).mockImplementation(
       ({ body }) => Promise.resolve({ data: { ...body, uuid: GROUP } }) as any,
     );
     const user = userEvent.setup();
@@ -208,12 +248,13 @@ describe('QuestionFormDialog', () => {
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
     await waitFor(() =>
-      expect(checklistsAdminQuestionsUpdate).toHaveBeenCalled(),
+      expect(checklistsAdminQuestionsPartialUpdate).toHaveBeenCalled(),
     );
-    const { body } = vi.mocked(checklistsAdminQuestionsUpdate).mock.calls[0][0];
-    expect(body.column_totals).toEqual([
-      { question: SHARE, max: 100, exact: true },
-    ]);
+    const { body } = vi.mocked(checklistsAdminQuestionsPartialUpdate).mock
+      .calls[0][0];
+    // Unchanged, so left as stored; the rule naming a column the group lost
+    // is cleared.
+    expect(body).not.toHaveProperty('column_totals');
     expect(body.unique_columns).toEqual([TECH]);
   });
 
@@ -251,9 +292,6 @@ describe('QuestionFormDialog', () => {
       min_selections: 2,
       question_options: options,
     } as any;
-    vi.mocked(checklistsAdminQuestionsUpdate).mockImplementation(
-      ({ body }) => Promise.resolve({ data: { ...question, ...body } }) as any,
-    );
     vi.mocked(checklistsAdminQuestionDependenciesList).mockResolvedValue({
       data: [],
     } as any);
@@ -292,7 +330,8 @@ describe('QuestionFormDialog', () => {
         body: { min_selections: 4 },
       }),
     );
-    const { body } = vi.mocked(checklistsAdminQuestionsUpdate).mock.calls[0][0];
+    const { body } = vi.mocked(checklistsAdminQuestionsPartialUpdate).mock
+      .calls[0][0];
     expect(body).not.toHaveProperty('min_selections');
     expect(checklistsAdminQuestionOptionsCreate).toHaveBeenCalledTimes(1);
   });

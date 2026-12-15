@@ -1,13 +1,9 @@
 import { FC } from 'react';
 import { FieldRenderProps } from 'react-final-form';
-
+import { translate } from 'waldur-i18n-runtime';
 import { Checkbox, FormText } from 'waldur-ui';
 
-import { translate } from '@/i18n';
-import {
-  DOCUMENT_FORMATS,
-  DocumentFormat,
-} from '@/proposals/proposal/create/documentFormats';
+import { DOCUMENT_FORMATS, DocumentFormat } from './documentFormats';
 
 const ALL_FORMATS = Object.keys(DOCUMENT_FORMATS) as DocumentFormat[];
 

@@ -47,7 +47,7 @@ See the [menus guide](menus.md) for when to use which, recipes and how the looks
 | **NumberField**                      | `src/form/NumberField.tsx`     | Numeric input          | Min/max validation, step control                                                  |
 | **DateField**                        | `src/form/DateField.tsx`       | Date picker            | Date selection, validation                                                        |
 | **FileUploadField**                  | `src/form/FileUploadField.tsx` | File upload            | Drag & drop, validation                                                           |
-| **MarkdownEditor**                   | `src/form/MarkdownEditor.tsx`  | Markdown editor        | Preview, syntax highlighting                                                      |
+| **MarkdownEditor**                   | `src/form/MarkdownEditor.tsx`  | Markdown editor        | Preview, syntax highlighting; the shared editor is in `waldur-form`               |
 | **SecretField**                      | `src/form/SecretField.tsx`     | Password/secret input  | Show/hide toggle, validation                                                      |
 
 ### Button Components

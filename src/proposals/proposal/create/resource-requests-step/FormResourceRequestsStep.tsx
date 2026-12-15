@@ -24,17 +24,14 @@ import { StepHeaderContent } from '../StepHeaderContent';
 
 import { AddResourceButton } from './AddResourceButton';
 import { FORM_ID, ProposalResourcesFilter } from './ProposalResourcesFilter';
+import { invalidateRequestAnswers } from './requestAnswers';
 import { resourceRequestColumns } from './resourceRequestColumns';
-import { ResourceRequestExpandableRow } from './ResourceRequestExpandableRow';
+import { requestExpandableRowFor } from './ResourceRequestExpandableRow';
 import { ResourceRequestItemActions } from './ResourceRequestItemActions';
 import { ResourceRequestTemplates } from './ResourceRequestTemplates';
 
 // Stable identity so the inert filter form does not reinitialise on every render.
 const NOOP_SUBMIT = () => undefined;
-const columns = resourceRequestColumns({
-  offeringFilter: true,
-  showMissingOptions: true,
-});
 // A read-only view of the step cannot fix a missing option, so it is not
 // pointed out there.
 const readOnlyColumns = resourceRequestColumns({ offeringFilter: true });
@@ -80,6 +77,20 @@ const ProposalResourcesTableComponent: FC<ProposalResourcesTableProps> = ({
     onFetch: handleFetch,
   });
 
+  const ExpandableRow = useMemo(
+    () => requestExpandableRowFor(proposal.uuid),
+    [proposal.uuid],
+  );
+  const columns = useMemo(
+    () =>
+      resourceRequestColumns({
+        offeringFilter: true,
+        showMissingOptions: true,
+        proposalUuid: proposal.uuid,
+      }),
+    [proposal.uuid],
+  );
+
   // The Add button sits on the card's title row, outside this component, so it
   // is handed the reload the table would otherwise keep to itself.
   useEffect(() => {
@@ -122,7 +133,7 @@ const ProposalResourcesTableComponent: FC<ProposalResourcesTableProps> = ({
               )
         }
         minHeight="auto"
-        expandableRow={ResourceRequestExpandableRow}
+        expandableRow={ExpandableRow}
         // The step's own reload, not the table's: an edit or a delete changes
         // what the summary totals just as much as an add does, and only the
         // former reloads both.
@@ -184,6 +195,7 @@ export const FormResourceRequestsStep = (props: StepComponentProps) => {
       queryKey: ['ProposalResourcesSummary', proposal.uuid],
     });
     invalidateProposalCanSubmit(queryClient, proposal.uuid);
+    invalidateRequestAnswers(queryClient, proposal.uuid);
   }, [queryClient, proposal.uuid]);
 
   // Only the templates branch and the Add button read this; the table below

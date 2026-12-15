@@ -1,6 +1,6 @@
 import { CheckCircleIcon, CubeIcon } from '@phosphor-icons/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { FC, useEffect, useMemo, useState } from 'react';
+import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { Form, useField } from 'react-final-form';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -29,12 +29,14 @@ import {
 } from 'waldur-ui';
 
 import { SHORT_STALE_TIME } from '@/core/constants';
+import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
 import {
   findQuantityComponent,
   formatComponentQuantity,
   getComponentLabel,
 } from '@/marketplace/common/componentQuantity';
+import { useModal } from '@/modal/actions';
 import { FieldReviewComments } from '@/proposals/proposal/create-review/FieldReviewComments';
 import { ProposalCostTotal } from '@/proposals/ProposalCostTotal';
 import { PurchaseOrderCell } from '@/proposals/PurchaseOrderCell';
@@ -54,10 +56,62 @@ import { useTable } from '@/table/useTable';
 
 import { useSubmitProposalResourcesFromTemplates } from '../utils';
 
+import { asksRequestQuestions } from './requestAnswers';
+import { UnansweredQuestionsHint } from './RequestAnswersBlock';
 import {
   hasSlurmPlacement,
   SlurmPlacementFields,
 } from './SlurmPlacementFields';
+
+const RequestAnswersDialog = lazyComponent(() =>
+  import('./RequestAnswersDialog').then((module) => ({
+    default: module.RequestAnswersDialog,
+  })),
+);
+
+/**
+ * The questions the offering asks of the request a template made: answered
+ * on the saved request, as a template carries no answers of its own. Until
+ * the template is saved there is no request to answer for.
+ */
+const TemplateRequestQuestionsCell = ({
+  proposalUuid,
+  request,
+  refetch,
+}: {
+  proposalUuid: string;
+  request?: RequestedResource;
+  refetch(): void;
+}) => {
+  const { openDialog } = useModal();
+  if (!request || !asksRequestQuestions(request as any)) {
+    return <>{DASH_ESCAPE_CODE}</>;
+  }
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <BaseButton
+        variant="tertiary"
+        size="sm"
+        label={translate('Answer questions')}
+        onClick={() =>
+          openDialog(RequestAnswersDialog, {
+            resolve: {
+              proposalUuid,
+              requestUuid: request.uuid,
+              offeringName: (request.requested_offering as any)?.offering_name,
+              refetch,
+            },
+            size: 'lg',
+          })
+        }
+      />
+      <UnansweredQuestionsHint
+        proposalUuid={proposalUuid}
+        requestUuid={request.uuid}
+      />
+    </div>
+  );
+};
 
 interface ResourceRequestTemplatesProps {
   call: PublicCall;
@@ -353,6 +407,21 @@ export const ResourceRequestTemplates: FC<ResourceRequestTemplatesProps> = ({
     [requestByTemplate],
   );
 
+  // Only worth a column where an offering of the saved requests asks
+  // questions of each request.
+  const showQuestions = useMemo(
+    () =>
+      [...requestByTemplate.values()].some((resource) =>
+        asksRequestQuestions(resource as any),
+      ),
+    [requestByTemplate],
+  );
+  const reloadRequests = useCallback(() => {
+    queryClient.invalidateQueries({
+      queryKey: ['proposalResources', proposal.uuid],
+    });
+  }, [queryClient, proposal.uuid]);
+
   const {
     save: saveSelections,
     newCount,
@@ -403,6 +472,20 @@ export const ResourceRequestTemplates: FC<ResourceRequestTemplatesProps> = ({
                 ),
               },
             ]),
+        ...(showQuestions
+          ? [
+              {
+                title: translate('Request details'),
+                render: ({ row }) => (
+                  <TemplateRequestQuestionsCell
+                    proposalUuid={proposal.uuid}
+                    request={requestByTemplate.get(row.url)}
+                    refetch={reloadRequests}
+                  />
+                ),
+              },
+            ]
+          : []),
         ...(showPurchaseOrder
           ? [
               {

@@ -45,6 +45,8 @@ interface QuestionFormProps {
   onCancel?(): void;
   // Told whenever the form gains or loses unsaved changes.
   onDirtyChange?(dirty: boolean): void;
+  // Told the form's values whenever they change, saved or not.
+  onValuesChange?(values: ChecklistQuestionForm): void;
   // More of the panel's footer actions, such as Delete.
   panelActions?: ReactNode;
 }
@@ -82,6 +84,7 @@ export const QuestionForm: FC<QuestionFormProps> = ({
   layout = 'dialog',
   onCancel,
   onDirtyChange,
+  onValuesChange,
   panelActions,
 }) => {
   const [createAnother, setCreateAnother] = useState(false);
@@ -199,6 +202,14 @@ export const QuestionForm: FC<QuestionFormProps> = ({
               <FormSpy
                 subscription={{ dirty: true }}
                 onChange={({ dirty }) => onDirtyChange(dirty)}
+              />
+            )}
+            {onValuesChange && (
+              <FormSpy
+                subscription={{ values: true }}
+                onChange={({ values }) =>
+                  onValuesChange(values as ChecklistQuestionForm)
+                }
               />
             )}
             {layout === 'panel' ? (

@@ -39,6 +39,12 @@ import { OfferingLimits } from '@/marketplace/offerings/store/types';
 import { TENANT_TYPE } from '@/openstack/constants';
 import { PermissionEnum } from '@/permissions/enums';
 import { hasPermission } from '@/permissions/hasPermission';
+import {
+  canSeeProjectBilling,
+  PROJECT_BILLING_FIELDS,
+} from '@/permissions/projectBillingVisibility';
+import store from '@/store/store';
+import { getUser } from '@/workspace/selectors';
 
 type PlanWithComponents = Pick<BasePublicPlan, 'components'>;
 
@@ -311,11 +317,13 @@ export async function loadData(resource_uuid): Promise<FetchedData> {
       const project = (
         await projectsRetrieve({
           path: { uuid: resource.project_uuid },
-          query: { field: ['customer_display_billing_info_in_projects'] },
+          query: { field: [...PROJECT_BILLING_FIELDS] },
         })
       ).data;
-      concealBillingInfo =
-        project?.customer_display_billing_info_in_projects === false;
+      concealBillingInfo = !canSeeProjectBilling(
+        getUser(store.getState()),
+        project,
+      );
     } catch {
       // If we can't fetch the project, don't conceal prices
     }

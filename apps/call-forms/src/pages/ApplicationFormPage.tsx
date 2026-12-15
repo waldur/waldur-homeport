@@ -100,7 +100,7 @@ const OwnCopyButton = ({
     <BaseButton
       variant={variant}
       size="lg"
-      label={translate('Make our own copy')}
+      label={translate('Make a copy')}
       iconNode={<CopySimpleIcon weight="bold" />}
       pending={isPending}
       onClick={() =>
@@ -168,7 +168,14 @@ const SharedForm = ({ call }: { call: EditableCall }) => {
   );
 };
 
-export const ApplicationFormPage = ({ call }: { call: EditableCall }) => (
+export const ApplicationFormPage = ({
+  call,
+  questionUuid,
+}: {
+  call: EditableCall;
+  /** The question of the form to open it on. */
+  questionUuid?: string;
+}) => (
   <Page>
     <PageHeader
       title={translate('Application form')}
@@ -185,6 +192,7 @@ export const ApplicationFormPage = ({ call }: { call: EditableCall }) => (
       <FormEditor
         callUuid={call.uuid}
         formUuid={call.compliance_checklist}
+        questionUuid={questionUuid}
         builtIns
         actions={<FormActions call={call} />}
         readOnly={<SharedForm call={call} />}

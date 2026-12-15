@@ -4,12 +4,9 @@ import arrayMutators from 'final-form-arrays';
 import { Form, useFormState } from 'react-final-form';
 import { describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders } from '@/test/harness';
+import { RepeatingGroupField, RepeatingGroupQuestion } from 'waldur-projects';
 
-import {
-  RepeatingGroupField,
-  RepeatingGroupQuestion,
-} from './RepeatingGroupField';
+import { renderWithProviders } from '@/test/harness';
 
 // A desktop browser. jsdom can create a TouchEvent, so react-select takes it
 // for a touch device and blurs the input on every pick, which closes any

@@ -6,6 +6,7 @@ import {
   ProposalDocumentation,
 } from 'waldur-js-client';
 
+import { formatDocumentFormats, getDocumentAccept } from 'waldur-proposals';
 import { FormText } from 'waldur-ui';
 
 import { UploadContainer } from '@/form/upload/UploadContainer';
@@ -15,7 +16,6 @@ import { useNotify } from '@/store/notify';
 
 import { DocumentationFiles } from './DocumentationFiles';
 import { screenNewFiles } from './documentDuplicates';
-import { formatDocumentFormats, getDocumentAccept } from './documentFormats';
 
 const MAX_SIZE_MB = 25;
 

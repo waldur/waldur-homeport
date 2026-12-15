@@ -10,8 +10,8 @@ import {
   getVisibleQuestions,
   useQuestionNumberValidator,
 } from 'waldur-projects';
+import { GuidanceText } from 'waldur-ui';
 
-import { GuidanceText } from '@/core/GuidanceText';
 import { markdownToPlainText } from '@/core/sanitize';
 import { composeValidators, email, required } from '@/core/validators';
 import {

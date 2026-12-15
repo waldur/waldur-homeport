@@ -5,12 +5,16 @@ import { confirmDiscard, hasUnsavedChanges } from './unsavedChanges';
 
 type Page =
   | { page: 'application' }
+  | { page: 'project-details' }
   | { page: 'steps' }
-  | { page: 'step'; stepUuid: string };
+  | { page: 'step'; stepUuid: string }
+  | { page: 'checks' };
 
 type Route = Page & {
   /** The chosen call, from `?call=`. */
   callUuid?: string;
+  /** The question a form opens on, from `?question=`. */
+  questionUuid?: string;
 };
 
 // The API writes uuids without dashes; a pasted one may have them.
@@ -19,6 +23,12 @@ const normalizeUuid = (uuid: string | null | undefined) =>
 
 const parsePage = (path: string): Page => {
   const [first, second] = path.split('/').filter(Boolean);
+  if (first === 'project-details') {
+    return { page: 'project-details' };
+  }
+  if (first === 'checks') {
+    return { page: 'checks' };
+  }
   if (first !== 'steps') {
     return { page: 'application' };
   }
@@ -31,6 +41,7 @@ const router = createAppRouter<Route>({
   parse: (path, params) => ({
     ...parsePage(path),
     callUuid: normalizeUuid(params.get('call')),
+    questionUuid: normalizeUuid(params.get('question')),
   }),
 });
 
@@ -70,14 +81,27 @@ export const renderLink = (to: string) => {
   return createElement('a', { href: to, onClick });
 };
 
-/** The application form page of a call. */
-export const formHref = (callUuid?: string) =>
-  router.href('', { call: callUuid });
+/** The application form page of a call, open on a question if one is given. */
+export const formHref = (callUuid?: string, questionUuid?: string) =>
+  router.href('', { call: callUuid, question: questionUuid });
+
+/** Which Project details fields the call asks applicants for. */
+export const projectDetailsHref = (callUuid?: string) =>
+  router.href('project-details/', { call: callUuid });
 
 /** The list of a call's workflow steps and their forms. */
 export const stepsHref = (callUuid?: string) =>
   router.href('steps/', { call: callUuid });
 
-/** The form of one of a call's workflow steps. */
-export const stepFormHref = (callUuid: string, stepUuid: string) =>
-  router.href(`steps/${stepUuid}/`, { call: callUuid });
+/** The form of one of a call's workflow steps, open on a question if one is
+ * given. */
+export const stepFormHref = (
+  callUuid: string,
+  stepUuid: string,
+  questionUuid?: string,
+) =>
+  router.href(`steps/${stepUuid}/`, { call: callUuid, question: questionUuid });
+
+/** What the checks of the call's workflow found in its forms. */
+export const checksHref = (callUuid?: string) =>
+  router.href('checks/', { call: callUuid });

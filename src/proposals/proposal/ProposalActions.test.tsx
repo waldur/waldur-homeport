@@ -3,11 +3,14 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ENV } from '@/core/config';
+import { downloadFile } from '@/form/upload/FileDownloader';
 import { PermissionEnum } from '@/permissions/enums';
 import { renderWithProviders } from '@/test/harness';
 import { useUser } from '@/workspace/hooks';
 
 import { ProposalActions } from './ProposalActions';
+
+vi.mock('@/form/upload/FileDownloader', () => ({ downloadFile: vi.fn() }));
 
 const call = {
   uuid: 'call-uuid',
@@ -76,5 +79,32 @@ describe('ProposalActions', () => {
     signInAs(withRole(role));
     renderWithProviders(<ProposalActions proposal={proposal} call={loaded} />);
     expect(await entries()).toEqual(own);
+  });
+
+  it('shows on the toggle that the PDF is being prepared, and downloads it once', async () => {
+    signInAs({ permissions: [] });
+    let finish: () => void;
+    vi.mocked(downloadFile).mockReturnValue(
+      new Promise<void>((resolve) => (finish = resolve)),
+    );
+    renderWithProviders(<ProposalActions proposal={proposal} call={call} />);
+    const toggle = screen.getByRole('button', { name: 'Actions' });
+    await userEvent.click(toggle);
+    await userEvent.click(
+      await screen.findByRole('menuitem', { name: 'Download PDF' }),
+    );
+    expect(screen.getByTestId('CircleNotchIcon')).toBeInTheDocument();
+
+    // Reopened while preparing: the menu remounts the item.
+    await userEvent.click(toggle);
+    await userEvent.click(
+      await screen.findByRole('menuitem', { name: 'Download PDF' }),
+    );
+    expect(downloadFile).toHaveBeenCalledTimes(1);
+
+    finish();
+    await vi.waitFor(() =>
+      expect(screen.queryByTestId('CircleNotchIcon')).toBeNull(),
+    );
   });
 });

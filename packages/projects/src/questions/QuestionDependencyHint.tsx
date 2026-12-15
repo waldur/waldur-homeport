@@ -1,9 +1,8 @@
 import { ArrowBendDownRightIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
+import { translate } from 'waldur-i18n-runtime';
 
-import { DependencyCondition } from 'waldur-projects';
-
-import { translate } from '@/i18n';
+import { DependencyCondition } from './questionDependencies';
 
 interface QuestionDependencyInfo {
   logic: 'and' | 'or';

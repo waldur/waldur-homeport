@@ -132,7 +132,7 @@ describe('a compliance checklist without required questions', () => {
     // for the checklist.
     expect(submitReasons()).toContain('Before you can submit');
     expect(stillNeeded()).toContain('Project details');
-    expect(stillNeeded()).not.toContain('Compliance checklist');
+    expect(stillNeeded()).not.toContain('Application form');
   });
 
   it('does not tick even with every question answered', async () => {
@@ -174,7 +174,7 @@ describe('a compliance checklist with a required question', () => {
     ).toBeInTheDocument();
     expect(progressTicks()).toHaveLength(1);
     expect(headerTicks()).toBe(1);
-    expect(submitReasons()).not.toContain('Compliance checklist');
+    expect(submitReasons()).not.toContain('Application form');
   });
 });
 
@@ -321,9 +321,7 @@ describe('a checklist file answer after Save as draft', () => {
     expect(sentFileAnswer()).toHaveProperty('content');
     await waitFor(() => expect(draftButton()).toBeDisabled());
 
-    await user.click(
-      screen.getByRole('button', { name: /Compliance checklist/ }),
-    );
+    await user.click(screen.getByRole('button', { name: /Application form/ }));
     await user.type(screen.getByRole('textbox', { name: 'Outcomes' }), 'More');
     await user.click(draftButton());
 
@@ -498,7 +496,7 @@ describe('the missing answers under Submit', () => {
       expect(screen.getByRole('textbox', { name: 'Question d' })).toHaveFocus(),
     );
     expect(
-      screen.getByRole('button', { name: /Compliance checklist/ }),
+      screen.getByRole('button', { name: /Application form/ }),
     ).toHaveAttribute('aria-expanded', 'true');
   });
 
@@ -575,9 +573,7 @@ describe('an answer the server refused on Save as draft', () => {
       { ...question('d', true), existing_answer: { answer_data: 'yes' } },
     ]);
     await screen.findByText('1/2 required answered');
-    await user.click(
-      screen.getByRole('button', { name: /Compliance checklist/ }),
-    );
+    await user.click(screen.getByRole('button', { name: /Application form/ }));
     const answer = screen.getByRole('textbox', { name: 'Question a' });
     await user.type(answer, 'an answer');
     expect(screen.getByText('2/2 required answered')).toBeInTheDocument();
@@ -639,9 +635,7 @@ describe('an answer the server refused on Save as draft', () => {
       { ...question('d', true), existing_answer: { answer_data: 'yes' } },
     ]);
     await screen.findByText('1/1 required answered');
-    await user.click(
-      screen.getByRole('button', { name: /Compliance checklist/ }),
-    );
+    await user.click(screen.getByRole('button', { name: /Application form/ }));
     await user.type(
       screen.getByRole('textbox', { name: 'Question a' }),
       'an answer',
@@ -665,9 +659,7 @@ describe('an answer the server refused on Save as draft', () => {
       { ...question('d', true), existing_answer: { answer_data: 'yes' } },
     ]);
     await screen.findByText('1/2 required answered');
-    await user.click(
-      screen.getByRole('button', { name: /Compliance checklist/ }),
-    );
+    await user.click(screen.getByRole('button', { name: /Application form/ }));
     await user.type(
       screen.getByRole('textbox', { name: 'Question a' }),
       'an answer',
@@ -679,5 +671,58 @@ describe('an answer the server refused on Save as draft', () => {
     expect(screen.getByText('1/2 required answered')).toBeInTheDocument();
     expect(progressTicks()).toHaveLength(0);
     expect(listedQuestions()).toEqual(['Question aInvalid answer']);
+  });
+});
+
+describe('an answer cleared before Save as draft', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    const replaceState = vi
+      .spyOn(window.history, 'replaceState')
+      .mockImplementation(() => {});
+    onTestFinished(() => replaceState.mockRestore());
+  });
+
+  const answered = (uuid: string, questionType: string, answer: unknown) => ({
+    ...question(uuid, false),
+    question_type: questionType,
+    existing_answer: { answer_data: answer },
+  });
+
+  it('is sent as no answer, which deletes the stored one', async () => {
+    const user = userEvent.setup();
+    vi.mocked(proposalProposalsSubmitAnswers).mockResolvedValue({} as any);
+    renderWith([
+      answered('text', 'text_input', 'Old text'),
+      answered('number', 'number', 42),
+      answered('plan', 'file', storedFile('plan.pdf')),
+      answered('kept', 'text_input', 'Kept'),
+      question('blank', false),
+    ]);
+    await user.click(
+      await screen.findByRole('button', { name: /Application form/ }),
+    );
+
+    await user.clear(screen.getByRole('textbox', { name: 'Question text' }));
+    await user.clear(
+      screen.getByRole('spinbutton', { name: 'Question number' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Remove' }));
+    await user.click(draftButton());
+
+    await waitFor(() =>
+      expect(proposalProposalsSubmitAnswers).toHaveBeenCalledTimes(1),
+    );
+    const sent = vi.mocked(proposalProposalsSubmitAnswers).mock.lastCall[0]
+      .body;
+    expect(sent).toHaveLength(4);
+    expect(sent).toEqual(
+      expect.arrayContaining([
+        { question_uuid: 'text', answer_data: null },
+        { question_uuid: 'number', answer_data: null },
+        { question_uuid: 'plan', answer_data: null },
+        { question_uuid: 'kept', answer_data: 'Kept' },
+      ]),
+    );
   });
 });

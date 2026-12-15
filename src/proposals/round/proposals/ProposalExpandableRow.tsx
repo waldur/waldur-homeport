@@ -173,7 +173,7 @@ export const ProposalExpandableRow: React.FC<ProposalExpandableRowProps> = ({
             },
             {
               key: 'compliance',
-              title: translate('Compliance'),
+              title: translate('Application form'),
               count: questionsCount,
               hidden: !checklistData,
               content: (

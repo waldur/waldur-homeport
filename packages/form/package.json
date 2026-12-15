@@ -6,7 +6,10 @@
   "type": "module",
   "main": "src/index.ts",
   "dependencies": {
+    "@mdxeditor/editor": "^3.52.3",
     "@phosphor-icons/react": "^2.1.7",
+    "@radix-ui/react-popover": "^1.1.19",
+    "@radix-ui/react-tooltip": "^1.2.16",
     "attr-accept": "^3.0.0",
     "classnames": "^2.2.5",
     "es-toolkit": "^1.52.0",
@@ -22,6 +25,7 @@
     "react-dropzone": "^14.3.5",
     "react-final-form": "^6.5.9",
     "react-select": "^5.10.0",
+    "waldur-design-tokens": "workspace:*",
     "waldur-i18n-runtime": "workspace:*",
     "waldur-ui": "workspace:*"
   },

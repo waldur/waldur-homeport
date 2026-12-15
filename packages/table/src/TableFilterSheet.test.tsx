@@ -46,8 +46,10 @@ const renderTable = () => {
   return store;
 };
 
+// jsdom measures the page 0px wide: a phone, where Filter is in the title's ⋮.
 const openPanel = async () => {
-  await userEvent.click(screen.getByRole('button', { name: 'Set filters' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+  await userEvent.click(screen.getByRole('menuitem', { name: /^Filter/ }));
   return screen.findByRole('dialog', { name: 'Filters' });
 };
 
@@ -184,9 +186,9 @@ describe('the table filter panel', () => {
     expect(filters(store)).toEqual([NAME]);
   });
 
-  it('returns focus to the Filters button when the panel closes', async () => {
+  it('returns focus to the menu that opened it when the panel closes', async () => {
     renderTable();
-    const button = screen.getByRole('button', { name: 'Set filters' });
+    const button = screen.getByRole('button', { name: 'Actions' });
     const closesWith = async (
       close: (panel: HTMLElement) => Promise<unknown>,
     ) => {
@@ -272,7 +274,7 @@ describe('the table filter panel', () => {
     );
     expect(drawer).toBeInTheDocument();
     expect(
-      within(drawer).getByRole('button', { name: 'Set filters' }),
+      within(drawer).getByRole('button', { name: 'Actions' }),
     ).toBeVisible();
   });
 });

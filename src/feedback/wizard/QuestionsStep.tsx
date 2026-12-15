@@ -211,7 +211,8 @@ export const QuestionsStep: FC<WizardStepProps> = (props) => {
     if (!locked) {
       result.push({
         title: '',
-        className: 'w-px',
+        // The 44px ⋮ button fills the 44px row, so the cell adds no padding.
+        className: 'w-px py-0',
         render: ({ row }) => (
           <QuestionRowActions
             row={row}
@@ -246,7 +247,11 @@ export const QuestionsStep: FC<WizardStepProps> = (props) => {
         />
       )}
       {questions.length ? (
-        <SimpleTable columns={columns} rows={questions} rowKey="key" />
+        // The table shares the dialog with other fields, so it carries its
+        // own border to set it apart.
+        <div className="overflow-hidden rounded-lg border border-secondary">
+          <SimpleTable columns={columns} rows={questions} rowKey="key" />
+        </div>
       ) : (
         <NoResult
           title={translate('No questions yet')}
@@ -278,7 +283,8 @@ export const QuestionsStep: FC<WizardStepProps> = (props) => {
         <div className="mt-5 flex flex-col gap-5">
           {questions.length > 0 && (
             <BaseButton
-              variant="tertiary"
+              variant="text-primary"
+              size="sm"
               className="self-start"
               label={translate('Add question')}
               iconNode={<PlusIcon weight="bold" />}

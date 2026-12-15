@@ -10,7 +10,7 @@ import { PlanSpendingLimits } from '@/marketplace/details/plan/PlanSpendingLimit
 import { TabbedPlanComponents } from '@/marketplace/details/plan/TabbedPlanComponents';
 import { getOrderablePlans } from '@/marketplace/offerings/details/planPricing';
 
-import { useOrderFormData } from '../selectors';
+import { useConcealOrderFormPrices } from '../selectors';
 import { FormStepProps } from '../types';
 
 export const FormPlanStep = (props: FormStepProps) => {
@@ -19,9 +19,7 @@ export const FormPlanStep = (props: FormStepProps) => {
     [props.offering],
   );
 
-  const { customer } = useOrderFormData();
-  const concealBillingInfo =
-    customer?.display_billing_info_in_projects === false;
+  const concealBillingInfo = useConcealOrderFormPrices();
 
   if (plans.length === 0) {
     return null;

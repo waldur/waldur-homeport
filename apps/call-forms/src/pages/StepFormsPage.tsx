@@ -1,25 +1,101 @@
 import {
   ArrowSquareOutIcon,
+  CaretRightIcon,
   ClipboardTextIcon,
-  LockIcon,
+  CopySimpleIcon,
+  LockSimpleIcon,
+  PlusIcon,
   QuestionIcon,
+  ShareNetworkIcon,
 } from '@phosphor-icons/react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { Page, PageHeader, QueryState } from 'waldur-layout';
 import {
   AlertItem,
   AppLink,
   Badge,
+  BaseButton,
   buttonVariants,
   cn,
   NoResult,
+  Tooltip,
 } from 'waldur-ui';
 
 import { FormEditor } from '../components/FormEditor';
+import {
+  NewStepFormDialog,
+  useStartStepForm,
+} from '../components/NewFormDialog';
 import { callStepsSettingsUrl } from '../links';
 import { CallStep, EditableCall, useCallSteps } from '../queries';
-import { stepFormHref, stepsHref } from '../router';
+import { leaveTo, stepFormHref, stepsHref } from '../router';
+import { otherUses } from '../stepForms';
+
+type ButtonVariant = 'primary' | 'secondary' | 'tertiary';
+
+interface StepProps {
+  call: EditableCall;
+  step: CallStep;
+  /** Every step of the call, to tell what else uses the step's form. */
+  steps: CallStep[];
+}
+
+/** Opens the New form dialog for the step. */
+const NewStepFormButton = ({
+  label,
+  variant = 'tertiary',
+  onStarted,
+  ...props
+}: StepProps & {
+  label: string;
+  variant?: ButtonVariant;
+  onStarted?(): void;
+}) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <BaseButton
+        variant={variant}
+        size="lg"
+        label={label}
+        iconNode={<PlusIcon weight="bold" />}
+        onClick={() => setOpen(true)}
+      />
+      <NewStepFormDialog
+        {...props}
+        open={open}
+        onClose={() => setOpen(false)}
+        onStarted={onStarted}
+      />
+    </>
+  );
+};
+
+/**
+ * Gives the step a copy of its own form: of a shared form, or of one other
+ * places of the call use too, so that it changes for this step alone.
+ */
+const CopyStepFormButton = ({
+  label,
+  variant = 'primary',
+  ...props
+}: StepProps & { label: string; variant?: ButtonVariant }) => {
+  const { call, step, steps } = props;
+  const { start, isPending } = useStartStepForm(call, step, steps);
+  return (
+    <BaseButton
+      variant={variant}
+      size="lg"
+      label={label}
+      iconNode={<CopySimpleIcon weight="bold" />}
+      pending={isPending}
+      onClick={() =>
+        start({ source: 'step', step: step.uuid, name: step.checklist_name })
+      }
+    />
+  );
+};
 
 const ROW_CLASSES =
   'flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-secondary bg-primary px-4 py-3';
@@ -58,13 +134,43 @@ const OffBadge = () => (
   </Badge>
 );
 
+/** Proposals have reached the step: its form can no longer be replaced. */
+const LockedMark = () => {
+  const label = translate(
+    'Proposals have reached this step, so its form can no longer be replaced.',
+  );
+  return (
+    <Tooltip label={label}>
+      <span className="inline-flex text-tertiary">
+        <LockSimpleIcon weight="bold" aria-hidden="true" />
+        {/* The tooltip shows on hover only: screen readers get it here. */}
+        <span className="sr-only">{label}</span>
+      </span>
+    </Tooltip>
+  );
+};
+
+/** The form is also used outside this call. */
+const SharedBadge = () => {
+  const label = translate('Also used by other calls or by the whole portal.');
+  return (
+    <Tooltip label={label}>
+      <span className="inline-flex">
+        <Badge variant="neutral" size="sm">
+          {translate('Shared')}
+        </Badge>
+        <span className="sr-only">{label}</span>
+      </span>
+    </Tooltip>
+  );
+};
+
 const StepRow = ({
   call,
   step,
+  steps,
   position,
-}: {
-  call: EditableCall;
-  step: CallStep;
+}: StepProps & {
   position: number;
 }) => (
   <li className={cn(ROW_CLASSES, step.is_enabled === false && 'opacity-70')}>
@@ -74,25 +180,47 @@ const StepRow = ({
     >
       {position}
     </span>
-    <div className="min-w-0 flex-1">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="font-semibold">{step.name}</span>
+    {/* The whole name and form part opens the step's page, form or not. */}
+    <AppLink
+      to={stepFormHref(call.uuid, step.uuid)}
+      className="group min-w-0 flex-1 rounded-md no-underline hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+    >
+      <span className="flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-1 font-semibold group-hover:text-brand group-hover:underline">
+          {step.name}
+          <CaretRightIcon
+            weight="bold"
+            className="text-tertiary group-hover:text-brand"
+            aria-hidden="true"
+          />
+        </span>
         {step.is_enabled === false && <OffBadge />}
-      </div>
+      </span>
       {step.checklist ? (
-        <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
-          <AppLink
-            to={stepFormHref(call.uuid, step.uuid)}
-            className="font-semibold text-brand wrap-anywhere"
-          >
+        <span className="mt-1 flex flex-wrap items-center gap-2 text-sm">
+          {step.checklist_locked && <LockedMark />}
+          <span className="text-secondary wrap-anywhere">
             {step.checklist_name}
-          </AppLink>
+          </span>
+          {step.checklist_shared && <SharedBadge />}
           <RequiredBadge step={step} />
-        </div>
+        </span>
       ) : (
-        <p className="mt-1 text-sm text-tertiary">{translate('No form')}</p>
+        <span className="mt-1 flex items-center gap-2 text-sm text-tertiary">
+          {step.checklist_locked && <LockedMark />}
+          {translate('No form')}
+        </span>
       )}
-    </div>
+    </AppLink>
+    {!step.checklist && !step.checklist_locked && (
+      <NewStepFormButton
+        call={call}
+        step={step}
+        steps={steps}
+        label={translate('Add a form')}
+        onStarted={() => leaveTo(stepFormHref(call.uuid, step.uuid))}
+      />
+    )}
     <StepsSettingsLink call={call} />
   </li>
 );
@@ -104,7 +232,7 @@ const StepList = ({ call }: { call: EditableCall }) => {
       <PageHeader
         title={translate('Step forms')}
         description={translate(
-          'The forms evaluators and applicants fill in on the workflow steps of {call}, in the order the steps run. A step’s form is chosen in the call’s Steps & settings.',
+          'The forms evaluators and applicants fill in on the workflow steps of {call}, in the order the steps run. Start a step’s own form here, or choose one in the call’s Steps & settings.',
           { call: call.name },
         )}
       />
@@ -133,6 +261,7 @@ const StepList = ({ call }: { call: EditableCall }) => {
                 key={step.uuid}
                 call={call}
                 step={step}
+                steps={steps.data}
                 position={index + 1}
               />
             ))}
@@ -142,22 +271,6 @@ const StepList = ({ call }: { call: EditableCall }) => {
     </Page>
   );
 };
-
-/** The other places of the call that use the same form. */
-const otherUses = (
-  call: EditableCall,
-  step: CallStep,
-  steps: CallStep[],
-): string[] => [
-  ...(call.compliance_checklist === step.checklist
-    ? [translate('the application form')]
-    : []),
-  ...steps
-    .filter(
-      (other) => other.uuid !== step.uuid && other.checklist === step.checklist,
-    )
-    .map((other) => other.name),
-];
 
 const SharedWithinCall = ({ uses }: { uses: string[] }) => (
   <AlertItem
@@ -171,38 +284,134 @@ const SharedWithinCall = ({ uses }: { uses: string[] }) => (
   />
 );
 
-/** A form the user cannot change here, such as one other calls use too. */
-const SharedStepForm = ({
-  call,
-  step,
-}: {
-  call: EditableCall;
-  step: CallStep;
-}) => (
-  <NoResult
-    icon={<LockIcon weight="bold" size={24} />}
-    title={translate('This form is shared')}
-    message={translate(
-      '{form} is also used by other calls or by the whole portal, so a change to it would change their steps too. Only staff can change it.',
-      { form: step.checklist_name },
+const LockedStepForm = () => (
+  <AlertItem
+    type="floating"
+    variant="info"
+    className="mb-4"
+    title={translate('Proposals have reached this step')}
+    body={translate(
+      'Its form holds their answers, so it can no longer be replaced.',
     )}
-    actions={
-      <AppLink
-        to={callStepsSettingsUrl(call.uuid)}
-        className={buttonVariants({ variant: 'tertiary', size: 'lg' })}
-      >
-        {translate('Open Steps & settings')}
-      </AppLink>
-    }
   />
 );
+
+/** Replacing the step's form, or making it the step's own, until proposals reach the step. */
+const StepFormActions = ({
+  uses,
+  ...props
+}: StepProps & { uses: string[] }) => {
+  const { step } = props;
+  if (step.checklist_locked) {
+    return null;
+  }
+  return (
+    <>
+      {step.checklist_shared ? (
+        <CopyStepFormButton
+          {...props}
+          variant="secondary"
+          label={translate('Make a copy')}
+        />
+      ) : uses.length ? (
+        <CopyStepFormButton
+          {...props}
+          variant="secondary"
+          label={translate('Make a copy for this step')}
+        />
+      ) : null}
+      <NewStepFormButton {...props} label={translate('Replace form')} />
+    </>
+  );
+};
+
+/** A form the user cannot change here, such as one other calls use too. */
+const SharedStepForm = (props: StepProps) => {
+  const { call, step } = props;
+  const canChange = !step.checklist_locked;
+  return (
+    <NoResult
+      icon={<ShareNetworkIcon weight="bold" size={24} />}
+      title={translate('This form is shared')}
+      message={
+        canChange
+          ? translate(
+              '{form} is also used by other calls or by the whole portal, so a change to it would change their steps too. Only staff can change it. Make a copy of your own to edit it here; the others keep the original.',
+              { form: step.checklist_name },
+            )
+          : translate(
+              '{form} is also used by other calls or by the whole portal, so a change to it would change their steps too. Only staff can change it. Proposals have reached this step, so it can no longer switch to a copy of its own.',
+              { form: step.checklist_name },
+            )
+      }
+      actions={
+        <div className="flex flex-wrap justify-center gap-3">
+          {canChange && (
+            <>
+              <CopyStepFormButton {...props} label={translate('Make a copy')} />
+              <NewStepFormButton
+                {...props}
+                label={translate('Start another form')}
+              />
+            </>
+          )}
+          <AppLink
+            to={callStepsSettingsUrl(call.uuid)}
+            className={buttonVariants({ variant: 'tertiary', size: 'lg' })}
+          >
+            {translate('Open Steps & settings')}
+          </AppLink>
+        </div>
+      }
+    />
+  );
+};
+
+/** A step without a form: start one, unless proposals have reached the step. */
+const NoStepForm = (props: StepProps) => {
+  const { call, step } = props;
+  return (
+    <NoResult
+      icon={<ClipboardTextIcon weight="bold" size={24} />}
+      title={translate('This step has no form')}
+      message={
+        step.checklist_locked
+          ? translate(
+              'The step is completed without a form. Proposals have reached it, so it can no longer get one.',
+            )
+          : translate(
+              'The step is completed without a form. Start one of the call’s own from a template, another step or blank, or choose one in the call’s Steps & settings.',
+            )
+      }
+      actions={
+        <div className="flex flex-wrap justify-center gap-3">
+          {!step.checklist_locked && (
+            <NewStepFormButton
+              {...props}
+              variant="primary"
+              label={translate('Add a form')}
+            />
+          )}
+          <AppLink
+            to={callStepsSettingsUrl(call.uuid)}
+            className={buttonVariants({ variant: 'tertiary', size: 'lg' })}
+          >
+            {translate('Open Steps & settings')}
+          </AppLink>
+        </div>
+      }
+    />
+  );
+};
 
 const StepForm = ({
   call,
   stepUuid,
+  questionUuid,
 }: {
   call: EditableCall;
   stepUuid: string;
+  questionUuid?: string;
 }) => {
   const steps = useCallSteps(call.uuid);
   const step = steps.data?.find((item) => item.uuid === stepUuid);
@@ -269,28 +478,29 @@ const StepForm = ({
               key={step.checklist}
               callUuid={call.uuid}
               formUuid={step.checklist}
-              readOnly={<SharedStepForm call={call} step={step} />}
-              notice={uses.length ? <SharedWithinCall uses={uses} /> : null}
-            />
-          ) : (
-            <NoResult
-              icon={<ClipboardTextIcon weight="bold" size={24} />}
-              title={translate('This step has no form')}
-              message={translate(
-                'The step is completed without a form. You can choose one in the call’s Steps & settings.',
-              )}
+              questionUuid={questionUuid}
+              readOnly={
+                <SharedStepForm call={call} step={step} steps={steps.data} />
+              }
+              notice={
+                uses.length || step.checklist_locked ? (
+                  <>
+                    {step.checklist_locked && <LockedStepForm />}
+                    {uses.length ? <SharedWithinCall uses={uses} /> : null}
+                  </>
+                ) : null
+              }
               actions={
-                <AppLink
-                  to={callStepsSettingsUrl(call.uuid)}
-                  className={buttonVariants({
-                    variant: 'tertiary',
-                    size: 'lg',
-                  })}
-                >
-                  {translate('Open Steps & settings')}
-                </AppLink>
+                <StepFormActions
+                  call={call}
+                  step={step}
+                  steps={steps.data}
+                  uses={uses}
+                />
               }
             />
+          ) : (
+            <NoStepForm call={call} step={step} steps={steps.data} />
           )}
         </Page>
       )}
@@ -302,12 +512,15 @@ const StepForm = ({
 export const StepFormsPage = ({
   call,
   stepUuid,
+  questionUuid,
 }: {
   call: EditableCall;
   stepUuid?: string;
+  /** The question of the step's form to open it on. */
+  questionUuid?: string;
 }) =>
   stepUuid ? (
-    <StepForm call={call} stepUuid={stepUuid} />
+    <StepForm call={call} stepUuid={stepUuid} questionUuid={questionUuid} />
   ) : (
     <StepList call={call} />
   );

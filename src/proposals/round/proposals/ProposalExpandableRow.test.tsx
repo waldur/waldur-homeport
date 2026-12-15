@@ -98,7 +98,7 @@ describe('ProposalExpandableRow', () => {
     renderRow();
 
     expect(
-      await screen.findByRole('tab', { name: /Compliance.*1/ }),
+      await screen.findByRole('tab', { name: /Application form.*1/ }),
     ).toBeInTheDocument();
     // Without include_all, which returns the hidden ones too.
     expect(proposalProposalsChecklistRetrieve).toHaveBeenCalledWith({

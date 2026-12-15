@@ -12,9 +12,8 @@ import {
 } from 'waldur-js-client';
 
 import { getVisibleQuestions as visibleQuestionsFor } from 'waldur-projects';
-import { BaseButton, FormText } from 'waldur-ui';
+import { BaseButton, FormText, GuidanceText } from 'waldur-ui';
 
-import { GuidanceText } from '@/core/GuidanceText';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { SafeMarkdown } from '@/core/SafeMarkdown';
 import { composeValidators, required } from '@/core/validators';

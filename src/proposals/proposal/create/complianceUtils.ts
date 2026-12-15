@@ -3,22 +3,20 @@ import { FormApi } from 'final-form';
 
 import { isE164PhoneNumber } from 'waldur-form';
 import {
+  arrangeBySection,
+  breaksGroupRules,
   DependencyCheck,
   getDependencyCheck,
   getVisibleQuestions,
   isAnswerCountMet,
   isDisplayOnlyQuestionType,
+  isGroupAnswerComplete,
   isQuestionFileType,
+  RepeatingGroupQuestion,
 } from 'waldur-projects';
 
 import { isEmpty } from '@/core/utils';
 import { translate } from '@/i18n';
-import { arrangeBySection } from '@/marketplace-checklist/ChecklistLayout';
-import {
-  breaksGroupRules,
-  isGroupAnswerComplete,
-  RepeatingGroupQuestion,
-} from '@/marketplace-checklist/RepeatingGroupField';
 
 /**
  * True when a compliance answer counts as "answered".
@@ -177,55 +175,63 @@ export const getMissingComplianceAnswers = <Q extends ComplianceQuestion>(
 export const complianceQuestionAnchorId = (uuid: string) =>
   `compliance-question-${uuid}`;
 
+/** A checklist question as extractComplianceAnswers reads it. */
+interface AnsweredQuestion {
+  uuid: string;
+  question_type: string;
+  existing_answer?: { answer_data?: unknown } | null;
+}
+
 /**
- * Extract compliance answers from form data for API submission
+ * The compliance answers of the form's values, as submit_answers takes them:
+ * each answer given, and `null` for a question whose stored answer the form
+ * now leaves blank, which deletes it. Without that the stored answer would
+ * stay, and come back on the next read. A question left blank that has no
+ * stored answer is not sent. A single select's answer is sent as a list.
  */
 export const extractComplianceAnswers = (
   formData: Record<string, unknown>,
   checklistData?: {
-    questions?: Array<{ uuid: string; question_type: string }>;
+    questions?: AnsweredQuestion[];
   },
 ): Array<{ question_uuid: string; answer_data: unknown }> => {
-  const complianceAnswers: Array<{
-    question_uuid: string;
-    answer_data: unknown;
-  }> = [];
+  const questions = new Map(
+    (checklistData?.questions || []).map((question) => [
+      question.uuid,
+      question,
+    ]),
+  );
+  // A field emptied in the form may be missing from its values altogether.
+  const fields = new Set([
+    ...Object.keys(formData).filter((key) => key.startsWith('compliance_')),
+    ...[...questions.values()]
+      .filter((question) =>
+        isComplianceAnswerFilled(question.existing_answer?.answer_data),
+      )
+      .map(complianceFieldName),
+  ]);
 
-  Object.keys(formData).forEach((key) => {
-    if (key.startsWith('compliance_')) {
-      const questionUuid = key.replace('compliance_', '');
-      let answerData = formData[key];
-
-      // Skip null/undefined/empty values - only submit actual answers
-      if (
-        answerData === null ||
-        answerData === undefined ||
-        answerData === ''
-      ) {
-        return;
-      }
-
-      // Format single_select answers as arrays for backend
-      // Backend expects single_select as ["uuid"] not "uuid"
-      if (answerData && typeof answerData === 'string') {
-        // Check if this is a single_select question by finding it in checklistData
-        const isSelectQuestion = checklistData?.questions?.some(
-          (q) => q.uuid === questionUuid && q.question_type === 'single_select',
-        );
-
-        if (isSelectQuestion) {
-          answerData = [answerData]; // Convert "uuid" to ["uuid"] for backend
-        }
-      }
-
-      complianceAnswers.push({
-        question_uuid: questionUuid,
-        answer_data: answerData,
-      });
+  return [...fields].flatMap((key) => {
+    const questionUuid = key.replace('compliance_', '');
+    const question = questions.get(questionUuid);
+    const answerData = formData[key];
+    if (!isComplianceAnswerFilled(answerData)) {
+      return isComplianceAnswerFilled(question?.existing_answer?.answer_data)
+        ? [{ question_uuid: questionUuid, answer_data: null }]
+        : [];
     }
+    // The backend takes a single select's answer as ["uuid"], not "uuid".
+    return [
+      {
+        question_uuid: questionUuid,
+        answer_data:
+          typeof answerData === 'string' &&
+          question?.question_type === 'single_select'
+            ? [answerData]
+            : answerData,
+      },
+    ];
   });
-
-  return complianceAnswers;
 };
 
 /**

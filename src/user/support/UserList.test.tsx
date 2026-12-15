@@ -1,14 +1,9 @@
 import { screen } from '@testing-library/react';
 import { vi, describe, it, expect } from 'vitest';
 
-import { RoleEnum } from '@/permissions/enums';
 import { renderWithProviders } from '@/test/harness';
 
-import {
-  formatRoleFilter,
-  FullNameField,
-  getOrganizationsWhereOwner,
-} from './UserList';
+import { formatRoleFilter, FullNameField } from './UserList';
 
 vi.mock('@/core/filters', () => ({
   getInitialValues: vi.fn().mockImplementation((arg) => arg),
@@ -28,29 +23,6 @@ const filterMock = {
   ],
 };
 
-const user: any = {
-  permissions: [
-    {
-      scope_uuid: 'f80e006b36b542578fc216d83f2031fa',
-      scope_type: 'customer',
-      scope_name: 'Blackberry',
-      role_name: RoleEnum.CUSTOMER_OWNER,
-    },
-    {
-      scope_uuid: 'gh0e006b36b5425bhfc216d83f2031nh',
-      scope_type: 'customer',
-      scope_name: 'Tomson',
-      role_name: RoleEnum.CUSTOMER_OWNER,
-    },
-    {
-      scope_uuid: '560e006b36b542578fc216d83f2031bn',
-      scope_type: 'project',
-      scope_name: 'Beeline',
-      role_name: RoleEnum.PROJECT_ADMIN,
-    },
-  ],
-};
-
 describe('formatRoleFilter', () => {
   it('should return format of filter compatible with api', () => {
     const expected = {
@@ -65,14 +37,6 @@ describe('formatRoleFilter', () => {
     expect(formatRoleFilter('{broken-json')).toEqual({});
     expect(formatRoleFilter(undefined)).toEqual({});
     expect(formatRoleFilter(null)).toEqual({});
-  });
-});
-
-describe('getOrganizationsWhereOwner', () => {
-  it('should return joint list of organizations where user is an owner', () => {
-    const actual = getOrganizationsWhereOwner(user);
-    const expected = 'Blackberry, Tomson';
-    expect(actual).toEqual(expected);
   });
 });
 

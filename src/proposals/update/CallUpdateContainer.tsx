@@ -4,6 +4,7 @@ import classNames from 'classnames';
 import { FunctionComponent, useMemo } from 'react';
 import { proposalProtectedCallsRetrieve } from 'waldur-js-client';
 
+import { ProposalFieldsSection } from 'waldur-proposals';
 import { AlertItem, useBreadcrumbs } from 'waldur-ui';
 
 import { lazyComponent } from '@/core/lazyComponent';
@@ -42,9 +43,9 @@ import { CallActions } from './CallActions';
 import { CallUpdateHero } from './CallUpdateHero';
 import { COISettingsSection } from './coi-settings/COISettingsSection';
 import { AllocationSettingsSection } from './configuration/AllocationSettingsSection';
+import { ApplicationFormSection } from './configuration/ApplicationFormSection';
 import { CallResourceTemplates } from './configuration/CallResourceTemplates';
 import { GeneralConfigurationSection } from './configuration/GeneralConfigurationSection';
-import { ProposalFieldsSection } from './configuration/ProposalFieldsSection';
 import { CallDocumentsSection } from './documents/CallDocumentsSection';
 import { EditInCallFormsLink, useCallFormsHref } from './EditInCallFormsLink';
 import { CallEligibilitySection } from './eligibility/CallEligibilitySection';
@@ -158,8 +159,13 @@ const Body = ({ call, refetch, loading }) => {
         {
           key: 'application',
           title: translate('Application form'),
-          defaultKey: 'proposal-fields',
+          defaultKey: 'application-form',
           children: [
+            {
+              key: 'application-form',
+              title: translate('Application form'),
+              component: ApplicationFormSection,
+            },
             {
               key: 'proposal-fields',
               title: translate('Project details fields'),
@@ -346,8 +352,8 @@ const Body = ({ call, refetch, loading }) => {
   // per-nested-surface archived guards), and every write needs UPDATE_CALL.
   // Draft and active calls are fully editable by a permitted user. The one
   // field-level exception the backend still enforces is applied inside the
-  // General/Configuration sections: the slug-template and compliance-checklist
-  // fields are locked once proposals exist (call.has_proposals).
+  // General and Application form sections: the slug template and the
+  // application form are locked once proposals exist (call.has_proposals).
   const isReadOnly = call.state === 'archived' || !canUpdate;
 
   return (

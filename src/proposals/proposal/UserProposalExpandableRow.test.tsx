@@ -142,7 +142,7 @@ describe('UserProposalExpandableRow', () => {
     it('leaves out the summary and the checklist it does not have', async () => {
       await renderRow({});
       expect(screen.queryByText('Summary:')).toBeNull();
-      expect(screen.queryByText('Compliance checklist:')).toBeNull();
+      expect(screen.queryByText('Application form:')).toBeNull();
       expect(screen.queryByText('Round deadline:')).toBeNull();
     });
   });

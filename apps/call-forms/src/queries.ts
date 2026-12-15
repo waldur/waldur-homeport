@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { QueryClient, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { getAllPages, MAX_PAGE_SIZE } from 'waldur-api-client';
 import {
@@ -10,8 +10,11 @@ import {
   ProtectedCall,
   proposalProtectedCallsList,
   proposalProtectedCallsRetrieve,
+  proposalProtectedCallsWorkflowCheckRetrieve,
   proposalProtectedCallsWorkflowStepsList,
+  WorkflowCheckFinding,
 } from 'waldur-js-client';
+import { ProposalFieldsCall } from 'waldur-proposals';
 import { useGrants } from 'waldur-shell';
 
 import { canUpdateCall } from './permissions';
@@ -116,16 +119,46 @@ export const useHasProposals = (callUuid: string) =>
     ...REFRESH_ON_RETURN,
   });
 
+/**
+ * What the Project details fields page edits: which fields the call asks
+ * for and in which formats, and whether it has proposals, which limits both.
+ */
+export const useProjectDetailsFields = (callUuid: string) =>
+  keepLoadedOnError(
+    useQuery<ProposalFieldsCall>({
+      queryKey: [CALL_FORMS_QUERY_KEY, 'project-details', callUuid],
+      queryFn: async () => {
+        const { data } = await proposalProtectedCallsRetrieve({
+          path: { uuid: callUuid },
+          query: {
+            field: [
+              'uuid',
+              'state',
+              'has_proposals',
+              'proposal_field_metadata',
+              'proposal_field_config',
+            ],
+          },
+        });
+        return data;
+      },
+      ...REFRESH_ON_RETURN,
+    }),
+  );
+
 /** A workflow step as the step forms pages show it. */
 export type CallStep = Pick<
   CallWorkflowStep,
   | 'uuid'
+  | 'key'
   | 'name'
   | 'order'
   | 'is_enabled'
   | 'checklist'
   | 'checklist_name'
   | 'checklist_required'
+  | 'checklist_shared'
+  | 'checklist_locked'
 >;
 
 /** The call's workflow steps, in the order the workflow runs them. */
@@ -138,6 +171,39 @@ export const useCallSteps = (callUuid: string) =>
           path: { uuid: callUuid },
         });
         return [...(data ?? [])].sort((a, b) => a.order - b.order);
+      },
+      ...REFRESH_ON_RETURN,
+    }),
+  );
+
+const FORM_CHECKS_KEY = [CALL_FORMS_QUERY_KEY, 'form-checks'];
+
+/**
+ * Reads the form checks again, after a change to a form's questions: saving
+ * and moving a question call the API directly, so nothing else does.
+ */
+export const invalidateFormChecks = (queryClient: QueryClient) =>
+  queryClient.invalidateQueries({ queryKey: FORM_CHECKS_KEY });
+
+/** A finding of the workflow check about a question or a whole form. */
+export type FormFinding = WorkflowCheckFinding & { form: string };
+
+/**
+ * What the workflow check finds in the call's forms (waldur-mastermind#1608).
+ * The check also covers the rest of the workflow; the portal's Validation
+ * page shows that. Forms other calls use too are not checked.
+ */
+export const useFormChecks = (callUuid: string) =>
+  keepLoadedOnError(
+    useQuery<FormFinding[]>({
+      queryKey: [...FORM_CHECKS_KEY, callUuid],
+      queryFn: async () => {
+        const { data } = await proposalProtectedCallsWorkflowCheckRetrieve({
+          path: { uuid: callUuid },
+        });
+        return (data?.findings ?? []).filter(
+          (finding): finding is FormFinding => Boolean(finding.form),
+        );
       },
       ...REFRESH_ON_RETURN,
     }),
@@ -213,11 +279,11 @@ export const useFormQuestions = (formUuid: string, enabled: boolean) =>
   );
 
 /**
- * The questions of the form that are shown only under a condition. The
- * conditions cannot be listed by form, so all the user may read are listed
- * and kept to the form's questions.
+ * The conditions of the form's questions: what shows each question. They
+ * cannot be listed by form, so all the user may read are listed and kept to
+ * the form's questions.
  */
-export const useConditionalQuestions = (
+export const useFormConditions = (
   formUuid: string,
   questionUrls: string[] | undefined,
 ) =>
@@ -231,11 +297,7 @@ export const useConditionalQuestions = (
       );
       const ofForm = new Set(questionUrls);
       // By URL: a condition names its question by URL alone.
-      return new Set(
-        conditions
-          .map((condition) => condition.question)
-          .filter((url) => ofForm.has(url)),
-      );
+      return conditions.filter((condition) => ofForm.has(condition.question));
     },
     enabled: Boolean(questionUrls),
     ...REFRESH_ON_RETURN,

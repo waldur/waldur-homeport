@@ -16,6 +16,9 @@ import { ProposalResource } from '@/proposals/types';
 import { Column } from '@/table/types';
 import { renderFieldOrDash } from '@/table/utils';
 
+import { asksRequestQuestions } from './requestAnswers';
+import { UnansweredQuestionsHint } from './RequestAnswersBlock';
+
 /**
  * The offering, with the options the request answers ("QoS: parallel") under
  * it — they decide what is provisioned as much as the amounts do — and, where
@@ -25,9 +28,11 @@ import { renderFieldOrDash } from '@/table/utils';
 const RequestOfferingCell = ({
   row,
   showMissingOptions,
+  proposalUuid,
 }: {
   row: ProposalResource;
   showMissingOptions?: boolean;
+  proposalUuid?: string;
 }) => {
   const summary = formatOptionSummary(getRequestOptionSummary(row));
   return (
@@ -35,6 +40,12 @@ const RequestOfferingCell = ({
       <div>{row.requested_offering.offering_name}</div>
       {summary ? <div className="text-tertiary">{summary}</div> : null}
       {showMissingOptions && <MissingOptionsHint item={row} />}
+      {showMissingOptions && proposalUuid && asksRequestQuestions(row) ? (
+        <UnansweredQuestionsHint
+          proposalUuid={proposalUuid}
+          requestUuid={row.uuid}
+        />
+      ) : null}
     </div>
   );
 };
@@ -52,6 +63,7 @@ const RequestOfferingCell = ({
 export const resourceRequestColumns = ({
   offeringFilter,
   showMissingOptions,
+  proposalUuid,
 }: {
   /** Adds the inline offering filter the applicant's table supports. */
   offeringFilter?: boolean;
@@ -59,11 +71,18 @@ export const resourceRequestColumns = ({
    * edited. A reviewer or call manager reading a submitted proposal cannot
    * answer them. */
   showMissingOptions?: boolean;
+  /** The proposal the requests' answers are read with, for the questions a
+   * request leaves unanswered (with `showMissingOptions`). */
+  proposalUuid?: string;
 } = {}): Column<ProposalResource>[] => [
   {
     title: translate('Offering'),
     render: ({ row }) => (
-      <RequestOfferingCell row={row} showMissingOptions={showMissingOptions} />
+      <RequestOfferingCell
+        row={row}
+        showMissingOptions={showMissingOptions}
+        proposalUuid={proposalUuid}
+      />
     ),
     ...(offeringFilter
       ? {
