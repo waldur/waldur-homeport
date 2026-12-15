@@ -1350,7 +1350,7 @@ describe('Call forms', () => {
       );
     });
 
-    it('leaves staff free to change it', async () => {
+    it('leaves staff free to change an answered question, but not to delete it', async () => {
       vi.mocked(usersMeRetrieve).mockResolvedValue({
         data: {
           uuid: 'staff-1',
@@ -1370,6 +1370,43 @@ describe('Call forms', () => {
       expect(
         within(panel).queryByText('People have answered this question'),
       ).toBeNull();
+      expect(isDisabled(field(panel, 'question_type'))).toBe(false);
+      // The server refuses to delete a question with answers, for staff too.
+      expect(isDisabled(screen.getByRole('button', { name: 'Delete' }))).toBe(
+        true,
+      );
+    });
+
+    it('lets staff delete a question of an answered repeating group', async () => {
+      vi.mocked(usersMeRetrieve).mockResolvedValue({
+        data: {
+          uuid: 'staff-1',
+          is_staff: true,
+          permissions: [],
+          micro_apps: { 'call-forms': true },
+        },
+      } as any);
+      // A group's answers are its own; its questions only show them.
+      vi.mocked(checklistsAdminQuestionsList).mockResolvedValue(
+        page(
+          QUESTIONS.map((item) =>
+            item.uuid === 'papers' || item.uuid === 'paper-title'
+              ? { ...item, has_answers: true }
+              : item,
+          ),
+        ),
+      );
+      renderApp();
+      await userEvent.click(await screen.findByText('Publications'));
+      await screen.findByRole('region', { name: 'Edit question' });
+      expect(isDisabled(screen.getByRole('button', { name: 'Delete' }))).toBe(
+        true,
+      );
+
+      await userEvent.click(screen.getByText('Title of publication'));
+      await waitFor(() =>
+        expect(selectedItem()).toContain('Title of publication'),
+      );
       expect(isDisabled(screen.getByRole('button', { name: 'Delete' }))).toBe(
         false,
       );
