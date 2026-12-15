@@ -700,7 +700,7 @@ describe('an answer cleared before Save as draft', () => {
       question('blank', false),
     ]);
     await user.click(
-      await screen.findByRole('button', { name: /Compliance checklist/ }),
+      await screen.findByRole('button', { name: /Application form/ }),
     );
 
     await user.clear(screen.getByRole('textbox', { name: 'Question text' }));
