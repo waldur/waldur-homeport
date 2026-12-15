@@ -1,4 +1,5 @@
 import {
+  AutofillSourceEnum,
   ChecklistOperators,
   DependencyLogicOperatorEnum,
   QuestionAdmin,
@@ -78,6 +79,10 @@ export interface ChecklistQuestionForm {
   parent?: string | null;
   // The section a question is shown under
   section?: string | null;
+  // Heads the question's column in exports, in place of its text
+  export_alias?: string;
+  // The profile field the answer form fills the answer in from
+  autofill_source?: AutofillSourceEnum | null;
   min_items?: string;
   max_items?: string;
   // Repeating group: rules across its rows, naming its questions by UUID

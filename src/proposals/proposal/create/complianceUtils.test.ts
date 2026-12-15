@@ -12,6 +12,7 @@ import {
   phoneNumbersLeftOut,
   storedFileAnswers,
   withoutRefusedPhoneNumbers,
+  withAutofillValues,
   withStoredFiles,
 } from './complianceUtils';
 
@@ -1015,5 +1016,43 @@ describe('withStoredFiles', () => {
         stored('plan.pdf'),
       ),
     ).toEqual(pending('new.pdf'));
+  });
+});
+
+describe('withAutofillValues', () => {
+  const questions = [
+    { uuid: 'name', autofill_value: 'Ada Lovelace' },
+    { uuid: 'email', autofill_value: 'ada@example.com' },
+    { uuid: 'orcid', autofill_value: null },
+  ];
+
+  it('fills in an unanswered question with the profile value', () => {
+    expect(
+      withAutofillValues(questions, { compliance_name: null }),
+    ).toMatchObject({
+      compliance_name: 'Ada Lovelace',
+      compliance_email: 'ada@example.com',
+    });
+  });
+
+  it('keeps an answer, even an empty one the user typed', () => {
+    expect(
+      withAutofillValues(questions, {
+        compliance_name: 'A. Lovelace',
+        compliance_email: '',
+      }),
+    ).toMatchObject({ compliance_name: 'A. Lovelace', compliance_email: '' });
+  });
+
+  it('leaves a question without a profile value empty', () => {
+    expect(withAutofillValues(questions, {})).not.toHaveProperty(
+      'compliance_orcid',
+    );
+  });
+
+  it('does not change the values it is given', () => {
+    const values = { compliance_name: null };
+    withAutofillValues(questions, values);
+    expect(values).toEqual({ compliance_name: null });
   });
 });

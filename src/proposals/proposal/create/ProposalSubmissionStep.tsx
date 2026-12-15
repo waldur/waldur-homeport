@@ -62,6 +62,7 @@ import {
   answerErrors,
   complianceErrorsByField,
   extractComplianceAnswers,
+  withAutofillValues,
   getMissingComplianceAnswers,
   hasRequiredComplianceQuestion,
   hasValueSaveRefuses,
@@ -292,8 +293,16 @@ export const ProposalSubmissionStep: FC<{
       });
     }
 
-    return baseValues;
-  }, [proposal, checklistData]);
+    // An unanswered question may suggest the applicant's profile value,
+    // where the applicant can still change the answers. Never for someone
+    // changing them on the applicant's behalf: the backend sends them none
+    // either, and their own details must not end up in the proposal.
+    return checklistData?.questions &&
+      isPartEditable(proposal, 'compliance') &&
+      !actingForApplicant
+      ? withAutofillValues(checklistData.questions, baseValues)
+      : baseValues;
+  }, [proposal, checklistData, actingForApplicant]);
 
   // Only add compliance step if checklist has questions
   const shouldAddComplianceStep =

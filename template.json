@@ -6138,6 +6138,11 @@
       "feature_area": "project-digest"
     }
   },
+  "An unanswered question shows this value from the profile of the person filling in the form. They can change it before they save.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "An unknown error occurred": {
     "context": {
       "feature_area": "streaming"
@@ -29113,6 +29118,11 @@
       "feature_area": "settings"
     }
   },
+  "Export alias": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Export all": {
     "context": {
       "feature_area": "usage"
@@ -30696,6 +30706,11 @@
   "Fill in form": {
     "context": {
       "feature_area": "contributions"
+    }
+  },
+  "Fill in from profile": {
+    "context": {
+      "feature_area": "questions"
     }
   },
   "Fill in suggestions": {
@@ -33472,6 +33487,11 @@
   "Has screenshot": {
     "context": {
       "feature_area": "generated"
+    }
+  },
+  "Heads the column of this question's answers in exports, in place of the question text. Unique within the form.": {
+    "context": {
+      "feature_area": "questions"
     }
   },
   "Health": {
@@ -50176,7 +50196,11 @@
       "feature_area": "options"
     }
   },
-  "ORCID": {},
+  "ORCID": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "ORCID API Base URL. Use https://pub.sandbox.orcid.org/v3.0 for testing.": {},
   "ORCID OAuth Authorization URL. Use https://sandbox.orcid.org/oauth for testing.": {},
   "ORCID OAuth2 Client ID for reviewer profile integration.": {},
@@ -95712,6 +95736,7 @@
     }
   },
   "Use lowercase dotted names, for example education.course.completions.": {},
+  "Use only letters, digits, hyphens and underscores.": {},
   "Use passkey": {
     "context": {
       "feature_area": "reauthentication"
@@ -103400,6 +103425,11 @@
   "e.g., my-project-template": {
     "context": {
       "feature_area": "project-templates"
+    }
+  },
+  "e.g., pi_name": {
+    "context": {
+      "feature_area": "questions"
     }
   },
   "eduPerson affiliation": {},

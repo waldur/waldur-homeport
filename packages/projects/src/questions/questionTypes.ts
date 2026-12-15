@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import {
+  AutofillSourceEnum,
   ChecklistOperators,
   ChecklistTypeEnum,
   QuestionTypeEnum,
@@ -24,6 +25,30 @@ const DISPLAY_ONLY_QUESTION_TYPES: QuestionTypeEnum[] = [
 
 export const isDisplayOnlyQuestionType = (questionType?: string | null) =>
   DISPLAY_ONLY_QUESTION_TYPES.includes(questionType as QuestionTypeEnum);
+
+// The types whose answer the server lets a profile value fill in: one line
+// of text.
+export const AUTOFILL_QUESTION_TYPES: QuestionTypeEnum[] = [
+  'text_input',
+  'text_area',
+  'email',
+  'phone_number',
+];
+
+/** The profile fields a question's answer may be filled in from. */
+export const getAutofillSourceOptions = (): Array<{
+  value: AutofillSourceEnum;
+  label: string;
+}> => [
+  { value: 'full_name', label: translate('Full name') },
+  { value: 'first_name', label: translate('First name') },
+  { value: 'last_name', label: translate('Last name') },
+  { value: 'email', label: translate('Email') },
+  { value: 'phone_number', label: translate('Phone number') },
+  { value: 'organization', label: translate('Organization') },
+  { value: 'job_title', label: translate('Job title') },
+  { value: 'orcid', label: translate('ORCID') },
+];
 
 // The types the backend keeps a min and max for, and checks answers against.
 export const RANGE_QUESTION_TYPES: QuestionTypeEnum[] = [

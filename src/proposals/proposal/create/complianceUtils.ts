@@ -189,6 +189,28 @@ interface AnsweredQuestion {
  * stay, and come back on the next read. A question left blank that has no
  * stored answer is not sent. A single select's answer is sent as a list.
  */
+/**
+ * ``values`` with each question left unanswered there filled in with the
+ * user's own profile value its autofill source names. The user may change
+ * it; like any answer, it is saved only with the form.
+ */
+export const withAutofillValues = (
+  questions: ReadonlyArray<{ uuid: string; autofill_value?: string | null }>,
+  values: Record<string, unknown>,
+) => {
+  const filled = { ...values };
+  for (const question of questions) {
+    const field = `compliance_${question.uuid}`;
+    if (
+      question.autofill_value &&
+      (filled[field] === undefined || filled[field] === null)
+    ) {
+      filled[field] = question.autofill_value;
+    }
+  }
+  return filled;
+};
+
 export const extractComplianceAnswers = (
   formData: Record<string, unknown>,
   checklistData?: {
