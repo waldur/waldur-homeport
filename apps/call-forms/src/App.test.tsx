@@ -2014,6 +2014,7 @@ describe('Call forms', () => {
               call: undefined,
               name: 'Portal form',
               replace: false,
+              replacing: null,
             },
           },
         ),
@@ -2100,7 +2101,11 @@ describe('Call forms', () => {
         expect(
           vi.mocked(proposalProtectedCallsStartApplicationForm).mock.calls[0][0]
             .body,
-        ).toMatchObject({ source: 'blank', replace: true }),
+        ).toMatchObject({
+          source: 'blank',
+          replace: true,
+          replacing: 'form-1',
+        }),
       );
     });
 
@@ -2129,6 +2134,7 @@ describe('Call forms', () => {
               checklist: 'form-1',
               name: 'Form of Autumn call',
               replace: true,
+              replacing: 'form-1',
             },
           },
         ),
@@ -2191,6 +2197,7 @@ describe('Call forms', () => {
             checklist: 'step-template',
             name: 'Portal step form',
             replace: false,
+            replacing: null,
           },
         }),
       );
@@ -2236,6 +2243,37 @@ describe('Call forms', () => {
           response: {
             status: 400,
             data: { replace: ['This step already has a form.'] },
+          },
+        },
+      );
+      const create = await blankStepForm();
+      const loads = vi.mocked(proposalProtectedCallsWorkflowStepsList).mock
+        .calls.length;
+      await userEvent.click(create);
+      await waitFor(() =>
+        expect(
+          vi.mocked(proposalProtectedCallsWorkflowStepsList).mock.calls.length,
+        ).toBeGreaterThan(loads),
+      );
+      expect(useNotify().showError).toHaveBeenCalledWith(
+        expect.stringMatching(/another form was set meanwhile/),
+      );
+      // Nothing more is asked or sent: the user chooses again on the page.
+      expect(
+        proposalProtectedCallsWorkflowStepsStartForm,
+      ).toHaveBeenCalledTimes(1);
+    });
+
+    it('reloads the steps when the form the user agreed to replace changed meanwhile', async () => {
+      vi.mocked(proposalProtectedCallsWorkflowStepsStartForm).mockRejectedValue(
+        {
+          response: {
+            status: 400,
+            data: {
+              replacing: [
+                "The step's form changed meanwhile. Reload and try again.",
+              ],
+            },
           },
         },
       );
@@ -2315,6 +2353,7 @@ describe('Call forms', () => {
           step: 'report',
           name: 'Form report-form',
           replace: false,
+          replacing: null,
         }),
       );
     });
@@ -2360,6 +2399,7 @@ describe('Call forms', () => {
             step: 'tech',
             name: 'Form step-form',
             replace: true,
+            replacing: 'step-form',
           },
         }),
       );
@@ -2396,6 +2436,7 @@ describe('Call forms', () => {
         expect(startedWith().body).toMatchObject({
           source: 'blank',
           replace: true,
+          replacing: 'report-form',
         }),
       );
     });
@@ -2424,6 +2465,7 @@ describe('Call forms', () => {
           step: 'report',
           name: 'Form report-form',
           replace: true,
+          replacing: 'report-form',
         }),
       );
     });

@@ -95,6 +95,15 @@ export interface StartRequest {
   name: string;
 }
 
+/**
+ * A start request with the form the user agreed to replace: the one the page
+ * showed when they started, null for none. The server refuses it when the
+ * call or step uses another form by then.
+ */
+interface AgreedStartRequest extends StartRequest {
+  replacing: string | null;
+}
+
 /** Asks before replacing a form; false when the user declines. */
 const useConfirmReplace = () => {
   const { confirm } = useModal();
@@ -118,11 +127,11 @@ const useConfirmReplace = () => {
  * server refused against, such as a form set meanwhile.
  */
 const useGuardedStart = (
-  mutateAsync: (body: StartRequest) => Promise<unknown>,
+  mutateAsync: (body: AgreedStartRequest) => Promise<unknown>,
 ) => {
   // A second click before the first request is sent is not a second request.
   const busy = useRef(false);
-  return async (body: StartRequest, confirm: () => Promise<boolean>) => {
+  return async (body: AgreedStartRequest, confirm: () => Promise<boolean>) => {
     if (busy.current) {
       return;
     }
@@ -143,7 +152,10 @@ const useStartFailed = () => {
   const { showError, showErrorResponse } = useNotify();
   const queryClient = useQueryClient();
   return async (error: any) => {
-    if (error?.response?.data?.replace) {
+    // ``replace``: a form was set where the page showed none; ``replacing``:
+    // the form the user agreed to replace is not the one in place any more.
+    const data = error?.response?.data;
+    if (data?.replace || data?.replacing) {
       showError(
         translate(
           'Could not start the form: another form was set meanwhile. The page shows it now.',
@@ -166,7 +178,7 @@ export const useStartForm = (call: EditableCall, onDone?: () => void) => {
   const failed = useStartFailed();
   const queryClient = useQueryClient();
   const mutation = useMutation({
-    mutationFn: (body: StartRequest) =>
+    mutationFn: (body: AgreedStartRequest) =>
       proposalProtectedCallsStartApplicationForm({
         path: { uuid: call.uuid },
         body: {
@@ -174,7 +186,8 @@ export const useStartForm = (call: EditableCall, onDone?: () => void) => {
           checklist: body.checklist,
           call: body.call,
           name: body.name,
-          replace: Boolean(call.compliance_checklist),
+          replace: body.replacing !== null,
+          replacing: body.replacing,
         },
       }),
     onSuccess: async () => {
@@ -185,9 +198,12 @@ export const useStartForm = (call: EditableCall, onDone?: () => void) => {
     onError: failed,
   });
   const guarded = useGuardedStart(mutation.mutateAsync);
-  const start = (body: StartRequest) =>
-    guarded(body, () =>
-      call.compliance_checklist
+  const start = (body: StartRequest) => {
+    // The form the page shows now: a reload while the user confirms must
+    // not change what the request replaces.
+    const replacing = call.compliance_checklist ?? null;
+    return guarded({ ...body, replacing }, () =>
+      replacing
         ? confirmReplace(
             call.compliance_checklist_name,
             call.compliance_checklist_shared
@@ -202,6 +218,7 @@ export const useStartForm = (call: EditableCall, onDone?: () => void) => {
           )
         : Promise.resolve(true),
     );
+  };
   return { start, isPending: mutation.isPending };
 };
 
@@ -247,7 +264,7 @@ export const useStartStepForm = (
   const failed = useStartFailed();
   const queryClient = useQueryClient();
   const mutation = useMutation({
-    mutationFn: (body: StartRequest) =>
+    mutationFn: (body: AgreedStartRequest) =>
       proposalProtectedCallsWorkflowStepsStartForm({
         path: { uuid: call.uuid, obj_uuid: step.uuid },
         body: {
@@ -255,7 +272,8 @@ export const useStartStepForm = (
           checklist: body.checklist,
           step: body.step,
           name: body.name,
-          replace: Boolean(step.checklist),
+          replace: body.replacing !== null,
+          replacing: body.replacing,
         },
       }),
     onSuccess: async () => {
@@ -266,15 +284,19 @@ export const useStartStepForm = (
     onError: failed,
   });
   const guarded = useGuardedStart(mutation.mutateAsync);
-  const start = (body: StartRequest) =>
-    guarded(body, () =>
-      step.checklist
+  const start = (body: StartRequest) => {
+    // The form the page shows now: a reload while the user confirms must
+    // not change what the request replaces.
+    const replacing = step.checklist ?? null;
+    return guarded({ ...body, replacing }, () =>
+      replacing
         ? confirmReplace(
             step.checklist_name,
             replacedStepFormMessage(call, step, steps),
           )
         : Promise.resolve(true),
     );
+  };
   return { start, isPending: mutation.isPending };
 };
 
