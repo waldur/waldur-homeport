@@ -224,7 +224,14 @@ export const SettingsPanel = ({
               form={form}
               question={question}
               onDeleted={onClose}
-              answered={answeredLock?.answers}
+              answered={
+                answeredLock
+                  ? answeredLock.answers
+                  : // Staff too: the server refuses to delete a question
+                    // with answers of its own. A repeating group's
+                    // questions have none, theirs are kept in the group's.
+                    question.has_answers && !question.parent
+              }
             />
           ) : null
         }
