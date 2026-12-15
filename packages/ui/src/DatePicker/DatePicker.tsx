@@ -35,6 +35,12 @@ import { useCalendarLocale } from './useCalendarLocale';
 export const timeRowClassName =
   'flex items-center justify-center gap-[16px] border-t border-solid border-secondary px-[16px] py-[8px]';
 
+/** A shortcut beside the calendar that picks `value` in one click. */
+export interface DatePickerPreset {
+  label: string;
+  value: Date;
+}
+
 export interface DatePickerProps {
   value: Date | null | undefined;
   onChange(value: Date | null): void;
@@ -45,6 +51,8 @@ export interface DatePickerProps {
   maxDate?: DateBound;
   /** When given, only days matching at least one predicate are selectable. */
   enable?: Array<(date: Date) => boolean>;
+  /** Shortcuts beside the calendar ("In 2 weeks"); keep them within the bounds. */
+  presets?: DatePickerPreset[];
   /** Render the calendar in place, always visible, instead of in a popup. */
   inline?: boolean;
   /**
@@ -101,6 +109,7 @@ export const DatePicker: FC<DatePickerProps> = ({
   minDate,
   maxDate,
   enable,
+  presets,
   inline,
   captionLayout,
   placeholder,
@@ -194,21 +203,64 @@ export const DatePicker: FC<DatePickerProps> = ({
     disabledDays.push((date: Date) => !enable.some((match) => match(date)));
   }
 
+  const calendar = (
+    <Calendar
+      mode="single"
+      required
+      autoFocus={!inline}
+      selected={value ?? undefined}
+      onSelect={handleDaySelect}
+      defaultMonth={value ?? undefined}
+      weekStartsOn={1}
+      locale={locale}
+      captionLayout={captionLayout}
+      disabled={disabled ? true : disabledDays}
+      {...boundsToMonths(minDate, maxDate)}
+    />
+  );
+
   const body = (
     <>
-      <Calendar
-        mode="single"
-        required
-        autoFocus={!inline}
-        selected={value ?? undefined}
-        onSelect={handleDaySelect}
-        defaultMonth={value ?? undefined}
-        weekStartsOn={1}
-        locale={locale}
-        captionLayout={captionLayout}
-        disabled={disabled ? true : disabledDays}
-        {...boundsToMonths(minDate, maxDate)}
-      />
+      {presets?.length && !enableTime && !disabled ? (
+        // A list of shortcuts beside the calendar, as Ant Design's `presets`
+        // and MUI X's `shortcuts` lay them out.
+        <div className="flex">
+          <div
+            data-slot="date-picker-presets"
+            className="flex flex-col gap-1 border-e border-solid border-secondary p-2"
+          >
+            {presets.map((preset) => {
+              const selected =
+                !!value &&
+                DateTime.fromJSDate(value).hasSame(
+                  DateTime.fromJSDate(preset.value),
+                  'day',
+                );
+              // Figma "_Date picker list item": 40px, the calendar cell's
+              // height; brand-subtle fill on hover and when it is the value.
+              return (
+                <button
+                  key={preset.label}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => handleDaySelect(preset.value)}
+                  className={cn(
+                    'min-h-10 w-40 rounded-md px-3 text-start text-sm font-medium text-secondary transition-colors',
+                    'hover:bg-brand-subtle hover:text-brand',
+                    'focus-visible:[outline:2px_solid_var(--focus-ring-color)]',
+                    'aria-pressed:bg-brand-subtle aria-pressed:text-brand',
+                  )}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+          {calendar}
+        </div>
+      ) : (
+        calendar
+      )}
       {enableTime ? (
         <div className={timeRowClassName}>
           <TimeInput
