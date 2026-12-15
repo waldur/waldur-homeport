@@ -35,6 +35,8 @@ export const questionInitialValues = (
     dependency_logic_operator: r.dependency_logic_operator,
     parent: r.parent ?? null,
     section: r.section ?? null,
+    export_alias: r.export_alias || '',
+    autofill_source: r.autofill_source || null,
     min_items: r.min_items ?? undefined,
     max_items: r.max_items ?? undefined,
     column_totals: r.column_totals ?? [],

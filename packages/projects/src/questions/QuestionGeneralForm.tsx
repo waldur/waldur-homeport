@@ -26,6 +26,8 @@ import {
   YesNoOptionsWarning,
 } from './QuestionSelectionFields';
 import {
+  AUTOFILL_QUESTION_TYPES,
+  getAutofillSourceOptions,
   isCallFormChecklistType,
   isDisplayOnlyQuestionType,
   isQuestionFileType,
@@ -48,6 +50,12 @@ const notBelowMin = (value, allValues) =>
   !isBlank(allValues.min_value) &&
   Number(value) < Number(allValues.min_value)
     ? translate('Maximum value cannot be less than the minimum value.')
+    : undefined;
+
+// As the server takes an export alias: a slug.
+const slug = (value) =>
+  value && !/^[-a-zA-Z0-9_]+$/.test(value.trim())
+    ? translate('Use only letters, digits, hyphens and underscores.')
     : undefined;
 
 // The server keeps a description up to this length.
@@ -117,6 +125,14 @@ export const QuestionGeneralForm = ({
   // given before would be missing it.
   const requiredLocked = lock.required && !initialValues?.required;
   const displayOnly = isDisplayOnlyQuestionType(values.question_type);
+  // Only a call's forms are exported and filled in by applicants and
+  // reviewers; a layout element takes no answer, and a question of a
+  // repeating group is answered and exported in the group's rows.
+  const ownAnswer =
+    isCallFormChecklistType(checklist?.checklist_type) &&
+    !local &&
+    !displayOnly &&
+    !values.parent;
   const typeOptions = getTypeOptions({
     local,
     inGroup: Boolean(values.parent),
@@ -290,6 +306,32 @@ export const QuestionGeneralForm = ({
           />
         </AnsweredFields>
       ) : null}
+      {ownAnswer && (
+        <StringGroup
+          name="export_alias"
+          placeholder={translate('e.g., pi_name')}
+          maxLength={100}
+          validate={slug}
+          label={translate('Export alias')}
+          help={translate(
+            "Heads the column of this question's answers in exports, in place of the question text. Unique within the form.",
+          )}
+          space={4}
+        />
+      )}
+      {ownAnswer && AUTOFILL_QUESTION_TYPES.includes(values.question_type) && (
+        <SelectGroup
+          name="autofill_source"
+          options={getAutofillSourceOptions()}
+          simpleValue
+          placeholder={translate('None')}
+          label={translate('Fill in from profile')}
+          description={translate(
+            'An unanswered question shows this value from the profile of the person filling in the form. They can change it before they save.',
+          )}
+          space={4}
+        />
+      )}
       {isOnboardingCustomer && (
         <StringGroup
           name="maps_to_customer_field"

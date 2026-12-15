@@ -39,6 +39,7 @@ import { QuestionForm } from './QuestionForm';
 import { useChecklistQuestions } from './QuestionGroupFields';
 import { questionMessages } from './questionMessages';
 import {
+  AUTOFILL_QUESTION_TYPES,
   isDisplayOnlyQuestionType,
   RANGE_QUESTION_TYPES,
 } from './questionTypes';
@@ -321,6 +322,15 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
       body.column_totals = [];
       body.unique_columns = [];
     }
+    // A layout element takes no answer, and a question of a repeating group
+    // is answered and exported in the group's rows: the server refuses an
+    // alias or a profile value for them.
+    const ownAnswer = !displayOnly && !body.parent;
+    body.export_alias = ownAnswer ? (formData.export_alias || '').trim() : '';
+    body.autofill_source =
+      ownAnswer && AUTOFILL_QUESTION_TYPES.includes(formData.question_type)
+        ? formData.autofill_source || ''
+        : '';
     // Sections do not nest, and a repeating group's questions follow it.
     body.section =
       formData.question_type === 'section' || body.parent

@@ -31,7 +31,10 @@ import { useConfirmApplicantChange } from './actingForApplicant';
 import { ComplianceStatusBadge } from './ComplianceStatusBadge';
 import { proposalContributionsKey } from './contributions/queries';
 import { ChecklistQuestionInput } from './create/ChecklistQuestionInput';
-import { extractComplianceAnswers } from './create/complianceUtils';
+import {
+  extractComplianceAnswers,
+  withAutofillValues,
+} from './create/complianceUtils';
 import { sectionOpenProps, useSectionOpenState } from './sectionOpen';
 
 const complianceFieldName = (question: { uuid: string }) =>
@@ -323,6 +326,15 @@ export const StepChecklistSection: FC<StepChecklistSectionProps> = ({
     () => checklistInitialValues(questions),
     [questions],
   );
+  // Only the person filling in the form gets their profile values: a reader
+  // would see their own in someone else's form. The backend sends a value
+  // only to the contribution's own filler, so a call manager editing it
+  // gets none.
+  const formInitialValues = useMemo(
+    () =>
+      canEdit ? withAutofillValues(questions, initialValues) : initialValues,
+    [canEdit, questions, initialValues],
+  );
 
   const submitAnswers = useManagedMutation<
     any,
@@ -419,7 +431,7 @@ export const StepChecklistSection: FC<StepChecklistSectionProps> = ({
   return (
     <Form
       onSubmit={submit}
-      initialValues={initialValues}
+      initialValues={formInitialValues}
       mutators={{ ...arrayMutators }}
     >
       {({ handleSubmit, values, form, submitting, submitError }) => (

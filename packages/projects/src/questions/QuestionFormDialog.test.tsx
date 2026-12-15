@@ -149,6 +149,112 @@ describe('QuestionFormDialog', () => {
     expect(body).not.toHaveProperty('column_totals');
   });
 
+  it("sends a call form question's export alias and profile field", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <QuestionFormDialog
+        resolve={{
+          checklist: { ...checklist, checklist_type: 'proposal_compliance' },
+        }}
+      />,
+    );
+
+    await user.type(
+      await screen.findByPlaceholderText('Type your question here...'),
+      'Principal investigator',
+    );
+    await openAndSelectOption(user, 'Question type', 'Text input');
+    await user.type(screen.getByLabelText('Export alias'), 'pi_name');
+    await openAndSelectOption(user, 'Fill in from profile', 'Full name');
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    await waitFor(() =>
+      expect(checklistsAdminQuestionsCreate).toHaveBeenCalled(),
+    );
+    const { body } = vi.mocked(checklistsAdminQuestionsCreate).mock.calls[0][0];
+    expect(body).toMatchObject({
+      export_alias: 'pi_name',
+      autofill_source: 'full_name',
+    });
+  });
+
+  it('refuses an export alias that is not a slug', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <QuestionFormDialog
+        resolve={{
+          checklist: { ...checklist, checklist_type: 'workflow_step' },
+        }}
+      />,
+    );
+
+    await user.type(
+      await screen.findByPlaceholderText('Type your question here...'),
+      'Score',
+    );
+    await openAndSelectOption(user, 'Question type', 'Text input');
+    await user.type(screen.getByLabelText('Export alias'), 'PI name');
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    expect(
+      await screen.findByText(
+        'Use only letters, digits, hyphens and underscores.',
+      ),
+    ).toBeInTheDocument();
+    expect(checklistsAdminQuestionsCreate).not.toHaveBeenCalled();
+  });
+
+  it('clears the profile field when the question stops taking text', async () => {
+    vi.mocked(checklistsAdminQuestionDependenciesList).mockResolvedValue({
+      data: [],
+      response: { headers: new Headers() },
+    } as any);
+    vi.mocked(checklistsAdminQuestionsPartialUpdate).mockImplementation(
+      ({ body }) => Promise.resolve({ data: { ...body, uuid: 'q1' } }) as any,
+    );
+    const user = userEvent.setup();
+    renderWithProviders(
+      <QuestionFormDialog
+        resolve={{
+          checklist: { ...checklist, checklist_type: 'proposal_compliance' },
+          question: { uuid: 'q1' } as any,
+        }}
+        initialValues={{
+          description: 'Age',
+          question_type: 'text_input',
+          dependency_logic_operator: 'and',
+          export_alias: 'age',
+          autofill_source: 'job_title',
+        }}
+      />,
+    );
+
+    await screen.findByPlaceholderText('Type your question here...');
+    await openAndSelectOption(user, 'Question type', 'Number');
+    expect(screen.queryByLabelText('Fill in from profile')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    await waitFor(() =>
+      expect(checklistsAdminQuestionsPartialUpdate).toHaveBeenCalled(),
+    );
+    const { body } = vi.mocked(checklistsAdminQuestionsPartialUpdate).mock
+      .calls[0][0];
+    expect(body).toMatchObject({ autofill_source: '' });
+    // The alias holds for any question with an answer of its own.
+    expect(body).not.toHaveProperty('export_alias');
+  });
+
+  it('offers neither outside the forms of a call', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<QuestionFormDialog resolve={{ checklist }} />);
+
+    await screen.findByPlaceholderText('Type your question here...');
+    await openAndSelectOption(user, 'Question type', 'Text input');
+
+    expect(screen.queryByLabelText('Export alias')).toBeNull();
+    expect(screen.queryByLabelText('Fill in from profile')).toBeNull();
+  });
+
   it('sends only what was changed, so a move made meanwhile stays', async () => {
     vi.mocked(checklistsAdminQuestionDependenciesList).mockResolvedValue({
       data: [],
