@@ -353,6 +353,111 @@ describe('extractComplianceAnswers', () => {
       });
     });
   });
+
+  describe('an answer cleared in the form', () => {
+    const stored = (uuid: string, question_type: string, answer: unknown) => ({
+      uuid,
+      question_type,
+      existing_answer: { answer_data: answer },
+    });
+
+    it('removes the stored answer of each question type left blank', () => {
+      const questions = [
+        stored('number', 'number', 42),
+        stored('select', 'single_select', ['opt1']),
+        stored('multi', 'multi_select', ['opt1', 'opt2']),
+        stored('date', 'date', '2026-01-31'),
+        stored('file', 'file', { name: 'plan.pdf', stored_file_id: 'f1' }),
+        stored('files', 'multiple_files', [
+          { name: 'a.pdf', stored_file_id: 'f2' },
+        ]),
+        stored('group', 'repeating_group', [{ c1: 'Row' }]),
+        stored('text', 'text_input', 'Old text'),
+      ];
+      // As the form holds each emptied field: final-form drops an emptied
+      // input's value altogether, a select or file input may leave null, a
+      // list input an empty list.
+      const formData = {
+        compliance_number: '',
+        compliance_select: null,
+        compliance_multi: [],
+        compliance_date: undefined,
+        compliance_file: null,
+        compliance_files: [],
+        compliance_group: [],
+      };
+
+      expect(extractComplianceAnswers(formData, { questions })).toEqual(
+        questions.map(({ uuid }) => ({
+          question_uuid: uuid,
+          answer_data: null,
+        })),
+      );
+    });
+
+    it('does not send a question left blank that has no stored answer', () => {
+      const questions = [
+        { uuid: 'text', question_type: 'text_input', existing_answer: null },
+        { uuid: 'multi', question_type: 'multi_select' },
+        stored('date', 'date', null),
+      ];
+
+      expect(
+        extractComplianceAnswers(
+          { compliance_text: '', compliance_multi: [], compliance_date: null },
+          { questions },
+        ),
+      ).toEqual([]);
+    });
+
+    it('removes an answer that shows a column of a repeating group', () => {
+      // The backend then hides the column as the form does, instead of
+      // holding the rows to it.
+      const questions = [
+        stored('kind', 'single_select', ['gpu']),
+        {
+          ...stored('group', 'repeating_group', [{ name: 'Node', gpus: 4 }]),
+          children: [
+            { uuid: 'name', question_type: 'text_input' },
+            {
+              uuid: 'gpus',
+              question_type: 'number',
+              dependencies_info: { depends_on_question_uuid: 'kind' },
+            },
+          ],
+        },
+      ];
+
+      expect(
+        extractComplianceAnswers(
+          { compliance_kind: null, compliance_group: [{ name: 'Node' }] },
+          { questions },
+        ),
+      ).toEqual([
+        { question_uuid: 'kind', answer_data: null },
+        { question_uuid: 'group', answer_data: [{ name: 'Node' }] },
+      ]);
+    });
+
+    it('sends a stored answer changed or kept as it is', () => {
+      const questions = [
+        stored('a', 'text_input', 'Old'),
+        stored('b', 'boolean', true),
+        stored('c', 'text_input', 'Kept'),
+      ];
+
+      expect(
+        extractComplianceAnswers(
+          { compliance_a: 'New', compliance_b: false, compliance_c: 'Kept' },
+          { questions },
+        ),
+      ).toEqual([
+        { question_uuid: 'a', answer_data: 'New' },
+        { question_uuid: 'b', answer_data: false },
+        { question_uuid: 'c', answer_data: 'Kept' },
+      ]);
+    });
+  });
 });
 
 describe('complianceErrorsByField', () => {

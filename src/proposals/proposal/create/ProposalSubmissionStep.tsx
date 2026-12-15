@@ -177,9 +177,7 @@ const attachDocuments = async (
 const submitComplianceAnswers = async (
   proposal_uuid: string,
   formData: Record<string, unknown>,
-  checklistData?: {
-    questions?: Array<{ uuid: string; question_type: string }>;
-  },
+  checklistData?: Parameters<typeof extractComplianceAnswers>[1],
 ): Promise<
   Pick<AttachedDocuments, 'complianceError' | 'complianceFieldErrors'>
 > => {
