@@ -948,12 +948,10 @@ describe('Disaster recovery: packages', () => {
         name: 'Path: not sorted. Sort ascending',
       }),
     ).toBeInTheDocument();
-    // jsdom measures the page 0px wide, so Export is in the phone's menu.
-    await userEvent.click(
-      within(details).getByRole('button', { name: 'Actions' }),
-    );
+    // jsdom measures the page 0px wide: a phone, where Export alone is a
+    // button.
     expect(
-      await screen.findByRole('menuitem', { name: /Export/ }),
+      within(details).getByRole('button', { name: 'Export' }),
     ).toBeInTheDocument();
     // Each checksum is shortened, whole on hover, and copied with a button.
     expect(
@@ -1138,13 +1136,13 @@ describe('Disaster recovery: mixed permissions', () => {
     renderPage();
     await screen.findByText(/No DR operation yet/);
     // Export alone: no Back up now beside it. jsdom measures the page 0px
-    // wide, so Export is in the phone's menu.
-    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    // wide: a phone, where Export alone is a button and there is no menu.
+    expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument();
     expect(
-      await screen.findByRole('menuitem', { name: /Export/ }),
-    ).toBeInTheDocument();
+      screen.queryByRole('button', { name: 'Back up now' }),
+    ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('menuitem', { name: 'Back up now' }),
+      screen.queryByRole('button', { name: 'Actions' }),
     ).not.toBeInTheDocument();
   });
 });
