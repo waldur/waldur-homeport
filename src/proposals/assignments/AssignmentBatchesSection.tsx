@@ -54,7 +54,7 @@ export const AssignmentBatchesSection: FC<AssignmentBatchesSectionProps> = ({
         title: translate('Reviewer'),
         render: ({ row }: { row: AssignmentBatchList }) => (
           <div>
-            <div className="font-medium">
+            <div className="text-primary">
               {renderFieldOrDash(row.reviewer_name)}
             </div>
             <span className="text-quaternary">{row.reviewer_email}</span>

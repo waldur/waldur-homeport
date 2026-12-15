@@ -61,7 +61,7 @@ const getColumns = (
   {
     title: translate('Pool'),
     render: ({ row }) => (
-      <span className="font-medium text-primary">
+      <span className="text-primary">
         {`${row.offering_name} / ${
           componentNames[row.pool_uuid] || row.component_type
         } (${row.round_name || translate('whole call')})`}

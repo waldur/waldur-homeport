@@ -75,7 +75,7 @@ export const UserTosManagementSection: FC = () => {
               />
             )}
             <div>
-              <div className="font-medium">{row.name}</div>
+              <div className="text-primary">{row.name}</div>
               <div className="text-quaternary small">{row.customer_name}</div>
             </div>
           </div>

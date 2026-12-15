@@ -41,7 +41,7 @@ const nameColumn: Column<PlanRow> = {
     row.component ? (
       <>{row.component.name}</>
     ) : (
-      <span className="font-semibold text-primary">{translate('Total')}</span>
+      <span className="text-primary">{translate('Total')}</span>
     ),
 };
 

@@ -52,7 +52,7 @@ const CategoryColumn = ({ row }: { row: ProviderOffering }) => (
 );
 
 const ResourcesColumn = ({ row }: { row: ProviderOffering }) => (
-  <span className="font-medium">{row.resources_count || 0}</span>
+  <span>{row.resources_count || 0}</span>
 );
 
 const TypeColumn = ({ row }: { row: ProviderOffering }) => (

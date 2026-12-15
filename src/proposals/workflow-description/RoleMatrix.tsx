@@ -92,7 +92,7 @@ const Mark: FC<{
   const target = cellTarget(cell, flag);
   const label = (
     <div className="text-start">
-      <div className="font-semibold">{cellFlagLabel(flag)}</div>
+      <div>{cellFlagLabel(flag)}</div>
       {triggers && <div>{triggers}</div>}
       {reasons.map((reason) => (
         <div key={reason}>{reason}</div>

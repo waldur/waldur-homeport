@@ -57,7 +57,7 @@ export const LimitsSection = ({
         {
           title: translate('Name'),
           render: ({ row }) => (
-            <span className="capitalize font-medium">{row.name}</span>
+            <span className="text-primary capitalize">{row.name}</span>
           ),
         },
         {

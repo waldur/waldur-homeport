@@ -135,7 +135,7 @@ export const MyReviewerSuggestionsSection: FC<
       title: translate('Reviewer'),
       render: ({ row }) => (
         <div className="flex flex-col">
-          <span className="font-medium text-primary">
+          <span className="text-primary">
             {row.suggested_user_name || row.suggested_email}
           </span>
           {row.suggested_user_name && row.suggested_email && (

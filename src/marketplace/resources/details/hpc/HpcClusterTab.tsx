@@ -120,7 +120,7 @@ const getPartitionColumns = (): Column<HpcPartition>[] => [
     title: translate('Partition'),
     render: ({ row }) => (
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium">{row.name}</span>
+        <span>{row.name}</span>
         {!row.published && (
           <Tooltip
             label={translate(

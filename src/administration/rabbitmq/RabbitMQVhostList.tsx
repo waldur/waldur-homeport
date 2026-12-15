@@ -60,9 +60,7 @@ export const RabbitMQVhostList: FC<RabbitMQVhostListProps> = ({ data }) => {
       {
         title: translate('Total messages'),
         render: ({ row }: { row: RmqVhostStats }) => (
-          <span className="font-medium">
-            {row.total_messages.toLocaleString()}
-          </span>
+          <span>{row.total_messages.toLocaleString()}</span>
         ),
       },
       {

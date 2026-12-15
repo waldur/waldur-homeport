@@ -51,7 +51,7 @@ export const AgentQueuesTable: FC<AgentQueuesTableProps> = ({
       {
         title: translate('Messages'),
         render: ({ row }: { row: AgentQueueInfo }) => (
-          <span className="font-medium">{row.messages.toLocaleString()}</span>
+          <span>{row.messages.toLocaleString()}</span>
         ),
       },
       {

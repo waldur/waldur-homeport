@@ -87,7 +87,7 @@ const StepNameCell = ({
   return (
     <div className="step-name-cell__content">
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="font-medium text-primary">{stepName(row)}</span>
+        <span className="text-primary">{stepName(row)}</span>
         {row.is_mandatory && (
           <Badge
             variant="neutral"

@@ -60,7 +60,7 @@ const tableColumns: Column<ClassificationUsageRow>[] = [
   },
   {
     title: translate('Usage'),
-    render: ({ row }) => <span className="font-medium">{row.usage}</span>,
+    render: ({ row }) => <span>{row.usage}</span>,
   },
   {
     title: translate('Limit'),
