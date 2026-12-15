@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { useMemo } from 'react';
 
 import { ENV } from '@/core/config';
+import { translate } from '@/i18n';
 import { Project } from '@/workspace/types';
 
 export interface OrderStartDatePluginOptions {
@@ -53,11 +54,36 @@ export const getOrderStartDateBounds = (
   };
 };
 
+/**
+ * One-click starts counted from today, as calendar units (31 January plus
+ * one month is the last day of February), keeping only those the bounds
+ * allow.
+ */
+export const getOrderStartDatePresets = (
+  { minDate, maxDate }: { minDate?: string; maxDate?: string },
+  now: DateTime = DateTime.local(),
+) =>
+  [
+    { label: translate('In 1 week'), offset: { weeks: 1 } },
+    { label: translate('In 2 weeks'), offset: { weeks: 2 } },
+    { label: translate('In 1 month'), offset: { months: 1 } },
+    { label: translate('In 3 months'), offset: { months: 3 } },
+  ]
+    .map(({ label, offset }) => ({
+      label,
+      date: now.startOf('day').plus(offset),
+    }))
+    .filter(({ date }) => {
+      const iso = date.toISODate();
+      return (!minDate || iso >= minDate) && (!maxDate || iso <= maxDate);
+    })
+    .map(({ label, date }) => ({ label, value: date.toJSDate() }));
+
 export const useOrderStartDateBounds = (
   project: Pick<Project, 'start_date' | 'end_date'> | undefined,
   isRequired = false,
 ) =>
-  useMemo(
-    () => getOrderStartDateBounds(project, isRequired),
-    [project, isRequired],
-  );
+  useMemo(() => {
+    const bounds = getOrderStartDateBounds(project, isRequired);
+    return { ...bounds, presets: getOrderStartDatePresets(bounds) };
+  }, [project, isRequired]);
