@@ -2146,6 +2146,30 @@ describe('Call forms', () => {
       );
     });
 
+    it('says an own form a step also uses stays with that step', async () => {
+      confirm().mockRejectedValueOnce(undefined);
+      vi.mocked(proposalProtectedCallsWorkflowStepsList).mockResolvedValue({
+        data: [
+          step('admin', 'Administrative check', 1),
+          step('tech', 'Technical assessment', 2, 'form-1'),
+        ],
+      } as any);
+      renderApp();
+      const dialog = await openDialog('Replace form');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: /Blank form/ }),
+      );
+      await userEvent.type(within(dialog).getByRole('textbox'), 'New one');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: 'Create form' }),
+      );
+      expect(confirm()).toHaveBeenCalledWith(
+        'Replace Form of Autumn call?',
+        'The application stops using Form of Autumn call. It stays on: Technical assessment.',
+        expect.anything(),
+      );
+    });
+
     it('makes an own copy of a shared form, which stays for the others', async () => {
       vi.mocked(proposalProtectedCallsList).mockResolvedValue(
         page([{ ...CALLS[0], compliance_checklist_shared: true }]),

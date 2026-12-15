@@ -78879,6 +78879,18 @@
     }
   },
   "The application form of a call you manage.": {},
+  "The application stops using {form}. It stays on: {uses}.": {
+    "context": {
+      "variables": {
+        "form": {
+          "type": "unknown"
+        },
+        "uses": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "The assistant is at capacity today. Please try again tomorrow.": {
     "context": {
       "feature_area": "anonymous"
@@ -84218,8 +84230,7 @@
         "form": {
           "type": "unknown"
         }
-      },
-      "feature_area": "call-forms"
+      }
     }
   },
   "This call takes requests through its resource templates. Choose one in the resource requests step.": {
@@ -109520,8 +109531,16 @@
         "form": {
           "type": "unknown"
         }
-      },
-      "feature_area": "call-forms"
+      }
+    }
+  },
+  "{form} belongs to this call only. It is deleted with its questions, unless a step of the call uses it too.": {
+    "context": {
+      "variables": {
+        "form": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "{form} belongs to this step only, so it is deleted with its questions.": {
