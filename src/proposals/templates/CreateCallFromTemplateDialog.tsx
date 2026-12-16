@@ -15,7 +15,7 @@ import { format } from '@/core/ErrorMessageFormatter';
 import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { required } from '@/core/validators';
-import { RadioGroup, StringGroup, SubmitButton } from '@/form';
+import { SelectGroup, StringGroup, SubmitButton } from '@/form';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
@@ -62,6 +62,27 @@ const NameFromTemplate: FC<{ templates: CallTemplate[] }> = ({ templates }) => {
     // rerun this.
   }, [values.template, templates, form]);
   return null;
+};
+
+/** Where the chosen template comes from and what it does. */
+const TemplateSummary: FC<{ templates: CallTemplate[] }> = ({ templates }) => {
+  const { values } = useFormState<FormValues>({
+    subscription: { values: true },
+  });
+  const template = templates.find((t) => t.uuid === values.template);
+  if (!template) return null;
+  return (
+    <span className="flex flex-col gap-1 leading-5">
+      {template.origin ? (
+        <span data-testid="call-template-origin">
+          {originOwner(template.origin)
+            ? `${originOwner(template.origin)} · ${template.origin.process}`
+            : template.origin.process}
+        </span>
+      ) : null}
+      {template.description ? <span>{template.description}</span> : null}
+    </span>
+  );
 };
 
 const SelectedTemplatePreview: FC<{ templates: CallTemplate[] }> = ({
@@ -136,7 +157,7 @@ export const CreateCallFromTemplateDialog: FC<
   return (
     <Form<FormValues>
       onSubmit={(values) => mutation.mutateAsync(values).catch(() => undefined)}
-      render={({ handleSubmit, submitting, invalid, values }) => (
+      render={({ handleSubmit, submitting, invalid }) => (
         <form onSubmit={handleSubmit}>
           <ModalDialog
             title={translate('Create call from template')}
@@ -181,51 +202,32 @@ export const CreateCallFromTemplateDialog: FC<
             ) : (
               <>
                 <NameFromTemplate templates={templates} />
-                <RadioGroup
+                <SelectGroup
                   name="template"
                   label={translate('Template')}
                   required
                   validate={required}
+                  simpleValue
+                  isClearable={false}
+                  placeholder={translate('Choose a template')}
                   options={templates.map((template) => ({
                     value: template.uuid,
-                    label:
-                      template.is_published !== false ? (
-                        template.name
-                      ) : (
-                        <>
-                          {template.name}{' '}
-                          <Badge variant="warning" tone="outline">
-                            {translate('Unpublished')}
-                          </Badge>
-                        </>
-                      ),
-                    description:
-                      template.origin || template.description ? (
-                        <>
-                          {template.origin ? (
-                            <span
-                              className="block"
-                              data-testid="call-template-origin"
-                            >
-                              {originOwner(template.origin)
-                                ? `${originOwner(template.origin)} · ${template.origin.process}`
-                                : template.origin.process}
-                            </span>
-                          ) : null}
-                          {template.description ? (
-                            <span
-                              className={
-                                values.template === template.uuid
-                                  ? 'block'
-                                  : 'line-clamp-2'
-                              }
-                            >
-                              {template.description}
-                            </span>
-                          ) : null}
-                        </>
-                      ) : undefined,
+                    label: template.name,
+                    isPublished: template.is_published !== false,
                   }))}
+                  formatOptionLabel={(option) =>
+                    option.isPublished ? (
+                      option.label
+                    ) : (
+                      <>
+                        {option.label}{' '}
+                        <Badge variant="warning" tone="outline">
+                          {translate('Unpublished')}
+                        </Badge>
+                      </>
+                    )
+                  }
+                  description={<TemplateSummary templates={templates} />}
                 />
                 <StringGroup
                   name="name"

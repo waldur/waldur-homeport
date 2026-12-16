@@ -14451,7 +14451,7 @@
   },
   "Choose a template": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "templates"
     }
   },
   "Choose a template first": {
@@ -94334,7 +94334,6 @@
   },
   "Unpublished": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "hpc"
     }
   },
