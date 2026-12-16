@@ -105,6 +105,10 @@ export const QuestionForm: FC<QuestionFormProps> = ({
       }}
       mutators={mutators}
       initialValues={initialValues}
+      // In a panel, new initial values, such as a question's place after a
+      // move made while it is open, leave what the user has changed. Not in
+      // the dialog: "Create another" restarts the form empty.
+      keepDirtyOnReinitialize={layout === 'panel'}
       render={({ handleSubmit, submitting, pristine, invalid, values }) => {
         // A question inside a repeating group triggers no review of its own:
         // its group does. Its conditions are set as any other question's.

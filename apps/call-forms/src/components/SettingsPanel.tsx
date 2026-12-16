@@ -32,6 +32,7 @@ export type Selection =
       /** Tells one add from the next, so each gets an editor of its own. */
       id: number;
       type: QuestionTypeEnum;
+      /** Its place among the rows it joins, from 1: after them. */
       order: number;
       section?: string | null;
     };
@@ -39,6 +40,11 @@ export type Selection =
 interface SettingsPanelProps {
   form: EditableForm;
   selection: Selection;
+  /** Where the question is shown among its rows, from 1: what its Question
+   * order shows. It follows moves made in the outline meanwhile. */
+  position: number;
+  /** After a save that asks for another place among its rows. */
+  onPlace(saved: QuestionAdmin, position: number): Promise<void>;
   /** What a form people have answered keeps of the selected question. */
   answeredLock?: AnsweredLock;
   /** After a save of an existing question, or a delete. */
@@ -128,6 +134,8 @@ const DeleteButton = ({
 export const SettingsPanel = ({
   form,
   selection,
+  position,
+  onPlace,
   onClose,
   onCreated,
   onCancel,
@@ -136,6 +144,9 @@ export const SettingsPanel = ({
   answeredLock,
 }: SettingsPanelProps) => {
   const created = useRef<QuestionAdmin>(null);
+  const updated = useRef<QuestionAdmin>(null);
+  // The settings as last edited: the place asked for when they are saved.
+  const latest = useRef<ChecklistQuestionForm>(null);
   const queryClient = useQueryClient();
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -146,7 +157,7 @@ export const SettingsPanel = ({
   const question = selection.kind === 'edit' ? selection.question : undefined;
   // Once per selection: new values on a refetch would reset the form and
   // drop what the user has typed.
-  const initialValues = useMemo(
+  const stored = useMemo(
     () =>
       selection.kind === 'edit'
         ? questionInitialValues(selection.question)
@@ -154,11 +165,16 @@ export const SettingsPanel = ({
             question_type: selection.type,
             description: '',
             required: false,
-            order: selection.order,
             section: selection.section ?? null,
             dependency_logic_operator: 'and' as const,
           },
     [selection],
+  );
+  // Question order is the place the question is shown at, not the number it
+  // is sorted by: a move in the outline updates it, unless it was edited.
+  const initialValues = useMemo(
+    () => ({ ...stored, order: position }),
+    [stored, position],
   );
   const messages = questionMessages(
     selection.kind === 'edit'
@@ -181,6 +197,17 @@ export const SettingsPanel = ({
         title={title}
         answeredLock={answeredLock}
         onDone={async () => {
+          // Saved with another place asked for, or added: it goes there, and
+          // the rest of the form moves to make room.
+          const done = created.current ?? updated.current;
+          const wanted = Number(latest.current?.order ?? initialValues.order);
+          if (
+            done &&
+            Number.isFinite(wanted) &&
+            (!question || wanted !== initialValues.order)
+          ) {
+            await onPlace(done, wanted);
+          }
           if (!created.current) {
             onClose();
             return;
@@ -203,9 +230,14 @@ export const SettingsPanel = ({
         }}
         onCancel={onCancel}
         onDirtyChange={onDirtyChange}
-        onValuesChange={onValuesChange}
+        onValuesChange={(values) => {
+          latest.current = values;
+          onValuesChange?.(values);
+        }}
         onSaved={(saved) => {
-          if (!question) {
+          if (question) {
+            updated.current = saved;
+          } else {
             created.current = saved;
           }
           return Promise.all([
