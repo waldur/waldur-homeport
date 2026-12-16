@@ -136,7 +136,7 @@ export const CreateCallFromTemplateDialog: FC<
   return (
     <Form<FormValues>
       onSubmit={(values) => mutation.mutateAsync(values).catch(() => undefined)}
-      render={({ handleSubmit, submitting, invalid }) => (
+      render={({ handleSubmit, submitting, invalid, values }) => (
         <form onSubmit={handleSubmit}>
           <ModalDialog
             title={translate('Create call from template')}
@@ -212,7 +212,17 @@ export const CreateCallFromTemplateDialog: FC<
                                 : template.origin.process}
                             </span>
                           ) : null}
-                          {template.description || null}
+                          {template.description ? (
+                            <span
+                              className={
+                                values.template === template.uuid
+                                  ? 'block'
+                                  : 'line-clamp-2'
+                              }
+                            >
+                              {template.description}
+                            </span>
+                          ) : null}
                         </>
                       ) : undefined,
                   }))}
