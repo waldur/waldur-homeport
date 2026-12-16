@@ -482,6 +482,9 @@ export const states: StateDeclaration[] = [
     name: 'proposals-all-proposals',
     // The summary cards above the calls link here filtered by state.
     url: '?{state}',
+    // Dynamic, so the table's filter sync does not reload the page and bring
+    // back the default states after "Clear filters".
+    params: { state: { dynamic: true } },
     parent: 'proposals',
     // The applicant's list sits under the calls section, which marketplace-only
     // mode does not show; there it lives in the profile instead, so an old
