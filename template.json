@@ -109597,7 +109597,7 @@
       }
     }
   },
-  "{form} belongs to this step only, so it is deleted with its questions.": {
+  "{form} belongs to this step only. It is deleted with its questions, unless someone has already filled it in.": {
     "context": {
       "variables": {
         "form": {
