@@ -17,6 +17,8 @@ import {
 
 import { useUpdateOfferingIntegration } from '../integration/utils';
 
+import { ReleaseAdvisory } from './ReleaseAdvisory';
+
 interface ReleaseSettingsCardProps {
   offering: ProviderOfferingDetails;
   refetch(): Promise<any>;
@@ -58,6 +60,7 @@ export const ReleaseSettingsCard: FC<ReleaseSettingsCardProps> = ({
       title={translate('Release settings')}
       className="mb-5.5"
     >
+      <ReleaseAdvisory offering={offering} className="mb-4" />
       {hasReleaseInput ? null : (
         <AlertItem
           type="floating"
