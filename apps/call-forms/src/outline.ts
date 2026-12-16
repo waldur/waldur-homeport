@@ -64,17 +64,6 @@ export const buildOutline = <Q extends FormQuestion>(
   return top;
 };
 
-/**
- * The order to give a question added at the end of the form. It stays last
- * after a move made while it is being added, which numbers the questions
- * from 1 up.
- */
-export const nextOrder = (questions: FormQuestion[]) =>
-  questions.reduce(
-    (max, question) => Math.max(max, question.order ?? 0),
-    questions.length,
-  ) + 1;
-
 /** Where a top-level question goes: its place, and its section or none. */
 export interface Placement {
   uuid: string;
@@ -235,4 +224,124 @@ export const stepMove = (
   );
   const next = slots[current + step];
   return next ? moveTo(layout, uuid, next.container, next.index) : layout;
+};
+
+/** What decides where a question is listed. */
+export type PlacedQuestion = Pick<
+  FormQuestion,
+  'uuid' | 'question_type' | 'section' | 'parent'
+>;
+
+/** A question not stored yet is listed after the rest of its rows. */
+const LAST = Number.MAX_SAFE_INTEGER;
+
+/** `questions` with `target` placed as it is now: in place of its stored
+ * self, or added after the rest. */
+const including = <Q extends FormQuestion>(
+  questions: Q[],
+  target: PlacedQuestion,
+): FormQuestion[] =>
+  questions.some((question) => question.uuid === target.uuid)
+    ? questions.map((question) =>
+        question.uuid === target.uuid ? { ...question, ...target } : question,
+      )
+    : [...questions, { ...target, order: LAST } as FormQuestion];
+
+const isColumn = (questions: FormQuestion[], target: PlacedQuestion) =>
+  Boolean(target.parent) &&
+  questions.some(
+    (question) =>
+      question.uuid === target.parent &&
+      question.question_type === 'repeating_group',
+  );
+
+/**
+ * The rows `target` is numbered among, in the order shown: its repeating
+ * group's columns, its section's questions, or the top-level rows.
+ */
+const siblingsOf = (questions: FormQuestion[], target: PlacedQuestion) => {
+  const all = including(questions, target);
+  if (isColumn(all, target)) {
+    return sortQuestions(
+      all.filter((question) => question.parent === target.parent),
+    ).map((question) => question.uuid);
+  }
+  const layout = layoutOf(buildOutline(all));
+  return itemsOf(layout, containerOf(layout, target.uuid));
+};
+
+/**
+ * The place `target` is shown at among its rows, from 1: what the editor's
+ * Question order shows. A question not stored yet is placed last.
+ */
+export const positionOf = (questions: FormQuestion[], target: PlacedQuestion) =>
+  siblingsOf(questions, target).indexOf(target.uuid) + 1;
+
+/** What putting a question at a place among its rows changes: the form's
+ * layout, or the order of its group's columns. */
+export type Placing =
+  | { kind: 'layout'; placements: Placement[] }
+  | { kind: 'columns'; orders: Array<{ uuid: string; order: number }> };
+
+/** The index of `position` (from 1); past the end goes last. */
+const indexOf = (position: number) =>
+  Number.isFinite(position) ? Math.max(0, Math.trunc(position) - 1) : LAST;
+
+/**
+ * `target` put at `position` among its rows, the others moving to make room:
+ * the whole layout, numbered from 1 when saved, or the columns of its group
+ * whose order changes.
+ */
+export const placeAt = (
+  questions: FormQuestion[],
+  target: PlacedQuestion,
+  position: number,
+): Placing => {
+  const all = including(questions, target);
+  if (isColumn(all, target)) {
+    const columns = siblingsOf(all, target).filter(
+      (uuid) => uuid !== target.uuid,
+    );
+    columns.splice(Math.min(indexOf(position), columns.length), 0, target.uuid);
+    const stored = new Map(all.map((question) => [question.uuid, question]));
+    return {
+      kind: 'columns',
+      orders: columns
+        .map((uuid, index) => ({ uuid, order: index + 1 }))
+        .filter(({ uuid, order }) => stored.get(uuid).order !== order),
+    };
+  }
+  const layout = layoutOf(buildOutline(all));
+  return {
+    kind: 'layout',
+    placements: placementsOf(
+      moveTo(
+        layout,
+        target.uuid,
+        containerOf(layout, target.uuid),
+        indexOf(position),
+      ),
+    ),
+  };
+};
+
+/** `questions` as they will be once `placing` is saved, `target` among
+ * them as it is placed. */
+export const applyPlacing = <Q extends FormQuestion>(
+  questions: Q[],
+  target: PlacedQuestion,
+  placing: Placing,
+): FormQuestion[] => {
+  const all = including(questions, target);
+  if (placing.kind === 'layout') {
+    return applyPlacements(all, placing.placements);
+  }
+  const orders = new Map(
+    placing.orders.map(({ uuid, order }) => [uuid, order]),
+  );
+  return all.map((question) =>
+    orders.has(question.uuid)
+      ? { ...question, order: orders.get(question.uuid) }
+      : question,
+  );
 };

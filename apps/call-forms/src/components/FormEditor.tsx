@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import {
+  checklistsAdminQuestionsPartialUpdate,
   checklistsAdminReorder,
   QuestionAdmin,
   QuestionTypeEnum,
@@ -17,8 +18,9 @@ import {
   applyPlacements,
   buildOutline,
   FormQuestion,
-  nextOrder,
   Placement,
+  placeAt,
+  positionOf,
 } from '../outline';
 import { buildPreviewQuestions, DRAFT_UUID } from '../preview';
 import {
@@ -249,6 +251,9 @@ const EditableForm = ({
               question:
                 selection.kind === 'edit' ? selection.question : undefined,
               values: draft.values,
+              position: Number.isFinite(Number(draft.values.order))
+                ? Number(draft.values.order)
+                : undefined,
             }
           : undefined,
       ),
@@ -259,6 +264,75 @@ const EditableForm = ({
   const { showErrorResponse } = useNotify();
   // Bumped to open the selected question afresh after a move.
   const [reopened, setReopened] = useState(0);
+
+  /**
+   * Saves `placements` as the form's layout: shown at once, and put back if
+   * the server refuses it (`onRefused` runs then). The questions as stored,
+   * or null.
+   */
+  const saveLayout = async (
+    placements: Placement[],
+    onRefused?: () => void,
+  ): Promise<QuestionAdmin[] | null> => {
+    const key = formQuestionsKey(form.uuid);
+    // A reload under way would bring back the order from before the move.
+    await queryClient.cancelQueries({ queryKey: key });
+    const before = queryClient.getQueryData<QuestionAdmin[]>(key);
+    queryClient.setQueryData<QuestionAdmin[]>(key, (data) =>
+      data ? applyPlacements(data, placements) : data,
+    );
+    let stored: QuestionAdmin[];
+    try {
+      stored = (
+        await checklistsAdminReorder({
+          path: { uuid: form.uuid },
+          body: { questions: placements },
+        })
+      ).data;
+    } catch (error) {
+      queryClient.setQueryData(key, before);
+      onRefused?.();
+      showErrorResponse(error, translate('Unable to move the question.'));
+      return null;
+    }
+    await queryClient.cancelQueries({ queryKey: key });
+    queryClient.setQueryData(key, stored);
+    // A question moved into a section, or out of one, changes the findings.
+    void invalidateFormChecks(queryClient);
+    return stored;
+  };
+
+  /**
+   * Puts a question just saved at `position` among its rows, as its
+   * editor's Question order asks; the others move to make room and the
+   * whole form is numbered anew. A repeating group's columns are numbered
+   * one by one, as the layout leaves them out.
+   */
+  const place = async (saved: QuestionAdmin, position: number) => {
+    const key = formQuestionsKey(form.uuid);
+    // The reload the save started would not have the question's new place.
+    await queryClient.cancelQueries({ queryKey: key });
+    const placing = placeAt(
+      queryClient.getQueryData<QuestionAdmin[]>(key) ?? [],
+      saved,
+      position,
+    );
+    if (placing.kind === 'layout') {
+      await saveLayout(placing.placements);
+      return;
+    }
+    try {
+      for (const { uuid, order } of placing.orders) {
+        await checklistsAdminQuestionsPartialUpdate({
+          path: { uuid },
+          body: { order },
+        });
+      }
+    } catch (error) {
+      showErrorResponse(error, translate('Unable to move the question.'));
+    }
+    await queryClient.invalidateQueries({ queryKey: key });
+  };
 
   /**
    * Saves a move of the outline. The open question's editor sends only what
@@ -279,32 +353,13 @@ const EditableForm = ({
     if (reopen && !(await confirmDiscard())) {
       return false;
     }
-    const key = formQuestionsKey(form.uuid);
-    // A reload under way would bring back the order from before the move.
-    await queryClient.cancelQueries({ queryKey: key });
-    const before = queryClient.getQueryData<QuestionAdmin[]>(key);
-    queryClient.setQueryData<QuestionAdmin[]>(key, (data) =>
-      data ? applyPlacements(data, placements) : data,
-    );
-    let stored: QuestionAdmin[];
-    try {
-      stored = (
-        await checklistsAdminReorder({
-          path: { uuid: form.uuid },
-          body: { questions: placements },
-        })
-      ).data;
-    } catch (error) {
-      queryClient.setQueryData(key, before);
+    const stored = await saveLayout(placements, () =>
       // The open question stays as it was, its changes still unsaved.
-      setUnsavedChanges(unsaved);
-      showErrorResponse(error, translate('Unable to move the question.'));
+      setUnsavedChanges(unsaved),
+    );
+    if (!stored) {
       return false;
     }
-    await queryClient.cancelQueries({ queryKey: key });
-    queryClient.setQueryData(key, stored);
-    // A question moved into a section, or out of one, changes the findings.
-    void invalidateFormChecks(queryClient);
     const fresh = reopen && stored.find((item) => item.uuid === open.uuid);
     if (fresh) {
       setSelection({ kind: 'edit', question: fresh });
@@ -315,13 +370,20 @@ const EditableForm = ({
   };
 
   const add = async (type: QuestionTypeEnum) => {
+    // A section does not go into another one.
+    const section = type === 'section' ? null : sectionOf(selection);
     await select({
       kind: 'new',
       id: ++adds.current,
       type,
-      order: nextOrder(questions.data ?? []),
-      // A section does not go into another one.
-      section: type === 'section' ? null : sectionOf(selection),
+      // After the rows it joins.
+      order: positionOf(questions.data ?? [], {
+        uuid: DRAFT_UUID,
+        question_type: type,
+        section,
+        parent: null,
+      }),
+      section,
     });
     // A new part starts in its settings.
     setView('settings');
@@ -425,6 +487,17 @@ const EditableForm = ({
                     }
                     form={form}
                     selection={selection}
+                    position={
+                      selection.kind === 'edit'
+                        ? positionOf(
+                            questions.data ?? [],
+                            questions.data?.find(
+                              (item) => item.uuid === selection.question.uuid,
+                            ) ?? selection.question,
+                          )
+                        : selection.order
+                    }
+                    onPlace={place}
                     answeredLock={
                       limited
                         ? answeredLockOf(selection, questions.data)

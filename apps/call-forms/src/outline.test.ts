@@ -2,13 +2,16 @@ import { describe, expect, it } from 'vitest';
 
 import {
   applyPlacements,
+  applyPlacing,
   buildOutline,
   containerOf,
   FormQuestion,
   layoutOf,
   moveTo,
-  nextOrder,
+  placeAt,
+  PlacedQuestion,
   placementsOf,
+  positionOf,
   ROOT,
   samePlacements,
   sameQuestions,
@@ -107,15 +110,6 @@ describe('outline layout', () => {
     );
     expect(sameQuestions(added, layout())).toBe(false);
   });
-
-  it('puts a question added last, after any move numbers the form', () => {
-    // Orders kept from an older form, all 0: a move numbers them 1 up.
-    const unnumbered = QUESTIONS.map((item) => ({ ...item, order: 0 }));
-    expect(nextOrder(unnumbered)).toBeGreaterThan(QUESTIONS.length);
-    expect(nextOrder(QUESTIONS)).toBeGreaterThan(
-      Math.max(...QUESTIONS.map((item) => item.order)),
-    );
-  });
 });
 
 describe('keyboard moves', () => {
@@ -147,5 +141,112 @@ describe('keyboard moves', () => {
       'partners',
     ]);
     expect(stepMove(layout(), 'intro', -1)).toEqual(layout());
+  });
+});
+
+describe('question positions', () => {
+  const NEW: PlacedQuestion = {
+    uuid: 'new',
+    question_type: 'text_input',
+    section: null,
+    parent: null,
+  };
+  const ordered = (questions: FormQuestion[]) =>
+    placementsOf(layoutOf(buildOutline(questions))).map((item) => item.uuid);
+
+  it('counts a question among its own rows, from 1', () => {
+    const at = (uuid: string) =>
+      positionOf(
+        QUESTIONS,
+        QUESTIONS.find((item) => item.uuid === uuid),
+      );
+    expect(at('intro')).toBe(1);
+    expect(at('total')).toBe(4);
+    // A section's questions, and a group's columns, count from 1 in it.
+    expect(at('lead')).toBe(1);
+    expect(at('partner')).toBe(1);
+  });
+
+  it('counts by where a question is shown, not by its stored number', () => {
+    // A form never reordered: numbers repeat and skip.
+    const unnumbered = [
+      question('a', 'text_input', 2),
+      question('b', 'text_input', 2),
+      question('c', 'text_input', 7),
+    ];
+    expect(unnumbered.map((item) => positionOf(unnumbered, item))).toEqual([
+      1, 2, 3,
+    ]);
+  });
+
+  it('places a question being added after the rows it joins', () => {
+    expect(positionOf(QUESTIONS, NEW)).toBe(6);
+    expect(positionOf(QUESTIONS, { ...NEW, section: 'team' })).toBe(2);
+    expect(positionOf(QUESTIONS, { ...NEW, section: 'budget' })).toBe(1);
+  });
+
+  it('puts a new question in between, the others moving down', () => {
+    const placing = placeAt(QUESTIONS, NEW, 2);
+    expect(placing.kind).toBe('layout');
+    const placed = applyPlacing(QUESTIONS, NEW, placing);
+    expect(ordered(placed)).toEqual([
+      'intro',
+      'new',
+      'team',
+      'lead',
+      'budget',
+      'total',
+      'partners',
+    ]);
+    expect(positionOf(placed, NEW)).toBe(2);
+    expect(
+      positionOf(
+        placed,
+        placed.find((q) => q.uuid === 'team'),
+      ),
+    ).toBe(3);
+  });
+
+  it('moves a saved question whatever number it was saved with', () => {
+    // Saved with the place asked for as its number, which ties with team.
+    const total = { ...QUESTIONS.find((q) => q.uuid === 'total'), order: 2 };
+    const placed = applyPlacing(QUESTIONS, total, placeAt(QUESTIONS, total, 2));
+    expect(ordered(placed).slice(0, 3)).toEqual(['intro', 'total', 'team']);
+    expect(positionOf(placed, total)).toBe(2);
+  });
+
+  it('places within the question’s own section', () => {
+    const added = { ...NEW, section: 'team' };
+    const placed = applyPlacing(QUESTIONS, added, placeAt(QUESTIONS, added, 1));
+    const team = layoutOf(buildOutline(placed)).sections.team;
+    expect(team).toEqual(['new', 'lead']);
+  });
+
+  it('puts a place past the end last, and one before the start first', () => {
+    const total = QUESTIONS.find((q) => q.uuid === 'total');
+    const last = applyPlacing(QUESTIONS, total, placeAt(QUESTIONS, total, 99));
+    expect(layoutOf(buildOutline(last)).root.at(-1)).toBe('total');
+    const first = applyPlacing(QUESTIONS, total, placeAt(QUESTIONS, total, 0));
+    expect(layoutOf(buildOutline(first)).root[0]).toBe('total');
+  });
+
+  it('numbers a group’s columns anew, changing only those that move', () => {
+    const columns = [
+      question('group', 'repeating_group', 1),
+      question('x', 'text_input', 1, { parent: 'group' }),
+      question('y', 'text_input', 2, { parent: 'group' }),
+      question('z', 'text_input', 3, { parent: 'group' }),
+    ];
+    const z = columns[3];
+    expect(placeAt(columns, z, 1)).toEqual({
+      kind: 'columns',
+      orders: [
+        { uuid: 'z', order: 1 },
+        { uuid: 'x', order: 2 },
+        { uuid: 'y', order: 3 },
+      ],
+    });
+    // Where it already is: nothing to change.
+    expect(placeAt(columns, z, 3)).toEqual({ kind: 'columns', orders: [] });
   });
 });

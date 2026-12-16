@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useQuickShortcuts } from '@/navigation/useQuickShortcuts';
 
-import { EditInCallFormsLink } from './EditInCallFormsLink';
+import {
+  callFormsNoticeTitle,
+  EditInCallFormsLink,
+} from './EditInCallFormsLink';
 
 vi.mock('@/navigation/useQuickShortcuts', () => ({
   useQuickShortcuts: vi.fn(),
@@ -26,7 +29,11 @@ describe('EditInCallFormsLink', () => {
   it('opens the app on the call', () => {
     render(
       <EditInCallFormsLink
-        call={{ uuid: 'call-1', compliance_checklist: 'form-1' }}
+        call={{
+          uuid: 'call-1',
+          compliance_checklist: 'form-1',
+          has_proposals: false,
+        }}
       />,
     );
     expect(
@@ -40,18 +47,97 @@ describe('EditInCallFormsLink', () => {
     offer('provider-calls');
     render(
       <EditInCallFormsLink
-        call={{ uuid: 'call-1', compliance_checklist: 'form-1' }}
+        call={{
+          uuid: 'call-1',
+          compliance_checklist: 'form-1',
+          has_proposals: false,
+        }}
       />,
     );
     expect(screen.queryByRole('link')).toBeNull();
   });
 
-  it('is hidden while the call has no form', () => {
+  it('starts a form while the call has none', () => {
     render(
       <EditInCallFormsLink
-        call={{ uuid: 'call-1', compliance_checklist: null }}
+        call={{
+          uuid: 'call-1',
+          compliance_checklist: null,
+          has_proposals: false,
+        }}
+      />,
+    );
+    expect(
+      screen
+        .getByRole('link', { name: /Start in Call forms/ })
+        .getAttribute('href'),
+    ).toBe('/call-forms/?call=call-1');
+  });
+
+  it('is hidden when the call has proposals and no form', () => {
+    render(
+      <EditInCallFormsLink
+        call={{
+          uuid: 'call-1',
+          compliance_checklist: null,
+          has_proposals: true,
+        }}
       />,
     );
     expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  it('still edits the form once the call has proposals', () => {
+    render(
+      <EditInCallFormsLink
+        call={{
+          uuid: 'call-1',
+          compliance_checklist: 'form-1',
+          has_proposals: true,
+        }}
+      />,
+    );
+    expect(
+      screen.getByRole('link', { name: /Edit in Call forms/ }),
+    ).toBeTruthy();
+  });
+});
+
+describe('callFormsNoticeTitle', () => {
+  const call = (fields: {
+    compliance_checklist?: string | null;
+    compliance_checklist_shared?: boolean | null;
+    has_proposals?: boolean;
+  }) => ({
+    compliance_checklist: 'form-1',
+    compliance_checklist_shared: false,
+    has_proposals: false,
+    ...fields,
+  });
+
+  it('offers both ways to give a call without a form one', () => {
+    expect(callFormsNoticeTitle(call({ compliance_checklist: null }))).toMatch(
+      /Choose a ready form below, or start a form of the call’s own/,
+    );
+  });
+
+  it('points to a copy of a shared form', () => {
+    expect(
+      callFormsNoticeTitle(call({ compliance_checklist_shared: true })),
+    ).toMatch(/make a copy of the call’s own/);
+  });
+
+  it('offers no copy once the call has proposals', () => {
+    expect(
+      callFormsNoticeTitle(
+        call({ compliance_checklist_shared: true, has_proposals: true }),
+      ),
+    ).toMatch(/only staff can change its questions/);
+  });
+
+  it('says where the call’s own form is edited', () => {
+    expect(callFormsNoticeTitle(call({}))).toBe(
+      'The questions of the application form are edited in Call forms.',
+    );
   });
 });

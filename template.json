@@ -75560,6 +75560,11 @@
       "feature_area": "mail"
     }
   },
+  "Start in Call forms": {
+    "context": {
+      "feature_area": "update"
+    }
+  },
   "Start it to use it again.": {
     "context": {
       "feature_area": "my-infrastructure"
@@ -82084,11 +82089,7 @@
       "feature_area": "call-forms"
     }
   },
-  "The questions of the application form are edited in Call forms.": {
-    "context": {
-      "feature_area": "update"
-    }
-  },
+  "The questions of the application form are edited in Call forms.": {},
   "The questions of the request are not loaded.": {
     "context": {
       "feature_area": "resource-requests-step"
@@ -84119,6 +84120,16 @@
       "feature_area": "oauth"
     }
   },
+  "This application form is shared with other calls or the whole portal, so only staff can change its questions.": {
+    "context": {
+      "feature_area": "update"
+    }
+  },
+  "This application form is shared with other calls or the whole portal. To change its questions, make a copy of the call’s own in Call forms.": {
+    "context": {
+      "feature_area": "update"
+    }
+  },
   "This assignment item is blocked due to a conflict of interest. Forcing an unblock will allow the reviewer to proceed with reviewing the proposal \"{proposal}\". A reason is required for audit purposes.": {
     "context": {
       "variables": {
@@ -84196,6 +84207,7 @@
       "feature_area": "reports"
     }
   },
+  "This call has no application form. Choose a ready form below, or start a form of the call’s own in Call forms: blank, from a template or from another call.": {},
   "This call has no form": {
     "context": {
       "primary_ui_type": "title",
