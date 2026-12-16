@@ -73,7 +73,7 @@ export const ReportingTitle: FC<ReportingTitleProps> = ({
         <div>
           <h1 className="mb-0 text-2xl">{report.title}</h1>
           {description && (
-            <p className="text-quaternary text-xs mb-0 mt-1">{description}</p>
+            <p className="text-quaternary text-sm mb-0 mt-1">{description}</p>
           )}
         </div>
       </div>
