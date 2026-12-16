@@ -15,6 +15,7 @@ import { NumberGroup } from '@/form';
 import { SubmitButton } from '@/form/SubmitButton';
 import { translate } from '@/i18n';
 import { QuotaProgressBar } from '@/marketplace/resources/details/QuotaProgressBar';
+import { getUsagePercent } from '@/marketplace/resources/details/quotaUsage';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { DASH_ESCAPE_CODE } from '@/table/constants';
 import { ExpandableContainer } from '@/table/ExpandableContainer';
@@ -36,7 +37,7 @@ export const calculateQuotaPercentage = (
   if (userLimit == null) userLimit = defaultLimit;
   if (userLimit === -1) return null;
   if (userLimit === 0) return 100;
-  const percentage = Math.round((usage / userLimit) * 100);
+  const percentage = getUsagePercent(usage, userLimit);
   return Math.min(percentage, 100);
 };
 

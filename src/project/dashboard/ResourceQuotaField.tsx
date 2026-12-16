@@ -2,6 +2,7 @@ import { OfferingComponent } from 'waldur-js-client';
 
 import { PercentProgress } from '@/core/PercentProgress';
 import { getUsagePercentOfLimitComponent } from '@/marketplace/resources/details/QuotaCell';
+import { getUsageVariant } from '@/marketplace/resources/details/quotaUsage';
 import {
   formatQuotaUnits,
   getQuotaCellProps,
@@ -27,7 +28,7 @@ export const ResourceQuotaField = ({
   return progressBar ? (
     <PercentProgress
       value={percent}
-      variant={percent > 66 ? 'danger' : percent > 33 ? 'warning' : undefined}
+      variant={getUsageVariant(percent)}
       compact
     />
   ) : (
