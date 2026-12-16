@@ -303,6 +303,40 @@ describe('hasMicroAppFeatures', () => {
     );
     expect(hasMicroAppFeatures(needs, {})).toBe(false);
   });
+
+  it('needs one of the module flags an app of modules names', () => {
+    const modules = app({
+      features: ['infosystem.enabled'],
+      anyFeatures: ['infosystem.resilience', 'infosystem.disaster_recovery'],
+    });
+    expect(
+      hasMicroAppFeatures(modules, {
+        infosystem: { enabled: true, disaster_recovery: true },
+      }),
+    ).toBe(true);
+    expect(
+      hasMicroAppFeatures(modules, {
+        infosystem: { enabled: true, resilience: false },
+      }),
+    ).toBe(false);
+    // The modules alone do not do: the flags in `features` still all count.
+    expect(
+      hasMicroAppFeatures(modules, {
+        infosystem: { enabled: false, resilience: true },
+      }),
+    ).toBe(false);
+  });
+
+  it('lists the app for a user only with one of its module flags on', () => {
+    const modules = app({ anyFeatures: ['infosystem.resilience'] });
+    expect(isMicroAppVisible(modules, viewer(), ON)).toBe(false);
+    expect(
+      isMicroAppVisible(modules, viewer(), {
+        ...ON,
+        infosystem: { resilience: true },
+      }),
+    ).toBe(true);
+  });
 });
 
 describe('useMicroAppEntry', () => {

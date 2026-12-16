@@ -65,7 +65,7 @@ Pages and routing are shared as well; don't copy them from another app:
     resource's details page), `logout()` for `AppShell`'s `logoutHref`, and
     `login(next)`. An app keeps one in its `links.ts`
     (`export const portal = createPortalLinks('<app>')`). `portalUrl(appName,
-    path)` is what it builds on.
+path)` is what it builds on.
   - `useFormatMoney()` formats amounts in the deployment's currency.
 
 `apps/ai-inference` is the reference for a project-scoped app, and
@@ -289,6 +289,10 @@ Whatever the setting, an app is only ever listed for the users its
   Without one, or with a name the set lacks, the menu shows the title's
   initials. A new icon is added to that set.
 - **`features`**: feature flags (`section.key`) that must all be on.
+- **`anyFeatures`**: feature flags of which at least one must be on as
+  well, for an app made of modules that each have their own flag. Resilience
+  and DR lists `infosystem.resilience` and `infosystem.disaster_recovery`:
+  with both off it is not offered, even with `infosystem.enabled` on.
 - **`roles`**: the user must hold one of these roles (any scope); empty,
   with no `positions` either, means every signed-in user. Staff and support
   always pass.
