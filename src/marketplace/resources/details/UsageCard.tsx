@@ -145,6 +145,7 @@ export const UsageCard = ({ resource }: { resource: Resource }) => {
             // controls onto the next one, or grow with each chip.
             <div className="w-[250px]">
               <Select
+                size="lg"
                 getOptionValue={(option) => option.uuid}
                 getOptionLabel={(option) => option.full_name || option.username}
                 value={users}
@@ -158,6 +159,7 @@ export const UsageCard = ({ resource }: { resource: Resource }) => {
           ) : null}
           {periodOptions.length > 1 && (
             <SegmentedControl<number>
+              size="lg"
               aria-label={translate('Time period')}
               options={periodOptions}
               value={period}
@@ -179,6 +181,7 @@ export const UsageCard = ({ resource }: { resource: Resource }) => {
                 : translate('Show as chart')
             }
             variant="tertiary"
+            size="lg"
             onClick={() =>
               setMode((prev) => (prev === 'chart' ? 'table' : 'chart'))
             }
