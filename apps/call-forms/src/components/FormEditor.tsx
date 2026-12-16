@@ -67,7 +67,10 @@ const selectionKey = (selection: Selection) =>
  * What a form people have answered keeps of the selected question, for an
  * editor who is not staff (waldur-mastermind#1586): an answered question its
  * answer type, limits and options; an answered or required one, or a section
- * holding one, its conditions; and no question becomes required.
+ * holding one, its conditions; and no question becomes required. Answers
+ * given while hidden from the applicant stay hidden (waldur-mastermind#1513):
+ * an answered hidden question, or a hidden section holding an answered
+ * question not hidden itself, keeps the setting.
  */
 const answeredLockOf = (
   selection: Selection,
@@ -88,6 +91,16 @@ const answeredLockOf = (
           (item) => item.section === question.uuid && keepsConditions(item),
         )),
     required: true,
+    hidden:
+      Boolean(question.hidden_from_applicant) &&
+      (question.has_answers ||
+        (question.question_type === 'section' &&
+          questions.some(
+            (item) =>
+              item.section === question.uuid &&
+              item.has_answers &&
+              !item.hidden_from_applicant,
+          ))),
   };
 };
 

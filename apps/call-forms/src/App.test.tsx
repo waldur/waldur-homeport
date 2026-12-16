@@ -1350,6 +1350,62 @@ describe('Call forms', () => {
       );
     });
 
+    it('keeps answers given while hidden from the applicant hidden', async () => {
+      vi.mocked(checklistsAdminRetrieve).mockResolvedValue({
+        data: {
+          uuid: 'form-1',
+          url: '/checklists/form-1/',
+          name: 'Form of Autumn call',
+          checklist_type: 'workflow_step',
+          can_edit: true,
+          answered_completions_count: 3,
+        },
+      } as any);
+      vi.mocked(checklistsAdminQuestionsList).mockResolvedValue(
+        page(
+          QUESTIONS.map((item) =>
+            item.uuid === 'science'
+              ? { ...item, hidden_from_applicant: true }
+              : item.uuid === 'aims'
+                ? { ...item, has_answers: true }
+                : item.uuid === 'ethics'
+                  ? { ...item, hidden_from_applicant: true }
+                  : item,
+          ),
+        ),
+      );
+      renderApp();
+
+      // A hidden section holding an answered question keeps the setting.
+      await userEvent.click(await screen.findByText('Your science'));
+      let panel = await screen.findByRole('region', { name: 'Edit section' });
+      expect(isDisabled(field(panel, 'hidden_from_applicant'))).toBe(true);
+      expect(
+        within(panel).getByText(
+          'People have answered while the answers were hidden from the applicant, so they stay hidden.',
+        ),
+      ).toBeTruthy();
+
+      // Its question says the section hides it.
+      await userEvent.click(
+        screen.getByRole('button', { name: /^Describe your aims/ }),
+      );
+      panel = await screen.findByRole('region', { name: 'Edit question' });
+      expect(
+        await within(panel).findByText(
+          'Its answers are already hidden from the applicant with its section.',
+        ),
+      ).toBeTruthy();
+
+      // A hidden question nobody has answered can still be shown.
+      await userEvent.click(
+        screen.getByRole('button', { name: /^Any ethics issues/ }),
+      );
+      panel = await screen.findByRole('region', { name: 'Edit question' });
+      await within(panel).findByDisplayValue('Any ethics issues?');
+      expect(isDisabled(field(panel, 'hidden_from_applicant'))).toBe(false);
+    });
+
     it('leaves staff free to change an answered question, but not to delete it', async () => {
       vi.mocked(usersMeRetrieve).mockResolvedValue({
         data: {

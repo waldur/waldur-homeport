@@ -156,6 +156,7 @@ export const QuestionForm: FC<QuestionFormProps> = ({
                 <TabsContent value="visibility">
                   <QuestionVisibilityForm
                     checklistUuid={checklist?.uuid}
+                    checklistType={checklist?.checklist_type}
                     question={question}
                     // As the save has it: a repeating group is never in
                     // another.

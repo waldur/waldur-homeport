@@ -88,6 +88,50 @@ export const isCallFormChecklistType = (type?: ChecklistTypeEnum | null) =>
   !!type && CALL_FORM_CHECKLIST_TYPES.includes(type);
 
 /**
+ * Whether a question's answers can be kept from the applicant: in a form
+ * evaluators fill in, a question with an answer of its own, a section or a
+ * repeating group. A question of a group is answered in the group's answer.
+ */
+export const canHideFromApplicant = ({
+  checklistType,
+  questionType,
+  parent,
+}: {
+  checklistType?: ChecklistTypeEnum | null;
+  questionType?: string | null;
+  parent?: string | null;
+}) =>
+  checklistType === 'workflow_step' &&
+  !parent &&
+  questionType !== 'title' &&
+  questionType !== 'instructions';
+
+interface HidingQuestion {
+  uuid?: string;
+  hidden_from_applicant?: boolean;
+  section?: string | null;
+  parent?: string | null;
+}
+
+/**
+ * Whether the applicant is kept from a question's answers: by its own
+ * setting, its section's, or those of the repeating group it belongs to.
+ */
+export const answersHiddenFromApplicant = (
+  question: HidingQuestion,
+  questions: HidingQuestion[],
+) => {
+  const byUuid = new Map(questions.map((q) => [q.uuid, q]));
+  const hidden = (q?: HidingQuestion) =>
+    Boolean(
+      q &&
+      (q.hidden_from_applicant ||
+        (q.section && byUuid.get(q.section)?.hidden_from_applicant)),
+    );
+  return hidden(question) || hidden(byUuid.get(question.parent ?? undefined));
+};
+
+/**
  * A function, not a list: a micro-app loads this before its language. Keyed
  * by every type the API has, so a type it adds fails to compile until it is
  * named here and can be chosen for a question.

@@ -40,6 +40,7 @@ import { useChecklistQuestions } from './QuestionGroupFields';
 import { questionMessages } from './questionMessages';
 import {
   AUTOFILL_QUESTION_TYPES,
+  canHideFromApplicant,
   isDisplayOnlyQuestionType,
   RANGE_QUESTION_TYPES,
 } from './questionTypes';
@@ -334,6 +335,17 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
       ownAnswer && AUTOFILL_QUESTION_TYPES.includes(formData.question_type)
         ? formData.autofill_source || ''
         : '';
+    // The server refuses the setting where the applicant reads the answers
+    // anyway, or where they are kept in a repeating group's.
+    // Not knowing the form's type, the editor leaves the setting as stored.
+    if (checklist?.checklist_type) {
+      body.hidden_from_applicant =
+        canHideFromApplicant({
+          checklistType: checklist.checklist_type,
+          questionType: formData.question_type,
+          parent: body.parent,
+        }) && Boolean(formData.hidden_from_applicant);
+    }
     // Sections do not nest, and a repeating group's questions follow it.
     body.section =
       formData.question_type === 'section' || body.parent
@@ -350,9 +362,11 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
     try {
       const { body, minSelections, deferMinSelections } = toBody(formData);
 
-      // Conditions removed here go before the question is saved: the server
+      // Conditions removed go before the question is saved: the server
       // refuses to move a question into or out of a repeating group while it
-      // holds a condition the new place does not allow.
+      // holds a condition the new place does not allow, and the question
+      // saved without one may then be shown to the applicant while the
+      // question it named is hidden from them.
       const prevConditions = initialValuesWithDeps?.conditions || [];
       const conditions = formData.conditions || [];
       const removedConditions = prevConditions.filter(
@@ -599,6 +613,7 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
       // Only a retry after a partial failure reuses it; "Create another"
       // must create a new question.
       setSavedQuestion(null);
+      deletedConditions.current.clear();
       return true;
     } catch (e) {
       showErrorResponse(

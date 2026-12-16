@@ -9420,6 +9420,15 @@
       }
     }
   },
+  "At most {limit} characters.": {
+    "context": {
+      "variables": {
+        "limit": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "At most {maximum}.": {
     "context": {
       "variables": {
@@ -33776,6 +33785,11 @@
       "feature_area": "features"
     }
   },
+  "Hide answers from the applicant": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Hide audit log tab from non-staff and non-support users.": {
     "context": {
       "feature_area": "features"
@@ -37753,6 +37767,11 @@
   "Its actions run at the next evaluation of the policy.": {
     "context": {
       "feature_area": "cost-policies"
+    }
+  },
+  "Its answers are already hidden from the applicant with its section.": {
+    "context": {
+      "feature_area": "questions"
     }
   },
   "Its columns are deleted with it.": {
@@ -55616,6 +55635,11 @@
     }
   },
   "People have answered this question, so this cannot change.": {},
+  "People have answered while the answers were hidden from the applicant, so they stay hidden.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "People who hold the role evaluate a proposal, for example as its lead or second rapporteur. They are not part of the applicant team.": {
     "context": {
       "feature_area": "proposal-roles"
@@ -78861,6 +78885,16 @@
       "feature_area": "diagram"
     }
   },
+  "The applicant team never sees the answers to the questions in this section, for example notes to the call team.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
+  "The applicant team never sees the answers, for example a note to the call team, even where they read the rest of this form.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "The applicant's labels cannot show counts: the applicant is not told how their evaluation is staffed.": {},
   "The applicant's own step cannot have a discussion: discussions are for the people evaluating the proposal.": {},
   "The application and step forms of the calls you manage.": {
@@ -84357,6 +84391,7 @@
       "feature_area": "my-infrastructure"
     }
   },
+  "This condition names a question that this question cannot depend on where it is now. Remove the condition to save.": {},
   "This configuration contains placeholder values (e.g., <YOUR_API_TOKEN_HERE>) that need to be replaced with actual values before use.": {
     "context": {
       "feature_area": "site-agent"
@@ -97937,6 +97972,12 @@
       "feature_area": "resource-pending"
     }
   },
+  "View people": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
   "View policy": {
     "context": {
       "feature_area": "project"
@@ -98318,6 +98359,7 @@
       "feature_area": "bulk"
     }
   },
+  "Wait until the files finish uploading.": {},
   "Waiting": {
     "context": {
       "primary_ui_type": "label",
@@ -106656,6 +106698,18 @@
       "feature_area": "my-infrastructure"
     }
   },
+  "{count} / {limit} characters": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        },
+        "limit": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "{count} More resources": {
     "context": {
       "variables": {
@@ -112161,6 +112215,16 @@
         }
       },
       "feature_area": "create"
+    }
+  },
+  "{question} (same row)": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "questions"
     }
   },
   "{question} (set its minimum value to 0 or more first)": {

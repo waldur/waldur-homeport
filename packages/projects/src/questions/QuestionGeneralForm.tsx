@@ -18,7 +18,10 @@ import { LikertPreview } from './LikertField';
 import { isPdfOnly } from './pdfOnly';
 import { QuestionAnswerOptions } from './QuestionAnswerOptions';
 import { QuestionFileFields } from './QuestionFileFields';
-import { QuestionGroupFields } from './QuestionGroupFields';
+import {
+  QuestionGroupFields,
+  useChecklistQuestions,
+} from './QuestionGroupFields';
 import { QuestionLikertFields } from './QuestionLikertFields';
 import { QuestionRichTextFields } from './QuestionRichTextFields';
 import {
@@ -27,6 +30,7 @@ import {
 } from './QuestionSelectionFields';
 import {
   AUTOFILL_QUESTION_TYPES,
+  canHideFromApplicant,
   getAutofillSourceOptions,
   isCallFormChecklistType,
   isDisplayOnlyQuestionType,
@@ -124,6 +128,41 @@ export const QuestionGeneralForm = ({
   // On a form people have answered, a question stays optional: answers
   // given before would be missing it.
   const requiredLocked = lock.required && !initialValues?.required;
+  // Answers given while hidden stay hidden: only staff can show them.
+  const hiddenLocked =
+    Boolean(lock.hidden) && Boolean(initialValues?.hidden_from_applicant);
+  const hidingOffered =
+    !local &&
+    canHideFromApplicant({
+      checklistType: checklist?.checklist_type,
+      questionType: values.question_type,
+      parent: values.parent,
+    });
+  const formQuestions = useChecklistQuestions(
+    hidingOffered ? checklist?.uuid : undefined,
+  );
+  const hiddenWithSection =
+    values.question_type !== 'section' &&
+    Boolean(values.section) &&
+    Boolean(
+      formQuestions?.find((q) => q.uuid === values.section)
+        ?.hidden_from_applicant,
+    );
+  const hidingDescription = hiddenLocked
+    ? translate(
+        'People have answered while the answers were hidden from the applicant, so they stay hidden.',
+      )
+    : hiddenWithSection
+      ? translate(
+          'Its answers are already hidden from the applicant with its section.',
+        )
+      : values.question_type === 'section'
+        ? translate(
+            'The applicant team never sees the answers to the questions in this section, for example notes to the call team.',
+          )
+        : translate(
+            'The applicant team never sees the answers, for example a note to the call team, even where they read the rest of this form.',
+          );
   const displayOnly = isDisplayOnlyQuestionType(values.question_type);
   // Only a call's forms are exported and filled in by applicants and
   // reviewers; a layout element takes no answer, and a question of a
@@ -207,6 +246,15 @@ export const QuestionGeneralForm = ({
                 )
               : undefined
           }
+          space={4}
+        />
+      )}
+      {hidingOffered && (
+        <BooleanGroup
+          name="hidden_from_applicant"
+          label={translate('Hide answers from the applicant')}
+          disabled={hiddenLocked}
+          description={hidingDescription}
           space={4}
         />
       )}
