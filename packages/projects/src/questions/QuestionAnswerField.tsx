@@ -150,8 +150,9 @@ export const QuestionAnswerField = ({
     return null;
   }
 
-  // File uploads need base64 conversion and multiple-file handling, so they use
-  // a dedicated component rather than the generic field map.
+  // File uploads are sent to the checklist's upload (or base64 encoded where
+  // the form has none) and may hold several files, so they use a dedicated
+  // component rather than the generic field map.
   if (isQuestionFileType(type)) {
     return (
       <Field
@@ -164,11 +165,12 @@ export const QuestionAnswerField = ({
               )
             : extraValidate
         }
-        render={({ input }) => (
+        render={({ input, meta }) => (
           <ChecklistFileUpload
             input={input}
             question={question}
             onRejectionChange={props.onRejectionChange}
+            savedValue={meta.initial}
           />
         )}
       />

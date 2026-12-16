@@ -670,6 +670,18 @@
       "feature_area": "project"
     }
   },
+  "1 earlier file ({files}) was replaced by this upload: this question keeps at most {limit} unsaved file(s).": {
+    "context": {
+      "variables": {
+        "files": {
+          "type": "unknown"
+        },
+        "limit": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "1 error": {
     "context": {
       "feature_area": "offering-templates"
@@ -79321,6 +79333,8 @@
       "feature_area": "billing"
     }
   },
+  "The changes could not be sent. Check your connection and try again.": {},
+  "The changes could not be sent: they are too large for the server.": {},
   "The changes have been submitted.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -95226,6 +95240,11 @@
       "feature_area": "s3-browser"
     }
   },
+  "Uploaded, not saved yet": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Uploading...": {
     "context": {
       "feature_area": "chat"
@@ -107041,6 +107060,21 @@
       "feature_area": "import"
     }
   },
+  "{count} earlier files ({files}) were replaced by this upload: this question keeps at most {limit} unsaved file(s).": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        },
+        "files": {
+          "type": "unknown"
+        },
+        "limit": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "{count} enabled: {names}": {
     "context": {
       "variables": {
@@ -114518,6 +114552,33 @@
   "“% of limit” is disabled because no limits exist on these offerings.": {
     "context": {
       "feature_area": "views"
+    }
+  },
+  "“{file}” could not be sent. Check your connection and try again.": {
+    "context": {
+      "variables": {
+        "file": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "“{file}” could not be uploaded.": {
+    "context": {
+      "variables": {
+        "file": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "“{file}” is too large to send.": {
+    "context": {
+      "variables": {
+        "file": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "“{name}” button": {

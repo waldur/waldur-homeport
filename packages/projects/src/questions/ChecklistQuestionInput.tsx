@@ -201,8 +201,12 @@ export const ChecklistQuestionInput: FC<{
         ) : isQuestionFileType(type) ? (
           <Field
             name={name}
-            render={({ input }) => (
-              <ChecklistFileUpload input={input} question={question} />
+            render={({ input, meta }) => (
+              <ChecklistFileUpload
+                input={input}
+                question={question}
+                savedValue={meta.initial}
+              />
             )}
           />
         ) : (
