@@ -100,9 +100,7 @@ export const RabbitMQVhostExpandableRow: FC<
         {
           title: translate('Messages'),
           render: ({ row: queue }: { row: RmqQueueStats }) => (
-            <span className="font-medium">
-              {queue.messages.toLocaleString()}
-            </span>
+            <span>{queue.messages.toLocaleString()}</span>
           ),
         },
         {

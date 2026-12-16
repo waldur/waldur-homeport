@@ -76,7 +76,7 @@ const AssignmentItemsTable: FC<{
           title: translate('Proposal'),
           render: ({ row: item }) => (
             <>
-              <div className="font-medium">{item.proposal_name}</div>
+              <div className="text-primary">{item.proposal_name}</div>
               <span className="text-quaternary">{item.proposal_slug}</span>
               {item.proposal_summary && (
                 <p className="text-quaternary mt-1 mb-0">
@@ -218,7 +218,7 @@ export const MyAssignmentsPage: FC = () => {
             id: 'call',
             title: translate('Call'),
             render: ({ row }) => (
-              <span className="font-medium">{row.call_name}</span>
+              <span className="text-primary">{row.call_name}</span>
             ),
             keys: ['call_name'],
           },
@@ -239,9 +239,7 @@ export const MyAssignmentsPage: FC = () => {
             title: translate('Proposals'),
             render: ({ row }) => (
               <div>
-                <span className="text-warning font-medium">
-                  {row.items_pending_count}
-                </span>
+                <span className="text-warning">{row.items_pending_count}</span>
                 <span className="text-quaternary"> / {row.items_count}</span>
                 <span className="text-quaternary ms-1">
                   {translate('pending')}

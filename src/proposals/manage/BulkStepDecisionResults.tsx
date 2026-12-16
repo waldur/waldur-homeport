@@ -15,9 +15,7 @@ const refusalColumns: Column<BulkStepDecisionResult>[] = [
   {
     title: translate('Proposal'),
     render: ({ row }) => (
-      <span className="font-medium">
-        {renderFieldOrDash(row.proposal_name || row.proposal_uuid)}
-      </span>
+      <span>{renderFieldOrDash(row.proposal_name || row.proposal_uuid)}</span>
     ),
   },
   {

@@ -160,9 +160,7 @@ export const HpcFilesTab: FC<{ resource: Resource }> = ({ resource }) => {
             disabled={!currentPath}
           >
             {FILE_ICONS[row.type] ?? FILE_ICONS['-']}
-            <span className={row.type === 'd' ? 'font-medium' : undefined}>
-              {row.name}
-            </span>
+            <span className="text-primary">{row.name}</span>
             {row.link_target && (
               <span className="text-tertiary text-xs">→ {row.link_target}</span>
             )}

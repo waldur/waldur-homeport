@@ -42,7 +42,7 @@ const EventConsumerWebhookDialog = lazyComponent(() =>
 // glance. Everything else is in the expandable row.
 const ConsumerCell: FC<{ row: EventConsumer }> = ({ row }) => (
   <div>
-    <div className="font-medium text-primary">
+    <div className="text-primary">
       {row.delivery === 'webhook'
         ? getWebhookHost(row.webhook_destination)
         : getConsumerQueueName(row.uuid).substring(0, 17)}

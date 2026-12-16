@@ -44,13 +44,12 @@ export const CallNameLink: FC<{ row: ProviderRequestedOffering }> = ({
   row,
 }) =>
   row.call_state === 'draft' ? (
-    <span className="font-medium text-primary">{row.call_name}</span>
+    <span className="text-primary">{row.call_name}</span>
   ) : (
     <Link
       state="public-call.details"
       params={{ call_uuid: row.call_uuid }}
       label={row.call_name}
-      className="font-medium"
     />
   );
 

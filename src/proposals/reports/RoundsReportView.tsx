@@ -94,7 +94,7 @@ const AllocationDelay = ({ row }: { row: RoundRow }) => {
   }
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <span className={row.late ? 'text-danger font-medium' : undefined}>
+      <span className={row.late ? 'text-danger' : undefined}>
         {formatSignedDays(row.days_after_allocation_date)}
       </span>
       {row.late && (

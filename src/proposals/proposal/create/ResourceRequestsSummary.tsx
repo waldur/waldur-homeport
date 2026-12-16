@@ -57,7 +57,7 @@ const offeringWithAwardColumn = (
     const match = awardRows.find((award) => award.requested?.uuid === row.uuid);
     return (
       <div className="flex flex-col gap-1 items-start">
-        <span className="font-medium text-primary">
+        <span className="text-primary">
           {row.requested_offering.offering_name}
         </span>
         {match && match.change !== 'unchanged' && (

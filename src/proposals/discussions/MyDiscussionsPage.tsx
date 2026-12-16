@@ -58,7 +58,7 @@ export const MyDiscussionsPage: FC = () => {
       {
         title: translate('Step'),
         render: ({ row }) => (
-          <span className="font-medium text-primary">{row.step_name}</span>
+          <span className="text-primary">{row.step_name}</span>
         ),
       },
       {

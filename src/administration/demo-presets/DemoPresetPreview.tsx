@@ -49,7 +49,7 @@ const userColumns = (withPasswords: boolean): Column<DemoPresetPreviewUser>[] =>
       title: translate('Username'),
       render: ({ row }) => (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="font-medium">{row.username}</span>
+          <span>{row.username}</span>
           {row.is_staff && (
             <Badge variant="danger" shape="pill" tone="outline">
               {translate('Staff')}
@@ -203,7 +203,7 @@ const SettingValue: FC<{ change: DemoPresetPreviewSettingChange; value }> = ({
 const settingColumns: Column<DemoPresetPreviewSettingChange>[] = [
   {
     title: translate('Setting'),
-    render: ({ row }) => <span className="font-medium">{row.key}</span>,
+    render: ({ row }) => <span className="text-primary">{row.key}</span>,
   },
   {
     title: translate('Now'),
@@ -246,7 +246,7 @@ const FeatureValue: FC<{ value: boolean }> = ({ value }) => (
 const featureColumns: Column<DemoPresetPreviewFeatureChange>[] = [
   {
     title: translate('Feature'),
-    render: ({ row }) => <span className="font-medium">{row.key}</span>,
+    render: ({ row }) => <span>{row.key}</span>,
   },
   {
     title: translate('Now'),

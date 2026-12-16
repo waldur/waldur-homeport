@@ -48,7 +48,7 @@ export const CallRoleMappingsList = (props) => {
     {
       title: translate('Proposal role'),
       render: ({ row }) => (
-        <span className="font-medium text-primary">
+        <span className="text-primary">
           {formatRole(row.proposal_role, 'proposal')}
         </span>
       ),
