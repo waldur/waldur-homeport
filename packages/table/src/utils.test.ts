@@ -1,7 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { LanguageUtilsService } from 'waldur-i18n-runtime';
 
 import { DASH_ESCAPE_CODE } from './constants';
-import { getId, mergeColumnPositions, renderFieldOrDash } from './utils';
+import {
+  getId,
+  getNoResultTitle,
+  mergeColumnPositions,
+  nameInSentence,
+  renderFieldOrDash,
+} from './utils';
 
 describe('renderFieldOrDash', () => {
   it.each([undefined, null, '', [], false, NaN])(
@@ -57,5 +64,42 @@ describe('mergeColumnPositions', () => {
 
   it('starts from the columns when there are no positions yet', () => {
     expect(mergeColumnPositions([], ['a', 'b'])).toEqual(['a', 'b']);
+  });
+});
+
+describe('nameInSentence', () => {
+  const previous = LanguageUtilsService.currentLanguage;
+
+  afterEach(() => {
+    LanguageUtilsService.currentLanguage = previous;
+    LanguageUtilsService.dictionary = {};
+  });
+
+  it('lowercases the name in English', () => {
+    LanguageUtilsService.currentLanguage = { code: 'en', label: 'English' };
+    expect(nameInSentence('Projects')).toBe('projects');
+  });
+
+  it('keeps the capital letter of a German noun', () => {
+    LanguageUtilsService.currentLanguage = { code: 'de', label: 'Deutsch' };
+    expect(nameInSentence('Projekte')).toBe('Projekte');
+  });
+
+  it('lowercases the name before a language is set', () => {
+    LanguageUtilsService.currentLanguage = undefined;
+    expect(nameInSentence('Projects')).toBe('projects');
+  });
+
+  it('keeps the noun capitalized in the German empty-table title', () => {
+    LanguageUtilsService.currentLanguage = { code: 'de', label: 'Deutsch' };
+    LanguageUtilsService.dictionary = {
+      Projects: 'Projekte',
+      'No {verboseName} found': 'Keine {verboseName} gefunden',
+    };
+    expect(
+      getNoResultTitle({
+        verboseName: LanguageUtilsService.dictionary.Projects,
+      }),
+    ).toBe('Keine Projekte gefunden');
   });
 });
