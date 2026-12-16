@@ -30,6 +30,7 @@ import { Link } from '@/core/Link';
 import { translate } from '@/i18n';
 import { propVal } from '@/property/propertyFields';
 
+import { isCostsAppOffered, isResilienceAppOffered } from '../appAccess';
 import { EnvironmentKindBadge, getKindLabel } from '../environments';
 import {
   isCostEstimationVisible,
@@ -95,11 +96,15 @@ const ProtectionItems: FC<{ environment: InfosystemEnvironmentSummary }> = ({
       <PropertyItem
         label={translate('Protection')}
         value={
-          <Link
-            state="infosystem.dr"
-            params={{ infosystem_uuid: environment.uuid }}
-            label={translate('Not protected')}
-          />
+          isResilienceAppOffered() ? (
+            <Link
+              state="infosystem.dr"
+              params={{ infosystem_uuid: environment.uuid }}
+              label={translate('Not protected')}
+            />
+          ) : (
+            translate('Not protected')
+          )
         }
       />
     );
@@ -209,11 +214,13 @@ const useSystemStats = (infosystem: Infosystem): StatCardGridItem[] => {
           ]
             .filter(Boolean)
             .join(' '),
-      link: {
-        to: 'infosystems-calculator',
-        params: { customer: infosystem.customer },
-        label: translate('Price calculator'),
-      },
+      link: isCostsAppOffered()
+        ? {
+            to: 'infosystems-calculator',
+            params: { customer: infosystem.customer },
+            label: translate('Price calculator'),
+          }
+        : undefined,
     });
   }
   stats.push(
@@ -253,10 +260,15 @@ const ProductionResilience: FC<{
     <section className="flex flex-col gap-3">
       <h4 className="mb-0">{translate('Production resilience')}</h4>
       <StatCardGrid
-        stats={getResilienceStats(analysis.data, {
-          to: 'infosystem.resilience',
-          params: { infosystem_uuid: production.uuid },
-        })}
+        stats={getResilienceStats(
+          analysis.data,
+          isResilienceAppOffered()
+            ? {
+                to: 'infosystem.resilience',
+                params: { infosystem_uuid: production.uuid },
+              }
+            : undefined,
+        )}
       />
     </section>
   );
