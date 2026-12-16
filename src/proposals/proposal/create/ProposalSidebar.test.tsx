@@ -133,6 +133,17 @@ describe('ProposalSidebar', () => {
     ).toBeDisabled();
   });
 
+  it('holds Save as draft and Submit back while a file is uploading', () => {
+    renderSidebar(true, { hasUnsavedChanges: true, uploading: true });
+    expect(
+      screen.getByRole('button', { name: 'Save as draft' }),
+    ).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Submit' })).toHaveAttribute(
+      'title',
+      'Wait until the files finish uploading.',
+    );
+  });
+
   it('offers Save as draft for unsaved changes otherwise', () => {
     renderSidebar(true, { hasUnsavedChanges: true });
     expect(screen.getByRole('button', { name: 'Save as draft' })).toBeEnabled();

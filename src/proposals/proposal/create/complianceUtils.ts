@@ -6,6 +6,7 @@ import {
   arrangeBySection,
   breaksGroupRules,
   DependencyCheck,
+  fileIdKey,
   getDependencyCheck,
   getVisibleQuestions,
   isAnswerCountMet,
@@ -182,13 +183,118 @@ interface AnsweredQuestion {
   existing_answer?: { answer_data?: unknown } | null;
 }
 
+/** An answer as submit_answers takes it: a single select's as a list. */
+const asSent = (
+  question: { question_type?: string } | undefined,
+  value: unknown,
+): unknown =>
+  typeof value === 'string' && question?.question_type === 'single_select'
+    ? [value]
+    : value;
+
+/** The stored file an answer's entry names, if it names one. */
+const storedFileIdOf = (entry: unknown): string | undefined => {
+  const id = (entry as { stored_file_id?: unknown })?.stored_file_id;
+  return typeof entry === 'object' && entry !== null && typeof id === 'string'
+    ? id
+    : undefined;
+};
+
 /**
- * The compliance answers of the form's values, as submit_answers takes them:
- * each answer given, and `null` for a question whose stored answer the form
- * now leaves blank, which deletes it. Without that the stored answer would
- * stay, and come back on the next read. A question left blank that has no
- * stored answer is not sent. A single select's answer is sent as a list.
+ * An answer as two answers are compared by: a stored file by the file it
+ * names (an entry read back may carry more, or fewer, of its details), an
+ * object without the keys it leaves undefined. Key order never counts; the
+ * order of a list does (a group's rows, a set of files).
  */
+const comparableAnswer = (value: unknown): unknown => {
+  const fileId = storedFileIdOf(value);
+  if (fileId) return { stored_file_id: fileIdKey(fileId) };
+  if (Array.isArray(value)) return value.map(comparableAnswer);
+  if (typeof value === 'object' && value !== null) {
+    return Object.fromEntries(
+      Object.entries(value)
+        .filter(([, item]) => item !== undefined)
+        .map(([key, item]) => [key, comparableAnswer(item)]),
+    );
+  }
+  return value;
+};
+
+/** `value` as a UUID in hex, or undefined when it is not one. */
+const hexUuid = (value: string): string | undefined => {
+  const hex = value.replace(/-/g, '').toLowerCase();
+  return /^[0-9a-f]{32}$/.test(hex) ? hex : undefined;
+};
+
+const isBlankCell = (value: unknown) =>
+  value === null ||
+  value === undefined ||
+  value === '' ||
+  (Array.isArray(value) && value.length === 0);
+
+/**
+ * A repeating group's rows as the backend stores them: each row keyed by its
+ * questions' UUIDs in hex, without the cells left empty, and without the
+ * rows that leaves empty; no rows left is no answer.
+ */
+const groupRowsAsStored = (value: unknown): unknown => {
+  if (!Array.isArray(value)) return value;
+  const rows = value
+    .map((row) =>
+      row && typeof row === 'object' && !Array.isArray(row)
+        ? Object.fromEntries(
+            Object.entries(row)
+              .filter(([, cell]) => !isBlankCell(cell))
+              .map(([key, cell]) => [hexUuid(key) ?? key, cell]),
+          )
+        : row,
+    )
+    .filter(
+      (row) => !(row && typeof row === 'object' && !Object.keys(row).length),
+    );
+  return rows.length ? rows : null;
+};
+
+/**
+ * Whether the form's answer to a question is the one stored: both left
+ * blank, however each is held, or equal by value once both are as
+ * submit_answers takes them (see comparableAnswer). A repeating group's
+ * rows are compared as the backend stores them, so an empty row or cell
+ * changes nothing.
+ */
+export const isStoredAnswer = (
+  question: { question_type?: string } | undefined,
+  value: unknown,
+  stored: unknown,
+): boolean => {
+  if (question?.question_type === 'repeating_group') {
+    value = groupRowsAsStored(value);
+    stored = groupRowsAsStored(stored);
+  }
+  const given = isComplianceAnswerFilled(value);
+  if (!given || !isComplianceAnswerFilled(stored)) {
+    return !given && !isComplianceAnswerFilled(stored);
+  }
+  return isEqual(
+    comparableAnswer(asSent(question, value)),
+    comparableAnswer(asSent(question, stored)),
+  );
+};
+
+/** A file answer's stored entries with only what names each file: the
+ * details an entry read back may carry besides are not the answer's. */
+const withNamingKeysOnly = (value: unknown): unknown => {
+  const only = (entry: unknown) => {
+    if (!storedFileIdOf(entry)) return entry;
+    const { name, size, mime_type, stored_file_id } = entry as Record<
+      string,
+      unknown
+    >;
+    return { name, size, mime_type, stored_file_id };
+  };
+  return Array.isArray(value) ? value.map(only) : only(value);
+};
+
 /**
  * ``values`` with each question left unanswered there filled in with the
  * user's own profile value its autofill source names. The user may change
@@ -211,6 +317,17 @@ export const withAutofillValues = (
   return filled;
 };
 
+/**
+ * The compliance answers of the form's values that changed since they were
+ * stored (`existing_answer` of each question, as the checklist was last
+ * read), as submit_answers takes them: an answer given or changed, and
+ * `null` for a question whose stored answer the form now leaves blank, which
+ * deletes it. Without that the stored answer would stay, and come back on
+ * the next read. An answer as stored is not sent again, nor a question left
+ * blank that has no stored answer. A single select's answer is sent as a
+ * list, and a file answer names each stored file by its name, size, MIME
+ * type and id alone.
+ */
 export const extractComplianceAnswers = (
   formData: Record<string, unknown>,
   checklistData?: {
@@ -237,23 +354,46 @@ export const extractComplianceAnswers = (
     const questionUuid = key.replace('compliance_', '');
     const question = questions.get(questionUuid);
     const answerData = formData[key];
-    if (!isComplianceAnswerFilled(answerData)) {
-      return isComplianceAnswerFilled(question?.existing_answer?.answer_data)
-        ? [{ question_uuid: questionUuid, answer_data: null }]
-        : [];
+    if (
+      isStoredAnswer(
+        question,
+        answerData,
+        question?.existing_answer?.answer_data,
+      )
+    ) {
+      return [];
     }
-    // The backend takes a single select's answer as ["uuid"], not "uuid".
     return [
       {
         question_uuid: questionUuid,
-        answer_data:
-          typeof answerData === 'string' &&
-          question?.question_type === 'single_select'
-            ? [answerData]
-            : answerData,
+        answer_data: isComplianceAnswerFilled(answerData)
+          ? isQuestionFileType(question?.question_type)
+            ? withNamingKeysOnly(answerData)
+            : asSent(question, answerData)
+          : null,
       },
     ];
   });
+};
+
+/**
+ * What to tell the user when a save never reached the API (a network
+ * failure, which the browser reports as "Failed to fetch") or was too large
+ * for the server in front of it (413). Undefined for an answer the API gave,
+ * which is reported as it came.
+ */
+export const unsentChangesMessage = (error: unknown): string | undefined => {
+  if ((error as { status?: unknown })?.status === 413) {
+    return translate(
+      'The changes could not be sent: they are too large for the server.',
+    );
+  }
+  if (error instanceof TypeError) {
+    return translate(
+      'The changes could not be sent. Check your connection and try again.',
+    );
+  }
+  return undefined;
 };
 
 /**
@@ -485,88 +625,5 @@ export const hasValueSaveRefuses = (
       );
     }
     return Boolean(state.error) && isComplianceAnswerFilled(state.value);
-  });
-};
-
-/** A file answer's entries: one file is held as an object, several as a list. */
-const fileEntries = (value: unknown): unknown[] =>
-  Array.isArray(value) ? value : value ? [value] : [];
-
-/** A file dropped on the form and not yet stored: its content is inlined. */
-const isPendingUpload = (entry: unknown) =>
-  typeof entry === 'object' && entry !== null && 'content' in entry;
-
-/** A file the backend holds: the entry carries its stored file's id. */
-const isStoredFile = (entry: unknown) =>
-  typeof entry === 'object' &&
-  entry !== null &&
-  typeof (entry as { stored_file_id?: unknown }).stored_file_id === 'string';
-
-/** The file's name, as an entry of either kind carries it. */
-const entryName = (entry: unknown) => (entry as { name?: unknown })?.name;
-
-/**
- * The file answers a save has stored, per form field, in place of the
- * pending uploads it sent (`sent`, the form's values): each file question's
- * answer as the checklist read after the save returns it, for an answer that
- * held a file not yet stored. Only an answer stored as the files sent, the
- * same names in the same order, is taken: anything else (an older answer, a
- * file the backend renamed) leaves the answer as it was sent.
- */
-export const storedFileAnswers = (
-  sent: Record<string, unknown>,
-  questions?: ReadonlyArray<{
-    uuid: string;
-    question_type?: string;
-    existing_answer?: { answer_data?: unknown } | null;
-  }> | null,
-): Record<string, unknown> => {
-  const stored: Record<string, unknown> = {};
-  (questions || []).forEach((question) => {
-    if (!isQuestionFileType(question.question_type)) return;
-    const name = `compliance_${question.uuid}`;
-    const answer = question.existing_answer?.answer_data;
-    const sentEntries = fileEntries(sent[name]);
-    const storedEntries = fileEntries(answer);
-    if (
-      sentEntries.some(isPendingUpload) &&
-      storedEntries.length === sentEntries.length &&
-      storedEntries.every(isStoredFile) &&
-      storedEntries.every(
-        (entry, index) => entryName(entry) === entryName(sentEntries[index]),
-      )
-    ) {
-      stored[name] = answer;
-    }
-  });
-  return stored;
-};
-
-/**
- * A file answer as the form holds it once its save is stored (`stored`, from
- * storedFileAnswers, the entries of `sent` in order): the answer still as it
- * was sent becomes the stored one, and in a list each entry sent gives way to
- * its stored entry while a file added since stays pending. A single file
- * changed since stays as it is.
- */
-export const withStoredFiles = (
-  current: unknown,
-  sent: unknown,
-  stored: unknown,
-): unknown => {
-  if (isEqual(current, sent)) return stored;
-  if (!Array.isArray(current) || !Array.isArray(sent)) return current;
-  const storedEntries = fileEntries(stored);
-  // The same file picked twice is sent twice and stored twice: each entry
-  // takes the next sent entry equal to it that no other entry took.
-  const taken = new Set<number>();
-  return current.map((entry) => {
-    const index = sent.findIndex(
-      (sentEntry, sentIndex) =>
-        !taken.has(sentIndex) && isEqual(sentEntry, entry),
-    );
-    if (index === -1) return entry;
-    taken.add(index);
-    return storedEntries[index];
   });
 };

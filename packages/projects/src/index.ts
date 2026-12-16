@@ -62,6 +62,19 @@ export { questionInitialValues } from './questions/questionInitialValues';
 export { questionMessages } from './questions/questionMessages';
 export { ChecklistFileUpload } from './questions/ChecklistFileUpload';
 export {
+  AnswerFileUploadContext,
+  discardedFilesNotice,
+  fileIdKey,
+  storedAnswerFile,
+  uploadingFilesReason,
+  usePendingUploads,
+  withUploadedFiles,
+} from './questions/answerFileUpload';
+export type {
+  AnswerFileUploader,
+  StoredAnswerFile,
+} from './questions/answerFileUpload';
+export {
   getLikertOptions,
   LikertField,
   LikertPreview,

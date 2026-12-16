@@ -329,13 +329,11 @@ describe('a call form with sections', () => {
       ticksBefore,
     );
     expect(isOpen('Section A')).toBe(false);
-    // The hidden section's answer is sent as before too.
+    // Only the answer changed is sent: the hidden section's, as stored, is
+    // not sent again.
     expect(
       vi.mocked(proposalProposalsSubmitAnswers).mock.calls[0][0].body,
-    ).toEqual([
-      { question_uuid: 'b1', answer_data: 'maybe' },
-      { question_uuid: 'c1', answer_data: 'kept' },
-    ]);
+    ).toEqual([{ question_uuid: 'b1', answer_data: 'maybe' }]);
   });
 
   const refuseSubmitFor = (uuid: string) => {
