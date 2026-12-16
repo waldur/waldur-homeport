@@ -15,6 +15,10 @@ import { LoadingSpinnerSimple } from '@/core/LoadingSpinner';
 import { PercentProgress } from '@/core/PercentProgress';
 import { translate } from '@/i18n';
 import {
+  getUsagePercent,
+  getUsageVariant,
+} from '@/marketplace/resources/details/quotaUsage';
+import {
   formatQuotaUnits,
   getQuotaCellProps,
   RESOURCE_QUOTA_FIELDS,
@@ -69,7 +73,7 @@ const getComponentQuota = (
   // a positive limit counts, or any usage at all would read as 100% of it.
   const limitValue = Number(limit);
   const percent =
-    limitValue > 0 ? Math.round((Number(usage) / limitValue) * 100) : null;
+    limitValue > 0 ? getUsagePercent(Number(usage), limitValue) : null;
   return {
     component,
     usage,
@@ -99,10 +103,6 @@ const getResourceQuota = (row: Resource, offerings: QuotaOfferings) => {
   );
   return { quota, count: quotas.length };
 };
-
-// Same thresholds as the dashboard's usage bar.
-const getQuotaVariant = (percent: number) =>
-  percent > 66 ? 'danger' : percent > 33 ? 'warning' : undefined;
 
 interface QuotaCellProps {
   row: Resource;
@@ -154,7 +154,7 @@ export const ResourceQuotaBar: FC<QuotaCellProps> = ({
   return (
     <PercentProgress
       value={quota.percent}
-      variant={getQuotaVariant(quota.percent)}
+      variant={getUsageVariant(quota.percent)}
       label={quota.component.name}
       compact
     />
