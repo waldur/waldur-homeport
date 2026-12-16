@@ -1,6 +1,6 @@
 import { LinkIcon } from '@phosphor-icons/react';
-import { ComponentType, useContext } from 'react';
-import { Field } from 'react-final-form';
+import { ComponentType, FC, useContext } from 'react';
+import { Field, useField } from 'react-final-form';
 import {
   CountrySelectField,
   DateField,
@@ -27,6 +27,8 @@ import { ChecklistFileUpload } from './ChecklistFileUpload';
 import { LikertField } from './LikertField';
 import {
   CHECKLIST_MULTI_SELECT_PROPS,
+  getCharacterLimitError,
+  getCharacterLimitHint,
   getMaxSelections,
   getSelectionCountError,
   getSelectionCountHint,
@@ -75,6 +77,25 @@ const TEXT_QUESTION_TYPES: string[] = [
   'number',
 ];
 
+/** A rich text answer's length against its limit, under the field, kept up
+ * to date while the respondent types. */
+const CharacterCount: FC<{ name: string; question: QuestionAdmin }> = ({
+  name,
+  question,
+}) => {
+  const { input } = useField(name, { subscription: { value: true } });
+  return (
+    <FormText
+      as="div"
+      variant="muted"
+      className="mt-1"
+      data-testid="question-character-count"
+    >
+      {getCharacterLimitHint(question, input.value)}
+    </FormText>
+  );
+};
+
 type OwnProps = {
   question: QuestionAdmin;
   name: string;
@@ -113,6 +134,11 @@ export const QuestionAnswerField = ({
   const maxSelections = getMaxSelections(question);
   if (maxSelections !== null) {
     validators.push((value) => getSelectionCountError(question, value));
+  }
+  const hasCharacterLimit =
+    getCharacterLimitHint(question, undefined) !== undefined;
+  if (hasCharacterLimit) {
+    validators.push((value) => getCharacterLimitError(question, value));
   }
   if (extraValidate) validators.push(extraValidate);
   const validate =
@@ -227,10 +253,24 @@ export const QuestionAnswerField = ({
       {...props}
     />
   );
-  if (!countHint) return field;
+  const characterCount =
+    hasCharacterLimit && !props.disabled ? (
+      <CharacterCount name={name} question={question} />
+    ) : null;
+  if (!countHint) {
+    return characterCount ? (
+      <>
+        {field}
+        {characterCount}
+      </>
+    ) : (
+      field
+    );
+  }
   return (
     <>
       {field}
+      {characterCount}
       <FormText
         as="div"
         variant="muted"

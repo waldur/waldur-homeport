@@ -106,8 +106,8 @@ export const QuestionForm: FC<QuestionFormProps> = ({
       mutators={mutators}
       initialValues={initialValues}
       render={({ handleSubmit, submitting, pristine, invalid, values }) => {
-        // A question inside a repeating group neither depends on another nor
-        // triggers a review of its own: its group does.
+        // A question inside a repeating group triggers no review of its own:
+        // its group does. Its conditions are set as any other question's.
         const inGroup = Boolean(values.parent);
         // A title, instructions or section has no answer to guide or review.
         const displayOnly = isDisplayOnlyQuestionType(values.question_type);
@@ -115,7 +115,7 @@ export const QuestionForm: FC<QuestionFormProps> = ({
           !local && !displayOnly && QUESTION_FORM_FLAGS.userGuidance;
         const showTriggers =
           !local && !inGroup && !displayOnly && QUESTION_FORM_FLAGS.triggers;
-        const showVisibility = !inGroup && QUESTION_FORM_FLAGS.visibility;
+        const showVisibility = QUESTION_FORM_FLAGS.visibility;
         const tabs = (
           <Tabs mount="visited" defaultValue="general">
             <TabsList className="mb-4">
@@ -157,6 +157,13 @@ export const QuestionForm: FC<QuestionFormProps> = ({
                   <QuestionVisibilityForm
                     checklistUuid={checklist?.uuid}
                     question={question}
+                    // As the save has it: a repeating group is never in
+                    // another.
+                    parent={
+                      values.question_type === 'repeating_group'
+                        ? null
+                        : values.parent
+                    }
                     questions={visibilityQuestions}
                   />
                 </TabsContent>

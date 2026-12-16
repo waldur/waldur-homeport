@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { isEqual } from 'es-toolkit';
-import { FC, ReactNode, useMemo, useState } from 'react';
+import { FC, ReactNode, useMemo, useRef, useState } from 'react';
 import { getAllPages, MAX_PAGE_SIZE } from 'waldur-api-client';
 import { translate } from 'waldur-i18n-runtime';
 import {
@@ -196,6 +196,9 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
 
   // Store the question if it saved, to avoid recreating it if there is an error with options, deps or conditions.
   const [savedQuestion, setSavedQuestion] = useState<QuestionAdmin>(null);
+  // Conditions deleted by a save that failed later, not to be deleted again
+  // when it is retried.
+  const deletedConditions = useRef(new Set<string>());
   const isEdit = Boolean(question?.uuid);
 
   // FIX THIS: complete the function - user guidance and trigger remained
@@ -347,6 +350,26 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
     try {
       const { body, minSelections, deferMinSelections } = toBody(formData);
 
+      // Conditions removed here go before the question is saved: the server
+      // refuses to move a question into or out of a repeating group while it
+      // holds a condition the new place does not allow.
+      const prevConditions = initialValuesWithDeps?.conditions || [];
+      const conditions = formData.conditions || [];
+      const removedConditions = prevConditions.filter(
+        (p) =>
+          !deletedConditions.current.has(p.uuid) &&
+          !conditions.some(
+            (cond) => cond.depends_on_question === p.depends_on_question,
+          ),
+      );
+      await Promise.all(
+        removedConditions.map((cond) =>
+          checklistsAdminQuestionDependenciesDestroy({
+            path: { uuid: cond.uuid },
+          }).then(() => deletedConditions.current.add(cond.uuid)),
+        ),
+      );
+
       // Save question
       let saved: QuestionAdmin = savedQuestion ? { ...savedQuestion } : null;
       if (isEdit) {
@@ -443,18 +466,19 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
       }
 
       // Save visibility options (dependencies)
-      const prevConditions = initialValuesWithDeps?.conditions || [];
-      const conditions = formData.conditions || [];
-      if (conditions.length || prevConditions.length) {
+      if (conditions.length || removedConditions.length) {
+        const storedConditions = prevConditions.filter(
+          (p) => !deletedConditions.current.has(p.uuid),
+        );
         const newConditions = conditions.filter(
           (cond) =>
-            !prevConditions.some(
+            !storedConditions.some(
               (p) => p.depends_on_question === cond.depends_on_question,
             ),
         );
         const updatedConditions = [];
         conditions.forEach((cond) => {
-          const prevCond = prevConditions.find(
+          const prevCond = storedConditions.find(
             (p) => p.depends_on_question === cond.depends_on_question,
           );
           if (
@@ -468,13 +492,6 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
             updatedConditions.push({ ...cond, uuid: prevCond.uuid });
           }
         });
-        const removedConditions = prevConditions.filter(
-          (p) =>
-            !conditions.some(
-              (cond) => cond.depends_on_question === p.depends_on_question,
-            ),
-        );
-
         const dependenciesPromises = [];
         // Create new conditions
         for (const cond of newConditions) {
@@ -493,17 +510,8 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
             }),
           );
         }
-        // Remove deleted condition
-        for (const cond of removedConditions) {
-          dependenciesPromises.push(
-            checklistsAdminQuestionDependenciesDestroy({
-              path: { uuid: cond.uuid },
-            }),
-          );
-        }
-
         await Promise.all(dependenciesPromises);
-        if (dependenciesPromises.length) {
+        if (dependenciesPromises.length || removedConditions.length) {
           // Invalidate question dependencies query (after 1 sec to prevent immediate refetch)
           setTimeout(() => {
             queryClient.invalidateQueries({
