@@ -2522,7 +2522,7 @@ describe('Call forms', () => {
       );
     });
 
-    it('asks before replacing a form only this step uses, which is deleted', async () => {
+    it('asks before replacing a form only this step uses, which is deleted unless filled in', async () => {
       confirm().mockRejectedValueOnce(undefined);
       renderAt(stepFormHref('autumn', 'report'));
       expect(
@@ -2542,7 +2542,9 @@ describe('Call forms', () => {
       await userEvent.click(create);
       expect(confirm()).toHaveBeenCalledWith(
         'Replace Form report-form?',
-        expect.stringContaining('it is deleted'),
+        expect.stringContaining(
+          'It is deleted with its questions, unless someone has already filled it in.',
+        ),
         expect.anything(),
       );
       expect(

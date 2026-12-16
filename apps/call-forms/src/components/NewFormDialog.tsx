@@ -271,7 +271,7 @@ const replacedStepFormMessage = (
     });
   }
   return translate(
-    '{form} belongs to this step only, so it is deleted with its questions.',
+    '{form} belongs to this step only. It is deleted with its questions, unless someone has already filled it in.',
     { form },
   );
 };
@@ -279,7 +279,8 @@ const replacedStepFormMessage = (
 /**
  * Gives a workflow step a form of the call's own, asking first when it would
  * replace the one the step has. The form replaced is deleted only when
- * nothing else uses it: not another call, nor another place of this call.
+ * nothing else uses it, not another call nor another place of this call, and
+ * nobody has filled it in yet.
  */
 export const useStartStepForm = (
   call: EditableCall,
