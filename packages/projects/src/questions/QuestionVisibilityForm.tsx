@@ -37,12 +37,10 @@ import {
 } from 'waldur-ui';
 
 import { useAnsweredLock } from './answeredLock';
+import { getConditionCandidates } from './conditionCandidates';
 import { UI_STALE_TIME } from './constants';
 import { EditorLoading } from './EditorLoading';
-import {
-  isDisplayOnlyQuestionType,
-  getConditionOperatorOptions,
-} from './questionTypes';
+import { getConditionOperatorOptions } from './questionTypes';
 import { AtLeast, VisibilityQuestion } from './types';
 
 interface FieldValue {
@@ -96,6 +94,11 @@ const questionGroupComponent: Record<
   instructions: CommaSeparatedListGroup,
   section: CommaSeparatedListGroup,
 };
+
+const unavailableConditionMessage = () =>
+  translate(
+    'This condition names a question that this question cannot depend on where it is now. Remove the condition to save.',
+  );
 
 export const FieldsListGroup = ({
   fields,
@@ -182,6 +185,10 @@ export const FieldsListGroup = ({
         const isSelectType = isSelectQuestionType(
           selectedQuestion?.question_type,
         );
+        // Kept from before the question moved into or out of a group: the
+        // server refuses the move while the condition names it.
+        const unavailable =
+          Boolean(fields.value[i]?.depends_on_question) && !selectedQuestion;
 
         return (
           <Card bordered key={name} className="bg-secondary mb-2.5">
@@ -207,9 +214,19 @@ export const FieldsListGroup = ({
                 )}
                 id={`${name}.depends_on_question`}
               >
+                {unavailable && (
+                  <p className="mb-2 text-sm text-danger" role="alert">
+                    {unavailableConditionMessage()}
+                  </p>
+                )}
                 <Field
                   name={`${name}.depends_on_question`}
-                  validate={required}
+                  validate={(value) =>
+                    required(value) ||
+                    (questions.some((q) => q.url === value)
+                      ? undefined
+                      : unavailableConditionMessage())
+                  }
                   render={({ input }) => (
                     <SelectField
                       id={`${name}.depends_on_question`}
@@ -315,10 +332,13 @@ export const FieldsListGroup = ({
 export const QuestionVisibilityForm = ({
   checklistUuid,
   question,
+  parent,
   questions,
 }: {
   checklistUuid?: string;
   question?: AtLeast<QuestionAdmin, 'uuid'>;
+  // The repeating group the question is in, as the form has it now.
+  parent?: string | null;
   // Unsaved siblings, given in place of fetching the checklist's questions.
   questions?: VisibilityQuestion[];
 }) => {
@@ -376,16 +396,10 @@ export const QuestionVisibilityForm = ({
     <FieldArray
       name="conditions"
       component={FieldsListGroup}
-      // A question inside a repeating group is answered per row, and a
-      // title, instructions or section takes no answer: nothing can depend
-      // on them. Nor can a section depend on a question inside it.
-      questions={data.filter(
-        (q) =>
-          q.uuid !== question?.uuid &&
-          !q.parent &&
-          !isDisplayOnlyQuestionType(q.question_type) &&
-          !(question?.uuid && q.section === question.uuid),
-      )}
+      questions={getConditionCandidates(data, {
+        uuid: question?.uuid,
+        parent,
+      })}
     />
   );
 };

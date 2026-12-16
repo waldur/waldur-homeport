@@ -273,6 +273,43 @@ export const getSelectionCountHint = (question): string | undefined => {
   return undefined;
 };
 
+/** The characters of a text answer as the server counts them: one per code
+ * point, so a character outside the basic plane (an emoji) counts once,
+ * where a JavaScript string's length counts two. */
+export const countCharacters = (value: unknown): number =>
+  typeof value === 'string' ? Array.from(value).length : 0;
+
+/** The most characters a rich text answer may have, or null. */
+const getCharacterLimit = (question): number | null =>
+  question?.question_type === 'rich_text'
+    ? countLimit(question.rich_text_char_limit)
+    : null;
+
+/** A rich text answer's length against its limit, as "120 / 500
+ * characters"; undefined for a question without a limit. */
+export const getCharacterLimitHint = (
+  question,
+  value: unknown,
+): string | undefined => {
+  const limit = getCharacterLimit(question);
+  if (limit === null) return undefined;
+  return translate('{count} / {limit} characters', {
+    count: countCharacters(value),
+    limit,
+  });
+};
+
+/** Why a rich text answer is too long, as the server refuses it on save;
+ * undefined when it is not. */
+export const getCharacterLimitError = (
+  question,
+  value: unknown,
+): string | undefined => {
+  const limit = getCharacterLimit(question);
+  if (limit === null || countCharacters(value) <= limit) return undefined;
+  return translate('At most {limit} characters.', { limit });
+};
+
 /** The fewest files a multiple-files answer needs, as "Upload at least 2
  * files."; undefined for a question without a minimum. */
 export const getFilesCountHint = (question): string | undefined => {

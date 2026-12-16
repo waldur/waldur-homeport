@@ -1,10 +1,11 @@
 import { useModal } from '@/modal/actions';
 import { renderWithProviders } from '@/test/harness';
-import { openAndSelectOption } from '@/test/select';
-import { screen, waitFor } from '@testing-library/react';
+import { getSelectByLabel, openAndSelectOption } from '@/test/select';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  checklistsAdminQuestionDependenciesDestroy,
   checklistsAdminQuestionDependenciesList,
   checklistsAdminQuestionOptionsCreate,
   checklistsAdminQuestionsCreate,
@@ -13,6 +14,9 @@ import {
 } from 'waldur-js-client';
 
 import { QuestionFormDialog } from './QuestionFormDialog';
+
+const findSelectByLabel = (label: string) =>
+  waitFor(() => getSelectByLabel(label));
 
 const checklist = { uuid: 'checklist-uuid', url: '/checklists/1/' };
 
@@ -440,5 +444,178 @@ describe('QuestionFormDialog', () => {
       .calls[0][0];
     expect(body).not.toHaveProperty('min_selections');
     expect(checklistsAdminQuestionOptionsCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it("sets the conditions of a group's question from the top level and its own row", async () => {
+    const GROUP = '0123456789abcdef0123456789abcdef';
+    const OTHER_GROUP = 'fedcba9876543210fedcba9876543210';
+    const SPECIFY = 'a1b2c3d4e5f60718293a4b5c6d7e8f90';
+    const question = (uuid, description, extra = {}) => ({
+      uuid,
+      url: `/questions/${uuid}/`,
+      description,
+      question_type: 'single_select',
+      parent: null,
+      ...extra,
+    });
+    vi.mocked(checklistsAdminQuestionsList).mockResolvedValue({
+      data: [
+        question('c0000000000000000000000000000000', 'Country'),
+        question(GROUP, 'Team', { question_type: 'repeating_group' }),
+        question('b0000000000000000000000000000000', 'Organisation type', {
+          parent: GROUP,
+        }),
+        question(SPECIFY, 'Other: specify', {
+          question_type: 'text_input',
+          parent: GROUP,
+        }),
+        question(OTHER_GROUP, 'Partitions', {
+          question_type: 'repeating_group',
+        }),
+        question('d0000000000000000000000000000000', 'Partition', {
+          parent: OTHER_GROUP,
+        }),
+      ],
+      response: { headers: new Headers() },
+    } as any);
+    vi.mocked(checklistsAdminQuestionDependenciesList).mockResolvedValue({
+      data: [],
+      response: { headers: new Headers() },
+    } as any);
+    const user = userEvent.setup();
+    renderWithProviders(
+      <QuestionFormDialog
+        resolve={{ checklist, question: { uuid: SPECIFY } as any }}
+        initialValues={{
+          description: 'Other: specify',
+          question_type: 'text_input',
+          parent: GROUP,
+          dependency_logic_operator: 'and',
+        }}
+      />,
+    );
+
+    await user.click(await screen.findByRole('tab', { name: 'Visibility' }));
+    await user.click(
+      await screen.findByRole('button', { name: /Add condition/i }),
+    );
+    await user.click(screen.getByLabelText(/Depends on question/i));
+
+    const options = (await screen.findAllByRole('option')).map(
+      (option) => option.textContent,
+    );
+    expect(options).toEqual([
+      'Country',
+      'Partitions',
+      'Organisation type (same row)',
+    ]);
+  });
+
+  describe("a group's question with a same-row condition", () => {
+    const GROUP = '0123456789abcdef0123456789abcdef';
+    const KIND = 'b0000000000000000000000000000000';
+    const SPECIFY = 'a1b2c3d4e5f60718293a4b5c6d7e8f90';
+    const question = (uuid, description, extra = {}) => ({
+      uuid,
+      url: `/questions/${uuid}/`,
+      description,
+      question_type: 'single_select',
+      parent: null,
+      ...extra,
+    });
+
+    beforeEach(() => {
+      vi.mocked(checklistsAdminQuestionsList).mockResolvedValue({
+        data: [
+          question('c0000000000000000000000000000000', 'Country'),
+          question(GROUP, 'Team', { question_type: 'repeating_group' }),
+          question(KIND, 'Organisation type', { parent: GROUP }),
+          question(SPECIFY, 'Other: specify', {
+            question_type: 'text_input',
+            parent: GROUP,
+          }),
+        ],
+        response: { headers: new Headers() },
+      } as any);
+      vi.mocked(checklistsAdminQuestionDependenciesList).mockResolvedValue({
+        data: [
+          {
+            uuid: 'dep-1',
+            depends_on_question: `/questions/${KIND}/`,
+            operator: 'not_empty',
+            required_answer_value: null,
+          },
+        ],
+        response: { headers: new Headers() },
+      } as any);
+      vi.mocked(checklistsAdminQuestionDependenciesDestroy).mockResolvedValue(
+        {} as any,
+      );
+      vi.mocked(checklistsAdminQuestionsPartialUpdate).mockImplementation(
+        ({ body }) =>
+          Promise.resolve({ data: { ...body, uuid: SPECIFY } }) as any,
+      );
+    });
+
+    const renderEditor = () =>
+      renderWithProviders(
+        <QuestionFormDialog
+          resolve={{ checklist, question: { uuid: SPECIFY } as any }}
+          initialValues={{
+            description: 'Other: specify',
+            question_type: 'text_input',
+            parent: GROUP,
+            dependency_logic_operator: 'and',
+          }}
+        />,
+      );
+
+    it('deletes a removed condition before saving the question', async () => {
+      const user = userEvent.setup();
+      renderEditor();
+
+      await user.click(await screen.findByRole('tab', { name: 'Visibility' }));
+      await screen.findByText('Condition 1');
+      await user.click(screen.getByRole('button', { name: 'Remove' }));
+      await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+      await waitFor(() =>
+        expect(checklistsAdminQuestionsPartialUpdate).toHaveBeenCalled(),
+      );
+      expect(checklistsAdminQuestionDependenciesDestroy).toHaveBeenCalledTimes(
+        1,
+      );
+      expect(checklistsAdminQuestionDependenciesDestroy).toHaveBeenCalledWith({
+        path: { uuid: 'dep-1' },
+      });
+      expect(
+        vi.mocked(checklistsAdminQuestionDependenciesDestroy).mock
+          .invocationCallOrder[0],
+      ).toBeLessThan(
+        vi.mocked(checklistsAdminQuestionsPartialUpdate).mock
+          .invocationCallOrder[0],
+      );
+    });
+
+    it('flags a condition the question can no longer name, and keeps it from saving', async () => {
+      const user = userEvent.setup();
+      renderEditor();
+
+      await screen.findByPlaceholderText('Type your question here...');
+      // Moved out of its group: there is no row to share any more.
+      const group = within(await findSelectByLabel('Repeating group'));
+      await user.click(group.getByRole('combobox'));
+      await user.keyboard('{Backspace}{Escape}');
+      await user.click(await screen.findByRole('tab', { name: 'Visibility' }));
+
+      expect(
+        await screen.findByText(
+          /names a question that this question cannot depend on where it is now/,
+        ),
+      ).toHaveAttribute('role', 'alert');
+      await user.click(screen.getByRole('button', { name: 'Save changes' }));
+      expect(checklistsAdminQuestionsPartialUpdate).not.toHaveBeenCalled();
+      expect(checklistsAdminQuestionDependenciesDestroy).not.toHaveBeenCalled();
+    });
   });
 });
