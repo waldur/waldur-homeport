@@ -83,6 +83,8 @@ export interface ChecklistQuestionForm {
   export_alias?: string;
   // The profile field the answer form fills the answer in from
   autofill_source?: AutofillSourceEnum | null;
+  // Its answers, or those of the section's questions, stay with the call team
+  hidden_from_applicant?: boolean;
   min_items?: string;
   max_items?: string;
   // Repeating group: rules across its rows, naming its questions by UUID

@@ -1,7 +1,7 @@
 import { PlusIcon, TrashIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { ComponentType, useCallback } from 'react';
-import { Field } from 'react-final-form';
+import { Field, useFormState } from 'react-final-form';
 import { FieldArray, FieldArrayRenderProps } from 'react-final-form-arrays';
 import { getAllPages } from 'waldur-api-client';
 import {
@@ -22,6 +22,7 @@ import {
 import { translate } from 'waldur-i18n-runtime';
 import {
   ChecklistOperators,
+  ChecklistTypeEnum,
   checklistsAdminQuestionsList,
   QuestionAdmin,
   QuestionTypeEnum,
@@ -40,8 +41,12 @@ import { useAnsweredLock } from './answeredLock';
 import { getConditionCandidates } from './conditionCandidates';
 import { UI_STALE_TIME } from './constants';
 import { EditorLoading } from './EditorLoading';
-import { getConditionOperatorOptions } from './questionTypes';
-import { AtLeast, VisibilityQuestion } from './types';
+import {
+  answersHiddenFromApplicant,
+  canHideFromApplicant,
+  getConditionOperatorOptions,
+} from './questionTypes';
+import { AtLeast, ChecklistQuestionForm, VisibilityQuestion } from './types';
 
 interface FieldValue {
   depends_on_question?;
@@ -331,17 +336,22 @@ export const FieldsListGroup = ({
 
 export const QuestionVisibilityForm = ({
   checklistUuid,
+  checklistType,
   question,
   parent,
   questions,
 }: {
   checklistUuid?: string;
+  checklistType?: ChecklistTypeEnum | null;
   question?: AtLeast<QuestionAdmin, 'uuid'>;
   // The repeating group the question is in, as the form has it now.
   parent?: string | null;
   // Unsaved siblings, given in place of fetching the checklist's questions.
   questions?: VisibilityQuestion[];
 }) => {
+  const { values } = useFormState<ChecklistQuestionForm>({
+    subscription: { values: true },
+  });
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['ChecklistQuestions', checklistUuid],
     queryFn: () =>
@@ -392,6 +402,23 @@ export const QuestionVisibilityForm = ({
     );
   }
 
+  const dependentShown = !answersHiddenFromApplicant(
+    {
+      hidden_from_applicant:
+        canHideFromApplicant({
+          checklistType,
+          questionType: values.question_type,
+          parent: values.parent,
+        }) && values.hidden_from_applicant,
+      section: values.question_type === 'section' ? null : values.section,
+      parent: values.parent,
+    },
+    data,
+  );
+  const chosen = new Set(
+    (values.conditions || []).map((c) => c.depends_on_question),
+  );
+
   return (
     <FieldArray
       name="conditions"
@@ -399,7 +426,15 @@ export const QuestionVisibilityForm = ({
       questions={getConditionCandidates(data, {
         uuid: question?.uuid,
         parent,
-      })}
+      }).filter(
+        // A question the applicant sees cannot depend on one whose answers
+        // are kept from them: whether it shows would give them away. A
+        // condition already set stays listed, for it to be removed.
+        (q) =>
+          !dependentShown ||
+          !answersHiddenFromApplicant(q, data) ||
+          chosen.has(q.url),
+      )}
     />
   );
 };

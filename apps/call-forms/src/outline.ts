@@ -11,6 +11,7 @@ export type FormQuestion = Pick<
   | 'parent'
   | 'section'
   | 'has_answers'
+  | 'hidden_from_applicant'
 >;
 
 /** One row of the outline, with what sits under it. */

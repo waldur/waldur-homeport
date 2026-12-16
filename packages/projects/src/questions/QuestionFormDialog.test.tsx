@@ -259,6 +259,261 @@ describe('QuestionFormDialog', () => {
     expect(screen.queryByLabelText('Fill in from profile')).toBeNull();
   });
 
+  it("hides an evaluation form question's answers from the applicant", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <QuestionFormDialog
+        resolve={{
+          checklist: { ...checklist, checklist_type: 'workflow_step' },
+        }}
+      />,
+    );
+
+    await user.type(
+      await screen.findByPlaceholderText('Type your question here...'),
+      'Note to the call team',
+    );
+    await openAndSelectOption(user, 'Question type', 'Text input');
+    await user.click(screen.getByLabelText('Hide answers from the applicant'));
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    await waitFor(() =>
+      expect(checklistsAdminQuestionsCreate).toHaveBeenCalled(),
+    );
+    const { body } = vi.mocked(checklistsAdminQuestionsCreate).mock.calls[0][0];
+    expect(body).toMatchObject({ hidden_from_applicant: true });
+  });
+
+  it('clears the setting when the question becomes a title', async () => {
+    vi.mocked(checklistsAdminQuestionDependenciesList).mockResolvedValue({
+      data: [],
+      response: { headers: new Headers() },
+    } as any);
+    vi.mocked(checklistsAdminQuestionsPartialUpdate).mockImplementation(
+      ({ body }) => Promise.resolve({ data: { ...body, uuid: 'q1' } }) as any,
+    );
+    const user = userEvent.setup();
+    renderWithProviders(
+      <QuestionFormDialog
+        resolve={{
+          checklist: { ...checklist, checklist_type: 'workflow_step' },
+          question: { uuid: 'q1' } as any,
+        }}
+        initialValues={{
+          description: 'Note',
+          question_type: 'text_input',
+          dependency_logic_operator: 'and',
+          hidden_from_applicant: true,
+        }}
+      />,
+    );
+
+    await screen.findByPlaceholderText('Type your question here...');
+    await openAndSelectOption(user, 'Question type', 'Title');
+    expect(
+      screen.queryByLabelText('Hide answers from the applicant'),
+    ).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    await waitFor(() =>
+      expect(checklistsAdminQuestionsPartialUpdate).toHaveBeenCalled(),
+    );
+    const { body } = vi.mocked(checklistsAdminQuestionsPartialUpdate).mock
+      .calls[0][0];
+    expect(body).toMatchObject({ hidden_from_applicant: false });
+  });
+
+  it('offers the setting only in a workflow step form', async () => {
+    for (const checklist_type of [
+      'proposal_compliance',
+      'resource_request',
+    ] as const) {
+      const user = userEvent.setup();
+      const { unmount } = renderWithProviders(
+        <QuestionFormDialog
+          resolve={{ checklist: { ...checklist, checklist_type } }}
+        />,
+      );
+      await screen.findByPlaceholderText('Type your question here...');
+      await openAndSelectOption(user, 'Question type', 'Text input');
+      expect(
+        screen.queryByLabelText('Hide answers from the applicant'),
+      ).toBeNull();
+      unmount();
+    }
+  });
+
+  describe('with answers hidden from the applicant', () => {
+    const stepForm = { ...checklist, checklist_type: 'workflow_step' as const };
+    const formQuestion = (uuid: string, extra: object = {}) => ({
+      uuid,
+      url: `/questions/${uuid}/`,
+      description: `Question ${uuid}`,
+      question_type: 'text_input',
+      ...extra,
+    });
+
+    beforeEach(() => {
+      vi.mocked(checklistsAdminQuestionsList).mockResolvedValue({
+        data: [
+          formQuestion('note', { hidden_from_applicant: true }),
+          formQuestion('notes', {
+            question_type: 'section',
+            hidden_from_applicant: true,
+          }),
+          formQuestion('in-notes', { section: 'notes' }),
+          formQuestion('shown'),
+        ],
+        response: { headers: new Headers() },
+      } as any);
+      vi.mocked(checklistsAdminQuestionsPartialUpdate).mockImplementation(
+        ({ body }) =>
+          Promise.resolve({
+            data: { ...body, uuid: 'q1', url: '/q1/' },
+          }) as any,
+      );
+      vi.mocked(checklistsAdminQuestionDependenciesDestroy).mockResolvedValue(
+        {} as any,
+      );
+    });
+
+    const editQuestion = (extra: object = {}, form: object = stepForm) =>
+      renderWithProviders(
+        <QuestionFormDialog
+          resolve={{ checklist: form, question: { uuid: 'q1' } as any }}
+          initialValues={{
+            description: 'Score',
+            question_type: 'text_input',
+            dependency_logic_operator: 'and',
+            ...extra,
+          }}
+        />,
+      );
+
+    const conditionCandidates = async (
+      user: ReturnType<typeof userEvent.setup>,
+    ) => {
+      await user.click(screen.getByRole('tab', { name: 'Visibility' }));
+      await user.click(
+        await screen.findByRole('button', { name: /Add condition/i }),
+      );
+      await user.click(screen.getByLabelText(/Depends on question/i));
+      return ['note', 'in-notes', 'shown'].filter((uuid) =>
+        screen.queryByText(`Question ${uuid}`),
+      );
+    };
+
+    it("leaves them out of a shown question's conditions", async () => {
+      vi.mocked(checklistsAdminQuestionDependenciesList).mockResolvedValue({
+        data: [],
+        response: { headers: new Headers() },
+      } as any);
+      const user = userEvent.setup();
+      editQuestion();
+      await screen.findByPlaceholderText('Type your question here...');
+      expect(await conditionCandidates(user)).toEqual(['shown']);
+    });
+
+    it("offers them to a hidden question's conditions", async () => {
+      vi.mocked(checklistsAdminQuestionDependenciesList).mockResolvedValue({
+        data: [],
+        response: { headers: new Headers() },
+      } as any);
+      const user = userEvent.setup();
+      editQuestion({ hidden_from_applicant: true });
+      await screen.findByPlaceholderText('Type your question here...');
+      expect(await conditionCandidates(user)).toEqual([
+        'note',
+        'in-notes',
+        'shown',
+      ]);
+    });
+
+    it('removes a condition before showing the question that had it', async () => {
+      vi.mocked(checklistsAdminQuestionDependenciesList).mockResolvedValue({
+        data: [
+          {
+            uuid: 'dep-1',
+            depends_on_question: '/questions/note/',
+            operator: 'not_empty',
+            required_answer_value: null,
+          },
+        ],
+        response: { headers: new Headers() },
+      } as any);
+      vi.mocked(checklistsAdminQuestionsPartialUpdate).mockRejectedValueOnce(
+        new Error('Refused'),
+      );
+      const user = userEvent.setup();
+      editQuestion({ hidden_from_applicant: true });
+      await screen.findByPlaceholderText('Type your question here...');
+      await user.click(
+        screen.getByLabelText('Hide answers from the applicant'),
+      );
+      await user.click(screen.getByRole('tab', { name: 'Visibility' }));
+      await screen.findByText('Condition 1');
+      await user.click(screen.getByRole('button', { name: 'Remove' }));
+
+      // The first try fails: the retry does not remove the condition again.
+      await user.click(screen.getByRole('button', { name: 'Save changes' }));
+      await waitFor(() =>
+        expect(checklistsAdminQuestionsPartialUpdate).toHaveBeenCalledTimes(1),
+      );
+      await user.click(screen.getByRole('button', { name: 'Save changes' }));
+      await waitFor(() => expect(useModal().closeDialog).toHaveBeenCalled());
+
+      expect(checklistsAdminQuestionDependenciesDestroy).toHaveBeenCalledTimes(
+        1,
+      );
+      expect(checklistsAdminQuestionDependenciesDestroy).toHaveBeenCalledWith({
+        path: { uuid: 'dep-1' },
+      });
+      expect(
+        vi.mocked(checklistsAdminQuestionDependenciesDestroy).mock
+          .invocationCallOrder[0],
+      ).toBeLessThan(
+        vi.mocked(checklistsAdminQuestionsPartialUpdate).mock
+          .invocationCallOrder[0],
+      );
+      const { body } = vi.mocked(checklistsAdminQuestionsPartialUpdate).mock
+        .calls[1][0];
+      expect(body).toMatchObject({ hidden_from_applicant: false });
+    });
+
+    it('says when its section already hides its answers', async () => {
+      vi.mocked(checklistsAdminQuestionDependenciesList).mockResolvedValue({
+        data: [],
+        response: { headers: new Headers() },
+      } as any);
+      editQuestion({ section: 'notes' });
+      expect(
+        await screen.findByText(
+          'Its answers are already hidden from the applicant with its section.',
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it("leaves the setting as stored when the form's type is unknown", async () => {
+      vi.mocked(checklistsAdminQuestionDependenciesList).mockResolvedValue({
+        data: [],
+        response: { headers: new Headers() },
+      } as any);
+      const user = userEvent.setup();
+      editQuestion({ hidden_from_applicant: true }, checklist);
+      await user.type(
+        await screen.findByPlaceholderText('Type your question here...'),
+        ' out of 10',
+      );
+      await user.click(screen.getByRole('button', { name: 'Save changes' }));
+      await waitFor(() =>
+        expect(checklistsAdminQuestionsPartialUpdate).toHaveBeenCalledWith({
+          path: { uuid: 'q1' },
+          body: { description: 'Score out of 10' },
+        }),
+      );
+    });
+  });
+
   it('sends only what was changed, so a move made meanwhile stays', async () => {
     vi.mocked(checklistsAdminQuestionDependenciesList).mockResolvedValue({
       data: [],
