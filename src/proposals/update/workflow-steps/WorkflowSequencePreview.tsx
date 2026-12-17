@@ -71,7 +71,7 @@ interface WorkflowSequencePreviewProps {
   title?: string;
   description?: string;
   /** Only the sequence, without the titled card, for a parent that gives it
-   *  its own heading (a dialog section). */
+   *  its own heading. */
   bare?: boolean;
   /** What is shown under each step's name; a call step's deadline, completer and transition by default. */
   renderDetails?(step: SequenceStep): ReactNode;

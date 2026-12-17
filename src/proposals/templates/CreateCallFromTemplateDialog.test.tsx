@@ -74,6 +74,17 @@ describe('CreateCallFromTemplateDialog', () => {
     } as any);
   });
 
+  it('names the programme and process under each template in the list', async () => {
+    const user = userEvent.setup();
+    renderDialog();
+    await user.click(await screen.findByRole('combobox'));
+    expect(
+      await screen.findByRole('option', {
+        name: /EuroHPC JU access calls · Extreme Scale Access Mode/,
+      }),
+    ).toBeInTheDocument();
+  });
+
   it('names the programme and process the chosen template models', async () => {
     const user = userEvent.setup();
     renderDialog();

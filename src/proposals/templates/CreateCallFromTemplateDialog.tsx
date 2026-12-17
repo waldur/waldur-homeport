@@ -73,6 +73,14 @@ const NameFromTemplate: FC<{ templates: CallTemplate[] }> = ({ templates }) => {
   return null;
 };
 
+/** Whose process a template models: "Organisation · process". */
+const originLabel = ({ origin }: CallTemplate) =>
+  origin
+    ? originOwner(origin)
+      ? `${originOwner(origin)} · ${origin.process}`
+      : origin.process
+    : undefined;
+
 /**
  * One panel per template stacked in a single grid cell, only the chosen one
  * visible (or the hint, before a choice), so the cell takes the height of the
@@ -217,11 +225,7 @@ export const CreateCallFromTemplateDialog: FC<
                     value: template.uuid,
                     label: template.name,
                     isPublished: template.is_published !== false,
-                    description: template.origin
-                      ? originOwner(template.origin)
-                        ? `${originOwner(template.origin)} · ${template.origin.process}`
-                        : template.origin.process
-                      : undefined,
+                    description: originLabel(template),
                   }))}
                   formatOptionLabel={(option, meta) => {
                     const label = option.isPublished ? (
@@ -259,9 +263,7 @@ export const CreateCallFromTemplateDialog: FC<
                               chosen ? 'call-template-origin' : undefined
                             }
                           >
-                            {originOwner(template.origin)
-                              ? `${originOwner(template.origin)} · ${template.origin.process}`
-                              : template.origin.process}
+                            {originLabel(template)}
                           </span>
                         ) : null
                       }
