@@ -236,6 +236,94 @@ describe('ProposalFieldsSection', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
   });
 
+  describe('the page limit of supporting documents', () => {
+    const callWithLimit = (limit: number | null, overrides = {}) => ({
+      ...callWith('optional'),
+      proposal_field_config: {
+        supporting_documentation_types: ['pdf'],
+        supporting_documents_max_pdf_pages: limit,
+      },
+      ...overrides,
+    });
+
+    const openLimit = async (user, call) => {
+      vi.mocked(proposalProtectedCallsPartialUpdate).mockResolvedValue({
+        data: {},
+      } as any);
+      renderWithProviders(
+        <ProposalFieldsSection call={call} refetch={vi.fn()} />,
+      );
+      await user.click(
+        screen.getByTestId('edit-supporting_documents_max_pdf_pages'),
+      );
+      const { openDialog: open } = useModal();
+      const [, dialogProps] = vi.mocked(open).mock.lastCall as any;
+      renderWithProviders(<EditFieldDialog {...dialogProps} />);
+      return screen.getByRole('spinbutton');
+    };
+
+    const savedLimit = () =>
+      vi.mocked(proposalProtectedCallsPartialUpdate).mock.lastCall[0].body
+        .proposal_field_config;
+
+    it('shows the limit, or that there is none', () => {
+      const { unmount } = renderWithProviders(
+        <ProposalFieldsSection
+          call={callWithLimit(10) as any}
+          refetch={vi.fn()}
+        />,
+      );
+      expect(screen.getByText('10')).toBeInTheDocument();
+      unmount();
+      renderSection('optional');
+      expect(screen.getByText('No limit')).toBeInTheDocument();
+    });
+
+    it('can be lowered on an active call that has proposals', async () => {
+      const user = userEvent.setup();
+      const input = await openLimit(
+        user,
+        callWithLimit(12, { state: 'active', has_proposals: true }),
+      );
+      await user.clear(input);
+      await user.type(input, '10');
+      await user.click(screen.getByRole('button', { name: 'Confirm' }));
+      await waitFor(() =>
+        expect(proposalProtectedCallsPartialUpdate).toHaveBeenCalled(),
+      );
+      expect(Number(savedLimit().supporting_documents_max_pdf_pages)).toBe(10);
+    });
+
+    it('is removed by clearing it', async () => {
+      const user = userEvent.setup();
+      const input = await openLimit(user, callWithLimit(12));
+      await user.clear(input);
+      await user.click(screen.getByRole('button', { name: 'Confirm' }));
+      await waitFor(() =>
+        expect(proposalProtectedCallsPartialUpdate).toHaveBeenCalled(),
+      );
+      expect(savedLimit()).toEqual({
+        supporting_documents_max_pdf_pages: null,
+      });
+    });
+
+    it('takes only a whole number of pages', async () => {
+      const user = userEvent.setup();
+      const input = await openLimit(user, callWithLimit(null));
+      const confirm = screen.getByRole('button', { name: 'Confirm' });
+      await user.type(input, '0');
+      await user.tab();
+      expect(input).toHaveValue(0);
+      expect(confirm).toBeDisabled();
+      await user.clear(input);
+      await user.type(input, '2.5');
+      expect(confirm).toBeDisabled();
+      await user.clear(input);
+      await user.type(input, '2');
+      expect(confirm).toBeEnabled();
+    });
+  });
+
   it('disables the edit button on a read-only call and says why', () => {
     renderSection('optional', { isReadOnly: true });
     const edit = screen.getByTestId('edit-field_project_summary');

@@ -558,6 +558,32 @@ export const unansweredQuestionErrors = (
 };
 
 /**
+ * Why a refused submit could not take the proposal, in messages that read on
+ * their own: a bare list about the proposal, such as a supporting document
+ * over the call's page limit, or those about the application form under
+ * `compliance_checklist`, such as a file over its question's limit. Of the
+ * latter the first is left out where the body also lists the unanswered
+ * questions: it announces them, and the form marks them itself. Empty for any
+ * other refusal.
+ */
+export const submitRefusals = (body: unknown): string[] => {
+  if (Array.isArray(body)) {
+    return body.every((message) => typeof message === 'string')
+      ? body.filter(Boolean)
+      : [];
+  }
+  const { compliance_checklist: messages, unanswered_questions: unanswered } =
+    (body ?? {}) as {
+      compliance_checklist?: unknown;
+      unanswered_questions?: unknown;
+    };
+  const list = (Array.isArray(messages) ? messages : [messages]).filter(
+    (message): message is string => typeof message === 'string' && !!message,
+  );
+  return Array.isArray(unanswered) && unanswered.length ? list.slice(1) : list;
+};
+
+/**
  * The phone number answers `withoutRefusedPhoneNumbers` left out of `sent`,
  * named for the applicant: the question, or for a cell of a repeating group,
  * the group, the row and the column.

@@ -62,6 +62,24 @@ describe('UploadDocumentationFiles', () => {
     expect(files.map((file: File) => file.name)).toEqual(['cv.pdf']);
   });
 
+  it('names the page limit where the call takes PDF', () => {
+    const upload = (formats?: string[]) => (
+      <UploadDocumentationFiles
+        input={{ value: [], onChange: vi.fn() }}
+        proposal={{ uuid: 'p1', supporting_documentation: [] }}
+        formats={formats}
+        maxPdfPages={10}
+      />
+    );
+    const { unmount } = renderWithProviders(upload(['pdf', 'docx']));
+    expect(
+      screen.getByText('PDF, DOCX (max. 25 MB, PDF max. 10 pages)'),
+    ).toBeInTheDocument();
+    unmount();
+    renderWithProviders(upload(['docx']));
+    expect(screen.getByText('DOCX (max. 25 MB)')).toBeInTheDocument();
+  });
+
   it('lists a file dropped twice once and says so', async () => {
     const cv = pdf('cv.pdf');
     const onChange = renderUpload([cv]);

@@ -108,6 +108,11 @@ export const UploadDocumentationFiles = (props) => {
     },
   });
 
+  // Counted in PDF only, so said only where the call takes PDF.
+  const formats = props.formats as string[] | undefined;
+  const pageLimit: number | null | undefined =
+    !formats?.length || formats.includes('pdf') ? props.maxPdfPages : undefined;
+
   const confirmChange = useConfirmApplicantChange(props.proposal);
   const handleDeleteExisting = useCallback(
     async (file: ProposalDocumentation) => {
@@ -134,9 +139,16 @@ export const UploadDocumentationFiles = (props) => {
             ),
           )
         }
-        message={translate('{formats} (max. 25 MB)', {
-          formats: formatDocumentFormats(props.formats),
-        })}
+        message={
+          pageLimit
+            ? translate('{formats} (max. 25 MB, PDF max. {count} pages)', {
+                formats: formatDocumentFormats(props.formats),
+                count: pageLimit,
+              })
+            : translate('{formats} (max. 25 MB)', {
+                formats: formatDocumentFormats(props.formats),
+              })
+        }
         multiple={true}
         maxSize={MAX_SIZE_MB * 1024 * 1024}
         // The formats the call accepts: the backend refuses any other.

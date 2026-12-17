@@ -71,6 +71,7 @@ import {
   hasValueSaveRefuses,
   phoneNumbersLeftOut,
   proposalChecklistKey,
+  submitRefusals,
   unansweredQuestionErrors,
   unsentChangesMessage,
   withoutRefusedPhoneNumbers,
@@ -440,6 +441,15 @@ export const ProposalSubmissionStep: FC<{
   // lists keep their empty start: pristine, the next refetch would empty them.
   // A file answer names files uploaded when they were picked, so it is saved
   // as it was sent and reads as saved from then on.
+  const releaseUploaded = (uploaded: File[]) => {
+    const form = formRef.current;
+    if (!form) return;
+    const pending: File[] = Object.values(
+      form.getState().values.supporting_documentation || {},
+    );
+    const left = pending.filter((file) => !uploaded.includes(file));
+    form.change('supporting_documentation', left.length ? left : undefined);
+  };
   const markSaved = (saved: any, uploaded: File[]) => {
     const form = formRef.current;
     if (!form) return;
@@ -449,11 +459,7 @@ export const ProposalSubmissionStep: FC<{
         ...pick(form.getState().initialValues, MIRRORED_FIELDS),
         supporting_documentation: undefined,
       });
-      const pending: File[] = Object.values(
-        form.getState().values.supporting_documentation || {},
-      );
-      const left = pending.filter((file) => !uploaded.includes(file));
-      form.change('supporting_documentation', left.length ? left : undefined);
+      releaseUploaded(uploaded);
     });
   };
 
@@ -489,6 +495,20 @@ export const ProposalSubmissionStep: FC<{
   // uploader until the next save, and in the save's notice.
   const [refusedDocuments, setRefusedDocuments] = useState<RefusedDocument[]>(
     [],
+  );
+
+  // Why the last submit was refused, kept by the Submit button until the next
+  // save or submit: the notice is gone before a long file is replaced.
+  const [refusedSubmit, setRefusedSubmit] = useState<string[]>([]);
+
+  // The call as the form has it may be older than the limit that refused:
+  // re-read, so the form states the one that holds now.
+  const reloadCall = useCallback(
+    () =>
+      queryClient.invalidateQueries({
+        queryKey: ['ProposalCall', proposal.call_uuid],
+      }),
+    [queryClient, proposal.call_uuid],
   );
 
   // One notice, whether one file was refused or a whole folder of them.
@@ -585,12 +605,14 @@ export const ProposalSubmissionStep: FC<{
       );
       setRefusedDocuments(remaining.map(describeRefusedDocument));
       reportRefusedDocuments(remaining, restSaved);
+      if (remaining.length) reloadCall();
       return remaining.length;
     },
     [
       proposal.supporting_documentation,
       settleSaved,
       reportRefusedDocuments,
+      reloadCall,
       showError,
     ],
   );
@@ -679,6 +701,7 @@ export const ProposalSubmissionStep: FC<{
       // What the last save refused is judged again by this one.
       formRef.current?.mutators.setSubmitErrors(undefined);
       setRefusedDocuments([]);
+      setRefusedSubmit([]);
       try {
         // A phone number the backend would refuse is left as it was saved,
         // so the rest of the draft is saved; its field says it was not.
@@ -766,9 +789,14 @@ export const ProposalSubmissionStep: FC<{
         return { ...refusedBeforeSubmit.current, [FORM_ERROR]: 'cancelled' };
       }
       setRefusedDocuments([]);
+      setRefusedSubmit([]);
+      // The files this submit attached, until the form lets go of them.
+      let unsettled: File[] | undefined;
       try {
         const attached = await saveEditableParts(formValues);
+        unsettled = attached.uploaded;
         if (attached.complianceError) {
+          unsettled = undefined;
           await settleAttached(savedPart(formValues, attached), attached);
           reportComplianceRefusal(attached);
           return {
@@ -781,11 +809,11 @@ export const ProposalSubmissionStep: FC<{
         // saved leaves the form as after a draft save, that file stays
         // pending for them to remove or replace, and the proposal is not
         // submitted. Copies alone hold nothing back.
-        if (
-          attached.refused.length &&
-          (await settleAttached(formValues, attached))
-        ) {
-          return { [FORM_ERROR]: 'documents' };
+        if (attached.refused.length) {
+          unsettled = undefined;
+          if (await settleAttached(formValues, attached)) {
+            return { [FORM_ERROR]: 'documents' };
+          }
         }
         if (changesRequested) {
           await proposalProposalsSubmitChanges({
@@ -806,6 +834,13 @@ export const ProposalSubmissionStep: FC<{
         // Send the applicant to their proposals list instead.
         router.stateService.go(requestListState());
       } catch (error) {
+        // Refused after its files were attached: they leave the form once the
+        // proposal lists them, or the next submit would attach them again and
+        // be refused for the copies.
+        if (unsettled?.length) {
+          await Promise.resolve(refetch?.()).catch(() => undefined);
+          releaseUploaded(unsettled);
+        }
         // Required questions the form did not count as unanswered (one added
         // to the checklist since the page loaded, say): each is marked on its
         // field, and the verdict reloaded so the list under Submit has them.
@@ -825,11 +860,31 @@ export const ProposalSubmissionStep: FC<{
             .then(() => openAnswers(Object.keys(unanswered)));
           invalidateProposalCanSubmit(queryClient, proposal_uuid);
           showError(
-            translate(
-              'Not submitted: answer the questions of the application form marked as required.',
-            ),
+            [
+              translate(
+                'Not submitted: answer the questions of the application form marked as required.',
+              ),
+              ...submitRefusals(getErrorBody(error)),
+            ].join(' '),
           );
           return { ...unanswered, [FORM_ERROR]: 'compliance' };
+        }
+        // A supporting document, or a file of the application form, over its
+        // page limit, set or lowered since it was uploaded. Each message
+        // names the file, so it reads without a status or field name before
+        // it.
+        const refusals = isRefusal(error)
+          ? submitRefusals(getErrorBody(error))
+          : [];
+        if (refusals.length) {
+          showError(
+            translate('Not submitted: {reasons}', {
+              reasons: refusals.join(' '),
+            }),
+          );
+          setRefusedSubmit(refusals);
+          reloadCall();
+          return { [FORM_ERROR]: 'compliance' };
         }
         reportError(error, translate('Something went wrong'));
         return { [FORM_ERROR]: error };
@@ -840,8 +895,9 @@ export const ProposalSubmissionStep: FC<{
       changesRequested,
       actingForApplicant,
       saveEditableParts,
-      settleSaved,
-      reportRefusedDocuments,
+      settleAttached,
+      refetch,
+      reloadCall,
       reportComplianceRefusal,
       router,
       queryClient,
@@ -1037,6 +1093,7 @@ export const ProposalSubmissionStep: FC<{
                   hasValidationErrors={hasValidationErrors}
                   hasRefusedValues={saveRefused}
                   canSubmit={canSubmit}
+                  refusedSubmit={refusedSubmit}
                   canSubmitProposal={canSubmitProposal}
                   missingAnswers={
                     showsCompliance

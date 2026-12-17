@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   answerErrors,
   complianceErrorsByField,
+  submitRefusals,
   unansweredQuestionErrors,
   extractComplianceAnswers,
   getMissingComplianceAnswers,
@@ -730,6 +731,35 @@ describe('unansweredQuestionErrors', () => {
       unansweredQuestionErrors({ unanswered_questions: [] }, 'x'),
     ).toBeUndefined();
     expect(unansweredQuestionErrors(undefined, 'x')).toBeUndefined();
+  });
+});
+
+describe('submitRefusals', () => {
+  const tooLong = '“Project scope”: “plan.pdf” has 12 pages, limit 10.';
+
+  it('gives the reasons a fully answered form was refused', () => {
+    expect(submitRefusals({ compliance_checklist: [tooLong] })).toEqual([
+      tooLong,
+    ]);
+  });
+
+  it('leaves out the announcement of the unanswered questions', () => {
+    expect(
+      submitRefusals({
+        compliance_checklist: ['2 questions are unanswered.', tooLong],
+        unanswered_questions: [{ uuid: 'q1' }],
+      }),
+    ).toEqual([tooLong]);
+  });
+
+  it('gives those about the proposal itself, sent as a bare list', () => {
+    expect(submitRefusals([tooLong])).toEqual([tooLong]);
+  });
+
+  it('gives none for any other refusal', () => {
+    expect(submitRefusals({ detail: 'The round is closed.' })).toEqual([]);
+    expect(submitRefusals([{ limits: ['Required.'] }])).toEqual([]);
+    expect(submitRefusals(undefined)).toEqual([]);
   });
 });
 

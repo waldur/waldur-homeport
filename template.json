@@ -27393,6 +27393,7 @@
   "Enter a whole number of days, 1 or more.": {},
   "Enter a whole number of days, at least 1.": {},
   "Enter a whole number of days.": {},
+  "Enter a whole number of pages, at least 1.": {},
   "Enter a whole number of seconds, 1 or more.": {
     "context": {
       "feature_area": "common"
@@ -44342,6 +44343,11 @@
       "feature_area": "options"
     }
   },
+  "Most pages a supporting document in PDF may have, checked when it is uploaded and again when the proposal is submitted. It can be changed at any time: a draft holding a longer document is refused until the applicant replaces it. Leave empty for no limit.": {
+    "context": {
+      "feature_area": "configuration"
+    }
+  },
   "Most pages an uploaded PDF may have. Leave empty for no limit.": {
     "context": {
       "feature_area": "questions"
@@ -49514,9 +49520,24 @@
       "feature_area": "reports"
     }
   },
+  "Not submitted": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Not submitted: answer the questions of the application form marked as required.": {
     "context": {
+      "feature_area": "create"
+    }
+  },
+  "Not submitted: {reasons}": {
+    "context": {
       "primary_ui_type": "error_message",
+      "variables": {
+        "reasons": {
+          "type": "unknown"
+        }
+      },
       "feature_area": "create"
     }
   },
@@ -109844,6 +109865,19 @@
       "variables": {
         "formats": {
           "type": "unknown"
+        }
+      },
+      "feature_area": "create"
+    }
+  },
+  "{formats} (max. 25 MB, PDF max. {count} pages)": {
+    "context": {
+      "variables": {
+        "formats": {
+          "type": "unknown"
+        },
+        "count": {
+          "type": "number"
         }
       },
       "feature_area": "create"

@@ -18,7 +18,7 @@ proposal domain built from them.
 | `contributions/DelegateContributionDialog` | Hand a contribution on to one of its candidates                                                              |
 | `contributions/useContributionActions`     | Accept, decline and take back a handed-on contribution                                                       |
 | `contributions/ContributionCard`           | One contribution with the actions its holder may take                                                        |
-| `configuration/ProposalFieldsSection`      | A call's Project details fields and supporting document formats, with their wording and format list          |
+| `configuration/ProposalFieldsSection`      | A call's Project details fields, supporting document formats and PDF page limit, with their wording          |
 
 ## Rules
 
