@@ -9,7 +9,7 @@ import {
   proposalProtectedCallsImportCall,
 } from 'waldur-js-client';
 
-import { AlertItem, Badge, cn, DialogSection } from 'waldur-ui';
+import { AlertItem, Badge, Card, cn, DialogSection } from 'waldur-ui';
 
 import { format } from '@/core/ErrorMessageFormatter';
 import { LoadingErred } from '@/core/LoadingErred';
@@ -262,23 +262,25 @@ export const CreateCallFromTemplateDialog: FC<
                     'The enabled steps of the template, in the order proposals go through them.',
                   )}
                 >
-                  <PerTemplate
-                    templates={templates}
-                    hint={
-                      <span className="text-sm text-quaternary">
-                        {translate('Choose a template to see its workflow.')}
-                      </span>
-                    }
-                    render={(template, chosen) => (
-                      <CallTemplateStepsPreview
-                        steps={template.steps}
-                        // Only the chosen template's step descriptions are
-                        // fetched.
-                        templateUuid={chosen ? template.uuid : undefined}
-                        bare
-                      />
-                    )}
-                  />
+                  <Card bordered className="p-3">
+                    <PerTemplate
+                      templates={templates}
+                      hint={
+                        <span className="text-sm text-quaternary">
+                          {translate('Choose a template to see its workflow.')}
+                        </span>
+                      }
+                      render={(template, chosen) => (
+                        <CallTemplateStepsPreview
+                          steps={template.steps}
+                          // Only the chosen template's step descriptions are
+                          // fetched.
+                          templateUuid={chosen ? template.uuid : undefined}
+                          bare
+                        />
+                      )}
+                    />
+                  </Card>
                 </DialogSection>
               </>
             )}
