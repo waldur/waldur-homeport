@@ -183,6 +183,39 @@ export const PermissionOptions = [
     ],
   },
   {
+    label: translate('Infosystem'),
+    options: [
+      {
+        label: translate('Approve dr gate for infosystem'),
+        value: 'INFOSYSTEM.APPROVE_DR_GATE',
+      },
+      {
+        label: translate('Create infosystem'),
+        value: 'INFOSYSTEM.CREATE',
+      },
+      {
+        label: translate('Delete infosystem'),
+        value: 'INFOSYSTEM.DELETE',
+      },
+      {
+        label: translate('Execute dr operation'),
+        value: 'INFOSYSTEM.EXECUTE_DR_OPERATION',
+      },
+      {
+        label: translate('Request dr operation'),
+        value: 'INFOSYSTEM.REQUEST_DR_OPERATION',
+      },
+      {
+        label: translate('Update infosystem'),
+        value: 'INFOSYSTEM.UPDATE',
+      },
+      {
+        label: translate('View infosystem'),
+        value: 'INFOSYSTEM.VIEW',
+      },
+    ],
+  },
+  {
     label: translate('Invoice'),
     options: [
       {
@@ -640,6 +673,15 @@ export const PermissionOptions = [
     ],
   },
   {
+    label: translate('Software catalog'),
+    options: [
+      {
+        label: translate('Push software catalog'),
+        value: 'SOFTWARE_CATALOG.PUSH',
+      },
+    ],
+  },
+  {
     label: translate('Staff'),
     options: [
       {
@@ -665,6 +707,10 @@ export const PermissionOptions = [
         value: 'CUSTOMER.CREATE_PERMISSION',
       },
       {
+        label: translate('Create permission for infosystem'),
+        value: 'INFOSYSTEM.CREATE_PERMISSION',
+      },
+      {
         label: translate('Create permission for resource'),
         value: 'RESOURCE.CREATE_PERMISSION',
       },
@@ -679,6 +725,10 @@ export const PermissionOptions = [
       {
         label: translate('Delete permission customer'),
         value: 'CUSTOMER.DELETE_PERMISSION',
+      },
+      {
+        label: translate('Delete permission for infosystem'),
+        value: 'INFOSYSTEM.DELETE_PERMISSION',
       },
       {
         label: translate('Delete permission for resource'),
@@ -703,6 +753,10 @@ export const PermissionOptions = [
       {
         label: translate('Update permission customer'),
         value: 'CUSTOMER.UPDATE_PERMISSION',
+      },
+      {
+        label: translate('Update permission for infosystem'),
+        value: 'INFOSYSTEM.UPDATE_PERMISSION',
       },
       {
         label: translate('Update permission for resource'),

@@ -95,6 +95,28 @@ export const FeaturesDescription: FeatureSection[] = [
     ],
   },
   {
+    key: 'infosystem',
+    description: translate('Infosystems: systems made of resources, priced and analyzed together'),
+    items: [
+      {
+        key: 'cost_estimation',
+        description: translate('Estimate what a change to an infosystem costs, and suggest priced changes. Off while the portal conceals prices.'),
+      },
+      {
+        key: 'disaster_recovery',
+        description: translate('Plan copies of the resources of an infosystem at other sites.'),
+      },
+      {
+        key: 'enabled',
+        description: translate('Show infosystems, their components and the resources bound to them, and enable their API. Each module below also needs this. Experimental.'),
+      },
+      {
+        key: 'resilience',
+        description: translate('Analyze the resilience of an infosystem: single points of failure, the sites it spans and the components with fewer or more resources than expected.'),
+      },
+    ],
+  },
+  {
     key: 'invitations',
     description: translate('Invitations management'),
     items: [
