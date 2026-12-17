@@ -84,10 +84,10 @@ export const createProposalSteps = (
     },
   ];
 
-  // Add the compliance step when the call has a compliance checklist.
+  // Add the application form's step when the call has one.
   if (call?.compliance_checklist) {
     const complianceStep: StepDefinition = {
-      label: translate('Compliance checklist'),
+      label: translate('Application form'),
       id: 'step-compliance',
       component: ProposalComplianceStepExpanded,
       fields: ['compliance_questions'], // Placeholder field for compliance questions

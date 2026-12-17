@@ -43,7 +43,7 @@ export const UserTosManagementSection: FC = () => {
     () => ({
       ...formFilters,
       has_terms_of_service: true,
-      user_has_offering_user: true,
+      user_uses_offering: true,
     }),
     [formFilters],
   );
@@ -75,7 +75,7 @@ export const UserTosManagementSection: FC = () => {
               />
             )}
             <div>
-              <div className="font-medium">{row.name}</div>
+              <div className="text-primary">{row.name}</div>
               <div className="text-quaternary small">{row.customer_name}</div>
             </div>
           </div>

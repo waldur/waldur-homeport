@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { isEqual } from 'es-toolkit';
-import { FC, ReactNode, useMemo, useState } from 'react';
+import { FC, ReactNode, useMemo, useRef, useState } from 'react';
 import { getAllPages, MAX_PAGE_SIZE } from 'waldur-api-client';
 import { translate } from 'waldur-i18n-runtime';
 import {
@@ -14,7 +14,6 @@ import {
   checklistsAdminQuestionOptionsPartialUpdate,
   checklistsAdminQuestionsCreate,
   checklistsAdminQuestionsPartialUpdate,
-  checklistsAdminQuestionsUpdate,
   onboardingQuestionMetadataCreate,
   onboardingQuestionMetadataDestroy,
   onboardingQuestionMetadataList,
@@ -40,6 +39,8 @@ import { QuestionForm } from './QuestionForm';
 import { useChecklistQuestions } from './QuestionGroupFields';
 import { questionMessages } from './questionMessages';
 import {
+  AUTOFILL_QUESTION_TYPES,
+  canHideFromApplicant,
   isDisplayOnlyQuestionType,
   RANGE_QUESTION_TYPES,
 } from './questionTypes';
@@ -65,6 +66,8 @@ interface QuestionEditorProps {
   // The panel's Cancel and Escape.
   onCancel?(): void;
   onDirtyChange?(dirty: boolean): void;
+  // Told the form's values as they are edited, saved or not.
+  onValuesChange?(values: ChecklistQuestionForm): void;
   panelActions?: ReactNode;
   // Each stored question, so the page can show it at once.
   onSaved?(question: QuestionAdmin): void;
@@ -77,6 +80,22 @@ const toBound = (value) =>
 
 const toCount = (value) => (toBound(value) === null ? null : Number(value));
 
+const withoutUndefined = <T extends object>(values: T): Partial<T> =>
+  Object.fromEntries(
+    Object.entries(values).filter(([, value]) => value !== undefined),
+  ) as Partial<T>;
+
+/** The fields of ``body`` that differ from ``opened``. */
+const changedFields = <T extends object>(
+  body: T,
+  opened: Record<string, unknown>,
+): Partial<T> =>
+  Object.fromEntries(
+    Object.entries(body).filter(
+      ([key, value]) => !(key in opened) || !isEqual(value, opened[key]),
+    ),
+  ) as Partial<T>;
+
 /** The question editor, as a dialog of its own or a panel beside a page. */
 export const QuestionEditor: FC<QuestionEditorProps> = ({
   checklist,
@@ -87,6 +106,7 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
   onDone,
   onCancel,
   onDirtyChange,
+  onValuesChange,
   panelActions,
   onSaved,
   answeredLock = NO_ANSWERED_LOCK,
@@ -177,149 +197,211 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
 
   // Store the question if it saved, to avoid recreating it if there is an error with options, deps or conditions.
   const [savedQuestion, setSavedQuestion] = useState<QuestionAdmin>(null);
+  // Conditions deleted by a save that failed later, not to be deleted again
+  // when it is retried.
+  const deletedConditions = useRef(new Set<string>());
   const isEdit = Boolean(question?.uuid);
 
   // FIX THIS: complete the function - user guidance and trigger remained
+  /** The question as ``formData`` describes it, for the server. */
+  const toBody = (formData: ChecklistQuestionForm) => {
+    // A title, instructions or section takes no answer: never required,
+    // never reviewed.
+    const displayOnly = isDisplayOnlyQuestionType(formData.question_type);
+    const body: QuestionAdminRequest = {
+      checklist: checklist.url,
+      description: formData.description,
+      user_guidance: formData.user_guidance,
+      question_type: formData.question_type,
+      // The server refuses null here: an empty list is "no trigger".
+      review_answer_value: displayOnly ? [] : formData.review_answer_value,
+      required: displayOnly ? false : formData.required || false,
+      order: formData.order,
+    };
+    if (displayOnly) {
+      // Clear what the question kept from an earlier type: the server
+      // refuses a layout element with a review trigger or answer guidance.
+      body.operator = '';
+      body.always_requires_review = false;
+      body.guidance_operator = '';
+      body.guidance_answer_value = null;
+      body.always_show_guidance = true;
+    }
+
+    if (RANGE_QUESTION_TYPES.includes(formData.question_type)) {
+      // A bound of 0 is a bound; only an empty field means none.
+      body.min_value = toBound(formData.min_value);
+      body.max_value = toBound(formData.max_value);
+    }
+
+    if (formData.question_type === 'likert') {
+      body.likert_scale_length = formData.likert_scale_length ?? 5;
+      body.likert_low_label = formData.likert_low_label || '';
+      body.likert_high_label = formData.likert_high_label || '';
+      body.likert_allow_na = Boolean(formData.likert_allow_na);
+    }
+
+    if (formData.question_type === 'rich_text') {
+      body.rich_text_char_limit = formData.rich_text_char_limit
+        ? Number(formData.rich_text_char_limit)
+        : null;
+      body.rich_text_toolbar_level =
+        formData.rich_text_toolbar_level ?? 'standard';
+    }
+
+    // A page limit stays only on a file question (see below): the server
+    // refuses one kept from before the type changed.
+    body.max_pdf_pages = null;
+    if (['file', 'multiple_files'].includes(formData.question_type)) {
+      body.allowed_file_types = formData.allowed_file_types ?? [];
+      body.allowed_mime_types = formData.allowed_mime_types ?? [];
+      body.max_file_size_mb = formData.max_file_size_mb
+        ? Number(formData.max_file_size_mb)
+        : null;
+      // max_files_count is only valid for multiple_files (backend rejects it for file).
+      body.max_files_count =
+        formData.question_type === 'multiple_files' && formData.max_files_count
+          ? Number(formData.max_files_count)
+          : null;
+      // The server takes a page limit only on a question that accepts PDF
+      // files alone.
+      body.max_pdf_pages =
+        isPdfOnly(body.allowed_file_types, body.allowed_mime_types) &&
+        formData.max_pdf_pages
+          ? Number(formData.max_pdf_pages)
+          : null;
+    }
+
+    // Counts are kept only on their own type, and a minimum only on a
+    // required question: the server refuses them anywhere else.
+    const isMultiSelect = formData.question_type === 'multi_select';
+    body.min_selections =
+      isMultiSelect && formData.required
+        ? toCountLimit(formData.min_selections)
+        : null;
+    body.max_selections = isMultiSelect
+      ? toCountLimit(formData.max_selections)
+      : null;
+    body.min_files_count =
+      formData.question_type === 'multiple_files' && formData.required
+        ? toCountLimit(formData.min_files_count)
+        : null;
+    // The server checks a minimum of options against the options it holds,
+    // and this save may add some only after the question: a minimum above
+    // those is set once the options are saved.
+    const minSelections = body.min_selections;
+    const storedOptions = (savedQuestion || question)?.question_options;
+    const deferMinSelections =
+      isEdit &&
+      minSelections !== null &&
+      minSelections > (storedOptions?.length ?? 0);
+    if (deferMinSelections) {
+      // Left out rather than cleared, so that the stored minimum holds until
+      // the new one is set: it is below the stored options, and so below the
+      // new maximum as well.
+      delete body.min_selections;
+    }
+
+    if (formData.question_type === 'repeating_group') {
+      body.parent = null;
+      body.min_items = toCount(formData.min_items);
+      body.max_items = toCount(formData.max_items);
+      // Sent in full, an empty list clearing them. A new group has no
+      // questions for them to name yet.
+      Object.assign(
+        body,
+        toColumnRulesBody(
+          formData,
+          checklistQuestions
+            ? getGroupChildren(checklistQuestions, question?.uuid)
+            : undefined,
+        ),
+      );
+    } else {
+      body.parent = formData.parent || null;
+      body.min_items = null;
+      body.max_items = null;
+      // Rules kept from when it was a group would stop the save, and this
+      // form shows nothing to clear them with.
+      body.column_totals = [];
+      body.unique_columns = [];
+    }
+    // A layout element takes no answer, and a question of a repeating group
+    // is answered and exported in the group's rows: the server refuses an
+    // alias or a profile value for them.
+    const ownAnswer = !displayOnly && !body.parent;
+    body.export_alias = ownAnswer ? (formData.export_alias || '').trim() : '';
+    body.autofill_source =
+      ownAnswer && AUTOFILL_QUESTION_TYPES.includes(formData.question_type)
+        ? formData.autofill_source || ''
+        : '';
+    // The server refuses the setting where the applicant reads the answers
+    // anyway, or where they are kept in a repeating group's.
+    // Not knowing the form's type, the editor leaves the setting as stored.
+    if (checklist?.checklist_type) {
+      body.hidden_from_applicant =
+        canHideFromApplicant({
+          checklistType: checklist.checklist_type,
+          questionType: formData.question_type,
+          parent: body.parent,
+        }) && Boolean(formData.hidden_from_applicant);
+    }
+    // Sections do not nest, and a repeating group's questions follow it.
+    body.section =
+      formData.question_type === 'section' || body.parent
+        ? null
+        : formData.section || null;
+
+    if (formData.conditions?.length) {
+      body.dependency_logic_operator = formData.dependency_logic_operator;
+    }
+    return { body, minSelections, deferMinSelections };
+  };
+
   const onSubmit = async (formData: ChecklistQuestionForm) => {
     try {
-      // A title, instructions or section takes no answer: never required,
-      // never reviewed.
-      const displayOnly = isDisplayOnlyQuestionType(formData.question_type);
-      const body: QuestionAdminRequest = {
-        checklist: checklist.url,
-        description: formData.description,
-        user_guidance: formData.user_guidance,
-        question_type: formData.question_type,
-        // The server refuses null here: an empty list is "no trigger".
-        review_answer_value: displayOnly ? [] : formData.review_answer_value,
-        required: displayOnly ? false : formData.required || false,
-        order: formData.order,
-      };
-      if (displayOnly) {
-        // Clear what the question kept from an earlier type: the server
-        // refuses a layout element with a review trigger or answer guidance.
-        body.operator = '';
-        body.always_requires_review = false;
-        body.guidance_operator = '';
-        body.guidance_answer_value = null;
-        body.always_show_guidance = true;
-      }
+      const { body, minSelections, deferMinSelections } = toBody(formData);
 
-      if (RANGE_QUESTION_TYPES.includes(formData.question_type)) {
-        // A bound of 0 is a bound; only an empty field means none.
-        body.min_value = toBound(formData.min_value);
-        body.max_value = toBound(formData.max_value);
-      }
-
-      if (formData.question_type === 'likert') {
-        body.likert_scale_length = formData.likert_scale_length ?? 5;
-        body.likert_low_label = formData.likert_low_label || '';
-        body.likert_high_label = formData.likert_high_label || '';
-        body.likert_allow_na = Boolean(formData.likert_allow_na);
-      }
-
-      if (formData.question_type === 'rich_text') {
-        body.rich_text_char_limit = formData.rich_text_char_limit
-          ? Number(formData.rich_text_char_limit)
-          : null;
-        body.rich_text_toolbar_level =
-          formData.rich_text_toolbar_level ?? 'standard';
-      }
-
-      // A page limit stays only on a file question (see below): the server
-      // refuses one kept from before the type changed.
-      body.max_pdf_pages = null;
-      if (['file', 'multiple_files'].includes(formData.question_type)) {
-        body.allowed_file_types = formData.allowed_file_types ?? [];
-        body.allowed_mime_types = formData.allowed_mime_types ?? [];
-        body.max_file_size_mb = formData.max_file_size_mb
-          ? Number(formData.max_file_size_mb)
-          : null;
-        // max_files_count is only valid for multiple_files (backend rejects it for file).
-        body.max_files_count =
-          formData.question_type === 'multiple_files' &&
-          formData.max_files_count
-            ? Number(formData.max_files_count)
-            : null;
-        // The server takes a page limit only on a question that accepts PDF
-        // files alone.
-        body.max_pdf_pages =
-          isPdfOnly(body.allowed_file_types, body.allowed_mime_types) &&
-          formData.max_pdf_pages
-            ? Number(formData.max_pdf_pages)
-            : null;
-      }
-
-      // Counts are kept only on their own type, and a minimum only on a
-      // required question: the server refuses them anywhere else.
-      const isMultiSelect = formData.question_type === 'multi_select';
-      body.min_selections =
-        isMultiSelect && formData.required
-          ? toCountLimit(formData.min_selections)
-          : null;
-      body.max_selections = isMultiSelect
-        ? toCountLimit(formData.max_selections)
-        : null;
-      body.min_files_count =
-        formData.question_type === 'multiple_files' && formData.required
-          ? toCountLimit(formData.min_files_count)
-          : null;
-      // The server checks a minimum of options against the options it holds,
-      // and this save may add some only after the question: a minimum above
-      // those is set once the options are saved.
-      const minSelections = body.min_selections;
-      const storedOptions = (savedQuestion || question)?.question_options;
-      const deferMinSelections =
-        isEdit &&
-        minSelections !== null &&
-        minSelections > (storedOptions?.length ?? 0);
-      if (deferMinSelections) {
-        // Left out rather than cleared, so that the stored minimum holds until
-        // the new one is set: it is below the stored options, and so below the
-        // new maximum as well.
-        delete body.min_selections;
-      }
-
-      if (formData.question_type === 'repeating_group') {
-        body.parent = null;
-        body.min_items = toCount(formData.min_items);
-        body.max_items = toCount(formData.max_items);
-        // Sent in full, an empty list clearing them. A new group has no
-        // questions for them to name yet.
-        Object.assign(
-          body,
-          toColumnRulesBody(
-            formData,
-            checklistQuestions
-              ? getGroupChildren(checklistQuestions, question?.uuid)
-              : undefined,
+      // Conditions removed go before the question is saved: the server
+      // refuses to move a question into or out of a repeating group while it
+      // holds a condition the new place does not allow, and the question
+      // saved without one may then be shown to the applicant while the
+      // question it named is hidden from them.
+      const prevConditions = initialValuesWithDeps?.conditions || [];
+      const conditions = formData.conditions || [];
+      const removedConditions = prevConditions.filter(
+        (p) =>
+          !deletedConditions.current.has(p.uuid) &&
+          !conditions.some(
+            (cond) => cond.depends_on_question === p.depends_on_question,
           ),
-        );
-      } else {
-        body.parent = formData.parent || null;
-        body.min_items = null;
-        body.max_items = null;
-        // Rules kept from when it was a group would stop the save, and this
-        // form shows nothing to clear them with.
-        body.column_totals = [];
-        body.unique_columns = [];
-      }
-      // Sections do not nest, and a repeating group's questions follow it.
-      body.section =
-        formData.question_type === 'section' || body.parent
-          ? null
-          : formData.section || null;
-
-      if (formData.conditions?.length) {
-        body.dependency_logic_operator = formData.dependency_logic_operator;
-      }
+      );
+      await Promise.all(
+        removedConditions.map((cond) =>
+          checklistsAdminQuestionDependenciesDestroy({
+            path: { uuid: cond.uuid },
+          }).then(() => deletedConditions.current.add(cond.uuid)),
+        ),
+      );
 
       // Save question
       let saved: QuestionAdmin = savedQuestion ? { ...savedQuestion } : null;
       if (isEdit) {
-        saved = await checklistsAdminQuestionsUpdate({
+        // Only what was changed here: a field sent as it was when the editor
+        // opened would undo a change made meanwhile, such as a move in the
+        // form's outline. The server checks the result against the stored
+        // question.
+        saved = await checklistsAdminQuestionsPartialUpdate({
           path: { uuid: question.uuid },
-          body,
+          body: initialValuesWithDeps
+            ? changedFields(body, {
+                // What the form did not hold, as it would have sent it.
+                ...toBody(initialValuesWithDeps).body,
+                // What it held, as stored: what it cleans up, such as a rule
+                // naming a column the group lost, counts as a change.
+                ...withoutUndefined(initialValuesWithDeps),
+              })
+            : body,
         }).then((response) => response.data);
       } else if (!savedQuestion) {
         saved = await checklistsAdminQuestionsCreate({
@@ -398,18 +480,19 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
       }
 
       // Save visibility options (dependencies)
-      const prevConditions = initialValuesWithDeps?.conditions || [];
-      const conditions = formData.conditions || [];
-      if (conditions.length || prevConditions.length) {
+      if (conditions.length || removedConditions.length) {
+        const storedConditions = prevConditions.filter(
+          (p) => !deletedConditions.current.has(p.uuid),
+        );
         const newConditions = conditions.filter(
           (cond) =>
-            !prevConditions.some(
+            !storedConditions.some(
               (p) => p.depends_on_question === cond.depends_on_question,
             ),
         );
         const updatedConditions = [];
         conditions.forEach((cond) => {
-          const prevCond = prevConditions.find(
+          const prevCond = storedConditions.find(
             (p) => p.depends_on_question === cond.depends_on_question,
           );
           if (
@@ -423,13 +506,6 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
             updatedConditions.push({ ...cond, uuid: prevCond.uuid });
           }
         });
-        const removedConditions = prevConditions.filter(
-          (p) =>
-            !conditions.some(
-              (cond) => cond.depends_on_question === p.depends_on_question,
-            ),
-        );
-
         const dependenciesPromises = [];
         // Create new conditions
         for (const cond of newConditions) {
@@ -448,17 +524,8 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
             }),
           );
         }
-        // Remove deleted condition
-        for (const cond of removedConditions) {
-          dependenciesPromises.push(
-            checklistsAdminQuestionDependenciesDestroy({
-              path: { uuid: cond.uuid },
-            }),
-          );
-        }
-
         await Promise.all(dependenciesPromises);
-        if (dependenciesPromises.length) {
+        if (dependenciesPromises.length || removedConditions.length) {
           // Invalidate question dependencies query (after 1 sec to prevent immediate refetch)
           setTimeout(() => {
             queryClient.invalidateQueries({
@@ -546,6 +613,7 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
       // Only a retry after a partial failure reuses it; "Create another"
       // must create a new question.
       setSavedQuestion(null);
+      deletedConditions.current.clear();
       return true;
     } catch (e) {
       showErrorResponse(
@@ -583,6 +651,7 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
         layout={layout}
         onCancel={onCancel}
         onDirtyChange={onDirtyChange}
+        onValuesChange={onValuesChange}
         panelActions={panelActions}
       />
     </AnsweredLockContext.Provider>

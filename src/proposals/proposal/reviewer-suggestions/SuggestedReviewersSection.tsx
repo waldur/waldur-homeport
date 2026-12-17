@@ -323,7 +323,7 @@ export const SuggestedReviewersSection: FC<SuggestedReviewersSectionProps> = ({
       render: ({ row }) => (
         <div className="flex flex-col">
           {/* The step's completer is not shown a picked user's address. */}
-          <span className="font-medium text-primary">
+          <span className="text-primary">
             {row.suggested_user_name || row.email || translate('Unknown')}
           </span>
           {row.suggested_user_name && row.email && (
@@ -385,9 +385,7 @@ export const SuggestedReviewersSection: FC<SuggestedReviewersSectionProps> = ({
         <div className="flex flex-col gap-1">
           {row.suggestions.map((suggestion) => (
             <div key={suggestion.uuid}>
-              <span className="font-semibold">
-                {suggestion.suggester_name ?? translate('Unknown')}
-              </span>
+              <span>{suggestion.suggester_name ?? translate('Unknown')}</span>
               {suggestion.note && (
                 <span className="text-quaternary">: {suggestion.note}</span>
               )}

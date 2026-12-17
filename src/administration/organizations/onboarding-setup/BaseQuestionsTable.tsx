@@ -14,11 +14,10 @@ import {
   ChecklistTypeEnum,
 } from 'waldur-js-client';
 
-import { Badge, BaseButton } from 'waldur-ui';
+import { Badge, BaseButton, GuidanceText } from 'waldur-ui';
 
 import { AddButton } from '@/core/AddButton';
 import { getAllPages, MAX_PAGE_SIZE } from '@/core/api';
-import { GuidanceText } from '@/core/GuidanceText';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
@@ -361,7 +360,7 @@ export const BaseQuestionsTable: FC<BaseQuestionsTableProps> = ({
       title: translate('Question'),
       render: ({ row }) => (
         <div className="flex flex-col">
-          <span className="font-medium text-sm mb-1">{row.description}</span>
+          <span className="text-primary text-sm mb-1">{row.description}</span>
           {row.user_guidance && (
             <GuidanceText
               text={row.user_guidance}
@@ -386,9 +385,7 @@ export const BaseQuestionsTable: FC<BaseQuestionsTableProps> = ({
     },
     {
       title: translate('Display order'),
-      render: ({ row }) => (
-        <span className="text-primary font-medium">{row.order}</span>
-      ),
+      render: ({ row }) => <span className="text-primary">{row.order}</span>,
     },
     {
       title: translate('Required'),

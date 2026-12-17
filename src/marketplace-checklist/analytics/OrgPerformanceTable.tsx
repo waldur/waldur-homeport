@@ -45,9 +45,7 @@ export const OrgPerformanceTable = () => {
           render: ({ row }) => (
             <div className="flex flex-col flex-auto self-stretch">
               <Progress value={row.compliance} className="mt-1" />
-              <small className="block text-end font-semibold">
-                {row.compliance}%
-              </small>
+              <small className="block text-end">{row.compliance}%</small>
             </div>
           ),
         },

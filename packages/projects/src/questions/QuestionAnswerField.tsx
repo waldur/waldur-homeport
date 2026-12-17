@@ -1,6 +1,6 @@
 import { LinkIcon } from '@phosphor-icons/react';
-import { ComponentType } from 'react';
-import { Field } from 'react-final-form';
+import { ComponentType, FC, useContext } from 'react';
+import { Field, useField } from 'react-final-form';
 import {
   CountrySelectField,
   DateField,
@@ -22,10 +22,13 @@ import { FormText } from 'waldur-ui';
 
 import { composeValidators } from '../validators';
 
+import { AnswerComponentsContext } from './answerComponents';
 import { ChecklistFileUpload } from './ChecklistFileUpload';
 import { LikertField } from './LikertField';
 import {
   CHECKLIST_MULTI_SELECT_PROPS,
+  getCharacterLimitError,
+  getCharacterLimitHint,
   getMaxSelections,
   getSelectionCountError,
   getSelectionCountHint,
@@ -44,8 +47,9 @@ const UrlField = (props) => (
 );
 
 /** The field each question type is answered in. File questions have their
- * own upload (ChecklistFileUpload). Rich text is a plain text area here: an
- * app with a rich editor (the portal's) passes it in `components`. */
+ * own upload (ChecklistFileUpload). Rich text is a plain text area here: a
+ * form with the rich editor (RichTextAnswer) passes it in `components` or
+ * AnswerComponentsContext. */
 const QUESTION_COMPONENTS: Partial<Record<QuestionTypeEnum, ComponentType>> = {
   text_input: StringField,
   text_area: TextField,
@@ -72,6 +76,25 @@ const TEXT_QUESTION_TYPES: string[] = [
   'email',
   'number',
 ];
+
+/** A rich text answer's length against its limit, under the field, kept up
+ * to date while the respondent types. */
+const CharacterCount: FC<{ name: string; question: QuestionAdmin }> = ({
+  name,
+  question,
+}) => {
+  const { input } = useField(name, { subscription: { value: true } });
+  return (
+    <FormText
+      as="div"
+      variant="muted"
+      className="mt-1"
+      data-testid="question-character-count"
+    >
+      {getCharacterLimitHint(question, input.value)}
+    </FormText>
+  );
+};
 
 type OwnProps = {
   question: QuestionAdmin;
@@ -102,6 +125,7 @@ export const QuestionAnswerField = ({
   const type = question.question_type;
   const isSelectType = isQuestionSelectType(type);
   const numberValidator = useQuestionNumberValidator(question);
+  const formComponents = useContext(AnswerComponentsContext);
 
   const validators = [];
   if (question.required && validateRequired) validators.push(required);
@@ -110,6 +134,11 @@ export const QuestionAnswerField = ({
   const maxSelections = getMaxSelections(question);
   if (maxSelections !== null) {
     validators.push((value) => getSelectionCountError(question, value));
+  }
+  const hasCharacterLimit =
+    getCharacterLimitHint(question, undefined) !== undefined;
+  if (hasCharacterLimit) {
+    validators.push((value) => getCharacterLimitError(question, value));
   }
   if (extraValidate) validators.push(extraValidate);
   const validate =
@@ -121,8 +150,9 @@ export const QuestionAnswerField = ({
     return null;
   }
 
-  // File uploads need base64 conversion and multiple-file handling, so they use
-  // a dedicated component rather than the generic field map.
+  // File uploads are sent to the checklist's upload (or base64 encoded where
+  // the form has none) and may hold several files, so they use a dedicated
+  // component rather than the generic field map.
   if (isQuestionFileType(type)) {
     return (
       <Field
@@ -135,11 +165,12 @@ export const QuestionAnswerField = ({
               )
             : extraValidate
         }
-        render={({ input }) => (
+        render={({ input, meta }) => (
           <ChecklistFileUpload
             input={input}
             question={question}
             onRejectionChange={props.onRejectionChange}
+            savedValue={meta.initial}
           />
         )}
       />
@@ -162,7 +193,10 @@ export const QuestionAnswerField = ({
             : undefined
       }
       component={
-        (components?.[type] || QUESTION_COMPONENTS[type] || StringField) as any
+        (components?.[type] ||
+          formComponents[type] ||
+          QUESTION_COMPONENTS[type] ||
+          StringField) as any
       }
       {...(isSelectType
         ? {
@@ -221,10 +255,24 @@ export const QuestionAnswerField = ({
       {...props}
     />
   );
-  if (!countHint) return field;
+  const characterCount =
+    hasCharacterLimit && !props.disabled ? (
+      <CharacterCount name={name} question={question} />
+    ) : null;
+  if (!countHint) {
+    return characterCount ? (
+      <>
+        {field}
+        {characterCount}
+      </>
+    ) : (
+      field
+    );
+  }
   return (
     <>
       {field}
+      {characterCount}
       <FormText
         as="div"
         variant="muted"

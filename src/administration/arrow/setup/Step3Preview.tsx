@@ -62,7 +62,7 @@ const getExportTypeColumns = (): Column<ExportTypeCompatibility>[] => [
     title: translate('Export Type'),
     render: ({ row }) => (
       <>
-        <span className="font-medium">{row.name}</span>
+        <span>{row.name}</span>
         <br />
         <span className="text-quaternary small">{row.reference}</span>
       </>

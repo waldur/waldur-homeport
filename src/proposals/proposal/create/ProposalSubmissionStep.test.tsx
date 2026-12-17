@@ -532,7 +532,7 @@ describe('ProposalSubmissionStep', () => {
         }),
       );
       expect(showError).toHaveBeenCalledWith(
-        'The compliance answers were not saved. Correct the answers marked as invalid.',
+        'The answers to the application form were not saved. Correct the answers marked as invalid.',
       );
       expect(showErrorResponse).not.toHaveBeenCalled();
       expect(showSuccess).not.toHaveBeenCalled();
@@ -579,7 +579,7 @@ describe('ProposalSubmissionStep', () => {
       await waitFor(() =>
         expect(showErrorResponse).toHaveBeenCalledWith(
           refusal,
-          'The compliance answers were not saved',
+          'The answers to the application form were not saved',
         ),
       );
       expect(togglePanel).not.toHaveBeenCalled();
@@ -602,7 +602,7 @@ describe('ProposalSubmissionStep', () => {
       await waitFor(() =>
         expect(showErrorResponse).toHaveBeenCalledWith(
           refusal,
-          'The compliance answers were not saved',
+          'The answers to the application form were not saved',
         ),
       );
     });

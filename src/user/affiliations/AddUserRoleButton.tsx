@@ -15,12 +15,14 @@ interface AddUserRoleButtonProps {
     username: string;
   };
   refetch?: () => void;
+  buttonSize?: 'sm';
 }
 
 /** Staff-only. Support can see grants but cannot grant from this screen. */
 export const AddUserRoleButton = ({
   user,
   refetch,
+  buttonSize,
 }: AddUserRoleButtonProps) => {
   const currentUser = useUser();
   if (!currentUser?.is_staff) {
@@ -32,6 +34,7 @@ export const AddUserRoleButton = ({
       dialog={AddUserRoleDialog}
       resolve={{ user, refetch }}
       size="md"
+      buttonSize={buttonSize}
     />
   );
 };

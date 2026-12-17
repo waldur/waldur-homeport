@@ -1,12 +1,4 @@
 import { PermissionOptions } from '@/administration/roles/PermissionOptions';
-import { PermissionEnum } from '@/permissions/enums';
-
-// Permissions a personal access token cannot exercise, whatever its scopes. The
-// backend never reveals a resource API key to a token, so offering the reveal
-// permission as a scope would promise access the token never gets.
-const TOKEN_UNUSABLE_PERMISSIONS: ReadonlySet<string> = new Set<string>([
-  PermissionEnum.REVEAL_RESOURCE_API_KEY,
-]);
 
 // Scopes that are inherently global and cannot be combined with entity bindings.
 // Keep in sync with the backend serializer's exclusivity check.
@@ -32,11 +24,7 @@ export const getScopeGroups = (
 ): ScopeGroup[] =>
   PermissionOptions.map((group) => ({
     label: group.label,
-    options: group.options.filter(
-      (opt) =>
-        availableScopes.has(opt.value) &&
-        !TOKEN_UNUSABLE_PERMISSIONS.has(opt.value),
-    ),
+    options: group.options.filter((opt) => availableScopes.has(opt.value)),
   })).filter((group) => group.options.length > 0);
 
 /** The scopes a new token can be given, each labelled with its group. */

@@ -25,6 +25,12 @@ import {
   PlanBilling,
 } from '@/marketplace/details/plan/billingMode';
 import { getEffectiveComponents } from '@/marketplace/details/plan/effectiveComponents';
+import {
+  canSeeProjectBilling,
+  PROJECT_BILLING_FIELDS,
+} from '@/permissions/projectBillingVisibility';
+import store from '@/store/store';
+import { getUser } from '@/workspace/selectors';
 
 import { BilledLimit } from './PlanSwitchModeExplanation';
 
@@ -139,10 +145,12 @@ export async function loadData(resource_uuid): Promise<FetchedData> {
     try {
       const project = await projectsRetrieve({
         path: { uuid: resource.project_uuid },
-        query: { field: ['customer_display_billing_info_in_projects'] },
+        query: { field: [...PROJECT_BILLING_FIELDS] },
       }).then((response) => response.data);
-      shouldConcealPrices =
-        project?.customer_display_billing_info_in_projects === false;
+      shouldConcealPrices = !canSeeProjectBilling(
+        getUser(store.getState()),
+        project,
+      );
     } catch {
       // If we can't fetch the project, don't conceal prices
     }

@@ -50,6 +50,16 @@ const templates = [
   },
 ];
 
+const chooseTemplate = async (
+  user: ReturnType<typeof userEvent.setup>,
+  name: string,
+) => {
+  await user.click(await screen.findByRole('combobox'));
+  await user.click(
+    await screen.findByRole('option', { name: new RegExp(`^${name}`) }),
+  );
+};
+
 const renderDialog = () =>
   renderWithProviders(
     <CreateCallFromTemplateDialog resolve={{ managerUuid: 'manager-uuid' }} />,
@@ -64,8 +74,21 @@ describe('CreateCallFromTemplateDialog', () => {
     } as any);
   });
 
-  it('names the programme and process a template models', async () => {
+  it('names the programme and process under each template in the list', async () => {
+    const user = userEvent.setup();
     renderDialog();
+    await user.click(await screen.findByRole('combobox'));
+    expect(
+      await screen.findByRole('option', {
+        name: /EuroHPC JU access calls · Extreme Scale Access Mode/,
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('names the programme and process the chosen template models', async () => {
+    const user = userEvent.setup();
+    renderDialog();
+    await chooseTemplate(user, 'Extreme Scale Access');
     expect(
       await screen.findByText(
         'EuroHPC JU access calls · Extreme Scale Access Mode',
@@ -86,7 +109,7 @@ describe('CreateCallFromTemplateDialog', () => {
     const user = userEvent.setup();
     renderDialog();
 
-    await user.click(await screen.findByLabelText('Extreme Scale Access'));
+    await chooseTemplate(user, 'Extreme Scale Access');
     // The call is named after the template until the user names it.
     expect(
       await screen.findByDisplayValue('Extreme Scale Access'),
@@ -116,11 +139,11 @@ describe('CreateCallFromTemplateDialog', () => {
     const user = userEvent.setup();
     renderDialog();
 
-    await user.click(await screen.findByLabelText('Extreme Scale Access'));
+    await chooseTemplate(user, 'Extreme Scale Access');
     const name = await screen.findByDisplayValue('Extreme Scale Access');
     await user.clear(name);
     await user.type(name, 'Spring call');
-    await user.click(screen.getByLabelText('Regular Access'));
+    await chooseTemplate(user, 'Regular Access');
 
     expect(screen.getByDisplayValue('Spring call')).toBeInTheDocument();
   });
@@ -137,7 +160,7 @@ describe('CreateCallFromTemplateDialog', () => {
     const user = userEvent.setup();
     renderDialog();
 
-    await user.click(await screen.findByLabelText('Regular Access'));
+    await chooseTemplate(user, 'Regular Access');
     await user.click(screen.getByRole('button', { name: 'Create' }));
 
     expect(

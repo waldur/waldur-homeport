@@ -144,7 +144,7 @@ export const MyPanelsTable: FC = () => {
         {
           title: translate('Panel'),
           render: ({ row }) => (
-            <span className="font-medium text-primary">{row.panel.name}</span>
+            <span className="text-primary">{row.panel.name}</span>
           ),
         },
         {

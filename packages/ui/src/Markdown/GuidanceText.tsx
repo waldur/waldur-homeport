@@ -1,5 +1,6 @@
-import classNames from 'classnames';
 import { FC, useMemo } from 'react';
+
+import { cn } from '../cn';
 
 import { parseGuidanceMarkdown } from './sanitize';
 
@@ -19,7 +20,7 @@ export const GuidanceText: FC<{ text: string; className?: string }> = ({
   const html = useMemo(() => parseGuidanceMarkdown(text), [text]);
   return (
     <div
-      className={classNames(
+      className={cn(
         // Help-text spacing: paragraphs and lists sit close together.
         'rich-text [&_:is(p,ul,ol)]:mb-1 [&>:last-child]:mb-0',
         className,

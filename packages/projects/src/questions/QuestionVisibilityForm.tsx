@@ -1,11 +1,12 @@
 import { PlusIcon, TrashIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { ComponentType, useCallback } from 'react';
-import { Field } from 'react-final-form';
+import { Field, useFormState } from 'react-final-form';
 import { FieldArray, FieldArrayRenderProps } from 'react-final-form-arrays';
 import { getAllPages } from 'waldur-api-client';
 import {
   required,
+  requiredArray,
   RadioGroup,
   SelectGroup,
   SelectField,
@@ -21,6 +22,7 @@ import {
 import { translate } from 'waldur-i18n-runtime';
 import {
   ChecklistOperators,
+  ChecklistTypeEnum,
   checklistsAdminQuestionsList,
   QuestionAdmin,
   QuestionTypeEnum,
@@ -36,19 +38,28 @@ import {
 } from 'waldur-ui';
 
 import { useAnsweredLock } from './answeredLock';
+import { getConditionCandidates } from './conditionCandidates';
 import { UI_STALE_TIME } from './constants';
 import { EditorLoading } from './EditorLoading';
 import {
-  isDisplayOnlyQuestionType,
+  answersHiddenFromApplicant,
+  canHideFromApplicant,
   getConditionOperatorOptions,
 } from './questionTypes';
-import { AtLeast, VisibilityQuestion } from './types';
+import { AtLeast, ChecklistQuestionForm, VisibilityQuestion } from './types';
 
 interface FieldValue {
   depends_on_question?;
   operator?: ChecklistOperators;
   required_answer_value?;
 }
+
+// The value of a condition on a select question is a list of option UUIDs:
+// the options to match. A single-select question takes one option as its
+// answer, but a condition on it ("is one of", "is not one of") may name
+// several.
+const isSelectQuestionType = (questionType: QuestionTypeEnum) =>
+  questionType === 'single_select' || questionType === 'multi_select';
 
 const getConditionOptions = (questionType: QuestionTypeEnum) =>
   getConditionOperatorOptions().filter(
@@ -89,6 +100,11 @@ const questionGroupComponent: Record<
   section: CommaSeparatedListGroup,
 };
 
+const unavailableConditionMessage = () =>
+  translate(
+    'This condition names a question that this question cannot depend on where it is now. Remove the condition to save.',
+  );
+
 export const FieldsListGroup = ({
   fields,
   questions,
@@ -104,8 +120,10 @@ export const FieldsListGroup = ({
         !v.depends_on_question ||
         !v.operator ||
         (v.operator !== 'not_empty' &&
-          !v.required_answer_value &&
-          ![false, 0].includes(v.required_answer_value)),
+          ((!v.required_answer_value &&
+            ![false, 0].includes(v.required_answer_value)) ||
+            (Array.isArray(v.required_answer_value) &&
+              !v.required_answer_value.length))),
     ) || fields?.length >= questions?.length;
 
   const addRow = () => {
@@ -169,9 +187,13 @@ export const FieldsListGroup = ({
           (q) => q.url === fields.value[i]?.depends_on_question,
         );
 
-        const isSelectType = ['single_select', 'multi_select'].includes(
+        const isSelectType = isSelectQuestionType(
           selectedQuestion?.question_type,
         );
+        // Kept from before the question moved into or out of a group: the
+        // server refuses the move while the condition names it.
+        const unavailable =
+          Boolean(fields.value[i]?.depends_on_question) && !selectedQuestion;
 
         return (
           <Card bordered key={name} className="bg-secondary mb-2.5">
@@ -197,9 +219,19 @@ export const FieldsListGroup = ({
                 )}
                 id={`${name}.depends_on_question`}
               >
+                {unavailable && (
+                  <p className="mb-2 text-sm text-danger" role="alert">
+                    {unavailableConditionMessage()}
+                  </p>
+                )}
                 <Field
                   name={`${name}.depends_on_question`}
-                  validate={required}
+                  validate={(value) =>
+                    required(value) ||
+                    (questions.some((q) => q.url === value)
+                      ? undefined
+                      : unavailableConditionMessage())
+                  }
                   render={({ input }) => (
                     <SelectField
                       id={`${name}.depends_on_question`}
@@ -216,7 +248,7 @@ export const FieldsListGroup = ({
                               required_answer_value:
                                 question.question_type === 'boolean'
                                   ? false
-                                  : question.question_type === 'multi_select'
+                                  : isSelectQuestionType(question.question_type)
                                     ? []
                                     : undefined,
                             });
@@ -262,20 +294,12 @@ export const FieldsListGroup = ({
                     }
                     spaceless
                     name={`${name}.required_answer_value`}
-                    validate={required}
+                    validate={isSelectType ? requiredArray : required}
                     disabled={locked || !fields.value[i]?.operator}
-                    format={(value) =>
-                      value &&
-                      selectedQuestion?.question_type === 'single_select'
-                        ? value[0]
-                        : value
-                    }
                     parse={(value) =>
                       selectedQuestion?.question_type === 'number'
                         ? Number(value)
-                        : selectedQuestion?.question_type === 'single_select'
-                          ? [value]
-                          : value
+                        : value
                     }
                     {...(isSelectType
                       ? {
@@ -283,8 +307,7 @@ export const FieldsListGroup = ({
                           options: selectedQuestion?.question_options,
                           getOptionValue: (opt) => opt.uuid,
                           simpleValue: true,
-                          isMulti:
-                            selectedQuestion?.question_type === 'multi_select',
+                          isMulti: true,
                         }
                       : {})}
                   />
@@ -313,14 +336,22 @@ export const FieldsListGroup = ({
 
 export const QuestionVisibilityForm = ({
   checklistUuid,
+  checklistType,
   question,
+  parent,
   questions,
 }: {
   checklistUuid?: string;
+  checklistType?: ChecklistTypeEnum | null;
   question?: AtLeast<QuestionAdmin, 'uuid'>;
+  // The repeating group the question is in, as the form has it now.
+  parent?: string | null;
   // Unsaved siblings, given in place of fetching the checklist's questions.
   questions?: VisibilityQuestion[];
 }) => {
+  const { values } = useFormState<ChecklistQuestionForm>({
+    subscription: { values: true },
+  });
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['ChecklistQuestions', checklistUuid],
     queryFn: () =>
@@ -371,19 +402,38 @@ export const QuestionVisibilityForm = ({
     );
   }
 
+  const dependentShown = !answersHiddenFromApplicant(
+    {
+      hidden_from_applicant:
+        canHideFromApplicant({
+          checklistType,
+          questionType: values.question_type,
+          parent: values.parent,
+        }) && values.hidden_from_applicant,
+      section: values.question_type === 'section' ? null : values.section,
+      parent: values.parent,
+    },
+    data,
+  );
+  const chosen = new Set(
+    (values.conditions || []).map((c) => c.depends_on_question),
+  );
+
   return (
     <FieldArray
       name="conditions"
       component={FieldsListGroup}
-      // A question inside a repeating group is answered per row, and a
-      // title, instructions or section takes no answer: nothing can depend
-      // on them. Nor can a section depend on a question inside it.
-      questions={data.filter(
+      questions={getConditionCandidates(data, {
+        uuid: question?.uuid,
+        parent,
+      }).filter(
+        // A question the applicant sees cannot depend on one whose answers
+        // are kept from them: whether it shows would give them away. A
+        // condition already set stays listed, for it to be removed.
         (q) =>
-          q.uuid !== question?.uuid &&
-          !q.parent &&
-          !isDisplayOnlyQuestionType(q.question_type) &&
-          !(question?.uuid && q.section === question.uuid),
+          !dependentShown ||
+          !answersHiddenFromApplicant(q, data) ||
+          chosen.has(q.url),
       )}
     />
   );

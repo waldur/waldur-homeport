@@ -173,7 +173,7 @@ export const MonthOverview: FunctionComponent<MonthOverviewProps> = ({
                 <TableRow
                   key={item.label}
                   hoverable={false}
-                  className="text-sm font-medium"
+                  className="text-sm"
                 >
                   <TableCell className="text-end text-primary">
                     {item.label}:

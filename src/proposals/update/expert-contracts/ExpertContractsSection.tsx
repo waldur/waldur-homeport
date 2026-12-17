@@ -45,10 +45,8 @@ const UNCONTRACTED_TABLE = 'ExpertContractsUncontracted';
 
 const Expert: FC<{ name?: string; email?: string }> = ({ name, email }) => (
   <div className="flex flex-col">
-    <span className="font-medium text-primary">{name || email}</span>
-    {name && email ? (
-      <span className="text-quaternary text-xs">{email}</span>
-    ) : null}
+    <span className="text-primary">{name || email}</span>
+    {name && email ? <span className="text-quaternary">{email}</span> : null}
   </div>
 );
 
@@ -261,7 +259,7 @@ export const ExpertContractsSection: FC<ExpertContractsSectionProps> = ({
         columns={uncontractedColumns}
         title={translate('Roles without a signed contract')}
         subtitle={translate(
-          'Panel members and reviewers of the call or of its rounds whose contract for where they hold the role is not recorded as signed: granted before the call required contracts, or whose contract was unsigned or deleted since. Follows the round picked above.',
+          'Panel members and reviewers of the call or of its rounds whose contract for where they hold the role is not recorded as signed: granted before the call required contracts, or whose contract was unsigned or deleted since. To see one round only, set the round filter of the Expert contracts table.',
         )}
         verboseName={translate('roles without a signed contract')}
         placeholderHasRetry={false}

@@ -7,28 +7,41 @@ import { Form } from 'react-final-form';
 import {
   proposalProposalsStepChecklistRetrieve,
   proposalProposalsSubmitStepChecklistAnswers,
+  proposalProposalsUploadStepChecklistAnswerFile,
 } from 'waldur-js-client';
 
-import { getDependencyCheck, getVisibleQuestions } from 'waldur-projects';
+import {
+  AnswerFileUploadContext,
+  AnswerFileUploader,
+  ChecklistQuestionList,
+  getDependencyCheck,
+  getVisibleQuestions,
+  uploadingFilesReason,
+  usePendingUploads,
+} from 'waldur-projects';
 import { AccordionCard, AlertItem } from 'waldur-ui';
 
+import { formDataOptions } from '@/core/api';
 import { SHORT_STALE_TIME } from '@/core/constants';
 import { getErrorBody } from '@/core/ErrorMessageFormatter';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { SubmitButton } from '@/form';
 import { NavigationBlocker } from '@/form/NavigationBlocker';
 import { translate } from '@/i18n';
-import { ChecklistQuestionList } from '@/marketplace-checklist/ChecklistLayout';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { Proposal } from '@/proposals/types';
 import { proposalWorkflowStatesKey } from '@/proposals/workflow/queries';
 import { useNotify } from '@/store/notify';
 
 import { useConfirmApplicantChange } from './actingForApplicant';
+import { toAnswerFileUploader } from './answerFileUploader';
 import { ComplianceStatusBadge } from './ComplianceStatusBadge';
 import { proposalContributionsKey } from './contributions/queries';
 import { ChecklistQuestionInput } from './create/ChecklistQuestionInput';
-import { extractComplianceAnswers } from './create/complianceUtils';
+import {
+  extractComplianceAnswers,
+  withAutofillValues,
+} from './create/complianceUtils';
 import { sectionOpenProps, useSectionOpenState } from './sectionOpen';
 
 const complianceFieldName = (question: { uuid: string }) =>
@@ -67,34 +80,38 @@ const ChecklistFrame: FC<{
 /**
  * The visible questions of a checklist as form fields named
  * `compliance_<question uuid>`, read-only unless ``canEdit``: shared by a
- * step's checklist and a round report's form.
+ * step's checklist and a round report's form. A file picked is sent to the
+ * checklist's upload (`uploadFile`) at once, where it has one.
  */
 export const ChecklistQuestions: FC<{
   questions: any[];
   values: Record<string, unknown> | undefined;
   canEdit: boolean;
-}> = ({ questions, values, canEdit }) => {
+  uploadFile?: AnswerFileUploader;
+}> = ({ questions, values, canEdit, uploadFile }) => {
   const meetsDependencies = getDependencyCheck(
     questions,
     complianceFieldName,
     values || {},
   );
   return (
-    <ChecklistQuestionList
-      questions={getVisibleQuestions(
-        questions,
-        complianceFieldName,
-        values || {},
-      )}
-      renderQuestion={(question) => (
-        <ChecklistQuestionInput
-          question={question}
-          name={`compliance_${question.uuid}`}
-          disabled={!canEdit}
-          meetsDependencies={meetsDependencies}
-        />
-      )}
-    />
+    <AnswerFileUploadContext.Provider value={uploadFile ?? null}>
+      <ChecklistQuestionList
+        questions={getVisibleQuestions(
+          questions,
+          complianceFieldName,
+          values || {},
+        )}
+        renderQuestion={(question) => (
+          <ChecklistQuestionInput
+            question={question}
+            name={`compliance_${question.uuid}`}
+            disabled={!canEdit}
+            meetsDependencies={meetsDependencies}
+          />
+        )}
+      />
+    </AnswerFileUploadContext.Provider>
   );
 };
 
@@ -159,29 +176,6 @@ export const answerSubmitErrors = (
       : translate('Unable to save checklist answers.');
   return errors;
 };
-
-/**
- * The answers to send: those given, and a removal for each stored answer the
- * form now leaves blank, which would otherwise stay stored.
- */
-export const answersToSave = (
-  values: Record<string, unknown>,
-  initialValues: Record<string, unknown>,
-  questions: Array<{ uuid: string; question_type: string }>,
-) => [
-  ...extractComplianceAnswers(values, { questions }),
-  ...Object.keys(initialValues)
-    .filter(
-      (field) =>
-        values[field] === undefined ||
-        values[field] === null ||
-        values[field] === '',
-    )
-    .map((field) => ({
-      question_uuid: field.replace(/^compliance_/, ''),
-      answer_data: null,
-    })),
-];
 
 /** What a caller's own actions get to submit the step with the form. */
 export interface StepChecklistActions {
@@ -343,6 +337,31 @@ export const StepChecklistSection: FC<StepChecklistSectionProps> = ({
     () => checklistInitialValues(questions),
     [questions],
   );
+  // Only the person filling in the form gets their profile values: a reader
+  // would see their own in someone else's form. The backend sends a value
+  // only to the contribution's own filler, so a call manager editing it
+  // gets none.
+  const formInitialValues = useMemo(
+    () =>
+      canEdit ? withAutofillValues(questions, initialValues) : initialValues,
+    [canEdit, questions, initialValues],
+  );
+
+  const answerFileUploader = useMemo(
+    () =>
+      toAnswerFileUploader((body) =>
+        proposalProposalsUploadStepChecklistAnswerFile({
+          path: { uuid: proposal.uuid },
+          query: stepChecklistParams(step, contributionUuid),
+          body,
+          ...formDataOptions,
+        }),
+      ),
+    [proposal.uuid, step, contributionUuid],
+  );
+  // Saving waits for a file still uploading.
+  const { upload: uploadFile, uploading } =
+    usePendingUploads(answerFileUploader);
 
   const submitAnswers = useManagedMutation<
     any,
@@ -386,7 +405,7 @@ export const StepChecklistSection: FC<StepChecklistSectionProps> = ({
       );
       if (!confirmed) return;
     }
-    const answers = answersToSave(values, initialValues, questions);
+    const answers = extractComplianceAnswers(values, { questions });
     try {
       await submitAnswers.mutateAsync(answers);
     } catch (saveError) {
@@ -439,7 +458,7 @@ export const StepChecklistSection: FC<StepChecklistSectionProps> = ({
   return (
     <Form
       onSubmit={submit}
-      initialValues={initialValues}
+      initialValues={formInitialValues}
       mutators={{ ...arrayMutators }}
     >
       {({ handleSubmit, values, form, submitting, submitError }) => (
@@ -458,6 +477,7 @@ export const StepChecklistSection: FC<StepChecklistSectionProps> = ({
               questions={questions}
               values={values}
               canEdit={canEdit}
+              uploadFile={uploadFile}
             />
             {submitError && (
               <AlertItem
@@ -472,7 +492,10 @@ export const StepChecklistSection: FC<StepChecklistSectionProps> = ({
                 {canEdit && (
                   <SubmitButton
                     submitting={submitAnswers.isPending && !following}
-                    disabled={following}
+                    disabled={following || uploading}
+                    disabledReason={
+                      uploading ? uploadingFilesReason() : undefined
+                    }
                     // The caller's own action is the primary one.
                     variant={renderActions ? 'tertiary' : 'primary'}
                     label={

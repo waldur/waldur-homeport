@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { useCurrentStateAndParams } from '@uirouter/react';
 import classNames from 'classnames';
-import { FunctionComponent, useMemo } from 'react';
+import { FunctionComponent, useEffect, useMemo } from 'react';
 import { proposalProtectedCallsRetrieve } from 'waldur-js-client';
 
+import { ProposalFieldsSection } from 'waldur-proposals';
 import { AlertItem, useBreadcrumbs } from 'waldur-ui';
 
 import { lazyComponent } from '@/core/lazyComponent';
@@ -42,11 +43,15 @@ import { CallActions } from './CallActions';
 import { CallUpdateHero } from './CallUpdateHero';
 import { COISettingsSection } from './coi-settings/COISettingsSection';
 import { AllocationSettingsSection } from './configuration/AllocationSettingsSection';
+import { ApplicationFormSection } from './configuration/ApplicationFormSection';
 import { CallResourceTemplates } from './configuration/CallResourceTemplates';
 import { GeneralConfigurationSection } from './configuration/GeneralConfigurationSection';
-import { ProposalFieldsSection } from './configuration/ProposalFieldsSection';
 import { CallDocumentsSection } from './documents/CallDocumentsSection';
-import { EditInCallFormsLink, useCallFormsHref } from './EditInCallFormsLink';
+import {
+  callFormsNoticeTitle,
+  EditInCallFormsLink,
+  useCallFormsHref,
+} from './EditInCallFormsLink';
 import { CallEligibilitySection } from './eligibility/CallEligibilitySection';
 import { ReviewerEligibilitySection } from './eligibility/ReviewerEligibilitySection';
 import { ExpertContractsSection } from './expert-contracts/ExpertContractsSection';
@@ -59,17 +64,20 @@ import { CallRoleMappingsList } from './role-mapping/CallRoleMappingsList';
 import { CallRoundsList } from './rounds/CallRoundsList';
 import { WorkflowStepsSection } from './workflow-steps/WorkflowStepsSection';
 
+/** The sub-tab with the form picker, which the no-form notice points to. */
+const APPLICATION_FORM_TAB = 'application-form';
+
 /** On the Application form tabs: the form's questions are edited in the
- * Call forms app. */
-const CallFormsNotice = ({ call }) =>
-  useCallFormsHref(call) ? (
+ * Call forms app. While the call has none, only the picker's tab says so:
+ * the notice offers the picker or starting a form in Call forms. */
+const CallFormsNotice = ({ call, tabKey }) =>
+  useCallFormsHref(call) &&
+  (call.compliance_checklist || tabKey === APPLICATION_FORM_TAB) ? (
     <AlertItem
       variant="info"
       iconSize="sm"
       iconClassName="mt-0"
-      title={translate(
-        'The questions of the application form are edited in Call forms.',
-      )}
+      title={callFormsNoticeTitle(call)}
       actions={<EditInCallFormsLink call={call} />}
       className="mb-6"
     />
@@ -158,8 +166,13 @@ const Body = ({ call, refetch, loading }) => {
         {
           key: 'application',
           title: translate('Application form'),
-          defaultKey: 'proposal-fields',
+          defaultKey: 'application-form',
           children: [
+            {
+              key: 'application-form',
+              title: translate('Application form'),
+              component: ApplicationFormSection,
+            },
             {
               key: 'proposal-fields',
               title: translate('Project details fields'),
@@ -346,8 +359,8 @@ const Body = ({ call, refetch, loading }) => {
   // per-nested-surface archived guards), and every write needs UPDATE_CALL.
   // Draft and active calls are fully editable by a permitted user. The one
   // field-level exception the backend still enforces is applied inside the
-  // General/Configuration sections: the slug-template and compliance-checklist
-  // fields are locked once proposals exist (call.has_proposals).
+  // General and Application form sections: the slug template and the
+  // application form are locked once proposals exist (call.has_proposals).
   const isReadOnly = call.state === 'archived' || !canUpdate;
 
   return (
@@ -356,7 +369,7 @@ const Body = ({ call, refetch, loading }) => {
         <PageHero call={call} refetch={refetch} />
       </LayoutSlot>
       {!isReadOnly && applicationTabKeys.includes(tabSpec?.key) && (
-        <CallFormsNotice call={call} />
+        <CallFormsNotice call={call} tabKey={tabSpec.key} />
       )}
       <Component
         call={call}
@@ -366,6 +379,23 @@ const Body = ({ call, refetch, loading }) => {
       />
     </>
   );
+};
+
+/**
+ * Reloads the call when the browser shows the page again from its
+ * back/forward cache, as after Back from Call forms: the form may have been
+ * started or replaced there.
+ */
+const useRefetchOnPageRestore = (refetch: () => void) => {
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        refetch();
+      }
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, [refetch]);
 };
 
 export const CallUpdateContainer: FunctionComponent = () => {
@@ -391,6 +421,7 @@ export const CallUpdateContainer: FunctionComponent = () => {
     refetchOnWindowFocus: false,
   });
 
+  useRefetchOnPageRestore(refetch);
   useTitle(call ? call.name : translate('Call update'));
 
   return isLoading ? (

@@ -597,7 +597,7 @@ export const AgentConfigurationSection: FC<OfferingEditPanelProps> = ({
               'Create resources on a release and move them between releases.',
             )}
             dialogDescription={translate(
-              'Create a resource on the release its order names, and move a resource to another release when one is ordered. Takes effect only with an order processing backend that supports release changes. The agent then reports it to Waldur, and the offering can publish releases.',
+              'Create a resource on the release its order names, and move a resource to another release when one is ordered. Takes effect only with an order processing backend that supports release changes. The agent then reports it to Waldur, and customers can move resources between releases.',
             )}
           />
         </TabbedSection.Tab>

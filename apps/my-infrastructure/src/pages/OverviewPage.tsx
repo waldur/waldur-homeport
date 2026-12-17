@@ -155,8 +155,12 @@ export const OverviewPage = ({ project }: { project: Project }) => {
   const clusterList = clusters.data ?? [];
   const notReady = clusterList.filter((cluster) => cluster.state !== 'OK');
   const storageState = resourceState(worstState(storage.data ?? []));
-  const notOrdered = translate(
-    'Not ordered for this project. Ask your service provider to add it.',
+  const notOrdered = (
+    <span className="font-normal text-quaternary">
+      {translate(
+        'Not ordered for this project. Ask your service provider to add it.',
+      )}
+    </span>
   );
 
   return (

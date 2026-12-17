@@ -45,6 +45,8 @@ interface QuestionFormProps {
   onCancel?(): void;
   // Told whenever the form gains or loses unsaved changes.
   onDirtyChange?(dirty: boolean): void;
+  // Told the form's values whenever they change, saved or not.
+  onValuesChange?(values: ChecklistQuestionForm): void;
   // More of the panel's footer actions, such as Delete.
   panelActions?: ReactNode;
 }
@@ -82,6 +84,7 @@ export const QuestionForm: FC<QuestionFormProps> = ({
   layout = 'dialog',
   onCancel,
   onDirtyChange,
+  onValuesChange,
   panelActions,
 }) => {
   const [createAnother, setCreateAnother] = useState(false);
@@ -102,9 +105,13 @@ export const QuestionForm: FC<QuestionFormProps> = ({
       }}
       mutators={mutators}
       initialValues={initialValues}
+      // In a panel, new initial values, such as a question's place after a
+      // move made while it is open, leave what the user has changed. Not in
+      // the dialog: "Create another" restarts the form empty.
+      keepDirtyOnReinitialize={layout === 'panel'}
       render={({ handleSubmit, submitting, pristine, invalid, values }) => {
-        // A question inside a repeating group neither depends on another nor
-        // triggers a review of its own: its group does.
+        // A question inside a repeating group triggers no review of its own:
+        // its group does. Its conditions are set as any other question's.
         const inGroup = Boolean(values.parent);
         // A title, instructions or section has no answer to guide or review.
         const displayOnly = isDisplayOnlyQuestionType(values.question_type);
@@ -112,7 +119,7 @@ export const QuestionForm: FC<QuestionFormProps> = ({
           !local && !displayOnly && QUESTION_FORM_FLAGS.userGuidance;
         const showTriggers =
           !local && !inGroup && !displayOnly && QUESTION_FORM_FLAGS.triggers;
-        const showVisibility = !inGroup && QUESTION_FORM_FLAGS.visibility;
+        const showVisibility = QUESTION_FORM_FLAGS.visibility;
         const tabs = (
           <Tabs mount="visited" defaultValue="general">
             <TabsList className="mb-4">
@@ -153,7 +160,15 @@ export const QuestionForm: FC<QuestionFormProps> = ({
                 <TabsContent value="visibility">
                   <QuestionVisibilityForm
                     checklistUuid={checklist?.uuid}
+                    checklistType={checklist?.checklist_type}
                     question={question}
+                    // As the save has it: a repeating group is never in
+                    // another.
+                    parent={
+                      values.question_type === 'repeating_group'
+                        ? null
+                        : values.parent
+                    }
                     questions={visibilityQuestions}
                   />
                 </TabsContent>
@@ -199,6 +214,14 @@ export const QuestionForm: FC<QuestionFormProps> = ({
               <FormSpy
                 subscription={{ dirty: true }}
                 onChange={({ dirty }) => onDirtyChange(dirty)}
+              />
+            )}
+            {onValuesChange && (
+              <FormSpy
+                subscription={{ values: true }}
+                onChange={({ values }) =>
+                  onValuesChange(values as ChecklistQuestionForm)
+                }
               />
             )}
             {layout === 'panel' ? (

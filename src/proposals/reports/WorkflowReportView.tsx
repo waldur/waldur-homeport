@@ -26,7 +26,7 @@ type StepRow = WorkflowReportStep & {
 
 const Overdue = ({ value }: { value: number }) =>
   value ? (
-    <span className="text-danger font-medium">{formatNumber(value)}</span>
+    <span className="text-danger">{formatNumber(value)}</span>
   ) : (
     <>{formatNumber(value)}</>
   );

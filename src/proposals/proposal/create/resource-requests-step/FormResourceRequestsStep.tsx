@@ -12,6 +12,7 @@ import { StepComponentProps } from 'waldur-wizard';
 
 import { SHORT_STALE_TIME } from '@/core/constants';
 import { translate } from '@/i18n';
+import { PROPOSAL_FLUSH_TABLE_CLASS } from '@/proposals/flushTable';
 import { Proposal, ProposalResource, ProposalReview } from '@/proposals/types';
 import { invalidateProposalCanSubmit } from '@/proposals/useProposalCanSubmit';
 import { createFetcher } from '@/table/api';
@@ -24,17 +25,14 @@ import { StepHeaderContent } from '../StepHeaderContent';
 
 import { AddResourceButton } from './AddResourceButton';
 import { FORM_ID, ProposalResourcesFilter } from './ProposalResourcesFilter';
+import { invalidateRequestAnswers } from './requestAnswers';
 import { resourceRequestColumns } from './resourceRequestColumns';
-import { ResourceRequestExpandableRow } from './ResourceRequestExpandableRow';
+import { requestExpandableRowFor } from './ResourceRequestExpandableRow';
 import { ResourceRequestItemActions } from './ResourceRequestItemActions';
 import { ResourceRequestTemplates } from './ResourceRequestTemplates';
 
 // Stable identity so the inert filter form does not reinitialise on every render.
 const NOOP_SUBMIT = () => undefined;
-const columns = resourceRequestColumns({
-  offeringFilter: true,
-  showMissingOptions: true,
-});
 // A read-only view of the step cannot fix a missing option, so it is not
 // pointed out there.
 const readOnlyColumns = resourceRequestColumns({ offeringFilter: true });
@@ -80,6 +78,20 @@ const ProposalResourcesTableComponent: FC<ProposalResourcesTableProps> = ({
     onFetch: handleFetch,
   });
 
+  const ExpandableRow = useMemo(
+    () => requestExpandableRowFor(proposal.uuid),
+    [proposal.uuid],
+  );
+  const columns = useMemo(
+    () =>
+      resourceRequestColumns({
+        offeringFilter: true,
+        showMissingOptions: true,
+        proposalUuid: proposal.uuid,
+      }),
+    [proposal.uuid],
+  );
+
   // The Add button sits on the card's title row, outside this component, so it
   // is handed the reload the table would otherwise keep to itself.
   useEffect(() => {
@@ -87,7 +99,7 @@ const ProposalResourcesTableComponent: FC<ProposalResourcesTableProps> = ({
   }, [onTableReady, tableProps.fetch]);
 
   return (
-    <>
+    <div className={PROPOSAL_FLUSH_TABLE_CLASS}>
       <Table<ProposalResource>
         {...tableProps}
         // Provider and category live in the expanded row instead: the progress
@@ -99,11 +111,13 @@ const ProposalResourcesTableComponent: FC<ProposalResourcesTableProps> = ({
         // repeating both gave the panel a second "Resource requests" title inside
         // a nested box. Same treatment the project team step gives its table.
         hideTitle
+        // Read-only, the bar has no filter to hold and only left a blank band.
+        hasActionBar={!readOnlyMode}
         cardBordered={false}
         // The step is already a card: this table adds no card and no insets of
         // its own, so it sits flush inside the step rather than reading as a
         // second panel nested in the first.
-        className="border-0 shadow-none"
+        className="border-0 shadow-none rounded-none"
         bodyClassName="p-0"
         headerClassName="mx-0"
         fullWidth
@@ -122,18 +136,20 @@ const ProposalResourcesTableComponent: FC<ProposalResourcesTableProps> = ({
               )
         }
         minHeight="auto"
-        expandableRow={ResourceRequestExpandableRow}
-        // The step's own reload, not the table's: an edit or a delete changes
-        // what the summary totals just as much as an add does, and only the
-        // former reloads both.
-        rowActions={({ row }) =>
-          !readOnlyMode ? (
-            <ResourceRequestItemActions
-              row={row}
-              proposal={proposal}
-              refetch={refetchTable}
-            />
-          ) : null
+        expandableRow={ExpandableRow}
+        // Read-only, no Actions column. The step's own reload, not the
+        // table's: an edit or a delete changes what the summary totals just
+        // as much as an add does, and only the former reloads both.
+        rowActions={
+          readOnlyMode
+            ? undefined
+            : ({ row }) => (
+                <ResourceRequestItemActions
+                  row={row}
+                  proposal={proposal}
+                  refetch={refetchTable}
+                />
+              )
         }
       />
       {/* About every request, not a row of them: below the table. */}
@@ -144,7 +160,7 @@ const ProposalResourcesTableComponent: FC<ProposalResourcesTableProps> = ({
         space={0}
         className="mt-4"
       />
-    </>
+    </div>
   );
 };
 
@@ -184,6 +200,7 @@ export const FormResourceRequestsStep = (props: StepComponentProps) => {
       queryKey: ['ProposalResourcesSummary', proposal.uuid],
     });
     invalidateProposalCanSubmit(queryClient, proposal.uuid);
+    invalidateRequestAnswers(queryClient, proposal.uuid);
   }, [queryClient, proposal.uuid]);
 
   // Only the templates branch and the Add button read this; the table below

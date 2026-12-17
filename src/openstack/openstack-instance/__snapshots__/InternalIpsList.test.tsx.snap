@@ -57,20 +57,28 @@ exports[`InternalIpsList > renders list 1`] = `
           <div
             class="flex page-sm:justify-end page-max-sm:flex-wrap page-max-sm:w-full whitespace-nowrap gap-3 page-max-sm:gap-4 [@container_page_(width<352px)]:gap-2"
           >
-            <button
-              class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap tracking-[0.56px] font-medium transition-[color,background-color,box-shadow] disabled:cursor-not-allowed data-disabled:cursor-not-allowed shadow-[inset_0_0_0_1px_var(--btn-tertiary-border)] bg-[var(--btn-tertiary-bg)] text-[var(--btn-tertiary-text)] hover:bg-[var(--btn-tertiary-bg-hover)] focus-visible:bg-[var(--btn-tertiary-bg-hover)] focus-visible:shadow-[inset_0_0_0_1px_var(--btn-tertiary-border)] focus-visible:[outline:2px_solid_var(--btn-tertiary-focus-ring)] focus-visible:[outline-offset:0px] active:bg-[var(--btn-tertiary-bg-pressed)] active:shadow-none disabled:shadow-[inset_0_0_0_1px_transparent] disabled:bg-[var(--btn-disabled-bg)] disabled:text-[var(--btn-disabled-text)] data-disabled:shadow-[inset_0_0_0_1px_transparent] data-disabled:bg-[var(--btn-disabled-bg)] data-disabled:text-[var(--btn-disabled-text)] rounded-lg text-base leading-6 px-[16px] py-[10px]"
-              type="button"
+            <div
+              class="relative flex gap-4 w-full"
             >
-              <span
-                class="inline-flex shrink-0 items-center justify-center text-[var(--btn-icon-color,currentColor)] size-5 [&>svg]:size-5"
+              <div
+                class="flex flex-wrap gap-4 shrink-0 max-w-full"
               >
-                <span
-                  data-testid="WrenchIcon"
-                  weight="bold"
-                />
-              </span>
-              Configure
-            </button>
+                <button
+                  class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap tracking-[0.56px] font-medium transition-[color,background-color,box-shadow] disabled:cursor-not-allowed data-disabled:cursor-not-allowed shadow-[inset_0_0_0_1px_var(--btn-tertiary-border)] bg-[var(--btn-tertiary-bg)] text-[var(--btn-tertiary-text)] hover:bg-[var(--btn-tertiary-bg-hover)] focus-visible:bg-[var(--btn-tertiary-bg-hover)] focus-visible:shadow-[inset_0_0_0_1px_var(--btn-tertiary-border)] focus-visible:[outline:2px_solid_var(--btn-tertiary-focus-ring)] focus-visible:[outline-offset:0px] active:bg-[var(--btn-tertiary-bg-pressed)] active:shadow-none disabled:shadow-[inset_0_0_0_1px_transparent] disabled:bg-[var(--btn-disabled-bg)] disabled:text-[var(--btn-disabled-text)] data-disabled:shadow-[inset_0_0_0_1px_transparent] data-disabled:bg-[var(--btn-disabled-bg)] data-disabled:text-[var(--btn-disabled-text)] rounded-lg text-base leading-6 px-[16px] py-[10px]"
+                  type="button"
+                >
+                  <span
+                    class="inline-flex shrink-0 items-center justify-center text-[var(--btn-icon-color,currentColor)] size-5 [&>svg]:size-5"
+                  >
+                    <span
+                      data-testid="WrenchIcon"
+                      weight="bold"
+                    />
+                  </span>
+                  Configure
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -110,7 +118,7 @@ exports[`InternalIpsList > renders list 1`] = `
                 class="border-b border-solid border-secondary border-b-[color:var(--table-head-border,var(--border-secondary))] [--table-row-bg:var(--table-head-bg,var(--bg-secondary))] bg-[var(--table-row-bg)] text-start text-quaternary font-semibold text-xs align-middle"
               >
                 <th
-                  class="h-[44px] py-0 align-middle text-xs font-medium text-quaternary whitespace-nowrap [&_svg]:text-quinary px-2 first:ps-[var(--table-edge-px,9.75px)] last:pe-[var(--table-edge-px,9.75px)]"
+                  class="h-[44px] py-0 align-middle text-xs font-medium text-quaternary whitespace-nowrap [&_svg]:text-quinary px-2 first:ps-[var(--table-edge-px,16px)] last:pe-[var(--table-edge-px,16px)]"
                   data-pin-key="column-0"
                   scope="col"
                 >
@@ -143,7 +151,7 @@ exports[`InternalIpsList > renders list 1`] = `
                   </div>
                 </th>
                 <th
-                  class="h-[44px] py-0 align-middle text-xs font-medium text-quaternary whitespace-nowrap [&_svg]:text-quinary px-2 first:ps-[var(--table-edge-px,9.75px)] last:pe-[var(--table-edge-px,9.75px)]"
+                  class="h-[44px] py-0 align-middle text-xs font-medium text-quaternary whitespace-nowrap [&_svg]:text-quinary px-2 first:ps-[var(--table-edge-px,16px)] last:pe-[var(--table-edge-px,16px)]"
                   data-pin-key="column-1"
                   scope="col"
                 >
@@ -176,7 +184,7 @@ exports[`InternalIpsList > renders list 1`] = `
                   </div>
                 </th>
                 <th
-                  class="h-[44px] py-0 align-middle text-xs font-medium text-quaternary whitespace-nowrap [&_svg]:text-quinary px-2 first:ps-[var(--table-edge-px,9.75px)] last:pe-[var(--table-edge-px,9.75px)]"
+                  class="h-[44px] py-0 align-middle text-xs font-medium text-quaternary whitespace-nowrap [&_svg]:text-quinary px-2 first:ps-[var(--table-edge-px,16px)] last:pe-[var(--table-edge-px,16px)]"
                   data-pin-key="column-2"
                   scope="col"
                 >
@@ -209,7 +217,7 @@ exports[`InternalIpsList > renders list 1`] = `
                   </div>
                 </th>
                 <th
-                  class="h-[44px] py-0 align-middle text-xs font-medium text-quaternary whitespace-nowrap [&_svg]:text-quinary px-2 first:ps-[var(--table-edge-px,9.75px)] last:pe-[var(--table-edge-px,9.75px)]"
+                  class="h-[44px] py-0 align-middle text-xs font-medium text-quaternary whitespace-nowrap [&_svg]:text-quinary px-2 first:ps-[var(--table-edge-px,16px)] last:pe-[var(--table-edge-px,16px)]"
                   data-pin-key="column-3"
                   scope="col"
                 >
@@ -242,7 +250,7 @@ exports[`InternalIpsList > renders list 1`] = `
                   </div>
                 </th>
                 <th
-                  class="h-[44px] w-[50px] py-0 px-2 last:pe-[var(--table-edge-px,9.75px)] align-middle text-left text-xs font-medium text-quaternary whitespace-nowrap sticky right-0 z-[2] bg-[var(--table-row-bg)]"
+                  class="h-[44px] w-[50px] py-0 px-2 last:pe-[var(--table-edge-px,16px)] align-middle text-left text-xs font-medium text-quaternary whitespace-nowrap sticky right-0 z-[2] bg-[var(--table-row-bg)]"
                   data-slot="header-actions"
                 >
                   Actions
@@ -255,27 +263,27 @@ exports[`InternalIpsList > renders list 1`] = `
                 data-slot="table-row"
               >
                 <td
-                  class="group/cell h-[44px] py-0 align-middle [&>*]:align-middle text-primary px-2 first:ps-[var(--table-edge-px,9.75px)] last:pe-[var(--table-edge-px,9.75px)] max-w-[300px] overflow-x-hidden text-ellipsis whitespace-nowrap [&>*]:overflow-x-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap"
+                  class="group/cell h-[44px] py-0 align-middle [&>*]:align-middle text-primary px-2 first:ps-[var(--table-edge-px,16px)] last:pe-[var(--table-edge-px,16px)] max-w-[300px] overflow-x-hidden text-ellipsis whitespace-nowrap [&>*]:overflow-x-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap"
                 >
                   192.168.42.14
                 </td>
                 <td
-                  class="group/cell h-[44px] py-0 align-middle [&>*]:align-middle text-quaternary px-2 first:ps-[var(--table-edge-px,9.75px)] last:pe-[var(--table-edge-px,9.75px)] max-w-[300px] overflow-x-hidden text-ellipsis whitespace-nowrap [&>*]:overflow-x-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap"
+                  class="group/cell h-[44px] py-0 align-middle [&>*]:align-middle text-quaternary px-2 first:ps-[var(--table-edge-px,16px)] last:pe-[var(--table-edge-px,16px)] max-w-[300px] overflow-x-hidden text-ellipsis whitespace-nowrap [&>*]:overflow-x-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap"
                 >
                   fa:16:3e:93:f0:7d
                 </td>
                 <td
-                  class="group/cell h-[44px] py-0 align-middle [&>*]:align-middle text-quaternary px-2 first:ps-[var(--table-edge-px,9.75px)] last:pe-[var(--table-edge-px,9.75px)] max-w-[300px] overflow-x-hidden text-ellipsis whitespace-nowrap [&>*]:overflow-x-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap"
+                  class="group/cell h-[44px] py-0 align-middle [&>*]:align-middle text-quaternary px-2 first:ps-[var(--table-edge-px,16px)] last:pe-[var(--table-edge-px,16px)] max-w-[300px] overflow-x-hidden text-ellipsis whitespace-nowrap [&>*]:overflow-x-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap"
                 >
                   theses-and-papers-on-mach-sub-net
                 </td>
                 <td
-                  class="group/cell h-[44px] py-0 align-middle [&>*]:align-middle text-quaternary px-2 first:ps-[var(--table-edge-px,9.75px)] last:pe-[var(--table-edge-px,9.75px)] max-w-[300px] overflow-x-hidden text-ellipsis whitespace-nowrap [&>*]:overflow-x-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap"
+                  class="group/cell h-[44px] py-0 align-middle [&>*]:align-middle text-quaternary px-2 first:ps-[var(--table-edge-px,16px)] last:pe-[var(--table-edge-px,16px)] max-w-[300px] overflow-x-hidden text-ellipsis whitespace-nowrap [&>*]:overflow-x-hidden [&>*]:text-ellipsis [&>*]:whitespace-nowrap"
                 >
                   192.168.42.0/24
                 </td>
                 <td
-                  class="h-[44px] py-0 px-2 last:pe-[var(--table-edge-px,9.75px)] align-middle text-quaternary sticky right-0 z-[2] bg-[var(--table-row-bg)]"
+                  class="h-[44px] py-0 px-2 last:pe-[var(--table-edge-px,16px)] align-middle text-quaternary sticky right-0 z-[2] bg-[var(--table-row-bg)]"
                   data-slot="row-actions"
                 >
                   <div

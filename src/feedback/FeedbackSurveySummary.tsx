@@ -52,9 +52,10 @@ export const QuestionResults: FC<{
     <Table
       {...tableProps}
       columns={columns}
+      title={translate('Results by question')}
       verboseName={translate('questions')}
-      hideTitle
-      hasActionBar={false}
+      minHeight="auto"
+      hideRefresh
       placeholderHasRetry={false}
     />
   );

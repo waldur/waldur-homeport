@@ -3,6 +3,7 @@ import { HelpIcon } from 'waldur-ui';
 import { formatUsageValue } from '@/core/formatNumber';
 
 import { QuotaProgressBar } from './QuotaProgressBar';
+import { getUsagePercent } from './quotaUsage';
 
 interface QuotaCellProps {
   usage: number | string;
@@ -19,7 +20,7 @@ export const getUsagePercentOfLimitComponent = (limit, usage) => {
       : Number(limit) === 0
         ? Number(usage)
         : Number(limit);
-  return Math.round((Number(usage) / limitValue) * 100);
+  return getUsagePercent(Number(usage), limitValue);
 };
 
 const CellDescription = ({

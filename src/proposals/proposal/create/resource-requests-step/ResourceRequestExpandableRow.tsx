@@ -11,6 +11,8 @@ import { BooleanField } from '@/table/BooleanField';
 import { ExpandableContainer } from '@/table/ExpandableContainer';
 import { renderFieldOrDash } from '@/table/utils';
 
+import { asksRequestQuestions } from './requestAnswers';
+import { RequestAnswers } from './RequestAnswersBlock';
 import { SlurmPlacementFields } from './SlurmPlacementFields';
 
 /** An offering option's answer, as the request form took it. */
@@ -25,13 +27,17 @@ const renderOption = (value: unknown) =>
 
 /**
  * A request's details as key/value rows: where it is run, the answers to the
- * offering's options, and the amount asked for each component. The costs
- * are the table's own columns, so they are not repeated.
+ * offering's options, the amount asked for each component, and the answers
+ * to the questions the call offering asks of each request (read with the
+ * proposal, `proposalUuid`). The costs are the table's own columns, so they
+ * are not repeated.
  */
 export const ResourceRequestExpandableRow = ({
   row,
+  proposalUuid,
 }: {
   row: ProposalResource;
+  proposalUuid?: string;
 }) => {
   const offering = row.requested_offering;
   const attributes = row.attributes ?? {};
@@ -86,7 +92,22 @@ export const ResourceRequestExpandableRow = ({
             </PropertyList.Section>
           </div>
         ) : null}
+        {proposalUuid && asksRequestQuestions(row) ? (
+          <RequestAnswers proposalUuid={proposalUuid} requestUuid={row.uuid} />
+        ) : null}
       </PropertyList>
     </ExpandableContainer>
   );
 };
+
+/**
+ * The expandable row of a proposal's requests table, bound to the proposal
+ * the answers are read with. Built once per proposal: a new component on
+ * every render would remount each expanded row.
+ */
+export const requestExpandableRowFor = (proposalUuid: string) =>
+  function ProposalResourceRequestRow({ row }: { row: ProposalResource }) {
+    return (
+      <ResourceRequestExpandableRow row={row} proposalUuid={proposalUuid} />
+    );
+  };

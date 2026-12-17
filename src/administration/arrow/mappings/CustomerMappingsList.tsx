@@ -82,7 +82,7 @@ export const CustomerMappingsList: FunctionComponent<
           title: translate('Arrow Customer'),
           render: ({ row }) => (
             <div>
-              <span className="font-medium">{row.arrow_company_name}</span>
+              <span className="text-primary">{row.arrow_company_name}</span>
               <br />
               <span className="text-quaternary small">
                 {row.arrow_reference}

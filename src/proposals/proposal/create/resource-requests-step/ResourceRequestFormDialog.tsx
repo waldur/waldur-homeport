@@ -1,17 +1,18 @@
-import { FC, useCallback, useMemo, useState } from 'react';
-import {
-  proposalProposalsResourcePurchaseOrderSet,
-  proposalProposalsResourcesPartialUpdate,
-  proposalProposalsResourcesSet,
-  ProviderOfferingDetails as Offering,
-} from 'waldur-js-client';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { FORM_ERROR } from 'final-form';
+import arrayMutators from 'final-form-arrays';
+import { FC, useCallback, useMemo, useRef, useState } from 'react';
+import { ProviderOfferingDetails as Offering } from 'waldur-js-client';
 
 import { ProgressStep } from 'waldur-ui';
 import { WizardFormContainer } from 'waldur-wizard';
 
-import { fileSerializer, formDataOptions } from '@/core/api';
+import { getErrorBody } from '@/core/ErrorMessageFormatter';
+import { LoadingErred } from '@/core/LoadingErred';
+import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
+import { checklistInitialValues } from '@/proposals/proposal/StepChecklistSection';
 import { getPurchaseOrderRequirement } from '@/proposals/purchaseOrderRequirement';
 import {
   Proposal,
@@ -20,9 +21,22 @@ import {
 } from '@/proposals/types';
 import { useNotify } from '@/store/notify';
 
+import { complianceErrorsByField } from '../complianceUtils';
+
+import {
+  asksRequestQuestions,
+  fetchOfferingRequestForm,
+  fetchRequestChecklist,
+  invalidateRequestAnswers,
+  offeringRequestFormKey,
+  requestAnswersToSend,
+  requestChecklistKey,
+} from './requestAnswers';
+import { ResourceRequestWizardFormDetailsPage } from './ResourceRequestWizardFormDetailsPage';
 import { ResourceRequestWizardFormFirstPage } from './ResourceRequestWizardFormFirstPage';
 import { ResourceRequestWizardFormSecondPage } from './ResourceRequestWizardFormSecondPage';
 import { ResourceRequestWizardFormThirdPage } from './ResourceRequestWizardFormThirdPage';
+import { saveResourceRequest } from './saveResourceRequest';
 
 interface OwnProps {
   resolve: {
@@ -31,6 +45,8 @@ interface OwnProps {
     refetch(): void;
   };
 }
+
+const ARRAY_MUTATORS = { ...arrayMutators };
 
 const WizardForms = [
   ResourceRequestWizardFormFirstPage,
@@ -48,9 +64,67 @@ const steps: ProgressStep[] = [
   },
 ];
 
+const detailsStep: ProgressStep = {
+  key: 'details',
+  label: translate('Details'),
+  completed: false,
+};
+
 export const ResourceRequestFormDialog: FC<OwnProps> = (props) => {
   const { showErrorResponse, showSuccess } = useNotify();
   const { closeDialog } = useModal();
+  const queryClient = useQueryClient();
+  const { proposal, refetch } = props.resolve;
+  const editedRequest = props.resolve.resourceRequest;
+  // A request this dialog created whose answers were refused: the next
+  // attempt edits it rather than creating another.
+  const [createdRequest, setCreatedRequest] = useState<ProposalResource>();
+  const savedRequestUuid = editedRequest?.uuid ?? createdRequest?.uuid;
+  const isEdit = Boolean(savedRequestUuid);
+
+  const [mainOffering, setMainOffering] = useState<Offering>(null);
+  // Seeded with the saved offering, so the Details page is counted from the
+  // first render on.
+  const [requestedOffering, setRequestedOffering] = useState<any>(
+    editedRequest?.requested_offering ?? null,
+  );
+  const asksQuestions = asksRequestQuestions({
+    requested_offering: requestedOffering,
+  });
+  // The request being edited, still on its offering: its own questions, with
+  // the answers it saved. Any other choice: the offering's form, unanswered.
+  const readsSavedAnswers =
+    Boolean(editedRequest) &&
+    asksQuestions &&
+    requestedOffering?.uuid === editedRequest.requested_offering.uuid;
+
+  const savedChecklist = useQuery({
+    queryKey: requestChecklistKey(proposal.uuid, editedRequest?.uuid),
+    queryFn: () => fetchRequestChecklist(proposal.uuid, editedRequest.uuid),
+    enabled: Boolean(editedRequest) && asksRequestQuestions(editedRequest),
+    refetchOnWindowFocus: false,
+    // Read once for the dialog: its answers are the form's first values.
+    staleTime: Infinity,
+  });
+  const offeringForm = useQuery({
+    queryKey: offeringRequestFormKey(
+      proposal.call_uuid,
+      requestedOffering?.uuid,
+    ),
+    queryFn: () =>
+      fetchOfferingRequestForm(proposal.call_uuid, requestedOffering.uuid),
+    enabled: asksQuestions && !readsSavedAnswers,
+    refetchOnWindowFocus: false,
+  });
+  const requestChecklist = readsSavedAnswers
+    ? savedChecklist.data
+    : asksQuestions
+      ? offeringForm.data
+      : undefined;
+  const checklistState = readsSavedAnswers ? savedChecklist : offeringForm;
+
+  // The form's first values, kept once read (see below).
+  const initialValuesRef = useRef<Record<string, unknown>>(undefined);
 
   const callback = useCallback(
     async (formData: ProposalResourceFormData) => {
@@ -69,87 +143,97 @@ export const ResourceRequestFormDialog: FC<OwnProps> = (props) => {
         limits: formData.limits || {},
         purchase_order_reference: formData.purchase_order_reference || '',
       };
-      // The document travels separately: a file cannot ride along with the
-      // JSON body, so it goes to the multipart action once the row exists —
-      // the same split the marketplace order attachment uses.
-      const uploadAttachment = async (obj_uuid: string) => {
-        if (!(formData.attachment instanceof File)) {
-          return;
-        }
-        await proposalProposalsResourcePurchaseOrderSet({
-          path: { uuid: props.resolve.proposal.uuid, obj_uuid },
-          body: { attachment: fileSerializer(formData.attachment) } as any,
-          ...formDataOptions,
+      const answers = asksQuestions
+        ? requestAnswersToSend(
+            formData as unknown as Record<string, unknown>,
+            requestChecklist?.questions as any,
+            readsSavedAnswers ? initialValuesRef.current : undefined,
+          )
+        : [];
+      let result;
+      try {
+        result = await saveResourceRequest({
+          proposalUuid: proposal.uuid,
+          requestUuid: savedRequestUuid,
+          payload,
+          attachment: formData.attachment,
+          answers,
         });
-      };
-      if (props.resolve.resourceRequest) {
-        // Edit
-        try {
-          await proposalProposalsResourcesPartialUpdate({
-            path: {
-              uuid: props.resolve.proposal.uuid,
-              obj_uuid: props.resolve.resourceRequest.uuid,
-            },
-            body: payload,
-          });
-          await uploadAttachment(props.resolve.resourceRequest.uuid);
-          showSuccess(translate('Resource request has been updated.'));
-          closeDialog();
-          props.resolve.refetch();
-        } catch (error) {
-          showErrorResponse(error, translate('Something went wrong'));
-        }
-      } else {
-        // Create new
-        try {
-          const response = await proposalProposalsResourcesSet({
-            path: { uuid: props.resolve.proposal.uuid },
-            body: payload,
-          });
-          await uploadAttachment((response.data as any)?.uuid);
-          showSuccess(translate('Resource request has been submitted.'));
-          closeDialog();
-          props.resolve.refetch();
-        } catch (error) {
-          showErrorResponse(error, translate('Something went wrong'));
-        }
+      } catch (error) {
+        showErrorResponse(error, translate('Something went wrong'));
+        return undefined;
       }
+      // The step's tick and the submit verdict follow the answers too.
+      invalidateRequestAnswers(queryClient, proposal.uuid);
+      refetch();
+      if (result.status === 'answers-refused') {
+        // The request is saved: the dialog stays on the refused answers,
+        // and saves that request again rather than creating another.
+        if (!editedRequest) setCreatedRequest(result.request);
+        showErrorResponse(
+          result.error,
+          translate('The request is saved, but its answers were not.'),
+        );
+        return (
+          complianceErrorsByField(getErrorBody(result.error), answers) ?? {
+            [FORM_ERROR]: translate('Unable to save the answers.'),
+          }
+        );
+      }
+      showSuccess(
+        isEdit
+          ? translate('Resource request has been updated.')
+          : translate('Resource request has been submitted.'),
+      );
+      closeDialog();
+      return undefined;
     },
-    [props.resolve, showSuccess, showErrorResponse, closeDialog],
+    [
+      proposal.uuid,
+      savedRequestUuid,
+      editedRequest,
+      asksQuestions,
+      requestChecklist,
+      readsSavedAnswers,
+      isEdit,
+      queryClient,
+      refetch,
+      showSuccess,
+      showErrorResponse,
+      closeDialog,
+    ],
   );
-
-  const isEdit = Boolean(props.resolve.resourceRequest);
 
   // Built once. Inline, this object — and the fresh `offering` copy inside it —
   // got a new identity on every render, so react-final-form saw new
   // initialValues and reinitialised the form. Since a value change re-renders
   // this dialog through the FormSpy below, every keystroke was wiped: the
   // purchase order reference refused to accept input and a chosen file
-  // disappeared the moment it was picked.
-  const initialValues = useMemo(
-    () =>
-      props.resolve.resourceRequest
-        ? {
-            offering: { ...props.resolve.resourceRequest.requested_offering },
-            attributes: props.resolve.resourceRequest.attributes,
-            // Fall back to the legacy location for requests written before
-            // limits moved to their own field.
-            limits:
-              props.resolve.resourceRequest.limits ||
-              props.resolve.resourceRequest.attributes?.limits,
-            plan: props.resolve.resourceRequest.requested_offering.plan_details,
-            purchase_order_reference:
-              props.resolve.resourceRequest.purchase_order_reference || '',
-            // The stored document is a URL, not a File; leaving the picker
-            // empty means "keep what is there" rather than re-uploading it.
-            attachment: null,
-          }
-        : {},
-    [props.resolve.resourceRequest],
-  );
-
-  const [mainOffering, setMainOffering] = useState<Offering>(null);
-  const [requestedOffering, setRequestedOffering] = useState(null);
+  // disappeared the moment it was picked. The saved answers are read before
+  // the form is drawn, so they are part of the first values, not a reset.
+  if (
+    !initialValuesRef.current &&
+    (!editedRequest ||
+      !asksRequestQuestions(editedRequest) ||
+      savedChecklist.isSuccess)
+  ) {
+    initialValuesRef.current = editedRequest
+      ? {
+          offering: { ...editedRequest.requested_offering },
+          attributes: editedRequest.attributes,
+          // Fall back to the legacy location for requests written before
+          // limits moved to their own field.
+          limits: editedRequest.limits || editedRequest.attributes?.limits,
+          plan: editedRequest.requested_offering.plan_details,
+          purchase_order_reference:
+            editedRequest.purchase_order_reference || '',
+          // The stored document is a URL, not a File; leaving the picker
+          // empty means "keep what is there" rather than re-uploading it.
+          attachment: null,
+          ...checklistInitialValues(savedChecklist.data?.questions ?? []),
+        }
+      : {};
+  }
 
   const handleFormChange = useCallback(
     (values) => {
@@ -172,13 +256,35 @@ export const ResourceRequestFormDialog: FC<OwnProps> = (props) => {
       requestedOffering,
       mainOffering,
     );
-    return mainOffering?.options?.order?.length || showPurchaseOrder
-      ? { steps, wizardForms: WizardForms }
-      : {
-          steps: steps.slice(0, 2),
-          wizardForms: WizardForms.slice(0, 2),
-        };
-  }, [mainOffering, requestedOffering]);
+    const base =
+      mainOffering?.options?.order?.length || showPurchaseOrder
+        ? { steps, wizardForms: WizardForms }
+        : {
+            steps: steps.slice(0, 2),
+            wizardForms: WizardForms.slice(0, 2),
+          };
+    // The questions the offering asks of each request, last.
+    return asksQuestions
+      ? {
+          steps: [...base.steps, detailsStep],
+          wizardForms: [
+            ...base.wizardForms,
+            ResourceRequestWizardFormDetailsPage,
+          ],
+        }
+      : base;
+  }, [mainOffering, requestedOffering, asksQuestions]);
+
+  if (!initialValuesRef.current) {
+    return savedChecklist.error ? (
+      <LoadingErred
+        message={translate('Unable to load the questions of the request.')}
+        loadData={savedChecklist.refetch}
+      />
+    ) : (
+      <LoadingSpinner />
+    );
+  }
 
   return (
     <WizardFormContainer
@@ -186,11 +292,13 @@ export const ResourceRequestFormDialog: FC<OwnProps> = (props) => {
       title={
         isEdit ? translate('Edit resource request') : translate('New resource')
       }
-      submitLabel={isEdit ? translate('Edit') : translate('Create')}
+      submitLabel={isEdit ? translate('Save') : translate('Create')}
       onSubmit={callback}
       steps={WizardStepsData.steps}
       wizardForms={WizardStepsData.wizardForms}
-      initialValues={initialValues}
+      initialValues={initialValuesRef.current}
+      // A repeating group's rows are a FieldArray.
+      mutators={ARRAY_MUTATORS}
       // One height for every step and both cost tabs, sized to the tallest: the
       // dialog used to grow and shrink as the applicant moved through it, which
       // slid the footer buttons out from under the cursor. pb-0 because the
@@ -198,17 +306,21 @@ export const ResourceRequestFormDialog: FC<OwnProps> = (props) => {
       modalProps={{ bodyClassName: 'min-h-[550px] pb-0' }}
       data={{
         call: {
-          uuid: props.resolve.proposal.call_uuid,
-          name: props.resolve.proposal.call_name,
+          uuid: proposal.call_uuid,
+          name: proposal.call_name,
         },
         // The picker cannot hold the stored document — it is a URL, not a File
         // — so hand it to the purchase order block separately, or an editor
         // sees an empty field where their attachment should be.
-        existingAttachment: props.resolve.resourceRequest?.attachment,
+        existingAttachment: editedRequest?.attachment,
         // For the first page's "already requested" notice; the request being
         // edited is not counted against itself.
-        proposalUuid: props.resolve.proposal.uuid,
-        editingRequestUuid: props.resolve.resourceRequest?.uuid,
+        proposalUuid: proposal.uuid,
+        editingRequestUuid: savedRequestUuid,
+        requestChecklist,
+        loadingChecklist: checklistState.isLoading,
+        checklistError: checklistState.error,
+        reloadChecklist: checklistState.refetch,
       }}
       onChange={handleFormChange}
     />

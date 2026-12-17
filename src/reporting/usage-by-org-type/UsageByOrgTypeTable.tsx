@@ -19,7 +19,7 @@ export const UsageByOrgTypeTable: FC<Props> = ({ data, componentTypes }) => {
       {
         title: translate('Organization type'),
         render: ({ row }) => (
-          <span className="font-medium">
+          <span className="text-primary">
             {row.organization_type || translate('Unknown')}
           </span>
         ),

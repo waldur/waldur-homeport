@@ -12,9 +12,11 @@ import {
   proposalProposalsSubmitAnswers,
   proposalProposalsSubmitChanges,
   proposalProposalsUpdateProjectDetails,
+  proposalProposalsUploadAnswerFile,
   ProposalReview,
 } from 'waldur-js-client';
 
+import { AnswerFileUploadContext, usePendingUploads } from 'waldur-projects';
 import { AlertItem } from 'waldur-ui';
 import { StepDefinition } from 'waldur-wizard';
 
@@ -44,6 +46,7 @@ import {
   useActingForApplicant,
   useConfirmApplicantChange,
 } from '../actingForApplicant';
+import { toAnswerFileUploader } from '../answerFileUploader';
 import {
   anyFieldUnlocked,
   getOpenChangeRequests,
@@ -62,15 +65,15 @@ import {
   answerErrors,
   complianceErrorsByField,
   extractComplianceAnswers,
+  withAutofillValues,
   getMissingComplianceAnswers,
   hasRequiredComplianceQuestion,
   hasValueSaveRefuses,
   phoneNumbersLeftOut,
   proposalChecklistKey,
-  storedFileAnswers,
   unansweredQuestionErrors,
+  unsentChangesMessage,
   withoutRefusedPhoneNumbers,
-  withStoredFiles,
 } from './complianceUtils';
 import { DeleteDraftAction } from './DeleteDraftAction';
 import {
@@ -79,6 +82,10 @@ import {
 } from './documentDuplicates';
 import { isProposalFieldFilled } from './proposalFields';
 import { ProposalSidebar } from './ProposalSidebar';
+import {
+  areRequestAnswersComplete,
+  useRequestAnswersCompletion,
+} from './resource-requests-step/requestAnswers';
 import { toScienceFieldRows, toScienceFieldsBody } from './scienceFields';
 import { createComplianceCardStep, createProposalSteps } from './steps';
 import type { RefusedDocument } from './UploadDocumentationFiles';
@@ -173,9 +180,7 @@ const attachDocuments = async (
 const submitComplianceAnswers = async (
   proposal_uuid: string,
   formData: Record<string, unknown>,
-  checklistData?: {
-    questions?: Array<{ uuid: string; question_type: string }>;
-  },
+  checklistData?: Parameters<typeof extractComplianceAnswers>[1],
 ): Promise<
   Pick<AttachedDocuments, 'complianceError' | 'complianceFieldErrors'>
 > => {
@@ -290,8 +295,16 @@ export const ProposalSubmissionStep: FC<{
       });
     }
 
-    return baseValues;
-  }, [proposal, checklistData]);
+    // An unanswered question may suggest the applicant's profile value,
+    // where the applicant can still change the answers. Never for someone
+    // changing them on the applicant's behalf: the backend sends them none
+    // either, and their own details must not end up in the proposal.
+    return checklistData?.questions &&
+      isPartEditable(proposal, 'compliance') &&
+      !actingForApplicant
+      ? withAutofillValues(checklistData.questions, baseValues)
+      : baseValues;
+  }, [proposal, checklistData, actingForApplicant]);
 
   // Only add compliance step if checklist has questions
   const shouldAddComplianceStep =
@@ -386,6 +399,23 @@ export const ProposalSubmissionStep: FC<{
     (step) => step.id === COMPLIANCE_STEP,
   );
 
+  // A file picked for a question is uploaded at once, and the answer names
+  // the stored file: Save as draft then sends only the answers.
+  const answerFileUploader = useMemo(
+    () =>
+      toAnswerFileUploader((body) =>
+        proposalProposalsUploadAnswerFile({
+          path: { uuid: proposal_uuid },
+          body,
+          ...formDataOptions,
+        }),
+      ),
+    [proposal_uuid],
+  );
+  // Save as draft and Submit wait for a file still uploading.
+  const { upload: uploadAnswerFile, uploading } =
+    usePendingUploads(answerFileUploader);
+
   // Store form reference for updating fields after save
   const formRef = useRef<any>(null);
   // The server's refusals standing when Submit was pressed: a submit clears
@@ -395,6 +425,11 @@ export const ProposalSubmissionStep: FC<{
   // Every request, not the page the table shows: the duration is the longest
   // of all of them.
   const { data: resourceRows } = useProposalResourceRows(proposal_uuid);
+  // Whether each request has answered the questions its offering asks.
+  const requestAnswersCompleted = useRequestAnswersCompletion(
+    proposal_uuid,
+    resourceRows,
+  );
   const fixedDurationDays = useCallFixedDuration(proposal.call_uuid);
   const { data: canSubmit } = useProposalCanSubmit(proposal);
 
@@ -403,31 +438,16 @@ export const ProposalSubmissionStep: FC<{
   // after the refetch, and the next save would attach the same files again.
   // Anything typed or dropped while the save ran stays unsaved. The mirrored
   // lists keep their empty start: pristine, the next refetch would empty them.
-  // A file answer sent with a pending upload starts from the files the
-  // backend stored instead (`storedFiles`), so it reads as uploaded and the
-  // next save does not send the file again.
-  const markSaved = (
-    saved: any,
-    uploaded: File[],
-    storedFiles: Record<string, unknown>,
-  ) => {
+  // A file answer names files uploaded when they were picked, so it is saved
+  // as it was sent and reads as saved from then on.
+  const markSaved = (saved: any, uploaded: File[]) => {
     const form = formRef.current;
     if (!form) return;
     form.batch(() => {
       form.initialize({
         ...saved,
-        ...storedFiles,
         ...pick(form.getState().initialValues, MIRRORED_FIELDS),
         supporting_documentation: undefined,
-      });
-      // A file answer still as it was sent holds the pending upload, which
-      // initialize keeps as an edit. A file added while the save ran stays
-      // pending beside the stored ones.
-      Object.entries(storedFiles).forEach(([name, stored]) => {
-        form.change(
-          name,
-          withStoredFiles(form.getState().values[name], saved[name], stored),
-        );
       });
       const pending: File[] = Object.values(
         form.getState().values.supporting_documentation || {},
@@ -512,7 +532,6 @@ export const ProposalSubmissionStep: FC<{
   // out of the form, or the step would read incomplete in between.
   const settleSaved = useCallback(
     async (formValues: any, uploaded: File[]) => {
-      const rereadFrom = Date.now();
       await queryClient.invalidateQueries({
         queryKey: ['ProposalChecklist', proposal_uuid],
       });
@@ -521,20 +540,7 @@ export const ProposalSubmissionStep: FC<{
       // and a proposal whose verdict reads as before keeps its old object,
       // which would leave that refusal in place.
       await invalidateProposalCanSubmit(queryClient, proposal_uuid);
-      // The checklist as just re-read, with the files the save stored. A
-      // re-read that failed leaves the one from before the save, whose files
-      // are not the ones sent: the answers then stay as sent.
-      const checklistKey = proposalChecklistKey(proposal_uuid);
-      const reread = queryClient.getQueryState(checklistKey);
-      const savedChecklist: any =
-        reread?.status === 'success' && reread.dataUpdatedAt >= rereadFrom
-          ? reread.data
-          : undefined;
-      markSaved(
-        formValues,
-        uploaded,
-        storedFileAnswers(formValues, savedChecklist?.questions),
-      );
+      markSaved(formValues, uploaded);
     },
     // markSaved reads the form through a ref and needs no dependency.
 
@@ -630,6 +636,17 @@ export const ProposalSubmissionStep: FC<{
     [queryClient, proposal_uuid, openPanel],
   );
 
+  // A save that never reached the API says so in words, not as the
+  // browser's "Failed to fetch"; any other error is shown as it came.
+  const reportError = useCallback(
+    (error: unknown, fallback: string) => {
+      const unsent = unsentChangesMessage(error);
+      if (unsent) showError(unsent);
+      else showErrorResponse(error, fallback);
+    },
+    [showError, showErrorResponse],
+  );
+
   // Answers the backend refused, on the fields it named: the cards holding
   // them open to show them. A refusal naming none is shown as it came.
   const reportComplianceRefusal = useCallback(
@@ -644,17 +661,17 @@ export const ProposalSubmissionStep: FC<{
         openAnswers(refused);
         showError(
           translate(
-            'The compliance answers were not saved. Correct the answers marked as invalid.',
+            'The answers to the application form were not saved. Correct the answers marked as invalid.',
           ),
         );
       } else {
-        showErrorResponse(
+        reportError(
           saved.complianceError,
-          translate('The compliance answers were not saved'),
+          translate('The answers to the application form were not saved'),
         );
       }
     },
-    [openAnswers, showError, showErrorResponse],
+    [openAnswers, showError, reportError],
   );
 
   const { mutate: saveAsDraft, isPending: isSaving } = useMutation({
@@ -716,7 +733,7 @@ export const ProposalSubmissionStep: FC<{
             : translate('Access request updated successfully'),
         );
       } catch (error) {
-        showErrorResponse(error, translate('Something went wrong'));
+        reportError(error, translate('Something went wrong'));
       }
     },
   });
@@ -809,12 +826,12 @@ export const ProposalSubmissionStep: FC<{
           invalidateProposalCanSubmit(queryClient, proposal_uuid);
           showError(
             translate(
-              'Not submitted: answer the compliance questions marked as required.',
+              'Not submitted: answer the questions of the application form marked as required.',
             ),
           );
           return { ...unanswered, [FORM_ERROR]: 'compliance' };
         }
-        showErrorResponse(error, translate('Something went wrong'));
+        reportError(error, translate('Something went wrong'));
         return { [FORM_ERROR]: error };
       }
     },
@@ -830,7 +847,7 @@ export const ProposalSubmissionStep: FC<{
       queryClient,
       openAnswers,
       showError,
-      showErrorResponse,
+      reportError,
       showSuccess,
     ],
   );
@@ -908,7 +925,11 @@ export const ProposalSubmissionStep: FC<{
           // loads.
           if (step.id === 'step-resource-requests') {
             const rows = resourceRows ?? values?.resources_init ?? [];
-            return rows.length > 0 && rows.every(isRequestComplete);
+            return (
+              rows.length > 0 &&
+              rows.every(isRequestComplete) &&
+              areRequestAnswersComplete(rows, requestAnswersCompleted)
+            );
           }
           if (step.required && step.requiredFields?.length) {
             return step.requiredFields.every((fieldName) =>
@@ -956,35 +977,36 @@ export const ProposalSubmissionStep: FC<{
                 {changesRequested && (
                   <ChangeRequestNotice
                     changeRequests={changeRequests}
-                    isSingleChecklist={!complianceParts}
                     className="mb-4"
                   />
                 )}
-                {pageSteps.map((step) => (
-                  <div key={step.id}>
-                    <step.component
-                      id={step.id}
-                      title={step.label}
-                      params={{
-                        ...step.params,
-                        proposal,
-                        call,
-                        refetch,
-                        reviews,
-                        form,
-                        change: form.change,
-                        values,
-                        isCompleted: isStepCompleted(step),
-                        isRequired: step.required,
-                        isOpen: isPanelOpen(step.id),
-                        refusedDocuments,
-                        answerErrors: refusedAnswers,
-                        onToggle: (isOpen: boolean) =>
-                          togglePanel(step.id, isOpen),
-                      }}
-                    />
-                  </div>
-                ))}
+                <AnswerFileUploadContext.Provider value={uploadAnswerFile}>
+                  {pageSteps.map((step) => (
+                    <div key={step.id}>
+                      <step.component
+                        id={step.id}
+                        title={step.label}
+                        params={{
+                          ...step.params,
+                          proposal,
+                          call,
+                          refetch,
+                          reviews,
+                          form,
+                          change: form.change,
+                          values,
+                          isCompleted: isStepCompleted(step),
+                          isRequired: step.required,
+                          isOpen: isPanelOpen(step.id),
+                          refusedDocuments,
+                          answerErrors: refusedAnswers,
+                          onToggle: (isOpen: boolean) =>
+                            togglePanel(step.id, isOpen),
+                        }}
+                      />
+                    </div>
+                  ))}
+                </AnswerFileUploadContext.Provider>
               </SidebarLayout.Body>
 
               <SidebarLayout.Sidebar>
@@ -997,12 +1019,13 @@ export const ProposalSubmissionStep: FC<{
                   saveAsDraft={async () => {
                     const confirmed = await confirmApplicantChange(
                       translate(
-                        'Save your changes to the project details, compliance answers and documents.',
+                        'Save your changes to the project details, application form and documents.',
                       ),
                     );
                     if (confirmed && !saveRefused) saveAsDraft(values);
                   }}
                   isSaving={isSaving}
+                  uploading={uploading}
                   hasUnsavedChanges={hasUnsavedChanges(
                     dirtyFields,
                     isSavedByDraft,

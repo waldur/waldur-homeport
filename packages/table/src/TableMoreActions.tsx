@@ -14,17 +14,18 @@ interface TableMoreActionsProps extends TableProps {
 }
 
 // Not the row menu's toggle: that one's `actions-toggle` test id names a row.
-const PhoneMenuToggle = forwardRef<HTMLButtonElement, { size: 'sm' | 'lg' }>(
-  (props, ref) => (
-    <BaseButton
-      ref={ref}
-      variant="text-secondary"
-      tooltip={translate('Actions')}
-      iconNode={<DotsThreeVerticalIcon weight="bold" />}
-      {...props}
-    />
-  ),
-);
+export const PhoneMenuToggle = forwardRef<
+  HTMLButtonElement,
+  { size: 'sm' | 'lg' }
+>((props, ref) => (
+  <BaseButton
+    ref={ref}
+    variant="text-secondary"
+    tooltip={translate('Actions')}
+    iconNode={<DotsThreeVerticalIcon weight="bold" />}
+    {...props}
+  />
+));
 PhoneMenuToggle.displayName = 'PhoneMenuToggle';
 
 export const TableMoreActions: FC<TableMoreActionsProps> = (props) => {

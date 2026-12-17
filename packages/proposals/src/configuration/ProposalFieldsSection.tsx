@@ -1,38 +1,32 @@
 import { WarningIcon } from '@phosphor-icons/react';
 import { FC, useMemo } from 'react';
 import { useFormState } from 'react-final-form';
-import { proposalProtectedCallsPartialUpdate } from 'waldur-js-client';
-
+import { getFieldErrorMessages } from 'waldur-auth-core';
+import { EditFieldProvider, SelectEditField, withEditField } from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
 import {
+  ProtectedCall,
+  proposalProtectedCallsPartialUpdate,
+} from 'waldur-js-client';
+import { useNotify } from 'waldur-notifications';
+import { useManagedMutation } from 'waldur-shell';
+import {
+  Badge,
   HelpIcon,
   PropertyCard,
   PropertyItem,
   PropertyList,
   TagList,
 } from 'waldur-ui';
-import { Badge } from 'waldur-ui';
 
-import { getFieldErrorMessages } from '@/core/ErrorMessageFormatter';
 import {
-  EditFieldProvider,
-  SelectEditField,
-  withEditField,
-} from '@/form/editFields';
-import { translate } from '@/i18n';
-import { useManagedMutation } from '@/modal/useManagedMutation';
-import {
-  DocumentFormat,
-  formatDocumentFormats,
-} from '@/proposals/proposal/create/documentFormats';
-import {
-  Call,
   ProposalFieldMetadata,
   ProposalFieldState,
   ProposalFieldUsage,
-} from '@/proposals/types';
-import { getCallReadOnlyReason } from '@/proposals/utils';
-import { useNotify } from '@/store/notify';
+} from '../types';
 
+import { getCallReadOnlyReason } from './callReadOnly';
+import { DocumentFormat, formatDocumentFormats } from './documentFormats';
 import { DocumentFormatsField } from './DocumentFormatsField';
 import {
   getFieldLabel,
@@ -42,13 +36,26 @@ import {
   isConsequential,
 } from './proposalFieldCopy';
 
+/** What the section reads of a call: the portal passes its whole call, the
+ * Call forms app only these fields. */
+export type ProposalFieldsCall = Pick<
+  ProtectedCall,
+  | 'uuid'
+  | 'state'
+  | 'has_proposals'
+  | 'proposal_field_metadata'
+  | 'proposal_field_config'
+>;
+
 interface ProposalFieldsSectionProps {
-  call: Call;
+  call: ProposalFieldsCall;
   refetch: () => void;
   isReadOnly?: boolean;
 }
 
-const TITLE = (
+/** A component, not a constant: translated when it renders, once the
+ * language has loaded, rather than when the package is first imported. */
+const Title = () => (
   <>
     {translate('Project details fields')}{' '}
     <HelpIcon
@@ -178,7 +185,7 @@ export const ProposalFieldsSection: FC<ProposalFieldsSectionProps> = ({
   }
 
   return (
-    <PropertyCard bordered title={TITLE} className="mb-4">
+    <PropertyCard bordered title={<Title />} className="mb-4">
       <PropertyList>
         {/* Always-on fields come first, so the list reads as the whole step
             rather than only the part that can be changed. */}

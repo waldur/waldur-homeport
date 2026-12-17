@@ -851,9 +851,7 @@ export const ArrowHowItWorksDialog: FC = () => {
                 title: translate('Type'),
                 render: ({ row }) => (
                   <>
-                    <span className="block font-medium text-tertiary">
-                      {row.type}
-                    </span>
+                    <span className="block text-tertiary">{row.type}</span>
                     <span className="small">{row.source}</span>
                   </>
                 ),

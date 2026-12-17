@@ -4,7 +4,7 @@ import { Answer, QuestionAdmin } from 'waldur-js-client';
 import { DependencyCheck } from 'waldur-projects';
 
 import { translate } from '@/i18n';
-import { RepeatingGroupAnswer } from '@/marketplace-checklist/RepeatingGroupField';
+import { RepeatingGroupAnswer } from '@/marketplace-checklist/RepeatingGroupAnswer';
 import { BooleanField } from '@/table/BooleanField';
 import { renderFieldOrDash } from '@/table/utils';
 

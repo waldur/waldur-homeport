@@ -23,6 +23,11 @@ import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { isFeatureVisible } from '@/features/connect';
 import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
+import {
+  canSeeProjectBilling,
+  PROJECT_BILLING_FIELDS,
+} from '@/permissions/projectBillingVisibility';
+import { useUser } from '@/workspace/hooks';
 
 import { formatMonths } from '../change-limits/utils';
 
@@ -153,13 +158,14 @@ export const RenewalCostBreakdown: FC<RenewalCostBreakdownProps> = ({
   resource,
   extensionMonths,
 }) => {
+  const user = useUser();
   const { data: project } = useQuery({
     queryKey: ['display-project-billing', resource.project_uuid],
     queryFn: () =>
       resource.project_uuid
         ? projectsRetrieve({
             path: { uuid: resource.project_uuid },
-            query: { field: ['customer_display_billing_info_in_projects'] },
+            query: { field: [...PROJECT_BILLING_FIELDS] },
           }).then((response) => response.data)
         : null,
     refetchOnWindowFocus: false,
@@ -168,7 +174,7 @@ export const RenewalCostBreakdown: FC<RenewalCostBreakdownProps> = ({
 
   const shouldConcealPrices =
     isFeatureVisible(MarketplaceFeatures.conceal_prices) ||
-    project?.customer_display_billing_info_in_projects === false;
+    (!!project && !canSeeProjectBilling(user, project));
   const { data, isLoading } = useRenewalEstimate(resource, extensionMonths);
 
   if (shouldConcealPrices) return null;

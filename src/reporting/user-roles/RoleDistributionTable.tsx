@@ -27,9 +27,7 @@ const columns: Column<CustomerMemberCount>[] = [
   {
     title: translate('Members'),
     render: ({ row }) => (
-      <span className="font-medium">
-        {row.count != null ? row.count.toLocaleString() : '—'}
-      </span>
+      <span>{row.count != null ? row.count.toLocaleString() : '—'}</span>
     ),
   },
   {

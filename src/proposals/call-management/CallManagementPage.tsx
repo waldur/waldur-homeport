@@ -174,6 +174,7 @@ export const CallManagementPage: FunctionComponent<CallManagementPageProps> = ({
         },
       ]}
       verboseName={translate('Calls')}
+      standalone={!scopeToCustomer}
       initialSorting={{ field: 'created', mode: 'desc' }}
       hasQuery={true}
       tableActions={

@@ -109,9 +109,12 @@ describe('a checklist question on the proposal form', () => {
       const { container } = renderQuestions([question({ question_type })]);
       await screen.findByText('Question');
       // The kind of control is what is checked, which no role tells apart
-      // (a date picker's box, a select's search box, a plain text box).
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
-      expect(container.querySelector(selector)).not.toBeNull();
+      // (a date picker's box, a select's search box, a plain text box). The
+      // rich text editor loads when first shown.
+      await waitFor(() =>
+        // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
+        expect(container.querySelector(selector)).not.toBeNull(),
+      );
       if (question_type !== 'text_input') {
         // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
         expect(container.querySelectorAll(PLAIN_TEXT_BOX)).toHaveLength(0);

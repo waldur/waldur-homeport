@@ -143,7 +143,7 @@ export const TableDataCell = memo(
       isFirstColumn ? 'text-primary' : 'text-quaternary',
       isFirstExpandable
         ? 'px-0'
-        : 'px-2 first:ps-[var(--table-edge-px,9.75px)] last:pe-[var(--table-edge-px,9.75px)]',
+        : 'px-2 first:ps-[var(--table-edge-px,16px)] last:pe-[var(--table-edge-px,16px)]',
       column.rowHeader && 'font-normal text-start',
       !pinned && isFilterableColumn && 'relative',
       ellipsisEnabled &&

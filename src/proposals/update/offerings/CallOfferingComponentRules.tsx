@@ -178,7 +178,7 @@ export const CallOfferingComponentRules: FC<
       title: translate('Component'),
       render: ({ row }) => (
         <>
-          <span className="font-medium text-primary">
+          <span className="text-primary">
             {row.component.name || row.component.type}
           </span>
           <div className="text-quaternary">

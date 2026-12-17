@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   checklistsAdminQuestionDependenciesList,
   checklistsAdminQuestionsList,
-  checklistsAdminQuestionsUpdate,
+  checklistsAdminQuestionsPartialUpdate,
 } from 'waldur-js-client';
 
 import { QuestionFormDialog } from 'waldur-projects/question-editor';
@@ -26,7 +26,7 @@ const row = {
 };
 
 /** Opens the question from its Edit action, changes only its text and returns
- * what saving sent. */
+ * what saving sent: only the text, so that nothing else stored can change. */
 const saveNewText = async (question) => {
   const user = userEvent.setup();
   const { unmount } = renderWithProviders(
@@ -43,9 +43,9 @@ const saveNewText = async (question) => {
   await user.type(await screen.findByDisplayValue('Abstract'), ' text');
   await user.click(screen.getByRole('button', { name: 'Save changes' }));
   await waitFor(() =>
-    expect(checklistsAdminQuestionsUpdate).toHaveBeenCalled(),
+    expect(checklistsAdminQuestionsPartialUpdate).toHaveBeenCalled(),
   );
-  return vi.mocked(checklistsAdminQuestionsUpdate).mock.calls[0][0].body;
+  return vi.mocked(checklistsAdminQuestionsPartialUpdate).mock.calls[0][0].body;
 };
 
 describe('QuestionEditAction', () => {
@@ -54,7 +54,7 @@ describe('QuestionEditAction', () => {
     const empty = { data: [], response: { headers: new Headers() } } as any;
     vi.mocked(checklistsAdminQuestionsList).mockResolvedValue(empty);
     vi.mocked(checklistsAdminQuestionDependenciesList).mockResolvedValue(empty);
-    vi.mocked(checklistsAdminQuestionsUpdate).mockImplementation(
+    vi.mocked(checklistsAdminQuestionsPartialUpdate).mockImplementation(
       ({ body }) => Promise.resolve({ data: { ...body, uuid: 'q1' } }) as any,
     );
   });
@@ -66,25 +66,18 @@ describe('QuestionEditAction', () => {
       rich_text_char_limit: 2000,
       rich_text_toolbar_level: 'extended',
     });
-    expect(body).toMatchObject({
-      description: 'Abstract text',
-      rich_text_char_limit: 2000,
-      rich_text_toolbar_level: 'extended',
-    });
+    expect(body).toEqual({ description: 'Abstract text' });
   });
 
   it('keeps the scale of a Likert question', async () => {
-    const scale = {
+    const body = await saveNewText({
+      ...row,
+      question_type: 'likert',
       likert_scale_length: 7,
       likert_low_label: 'Never',
       likert_high_label: 'Always',
       likert_allow_na: true,
-    };
-    const body = await saveNewText({
-      ...row,
-      question_type: 'likert',
-      ...scale,
     });
-    expect(body).toMatchObject(scale);
+    expect(body).toEqual({ description: 'Abstract text' });
   });
 });

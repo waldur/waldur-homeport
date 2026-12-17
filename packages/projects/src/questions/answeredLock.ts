@@ -14,6 +14,10 @@ export interface AnsweredLock {
   conditions: boolean;
   // The form has answers: no question can become required.
   required: boolean;
+  // Answers given while hidden from the applicant stay hidden: the question,
+  // or a section holding such a question, keeps the setting
+  // (waldur-mastermind#1513).
+  hidden?: boolean;
 }
 
 export const NO_ANSWERED_LOCK: AnsweredLock = {

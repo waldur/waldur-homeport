@@ -731,6 +731,18 @@
       "feature_area": "dr"
     }
   },
+  "1 earlier file ({files}) was replaced by this upload: this question keeps at most {limit} unsaved file(s).": {
+    "context": {
+      "variables": {
+        "files": {
+          "type": "unknown"
+        },
+        "limit": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "1 error": {
     "context": {
       "feature_area": "offering-templates"
@@ -1569,6 +1581,11 @@
       "feature_area": "proposal"
     }
   },
+  "A resource request form whose questions the applicant answers on each request for this offering. Cannot be changed once a proposal has requested the offering.": {
+    "context": {
+      "feature_area": "offerings"
+    }
+  },
   "A reversal cannot exceed the paid credit of {balance}.": {
     "context": {
       "variables": {
@@ -1661,6 +1678,7 @@
   },
   "A snapshot of all messages in a room, read and decrypted by the Matrix bot and saved as an encrypted JSON file. Optionally includes media files in a ZIP archive. Can be triggered manually, on a schedule, or automatically when a room is disabled or its project is deleted. Exports older than the retention period are deleted, except the newest of each room.": {},
   "A step done by the requested offerings' teams cannot have a discussion: one room would hold the teams of every offering the proposal requests.": {},
+  "A step form shared by the portal or by your organization.": {},
   "A step is decided for at most {max} proposals at once. Select fewer, or filter the list first.": {
     "context": {
       "variables": {
@@ -2167,7 +2185,7 @@
       "feature_area": "invitations"
     }
   },
-  "Accept the Terms of Service for this resource's offering before using it.": {
+  "Accept the Terms of Service of this resource's offering to get or keep access to it.": {
     "context": {
       "feature_area": "details"
     }
@@ -2438,11 +2456,6 @@
       "primary_ui_type": "label",
       "feature_area": "join-organization",
       "action_type": "create"
-    }
-  },
-  "Access restricted: ToS not accepted.": {
-    "context": {
-      "feature_area": "details"
     }
   },
   "Access resumes once usage is under every limit of the resource again.": {
@@ -3225,6 +3238,11 @@
       "feature_area": "overview"
     }
   },
+  "Add a form": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Add a link": {
     "context": {
       "feature_area": "quick-shortcuts"
@@ -3376,7 +3394,7 @@
   "Add at least one question.": {},
   "Add at least one row.": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Add at least one worker group to configure this datacenter": {
@@ -3391,7 +3409,7 @@
           "type": "number"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Add at most {count} rows.": {
@@ -4011,7 +4029,7 @@
   },
   "Add row": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Add rule": {
@@ -5369,8 +5387,7 @@
   },
   "All categories": {
     "context": {
-      "primary_ui_type": "label",
-      "feature_area": "settings"
+      "feature_area": "layouts"
     }
   },
   "All citizenships": {},
@@ -5654,11 +5671,6 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "ai-inference"
-    }
-  },
-  "All settings": {
-    "context": {
-      "feature_area": "administration"
     }
   },
   "All states": {
@@ -6351,6 +6363,7 @@
       "feature_area": "agent-import"
     }
   },
+  "Also used by other calls or by the whole portal.": {},
   "Also used by {names}": {
     "context": {
       "variables": {
@@ -6690,6 +6703,11 @@
       "feature_area": "workspace"
     }
   },
+  "An unanswered question shows this value from the profile of the person filling in the form. They can change it before they save.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "An unknown error occurred": {
     "context": {
       "feature_area": "streaming"
@@ -6870,6 +6888,11 @@
       "feature_area": "offering-merges"
     }
   },
+  "Answer questions": {
+    "context": {
+      "feature_area": "resource-requests-step"
+    }
+  },
   "Answer submitted.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -6896,6 +6919,15 @@
       "primary_ui_type": "submit_button",
       "feature_area": "feedback",
       "action_type": "create"
+    }
+  },
+  "Answer the required questions: {questions}": {
+    "context": {
+      "variables": {
+        "questions": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "Answer this question to submit.": {
@@ -7169,6 +7201,11 @@
       "feature_area": "offerings"
     }
   },
+  "Applicants see it once the answers below meet its conditions.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Applicants see this step as \"{name}\".": {
     "context": {
       "variables": {
@@ -7248,7 +7285,7 @@
   "Application form": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "proposal"
+      "feature_area": "call-management"
     }
   },
   "Application form outline": {
@@ -9525,6 +9562,11 @@
       "feature_area": "deploy"
     }
   },
+  "As applicants see it. Try answers to see what they show; nothing is saved.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "As each decision is made": {
     "context": {
       "primary_ui_type": "label"
@@ -10087,6 +10129,15 @@
     "context": {
       "variables": {
         "high": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "At most {limit} characters.": {
+    "context": {
+      "variables": {
+        "limit": {
           "type": "unknown"
         }
       }
@@ -13621,6 +13672,11 @@
       "feature_area": "workflow"
     }
   },
+  "Call roles": {
+    "context": {
+      "primary_ui_type": "title"
+    }
+  },
   "Call setting": {},
   "Call setting: panel chair and vice-chair.": {},
   "Call setting: reviews are visible to applicants.": {},
@@ -15456,6 +15512,11 @@
       "feature_area": "call-forms"
     }
   },
+  "Choose a part of the form to see it as applicants do.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Choose a profile on the Protection tab": {
     "context": {
       "feature_area": "dr"
@@ -15546,6 +15607,11 @@
       "feature_area": "ai-inference"
     }
   },
+  "Choose a step": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Choose a submission deadline": {
     "context": {
       "feature_area": "access"
@@ -15554,7 +15620,7 @@
   "Choose a target profile in the DR policy first.": {},
   "Choose a template": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "templates"
     }
   },
   "Choose a template first": {
@@ -15565,6 +15631,11 @@
   "Choose a template first.": {
     "context": {
       "feature_area": "from-template"
+    }
+  },
+  "Choose a template to see its workflow.": {
+    "context": {
+      "feature_area": "templates"
     }
   },
   "Choose a template to see the price.": {
@@ -16065,7 +16136,7 @@
   },
   "Clear filters": {
     "context": {
-      "feature_area": "settings"
+      "feature_area": "filter"
     }
   },
   "Clear limit": {
@@ -17254,7 +17325,6 @@
   },
   "Compliance": {
     "context": {
-      "primary_ui_type": "title",
       "feature_area": "organizations-compliance"
     }
   },
@@ -18970,7 +19040,7 @@
   },
   "Copied!": {
     "context": {
-      "feature_area": "form"
+      "feature_area": "site-agent"
     }
   },
   "Copies": {
@@ -19633,6 +19703,11 @@
       "feature_area": "my-infrastructure"
     }
   },
+  "Could not check the forms": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Could not connect to the call.": {
     "context": {
       "feature_area": "call"
@@ -19739,6 +19814,11 @@
   "Could not load offering and user names; showing identifiers instead.": {
     "context": {
       "feature_area": "reports"
+    }
+  },
+  "Could not load the Project details fields": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Could not load the choices for a new VM.": {
@@ -19893,6 +19973,12 @@
     }
   },
   "Could not start the form.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "call-forms"
+    }
+  },
+  "Could not start the form: another form was set meanwhile. The page shows it now.": {
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "call-forms"
@@ -20304,7 +20390,7 @@
       "feature_area": "project-templates"
     }
   },
-  "Create a resource on the release its order names, and move a resource to another release when one is ordered. Takes effect only with an order processing backend that supports release changes. The agent then reports it to Waldur, and the offering can publish releases.": {
+  "Create a resource on the release its order names, and move a resource to another release when one is ordered. Takes effect only with an order processing backend that supports release changes. The agent then reports it to Waldur, and customers can move resources between releases.": {
     "context": {
       "feature_area": "integration"
     }
@@ -25736,11 +25822,6 @@
       "feature_area": "features"
     }
   },
-  "Display billing info in projects": {
-    "context": {
-      "feature_area": "details"
-    }
-  },
   "Display label (e.g., Country)": {
     "context": {
       "feature_area": "options"
@@ -26303,6 +26384,16 @@
     }
   },
   "Drop your ticket draft (reply to it if you have several)": {},
+  "Dropped {question}.": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
   "Dry run": {
     "context": {
       "primary_ui_type": "title",
@@ -27266,12 +27357,12 @@
   },
   "Edit link": {
     "context": {
-      "feature_area": "form"
+      "feature_area": "markdown"
     }
   },
   "Edit link URL": {
     "context": {
-      "feature_area": "form"
+      "feature_area": "markdown"
     }
   },
   "Edit listener": {
@@ -29785,7 +29876,7 @@
   },
   "Errors": {
     "context": {
-      "primary_ui_type": "label",
+      "primary_ui_type": "title",
       "feature_area": "consumption"
     }
   },
@@ -30619,6 +30710,11 @@
   },
   "Everyone (anonymous)": {},
   "Everyone evaluating on the call reads the proposal's step list.": {},
+  "Everyone in the project": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Everyone is signed out, you included. While the preset loads, the portal is unavailable; then it opens the sign-in page.": {
     "context": {
       "feature_area": "demo-presets"
@@ -30886,7 +30982,7 @@
       "feature_area": "table"
     }
   },
-  "Expand an offering to set what a proposal may request of each of its components.": {
+  "Expand an offering to set what a proposal may request of each of its components, and the questions asked on each request.": {
     "context": {
       "feature_area": "offerings"
     }
@@ -31231,6 +31327,11 @@
   "Export Type Reference": {
     "context": {
       "feature_area": "settings"
+    }
+  },
+  "Export alias": {
+    "context": {
+      "feature_area": "questions"
     }
   },
   "Export all": {
@@ -32832,6 +32933,11 @@
       "feature_area": "contributions"
     }
   },
+  "Fill in from profile": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Fill in suggestions": {
     "context": {
       "feature_area": "wizard"
@@ -33936,6 +34042,11 @@
       "feature_area": "proposal"
     }
   },
+  "Form checks": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Form outline": {
     "context": {
       "feature_area": "call-forms"
@@ -33947,6 +34058,15 @@
     }
   },
   "Form required": {},
+  "Form: {form}": {
+    "context": {
+      "variables": {
+        "form": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "Format": {
     "context": {
       "primary_ui_type": "title",
@@ -34163,6 +34283,11 @@
     }
   },
   "From another call": {
+    "context": {
+      "primary_ui_type": "title"
+    }
+  },
+  "From another step": {
     "context": {
       "primary_ui_type": "title"
     }
@@ -35824,6 +35949,11 @@
       "feature_area": "generated"
     }
   },
+  "Heads the column of this question's answers in exports, in place of the question text. Unique within the form.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Health": {
     "context": {
       "primary_ui_type": "title",
@@ -36085,6 +36215,11 @@
       "feature_area": "details"
     }
   },
+  "Hidden for these answers": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Hidden from the applicant": {
     "context": {
       "feature_area": "diagram"
@@ -36108,6 +36243,11 @@
   "Hide API token management tab from non-staff and non-support users.": {
     "context": {
       "feature_area": "features"
+    }
+  },
+  "Hide answers from the applicant": {
+    "context": {
+      "feature_area": "questions"
     }
   },
   "Hide audit log tab from non-staff and non-support users.": {
@@ -37924,6 +38064,30 @@
   "Improvement": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "In 1 month": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "steps"
+    }
+  },
+  "In 1 week": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "steps"
+    }
+  },
+  "In 2 weeks": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "steps"
+    }
+  },
+  "In 3 months": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "steps"
     }
   },
   "In Atlassian Administration, open Directory, then Service accounts, and create an OAuth 2.0 credential for the service account with the scopes read:servicedesk-request, write:servicedesk-request, manage:servicedesk-customer, read:jira-work, write:jira-work and read:jira-user. The service account needs a Jira Service Management agent license and the Service Desk Team role on the project.": {
@@ -40300,7 +40464,8 @@
   "Items": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "billing"
+      "feature_area": "billing",
+      "action_type": "read"
     }
   },
   "Items appear when consumption or billing is synced from Arrow, or when a license is imported.": {
@@ -40319,6 +40484,11 @@
       "feature_area": "cost-policies"
     }
   },
+  "Its answers are already hidden from the applicant with its section.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Its columns are deleted with it.": {
     "context": {
       "feature_area": "call-forms"
@@ -40335,6 +40505,11 @@
     }
   },
   "Its evaluation is closed until the call is activated again. The award stage continues: the award response, provisioning, extensions and the final report.": {},
+  "Its form holds their answers, so it can no longer be replaced.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Its functions become planned components on the offerings chosen, with their connections. Nothing is ordered.": {
     "context": {
       "feature_area": "calculator"
@@ -41934,11 +42109,7 @@
   "Let users search the bundled Waldur documentation: the AI assistant's and MCP's search_docs tool, and the /api/docs-search/ endpoint. Turn it off to keep the Waldur documentation out of answers, for example when this portal provides its own documentation to end users.": {},
   "Lets customers change the egress rules of a cluster after ordering. It pairs with the Kubernetes configuration order option and follows its egress settings and baseline destinations.": {},
   "Lets customers change the number entered for a Component Formula order option after ordering. The change is ordered with the recalculated limits and price. It uses the formulas and bounds of that order option.": {},
-  "Lets the offering publish releases on its Releases tab. Customers pick one through a Release input in User input, and move a resource to another release under the rules on the Releases tab.": {
-    "context": {
-      "feature_area": "integration"
-    }
-  },
+  "Lets the offering publish releases on its Releases tab. Customers pick one through a Release input in User input, and move a resource to another release under the rules on the Releases tab.": {},
   "Lets users request API keys, assign them, limit their usage and their models, and pause or delete them. New resources start without keys instead of with two shared ones; existing resources keep theirs. Turn on only if the backend behind the site agent supports it, such as the Envoy AI Gateway; others, such as Ceph S3, fail those actions. Without it, keys can only be revealed and rotated.": {
     "context": {
       "feature_area": "integration"
@@ -43933,6 +44104,16 @@
       "feature_area": "hpc"
     }
   },
+  "Make a copy": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "Make a copy for this step": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Make a decision first: a scenario is a path.": {
     "context": {
       "feature_area": "dry-run"
@@ -43951,11 +44132,6 @@
   "Make civil number field mandatory in invitation creation form.": {
     "context": {
       "feature_area": "features"
-    }
-  },
-  "Make our own copy": {
-    "context": {
-      "feature_area": "call-forms"
     }
   },
   "Make payments menu visible for staff users only.": {
@@ -44815,7 +44991,7 @@
       "feature_area": "import-usage"
     }
   },
-  "Matched by checklist name on import.": {},
+  "Matched by form name on import.": {},
   "Matched expertise keywords": {
     "context": {
       "feature_area": "reviewer-discovery"
@@ -46743,6 +46919,16 @@
       "feature_area": "proposals"
     }
   },
+  "Mistakes in the forms of {call} that only show once people fill them in. None of them stops the call from being activated.": {
+    "context": {
+      "variables": {
+        "call": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
   "Mitigation": {
     "context": {
       "feature_area": "changelog"
@@ -46821,11 +47007,6 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "call-templates"
-    }
-  },
-  "Modified only": {
-    "context": {
-      "feature_area": "settings"
     }
   },
   "Modified pairs ({count})": {
@@ -47330,7 +47511,27 @@
       "feature_area": "steps"
     }
   },
+  "Move {question}": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
   "Moved": {},
+  "Moving {question} was canceled. It is back in its place.": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
   "Mr": {
     "context": {
       "primary_ui_type": "label"
@@ -48918,6 +49119,12 @@
       "feature_area": "actions"
     }
   },
+  "No active Terms of Service found for this offering.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "details"
+    }
+  },
   "No active calls right now": {
     "context": {
       "feature_area": "livekit"
@@ -50150,11 +50357,6 @@
       "feature_area": "common"
     }
   },
-  "No matching settings found": {
-    "context": {
-      "feature_area": "settings"
-    }
-  },
   "No matching settings in this section.": {
     "context": {
       "feature_area": "settings"
@@ -50218,6 +50420,11 @@
   "No microphone was found.": {
     "context": {
       "action_type": "read"
+    }
+  },
+  "No mistakes found in the forms": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "No models": {
@@ -50858,6 +51065,16 @@
       "feature_area": "team"
     }
   },
+  "No questions": {
+    "context": {
+      "feature_area": "offerings"
+    }
+  },
+  "No questions in this section yet.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "No questions to show.": {
     "context": {
       "feature_area": "create"
@@ -51427,6 +51644,11 @@
       "feature_area": "workflow-steps"
     }
   },
+  "No step of this call has a form.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "No step of this call has been decided in bulk yet.": {
     "context": {
       "feature_area": "manage"
@@ -51521,11 +51743,7 @@
       "action_type": "create"
     }
   },
-  "No text yet": {
-    "context": {
-      "feature_area": "call-forms"
-    }
-  },
+  "No text yet": {},
   "No threads have been judged yet.": {
     "context": {
       "feature_area": "ai-assistant"
@@ -51778,6 +51996,11 @@
   "Nobody holds the placeholder role of this group yet.": {
     "context": {
       "feature_area": "sram"
+    }
+  },
+  "Nobody in the project": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Nobody is eligible for this role on this proposal yet.": {
@@ -52520,7 +52743,11 @@
       "feature_area": "my-infrastructure"
     }
   },
-  "Not ordered for this project. Ask your service provider to add it.": {},
+  "Not ordered for this project. Ask your service provider to add it.": {
+    "context": {
+      "feature_area": "my-infrastructure"
+    }
+  },
   "Not ordered yet, and no plan is chosen for it.": {
     "context": {
       "feature_area": "plan"
@@ -52695,7 +52922,7 @@
   },
   "Not saved until it's a valid number.": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Not saved: one of its components is missing.": {},
@@ -52805,7 +53032,7 @@
       "feature_area": "reports"
     }
   },
-  "Not submitted: answer the compliance questions marked as required.": {
+  "Not submitted: answer the questions of the application form marked as required.": {
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "create"
@@ -53133,6 +53360,11 @@
   "Nothing to plot — no limit-based components with caps and explicit period bounds.": {
     "context": {
       "feature_area": "views"
+    }
+  },
+  "Nothing to preview": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Nothing to read from this step.": {
@@ -53654,7 +53886,11 @@
       "feature_area": "options"
     }
   },
-  "ORCID": {},
+  "ORCID": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "ORCID API Base URL. Use https://pub.sandbox.orcid.org/v3.0 for testing.": {},
   "ORCID OAuth Authorization URL. Use https://sandbox.orcid.org/oauth for testing.": {},
   "ORCID OAuth2 Client ID for reviewer profile integration.": {},
@@ -54270,6 +54506,11 @@
     }
   },
   "Offering role groups": {},
+  "Offering roles": {
+    "context": {
+      "primary_ui_type": "title"
+    }
+  },
   "Offering setting": {},
   "Offering shared?": {
     "context": {
@@ -55456,6 +55697,11 @@
       "feature_area": "ai-inference"
     }
   },
+  "Only those who may change the call change its forms.": {
+    "context": {
+      "feature_area": "workflow-description"
+    }
+  },
   "Only those who may change the call open its steps.": {
     "context": {
       "feature_area": "workflow-check"
@@ -55616,6 +55862,11 @@
   "Open here": {
     "context": {
       "feature_area": "chat"
+    }
+  },
+  "Open in Call forms": {
+    "context": {
+      "feature_area": "workflow-check"
     }
   },
   "Open in Matrix client": {
@@ -56367,16 +56618,6 @@
   "Optional abstract for text-based expertise matching": {
     "context": {
       "feature_area": "reviewer"
-    }
-  },
-  "Optional checklist for proposal compliance evaluation. Can only be changed when no proposals exist for this call.": {
-    "context": {
-      "feature_area": "configuration"
-    }
-  },
-  "Optional checklist that proposal applicants must complete for compliance evaluation. Can be changed only before any proposals are submitted.": {
-    "context": {
-      "feature_area": "call-management"
     }
   },
   "Optional comma-separated list of CIDR networks, e.g. 203.0.113.0/24. Leave empty to allow any source.": {
@@ -57251,8 +57492,7 @@
   },
   "Organization roles": {
     "context": {
-      "primary_ui_type": "title",
-      "feature_area": "support"
+      "primary_ui_type": "title"
     }
   },
   "Organization running the call": {
@@ -57370,7 +57610,6 @@
   },
   "Organizations & compliance": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "administration"
     }
   },
@@ -57380,11 +57619,6 @@
   "Organizations holding it": {
     "context": {
       "feature_area": "hygiene"
-    }
-  },
-  "Organizations owner": {
-    "context": {
-      "feature_area": "support"
     }
   },
   "Organizations: {names}": {
@@ -58376,7 +58610,7 @@
       "feature_area": "team"
     }
   },
-  "Panel members and reviewers of the call or of its rounds whose contract for where they hold the role is not recorded as signed: granted before the call required contracts, or whose contract was unsigned or deleted since. Follows the round picked above.": {
+  "Panel members and reviewers of the call or of its rounds whose contract for where they hold the role is not recorded as signed: granted before the call required contracts, or whose contract was unsigned or deleted since. To see one round only, set the round filter of the Expert contracts table.": {
     "context": {
       "feature_area": "expert-contracts"
     }
@@ -59333,6 +59567,11 @@
     }
   },
   "People have answered this question, so this cannot change.": {},
+  "People have answered while the answers were hidden from the applicant, so they stay hidden.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "People who hold the role evaluate a proposal, for example as its lead or second rapporteur. They are not part of the applicant team.": {
     "context": {
       "feature_area": "proposal-roles"
@@ -60144,6 +60383,16 @@
         }
       },
       "feature_area": "table"
+    }
+  },
+  "Picked up {question}.": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
     }
   },
   "Pie": {
@@ -61689,11 +61938,6 @@
       "feature_area": "reports"
     }
   },
-  "Preparing the document...": {
-    "context": {
-      "feature_area": "proposal"
-    }
-  },
   "Preparing the passkey challenge.": {
     "context": {
       "primary_ui_type": "submit_button",
@@ -61944,6 +62188,11 @@
         }
       },
       "feature_area": "billing"
+    }
+  },
+  "Preview the whole application": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Preview {proposal} as…": {
@@ -62784,6 +63033,11 @@
       "feature_area": "credits"
     }
   },
+  "Project costs shown to": {
+    "context": {
+      "feature_area": "details"
+    }
+  },
   "Project could not be moved.": {
     "context": {
       "feature_area": "project"
@@ -63166,6 +63420,11 @@
     }
   },
   "Project manager": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
+  "Project managers and administrators": {
     "context": {
       "primary_ui_type": "label"
     }
@@ -63766,6 +64025,11 @@
       "feature_area": "role-mapping"
     }
   },
+  "Proposal roles": {
+    "context": {
+      "primary_ui_type": "title"
+    }
+  },
   "Proposal roles told": {
     "context": {
       "feature_area": "mail"
@@ -63864,6 +64128,12 @@
       "feature_area": "reports"
     }
   },
+  "Proposals have reached this step": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "Proposals have reached this step, so its form can no longer be replaced.": {},
   "Proposals in the call can no longer request the offering.": {
     "context": {
       "feature_area": "offering-requests"
@@ -65283,6 +65553,11 @@
         }
       },
       "feature_area": "call-forms"
+    }
+  },
+  "Questions to answer: edit the request": {
+    "context": {
+      "feature_area": "resource-requests-step"
     }
   },
   "Queue": {
@@ -67665,7 +67940,7 @@
   },
   "Remove link": {
     "context": {
-      "feature_area": "form"
+      "feature_area": "markdown"
     }
   },
   "Remove listener": {
@@ -67751,7 +68026,7 @@
   },
   "Remove row": {
     "context": {
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Remove rule": {
@@ -68754,12 +69029,23 @@
   "Request detail": {},
   "Request details": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "offering-requests"
     }
   },
   "Request details overview": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "Request details: {offering}": {
+    "context": {
+      "variables": {
+        "offering": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "resource-requests-step"
     }
   },
   "Request downscaling of SLURM allocations": {},
@@ -68896,6 +69182,18 @@
   "Request publishing": {
     "context": {
       "feature_area": "actions"
+    }
+  },
+  "Request questions": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "offerings"
+    }
+  },
+  "Request questions have been updated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "offerings"
     }
   },
   "Request restriction of project member access to resources": {
@@ -70124,6 +70422,7 @@
       "feature_area": "requests"
     }
   },
+  "Resource request form": {},
   "Resource request has been deleted.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -71044,6 +71343,11 @@
       "feature_area": "configuration"
     }
   },
+  "Results by question": {
+    "context": {
+      "feature_area": "feedback"
+    }
+  },
   "Results came after the allocation date.": {
     "context": {
       "feature_area": "reports"
@@ -71468,6 +71772,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "offering-users"
+    }
+  },
+  "Review terms": {
+    "context": {
+      "feature_area": "details"
     }
   },
   "Review the changes below and click Save to apply them.": {
@@ -73740,7 +74049,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "Same as STOMP events": {
@@ -73953,7 +74262,7 @@
       "feature_area": "site-agent"
     }
   },
-  "Save your changes to the project details, compliance answers and documents.": {
+  "Save your changes to the project details, application form and documents.": {
     "context": {
       "feature_area": "create"
     }
@@ -74580,6 +74889,11 @@
   "Search by username": {
     "context": {
       "feature_area": "usage"
+    }
+  },
+  "Search calls, organizations, projects, proposals, offerings...": {
+    "context": {
+      "feature_area": "support"
     }
   },
   "Search chats...": {
@@ -75301,6 +75615,11 @@
       "feature_area": "groups"
     }
   },
+  "Select an application form (optional)": {
+    "context": {
+      "feature_area": "call-management"
+    }
+  },
   "Select an image...": {
     "context": {
       "feature_area": "blocks"
@@ -75442,11 +75761,6 @@
   "Select column": {
     "context": {
       "feature_area": "import-usage"
-    }
-  },
-  "Select compliance checklist (optional)": {
-    "context": {
-      "feature_area": "call-management"
     }
   },
   "Select component": {
@@ -75714,11 +76028,6 @@
       "feature_area": "policies"
     }
   },
-  "Select organization roles": {
-    "context": {
-      "feature_area": "team"
-    }
-  },
   "Select organization(s)": {
     "context": {
       "feature_area": "cost-policies"
@@ -75777,11 +76086,6 @@
   "Select project": {
     "context": {
       "feature_area": "managed-projects"
-    }
-  },
-  "Select project roles": {
-    "context": {
-      "feature_area": "team"
     }
   },
   "Select project(s)": {
@@ -75863,11 +76167,6 @@
       "feature_area": "assignments"
     }
   },
-  "Select role": {
-    "context": {
-      "feature_area": "support"
-    }
-  },
   "Select role status": {
     "context": {
       "feature_area": "affiliations"
@@ -75876,6 +76175,11 @@
   "Select role...": {
     "context": {
       "feature_area": "invitations"
+    }
+  },
+  "Select roles": {
+    "context": {
+      "feature_area": "support"
     }
   },
   "Select roles...": {
@@ -75961,6 +76265,11 @@
   "Select specific organizations to target": {
     "context": {
       "feature_area": "broadcasts"
+    }
+  },
+  "Select staff or support": {
+    "context": {
+      "feature_area": "support"
     }
   },
   "Select state...": {
@@ -78702,6 +79011,16 @@
       "feature_area": "shared"
     }
   },
+  "Show {name}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
   "Showing first {count} rows with mapped values": {
     "context": {
       "variables": {
@@ -78779,7 +79098,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "questions"
     }
   },
   "Shown below": {
@@ -80013,6 +80332,11 @@
       "feature_area": "organizations"
     }
   },
+  "Staff or support": {
+    "context": {
+      "feature_area": "support"
+    }
+  },
   "Staff orders skip it": {},
   "Staff publish call templates; until then, start from a blank call or import a call file.": {
     "context": {
@@ -80293,6 +80617,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "plan"
+    }
+  },
+  "Start in Call forms": {
+    "context": {
+      "feature_area": "update"
     }
   },
   "Start it to use it again.": {
@@ -82370,7 +82699,6 @@
   },
   "System management": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "administration"
     }
   },
@@ -83305,6 +83633,11 @@
       "feature_area": "UserTosManagement"
     }
   },
+  "Terms of Service not accepted.": {
+    "context": {
+      "feature_area": "details"
+    }
+  },
   "Terms of service": {
     "context": {
       "primary_ui_type": "title",
@@ -83494,6 +83827,11 @@
   "The CPU quota is over the limit": {
     "context": {
       "feature_area": "deploy"
+    }
+  },
+  "The Call forms app changes the forms of a call, and it is not offered to you.": {
+    "context": {
+      "feature_area": "workflow-check"
     }
   },
   "The Component Formula order option whose value customers can change after ordering.": {
@@ -83698,6 +84036,24 @@
       "feature_area": "announcements"
     }
   },
+  "The answers have been saved.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "resource-requests-step"
+    }
+  },
+  "The answers to the application form were not saved": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "create"
+    }
+  },
+  "The answers to the application form were not saved. Correct the answers marked as invalid.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "create"
+    }
+  },
   "The answers were not saved: correct the answers marked.": {
     "context": {
       "feature_area": "proposal"
@@ -83792,6 +84148,16 @@
       "feature_area": "diagram"
     }
   },
+  "The applicant team never sees the answers to the questions in this section, for example notes to the call team.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
+  "The applicant team never sees the answers, for example a note to the call team, even where they read the rest of this form.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "The applicant's labels cannot show counts: the applicant is not told how their evaluation is staffed.": {},
   "The applicant's own step cannot have a discussion: discussions are for the people evaluating the proposal.": {},
   "The application and step forms of the calls you manage.": {
@@ -83799,7 +84165,29 @@
       "feature_area": "call-forms"
     }
   },
+  "The application form cannot be changed once proposals exist for this call.": {
+    "context": {
+      "feature_area": "configuration"
+    }
+  },
+  "The application form is picked on the <Link>Application form</Link> tab.": {
+    "context": {
+      "feature_area": "configuration"
+    }
+  },
   "The application form of a call you manage.": {},
+  "The application stops using {form}. It stays on: {uses}.": {
+    "context": {
+      "variables": {
+        "form": {
+          "type": "unknown"
+        },
+        "uses": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "The assistant is at capacity today. Please try again tomorrow.": {
     "context": {
       "feature_area": "anonymous"
@@ -84284,6 +84672,8 @@
       "feature_area": "billing"
     }
   },
+  "The changes could not be sent. Check your connection and try again.": {},
+  "The changes could not be sent: they are too large for the server.": {},
   "The changes have been submitted.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -84325,6 +84715,11 @@
   "The checks found only warnings, which may be intended.": {
     "context": {
       "feature_area": "site-agent"
+    }
+  },
+  "The checks read the application form and the step forms this call owns. Forms other calls use too are left to staff.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "The chosen call or round is not one you can report on here.": {
@@ -84391,23 +84786,6 @@
   "The columns shown in the table, in any format.": {
     "context": {
       "feature_area": "table"
-    }
-  },
-  "The compliance answers were not saved": {
-    "context": {
-      "primary_ui_type": "error_message",
-      "feature_area": "create"
-    }
-  },
-  "The compliance answers were not saved. Correct the answers marked as invalid.": {
-    "context": {
-      "primary_ui_type": "error_message",
-      "feature_area": "create"
-    }
-  },
-  "The compliance checklist cannot be changed once proposals exist for this call.": {
-    "context": {
-      "feature_area": "configuration"
     }
   },
   "The component a shared component used was deleted from the infosystem that owned it, so it has no resources now. Delete it, or add that part as a component of this infosystem.": {
@@ -85340,6 +85718,16 @@
       "feature_area": "manage"
     }
   },
+  "The first part of every application to {call}: which of the project’s details applicants give, and in which formats they upload supporting documents.": {
+    "context": {
+      "variables": {
+        "call": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
   "The fixed date falls on a non-working day: moved to the next working day.": {
     "context": {
       "feature_area": "schedule"
@@ -85438,6 +85826,11 @@
       "feature_area": "manage"
     }
   },
+  "The form applicants fill in for a proposal. Can only be changed when no proposals exist for this call.": {
+    "context": {
+      "feature_area": "call-management"
+    }
+  },
   "The form filled in on this step. It is advisory: the step can be completed without answering it.": {
     "context": {
       "feature_area": "call-forms"
@@ -85453,7 +85846,8 @@
       "feature_area": "call-forms"
     }
   },
-  "The forms evaluators and applicants fill in on the workflow steps of {call}, in the order the steps run. A step’s form is chosen in the call’s Steps & settings.": {
+  "The form of a step of a call you manage.": {},
+  "The forms evaluators and applicants fill in on the workflow steps of {call}, in the order the steps run. Start a step’s own form here, or choose one in the call’s Steps & settings.": {
     "context": {
       "variables": {
         "call": {
@@ -85461,6 +85855,11 @@
         }
       },
       "feature_area": "call-forms"
+    }
+  },
+  "The forms of an archived call are not changed.": {
+    "context": {
+      "feature_area": "workflow-description"
     }
   },
   "The four role backends and backend_settings, saved in one request. Use it to switch to a backend whose settings the current one refuses, or that requires settings the current one does not know. A role left blank is cleared. Secrets stay in the agent configuration file.": {
@@ -87311,9 +87710,10 @@
       "feature_area": "call-forms"
     }
   },
-  "The questions of the application form are edited in Call forms.": {
+  "The questions of the application form are edited in Call forms.": {},
+  "The questions of the request are not loaded.": {
     "context": {
-      "feature_area": "update"
+      "feature_area": "resource-requests-step"
     }
   },
   "The questions of the section stay in the form, outside any section.": {
@@ -87460,6 +87860,12 @@
   "The request is being processed": {
     "context": {
       "feature_area": "project"
+    }
+  },
+  "The request is saved, but its answers were not.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "resource-requests-step"
     }
   },
   "The request was refused.": {
@@ -87761,7 +88167,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "The rows must add up to exactly {max} to submit. A draft may be saved before then.": {
@@ -87771,7 +88177,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "The rows this count covers, with the value each one carries now and the value it carries after the merge.": {
@@ -88138,6 +88544,16 @@
       "feature_area": "from-template"
     }
   },
+  "The site agent does not install releases": {
+    "context": {
+      "feature_area": "releases"
+    }
+  },
+  "The site agent does not install releases. See the Releases tab.": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "The site agent executes sacctmgr commands on the SLURM cluster to enforce the policy: it sets the {limitType} limits on the resource account, and resets RawUsage on the first sync of a new period when usage reset is enabled (never for a total period). Settings that already match the cluster are skipped. The QoS is switched separately when the resource is paused, downscaled or restored.": {
     "context": {
       "variables": {
@@ -88256,13 +88672,24 @@
       "feature_area": "inputs"
     }
   },
+  "The step has a form of its own.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "call-forms"
+    }
+  },
   "The step has been marked done.": {
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "dr"
     }
   },
-  "The step is completed without a form. You can choose one in the call’s Steps & settings.": {
+  "The step is completed without a form. Proposals have reached it, so it can no longer get one.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "The step is completed without a form. Start one of the call’s own from a template, another step or blank, or choose one in the call’s Steps & settings.": {
     "context": {
       "feature_area": "call-forms"
     }
@@ -89521,7 +89948,7 @@
           "type": "number"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "This app asks for access Waldur does not offer": {
@@ -89560,6 +89987,16 @@
   "This app registered itself. Waldur has not checked its name.": {
     "context": {
       "feature_area": "oauth"
+    }
+  },
+  "This application form is shared with other calls or the whole portal, so only staff can change its questions.": {
+    "context": {
+      "feature_area": "update"
+    }
+  },
+  "This application form is shared with other calls or the whole portal. To change its questions, make a copy of the call’s own in Call forms.": {
+    "context": {
+      "feature_area": "update"
     }
   },
   "This assignment item is blocked due to a conflict of interest. Forcing an unblock will allow the reviewer to proceed with reviewing the proposal \"{proposal}\". A reason is required for audit purposes.": {
@@ -89639,6 +90076,7 @@
       "feature_area": "reports"
     }
   },
+  "This call has no application form. Choose a ready form below, or start a form of the call’s own in Call forms: blank, from a template or from another call.": {},
   "This call has no form": {
     "context": {
       "primary_ui_type": "title",
@@ -89708,8 +90146,7 @@
         "form": {
           "type": "unknown"
         }
-      },
-      "feature_area": "call-forms"
+      }
     }
   },
   "This call takes requests through its resource templates. Choose one in the resource requests step.": {
@@ -89852,6 +90289,7 @@
       "feature_area": "my-infrastructure"
     }
   },
+  "This condition names a question that this question cannot depend on where it is now. Remove the condition to save.": {},
   "This configuration contains placeholder values (e.g., <YOUR_API_TOKEN_HERE>) that need to be replaced with actual values before use.": {
     "context": {
       "feature_area": "site-agent"
@@ -90391,6 +90829,11 @@
   "This offering accepts network destinations only.": {
     "context": {
       "feature_area": "common"
+    }
+  },
+  "This offering asks no questions of a request.": {
+    "context": {
+      "feature_area": "resource-requests-step"
     }
   },
   "This offering cannot be subscribed to for less than {count} months, which is longer than the call allows.": {
@@ -91080,6 +91523,27 @@
   "This step runs once per round: it is completed by its round reports, or by the call managers for the round, from the round's row on the call's Rounds tab.": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "This step stops using {form}. It stays available to the other calls and the portal.": {
+    "context": {
+      "variables": {
+        "form": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "This step stops using {form}. It stays on: {uses}.": {
+    "context": {
+      "variables": {
+        "form": {
+          "type": "unknown"
+        },
+        "uses": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "This step words the mail itself. Last changed by {who}.": {
@@ -91795,6 +92259,11 @@
   "To month": {
     "context": {
       "feature_area": "debug"
+    }
+  },
+  "To move it, press space or enter, then the up and down arrow keys, also into or out of a section. Press space or enter again to drop it, or escape to cancel.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "To period": {
@@ -92949,11 +93418,6 @@
   "Try adjusting your filters or date range.": {
     "context": {
       "feature_area": "charts"
-    }
-  },
-  "Try adjusting your search query or clearing the filters.": {
-    "context": {
-      "feature_area": "settings"
     }
   },
   "Try again": {
@@ -95913,12 +96377,6 @@
       "feature_area": "comments"
     }
   },
-  "Unable to load compliance checklist.": {
-    "context": {
-      "primary_ui_type": "error_message",
-      "feature_area": "create"
-    }
-  },
   "Unable to load connection data": {
     "context": {
       "feature_area": "site-agents"
@@ -96268,6 +96726,12 @@
       "feature_area": "manage"
     }
   },
+  "Unable to load the Terms of Service.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "details"
+    }
+  },
   "Unable to load the agent's configuration.": {
     "context": {
       "feature_area": "integration"
@@ -96355,6 +96819,11 @@
   "Unable to load the provider account.": {
     "context": {
       "feature_area": "accounts"
+    }
+  },
+  "Unable to load the questions of the request.": {
+    "context": {
+      "feature_area": "resource-requests-step"
     }
   },
   "Unable to load the released reports.": {
@@ -96621,6 +97090,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "steps"
+    }
+  },
+  "Unable to move the question.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "call-forms"
     }
   },
   "Unable to move workflow step.": {
@@ -97739,7 +98214,7 @@
   "Unable to save the answers.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "reports"
+      "feature_area": "resource-requests-step"
     }
   },
   "Unable to save the availability promise.": {
@@ -99167,6 +99642,12 @@
       "feature_area": "remote-offering-sync"
     }
   },
+  "Unable to update request questions.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "offerings"
+    }
+  },
   "Unable to update request status.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -100175,7 +100656,6 @@
   },
   "Unpublished": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "hpc"
     }
   },
@@ -100289,11 +100769,7 @@
       "feature_area": "ai-assistant"
     }
   },
-  "Untitled section": {
-    "context": {
-      "feature_area": "call-forms"
-    }
-  },
+  "Untitled section": {},
   "Unusable": {
     "context": {
       "feature_area": "passkeys"
@@ -101160,6 +101636,11 @@
       "feature_area": "s3-browser"
     }
   },
+  "Uploaded, not saved yet": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Uploading...": {
     "context": {
       "feature_area": "chat"
@@ -101685,6 +102166,7 @@
     }
   },
   "Use lowercase dotted names, for example education.course.completions.": {},
+  "Use only letters, digits, hyphens and underscores.": {},
   "Use passkey": {
     "context": {
       "feature_area": "reauthentication"
@@ -101749,6 +102231,11 @@
   "Use the exported file: fill in rank, final score, notes and the recommended amounts. Rows without a rank are left out, and rankings not in the file stay as they are.": {
     "context": {
       "feature_area": "ranking"
+    }
+  },
+  "Use the up and down arrow keys to move it, space or enter to drop it, escape to cancel.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Use these tabs to manage different aspects of the reviewer pool:": {
@@ -102221,7 +102708,6 @@
   },
   "User interface": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "administration"
     }
   },
@@ -103943,6 +104429,12 @@
       "feature_area": "resource-pending"
     }
   },
+  "View people": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
   "View policy": {
     "context": {
       "feature_area": "project"
@@ -104329,6 +104821,7 @@
       "feature_area": "bulk"
     }
   },
+  "Wait until the files finish uploading.": {},
   "Waiting": {
     "context": {
       "primary_ui_type": "label",
@@ -106026,6 +106519,11 @@
   "Who added or removed whom, and when.": {
     "context": {
       "feature_area": "team"
+    }
+  },
+  "Who among a project's own users sees its costs and credit. Organization owners always see them in the organization.": {
+    "context": {
+      "feature_area": "details"
     }
   },
   "Who can access": {
@@ -108836,7 +109334,7 @@
   },
   "and": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "workflow-steps"
     }
   },
   "and {count} more": {
@@ -110021,6 +110519,11 @@
   "e.g., my-project-template": {
     "context": {
       "feature_area": "project-templates"
+    }
+  },
+  "e.g., pi_name": {
+    "context": {
+      "feature_area": "questions"
     }
   },
   "eduPerson affiliation": {},
@@ -114058,6 +114561,18 @@
       }
     }
   },
+  "{count} / {limit} characters": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        },
+        "limit": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "{count} DR approvers": {
     "context": {
       "variables": {
@@ -114610,6 +115125,21 @@
         }
       },
       "feature_area": "import"
+    }
+  },
+  "{count} earlier files ({files}) were replaced by this upload: this question keeps at most {limit} unsaved file(s).": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        },
+        "files": {
+          "type": "unknown"
+        },
+        "limit": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "{count} enabled: {names}": {
@@ -117344,11 +117874,38 @@
         "form": {
           "type": "unknown"
         }
+      }
+    }
+  },
+  "{form} belongs to this call only. It is deleted with its questions, unless a step of the call uses it too.": {
+    "context": {
+      "variables": {
+        "form": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "{form} belongs to this step only. It is deleted with its questions, unless someone has already filled it in.": {
+    "context": {
+      "variables": {
+        "form": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "{form} is also used by other calls or by the whole portal, so a change to it would change their steps too. Only staff can change it. Make a copy of your own to edit it here; the others keep the original.": {
+    "context": {
+      "variables": {
+        "form": {
+          "type": "unknown"
+        }
       },
       "feature_area": "call-forms"
     }
   },
-  "{form} is also used by other calls or by the whole portal, so a change to it would change their steps too. Only staff can change it.": {
+  "{form} is also used by other calls or by the whole portal, so a change to it would change their steps too. Only staff can change it. Proposals have reached this step, so it can no longer switch to a copy of its own.": {
     "context": {
       "variables": {
         "form": {
@@ -117543,6 +118100,19 @@
         }
       },
       "feature_area": "dr"
+    }
+  },
+  "{group} ({count})": {
+    "context": {
+      "variables": {
+        "group": {
+          "type": "unknown"
+        },
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "call-forms"
     }
   },
   "{group} admits {peer} on {ports}": {
@@ -120433,6 +121003,16 @@
       "feature_area": "create"
     }
   },
+  "{question} (same row)": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "questions"
+    }
+  },
   "{question} (set its minimum value to 0 or more first)": {
     "context": {
       "primary_ui_type": "label",
@@ -120442,6 +121022,80 @@
         }
       },
       "feature_area": "questions"
+    }
+  },
+  "{question} is at position {position} of {count} in section {section}.": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        },
+        "position": {
+          "type": "unknown"
+        },
+        "count": {
+          "type": "number"
+        },
+        "section": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
+  "{question} is at position {position} of {count} in the form.": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        },
+        "position": {
+          "type": "unknown"
+        },
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
+  "{question} moves to position {position} in section {section}.": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        },
+        "position": {
+          "type": "unknown"
+        },
+        "section": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
+  "{question} moves to position {position} in the form.": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        },
+        "position": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
+  "{question} was not moved. It is back in its place.": {
+    "context": {
+      "variables": {
+        "question": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
     }
   },
   "{question}: {total} in total, at most {max}": {
@@ -120457,7 +121111,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "{question}: {total} in total, to be exactly {max}": {
@@ -120473,7 +121127,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "marketplace-checklist"
+      "feature_area": "questions"
     }
   },
   "{quota} goes from {used} to {after} of {limit} vCPU.": {
@@ -121097,19 +121751,6 @@
       },
       "feature_area": "dr",
       "action_type": "create"
-    }
-  },
-  "{role} ({name})": {
-    "context": {
-      "variables": {
-        "role": {
-          "type": "unknown"
-        },
-        "name": {
-          "type": "string"
-        }
-      },
-      "feature_area": "support"
     }
   },
   "{role} does not see {step}": {
@@ -122986,6 +123627,33 @@
   "“% of limit” is disabled because no limits exist on these offerings.": {
     "context": {
       "feature_area": "views"
+    }
+  },
+  "“{file}” could not be sent. Check your connection and try again.": {
+    "context": {
+      "variables": {
+        "file": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "“{file}” could not be uploaded.": {
+    "context": {
+      "variables": {
+        "file": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "“{file}” is too large to send.": {
+    "context": {
+      "variables": {
+        "file": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "“{name}” button": {

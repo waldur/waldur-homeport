@@ -21,8 +21,9 @@ const mockQuestions = [
     description: 'Second select question',
     question_type: 'single_select',
     question_options: [
-      { uuid: 'opt1', name: 'Option A' },
-      { uuid: 'opt2', name: 'Option B' },
+      { uuid: 'opt1', label: 'Option A' },
+      { uuid: 'opt2', label: 'Option B' },
+      { uuid: 'opt3', label: 'Option C' },
     ],
   },
   {
@@ -33,10 +34,10 @@ const mockQuestions = [
   },
 ] as unknown as QuestionAdmin[];
 
-const renderComponent = (initialValues = {}) => {
+const renderComponent = (initialValues = {}, onSubmit = vi.fn()) => {
   return render(
     <Form
-      onSubmit={vi.fn()}
+      onSubmit={onSubmit}
       initialValues={initialValues}
       mutators={{ ...arrayMutators }}
       render={({ handleSubmit }) => (
@@ -46,10 +47,16 @@ const renderComponent = (initialValues = {}) => {
             component={FieldsListGroup}
             questions={mockQuestions}
           />
+          <button type="submit">Save</button>
         </form>
       )}
     />,
   );
+};
+
+const submittedConditions = async (onSubmit) => {
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+  return onSubmit.mock.calls[0][0].conditions;
 };
 
 describe('FieldsListGroup', () => {
@@ -274,5 +281,104 @@ describe('FieldsListGroup', () => {
     await userEvent.click(trashIcon);
 
     expect(screen.queryByText('Condition 1')).not.toBeInTheDocument();
+  });
+
+  describe('a condition on a single-select question', () => {
+    const selectQuestion = '/api/marketplace-checklists-questions/2/';
+
+    it('shows every option of a stored condition', () => {
+      renderComponent({
+        conditions: [
+          {
+            depends_on_question: selectQuestion,
+            operator: 'in',
+            required_answer_value: ['opt1', 'opt2'],
+          },
+        ],
+      });
+
+      expect(
+        screen.getByRole('button', { name: 'Remove Option A' }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'Remove Option B' }),
+      ).toBeInTheDocument();
+    });
+
+    it('keeps the stored options when another is added', async () => {
+      const onSubmit = vi.fn();
+      renderComponent(
+        {
+          conditions: [
+            {
+              depends_on_question: selectQuestion,
+              operator: 'in',
+              required_answer_value: ['opt1', 'opt2'],
+            },
+          ],
+        },
+        onSubmit,
+      );
+
+      await userEvent.click(screen.getByLabelText('Value'));
+      await userEvent.click(await screen.findByText('Option C'));
+
+      expect(await submittedConditions(onSubmit)).toEqual([
+        {
+          depends_on_question: selectQuestion,
+          operator: 'in',
+          required_answer_value: ['opt1', 'opt2', 'opt3'],
+        },
+      ]);
+    });
+
+    it('keeps a single stored option as a list', async () => {
+      const onSubmit = vi.fn();
+      renderComponent(
+        {
+          conditions: [
+            {
+              depends_on_question: selectQuestion,
+              operator: 'not_in',
+              required_answer_value: ['opt2'],
+            },
+          ],
+        },
+        onSubmit,
+      );
+
+      expect(
+        screen.getByRole('button', { name: 'Remove Option B' }),
+      ).toBeInTheDocument();
+      expect(await submittedConditions(onSubmit)).toEqual([
+        {
+          depends_on_question: selectQuestion,
+          operator: 'not_in',
+          required_answer_value: ['opt2'],
+        },
+      ]);
+    });
+
+    it('takes several options in a new condition', async () => {
+      const onSubmit = vi.fn();
+      renderComponent({ conditions: [{}] }, onSubmit);
+
+      await userEvent.click(screen.getByLabelText(/Depends on question/i));
+      await userEvent.click(await screen.findByText('Second select question'));
+      await userEvent.click(screen.getByLabelText('Condition'));
+      await userEvent.click(await screen.findByText('Value exists in list'));
+      await userEvent.click(screen.getByLabelText('Value'));
+      await userEvent.click(await screen.findByText('Option A'));
+      await userEvent.click(screen.getByLabelText('Value'));
+      await userEvent.click(await screen.findByText('Option C'));
+
+      expect(await submittedConditions(onSubmit)).toEqual([
+        {
+          depends_on_question: selectQuestion,
+          operator: 'in',
+          required_answer_value: ['opt1', 'opt3'],
+        },
+      ]);
+    });
   });
 });

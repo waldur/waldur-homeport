@@ -1,4 +1,3 @@
-import { QuestionIcon } from '@phosphor-icons/react';
 import { FunctionComponent, useCallback, useMemo } from 'react';
 import { User, usersList, UsersListData } from 'waldur-js-client';
 
@@ -12,8 +11,6 @@ import { formatPhoneNumber } from '@/core/utils';
 import { isFeatureVisible } from '@/features/connect';
 import { SupportFeatures, UserFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
-import { RoleEnum } from '@/permissions/enums';
-import { formatRole } from '@/permissions/utils';
 import { ActionsDropdown } from '@/table/ActionsDropdown';
 import { createFetcher } from '@/table/api';
 import { BooleanField } from '@/table/BooleanField';
@@ -28,6 +25,7 @@ import { EXTRA_PROFILE_FIELDS } from './extraProfileFields';
 import { IsdBadges } from './IsdBadges';
 import { isProfileAttributeEnabled } from './profileAttributes';
 import { RecalculateUserActionsButton } from './RecalculateUserActionsButton';
+import { RoleGrantsField } from './RoleGrantsField';
 import { UserBulkActions } from './UserBulkActions';
 import { UserDeleteButton } from './UserDeleteButton';
 import { UserDetailsButton } from './UserDetailsButton';
@@ -36,6 +34,11 @@ import { UserFilter } from './UserFilter';
 import { UserImpersonateButton } from './UserImpersonateButton';
 import { UserSupportRequestButton } from './UserSupportRequestButton';
 import { UserTableActions } from './UserTableActions';
+import {
+  formatRoleGrantsText,
+  getDefaultScopeRoleColumns,
+  getRoleScopeColumns,
+} from './utils';
 
 const renderFieldOrDash = (field) => {
   return field ? field : DASH_ESCAPE_CODE;
@@ -84,54 +87,6 @@ const UserStatusField = ({ row }: { row: User }) => {
   return <BooleanField value={row.is_active} />;
 };
 
-const OrganizationRolesField = ({ row }: { row: User }) => {
-  const permissions = row.permissions?.filter(
-    ({ scope_type }) => scope_type === 'customer',
-  );
-  if (permissions.length > 0) {
-    return permissions.map((permission, index) => (
-      <span key={index}>
-        <Tooltip key={index} label={formatRole(permission.role_name)}>
-          <span>
-            {permission.scope_name}
-            <QuestionIcon weight="bold" />
-          </span>
-        </Tooltip>
-        <br />
-      </span>
-    ));
-  } else {
-    return DASH_ESCAPE_CODE;
-  }
-};
-
-const ProjectRolesField = ({ row }: { row: User }) => {
-  const permissions = row.permissions?.filter(
-    ({ scope_type }) => scope_type === 'project',
-  );
-  if (permissions.length > 0) {
-    return permissions.map((permission, index) => (
-      <span key={index}>
-        <Tooltip
-          key={index}
-          label={translate('{role} ({name})', {
-            role: formatRole(permission.role_name),
-            name: permission.customer_name,
-          })}
-        >
-          <span>
-            {permission.scope_name}
-            <QuestionIcon weight="bold" />
-          </span>
-        </Tooltip>
-        <br />
-      </span>
-    ));
-  } else {
-    return DASH_ESCAPE_CODE;
-  }
-};
-
 const SupportStatusField = ({ row }: { row: User }) => {
   return <BooleanField value={row.is_support} />;
 };
@@ -167,8 +122,7 @@ const DEFAULT_ENABLED_COLUMNS = [
   'email',
   'phone_number',
   'organization',
-  'organization_roles',
-  'project_roles',
+  'roles',
   'is_active',
 ];
 
@@ -228,13 +182,13 @@ export const UserList: FunctionComponent = () => {
     if (filters?.customer_uuid?.uuid) {
       filterObj.customer_uuid = filters.customer_uuid.uuid;
     }
-    if (Array.isArray(filters?.project_role)) {
-      filterObj.project_roles = filters.project_role.map(({ name }) => name);
+    if (Array.isArray(filters?.grant_role)) {
+      filterObj.role = filters.grant_role
+        .map((role) => role?.uuid)
+        .filter(Boolean);
     }
-    if (Array.isArray(filters?.organization_role)) {
-      filterObj.organization_roles = filters.organization_role.map(
-        ({ name }) => name,
-      );
+    if (filters?.role_scope?.uuid) {
+      filterObj.role_scope_uuid = filters.role_scope.uuid;
     }
     if (filters?.is_active !== undefined && filters?.is_active !== '') {
       filterObj.is_active = filters.is_active;
@@ -294,22 +248,22 @@ export const UserList: FunctionComponent = () => {
       export: 'organization',
     },
     {
-      title: translate('Organization roles'),
-      render: OrganizationRolesField,
+      title: translate('Roles'),
+      render: RoleGrantsField,
       keys: ['permissions'],
-      id: 'organization_roles',
-      filter: 'organization_role',
-      exportTitle: translate('Organizations owner'),
-      export: (row) => getOrganizationsWhereOwner(row),
+      id: 'roles',
+      filter: 'grant_role',
+      export: (row) => formatRoleGrantsText(row.permissions),
     },
-    {
-      title: translate('Project roles'),
-      render: ProjectRolesField,
+    ...getRoleScopeColumns().map(({ id, scopeType, title }): Column<User> => ({
+      title,
+      render: ({ row }) => (
+        <RoleGrantsField row={row} scopeTypes={[scopeType]} />
+      ),
       keys: ['permissions'],
-      id: 'project_roles',
-      filter: 'project_role',
-      export: (row) => getProjectRole(row),
-    },
+      id,
+      export: (row) => formatRoleGrantsText(row.permissions, [scopeType]),
+    })),
     {
       title: translate('Staff'),
       render: StaffStatusField,
@@ -489,7 +443,7 @@ export const UserList: FunctionComponent = () => {
     ? ENV.plugins.WALDUR_CORE.USER_TABLE_COLUMNS.split(',')
         .map((column) => column.trim())
         .filter((column) => validColumns.includes(column))
-    : DEFAULT_ENABLED_COLUMNS;
+    : [...DEFAULT_ENABLED_COLUMNS, ...getDefaultScopeRoleColumns()];
   if (enabledColumns) {
     columns.forEach((column) => {
       if (column.id !== 'username') {
@@ -564,28 +518,4 @@ export const formatRoleFilter = (roles) => {
     formattedRole[item.value] = true;
   });
   return formattedRole;
-};
-
-export const getOrganizationsWhereOwner = (user: Partial<User>) =>
-  user.permissions
-    ? user.permissions
-        .filter((perm) => perm.role_name === RoleEnum.CUSTOMER_OWNER)
-        .map((perm) => perm.scope_name)
-        .join(', ')
-    : DASH_ESCAPE_CODE;
-
-export const getProjectRole = (user: Partial<User>) => {
-  const permissions = user.permissions?.filter(
-    ({ scope_type }) => scope_type === 'project',
-  );
-  if (permissions.length > 0) {
-    return permissions
-      .map(
-        (p) =>
-          `${p.customer_name}/${p.scope_name} (${formatRole(p.role_name)})`,
-      )
-      .join(', ');
-  } else {
-    return DASH_ESCAPE_CODE;
-  }
 };

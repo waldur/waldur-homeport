@@ -47,7 +47,7 @@ export const ReviewerCapacitySection: FC<ReviewerCapacitySectionProps> = ({
         title: translate('Reviewer'),
         render: ({ row }: { row: CallReviewerPool }) => (
           <div>
-            <div className="font-medium">
+            <div className="text-primary">
               {renderFieldOrDash(row.reviewer_name)}
             </div>
             <span className="text-quaternary">{row.reviewer_email}</span>
@@ -86,7 +86,7 @@ export const ReviewerCapacitySection: FC<ReviewerCapacitySectionProps> = ({
                 <span>
                   {row.current_assignments} / {row.max_assignments}
                 </span>
-                <span className="font-medium text-primary">{percentage}%</span>
+                <span className="text-primary">{percentage}%</span>
               </div>
               <Progress
                 size="sm"

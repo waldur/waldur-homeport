@@ -103,11 +103,9 @@ describe('The events of an operation', () => {
       'precondition failed: target not configured (profile lab-dr-tenant) · incident a12c8152-0007',
     ]);
     expect(screen.getByPlaceholderText('Search...')).toBeInTheDocument();
-    // jsdom measures the page 0px wide, so Export is in the phone's menu.
-    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
-    expect(
-      await screen.findByRole('menuitem', { name: /Export/ }),
-    ).toBeInTheDocument();
+    // jsdom measures the page 0px wide: a phone, where Export alone is a
+    // button.
+    expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument();
     expect(infosystemDrOperationsTimelineList).toHaveBeenCalledWith({
       path: { uuid: 'op-1' },
     });

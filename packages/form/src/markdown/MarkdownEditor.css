@@ -1,13 +1,13 @@
 .mdxeditor {
-  // The editor is a form control and was the only one with no boundary: its
-  // body ran straight into whatever field followed it. Same border and radius
-  // as .form-control so it sits in a form as one of them.
+  /* The editor is a form control and was the only one with no boundary: its
+     body ran straight into whatever field followed it. Same border and radius
+     as .form-control so it sits in a form as one of them. */
   border: 1px solid var(--input-border);
   border-radius: var(--radius-lg);
   overflow: hidden;
 
-  // The toolbar's block-type select paints with --basePageBg, which MDXEditor's
-  // dark theme leaves light (see the popup container below).
+  /* The toolbar's block-type select paints with --basePageBg, which MDXEditor's
+     dark theme leaves light (see the popup container below). */
   &.dark-theme {
     --basePageBg: var(--baseBg);
   }
@@ -28,7 +28,7 @@
   border-radius: var(--radius-lg);
   overflow: hidden;
 
-  // Only the preview draws its own box: the editor now carries one itself.
+  /* Only the preview draws its own box: the editor now carries one itself. */
   &.markdown-editor-preview {
     border: 1px solid var(--input-border);
     padding: 16px;
@@ -40,10 +40,10 @@
 .mdxeditor-popup-container {
   z-index: 2000;
 
-  // MDXEditor's dark theme remaps --baseBg/--baseText but leaves --basePageBg
-  // light. Popover/dialog surfaces (image-upload dialog, link popover, arrow)
-  // use --basePageBg, so without this they render white with light text and
-  // become unreadable in dark mode. Align the page surface with the dark base.
+  /* MDXEditor's dark theme remaps --baseBg/--baseText but leaves --basePageBg
+     light. Popover/dialog surfaces (image-upload dialog, link popover, arrow)
+     use --basePageBg, so without this they render white with light text and
+     become unreadable in dark mode. Align the page surface with the dark base. */
   &.dark-theme {
     --basePageBg: var(--baseBg);
   }
@@ -93,7 +93,7 @@
   border: 1px solid transparent;
 
   & span {
-    max-width: 14rem;
+    max-width: 182px;
     overflow-x: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

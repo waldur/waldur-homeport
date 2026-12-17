@@ -40,7 +40,7 @@ export const getSectionLabel = (section: CallTransferSection): string =>
     field_configs: translate('Proposal fields and applicant visibility'),
     review_configs: translate('COI, matching and assignment settings'),
     role_mappings: translate('Role mappings'),
-    compliance_checklist: translate('Compliance checklist'),
+    compliance_checklist: translate('Application form'),
   })[section];
 
 export const getSectionDescription = (section: CallTransferSection): string =>
@@ -62,7 +62,7 @@ export const getSectionDescription = (section: CallTransferSection): string =>
     role_mappings: translate(
       'Proposal-to-project role mappings, matched by role name.',
     ),
-    compliance_checklist: translate('Matched by checklist name on import.'),
+    compliance_checklist: translate('Matched by form name on import.'),
   })[section];
 
 // An exported section can be present but empty -- a call without rounds

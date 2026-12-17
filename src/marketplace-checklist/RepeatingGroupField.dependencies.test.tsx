@@ -5,17 +5,17 @@ import { Form } from 'react-final-form';
 import { describe, expect, it } from 'vitest';
 
 import { getDependencyCheck } from 'waldur-projects';
-
-import { renderWithProviders } from '@/test/harness';
-
 import {
   fitsTable,
   getShownChildren,
   isGroupAnswerComplete,
-  RepeatingGroupAnswer,
   RepeatingGroupField,
   RepeatingGroupQuestion,
-} from './RepeatingGroupField';
+} from 'waldur-projects';
+
+import { renderWithProviders } from '@/test/harness';
+
+import { RepeatingGroupAnswer } from './RepeatingGroupAnswer';
 
 // The checklist's top-level questions: the group's rule names one of them.
 const topLevel = [{ uuid: 'duration', description: 'Project duration' }];

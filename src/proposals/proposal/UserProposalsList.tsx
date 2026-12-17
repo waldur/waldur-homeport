@@ -112,9 +112,7 @@ export const UserProposalsList: FC<UserProposalsListProps> = ({
   const callColumn: Column<Proposal> = {
     title: translate('Call'),
     render: ({ row }) => (
-      <span className="font-medium text-primary">
-        {renderFieldOrDash(row.call_name)}
-      </span>
+      <span className="text-primary">{renderFieldOrDash(row.call_name)}</span>
     ),
     keys: ['call_name'],
     filter: 'call',

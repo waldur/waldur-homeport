@@ -8,16 +8,19 @@ import { isFeatureVisible } from '@/features/connect';
 import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 import { ModalDialog } from '@/modal/ModalDialog';
+import { canSeeProjectBilling } from '@/permissions/projectBillingVisibility';
 import { propVal } from '@/property/propertyFields';
+import { useUser } from '@/workspace/hooks';
 
 import { ProjectCostField } from '../ProjectCostField';
 
 export const ProjectDetailsDialog: FC<{
   project: Project;
 }> = ({ project }) => {
+  const user = useUser();
   const shouldConcealPrices =
     isFeatureVisible(MarketplaceFeatures.conceal_prices) ||
-    project.customer_display_billing_info_in_projects === false;
+    !canSeeProjectBilling(user, project);
   return (
     <ModalDialog
       title={translate('Project details for {name}', { name: project.name })}
