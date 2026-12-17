@@ -13,6 +13,7 @@ import {
 } from '@/proposals/proposal-roles/queries';
 import { criterionLabel } from '@/proposals/review/criteriaScore';
 import {
+  applicantVisibilityTimingLabel,
   automaticDecisionGuardLabel,
   contributorSourceLabel,
   onNegativeLabel,
@@ -67,6 +68,7 @@ const FIELD_LABELS = (): Partial<Record<keyof StepFormValues, string>> => ({
   input_steps: translate('Reads the outputs of'),
   applicant_visible: translate('Visible to applicant'),
   release_to_applicant: translate('Report released to the applicant'),
+  applicant_visibility_timing: translate('Outcome shown to the applicant'),
   collects_reviewer_suggestions: translate('Collects reviewer suggestions'),
   allows_change_requests: translate('May request changes'),
   duration_in_days: translate('Duration (days)'),
@@ -193,6 +195,10 @@ export const StepCheckPage: FC<CheckPageProps> = ({
         return onNegativeLabel(values.on_negative);
       case 'transition_mode':
         return transitionModeLabel(values.transition_mode);
+      case 'applicant_visibility_timing':
+        return applicantVisibilityTimingLabel(
+          values.applicant_visibility_timing,
+        );
       case 'automatic_decision_guard':
         return automaticDecisionGuardLabel(values.automatic_decision_guard);
       case 'outcome_set':

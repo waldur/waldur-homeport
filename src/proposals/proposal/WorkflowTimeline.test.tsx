@@ -700,3 +700,125 @@ describe('WorkflowTimeline after the award', () => {
     ).not.toBeInTheDocument();
   });
 });
+
+describe('WorkflowTimeline with a step shown with the results', () => {
+  const TIMING = { applicant_visibility_timing: 'at_results_publication' };
+  // As the call team and evaluators have it: done, and its date past.
+  const assessment = step({
+    step: 'assessment',
+    step_name: 'Technical assessment',
+    stage: 1,
+    outcome: 'infeasible',
+    deadline: '2026-12-01T12:00:00Z',
+    completed_at: '2026-11-30T12:00:00Z',
+    ...TIMING,
+  });
+  // As the backend sends it to the applicant.
+  const masked = {
+    ...assessment,
+    status: 'active',
+    outcome: null,
+    completed_at: null,
+  };
+  const response = step({
+    step: 'response',
+    step_name: 'Response to reviews',
+    kind: 'applicant_action',
+    completer: 'applicant',
+    stage: 2,
+    status: 'active',
+    deadline: '2026-12-20T12:00:00Z',
+  });
+  const decision = step({
+    step: 'allocation_decision',
+    step_name: 'Allocation decision',
+    kind: 'decision',
+    is_allocation_decision: true,
+    stage: 3,
+    status: 'pending',
+  });
+  const inReview = { ...proposal, state: 'in_review', decision_held: null };
+
+  const renderSteps = (data, props, userUuid = APPLICANT_UUID) => {
+    vi.mocked(proposalProposalsWorkflowStatesList).mockResolvedValue({
+      data,
+    } as any);
+    vi.mocked(useUser).mockReturnValue({ uuid: userUuid } as any);
+    return renderWithProviders(<WorkflowTimeline {...props} />);
+  };
+
+  it('tells the applicant of the step waiting on them, not the one kept back', async () => {
+    renderSteps([masked, response, decision], { proposal: inReview });
+    expect(
+      await screen.findAllByText(/^Your response is due by /),
+    ).toHaveLength(1);
+    expect(screen.queryByText(/^Decision expected by/)).toBeNull();
+    const current = screen.getAllByRole('button', { current: 'step' });
+    expect(current).toHaveLength(1);
+    expect(current[0]).toHaveTextContent('Response to reviews');
+  });
+
+  it('names no date for a step that may be long done', async () => {
+    renderSteps([masked, { ...response, status: 'pending' }, decision], {
+      proposal: inReview,
+    });
+    expect(
+      await screen.findByText('Your proposal is being reviewed.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/^Decision expected by/)).toBeNull();
+    expect(await openStep('Technical assessment')).not.toHaveTextContent('Due');
+  });
+
+  it('drops the step once the proposal is withdrawn', async () => {
+    renderSteps(
+      [
+        step({ step: 'eligibility', step_name: 'Eligibility', stage: 0 }),
+        masked,
+        { ...response, status: 'skipped' },
+        { ...decision, status: 'skipped' },
+      ],
+      { proposal: { ...inReview, state: 'canceled' } },
+    );
+    expect(await screen.findByText('Eligibility')).toBeInTheDocument();
+    expect(screen.queryByText('Technical assessment')).toBeNull();
+    expect(screen.queryByText(/being reviewed/)).toBeNull();
+    expect(screen.queryByRole('button', { current: 'step' })).toBeNull();
+  });
+
+  it('shows an evaluator the step they finished as done', async () => {
+    renderSteps(
+      [assessment, response, decision],
+      { proposal: inReview },
+      'evaluator-uuid',
+    );
+    const current = await screen.findByRole('button', { current: 'step' });
+    expect(current).toHaveTextContent('Response to reviews');
+    expect(await openStep('Technical assessment')).toHaveTextContent(
+      'Infeasible',
+    );
+  });
+
+  it('shows a preview of the page what the applicant has', async () => {
+    renderSteps(
+      [assessment, { ...response, status: 'pending' }, decision],
+      { proposal: inReview, preview: true },
+      'offering-manager-uuid',
+    );
+    const current = await screen.findByRole('button', { current: 'step' });
+    expect(current).toHaveTextContent('Technical assessment');
+    expect(await openStep('Technical assessment')).not.toHaveTextContent(
+      'Infeasible',
+    );
+  });
+
+  it('tells the call team when the applicant learns the outcome', async () => {
+    renderSteps(
+      [assessment, response, decision],
+      { proposal: { ...inReview, decision_held: false }, showDetails: true },
+      'call-manager-uuid',
+    );
+    expect(await openStep('Technical assessment')).toHaveTextContent(
+      'When the results are published',
+    );
+  });
+});

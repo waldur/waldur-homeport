@@ -63,6 +63,9 @@ export interface ProgressStep {
   variant?: Variant;
   /** Prevents this step from being auto-detected as "current" */
   disabled?: boolean;
+  /** Says whether this is the current step, where the first one not completed
+   *  is not: an earlier step may still be under way beside it. */
+  current?: boolean;
   /** False keeps the step a plain block even with `onClick`: its label holds
    *  several controls of its own. */
   clickable?: boolean;
@@ -107,10 +110,9 @@ export const ProgressSteps: FC<PropsWithChildren<ProgressStepsProps>> = ({
                 !step.disabled &&
                 (isControlled
                   ? i === activeIndex
-                  : (i === 0 && !step.completed) ||
-                    (steps[i - 1] &&
-                      steps[i - 1].completed &&
-                      !step.completed));
+                  : !step.completed &&
+                    (step.current ??
+                      (i === 0 || Boolean(steps[i - 1].completed))));
               const variant = step.variant || DEFAULT_VARIANT;
               const hasVariant = variant !== DEFAULT_VARIANT;
               const reached = completed || current;

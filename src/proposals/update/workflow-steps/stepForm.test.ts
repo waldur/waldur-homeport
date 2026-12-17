@@ -754,3 +754,56 @@ describe('a run condition on how far apart the scores lie', () => {
     expect(read.run_condition_score_spread).toBe(2);
   });
 });
+
+describe('when the applicant learns how a step ended', () => {
+  const atResults = {
+    ...EMPTY_STEP_VALUES,
+    name: 'Technical assessment',
+    applicant_visibility_timing: 'at_results_publication' as const,
+  };
+
+  it('reads the saved timing, and on completion where there is none', () => {
+    expect(
+      stepFormValues({
+        kind: 'assessment',
+        applicant_visibility_timing: 'at_results_publication',
+      } as any).applicant_visibility_timing,
+    ).toBe('at_results_publication');
+    expect(
+      stepFormValues({ kind: 'assessment' } as any).applicant_visibility_timing,
+    ).toBe('on_completion');
+  });
+
+  it('is offered and sent for an evaluation step', () => {
+    expect(
+      stepFieldShown(
+        'applicant_visibility_timing',
+        kind('assessment'),
+        atResults,
+      ),
+    ).toBe(true);
+    expect(
+      buildStepBody(atResults, kind('assessment')).applicant_visibility_timing,
+    ).toBe('at_results_publication');
+  });
+
+  // The backend refuses it there: there are no results to wait for.
+  it.each([
+    ['an applicant step', 'applicant_action', {}],
+    [
+      'a step the applicant completes',
+      'assessment',
+      { completer: 'applicant' },
+    ],
+    ['a step of an extension', 'assessment', { phase: 'extension' }],
+    ['a step of the closing', 'assessment', { phase: 'closing' }],
+  ])('is not offered for %s, which is saved on completion', (_, id, over) => {
+    const values = { ...atResults, ...over } as typeof atResults;
+    expect(
+      stepFieldShown('applicant_visibility_timing', kind(id), values),
+    ).toBe(false);
+    expect(buildStepBody(values, kind(id)).applicant_visibility_timing).toBe(
+      'on_completion',
+    );
+  });
+});

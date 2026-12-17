@@ -1,5 +1,6 @@
 import { FORM_ERROR } from 'final-form';
 import {
+  ApplicantVisibilityTimingEnum,
   AutomaticDecisionGuardEnum,
   CallStepKindEnum,
   CallWorkflowStep,
@@ -77,6 +78,8 @@ export interface StepFormValues {
   applicant_visible: boolean;
   input_steps: string[];
   release_to_applicant: boolean;
+  /** When the applicant learns how the step ended. */
+  applicant_visibility_timing: ApplicantVisibilityTimingEnum;
   collects_reviewer_suggestions: boolean;
   parallel_with_previous: boolean;
   /** Key of the earlier step whose outcome decides whether this one runs. */
@@ -101,7 +104,7 @@ export type WorkflowPhase = 'evaluation' | 'extension' | 'closing';
 type RunConditionKind = 'outcomes' | 'score_spread';
 
 /** Whether a step of `phase` runs on an accepted proposal, in a run. */
-const isPostAward = (phase: WorkflowPhase | null | undefined) =>
+export const isPostAward = (phase: WorkflowPhase | null | undefined) =>
   phase === 'extension' || phase === 'closing';
 
 // Hoisted to module scope so the reference is stable across renders: an
@@ -145,6 +148,7 @@ export const EMPTY_STEP_VALUES: StepFormValues = {
   applicant_visible: false,
   input_steps: [],
   release_to_applicant: false,
+  applicant_visibility_timing: 'on_completion',
   collects_reviewer_suggestions: false,
   parallel_with_previous: false,
   run_condition_step: null,
@@ -244,6 +248,8 @@ export const stepFormValues = (step: CallWorkflowStep): StepFormValues => ({
   applicant_visible: step.applicant_visible ?? false,
   input_steps: step.input_steps ?? [],
   release_to_applicant: step.release_to_applicant ?? false,
+  applicant_visibility_timing:
+    step.applicant_visibility_timing ?? 'on_completion',
   collects_reviewer_suggestions: step.collects_reviewer_suggestions ?? false,
   parallel_with_previous: step.parallel_with_previous ?? false,
   run_condition_step: step.run_condition?.step || null,
@@ -425,6 +431,13 @@ export const buildStepBody = (
   if (has('release_to_applicant')) {
     body.release_to_applicant = !!values.release_to_applicant;
   }
+  if (has('applicant_visibility_timing')) {
+    // The backend refuses to keep from the applicant a step that has no
+    // results to wait for.
+    body.applicant_visibility_timing = canAwaitResults(kind, values)
+      ? values.applicant_visibility_timing || 'on_completion'
+      : 'on_completion';
+  }
   if (has('collects_reviewer_suggestions')) {
     // Only the holders of an evaluator role suggest reviewers.
     body.collects_reviewer_suggestions =
@@ -575,6 +588,19 @@ const discussionSent = (
     Boolean(discussionDisabledReason(kind, values)) ||
     (dormantDiscussion(kind, values) && !values.has_discussion));
 
+/**
+ * Whether how the step ended can wait for the results: not on a step the
+ * applicant completes, whose outcome is theirs, nor after the award, when the
+ * results are out.
+ */
+const canAwaitResults = (
+  kind: StepKind | undefined,
+  values: Pick<StepFormValues, 'completer' | 'phase'>,
+): boolean =>
+  kind?.id !== 'applicant_action' &&
+  values.completer !== 'applicant' &&
+  !isPostAward(values.phase);
+
 /** Whether a step may run alongside the one before it: never the
  * allocation decision, nor a step of the applicant. */
 const runsInStage = (kind: StepKind | undefined, values: StepFormValues) =>
@@ -709,6 +735,7 @@ const FIELD_PAGES: Record<keyof StepFormValues, StepFormPage> = {
   input_steps: 'inputs',
   applicant_visible: 'inputs',
   release_to_applicant: 'inputs',
+  applicant_visibility_timing: 'inputs',
   collects_reviewer_suggestions: 'inputs',
   allows_change_requests: 'inputs',
   status_labels: 'inputs',
@@ -846,6 +873,8 @@ export const stepFieldShown = (
       return byRole(values);
     case 'delegable_to':
       return hasDelegableSlots(values);
+    case 'applicant_visibility_timing':
+      return canAwaitResults(kind, values);
     case 'allows_change_requests':
       return !values.is_allocation_decision;
     case 'max_contributions':

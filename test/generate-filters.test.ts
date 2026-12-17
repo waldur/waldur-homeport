@@ -268,6 +268,26 @@ describe('generate-filters.cjs', () => {
       expect(code).toContain('filter.user_uuid = values.user.uuid;');
     });
 
+    it('types a typed list parameter as one value, wrapped when sent', () => {
+      const operationFilters = {
+        users_list: [
+          { name: 'page', component: 'StringField', isMulti: true },
+          {
+            name: 'state',
+            component: 'Select',
+            optionsPlaceholder: 'props.states',
+            isMulti: true,
+          },
+        ],
+      };
+      const code = Generator.file(['users_list'], operationFilters, new Map(), {
+        overrides: {},
+      });
+      expect(code).toContain('  page: string;');
+      expect(code).toContain('filter.page = [values.page];');
+      expect(code).toContain('  state: any[];');
+    });
+
     it('generates file with initialValues and translate', () => {
       const opIds = ['users_list'];
       const operationFilters = {

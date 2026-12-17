@@ -52,6 +52,7 @@ const STEP_FIELD_LABELS = (): Record<string, string> => ({
   input_steps: translate('Reads the outputs of'),
   applicant_visible: translate('Visible to applicant'),
   release_to_applicant: translate('Report released to the applicant'),
+  applicant_visibility_timing: translate('Outcome shown to the applicant'),
   blind_review: translate('Blind review'),
   is_allocation_decision: translate('Allocation decision'),
   decides_automatically: translate('Decides automatically'),
