@@ -65,7 +65,7 @@ Pages and routing are shared as well; don't copy them from another app:
     resource's details page), `logout()` for `AppShell`'s `logoutHref`, and
     `login(next)`. An app keeps one in its `links.ts`
     (`export const portal = createPortalLinks('<app>')`). `portalUrl(appName,
-path)` is what it builds on.
+    path)` is what it builds on.
   - `useFormatMoney()` formats amounts in the deployment's currency.
 
 `apps/ai-inference` is the reference for a project-scoped app, and
