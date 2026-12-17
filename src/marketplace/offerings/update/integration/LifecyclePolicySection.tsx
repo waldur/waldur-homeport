@@ -278,8 +278,13 @@ export const LifecyclePolicySection: FC<OfferingEditPanelProps> = (props) => {
             label={translate('Publish releases')}
             description={publishReleasesDescription}
             warnTooltip={
-              props.offering.plugin_options?.releases_enabled
-                ? props.offering.release_advisory || undefined
+              // A tooltip is too narrow for the whole advisory; the Releases
+              // tab shows it.
+              props.offering.plugin_options?.releases_enabled &&
+              props.offering.release_advisory
+                ? translate(
+                    'The site agent does not install releases. See the Releases tab.',
+                  )
                 : undefined
             }
             dialogDescription={

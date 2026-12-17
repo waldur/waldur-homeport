@@ -82800,6 +82800,11 @@
       "feature_area": "releases"
     }
   },
+  "The site agent does not install releases. See the Releases tab.": {
+    "context": {
+      "feature_area": "integration"
+    }
+  },
   "The site agent executes sacctmgr commands on the SLURM cluster to enforce the policy: it sets the {limitType} limits on the resource account, and resets RawUsage on the first sync of a new period when usage reset is enabled (never for a total period). Settings that already match the cluster are skipped. The QoS is switched separately when the resource is paused, downscaled or restored.": {
     "context": {
       "variables": {
