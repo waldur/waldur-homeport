@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from '@uirouter/react';
-import { FC, useEffect, useRef, useState } from 'react';
+import { FC, ReactNode, useEffect, useRef, useState } from 'react';
 import { Form, useForm, useFormState } from 'react-final-form';
 import {
   CallImportResponse,
@@ -9,7 +9,7 @@ import {
   proposalProtectedCallsImportCall,
 } from 'waldur-js-client';
 
-import { AlertItem, Badge, cn } from 'waldur-ui';
+import { AlertItem, Badge, cn, DialogSection } from 'waldur-ui';
 
 import { format } from '@/core/ErrorMessageFormatter';
 import { LoadingErred } from '@/core/LoadingErred';
@@ -65,57 +65,43 @@ const NameFromTemplate: FC<{ templates: CallTemplate[] }> = ({ templates }) => {
 };
 
 /**
- * What the chosen template does and the workflow it starts the call with.
- *
- * Every template's details stay mounted in one grid cell, the unchosen ones
- * invisible, so the area takes the height of the longest and the dialog keeps
- * its size whichever template is chosen.
+ * One panel per template stacked in a single grid cell, only the chosen one
+ * visible (or the hint, before a choice), so the cell takes the height of the
+ * tallest and the dialog keeps its size whichever template is chosen.
  */
-const TemplateDetails: FC<{ templates: CallTemplate[] }> = ({ templates }) => {
+const PerTemplate: FC<{
+  templates: CallTemplate[];
+  hint?: ReactNode;
+  render: (template: CallTemplate, chosen: boolean) => ReactNode;
+}> = ({ templates, hint, render }) => {
   const { values } = useFormState<FormValues>({
     subscription: { values: true },
   });
   return (
-    <div className="mb-5 grid grid-cols-1">
-      <p
+    <span className="grid grid-cols-1">
+      <span
         className={cn(
-          'col-start-1 row-start-1 text-sm leading-5 text-tertiary',
+          'col-start-1 row-start-1',
           values.template && 'invisible',
         )}
       >
-        {translate('Choose a template to see what it does and its workflow.')}
-      </p>
+        {hint}
+      </span>
       {templates.map((template) => {
         const chosen = template.uuid === values.template;
         return (
-          <div
+          <span
             key={template.uuid}
             className={cn(
-              'col-start-1 row-start-1 flex min-w-0 flex-col gap-3',
+              'col-start-1 row-start-1 min-w-0',
               !chosen && 'invisible',
             )}
           >
-            <div className="flex flex-col gap-1 text-sm leading-5 text-tertiary">
-              {template.origin ? (
-                <span data-testid={chosen ? 'call-template-origin' : undefined}>
-                  {originOwner(template.origin)
-                    ? `${originOwner(template.origin)} · ${template.origin.process}`
-                    : template.origin.process}
-                </span>
-              ) : null}
-              {template.description ? (
-                <span>{template.description}</span>
-              ) : null}
-            </div>
-            <CallTemplateStepsPreview
-              steps={template.steps}
-              // Only the chosen template's step descriptions are fetched.
-              templateUuid={chosen ? template.uuid : undefined}
-            />
-          </div>
+            {render(template, chosen)}
+          </span>
         );
       })}
-    </div>
+    </span>
   );
 };
 
@@ -243,14 +229,57 @@ export const CreateCallFromTemplateDialog: FC<
                       </>
                     )
                   }
+                  description={
+                    // Whose process the template models, so templates of
+                    // different programmes can be told apart.
+                    <PerTemplate
+                      templates={templates}
+                      render={(template, chosen) =>
+                        template.origin ? (
+                          <span
+                            data-testid={
+                              chosen ? 'call-template-origin' : undefined
+                            }
+                          >
+                            {originOwner(template.origin)
+                              ? `${originOwner(template.origin)} · ${template.origin.process}`
+                              : template.origin.process}
+                          </span>
+                        ) : null
+                      }
+                    />
+                  }
                 />
-                <TemplateDetails templates={templates} />
                 <StringGroup
                   name="name"
                   validate={required}
                   label={translate('Call name')}
                   required
                 />
+                <DialogSection
+                  title={translate('Workflow')}
+                  description={translate(
+                    'The enabled steps of the template, in the order proposals go through them.',
+                  )}
+                >
+                  <PerTemplate
+                    templates={templates}
+                    hint={
+                      <span className="text-sm text-quaternary">
+                        {translate('Choose a template to see its workflow.')}
+                      </span>
+                    }
+                    render={(template, chosen) => (
+                      <CallTemplateStepsPreview
+                        steps={template.steps}
+                        // Only the chosen template's step descriptions are
+                        // fetched.
+                        templateUuid={chosen ? template.uuid : undefined}
+                        bare
+                      />
+                    )}
+                  />
+                </DialogSection>
               </>
             )}
 

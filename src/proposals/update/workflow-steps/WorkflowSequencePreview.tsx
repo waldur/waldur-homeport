@@ -70,6 +70,9 @@ interface WorkflowSequencePreviewProps {
   onReset?(): void;
   title?: string;
   description?: string;
+  /** Only the sequence, without the titled card, for a parent that gives it
+   *  its own heading (a dialog section). */
+  bare?: boolean;
   /** What is shown under each step's name; a call step's deadline, completer and transition by default. */
   renderDetails?(step: SequenceStep): ReactNode;
   /** What the step does, kept behind an info icon next to its name so that
@@ -85,6 +88,7 @@ export const WorkflowSequencePreview: FC<WorkflowSequencePreviewProps> = ({
   onReset,
   title,
   description,
+  bare,
   renderDetails,
   describe,
 }) => {
@@ -131,6 +135,81 @@ export const WorkflowSequencePreview: FC<WorkflowSequencePreviewProps> = ({
     );
   };
 
+  // Each stage keeps a readable minimum width; past what the card holds, the
+  // sequence scrolls sideways instead of overflowing the page.
+  const sequence = (
+    <ScrollRegion
+      className="overflow-x-auto pt-4 pb-1.5"
+      label={translate('Step sequence')}
+    >
+      <ol
+        className="workflow-sequence"
+        style={{
+          gridTemplateColumns: `repeat(${stages.length}, minmax(${STAGE_MIN_WIDTH}px, 1fr))`,
+          minWidth: stages.length * STAGE_MIN_WIDTH,
+        }}
+      >
+        {stages.map((stage, index) => {
+          const parallel = stage.length > 1;
+          return (
+            <li
+              key={stage[0].uuid}
+              className={classNames('workflow-sequence__node', {
+                'workflow-sequence__node--parallel': parallel,
+              })}
+              data-testid={parallel ? 'parallel-stage' : undefined}
+            >
+              {index < stages.length - 1 && (
+                <span className="workflow-sequence__connector" aria-hidden />
+              )}
+              {parallel ? (
+                // Sits on the line where a single step has its bullet, so
+                // the names of every column start at the same height.
+                <span className="workflow-sequence__marker" aria-hidden>
+                  <ArrowsSplitIcon size={12} weight="bold" />
+                  {translate('Runs in parallel')}
+                </span>
+              ) : (
+                <span className="workflow-sequence__bullet" aria-hidden>
+                  <CircleIcon
+                    weight="fill"
+                    size={10}
+                    className="text-quaternary block"
+                  />
+                </span>
+              )}
+              {parallel ? (
+                <ul
+                  className="workflow-sequence__parallel"
+                  aria-label={translate('{count} steps that run in parallel', {
+                    count: stage.length,
+                  })}
+                >
+                  {stage.map((configured) => (
+                    <li
+                      key={configured.uuid}
+                      className="workflow-sequence__step"
+                    >
+                      {renderStep(configured)}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="workflow-sequence__step">
+                  {renderStep(stage[0])}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </ScrollRegion>
+  );
+
+  if (bare) {
+    return sequence;
+  }
+
   return (
     <PropertyCard
       bordered
@@ -151,76 +230,7 @@ export const WorkflowSequencePreview: FC<WorkflowSequencePreviewProps> = ({
       }
       refetch={onReset}
     >
-      {/* Each stage keeps a readable minimum width; past what the card
-          holds, the sequence scrolls sideways instead of overflowing the
-          page. */}
-      <ScrollRegion
-        className="overflow-x-auto pt-4 pb-1.5"
-        label={translate('Step sequence')}
-      >
-        <ol
-          className="workflow-sequence"
-          style={{
-            gridTemplateColumns: `repeat(${stages.length}, minmax(${STAGE_MIN_WIDTH}px, 1fr))`,
-            minWidth: stages.length * STAGE_MIN_WIDTH,
-          }}
-        >
-          {stages.map((stage, index) => {
-            const parallel = stage.length > 1;
-            return (
-              <li
-                key={stage[0].uuid}
-                className={classNames('workflow-sequence__node', {
-                  'workflow-sequence__node--parallel': parallel,
-                })}
-                data-testid={parallel ? 'parallel-stage' : undefined}
-              >
-                {index < stages.length - 1 && (
-                  <span className="workflow-sequence__connector" aria-hidden />
-                )}
-                {parallel ? (
-                  // Sits on the line where a single step has its bullet, so
-                  // the names of every column start at the same height.
-                  <span className="workflow-sequence__marker" aria-hidden>
-                    <ArrowsSplitIcon size={12} weight="bold" />
-                    {translate('Runs in parallel')}
-                  </span>
-                ) : (
-                  <span className="workflow-sequence__bullet" aria-hidden>
-                    <CircleIcon
-                      weight="fill"
-                      size={10}
-                      className="text-quaternary block"
-                    />
-                  </span>
-                )}
-                {parallel ? (
-                  <ul
-                    className="workflow-sequence__parallel"
-                    aria-label={translate(
-                      '{count} steps that run in parallel',
-                      { count: stage.length },
-                    )}
-                  >
-                    {stage.map((configured) => (
-                      <li
-                        key={configured.uuid}
-                        className="workflow-sequence__step"
-                      >
-                        {renderStep(configured)}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <div className="workflow-sequence__step">
-                    {renderStep(stage[0])}
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      </ScrollRegion>
+      {sequence}
     </PropertyCard>
   );
 };

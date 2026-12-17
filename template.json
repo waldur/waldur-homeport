@@ -14464,7 +14464,7 @@
       "feature_area": "from-template"
     }
   },
-  "Choose a template to see what it does and its workflow.": {
+  "Choose a template to see its workflow.": {
     "context": {
       "feature_area": "templates"
     }
