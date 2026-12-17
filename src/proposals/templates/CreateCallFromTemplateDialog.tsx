@@ -168,20 +168,12 @@ export const CreateCallFromTemplateDialog: FC<
             )}
             footer={
               <>
-                <div className="min-w-[150px]">
-                  <CloseDialogButton
-                    label={translate('Cancel')}
-                    className="w-full"
-                  />
-                </div>
-                <div className="min-w-[150px]">
-                  <SubmitButton
-                    submitting={submitting || mutation.isPending}
-                    label={translate('Create')}
-                    invalid={invalid || !templates?.length}
-                    className="w-full"
-                  />
-                </div>
+                <CloseDialogButton label={translate('Cancel')} />
+                <SubmitButton
+                  submitting={submitting || mutation.isPending}
+                  label={translate('Create')}
+                  invalid={invalid || !templates?.length}
+                />
               </>
             }
           >
