@@ -373,6 +373,153 @@ describe('OfferingComponentDialog', () => {
       });
     });
   });
+  describe('Unit factor', () => {
+    const siteAgentOffering = {
+      ...mockOffering,
+      type: 'Marketplace.SiteAgent',
+    };
+
+    it('is not offered on an offering no site agent reads', () => {
+      renderComponent({ offering: mockOffering, component: mockComponent });
+      expect(screen.queryByLabelText(/Unit factor/i)).not.toBeInTheDocument();
+    });
+
+    it('is not sent for a new component on such an offering', async () => {
+      const user = userEvent.setup();
+      const createMutation = vi.mocked(
+        marketplaceProviderOfferingsCreateOfferingComponent,
+      );
+      renderComponent({ offering: mockOffering });
+
+      await user.type(screen.getByLabelText(/Internal name/i), 'cpu');
+      await user.type(screen.getByLabelText(/Display name/i), 'CPU');
+      await openAndSelectOption(user, /Accounting type/i, /Usage-based/i);
+      await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+      await waitFor(() => {
+        expect(createMutation).toHaveBeenCalled();
+      });
+      expect(createMutation.mock.calls[0][0].body).not.toHaveProperty(
+        'unit_factor',
+      );
+    });
+
+    it('is offered under the legacy site agent type too', () => {
+      renderComponent({
+        offering: { ...mockOffering, type: 'Marketplace.Slurm' },
+        component: { ...mockComponent, unit_factor: 60 },
+      });
+      expect(screen.getByLabelText(/Unit factor/i)).toHaveValue(60);
+    });
+
+    it('starts a new component at 1 and sends it', async () => {
+      const user = userEvent.setup();
+      const createMutation = vi.mocked(
+        marketplaceProviderOfferingsCreateOfferingComponent,
+      );
+      renderComponent({ offering: siteAgentOffering });
+
+      expect(screen.getByLabelText(/Unit factor/i)).toHaveValue(1);
+
+      await user.type(screen.getByLabelText(/Internal name/i), 'cpu');
+      await user.type(screen.getByLabelText(/Display name/i), 'CPU');
+      await openAndSelectOption(user, /Accounting type/i, /Usage-based/i);
+      await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+      await waitFor(() => {
+        expect(createMutation).toHaveBeenCalledWith({
+          path: { uuid: 'offering-1' },
+          body: expect.objectContaining({ unit_factor: 1 }),
+        });
+      });
+    });
+
+    it('saves a changed factor on a usage-based component', async () => {
+      const user = userEvent.setup();
+      const updateMutation = vi.mocked(
+        marketplaceProviderOfferingsUpdateOfferingComponent,
+      );
+      renderComponent({
+        offering: siteAgentOffering,
+        component: {
+          ...mockComponent,
+          type: 'cpu',
+          billing_type: 'usage',
+          unit_factor: 1,
+        },
+      });
+
+      const input = screen.getByLabelText(/Unit factor/i);
+      await user.clear(input);
+      await user.type(input, '60');
+      await user.click(screen.getByRole('button', { name: 'Save' }));
+
+      await waitFor(() => {
+        expect(updateMutation).toHaveBeenCalledWith({
+          path: { uuid: 'offering-1' },
+          body: expect.objectContaining({ unit_factor: 60 }),
+        });
+      });
+    });
+
+    it('stays editable on a built-in component', () => {
+      renderComponent({
+        offering: siteAgentOffering,
+        component: { ...mockComponent, is_builtin: true, unit_factor: 60 },
+      });
+      expect(screen.getByLabelText(/Unit factor/i)).toBeEnabled();
+    });
+
+    it('keeps Save disabled for a fraction', async () => {
+      const user = userEvent.setup();
+      renderComponent({
+        offering: siteAgentOffering,
+        component: { ...mockComponent, unit_factor: 1 },
+      });
+      const saveButton = screen.getByRole('button', { name: 'Save' });
+      expect(saveButton).toBeEnabled();
+
+      const input = screen.getByLabelText(/Unit factor/i);
+      await user.clear(input);
+      await user.type(input, '1.5');
+      await user.tab();
+
+      await waitFor(() => {
+        expect(saveButton).toBeDisabled();
+      });
+    });
+
+    it.each(['0', '-5'])('pulls %s back to 1', async (value) => {
+      const user = userEvent.setup();
+      renderComponent({
+        offering: siteAgentOffering,
+        component: { ...mockComponent, unit_factor: 60 },
+      });
+      const input = screen.getByLabelText(/Unit factor/i);
+      await user.clear(input);
+      await user.type(input, value);
+      await user.tab();
+
+      await waitFor(() => {
+        expect(input).toHaveValue(1);
+      });
+    });
+
+    it('keeps Save disabled while it is empty', async () => {
+      const user = userEvent.setup();
+      renderComponent({
+        offering: siteAgentOffering,
+        component: { ...mockComponent, unit_factor: 1 },
+      });
+      await user.clear(screen.getByLabelText(/Unit factor/i));
+      await user.tab();
+
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+      });
+    });
+  });
+
   describe('Increase only', () => {
     it('is offered for a limit-based component and saved', async () => {
       const user = userEvent.setup();
