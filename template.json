@@ -1907,7 +1907,7 @@
       "feature_area": "invitations"
     }
   },
-  "Accept the Terms of Service for this resource's offering before using it.": {
+  "Accept the Terms of Service of this resource's offering to get or keep access to it.": {
     "context": {
       "feature_area": "details"
     }
@@ -2173,11 +2173,6 @@
       "primary_ui_type": "label",
       "feature_area": "join-organization",
       "action_type": "create"
-    }
-  },
-  "Access restricted: ToS not accepted.": {
-    "context": {
-      "feature_area": "details"
     }
   },
   "Access resumes once usage is under every limit of the resource again.": {
@@ -45934,6 +45929,12 @@
       "feature_area": "actions"
     }
   },
+  "No active Terms of Service found for this offering.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "details"
+    }
+  },
   "No active calls right now": {
     "context": {
       "feature_area": "livekit"
@@ -67246,6 +67247,11 @@
       "feature_area": "offering-users"
     }
   },
+  "Review terms": {
+    "context": {
+      "feature_area": "details"
+    }
+  },
   "Review the changes below and click Save to apply them.": {
     "context": {
       "feature_area": "create-user-steps"
@@ -78391,6 +78397,11 @@
   "Terms of Service management": {
     "context": {
       "feature_area": "UserTosManagement"
+    }
+  },
+  "Terms of Service not accepted.": {
+    "context": {
+      "feature_area": "details"
     }
   },
   "Terms of service": {
@@ -90583,6 +90594,12 @@
   "Unable to load the POSIX groups of this project.": {
     "context": {
       "feature_area": "manage"
+    }
+  },
+  "Unable to load the Terms of Service.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "details"
     }
   },
   "Unable to load the agent's configuration.": {
