@@ -254,7 +254,9 @@ export const AdministrationSettingsExplorer: FC = () => {
             onCheckedChange={setOnlyModified}
             label={translate('Modified only')}
           />
-          <TableQuery query={query} setQuery={setQuery} />
+          <div className="w-72 max-w-full">
+            <TableQuery query={query} setQuery={setQuery} />
+          </div>
         </div>
       </CardHeader>
       <CardContent>
