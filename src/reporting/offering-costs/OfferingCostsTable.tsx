@@ -24,9 +24,7 @@ export const OfferingCostsTable: FC = () => {
     },
     {
       title: translate('Cost'),
-      render: ({ row }) => (
-        <span className="font-medium">{defaultCurrency(row.cost)}</span>
-      ),
+      render: ({ row }) => <span>{defaultCurrency(row.cost)}</span>,
       export: (row) => defaultCurrency(row.cost),
       exportTitle: translate('Cost'),
     },

@@ -1350,7 +1350,63 @@ describe('Call forms', () => {
       );
     });
 
-    it('leaves staff free to change it', async () => {
+    it('keeps answers given while hidden from the applicant hidden', async () => {
+      vi.mocked(checklistsAdminRetrieve).mockResolvedValue({
+        data: {
+          uuid: 'form-1',
+          url: '/checklists/form-1/',
+          name: 'Form of Autumn call',
+          checklist_type: 'workflow_step',
+          can_edit: true,
+          answered_completions_count: 3,
+        },
+      } as any);
+      vi.mocked(checklistsAdminQuestionsList).mockResolvedValue(
+        page(
+          QUESTIONS.map((item) =>
+            item.uuid === 'science'
+              ? { ...item, hidden_from_applicant: true }
+              : item.uuid === 'aims'
+                ? { ...item, has_answers: true }
+                : item.uuid === 'ethics'
+                  ? { ...item, hidden_from_applicant: true }
+                  : item,
+          ),
+        ),
+      );
+      renderApp();
+
+      // A hidden section holding an answered question keeps the setting.
+      await userEvent.click(await screen.findByText('Your science'));
+      let panel = await screen.findByRole('region', { name: 'Edit section' });
+      expect(isDisabled(field(panel, 'hidden_from_applicant'))).toBe(true);
+      expect(
+        within(panel).getByText(
+          'People have answered while the answers were hidden from the applicant, so they stay hidden.',
+        ),
+      ).toBeTruthy();
+
+      // Its question says the section hides it.
+      await userEvent.click(
+        screen.getByRole('button', { name: /^Describe your aims/ }),
+      );
+      panel = await screen.findByRole('region', { name: 'Edit question' });
+      expect(
+        await within(panel).findByText(
+          'Its answers are already hidden from the applicant with its section.',
+        ),
+      ).toBeTruthy();
+
+      // A hidden question nobody has answered can still be shown.
+      await userEvent.click(
+        screen.getByRole('button', { name: /^Any ethics issues/ }),
+      );
+      panel = await screen.findByRole('region', { name: 'Edit question' });
+      await within(panel).findByDisplayValue('Any ethics issues?');
+      expect(isDisabled(field(panel, 'hidden_from_applicant'))).toBe(false);
+    });
+
+    it('leaves staff free to change an answered question, but not to delete it', async () => {
       vi.mocked(usersMeRetrieve).mockResolvedValue({
         data: {
           uuid: 'staff-1',
@@ -1370,6 +1426,43 @@ describe('Call forms', () => {
       expect(
         within(panel).queryByText('People have answered this question'),
       ).toBeNull();
+      expect(isDisabled(field(panel, 'question_type'))).toBe(false);
+      // The server refuses to delete a question with answers, for staff too.
+      expect(isDisabled(screen.getByRole('button', { name: 'Delete' }))).toBe(
+        true,
+      );
+    });
+
+    it('lets staff delete a question of an answered repeating group', async () => {
+      vi.mocked(usersMeRetrieve).mockResolvedValue({
+        data: {
+          uuid: 'staff-1',
+          is_staff: true,
+          permissions: [],
+          micro_apps: { 'call-forms': true },
+        },
+      } as any);
+      // A group's answers are its own; its questions only show them.
+      vi.mocked(checklistsAdminQuestionsList).mockResolvedValue(
+        page(
+          QUESTIONS.map((item) =>
+            item.uuid === 'papers' || item.uuid === 'paper-title'
+              ? { ...item, has_answers: true }
+              : item,
+          ),
+        ),
+      );
+      renderApp();
+      await userEvent.click(await screen.findByText('Publications'));
+      await screen.findByRole('region', { name: 'Edit question' });
+      expect(isDisabled(screen.getByRole('button', { name: 'Delete' }))).toBe(
+        true,
+      );
+
+      await userEvent.click(screen.getByText('Title of publication'));
+      await waitFor(() =>
+        expect(selectedItem()).toContain('Title of publication'),
+      );
       expect(isDisabled(screen.getByRole('button', { name: 'Delete' }))).toBe(
         false,
       );
@@ -2014,6 +2107,7 @@ describe('Call forms', () => {
               call: undefined,
               name: 'Portal form',
               replace: false,
+              replacing: null,
             },
           },
         ),
@@ -2100,7 +2194,35 @@ describe('Call forms', () => {
         expect(
           vi.mocked(proposalProtectedCallsStartApplicationForm).mock.calls[0][0]
             .body,
-        ).toMatchObject({ source: 'blank', replace: true }),
+        ).toMatchObject({
+          source: 'blank',
+          replace: true,
+          replacing: 'form-1',
+        }),
+      );
+    });
+
+    it('says an own form a step also uses stays with that step', async () => {
+      confirm().mockRejectedValueOnce(undefined);
+      vi.mocked(proposalProtectedCallsWorkflowStepsList).mockResolvedValue({
+        data: [
+          step('admin', 'Administrative check', 1),
+          step('tech', 'Technical assessment', 2, 'form-1'),
+        ],
+      } as any);
+      renderApp();
+      const dialog = await openDialog('Replace form');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: /Blank form/ }),
+      );
+      await userEvent.type(within(dialog).getByRole('textbox'), 'New one');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: 'Create form' }),
+      );
+      expect(confirm()).toHaveBeenCalledWith(
+        'Replace Form of Autumn call?',
+        'The application stops using Form of Autumn call. It stays on: Technical assessment.',
+        expect.anything(),
       );
     });
 
@@ -2129,6 +2251,7 @@ describe('Call forms', () => {
               checklist: 'form-1',
               name: 'Form of Autumn call',
               replace: true,
+              replacing: 'form-1',
             },
           },
         ),
@@ -2191,6 +2314,7 @@ describe('Call forms', () => {
             checklist: 'step-template',
             name: 'Portal step form',
             replace: false,
+            replacing: null,
           },
         }),
       );
@@ -2236,6 +2360,37 @@ describe('Call forms', () => {
           response: {
             status: 400,
             data: { replace: ['This step already has a form.'] },
+          },
+        },
+      );
+      const create = await blankStepForm();
+      const loads = vi.mocked(proposalProtectedCallsWorkflowStepsList).mock
+        .calls.length;
+      await userEvent.click(create);
+      await waitFor(() =>
+        expect(
+          vi.mocked(proposalProtectedCallsWorkflowStepsList).mock.calls.length,
+        ).toBeGreaterThan(loads),
+      );
+      expect(useNotify().showError).toHaveBeenCalledWith(
+        expect.stringMatching(/another form was set meanwhile/),
+      );
+      // Nothing more is asked or sent: the user chooses again on the page.
+      expect(
+        proposalProtectedCallsWorkflowStepsStartForm,
+      ).toHaveBeenCalledTimes(1);
+    });
+
+    it('reloads the steps when the form the user agreed to replace changed meanwhile', async () => {
+      vi.mocked(proposalProtectedCallsWorkflowStepsStartForm).mockRejectedValue(
+        {
+          response: {
+            status: 400,
+            data: {
+              replacing: [
+                "The step's form changed meanwhile. Reload and try again.",
+              ],
+            },
           },
         },
       );
@@ -2315,6 +2470,7 @@ describe('Call forms', () => {
           step: 'report',
           name: 'Form report-form',
           replace: false,
+          replacing: null,
         }),
       );
     });
@@ -2360,12 +2516,13 @@ describe('Call forms', () => {
             step: 'tech',
             name: 'Form step-form',
             replace: true,
+            replacing: 'step-form',
           },
         }),
       );
     });
 
-    it('asks before replacing a form only this step uses, which is deleted', async () => {
+    it('asks before replacing a form only this step uses, which is deleted unless filled in', async () => {
       confirm().mockRejectedValueOnce(undefined);
       renderAt(stepFormHref('autumn', 'report'));
       expect(
@@ -2385,7 +2542,9 @@ describe('Call forms', () => {
       await userEvent.click(create);
       expect(confirm()).toHaveBeenCalledWith(
         'Replace Form report-form?',
-        expect.stringContaining('it is deleted'),
+        expect.stringContaining(
+          'It is deleted with its questions, unless someone has already filled it in.',
+        ),
         expect.anything(),
       );
       expect(
@@ -2396,6 +2555,7 @@ describe('Call forms', () => {
         expect(startedWith().body).toMatchObject({
           source: 'blank',
           replace: true,
+          replacing: 'report-form',
         }),
       );
     });
@@ -2424,6 +2584,7 @@ describe('Call forms', () => {
           step: 'report',
           name: 'Form report-form',
           replace: true,
+          replacing: 'report-form',
         }),
       );
     });

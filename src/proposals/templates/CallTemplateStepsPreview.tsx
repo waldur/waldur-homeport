@@ -18,7 +18,9 @@ import {
 export const CallTemplateStepsPreview: FC<{
   steps: CallTemplateStep[];
   templateUuid?: string;
-}> = ({ steps, templateUuid }) => {
+  /** Only the sequence, for a parent that gives it its own heading. */
+  bare?: boolean;
+}> = ({ steps, templateUuid, bare }) => {
   const { data: kinds } = useWorkflowStepKinds();
   const { data: description } = useTemplateWorkflowDescription(templateUuid);
   const sequence = useMemo(
@@ -35,6 +37,7 @@ export const CallTemplateStepsPreview: FC<{
   return (
     <WorkflowSequencePreview
       steps={sequence}
+      bare={bare}
       title={translate('Workflow')}
       description={translate(
         'The enabled steps of the template, in the order proposals go through them.',

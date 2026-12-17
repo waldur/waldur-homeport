@@ -353,9 +353,7 @@ const getQuotaColumns = (): Column<QuotaTableItem>[] => [
     className: 'whitespace-nowrap',
     render: ({ row }) =>
       row.category ? (
-        <span className="text-xs font-medium text-quaternary">
-          {row.category}
-        </span>
+        <span className="text-xs text-quaternary">{row.category}</span>
       ) : (
         <QuotaLabel row={row.quota} />
       ),

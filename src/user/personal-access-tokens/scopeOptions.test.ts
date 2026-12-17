@@ -18,17 +18,17 @@ describe('getScopeOptions', () => {
     expect(getScopeOptions(new Set())).toEqual([]);
   });
 
-  // The backend never reveals a resource API key to a token, so the scope
-  // would grant nothing.
-  it('never offers revealing API keys, even to a user who holds it', () => {
+  // A pipeline reveals keys with a token carrying this scope: the user's own
+  // API token needs a re-authentication grant to reveal one.
+  it('offers revealing API keys to a user who holds it', () => {
     const options = getScopeOptions(
       new Set([
         PermissionEnum.LIST_RESOURCES,
         PermissionEnum.REVEAL_RESOURCE_API_KEY,
       ]),
     );
-    expect(options.map(({ value }) => value)).toEqual([
-      PermissionEnum.LIST_RESOURCES,
-    ]);
+    expect(options.map(({ value }) => value)).toContain(
+      PermissionEnum.REVEAL_RESOURCE_API_KEY,
+    );
   });
 });

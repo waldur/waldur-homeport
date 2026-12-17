@@ -20,7 +20,7 @@ export const AffiliationUsageTable: FC<Props> = ({ data, componentTypes }) => {
       {
         title: translate('Affiliation'),
         render: ({ row }) => (
-          <span className="font-medium">{row.affiliation}</span>
+          <span className="text-primary">{row.affiliation}</span>
         ),
         export: (row) => row.affiliation,
       },

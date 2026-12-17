@@ -5,7 +5,7 @@ import { FormField, FormLabel, FormText, HelpIcon } from 'waldur-ui';
 
 import { BaseInputField } from './InputField';
 
-export interface ReadOnlyChildProps {
+interface ReadOnlyChildProps {
   input: {
     name: string;
     value: any;

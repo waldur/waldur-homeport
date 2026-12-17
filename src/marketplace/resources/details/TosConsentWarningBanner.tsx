@@ -1,5 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
-import { FC, useMemo } from 'react';
+import { FC, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import {
   marketplaceOfferingTermsOfServiceList,
@@ -8,13 +7,14 @@ import {
 
 import { BaseButton } from 'waldur-ui';
 
-import { ENV } from '@/core/config';
-import { STALE_TIME } from '@/core/constants';
+import { isStateVisible } from '@/core/stateVisibility';
 import { translate } from '@/i18n';
+import { TosViewDialog } from '@/marketplace/offerings/update/tos/shared/TosViewDialog';
+import { useModal } from '@/modal/actions';
 import { router } from '@/router';
+import { useNotify } from '@/store/notify';
 import { setFilterQuery } from '@/table/actions';
 import { USER_TOS_MANAGEMENT_TABLE_ID } from '@/user/constants';
-import { useUser } from '@/workspace/hooks';
 
 import { ResourceWarningBar } from './ResourceWarningBar';
 
@@ -22,34 +22,67 @@ interface TosConsentWarningBannerProps {
   offering: {
     uuid?: string;
     name?: string;
-    plugin_options?: {
-      service_provider_can_create_offering_user?: boolean;
-    };
     state?: OfferingState;
   };
-  userHasConsent?: boolean;
-  userHasOfferingUser?: boolean;
+  // The resource's user_requires_reconsent. The server decides, on the rule
+  // of the dashboard prompt: consent is enforced, the user is on the
+  // resource's project team, the offering's access waits on consent (it
+  // creates accounts only after consent, or it is remote and pushes only
+  // users who consented), and the user has not accepted its current terms,
+  // also while a re-consent grace period runs. Organization roles, the
+  // provider, staff and support are never asked.
+  requiresConsent?: boolean;
+  refetch?: () => void;
 }
 
 export const TosConsentWarningBanner: FC<TosConsentWarningBannerProps> = ({
   offering,
-  userHasConsent,
-  userHasOfferingUser,
+  requiresConsent,
+  refetch,
 }) => {
-  const user = useUser();
   const dispatch = useDispatch();
-  const { data: hasActiveTos = false } = useQuery({
-    queryKey: ['offering-active-tos', offering.uuid],
-    enabled: Boolean(offering?.uuid),
-    queryFn: async () => {
+  const { openDialog } = useModal();
+  const { showError, showErrorResponse } = useNotify();
+  const [opening, setOpening] = useState(false);
+  // The profile page and the dashboard widget stay behind
+  // marketplace.display_user_tos, which is off unless a deployment turns it
+  // on. The banner is not behind that flag, so its button must not send the
+  // user to the feature-disabled page.
+  const tosPageVisible = isStateVisible('profile.tos-management');
+
+  const openTerms = async () => {
+    if (!offering.uuid) return;
+    setOpening(true);
+    try {
       const response = await marketplaceOfferingTermsOfServiceList({
-        query: { offering_uuid: offering.uuid!, is_active: true },
+        query: { offering_uuid: offering.uuid, is_active: true },
       });
-      return (response.data?.length || 0) > 0;
-    },
-    staleTime: STALE_TIME,
-  });
-  const handleViewTos = () => {
+      const tos = response.data?.[0];
+      if (!tos) {
+        showError(
+          translate('No active Terms of Service found for this offering.'),
+        );
+        return;
+      }
+      openDialog(TosViewDialog, {
+        resolve: { tos, offering, refetch },
+        size: 'lg',
+      });
+    } catch (error) {
+      showErrorResponse(
+        error,
+        translate('Unable to load the Terms of Service.'),
+      );
+    } finally {
+      setOpening(false);
+    }
+  };
+
+  const handleReview = () => {
+    if (!tosPageVisible) {
+      openTerms();
+      return;
+    }
     router.stateService.go('profile.tos-management').then(() => {
       setTimeout(() => {
         dispatch(setFilterQuery(USER_TOS_MANAGEMENT_TABLE_ID, offering.name));
@@ -57,29 +90,7 @@ export const TosConsentWarningBanner: FC<TosConsentWarningBannerProps> = ({
     });
   };
 
-  const shouldShowBanner = useMemo(() => {
-    const enforceConsent =
-      ENV.plugins.WALDUR_CORE.ENFORCE_USER_CONSENT_FOR_OFFERINGS;
-    const canCreateUser =
-      offering.plugin_options?.service_provider_can_create_offering_user;
-
-    return (
-      !user.is_staff &&
-      enforceConsent &&
-      canCreateUser &&
-      hasActiveTos &&
-      userHasOfferingUser === true &&
-      userHasConsent === false
-    );
-  }, [
-    offering.plugin_options?.service_provider_can_create_offering_user,
-    hasActiveTos,
-    userHasOfferingUser,
-    userHasConsent,
-    user.is_staff,
-  ]);
-
-  if (!shouldShowBanner) {
+  if (!requiresConsent) {
     return null;
   }
 
@@ -91,16 +102,21 @@ export const TosConsentWarningBanner: FC<TosConsentWarningBannerProps> = ({
           variant="warning"
           size="sm"
           className="text-orange-600 dark:text-orange-400 px-3 py-1.5 ms-2.5"
-          onClick={handleViewTos}
-          label={translate('Review in profile')}
+          pending={opening}
+          onClick={handleReview}
+          label={
+            tosPageVisible
+              ? translate('Review in profile')
+              : translate('Review terms')
+          }
         />
       }
     >
       <p className="mb-0">
-        <strong>{translate('Access restricted: ToS not accepted.')}</strong>{' '}
+        <strong>{translate('Terms of Service not accepted.')}</strong>{' '}
         <span>
           {translate(
-            "Accept the Terms of Service for this resource's offering before using it.",
+            "Accept the Terms of Service of this resource's offering to get or keep access to it.",
           )}
         </span>
       </p>

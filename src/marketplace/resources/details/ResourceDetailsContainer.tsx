@@ -540,8 +540,8 @@ export const ResourceDetailsContainer: FunctionComponent<
           <>
             <TosConsentWarningBanner
               offering={data.offering}
-              userHasConsent={data.offering?.user_has_consent}
-              userHasOfferingUser={data.offering?.user_has_offering_user}
+              requiresConsent={resource?.user_requires_reconsent}
+              refetch={refetch}
             />
             <ProfileCompletenessWarningBanner offering={data.offering} />
           </>

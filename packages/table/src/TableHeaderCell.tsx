@@ -179,7 +179,7 @@ export const TableHeaderCell: FC<TableHeaderCellProps> = ({
         'h-[44px] py-0 align-middle text-xs font-medium text-quaternary whitespace-nowrap [&_svg]:text-quinary',
         isFirstExpandable
           ? 'px-0!'
-          : 'px-2 first:ps-[var(--table-edge-px,9.75px)] last:pe-[var(--table-edge-px,9.75px)]',
+          : 'px-2 first:ps-[var(--table-edge-px,16px)] last:pe-[var(--table-edge-px,16px)]',
         column.headerClassName,
         getPinnedCellClasses(pinned, shadow),
       )}

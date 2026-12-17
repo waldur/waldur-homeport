@@ -58,7 +58,7 @@ export const PublicationsSection = ({
       title: translate('Title'),
       render: ({ row }) => (
         <div>
-          <div className="font-medium">{row.title}</div>
+          <div className="text-primary">{row.title}</div>
           {row.doi && (
             <small className="text-quaternary">
               DOI:{' '}

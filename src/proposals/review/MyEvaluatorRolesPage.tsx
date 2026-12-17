@@ -144,7 +144,7 @@ export const MyEvaluatorRolesPage: FC = () => {
       title: translate('Proposal'),
       render: ({ row }) =>
         !opensProposal(row) ? (
-          <span className="font-medium text-primary">{row.proposal_name}</span>
+          <span className="text-primary">{row.proposal_name}</span>
         ) : (
           <Link
             state="proposals.manage-proposal"

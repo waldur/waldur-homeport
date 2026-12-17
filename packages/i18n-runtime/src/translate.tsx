@@ -43,8 +43,15 @@ export const formatJsx = (
   );
 };
 
+/**
+ * Fills each {key} in the template from the context. A key the context does
+ * not carry stays as it is: writing it out as "undefined" would put that word
+ * into text the user reads.
+ */
 export const formatTemplate: Translate = (template, context) =>
-  context ? template.replace(/{(.+?)}/g, (_, key) => context[key]) : template;
+  context
+    ? template.replace(/{(.+?)}/g, (match, key) => context[key] ?? match)
+    : template;
 
 const translateTemplate = (template: string) =>
   LanguageUtilsService.dictionary[template] || template;

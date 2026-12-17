@@ -61,7 +61,7 @@ const planColumns: Column<AllocationPlanRow>[] = [
   {
     title: translate('Proposal'),
     render: ({ row }) => (
-      <span className="font-medium text-primary">
+      <span className="text-primary">
         {row.proposal_slug || row.proposal_name}
       </span>
     ),

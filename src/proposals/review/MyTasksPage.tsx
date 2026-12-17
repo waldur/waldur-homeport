@@ -149,7 +149,7 @@ export const TaskLink: FC<{ task: MyTask }> = ({ task }) => {
   // A contribution handed to the user is answered from here: the proposal
   // may not open to them before they accept it.
   if (!target || task.needed === 'accept_delegation') {
-    return <span className="font-medium text-primary">{label}</span>;
+    return <span className="text-primary">{label}</span>;
   }
   return (
     <Link

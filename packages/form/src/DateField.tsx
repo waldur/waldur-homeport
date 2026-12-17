@@ -3,6 +3,7 @@ import { FunctionComponent } from 'react';
 import {
   DateBound,
   DatePicker,
+  DatePickerPreset,
   DatePickerProps,
   parseDateValue,
 } from 'waldur-ui';
@@ -15,6 +16,8 @@ interface DateFieldProps extends FormField {
   maxDate?: DateBound;
   /** Only days matching one of these are selectable. */
   enable?: Array<(date: Date) => boolean>;
+  /** One-click shortcuts beside the calendar ("In 2 weeks"). */
+  presets?: DatePickerPreset[];
   /** Always-visible calendar instead of a popup. */
   inline?: boolean;
   /** `'dropdown'` adds month/year dropdowns — e.g. for a birth date. */
@@ -33,6 +36,7 @@ export const DateField: FunctionComponent<DateFieldProps> = ({
   minDate,
   maxDate,
   enable,
+  presets,
   inline,
   captionLayout,
   placeholder,
@@ -60,6 +64,7 @@ export const DateField: FunctionComponent<DateFieldProps> = ({
       minDate={minDate}
       maxDate={maxDate}
       enable={enable}
+      presets={presets}
       inline={inline}
       captionLayout={captionLayout}
       placeholder={placeholder}

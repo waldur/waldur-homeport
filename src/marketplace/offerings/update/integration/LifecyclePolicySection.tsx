@@ -18,6 +18,8 @@ import { Role } from '@/permissions/types';
 import { getRoleLabels, getRoles } from '@/permissions/utils';
 import { isSiteAgentOfferingType } from '@/site-agent/constants';
 
+import { ReleaseAdvisory } from '../releases/ReleaseAdvisory';
+
 import { OfferingEditPanelProps } from './types';
 import {
   canSeeOfferingSecretOptions,
@@ -122,6 +124,9 @@ export const LifecyclePolicySection: FC<OfferingEditPanelProps> = (props) => {
   // recipients the user cannot see.
   const secretOptionsHidden = !canSeeOfferingSecretOptions(props.offering);
   const isSiteAgent = isSiteAgentOfferingType(props.offering.type);
+  const publishReleasesDescription = translate(
+    'Lets the offering publish releases on its Releases tab. Customers pick one through a Release input in User input, and move a resource to another release under the rules on the Releases tab.',
+  );
 
   return (
     <EditFieldProvider scope={props.offering} callback={update}>
@@ -271,9 +276,25 @@ export const LifecyclePolicySection: FC<OfferingEditPanelProps> = (props) => {
           <BooleanEditField
             name="plugin_options.releases_enabled"
             label={translate('Publish releases')}
-            description={translate(
-              'Lets the offering publish releases on its Releases tab. Customers pick one through a Release input in User input, and move a resource to another release under the rules on the Releases tab.',
-            )}
+            description={publishReleasesDescription}
+            warnTooltip={
+              // A tooltip is too narrow for the whole advisory; the Releases
+              // tab shows it.
+              props.offering.plugin_options?.releases_enabled &&
+              props.offering.release_advisory
+                ? translate(
+                    'The site agent does not install releases. See the Releases tab.',
+                  )
+                : undefined
+            }
+            dialogDescription={
+              props.offering.release_advisory ? (
+                <>
+                  <p>{publishReleasesDescription}</p>
+                  <ReleaseAdvisory offering={props.offering} />
+                </>
+              ) : undefined
+            }
           />
           {ENV.plugins.WALDUR_CORE.ENABLE_ORDER_START_DATE && (
             <BooleanEditField

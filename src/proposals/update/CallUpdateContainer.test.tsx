@@ -1,9 +1,10 @@
-import { screen } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import { useCurrentStateAndParams } from '@uirouter/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { proposalProtectedCallsRetrieve } from 'waldur-js-client';
 
 import { ENV } from '@/core/config';
+import { useQuickShortcuts } from '@/navigation/useQuickShortcuts';
 import { PermissionEnum } from '@/permissions/enums';
 import { renderWithProviders } from '@/test/harness';
 import { useUser } from '@/workspace/hooks';
@@ -16,6 +17,7 @@ vi.mock('@/navigation/context', () => ({
 }));
 vi.mock('@/navigation/title', () => ({ useTitle: vi.fn() }));
 const tabsSeen = vi.hoisted(() => ({ current: [] as any[] }));
+const openTab = vi.hoisted(() => ({ key: undefined as string | undefined }));
 
 // Whichever tab is open gets the read-only flag the page computed.
 vi.mock('@/navigation/usePageTabsTransmitter', () => ({
@@ -23,6 +25,7 @@ vi.mock('@/navigation/usePageTabsTransmitter', () => ({
     tabsSeen.current = tabs;
     return {
       tabSpec: {
+        key: openTab.key,
         component: ({ isReadOnly }: { isReadOnly: boolean }) => (
           <div data-testid="call-edit-tab">
             {isReadOnly ? 'read-only' : 'editable'}
@@ -31,6 +34,9 @@ vi.mock('@/navigation/usePageTabsTransmitter', () => ({
       },
     };
   },
+}));
+vi.mock('@/navigation/useQuickShortcuts', () => ({
+  useQuickShortcuts: vi.fn(() => ({ apps: [], links: [] })),
 }));
 vi.mock('@/error/AccessDeniedPage', () => ({
   AccessDeniedPage: () => <div>Access denied</div>,
@@ -58,6 +64,7 @@ const onCall = (role_name: string) => ({
 describe('CallUpdateContainer access', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    openTab.key = undefined;
     vi.mocked(useCurrentStateAndParams).mockReturnValue({
       params: { call_uuid: 'call-uuid' },
       state: { name: 'protected-call.main' },
@@ -160,5 +167,99 @@ describe('CallUpdateContainer access', () => {
       ['team', []],
       ['expert-contracts', []],
     ]);
+  });
+});
+
+describe('CallUpdateContainer Call forms notice', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(useCurrentStateAndParams).mockReturnValue({
+      params: { call_uuid: 'call-uuid' },
+      state: { name: 'protected-call.main' },
+    } as any);
+    vi.mocked(useUser).mockReturnValue({
+      is_staff: true,
+      permissions: [],
+    } as any);
+    vi.mocked(useQuickShortcuts).mockReturnValue({
+      apps: [
+        {
+          key: 'call-forms',
+          title: 'Call forms',
+          description: '',
+          href: '/call-forms/',
+        },
+      ],
+      links: [],
+    });
+  });
+
+  const openCall = async (
+    tab: string,
+    fields: Record<string, unknown> = {},
+  ) => {
+    openTab.key = tab;
+    vi.mocked(proposalProtectedCallsRetrieve).mockResolvedValue({
+      data: { ...call, has_proposals: false, ...fields },
+    } as any);
+    renderWithProviders(<CallUpdateContainer />);
+    await screen.findByTestId('call-edit-tab');
+  };
+
+  it('offers to start a form on the tab with the form picker', async () => {
+    await openCall('application-form', { compliance_checklist: null });
+    expect(
+      screen.getByRole('link', { name: /Start in Call forms/ }),
+    ).toBeTruthy();
+  });
+
+  it('says nothing of a missing form on the other application tabs', async () => {
+    await openCall('applicant-eligibility', { compliance_checklist: null });
+    expect(screen.queryByRole('link', { name: /Call forms/ })).toBeNull();
+  });
+
+  it('links to the form from every application tab', async () => {
+    await openCall('applicant-eligibility', {
+      compliance_checklist: 'form-uuid',
+    });
+    expect(
+      screen.getByRole('link', { name: /Edit in Call forms/ }),
+    ).toBeTruthy();
+  });
+});
+
+describe('CallUpdateContainer back/forward cache', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(useCurrentStateAndParams).mockReturnValue({
+      params: { call_uuid: 'call-uuid' },
+      state: { name: 'protected-call.main' },
+    } as any);
+    vi.mocked(useUser).mockReturnValue({
+      is_staff: true,
+      permissions: [],
+    } as any);
+    vi.mocked(proposalProtectedCallsRetrieve).mockResolvedValue({
+      data: call,
+    } as any);
+  });
+
+  const showPage = (persisted: boolean) =>
+    act(() => {
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted }));
+    });
+
+  it('reloads the call when the page comes back from the cache', async () => {
+    renderWithProviders(<CallUpdateContainer />);
+    await screen.findByTestId('call-edit-tab');
+    expect(proposalProtectedCallsRetrieve).toHaveBeenCalledTimes(1);
+
+    showPage(false);
+    expect(proposalProtectedCallsRetrieve).toHaveBeenCalledTimes(1);
+
+    showPage(true);
+    await waitFor(() =>
+      expect(proposalProtectedCallsRetrieve).toHaveBeenCalledTimes(2),
+    );
   });
 });

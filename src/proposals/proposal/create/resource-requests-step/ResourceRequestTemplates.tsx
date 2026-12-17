@@ -448,7 +448,7 @@ export const ResourceRequestTemplates: FC<ResourceRequestTemplatesProps> = ({
       columns={[
         {
           title: translate('Template name'),
-          render: ({ row }) => <span className="font-medium">{row.name}</span>,
+          render: ({ row }) => <span className="text-primary">{row.name}</span>,
         },
         {
           title: translate('Offering'),

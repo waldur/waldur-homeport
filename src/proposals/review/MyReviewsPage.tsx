@@ -93,7 +93,6 @@ export const MyReviewsPage: FC = () => {
                 state="proposal-review"
                 params={{ review_uuid: row.uuid }}
                 label={row.proposal_name}
-                className="font-medium"
               />
             ),
             keys: ['proposal_name'],

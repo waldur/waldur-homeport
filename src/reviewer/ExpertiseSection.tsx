@@ -60,9 +60,7 @@ export const ExpertiseSection = ({
     {
       title: translate('Keyword'),
       render: ({ row }) => (
-        <span className="font-medium text-primary">
-          {row.expertise_keyword}
-        </span>
+        <span className="text-primary">{row.expertise_keyword}</span>
       ),
     },
     {

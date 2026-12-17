@@ -89,7 +89,7 @@ export const DemandComponentsRow: FC<{ row: DemandRoundRow }> = ({ row }) => {
             title: translate('Component'),
             render: ({ row: component }) => (
               <>
-                <span className="font-medium">{component.label}</span>
+                <span className="text-primary">{component.label}</span>
                 {component.unit ? (
                   <span className="text-tertiary"> ({component.unit})</span>
                 ) : null}

@@ -44,7 +44,7 @@ const AvailableLicenseTable = ({
           title: translate('License'),
           render: ({ row }) => (
             <div>
-              <div className="font-medium">
+              <div className="text-primary">
                 {row.friendly_name || row.offer_name}
               </div>
               <div className="text-quaternary small">

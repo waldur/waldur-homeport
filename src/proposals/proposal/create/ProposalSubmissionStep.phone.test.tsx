@@ -151,15 +151,10 @@ describe('a phone number changed to an invalid one', () => {
     await waitFor(() =>
       expect(proposalProposalsSubmitAnswers).toHaveBeenCalledTimes(1),
     );
-    // The server keeps the number it holds.
+    // The server keeps the number it holds: it is not sent again.
     expect(
       vi.mocked(proposalProposalsSubmitAnswers).mock.calls[0][0].body,
-    ).toEqual(
-      expect.arrayContaining([
-        { question_uuid: 'phone', answer_data: '+3725551234' },
-        { question_uuid: 'text', answer_data: 'Results' },
-      ]),
-    );
+    ).toEqual([{ question_uuid: 'text', answer_data: 'Results' }]);
     // And the number typed is still there, unsaved, for the applicant.
     expect(number).toHaveValue('12');
     // The toast says what was not saved, instead of a plain success.

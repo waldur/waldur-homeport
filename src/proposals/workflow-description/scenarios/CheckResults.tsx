@@ -141,7 +141,7 @@ export const ScenariosTable: FC<{
       row.description ? `${row.name}: ${row.description}` : row.name,
     render: ({ row }) => (
       <div className="flex flex-col gap-1">
-        <span className="font-medium text-primary">{row.name}</span>
+        <span className="text-primary">{row.name}</span>
         {row.description ? (
           <span className="text-quaternary">{row.description}</span>
         ) : null}
