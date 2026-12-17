@@ -2,7 +2,12 @@ import { WarningIcon } from '@phosphor-icons/react';
 import { FC, useMemo } from 'react';
 import { useFormState } from 'react-final-form';
 import { getFieldErrorMessages } from 'waldur-auth-core';
-import { EditFieldProvider, SelectEditField, withEditField } from 'waldur-form';
+import {
+  EditFieldProvider,
+  NumberEditField,
+  SelectEditField,
+  withEditField,
+} from 'waldur-form';
 import { translate } from 'waldur-i18n-runtime';
 import {
   ProtectedCall,
@@ -126,6 +131,21 @@ const DialogUsageList: FC<{ usage: ProposalFieldUsage[] }> = ({ usage }) => {
 
 const DocumentFormatsEditField = withEditField(DocumentFormatsField);
 
+/** A change to the call's field config, as its update body expects it. */
+type FieldConfigChange = Record<
+  string,
+  ProposalFieldState | DocumentFormat[] | number | null
+>;
+
+/** Empty sets no limit; a limit is a whole number of pages, at least one. */
+const pageLimit = (value: unknown): string | undefined => {
+  if (value === null || value === undefined || value === '') return undefined;
+  const pages = Number(value);
+  return Number.isInteger(pages) && pages > 0
+    ? undefined
+    : translate('Enter a whole number of pages, at least 1.');
+};
+
 export const ProposalFieldsSection: FC<ProposalFieldsSectionProps> = ({
   call,
   refetch,
@@ -144,12 +164,14 @@ export const ProposalFieldsSection: FC<ProposalFieldsSectionProps> = ({
       ),
       supporting_documentation_types:
         call.proposal_field_config?.supporting_documentation_types ?? [],
+      supporting_documents_max_pdf_pages:
+        call.proposal_field_config?.supporting_documents_max_pdf_pages ?? null,
     }),
     [metadata, call],
   );
 
   const { mutateAsync: update } = useManagedMutation({
-    mutationFn: (body: Record<string, ProposalFieldState | DocumentFormat[]>) =>
+    mutationFn: (body: FieldConfigChange) =>
       proposalProtectedCallsPartialUpdate({
         path: { uuid: call.uuid },
         body: { proposal_field_config: body },
@@ -163,7 +185,7 @@ export const ProposalFieldsSection: FC<ProposalFieldsSectionProps> = ({
   // own, without the status and the field's name in front of it. It shows
   // under the field in the dialog too.
   const { showError, showErrorResponse } = useNotify();
-  const save = (body: Record<string, ProposalFieldState | DocumentFormat[]>) =>
+  const save = (body: FieldConfigChange) =>
     update(body).catch((error) => {
       const messages = getFieldErrorMessages(error, 'proposal_field_config');
       if (!messages.length) {
@@ -267,6 +289,26 @@ export const ProposalFieldsSection: FC<ProposalFieldsSectionProps> = ({
               formats?.length
                 ? formatDocumentFormats(formats)
                 : translate('Every format')
+            }
+          />
+          <NumberEditField
+            name="supporting_documents_max_pdf_pages"
+            label={translate('Maximum PDF pages')}
+            // Unlike the formats, it can be lowered while applicants are
+            // writing: say what becomes of the documents they already have.
+            description={translate(
+              'Most pages a supporting document in PDF may have, checked when it is uploaded and again when the proposal is submitted. It can be changed at any time: a draft holding a longer document is refused until the applicant replaces it. Leave empty for no limit.',
+            )}
+            descriptionTooltip={false}
+            dialogSize="sm"
+            // No `min`: the field would turn a 0 into 1 on leaving it, in
+            // place of saying that 0 is no limit.
+            step={1}
+            validate={pageLimit}
+            emptyValue={null}
+            disabled={isReadOnly}
+            renderValue={(pages?: number | null) =>
+              pages ? String(pages) : translate('No limit')
             }
           />
         </EditFieldProvider>

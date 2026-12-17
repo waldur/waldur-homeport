@@ -53,6 +53,13 @@ describe('ProposalSidebar', () => {
     expect(screen.getByRole('button', { name: 'Submit' })).toBeInTheDocument();
   });
 
+  it('keeps the reason the last submit was refused in view', () => {
+    const reason = '“plan.pdf” has 12 pages, limit 10.';
+    renderSidebar(true, { refusedSubmit: [reason] });
+    expect(screen.getByText('Not submitted')).toBeInTheDocument();
+    expect(screen.getByText(reason)).toBeInTheDocument();
+  });
+
   it('leaves submitting to a manager for a proposal administrator', () => {
     renderSidebar(false);
     expect(

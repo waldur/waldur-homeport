@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import {
   proposalProposalsAttachDocument,
   proposalProposalsChecklistRetrieve,
+  proposalProposalsSubmit,
   proposalProposalsSubmitAnswers,
   proposalProposalsUpdateProjectDetails,
 } from 'waldur-js-client';
@@ -145,8 +146,11 @@ vi.mock('./ProposalSidebar', () => ({
     hasUnsavedChanges,
     hasRefusedValues,
     onSelectStep,
+    refusedSubmit,
   }) => (
     <>
+      <button type="submit">Submit</button>
+      <span data-testid="refused-submit">{refusedSubmit?.join(' ')}</span>
       <button type="button" onClick={saveAsDraft}>
         Save as draft
       </button>
@@ -268,6 +272,42 @@ describe('ProposalSubmissionStep', () => {
     expect(screen.getByTestId('refused-documents')).toHaveTextContent(
       'cv.pdf: This call accepts supporting documents only as PDF.',
     );
+  });
+
+  // Over the page limit: checked when the proposal is submitted, after the
+  // documents picked since the last save were attached.
+  it('does not attach a file again after the submit itself is refused', async () => {
+    const reason = '“plan.pdf” has 12 pages, limit 10.';
+    vi.mocked(proposalProposalsUpdateProjectDetails).mockResolvedValue(
+      {} as any,
+    );
+    vi.mocked(proposalProposalsAttachDocument).mockResolvedValue({} as any);
+    vi.mocked(proposalProposalsSubmit).mockRejectedValue({
+      status: 400,
+      statusText: 'Bad Request',
+      data: [reason],
+    });
+    const { showError, showErrorResponse } = useNotify();
+    renderStep();
+    await userEvent.click(screen.getByText('Attach'));
+
+    await userEvent.click(screen.getByText('Submit'));
+    await waitFor(() =>
+      expect(showError).toHaveBeenCalledWith(`Not submitted: ${reason}`),
+    );
+    expect(showErrorResponse).not.toHaveBeenCalled();
+    expect(screen.getByTestId('refused-submit')).toHaveTextContent(reason);
+    expect(screen.getByTestId('dirty')).not.toHaveTextContent(
+      'supporting_documentation',
+    );
+
+    vi.mocked(proposalProposalsSubmit).mockResolvedValue({} as any);
+    await userEvent.click(screen.getByText('Submit'));
+    await waitFor(() =>
+      expect(proposalProposalsSubmit).toHaveBeenCalledTimes(2),
+    );
+    expect(proposalProposalsAttachDocument).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('refused-submit')).toBeEmptyDOMElement();
   });
 
   it('fails the save when an upload breaks for another reason', async () => {
