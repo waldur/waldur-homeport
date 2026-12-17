@@ -154,6 +154,9 @@ export const AccordionCard: FC<AccordionCardProps> = (props) => {
           <div
             className={cn(
               'px-[1.85rem] py-[1.23rem]',
+              // A divided list opening the body pads its own first row: the
+              // body's padding on top of it set that row apart from the rest.
+              'has-[>[data-slot=property-list][data-variant=divided]:first-child]:pt-0 has-[>:first-child>[data-slot=property-list][data-variant=divided]:first-child]:pt-0',
               props.secondary &&
                 'px-[1.23rem] pt-[1.23rem] pb-[calc(0.923rem-4px)]',
               props.size === 'sm' && 'p-[1.23rem] pb-[0.923rem]',
