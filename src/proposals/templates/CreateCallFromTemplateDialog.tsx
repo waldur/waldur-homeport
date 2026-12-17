@@ -9,7 +9,16 @@ import {
   proposalProtectedCallsImportCall,
 } from 'waldur-js-client';
 
-import { AlertItem, Badge, Card, cn, DialogSection } from 'waldur-ui';
+import {
+  AlertItem,
+  Badge,
+  Card,
+  cn,
+  CardContent,
+  CardHeader,
+  EmptyState,
+  HelpIcon,
+} from 'waldur-ui';
 
 import { format } from '@/core/ErrorMessageFormatter';
 import { LoadingErred } from '@/core/LoadingErred';
@@ -81,7 +90,7 @@ const PerTemplate: FC<{
     <span className="grid grid-cols-1">
       <span
         className={cn(
-          'col-start-1 row-start-1',
+          'col-start-1 row-start-1 grid',
           values.template && 'invisible',
         )}
       >
@@ -248,19 +257,29 @@ export const CreateCallFromTemplateDialog: FC<
                   label={translate('Call name')}
                   required
                 />
-                <Card bordered className="p-4">
-                  <DialogSection
-                    title={translate('Workflow')}
-                    description={translate(
-                      'The enabled steps of the template, in the order proposals go through them.',
-                    )}
-                  >
+                <Card bordered size="sm">
+                  <CardHeader>
+                    <span className="flex items-center gap-1.5">
+                      {translate('Workflow')}
+                      <HelpIcon
+                        label={translate(
+                          'The enabled steps of the template, in the order proposals go through them.',
+                        )}
+                      />
+                    </span>
+                  </CardHeader>
+                  <CardContent>
                     <PerTemplate
                       templates={templates}
                       hint={
-                        <span className="text-sm text-quaternary">
-                          {translate('Choose a template to see its workflow.')}
-                        </span>
+                        // Fills the area the tallest workflow keeps, so
+                        // the dialog does not change size.
+                        <EmptyState
+                          className="h-full justify-center"
+                          message={translate(
+                            'Choose a template to see its workflow.',
+                          )}
+                        />
                       }
                       render={(template, chosen) => (
                         <CallTemplateStepsPreview
@@ -272,7 +291,7 @@ export const CreateCallFromTemplateDialog: FC<
                         />
                       )}
                     />
-                  </DialogSection>
+                  </CardContent>
                 </Card>
               </>
             )}
