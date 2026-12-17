@@ -171,6 +171,21 @@ describe('Topology tab', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('marks a connection no security-group rule admits any more', async () => {
+    answer([
+      dependency('d-1', 'api', 'db', 5432, {
+        origin: 'detected',
+        unbacked_since: '2026-12-12T10:00:00Z',
+      }),
+      dependency('d-2', 'lb', 'api', 443),
+    ]);
+    openConnections(false);
+    await waitFor(() =>
+      expect(within(table()).getAllByRole('row')).toHaveLength(3),
+    );
+    expect(within(table()).getAllByText('No rule admits it')).toHaveLength(1);
+  });
+
   it('tells a reader with nothing to see that no connection is recorded', async () => {
     answer([]);
     renderView(false);

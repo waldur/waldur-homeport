@@ -51474,6 +51474,11 @@
       "feature_area": "openstack-tenant"
     }
   },
+  "No rule admits it": {
+    "context": {
+      "feature_area": "topology"
+    }
+  },
   "No run was recorded for this validation.": {
     "context": {
       "feature_area": "dr"
@@ -51517,6 +51522,16 @@
   "No security rules configured": {
     "context": {
       "feature_area": "common"
+    }
+  },
+  "No security-group rule has admitted this connection since {date}.": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "topology"
     }
   },
   "No selector": {

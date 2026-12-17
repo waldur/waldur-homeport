@@ -91,5 +91,11 @@ describe('Infosystem audit log', () => {
     expect(EVENT_KINDS.dependencies).toContain(
       'infosystem_dependency_dismissed',
     );
+    expect(EVENT_KINDS.dependencies).toEqual(
+      expect.arrayContaining([
+        'infosystem_dependency_unbacked',
+        'infosystem_dependency_backed',
+      ]),
+    );
   });
 });
