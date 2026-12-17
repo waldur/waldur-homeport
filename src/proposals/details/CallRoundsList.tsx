@@ -18,6 +18,7 @@ import { RoundExpandableRow } from '../update/rounds/RoundExpandableRow';
 import { RoundLifecycleBadge } from '../update/rounds/RoundLifecycleBadge';
 import {
   canReadRoundCommittee,
+  canReadSentMail,
   getRoundStatus,
   getRoundsWithStatus,
   isOnCallTeam,
@@ -81,6 +82,7 @@ export const CallRoundsList: FC<CallRoundsListProps> = (props) => {
             ? { canEdit: false }
             : undefined
         }
+        canReadMail={canReadSentMail(user, props.call)}
       />
     ),
     [props.call, user],

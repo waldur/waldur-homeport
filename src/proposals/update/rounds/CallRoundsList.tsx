@@ -11,6 +11,7 @@ import { formatRoundCutoff } from '@/proposals/roundCutoff';
 import { Call } from '@/proposals/types';
 import {
   canReadRoundCommittee,
+  canReadSentMail,
   getCallReadOnlyReason,
   getRoundMenuAccess,
   getRoundStatus,
@@ -97,10 +98,15 @@ export const CallRoundsList: FC<CallRoundsListProps> = ({
       <RoundExpandableRow
         row={props.row}
         call={call}
+        canReadMail={canReadSentMail(user, call)}
         // Closing rounds alone does not open the committee's record.
         committee={
           canReadRoundCommittee(user, call, props.row)
-            ? { canEdit: canUpdate, callUuid: call.uuid, refetch }
+            ? {
+                canEdit: canUpdate,
+                callUuid: call.uuid,
+                refetch,
+              }
             : undefined
         }
       />

@@ -1,9 +1,21 @@
 import { screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/harness';
 
 import { RoundExpandableRow } from './RoundExpandableRow';
+
+// Tables of their own, tested on their own.
+vi.mock('@/proposals/round/sent-emails/RoundSentEmailsTable', () => ({
+  RoundSentEmailsTable: () => <div data-testid="sent-emails" />,
+}));
+vi.mock('@/proposals/round/ranking/RoundRankingTable', () => ({
+  RoundRankingTable: () => null,
+}));
+vi.mock('@/proposals/round/meeting-notes/RoundMeetingNotesPanel', () => ({
+  RoundMeetingNotesPanel: () => null,
+}));
 
 const round = {
   uuid: 'round-uuid',
@@ -51,5 +63,47 @@ describe('RoundExpandableRow adoption section', () => {
     expect(screen.getByTestId('round-adoption')).toHaveTextContent(
       'Not recorded',
     );
+  });
+});
+
+describe('RoundExpandableRow sent emails', () => {
+  const renderTabs = (canReadMail: boolean, committee?: object) =>
+    renderWithProviders(
+      <RoundExpandableRow
+        row={round}
+        call={call}
+        committee={committee as any}
+        canReadMail={canReadMail}
+      />,
+    );
+
+  it("is a tab for the call's managers, read once it is opened", async () => {
+    const user = userEvent.setup();
+    renderTabs(true, { canEdit: true });
+    expect(screen.queryByTestId('sent-emails')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Sent emails' }));
+    expect(screen.getByTestId('sent-emails')).toBeInTheDocument();
+    // Leaving and returning reads it again.
+    await user.click(screen.getByRole('tab', { name: 'Details' }));
+    expect(screen.queryByTestId('sent-emails')).not.toBeInTheDocument();
+  });
+
+  it('is not offered to the panel, who may not read it', () => {
+    renderTabs(false, { canEdit: false });
+    expect(screen.getByRole('tab', { name: 'Ranking' })).toBeVisible();
+    expect(
+      screen.queryByRole('tab', { name: 'Sent emails' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("stays for a manager kept from the committee's record", () => {
+    renderTabs(true);
+    expect(screen.getByRole('tab', { name: 'Sent emails' })).toBeVisible();
+    expect(
+      screen.queryByRole('tab', { name: 'Ranking' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('tab', { name: 'Meeting notes' }),
+    ).not.toBeInTheDocument();
   });
 });

@@ -12,14 +12,13 @@ import { DiagramPalette, useDiagramPalette } from '@/core/diagram/palette';
 import { ScrollRegion } from '@/core/diagram/ScrollRegion';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
-import { getProposalStateOptions } from '@/proposals/utils';
 import { outcomeLabel } from '@/proposals/workflow/constants';
 import Table from '@/table/Table';
 import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
-import { recipientLabel, triggerLabel } from '../mail/labels';
+import { audienceLabel, mailLabel } from '../mail/labels';
 import { useProposalWorkflowTimeline } from '../queries';
 
 import { WorkflowMailDialog } from './WorkflowMailDialog';
@@ -409,26 +408,6 @@ const stepText = (step: WorkflowTimelineStep, now: number) => {
     .join('; ');
 };
 
-/** "Step started", or the mail's name where it has no trigger. */
-/** What a mail was about: the proposal's own mails by their template, a
- * step's mail by its trigger. */
-const mailLabel = (row: WorkflowTimelineNotification) => {
-  if (row.template === 'new_proposal_submitted') {
-    return translate('New proposal submitted');
-  }
-  if (row.template === 'proposal_state_changed') {
-    const state = getProposalStateOptions().find(
-      (option) => option.value === row.trigger,
-    );
-    return translate('Proposal {state}', {
-      state: (state?.label ?? row.trigger).toLowerCase(),
-    });
-  }
-  return row.trigger
-    ? triggerLabel(row.trigger)
-    : row.template.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
-};
-
 const MailTable: FC<{ timeline: WorkflowTimeline }> = ({ timeline }) => {
   const rowsRef = useRef(timeline.notifications);
   rowsRef.current = timeline.notifications;
@@ -467,9 +446,7 @@ const MailTable: FC<{ timeline: WorkflowTimeline }> = ({ timeline }) => {
       title: translate('To'),
       render: ({ row }) => (
         <>
-          {row.audience
-            ? recipientLabel(row.audience)
-            : renderFieldOrDash(null)}
+          {row.audience ? audienceLabel(row.audience) : renderFieldOrDash(null)}
         </>
       ),
     },
