@@ -21,6 +21,10 @@ export interface MicroAppEntry {
   visibleTo: {
     /** Feature flags ("section.key") that must all be on. */
     features: string[];
+    /** Feature flags of which at least one must be on, besides `features`:
+     * an app made of modules, each behind its own flag. Empty, or absent in
+     * a registry written before it existed, for no such condition. */
+    anyFeatures?: string[];
     /** Role names (e.g. "OFFERING.MANAGER") of which the user holds one;
      * empty, with no positions either, for every signed-in user. Staff and
      * support pass. */
@@ -105,12 +109,19 @@ export const mergeFeatureFlags = (
   return merged;
 };
 
-/** Whether every feature `app` needs (its `visibleTo.features`) is on. */
+/**
+ * Whether every feature `app` needs (its `visibleTo.features`) is on, and
+ * one of its `visibleTo.anyFeatures` if it lists any.
+ */
 export const hasMicroAppFeatures = (
   app: MicroAppEntry,
   features: FeatureFlags,
 ): boolean =>
-  app.visibleTo.features.every((feature) => isFeatureOn(features, feature));
+  app.visibleTo.features.every((feature) => isFeatureOn(features, feature)) &&
+  (!app.visibleTo.anyFeatures?.length ||
+    app.visibleTo.anyFeatures.some((feature) =>
+      isFeatureOn(features, feature),
+    ));
 
 /** Whether `viewer` is shown `app` in the quick shortcuts menu. */
 export const isMicroAppVisible = (

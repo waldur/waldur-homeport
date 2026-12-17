@@ -65,6 +65,8 @@ const entryOf = (name) => {
     icon: typeof waldur.icon === 'string' ? waldur.icon : '',
     visibleTo: {
       features: asStrings(visibleTo.features),
+      // One of these must be on too: an app of modules with flags of their own.
+      anyFeatures: asStrings(visibleTo.anyFeatures),
       roles: asStrings(visibleTo.roles),
       // Kinds of expert position on a call (users/me call_positions).
       positions: asStrings(visibleTo.positions),

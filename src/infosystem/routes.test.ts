@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ENV } from '@/core/config';
 import { InfosystemFeatures } from '@/FeaturesEnums';
@@ -6,6 +6,14 @@ import { getTabs } from '@/navigation/useTabs';
 import { states } from '@/states';
 
 import { LEGACY_TAB_STATES } from './routes';
+
+// Whether the user may open each infosystem micro-app (appAccess.test.ts
+// covers the rule itself).
+const apps = vi.hoisted(() => ({ costs: true, resilience: true }));
+vi.mock('./appAccess', () => ({
+  isCostsAppOffered: () => apps.costs,
+  isResilienceAppOffered: () => apps.resilience,
+}));
 
 const byName = new Map(states.map((state) => [state.name, state]));
 const get = (name: string) => {
@@ -70,6 +78,8 @@ describe('infosystem routes', () => {
       getTabs(get('infosystem'), states).map((tab) => tab.title);
     afterEach(() => {
       ENV.FEATURES = features;
+      apps.costs = true;
+      apps.resilience = true;
     });
 
     it('draws the workspace tabs from its child states', () => {
@@ -91,6 +101,25 @@ describe('infosystem routes', () => {
     it('leaves out the tabs of disabled modules', () => {
       setFeatures({ enabled: true });
       // The audit log is no module: everyone who sees it has it.
+      expect(titles()).toEqual([
+        'Dashboard',
+        'Components',
+        'Topology',
+        'Audit log',
+      ]);
+    });
+
+    it('leaves out the tabs of a micro-app that is off for the user', () => {
+      setFeatures({
+        enabled: true,
+        resilience: true,
+        cost_estimation: true,
+        disaster_recovery: true,
+      });
+      apps.costs = false;
+      expect(titles()).not.toContain('Plan');
+      expect(titles()).toContain('Resilience');
+      apps.resilience = false;
       expect(titles()).toEqual([
         'Dashboard',
         'Components',

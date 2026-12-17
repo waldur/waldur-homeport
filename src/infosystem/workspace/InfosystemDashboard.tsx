@@ -20,6 +20,7 @@ import {
 import { defaultCurrency } from '@/core/formatCurrency';
 import { translate } from '@/i18n';
 
+import { isCostsAppOffered, isResilienceAppOffered } from '../appAccess';
 import { isCostEstimationVisible, isResilienceVisible } from '../features';
 import {
   ANALYSIS_QUERY_KEY,
@@ -156,15 +157,20 @@ const DashboardCards: FC<{
           label: translate('Current monthly cost'),
           value: getCostValue(cost),
           footer: getCostFooter(cost.data),
-          link: {
-            to: 'infosystem.plan',
-            params,
-            label: translate('Plan a change'),
-          },
+          link: isCostsAppOffered()
+            ? {
+                to: 'infosystem.plan',
+                params,
+                label: translate('Plan a change'),
+              }
+            : undefined,
         };
 
   // The same figures as the Resilience tab, which each of them opens.
-  const resilienceLink = { to: 'infosystem.resilience', params };
+  // Only while the Resilience and DR app is offered to the user.
+  const resilienceLink = isResilienceAppOffered()
+    ? { to: 'infosystem.resilience', params }
+    : undefined;
   const resilience: StatCardGridItem[] = !showResilience
     ? []
     : data

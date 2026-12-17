@@ -6,6 +6,7 @@ import { isFeatureVisible } from '@/features/connect';
 import { InfosystemFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 
+import { isCostsAppOffered, isResilienceAppOffered } from './appAccess';
 import { isCostEstimationVisible } from './features';
 import { canUpdateCurrentInfosystems } from './permissions';
 import { loadInfosystem } from './resolve';
@@ -71,6 +72,7 @@ export const states: StateDeclaration[] = [
       auth: true,
       feature: InfosystemFeatures.cost_estimation,
       title: () => translate('Price calculator'),
+      permissions: [isCostsAppOffered],
     },
   },
 
@@ -215,6 +217,7 @@ export const states: StateDeclaration[] = [
       breadcrumb: () => translate('Resilience'),
       priority: 120,
       feature: InfosystemFeatures.resilience,
+      permissions: [isResilienceAppOffered],
     },
   },
   {
@@ -238,6 +241,7 @@ export const states: StateDeclaration[] = [
       breadcrumb: () => translate('Disaster recovery'),
       priority: 140,
       feature: InfosystemFeatures.disaster_recovery,
+      permissions: [isResilienceAppOffered],
     },
   },
   {
@@ -268,7 +272,7 @@ export const states: StateDeclaration[] = [
       priority: 130,
       feature: InfosystemFeatures.cost_estimation,
       // The backend switches the estimation off while prices are concealed.
-      permissions: [isCostEstimationVisible],
+      permissions: [isCostsAppOffered, isCostEstimationVisible],
     },
   },
   {
@@ -287,7 +291,7 @@ export const states: StateDeclaration[] = [
       // A full-page flow: neither the infosystem's header nor its tabs.
       skipHero: true,
       feature: InfosystemFeatures.cost_estimation,
-      permissions: [isCostEstimationVisible],
+      permissions: [isCostsAppOffered, isCostEstimationVisible],
       hideHeaderMenu: true,
     },
   },
@@ -364,6 +368,7 @@ export const states: StateDeclaration[] = [
       // Only who changes the organization's infosystems sets them up; the
       // infosystems module must be on as well.
       permissions: [
+        isResilienceAppOffered,
         () => isFeatureVisible(InfosystemFeatures.enabled),
         canUpdateCurrentInfosystems,
       ],
