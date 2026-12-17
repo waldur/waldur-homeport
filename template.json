@@ -13790,6 +13790,7 @@
       "feature_area": "diagram"
     }
   },
+  "Changes not submitted in time": {},
   "Changes requested": {
     "context": {
       "feature_area": "proposal"
@@ -17538,6 +17539,7 @@
       "feature_area": "workflow-description"
     }
   },
+  "Contribution handed to someone": {},
   "Contribution reopened": {
     "context": {
       "feature_area": "mail"
@@ -28280,6 +28282,7 @@
       "feature_area": "workflow-steps"
     }
   },
+  "Evaluator role assigned": {},
   "Evaluator role given or taken away": {
     "context": {
       "feature_area": "workflow-description"
@@ -28295,6 +28298,7 @@
       "feature_area": "mail"
     }
   },
+  "Evaluator role removed": {},
   "Evaluator roles": {
     "context": {
       "primary_ui_type": "title",
@@ -33445,6 +33449,8 @@
       "feature_area": "provider-calls"
     }
   },
+  "Handed contribution accepted": {},
+  "Handed contribution withdrawn": {},
   "Handed on": {
     "context": {
       "feature_area": "provider-calls"
@@ -33461,6 +33467,12 @@
         }
       },
       "feature_area": "provider-calls"
+    }
+  },
+  "Handed over": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "sent-emails"
     }
   },
   "Handed to you; accept it to fill it in.": {},
@@ -37795,6 +37807,11 @@
       "feature_area": "my-infrastructure"
     }
   },
+  "It was not sent, so no text was kept.": {
+    "context": {
+      "feature_area": "sent-emails"
+    }
+  },
   "It will be able to see what your staff account can see anywhere in this portal, not only in your own organizations and projects. Allow it only if you trust it with that.": {
     "context": {
       "feature_area": "oauth"
@@ -41019,7 +41036,7 @@
   "Mail": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "workflow-description"
+      "feature_area": "sent-emails"
     }
   },
   "Mail sent before sends were logged, without times: {steps}.": {
@@ -47086,6 +47103,11 @@
       "feature_area": "common"
     }
   },
+  "No mail is listed for the proposals of this round. Mail sent before this list existed is shown on its proposal only.": {
+    "context": {
+      "feature_area": "sent-emails"
+    }
+  },
   "No mail selected": {
     "context": {
       "feature_area": "mail"
@@ -49410,6 +49432,16 @@
   "Not sent yet": {
     "context": {
       "feature_area": "assignments"
+    }
+  },
+  "Not sent: the recipient switched this mail off.": {
+    "context": {
+      "feature_area": "sent-emails"
+    }
+  },
+  "Not sent: this notification is switched off on this site.": {
+    "context": {
+      "feature_area": "sent-emails"
     }
   },
   "Not set": {
@@ -52832,6 +52864,12 @@
   "Operators can force this off at deploy time with WALDUR_TELEMETRY_ENABLED=false, which overrides this setting.": {
     "context": {
       "feature_area": "telemetry"
+    }
+  },
+  "Opted out": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "sent-emails"
     }
   },
   "Option": {
@@ -59958,6 +59996,12 @@
   "Proposal submitted": {
     "context": {
       "feature_area": "workflow-description"
+    }
+  },
+  "Proposal submitted (to applicants and call managers)": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "sent-emails"
     }
   },
   "Proposal submitted successfully": {
@@ -72328,6 +72372,12 @@
       "feature_area": "diagram"
     }
   },
+  "Sent emails": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "sent-emails"
+    }
+  },
   "Sent for every event of this step in place of the call's wording of \"{kind}\". The other steps keep the call's wording.": {
     "context": {
       "variables": {
@@ -77307,6 +77357,12 @@
       "feature_area": "common"
     }
   },
+  "Switched off": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "sent-emails"
+    }
+  },
   "Switched off on this portal": {
     "context": {
       "feature_area": "mail"
@@ -80942,6 +80998,16 @@
   },
   "The lowest score cannot be below 0.": {},
   "The mail cannot be previewed.": {},
+  "The mail server accepted it. Mail returned later is not seen here.": {
+    "context": {
+      "feature_area": "sent-emails"
+    }
+  },
+  "The mail server could not be reached or refused it.": {
+    "context": {
+      "feature_area": "sent-emails"
+    }
+  },
   "The maintenance will be marked completed immediately. Please provide a reason that will be recorded in internal notes.": {
     "context": {
       "feature_area": "actions"
@@ -83295,7 +83361,7 @@
   },
   "The text of this mail was not kept.": {
     "context": {
-      "feature_area": "diagram"
+      "feature_area": "sent-emails"
     }
   },
   "The three sites of the three-site layout must differ.": {
@@ -98167,6 +98233,11 @@
       "feature_area": "deploy"
     }
   },
+  "View mail": {
+    "context": {
+      "feature_area": "sent-emails"
+    }
+  },
   "View mode": {
     "context": {
       "feature_area": "charts"
@@ -105397,6 +105468,11 @@
       "action_type": "read"
     }
   },
+  "sent emails": {
+    "context": {
+      "feature_area": "sent-emails"
+    }
+  },
   "server groups": {
     "context": {
       "feature_area": "deploy"
@@ -106497,6 +106573,18 @@
         }
       },
       "feature_area": "connected-apps"
+    }
+  },
+  "{audience} ({role})": {
+    "context": {
+      "variables": {
+        "audience": {
+          "type": "unknown"
+        },
+        "role": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "{audience}, 1 person": {
@@ -110267,7 +110355,7 @@
           "type": "email"
         }
       },
-      "feature_area": "diagram"
+      "feature_area": "sent-emails"
     }
   },
   "{minutes} min": {

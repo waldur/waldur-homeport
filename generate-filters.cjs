@@ -721,7 +721,11 @@ ${jsx}    )}\n`
               type = f.optionsPlaceholder.replace(/Options$/, 'Option');
               if (f.isMulti) type += '[]';
             } else if (f.valueType) type = f.valueType;
-            return `  ${f.name}: ${f.isMulti && !type.endsWith('[]') ? `${type}[]` : type};`;
+            // The form of a list parameter holds a list only where several
+            // values can be picked; a typed one is wrapped by the selector.
+            const holdsList =
+              f.isMulti && ['Autocomplete', 'Select'].includes(f.component);
+            return `  ${f.name}: ${holdsList && !type.endsWith('[]') ? `${type}[]` : type};`;
           })
           .join('\n');
 

@@ -323,6 +323,11 @@ export const canReadCallReports = (user: User, call: Call): boolean =>
 export const canExportCall = (user: User, call: Call): boolean =>
   canUpdateCall(user, call) || Boolean(checkIsStaffOrSupport(user));
 
+/** Mirrors the backend gate on the mail sent for a round's proposals, which
+ * names its recipients. */
+export const canReadSentMail = (user: User, call: Call): boolean =>
+  canUpdateCall(user, call) || Boolean(checkIsStaffOrSupport(user));
+
 /** Mirrors the backend's `_may_read_call_workflow`: the call's workflow
  * configuration and its calendar are for the call's team, staff and
  * support, never the panel, reviewers or applicants. */
