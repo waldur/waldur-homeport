@@ -6171,6 +6171,11 @@
       "feature_area": "ai-assistant"
     }
   },
+  "Analyze the resilience of an infosystem: single points of failure, the sites it spans and the components with fewer or more resources than expected.": {
+    "context": {
+      "feature_area": "features"
+    }
+  },
   "Analyze usage": {
     "context": {
       "primary_ui_type": "label",
@@ -6934,6 +6939,12 @@
   "Approve apps from your own sign-in": {
     "context": {
       "feature_area": "oauth"
+    }
+  },
+  "Approve dr gate for infosystem": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
     }
   },
   "Approve justification": {
@@ -15423,7 +15434,8 @@
   "Collective panel evaluation consolidating expert reviews.": {},
   "Collector": {
     "context": {
-      "feature_area": "generated"
+      "primary_ui_type": "title",
+      "feature_area": "inbox"
     }
   },
   "Collector has been created.": {
@@ -19069,6 +19081,12 @@
       "feature_area": "hpas"
     }
   },
+  "Create infosystem": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
   "Create issue status": {
     "context": {
       "feature_area": "issue-statuses"
@@ -19213,6 +19231,12 @@
     }
   },
   "Create permission customer": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
+  "Create permission for infosystem": {
     "context": {
       "primary_ui_type": "label",
       "feature_area": "roles"
@@ -22416,6 +22440,12 @@
       "feature_area": "s3-browser"
     }
   },
+  "Delete infosystem": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
   "Delete invitation": {
     "context": {
       "primary_ui_type": "title",
@@ -22521,6 +22551,12 @@
     }
   },
   "Delete permission customer": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
+  "Delete permission for infosystem": {
     "context": {
       "primary_ui_type": "label",
       "feature_area": "roles"
@@ -27931,6 +27967,11 @@
       "feature_area": "plan"
     }
   },
+  "Estimate what a change to an infosystem costs, and suggest priced changes. Off while the portal conceals prices.": {
+    "context": {
+      "feature_area": "features"
+    }
+  },
   "Estimate, across your keys": {
     "context": {
       "feature_area": "ai-inference"
@@ -28794,6 +28835,12 @@
   "Exclusive user access required": {
     "context": {
       "feature_area": "partitions"
+    }
+  },
+  "Execute dr operation": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
     }
   },
   "Executing": {
@@ -32170,7 +32217,11 @@
       "feature_area": "plans"
     }
   },
-  "Frontend version": {},
+  "Frontend version": {
+    "context": {
+      "feature_area": "generated"
+    }
+  },
   "Full": {
     "context": {
       "primary_ui_type": "label"
@@ -36163,6 +36214,12 @@
     }
   },
   "Informational - client's request to get or provide additional information related to a service.": {},
+  "Infosystem": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
+  "Infosystems: systems made of resources, priced and analyzed together": {},
   "Infrastructure": {
     "context": {
       "primary_ui_type": "label"
@@ -42628,6 +42685,7 @@
       "feature_area": "create"
     }
   },
+  "Maximum number of entries in one software catalog push: packages, versions and targets of a pushed catalog, or items of an availability update": {},
   "Maximum number of files": {
     "context": {
       "feature_area": "questions"
@@ -42654,6 +42712,7 @@
   "Maximum number of network ACL entries per personal access token.": {},
   "Maximum number of past messages included in the AI Assistant context window.": {},
   "Maximum number of proposals a single reviewer can be assigned": {},
+  "Maximum number of pushed software catalogs an organization may own. A push that would create one more is refused; pushes into existing catalogs and staff pushes are not limited. 0 means no limit.": {},
   "Maximum number of reviewers that can be assigned to each proposal": {},
   "Maximum number of service accounts": {
     "context": {
@@ -56583,6 +56642,11 @@
     }
   },
   "Plan components": {},
+  "Plan copies of the resources of an infosystem at other sites.": {
+    "context": {
+      "feature_area": "features"
+    }
+  },
   "Plan description": {
     "context": {
       "feature_area": "plan"
@@ -61152,6 +61216,12 @@
       "feature_area": "integration"
     }
   },
+  "Push software catalog": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
   "Python format string for auto-generated resource names. Available variables: {customer_name}, {customer_slug}, {project_name}, {project_slug}, {offering_name}, {offering_slug}, {plan_name}, {counter}, {attributes[KEY]}.": {
     "context": {
       "variables": {
@@ -64712,6 +64782,12 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "cost-policies"
+    }
+  },
+  "Request dr operation": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
     }
   },
   "Request editing": {
@@ -73786,6 +73862,11 @@
       "feature_area": "features"
     }
   },
+  "Show infosystems, their components and the resources bound to them, and enable their API. Each module below also needs this. Experimental.": {
+    "context": {
+      "feature_area": "features"
+    }
+  },
   "Show insights for the active calls": {
     "context": {
       "feature_area": "ai-assistant"
@@ -74826,6 +74907,7 @@
   },
   "Software catalog": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "marketplace"
     }
   },
@@ -94761,6 +94843,12 @@
       "feature_area": "actions"
     }
   },
+  "Update infosystem": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
   "Update integration": {
     "context": {
       "primary_ui_type": "label",
@@ -94900,6 +94988,12 @@
     }
   },
   "Update permission customer": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
+  "Update permission for infosystem": {
     "context": {
       "primary_ui_type": "label",
       "feature_area": "roles"
@@ -98050,6 +98144,12 @@
   "View identities": {
     "context": {
       "feature_area": "posix-id-pools"
+    }
+  },
+  "View infosystem": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
     }
   },
   "View invoice items": {
