@@ -256,13 +256,13 @@ export const CreateCallFromTemplateDialog: FC<
                   label={translate('Call name')}
                   required
                 />
-                <DialogSection
-                  title={translate('Workflow')}
-                  description={translate(
-                    'The enabled steps of the template, in the order proposals go through them.',
-                  )}
-                >
-                  <Card bordered className="p-3">
+                <Card bordered className="p-4">
+                  <DialogSection
+                    title={translate('Workflow')}
+                    description={translate(
+                      'The enabled steps of the template, in the order proposals go through them.',
+                    )}
+                  >
                     <PerTemplate
                       templates={templates}
                       hint={
@@ -280,8 +280,8 @@ export const CreateCallFromTemplateDialog: FC<
                         />
                       )}
                     />
-                  </Card>
-                </DialogSection>
+                  </DialogSection>
+                </Card>
               </>
             )}
 
