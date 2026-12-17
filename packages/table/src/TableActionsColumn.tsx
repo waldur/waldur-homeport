@@ -20,7 +20,7 @@ export const TableActionsHead: FC<TableActionsHeadProps> = ({
     <th
       data-slot="header-actions"
       className={classNames(
-        'h-[44px] w-[50px] py-0 px-2 last:pe-[var(--table-edge-px,9.75px)] align-middle text-left text-xs font-medium text-quaternary whitespace-nowrap',
+        'h-[44px] w-[50px] py-0 px-2 last:pe-[var(--table-edge-px,16px)] align-middle text-left text-xs font-medium text-quaternary whitespace-nowrap',
         getPinnedActionsClasses(isPinned, isFloating),
       )}
     >
@@ -67,7 +67,7 @@ export const TableActionsCell: FC<TableActionsCellProps> = ({
     <td
       data-slot="row-actions"
       className={classNames(
-        'h-[44px] py-0 px-2 last:pe-[var(--table-edge-px,9.75px)] align-middle text-quaternary',
+        'h-[44px] py-0 px-2 last:pe-[var(--table-edge-px,16px)] align-middle text-quaternary',
         getPinnedActionsClasses(isPinned, isFloating),
       )}
       onClick={(e) => e.stopPropagation()}
