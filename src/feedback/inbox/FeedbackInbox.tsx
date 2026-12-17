@@ -216,7 +216,11 @@ export const FeedbackInbox: FC<Partial<TableWithPortal>> = ({ portal }) => {
       formId={FeedbackReportsFilterFormId}
       expandableRow={FeedbackReportExpandableRow}
       rowActions={({ row }) => (
-        <FeedbackReportActions row={row} refetch={tableProps.fetch} />
+        <FeedbackReportActions
+          row={row}
+          refetch={tableProps.fetch}
+          resetSelection={tableProps.resetSelection}
+        />
       )}
       emptyMessage={translate(
         'Feedback users send from any page shows up here.',
