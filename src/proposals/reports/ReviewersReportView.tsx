@@ -225,7 +225,7 @@ export const ReviewersReportView: FC<ReportViewProps<'reviewers'>> = ({
         orderField: 'reviews_overdue',
         render: ({ row }) =>
           row.reviews_overdue ? (
-            <span className="text-danger font-medium">
+            <span className="text-danger">
               {formatNumber(row.reviews_overdue)}
             </span>
           ) : (

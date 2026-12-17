@@ -1,7 +1,7 @@
 export { Calendar } from './Calendar';
 export type { DateRange, Matcher } from 'react-day-picker';
 export { DatePicker, timeRowClassName } from './DatePicker';
-export type { DatePickerProps } from './DatePicker';
+export type { DatePickerPreset, DatePickerProps } from './DatePicker';
 export { DateRangePicker } from './DateRangePicker';
 export type {
   DateRangePickerHandle,

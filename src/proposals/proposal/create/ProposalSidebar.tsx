@@ -2,6 +2,7 @@ import { WarningCircleIcon } from '@phosphor-icons/react';
 import { ReactNode, useMemo, useState } from 'react';
 import { ProposalCanSubmitResponse } from 'waldur-js-client';
 
+import { uploadingFilesReason } from 'waldur-projects';
 import { BaseButton, cn, LinkButton } from 'waldur-ui';
 
 import { Panel } from '@/core/Panel';
@@ -29,6 +30,8 @@ interface CompletionPageSidebarProps extends SidebarProps {
   /** Deleting the draft, for whoever may: shown below Save as draft. */
   deleteAction?: ReactNode;
   isSaving?: boolean;
+  /** A picked file is still uploading: saving now would leave it out. */
+  uploading?: boolean;
   /** Whether the form holds edits that Save as draft has not sent yet. */
   hasUnsavedChanges?: boolean;
   editable?: boolean;
@@ -215,6 +218,9 @@ export const ProposalSidebar = (props: CompletionPageSidebarProps) => {
     if (props.hasValidationErrors) {
       reasons.push(translate('Correct the fields marked as invalid.'));
     }
+    if (props.uploading) {
+      reasons.push(uploadingFilesReason());
+    }
     if (serverRefusal) {
       reasons.push(
         refusalIsStale
@@ -228,6 +234,7 @@ export const ProposalSidebar = (props: CompletionPageSidebarProps) => {
     hasIncompleteSteps,
     incompleteRequiredSteps,
     props.hasValidationErrors,
+    props.uploading,
     serverRefusal,
     refusalIsStale,
   ]);
@@ -308,6 +315,7 @@ export const ProposalSidebar = (props: CompletionPageSidebarProps) => {
               variant="primary"
               disabled={
                 props.isSaving ||
+                props.uploading ||
                 hasIncompleteSteps ||
                 props.hasValidationErrors ||
                 Boolean(serverRefusal)
@@ -339,15 +347,18 @@ export const ProposalSidebar = (props: CompletionPageSidebarProps) => {
             className="w-full mt-1.5"
             disabled={
               props.submitting ||
+              props.uploading ||
               !props.hasUnsavedChanges ||
               props.hasRefusedValues
             }
             disabledReason={
               props.submitting
                 ? translate('Saving draft...')
-                : !props.hasUnsavedChanges
-                  ? translate('No unsaved changes')
-                  : translate('Correct the fields marked as invalid.')
+                : props.uploading
+                  ? uploadingFilesReason()
+                  : !props.hasUnsavedChanges
+                    ? translate('No unsaved changes')
+                    : translate('Correct the fields marked as invalid.')
             }
             pending={props.isSaving}
             size="lg"

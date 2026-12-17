@@ -175,7 +175,7 @@ export const CallResourcePoolsSection: FC<CallResourcePoolsSectionProps> = ({
       {
         title: translate('Component'),
         render: ({ row }) => (
-          <span className="font-medium text-primary">
+          <span className="text-primary">
             {row.offering_name} / {row.component_name || row.component_type}
           </span>
         ),

@@ -131,7 +131,7 @@ export const UserDashboard: FC = () => {
         const response = await marketplacePublicOfferingsList({
           query: {
             has_active_terms_of_service: true,
-            user_has_offering_user: true,
+            user_uses_offering: true,
             user_has_consent: false,
             page_size: 1,
           },

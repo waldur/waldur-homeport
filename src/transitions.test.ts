@@ -92,6 +92,8 @@ vi.mock('./router', () => ({
         register(onErrorHandlers, { criteria, callback }),
     },
     urlService: { path: vi.fn(() => '/') },
+    // No state is registered, so the feature gate sees every state as visible.
+    stateRegistry: { get: vi.fn(() => undefined) },
   },
 }));
 

@@ -1,6 +1,8 @@
 import { FunctionComponent, useMemo } from 'react';
 import { userPermissionsList, UserPermissionsListData } from 'waldur-js-client';
 
+import { Card } from 'waldur-ui';
+
 import { formatDate } from '@/core/dateUtils';
 import { Link } from '@/core/Link';
 import { translate } from '@/i18n';
@@ -186,7 +188,11 @@ export const UserAffiliationsList: FunctionComponent<
 
   const canGrantRole = allowRoleGrant && Boolean(currentUser?.is_staff);
   const addRole = canGrantRole ? (
-    <AddUserRoleButton user={user} refetch={props.fetch} />
+    <AddUserRoleButton
+      user={user}
+      refetch={props.fetch}
+      buttonSize={hasActionBar ? undefined : 'sm'}
+    />
   ) : null;
   const headerActions = (
     <>
@@ -195,42 +201,54 @@ export const UserAffiliationsList: FunctionComponent<
     </>
   );
 
-  return (
-    <>
-      {/* The details dialog has no toolbar, and its filter menu portals
-          behind the dialog, so the filters are omitted there. Add still
-          opens the grant dialog. The row is omitted when there is no button,
-          so support does not get an empty gap above the table. */}
-      {!hasActionBar && addRole && (
-        <div className="flex justify-end mb-3">{addRole}</div>
+  const table = (
+    <Table
+      {...props}
+      columns={columns}
+      formId="UserAffiliationsFilter"
+      verboseName={translate('roles')}
+      title={translate('Roles and permissions')}
+      emptyMessage={translate(
+        'Roles are granted by creating an organization or accepting an invitation to an organization or project.',
       )}
-      <Table
-        {...props}
-        columns={columns}
-        formId="UserAffiliationsFilter"
-        verboseName={translate('roles')}
-        title={translate('Roles and permissions')}
-        emptyMessage={translate(
-          'Roles are granted by creating an organization or accepting an invitation to an organization or project.',
-        )}
-        placeholderHasRetry={hasSearchOrFilters}
-        filters={
-          hasActionBar ? (
-            <UserAffiliationsFilter showRoleStatus={isStaffOrSupport} />
-          ) : undefined
-        }
-        tableActions={headerActions}
-        initialPageSize={10}
-        expandableRow={UserAffiliationExpandableRow}
-        rowActions={UserAffiliationsRowActions}
-        hasActionBar={hasActionBar}
-        fullWidth={fullWidth}
-        cardBordered={cardBordered}
-        enableMultiSelect={hasActionBar}
-        multiSelectActions={
-          hasActionBar ? UserAffiliationsBulkRemoveButton : undefined
-        }
-      />
-    </>
+      placeholderHasRetry={hasSearchOrFilters}
+      filters={
+        hasActionBar ? (
+          <UserAffiliationsFilter showRoleStatus={isStaffOrSupport} />
+        ) : undefined
+      }
+      tableActions={headerActions}
+      initialPageSize={10}
+      expandableRow={UserAffiliationExpandableRow}
+      rowActions={UserAffiliationsRowActions}
+      hasActionBar={hasActionBar}
+      fullWidth={fullWidth}
+      cardBordered={cardBordered}
+      enableMultiSelect={hasActionBar}
+      multiSelectActions={
+        hasActionBar ? UserAffiliationsBulkRemoveButton : undefined
+      }
+    />
+  );
+
+  // The details dialog has no toolbar, and its filter menu portals behind the
+  // dialog, so the filters are omitted there. Add sits in a compact row framed
+  // with the table, as in an organization's expanded row; with no button the
+  // table stands alone.
+  return !hasActionBar && addRole ? (
+    <Card
+      variant="table"
+      bordered
+      // The card is the frame: the dialog's own table border would draw a
+      // second one inside it, so only the rule under the Add row is kept.
+      className="overflow-auto [&_[data-slot=table-responsive]]:rounded-none [&_[data-slot=table-responsive]]:border-x-0 [&_[data-slot=table-responsive]]:border-b-0"
+    >
+      <div className="flex items-center justify-end px-2.5 py-1.5">
+        {addRole}
+      </div>
+      {table}
+    </Card>
+  ) : (
+    table
   );
 };

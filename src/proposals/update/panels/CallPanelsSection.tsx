@@ -59,9 +59,7 @@ export const CallPanelsSection: FC<CallPanelsSectionProps> = ({
   const columns: Column<CallPanel>[] = [
     {
       title: translate('Panel'),
-      render: ({ row }) => (
-        <span className="font-medium text-primary">{row.name}</span>
-      ),
+      render: ({ row }) => <span className="text-primary">{row.name}</span>,
     },
     {
       title: translate('Domains'),

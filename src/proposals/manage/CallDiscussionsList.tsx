@@ -50,7 +50,7 @@ export const CallDiscussionsList: FC<CallDiscussionsListProps> = ({ call }) => {
       {
         title: translate('Step'),
         render: ({ row }) => (
-          <span className="font-medium text-primary">{row.step_name}</span>
+          <span className="text-primary">{row.step_name}</span>
         ),
       },
       {

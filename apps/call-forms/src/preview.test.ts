@@ -203,6 +203,41 @@ describe('buildPreviewQuestions', () => {
   });
 });
 
+describe('buildPreviewQuestions positions', () => {
+  const values: ChecklistQuestionForm = {
+    description: 'New one',
+    question_type: 'text_input',
+    section: null,
+    dependency_logic_operator: 'and',
+  };
+  const uuids = (draft: Parameters<typeof buildPreviewQuestions>[2]) =>
+    buildPreviewQuestions(QUESTIONS, CONDITIONS, draft).map(
+      (item) => item.uuid,
+    );
+
+  it('puts the open question at the place its editor gives it', () => {
+    const other = QUESTIONS.at(-1);
+    expect(
+      uuids({
+        question: other,
+        values: { ...values, question_type: 'boolean', order: 2 },
+        position: 2,
+      }).slice(0, 3),
+    ).toEqual(['kind', 'other', 'details']);
+  });
+
+  it('puts a question being added at its place in its section', () => {
+    const built = buildPreviewQuestions(QUESTIONS, CONDITIONS, {
+      values: { ...values, section: 'details' },
+      position: 2,
+    });
+    const inSection = built
+      .filter((item) => item.section === 'details')
+      .map((item) => item.uuid);
+    expect(inSection).toEqual(['why', DRAFT_UUID, 'how']);
+  });
+});
+
 describe('previewScope', () => {
   const built = buildPreviewQuestions(QUESTIONS, CONDITIONS);
   const scope = (uuid: string) => [...previewScope(built, uuid)].sort();

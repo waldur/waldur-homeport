@@ -58,7 +58,7 @@ const RulesTable: FC<{ row: ProviderRequestedOffering }> = ({ row }) => {
           title: translate('Component'),
           render: ({ row: rule }) => (
             <div className="flex flex-col">
-              <span className="font-medium">
+              <span className="text-primary">
                 {getComponentName(row, rule.component_type)}
               </span>
               <span className="text-quaternary">{componentUnit(rule)}</span>

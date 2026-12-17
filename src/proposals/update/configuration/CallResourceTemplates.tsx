@@ -59,7 +59,7 @@ export const CallResourceTemplates: FC<CallResourceTemplatesProps> = (
           {
             title: translate('Name'),
             render: ({ row }) => (
-              <span className="font-medium">{row.name}</span>
+              <span className="text-primary">{row.name}</span>
             ),
           },
           {

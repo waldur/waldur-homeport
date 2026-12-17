@@ -154,7 +154,7 @@ export const AdminCategoriesPage: FunctionComponent<
                   {group.title}
                 </Link>
               ) : (
-                <span className="text-warning font-medium">
+                <span className="text-warning">
                   {translate('Unknown group')}
                 </span>
               );

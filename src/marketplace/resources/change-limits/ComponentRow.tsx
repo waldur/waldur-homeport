@@ -81,7 +81,7 @@ export const getLimitColumns = ({
     className: 'whitespace-nowrap',
     render: ({ row }) =>
       row.total ? (
-        <span className="font-semibold text-primary">{row.total.label}</span>
+        <span className="text-primary">{row.total.label}</span>
       ) : (
         <>{row.component.name}</>
       ),
@@ -158,7 +158,7 @@ export const getLimitColumns = ({
           ),
           render: ({ row }) =>
             row.total ? (
-              <span className="font-medium text-primary">
+              <span className="text-primary">
                 <PriceField
                   price={row.total.total}
                   changedPrice={row.total.changedTotal}

@@ -5,12 +5,17 @@ import { Form } from 'react-final-form';
 import {
   roundMeetingNotesChecklistRetrieve,
   roundMeetingNotesSubmitAnswers,
+  roundMeetingNotesUploadAnswerFile,
 } from 'waldur-js-client';
 
+import { uploadingFilesReason, usePendingUploads } from 'waldur-projects';
+
+import { formDataOptions } from '@/core/api';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { SubmitButton } from '@/form';
 import { translate } from '@/i18n';
 import { useManagedMutation } from '@/modal/useManagedMutation';
+import { toAnswerFileUploader } from '@/proposals/proposal/answerFileUploader';
 import { ComplianceStatusBadge } from '@/proposals/proposal/ComplianceStatusBadge';
 import { extractComplianceAnswers } from '@/proposals/proposal/create/complianceUtils';
 import {
@@ -43,6 +48,21 @@ export const RoundReportChecklist: FC<{
     () => checklistInitialValues(questions),
     [questions],
   );
+
+  const answerFileUploader = useMemo(
+    () =>
+      toAnswerFileUploader((body) =>
+        roundMeetingNotesUploadAnswerFile({
+          path: { uuid: reportUuid },
+          body,
+          ...formDataOptions,
+        }),
+      ),
+    [reportUuid],
+  );
+  // Saving waits for a file still uploading.
+  const { upload: uploadFile, uploading } =
+    usePendingUploads(answerFileUploader);
 
   const save = useManagedMutation<any, any, Record<string, unknown>>({
     mutationFn: (values) =>
@@ -88,11 +108,14 @@ export const RoundReportChecklist: FC<{
             questions={questions}
             values={values}
             canEdit={canEdit}
+            uploadFile={uploadFile}
           />
           {canEdit ? (
             <div className="flex justify-end mt-3">
               <SubmitButton
                 submitting={save.isPending}
+                disabled={uploading}
+                disabledReason={uploading ? uploadingFilesReason() : undefined}
                 label={translate('Save answers')}
               />
             </div>

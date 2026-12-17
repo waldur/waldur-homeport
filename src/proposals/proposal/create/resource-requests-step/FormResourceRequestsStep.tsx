@@ -12,6 +12,7 @@ import { StepComponentProps } from 'waldur-wizard';
 
 import { SHORT_STALE_TIME } from '@/core/constants';
 import { translate } from '@/i18n';
+import { PROPOSAL_FLUSH_TABLE_CLASS } from '@/proposals/flushTable';
 import { Proposal, ProposalResource, ProposalReview } from '@/proposals/types';
 import { invalidateProposalCanSubmit } from '@/proposals/useProposalCanSubmit';
 import { createFetcher } from '@/table/api';
@@ -98,7 +99,7 @@ const ProposalResourcesTableComponent: FC<ProposalResourcesTableProps> = ({
   }, [onTableReady, tableProps.fetch]);
 
   return (
-    <>
+    <div className={PROPOSAL_FLUSH_TABLE_CLASS}>
       <Table<ProposalResource>
         {...tableProps}
         // Provider and category live in the expanded row instead: the progress
@@ -110,11 +111,13 @@ const ProposalResourcesTableComponent: FC<ProposalResourcesTableProps> = ({
         // repeating both gave the panel a second "Resource requests" title inside
         // a nested box. Same treatment the project team step gives its table.
         hideTitle
+        // Read-only, the bar has no filter to hold and only left a blank band.
+        hasActionBar={!readOnlyMode}
         cardBordered={false}
         // The step is already a card: this table adds no card and no insets of
         // its own, so it sits flush inside the step rather than reading as a
         // second panel nested in the first.
-        className="border-0 shadow-none"
+        className="border-0 shadow-none rounded-none"
         bodyClassName="p-0"
         headerClassName="mx-0"
         fullWidth
@@ -134,17 +137,19 @@ const ProposalResourcesTableComponent: FC<ProposalResourcesTableProps> = ({
         }
         minHeight="auto"
         expandableRow={ExpandableRow}
-        // The step's own reload, not the table's: an edit or a delete changes
-        // what the summary totals just as much as an add does, and only the
-        // former reloads both.
-        rowActions={({ row }) =>
-          !readOnlyMode ? (
-            <ResourceRequestItemActions
-              row={row}
-              proposal={proposal}
-              refetch={refetchTable}
-            />
-          ) : null
+        // Read-only, no Actions column. The step's own reload, not the
+        // table's: an edit or a delete changes what the summary totals just
+        // as much as an add does, and only the former reloads both.
+        rowActions={
+          readOnlyMode
+            ? undefined
+            : ({ row }) => (
+                <ResourceRequestItemActions
+                  row={row}
+                  proposal={proposal}
+                  refetch={refetchTable}
+                />
+              )
         }
       />
       {/* About every request, not a row of them: below the table. */}
@@ -155,7 +160,7 @@ const ProposalResourcesTableComponent: FC<ProposalResourcesTableProps> = ({
         space={0}
         className="mt-4"
       />
-    </>
+    </div>
   );
 };
 

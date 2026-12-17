@@ -75,6 +75,10 @@ export const PermissionOptions = [
         value: 'PROPOSAL.UPDATE',
       },
       {
+        label: translate('View people'),
+        value: 'CALL.VIEW_PEOPLE',
+      },
+      {
         label: translate('View results'),
         value: 'CALL.VIEW_RESULTS',
       },

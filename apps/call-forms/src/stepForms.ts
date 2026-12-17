@@ -17,3 +17,14 @@ export const otherUses = (
     )
     .map((other) => other.name),
 ];
+
+/** The steps of the call that use its application form too. */
+export const stepsUsingApplicationForm = (
+  call: EditableCall,
+  steps: CallStep[],
+): string[] =>
+  call.compliance_checklist
+    ? steps
+        .filter((step) => step.checklist === call.compliance_checklist)
+        .map((step) => step.name)
+    : [];

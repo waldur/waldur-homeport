@@ -62,7 +62,7 @@ const ReportStatus: FC<{ row: RoundMeetingNote }> = ({ row }) => (
 
 const NoteCell: FC<{ row: RoundMeetingNote }> = ({ row }) => (
   <div className="flex flex-col gap-1">
-    <span className="font-semibold wrap-anywhere">{row.title}</span>
+    <span className="wrap-anywhere">{row.title}</span>
     {row.is_report ? <ReportStatus row={row} /> : null}
     {row.body ? (
       <span className="wrap-anywhere whitespace-pre-wrap">{row.body}</span>

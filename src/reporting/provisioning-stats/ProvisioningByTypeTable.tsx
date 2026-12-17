@@ -28,9 +28,7 @@ const columns: Column<TypeRow>[] = [
   },
   {
     title: translate('Count'),
-    render: ({ row }) => (
-      <span className="font-medium">{row.count.toLocaleString()}</span>
-    ),
+    render: ({ row }) => <span>{row.count.toLocaleString()}</span>,
   },
 ];
 

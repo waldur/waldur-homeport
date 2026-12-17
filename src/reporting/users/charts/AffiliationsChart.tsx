@@ -129,7 +129,7 @@ const detailsTableColumns: Column<UserAffiliationDetail>[] = [
   {
     title: translate('Users'),
     orderField: 'count',
-    render: ({ row }) => <span className="font-medium">{row.count}</span>,
+    render: ({ row }) => <span>{row.count}</span>,
     export: 'count',
   },
 ];

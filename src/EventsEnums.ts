@@ -645,6 +645,7 @@ export const UsersEnum = {
   event_consumer_resync_requested: 'event_consumer_resync_requested',
   event_consumer_webhook_updated: 'event_consumer_webhook_updated',
   feedback_report_created: 'feedback_report_created',
+  feedback_report_deleted: 'feedback_report_deleted',
   feedback_survey_answered: 'feedback_survey_answered',
   freeipa_profile_created: 'freeipa_profile_created',
   freeipa_profile_deleted: 'freeipa_profile_deleted',

@@ -67,9 +67,7 @@ export const CustomerReviewsList: FC = () => {
         {
           title: translate('Proposal'),
           render: ({ row }) => (
-            <span className="font-medium text-primary">
-              {row.proposal_name}
-            </span>
+            <span className="text-primary">{row.proposal_name}</span>
           ),
           keys: ['proposal_name'],
           id: 'proposal',

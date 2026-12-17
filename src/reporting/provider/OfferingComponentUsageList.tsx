@@ -65,16 +65,14 @@ export const OfferingComponentUsageList = () => {
     {
       title: translate('Offering'),
       render: ({ row }) => (
-        <span className="font-medium">{row.offering_name}</span>
+        <span className="text-primary">{row.offering_name}</span>
       ),
       filter: 'offering',
       orderField: 'offering_name',
     },
     {
       title: translate('Component'),
-      render: ({ row }) => (
-        <span className="font-medium">{row.component_name}</span>
-      ),
+      render: ({ row }) => <span>{row.component_name}</span>,
       orderField: 'component_name',
     },
 
@@ -91,9 +89,7 @@ export const OfferingComponentUsageList = () => {
                 {formatUsageValue(row.total_allocated, true)}{' '}
                 {row.measured_unit}
               </span>
-              <span className="font-medium text-primary">
-                {usage.toFixed(1)}%
-              </span>
+              <span className="text-primary">{usage.toFixed(1)}%</span>
             </div>
             <Progress
               size="sm"

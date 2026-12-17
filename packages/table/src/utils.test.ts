@@ -4,9 +4,9 @@ import { LanguageUtilsService } from 'waldur-i18n-runtime';
 import { DASH_ESCAPE_CODE } from './constants';
 import {
   getId,
-  getNoResultMessage,
   getNoResultTitle,
   mergeColumnPositions,
+  nameInSentence,
   renderFieldOrDash,
 } from './utils';
 
@@ -67,28 +67,39 @@ describe('mergeColumnPositions', () => {
   });
 });
 
-describe('empty state', () => {
+describe('nameInSentence', () => {
+  const previous = LanguageUtilsService.currentLanguage;
+
   afterEach(() => {
-    LanguageUtilsService.currentLanguage = undefined;
+    LanguageUtilsService.currentLanguage = previous;
+    LanguageUtilsService.dictionary = {};
   });
 
-  it('writes the rows in lower case inside an English sentence', () => {
+  it('lowercases the name in English', () => {
     LanguageUtilsService.currentLanguage = { code: 'en', label: 'English' };
-    expect(getNoResultTitle({ verboseName: 'Validation runs' })).toBe(
-      'No validation runs found',
-    );
-    expect(
-      getNoResultMessage({ query: 'x', verboseName: 'Validation runs' }),
-    ).toBe('Your search "x" did not match any validation runs.');
+    expect(nameInSentence('Projects')).toBe('projects');
   });
 
-  it('keeps the capital of a German noun', () => {
+  it('keeps the capital letter of a German noun', () => {
     LanguageUtilsService.currentLanguage = { code: 'de', label: 'Deutsch' };
-    expect(getNoResultTitle({ verboseName: 'DR-Vorgänge' })).toBe(
-      'No DR-Vorgänge found',
-    );
-    expect(getNoResultTitle({ verboseName: 'Phasen', hasFilter: true })).toBe(
-      'No Phasen found matching current filters',
-    );
+    expect(nameInSentence('Projekte')).toBe('Projekte');
+  });
+
+  it('lowercases the name before a language is set', () => {
+    LanguageUtilsService.currentLanguage = undefined;
+    expect(nameInSentence('Projects')).toBe('projects');
+  });
+
+  it('keeps the noun capitalized in the German empty-table title', () => {
+    LanguageUtilsService.currentLanguage = { code: 'de', label: 'Deutsch' };
+    LanguageUtilsService.dictionary = {
+      Projects: 'Projekte',
+      'No {verboseName} found': 'Keine {verboseName} gefunden',
+    };
+    expect(
+      getNoResultTitle({
+        verboseName: LanguageUtilsService.dictionary.Projects,
+      }),
+    ).toBe('Keine Projekte gefunden');
   });
 });

@@ -1,5 +1,9 @@
 import { DateTime } from 'luxon';
-import { getDateLocale, getUserLocale, translate } from 'waldur-i18n-runtime';
+import {
+  getDateLocale,
+  LanguageUtilsService,
+  translate,
+} from 'waldur-i18n-runtime';
 import { isEmptyValue, Tooltip } from 'waldur-ui';
 
 import { DASH_ESCAPE_CODE } from './constants';
@@ -159,23 +163,25 @@ export const renderFieldOrDash = (field) =>
     ? DASH_ESCAPE_CODE
     : field;
 
-/** Languages that capitalize every noun, German first among them. */
-const NOUN_CASE_LANGUAGES = ['de', 'lb'];
+/** Languages that write every noun with a capital letter. */
+const NOUN_CAPITALIZING_LANGUAGES = ['de'];
 
 /**
- * A table's name for its rows, as it reads inside a sentence: lower case
- * ("No validation runs found"), except in a language that capitalizes its
- * nouns ("Keine Validierungsläufe gefunden").
+ * A table's name as it goes into a sentence such as "No {verboseName} found":
+ * lowercased, except in a language that capitalizes nouns, where lowercasing
+ * would misspell it ("Keine projekte gefunden").
  */
-const verboseNameInSentence = (verboseName?: string) => {
-  const text = String(verboseName || translate('Items'));
-  const language = getUserLocale().split(/[-_]/)[0].toLowerCase();
-  return NOUN_CASE_LANGUAGES.includes(language) ? text : text.toLowerCase();
+export const nameInSentence = (name: string) => {
+  const code = LanguageUtilsService.getCurrentLanguage()?.code ?? '';
+  const language = code.split(/[-_]/)[0].toLowerCase();
+  return NOUN_CAPITALIZING_LANGUAGES.includes(language)
+    ? name
+    : name.toLowerCase();
 };
 
 export function getNoResultMessage({ query, verboseName, customEmpty = null }) {
   const context = {
-    verboseName: verboseNameInSentence(verboseName),
+    verboseName: nameInSentence(String(verboseName || translate('Items'))),
     query: query,
   };
   if (query) {
@@ -190,7 +196,7 @@ export function getNoResultMessage({ query, verboseName, customEmpty = null }) {
 
 export function getNoResultTitle({ verboseName, hasFilter = false }) {
   const context = {
-    verboseName: verboseNameInSentence(verboseName),
+    verboseName: nameInSentence(String(verboseName || translate('Items'))),
   };
   if (hasFilter) {
     return translate(

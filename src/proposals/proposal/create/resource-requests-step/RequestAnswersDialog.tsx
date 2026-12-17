@@ -2,10 +2,14 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import arrayMutators from 'final-form-arrays';
 import { FC, useMemo } from 'react';
 import { Form } from 'react-final-form';
-import { proposalProposalsResourceSubmitAnswers } from 'waldur-js-client';
+import {
+  proposalProposalsResourceSubmitAnswers,
+  proposalProposalsResourceUploadAnswerFile,
+} from 'waldur-js-client';
 
 import { AlertItem } from 'waldur-ui';
 
+import { formDataOptions } from '@/core/api';
 import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { SubmitButton } from '@/form';
@@ -13,6 +17,7 @@ import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
+import { toAnswerFileUploader } from '@/proposals/proposal/answerFileUploader';
 import {
   answerSubmitErrors,
   checklistInitialValues,
@@ -68,6 +73,18 @@ export const RequestAnswersDialog: FC<RequestAnswersDialogProps> = ({
   const initialValues = useMemo(
     () => checklistInitialValues(questions),
     [questions],
+  );
+
+  const uploadFile = useMemo(
+    () =>
+      toAnswerFileUploader((body) =>
+        proposalProposalsResourceUploadAnswerFile({
+          path: { uuid: proposalUuid, obj_uuid: requestUuid },
+          body,
+          ...formDataOptions,
+        }),
+      ),
+    [proposalUuid, requestUuid],
   );
 
   const submit = async (values: Record<string, unknown>) => {
@@ -143,6 +160,7 @@ export const RequestAnswersDialog: FC<RequestAnswersDialogProps> = ({
                 questions={questions}
                 values={values}
                 canEdit
+                uploadFile={uploadFile}
               />
               {submitError && (
                 <AlertItem

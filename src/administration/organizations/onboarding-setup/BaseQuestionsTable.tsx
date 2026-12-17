@@ -360,7 +360,7 @@ export const BaseQuestionsTable: FC<BaseQuestionsTableProps> = ({
       title: translate('Question'),
       render: ({ row }) => (
         <div className="flex flex-col">
-          <span className="font-medium text-sm mb-1">{row.description}</span>
+          <span className="text-primary text-sm mb-1">{row.description}</span>
           {row.user_guidance && (
             <GuidanceText
               text={row.user_guidance}
@@ -385,9 +385,7 @@ export const BaseQuestionsTable: FC<BaseQuestionsTableProps> = ({
     },
     {
       title: translate('Display order'),
-      render: ({ row }) => (
-        <span className="text-primary font-medium">{row.order}</span>
-      ),
+      render: ({ row }) => <span className="text-primary">{row.order}</span>,
     },
     {
       title: translate('Required'),

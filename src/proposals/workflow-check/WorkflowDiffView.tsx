@@ -115,8 +115,7 @@ const FieldChange: FC<{ change: WorkflowFieldChange }> = ({ change }) => {
       )}
       title={text.length > MAX_VALUE_LENGTH ? text : undefined}
     >
-      <span className="font-semibold">{fieldLabel(change.field)}</span>:{' '}
-      {shorten(text)}
+      <span>{fieldLabel(change.field)}</span>: {shorten(text)}
     </li>
   );
 };
@@ -187,17 +186,9 @@ export const WorkflowDiffView: FC<{
       ellipsis: false,
       width: '22%',
       render: ({ row }) => (
-        // A cosmetic change reads quieter by weight, not by fading: faded
-        // text falls under 4.5:1, and the "Cosmetic" badge says it in words.
         <div>
           <div className="text-quaternary">{sectionLabel(row.section)}</div>
-          <div
-            className={
-              row.kind === 'cosmetic' ? 'font-normal' : 'font-semibold'
-            }
-          >
-            {row.name}
-          </div>
+          <div className="text-primary">{row.name}</div>
           {row.oldName && (
             <div className="text-quaternary">
               {translate('was {name}', { name: row.oldName })}

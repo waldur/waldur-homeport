@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import {
+  AutofillSourceEnum,
   ChecklistOperators,
   ChecklistTypeEnum,
   QuestionTypeEnum,
@@ -24,6 +25,30 @@ const DISPLAY_ONLY_QUESTION_TYPES: QuestionTypeEnum[] = [
 
 export const isDisplayOnlyQuestionType = (questionType?: string | null) =>
   DISPLAY_ONLY_QUESTION_TYPES.includes(questionType as QuestionTypeEnum);
+
+// The types whose answer the server lets a profile value fill in: one line
+// of text.
+export const AUTOFILL_QUESTION_TYPES: QuestionTypeEnum[] = [
+  'text_input',
+  'text_area',
+  'email',
+  'phone_number',
+];
+
+/** The profile fields a question's answer may be filled in from. */
+export const getAutofillSourceOptions = (): Array<{
+  value: AutofillSourceEnum;
+  label: string;
+}> => [
+  { value: 'full_name', label: translate('Full name') },
+  { value: 'first_name', label: translate('First name') },
+  { value: 'last_name', label: translate('Last name') },
+  { value: 'email', label: translate('Email') },
+  { value: 'phone_number', label: translate('Phone number') },
+  { value: 'organization', label: translate('Organization') },
+  { value: 'job_title', label: translate('Job title') },
+  { value: 'orcid', label: translate('ORCID') },
+];
 
 // The types the backend keeps a min and max for, and checks answers against.
 export const RANGE_QUESTION_TYPES: QuestionTypeEnum[] = [
@@ -61,6 +86,50 @@ const CALL_FORM_CHECKLIST_TYPES: ChecklistTypeEnum[] = [
 
 export const isCallFormChecklistType = (type?: ChecklistTypeEnum | null) =>
   !!type && CALL_FORM_CHECKLIST_TYPES.includes(type);
+
+/**
+ * Whether a question's answers can be kept from the applicant: in a form
+ * evaluators fill in, a question with an answer of its own, a section or a
+ * repeating group. A question of a group is answered in the group's answer.
+ */
+export const canHideFromApplicant = ({
+  checklistType,
+  questionType,
+  parent,
+}: {
+  checklistType?: ChecklistTypeEnum | null;
+  questionType?: string | null;
+  parent?: string | null;
+}) =>
+  checklistType === 'workflow_step' &&
+  !parent &&
+  questionType !== 'title' &&
+  questionType !== 'instructions';
+
+interface HidingQuestion {
+  uuid?: string;
+  hidden_from_applicant?: boolean;
+  section?: string | null;
+  parent?: string | null;
+}
+
+/**
+ * Whether the applicant is kept from a question's answers: by its own
+ * setting, its section's, or those of the repeating group it belongs to.
+ */
+export const answersHiddenFromApplicant = (
+  question: HidingQuestion,
+  questions: HidingQuestion[],
+) => {
+  const byUuid = new Map(questions.map((q) => [q.uuid, q]));
+  const hidden = (q?: HidingQuestion) =>
+    Boolean(
+      q &&
+      (q.hidden_from_applicant ||
+        (q.section && byUuid.get(q.section)?.hidden_from_applicant)),
+    );
+  return hidden(question) || hidden(byUuid.get(question.parent ?? undefined));
+};
 
 /**
  * A function, not a list: a micro-app loads this before its language. Keyed
@@ -246,6 +315,43 @@ export const getSelectionCountHint = (question): string | undefined => {
       : translate('Choose at least {count} options.', { count: min });
   }
   return undefined;
+};
+
+/** The characters of a text answer as the server counts them: one per code
+ * point, so a character outside the basic plane (an emoji) counts once,
+ * where a JavaScript string's length counts two. */
+export const countCharacters = (value: unknown): number =>
+  typeof value === 'string' ? Array.from(value).length : 0;
+
+/** The most characters a rich text answer may have, or null. */
+const getCharacterLimit = (question): number | null =>
+  question?.question_type === 'rich_text'
+    ? countLimit(question.rich_text_char_limit)
+    : null;
+
+/** A rich text answer's length against its limit, as "120 / 500
+ * characters"; undefined for a question without a limit. */
+export const getCharacterLimitHint = (
+  question,
+  value: unknown,
+): string | undefined => {
+  const limit = getCharacterLimit(question);
+  if (limit === null) return undefined;
+  return translate('{count} / {limit} characters', {
+    count: countCharacters(value),
+    limit,
+  });
+};
+
+/** Why a rich text answer is too long, as the server refuses it on save;
+ * undefined when it is not. */
+export const getCharacterLimitError = (
+  question,
+  value: unknown,
+): string | undefined => {
+  const limit = getCharacterLimit(question);
+  if (limit === null || countCharacters(value) <= limit) return undefined;
+  return translate('At most {limit} characters.', { limit });
 };
 
 /** The fewest files a multiple-files answer needs, as "Upload at least 2

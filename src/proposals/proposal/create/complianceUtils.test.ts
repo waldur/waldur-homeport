@@ -9,10 +9,11 @@ import {
   hasValueSaveRefuses,
   isComplianceAnswerFilled,
   isComplianceQuestionAnswered,
+  isStoredAnswer,
   phoneNumbersLeftOut,
-  storedFileAnswers,
+  unsentChangesMessage,
   withoutRefusedPhoneNumbers,
-  withStoredFiles,
+  withAutofillValues,
 } from './complianceUtils';
 
 describe('isComplianceAnswerFilled', () => {
@@ -439,7 +440,7 @@ describe('extractComplianceAnswers', () => {
       ]);
     });
 
-    it('sends a stored answer changed or kept as it is', () => {
+    it('sends a stored answer changed, not one kept as it is', () => {
       const questions = [
         stored('a', 'text_input', 'Old'),
         stored('b', 'boolean', true),
@@ -454,8 +455,215 @@ describe('extractComplianceAnswers', () => {
       ).toEqual([
         { question_uuid: 'a', answer_data: 'New' },
         { question_uuid: 'b', answer_data: false },
-        { question_uuid: 'c', answer_data: 'Kept' },
       ]);
+    });
+  });
+
+  describe('only what changed since the answers were stored', () => {
+    const stored = (uuid: string, question_type: string, answer: unknown) => ({
+      uuid,
+      question_type,
+      existing_answer: { answer_data: answer },
+    });
+    const file = (name: string, extra = {}) => ({
+      name,
+      size: 8,
+      mime_type: 'application/pdf',
+      stored_file_id: `id-${name}`,
+      ...extra,
+    });
+
+    it('sends nothing for answers as they were stored', () => {
+      const questions = [
+        stored('text', 'text_input', 'Kept'),
+        stored('number', 'number', 0),
+        stored('no', 'boolean', false),
+        stored('select', 'single_select', ['opt1']),
+        stored('multi', 'multi_select', ['opt1', 'opt2']),
+        stored('group', 'repeating_group', [{ c1: 'Row', c2: 2 }]),
+        stored('file', 'file', file('plan.pdf')),
+        stored('files', 'multiple_files', [file('a.pdf'), file('b.pdf')]),
+        { uuid: 'blank', question_type: 'text_input', existing_answer: null },
+      ];
+
+      expect(
+        extractComplianceAnswers(
+          {
+            compliance_text: 'Kept',
+            compliance_number: 0,
+            compliance_no: false,
+            // The select field may hold the option alone.
+            compliance_select: 'opt1',
+            compliance_multi: ['opt1', 'opt2'],
+            // Keys in another order, a cell left undefined.
+            compliance_group: [{ c2: 2, c1: 'Row', c3: undefined }],
+            compliance_file: file('plan.pdf'),
+            compliance_files: [file('a.pdf'), file('b.pdf')],
+            compliance_blank: '',
+          },
+          { questions },
+        ),
+      ).toEqual([]);
+    });
+
+    it('sends each answer changed, given or cleared', () => {
+      const questions = [
+        stored('text', 'text_input', 'Old'),
+        stored('multi', 'multi_select', ['opt1', 'opt2']),
+        stored('group', 'repeating_group', [{ c1: 'Row' }]),
+        stored('cleared', 'text_input', 'Gone'),
+        { uuid: 'new', question_type: 'number', existing_answer: null },
+      ];
+
+      expect(
+        extractComplianceAnswers(
+          {
+            compliance_text: 'New',
+            compliance_multi: ['opt1'],
+            compliance_group: [{ c1: 'Row' }, { c1: 'Another' }],
+            compliance_cleared: '',
+            compliance_new: 3,
+          },
+          { questions },
+        ),
+      ).toEqual([
+        { question_uuid: 'text', answer_data: 'New' },
+        { question_uuid: 'multi', answer_data: ['opt1'] },
+        {
+          question_uuid: 'group',
+          answer_data: [{ c1: 'Row' }, { c1: 'Another' }],
+        },
+        { question_uuid: 'cleared', answer_data: null },
+        { question_uuid: 'new', answer_data: 3 },
+      ]);
+    });
+
+    it('reads a stored file as unchanged by the file it names alone', () => {
+      // Read back with details the form's entry lacks, or the other way round.
+      const questions = [
+        stored('file', 'file', file('plan.pdf', { url: '/media/plan.pdf' })),
+        stored('files', 'multiple_files', [
+          { name: 'a.pdf', stored_file_id: 'id-a.pdf' },
+        ]),
+      ];
+
+      expect(
+        extractComplianceAnswers(
+          {
+            compliance_file: file('plan.pdf'),
+            compliance_files: [file('a.pdf')],
+          },
+          { questions },
+        ),
+      ).toEqual([]);
+    });
+
+    it('sends a file answer with a new file, each entry naming its file alone', () => {
+      const questions = [
+        stored('files', 'multiple_files', [
+          file('a.pdf', { url: '/media/a.pdf' }),
+        ]),
+        stored('file', 'file', file('old.pdf')),
+      ];
+
+      expect(
+        extractComplianceAnswers(
+          {
+            compliance_files: [
+              file('a.pdf', { url: '/media/a.pdf' }),
+              file('b.pdf'),
+            ],
+            compliance_file: file('new.pdf'),
+          },
+          { questions },
+        ),
+      ).toEqual([
+        { question_uuid: 'files', answer_data: [file('a.pdf'), file('b.pdf')] },
+        { question_uuid: 'file', answer_data: file('new.pdf') },
+      ]);
+    });
+
+    it('sends nothing on a second save with no edits', () => {
+      const values = {
+        compliance_text: 'Saved',
+        compliance_file: file('a.pdf'),
+      };
+      const questions = [
+        { uuid: 'text', question_type: 'text_input', existing_answer: null },
+        { uuid: 'file', question_type: 'file', existing_answer: null },
+      ];
+      const sent = extractComplianceAnswers(values, { questions });
+      expect(sent).toHaveLength(2);
+      // As the checklist reads once the save stored them.
+      const reread = questions.map((question) => ({
+        ...question,
+        existing_answer: {
+          answer_data: sent.find((a) => a.question_uuid === question.uuid)
+            ?.answer_data,
+        },
+      }));
+
+      expect(extractComplianceAnswers(values, { questions: reread })).toEqual(
+        [],
+      );
+    });
+  });
+});
+
+describe('isStoredAnswer', () => {
+  it('takes any blank for no answer', () => {
+    expect(isStoredAnswer(undefined, '', null)).toBe(true);
+    expect(isStoredAnswer(undefined, [], undefined)).toBe(true);
+    expect(isStoredAnswer(undefined, 'x', null)).toBe(false);
+    expect(isStoredAnswer(undefined, null, 'x')).toBe(false);
+  });
+
+  it('keeps the order of a list', () => {
+    expect(
+      isStoredAnswer(undefined, [{ a: 1 }, { a: 2 }], [{ a: 2 }, { a: 1 }]),
+    ).toBe(false);
+  });
+
+  it('takes a stored file by its id, dashed or in hex', () => {
+    const file = (stored_file_id: string) => ({
+      name: 'a.pdf',
+      stored_file_id,
+    });
+    expect(
+      isStoredAnswer(
+        { question_type: 'file' },
+        file('0A1B2C3D-4E5F-6071-8293-A4B5C6D7E8F9'),
+        file('0a1b2c3d4e5f60718293a4b5c6d7e8f9'),
+      ),
+    ).toBe(true);
+  });
+
+  describe('a repeating group', () => {
+    const group = { question_type: 'repeating_group' };
+    const NAME = '0123456789abcdef0123456789abcdef';
+    const DASHED_NAME = '01234567-89ab-cdef-0123-456789abcdef';
+    const KIND = 'fedcba9876543210fedcba9876543210';
+
+    it('compares the rows as the backend stores them', () => {
+      expect(
+        isStoredAnswer(
+          group,
+          // A row added and left empty, a cell cleared, a dashed key.
+          [{ [DASHED_NAME]: 'LAMMPS', [KIND]: [] }, {}, { [NAME]: '' }],
+          [{ [NAME]: 'LAMMPS' }],
+        ),
+      ).toBe(true);
+    });
+
+    it('takes rows left empty for no answer', () => {
+      expect(isStoredAnswer(group, [{}, { [NAME]: '' }], null)).toBe(true);
+      expect(isStoredAnswer(group, [{}], [{ [NAME]: 'LAMMPS' }])).toBe(false);
+    });
+
+    it('still sees a cell changed', () => {
+      expect(
+        isStoredAnswer(group, [{ [NAME]: 'GROMACS' }], [{ [NAME]: 'LAMMPS' }]),
+      ).toBe(false);
     });
   });
 });
@@ -875,145 +1083,58 @@ describe('phoneNumbersLeftOut', () => {
   });
 });
 
-describe('storedFileAnswers', () => {
-  const stored = (name: string) => ({ name, stored_file_id: `id-${name}` });
-  const pending = (name: string) => ({ name, content: 'JVBERi0=' });
-  const fileQuestion = (
-    uuid: string,
-    question_type: string,
-    answer_data: unknown,
-  ) => ({
-    uuid,
-    question_type,
-    existing_answer: answer_data === null ? null : { answer_data },
+describe('unsentChangesMessage', () => {
+  it('words a request that never reached the API', () => {
+    expect(unsentChangesMessage(new TypeError('Failed to fetch'))).toBe(
+      'The changes could not be sent. Check your connection and try again.',
+    );
   });
 
-  it('takes the stored files for an answer sent with a pending upload', () => {
-    const questions = [
-      fileQuestion('one', 'file', stored('plan.pdf')),
-      fileQuestion('many', 'multiple_files', [
-        stored('cv.pdf'),
-        stored('budget.pdf'),
-      ]),
-    ];
-
-    expect(
-      storedFileAnswers(
-        {
-          compliance_one: pending('plan.pdf'),
-          compliance_many: [stored('cv.pdf'), pending('budget.pdf')],
-        },
-        questions,
-      ),
-    ).toEqual({
-      compliance_one: stored('plan.pdf'),
-      compliance_many: [stored('cv.pdf'), stored('budget.pdf')],
-    });
+  it('words a body too large for the server', () => {
+    expect(unsentChangesMessage({ body: '<html/>', status: 413 })).toBe(
+      'The changes could not be sent: they are too large for the server.',
+    );
   });
 
-  it('leaves out an answer sent without a pending upload', () => {
-    expect(
-      storedFileAnswers({ compliance_one: stored('plan.pdf') }, [
-        fileQuestion('one', 'file', stored('plan.pdf')),
-      ]),
-    ).toEqual({});
-  });
-
-  it('leaves out an answer the backend does not hold as stored files', () => {
-    expect(
-      storedFileAnswers(
-        { compliance_one: pending('plan.pdf'), compliance_two: pending('x') },
-        [
-          fileQuestion('one', 'file', null),
-          fileQuestion('two', 'file', pending('x')),
-        ],
-      ),
-    ).toEqual({});
-  });
-
-  it('leaves out an answer stored as other files than the ones sent', () => {
-    const sent = { compliance_many: [stored('cv.pdf'), pending('plan.pdf')] };
-
-    // An older answer, still read from before the save.
-    expect(
-      storedFileAnswers(sent, [
-        fileQuestion('many', 'multiple_files', [stored('cv.pdf')]),
-      ]),
-    ).toEqual({});
-    expect(
-      storedFileAnswers(sent, [
-        fileQuestion('many', 'multiple_files', [
-          stored('cv.pdf'),
-          stored('plan-2.pdf'),
-        ]),
-      ]),
-    ).toEqual({});
-  });
-
-  it('leaves out questions that take no file', () => {
-    expect(
-      storedFileAnswers({ compliance_text: pending('plan.pdf') }, [
-        fileQuestion('text', 'text_input', stored('plan.pdf')),
-      ]),
-    ).toEqual({});
+  it('leaves an answer the API gave to be shown as it came', () => {
+    expect(unsentChangesMessage({ status: 400, detail: 'No' })).toBeUndefined();
   });
 });
 
-describe('withStoredFiles', () => {
-  const stored = (name: string) => ({ name, stored_file_id: `id-${name}` });
-  const pending = (name: string) => ({ name, content: 'JVBERi0=' });
+describe('withAutofillValues', () => {
+  const questions = [
+    { uuid: 'name', autofill_value: 'Ada Lovelace' },
+    { uuid: 'email', autofill_value: 'ada@example.com' },
+    { uuid: 'orcid', autofill_value: null },
+  ];
 
-  it('takes the stored answer for one still as it was sent', () => {
+  it('fills in an unanswered question with the profile value', () => {
     expect(
-      withStoredFiles(
-        pending('plan.pdf'),
-        pending('plan.pdf'),
-        stored('plan.pdf'),
-      ),
-    ).toEqual(stored('plan.pdf'));
+      withAutofillValues(questions, { compliance_name: null }),
+    ).toMatchObject({
+      compliance_name: 'Ada Lovelace',
+      compliance_email: 'ada@example.com',
+    });
   });
 
-  it('stores each file sent and keeps one added since as pending', () => {
-    const sent = [stored('cv.pdf'), pending('plan.pdf')];
-
+  it('keeps an answer, even an empty one the user typed', () => {
     expect(
-      withStoredFiles([...sent, pending('budget.pdf')], sent, [
-        stored('cv.pdf'),
-        stored('plan.pdf'),
-      ]),
-    ).toEqual([stored('cv.pdf'), stored('plan.pdf'), pending('budget.pdf')]);
+      withAutofillValues(questions, {
+        compliance_name: 'A. Lovelace',
+        compliance_email: '',
+      }),
+    ).toMatchObject({ compliance_name: 'A. Lovelace', compliance_email: '' });
   });
 
-  it('leaves out a file removed since', () => {
-    const sent = [pending('cv.pdf'), pending('plan.pdf')];
-
-    expect(
-      withStoredFiles([pending('plan.pdf')], sent, [
-        stored('cv.pdf'),
-        stored('plan.pdf'),
-      ]),
-    ).toEqual([stored('plan.pdf')]);
+  it('leaves a question without a profile value empty', () => {
+    expect(withAutofillValues(questions, {})).not.toHaveProperty(
+      'compliance_orcid',
+    );
   });
 
-  it('gives each copy of a file picked twice its own stored entry', () => {
-    const sent = [pending('a.pdf'), pending('a.pdf')];
-    const storedCopies = [
-      { name: 'a.pdf', stored_file_id: 'id-1' },
-      { name: 'a.pdf', stored_file_id: 'id-2' },
-    ];
-
-    expect(
-      withStoredFiles([...sent, pending('c.pdf')], sent, storedCopies),
-    ).toEqual([...storedCopies, pending('c.pdf')]);
-  });
-
-  it('keeps a single file replaced since', () => {
-    expect(
-      withStoredFiles(
-        pending('new.pdf'),
-        pending('plan.pdf'),
-        stored('plan.pdf'),
-      ),
-    ).toEqual(pending('new.pdf'));
+  it('does not change the values it is given', () => {
+    const values = { compliance_name: null };
+    withAutofillValues(questions, values);
+    expect(values).toEqual({ compliance_name: null });
   });
 });

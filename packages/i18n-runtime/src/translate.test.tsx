@@ -5,9 +5,28 @@ import { LanguageUtilsService } from './languageUtils';
 import {
   formatJsx,
   formatJsxTemplate,
+  formatTemplate,
   setMessageTransform,
   translate,
 } from './translate';
+
+describe('formatTemplate', () => {
+  it('fills in the keys the context carries', () => {
+    expect(formatTemplate('{count} of {total}', { count: 0, total: 3 })).toBe(
+      '0 of 3',
+    );
+  });
+
+  it('keeps a key the context does not carry instead of writing undefined', () => {
+    expect(formatTemplate('Order {state} by {name}', { name: 'Ada' })).toBe(
+      'Order {state} by Ada',
+    );
+  });
+
+  it('returns the template unchanged without a context', () => {
+    expect(formatTemplate('Order {state}')).toBe('Order {state}');
+  });
+});
 
 describe('formatJsxTemplate', () => {
   it('allows to use curly braces syntax to interpolate JSX component', () => {

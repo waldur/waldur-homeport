@@ -66,7 +66,7 @@ export const RoundSelectTable: FC<RoundSelectTableProps> = ({
               title: translate('Call'),
               render: ({ row }: { row: SubmittableRound }) => (
                 <span className="flex flex-col">
-                  <span className="font-medium">{row.call.name}</span>
+                  <span className="text-primary">{row.call.name}</span>
                   <span className="text-quaternary text-xs">
                     {row.call.customer_name}
                   </span>

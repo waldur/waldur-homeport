@@ -210,7 +210,7 @@ export const selectFeedbackReportsFilter = (
       filter.tag = values.tag;
     }
     if (values.route_name) {
-      filter.route_name = values.route_name;
+      filter.route_name = [values.route_name];
     }
     if (values.created_range?.min != null) {
       filter.created_after = values.created_range.min;
