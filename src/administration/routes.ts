@@ -79,30 +79,9 @@ export const states: StateDeclaration[] = [
     abstract: true,
     component: UIView,
     url: '',
-    redirectTo: 'admin-settings-explorer',
+    redirectTo: 'admin-ai-assistant-settings',
     data: {
       breadcrumb: () => translate('Configuration'),
-    },
-  },
-
-  {
-    name: 'admin-settings-explorer',
-    url: 'all-settings/?q&category&modified&setting',
-    params: {
-      q: { dynamic: true },
-      category: { dynamic: true },
-      modified: { dynamic: true },
-      setting: { dynamic: true },
-    },
-    parent: 'admin-configuration',
-    component: lazyComponent(() =>
-      import('./settings/AdministrationSettingsExplorer').then((module) => ({
-        default: module.AdministrationSettingsExplorer,
-      })),
-    ),
-    data: {
-      breadcrumb: () => translate('All settings'),
-      priority: 1,
     },
   },
 

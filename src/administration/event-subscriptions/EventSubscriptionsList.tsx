@@ -53,9 +53,7 @@ export const EventSubscriptionsList: FC<Partial<TableWithPortal>> = ({
     {
       title: translate('User'),
       render: ({ row }) => (
-        <span className="font-medium">
-          {row.user_full_name || row.user_username}
-        </span>
+        <span>{row.user_full_name || row.user_username}</span>
       ),
       keys: ['user_full_name', 'user_username'],
       id: 'user',

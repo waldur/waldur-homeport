@@ -42,7 +42,7 @@ export const AgentIdentitiesList: FC<TableWithPortal> = ({ portal }) => {
   const columns: Column<AgentIdentity>[] = [
     {
       title: translate('Name'),
-      render: ({ row }) => <span className="font-medium">{row.name}</span>,
+      render: ({ row }) => <span className="text-primary">{row.name}</span>,
       keys: ['name'],
       id: 'name',
     },

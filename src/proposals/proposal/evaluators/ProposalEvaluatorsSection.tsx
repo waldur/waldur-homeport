@@ -382,7 +382,7 @@ const RoleHoldersTable: FC<RoleHoldersTableProps> = ({
       title: translate('Evaluator'),
       render: ({ row }) => (
         <div className="flex flex-col">
-          <span className="font-medium text-primary">
+          <span className="text-primary">
             {row.user_full_name}
             {row.is_lead && (
               <Badge

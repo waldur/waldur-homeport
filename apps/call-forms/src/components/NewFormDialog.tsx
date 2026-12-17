@@ -34,7 +34,7 @@ import {
   useCallSteps,
   useEditableCalls,
 } from '../queries';
-import { otherUses } from '../stepForms';
+import { otherUses, stepsUsingApplicationForm } from '../stepForms';
 import { confirmDiscard } from '../unsavedChanges';
 
 type Source = 'template' | 'call' | 'step' | 'blank';
@@ -95,6 +95,15 @@ export interface StartRequest {
   name: string;
 }
 
+/**
+ * A start request with the form the user agreed to replace: the one the page
+ * showed when they started, null for none. The server refuses it when the
+ * call or step uses another form by then.
+ */
+interface AgreedStartRequest extends StartRequest {
+  replacing: string | null;
+}
+
 /** Asks before replacing a form; false when the user declines. */
 const useConfirmReplace = () => {
   const { confirm } = useModal();
@@ -118,11 +127,11 @@ const useConfirmReplace = () => {
  * server refused against, such as a form set meanwhile.
  */
 const useGuardedStart = (
-  mutateAsync: (body: StartRequest) => Promise<unknown>,
+  mutateAsync: (body: AgreedStartRequest) => Promise<unknown>,
 ) => {
   // A second click before the first request is sent is not a second request.
   const busy = useRef(false);
-  return async (body: StartRequest, confirm: () => Promise<boolean>) => {
+  return async (body: AgreedStartRequest, confirm: () => Promise<boolean>) => {
     if (busy.current) {
       return;
     }
@@ -143,7 +152,10 @@ const useStartFailed = () => {
   const { showError, showErrorResponse } = useNotify();
   const queryClient = useQueryClient();
   return async (error: any) => {
-    if (error?.response?.data?.replace) {
+    // ``replace``: a form was set where the page showed none; ``replacing``:
+    // the form the user agreed to replace is not the one in place any more.
+    const data = error?.response?.data;
+    if (data?.replace || data?.replacing) {
       showError(
         translate(
           'Could not start the form: another form was set meanwhile. The page shows it now.',
@@ -157,16 +169,52 @@ const useStartFailed = () => {
 };
 
 /**
+ * What becomes of the call's application form when another one replaces it.
+ * ``steps`` is undefined while the call's steps are not loaded.
+ */
+const replacedFormMessage = (
+  call: EditableCall,
+  steps: CallStep[] | undefined,
+) => {
+  const form = call.compliance_checklist_name;
+  if (call.compliance_checklist_shared) {
+    return translate(
+      'This call stops using {form}. It stays available to the other calls and the portal.',
+      { form },
+    );
+  }
+  if (!steps) {
+    return translate(
+      '{form} belongs to this call only. It is deleted with its questions, unless a step of the call uses it too.',
+      { form },
+    );
+  }
+  const uses = stepsUsingApplicationForm(call, steps);
+  if (uses.length) {
+    return translate(
+      'The application stops using {form}. It stays on: {uses}.',
+      { form, uses: uses.join(', ') },
+    );
+  }
+  return translate(
+    '{form} belongs to this call only, so it is deleted with its questions.',
+    { form },
+  );
+};
+
+/**
  * Gives the call a form of its own, asking first when it would replace the
- * one it has: an own form is then deleted, a shared one only detached.
+ * one it has. The form replaced is deleted only when nothing else uses it:
+ * not another call, nor a step of this call.
  */
 export const useStartForm = (call: EditableCall, onDone?: () => void) => {
   const confirmReplace = useConfirmReplace();
+  const steps = useCallSteps(call.uuid);
   const { showSuccess } = useNotify();
   const failed = useStartFailed();
   const queryClient = useQueryClient();
   const mutation = useMutation({
-    mutationFn: (body: StartRequest) =>
+    mutationFn: (body: AgreedStartRequest) =>
       proposalProtectedCallsStartApplicationForm({
         path: { uuid: call.uuid },
         body: {
@@ -174,7 +222,8 @@ export const useStartForm = (call: EditableCall, onDone?: () => void) => {
           checklist: body.checklist,
           call: body.call,
           name: body.name,
-          replace: Boolean(call.compliance_checklist),
+          replace: body.replacing !== null,
+          replacing: body.replacing,
         },
       }),
     onSuccess: async () => {
@@ -185,23 +234,19 @@ export const useStartForm = (call: EditableCall, onDone?: () => void) => {
     onError: failed,
   });
   const guarded = useGuardedStart(mutation.mutateAsync);
-  const start = (body: StartRequest) =>
-    guarded(body, () =>
-      call.compliance_checklist
+  const start = (body: StartRequest) => {
+    // The form the page shows now: a reload while the user confirms must
+    // not change what the request replaces.
+    const replacing = call.compliance_checklist ?? null;
+    return guarded({ ...body, replacing }, () =>
+      replacing
         ? confirmReplace(
             call.compliance_checklist_name,
-            call.compliance_checklist_shared
-              ? translate(
-                  'This call stops using {form}. It stays available to the other calls and the portal.',
-                  { form: call.compliance_checklist_name },
-                )
-              : translate(
-                  '{form} belongs to this call only, so it is deleted with its questions.',
-                  { form: call.compliance_checklist_name },
-                ),
+            replacedFormMessage(call, steps.data),
           )
         : Promise.resolve(true),
     );
+  };
   return { start, isPending: mutation.isPending };
 };
 
@@ -226,7 +271,7 @@ const replacedStepFormMessage = (
     });
   }
   return translate(
-    '{form} belongs to this step only, so it is deleted with its questions.',
+    '{form} belongs to this step only. It is deleted with its questions, unless someone has already filled it in.',
     { form },
   );
 };
@@ -234,7 +279,8 @@ const replacedStepFormMessage = (
 /**
  * Gives a workflow step a form of the call's own, asking first when it would
  * replace the one the step has. The form replaced is deleted only when
- * nothing else uses it: not another call, nor another place of this call.
+ * nothing else uses it, not another call nor another place of this call, and
+ * nobody has filled it in yet.
  */
 export const useStartStepForm = (
   call: EditableCall,
@@ -247,7 +293,7 @@ export const useStartStepForm = (
   const failed = useStartFailed();
   const queryClient = useQueryClient();
   const mutation = useMutation({
-    mutationFn: (body: StartRequest) =>
+    mutationFn: (body: AgreedStartRequest) =>
       proposalProtectedCallsWorkflowStepsStartForm({
         path: { uuid: call.uuid, obj_uuid: step.uuid },
         body: {
@@ -255,7 +301,8 @@ export const useStartStepForm = (
           checklist: body.checklist,
           step: body.step,
           name: body.name,
-          replace: Boolean(step.checklist),
+          replace: body.replacing !== null,
+          replacing: body.replacing,
         },
       }),
     onSuccess: async () => {
@@ -266,15 +313,19 @@ export const useStartStepForm = (
     onError: failed,
   });
   const guarded = useGuardedStart(mutation.mutateAsync);
-  const start = (body: StartRequest) =>
-    guarded(body, () =>
-      step.checklist
+  const start = (body: StartRequest) => {
+    // The form the page shows now: a reload while the user confirms must
+    // not change what the request replaces.
+    const replacing = step.checklist ?? null;
+    return guarded({ ...body, replacing }, () =>
+      replacing
         ? confirmReplace(
             step.checklist_name,
             replacedStepFormMessage(call, step, steps),
           )
         : Promise.resolve(true),
     );
+  };
   return { start, isPending: mutation.isPending };
 };
 

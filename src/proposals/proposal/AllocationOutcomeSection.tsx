@@ -293,7 +293,7 @@ const AllocatedTeamTable: FC<{
         {
           title: translate('Member'),
           render: ({ row }) => (
-            <span className="font-medium">
+            <span className="text-primary">
               {renderFieldOrDash(row.user_full_name || row.user_username)}
             </span>
           ),

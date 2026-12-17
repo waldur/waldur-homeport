@@ -135,7 +135,7 @@ const MappedResourcesList = ({
             <ResourceLink
               uuid={row.uuid}
               label={
-                <span className="font-medium">
+                <span className="text-primary">
                   {row.name || DASH_ESCAPE_CODE}
                 </span>
               }

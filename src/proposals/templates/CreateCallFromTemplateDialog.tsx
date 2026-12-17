@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from '@uirouter/react';
-import { FC, useEffect, useRef, useState } from 'react';
+import { FC, ReactNode, useEffect, useRef, useState } from 'react';
 import { Form, useForm, useFormState } from 'react-final-form';
 import {
   CallImportResponse,
@@ -9,13 +9,22 @@ import {
   proposalProtectedCallsImportCall,
 } from 'waldur-js-client';
 
-import { AlertItem, Badge } from 'waldur-ui';
+import {
+  AlertItem,
+  Badge,
+  Card,
+  cn,
+  CardContent,
+  CardHeader,
+  EmptyState,
+  HelpIcon,
+} from 'waldur-ui';
 
 import { format } from '@/core/ErrorMessageFormatter';
 import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { required } from '@/core/validators';
-import { RadioGroup, StringGroup, SubmitButton } from '@/form';
+import { SelectGroup, StringGroup, SubmitButton } from '@/form';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
@@ -64,21 +73,52 @@ const NameFromTemplate: FC<{ templates: CallTemplate[] }> = ({ templates }) => {
   return null;
 };
 
-const SelectedTemplatePreview: FC<{ templates: CallTemplate[] }> = ({
-  templates,
-}) => {
+/** Whose process a template models: "Organisation · process". */
+const originLabel = ({ origin }: CallTemplate) =>
+  origin
+    ? originOwner(origin)
+      ? `${originOwner(origin)} · ${origin.process}`
+      : origin.process
+    : undefined;
+
+/**
+ * One panel per template stacked in a single grid cell, only the chosen one
+ * visible (or the hint, before a choice), so the cell takes the height of the
+ * tallest and the dialog keeps its size whichever template is chosen.
+ */
+const PerTemplate: FC<{
+  templates: CallTemplate[];
+  hint?: ReactNode;
+  render: (template: CallTemplate, chosen: boolean) => ReactNode;
+}> = ({ templates, hint, render }) => {
   const { values } = useFormState<FormValues>({
     subscription: { values: true },
   });
-  const template = templates.find((t) => t.uuid === values.template);
-  if (!template) return null;
   return (
-    <div className="mt-3">
-      <CallTemplateStepsPreview
-        steps={template.steps}
-        templateUuid={template.uuid}
-      />
-    </div>
+    <span className="grid grid-cols-1">
+      <span
+        className={cn(
+          'col-start-1 row-start-1 grid',
+          values.template && 'invisible',
+        )}
+      >
+        {hint}
+      </span>
+      {templates.map((template) => {
+        const chosen = template.uuid === values.template;
+        return (
+          <span
+            key={template.uuid}
+            className={cn(
+              'col-start-1 row-start-1 min-w-0',
+              !chosen && 'invisible',
+            )}
+          >
+            {render(template, chosen)}
+          </span>
+        );
+      })}
+    </span>
   );
 };
 
@@ -145,20 +185,12 @@ export const CreateCallFromTemplateDialog: FC<
             )}
             footer={
               <>
-                <div className="min-w-[150px]">
-                  <CloseDialogButton
-                    label={translate('Cancel')}
-                    className="w-full"
-                  />
-                </div>
-                <div className="min-w-[150px]">
-                  <SubmitButton
-                    submitting={submitting || mutation.isPending}
-                    label={translate('Create')}
-                    invalid={invalid || !templates?.length}
-                    className="w-full"
-                  />
-                </div>
+                <CloseDialogButton label={translate('Cancel')} />
+                <SubmitButton
+                  submitting={submitting || mutation.isPending}
+                  label={translate('Create')}
+                  invalid={invalid || !templates?.length}
+                />
               </>
             }
           >
@@ -181,41 +213,62 @@ export const CreateCallFromTemplateDialog: FC<
             ) : (
               <>
                 <NameFromTemplate templates={templates} />
-                <RadioGroup
+                <SelectGroup
                   name="template"
                   label={translate('Template')}
                   required
                   validate={required}
+                  simpleValue
+                  isClearable={false}
+                  placeholder={translate('Choose a template')}
                   options={templates.map((template) => ({
                     value: template.uuid,
-                    label:
-                      template.is_published !== false ? (
-                        template.name
-                      ) : (
-                        <>
-                          {template.name}{' '}
-                          <Badge variant="warning" tone="outline">
-                            {translate('Unpublished')}
-                          </Badge>
-                        </>
-                      ),
-                    description:
-                      template.origin || template.description ? (
-                        <>
-                          {template.origin ? (
-                            <span
-                              className="block"
-                              data-testid="call-template-origin"
-                            >
-                              {originOwner(template.origin)
-                                ? `${originOwner(template.origin)} · ${template.origin.process}`
-                                : template.origin.process}
-                            </span>
-                          ) : null}
-                          {template.description || null}
-                        </>
-                      ) : undefined,
+                    label: template.name,
+                    isPublished: template.is_published !== false,
+                    description: originLabel(template),
                   }))}
+                  formatOptionLabel={(option, meta) => {
+                    const label = option.isPublished ? (
+                      option.label
+                    ) : (
+                      <>
+                        {option.label}{' '}
+                        <Badge variant="warning" tone="outline">
+                          {translate('Unpublished')}
+                        </Badge>
+                      </>
+                    );
+                    // As formatOptionWithDescription: the organisation and
+                    // process under each template in the list (#727).
+                    return meta.context === 'menu' && option.description ? (
+                      <div className="flex flex-col">
+                        <span>{label}</span>
+                        <small className="text-quaternary">
+                          {option.description}
+                        </small>
+                      </div>
+                    ) : (
+                      label
+                    );
+                  }}
+                  description={
+                    // Whose process the template models, so templates of
+                    // different programmes can be told apart.
+                    <PerTemplate
+                      templates={templates}
+                      render={(template, chosen) =>
+                        template.origin ? (
+                          <span
+                            data-testid={
+                              chosen ? 'call-template-origin' : undefined
+                            }
+                          >
+                            {originLabel(template)}
+                          </span>
+                        ) : null
+                      }
+                    />
+                  }
                 />
                 <StringGroup
                   name="name"
@@ -223,7 +276,42 @@ export const CreateCallFromTemplateDialog: FC<
                   label={translate('Call name')}
                   required
                 />
-                <SelectedTemplatePreview templates={templates} />
+                <Card bordered size="sm">
+                  <CardHeader>
+                    <span className="flex items-center gap-1.5">
+                      {translate('Workflow')}
+                      <HelpIcon
+                        label={translate(
+                          'The enabled steps of the template, in the order proposals go through them.',
+                        )}
+                      />
+                    </span>
+                  </CardHeader>
+                  <CardContent>
+                    <PerTemplate
+                      templates={templates}
+                      hint={
+                        // Fills the area the tallest workflow keeps, so
+                        // the dialog does not change size.
+                        <EmptyState
+                          size="sm"
+                          message={translate(
+                            'Choose a template to see its workflow.',
+                          )}
+                        />
+                      }
+                      render={(template, chosen) => (
+                        <CallTemplateStepsPreview
+                          steps={template.steps}
+                          // Only the chosen template's step descriptions are
+                          // fetched.
+                          templateUuid={chosen ? template.uuid : undefined}
+                          bare
+                        />
+                      )}
+                    />
+                  </CardContent>
+                </Card>
               </>
             )}
 

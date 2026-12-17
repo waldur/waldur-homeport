@@ -220,7 +220,7 @@ export const MicroAppsList: FC = () => {
           title: translate('App'),
           render: ({ row }) => (
             <div className="flex flex-col">
-              <span className="font-medium">{row.title}</span>
+              <span className="text-primary">{row.title}</span>
               <span className="text-xs text-quaternary">{row.name}</span>
             </div>
           ),

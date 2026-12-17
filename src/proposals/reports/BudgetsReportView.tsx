@@ -66,9 +66,7 @@ const PoolCell = ({ row }: { row: PoolRow }) => {
           'One pool shared by every round of this call. Awards in all rounds count against it.',
         )}
       >
-        <span className="font-medium whitespace-nowrap">
-          {translate('Call-wide pool')}
-        </span>
+        <span className="whitespace-nowrap">{translate('Call-wide pool')}</span>
       </Tooltip>
     );
   }
@@ -91,7 +89,7 @@ const PoolCell = ({ row }: { row: PoolRow }) => {
 /** What the pool has left, or by how much its awards went past it. */
 const Remaining = ({ row }: { row: PoolRow }) =>
   isOverspent(row) ? (
-    <span className="whitespace-nowrap font-medium text-danger">
+    <span className="whitespace-nowrap text-danger">
       {translate('Over by {amount}', {
         amount: formatAmount(row, -row.remaining),
       })}

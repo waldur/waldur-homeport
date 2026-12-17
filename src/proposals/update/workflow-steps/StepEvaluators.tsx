@@ -531,7 +531,7 @@ export const StepEvaluators: FC<
     {
       title: translate('Name'),
       render: ({ row }) => (
-        <span className="font-medium text-primary">
+        <span className="text-primary">
           {row.user.full_name || row.user.username}
         </span>
       ),

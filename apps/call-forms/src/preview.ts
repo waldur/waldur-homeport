@@ -6,6 +6,8 @@ import {
   questionInitialValues,
 } from 'waldur-projects';
 
+import { applyPlacing, placeAt } from './outline';
+
 /** The key an unsaved question goes by in the preview. */
 export const DRAFT_UUID = 'draft';
 
@@ -26,6 +28,9 @@ export interface Draft {
   /** The stored question it edits; none for one being added. */
   question?: QuestionAdmin;
   values: ChecklistQuestionForm;
+  /** Where the editor puts it among its rows, from 1 (its Question order):
+   * the others move to make room, as when it is saved. */
+  position?: number;
 }
 
 /** The field a question's answer is held in, as on the proposal form. */
@@ -111,8 +116,35 @@ export const buildPreviewQuestions = (
     };
   };
 
+  // The open question where its editor puts it, and the others moved to
+  // make room, as saving it will.
+  let placedOrders: Map<string, number> | undefined;
+  if (draft && Number.isFinite(draft.position)) {
+    const opened = draft.question;
+    const now = questions.find((question) => question.uuid === draftUuid);
+    const target = {
+      uuid: draftUuid,
+      question_type: draft.values.question_type,
+      section:
+        now &&
+        opened &&
+        (draft.values.section ?? null) === (opened.section ?? null)
+          ? (now.section ?? null)
+          : (draft.values.section ?? null),
+      parent: draft.values.parent ?? null,
+    };
+    placedOrders = new Map(
+      applyPlacing(
+        questions,
+        target,
+        placeAt(questions, target, draft.position),
+      ).map((question) => [question.uuid, question.order]),
+    );
+  }
+
   const all: PreviewQuestion[] = stored.map((question) => ({
     ...question,
+    order: placedOrders?.get(question.uuid) ?? question.order,
     description: question.description ?? '',
     question_type: question.question_type,
     question_options: question.question_options ?? [],
@@ -128,7 +160,10 @@ export const buildPreviewQuestions = (
     const opened = draft.question;
     const now = questions.find((question) => question.uuid === draftUuid);
     const order =
-      now && opened && values.order === opened.order ? now.order : values.order;
+      placedOrders?.get(draftUuid) ??
+      (now && opened && values.order === opened.order
+        ? now.order
+        : values.order);
     const section =
       now && opened && (values.section ?? null) === (opened.section ?? null)
         ? (now.section ?? null)

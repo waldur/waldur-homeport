@@ -68,7 +68,7 @@ export const CallProposalRolesSection: FC<CallProposalRolesSectionProps> = ({
       title: translate('Role'),
       render: ({ row }) => (
         <div className="flex items-center gap-1.5">
-          <span className="font-medium text-primary">{row.name}</span>
+          <span className="text-primary">{row.name}</span>
           {row.allows_lead && (
             <Badge variant="primary" size="sm" shape="pill" tone="outline">
               {translate('Has a lead')}

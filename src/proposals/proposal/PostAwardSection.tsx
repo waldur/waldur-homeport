@@ -75,7 +75,7 @@ const GrantedCell: FC<{ row: ProposalRun }> = ({ row }) => (
       )}
     </span>
     {runGrantDiffers(row) && (
-      <span className="text-warning font-semibold">
+      <span className="text-warning">
         {/* The cell shows the date: say so when only the limits differ. */}
         {(row.granted_end_date ?? null) === (row.requested_end_date ?? null)
           ? translate('Limits differ from the request')
@@ -94,9 +94,7 @@ const columns: Column<ProposalRun>[] = [
   {
     title: translate('Run'),
     render: ({ row }) => (
-      <span className="font-medium text-primary">
-        {runPhaseLabel(row.phase)}
-      </span>
+      <span className="text-primary">{runPhaseLabel(row.phase)}</span>
     ),
   },
   { title: translate('State'), render: RunStateCell, ellipsis: false },

@@ -553,6 +553,7 @@ export const PropertyList: FC<PropsWithChildren<PropertyListProps>> & {
     >
       <Component
         data-slot="property-list"
+        data-variant={variant}
         data-testid={props['data-testid'] ?? 'property-list'}
         data-hide-actions={hideActions ? 'true' : undefined}
         style={{

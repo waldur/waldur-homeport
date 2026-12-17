@@ -45,10 +45,8 @@ const UNCONTRACTED_TABLE = 'ExpertContractsUncontracted';
 
 const Expert: FC<{ name?: string; email?: string }> = ({ name, email }) => (
   <div className="flex flex-col">
-    <span className="font-medium text-primary">{name || email}</span>
-    {name && email ? (
-      <span className="text-quaternary text-xs">{email}</span>
-    ) : null}
+    <span className="text-primary">{name || email}</span>
+    {name && email ? <span className="text-quaternary">{email}</span> : null}
   </div>
 );
 

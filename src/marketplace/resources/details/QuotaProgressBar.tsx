@@ -1,5 +1,7 @@
 import { Progress, type ProgressSize } from 'waldur-ui';
 
+import { getUsageVariant } from './quotaUsage';
+
 export const QuotaProgressBar = ({
   percent,
   size,
@@ -13,7 +15,7 @@ export const QuotaProgressBar = ({
 }) => (
   <Progress
     value={percent}
-    variant={percent < 33 ? 'primary' : percent < 66 ? 'warning' : 'danger'}
+    variant={getUsageVariant(percent)}
     size={size}
     className={className}
     label={label}

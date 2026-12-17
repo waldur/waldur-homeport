@@ -65,9 +65,7 @@ export const AffiliationsSection = ({
     {
       title: translate('Organization'),
       render: ({ row }) => (
-        <span className="font-medium text-primary">
-          {row.organization_name_display}
-        </span>
+        <span className="text-primary">{row.organization_name_display}</span>
       ),
     },
     {

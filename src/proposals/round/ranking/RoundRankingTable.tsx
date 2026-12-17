@@ -74,9 +74,7 @@ const RecommendationCell: FC<{ row: ProposalRanking }> = ({ row }) => {
     <div className="flex flex-col">
       {entries.map((entry) => (
         <span key={entry.uuid} className="wrap-anywhere">
-          {entry.offering ? (
-            <span className="font-semibold">{entry.offering}: </span>
-          ) : null}
+          {entry.offering ? <span>{entry.offering}: </span> : null}
           {entry.amounts}
         </span>
       ))}
@@ -299,9 +297,7 @@ export const RoundRankingTable: FC<RoundRankingTableProps> = ({
             [row.proposal_name, row.proposal_slug].filter(Boolean).join(', '),
           render: ({ row }) => (
             <div className="flex flex-col">
-              <span className="font-semibold wrap-anywhere">
-                {row.proposal_name}
-              </span>
+              <span className="wrap-anywhere">{row.proposal_name}</span>
               <Code>{row.proposal_slug}</Code>
               {row.proposal_panel_name ? (
                 <span className="text-quaternary">

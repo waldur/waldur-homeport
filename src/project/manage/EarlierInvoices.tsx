@@ -70,7 +70,7 @@ const EarlierInvoicesTable: FC<{
           render: ({ row }) =>
             Number(row.uncovered) > 0 ? (
               <>
-                <span className="text-danger font-medium">
+                <span className="text-danger">
                   {defaultCurrency(row.uncovered)}
                 </span>
                 {inPeriod(row) ? null : (

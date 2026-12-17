@@ -487,7 +487,7 @@ export const TableBody: FunctionComponent<TableBodyProps> = memo(
                   <th
                     colSpan={colSpanCount}
                     data-testid="table-group-header"
-                    className="h-[44px] py-[6.5px] px-[9.75px] first:ps-[var(--table-edge-px,9.75px)] last:pe-[var(--table-edge-px,9.75px)] text-start font-normal whitespace-normal text-primary"
+                    className="h-[44px] py-[6.5px] px-[9.75px] first:ps-[var(--table-edge-px,16px)] last:pe-[var(--table-edge-px,16px)] text-start font-normal whitespace-normal text-primary"
                   >
                     {groupHeader}
                   </th>

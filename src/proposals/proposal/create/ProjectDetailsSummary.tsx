@@ -3,17 +3,19 @@ import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
 import { proposalPublicCallsRetrieve } from 'waldur-js-client';
 
-import { AccordionCard, BaseButton } from 'waldur-ui';
+import {
+  AccordionCard,
+  BaseButton,
+  PropertyItem,
+  PropertyList,
+} from 'waldur-ui';
 
 import { lazyComponent } from '@/core/lazyComponent';
-import { ReadOnlyFormControl } from '@/form/ReadOnlyFormControl';
-import { BaseTextField } from '@/form/TextField';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { publicCallKey } from '@/proposals/callQueries';
 import { isOnProposalTeam } from '@/proposals/team/teamRules';
 import { Proposal, ProposalReview } from '@/proposals/types';
-import { renderFieldOrDash } from '@/table/utils';
 import { useUser } from '@/workspace/hooks';
 
 import { sectionOpenProps, useSectionOpenState } from '../sectionOpen';
@@ -79,122 +81,110 @@ export const ProjectDetailsSummary: FC<ProjectDetailsSummaryProps> = ({
       }
       {...sectionOpenProps(openState, 'step-project', false)}
     >
-      <CommentSection
-        label={translate('Name')}
-        valueField="name"
-        commentField="comment_project_title"
-        tooltip={translate(
-          'Short title for the project, which explains the project goal as much as possible.',
+      {/* Laid out as the application form's answers below it. Top-aligned:
+          a summary or description runs to several lines. */}
+      <PropertyList alignTop>
+        <CommentSection
+          label={translate('Name')}
+          valueField="name"
+          commentField="comment_project_title"
+          tooltip={translate(
+            'Short title for the project, which explains the project goal as much as possible.',
+          )}
+          proposal={proposal}
+          onAddCommentClick={onAddCommentClick}
+          reviews={reviews}
+        />
+
+        {shouldRenderField(
+          fieldStates,
+          'project_summary',
+          proposal.project_summary,
+        ) && (
+          <CommentSection
+            label={translate('Summary')}
+            valueField="project_summary"
+            commentField="comment_project_summary"
+            tooltip={translate('Brief description of the project.')}
+            onAddCommentClick={onAddCommentClick}
+            reviews={reviews}
+            proposal={proposal}
+          />
         )}
-        proposal={proposal}
-        onAddCommentClick={onAddCommentClick}
-        reviews={reviews}
-      />
 
-      {shouldRenderField(
-        fieldStates,
-        'project_summary',
-        proposal.project_summary,
-      ) && (
-        <CommentSection
-          label={translate('Summary')}
-          valueField="project_summary"
-          commentField="comment_project_summary"
-          tooltip={translate('Brief description of the project.')}
-          onAddCommentClick={onAddCommentClick}
-          reviews={reviews}
-          proposal={proposal}
-        />
-      )}
+        {shouldRenderField(
+          fieldStates,
+          'description',
+          proposal.description,
+        ) && (
+          <CommentSection
+            label={translate('Description')}
+            valueField="description"
+            commentField="comment_project_description"
+            tooltip={translate(
+              'Explanation of the scientific case of the project for which the resources are intended to be used.',
+            )}
+            onAddCommentClick={onAddCommentClick}
+            reviews={reviews}
+            proposal={proposal}
+          />
+        )}
 
-      {shouldRenderField(fieldStates, 'description', proposal.description) && (
-        <CommentSection
-          label={translate('Description')}
-          valueField="description"
-          commentField="comment_project_description"
-          tooltip={translate(
-            'Explanation of the scientific case of the project for which the resources are intended to be used.',
-          )}
-          onAddCommentClick={onAddCommentClick}
-          reviews={reviews}
-          proposal={proposal}
-        >
-          {(props) => (
-            // Read-only, not disabled: the disabled grey is for a control
-            // that cannot be used, and made the text hard to read.
-            <BaseTextField solid value={props.value} readOnly />
-          )}
-        </CommentSection>
-      )}
+        {shouldRenderField(
+          fieldStates,
+          'science_fields',
+          proposal.science_fields,
+        ) && (
+          <PropertyItem
+            label={translate('Science fields')}
+            value={formatScienceFields(proposal.science_fields)}
+            tooltip={translate(
+              'Research fields of the project, each with its share. The largest share decides the panel.',
+            )}
+          />
+        )}
 
-      {shouldRenderField(
-        fieldStates,
-        'science_fields',
-        proposal.science_fields,
-      ) && (
-        <ReadOnlyFormControl
-          label={translate('Science fields')}
-          value={renderFieldOrDash(
-            formatScienceFields(proposal.science_fields) || null,
-          )}
-          tooltip={translate(
-            'Research fields of the project, each with its share. The largest share decides the panel.',
-          )}
-          actions={
-            <div className="w-[42.5px]">
-              {/* Dummy spacing to align with other fields. */}
-            </div>
-          }
-        />
-      )}
+        {(proposal.panel_name || canChangePanel) && (
+          <PropertyItem
+            label={translate('Panel')}
+            value={proposal.panel_name}
+            tooltip={translate(
+              "The call's panel evaluating the proposal, by its research domain. Not shown to the applicant team.",
+            )}
+            actions={
+              canChangePanel && (
+                <BaseButton
+                  variant="text-primary"
+                  size="sm"
+                  iconNode={<PencilSimpleIcon weight="bold" />}
+                  tooltip={translate('Change panel')}
+                  onClick={() =>
+                    openDialog(ChangePanelDialog, {
+                      resolve: { proposal, refetch },
+                    })
+                  }
+                />
+              )
+            }
+          />
+        )}
 
-      {(proposal.panel_name || canChangePanel) && (
-        <ReadOnlyFormControl
-          label={translate('Panel')}
-          value={renderFieldOrDash(proposal.panel_name)}
-          tooltip={translate(
-            "The call's panel evaluating the proposal, by its research domain. Not shown to the applicant team.",
-          )}
-          actions={
-            canChangePanel ? (
-              // As the comment button beside the other fields.
-              <BaseButton
-                variant="text-primary"
-                size="lg"
-                className="mt-6"
-                iconNode={<PencilSimpleIcon weight="bold" />}
-                tooltip={translate('Change panel')}
-                onClick={() =>
-                  openDialog(ChangePanelDialog, {
-                    resolve: { proposal, refetch },
-                  })
-                }
-              />
-            ) : (
-              <div className="w-[42.5px]">
-                {/* Dummy spacing to align with other fields. */}
-              </div>
-            )
-          }
-        />
-      )}
-
-      {proposal.supporting_documentation?.length > 0 && (
-        <CommentSection
-          label={translate('Supporting documentation')}
-          valueField="supporting_documentation"
-          commentField="comment_project_supporting_documentation"
-          tooltip={translate(
-            'Upload additional documents, which support the proposal and help to review it.',
-          )}
-          onAddCommentClick={onAddCommentClick}
-          reviews={reviews}
-          proposal={proposal}
-          spaceless
-        >
-          <DocumentationFiles files={proposal.supporting_documentation} />
-        </CommentSection>
-      )}
+        {proposal.supporting_documentation?.length > 0 && (
+          <CommentSection
+            label={translate('Supporting documentation')}
+            valueField="supporting_documentation"
+            commentField="comment_project_supporting_documentation"
+            tooltip={translate(
+              'Upload additional documents, which support the proposal and help to review it.',
+            )}
+            onAddCommentClick={onAddCommentClick}
+            reviews={reviews}
+            proposal={proposal}
+          >
+            <DocumentationFiles files={proposal.supporting_documentation} />
+          </CommentSection>
+        )}
+      </PropertyList>
     </AccordionCard>
   );
 };

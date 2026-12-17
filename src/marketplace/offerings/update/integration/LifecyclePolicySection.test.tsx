@@ -1,7 +1,8 @@
-import { screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { useModal } from '@/modal/actions';
 import { renderWithProviders } from '@/test/harness';
 
 import { LifecyclePolicySection } from './LifecyclePolicySection';
@@ -12,10 +13,18 @@ const MAINTENANCE_SYNC = 'Sync maintenance with SLURM reservations';
 const openResourceLifecycle = async (
   type: string,
   plugin_options: Record<string, unknown> = {},
+  release_advisory: string | null = null,
 ) => {
   renderWithProviders(
     <LifecyclePolicySection
-      offering={{ uuid: 'offering-uuid', type, plugin_options } as any}
+      offering={
+        {
+          uuid: 'offering-uuid',
+          type,
+          plugin_options,
+          release_advisory,
+        } as any
+      }
       refetch={vi.fn()}
     />,
   );
@@ -63,4 +72,46 @@ describe('LifecyclePolicySection', () => {
       expect(screen.queryByText(MAINTENANCE_SYNC)).not.toBeInTheDocument();
     },
   );
+
+  it('warns in the Publish releases dialog what the agent will not do', async () => {
+    await openResourceLifecycle(
+      'Marketplace.SiteAgent',
+      {},
+      'The agent does not install it.',
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Edit Publish releases' }),
+    );
+    expect(useModal().openDialog).toHaveBeenCalled();
+    const { dialogDescription } = vi.mocked(useModal().openDialog).mock
+      .lastCall[1].resolve;
+    render(dialogDescription);
+    expect(
+      screen.getByText('The agent does not install it.'),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the Publish releases tooltip short once releases are on', async () => {
+    await openResourceLifecycle(
+      'Marketplace.SiteAgent',
+      { releases_enabled: true },
+      'The whole advisory.',
+    );
+    await userEvent.hover(screen.getByRole('button', { name: 'Warning' }));
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'The site agent does not install releases. See the Releases tab.',
+    );
+    expect(screen.queryByText('The whole advisory.')).not.toBeInTheDocument();
+  });
+
+  it('leaves the dialog alone when there is nothing to warn about', async () => {
+    await openResourceLifecycle('Marketplace.Basic');
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Edit Publish releases' }),
+    );
+    expect(
+      vi.mocked(useModal().openDialog).mock.lastCall[1].resolve
+        .dialogDescription,
+    ).toBeUndefined();
+  });
 });
