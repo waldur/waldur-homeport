@@ -9,7 +9,7 @@ import {
   proposalProtectedCallsImportCall,
 } from 'waldur-js-client';
 
-import { AlertItem, Badge } from 'waldur-ui';
+import { AlertItem, Badge, cn } from 'waldur-ui';
 
 import { format } from '@/core/ErrorMessageFormatter';
 import { LoadingErred } from '@/core/LoadingErred';
@@ -64,41 +64,57 @@ const NameFromTemplate: FC<{ templates: CallTemplate[] }> = ({ templates }) => {
   return null;
 };
 
-/** Where the chosen template comes from and what it does. */
-const TemplateSummary: FC<{ templates: CallTemplate[] }> = ({ templates }) => {
+/**
+ * What the chosen template does and the workflow it starts the call with.
+ *
+ * Every template's details stay mounted in one grid cell, the unchosen ones
+ * invisible, so the area takes the height of the longest and the dialog keeps
+ * its size whichever template is chosen.
+ */
+const TemplateDetails: FC<{ templates: CallTemplate[] }> = ({ templates }) => {
   const { values } = useFormState<FormValues>({
     subscription: { values: true },
   });
-  const template = templates.find((t) => t.uuid === values.template);
-  if (!template) return null;
   return (
-    <span className="flex flex-col gap-1 leading-5">
-      {template.origin ? (
-        <span data-testid="call-template-origin">
-          {originOwner(template.origin)
-            ? `${originOwner(template.origin)} · ${template.origin.process}`
-            : template.origin.process}
-        </span>
-      ) : null}
-      {template.description ? <span>{template.description}</span> : null}
-    </span>
-  );
-};
-
-const SelectedTemplatePreview: FC<{ templates: CallTemplate[] }> = ({
-  templates,
-}) => {
-  const { values } = useFormState<FormValues>({
-    subscription: { values: true },
-  });
-  const template = templates.find((t) => t.uuid === values.template);
-  if (!template) return null;
-  return (
-    <div className="mt-3">
-      <CallTemplateStepsPreview
-        steps={template.steps}
-        templateUuid={template.uuid}
-      />
+    <div className="mb-5 grid grid-cols-1">
+      <p
+        className={cn(
+          'col-start-1 row-start-1 text-sm leading-5 text-tertiary',
+          values.template && 'invisible',
+        )}
+      >
+        {translate('Choose a template to see what it does and its workflow.')}
+      </p>
+      {templates.map((template) => {
+        const chosen = template.uuid === values.template;
+        return (
+          <div
+            key={template.uuid}
+            className={cn(
+              'col-start-1 row-start-1 flex min-w-0 flex-col gap-3',
+              !chosen && 'invisible',
+            )}
+          >
+            <div className="flex flex-col gap-1 text-sm leading-5 text-tertiary">
+              {template.origin ? (
+                <span data-testid={chosen ? 'call-template-origin' : undefined}>
+                  {originOwner(template.origin)
+                    ? `${originOwner(template.origin)} · ${template.origin.process}`
+                    : template.origin.process}
+                </span>
+              ) : null}
+              {template.description ? (
+                <span>{template.description}</span>
+              ) : null}
+            </div>
+            <CallTemplateStepsPreview
+              steps={template.steps}
+              // Only the chosen template's step descriptions are fetched.
+              templateUuid={chosen ? template.uuid : undefined}
+            />
+          </div>
+        );
+      })}
     </div>
   );
 };
@@ -227,15 +243,14 @@ export const CreateCallFromTemplateDialog: FC<
                       </>
                     )
                   }
-                  description={<TemplateSummary templates={templates} />}
                 />
+                <TemplateDetails templates={templates} />
                 <StringGroup
                   name="name"
                   validate={required}
                   label={translate('Call name')}
                   required
                 />
-                <SelectedTemplatePreview templates={templates} />
               </>
             )}
 

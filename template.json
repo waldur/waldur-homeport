@@ -14464,6 +14464,11 @@
       "feature_area": "from-template"
     }
   },
+  "Choose a template to see what it does and its workflow.": {
+    "context": {
+      "feature_area": "templates"
+    }
+  },
   "Choose a type and an entity for every restriction, or remove it.": {
     "context": {
       "feature_area": "wizard"
