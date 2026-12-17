@@ -14133,6 +14133,11 @@
       "feature_area": "details"
     }
   },
+  "Checking for duplicates…": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "Checking in the background: {processed} of {total}. Nothing is decided yet.": {
     "context": {
       "variables": {
@@ -22383,6 +22388,12 @@
       "feature_area": "expert-contracts"
     }
   },
+  "Delete feedback": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "inbox"
+    }
+  },
   "Delete file": {
     "context": {
       "primary_ui_type": "title",
@@ -22855,6 +22866,17 @@
       "feature_area": "cluster"
     }
   },
+  "Delete {count} feedback reports": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "inbox"
+    }
+  },
   "Delete {count} project(s)": {
     "context": {
       "primary_ui_type": "title",
@@ -22962,6 +22984,11 @@
   "Deleting...": {
     "context": {
       "feature_area": "reviewer-discovery"
+    }
+  },
+  "Deleting…": {
+    "context": {
+      "feature_area": "inbox"
     }
   },
   "Deletion": {},
@@ -30371,6 +30398,12 @@
   "Feedback for this proposal": {
     "context": {
       "feature_area": "lifecycle"
+    }
+  },
+  "Feedback has been deleted.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "inbox"
     }
   },
   "Feedback has been submitted": {
@@ -64533,6 +64566,21 @@
       "feature_area": "update"
     }
   },
+  "Reports marked as duplicates of these stay, without the link.": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
+  "Reports marked as duplicates of these stay, without the link: {count}.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "inbox"
+    }
+  },
   "Reports released to the applicant, such as the consolidated report or final feedback.": {
     "context": {
       "feature_area": "inputs"
@@ -70994,6 +71042,16 @@
       "feature_area": "common"
     }
   },
+  "Select at most {max} reports to delete at once.": {
+    "context": {
+      "variables": {
+        "max": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "inbox"
+    }
+  },
   "Select available weekdays": {
     "context": {
       "feature_area": "booking"
@@ -76987,6 +77045,16 @@
     }
   },
   "Support requests and their attachments being created, updated or deleted.": {},
+  "Support requests created from these keep their copy of the comment and screenshot: {count}.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "inbox"
+    }
+  },
   "Support ticket created.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -80229,6 +80297,11 @@
   "The feature is already on for everyone, so this rule changes nothing": {
     "context": {
       "feature_area": "feature-rules"
+    }
+  },
+  "The feedback, its screenshot and page details are deleted for good.": {
+    "context": {
+      "feature_area": "inbox"
     }
   },
   "The field to be used for looking up the user.": {
@@ -89300,6 +89373,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "reviewer"
+    }
+  },
+  "Unable to delete feedback.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "inbox"
     }
   },
   "Unable to delete group invitation.": {
@@ -107239,6 +107318,16 @@
         }
       },
       "feature_area": "feature-rules"
+    }
+  },
+  "{count} feedback reports, their screenshots and page details are deleted for good.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "inbox"
     }
   },
   "{count} field(s)": {

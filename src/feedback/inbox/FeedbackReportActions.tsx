@@ -6,6 +6,7 @@ import {
   TagIcon,
 } from '@phosphor-icons/react';
 import { FC } from 'react';
+import { useSelector } from 'react-redux';
 import { feedbackReportsEscalate } from 'waldur-js-client';
 
 import { lazyComponent } from '@/core/lazyComponent';
@@ -15,11 +16,14 @@ import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { ActionItem } from '@/resource/actions/ActionItem';
 import { DialogActionItem } from '@/resource/actions/DialogActionItem';
+import { RemovalActionItem } from '@/resource/actions/RemovalActionItem';
 import { ActionsDropdown, ActionsMenu } from '@/table/ActionsDropdown';
+import { isStaff } from '@/workspace/selectors';
 
 import { isReportClosed } from '../labels';
 import { FeedbackReport } from '../types';
 
+import { MAX_BULK_DELETE, useDeleteReports } from './DeleteReports';
 import type { TriageMode } from './TriageDialog';
 
 const TriageDialog = lazyComponent(() =>
@@ -94,11 +98,57 @@ const EscalateAction: FC<{ row: FeedbackReport; refetch }> = ({
   );
 };
 
-export const FeedbackReportActions: FC<{ row: FeedbackReport; refetch }> = ({
-  row,
+const DeleteAction: FC<{
+  row: FeedbackReport;
+  refetch;
+  resetSelection?: () => void;
+}> = ({ row, refetch, resetSelection }) => {
+  // A deleted report left in the selection would fail the next bulk delete.
+  const { mutate, isPending } = useDeleteReports([row], () => {
+    refetch();
+    resetSelection?.();
+  });
+  return (
+    <RemovalActionItem
+      title={translate('Delete')}
+      action={mutate}
+      disabled={isPending}
+      tooltip={isPending ? translate('Deleting…') : undefined}
+    />
+  );
+};
+
+const BulkDeleteItem: FC<{ rows: FeedbackReport[]; refetch }> = ({
+  rows,
   refetch,
 }) => {
+  const { mutate, isPending } = useDeleteReports(rows, refetch);
+  const tooMany = rows.length > MAX_BULK_DELETE;
+  return (
+    <RemovalActionItem
+      title={translate('Delete')}
+      action={mutate}
+      disabled={isPending || tooMany}
+      tooltip={
+        tooMany
+          ? translate('Select at most {max} reports to delete at once.', {
+              max: MAX_BULK_DELETE,
+            })
+          : isPending
+            ? translate('Deleting…')
+            : undefined
+      }
+    />
+  );
+};
+
+export const FeedbackReportActions: FC<{
+  row: FeedbackReport;
+  refetch;
+  resetSelection?: () => void;
+}> = ({ row, refetch, resetSelection }) => {
   const closed = isReportClosed(row);
+  const staff = useSelector(isStaff);
   return (
     <ActionsDropdown
       row={row}
@@ -109,7 +159,9 @@ export const FeedbackReportActions: FC<{ row: FeedbackReport; refetch }> = ({
         !closed && DuplicateAction,
         !closed && CloseAction,
         hasSupport() && EscalateAction,
+        staff && DeleteAction,
       ].filter(Boolean)}
+      data={{ resetSelection }}
     />
   );
 };
@@ -120,6 +172,7 @@ export const FeedbackBulkActions: FC<{ rows: FeedbackReport[]; refetch }> = ({
   refetch,
 }) => {
   const { openDialog } = useModal();
+  const staff = useSelector(isStaff);
   const open = rows.filter((row) => !isReportClosed(row));
   const item = (
     mode: TriageMode,
@@ -157,6 +210,7 @@ export const FeedbackBulkActions: FC<{ rows: FeedbackReport[]; refetch }> = ({
         translate('Close with a reply'),
         <CheckCircleIcon weight="bold" />,
       )}
+      {staff && <BulkDeleteItem rows={rows} refetch={refetch} />}
     </ActionsMenu>
   );
 };
