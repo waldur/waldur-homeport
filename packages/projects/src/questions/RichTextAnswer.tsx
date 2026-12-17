@@ -17,7 +17,7 @@ const MarkdownEditor = lazy(
  * blank lines), as soon as it loads it; that rewrite is not the respondent's
  * change, so the answer keeps the text it was saved with until they edit it.
  */
-export const RichTextAnswer: FC<any> = ({ input, ...props }) => {
+export const RichTextAnswer: FC<any> = ({ input, meta, ...props }) => {
   const edited = useRef(input.value ?? '');
   const [loaded, setLoaded] = useState(0);
   useEffect(() => {
@@ -26,11 +26,20 @@ export const RichTextAnswer: FC<any> = ({ input, ...props }) => {
       setLoaded((count) => count + 1);
     }
   }, [input.value]);
+  // Invalid once the respondent has edited it, left it or submitted the form:
+  // a text over its limit shows so as it is typed, and an empty required one
+  // is not flagged before anyone has been at it.
+  const invalid =
+    !props.disabled &&
+    typeof meta?.error === 'string' &&
+    Boolean(meta.modified || meta.touched || meta.submitFailed);
   return (
     <Suspense fallback={<LoadingSpinner />}>
       <MarkdownEditor
         key={loaded}
         {...props}
+        invalid={invalid}
+        onBlur={() => input.onBlur?.()}
         input={{
           ...input,
           onChange: (markdown: string, initialMarkdownNormalize?: boolean) => {

@@ -30,7 +30,7 @@ import {
   DiffSourceToggleWrapper,
 } from '@mdxeditor/editor';
 import classNames from 'classnames';
-import { FC, useMemo, useRef } from 'react';
+import { FC, useEffect, useMemo, useRef } from 'react';
 import { FieldInputProps } from 'react-final-form';
 import { useAppliedTheme } from 'waldur-design-tokens/react';
 
@@ -51,6 +51,11 @@ export interface MarkdownEditorProps {
   /** Stores a pasted or chosen image and resolves to its URL; without it an
    * image is inserted by URL only. */
   imageUploadHandler?: (image: File) => Promise<string>;
+  /** Draws the error state and sets `aria-invalid` on the text, as an
+   * invalid `Textarea` does. */
+  invalid?: boolean;
+  /** Called when the text loses focus. */
+  onBlur?: () => void;
 }
 
 const Toolbar = ({ showImages }: { showImages: boolean }) => {
@@ -115,6 +120,15 @@ const MarkdownEditor: FC<MarkdownEditorProps> = ({
   ...props
 }) => {
   const initialValue = useRef(props.input?.value);
+  const root = useRef<HTMLDivElement>(null);
+  // MDXEditor takes no attributes for its editable area, and draws a new one
+  // when the view changes between rich text and source: set it after every
+  // render, which follows each edit.
+  useEffect(() => {
+    root.current
+      ?.querySelector('[contenteditable]')
+      ?.setAttribute('aria-invalid', props.invalid ? 'true' : 'false');
+  });
   // The portal and the micro-apps both mark <html> with the theme.
   const dark = useAppliedTheme() === 'dark';
 
@@ -162,20 +176,23 @@ const MarkdownEditor: FC<MarkdownEditorProps> = ({
   );
 
   return (
-    <MDXEditor
-      className={classNames(props.className, {
-        // MDXEditor copies the editor root's classes onto its portaled popups
-        // (toolbar dialogs, link/image dialogs), so this also fixes their
-        // contrast in dark mode.
-        'dark-theme': dark,
-      })}
-      contentEditableClassName="editable-area"
-      markdown={props.input?.value || ''}
-      autoFocus={props.autoFocus}
-      placeholder={props.placeholder}
-      onChange={props.input?.onChange}
-      plugins={plugins}
-    />
+    <div ref={root} className="contents">
+      <MDXEditor
+        className={classNames(props.className, {
+          // MDXEditor copies the editor root's classes onto its portaled popups
+          // (toolbar dialogs, link/image dialogs), so this also fixes their
+          // contrast in dark mode.
+          'dark-theme': dark,
+        })}
+        contentEditableClassName="editable-area"
+        markdown={props.input?.value || ''}
+        autoFocus={props.autoFocus}
+        placeholder={props.placeholder}
+        onChange={props.input?.onChange}
+        onBlur={props.onBlur}
+        plugins={plugins}
+      />
+    </div>
   );
 };
 
