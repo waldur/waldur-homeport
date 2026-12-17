@@ -34,6 +34,16 @@ const getOptions = (row: CallWorkflowStep) => {
   if (row.requires_coi_confirmation)
     flags.push(translate('Conflict-of-interest confirmation'));
   if (row.applicant_visible) flags.push(translate('Visible to applicant'));
+  // Only where the applicant has something to wait for: a step they neither
+  // see nor get a report of never tells them its outcome.
+  if (row.applicant_visibility_timing === 'at_results_publication') {
+    if (row.applicant_visible)
+      flags.push(translate('Outcome shown when the results are published'));
+    else if (row.release_to_applicant)
+      flags.push(
+        translate('Released report shown when the results are published'),
+      );
+  }
   return flags;
 };
 

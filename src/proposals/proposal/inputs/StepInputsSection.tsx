@@ -1,6 +1,6 @@
 import { PaperPlaneTiltIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
-import { FC } from 'react';
+import { FC, ReactNode } from 'react';
 import {
   OutcomeEnum,
   proposalProposalsCompleteWorkflowStep,
@@ -34,6 +34,7 @@ import {
 } from '../contributions/queries';
 import { isComplianceAnswerFilled } from '../create/complianceUtils';
 import { runPartUnlocked } from '../postAward';
+import { isKeptFromApplicant } from '../resultsPublication';
 import { sectionOpenProps, useSectionOpenState } from '../sectionOpen';
 import {
   StepChecklistActions,
@@ -41,6 +42,7 @@ import {
   stepChecklistQuery,
 } from '../StepChecklistSection';
 
+import { AwaitsResultsBadge } from './AwaitsResultsBadge';
 import {
   isResponseStep,
   readsInputs,
@@ -151,7 +153,10 @@ export const ContributionOutput: FC<{
   );
 };
 
-const InputOutputs: FC<{ output: StepInput }> = ({ output }) => {
+const InputOutputs: FC<{ output: StepInput; note?: ReactNode }> = ({
+  output,
+  note,
+}) => {
   const { step, reviews, contributions } = output;
   const empty = !reviews.length && !contributions.length;
   return (
@@ -163,6 +168,7 @@ const InputOutputs: FC<{ output: StepInput }> = ({ output }) => {
             {outcomeLabel(step.outcome)}
           </Badge>
         )}
+        {note}
       </div>
       {empty ? (
         <EmptyState
@@ -199,10 +205,18 @@ const InputsError: FC = () => (
   />
 );
 
-const InputsList: FC<{ outputs: StepInput[] }> = ({ outputs }) => (
+const InputsList: FC<{
+  outputs: StepInput[];
+  /** A remark beside an input step's name. */
+  renderNote?(step: StepInput['step']): ReactNode;
+}> = ({ outputs, renderNote }) => (
   <div className="flex flex-col gap-5">
     {outputs.map((output) => (
-      <InputOutputs key={output.step.uuid} output={output} />
+      <InputOutputs
+        key={output.step.uuid}
+        output={output}
+        note={renderNote?.(output.step)}
+      />
     ))}
   </div>
 );
@@ -227,6 +241,8 @@ interface StepCardProps {
   step: ProposalWorkflowStepInstance;
   /** The proposal's author, who submits an applicant step. */
   isApplicant: boolean;
+  /** All the proposal's steps: whether its results are out. */
+  workflowStates?: ProposalWorkflowStepInstance[];
   refetch?(): void;
 }
 
@@ -239,6 +255,7 @@ const ResponseStepCard: FC<StepCardProps> = ({
   proposal,
   step,
   isApplicant,
+  workflowStates,
   refetch,
 }) => {
   const archived = useArchivedCallReason(step);
@@ -376,7 +393,20 @@ const ResponseStepCard: FC<StepCardProps> = ({
     >
       <div className="flex flex-col gap-5">
         {hasInputs &&
-          (outputs ? <InputsList outputs={outputs} /> : <InputsError />)}
+          (outputs ? (
+            <InputsList
+              outputs={outputs}
+              // The call team reads here what the applicant answers: what
+              // the applicant does not have yet says so.
+              renderNote={(input) =>
+                isKeptFromApplicant(input, proposal, workflowStates) ? (
+                  <AwaitsResultsBadge proposal={proposal} />
+                ) : null
+              }
+            />
+          ) : (
+            <InputsError />
+          ))}
         {!hasInputs && !hasForm && active && (
           <AlertItem
             variant="warning"
@@ -463,6 +493,8 @@ interface StepInputsSectionProps {
   proposal: Proposal;
   steps: ProposalWorkflowStepInstance[];
   isApplicant: boolean;
+  /** All the proposal's steps: whether its results are out. */
+  workflowStates?: ProposalWorkflowStepInstance[];
   refetch?(): void;
 }
 
@@ -476,6 +508,7 @@ export const StepInputsSection: FC<StepInputsSectionProps> = ({
   proposal,
   steps,
   isApplicant,
+  workflowStates,
   refetch,
 }) => (
   <>
@@ -486,6 +519,7 @@ export const StepInputsSection: FC<StepInputsSectionProps> = ({
           proposal={proposal}
           step={step}
           isApplicant={isApplicant}
+          workflowStates={workflowStates}
           refetch={refetch}
         />
       ) : (

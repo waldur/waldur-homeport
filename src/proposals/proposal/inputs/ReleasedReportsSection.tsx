@@ -23,8 +23,10 @@ import {
 import { Proposal } from '@/proposals/types';
 import { proposalWorkflowStatesKey } from '@/proposals/workflow/queries';
 
+import { awaitsResults } from '../resultsPublication';
 import { sectionOpenProps, useSectionOpenState } from '../sectionOpen';
 
+import { AwaitsResultsBadge } from './AwaitsResultsBadge';
 import {
   pendingReleases,
   releasedReportsKey,
@@ -41,12 +43,14 @@ interface ReleaseReportDialogProps {
   resolve: {
     proposal: Proposal;
     step: ProposalWorkflowStepInstance;
+    /** The applicant reads the report with the results, not at once. */
+    withResults?: boolean;
     refetch?(): void;
   };
 }
 
 const ReleaseReportDialog: FC<ReleaseReportDialogProps> = ({
-  resolve: { proposal, step, refetch },
+  resolve: { proposal, step, withResults, refetch },
 }) => {
   const release = useManagedMutation<any, any, ReleaseFormValues>({
     mutationFn: (values) =>
@@ -57,7 +61,11 @@ const ReleaseReportDialog: FC<ReleaseReportDialogProps> = ({
           text: values.text?.trim() ?? '',
         },
       }),
-    successMessage: translate('The report has been released to the applicant.'),
+    successMessage: withResults
+      ? translate(
+          'The report has been released. The applicant reads it when the results are published.',
+        )
+      : translate('The report has been released to the applicant.'),
     errorMessage: translate('Unable to release the report.'),
     refetch,
     invalidateQueries: [
@@ -74,9 +82,15 @@ const ReleaseReportDialog: FC<ReleaseReportDialogProps> = ({
             title={translate('Release {step} to the applicant', {
               step: step.step_name,
             })}
-            subtitle={translate(
-              'The applicant reads the released report whatever the call says about showing reviews. It can be released once.',
-            )}
+            subtitle={
+              withResults
+                ? translate(
+                    'The applicant reads the released report when the results are published, whatever the call says about showing reviews. It can be released once.',
+                  )
+                : translate(
+                    'The applicant reads the released report whatever the call says about showing reviews. It can be released once.',
+                  )
+            }
             footer={
               <>
                 <CloseDialogButton variant="tertiary" />
@@ -103,7 +117,11 @@ const ReleaseReportDialog: FC<ReleaseReportDialogProps> = ({
   );
 };
 
-const ReleasedReportBody: FC<{ report: ReleasedReport }> = ({ report }) => (
+const ReleasedReportBody: FC<{
+  proposal: Proposal;
+  report: ReleasedReport;
+  withResults?: boolean;
+}> = ({ proposal, report, withResults }) => (
   <div className="flex flex-col gap-2.5" data-testid="released-report">
     <div className="flex flex-wrap items-center gap-2.5">
       <h5 className="mb-0">{report.step_name}</h5>
@@ -117,6 +135,7 @@ const ReleasedReportBody: FC<{ report: ReleasedReport }> = ({ report }) => (
               date: formatDateTime(report.released_at),
             })}
       </span>
+      {withResults && <AwaitsResultsBadge proposal={proposal} />}
     </div>
     {report.text && <p className="mb-0 whitespace-pre-line">{report.text}</p>}
     {report.contributions.map((contribution) => (
@@ -132,6 +151,8 @@ interface ReleasedReportsSectionProps {
    * those overseeing the call, as the backend says.
    */
   releasable: ProposalWorkflowStepInstance[];
+  /** All the proposal's steps: which reports wait for the results. */
+  steps?: ProposalWorkflowStepInstance[];
   refetch?(): void;
 }
 
@@ -143,6 +164,7 @@ interface ReleasedReportsSectionProps {
 export const ReleasedReportsSection: FC<ReleasedReportsSectionProps> = ({
   proposal,
   releasable,
+  steps,
   refetch,
 }) => {
   const archived = useArchivedCallReason();
@@ -150,6 +172,20 @@ export const ReleasedReportsSection: FC<ReleasedReportsSectionProps> = ({
   const { openDialog } = useModal();
   const { data: reports, isError } = useReleasedReports(proposal.uuid);
   const pending = pendingReleases(releasable);
+  const waitsForResults = (callStepUuid: string) =>
+    (steps ?? []).some(
+      (step) =>
+        step.call_step_uuid === callStepUuid &&
+        awaitsResults(step, proposal, steps),
+    );
+  // Released now, the report would wait for results that never come.
+  const refusal = (step: ProposalWorkflowStepInstance) =>
+    archivedReasonForStep(archived, step) ||
+    (proposal.state === 'canceled' && waitsForResults(step.call_step_uuid)
+      ? translate(
+          'The proposal ended before the results, so the applicant would not read the report.',
+        )
+      : undefined);
   if (!showsReleasedReports({ reports, isError, releasable })) {
     return null;
   }
@@ -185,19 +221,29 @@ export const ReleasedReportsSection: FC<ReleasedReportsSectionProps> = ({
             <BaseButton
               variant="tertiary"
               label={translate('Release to applicant')}
-              disabled={!!archivedReasonForStep(archived, step)}
-              disabledReason={archivedReasonForStep(archived, step)}
+              disabled={!!refusal(step)}
+              disabledReason={refusal(step)}
               iconNode={<ShareFatIcon weight="bold" />}
               onClick={() =>
                 openDialog(ReleaseReportDialog, {
-                  resolve: { proposal, step, refetch },
+                  resolve: {
+                    proposal,
+                    step,
+                    withResults: waitsForResults(step.call_step_uuid),
+                    refetch,
+                  },
                 })
               }
             />
           </div>
         ))}
         {(reports ?? []).map((report) => (
-          <ReleasedReportBody key={report.call_step_uuid} report={report} />
+          <ReleasedReportBody
+            key={report.call_step_uuid}
+            proposal={proposal}
+            report={report}
+            withResults={waitsForResults(report.call_step_uuid)}
+          />
         ))}
       </div>
     </AccordionCard>

@@ -94,6 +94,7 @@ import { PostAwardSection, usePostAward } from './PostAwardSection';
 import { useProposalView } from './proposalView';
 import { ProposalViewNotice } from './ProposalViewNotice';
 import { requestedSectionOf } from './requestedSection';
+import { applicantCurrentStep } from './resultsPublication';
 import { reviewerSuggestionAccess } from './reviewer-suggestions/access';
 import { MyReviewerSuggestionsSection } from './reviewer-suggestions/MyReviewerSuggestionsSection';
 import { SuggestedReviewersSection } from './reviewer-suggestions/SuggestedReviewersSection';
@@ -181,7 +182,27 @@ export const ProposalDetails = ({
     () => activeStepsOf(workflowStates),
     [workflowStates],
   );
-  const activeStep = activeSteps[0];
+  // Evaluator roles on the proposal (its rapporteurs, say). The whole
+  // applicant team never sees them; see evaluatorAccess.
+  const onApplicantTeam = isOnProposalTeam(user, proposal);
+  // To the applicant a step waiting for the results is under way too, done or
+  // not: the page opens on the one that runs, which may wait on them.
+  const activeStep = useMemo(
+    () =>
+      onApplicantTeam
+        ? applicantCurrentStep(workflowStates, {
+            state: proposal.state,
+            decision_held: proposal.decision_held,
+          })
+        : activeSteps[0],
+    [
+      onApplicantTeam,
+      workflowStates,
+      proposal.state,
+      proposal.decision_held,
+      activeSteps,
+    ],
+  );
   const canEditStepChecklist =
     !!user?.is_staff ||
     hasPermission(user, {
@@ -204,9 +225,6 @@ export const ProposalDetails = ({
     !userHasRole(user, 'CALL.MANAGER', proposal.call_uuid) &&
     (userHasRole(user, 'CALL.REVIEWER', proposal.call_uuid) ||
       userHasRole(user, 'CALL.PANEL_MEMBER', proposal.call_uuid));
-  // Evaluator roles on the proposal (its rapporteurs, say). The whole
-  // applicant team never sees them; see evaluatorAccess.
-  const onApplicantTeam = isOnProposalTeam(user, proposal);
   // The API gives the applicant team the submitted reviews once the proposal
   // is decided, and only where the call shares reviews with applicants: any
   // it returns are theirs to read. A preview of the applicant's page reads the
@@ -518,6 +536,7 @@ export const ProposalDetails = ({
           <ReleasedReportsSection
             proposal={proposal}
             releasable={releasable}
+            steps={workflowStates}
             refetch={refetch}
           />
           <StepInputsSection
@@ -526,6 +545,7 @@ export const ProposalDetails = ({
             // evaluation reads.
             steps={preview ? inputSteps.filter(isResponseStep) : inputSteps}
             isApplicant={isApplicant}
+            workflowStates={workflowStates}
             refetch={refetch}
           />
           {show.stepChecklist && (

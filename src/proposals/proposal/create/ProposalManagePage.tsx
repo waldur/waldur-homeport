@@ -215,7 +215,7 @@ export const ProposalManagePage = () => {
   const user = useUser();
 
   const isEditPage = state.name === 'proposals.manage-proposal';
-  const { view } = useProposalView(proposal);
+  const { view, preview } = useProposalView(proposal);
   const isCallManagerView = view === 'call_manager';
   const isOfferingTeamView = view === 'offering_team';
   const providerUuid: string | undefined = isOfferingTeamView
@@ -481,6 +481,7 @@ export const ProposalManagePage = () => {
                 // The call team and an offering's team follow the real steps;
                 // the applicant, and a preview of their page, the stand-ins.
                 showDetails={isCallManagerView || isOfferingTeamView}
+                preview={preview}
                 evaluationStart={call?.evaluation_start}
               />
             )}

@@ -90,3 +90,37 @@ describe('WorkflowStepExpandableRow allocation timing', () => {
     expect(screen.queryByText(/Allocation timing/)).not.toBeInTheDocument();
   });
 });
+
+describe('WorkflowStepExpandableRow outcome shown with the results', () => {
+  const OUTCOME = /Outcome shown when the results are published/;
+  const REPORT = /Released report shown when the results are published/;
+  const renderStep = (overrides: Record<string, unknown>) =>
+    renderWithProviders(
+      <WorkflowStepExpandableRow
+        row={step({
+          applicant_visibility_timing: 'at_results_publication',
+          blind_review: true,
+          ...overrides,
+        })}
+      />,
+      { wrapper: StoreWrapper },
+    );
+
+  it('says so of a step the applicant sees', async () => {
+    renderStep({ applicant_visible: true, release_to_applicant: true });
+    expect(await screen.findByText(OUTCOME)).toBeInTheDocument();
+  });
+
+  it('speaks of the report alone where only that reaches the applicant', async () => {
+    renderStep({ applicant_visible: false, release_to_applicant: true });
+    expect(await screen.findByText(REPORT)).toBeInTheDocument();
+    expect(screen.queryByText(OUTCOME)).toBeNull();
+  });
+
+  it('says nothing of a step the applicant never hears of', async () => {
+    renderStep({ applicant_visible: false, release_to_applicant: false });
+    expect(await screen.findByText(/Blind review/)).toBeInTheDocument();
+    expect(screen.queryByText(OUTCOME)).toBeNull();
+    expect(screen.queryByText(REPORT)).toBeNull();
+  });
+});

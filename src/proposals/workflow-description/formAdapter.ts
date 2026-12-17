@@ -7,6 +7,7 @@ import {
 
 import {
   runConditionBody,
+  stepFieldShown,
   StepFormValues,
 } from '@/proposals/update/workflow-steps/stepForm';
 import { stepName } from '@/proposals/workflow/constants';
@@ -145,6 +146,9 @@ export const fromStepForm = (
       values.status_labels?.applicant?.active,
     ),
     releaseToApplicant: !!values.release_to_applicant,
+    shownAtResults:
+      stepFieldShown('applicant_visibility_timing', kind, values) &&
+      values.applicant_visibility_timing === 'at_results_publication',
     blindReview: !!values.blind_review,
     allowsChangeRequests:
       !!values.allows_change_requests && !isAllocationDecision,

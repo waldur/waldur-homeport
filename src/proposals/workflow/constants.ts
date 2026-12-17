@@ -234,6 +234,25 @@ export const transitionModeLabel = (
 ): string =>
   getTransitionModeLabels()[mode as TransitionModeEnum] ?? DASH_ESCAPE_CODE;
 
+export const APPLICANT_VISIBILITY_TIMING_OPTIONS = [
+  'on_completion',
+  'at_results_publication',
+] as const;
+
+// Mirrors ApplicantVisibilityTimings.CHOICES in waldur-mastermind.
+export const applicantVisibilityTimingLabel = (
+  timing: string | null | undefined,
+): string => {
+  switch (timing) {
+    case 'on_completion':
+      return translate('When the step is completed');
+    case 'at_results_publication':
+      return translate('When the results are published');
+    default:
+      return DASH_ESCAPE_CODE;
+  }
+};
+
 export const AUTOMATIC_DECISION_GUARD_OPTIONS = [
   'earlier_step',
   'provider_fulfilment',

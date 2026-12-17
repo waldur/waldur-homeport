@@ -6646,6 +6646,16 @@
       "feature_area": "call-forms"
     }
   },
+  "Applicants will not see what these steps produced while they respond, because it is shown only when the results are published: {steps}.": {
+    "context": {
+      "variables": {
+        "steps": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "workflow-steps"
+    }
+  },
   "Applicants will see these reviews while they respond, even though this call hides reviews.": {
     "context": {
       "feature_area": "workflow-steps"
@@ -48571,6 +48581,11 @@
       "action_type": "read"
     }
   },
+  "No: the proposal ended before the results": {
+    "context": {
+      "feature_area": "proposal"
+    }
+  },
   "Nobody": {
     "context": {
       "primary_ui_type": "label",
@@ -49462,6 +49477,7 @@
       "feature_area": "options"
     }
   },
+  "Not shown to the applicant: the proposal ended before the results": {},
   "Not shown, not end-to-end encrypted: {names}": {
     "context": {
       "variables": {
@@ -54055,6 +54071,16 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "dry-run"
+    }
+  },
+  "Outcome shown to the applicant": {
+    "context": {
+      "feature_area": "workflow-steps"
+    }
+  },
+  "Outcome shown when the results are published": {
+    "context": {
+      "feature_area": "workflow-steps"
     }
   },
   "Outcome type": {
@@ -63237,6 +63263,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "releases"
+    }
+  },
+  "Released report shown when the results are published": {
+    "context": {
+      "feature_area": "workflow-steps"
     }
   },
   "Released {date}": {
@@ -74378,6 +74409,13 @@
       "feature_area": "actions"
     }
   },
+  "Shown to the applicant": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "proposal"
+    }
+  },
+  "Shown to the applicant when the results are published": {},
   "Shown to the call’s managers.": {
     "context": {
       "feature_area": "offering-requests"
@@ -79014,6 +79052,11 @@
       "feature_area": "inputs"
     }
   },
+  "The applicant reads the released report when the results are published, whatever the call says about showing reviews. It can be released once.": {
+    "context": {
+      "feature_area": "inputs"
+    }
+  },
   "The applicant sees the reviews of their proposal, with the reviewers named.": {
     "context": {
       "feature_area": "proposal"
@@ -82089,6 +82132,11 @@
       "feature_area": "call-forms"
     }
   },
+  "The proposal ended before the results, so the applicant would not read the report.": {
+    "context": {
+      "feature_area": "inputs"
+    }
+  },
   "The proposal ends {state}": {
     "context": {
       "variables": {
@@ -82303,6 +82351,12 @@
     }
   },
   "The report has been released to the applicant.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "inputs"
+    }
+  },
+  "The report has been released. The applicant reads it when the results are published.": {
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "inputs"
@@ -99386,6 +99440,11 @@
       "feature_area": "micro-apps"
     }
   },
+  "What the applicant may see of this step: its outcome, its conditions and its released report. Shown when the results are published, it reads as still under way to them until the decision on their proposal is released.": {
+    "context": {
+      "feature_area": "workflow-steps"
+    }
+  },
   "What the approval changed": {
     "context": {
       "feature_area": "proposal"
@@ -99836,9 +99895,19 @@
       "feature_area": "agent-import"
     }
   },
+  "When the results are published": {
+    "context": {
+      "feature_area": "proposal"
+    }
+  },
   "When the round is completed": {
     "context": {
       "feature_area": "lifecycle"
+    }
+  },
+  "When the step is completed": {
+    "context": {
+      "feature_area": "workflow"
     }
   },
   "When the step is due for every proposal of the round. Left empty, its duration counts from now.": {
@@ -105660,6 +105729,11 @@
   "the applicant": {
     "context": {
       "feature_area": "create"
+    }
+  },
+  "the applicant learns how it ended only when the results are published": {
+    "context": {
+      "feature_area": "workflow-description"
     }
   },
   "the application form": {

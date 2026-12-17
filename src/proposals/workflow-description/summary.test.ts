@@ -55,6 +55,41 @@ describe('automatic decision summary', () => {
   });
 });
 
+describe('a step shown at results publication', () => {
+  const summary = (applicant: object, overrides = {}) =>
+    formatStepSummary(
+      fromDescription(
+        {
+          ...DESCRIPTION.steps[0],
+          release_to_applicant: false,
+          ...overrides,
+          applicant: {
+            ...DESCRIPTION.steps[0].applicant,
+            visibility_timing: 'at_results_publication',
+            ...applicant,
+          },
+        },
+        DESCRIPTION,
+      ),
+    );
+  const NOTE =
+    'the applicant learns how it ended only when the results are published';
+
+  it('says so where the applicant sees the step or its report', () => {
+    expect(summary({ visible: true })).toContain(NOTE);
+    expect(
+      summary({ visible: false }, { release_to_applicant: true }),
+    ).toContain(NOTE);
+  });
+
+  it('says nothing more of a step hidden from the applicant', () => {
+    expect(summary({ visible: false })).not.toContain(NOTE);
+    expect(
+      summary({ visible: true, visibility_timing: 'on_completion' }),
+    ).not.toContain(NOTE);
+  });
+});
+
 describe('applicant labels', () => {
   // The backend's description derives the same labels from the same cases
   // (waldur-mastermind proposal/tests/applicant_labels.json).

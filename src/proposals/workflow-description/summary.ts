@@ -45,6 +45,8 @@ export interface SummaryStep {
   applicantVisible: boolean;
   applicantLabel: string;
   releaseToApplicant: boolean;
+  /** How the step ended reaches the applicant with the results only. */
+  shownAtResults: boolean;
   blindReview: boolean;
   allowsChangeRequests: boolean;
   delegation?: { target: string; roleName?: string | null } | null;
@@ -296,6 +298,16 @@ const stepSummaryParts = (step: SummaryStep): string[] => {
   if (step.releaseToApplicant) {
     parts.push(translate('its report can be released to the applicant'));
   }
+  if (
+    step.shownAtResults &&
+    (step.applicantVisible || step.releaseToApplicant)
+  ) {
+    parts.push(
+      translate(
+        'the applicant learns how it ended only when the results are published',
+      ),
+    );
+  }
   if (step.durationInDays) {
     parts.push(
       translate('due {days} days after it starts', {
@@ -422,6 +434,8 @@ export const fromDescription = (
       step.applicant.label,
     ),
     releaseToApplicant: step.release_to_applicant,
+    shownAtResults:
+      step.applicant.visibility_timing === 'at_results_publication',
     blindReview: step.blind_review,
     allowsChangeRequests: step.allows_change_requests,
     delegation: step.delegable_to

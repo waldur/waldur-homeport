@@ -197,6 +197,32 @@ describe('StepInputsSection', () => {
     );
   });
 
+  it('marks for the call team what the applicant reads only with the results', async () => {
+    const [review, questions] = inputs as any[];
+    const timed = {
+      ...questions,
+      step: {
+        ...questions.step,
+        applicant_visibility_timing: 'at_results_publication',
+      },
+    };
+    vi.mocked(proposalProposalsStepInputsList).mockImplementation(() =>
+      page([review, timed]),
+    );
+    renderWithProviders(
+      <StepInputsSection
+        proposal={{ ...proposal, state: 'in_review' }}
+        steps={[responseStep]}
+        isApplicant={false}
+        workflowStates={[responseStep, timed.step]}
+      />,
+    );
+    const cards = await screen.findAllByTestId('step-input');
+    const note = 'Shown to the applicant when the results are published';
+    expect(within(cards[0]).queryByText(note)).toBeNull();
+    expect(within(cards[1]).getByText(note)).toBeInTheDocument();
+  });
+
   it('shows the applicant the reviews and questions with the response form', async () => {
     renderWithProviders(
       <StepInputsSection
@@ -446,5 +472,94 @@ describe('ReleasedReportsSection', () => {
     expect(
       screen.getByRole('button', { name: /Release to applicant/ }),
     ).toBeInTheDocument();
+  });
+
+  it('says which report the applicant reads only with the results', async () => {
+    vi.mocked(proposalProposalsReleasedReportsList).mockImplementation(() =>
+      page([
+        {
+          call_step_uuid: 'step-final',
+          step_name: 'Final feedback',
+          released_at: '2026-10-02T10:00:00Z',
+          released_by_name: 'Ada Lovelace',
+          text: 'Edited feedback.',
+          contributions: [],
+        },
+      ]),
+    );
+    const steps = (status: string) =>
+      [
+        {
+          call_step_uuid: 'step-final',
+          applicant_visibility_timing: 'at_results_publication',
+          status: 'completed',
+        },
+        {
+          call_step_uuid: 'step-decision',
+          is_allocation_decision: true,
+          status,
+        },
+      ] as any;
+    const note = 'Shown to the applicant when the results are published';
+    const { unmount } = renderWithProviders(
+      <ReleasedReportsSection
+        proposal={proposal}
+        releasable={[]}
+        steps={steps('active')}
+      />,
+    );
+    expect(await screen.findByText(note)).toBeInTheDocument();
+    unmount();
+    renderWithProviders(
+      <ReleasedReportsSection
+        proposal={proposal}
+        releasable={[]}
+        steps={steps('completed')}
+      />,
+    );
+    expect(await screen.findByText('Edited feedback.')).toBeInTheDocument();
+    expect(screen.queryByText(note)).toBeNull();
+  });
+
+  it('promises nothing once the proposal ended before the results', async () => {
+    vi.mocked(proposalProposalsReleasedReportsList).mockImplementation(() =>
+      page([
+        {
+          call_step_uuid: 'step-final',
+          step_name: 'Final feedback',
+          released_at: '2026-10-02T10:00:00Z',
+          released_by_name: null,
+          text: 'Edited feedback.',
+          contributions: [],
+        },
+      ]),
+    );
+    const unreleased = {
+      uuid: 'instance-consolidated',
+      call_step_uuid: 'step-consolidated',
+      step_name: 'Consolidated report',
+      status: 'completed',
+      applicant_visibility_timing: 'at_results_publication',
+      released_at: null,
+      can_release: true,
+    } as any;
+    renderWithProviders(
+      <ReleasedReportsSection
+        proposal={{ ...proposal, state: 'canceled' }}
+        releasable={[unreleased]}
+        steps={[
+          unreleased,
+          { ...unreleased, uuid: 'final', call_step_uuid: 'step-final' },
+        ]}
+      />,
+    );
+    expect(
+      await screen.findByText(
+        'Not shown to the applicant: the proposal ended before the results',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Release to applicant/ }),
+    ).toBeDisabled();
   });
 });

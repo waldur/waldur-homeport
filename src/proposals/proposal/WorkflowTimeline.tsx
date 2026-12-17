@@ -46,6 +46,11 @@ import {
 } from './create/ProgressSteps';
 import { getStepOfferingResults } from './offeringResults';
 import { runPhaseLabel } from './postAward';
+import {
+  applicantCurrentStep,
+  asApplicantReads,
+  isKeptFromApplicant,
+} from './resultsPublication';
 import { WorkflowStepDetail, WorkflowStepLabel } from './WorkflowStepLabel';
 
 /** Narrowest a checkpoint column gets before the stepper scrolls instead. */
@@ -58,6 +63,9 @@ interface WorkflowTimelineProps {
    *  Call-manager view turns this on; the applicant view keeps the tracker
    *  clean with step labels only. */
   showDetails?: boolean;
+  /** The applicant's view read by someone with a view of their own (see
+   *  `useProposalView`): the steps are shown as the applicant has them. */
+  preview?: boolean;
   /** The call's `evaluation_start`. On an `at_cutoff` call a submitted
    *  proposal waits for its round to close before any step starts. */
   evaluationStart?: EvaluationStartEnum;
@@ -66,6 +74,7 @@ interface WorkflowTimelineProps {
 export const WorkflowTimeline: FC<WorkflowTimelineProps> = ({
   proposal,
   showDetails = false,
+  preview = false,
   evaluationStart,
 }) => {
   const awaitingManualAdvance = proposal.awaiting_manual_advance ?? false;
@@ -74,6 +83,19 @@ export const WorkflowTimeline: FC<WorkflowTimelineProps> = ({
     queryKey: proposalWorkflowStatesKey(proposal.uuid),
     queryFn: () => fetchProposalWorkflowStates(proposal.uuid),
   });
+  const user = useUser();
+  const isApplicant = isOnProposalTeam(user, proposal);
+  // Whether the tracker is the applicant's: theirs, or a preview of it. The
+  // API tells only the call team whether a decision is held, so anyone told
+  // is previewing too. An evaluator reads this view as their own page, with
+  // the steps as they stand: the one they finished is done.
+  const readsAsApplicant =
+    !showDetails &&
+    (isApplicant || preview || typeof proposal.decision_held === 'boolean');
+  const decision = useMemo(
+    () => ({ state: proposal.state, decision_held: proposal.decision_held }),
+    [proposal.state, proposal.decision_held],
+  );
 
   const visibleStates = useMemo<ProposalWorkflowStepInstance[]>(() => {
     // A step skipped because its run condition did not hold stays on the
@@ -94,25 +116,11 @@ export const WorkflowTimeline: FC<WorkflowTimelineProps> = ({
     // which a held decision is already recorded. The applicant's shows that
     // step still under way, so the view is rebuilt from that: otherwise the
     // tracker would skip past the decision and present the next step as
-    // current.
-    const asApplicantSees = proposal.decision_held
-      ? live.map((s) =>
-          isAllocationDecisionStep(s)
-            ? {
-                ...s,
-                // What the backend strips from the applicant's payload.
-                status: 'active' as const,
-                outcome: null,
-                outcome_reason: '',
-                rejection_reason: null,
-                completed_at: null,
-                completed_by: null,
-              }
-            : s,
-        )
-      : live;
-    return getApplicantTimeline(asApplicantSees);
-  }, [data, showDetails, proposal.decision_held]);
+    // current. So does a step shown at results publication.
+    return getApplicantTimeline(
+      readsAsApplicant ? asApplicantReads(live, decision) : live,
+    );
+  }, [data, showDetails, readsAsApplicant, decision]);
 
   // The step where the workflow stopped advancing — the proposal's failure
   // point. Everything after it is unreachable and rendered struck-through, so
@@ -151,10 +159,26 @@ export const WorkflowTimeline: FC<WorkflowTimelineProps> = ({
   // call team is not enough: only the applicant team -- whoever applies with
   // the proposal, not its creator alone -- gets the line, and everyone else
   // sees the plain step labels.
-  const user = useUser();
-  const isApplicant = isOnProposalTeam(user, proposal);
-  // With several steps of a stage running, the first speaks for them.
-  const active = activeStepsOf(data)[0];
+  // With several steps of a stage running, the first speaks for them. To the
+  // applicant a step waiting for the results is under way as well, beside the
+  // one really running: that one speaks then.
+  const active = useMemo(
+    () =>
+      readsAsApplicant
+        ? applicantCurrentStep(data, decision)
+        : activeStepsOf(data)[0],
+    [readsAsApplicant, data, decision],
+  );
+  // The checkpoint standing for it: its own, or the one its stage goes by.
+  const activeKey = useMemo(() => {
+    if (!active) return undefined;
+    const running = activeStepsOf(visibleStates);
+    return (
+      running.find((s) => s.uuid === active.uuid) ??
+      running.find((s) => s.stage === active.stage) ??
+      running[0]
+    )?.uuid;
+  }, [active, visibleStates]);
   // A call that evaluates at the round cut-off holds every submitted proposal,
   // with no step started, until the round closes. Without saying so the
   // tracker would mark its first step as current and read as review under way.
@@ -344,6 +368,19 @@ export const WorkflowTimeline: FC<WorkflowTimelineProps> = ({
           value: formatDateTime(s.completed_at),
         });
       }
+      if (
+        showDetails &&
+        (s.applicant_visible || s.released_at) &&
+        isKeptFromApplicant(s, decision, data)
+      ) {
+        rows.push({
+          label: translate('Shown to the applicant'),
+          value:
+            decision.state === 'canceled'
+              ? translate('No: the proposal ended before the results')
+              : translate('When the results are published'),
+        });
+      }
       const results = perOffering(s);
       if (results?.results.length) {
         rows.push({
@@ -471,14 +508,31 @@ export const WorkflowTimeline: FC<WorkflowTimelineProps> = ({
       // step it is about.
       // A label the call configured for the viewer's dashboard stands in for
       // the computed status; the backend sends it only where it is theirs.
+      // To the applicant several steps may be under way at once, one of them
+      // only waiting for the results: the tracker marks the one the proposal
+      // stands at, and says of the other that it is not over.
+      const isActive = s.status === 'active';
+      const speaks = isActive && s.uuid === activeKey;
+      const yields =
+        readsAsApplicant &&
+        isActive &&
+        !speaks &&
+        visibleStates.some(
+          (other) =>
+            other.uuid === activeKey &&
+            (other.stage === undefined || other.stage !== s.stage),
+        );
+
       let line: ReactNode;
       if (isAfterFailure || notNeeded) {
         line = status;
       } else if (showDetails) {
         line =
           s.status_label || (failedWithoutOutcome ? status : shortStatus(s));
-      } else if (s.status === 'active' && statusLine) {
+      } else if (speaks && statusLine) {
         line = statusLine.text;
+      } else if (yields) {
+        line = status;
       } else if (
         s.status_label &&
         proposal.state !== 'canceled' &&
@@ -522,13 +576,14 @@ export const WorkflowTimeline: FC<WorkflowTimelineProps> = ({
           (failureIndex !== -1 && !isFailure && s.status !== 'completed') ||
           // Nothing has started before the cut-off: no step is current.
           (awaitingCutoff && s.status !== 'completed'),
+        current: yields ? false : readsAsApplicant && speaks ? true : undefined,
         icon: isFailure ? <XIcon size={16} weight="bold" /> : undefined,
         // Brand colour for done/in-progress (default variant); red for the
         // failure point; amber where the active step is waiting on the
         // applicant; grey for everything past it and for pending steps.
         variant: isFailure
           ? 'danger'
-          : s.status === 'active'
+          : speaks
             ? statusLine?.variant
             : undefined,
         // Padded so that neighbouring lines never run into each other at
@@ -563,6 +618,8 @@ export const WorkflowTimeline: FC<WorkflowTimelineProps> = ({
         description: members.flatMap((member) => member.description ?? []),
         completed: members.every((member) => member.completed),
         disabled: members.every((member) => member.disabled),
+        current: members.find((member) => member.current !== undefined)
+          ?.current,
         icon: members.find((member) => member.icon)?.icon,
         labelClass: members.find((member) => member.labelClass)?.labelClass,
         variant:
@@ -572,8 +629,12 @@ export const WorkflowTimeline: FC<WorkflowTimelineProps> = ({
     });
     return [submission, ...staged];
   }, [
+    data,
     visibleStates,
+    activeKey,
     showDetails,
+    readsAsApplicant,
+    decision,
     failureIndex,
     failedStep,
     statusLine,
@@ -588,7 +649,9 @@ export const WorkflowTimeline: FC<WorkflowTimelineProps> = ({
   const scrollRef = useRef<HTMLDivElement>(null);
   const currentKey = steps.find(
     (step, i) =>
-      !step.disabled && !step.completed && (i === 0 || steps[i - 1].completed),
+      !step.disabled &&
+      !step.completed &&
+      (step.current ?? (i === 0 || steps[i - 1].completed)),
   )?.key;
   useEffect(() => {
     const container = scrollRef.current;
