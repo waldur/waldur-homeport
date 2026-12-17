@@ -1,8 +1,9 @@
 import { vi } from 'vitest';
 
-const MarkdownEditorMock = ({ input }: any) => (
+const MarkdownEditorMock = ({ input, invalid }: any) => (
   <textarea
     data-testid="markdown-editor"
+    aria-invalid={invalid ? true : undefined}
     value={input?.value || ''}
     onChange={(e) => input?.onChange?.(e.target.value)}
   />
