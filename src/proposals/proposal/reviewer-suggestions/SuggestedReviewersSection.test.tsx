@@ -90,7 +90,7 @@ describe('SuggestedReviewersSection', () => {
 });
 
 describe('SuggestedReviewersSection rows', () => {
-  it('says a declined reviewer is not invited again', () => {
+  it('says a declined reviewer is not invited again', async () => {
     state.all = {
       ...loaded,
       data: [
@@ -112,10 +112,15 @@ describe('SuggestedReviewersSection rows', () => {
     renderWithProviders(
       <SuggestedReviewersSection proposal={proposal} canInvite />,
     );
-    expect(screen.getByText('Declined')).toBeInTheDocument();
+    // The badge says it; its tooltip says why there is no new invitation.
+    await userEvent.hover(screen.getByText('Declined'));
     expect(
-      screen.getByText('Declined the invitation; not invited again.'),
-    ).toBeInTheDocument();
+      (
+        await screen.findAllByText(
+          'Declined the invitation; not invited again.',
+        )
+      ).length,
+    ).toBeGreaterThan(0);
   });
 });
 

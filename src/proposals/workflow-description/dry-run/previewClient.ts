@@ -28,6 +28,7 @@ const IN_MEMORY_TABLES = [
   /^MyReviewerSuggestions-/,
   /^SuggestedReviewers-/,
   /^ProposalEvaluators-/,
+  /^StepContributions-/,
 ];
 
 /** The page of rows a table's query asks for, as its key spells it --
