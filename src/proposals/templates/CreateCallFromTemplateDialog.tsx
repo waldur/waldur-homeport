@@ -217,9 +217,14 @@ export const CreateCallFromTemplateDialog: FC<
                     value: template.uuid,
                     label: template.name,
                     isPublished: template.is_published !== false,
+                    description: template.origin
+                      ? originOwner(template.origin)
+                        ? `${originOwner(template.origin)} · ${template.origin.process}`
+                        : template.origin.process
+                      : undefined,
                   }))}
-                  formatOptionLabel={(option) =>
-                    option.isPublished ? (
+                  formatOptionLabel={(option, meta) => {
+                    const label = option.isPublished ? (
                       option.label
                     ) : (
                       <>
@@ -228,8 +233,20 @@ export const CreateCallFromTemplateDialog: FC<
                           {translate('Unpublished')}
                         </Badge>
                       </>
-                    )
-                  }
+                    );
+                    // As formatOptionWithDescription: the organisation and
+                    // process under each template in the list (#727).
+                    return meta.context === 'menu' && option.description ? (
+                      <div className="flex flex-col">
+                        <span>{label}</span>
+                        <small className="text-quaternary">
+                          {option.description}
+                        </small>
+                      </div>
+                    ) : (
+                      label
+                    );
+                  }}
                   description={
                     // Whose process the template models, so templates of
                     // different programmes can be told apart.
@@ -275,7 +292,7 @@ export const CreateCallFromTemplateDialog: FC<
                         // Fills the area the tallest workflow keeps, so
                         // the dialog does not change size.
                         <EmptyState
-                          className="h-full justify-center"
+                          size="sm"
                           message={translate(
                             'Choose a template to see its workflow.',
                           )}

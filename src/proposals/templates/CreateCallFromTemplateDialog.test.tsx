@@ -55,7 +55,9 @@ const chooseTemplate = async (
   name: string,
 ) => {
   await user.click(await screen.findByRole('combobox'));
-  await user.click(await screen.findByRole('option', { name }));
+  await user.click(
+    await screen.findByRole('option', { name: new RegExp(`^${name}`) }),
+  );
 };
 
 const renderDialog = () =>
