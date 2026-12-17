@@ -168,8 +168,7 @@ export const ProjectDashboard: FunctionComponent<{}> = () => {
         ? getResourcesCount({
             project_uuid: project.uuid,
             state: NON_TERMINATED_STATES,
-            only_limit_based: true,
-            component_count: 1,
+            limit_component_count: 1,
           })
         : 0,
     refetchOnWindowFocus: false,

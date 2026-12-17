@@ -226,6 +226,8 @@ export const CallProposalsList: FC<CallProposalsListProps> = ({ call }) => {
           : []),
       ]}
       title={translate('Proposals')}
+      // A narrower search keeps the selection's actions on the search's row.
+      className="page-md:[&_.table-toolbar-search]:w-48"
       // Newest first: what just came in is on top. One call's rounds would
       // otherwise group them by deadline, the open round's last.
       initialSorting={{ field: 'created', mode: 'desc' }}

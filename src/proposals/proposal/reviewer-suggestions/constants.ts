@@ -30,12 +30,23 @@ export const suggestionStatusVariant = (status: string): BadgeVariant =>
 /** Where the latest assignment of a suggested reviewer stands. */
 export const assignmentBatchStatusLabel = (status: string): string =>
   ({
-    draft: translate('draft, not sent yet'),
-    sent: translate('sent to the reviewer'),
-    responded: translate('the reviewer responded'),
-    expired: translate('expired'),
-    cancelled: translate('canceled'),
+    draft: translate('Draft'),
+    sent: translate('Sent'),
+    responded: translate('Responded'),
+    expired: translate('Expired'),
+    cancelled: translate('Canceled'),
   })[status] ?? status;
+
+export const assignmentBatchStatusVariant = (status: string): BadgeVariant =>
+  (
+    ({
+      draft: 'neutral',
+      sent: 'info',
+      responded: 'success',
+      expired: 'warning',
+      cancelled: 'neutral',
+    }) as Record<string, BadgeVariant>
+  )[status] ?? 'neutral';
 
 const personOf = (
   result: InviteSuggestedReviewersResponse['results'][number],

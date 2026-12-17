@@ -2021,6 +2021,18 @@ export const SettingsDescription = [
         default: 90,
         type: 'integer',
       },
+      {
+        key: 'SOFTWARE_CATALOG_PUSH_MAX_ENTRIES',
+        description: translate('Maximum number of entries in one software catalog push: packages, versions and targets of a pushed catalog, or items of an availability update'),
+        default: 100000,
+        type: 'integer',
+      },
+      {
+        key: 'SOFTWARE_CATALOG_PUSH_MAX_CATALOGS',
+        description: translate('Maximum number of pushed software catalogs an organization may own. A push that would create one more is refused; pushes into existing catalogs and staff pushes are not limited. 0 means no limit.'),
+        default: 20,
+        type: 'integer',
+      },
     ],
   },
   {

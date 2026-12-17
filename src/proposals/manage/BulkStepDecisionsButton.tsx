@@ -28,8 +28,10 @@ export const BulkStepDecisionsButton: FC<{
   return (
     <BaseButton
       variant="tertiary"
+      // The size of the Export button beside it in the toolbar.
+      size="lg"
       iconNode={<ClockCounterClockwiseIcon weight="bold" />}
-      label={translate('Steps decided in bulk')}
+      label={translate('Bulk decisions')}
       onClick={() =>
         openDialog(BulkStepDecisionsDialog, {
           resolve: { callUuid },

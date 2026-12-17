@@ -12,6 +12,55 @@ import { renderWithProviders } from '@/test/harness';
 
 import { StepContributionsSection } from './StepContributionsSection';
 
+vi.mock('waldur-table/src/useTable', () => ({
+  useTable: (options) => ({
+    fetch: vi.fn(),
+    fetchData: options.fetchData,
+    filter: options.filter,
+    toggled: {},
+    toggleRow: vi.fn(),
+  }),
+}));
+
+// The table as a list of whole rows: each row's cells, its actions and its
+// details together, as one opened row reads.
+vi.mock('@/table/Table', async () => {
+  const { useEffect, useState } = await import('react');
+  return {
+    default: ({ fetchData, filter, columns, rowActions, expandableRow }) => {
+      const [rows, setRows] = useState([]);
+      useEffect(() => {
+        fetchData().then((result) => setRows(result.rows));
+      }, [fetchData, filter]);
+      return (
+        <div>
+          {rows.map((row) => (
+            <div key={row.uuid} data-testid="step-contribution">
+              {columns.map((column, index) => (
+                <span key={index}>{column.render({ row })}</span>
+              ))}
+              {rowActions?.({ row })}
+              {expandableRow?.({ row })}
+            </div>
+          ))}
+        </div>
+      );
+    },
+  };
+});
+
+vi.mock('@/table/ActionsDropdown', () => ({
+  ActionsDropdown: ({ children }) => <div>{children}</div>,
+}));
+
+vi.mock('@/resource/actions/ActionItem', () => ({
+  ActionItem: ({ title, action, disabled }) => (
+    <button type="button" onClick={action} disabled={disabled}>
+      {title}
+    </button>
+  ),
+}));
+
 vi.mock('../StepChecklistSection', () => ({
   StepChecklistSection: () => <div>Step form</div>,
 }));
@@ -120,8 +169,9 @@ describe('StepContributionsSection', () => {
       await screen.findAllByText('Assess whether the proposal can run there.'),
     ).toHaveLength(1);
     const requested = await screen.findByTestId('contribution-requested');
-    expect(requested).toHaveTextContent('Requested from HPC');
-    expect(requested).toHaveTextContent('CPU Core Hours: 400,000 hours');
+    expect(requested).toHaveTextContent('Requested amounts');
+    expect(within(requested).getByText(/CPU Core Hours/)).toBeInTheDocument();
+    expect(within(requested).getByText('400,000 hours')).toBeInTheDocument();
     const guidance = screen.getByTestId('contribution-guidance');
     expect(guidance).toHaveTextContent(
       'Assess whether the proposal can run there.',

@@ -13,7 +13,7 @@ import {
   proposalProposalsSetRoleLead,
 } from 'waldur-js-client';
 
-import { AccordionCard, Badge } from 'waldur-ui';
+import { AccordionCard, Badge, cn } from 'waldur-ui';
 
 import { CreateModalButton } from '@/core/buttons';
 import { lazyComponent } from '@/core/lazyComponent';
@@ -178,10 +178,16 @@ const holdersSummary = (section: RoleSection) => {
   const { min_holders: min, max_holders: max } = section.role;
   const count = section.rows.length;
   if (count < (min ?? 1)) {
-    return translate('{count} of {min} required', { count, min: min ?? 1 });
+    return {
+      label: translate('{count} of {min} required', {
+        count,
+        min: min ?? 1,
+      }),
+      complete: false,
+    };
   }
   if (max && count >= max) {
-    return translate('Complete');
+    return { label: translate('Complete'), complete: true };
   }
   return null;
 };
@@ -360,6 +366,7 @@ const RoleHoldersTable: FC<RoleHoldersTableProps> = ({
   refetch,
 }) => {
   const user = useUser();
+  const summary = holdersSummary(section);
   const rowsRef = useRef(section.rows);
   rowsRef.current = section.rows;
   const filter = useMemo(() => ({ version }), [version]);
@@ -422,14 +429,39 @@ const RoleHoldersTable: FC<RoleHoldersTableProps> = ({
     <Table<ProposalRoleAssignment>
       {...tableProps}
       // Framed, but without the card's inner inset: the rows run to the
-      // frame, as the other tables on the proposal page do.
-      className={PROPOSAL_FLUSH_TABLE_CLASS}
+      // frame, as the other tables on the proposal page do. The frame is the
+      // table's edge, so the header band opens it and no second rule closes it.
+      className={cn(
+        PROPOSAL_FLUSH_TABLE_CLASS,
+        '[&>[data-slot=card-content]]:[--card-padding-y:0px]',
+        '[&_[data-slot=table-responsive]]:border-b-0',
+        // A slim title band, edge to edge, its text on the cells' inset.
+        '[&>[data-slot=card-header]]:[--card-header-mx:0px] [&>[data-slot=card-header]]:[--card-header-px:var(--table-edge-px)]',
+      )}
       // As tall as its few holders, not the 300px floor of a page's table.
       minHeight="auto"
       columns={columns}
       verboseName={translate('holders of {role}', { role: section.name })}
-      hideTitle
-      hasActionBar={false}
+      // The role names its table in the table's own bordered header, as a
+      // nested table's title does elsewhere; how many hold it is a badge.
+      title={
+        <span className="inline-flex items-center gap-2">
+          {section.name}
+          {summary && (
+            <Badge
+              variant={summary.complete ? 'success' : 'warning'}
+              size="sm"
+              shape="pill"
+              tone="outline"
+            >
+              {summary.label}
+            </Badge>
+          )}
+        </span>
+      }
+      titleClassName="text-sm font-medium"
+      headerClassName="min-h-10 py-0 [&_[data-slot=card-toolbar]]:[--card-toolbar-my:6px]"
+      hideRefresh
       hasPagination={false}
       placeholderHasRetry={false}
       rowActions={
@@ -525,17 +557,9 @@ export const ProposalEvaluatorsSection: FC<ProposalEvaluatorsSectionProps> = ({
     content = sections.map((section) => (
       <section
         key={section.uuid}
-        className="mb-5"
+        className="mb-4 last:mb-0"
         data-testid={`evaluator-role-${section.uuid}`}
       >
-        <div className="flex items-center gap-1.5 mb-1.5">
-          <h4 className="text-sm font-medium mb-0">{section.name}</h4>
-          {holdersSummary(section) && (
-            <span className="text-quaternary text-xs">
-              {holdersSummary(section)}
-            </span>
-          )}
-        </div>
         <RoleHoldersTable
           proposal={proposal}
           section={section}

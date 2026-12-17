@@ -7,8 +7,10 @@ import {
   FeedbackReportStateEnum,
   FeedbackReportsListData,
   SentimentEnum,
+  User,
   customersList,
   feedbackCollectorsList,
+  usersList,
 } from 'waldur-js-client';
 
 import { createLoadOptions } from '@/form/select/createLoadOptions';
@@ -133,15 +135,74 @@ export const FeedbackReportsFilter: FunctionComponent<
       isClearable={true}
       placeholder={translate('Organization')}
     />
+    <AsyncSelectFilter
+      title={translate('Author')}
+      name="user"
+      getValueLabel={(value: User) =>
+        value?.full_name || value?.username || value?.email
+      }
+      loadOptions={createLoadOptions(usersList, 'full_name', {
+        o: ['full_name'],
+      })}
+      defaultOptions
+      getOptionValue={(option: User) => String(option.uuid || '')}
+      getOptionLabel={(option: User) =>
+        String(option.full_name || option.username || option.email || '')
+      }
+      isClearable={true}
+      placeholder={translate('Author')}
+    />
+    <AsyncSelectFilter
+      title={translate('Assignee')}
+      name="assignee"
+      getValueLabel={(value: User) =>
+        value?.full_name || value?.username || value?.email
+      }
+      loadOptions={createLoadOptions(usersList, 'full_name', {
+        o: ['full_name'],
+      })}
+      defaultOptions
+      getOptionValue={(option: User) => String(option.uuid || '')}
+      getOptionLabel={(option: User) =>
+        String(option.full_name || option.username || option.email || '')
+      }
+      isClearable={true}
+      placeholder={translate('Assignee')}
+    />
     <StringFilter
       title={translate('Tag')}
       name="tag"
       placeholder={translate('Tag')}
     />
-    <StringFilter
+    <SelectFilter
       title={translate('Page')}
       name="route_name"
+      getValueLabel={(value: any) => value?.label}
+      options={props.routeOptions}
+      isClearable={true}
+      isMulti={true}
+      facet="route_name"
       placeholder={translate('Page')}
+    />
+    <SelectFilter
+      title={translate('Version')}
+      name="backend_version"
+      getValueLabel={(value: any) => value?.label}
+      options={props.backendVersionOptions}
+      isClearable={true}
+      isMulti={true}
+      facet="backend_version"
+      placeholder={translate('Version')}
+    />
+    <SelectFilter
+      title={translate('Frontend version')}
+      name="frontend_version"
+      getValueLabel={(value: any) => value?.label}
+      options={props.frontendVersionOptions}
+      isClearable={true}
+      isMulti={true}
+      facet="frontend_version"
+      placeholder={translate('Frontend version')}
     />
     <DateRangeFilter
       title={translate('Sent')}
@@ -164,6 +225,7 @@ export const FeedbackReportsFilter: FunctionComponent<
       getValueLabel={(value: any) => value?.label}
       options={props.microApps}
       isClearable={true}
+      facet="micro_app"
       placeholder={translate('Micro-app')}
     />
   </>
@@ -172,7 +234,10 @@ export const FeedbackReportsFilter: FunctionComponent<
 export const FeedbackReportsFilterFormId = 'FeedbackReportsFilter';
 
 interface FeedbackReportsFilterProps {
+  backendVersionOptions?: any[];
+  frontendVersionOptions?: any[];
   microApps?: any[];
+  routeOptions?: any[];
 }
 
 export interface FeedbackReportsFilterFormData {
@@ -180,8 +245,12 @@ export interface FeedbackReportsFilterFormData {
   sentiment: SentimentOption[];
   collector: FeedbackCollector;
   customer: Customer;
+  user: User;
+  assignee: User;
   tag: string;
-  route_name: string;
+  route_name: any[];
+  backend_version: any[];
+  frontend_version: any[];
   created_range: { min?: string; max?: string };
   has_screenshot: boolean;
   micro_app: any;
@@ -206,11 +275,25 @@ export const selectFeedbackReportsFilter = (
     if (values.customer) {
       filter.customer_uuid = values.customer.uuid;
     }
+    if (values.user) {
+      filter.user_uuid = values.user.uuid;
+    }
+    if (values.assignee) {
+      filter.assignee_uuid = values.assignee.uuid;
+    }
     if (values.tag) {
       filter.tag = values.tag;
     }
     if (values.route_name) {
-      filter.route_name = [values.route_name];
+      filter.route_name = values.route_name.map((v: any) => v.value);
+    }
+    if (values.backend_version) {
+      filter.backend_version = values.backend_version.map((v: any) => v.value);
+    }
+    if (values.frontend_version) {
+      filter.frontend_version = values.frontend_version.map(
+        (v: any) => v.value,
+      );
     }
     if (values.created_range?.min != null) {
       filter.created_after = values.created_range.min;

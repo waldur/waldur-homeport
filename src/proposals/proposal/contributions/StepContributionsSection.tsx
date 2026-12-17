@@ -7,7 +7,15 @@ import {
   ShareFatIcon,
   XIcon,
 } from '@phosphor-icons/react';
-import { FC, useMemo, useState } from 'react';
+import {
+  FC,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   AwardedResource,
   ProposalChangeRequest,
@@ -22,16 +30,19 @@ import {
   StepContributionWithAnswers,
 } from 'waldur-js-client';
 
-import { RequestedFromOffering } from 'waldur-proposals';
+import { getRequestedLines } from 'waldur-proposals';
 import {
   AccordionCard,
   AlertItem,
   Badge,
   BaseButton,
-  Tooltip,
+  cn,
+  PropertyItem,
+  PropertyList,
 } from 'waldur-ui';
 
 import { formatDate, formatRelative } from '@/core/dateUtils';
+import { formatUsageValue } from '@/core/formatNumber';
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
@@ -41,6 +52,7 @@ import { hasPermission } from '@/permissions/hasPermission';
 import { useArchivedCallReason } from '@/proposals/archivedCall';
 import { useAwardedResources } from '@/proposals/awardedResources';
 import { CoiDeclaration } from '@/proposals/coi-declaration/CoiDeclaration';
+import { PROPOSAL_FLUSH_TABLE_CLASS } from '@/proposals/flushTable';
 import { isOnProposalTeam } from '@/proposals/team/teamRules';
 import { Proposal } from '@/proposals/types';
 import { useProposalResourceRows } from '@/proposals/useProposalResourceRows';
@@ -50,6 +62,12 @@ import {
 } from '@/proposals/workflow/constants';
 import { proposalWorkflowStatesKey } from '@/proposals/workflow/queries';
 import { stageStillOpen } from '@/proposals/workflow/stages';
+import { ActionItem } from '@/resource/actions/ActionItem';
+import { ActionsDropdown } from '@/table/ActionsDropdown';
+import { DASH_ESCAPE_CODE } from '@/table/constants';
+import Table from '@/table/Table';
+import { Column } from '@/table/types';
+import { useTable } from '@/table/useTable';
 import { useUser } from '@/workspace/hooks';
 
 import { isResponseStep } from '../inputs/queries';
@@ -187,6 +205,11 @@ const contributionTitle = (contribution: StepContribution): string =>
     ? contribution.offering_name
     : contribution.contributor_full_name) || translate('Contribution');
 
+interface ContributionUi {
+  editing?: boolean;
+  unlocked?: boolean;
+}
+
 const STATUS_VARIANTS: Record<string, 'neutral' | 'info' | 'success'> = {
   pending: 'neutral',
   accepted: 'info',
@@ -210,6 +233,10 @@ interface ContributionCardProps {
   run?: ProposalRun;
   awarded?: AwardedResource[];
   refetch?(): void;
+  /** Whether the form is open, and whether an outsider unlocked the row:
+   *  set from the row's actions menu, read in its details. */
+  ui: ContributionUi;
+  setUi(ui: ContributionUi): void;
 }
 
 /**
@@ -288,18 +315,84 @@ const useCanReopen = (
   );
 };
 
-const ContributionCard: FC<ContributionCardProps> = ({
+/** Who submitted it, or when it was submitted or is due, as the viewer may
+ *  know it: who is named only to those who may know it; the applicant is
+ *  told no more than when. */
+const submissionLine = (contribution: StepContribution): string | null =>
+  contribution.is_per_offering &&
+  contribution.contributor_uuid &&
+  contribution.contributor_full_name
+    ? translate('Submitted by {name}', {
+        name: contribution.contributor_full_name,
+      })
+    : contribution.submitted_at
+      ? translate('Submitted {time}', {
+          time: formatRelative(contribution.submitted_at),
+        })
+      : contribution.due_at
+        ? translate('Due {date}', { date: formatDate(contribution.due_at) })
+        : null;
+
+const ContributionStatusBadge: FC<{
+  contribution: StepContribution;
+  stepActive: boolean;
+}> = ({ contribution, stepActive }) => (
+  <Badge
+    variant={STATUS_VARIANTS[contribution.status] ?? 'neutral'}
+    size="sm"
+    shape="pill"
+    tone="outline"
+    tooltip={
+      contributionStatusHint(contribution.status, stepActive) || undefined
+    }
+  >
+    {contributionStatusLabel(contribution.status, stepActive)}
+  </Badge>
+);
+
+/** What the proposal asks of the offering, as the resource requests' own
+ *  expanded row lists it: a heading, then one label and amount per line. */
+const RequestedAmounts: FC<{ requested: RequestedResource[] }> = ({
+  requested,
+}) => {
+  const lines = requested.flatMap((row) =>
+    getRequestedLines(
+      row.limits as Record<string, number>,
+      row.requested_offering?.components,
+    ),
+  );
+  if (!lines.length) return null;
+  return (
+    <div data-testid="contribution-requested">
+      <h6 className="mb-2.5">{translate('Requested amounts')}</h6>
+      <PropertyList variant="summary" termWidth="175px">
+        {lines.map((line, index) => (
+          <PropertyItem
+            key={`${line.key}-${index}`}
+            label={line.label}
+            value={[formatUsageValue(line.amount), line.unit]
+              .filter(Boolean)
+              .join(' ')}
+          />
+        ))}
+      </PropertyList>
+    </div>
+  );
+};
+
+/** What the viewer may do with a contribution, and the mutations doing it:
+ *  shared by its row's actions menu and its details. */
+const useContributionActions = ({
   proposal,
   step,
   contribution,
-  answers,
-  reopening,
   workflowStates,
-  requested,
-  run,
-  awarded,
   refetch,
-}) => {
+  ui,
+}: Pick<
+  ContributionCardProps,
+  'proposal' | 'step' | 'contribution' | 'workflowStates' | 'refetch' | 'ui'
+>) => {
   const archived = useArchivedCallReason(step);
   const { openDialog } = useModal();
   const canReopen = useCanReopen(proposal, step, contribution, workflowStates);
@@ -332,12 +425,12 @@ const ContributionCard: FC<ContributionCardProps> = ({
       { queryKey: proposalWorkflowStatesKey(proposal.uuid) },
     ],
   });
-  const [editing, setEditing] = useState(false);
+  const editing = Boolean(ui.editing);
   // Off the slot's team -- a call manager, staff -- its own actions stay
   // locked until unlocked on purpose, as the applicant's form does.
   const viewer = useUser();
   const outsider = actsAsOutsider(viewer, contribution);
-  const [unlocked, setUnlocked] = useState(false);
+  const unlocked = Boolean(ui.unlocked);
   const locked = outsider && !unlocked;
   const canDelegate = contribution.can_delegate && !locked;
   const { accept, decline, takeBack } = useDelegationActions(
@@ -350,71 +443,77 @@ const ContributionCard: FC<ContributionCardProps> = ({
   const isOpen = OPEN_STATUSES.includes(contribution.status);
   const stepActive = step.status === 'active';
   const fillable = contribution.can_fill && isOpen && stepActive && !locked;
-  const statusHint = contributionStatusHint(contribution.status, stepActive);
-  const statusBadge = (
-    <Badge
-      variant={STATUS_VARIANTS[contribution.status] ?? 'neutral'}
-      shape="pill"
-      tone="outline"
-    >
-      {contributionStatusLabel(contribution.status, stepActive)}
-    </Badge>
-  );
   const hasForm = Boolean(step.checklist_status?.has_checklist);
   // Submitting closes the form: what was answered is shown read-only.
   const showForm = editing && hasForm && fillable;
+  return {
+    archived,
+    openDialog,
+    canReopen,
+    reopen,
+    editing,
+    outsider,
+    unlocked,
+    canDelegate,
+    accept,
+    decline,
+    takeBack,
+    delegation,
+    title,
+    isOpen,
+    stepActive,
+    fillable,
+    hasForm,
+    showForm,
+  };
+};
+
+const ContributionDetails: FC<ContributionCardProps> = ({
+  proposal,
+  step,
+  contribution,
+  answers,
+  reopening,
+  workflowStates,
+  requested,
+  run,
+  awarded,
+  refetch,
+  ui,
+  setUi,
+}) => {
+  const {
+    delegation,
+    title,
+    isOpen,
+    stepActive,
+    showForm,
+    outsider,
+    unlocked,
+    fillable,
+    hasForm,
+    archived,
+    openDialog,
+  } = useContributionActions({
+    proposal,
+    step,
+    contribution,
+    workflowStates,
+    refetch,
+    ui,
+  });
   const shownAnswers = (answers?.answers ?? []).filter(
     (answer) => answer.answer_display,
   );
 
   return (
-    <div
-      className="border border-secondary rounded-lg p-4 flex flex-col gap-2.5"
-      data-testid="step-contribution"
-    >
-      <div className="flex flex-wrap justify-between items-start gap-2.5">
-        <div>
-          <h5 className="mb-1">{title}</h5>
-          <div className="text-quaternary text-xs">
-            {/* Who submitted is named only to those who may know it; the
-                applicant is told no more than when. */}
-            {contribution.is_per_offering &&
-            contribution.contributor_uuid &&
-            contribution.contributor_full_name
-              ? translate('Submitted by {name}', {
-                  name: contribution.contributor_full_name,
-                })
-              : contribution.submitted_at
-                ? translate('Submitted {time}', {
-                    time: formatRelative(contribution.submitted_at),
-                  })
-                : contribution.due_at
-                  ? translate('Due {date}', {
-                      date: formatDate(contribution.due_at),
-                    })
-                  : null}
-          </div>
-          {delegation && (
-            <div
-              className="text-quaternary text-xs"
-              data-testid="contribution-delegate"
-            >
-              {delegation}
-            </div>
-          )}
+    // The row's details: its header facts are the row's cells.
+    <div className="flex flex-col gap-2.5" data-testid="contribution-details">
+      {delegation && (
+        <div className="text-quaternary" data-testid="contribution-delegate">
+          {delegation}
         </div>
-        <div className="flex gap-1.5 items-center">
-          {contribution.outcome && (
-            <ContributionOutcomeBadge outcome={contribution.outcome} />
-          )}
-          {statusHint ? (
-            <Tooltip label={statusHint}>{statusBadge}</Tooltip>
-          ) : (
-            statusBadge
-          )}
-        </div>
-      </div>
-
+      )}
       {run && awarded ? (
         <RunAskedOfOffering
           offeringName={contribution.offering_name || title}
@@ -422,10 +521,7 @@ const ContributionCard: FC<ContributionCardProps> = ({
           awarded={awarded}
         />
       ) : requested?.length ? (
-        <RequestedFromOffering
-          offeringName={contribution.offering_name || title}
-          requested={requested}
-        />
+        <RequestedAmounts requested={requested} />
       ) : null}
 
       {fillable && (
@@ -447,16 +543,21 @@ const ContributionCard: FC<ContributionCardProps> = ({
         />
       )}
 
-      {contribution.conditions && (
-        <div>
-          <div className="font-semibold">{translate('Conditions')}</div>
-          <p className="mb-0 whitespace-pre-line">{contribution.conditions}</p>
-        </div>
-      )}
-      {contribution.comment && (
-        <p className="mb-0 text-secondary whitespace-pre-line">
-          {contribution.comment}
-        </p>
+      {/* What the team said, as label and value: the summary leaves out
+          what they did not write. */}
+      {(contribution.conditions || contribution.comment) && (
+        <PropertyList variant="summary" termWidth="175px">
+          <PropertyItem
+            label={translate('Conditions')}
+            value={contribution.conditions}
+            valueClass="whitespace-pre-line"
+          />
+          <PropertyItem
+            label={translate('Comment')}
+            value={contribution.comment}
+            valueClass="whitespace-pre-line"
+          />
+        </PropertyList>
       )}
 
       {!showForm && shownAnswers.length > 0 && (
@@ -488,84 +589,22 @@ const ContributionCard: FC<ContributionCardProps> = ({
           <ContributionActLock
             contribution={contribution}
             unlocked={unlocked}
-            onChange={setUnlocked}
+            onChange={(next) => setUi({ ...ui, unlocked: next })}
           />
         )}
 
-      {(contribution.can_accept || canDelegate) && (
-        <div className="flex justify-end gap-2.5">
-          {contribution.can_accept && (
-            <>
-              <BaseButton
-                variant="tertiary"
-                label={translate('Decline')}
-                iconNode={<XIcon weight="bold" />}
-                onClick={() => decline.mutate()}
-                disabled={!!archived}
-                disabledReason={archived}
-              />
-              <BaseButton
-                variant="primary"
-                label={translate('Accept')}
-                iconNode={<CheckIcon weight="bold" />}
-                onClick={() => accept.mutate()}
-                disabled={!!archived}
-                disabledReason={archived}
-              />
-            </>
-          )}
-          {canDelegate && contribution.delegate_uuid && (
-            <BaseButton
-              variant="tertiary"
-              label={translate('Take back')}
-              iconNode={<ArrowUUpLeftIcon weight="bold" />}
-              onClick={() => takeBack.mutate()}
-              disabled={!!archived}
-              disabledReason={archived}
-            />
-          )}
-          {canDelegate && (
-            <BaseButton
-              variant="tertiary"
-              label={translate('Hand on')}
-              disabled={!!archived}
-              disabledReason={archived}
-              iconNode={<ShareFatIcon weight="bold" />}
-              onClick={() =>
-                openDialog(DelegateContributionDialog, {
-                  resolve: { proposal, contribution, title, refetch },
-                })
-              }
-            />
-          )}
-        </div>
-      )}
-
-      {canReopen && (
-        <div className="flex justify-end">
-          <BaseButton
-            variant="tertiary"
-            label={translate('Request changes')}
-            iconNode={<ArrowCounterClockwiseIcon weight="bold" />}
-            onClick={() => reopen.mutate()}
-            disabled={!!archived}
-            disabledReason={archived}
-            pending={reopen.isPending}
-            data-testid="reopen-contribution"
-          />
-        </div>
-      )}
-
+      {/* The form's own buttons stay with it; the row's other actions are
+          in its menu. */}
       {fillable && (
         <div className="flex justify-end gap-2.5">
           {hasForm && (
             <BaseButton
               variant="tertiary"
               label={
-                editing ? translate('Close form') : translate('Fill in form')
+                ui.editing ? translate('Close form') : translate('Fill in form')
               }
               iconNode={<PencilSimpleIcon weight="bold" />}
-              onClick={() => setEditing(!editing)}
+              onClick={() => setUi({ ...ui, editing: !ui.editing })}
               disabled={!!archived}
               disabledReason={archived}
             />
@@ -588,6 +627,208 @@ const ContributionCard: FC<ContributionCardProps> = ({
   );
 };
 
+/** The contribution's actions, in its row's menu. */
+const ContributionRowActions: FC<
+  Pick<
+    ContributionCardProps,
+    | 'proposal'
+    | 'step'
+    | 'contribution'
+    | 'workflowStates'
+    | 'refetch'
+    | 'ui'
+    | 'setUi'
+  >
+> = (props) => {
+  const { proposal, contribution, refetch } = props;
+  const {
+    archived,
+    openDialog,
+    canReopen,
+    reopen,
+    canDelegate,
+    accept,
+    decline,
+    takeBack,
+    title,
+  } = useContributionActions(props);
+  const items: ReactNode[] = [];
+  const disabled = Boolean(archived);
+  const tooltip = archived || undefined;
+  if (contribution.can_accept) {
+    items.push(
+      <ActionItem
+        key="accept"
+        title={translate('Accept')}
+        iconNode={<CheckIcon weight="bold" />}
+        action={() => accept.mutate()}
+        disabled={disabled}
+        tooltip={tooltip}
+      />,
+      <ActionItem
+        key="decline"
+        title={translate('Decline')}
+        iconNode={<XIcon weight="bold" />}
+        action={() => decline.mutate()}
+        disabled={disabled}
+        tooltip={tooltip}
+      />,
+    );
+  }
+  if (canDelegate) {
+    items.push(
+      <ActionItem
+        key="delegate"
+        title={translate('Hand on')}
+        iconNode={<ShareFatIcon weight="bold" />}
+        action={() =>
+          openDialog(DelegateContributionDialog, {
+            resolve: { proposal, contribution, title, refetch },
+          })
+        }
+        disabled={disabled}
+        tooltip={tooltip}
+      />,
+    );
+    if (contribution.delegate_uuid) {
+      items.push(
+        <ActionItem
+          key="take-back"
+          title={translate('Take back')}
+          iconNode={<ArrowUUpLeftIcon weight="bold" />}
+          action={() => takeBack.mutate()}
+          disabled={disabled}
+          tooltip={tooltip}
+        />,
+      );
+    }
+  }
+  if (canReopen) {
+    items.push(
+      <ActionItem
+        key="reopen"
+        title={translate('Request changes')}
+        iconNode={<ArrowCounterClockwiseIcon weight="bold" />}
+        action={() => reopen.mutate()}
+        disabled={disabled}
+        tooltip={tooltip}
+        data-testid="reopen-contribution"
+      />,
+    );
+  }
+  if (!items.length) return null;
+  return (
+    <ActionsDropdown row={contribution} refetch={refetch}>
+      {items}
+    </ActionsDropdown>
+  );
+};
+
+/**
+ * The step's contributions as the proposal page lists its other records: a
+ * flush table, one row per contribution, its details and actions in the
+ * expanded row. A row the viewer has to fill opens by itself.
+ */
+const ContributionsTable: FC<{
+  contributions: StepContribution[];
+  step: ProposalWorkflowStepInstance;
+  renderDetails(contribution: StepContribution): ReactNode;
+  renderActions(contribution: StepContribution): ReactNode;
+  /** Framed when it shares the section with the step's description. */
+  bordered: boolean;
+}> = ({ contributions, step, renderDetails, renderActions, bordered }) => {
+  const stepActive = step.status === 'active';
+  const rowsRef = useRef(contributions);
+  rowsRef.current = contributions;
+  const filter = useMemo(() => ({ rows: contributions }), [contributions]);
+  const fetchData = useCallback(
+    () =>
+      Promise.resolve({
+        rows: rowsRef.current,
+        resultCount: rowsRef.current.length,
+      }),
+    [],
+  );
+  const tableProps = useTable({
+    table: `StepContributions-${step.uuid}`,
+    fetchData,
+    filter,
+  });
+  // A row the viewer has to fill or accept opens by itself, once.
+  const opened = useRef(new Set<string>());
+  useEffect(() => {
+    for (const contribution of contributions) {
+      const own =
+        (contribution.can_fill &&
+          OPEN_STATUSES.includes(contribution.status) &&
+          stepActive) ||
+        contribution.can_accept;
+      if (own && !opened.current.has(contribution.uuid)) {
+        opened.current.add(contribution.uuid);
+        if (!tableProps.toggled?.[contribution.uuid]) {
+          tableProps.toggleRow(contribution);
+        }
+      }
+    }
+  }, [contributions, stepActive, tableProps]);
+  const columns: Column<StepContribution>[] = [
+    {
+      title: contributions.some((contribution) => contribution.is_per_offering)
+        ? translate('Offering')
+        : translate('Contributor'),
+      render: ({ row }) => (
+        <span className="text-primary">{contributionTitle(row)}</span>
+      ),
+    },
+    {
+      title: translate('Outcome'),
+      render: ({ row }) =>
+        row.outcome ? (
+          <ContributionOutcomeBadge outcome={row.outcome} />
+        ) : (
+          DASH_ESCAPE_CODE
+        ),
+    },
+    {
+      title: translate('Status'),
+      render: ({ row }) => (
+        <ContributionStatusBadge contribution={row} stepActive={stepActive} />
+      ),
+    },
+    {
+      title: translate('Submission'),
+      render: ({ row }) => submissionLine(row) ?? DASH_ESCAPE_CODE,
+    },
+  ].map((column, index) => ({
+    ...column,
+    // Widths that add up to the card; each cell stays on one line.
+    width: ['30%', '18%', '18%', '34%'][index],
+  }));
+  return (
+    <Table<StepContribution>
+      {...tableProps}
+      // As the evaluator role tables: when framed, the header band opens the
+      // frame and no second rule closes it.
+      className={cn(
+        PROPOSAL_FLUSH_TABLE_CLASS,
+        bordered &&
+          '[&>[data-slot=card-content]]:[--card-padding-y:0px] [&_[data-slot=table-responsive]]:border-b-0',
+      )}
+      columns={columns}
+      verboseName={translate('contributions')}
+      title={null}
+      hasActionBar={false}
+      hideRefresh
+      hasPagination={false}
+      cardBordered={bordered}
+      minHeight="auto"
+      placeholderHasRetry={false}
+      expandableRow={({ row }) => renderDetails(row)}
+      rowActions={({ row }) => renderActions(row)}
+    />
+  );
+};
+
 const StepContributions: FC<{
   proposal: Proposal;
   step: ProposalWorkflowStepInstance;
@@ -596,6 +837,11 @@ const StepContributions: FC<{
   refetch?(): void;
 }> = ({ proposal, step, contributions, workflowStates, refetch }) => {
   const openState = useSectionOpenState();
+  // Per row: its form open, an outsider's actions unlocked.
+  const [uiByUuid, setUiByUuid] = useState<Record<string, ContributionUi>>({});
+  const uiOf = (uuid: string) => uiByUuid[uuid] ?? {};
+  const setUiOf = (uuid: string) => (ui: ContributionUi) =>
+    setUiByUuid((current) => ({ ...current, [uuid]: ui }));
   const hasForm = Boolean(step.checklist_status?.has_checklist);
   const { data: answers } = useStepContributionAnswers(
     proposal.uuid,
@@ -660,19 +906,21 @@ const StepContributions: FC<{
         true,
       )}
     >
-      <div className="flex flex-col gap-3">
-        {/* Whoever fills a card reads the step's description in it. */}
-        {step.step_description && !anyFillable && (
-          <p
-            className="mb-0 text-secondary whitespace-pre-line"
-            data-testid="step-description"
-          >
-            {step.step_description}
-          </p>
-        )}
-        {contributions.map((contribution) => (
-          <ContributionCard
-            key={contribution.uuid}
+      {/* Whoever fills a contribution reads the step's description in it. */}
+      {step.step_description && !anyFillable && (
+        <p
+          className="mb-3 text-secondary whitespace-pre-line"
+          data-testid="step-description"
+        >
+          {step.step_description}
+        </p>
+      )}
+      <ContributionsTable
+        contributions={contributions}
+        step={step}
+        bordered={Boolean(step.step_description && !anyFillable)}
+        renderDetails={(contribution) => (
+          <ContributionDetails
             proposal={proposal}
             step={step}
             contribution={contribution}
@@ -693,9 +941,22 @@ const StepContributions: FC<{
                 : undefined
             }
             refetch={refetch}
+            ui={uiOf(contribution.uuid)}
+            setUi={setUiOf(contribution.uuid)}
           />
-        ))}
-      </div>
+        )}
+        renderActions={(contribution) => (
+          <ContributionRowActions
+            proposal={proposal}
+            step={step}
+            contribution={contribution}
+            workflowStates={workflowStates}
+            refetch={refetch}
+            ui={uiOf(contribution.uuid)}
+            setUi={setUiOf(contribution.uuid)}
+          />
+        )}
+      />
     </AccordionCard>
   );
 };

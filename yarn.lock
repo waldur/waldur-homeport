@@ -16376,6 +16376,7 @@ __metadata:
     attr-accept: "npm:^3.0.0"
     classnames: "npm:^2.2.5"
     es-toolkit: "npm:^1.52.0"
+    prismjs: "npm:^1.30.0"
     react: "npm:^18.3.0"
     react-dom: "npm:^18.3.0"
     waldur-auth-core: "workspace:*"

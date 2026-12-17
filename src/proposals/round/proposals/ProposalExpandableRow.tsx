@@ -185,8 +185,10 @@ export const ProposalExpandableRow: React.FC<ProposalExpandableRowProps> = ({
               ),
             },
           ]}
-          // As tall as its tallest tab, so switching tabs does not jump.
-          keepTallest
+          // Only the open tab: the Application form tab lists every answer of
+          // the call's form, often a hundred or more, and laid out behind an
+          // empty Reviews tab it made that tab several screens tall.
+          keepTallest={false}
         />
       )}
     </ExpandableContainer>

@@ -405,8 +405,12 @@ overrides:
       - sentiment
       - collector_uuid
       - customer_uuid
+      - user_uuid
+      - assignee_uuid
       - tag
       - route_name
+      - backend_version
+      - frontend_version
       - created_after
       - created_before
       - has_screenshot
@@ -416,17 +420,48 @@ overrides:
       operationId: feedback_collectors_list
     customer_uuid:
       label: Organization
+    user_uuid:
+      label: Author
+      searchParam: full_name
+      extraQuery:
+        o: ['full_name']
+    assignee_uuid:
+      label: Assignee
+      operationId: users_list
+      searchParam: full_name
+      extraQuery:
+        o: ['full_name']
     tag:
       label: Tag
+    # Pages and versions are whatever the reports carry: the options are the
+    # values the facets count, unless a caller passes fixed ones.
     route_name:
       label: Page
+      component: Select
+      options: props.routeOptions
+      isMulti: true
+      facet: route_name
+    backend_version:
+      label: Version
+      component: Select
+      options: props.backendVersionOptions
+      isMulti: true
+      facet: backend_version
+    frontend_version:
+      label: Frontend version
+      component: Select
+      options: props.frontendVersionOptions
+      isMulti: true
+      facet: frontend_version
     created_after:
       rangeLabel: Sent
     has_screenshot:
       label: Has screenshot
+    # The deployed apps name the options; the facet keeps those with reports.
     micro_app:
       label: Micro-app
       options: props.microApps
+      facet: micro_app
 
   support_feedbacks:
     filters:

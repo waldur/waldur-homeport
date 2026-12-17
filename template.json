@@ -7547,6 +7547,12 @@
       "feature_area": "oauth"
     }
   },
+  "Approve dr gate for infosystem": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
   "Approve justification": {
     "context": {
       "primary_ui_type": "title",
@@ -9861,6 +9867,12 @@
       "feature_area": "api-keys"
     }
   },
+  "Assignment": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "reviewer-suggestions"
+    }
+  },
   "Assignment accepted.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -9921,16 +9933,6 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "assignments"
-    }
-  },
-  "Assignment: {status}": {
-    "context": {
-      "variables": {
-        "status": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "reviewer-suggestions"
     }
   },
   "Assignments": {
@@ -12794,6 +12796,11 @@
   },
   "Builtin components are billed as configured on the Components tab.": {},
   "Bulgaria": {},
+  "Bulk decisions": {
+    "context": {
+      "feature_area": "manage"
+    }
+  },
   "Bulk import": {
     "context": {
       "primary_ui_type": "label",
@@ -15241,6 +15248,11 @@
       "feature_area": "details"
     }
   },
+  "Checking for duplicates…": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
   "Checking in the background: {processed} of {total}. Nothing is decided yet.": {
     "context": {
       "variables": {
@@ -16667,7 +16679,8 @@
   "Collective panel evaluation consolidating expert reviews.": {},
   "Collector": {
     "context": {
-      "feature_area": "generated"
+      "primary_ui_type": "title",
+      "feature_area": "inbox"
     }
   },
   "Collector has been created.": {
@@ -18941,7 +18954,7 @@
   "Contributor": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "provider-calls"
+      "feature_area": "contributions"
     }
   },
   "Contributors": {
@@ -20734,6 +20747,12 @@
     }
   },
   "Create permission customer": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
+  "Create permission for infosystem": {
     "context": {
       "primary_ui_type": "label",
       "feature_area": "roles"
@@ -24012,6 +24031,12 @@
       "feature_area": "expert-contracts"
     }
   },
+  "Delete feedback": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "inbox"
+    }
+  },
   "Delete file": {
     "context": {
       "primary_ui_type": "title",
@@ -24161,6 +24186,12 @@
     }
   },
   "Delete permission customer": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
+  "Delete permission for infosystem": {
     "context": {
       "primary_ui_type": "label",
       "feature_area": "roles"
@@ -24572,6 +24603,17 @@
       "feature_area": "cluster"
     }
   },
+  "Delete {count} feedback reports": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "inbox"
+    }
+  },
   "Delete {count} project(s)": {
     "context": {
       "primary_ui_type": "title",
@@ -24694,6 +24736,11 @@
   "Deleting...": {
     "context": {
       "feature_area": "system"
+    }
+  },
+  "Deleting…": {
+    "context": {
+      "feature_area": "inbox"
     }
   },
   "Deletion": {},
@@ -26495,7 +26542,7 @@
           "type": "date"
         }
       },
-      "feature_area": "contributions"
+      "feature_area": "expert-workspace"
     }
   },
   "Due {date} ({source})": {
@@ -30904,6 +30951,12 @@
       "feature_area": "partitions"
     }
   },
+  "Execute dr operation": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
   "Executing": {
     "context": {
       "primary_ui_type": "label",
@@ -32574,6 +32627,12 @@
   "Feedback for this proposal": {
     "context": {
       "feature_area": "lifecycle"
+    }
+  },
+  "Feedback has been deleted.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "inbox"
     }
   },
   "Feedback has been submitted": {
@@ -34455,7 +34514,11 @@
       "feature_area": "plans"
     }
   },
-  "Frontend version": {},
+  "Frontend version": {
+    "context": {
+      "feature_area": "generated"
+    }
+  },
   "Full": {
     "context": {
       "primary_ui_type": "label",
@@ -36795,6 +36858,11 @@
   "How long, in seconds from its first use, a re-authentication grant for revealing a resource API key or an offering user's initial password keeps revealing secrets of the same kind, so that a user who reloads the inference playground or reveals a second key is not asked to confirm their identity again. Each reveal is still logged. 0 makes those grants single-use, like every other. A change applies to grants used from then on; one already in use keeps the window its first use set.": {},
   "How long, in seconds, a re-authentication grant stays usable. Users confirm their identity again, with their password or a passkey, before changing their email, their API token lifetime, their passkeys or their personal access tokens; the grant this returns is good for one such change within this time.": {},
   "How maintenance notifications are delivered.": {},
+  "How many backend units make one measured unit, e.g. 60 when the backend counts CPU-minutes and the measured unit is CPU-hours. The site agent converts limits and usage with it.": {
+    "context": {
+      "feature_area": "update"
+    }
+  },
   "How many copies must be up to serve: 2 for a database of 3 nodes that needs a quorum.": {
     "context": {
       "feature_area": "infosystem"
@@ -45588,6 +45656,7 @@
       "feature_area": "create"
     }
   },
+  "Maximum number of entries in one software catalog push: packages, versions and targets of a pushed catalog, or items of an availability update": {},
   "Maximum number of files": {
     "context": {
       "feature_area": "questions"
@@ -45614,6 +45683,7 @@
   "Maximum number of network ACL entries per personal access token.": {},
   "Maximum number of past messages included in the AI Assistant context window.": {},
   "Maximum number of proposals a single reviewer can be assigned": {},
+  "Maximum number of pushed software catalogs an organization may own. A push that would create one more is refused; pushes into existing catalogs and staff pushes are not limited. 0 means no limit.": {},
   "Maximum number of reviewers that can be assigned to each proposal": {},
   "Maximum number of service accounts": {
     "context": {
@@ -57804,7 +57874,7 @@
   },
   "Outcome": {
     "context": {
-      "primary_ui_type": "label",
+      "primary_ui_type": "title",
       "feature_area": "inbox"
     }
   },
@@ -65336,6 +65406,12 @@
       "feature_area": "integration"
     }
   },
+  "Push software catalog": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
   "Python format string for auto-generated resource names. Available variables: {customer_name}, {customer_slug}, {project_name}, {project_slug}, {offering_name}, {offering_slug}, {plan_name}, {counter}, {attributes[KEY]}.": {
     "context": {
       "variables": {
@@ -68917,6 +68993,21 @@
       "feature_area": "update"
     }
   },
+  "Reports marked as duplicates of these stay, without the link.": {
+    "context": {
+      "feature_area": "inbox"
+    }
+  },
+  "Reports marked as duplicates of these stay, without the link: {count}.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "inbox"
+    }
+  },
   "Reports released to the applicant, such as the consolidated report or final feedback.": {
     "context": {
       "feature_area": "inputs"
@@ -69053,6 +69144,12 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "cost-policies"
+    }
+  },
+  "Request dr operation": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
     }
   },
   "Request editing": {
@@ -75738,6 +75835,16 @@
       "feature_area": "common"
     }
   },
+  "Select at most {max} reports to delete at once.": {
+    "context": {
+      "variables": {
+        "max": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "inbox"
+    }
+  },
   "Select available weekdays": {
     "context": {
       "feature_area": "booking"
@@ -79768,6 +79875,7 @@
   },
   "Software catalog": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "marketplace"
     }
   },
@@ -81077,11 +81185,7 @@
       "feature_area": "call-forms"
     }
   },
-  "Steps decided in bulk": {
-    "context": {
-      "feature_area": "manage"
-    }
-  },
+  "Steps decided in bulk": {},
   "Steps for the offering team": {
     "context": {
       "feature_area": "provider-calls"
@@ -81423,7 +81527,7 @@
   "Subject must be a single line.": {},
   "Submission": {
     "context": {
-      "primary_ui_type": "label",
+      "primary_ui_type": "title",
       "feature_area": "proposal"
     }
   },
@@ -81658,8 +81762,7 @@
         "name": {
           "type": "string"
         }
-      },
-      "feature_area": "contributions"
+      }
     }
   },
   "Submitted proposals": {
@@ -81704,8 +81807,7 @@
         "time": {
           "type": "date"
         }
-      },
-      "feature_area": "contributions"
+      }
     }
   },
   "Submitted — evaluation starts after the round cut-off.": {
@@ -82166,6 +82268,16 @@
     }
   },
   "Support requests and their attachments being created, updated or deleted.": {},
+  "Support requests created from these keep their copy of the comment and screenshot: {count}.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "inbox"
+    }
+  },
   "Support ticket created.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -85606,6 +85718,11 @@
   "The feature is already on for everyone, so this rule changes nothing": {
     "context": {
       "feature_area": "feature-rules"
+    }
+  },
+  "The feedback, its screenshot and page details are deleted for good.": {
+    "context": {
+      "feature_area": "inbox"
     }
   },
   "The field to be used for looking up the user.": {
@@ -95383,6 +95500,12 @@
       "feature_area": "reviewer"
     }
   },
+  "Unable to delete feedback.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "inbox"
+    }
+  },
   "Unable to delete group invitation.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -100367,6 +100490,11 @@
       "feature_area": "metrics"
     }
   },
+  "Unit factor": {
+    "context": {
+      "feature_area": "update"
+    }
+  },
   "Unit of {field}": {
     "context": {
       "variables": {
@@ -101145,6 +101273,12 @@
     }
   },
   "Update permission customer": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
+    }
+  },
+  "Update permission for infosystem": {
     "context": {
       "primary_ui_type": "label",
       "feature_area": "roles"
@@ -104397,6 +104531,12 @@
   "View identities": {
     "context": {
       "feature_area": "posix-id-pools"
+    }
+  },
+  "View infosystem": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "roles"
     }
   },
   "View invoice items": {
@@ -109688,11 +109828,6 @@
       "feature_area": "service-providers"
     }
   },
-  "canceled": {
-    "context": {
-      "feature_area": "reviewer-suggestions"
-    }
-  },
   "catalogs": {
     "context": {
       "feature_area": "catalog"
@@ -109902,6 +110037,11 @@
       "feature_area": "workflow-check"
     }
   },
+  "contributions": {
+    "context": {
+      "feature_area": "contributions"
+    }
+  },
   "contributors do not see each other's work": {
     "context": {
       "feature_area": "workflow-description"
@@ -110078,11 +110218,6 @@
   },
   "dismissed": {},
   "documents": {},
-  "draft, not sent yet": {
-    "context": {
-      "feature_area": "reviewer-suggestions"
-    }
-  },
   "due {date}": {
     "context": {
       "variables": {
@@ -110646,7 +110781,7 @@
   },
   "expired": {
     "context": {
-      "feature_area": "reviewer-suggestions"
+      "feature_area": "diagram"
     }
   },
   "feedback": {
@@ -112541,11 +112676,6 @@
       "action_type": "read"
     }
   },
-  "sent to the reviewer": {
-    "context": {
-      "feature_area": "reviewer-suggestions"
-    }
-  },
   "server groups": {
     "context": {
       "feature_area": "deploy"
@@ -112950,11 +113080,6 @@
   "the provider’s subnets": {
     "context": {
       "feature_area": "common"
-    }
-  },
-  "the reviewer responded": {
-    "context": {
-      "feature_area": "reviewer-suggestions"
     }
   },
   "the round's duration": {},
@@ -115242,6 +115367,16 @@
       "feature_area": "feature-rules"
     }
   },
+  "{count} feedback reports, their screenshots and page details are deleted for good.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "inbox"
+    }
+  },
   "{count} field(s)": {
     "context": {
       "variables": {
@@ -115723,6 +115858,7 @@
   },
   "{count} of {min} required": {
     "context": {
+      "primary_ui_type": "label",
       "variables": {
         "count": {
           "type": "number"
@@ -115730,7 +115866,8 @@
         "min": {
           "type": "unknown"
         }
-      }
+      },
+      "feature_area": "evaluators"
     }
   },
   "{count} of {reviewed} judged threads. Categories are derived from the marketplace catalog, so the set differs between deployments.": {
