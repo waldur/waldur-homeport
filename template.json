@@ -4884,8 +4884,7 @@
   },
   "All categories": {
     "context": {
-      "primary_ui_type": "label",
-      "feature_area": "settings"
+      "feature_area": "layouts"
     }
   },
   "All citizenships": {},
@@ -5169,11 +5168,6 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "ai-inference"
-    }
-  },
-  "All settings": {
-    "context": {
-      "feature_area": "administration"
     }
   },
   "All states": {
@@ -14912,7 +14906,7 @@
   },
   "Clear filters": {
     "context": {
-      "feature_area": "settings"
+      "feature_area": "filter"
     }
   },
   "Clear limit": {
@@ -43973,11 +43967,6 @@
       "feature_area": "call-templates"
     }
   },
-  "Modified only": {
-    "context": {
-      "feature_area": "settings"
-    }
-  },
   "Modified pairs ({count})": {
     "context": {
       "variables": {
@@ -47072,11 +47061,6 @@
   "No matching resources": {
     "context": {
       "feature_area": "common"
-    }
-  },
-  "No matching settings found": {
-    "context": {
-      "feature_area": "settings"
     }
   },
   "No matching settings in this section.": {
@@ -53761,7 +53745,6 @@
   },
   "Organizations & compliance": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "administration"
     }
   },
@@ -77515,7 +77498,6 @@
   },
   "System management": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "administration"
     }
   },
@@ -87455,11 +87437,6 @@
       "feature_area": "charts"
     }
   },
-  "Try adjusting your search query or clearing the filters.": {
-    "context": {
-      "feature_area": "settings"
-    }
-  },
   "Try again": {
     "context": {
       "feature_area": "upload"
@@ -96341,7 +96318,6 @@
   },
   "User interface": {
     "context": {
-      "primary_ui_type": "label",
       "feature_area": "administration"
     }
   },

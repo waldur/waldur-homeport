@@ -587,7 +587,7 @@ export const getSettingLocation = (
   return undefined;
 };
 
-export const isAdminLocationAccessible = (
+const isAdminLocationAccessible = (
   location: AdminRegistryLocation,
   state: RootState,
 ): boolean => {
