@@ -1,3 +1,5 @@
+import './loadPrism';
+
 import {
   MDXEditor,
   headingsPlugin,
