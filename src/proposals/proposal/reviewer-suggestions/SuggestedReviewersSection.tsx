@@ -20,6 +20,7 @@ import { LoadingErred } from '@/core/LoadingErred';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
+import { PROPOSAL_FLUSH_TABLE_CLASS } from '@/proposals/flushTable';
 import {
   ASSIGNMENT_BATCHES_STATE,
   assignmentBatchesParams,
@@ -27,6 +28,7 @@ import {
 import { ActionItem } from '@/resource/actions/ActionItem';
 import { useNotify } from '@/store/notify';
 import { ActionsDropdown } from '@/table/ActionsDropdown';
+import { DASH_ESCAPE_CODE } from '@/table/constants';
 import Table from '@/table/Table';
 import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
@@ -36,6 +38,7 @@ import { sectionOpenProps, useSectionOpenState } from '../sectionOpen';
 
 import {
   assignmentBatchStatusLabel,
+  assignmentBatchStatusVariant,
   invitationSummary,
   suggestionStatusLabel,
   suggestionStatusVariant,
@@ -323,7 +326,7 @@ export const SuggestedReviewersSection: FC<SuggestedReviewersSectionProps> = ({
       render: ({ row }) => (
         <div className="flex flex-col">
           {/* The step's completer is not shown a picked user's address. */}
-          <span className="font-medium text-primary">
+          <span className="text-primary">
             {row.suggested_user_name || row.email || translate('Unknown')}
           </span>
           {row.suggested_user_name && row.email && (
@@ -335,49 +338,61 @@ export const SuggestedReviewersSection: FC<SuggestedReviewersSectionProps> = ({
     {
       title: translate('Status'),
       render: ({ row }) => (
-        <div className="flex flex-col items-start gap-1">
+        // One line: what more there is to say about the status is in its
+        // tooltip, the assignment in a column of its own.
+        <Badge
+          variant={suggestionStatusVariant(row.status)}
+          size="sm"
+          shape="pill"
+          tone="outline"
+          tooltip={
+            row.status === 'invited' && row.invitation_expires_at
+              ? translate('Expires {date}', {
+                  date: formatDate(row.invitation_expires_at),
+                })
+              : row.status === 'declined'
+                ? translate('Declined the invitation; not invited again.')
+                : undefined
+          }
+        >
+          {suggestionStatusLabel(row.status)}
+        </Badge>
+      ),
+    },
+    {
+      title: translate('Assignment'),
+      render: ({ row }) =>
+        row.assignment_batch_status ? (
           <Badge
-            variant={suggestionStatusVariant(row.status)}
+            variant={assignmentBatchStatusVariant(row.assignment_batch_status)}
             size="sm"
             shape="pill"
             tone="outline"
+            data-testid={
+              row.assignment_batch_status === 'draft'
+                ? 'draft-assignment'
+                : undefined
+            }
+            tooltip={
+              row.assignment_batch_status === 'draft' ? (
+                <>
+                  {translate(
+                    'Added to a draft assignment batch — send it from',
+                  )}{' '}
+                  <Link
+                    state={ASSIGNMENT_BATCHES_STATE}
+                    params={assignmentBatchesParams(proposal.call_uuid)}
+                    label={translate('Assignment batches')}
+                  />
+                </>
+              ) : undefined
+            }
           >
-            {suggestionStatusLabel(row.status)}
+            {assignmentBatchStatusLabel(row.assignment_batch_status)}
           </Badge>
-          {row.status === 'invited' && row.invitation_expires_at && (
-            <span className="text-quaternary">
-              {translate('Expires {date}', {
-                date: formatDate(row.invitation_expires_at),
-              })}
-            </span>
-          )}
-          {row.status === 'declined' && (
-            <span className="text-quaternary">
-              {translate('Declined the invitation; not invited again.')}
-            </span>
-          )}
-          {row.assignment_batch_status === 'draft' && (
-            <span className="text-quaternary" data-testid="draft-assignment">
-              {translate('Added to a draft assignment batch — send it from')}{' '}
-              <Link
-                state={ASSIGNMENT_BATCHES_STATE}
-                params={assignmentBatchesParams(proposal.call_uuid)}
-                label={translate('Assignment batches')}
-              />
-            </span>
-          )}
-          {row.assignment_batch_status &&
-            row.assignment_batch_status !== 'draft' && (
-              <span className="text-quaternary">
-                {translate('Assignment: {status}', {
-                  status: assignmentBatchStatusLabel(
-                    row.assignment_batch_status,
-                  ),
-                })}
-              </span>
-            )}
-        </div>
-      ),
+        ) : (
+          DASH_ESCAPE_CODE
+        ),
     },
     {
       title: translate('Suggested by'),
@@ -385,9 +400,7 @@ export const SuggestedReviewersSection: FC<SuggestedReviewersSectionProps> = ({
         <div className="flex flex-col gap-1">
           {row.suggestions.map((suggestion) => (
             <div key={suggestion.uuid}>
-              <span className="font-semibold">
-                {suggestion.suggester_name ?? translate('Unknown')}
-              </span>
+              <span>{suggestion.suggester_name ?? translate('Unknown')}</span>
               {suggestion.note && (
                 <span className="text-quaternary">: {suggestion.note}</span>
               )}
@@ -417,41 +430,59 @@ export const SuggestedReviewersSection: FC<SuggestedReviewersSectionProps> = ({
       }
       {...sectionOpenProps(openState, 'step-suggested-reviewers', true)}
     >
-      <Table<SuggestedReviewer>
-        {...tableProps}
-        columns={columns}
-        verboseName={translate('suggested reviewers')}
-        hideTitle
-        hasPagination={false}
-        placeholderHasRetry={false}
-        enableMultiSelect={canInvite}
-        multiSelectActions={canInvite ? BulkActions : undefined}
-        rowActions={
-          canInvite
-            ? ({ row }) => {
-                const actions = [];
-                if (isInvitable(row)) {
-                  actions.push(InviteAction);
+      {/* The table opens the section body: the class sits on a wrapper so
+          the body drops its top inset and the header band meets the rule. */}
+      <div className={PROPOSAL_FLUSH_TABLE_CLASS}>
+        <Table<SuggestedReviewer>
+          {...tableProps}
+          columns={columns}
+          verboseName={translate('suggested reviewers')}
+          hideTitle
+          // A short list, shown whole, flush with the section card it sits in:
+          // no second border, and no empty floor under its few rows.
+          hasPagination={false}
+          // The selection bar runs edge to edge as the rows do, its text on the
+          // cells' inset.
+          className="[&>[data-slot=card-content]]:[--card-padding-y:0px] [&>[data-slot=card-header]]:[--card-header-mx:0px] [&>[data-slot=card-header]]:[--card-header-px:var(--table-edge-px)]"
+          cardBordered={false}
+          minHeight="auto"
+          placeholderHasRetry={false}
+          enableMultiSelect={canInvite}
+          multiSelectActions={canInvite ? BulkActions : undefined}
+          // The bar holds only the bulk actions: shown while rows are selected,
+          // not as an empty band over the rows.
+          hasActionBar={canInvite && tableProps.selectedRows?.length > 0}
+          rowActions={
+            canInvite
+              ? ({ row }) => {
+                  const actions = [];
+                  if (isInvitable(row)) {
+                    actions.push(InviteAction);
+                  }
+                  if (row.status === 'pending') {
+                    actions.push(DiscardAction);
+                  }
+                  if (row.status === 'accepted' && row.pool_entry_uuid) {
+                    actions.push(AssignAction);
+                  }
+                  return actions.length ? (
+                    <ActionsDropdown
+                      row={row}
+                      refetch={refetch}
+                      actions={actions.map((Action) => ({ row }) => (
+                        <Action
+                          row={row}
+                          proposal={proposal}
+                          refetch={refetch}
+                        />
+                      ))}
+                    />
+                  ) : null;
                 }
-                if (row.status === 'pending') {
-                  actions.push(DiscardAction);
-                }
-                if (row.status === 'accepted' && row.pool_entry_uuid) {
-                  actions.push(AssignAction);
-                }
-                return actions.length ? (
-                  <ActionsDropdown
-                    row={row}
-                    refetch={refetch}
-                    actions={actions.map((Action) => ({ row }) => (
-                      <Action row={row} proposal={proposal} refetch={refetch} />
-                    ))}
-                  />
-                ) : null;
-              }
-            : undefined
-        }
-      />
+              : undefined
+          }
+        />
+      </div>
     </AccordionCard>
   );
 };

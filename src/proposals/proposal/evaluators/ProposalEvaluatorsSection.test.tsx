@@ -25,13 +25,14 @@ vi.mock('waldur-table/src/useTable', () => ({
 }));
 
 vi.mock('@/table/Table', () => ({
-  default: ({ fetchData, filter, columns, rowActions }) => {
+  default: ({ fetchData, filter, columns, rowActions, title }) => {
     const [rows, setRows] = useState([]);
     useEffect(() => {
       fetchData().then((result) => setRows(result.rows));
     }, [fetchData, filter]);
     return (
       <div data-testid="holders">
+        {title}
         {rows.map((row) => (
           <div key={row.uuid} data-testid="holder">
             {columns.map((column, index) => (

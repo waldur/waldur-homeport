@@ -9161,6 +9161,12 @@
       "feature_area": "api-keys"
     }
   },
+  "Assignment": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "reviewer-suggestions"
+    }
+  },
   "Assignment accepted.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -9221,16 +9227,6 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "assignments"
-    }
-  },
-  "Assignment: {status}": {
-    "context": {
-      "variables": {
-        "status": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "reviewer-suggestions"
     }
   },
   "Assignments": {
@@ -11791,6 +11787,11 @@
   },
   "Builtin components are billed as configured on the Components tab.": {},
   "Bulgaria": {},
+  "Bulk decisions": {
+    "context": {
+      "feature_area": "manage"
+    }
+  },
   "Bulk import": {
     "context": {
       "primary_ui_type": "label",
@@ -17530,7 +17531,7 @@
   "Contributor": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "provider-calls"
+      "feature_area": "contributions"
     }
   },
   "Contributors": {
@@ -24636,7 +24637,7 @@
           "type": "date"
         }
       },
-      "feature_area": "contributions"
+      "feature_area": "expert-workspace"
     }
   },
   "Due {date} ({source})": {
@@ -53866,7 +53867,7 @@
   },
   "Outcome": {
     "context": {
-      "primary_ui_type": "label",
+      "primary_ui_type": "title",
       "feature_area": "inbox"
     }
   },
@@ -75869,11 +75870,7 @@
       "feature_area": "call-forms"
     }
   },
-  "Steps decided in bulk": {
-    "context": {
-      "feature_area": "manage"
-    }
-  },
+  "Steps decided in bulk": {},
   "Steps for the offering team": {
     "context": {
       "feature_area": "provider-calls"
@@ -76179,7 +76176,7 @@
   "Subject must be a single line.": {},
   "Submission": {
     "context": {
-      "primary_ui_type": "label",
+      "primary_ui_type": "title",
       "feature_area": "proposal"
     }
   },
@@ -76414,8 +76411,7 @@
         "name": {
           "type": "string"
         }
-      },
-      "feature_area": "contributions"
+      }
     }
   },
   "Submitted proposals": {
@@ -76460,8 +76456,7 @@
         "time": {
           "type": "date"
         }
-      },
-      "feature_area": "contributions"
+      }
     }
   },
   "Submitted — evaluation starts after the round cut-off.": {
@@ -102665,11 +102660,6 @@
       "feature_area": "service-providers"
     }
   },
-  "canceled": {
-    "context": {
-      "feature_area": "reviewer-suggestions"
-    }
-  },
   "catalogs": {
     "context": {
       "feature_area": "catalog"
@@ -102838,6 +102828,11 @@
       "feature_area": "workflow-check"
     }
   },
+  "contributions": {
+    "context": {
+      "feature_area": "contributions"
+    }
+  },
   "contributors do not see each other's work": {
     "context": {
       "feature_area": "workflow-description"
@@ -102995,11 +102990,6 @@
     }
   },
   "documents": {},
-  "draft, not sent yet": {
-    "context": {
-      "feature_area": "reviewer-suggestions"
-    }
-  },
   "due {date}": {
     "context": {
       "variables": {
@@ -103487,7 +103477,7 @@
   },
   "expired": {
     "context": {
-      "feature_area": "reviewer-suggestions"
+      "feature_area": "diagram"
     }
   },
   "feedback": {
@@ -105077,11 +105067,6 @@
       "action_type": "read"
     }
   },
-  "sent to the reviewer": {
-    "context": {
-      "feature_area": "reviewer-suggestions"
-    }
-  },
   "server groups": {
     "context": {
       "feature_area": "deploy"
@@ -105431,11 +105416,6 @@
   "the provider’s subnets": {
     "context": {
       "feature_area": "common"
-    }
-  },
-  "the reviewer responded": {
-    "context": {
-      "feature_area": "reviewer-suggestions"
     }
   },
   "the round's duration": {},
@@ -107451,6 +107431,7 @@
   },
   "{count} of {min} required": {
     "context": {
+      "primary_ui_type": "label",
       "variables": {
         "count": {
           "type": "number"
@@ -107458,7 +107439,8 @@
         "min": {
           "type": "unknown"
         }
-      }
+      },
+      "feature_area": "evaluators"
     }
   },
   "{count} of {reviewed} judged threads. Categories are derived from the marketplace catalog, so the set differs between deployments.": {
