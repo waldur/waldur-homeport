@@ -1,5 +1,8 @@
 import { FC, useMemo } from 'react';
-import { feedbackReportsList } from 'waldur-js-client';
+import {
+  feedbackReportsFacetsList,
+  feedbackReportsList,
+} from 'waldur-js-client';
 
 import { useMicroApps } from 'waldur-shell';
 import { Code, PropertyItem } from 'waldur-ui';
@@ -15,7 +18,6 @@ import { ExpandableContainer } from '@/table/ExpandableContainer';
 import {
   FeedbackReportsFilter,
   FeedbackReportsFilterFormId,
-  selectFeedbackReportsFilter,
 } from '@/table/generated/FeedbackReportsFilter';
 import Table from '@/table/Table';
 import { Column, TableWithPortal } from '@/table/types';
@@ -36,6 +38,7 @@ import {
   FeedbackBulkActions,
   FeedbackReportActions,
 } from './FeedbackReportActions';
+import { getInboxFilter } from './inboxFilter';
 
 const contextRows = (row: FeedbackReport) =>
   [
@@ -127,24 +130,33 @@ const FeedbackReportExpandableRow = ({ row }: { row: FeedbackReport }) => (
   </ExpandableContainer>
 );
 
+// Counts what each filter can still take; see '@/table/facets'.
+const reportFacets = { fetch: feedbackReportsFacetsList };
+
+// Filter values are kept per table, so they are read by the table's name.
+const TABLE = 'FeedbackInbox';
+
 /** Every report sent through a collector, for staff and support to triage. */
 export const FeedbackInbox: FC<Partial<TableWithPortal>> = ({ portal }) => {
-  const values = useFilterValues(FeedbackReportsFilterFormId);
+  const values = useFilterValues(TABLE);
   const deployedApps = useMicroApps(import.meta.env.BASE_URL);
   const microApps = useMemo(
     () => deployedApps.map((app) => ({ label: app.title, value: app.name })),
     [deployedApps],
   );
-  const filter = useMemo(() => selectFeedbackReportsFilter(values), [values]);
+  const filter = useMemo(() => getInboxFilter(values), [values]);
   const fullExport = useMemo(() => getAnonymizedExport(filter), [filter]);
   const tableProps = useTable({
-    table: 'FeedbackInbox',
+    table: TABLE,
     fetchData: createFetcher(feedbackReportsList),
     queryField: 'query',
     filter,
+    facets: reportFacets,
   });
   const columns: Column<FeedbackReport>[] = [
     {
+      id: 'user_full_name',
+      keys: ['user_full_name', 'organization_names'],
       title: translate('From'),
       render: ({ row }) => (
         <div className="flex flex-col">
@@ -154,9 +166,11 @@ export const FeedbackInbox: FC<Partial<TableWithPortal>> = ({ portal }) => {
           </span>
         </div>
       ),
+      orderField: 'user_full_name',
       export: 'user_full_name',
     },
     {
+      id: 'organization_names',
       visible: false,
       title: translate('Organization'),
       render: null,
@@ -164,40 +178,66 @@ export const FeedbackInbox: FC<Partial<TableWithPortal>> = ({ portal }) => {
     },
     // Widths keep every column in view; the time sent is in the details.
     {
+      id: 'created',
+      keys: ['created'],
       title: translate('Sent'),
       width: '110px',
       render: ({ row }) => formatDate(row.created),
+      orderField: 'created',
       export: (row) => formatDateTime(row.created),
     },
     {
+      id: 'sentiment',
+      keys: ['sentiment'],
       title: translate('Sentiment'),
       render: ({ row }) => <SentimentBadge sentiment={row.sentiment} />,
+      orderField: 'sentiment',
       export: (row) => getSentimentLabel(row.sentiment),
     },
     {
+      id: 'comment',
       visible: false,
       title: translate('Comment'),
       render: null,
       export: 'comment',
     },
     {
+      id: 'route_name',
+      keys: ['context'],
       title: translate('Page'),
       width: '150px',
       render: ({ row }) =>
         renderFieldOrDash(row.context.element?.page ?? row.context.path),
+      // Paths carry UUIDs, so the column sorts by the route they open.
+      orderField: 'route_name',
       export: (row) => row.context.element?.page ?? row.context.path,
     },
     {
+      id: 'state',
+      keys: ['state'],
       title: translate('State'),
       width: '110px',
       render: ({ row }) => <ReportStateBadge state={row.state} />,
+      orderField: 'state',
       export: (row) => getReportStateLabel(row.state),
     },
     {
+      id: 'backend_version',
+      keys: ['backend_version'],
       title: translate('Version'),
       width: '110px',
       render: ({ row }) => renderFieldOrDash(row.backend_version),
+      orderField: 'backend_version',
       export: 'backend_version',
+    },
+    {
+      id: 'collector_name',
+      optional: true,
+      keys: ['collector_name'],
+      title: translate('Collector'),
+      render: ({ row }) => renderFieldOrDash(row.collector_name),
+      orderField: 'collector_name',
+      export: 'collector_name',
     },
   ];
 
@@ -211,6 +251,7 @@ export const FeedbackInbox: FC<Partial<TableWithPortal>> = ({ portal }) => {
       enableExport
       fullExport={fullExport}
       enableMultiSelect
+      hasOptionalColumns
       multiSelectActions={FeedbackBulkActions}
       filters={<FeedbackReportsFilter microApps={microApps} />}
       formId={FeedbackReportsFilterFormId}

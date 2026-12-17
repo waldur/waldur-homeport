@@ -15434,7 +15434,8 @@
   "Collective panel evaluation consolidating expert reviews.": {},
   "Collector": {
     "context": {
-      "feature_area": "generated"
+      "primary_ui_type": "title",
+      "feature_area": "inbox"
     }
   },
   "Collector has been created.": {
@@ -32216,7 +32217,11 @@
       "feature_area": "plans"
     }
   },
-  "Frontend version": {},
+  "Frontend version": {
+    "context": {
+      "feature_area": "generated"
+    }
+  },
   "Full": {
     "context": {
       "primary_ui_type": "label"
