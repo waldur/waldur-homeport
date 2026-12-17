@@ -39,7 +39,7 @@ export function TableView() {
       className={classNames(
         'w-full border-collapse align-middle text-sm text-primary border-secondary mb-0',
         config.fullWidth &&
-          '[--table-edge-px:var(--card-padding-x)] max-sm:[--table-edge-px:15px]',
+          '[--table-edge-px:16px] max-sm:[--table-edge-px:15px]',
         fieldName && 'cursor-pointer',
         config.hoverable &&
           '[&_tbody>tr[data-slot=table-row]:not([data-state]):hover]:[--table-row-bg:var(--bg-tertiary)]',
