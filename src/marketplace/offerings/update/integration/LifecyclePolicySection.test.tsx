@@ -91,6 +91,19 @@ describe('LifecyclePolicySection', () => {
     ).toBeInTheDocument();
   });
 
+  it('keeps the Publish releases tooltip short once releases are on', async () => {
+    await openResourceLifecycle(
+      'Marketplace.SiteAgent',
+      { releases_enabled: true },
+      'The whole advisory.',
+    );
+    await userEvent.hover(screen.getByRole('button', { name: 'Warning' }));
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'The site agent does not install releases. See the Releases tab.',
+    );
+    expect(screen.queryByText('The whole advisory.')).not.toBeInTheDocument();
+  });
+
   it('leaves the dialog alone when there is nothing to warn about', async () => {
     await openResourceLifecycle('Marketplace.Basic');
     await userEvent.click(
