@@ -71,8 +71,7 @@ export const ProjectLimitUsageBasedResources: FC<{ showCost?: boolean }> = ({
       project_uuid: project.uuid,
       ...stateFilter,
       state: NON_TERMINATED_STATES,
-      only_limit_based: true,
-      component_count: 1,
+      limit_component_count: 1,
     }),
     [project, stateFilter],
   );
