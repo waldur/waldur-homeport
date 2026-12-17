@@ -511,12 +511,19 @@ function TableInternal<RowType = any>(inputProps: TableInternalProps<RowType>) {
           {/* Main content */}
           <CardContent
             className={classNames(
-              // With neither toolbar nor tabs above, the column headers keep
-              // the card's top padding instead of touching its edge; a
-              // full-width table's header band runs to the card's edges.
+              // With neither toolbar nor tabs above, the column headers of a
+              // bordered card keep its top padding instead of touching its
+              // edge; a borderless table sits in a card or panel that already
+              // pads it. A full-width table's header band runs to the card's
+              // edges.
               props.fullWidth && !isGridTable
                 ? 'pt-0 px-0'
-                : 'first:pt-[var(--card-padding-y)] max-sm:in-data-[slot=expanded-row-content]:first:pt-0 max-sm:in-data-[slot=expanded-row-content]:not-has-data-[slot=table-pagination]:pb-0',
+                : classNames(
+                    props.cardBordered
+                      ? 'first:pt-[var(--card-padding-y)]'
+                      : 'first:[--card-content-pt:0px]',
+                    'max-sm:in-data-[slot=expanded-row-content]:first:pt-0 max-sm:in-data-[slot=expanded-row-content]:not-has-data-[slot=table-pagination]:pb-0',
+                  ),
               // Nothing under the rows (no pager shown, no footer): the last
               // row ends the card. The pager hides itself on one short page.
               props.fullWidth &&
