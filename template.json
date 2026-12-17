@@ -34280,6 +34280,11 @@
   "How long, in seconds from its first use, a re-authentication grant for revealing a resource API key or an offering user's initial password keeps revealing secrets of the same kind, so that a user who reloads the inference playground or reveals a second key is not asked to confirm their identity again. Each reveal is still logged. 0 makes those grants single-use, like every other. A change applies to grants used from then on; one already in use keeps the window its first use set.": {},
   "How long, in seconds, a re-authentication grant stays usable. Users confirm their identity again, with their password or a passkey, before changing their email, their API token lifetime, their passkeys or their personal access tokens; the grant this returns is good for one such change within this time.": {},
   "How maintenance notifications are delivered.": {},
+  "How many backend units make one measured unit, e.g. 60 when the backend counts CPU-minutes and the measured unit is CPU-hours. The site agent converts limits and usage with it.": {
+    "context": {
+      "feature_area": "update"
+    }
+  },
   "How many days ahead a deadline counts as due soon: for reviews on the call manager dashboard, where past-due reviews are always included, and for the tasks in My tasks, where past-due tasks count as overdue instead.": {},
   "How many days back a reported metric point may be timestamped.": {},
   "How many days before an assignment batch expires its reviewer is reminded to answer.": {
@@ -94057,6 +94062,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "metrics"
+    }
+  },
+  "Unit factor": {
+    "context": {
+      "feature_area": "update"
     }
   },
   "Unit price": {

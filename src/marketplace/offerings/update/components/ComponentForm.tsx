@@ -2,6 +2,7 @@ import { ProviderOfferingDetails } from 'waldur-js-client';
 
 import { StringGroup } from '@/form';
 import { translate } from '@/i18n';
+import { isSiteAgentOfferingType } from '@/site-agent/constants';
 
 import { ArticleCodeField } from '../../ArticleCodeField';
 import { DisplayNameField } from '../../DisplayNameField';
@@ -11,6 +12,7 @@ import { InternalNamePrefill } from '../../InternalNamePrefill';
 import { ComponentAccountingTypeField } from './ComponentAccountingTypeField';
 import { ComponentLimit } from './ComponentLimit';
 import { ComponentPrepaidFieldGroup } from './ComponentPrepaidFieldGroup';
+import { ComponentUnitFactorField } from './ComponentUnitFactorField';
 
 const componentMeasuredUnitValidator = (value: string) => {
   if (!value) {
@@ -48,6 +50,9 @@ export const ComponentForm = ({
       disabled={readOnly || labelsReadOnly}
       space={4}
     />
+    {isSiteAgentOfferingType(offering?.type) && (
+      <ComponentUnitFactorField readOnly={readOnly} />
+    )}
     <ComponentAccountingTypeField readOnly={readOnly} />
     <ArticleCodeField />
     <ComponentPrepaidFieldGroup offering={offering} />

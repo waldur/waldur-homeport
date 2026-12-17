@@ -21,6 +21,7 @@ import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { TENANT_TYPE } from '@/openstack/constants';
+import { isSiteAgentOfferingType } from '@/site-agent/constants';
 
 import { parseComponent } from '../utils';
 
@@ -34,8 +35,16 @@ export const OfferingComponentDialog: FC<{
   // OpenStack tenant quotas also keep the plugin's name and unit.
   const labelsLocked = isBuiltin && resolve.offering.type === TENANT_TYPE;
 
+  // A new component on a site-agent offering starts at the backend's own
+  // default unit factor, so the field is not empty and required at once.
+  // Elsewhere the field is hidden and the backend default applies.
   const initialValues = useMemo(
-    () => (isEdit ? parseComponent(resolve.component, resolve.offering) : {}),
+    () =>
+      isEdit
+        ? parseComponent(resolve.component, resolve.offering)
+        : isSiteAgentOfferingType(resolve.offering.type)
+          ? { unit_factor: 1 }
+          : {},
     [resolve.component, resolve.offering, isEdit],
   );
 
