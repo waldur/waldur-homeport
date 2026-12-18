@@ -14,6 +14,11 @@ export {
 } from './useCurrentUser';
 export { useShellLanguage } from './useShellLanguage';
 
+export {
+  MY_NOTIFICATIONS_SUMMARY_KEY,
+  NotificationsButton,
+  useNotificationsSummary,
+} from './NotificationsButton';
 export { UserMenu } from './UserMenu';
 export type { CurrentUser } from './UserMenu';
 

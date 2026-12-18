@@ -13,6 +13,8 @@ import {
   userInvitationsList,
 } from 'waldur-js-client';
 
+import { StatCardGrid, StatCardGridItem } from 'waldur-ui';
+
 import { fetchResultCount } from '@/core/api';
 import { lazyComponent } from '@/core/lazyComponent';
 import { isFeatureVisible } from '@/features/connect';
@@ -24,11 +26,12 @@ import {
 import { translate } from '@/i18n';
 import { isExperimentalUiComponentsVisible } from '@/marketplace/utils';
 import { useModal } from '@/modal/actions';
-import { MyWorkCards } from '@/proposals/review/MyWorkCards';
+import { useMyWorkStats } from '@/proposals/review/useMyWorkStats';
 import { router } from '@/router';
 import { useUser } from '@/workspace/hooks';
 
 import { UserAffiliationsList } from '../affiliations/UserAffiliationsList';
+import { useNewNotificationsStat } from '../notifications/useNewNotificationsStat';
 
 import { DashboardCard } from './DashboardCard';
 import { UserPendingActionsList } from './UserPendingActionsList';
@@ -43,6 +46,8 @@ const ActiveInvitationsDialog = lazyComponent(() =>
 export const UserDashboard: FC = () => {
   const { openDialog } = useModal();
   const user = useUser();
+  const workStats = useMyWorkStats();
+  const notificationsStat = useNewNotificationsStat();
   const [invitationsCount, setInvitationsCount] = useState<number>(0);
   const [_isLoadingInvitations, setIsLoadingInvitations] =
     useState<boolean>(true);
@@ -177,7 +182,17 @@ export const UserDashboard: FC = () => {
 
   const showDashboardWidgets = isExperimentalUiComponentsVisible();
 
-  // Resources widget shows independently (always visible when user has resources)
+  const stats = [
+    ...workStats,
+    notificationsStat,
+    hasResources && {
+      label: translate('Your resources'),
+      value: resourcesCount,
+      icon: <RocketLaunchIcon weight="bold" />,
+      onClick: openResourcesDialog,
+    },
+  ].filter(Boolean) as StatCardGridItem[];
+
   const showOtherWidgets =
     showDashboardWidgets &&
     (hasActiveInvitations ||
@@ -186,32 +201,17 @@ export const UserDashboard: FC = () => {
 
   return (
     <>
-      <MyWorkCards />
+      {stats.length ? (
+        <StatCardGrid
+          layout="horizontal"
+          stats={stats}
+          // A card keeps its third of the row when it is the only one.
+          className="sm:grid-cols-2 lg:grid-cols-3"
+        />
+      ) : null}
 
-      {(hasResources || showOtherWidgets) && (
+      {showOtherWidgets && (
         <div className="grid grid-cols-1 gap-x-5 gap-y-3 mb-4 md:grid-cols-3">
-          {hasResources && (
-            <div>
-              <DashboardCard
-                title={translate('Your resources')}
-                message={translate(
-                  'You have access to {count} resources. Click to learn how to get started.',
-                  { count: resourcesCount },
-                )}
-                icon={
-                  <RocketLaunchIcon
-                    size={32}
-                    className="text-[var(--fg-white)]"
-                    weight="bold"
-                  />
-                }
-                isLoading={false}
-                hasItems={true}
-                backgroundColor="bg-info-600"
-                onClick={openResourcesDialog}
-              />
-            </div>
-          )}
           {showDashboardWidgets && hasActiveInvitations && (
             <div>
               <DashboardCard
@@ -289,9 +289,7 @@ export const UserDashboard: FC = () => {
         </div>
       )}
 
-      <div className="mt-4">
-        <UserAffiliationsList user={user} allowRoleGrant={false} />
-      </div>
+      <UserAffiliationsList user={user} allowRoleGrant={false} />
     </>
   );
 };

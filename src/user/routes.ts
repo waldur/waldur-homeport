@@ -214,13 +214,27 @@ export const states: StateDeclaration[] = [
     name: 'profile.notifications',
     url: 'notifications/',
     component: lazyComponent(() =>
+      import('./notifications/MyNotificationsList').then((module) => ({
+        default: module.MyNotificationsList,
+      })),
+    ),
+    data: {
+      feature: UserFeatures.show_notification_inbox,
+      breadcrumb: () => translate('Notifications'),
+      priority: 115,
+    },
+  },
+  {
+    name: 'profile.notification-rules',
+    url: 'notification-rules/',
+    component: lazyComponent(() =>
       import('./hooks/HooksList').then((module) => ({
         default: module.HooksList,
       })),
     ),
     data: {
       feature: UserFeatures.notifications,
-      breadcrumb: () => translate('Notifications'),
+      breadcrumb: () => translate('Notification rules'),
       priority: 120,
     },
   },

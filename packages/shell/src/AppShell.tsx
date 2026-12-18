@@ -1,9 +1,4 @@
-import {
-  BellIcon,
-  ListIcon,
-  QuestionIcon,
-  SquaresFourIcon,
-} from '@phosphor-icons/react';
+import { ListIcon, QuestionIcon, SquaresFourIcon } from '@phosphor-icons/react';
 import { ReactNode, useEffect, useMemo, useState } from 'react';
 import { useBootSplashDismiss } from 'waldur-boot-splash/react';
 import { translate } from 'waldur-i18n-runtime';
@@ -40,7 +35,10 @@ import {
   portalBase,
   useExternalLinks,
   useMicroAppEntry,
+  isFeatureOn,
+  NOTIFICATION_INBOX_FEATURE,
 } from './microApps';
+import { NotificationsButton } from './NotificationsButton';
 import { portalUrl } from './portalUrl';
 import { QuickShortcutsMenu, useAppShortcuts } from './QuickShortcutsMenu';
 import { ReauthenticationRoot } from './reauthentication/ReauthenticationRoot';
@@ -87,11 +85,9 @@ export interface AppShellProps {
   /** The top bar's middle: an app's own search. By default the trail its
    * pages set (PageHeader's `breadcrumbs`, or useBreadcrumbs). */
   topBarCenter?: ReactNode | null;
-  /** Each top-bar button shows only for an app that passes its handler. */
+  /** The Apps and Help buttons show only for an app that passes a handler. */
   onAppsClick?: () => void;
   onHelpClick?: () => void;
-  onNotificationsClick?: () => void;
-  hasNotifications?: boolean;
   /** Where the user menu's "Log out" goes: the portal's logout page, which
    * signs out at the backend (and the identity provider, if any) and clears
    * the stored token. Omit, and the menu offers no "Log out". */
@@ -299,8 +295,6 @@ function AppShellContent({
   topBarCenter,
   onAppsClick,
   onHelpClick,
-  onNotificationsClick,
-  hasNotifications,
   logoutHref,
   footer,
   children,
@@ -408,7 +402,7 @@ function AppShellContent({
                 </>
               }
               // Only what works: an app's own search or breadcrumbs here, and
-              // the Apps, Help and Notifications buttons only for an app that
+              // the Apps and Help buttons only for an app that
               // handles them. A search field that searches nothing, or a button
               // that does nothing, is worse than none.
               center={topBarCenter ?? <ShellBreadcrumbs />}
@@ -431,12 +425,14 @@ function AppShellContent({
                       onClick={onHelpClick}
                     />
                   ) : null}
-                  {onNotificationsClick ? (
-                    <IconButton
-                      icon={<BellIcon size={18} weight="bold" />}
-                      label={translate('Notifications')}
-                      hasIndicator={hasNotifications}
-                      onClick={onNotificationsClick}
+                  {appName &&
+                  isFeatureOn(features, NOTIFICATION_INBOX_FEATURE) ? (
+                    <NotificationsButton
+                      onClick={() =>
+                        window.location.assign(
+                          portalUrl(appName, '/profile/notifications/'),
+                        )
+                      }
                     />
                   ) : null}
                   <AppFeedbackButton appName={appName} />

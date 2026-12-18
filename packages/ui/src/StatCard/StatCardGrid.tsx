@@ -4,7 +4,15 @@ import { StatCard, type StatCardProps } from './StatCard';
 
 export type StatCardGridItem = Pick<
   StatCardProps,
-  'label' | 'value' | 'footer' | 'link' | 'icon' | 'tone' | 'badge' | 'action'
+  | 'label'
+  | 'value'
+  | 'footer'
+  | 'link'
+  | 'onClick'
+  | 'icon'
+  | 'tone'
+  | 'badge'
+  | 'action'
 >;
 
 // One column on phones. Two or three tiles share a row from `sm`; four or
@@ -25,6 +33,8 @@ export interface StatCardGridProps {
   stats: StatCardGridItem[];
   /** Every tile's size; `sm` for a dense grid inside another card. */
   size?: StatCardProps['size'];
+  /** Every tile's layout; see `StatCard`. */
+  layout?: StatCardProps['layout'];
   className?: string;
   /**
    * Drops the default bottom margin, for when whatever follows brings its own
@@ -40,6 +50,7 @@ export interface StatCardGridProps {
 export const StatCardGrid = ({
   stats,
   size,
+  layout,
   className,
   spaceless,
 }: StatCardGridProps) => (
@@ -53,7 +64,7 @@ export const StatCardGrid = ({
     )}
   >
     {stats.map((stat, index) => (
-      <StatCard key={index} size={size} {...stat} />
+      <StatCard key={index} size={size} layout={layout} {...stat} />
     ))}
   </div>
 );
