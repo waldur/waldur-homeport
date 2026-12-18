@@ -1,0 +1,262 @@
+import { LockSimpleIcon, ShieldCheckIcon } from '@phosphor-icons/react';
+import { formatUsageValue, translate } from 'waldur-i18n-runtime';
+import {
+  MyTask,
+  Proposal,
+  ProposalRoleAssignment,
+  RequestedResource,
+} from 'waldur-js-client';
+import { Page, PageHeader, QueryState } from 'waldur-layout';
+import {
+  getRequestedLines,
+  isReportTask,
+  isRoleInEffect,
+} from 'waldur-proposals';
+import { Card, CardContent, NoResult, Tabs, TextLink } from 'waldur-ui';
+
+import { ApplicationTab } from '../proposal/ApplicationTab';
+import { AssessmentTab } from '../proposal/AssessmentTab';
+import { DocumentsTab } from '../proposal/DocumentsTab';
+import { useProposal, useRequestedResources } from '../proposal/queries';
+import {
+  describeDueTasks,
+  describeRoles,
+  SummaryTab,
+} from '../proposal/SummaryTab';
+import { useMyRolesOnProposal, useMyTasks } from '../queries';
+import { pageHref } from '../router';
+
+/** "CPU partition: 400,000 node hours requested", every offering asked. */
+const describeRequested = (rows: RequestedResource[]) => {
+  const parts = rows
+    .map((row) => {
+      const amounts = getRequestedLines(
+        row.limits,
+        row.requested_offering?.components,
+      )
+        .map((line) =>
+          [formatUsageValue(line.amount), line.unit].filter(Boolean).join(' '),
+        )
+        .join(', ');
+      const name = row.requested_offering?.offering_name;
+      return amounts && name ? `${name}: ${amounts}` : amounts || null;
+    })
+    .filter(Boolean);
+  return parts.length
+    ? translate('{resources} requested', { resources: parts.join('; ') })
+    : null;
+};
+
+/** The muted line under the title: the user's part, when it is due, the ask. */
+const HeaderLine = ({
+  roles,
+  tasks,
+  requested,
+}: {
+  roles: ProposalRoleAssignment[];
+  tasks: MyTask[];
+  requested: RequestedResource[];
+}) => {
+  const parts = [
+    roles.length
+      ? translate('Your role: {role}', { role: describeRoles(roles) })
+      : null,
+    describeDueTasks(tasks)[0],
+    describeRequested(requested),
+  ].filter(Boolean);
+  return parts.length ? <>{parts.join(' · ')}</> : null;
+};
+
+const BackToTasks = () => (
+  <TextLink to={pageHref('tasks')}>{translate('Back to your tasks')}</TextLink>
+);
+
+/** The role waits for the expert to confirm no conflict: nothing to read yet. */
+const AwaitingConfirmation = () => (
+  <NoResult
+    icon={<ShieldCheckIcon weight="bold" size={24} />}
+    title={translate('Confirm you have no conflict of interest first')}
+    message={
+      <>
+        {translate(
+          'The proposal opens to you once you confirm, on your Tasks page.',
+        )}{' '}
+        <BackToTasks />
+      </>
+    }
+    noAction
+  />
+);
+
+/** No role in effect, or the API does not show the proposal to the user. */
+const NotOpen = () => (
+  <NoResult
+    icon={<LockSimpleIcon weight="bold" size={24} />}
+    title={translate('This proposal is not open to you')}
+    message={
+      <>
+        {translate(
+          'A proposal opens to you while you hold a role on it, with no conflict of interest standing.',
+        )}{' '}
+        <TextLink to={pageHref('proposals')}>
+          {translate('See the proposals open to you')}
+        </TextLink>
+      </>
+    }
+    noAction
+  />
+);
+
+const ProposalTabs = ({
+  proposal,
+  roles,
+  tasks,
+  requested,
+}: {
+  proposal: Proposal;
+  roles: ProposalRoleAssignment[];
+  tasks: MyTask[];
+  requested: RequestedResource[];
+}) => (
+  <Card>
+    <CardContent>
+      <Tabs
+        defaultValue="summary"
+        listProps={{ className: 'mb-4' }}
+        items={[
+          {
+            value: 'summary',
+            title: translate('Summary'),
+            content: (
+              <SummaryTab
+                proposal={proposal}
+                roles={roles}
+                tasks={tasks}
+                requested={requested}
+              />
+            ),
+          },
+          {
+            value: 'application',
+            title: translate('Application form'),
+            content: <ApplicationTab proposal={proposal} />,
+          },
+          {
+            value: 'documents',
+            title: translate('Documents'),
+            content: <DocumentsTab proposal={proposal} />,
+          },
+          {
+            value: 'assessment',
+            title: translate('Technical assessment'),
+            content: <AssessmentTab proposal={proposal} />,
+          },
+        ]}
+      />
+    </CardContent>
+  </Card>
+);
+
+// What the API names a proposal by: a UUID, hex or with dashes. Anything
+// else in the address is no proposal, and is not asked about.
+const PROPOSAL_UUID =
+  /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
+
+/**
+ * One proposal as an expert reads it: its summary, the application, its
+ * documents and what earlier steps produced. It opens only on a role in
+ * effect: while the role waits for the conflict-of-interest confirmation,
+ * the page shows nothing of the proposal and does not ask for it. An
+ * unsigned expert contract needs no check here: a call that requires one
+ * grants no role until it is signed (the backend's `expert_contracts`). Whatever the API does
+ * not show the user (a 403 or 404) reads as not open to them, not as an
+ * error. The page shows the proposal's content, never its applicant team:
+ * what the API returns about them follows the call's disclosure setting.
+ * The report is still written in the portal (waldur/waldur-homeport#803).
+ */
+export const ProposalPage = ({ proposalUuid }: { proposalUuid: string }) => {
+  const valid = PROPOSAL_UUID.test(proposalUuid ?? '');
+  const roles = useMyRolesOnProposal(proposalUuid, valid);
+  const tasks = useMyTasks();
+  const held = roles.data ?? [];
+  const inEffect = held.filter(isRoleInEffect);
+  // Only a role in effect opens the proposal; one waiting for confirmation,
+  // or with a conflict standing, does not. Without any evaluator role the
+  // proposal may still be the user's to read (a pool reviewer's review): the
+  // API decides.
+  const awaiting =
+    !inEffect.length &&
+    held.some(
+      (role) => role.awaits_coi_confirmation && !role.has_standing_conflict,
+    );
+  const conflicted =
+    !inEffect.length && held.some((role) => role.has_standing_conflict);
+  const opens = valid && roles.isSuccess && !awaiting && !conflicted;
+  const proposal = useProposal(proposalUuid, opens);
+  const requested = useRequestedResources(proposalUuid, Boolean(proposal.data));
+  const myTasks = (tasks.data ?? []).filter(
+    (task) => task.proposal_uuid === proposalUuid && isReportTask(task),
+  );
+
+  const name =
+    proposal.data?.slug ||
+    held[0]?.proposal_slug ||
+    proposal.data?.name ||
+    held[0]?.proposal_name;
+  const breadcrumbs = [
+    { key: 'tasks', text: translate('Tasks'), to: pageHref('tasks') },
+    ...(name ? [{ key: 'proposal', text: name, active: true }] : []),
+  ];
+  const closed = !valid || awaiting || conflicted || proposal.data === null;
+
+  return (
+    <Page>
+      <PageHeader
+        breadcrumbs={breadcrumbs}
+        title={
+          proposal.data?.name || held[0]?.proposal_name || translate('Proposal')
+        }
+        description={
+          // A gate that closes on a refetch (a conflict recorded meanwhile)
+          // takes the proposal's figures off the header too.
+          !closed && proposal.data ? (
+            <HeaderLine
+              roles={inEffect}
+              tasks={myTasks}
+              requested={requested.data ?? []}
+            />
+          ) : null
+        }
+      />
+      <QueryState
+        query={{
+          // A failed refetch keeps the page it had loaded.
+          isLoading:
+            valid && (roles.isLoading || (!closed && proposal.isLoading)),
+          isError:
+            valid &&
+            (roles.isLoadingError || (!closed && proposal.isLoadingError)),
+          // The proposal is asked for again only where it opens.
+          refetch: () =>
+            Promise.all([roles.refetch(), opens ? proposal.refetch() : null]),
+        }}
+        errorTitle={translate('Could not load the proposal')}
+      >
+        {() =>
+          awaiting ? (
+            <AwaitingConfirmation />
+          ) : closed || !proposal.data ? (
+            <NotOpen />
+          ) : (
+            <ProposalTabs
+              proposal={proposal.data}
+              roles={inEffect}
+              tasks={myTasks}
+              requested={requested.data ?? []}
+            />
+          )
+        }
+      </QueryState>
+    </Page>
+  );
+};

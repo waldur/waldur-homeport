@@ -3,8 +3,9 @@
 The few screens a call's expert needs — lead and second rapporteurs, domain
 panel chairs, pre-assigned experts, reviewer pool members — as a standalone
 micro-app on `waldur-shell` (see `docs/micro-apps.md`). The plan is
-waldur/waldur-homeport#799; this app starts with its Tasks page
-(waldur/waldur-homeport#801).
+waldur/waldur-homeport#799; this app has its Tasks page
+(waldur/waldur-homeport#801), and the proposals open to the expert with a
+page to read each (waldur/waldur-homeport#802).
 
 Every image holds it; users are offered it in Administration → User interface
 → Micro-apps. The menu lists it for holders of `CALL.REVIEWER` or
@@ -16,12 +17,12 @@ is not archived (`visibleTo.positions`, from `users/me` `call_positions`).
 One page, grouped by kind and, within each, by call and cut-off. A group with
 nothing in it is left out; with nothing at all the page says so.
 
-| Group                                    | From                                                                                                                                                                            | Action                                     |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Waiting for your contract                | `proposal-expert-contracts/?user_uuid=<me>&is_signed=false`                                                                                                                     | none: the office records the signature     |
-| Confirm you have no conflict of interest | `proposal-role-assignments/?user_uuid=<me>&is_active=true`, those awaiting confirmation with no conflict on record, on a proposal still under evaluation (submitted, in review) | `confirm_no_conflict` or `report_conflict` |
-| Invitations                              | `call-reviewer-pools/?my_invitations=true&invitation_status=pending`, and the pending items of `my-assignment-batches/?status=sent`                                             | accept or decline                          |
-| Reports to write                         | `proposal-my-tasks/`, the contributions, reviews, steps and round reports                                                                                                       | opens the portal page where it is written  |
+| Group                                    | From                                                                                                                                                                            | Action                                                   |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Waiting for your contract                | `proposal-expert-contracts/?user_uuid=<me>&is_signed=false`                                                                                                                     | none: the office records the signature                   |
+| Confirm you have no conflict of interest | `proposal-role-assignments/?user_uuid=<me>&is_active=true`, those awaiting confirmation with no conflict on record, on a proposal still under evaluation (submitted, in review) | `confirm_no_conflict` or `report_conflict`               |
+| Invitations                              | `call-reviewer-pools/?my_invitations=true&invitation_status=pending`, and the pending items of `my-assignment-batches/?status=sent`                                             | accept or decline                                        |
+| Reports to write                         | `proposal-my-tasks/`, the contributions, reviews, steps and round reports                                                                                                       | reads the proposal here, writes the report in the portal |
 
 A role to confirm shows what its `conflict_check` holds: the expert's part,
 the applicant team with their organisations and affiliations, and the
@@ -36,11 +37,57 @@ under the groups, with a link to the portal's task list. The fetchers live in
 `packages/proposals` (`expert/queries.ts`), and the portal's Reviews pages use
 the same filters.
 
-Not yet here, each with its own issue: availability for the next cut-off
-(waldur/waldur-mastermind#1630), the proposal and report pages
-(waldur/waldur-homeport#802, #803), panels (#804) and the profile (#805).
-Until then the sidebar links to the portal's evaluator roles and reviewer
-profile.
+## My proposals
+
+`proposals/`: the proposals the user's evaluator roles open now, by call,
+from `proposal-role-assignments/?user_uuid=<me>&is_active=true`. A role in
+effect is neither waiting for the conflict-of-interest confirmation nor
+under a standing conflict (`isRoleInEffect` in `packages/proposals`); a
+role still to confirm is on Tasks instead.
+
+## A proposal
+
+`proposals/<uuid>/`, from a report on Tasks or from My proposals. An
+address that names no UUID reads as not open, without asking the API. The
+page first reads the user's roles on the proposal
+(`proposal-role-assignments/?user_uuid=<me>&proposal_uuid=<uuid>`):
+
+- a role waiting for the conflict-of-interest confirmation shows nothing of
+  the proposal, only a link back to Tasks;
+- a role with a conflict standing, or a 403 or 404 on the proposal, reads
+  "This proposal is not open to you", never as an error;
+- otherwise (a role in effect, or none, when the API decides) it loads the
+  proposal and shows it in four tabs:
+
+| Tab                  | From                                                                                                                                    |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Summary              | the proposal, its requested resources, the user's roles and their open tasks on it (`proposal-my-tasks/`)                               |
+| Application form     | the description and the form's answers (`checklist/?include_all=true`), through `waldur-projects`' `ChecklistAnswerList`                |
+| Documents            | the files answering the questions the answers show, a repeating group's included, and the supporting documentation, each to download    |
+| Technical assessment | the outputs of earlier steps released to the user's steps (`step_inputs`) and the released reports, through `waldur-proposals`' readers |
+
+The page does not check the expert's contract. A call that requires
+contracts grants no evaluator role without a signed one, but it keeps the
+roles it granted before it required them (its managers see those under
+`call_team.uncontracted`), and a call may record contracts it does not
+require. The page cannot tell these apart, since experts cannot read
+`requires_expert_contract`, so it shows what the API serves: an expert who
+kept a role from before the call required a contract can read the
+proposal.
+
+A call with no application form (the checklist's 400) has an empty form
+tab, and its supporting documents still list; a form that fails to load
+leaves them listed too. The page shows the proposal's content, never its
+applicant team: what the API returns about the team follows the call's
+disclosure setting, and none of it is put on the page.
+
+Not yet here, each with its own issue: viewing a PDF in the page (the API
+serves documents inline with waldur/waldur-mastermind#1624; until then each
+document has Download, and its row has room for a View action), writing the
+report (#803: Tasks links each report to the portal's form, "Write in the
+portal"), availability for the next cut-off (waldur/waldur-mastermind#1630),
+panels (#804) and the profile (#805). Until then the sidebar links to the
+portal's reviewer profile.
 
 ## Run it
 

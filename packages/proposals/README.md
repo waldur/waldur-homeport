@@ -22,6 +22,12 @@ proposal domain built from them.
 | `contributions/useContributionActions`     | Accept, decline and take back a handed-on contribution                                                       |
 | `contributions/ContributionCard`           | One contribution with the actions its holder may take                                                        |
 | `configuration/ProposalFieldsSection`      | A call's Project details fields, supporting document formats and PDF page limit, with their wording          |
+| `inputs/queries.ts`                        | Queries and rules for what earlier steps produced (`step_inputs`) and the reports released to the applicant  |
+| `inputs/StepOutputs`                       | Those outputs read-only: `StepInputsList`, `ContributionOutput`, `ReleasedReportBody`                        |
+| `inputs/StepAnswerValue`                   | A step answer as its reader sees it, a stored file as a download                                             |
+| `review/reviewScale.ts`                    | The scale a call scores reviews on, and a score written against it                                           |
+| `files`                                    | Stored files of answers and documents: `isFileUpload`, `FileLink`, `downloadApiFile`                         |
+| `expert/proposalRoles.ts`                  | An expert's evaluator roles, and whether one opens its proposal now (`isRoleInEffect`)                       |
 
 ## Rules
 
@@ -51,6 +57,10 @@ Still in `src/` and next in line:
   open MRs editing it (!8254, !8255) have merged, and drop the copies.
 - `StepChecklistSection.tsx`, the step's form: needs file upload in
   `waldur-form`.
+- The portal's `StepInputsSection` and `ReleasedReportsSection` cards:
+  their read-only parts are here, the cards stay in `src/` with what only
+  the portal does in them (the applicant's response form, the release
+  dialog, the page's open/folded state of each card).
 - The workflow timeline: needs `FormSteps`/`ProgressSteps` in `waldur-ui`.
 - Resource requests and activity: need tables. The portal's is now the
   `waldur-table` package, so these can move.

@@ -3,18 +3,29 @@ import {
   ListChecksIcon,
   UserCircleIcon,
 } from '@phosphor-icons/react';
+import { ReactNode } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { appIcon, AppShell } from 'waldur-shell';
 import { LinkProvider, SidebarNavItem, SidebarSection } from 'waldur-ui';
 
-import {
-  portal,
-  portalEvaluatorRolesUrl,
-  portalReviewerProfileUrl,
-} from './links';
+import { portal, portalReviewerProfileUrl } from './links';
+import { MyProposalsPage } from './pages/MyProposalsPage';
+import { ProposalPage } from './pages/ProposalPage';
 import { TasksPage } from './pages/TasksPage';
 import { useExpertTasks } from './queries';
-import { pageHref, renderLink, replace, useRoute } from './router';
+import {
+  navigate,
+  PageKey,
+  pageHref,
+  renderLink,
+  replace,
+  useRoute,
+} from './router';
+
+/** Opens a page from the sidebar: the one already open adds no history
+ * entry for Back to stop at. */
+const open = (href: string) =>
+  (window.location.pathname === href ? replace : navigate)(href);
 
 /** Tasks, with how much is waiting. Inside AppShell, which knows the user. */
 const TasksNavItem = ({ active }: { active: boolean }) => {
@@ -25,17 +36,37 @@ const TasksNavItem = ({ active }: { active: boolean }) => {
       label={translate('Tasks')}
       active={active}
       count={tasks.count || undefined}
-      // The page already open: no history entry for Back to stop at.
-      onClick={() => replace(pageHref('tasks'))}
+      onClick={() => open(pageHref('tasks'))}
     />
   );
 };
 
+/** One of the app's own pages, in the sidebar. */
+const AppNavItem = ({
+  page,
+  icon,
+  label,
+  active,
+}: {
+  page: PageKey;
+  icon: ReactNode;
+  label: string;
+  active: boolean;
+}) => (
+  <SidebarNavItem
+    icon={icon}
+    label={label}
+    active={active}
+    onClick={() => open(pageHref(page))}
+  />
+);
+
 /**
  * The Expert workspace: the few screens a call's expert (a rapporteur, a
  * panel chair, a pre-assigned expert, a pool member) needs, without the rest
- * of the portal. Tasks is here; the expert's proposals and reviewer profile
- * still open in the portal until their pages join the app.
+ * of the portal. Tasks, the proposals open to the expert and each proposal
+ * are here; the reviewer profile still opens in the portal until its page
+ * joins the app.
  */
 export const App = () => {
   const route = useRoute();
@@ -56,13 +87,14 @@ export const App = () => {
           <>
             <SidebarSection>
               <TasksNavItem active={route.page === 'tasks'} />
+              <AppNavItem
+                page="proposals"
+                icon={<FileTextIcon size={20} weight="bold" />}
+                label={translate('My proposals')}
+                active={route.page === 'proposals'}
+              />
             </SidebarSection>
             <SidebarSection label={translate('IN THE PORTAL')}>
-              <SidebarNavItem
-                icon={<FileTextIcon size={20} weight="bold" />}
-                label={translate('Assigned proposals')}
-                href={portalEvaluatorRolesUrl()}
-              />
               <SidebarNavItem
                 icon={<UserCircleIcon size={20} weight="bold" />}
                 label={translate('Reviewer profile')}
@@ -72,7 +104,18 @@ export const App = () => {
           </>
         }
       >
-        <TasksPage />
+        {route.page === 'proposals' ? (
+          route.proposalUuid ? (
+            <ProposalPage
+              key={route.proposalUuid}
+              proposalUuid={route.proposalUuid}
+            />
+          ) : (
+            <MyProposalsPage />
+          )
+        ) : (
+          <TasksPage />
+        )}
       </AppShell>
     </LinkProvider>
   );

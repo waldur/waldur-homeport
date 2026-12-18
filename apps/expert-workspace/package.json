@@ -45,16 +45,20 @@
     "react-select": "^5.10.0",
     "redux": "^4.2.1",
     "waldur-api-client": "workspace:*",
+    "waldur-auth-core": "workspace:*",
     "waldur-boot-splash": "workspace:*",
     "waldur-design-tokens": "workspace:*",
     "waldur-form": "workspace:*",
     "waldur-i18n-runtime": "workspace:*",
     "waldur-layout": "workspace:*",
     "waldur-notifications": "workspace:*",
+    "waldur-projects": "workspace:*",
     "waldur-proposals": "workspace:*",
+    "waldur-runtime-config": "workspace:*",
     "waldur-shell": "workspace:*",
     "waldur-table": "workspace:*",
-    "waldur-ui": "workspace:*"
+    "waldur-ui": "workspace:*",
+    "waldur-wizard": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",

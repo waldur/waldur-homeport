@@ -4,12 +4,17 @@ import { Form } from 'react-final-form';
 import {
   proposalProposalsReleaseStepReport,
   ProposalWorkflowStepInstance,
-  ReleasedReport,
 } from 'waldur-js-client';
 
+import {
+  pendingReleases,
+  releasedReportsKey,
+  ReleasedReportBody,
+  showsReleasedReports,
+  useReleasedReports,
+} from 'waldur-proposals';
 import { AccordionCard, AlertItem, Badge, BaseButton } from 'waldur-ui';
 
-import { formatDateTime } from '@/core/dateUtils';
 import { SubmitButton, TextGroup } from '@/form';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
@@ -25,15 +30,6 @@ import { proposalWorkflowStatesKey } from '@/proposals/workflow/queries';
 
 import { awaitsResults } from '../resultsPublication';
 import { sectionOpenProps, useSectionOpenState } from '../sectionOpen';
-
-import { AwaitsResultsBadge } from './AwaitsResultsBadge';
-import {
-  pendingReleases,
-  releasedReportsKey,
-  showsReleasedReports,
-  useReleasedReports,
-} from './queries';
-import { ContributionOutput } from './StepInputsSection';
 
 interface ReleaseFormValues {
   text?: string;
@@ -116,33 +112,6 @@ const ReleaseReportDialog: FC<ReleaseReportDialogProps> = ({
     />
   );
 };
-
-const ReleasedReportBody: FC<{
-  proposal: Proposal;
-  report: ReleasedReport;
-  withResults?: boolean;
-}> = ({ proposal, report, withResults }) => (
-  <div className="flex flex-col gap-2.5" data-testid="released-report">
-    <div className="flex flex-wrap items-center gap-2.5">
-      <h5 className="mb-0">{report.step_name}</h5>
-      <span className="text-quaternary text-xs">
-        {report.released_by_name
-          ? translate('Released {date} by {name}', {
-              date: formatDateTime(report.released_at),
-              name: report.released_by_name,
-            })
-          : translate('Released {date}', {
-              date: formatDateTime(report.released_at),
-            })}
-      </span>
-      {withResults && <AwaitsResultsBadge proposal={proposal} />}
-    </div>
-    {report.text && <p className="mb-0 whitespace-pre-line">{report.text}</p>}
-    {report.contributions.map((contribution) => (
-      <ContributionOutput key={contribution.uuid} contribution={contribution} />
-    ))}
-  </div>
-);
 
 interface ReleasedReportsSectionProps {
   proposal: Proposal;
