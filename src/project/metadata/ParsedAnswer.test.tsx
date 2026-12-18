@@ -379,6 +379,18 @@ describe('ParsedAnswer', () => {
       expect(screen.getByRole('img')).not.toHaveAttribute('onerror');
     });
 
+    it('shows an image from another site in rich text as a link', () => {
+      show(
+        { question_type: 'rich_text' },
+        'See ![the chart](https://tracker.example/pixel.png?p=42)',
+      );
+      expect(screen.queryByRole('img')).not.toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'the chart' })).toHaveAttribute(
+        'href',
+        'https://tracker.example/pixel.png?p=42',
+      );
+    });
+
     it('shows a Likert answer on its scale', () => {
       show({ question_type: 'likert', likert_scale_length: 3 }, 0);
       expect(screen.getByText('Strongly disagree (1/3)')).toBeInTheDocument();

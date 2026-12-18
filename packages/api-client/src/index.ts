@@ -1,4 +1,4 @@
-export { configureApiClient } from './config';
+export { configureApiClient, getApiEndpoint } from './config';
 export type { ApiClientConfig } from './config';
 
 export {

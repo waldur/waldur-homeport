@@ -223,8 +223,16 @@ export const AnswerValue: FC<{ question: AnswerQuestion; value: unknown }> = ({
     return <DateAnswer value={value} withTime={type === 'datetime'} />;
   }
   if (type === 'rich_text' && typeof value === 'string') {
-    // Markdown, as the editor writes it; raw HTML in it is sanitized.
-    return <SafeMarkdown text={value} />;
+    // Markdown, as the editor writes it; raw HTML in it is sanitized. An
+    // answer is read by others (reviewers, providers): an image from another
+    // site is a link, so the site cannot tell who opened the answer, and when.
+    return (
+      <SafeMarkdown
+        text={value}
+        remoteImages="link"
+        imageOrigins={ENV.apiEndpoint ? [ENV.apiEndpoint] : undefined}
+      />
+    );
   }
   const scale = scaleText(question, value);
   if (scale !== undefined) {
