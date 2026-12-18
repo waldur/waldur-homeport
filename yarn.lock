@@ -16324,16 +16324,20 @@ __metadata:
     typescript: "npm:^5.7.3"
     vite: "npm:^8.0.16"
     waldur-api-client: "workspace:*"
+    waldur-auth-core: "workspace:*"
     waldur-boot-splash: "workspace:*"
     waldur-design-tokens: "workspace:*"
     waldur-form: "workspace:*"
     waldur-i18n-runtime: "workspace:*"
     waldur-layout: "workspace:*"
     waldur-notifications: "workspace:*"
+    waldur-projects: "workspace:*"
     waldur-proposals: "workspace:*"
+    waldur-runtime-config: "workspace:*"
     waldur-shell: "workspace:*"
     waldur-table: "workspace:*"
     waldur-ui: "workspace:*"
+    waldur-wizard: "workspace:*"
   languageName: unknown
   linkType: soft
 

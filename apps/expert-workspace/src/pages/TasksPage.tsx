@@ -33,16 +33,13 @@ import {
 import { useManagedMutation } from 'waldur-shell';
 import { Badge, BaseButton, NoResult, TextLink, useModal } from 'waldur-ui';
 
-import {
-  portalReviewsUrl,
-  portalEvaluatorRolesUrl,
-  reportTaskUrl,
-} from '../links';
+import { portalReviewsUrl, reportTaskUrl } from '../links';
 import {
   EXPERT_WORKSPACE_QUERY_KEY,
   ExpertTasks,
   useExpertTasks,
 } from '../queries';
+import { pageHref, proposalHref } from '../router';
 
 /** A call and its cut-off, over the rows they hold. */
 const CallGroupList = <T,>({
@@ -508,7 +505,7 @@ const ReportsSection = ({ reports }: { reports: MyTask[] }) => (
   <SectionCard
     title={translate('Reports to write')}
     description={translate(
-      'Your reports and reviews, soonest due first. Each opens where it is written.',
+      'Your reports and reviews, soonest due first. Read the proposal here; the report is still written in the portal.',
     )}
   >
     <CallGroupList
@@ -521,6 +518,9 @@ const ReportsSection = ({ reports }: { reports: MyTask[] }) => (
       }))}
       renderItem={(task) => {
         const href = reportTaskUrl(task);
+        const proposal = task.proposal_uuid
+          ? proposalHref(task.proposal_uuid)
+          : null;
         return (
           <TaskRow
             key={task.key}
@@ -539,8 +539,17 @@ const ReportsSection = ({ reports }: { reports: MyTask[] }) => (
             actions={
               <>
                 <Due at={task.due_at} overdue={task.is_overdue} />
+                {proposal ? (
+                  <TextLink to={proposal}>
+                    {translate('Read the proposal')}
+                  </TextLink>
+                ) : null}
                 {href ? (
-                  <TextLink to={href}>{translate('Open')}</TextLink>
+                  <TextLink to={href}>
+                    {proposal
+                      ? translate('Write in the portal')
+                      : translate('Open')}
+                  </TextLink>
                 ) : null}
               </>
             }
@@ -570,8 +579,8 @@ const NothingToDo = () => (
         {translate(
           'Conflict confirmations, invitations and reports appear here as calls give them to you.',
         )}{' '}
-        <TextLink to={portalEvaluatorRolesUrl()}>
-          {translate('See the proposals you hold a role on')}
+        <TextLink to={pageHref('proposals')}>
+          {translate('See the proposals open to you')}
         </TextLink>
       </>
     }

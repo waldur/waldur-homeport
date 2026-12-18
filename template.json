@@ -1510,6 +1510,11 @@
       "feature_area": "settings"
     }
   },
+  "A proposal appears here once you hold a role on it and have confirmed you have no conflict of interest.": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "A proposal goes to the panel covering its science sub-domain, or else its domain, when its evaluation starts. Evaluator roles for the proposal's panel are held by its chair or members.": {
     "context": {
       "feature_area": "panels"
@@ -1521,6 +1526,11 @@
     }
   },
   "A proposal must keep at least one proposal manager. Grant the role to someone else first.": {},
+  "A proposal opens to you while you hold a role on it, with no conflict of interest standing.": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "A proposal that no longer fits the budget": {
     "context": {
       "feature_area": "lifecycle"
@@ -9849,11 +9859,6 @@
       "feature_area": "evaluators"
     }
   },
-  "Assigned proposals": {
-    "context": {
-      "feature_area": "expert-workspace"
-    }
-  },
   "Assigned reviewer": {
     "context": {
       "feature_area": "workflow-description"
@@ -11418,6 +11423,7 @@
       "feature_area": "metrics"
     }
   },
+  "Back to your tasks": {},
   "Back up first": {
     "context": {
       "feature_area": "dr"
@@ -18151,6 +18157,11 @@
       "feature_area": "expert-workspace"
     }
   },
+  "Confirm you have no conflict of interest first": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "Confirm {connection}": {
     "context": {
       "variables": {
@@ -18933,7 +18944,7 @@
   "Contribution": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "inputs"
+      "feature_area": "dry-run"
     }
   },
   "Contribution declined": {
@@ -19857,6 +19868,11 @@
       "feature_area": "call-forms"
     }
   },
+  "Could not load the application form": {
+    "context": {
+      "feature_area": "proposal"
+    }
+  },
   "Could not load the choices for a new VM.": {
     "context": {
       "feature_area": "my-infrastructure"
@@ -19877,6 +19893,16 @@
       "feature_area": "my-infrastructure"
     }
   },
+  "Could not load the earlier steps": {
+    "context": {
+      "feature_area": "proposal"
+    }
+  },
+  "Could not load the files of the application form": {
+    "context": {
+      "feature_area": "proposal"
+    }
+  },
   "Could not load the form": {
     "context": {
       "feature_area": "call-forms"
@@ -19895,6 +19921,11 @@
   "Could not load the portal settings": {
     "context": {
       "feature_area": "infosystem-costs"
+    }
+  },
+  "Could not load the proposal": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "Could not load the trends": {
@@ -19925,6 +19956,11 @@
   "Could not load your projects": {
     "context": {
       "feature_area": "ai-inference"
+    }
+  },
+  "Could not load your proposals": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "Could not load your service providers": {
@@ -49378,9 +49414,19 @@
       "feature_area": "provider-calls"
     }
   },
+  "No answer": {
+    "context": {
+      "feature_area": "proposal"
+    }
+  },
   "No application check: a validation proves the VMs run, not that the applications answer.": {
     "context": {
       "feature_area": "dr"
+    }
+  },
+  "No application form answers to show.": {
+    "context": {
+      "feature_area": "proposal"
     }
   },
   "No archived chats": {
@@ -49977,6 +50023,11 @@
   "No discussion of this call is open.": {
     "context": {
       "feature_area": "manage"
+    }
+  },
+  "No documents attached.": {
+    "context": {
+      "feature_area": "proposal"
     }
   },
   "No domains allowed": {},
@@ -51144,6 +51195,11 @@
   },
   "No proposal has been made to these calls yet.": {},
   "No proposal has reached a workflow step yet.": {},
+  "No proposal is open to you": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "No proposal is ranked yet.": {
     "context": {
       "feature_area": "ranking"
@@ -53353,6 +53409,11 @@
   "Nothing declared": {
     "context": {
       "feature_area": "infosystem"
+    }
+  },
+  "Nothing from the earlier steps is released to you yet.": {
+    "context": {
+      "feature_area": "proposal"
     }
   },
   "Nothing has been created or billed for it.": {
@@ -56319,7 +56380,11 @@
       "feature_area": "reviewer-registry"
     }
   },
-  "Open your tasks": {},
+  "Open your tasks": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "Open {step}": {
     "context": {
       "variables": {
@@ -66475,6 +66540,11 @@
       "feature_area": "openstack"
     }
   },
+  "Read the proposal": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "Read this instance and its volumes more often for a while, for example while you investigate a problem. Afterwards they are read at the usual interval again.": {
     "context": {
       "feature_area": "metrics"
@@ -75533,7 +75603,7 @@
       "feature_area": "mail"
     }
   },
-  "See the proposals you hold a role on": {
+  "See the proposals open to you": {
     "context": {
       "feature_area": "expert-workspace"
     }
@@ -82029,7 +82099,7 @@
           "type": "date"
         }
       },
-      "feature_area": "inputs"
+      "feature_area": "meeting-notes"
     }
   },
   "Submitted {time}": {
@@ -83611,7 +83681,12 @@
       "feature_area": "ai-assistant"
     }
   },
-  "Technical assessment": {},
+  "Technical assessment": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "expert-workspace"
+    }
+  },
   "Technical code used by accounting software.": {
     "context": {
       "feature_area": "offerings"
@@ -87964,6 +88039,11 @@
     }
   },
   "The proposal is not submitted yet.": {},
+  "The proposal opens to you once you confirm, on your Tasks page.": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "The proposal page as a role of its call sees it now. It is read as an example person given the role: nobody real is viewed as, and nothing is saved or sent.": {
     "context": {
       "feature_area": "preview"
@@ -88015,6 +88095,11 @@
   "The proposals of this tunnel. Change them only to match your gateway.": {
     "context": {
       "feature_area": "common"
+    }
+  },
+  "The proposals your roles open to you, by call.": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "The provider fulfilling each order": {
@@ -91666,6 +91751,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "resource-requests-step"
+    }
+  },
+  "This proposal is not open to you": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "This proposal's resource request is not from a template": {
@@ -107789,6 +107879,11 @@
       "feature_area": "tos"
     }
   },
+  "Write in the portal": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "Write the compensation on": {
     "context": {
       "primary_ui_type": "label",
@@ -109181,6 +109276,11 @@
       "feature_area": "support"
     }
   },
+  "Your deadlines": {
+    "context": {
+      "feature_area": "proposal"
+    }
+  },
   "Your deadlines, panel meetings, cut-offs and decision dates, in the calendar app you use: for the calls you manage, and the steps you take part in elsewhere. Nothing of any proposal.": {
     "context": {
       "feature_area": "calendar"
@@ -109381,7 +109481,7 @@
       "feature_area": "access"
     }
   },
-  "Your reports and reviews, soonest due first. Each opens where it is written.": {
+  "Your reports and reviews, soonest due first. Read the proposal here; the report is still written in the portal.": {
     "context": {
       "feature_area": "expert-workspace"
     }
@@ -109457,8 +109557,23 @@
       "feature_area": "review"
     }
   },
+  "Your role": {
+    "context": {
+      "feature_area": "proposal"
+    }
+  },
   "Your role here does not allow revealing shared keys.": {},
   "Your role in this project or organization does not allow revealing its shared keys.": {},
+  "Your role: {role}": {
+    "context": {
+      "variables": {
+        "role": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "expert-workspace"
+    }
+  },
   "Your search \"{query}\" did not match any {verboseName}.": {
     "context": {
       "variables": {
@@ -122113,6 +122228,15 @@
       }
     }
   },
+  "{resources} requested": {
+    "context": {
+      "variables": {
+        "resources": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "{resource} is bound to another infosystem": {
     "context": {
       "variables": {
@@ -122193,6 +122317,16 @@
       "action_type": "create"
     }
   },
+  "{role} (lead)": {
+    "context": {
+      "variables": {
+        "role": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "proposal"
+    }
+  },
   "{role} does not see {step}": {
     "context": {
       "variables": {
@@ -122263,6 +122397,32 @@
           "type": "unknown"
         }
       }
+    }
+  },
+  "{round}, closed {date}": {
+    "context": {
+      "variables": {
+        "round": {
+          "type": "unknown"
+        },
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "proposal"
+    }
+  },
+  "{round}, closes {date}": {
+    "context": {
+      "variables": {
+        "round": {
+          "type": "unknown"
+        },
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "proposal"
     }
   },
   "{round}, part of the call-wide pool": {
@@ -123080,6 +123240,18 @@
         }
       },
       "feature_area": "service-desk"
+    }
+  },
+  "{task} due {date}": {
+    "context": {
+      "variables": {
+        "task": {
+          "type": "unknown"
+        },
+        "date": {
+          "type": "date"
+        }
+      }
     }
   },
   "{task}: {proposal}": {

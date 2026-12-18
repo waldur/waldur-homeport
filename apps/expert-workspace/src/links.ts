@@ -2,18 +2,14 @@ import { MyTask } from 'waldur-js-client';
 import { createPortalLinks } from 'waldur-shell';
 
 /**
- * Links into the portal for what this app does not hold yet: a proposal, a
- * report's form, the reviewer profile. Each moves into the app with its own
+ * Links into the portal for what this app does not hold yet: a report's
+ * form, the reviewer profile. Each moves into the app with its own
  * issue, and its link here with it.
  */
 export const portal = createPortalLinks('expert-workspace');
 
 /** The portal's Reviews pages: every task, each kind on its own tab. */
 export const portalReviewsUrl = () => portal.page('/reviews/');
-
-/** The evaluator roles the user holds, with the proposals they open. */
-export const portalEvaluatorRolesUrl = () =>
-  portal.page('/reviews/evaluator-roles/');
 
 /** The user's reviewer profile: expertise, ORCID, publications. */
 export const portalReviewerProfileUrl = () =>

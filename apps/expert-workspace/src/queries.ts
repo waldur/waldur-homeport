@@ -2,8 +2,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import {
   fetchMyConflictConfirmations,
+  fetchMyEvaluatorRoles,
   fetchMyOpenAssignmentBatches,
   fetchMyOpenPoolInvitations,
+  fetchMyRolesInEffect,
   fetchMyTasks,
   fetchMyUnsignedContracts,
   isOtherTask,
@@ -24,13 +26,35 @@ const useExpertQuery = <T>(
   name: string,
   userUuid: string | undefined,
   queryFn: (userUuid: string) => Promise<T>,
+  enabled = true,
 ) =>
   useQuery({
     queryKey: [EXPERT_WORKSPACE_QUERY_KEY, name, userUuid],
     queryFn: () => queryFn(userUuid),
-    enabled: Boolean(userUuid),
+    enabled: enabled && Boolean(userUuid),
     ...REFRESH_ON_RETURN,
   });
+
+/** Everything waiting for the user, as the Tasks page and a proposal read it. */
+export const useMyTasks = () =>
+  useExpertQuery('tasks', useCurrentUser()?.uuid, fetchMyTasks);
+
+/** The proposals the user's evaluator roles open to them now. */
+export const useMyRolesInEffect = () =>
+  useExpertQuery(
+    'roles-in-effect',
+    useCurrentUser()?.uuid,
+    fetchMyRolesInEffect,
+  );
+
+/** The user's evaluator roles on one proposal, in effect or not. */
+export const useMyRolesOnProposal = (proposalUuid: string, enabled: boolean) =>
+  useExpertQuery(
+    `roles-on-${proposalUuid}`,
+    useCurrentUser()?.uuid,
+    (userUuid) => fetchMyEvaluatorRoles(userUuid, proposalUuid),
+    enabled,
+  );
 
 /**
  * The expert's open work, a list per group of the Tasks page: contracts to
@@ -60,7 +84,7 @@ export const useExpertTasks = () => {
     userUuid,
     fetchMyOpenAssignmentBatches,
   );
-  const tasks = useExpertQuery('tasks', userUuid, fetchMyTasks);
+  const tasks = useMyTasks();
 
   const queries = [contracts, conflicts, invitations, assignments, tasks];
   const reports = useMemo(

@@ -1,9 +1,7 @@
 import { FC } from 'react';
-
+import { translate } from 'waldur-i18n-runtime';
+import { Proposal } from 'waldur-js-client';
 import { Badge } from 'waldur-ui';
-
-import { translate } from '@/i18n';
-import { Proposal } from '@/proposals/types';
 
 /**
  * Marks what the call team already reads and the applicant does not: the call

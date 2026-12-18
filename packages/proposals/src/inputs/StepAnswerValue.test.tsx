@@ -2,13 +2,16 @@ import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-
-import { downloadFile } from '@/form/upload/FileDownloader';
-import { useNotify } from '@/store/notify';
+import { get } from 'waldur-auth-core';
+import { useNotify } from 'waldur-notifications';
 
 import { StepAnswerValue } from './StepAnswerValue';
 
-vi.mock('@/form/upload/FileDownloader', () => ({ downloadFile: vi.fn() }));
+vi.mock('waldur-auth-core', () => ({ get: vi.fn() }));
+vi.mock('waldur-ui', async (importOriginal) => ({
+  ...(await importOriginal()),
+  saveFile: vi.fn(),
+}));
 
 const answer = (answer_data: unknown, answer_display: string | null) =>
   ({
@@ -38,17 +41,14 @@ describe('StepAnswerValue', () => {
     await userEvent.click(
       screen.getByRole('button', { name: /final-report\.pdf/ }),
     );
-    expect(downloadFile).toHaveBeenCalledWith(
-      expect.stringContaining(
-        'api/media/1f1e5c1a-0b7d-4c3e-9a51-6d2f8e4b7c01/',
-      ),
-      'final-report.pdf',
+    expect(get).toHaveBeenCalledWith(
+      '/media/1f1e5c1a-0b7d-4c3e-9a51-6d2f8e4b7c01/',
     );
   });
 
   it('says so when the download fails', async () => {
     const error = new Error('Not found');
-    vi.mocked(downloadFile).mockRejectedValueOnce(error);
+    vi.mocked(get).mockRejectedValueOnce(error);
     render(
       <StepAnswerValue
         answer={answer(

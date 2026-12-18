@@ -37,7 +37,7 @@ const STORED_FILE_ID =
 
 // A file that was stored, with an id the media endpoint serves it by. An
 // answer missing either cannot be downloaded and is shown as text instead.
-export const isFileUpload = (value: unknown): value is FileAttachment => {
+const isFileUpload = (value: unknown): value is FileAttachment => {
   if (typeof value !== 'object' || value === null) {
     return false;
   }
@@ -62,7 +62,7 @@ export const downloadMediaFile = (storedFileId: string, fileName: string) =>
     fileName,
   );
 
-export const FileLink: FC<{ file: FileAttachment }> = ({ file }) => {
+const FileLink: FC<{ file: FileAttachment }> = ({ file }) => {
   const { showErrorResponse } = useNotify();
   const [loading, setLoading] = useState(false);
   const sizeText = file.size ? ` (${formatFilesize(file.size, 'B')})` : '';
