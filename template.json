@@ -7179,7 +7179,7 @@
   },
   "Applicants": {
     "context": {
-      "feature_area": "review"
+      "feature_area": "configuration"
     }
   },
   "Applicants can request": {
@@ -56971,7 +56971,7 @@
   },
   "Optional. If left empty, the call's handling of the type decides it.": {
     "context": {
-      "feature_area": "review"
+      "feature_area": "conflicts"
     }
   },
   "Optional. Limit the token to actions on the listed organizations, projects, calls and so on. Leave empty for a token that is not restricted to any entity; only then can it carry the global staff or support permissions.": {
@@ -69076,6 +69076,11 @@
       "feature_area": "details"
     }
   },
+  "Report a conflict": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "Report a conflict of interest": {
     "context": {
       "feature_area": "review"
@@ -69084,7 +69089,7 @@
   "Report conflict": {
     "context": {
       "primary_ui_type": "submit_button",
-      "feature_area": "review",
+      "feature_area": "conflicts",
       "action_type": "create"
     }
   },
@@ -69765,7 +69770,7 @@
   },
   "Requested resources": {
     "context": {
-      "feature_area": "review"
+      "feature_area": "conflicts"
     }
   },
   "Requested {requested} · Awarded {awarded}": {
@@ -69885,6 +69890,16 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "provider-calls"
+    }
+  },
+  "Requests: {resources}": {
+    "context": {
+      "variables": {
+        "resources": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "expert-workspace"
     }
   },
   "Require effective ID for highlighted display": {
@@ -76709,7 +76724,7 @@
   },
   "Select the type of conflict": {
     "context": {
-      "feature_area": "review"
+      "feature_area": "conflicts"
     }
   },
   "Select the vendor offering to determine which Arrow licenses to show and which Waldur offering to import into.": {
@@ -83570,6 +83585,16 @@
       "has_api_calls": true
     }
   },
+  "Team: {applicants}": {
+    "context": {
+      "variables": {
+        "applicants": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "expert-workspace"
+    }
+  },
   "Team’s open work": {
     "context": {
       "primary_ui_type": "title",
@@ -85181,7 +85206,7 @@
   "The conflict of interest has been reported. The proposal is closed to you until the call's managers settle it.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "review"
+      "feature_area": "conflicts"
     }
   },
   "The conflict will be marked as a false positive and removed from active review.": {
@@ -87939,11 +87964,6 @@
     }
   },
   "The proposal is not submitted yet.": {},
-  "The proposal opens to you once you confirm. Until then you see its title only.": {
-    "context": {
-      "feature_area": "expert-workspace"
-    }
-  },
   "The proposal page as a role of its call sees it now. It is read as an example person given the role: nobody real is viewed as, and nothing is saved or sent.": {
     "context": {
       "feature_area": "preview"
@@ -94004,7 +94024,7 @@
   "Type of a comment.": {},
   "Type of conflict": {
     "context": {
-      "feature_area": "review"
+      "feature_area": "conflicts"
     }
   },
   "Type of console access protocol used by OpenStack (novnc, xvpvnc, spice-html5, rdp-html5, serial)": {
@@ -98240,7 +98260,7 @@
   "Unable to report the conflict of interest.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "review"
+      "feature_area": "conflicts"
     }
   },
   "Unable to request changes.": {
@@ -106214,7 +106234,7 @@
   },
   "What the conflict is, for the call's managers.": {
     "context": {
-      "feature_area": "review"
+      "feature_area": "conflicts"
     }
   },
   "What the earlier steps this step reads produced for this proposal.": {
@@ -107344,7 +107364,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "review"
+      "feature_area": "conflicts"
     }
   },
   "Withdraw": {
@@ -108899,6 +108919,11 @@
   "You pay for what the keys use, at the prices the provider sets. Nothing is charged while nobody uses it.": {
     "context": {
       "feature_area": "ai-inference"
+    }
+  },
+  "You see the title, the team and their institutions, as far as the call shows them, and the resources requested. The proposal opens after you confirm.": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "You see this proposal as the offering team of {provider}: what it asks of your offerings and the steps your team works on.": {
@@ -111949,6 +111974,11 @@
     }
   },
   "not set": {},
+  "not shown by the call": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "not started": {
     "context": {
       "feature_area": "diagram"

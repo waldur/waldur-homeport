@@ -1,20 +1,19 @@
 import { WarningOctagonIcon } from '@phosphor-icons/react';
-import { FC } from 'react';
+import { InvalidateQueryFilters } from '@tanstack/react-query';
+import { FC, useMemo } from 'react';
 import { Form } from 'react-final-form';
+import { required, SelectGroup, SubmitButton, TextGroup } from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
 import {
   CoiSeverityLevel,
   CoiTypeEnum,
   ProposalRoleAssignment,
   proposalRoleAssignmentsReportConflict,
 } from 'waldur-js-client';
+import { useManagedMutation } from 'waldur-shell';
+import { CloseDialogButton, ModalDialog } from 'waldur-ui';
 
-import { required } from '@/core/validators';
-import { SelectGroup, SubmitButton, TextGroup } from '@/form';
-import { translate } from '@/i18n';
-import { CloseDialogButton } from '@/modal/CloseDialogButton';
-import { ModalDialog } from '@/modal/ModalDialog';
-import { useManagedMutation } from '@/modal/useManagedMutation';
-import { COI_TYPE_OPTIONS } from '@/proposals/update/coi-settings/COISettingsSection';
+import { getCoiTypeOptions } from './coiTypes';
 
 export interface ReportConflictFormValues {
   coi_type: CoiTypeEnum;
@@ -45,7 +44,9 @@ const requiredText = (value?: string) => required(value?.trim());
 interface ReportConflictDialogProps {
   resolve: {
     assignment: ProposalRoleAssignment;
-    refetch(): void;
+    refetch?(): void;
+    /** The app's own queries that list the role, to read again. */
+    invalidateQueries?: InvalidateQueryFilters[];
   };
 }
 
@@ -56,8 +57,9 @@ interface ReportConflictDialogProps {
  * managers settle the conflict.
  */
 export const ReportConflictDialog: FC<ReportConflictDialogProps> = ({
-  resolve: { assignment, refetch },
+  resolve: { assignment, refetch, invalidateQueries },
 }) => {
+  const typeOptions = useMemo(getCoiTypeOptions, []);
   const mutation = useManagedMutation<any, any, ReportConflictFormValues>({
     mutationFn: (values) =>
       proposalRoleAssignmentsReportConflict({
@@ -69,7 +71,7 @@ export const ReportConflictDialog: FC<ReportConflictDialogProps> = ({
     ),
     errorMessage: translate('Unable to report the conflict of interest.'),
     refetch,
-    invalidateQueries: [{ queryKey: ['my-evaluator-roles-count'] }],
+    invalidateQueries,
   });
 
   return (
@@ -102,7 +104,7 @@ export const ReportConflictDialog: FC<ReportConflictDialogProps> = ({
               label={translate('Type of conflict')}
               required
               validate={required}
-              options={COI_TYPE_OPTIONS}
+              options={typeOptions}
               simpleValue
               placeholder={translate('Select the type of conflict')}
             />

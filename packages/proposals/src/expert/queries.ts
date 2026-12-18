@@ -12,6 +12,7 @@ import {
   proposalMyTasksList,
   ProposalRoleAssignment,
   proposalRoleAssignmentsList,
+  ProposalStates,
 } from 'waldur-js-client';
 
 /**
@@ -34,9 +35,15 @@ export const OPEN_ASSIGNMENT_BATCH_STATUSES: MyAssignmentBatchStatusEnum[] = [
   'sent',
 ];
 
+/** Proposals still under evaluation, as the backend's task list counts them. */
+const OPEN_PROPOSAL_STATES: ProposalStates[] = ['submitted', 'in_review'];
+
 /**
  * The user's evaluator roles still waiting for the conflict-of-interest
- * confirmation that opens the proposal to them.
+ * confirmation that opens the proposal to them, on proposals still under
+ * evaluation. A role whose holder has reported a conflict is no longer
+ * theirs to confirm while it stands. The backend's task list keeps the same
+ * three conditions.
  */
 export const fetchMyConflictConfirmations = (
   userUuid: string,
@@ -49,7 +56,14 @@ export const fetchMyConflictConfirmations = (
         page_size: MAX_PAGE_SIZE,
       },
     }),
-  ).then((roles) => roles.filter((role) => role.awaits_coi_confirmation));
+  ).then((roles) =>
+    roles.filter(
+      (role) =>
+        role.awaits_coi_confirmation &&
+        !role.has_standing_conflict &&
+        OPEN_PROPOSAL_STATES.includes(role.proposal_state),
+    ),
+  );
 
 /**
  * Pool invitations the user can still answer: pending, and not past their

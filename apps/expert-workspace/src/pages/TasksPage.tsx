@@ -2,6 +2,7 @@ import {
   CheckIcon,
   ShieldCheckIcon,
   TrayIcon,
+  WarningOctagonIcon,
   XIcon,
 } from '@phosphor-icons/react';
 import { ReactNode } from 'react';
@@ -20,16 +21,28 @@ import {
   proposalRoleAssignmentsConfirmNoConflict,
 } from 'waldur-js-client';
 import { Page, PageHeader, QueryState, SectionCard } from 'waldur-layout';
-import { CallGroup, CoiDeclaration, groupByCall } from 'waldur-proposals';
+import {
+  CallGroup,
+  CoiDeclaration,
+  ConflictCheckCard,
+  describeConflictApplicant,
+  formatAffiliations,
+  groupByCall,
+  ReportConflictDialog,
+} from 'waldur-proposals';
 import { useManagedMutation } from 'waldur-shell';
-import { Badge, BaseButton, NoResult, TextLink } from 'waldur-ui';
+import { Badge, BaseButton, NoResult, TextLink, useModal } from 'waldur-ui';
 
 import {
   portalReviewsUrl,
   portalEvaluatorRolesUrl,
   reportTaskUrl,
 } from '../links';
-import { ExpertTasks, useExpertTasks } from '../queries';
+import {
+  EXPERT_WORKSPACE_QUERY_KEY,
+  ExpertTasks,
+  useExpertTasks,
+} from '../queries';
 
 /** A call and its cut-off, over the rows they hold. */
 const CallGroupList = <T,>({
@@ -147,13 +160,20 @@ const ConfirmNoConflictButton = ({
     confirmation: {
       title: translate('Confirm no conflict of interest'),
       body: (
-        <CoiDeclaration
-          text={role.coi_declaration_text}
-          fallback={translate(
-            'I confirm that I have no conflict of interest with the proposal {proposal}: no personal, professional or financial tie to its applicants that could bias my evaluation.',
-            { proposal: role.proposal_name },
-          )}
-        />
+        <>
+          {role.conflict_check ? (
+            <div className="mb-4">
+              <ConflictCheckCard check={role.conflict_check} />
+            </div>
+          ) : null}
+          <CoiDeclaration
+            text={role.coi_declaration_text}
+            fallback={translate(
+              'I confirm that I have no conflict of interest with the proposal {proposal}: no personal, professional or financial tie to its applicants that could bias my evaluation.',
+              { proposal: role.proposal_name },
+            )}
+          />
+        </>
       ),
       options: {
         positiveButton: translate('Confirm'),
@@ -175,6 +195,72 @@ const ConfirmNoConflictButton = ({
   );
 };
 
+/**
+ * Reporting a conflict closes the proposal to the expert until the call's
+ * managers settle it, so the role leaves this list. The dialog closes only
+ * once the app's queries are read again, so the row cannot be confirmed in
+ * between.
+ */
+const ReportConflictButton = ({ role }: { role: ProposalRoleAssignment }) => {
+  const { openDialog } = useModal();
+  return (
+    <BaseButton
+      label={translate('Report a conflict')}
+      iconNode={<WarningOctagonIcon weight="bold" />}
+      variant="secondary"
+      size="sm"
+      onClick={() =>
+        openDialog(ReportConflictDialog, {
+          resolve: {
+            assignment: role,
+            invalidateQueries: [{ queryKey: [EXPERT_WORKSPACE_QUERY_KEY] }],
+          },
+          size: 'md',
+        })
+      }
+    />
+  );
+};
+
+/**
+ * What the expert reads to decide on a conflict before the proposal opens:
+ * their part, the team with its institutions and the resources asked for,
+ * as far as the call shows them. Only what the API gives is shown; a team
+ * the call hides entirely reads as one phrase, not once per member.
+ */
+const ConflictCheckDetail = ({ role }: { role: ProposalRoleAssignment }) => {
+  const applicants = role.conflict_check?.applicants ?? [];
+  const shown = applicants.filter(
+    (applicant) =>
+      applicant.full_name ||
+      applicant.organization ||
+      formatAffiliations(applicant.affiliations).length,
+  );
+  const team = shown.length
+    ? applicants.map(describeConflictApplicant).join('; ')
+    : applicants.length
+      ? translate('not shown by the call')
+      : '';
+  const resources = role.conflict_check?.requested_offerings ?? [];
+  return (
+    <div className="flex flex-col gap-0.5">
+      <span>{role.role_name}</span>
+      {team ? (
+        <span data-testid="conflict-team">
+          {translate('Team: {applicants}', { applicants: team })}
+        </span>
+      ) : null}
+      {resources.length ? (
+        <span data-testid="conflict-resources">
+          {translate('Requests: {resources}', {
+            resources: resources.join(', '),
+          })}
+        </span>
+      ) : null}
+    </div>
+  );
+};
+
 const ConflictsSection = ({
   conflicts,
 }: {
@@ -183,7 +269,7 @@ const ConflictsSection = ({
   <SectionCard
     title={translate('Confirm you have no conflict of interest')}
     description={translate(
-      'The proposal opens to you once you confirm. Until then you see its title only.',
+      'You see the title, the team and their institutions, as far as the call shows them, and the resources requested. The proposal opens after you confirm.',
     )}
     actions={
       <Badge variant="warning" shape="pill">
@@ -201,8 +287,13 @@ const ConflictsSection = ({
         <TaskRow
           key={role.uuid}
           title={role.proposal_name}
-          detail={role.role_name}
-          actions={<ConfirmNoConflictButton role={role} />}
+          detail={<ConflictCheckDetail role={role} />}
+          actions={
+            <>
+              <ReportConflictButton role={role} />
+              <ConfirmNoConflictButton role={role} />
+            </>
+          }
         />
       )}
     />
