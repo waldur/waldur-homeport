@@ -9,7 +9,7 @@ import {
 
 import { fileSerializer, formDataOptions } from '@/core/api';
 import { decodeFileName } from '@/core/utils';
-import { SubmitButton, TextGroup } from '@/form';
+import { MarkdownGroup, SubmitButton } from '@/form';
 import { FormGroup } from '@/form';
 import { AttachmentItem } from '@/form/upload/AttachmentItem';
 import { UploadContainer } from '@/form/upload/UploadContainer';
@@ -75,7 +75,7 @@ export const SetConsumerInfoDialog: FC<SetConsumerInfoDialogProps> = ({
               </>
             }
           >
-            <TextGroup
+            <MarkdownGroup
               name="consumer_message"
               placeholder={translate('Enter a message for the provider...')}
               label={translate('Message')}

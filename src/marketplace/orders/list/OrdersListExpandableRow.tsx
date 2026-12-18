@@ -112,14 +112,18 @@ export const OrdersListExpandableRow: FunctionComponent<{
       {order.provider_message ? (
         <PropertyItem
           label={translate('Provider message')}
-          value={propVal.richText(order.provider_message, { format: 'html' })}
+          value={propVal.richText(order.provider_message, {
+            format: 'markdown',
+          })}
         />
       ) : null}
 
       {order.consumer_message ? (
         <PropertyItem
           label={translate('Customer response')}
-          value={propVal.richText(order.consumer_message, { format: 'html' })}
+          value={propVal.richText(order.consumer_message, {
+            format: 'markdown',
+          })}
         />
       ) : null}
 

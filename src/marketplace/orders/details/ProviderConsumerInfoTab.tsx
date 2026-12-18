@@ -82,7 +82,7 @@ export const ProviderConsumerInfoTab: FC<ProviderConsumerInfoTabProps> = ({
             <PropertyItem
               label={translate('Message')}
               value={propVal.richText(order.provider_message, {
-                format: 'html',
+                format: 'markdown',
               })}
             />
           )}
@@ -119,7 +119,7 @@ export const ProviderConsumerInfoTab: FC<ProviderConsumerInfoTabProps> = ({
               <PropertyItem
                 label={translate('Message')}
                 value={propVal.richText(order.consumer_message, {
-                  format: 'html',
+                  format: 'markdown',
                 })}
               />
             )}

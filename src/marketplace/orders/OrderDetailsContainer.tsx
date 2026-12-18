@@ -65,20 +65,17 @@ export const OrderDetailsContainer: React.FC<{}> = () => {
         order_uuid,
         tab: 'provider-info',
       });
-    const plainMessage = order.provider_message.replace(/<[^>]*>/g, '');
+    // The bar renders Markdown itself, keeping only links.
     const providerDescription = order.provider_message_url
-      ? `${plainMessage} — ${order.provider_message_url}`
-      : plainMessage;
+      ? `${order.provider_message} — ${order.provider_message_url}`
+      : order.provider_message;
     return hasFreshConsumerResponse(order) ? (
       <AnnouncementBar
         icon={CheckCircleIcon}
         variant="success"
         label={translate('Customer responded')}
         hasColon
-        description={
-          (order.consumer_message || '').replace(/<[^>]*>/g, '') ||
-          providerDescription
-        }
+        description={order.consumer_message || providerDescription}
         actionLabel={translate('View response')}
         onAction={goToProviderInfo}
         colored

@@ -3,7 +3,6 @@ import { BroadcastMessage } from 'waldur-js-client';
 
 import { Card, CardContent, CardHeader } from 'waldur-ui';
 
-import { SafeMarkdown } from '@/core/SafeMarkdown';
 import { translate } from '@/i18n';
 import { ExpandableContainer } from '@/table/ExpandableContainer';
 
@@ -18,7 +17,8 @@ export const BroadcastTemplateExpandableRow: FunctionComponent<{
         <h6 className="mb-0 font-medium">{translate('Body')}</h6>
       </CardHeader>
       <CardContent>
-        <SafeMarkdown text={row.body} smallTitles />
+        {/* Sent as a plain-text email, so it is shown as one. */}
+        <div className="whitespace-pre-line">{row.body}</div>
       </CardContent>
     </Card>
   </ExpandableContainer>

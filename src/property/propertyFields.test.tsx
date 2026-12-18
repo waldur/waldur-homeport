@@ -8,6 +8,38 @@ import { propVal } from './propertyFields';
 const valueOf = (label: string) =>
   screen.getByRole('definition', { name: new RegExp(label) });
 
+describe('propVal.richText as markdown', () => {
+  it('renders what the markdown editor writes, and HTML written before it', () => {
+    // Order messages are edited in the markdown editor; older ones are HTML.
+    render(
+      <PropertyList variant="summary">
+        <PropertyItem
+          label="Editor"
+          value={propVal.richText(
+            'Upload the **R&D** form\n\n- signed\n- dated',
+            {
+              format: 'markdown',
+            },
+          )}
+        />
+        <PropertyItem
+          label="Older"
+          value={propVal.richText('<p>Upload the <b>R&amp;D</b> form</p>', {
+            format: 'markdown',
+          })}
+        />
+      </PropertyList>,
+    );
+
+    const editor = valueOf('Editor');
+    expect(within(editor).getByText('R&D').tagName).toBe('STRONG');
+    expect(within(editor).getAllByRole('listitem')).toHaveLength(2);
+    const older = valueOf('Older');
+    expect(within(older).getByText('R&D').tagName).toBe('B');
+    expect(older).not.toHaveTextContent('<p>');
+  });
+});
+
 describe('propVal.boolean', () => {
   it('shows false in a summary list, which hides empty rows', () => {
     render(

@@ -31,6 +31,31 @@ describe('AnnouncementBar rendering', () => {
     expect(screen.getByText('First sentence. Second sentence.')).toBeTruthy();
   });
 
+  it('shows an order message as the backend stores it', () => {
+    // Order messages are Markdown, cleaned by the backend: text keeps its
+    // characters, and text that looks like a tag is stored escaped.
+    render(
+      <AnnouncementBar
+        icon={WarningCircleIcon}
+        variant="warning"
+        label="Information requested"
+        description={
+          'Fill in the **R&D** [form](https://example.org/form) for &lt;b> ' +
+          '<img src=x onerror="alert(1)"> [x](javascript:alert(1))'
+        }
+      />,
+    );
+
+    const description = screen.getByTestId('announcement-description');
+    expect(description).toHaveTextContent('Fill in the R&D form for <b>');
+    expect(
+      within(description).getByRole('link', { name: 'form' }),
+    ).toHaveAttribute('href', 'https://example.org/form');
+    expect(within(description).queryByRole('img')).toBeNull();
+    // The javascript: link loses its href, so the form link is the only link.
+    expect(within(description).getAllByRole('link')).toHaveLength(1);
+  });
+
   it('renders safe markdown links as clickable links', () => {
     render(
       <AnnouncementBar
