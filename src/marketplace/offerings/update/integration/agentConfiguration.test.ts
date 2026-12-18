@@ -346,6 +346,25 @@ describe('describeRefusal', () => {
     ]);
   });
 
+  it('names every backend that shares the schema that refused a value', () => {
+    expect(
+      describeRefusal(
+        refused(400, {
+          agent_configuration: {
+            backend_components: {
+              s3_storage: {
+                accrual_unit: ['ceph_s3, rgw_usage: Not an allowed value.'],
+              },
+            },
+          },
+        }),
+        'backend_components',
+      ).errors,
+    ).toEqual([
+      's3_storage.accrual_unit (ceph_s3, rgw_usage): Not an allowed value.',
+    ]);
+  });
+
   it('points component errors of another field to the components', () => {
     expect(
       describeRefusal(
