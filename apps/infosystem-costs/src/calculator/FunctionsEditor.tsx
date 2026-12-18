@@ -5,6 +5,8 @@ import { getRoleOptions } from 'waldur-infosystem';
 import { ComponentRoleEnum } from 'waldur-js-client';
 import {
   BaseButton,
+  DialogSection,
+  HelpIcon,
   Input,
   NativeSelect,
   NumberInput,
@@ -19,6 +21,7 @@ import {
 import { SizedCategory } from '../categories';
 
 import { DraftFunction, newFunction } from './draft';
+import { useButtonSize } from './useButtonSize';
 
 /**
  * The functions of a template put together in the calculator, edited in
@@ -31,7 +34,10 @@ export const FunctionsEditor: FC<{
   /** Why a function is not priced yet, by its uuid; empty when it is. */
   problems: Record<string, string>;
   onChange(functions: DraftFunction[]): void;
-}> = ({ functions, categories, problems, onChange }) => {
+  /** Starts in the first function's name, when a button brought them up. */
+  autoFocus?: boolean;
+}> = ({ functions, categories, problems, onChange, autoFocus }) => {
+  const buttonSize = useButtonSize();
   const update = (uuid: string, change: Partial<DraftFunction>) =>
     onChange(
       functions.map((item) =>
@@ -43,21 +49,33 @@ export const FunctionsEditor: FC<{
     categories[0]?.uuid ||
     '';
   return (
-    <div className="flex flex-col gap-3">
-      <Table density="compact">
+    <DialogSection
+      headingLevel={4}
+      title={
+        <>
+          <span className="text-base">{translate('Functions')}</span>
+          <HelpIcon
+            label={translate(
+              'Each is priced on the offerings of its category. Size and environments are applied on top.',
+            )}
+          />
+        </>
+      }
+    >
+      <Table density="compact" className="table-fixed min-w-176">
         <TableHeader>
-          <TableRow>
-            <TableHead>{translate('Function')}</TableHead>
+          <TableRow divided={false}>
+            <TableHead className="ps-0">{translate('Function')}</TableHead>
             <TableHead>{translate('Category')}</TableHead>
             <TableHead>{translate('Sizing of one')}</TableHead>
-            <TableHead>{translate('In production')}</TableHead>
-            <TableHead>
+            <TableHead className="w-36">{translate('In production')}</TableHead>
+            <TableHead className="w-11.5">
               <span className="sr-only">{translate('Actions')}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {functions.map((item) => {
+          {functions.map((item, index) => {
             const category = categories.find(
               (option) => option.uuid === item.category,
             );
@@ -66,19 +84,20 @@ export const FunctionsEditor: FC<{
               <TableRow
                 key={item.uuid}
                 hoverable={false}
+                divided={false}
                 data-testid="calculator-function"
               >
-                <TableCell className="align-top">
-                  <div className="flex flex-col gap-1 min-w-40">
+                <TableCell className="ps-0 align-top">
+                  <div className="flex flex-col gap-2">
                     <Input
                       aria-label={translate('Function name')}
+                      autoFocus={autoFocus && index === 0}
                       value={item.name}
                       onChange={(event) =>
                         update(item.uuid, { name: event.target.value })
                       }
                     />
                     <NativeSelect
-                      size="sm"
                       aria-label={translate('Role of {name}', { name: label })}
                       value={item.role}
                       onChange={(event) =>
@@ -126,11 +145,10 @@ export const FunctionsEditor: FC<{
                   </NativeSelect>
                 </TableCell>
                 <TableCell className="align-top">
-                  <div className="flex flex-col gap-1 min-w-32">
+                  <div className="flex flex-col gap-2">
                     {(category?.components || []).map((component) => (
                       <NumberInput
                         key={component.type}
-                        size="sm"
                         aria-label={translate('{component} of {name}', {
                           component: component.name,
                           name: label,
@@ -154,30 +172,27 @@ export const FunctionsEditor: FC<{
                   </div>
                 </TableCell>
                 <TableCell className="align-top">
-                  <div className="min-w-24">
-                    <NumberInput
-                      aria-label={translate('How many of {name}', {
-                        name: label,
-                      })}
-                      min={1}
-                      max={100}
-                      value={item.count}
-                      onValueChange={(value) =>
-                        // Empty while it is typed over; priced as one.
-                        update(item.uuid, {
-                          count: Math.min(
-                            Math.max(Math.round(Number(value) || 0), 0),
-                            100,
-                          ),
-                        })
-                      }
-                    />
-                  </div>
+                  <NumberInput
+                    aria-label={translate('How many of {name}', {
+                      name: label,
+                    })}
+                    min={1}
+                    max={100}
+                    value={item.count}
+                    onValueChange={(value) =>
+                      // Empty while it is typed over; priced as one.
+                      update(item.uuid, {
+                        count: Math.min(
+                          Math.max(Math.round(Number(value) || 0), 0),
+                          100,
+                        ),
+                      })
+                    }
+                  />
                 </TableCell>
                 <TableCell className="align-top">
                   <BaseButton
-                    variant="tertiary"
-                    size="sm"
+                    variant="text-danger"
                     iconNode={<TrashIcon weight="bold" />}
                     aria-label={translate('Remove {name}', { name: label })}
                     tooltip={
@@ -202,7 +217,8 @@ export const FunctionsEditor: FC<{
       </Table>
       <div>
         <BaseButton
-          variant="tertiary"
+          variant="text-primary"
+          size={buttonSize}
           label={translate('Add function')}
           iconNode={<PlusIcon weight="bold" />}
           onClick={() =>
@@ -218,6 +234,6 @@ export const FunctionsEditor: FC<{
           }
         />
       </div>
-    </div>
+    </DialogSection>
   );
 };

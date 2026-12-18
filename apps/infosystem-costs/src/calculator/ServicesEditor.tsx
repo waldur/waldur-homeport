@@ -9,7 +9,12 @@ import {
 } from 'waldur-js-client';
 import {
   BaseButton,
+  Card,
+  CardContent,
+  DialogSection,
+  HelpIcon,
   NativeSelect,
+  NoResult,
   NumberInput,
   Table,
   TableBody,
@@ -20,6 +25,8 @@ import {
 } from 'waldur-ui';
 
 import { defaultCurrency } from '../runtime';
+
+import { useButtonSize } from './useButtonSize';
 
 /** At most this many services, as the backend allows. */
 const MAX_SERVICES = 20;
@@ -105,6 +112,7 @@ export const ServicesEditor: FC<{
   quote?: ServiceQuote;
   onChange(items: ServiceItem[]): void;
 }> = ({ offerings, items, quote, onChange }) => {
+  const buttonSize = useButtonSize();
   const update = (key: string, change: Partial<ServiceItem>) =>
     onChange(
       items.map((item) => (item.key === key ? { ...item, ...change } : item)),
@@ -114,224 +122,235 @@ export const ServicesEditor: FC<{
   ];
   const full = items.length >= MAX_SERVICES;
   return (
-    <section className="flex flex-col gap-2">
-      <h5 className="mb-0">{translate('Services')}</h5>
-      <p className="mb-0 text-sm text-tertiary">
-        {translate(
-          'Support, consulting, key management, data exchange and the like, ordered beside the infrastructure. Some are billed every month, some once.',
-        )}
-      </p>
-      {!offerings.length ? (
-        <p className="mb-0 text-sm text-tertiary">
-          {translate('No service offerings can be ordered here yet.')}
-        </p>
-      ) : (
+    <DialogSection
+      headingLevel={4}
+      title={
         <>
-          {items.length > 0 && (
-            <Table density="compact">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{translate('Service')}</TableHead>
-                  <TableHead>{translate('Plan')}</TableHead>
-                  <TableHead>{translate('How much')}</TableHead>
-                  <TableHead>{translate('Per month')}</TableHead>
-                  <TableHead>{translate('Once')}</TableHead>
-                  <TableHead>
-                    <span className="sr-only">{translate('Actions')}</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {items.map((item) => {
-                  const offering = offerings.find(
-                    (option) => option.uuid === item.offering,
-                  );
-                  const plan = offering?.plans.find(
-                    (option) => option.uuid === item.plan,
-                  );
-                  const priced = quote?.services.find(
-                    (service) => service.key === item.key,
-                  );
-                  const label = offering?.name || translate('the service');
-                  return (
-                    <TableRow
-                      key={item.key}
-                      hoverable={false}
-                      data-testid="calculator-service"
-                    >
-                      <TableCell className="align-top">
-                        <div className="flex min-w-52 flex-col gap-1">
-                          <NativeSelect
-                            aria-label={translate('Service')}
-                            value={item.offering}
-                            onChange={(event) => {
-                              const chosen = offerings.find(
-                                (option) => option.uuid === event.target.value,
-                              );
-                              update(item.key, {
-                                offering: chosen?.uuid || '',
-                                plan: chosen?.plans[0]?.uuid || '',
-                                quantities: {},
-                              });
-                            }}
-                          >
-                            {categories.map((category) => (
-                              <optgroup key={category} label={category}>
-                                {offerings
-                                  .filter(
-                                    (option) =>
-                                      option.category_title === category,
-                                  )
-                                  .map((option) => (
-                                    <option
-                                      key={option.uuid}
-                                      value={option.uuid}
-                                    >
-                                      {option.name}
-                                    </option>
-                                  ))}
-                              </optgroup>
-                            ))}
-                          </NativeSelect>
-                          {offering && (
-                            <span className="text-xs text-tertiary">
-                              {offering.category_title} ·{' '}
-                              {offering.provider_name}
-                            </span>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell className="align-top">
-                        <div className="flex min-w-44 flex-col gap-1">
-                          <NativeSelect
-                            aria-label={translate('Plan of {name}', {
-                              name: label,
-                            })}
-                            value={item.plan}
-                            onChange={(event) =>
-                              update(item.key, {
-                                plan: event.target.value,
-                                quantities: {},
-                              })
-                            }
-                          >
-                            {!offering?.plans.length && (
-                              <option value="">
-                                {translate('No plan can be ordered')}
-                              </option>
-                            )}
-                            {(offering?.plans || []).map((option) => (
-                              <option key={option.uuid} value={option.uuid}>
-                                {option.name}
-                              </option>
-                            ))}
-                          </NativeSelect>
-                          {(plan?.components || [])
-                            .filter((component) => !component.quantity)
-                            .map((component) => (
-                              <span
-                                key={component.type}
-                                className="text-xs text-tertiary"
-                              >
-                                {includedText(component)}
-                              </span>
-                            ))}
-                        </div>
-                      </TableCell>
-                      <TableCell className="align-top">
-                        <div className="flex min-w-40 flex-col gap-2">
-                          {(plan?.components || [])
-                            .filter((component) => component.quantity)
-                            .map((component) => (
-                              <div
-                                key={component.type}
-                                className="flex flex-col gap-0.5"
-                              >
-                                <NumberInput
-                                  size="sm"
-                                  aria-label={translate(
-                                    '{component} of {name}',
-                                    { component: component.name, name: label },
-                                  )}
-                                  min={0}
-                                  max={MAX_QUANTITY}
-                                  value={item.quantities[component.type] ?? 0}
-                                  unit={
-                                    component.measured_unit || component.name
-                                  }
-                                  onValueChange={(value) =>
-                                    update(item.key, {
-                                      quantities: {
-                                        ...item.quantities,
-                                        [component.type]: Math.max(
-                                          Number(value) || 0,
-                                          0,
-                                        ),
-                                      },
-                                    })
-                                  }
-                                />
-                                <span className="text-xs text-tertiary">
-                                  {component.name} · {quantityHint(component)} ·{' '}
-                                  {translate('{price} each', {
-                                    price: money(component.price),
-                                  })}
-                                </span>
-                              </div>
-                            ))}
-                          {plan &&
-                            !plan.components.some((c) => c.quantity) &&
-                            renderNothing()}
-                        </div>
-                      </TableCell>
-                      <TableCell className="align-top text-sm">
-                        {priced ? money(priced.monthly) : '…'}
-                      </TableCell>
-                      <TableCell className="align-top text-sm">
-                        {priced ? money(priced.one_time) : '…'}
-                      </TableCell>
-                      <TableCell className="align-top">
-                        <BaseButton
-                          variant="tertiary"
-                          size="sm"
-                          iconNode={<TrashIcon weight="bold" />}
-                          aria-label={translate('Remove {name}', {
-                            name: label,
-                          })}
-                          onClick={() =>
-                            onChange(
-                              items.filter((other) => other.key !== item.key),
-                            )
-                          }
-                        />
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          )}
-          <div>
-            <BaseButton
-              variant="tertiary"
-              label={translate('Add service')}
-              iconNode={<PlusIcon weight="bold" />}
-              disabled={full}
-              tooltip={
-                full
-                  ? translate('At most {count} services can be priced.', {
-                      count: MAX_SERVICES,
-                    })
-                  : undefined
-              }
-              onClick={() =>
-                onChange([...items, newService(items, offerings[0])])
-              }
-            />
-          </div>
+          <span className="text-base">{translate('Services')}</span>
+          <HelpIcon
+            label={translate(
+              'Support, consulting, key management and the like, ordered beside the infrastructure.',
+            )}
+          />
         </>
+      }
+    >
+      {items.length > 0 ? (
+        <Table density="compact">
+          <TableHeader>
+            <TableRow divided={false}>
+              <TableHead className="ps-0">{translate('Service')}</TableHead>
+              <TableHead>{translate('Plan')}</TableHead>
+              <TableHead>{translate('How much')}</TableHead>
+              <TableHead>{translate('Per month')}</TableHead>
+              <TableHead>{translate('Once')}</TableHead>
+              <TableHead className="w-11.5">
+                <span className="sr-only">{translate('Actions')}</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {items.map((item) => {
+              const offering = offerings.find(
+                (option) => option.uuid === item.offering,
+              );
+              const plan = offering?.plans.find(
+                (option) => option.uuid === item.plan,
+              );
+              const priced = quote?.services.find(
+                (service) => service.key === item.key,
+              );
+              const label = offering?.name || translate('the service');
+              return (
+                <TableRow
+                  key={item.key}
+                  hoverable={false}
+                  divided={false}
+                  data-testid="calculator-service"
+                >
+                  <TableCell className="ps-0 align-top">
+                    <div className="flex min-w-40 flex-col gap-1">
+                      <NativeSelect
+                        aria-label={translate('Service')}
+                        value={item.offering}
+                        onChange={(event) => {
+                          const chosen = offerings.find(
+                            (option) => option.uuid === event.target.value,
+                          );
+                          update(item.key, {
+                            offering: chosen?.uuid || '',
+                            plan: chosen?.plans[0]?.uuid || '',
+                            quantities: {},
+                          });
+                        }}
+                      >
+                        {categories.map((category) => (
+                          <optgroup key={category} label={category}>
+                            {offerings
+                              .filter(
+                                (option) => option.category_title === category,
+                              )
+                              .map((option) => (
+                                <option key={option.uuid} value={option.uuid}>
+                                  {option.name}
+                                </option>
+                              ))}
+                          </optgroup>
+                        ))}
+                      </NativeSelect>
+                      {offering && (
+                        <span className="text-xs text-tertiary">
+                          {offering.category_title} · {offering.provider_name}
+                        </span>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell className="align-top">
+                    <div className="flex min-w-36 flex-col gap-1">
+                      <NativeSelect
+                        aria-label={translate('Plan of {name}', {
+                          name: label,
+                        })}
+                        value={item.plan}
+                        onChange={(event) =>
+                          update(item.key, {
+                            plan: event.target.value,
+                            quantities: {},
+                          })
+                        }
+                      >
+                        {!offering?.plans.length && (
+                          <option value="">
+                            {translate('No plan can be ordered')}
+                          </option>
+                        )}
+                        {(offering?.plans || []).map((option) => (
+                          <option key={option.uuid} value={option.uuid}>
+                            {option.name}
+                          </option>
+                        ))}
+                      </NativeSelect>
+                      {(plan?.components || [])
+                        .filter((component) => !component.quantity)
+                        .map((component) => (
+                          <span
+                            key={component.type}
+                            className="text-xs text-tertiary"
+                          >
+                            {includedText(component)}
+                          </span>
+                        ))}
+                    </div>
+                  </TableCell>
+                  <TableCell className="align-top">
+                    <div className="flex min-w-36 flex-col gap-2">
+                      {(plan?.components || [])
+                        .filter((component) => component.quantity)
+                        .map((component) => (
+                          <div
+                            key={component.type}
+                            className="flex flex-col gap-0.5"
+                          >
+                            <NumberInput
+                              aria-label={translate('{component} of {name}', {
+                                component: component.name,
+                                name: label,
+                              })}
+                              min={0}
+                              max={MAX_QUANTITY}
+                              value={item.quantities[component.type] ?? 0}
+                              unit={component.measured_unit || component.name}
+                              onValueChange={(value) =>
+                                update(item.key, {
+                                  quantities: {
+                                    ...item.quantities,
+                                    [component.type]: Math.max(
+                                      Number(value) || 0,
+                                      0,
+                                    ),
+                                  },
+                                })
+                              }
+                            />
+                            <span className="text-xs text-tertiary">
+                              {component.name} · {quantityHint(component)} ·{' '}
+                              {translate('{price} each', {
+                                price: money(component.price),
+                              })}
+                            </span>
+                          </div>
+                        ))}
+                      {plan &&
+                        !plan.components.some((c) => c.quantity) &&
+                        renderNothing()}
+                    </div>
+                  </TableCell>
+                  <TableCell className="align-top text-sm leading-9">
+                    {priced ? money(priced.monthly) : '…'}
+                  </TableCell>
+                  <TableCell className="align-top text-sm leading-9">
+                    {priced ? money(priced.one_time) : '…'}
+                  </TableCell>
+                  <TableCell className="align-top">
+                    <BaseButton
+                      variant="text-danger"
+                      iconNode={<TrashIcon weight="bold" />}
+                      aria-label={translate('Remove {name}', { name: label })}
+                      onClick={() =>
+                        onChange(
+                          items.filter((other) => other.key !== item.key),
+                        )
+                      }
+                    />
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      ) : (
+        <Card variant="table" bordered>
+          <CardContent className="p-0">
+            {offerings.length ? (
+              <NoResult
+                title={translate('No services added')}
+                message={translate('Add a service to include it in the price.')}
+                noAction
+              />
+            ) : (
+              <NoResult
+                title={translate('No services to order')}
+                message={translate(
+                  'No service offerings can be ordered here yet.',
+                )}
+                noAction
+              />
+            )}
+          </CardContent>
+        </Card>
       )}
-    </section>
+      {offerings.length > 0 && (
+        <div>
+          <BaseButton
+            variant="text-primary"
+            size={buttonSize}
+            label={translate('Add service')}
+            iconNode={<PlusIcon weight="bold" />}
+            disabled={full}
+            tooltip={
+              full
+                ? translate('At most {count} services can be priced.', {
+                    count: MAX_SERVICES,
+                  })
+                : undefined
+            }
+            onClick={() =>
+              onChange([...items, newService(items, offerings[0])])
+            }
+          />
+        </div>
+      )}
+    </DialogSection>
   );
 };
 

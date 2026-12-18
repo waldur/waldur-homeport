@@ -242,7 +242,7 @@ export interface TableProps<RowType = any> extends TableState {
   openFiltersDrawer?: (filters: React.ReactNode, formId?: string) => void;
   renderFiltersDrawer?: (filters: React.ReactNode, formId?: string) => void;
   dropdownActions?: ReactNode;
-  dropdownActionsSize?: 'sm' | 'lg';
+  dropdownActionsSize?: 'sm' | 'md' | 'lg';
   tableActions?: React.ReactNode;
   /** Rendered before the search box, e.g. a view picker. */
   beforeSearch?: React.ReactNode;

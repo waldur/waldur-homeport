@@ -5,6 +5,8 @@ import { getEnvironmentKindLabel as getKindLabel } from 'waldur-infosystem';
 import { EnvironmentKindEnum } from 'waldur-js-client';
 import {
   BaseButton,
+  DialogSection,
+  HelpIcon,
   Input,
   NativeSelect,
   NumberInput,
@@ -23,25 +25,10 @@ import {
   newEnvironment,
   PlanEnvironment,
 } from './environments';
+import { useButtonSize } from './useButtonSize';
 
 /** The kinds an environment besides production may be created as. */
 const KINDS: EnvironmentKindEnum[] = ['development', 'test', 'staging'];
-
-/** What an environment runs, in words: why its price is what it is. */
-export const describeEnvironment = (environment: PlanEnvironment) =>
-  isReference(environment)
-    ? translate(
-        "The template's functions at their own sizing, as many of each as it names.",
-      )
-    : environment.oneOfEach
-      ? translate(
-          "Each function at {scale} of production's sizing, one of each.",
-          { scale: formatScale(environment.scale) },
-        )
-      : translate(
-          "Each function at {scale} of production's sizing, as many as production runs.",
-          { scale: formatScale(environment.scale) },
-        );
 
 /**
  * The environments the calculator prices, edited in place. Production runs
@@ -52,6 +39,7 @@ export const EnvironmentsEditor: FC<{
   environments: PlanEnvironment[];
   onChange(environments: PlanEnvironment[]): void;
 }> = ({ environments, onChange }) => {
+  const buttonSize = useButtonSize();
   const update = (key: string, change: Partial<PlanEnvironment>) =>
     onChange(
       environments.map((item) =>
@@ -60,22 +48,27 @@ export const EnvironmentsEditor: FC<{
     );
   const full = environments.length >= MAX_ENVIRONMENTS;
   return (
-    <section className="flex flex-col gap-2">
-      <h5 className="mb-0">{translate('Environments')}</h5>
-      <p className="mb-0 text-sm text-tertiary">
-        {translate(
-          "Production runs the template as it is and sets the offerings. The other environments run the same functions on those offerings, at a share of production's sizing.",
-        )}
-      </p>
-      <Table density="compact">
+    <DialogSection
+      headingLevel={4}
+      title={
+        <>
+          <span className="text-base">{translate('Environments')}</span>
+          <HelpIcon
+            label={translate(
+              "The others run production's functions at a share of its sizing.",
+            )}
+          />
+        </>
+      }
+    >
+      <Table density="compact" className="table-fixed min-w-176">
         <TableHeader>
-          <TableRow>
-            <TableHead>{translate('Environment')}</TableHead>
+          <TableRow divided={false}>
+            <TableHead className="ps-0">{translate('Environment')}</TableHead>
             <TableHead>{translate('Kind')}</TableHead>
             <TableHead>{translate('Size of production')}</TableHead>
-            <TableHead>{translate('Functions')}</TableHead>
-            <TableHead>{translate('What it runs')}</TableHead>
-            <TableHead>
+            <TableHead className="w-1/3">{translate('Functions')}</TableHead>
+            <TableHead className="w-11.5">
               <span className="sr-only">{translate('Actions')}</span>
             </TableHead>
           </TableRow>
@@ -88,24 +81,25 @@ export const EnvironmentsEditor: FC<{
               <TableRow
                 key={environment.key}
                 hoverable={false}
+                divided={false}
                 data-testid="calculator-environment"
               >
-                <TableCell className="align-top">
-                  <div className="min-w-36">
-                    <Input
-                      aria-label={translate('Name of {name}', { name: label })}
-                      value={environment.name}
-                      onChange={(event) =>
-                        update(environment.key, { name: event.target.value })
-                      }
-                    />
-                  </div>
+                <TableCell className="ps-0">
+                  <Input
+                    aria-label={translate('Name of {name}', { name: label })}
+                    value={environment.name}
+                    onChange={(event) =>
+                      update(environment.key, { name: event.target.value })
+                    }
+                  />
                 </TableCell>
-                <TableCell className="align-top">
+                <TableCell>
                   {reference ? (
-                    <span className="text-sm">
-                      {getKindLabel('production')}
-                    </span>
+                    <Input
+                      aria-label={translate('Kind of {name}', { name: label })}
+                      value={getKindLabel('production')}
+                      disabled
+                    />
                   ) : (
                     <NativeSelect
                       aria-label={translate('Kind of {name}', { name: label })}
@@ -124,70 +118,66 @@ export const EnvironmentsEditor: FC<{
                     </NativeSelect>
                   )}
                 </TableCell>
-                <TableCell className="align-top">
+                <TableCell>
                   {reference ? (
-                    <span className="text-sm">{formatScale(1)}</span>
+                    <Input
+                      aria-label={translate('Size of {name}', { name: label })}
+                      value={formatScale(1)}
+                      disabled
+                    />
                   ) : (
-                    <div className="min-w-28">
-                      <NumberInput
-                        aria-label={translate('Size of {name}', {
-                          name: label,
-                        })}
-                        min={5}
-                        max={400}
-                        step={5}
-                        unit="%"
-                        value={Math.round(environment.scale * 100)}
-                        onValueChange={(value) =>
-                          update(environment.key, {
-                            // Empty while it is typed over; asked for at 5% at least.
-                            scale:
-                              Math.min(
-                                Math.max(Math.round(Number(value) || 0), 0),
-                                400,
-                              ) / 100,
-                          })
-                        }
-                      />
-                    </div>
+                    <NumberInput
+                      aria-label={translate('Size of {name}', { name: label })}
+                      min={5}
+                      max={400}
+                      step={5}
+                      unit="%"
+                      value={Math.round(environment.scale * 100)}
+                      onValueChange={(value) =>
+                        update(environment.key, {
+                          // Empty while it is typed over; asked for at 5% at least.
+                          scale:
+                            Math.min(
+                              Math.max(Math.round(Number(value) || 0), 0),
+                              400,
+                            ) / 100,
+                        })
+                      }
+                    />
                   )}
                 </TableCell>
-                <TableCell className="align-top">
+                <TableCell>
                   {reference ? (
-                    <span className="text-sm">
-                      {translate('As the template names')}
-                    </span>
+                    <Input
+                      aria-label={translate('Functions of {name}', {
+                        name: label,
+                      })}
+                      value={translate('As the template names')}
+                      disabled
+                    />
                   ) : (
-                    <div className="min-w-52">
-                      <NativeSelect
-                        aria-label={translate('Functions of {name}', {
-                          name: label,
-                        })}
-                        value={environment.oneOfEach ? 'one' : 'all'}
-                        onChange={(event) =>
-                          update(environment.key, {
-                            oneOfEach: event.target.value === 'one',
-                          })
-                        }
-                      >
-                        <option value="one">{translate('One of each')}</option>
-                        <option value="all">
-                          {translate('As many as production')}
-                        </option>
-                      </NativeSelect>
-                    </div>
+                    <NativeSelect
+                      aria-label={translate('Functions of {name}', {
+                        name: label,
+                      })}
+                      value={environment.oneOfEach ? 'one' : 'all'}
+                      onChange={(event) =>
+                        update(environment.key, {
+                          oneOfEach: event.target.value === 'one',
+                        })
+                      }
+                    >
+                      <option value="one">{translate('One of each')}</option>
+                      <option value="all">
+                        {translate('As many as production')}
+                      </option>
+                    </NativeSelect>
                   )}
                 </TableCell>
-                <TableCell className="align-top">
-                  <span className="text-sm text-tertiary">
-                    {describeEnvironment(environment)}
-                  </span>
-                </TableCell>
-                <TableCell className="align-top">
+                <TableCell>
                   {!reference && (
                     <BaseButton
-                      variant="tertiary"
-                      size="sm"
+                      variant="text-danger"
                       iconNode={<TrashIcon weight="bold" />}
                       aria-label={translate('Remove {name}', { name: label })}
                       onClick={() =>
@@ -207,7 +197,8 @@ export const EnvironmentsEditor: FC<{
       </Table>
       <div>
         <BaseButton
-          variant="tertiary"
+          variant="text-primary"
+          size={buttonSize}
           label={translate('Add environment')}
           iconNode={<PlusIcon weight="bold" />}
           disabled={full}
@@ -228,6 +219,6 @@ export const EnvironmentsEditor: FC<{
           }
         />
       </div>
-    </section>
+    </DialogSection>
   );
 };

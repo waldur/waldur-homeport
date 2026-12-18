@@ -1,10 +1,10 @@
 import {
-  CalculatorIcon,
+  CheckCircleIcon,
   CubeIcon,
   DesktopTowerIcon,
   FilePdfIcon,
+  InfoIcon,
   PencilSimpleIcon,
-  PlusCircleIcon,
 } from '@phosphor-icons/react';
 import {
   keepPreviousData,
@@ -52,20 +52,29 @@ import {
   ServiceQuote,
   TierEnum,
 } from 'waldur-js-client';
+import { PageHeader, SectionCard } from 'waldur-layout';
 import { useNotify } from 'waldur-notifications';
 import { useManagedMutation } from 'waldur-shell';
-import { Column, renderFieldOrDash, Table, useRowsTable } from 'waldur-table';
 import {
+  CellHint,
+  Column,
+  renderFieldOrDash,
+  Table,
+  useRowsTable,
+} from 'waldur-table';
+import {
+  AlertItem,
+  Badge,
   BaseButton,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
   Checkbox,
   CloseDialogButton,
   cn,
+  DialogSection,
+  FormText,
+  HelpIcon,
   LoadingSpinner,
   ModalDialog,
+  ModeOptionGroup,
   NativeSelect,
   RadioGroup,
   saveFile,
@@ -108,10 +117,11 @@ import {
   PlanEnvironment,
   PRODUCTION_KEY,
 } from './environments';
-import { describeEnvironment, EnvironmentsEditor } from './EnvironmentsEditor';
+import { EnvironmentsEditor } from './EnvironmentsEditor';
 import { FunctionsEditor } from './FunctionsEditor';
 import { ServiceItem, ServicesEditor, servicesRequest } from './ServicesEditor';
-import { ChoiceCard, TemplateGallery } from './TemplateGallery';
+import { TemplateGallery } from './TemplateGallery';
+import { useButtonSize } from './useButtonSize';
 
 interface NamedRef {
   uuid: string;
@@ -130,6 +140,10 @@ interface Inputs {
   customer?: NamedRef | null;
   project?: NamedRef | null;
 }
+
+/** The headed parts of a card, a line between one and the next. */
+const CARD_PARTS =
+  'flex flex-col gap-6 *:min-w-0 [&>section+section]:border-t [&>section+section]:border-secondary [&>section+section]:pt-6';
 
 /** The organization prices are asked for, if its prices are chosen. */
 const pricedCustomer = (values: Inputs) =>
@@ -150,38 +164,30 @@ const difference = (monthly?: string | null, cheapest?: string | null) => {
 const OfferingSelect: FC<{
   row: QuoteComponent;
   onChoose(offering: string): void;
-}> = ({ row, onChoose }) => {
-  if (!row.candidates.length) {
-    return (
-      <span className="text-sm text-tertiary">
-        {translate('No offering in this category can be ordered.')}
-      </span>
-    );
-  }
-  return (
-    <NativeSelect
-      size="sm"
-      aria-label={translate('Offering for {name}', { name: row.name })}
-      value={row.chosen_offering_uuid || ''}
-      onChange={(event) => onChoose(event.target.value)}
-    >
-      {!row.chosen_offering_uuid && (
-        <option value="">{translate('No offering covers the sizing')}</option>
-      )}
-      {row.candidates.map((candidate) => (
-        <option
-          key={candidate.offering_uuid}
-          value={candidate.offering_uuid}
-          disabled={!candidate.fits}
-        >
-          {candidate.fits
-            ? `${candidate.offering_name} · ${candidate.provider_name} · ${candidate.plan_name} · ${money(candidate.monthly)}${difference(candidate.monthly, row.cheapest_monthly)}`
-            : `${candidate.offering_name} · ${candidate.provider_name} — ${candidate.problem}`}
-        </option>
-      ))}
-    </NativeSelect>
-  );
-};
+}> = ({ row, onChoose }) => (
+  <NativeSelect
+    size="sm"
+    className="min-w-44"
+    aria-label={translate('Offering for {name}', { name: row.name })}
+    value={row.chosen_offering_uuid || ''}
+    onChange={(event) => onChoose(event.target.value)}
+  >
+    {!row.chosen_offering_uuid && (
+      <option value="">{translate('No offering covers the sizing')}</option>
+    )}
+    {row.candidates.map((candidate) => (
+      <option
+        key={candidate.offering_uuid}
+        value={candidate.offering_uuid}
+        disabled={!candidate.fits}
+      >
+        {candidate.fits
+          ? `${candidate.offering_name} · ${candidate.provider_name} · ${candidate.plan_name} · ${money(candidate.monthly)}${difference(candidate.monthly, row.cheapest_monthly)}`
+          : `${candidate.offering_name} · ${candidate.provider_name} — ${candidate.problem}`}
+      </option>
+    ))}
+  </NativeSelect>
+);
 
 const NOT_AVAILABLE = () => translate('Not available');
 
@@ -241,7 +247,6 @@ const quoteOptions = (
 const combineQuotes = (results: QueryObserverResult<Quote>[]) => ({
   data: results.map((result) => result.data),
   updating: results.some((result) => result.isPlaceholderData),
-  loading: results.some((result) => result.isLoading),
   error: results.find((result) => result.error)?.error,
   refetch: () => results.forEach((result) => result.refetch()),
 });
@@ -255,7 +260,7 @@ const PhaseCellView: FC<{
   included: boolean;
   onToggle(included: boolean): void;
 }> = ({ name, environment, cell, sizing, included, onToggle }) => (
-  <div className="flex items-start gap-2">
+  <div className="flex items-center gap-2">
     <Checkbox
       checked={included}
       onCheckedChange={onToggle}
@@ -264,25 +269,19 @@ const PhaseCellView: FC<{
         phase: environment,
       })}
     />
-    <div className="flex flex-col">
-      {cell.monthly === null ? (
-        <span className="text-sm text-danger" title={cell.problem || undefined}>
-          {cell.problem
-            ? translate('Not available: {reason}', { reason: cell.problem })
-            : NOT_AVAILABLE()}
+    {cell.monthly === null ? (
+      <CellHint hint={cell.problem}>
+        <Badge variant="danger" shape="pill">
+          {NOT_AVAILABLE()}
+        </Badge>
+      </CellHint>
+    ) : (
+      <CellHint hint={sizing}>
+        <span className={included ? undefined : 'text-quaternary line-through'}>
+          {money(cell.monthly)}
         </span>
-      ) : (
-        <span
-          className={cn(
-            'text-sm',
-            included ? 'text-primary' : 'text-quaternary line-through',
-          )}
-        >
-          {translate('{price} / month', { price: money(cell.monthly) })}
-        </span>
-      )}
-      {sizing && <span className="text-xs text-tertiary">{sizing}</span>}
-    </div>
+      </CellHint>
+    )}
   </div>
 );
 
@@ -304,6 +303,8 @@ const ResourcesTable: FC<{
   /** The cost plan as the export writes it: a header, then its rows. */
   exportRows(): string[][];
   actions: ReactNode;
+  /** Whether newer prices are on their way. */
+  updating: boolean;
 }> = ({
   environments,
   quotes,
@@ -314,7 +315,11 @@ const ResourcesTable: FC<{
   onToggle,
   exportRows,
   actions,
+  updating,
 }) => {
+  const buttonSize = useButtonSize();
+  // The table draws its buttons in the section's heading row.
+  const [toolbarNode, setToolbarNode] = useState<HTMLDivElement | null>(null);
   const rows = quotes[PRODUCTION_KEY].components;
   // The page passes new handlers on every render; the columns read the
   // latest through a ref, so they are not rebuilt (and their cells
@@ -339,14 +344,15 @@ const ResourcesTable: FC<{
     () => [
       {
         title: translate('Function'),
+        width: '150px',
         render: ({ row }) => (
-          <div>
-            <div className="font-medium">{row.name}</div>
-            <div className="text-sm text-tertiary">
-              {getRoleLabel(row.role)}
-              {row.category_title ? ` · ${row.category_title}` : ''}
-            </div>
-          </div>
+          <CellHint
+            hint={[getRoleLabel(row.role), row.category_title]
+              .filter(Boolean)
+              .join(' · ')}
+          >
+            {row.name}
+          </CellHint>
         ),
       },
       {
@@ -357,11 +363,13 @@ const ResourcesTable: FC<{
             (candidate) => candidate.offering_uuid === chosen[row.uuid],
           );
           return (
-            <div>
+            <div className="flex items-center gap-1">
               {reason ? (
-                <span className="text-sm text-danger">
-                  {translate('Not allowed: {reason}', { reason })}
-                </span>
+                <CellHint hint={reason}>
+                  <Badge variant="danger" shape="pill">
+                    {translate('Not allowed')}
+                  </Badge>
+                </CellHint>
               ) : (
                 <OfferingSelect
                   row={row}
@@ -371,11 +379,11 @@ const ResourcesTable: FC<{
                 />
               )}
               {chosenCandidate?.usage_components?.length ? (
-                <div className="text-sm text-tertiary">
-                  {translate('Plus usage: {components}', {
+                <HelpIcon
+                  label={translate('Plus usage: {components}', {
                     components: chosenCandidate.usage_components.join(', '),
                   })}
-                </div>
+                />
               ) : null}
             </div>
           );
@@ -383,6 +391,7 @@ const ResourcesTable: FC<{
       },
       ...environments.map((environment): Column<QuoteComponent> => ({
         title: environment.name || getKindLabel(environment.kind),
+        width: '120px',
         render: ({ row }) => {
           if (getBlockedReason(row)) return renderFieldOrDash(null);
           const own = quotes[environment.key]?.components.find(
@@ -406,19 +415,41 @@ const ResourcesTable: FC<{
     [environments, quotes, chosen, excluded],
   );
   return (
-    <Table<QuoteComponent>
-      {...tableProps}
-      columns={columns}
-      rowKey="uuid"
-      title={translate('Resources from the marketplace')}
-      verboseName={translate('functions')}
-      hasQuery={false}
-      hasPagination={false}
-      placeholderHasRetry={false}
-      rowVariant={({ row }) => (getBlockedReason(row) ? 'danger' : undefined)}
-      enableExport
-      tableActions={actions}
-    />
+    <DialogSection
+      headingLevel={4}
+      title={
+        <>
+          <span className="text-base">
+            {translate('Resources from the marketplace')}
+          </span>
+          <HelpIcon label={translate('Prices per month')} />
+        </>
+      }
+      actions={<div ref={setToolbarNode} />}
+      aria-busy={updating}
+      className={cn(updating && 'opacity-60')}
+    >
+      <Table<QuoteComponent>
+        {...tableProps}
+        columns={columns}
+        rowKey="uuid"
+        title={translate('Resources from the marketplace')}
+        hasActionBar={false}
+        fullWidth
+        // In a card, not on the page: on a phone it stays within the section.
+        className="max-sm:mx-0 max-sm:rounded-lg"
+        portal={{ toolbar: toolbarNode }}
+        verboseName={translate('functions')}
+        hasQuery={false}
+        hasPagination={false}
+        minHeight="auto"
+        placeholderHasRetry={false}
+        rowVariant={({ row }) => (getBlockedReason(row) ? 'danger' : undefined)}
+        enableExport
+        dropdownActionsSize={buttonSize}
+        tableActions={actions}
+      />
+    </DialogSection>
   );
 };
 
@@ -515,7 +546,7 @@ const CreateFromQuoteDialog: FC<{
         <form onSubmit={handleSubmit}>
           <ModalDialog
             title={translate('Create infosystem')}
-            iconNode={<PlusCircleIcon weight="bold" />}
+            iconNode={<CheckCircleIcon weight="bold" />}
             footer={
               <>
                 <CloseDialogButton />
@@ -527,37 +558,39 @@ const CreateFromQuoteDialog: FC<{
               </>
             }
           >
-            <p className="text-sm text-tertiary">
-              {components
-                ? translate(
-                    'Its functions become planned components on the offerings chosen. Nothing is ordered.',
-                  )
-                : translate(
-                    'Its functions become planned components on the offerings chosen, with their connections. Nothing is ordered.',
-                  )}
-            </p>
-            {ordersServices && (
+            <div className="flex flex-col gap-4">
               <p className="text-sm text-tertiary">
-                {translate(
-                  'The services are not part of it: order them from the marketplace.',
-                )}
+                {components
+                  ? translate(
+                      'Its functions become planned components on the offerings chosen. Nothing is ordered.',
+                    )
+                  : translate(
+                      'Its functions become planned components on the offerings chosen, with their connections. Nothing is ordered.',
+                    )}
               </p>
-            )}
-            <p className="text-sm text-tertiary">
-              {translate('Environments: {environments}.', {
-                environments: environments
-                  .map((environment) => environment.name)
-                  .join(', '),
-              })}
-            </p>
-            <StringGroup
-              name="name"
-              label={translate('Name')}
-              required
-              validate={required}
-              autoFocus
-              spaceless
-            />
+              {ordersServices && (
+                <p className="text-sm text-tertiary">
+                  {translate(
+                    'The services are not part of it: order them from the marketplace.',
+                  )}
+                </p>
+              )}
+              <p className="text-sm text-tertiary">
+                {translate('Environments: {environments}.', {
+                  environments: environments
+                    .map((environment) => environment.name)
+                    .join(', '),
+                })}
+              </p>
+              <StringGroup
+                name="name"
+                label={translate('Name')}
+                required
+                validate={required}
+                autoFocus
+                spaceless
+              />
+            </div>
           </ModalDialog>
         </form>
       )}
@@ -629,6 +662,8 @@ const PricingFields: FC = () => {
 };
 
 const QuotePanel: FC<{
+  /** The steps before the prices. */
+  children: ReactNode;
   templates: InfosystemTemplate[];
   categories: SizedCategory[];
   /** The draft's functions that can be priced; null for a template. */
@@ -638,6 +673,7 @@ const QuotePanel: FC<{
   services: ServiceItemRequest[];
   serviceQuote?: ServiceQuote;
 }> = ({
+  children,
   templates,
   categories,
   components,
@@ -645,6 +681,7 @@ const QuotePanel: FC<{
   services,
   serviceQuote,
 }) => {
+  const buttonSize = useButtonSize();
   const { values } = useFormState<Inputs>({ subscription: { values: true } });
   const { showErrorResponse } = useNotify();
   const [exporting, setExporting] = useState(false);
@@ -737,41 +774,46 @@ const QuotePanel: FC<{
     [debouncedEnvironments, quotes, chosen, excluded],
   );
 
-  const pricing = (
-    <section className="flex flex-col gap-3">
-      <h5 className="mb-0">{translate('Prices')}</h5>
-      <PricingFields />
-    </section>
+  // One form, read top to bottom: what runs, where, and what it costs.
+  const renderForm = (cost: ReactNode, resources?: ReactNode) => (
+    <div className="flex flex-col gap-4">
+      {children}
+      <SectionCard
+        title={translate('What it costs')}
+        contentClassName={CARD_PARTS}
+      >
+        <DialogSection
+          headingLevel={4}
+          title={<span className="text-base">{translate('Prices')}</span>}
+        >
+          <PricingFields />
+        </DialogSection>
+        <DialogSection
+          headingLevel={4}
+          title={<span className="text-base">{translate('Monthly cost')}</span>}
+        >
+          {cost}
+        </DialogSection>
+        {resources}
+      </SectionCard>
+    </div>
   );
   if (!request) {
-    return (
-      <>
-        {pricing}
-        <p className="text-tertiary">
-          {isDraft
-            ? translate(
-                'Name a function and choose its category to see the price.',
-              )
-            : translate('Choose a template to see the price.')}
-        </p>
-      </>
+    return renderForm(
+      <FormText>
+        {isDraft
+          ? translate(
+              'Name a function and choose its category to see the price.',
+            )
+          : translate('Choose a template to see the price.')}
+      </FormText>,
     );
   }
   if (results.error) {
-    return (
-      <>
-        {pricing}
-        <LoadingErred loadData={results.refetch} />
-      </>
-    );
+    return renderForm(<LoadingErred loadData={results.refetch} />);
   }
   if (!production || debouncedEnvironments.some((e) => !quotes[e.key])) {
-    return (
-      <>
-        {pricing}
-        <LoadingSpinner />
-      </>
-    );
+    return renderForm(<LoadingSpinner />);
   }
   const templateName = isDraft
     ? translate('Custom')
@@ -900,139 +942,133 @@ const QuotePanel: FC<{
   );
   const servicesMonthly = Number(serviceQuote?.monthly || 0);
   const servicesOnce = Number(serviceQuote?.one_time || 0);
-  return (
-    <>
-      {pricing}
-      <div
-        aria-busy={updating}
-        className={cn('flex flex-col gap-5', updating && 'opacity-60')}
-      >
-        {updating && (
-          <p className="mb-0 text-sm text-tertiary" role="status">
-            {translate('Updating prices…')}
-          </p>
-        )}
-        <div className="flex flex-col gap-2">
-          <StatCardGrid
-            stats={debouncedEnvironments
-              .map((environment) => ({
-                label: environment.name || getKindLabel(environment.kind),
-                value: translate('{price} / month', {
-                  price: money(monthly[environment.key]),
-                }),
-                footer: isReference(environment)
-                  ? translate('{price} per year', {
-                      price: money(productionMonthly * 12),
-                    })
-                  : describeEnvironment(environment),
-              }))
-              .concat(
-                services.length
-                  ? [
-                      {
-                        label: translate('Services'),
-                        value: translate('{price} / month', {
-                          price: money(servicesMonthly),
-                        }),
-                        footer: translate('plus {price} once', {
-                          price: money(servicesOnce),
-                        }),
-                      },
-                    ]
-                  : [],
-              )}
-          />
-          {services.length > 0 && (
-            <p className="mb-0 font-medium">
-              {translate(
-                'After go-live, production and services cost {monthly} a month, {yearly} a year, plus {once} once.',
+  return renderForm(
+    <div
+      aria-busy={updating}
+      className={cn('flex flex-col gap-4', updating && 'opacity-60')}
+    >
+      <StatCardGrid
+        size="sm"
+        spaceless
+        stats={[
+          ...debouncedEnvironments.map((environment) => ({
+            label: environment.name || getKindLabel(environment.kind),
+            value: money(monthly[environment.key]),
+            footer: isReference(environment)
+              ? translate('{price} per year', {
+                  price: money(productionMonthly * 12),
+                })
+              : undefined,
+          })),
+          ...(services.length
+            ? [
                 {
-                  monthly: money(productionMonthly + servicesMonthly),
-                  yearly: money((productionMonthly + servicesMonthly) * 12),
-                  once: money(servicesOnce),
+                  label: translate('Services'),
+                  value: money(servicesMonthly),
+                  footer: translate('plus {price} once', {
+                    price: money(servicesOnce),
+                  }),
                 },
-              )}
-            </p>
+              ]
+            : []),
+        ]}
+      />
+      {services.length > 0 && (
+        <p className="mb-0 text-sm font-medium">
+          {translate(
+            'After go-live, production and services cost {monthly} a month, {yearly} a year, plus {once} once.',
+            {
+              monthly: money(productionMonthly + servicesMonthly),
+              yearly: money((productionMonthly + servicesMonthly) * 12),
+              once: money(servicesOnce),
+            },
           )}
-          <p className="mb-0 text-sm text-tertiary">
-            {request.customer
-              ? translate(
-                  "The plans' prices as of {date}, net (excluding VAT) and before the organization's discounts and credit.",
-                  { date: formatDate(new Date()) },
+        </p>
+      )}
+      {!production.complete && (
+        <AlertItem
+          type="floating"
+          variant="warning"
+          title={translate(
+            'No offering covers some functions: the totals leave them out.',
+          )}
+        />
+      )}
+      <p className="mb-0 text-sm text-quaternary" role="status">
+        {updating
+          ? translate('Updating prices…')
+          : request.customer
+            ? translate(
+                "The plans' prices as of {date}, net (excluding VAT) and before the organization's discounts and credit.",
+                { date: formatDate(new Date()) },
+              )
+            : translate('List prices as of {date}, net (excluding VAT).', {
+                date: formatDate(new Date()),
+              })}
+      </p>
+    </div>,
+    <>
+      <ResourcesTable
+        updating={updating}
+        environments={debouncedEnvironments}
+        quotes={quotes}
+        chosen={chosen}
+        excluded={excluded}
+        sizingText={sizingText}
+        onChoose={(component, offering) =>
+          setChoices((current) => ({ ...current, [component]: offering }))
+        }
+        onToggle={(environment, component, included) =>
+          setExcluded((current) => ({
+            ...current,
+            [excludedKey(environment, component)]: !included,
+          }))
+        }
+        exportRows={exportRows}
+        actions={
+          <BaseButton
+            variant="tertiary"
+            size={buttonSize}
+            label={translate('Cost plan PDF')}
+            iconNode={<FilePdfIcon weight="bold" />}
+            onClick={exportPdf}
+            pending={exporting}
+          />
+        }
+      />
+      <div className="flex justify-end">
+        <BaseButton
+          variant="primary"
+          size="lg"
+          label={translate('Create infosystem')}
+          iconNode={<CheckCircleIcon weight="bold" />}
+          disabled={!customer}
+          disabledReason={
+            customer
+              ? undefined
+              : translate(
+                  "Choose the organization's prices to create it there.",
                 )
-              : translate('List prices as of {date}, net (excluding VAT).', {
-                  date: formatDate(new Date()),
-                })}
-          </p>
-        </div>
-        {!production.complete && (
-          <p className="text-warning">
-            {translate(
-              'No offering covers some functions: the totals leave them out.',
-            )}
-          </p>
-        )}
-        <ResourcesTable
-          environments={debouncedEnvironments}
-          quotes={quotes}
-          chosen={chosen}
-          excluded={excluded}
-          sizingText={sizingText}
-          onChoose={(component, offering) =>
-            setChoices((current) => ({ ...current, [component]: offering }))
           }
-          onToggle={(environment, component, included) =>
-            setExcluded((current) => ({
-              ...current,
-              [excludedKey(environment, component)]: !included,
-            }))
-          }
-          exportRows={exportRows}
-          actions={
-            <div className="flex flex-wrap gap-2">
-              <BaseButton
-                variant="tertiary"
-                label={translate('Cost plan PDF')}
-                iconNode={<FilePdfIcon weight="bold" />}
-                onClick={exportPdf}
-                pending={exporting}
-              />
-            </div>
+          onClick={() =>
+            openDialog(CreateFromQuoteDialog, {
+              resolve: {
+                inputs: values,
+                choices: chosen,
+                templateName: isDraft ? '' : templateName,
+                environments: created,
+                components: request.components,
+                ordersServices: services.length > 0,
+              },
+            })
           }
         />
-        <div className="flex justify-end">
-          <BaseButton
-            variant="primary"
-            label={translate('Create infosystem')}
-            iconNode={<PlusCircleIcon weight="bold" />}
-            disabled={!customer}
-            tooltip={
-              customer
-                ? undefined
-                : translate(
-                    "Choose the organization's prices above to create it there.",
-                  )
-            }
-            onClick={() =>
-              openDialog(CreateFromQuoteDialog, {
-                resolve: {
-                  inputs: values,
-                  choices: chosen,
-                  templateName: isDraft ? '' : templateName,
-                  environments: created,
-                  components: request.components,
-                  ordersServices: services.length > 0,
-                },
-              })
-            }
-          />
-        </div>
       </div>
-    </>
+    </>,
   );
 };
 
-/** What a template contains, opened from its card. */
+/** What a template contains, opened from beside the section's title. */
 const TemplateDetailsDialog: FC<{
   resolve: {
     template: InfosystemTemplate;
@@ -1063,47 +1099,44 @@ const TemplateDetailsDialog: FC<{
   );
 };
 
-/** What the template costs in production, as is, at list prices or the organization's. */
-const TemplatePrice: FC<{ template: string }> = ({ template }) => {
+/**
+ * What each template costs in production, as is, in words: at list prices
+ * or the organization's.
+ */
+const useTemplatePrices = (templates: InfosystemTemplate[]) => {
   const { values } = useFormState<Inputs>({ subscription: { values: true } });
   const customer = pricedCustomer(values);
-  const request = useMemo<QuoteRequest>(
-    () => ({
-      template,
-      components: null,
-      customer,
-      project: (customer && values.project?.uuid) || null,
-      tier: values.tier,
-      choices: {},
-      platform: values.platform || null,
+  const results = useQueries({
+    queries: templates.map((template) =>
+      quoteOptions(
+        {
+          template: template.uuid,
+          components: null,
+          customer,
+          project: (customer && values.project?.uuid) || null,
+          tier: values.tier,
+          choices: {},
+          platform: values.platform || null,
+        },
+        PRODUCTION,
+      ),
+    ),
+  });
+  return Object.fromEntries(
+    templates.map((template, index) => {
+      const { data, error } = results[index];
+      if (error) return [template.uuid, translate('Unable to price it.')];
+      if (!data) return [template.uuid, translate('Pricing…')];
+      const price = translate('Production from {price} / month.', {
+        price: money(Number(data.monthly)),
+      });
+      return [
+        template.uuid,
+        data.complete
+          ? price
+          : `${price} ${translate('No offering covers some functions.')}`,
+      ];
     }),
-    [template, customer, values.project?.uuid, values.tier, values.platform],
-  );
-  const { data, error, isPlaceholderData } = useQuery(
-    quoteOptions(request, PRODUCTION),
-  );
-  if (error) {
-    return (
-      <span className="text-tertiary">{translate('Unable to price it.')}</span>
-    );
-  }
-  if (!data) {
-    return <span className="text-tertiary">{translate('Pricing…')}</span>;
-  }
-  return (
-    <span className={cn('flex flex-col', isPlaceholderData && 'opacity-60')}>
-      <span className="text-tertiary">
-        {translate('Production from')}{' '}
-        <span className="font-semibold text-primary">
-          {translate('{price} / month', { price: money(Number(data.monthly)) })}
-        </span>
-      </span>
-      {!data.complete && (
-        <span className="text-xs text-warning">
-          {translate('No offering covers some functions.')}
-        </span>
-      )}
-    </span>
   );
 };
 
@@ -1119,9 +1152,9 @@ const PRODUCTION: PlanEnvironment = {
 /** The picture of a platform on its card. */
 const PlatformPicture: FC<{ platform: string }> = ({ platform }) =>
   platform === 'virtual-machines' ? (
-    <DesktopTowerIcon weight="bold" className="size-6" />
+    <DesktopTowerIcon weight="bold" />
   ) : (
-    <CubeIcon weight="bold" className="size-6" />
+    <CubeIcon weight="bold" />
   );
 
 /**
@@ -1133,44 +1166,32 @@ const PlatformSelector: FC<{ platforms: Platform[] }> = ({ platforms }) => {
   const { values } = useFormState<Inputs>({ subscription: { values: true } });
   if (!platforms.length) return null;
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 font-semibold text-primary">
-        {translate('Runtime platform')}
-      </legend>
-      <p className="mb-2 text-sm text-tertiary">
-        {translate(
-          'Where the application functions of every topology run. Databases, storage and services keep their own offerings.',
-        )}
-      </p>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {platforms.map((platform) => {
-          return (
-            <ChoiceCard
-              key={platform.category_uuid}
-              name="calculator-platform"
-              value={platform.category_uuid}
-              selected={values.platform === platform.category_uuid}
-              onChange={(value) => form.change('platform', value)}
-              picture={
-                <span className="flex items-center gap-3">
-                  <span
-                    className="flex size-10 items-center justify-center rounded-md bg-secondary text-brand"
-                    aria-hidden
-                  >
-                    <PlatformPicture platform={platform.key} />
-                  </span>
-                </span>
-              }
-              title={platform.name}
-              description={platform.description}
-              facts={translate('Priced on the offerings of {category}', {
-                category: platform.category_title,
-              })}
-            />
-          );
-        })}
-      </div>
-    </fieldset>
+    <DialogSection
+      headingLevel={4}
+      title={
+        <>
+          <span className="text-base">{translate('Runtime platform')}</span>
+          <HelpIcon
+            label={translate(
+              'Applies to application functions. Databases, storage and services keep their own offerings.',
+            )}
+          />
+        </>
+      }
+    >
+      <ModeOptionGroup
+        size="md"
+        ariaLabel={translate('Runtime platform')}
+        value={values.platform}
+        onSelect={(value) => form.change('platform', value)}
+        options={platforms.map((platform) => ({
+          key: platform.category_uuid,
+          title: platform.name,
+          description: platform.description,
+          icon: <PlatformPicture platform={platform.key} />,
+        }))}
+      />
+    </DialogSection>
   );
 };
 
@@ -1185,31 +1206,30 @@ const SizeSelector: FC = () => {
   const form = useForm<Inputs>();
   const { values } = useFormState<Inputs>({ subscription: { values: true } });
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 font-semibold text-primary">
-        {translate('Size')}
-      </legend>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {getTierOptions().map((option) => (
-          <ChoiceCard
-            key={option.value}
-            name="calculator-size"
-            value={option.value}
-            selected={values.tier === option.value}
-            onChange={(value) => form.change('tier', value as TierEnum)}
-            title={option.label}
-            description={TIER_DESCRIPTIONS[option.value]()}
-          />
-        ))}
-      </div>
-    </fieldset>
+    <DialogSection
+      headingLevel={4}
+      title={<span className="text-base">{translate('Size')}</span>}
+    >
+      <ModeOptionGroup
+        size="md"
+        ariaLabel={translate('Size')}
+        className="sm:grid-cols-3"
+        value={values.tier}
+        onSelect={(value) => form.change('tier', value as TierEnum)}
+        options={getTierOptions().map((option) => ({
+          key: option.value,
+          title: option.label,
+          description: TIER_DESCRIPTIONS[option.value](),
+        }))}
+      />
+    </DialogSection>
   );
 };
 
 /**
  * The calculator, step by step: the starting point, its size, the
  * environments it runs in, and their prices. The draft is kept while
- * templates are looked at, and comes back with "Your own functions".
+ * templates are looked at, and comes back with "Add your own functions".
  */
 const CalculatorBody: FC<{
   templates: InfosystemTemplate[];
@@ -1292,57 +1312,87 @@ const CalculatorBody: FC<{
     setFunctions(draftFromTemplate(template.components));
     form.change('template', CUSTOM);
   };
+  const buttonSize = useButtonSize();
+  const [addingOwn, setAddingOwn] = useState(false);
+  const prices = useTemplatePrices(templates);
+  const selected = templates.find((item) => item.uuid === values.template);
   return (
-    <div className="flex flex-col gap-6">
-      <PlatformSelector platforms={platforms} />
-      <TemplateGallery
-        templates={templates}
-        value={values.template}
-        onChange={(value) => form.change('template', value)}
-        renderPrice={(template) => <TemplatePrice template={template.uuid} />}
-        onDetails={(template) =>
-          openDialog(TemplateDetailsDialog, {
-            resolve: { template, onCustomize: customize },
-            size: 'xl',
-          })
-        }
-      />
-      {isDraft && (
-        <section className="flex flex-col gap-2">
-          <h5 className="mb-0">{translate('Functions')}</h5>
-          <p className="mb-0 text-sm text-tertiary">
-            {translate(
-              'Each function is priced on the offerings of its category that can provide it. Size is applied on top, and the environments below run it at their own share.',
-            )}
-          </p>
+    <QuotePanel
+      templates={templates}
+      categories={categories}
+      components={components}
+      environments={environments}
+      services={services}
+      serviceQuote={services.length ? serviceQuote.data : undefined}
+    >
+      <SectionCard
+        title={translate('What you run')}
+        contentClassName={CARD_PARTS}
+      >
+        <PlatformSelector platforms={platforms} />
+        {templates.length > 0 && (
+          <DialogSection
+            headingLevel={4}
+            title={
+              <span className="text-base">{translate('Starting point')}</span>
+            }
+            actions={
+              selected && (
+                <BaseButton
+                  variant="tertiary"
+                  size={buttonSize}
+                  label={translate('Details of {name}', {
+                    name: selected.name,
+                  })}
+                  iconNode={<InfoIcon weight="bold" />}
+                  onClick={() =>
+                    openDialog(TemplateDetailsDialog, {
+                      resolve: { template: selected, onCustomize: customize },
+                      size: 'xl',
+                    })
+                  }
+                />
+              )
+            }
+          >
+            <TemplateGallery
+              templates={templates}
+              value={values.template}
+              onChange={(value) => {
+                setAddingOwn(value === CUSTOM);
+                form.change('template', value);
+              }}
+              prices={prices}
+            />
+          </DialogSection>
+        )}
+        {isDraft && (
           <FunctionsEditor
             functions={functions}
             categories={categories}
             problems={problems}
             onChange={setFunctions}
+            autoFocus={addingOwn}
           />
-        </section>
-      )}
-      <SizeSelector />
-      <EnvironmentsEditor
-        environments={environments}
-        onChange={setEnvironments}
-      />
-      <ServicesEditor
-        offerings={serviceOfferings.data || []}
-        items={serviceItems}
-        quote={services.length ? serviceQuote.data : undefined}
-        onChange={setServiceItems}
-      />
-      <QuotePanel
-        templates={templates}
-        categories={categories}
-        components={components}
-        environments={environments}
-        services={services}
-        serviceQuote={services.length ? serviceQuote.data : undefined}
-      />
-    </div>
+        )}
+        <SizeSelector />
+      </SectionCard>
+      <SectionCard
+        title={translate('Where it runs')}
+        contentClassName={CARD_PARTS}
+      >
+        <EnvironmentsEditor
+          environments={environments}
+          onChange={setEnvironments}
+        />
+        <ServicesEditor
+          offerings={serviceOfferings.data || []}
+          items={serviceItems}
+          quote={services.length ? serviceQuote.data : undefined}
+          onChange={setServiceItems}
+        />
+      </SectionCard>
+    </QuotePanel>
   );
 };
 
@@ -1410,28 +1460,24 @@ export const TemplateCalculator: FC = () => {
     return <LoadingErred loadData={categories.refetch} />;
   }
   return (
-    <div>
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <CalculatorIcon weight="bold" />
-            {translate('Price calculator')}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Form<Inputs>
-            onSubmit={() => undefined}
-            initialValues={initialValues}
-            render={() => (
-              <CalculatorBody
-                templates={templates.data || []}
-                categories={categories.data || []}
-                platforms={platforms.data || []}
-              />
-            )}
+    <>
+      <PageHeader
+        title={translate('Price calculator')}
+        description={translate(
+          'Choose what the infosystem runs and where, and see what each environment costs.',
+        )}
+      />
+      <Form<Inputs>
+        onSubmit={() => undefined}
+        initialValues={initialValues}
+        render={() => (
+          <CalculatorBody
+            templates={templates.data || []}
+            categories={categories.data || []}
+            platforms={platforms.data || []}
           />
-        </CardContent>
-      </Card>
-    </div>
+        )}
+      />
+    </>
   );
 };

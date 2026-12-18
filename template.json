@@ -3304,6 +3304,11 @@
       "feature_area": "ai-inference"
     }
   },
+  "Add a service to include it in the price.": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "Add a suggestion or plan a change first.": {
     "context": {
       "feature_area": "plan"
@@ -4295,6 +4300,11 @@
   "Add your notes here": {
     "context": {
       "feature_area": "create-review"
+    }
+  },
+  "Add your own functions": {
+    "context": {
+      "feature_area": "calculator"
     }
   },
   "Add {amount} of credit for this month": {
@@ -7385,6 +7395,11 @@
   "Applies to all deployments.": {
     "context": {
       "feature_area": "changelog"
+    }
+  },
+  "Applies to application functions. Databases, storage and services keep their own offerings.": {
+    "context": {
+      "feature_area": "calculator"
     }
   },
   "Applies to every project without its own goal.": {
@@ -15853,7 +15868,7 @@
       "feature_area": "forecast"
     }
   },
-  "Choose the organization's prices above to create it there.": {
+  "Choose the organization's prices to create it there.": {
     "context": {
       "feature_area": "calculator"
     }
@@ -15902,6 +15917,12 @@
   "Choose what the form starts from, and give it a name.": {
     "context": {
       "feature_area": "call-forms"
+    }
+  },
+  "Choose what the infosystem runs and where, and see what each environment costs.": {
+    "context": {
+      "feature_area": "calculator",
+      "has_api_calls": true
     }
   },
   "Choose what this call asks applicants for. Name and project duration are always required. A field cannot be made required once the call has proposals.": {
@@ -26844,25 +26865,7 @@
       "feature_area": "dr"
     }
   },
-  "Each function at {scale} of production's sizing, as many as production runs.": {
-    "context": {
-      "variables": {
-        "scale": {
-          "type": "unknown"
-        }
-      }
-    }
-  },
-  "Each function at {scale} of production's sizing, one of each.": {
-    "context": {
-      "variables": {
-        "scale": {
-          "type": "unknown"
-        }
-      }
-    }
-  },
-  "Each function is priced on the offerings of its category that can provide it. Size is applied on top, and the environments below run it at their own share.": {
+  "Each is priced on the offerings of its category. Size and environments are applied on top.": {
     "context": {
       "feature_area": "calculator"
     }
@@ -50685,11 +50688,7 @@
       "feature_area": "calculator"
     }
   },
-  "No offering in this category can be ordered.": {
-    "context": {
-      "feature_area": "calculator"
-    }
-  },
+  "No offering in this category can be ordered.": {},
   "No offering is affected": {
     "context": {
       "feature_area": "create"
@@ -51756,9 +51755,19 @@
       "feature_area": "create"
     }
   },
+  "No services added": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "No services registered": {
     "context": {
       "feature_area": "site-agents"
+    }
+  },
+  "No services to order": {
+    "context": {
+      "feature_area": "calculator"
     }
   },
   "No setting changes.": {
@@ -52589,14 +52598,8 @@
       "feature_area": "proposal"
     }
   },
-  "Not allowed": {},
-  "Not allowed: {reason}": {
+  "Not allowed": {
     "context": {
-      "variables": {
-        "reason": {
-          "type": "unknown"
-        }
-      },
       "feature_area": "calculator"
     }
   },
@@ -52678,16 +52681,6 @@
   "Not available while the token carries global staff or support access.": {
     "context": {
       "feature_area": "wizard"
-    }
-  },
-  "Not available: {reason}": {
-    "context": {
-      "variables": {
-        "reason": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "calculator"
     }
   },
   "Not awarded": {},
@@ -62778,16 +62771,6 @@
       "feature_area": "plan"
     }
   },
-  "Priced on the offerings of {category}": {
-    "context": {
-      "variables": {
-        "category": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "calculator"
-    }
-  },
   "Pricelist": {
     "context": {
       "primary_ui_type": "title",
@@ -62808,6 +62791,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "plans"
+    }
+  },
+  "Prices per month": {
+    "context": {
+      "feature_area": "calculator"
     }
   },
   "Pricing": {
@@ -63033,8 +63021,13 @@
       "feature_area": "infosystem"
     }
   },
-  "Production from": {
+  "Production from {price} / month.": {
     "context": {
+      "variables": {
+        "price": {
+          "type": "unknown"
+        }
+      },
       "feature_area": "calculator"
     }
   },
@@ -63044,11 +63037,6 @@
     }
   },
   "Production running cost per year": {
-    "context": {
-      "feature_area": "calculator"
-    }
-  },
-  "Production runs the template as it is and sets the offerings. The other environments run the same functions on those offerings, at a share of production's sizing.": {
     "context": {
       "feature_area": "calculator"
     }
@@ -81007,7 +80995,7 @@
       "feature_area": "from-template"
     }
   },
-  "Start from an empty list and add the functions you need, each sized in the components of its category.": {
+  "Start from an empty list instead of a template.": {
     "context": {
       "feature_area": "calculator"
     }
@@ -81134,7 +81122,11 @@
   },
   "Starting": {},
   "Starting call…": {},
-  "Starting point": {},
+  "Starting point": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "Starting price": {
     "context": {
       "primary_ui_type": "label",
@@ -82606,7 +82598,7 @@
     }
   },
   "Support workspace": {},
-  "Support, consulting, key management, data exchange and the like, ordered beside the infrastructure. Some are billed every month, some once.": {
+  "Support, consulting, key management and the like, ordered beside the infrastructure.": {
     "context": {
       "feature_area": "calculator"
     }
@@ -87428,6 +87420,11 @@
       "feature_area": "team"
     }
   },
+  "The others run production's functions at a share of its sizing.": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "The outcome you record stands in for the work the step is still waiting for.": {
     "context": {
       "feature_area": "workflow"
@@ -89415,7 +89412,6 @@
       "feature_area": "offering-templates"
     }
   },
-  "The template's functions at their own sizing, as many of each as it names.": {},
   "The template's own changes since": {
     "context": {
       "feature_area": "workflow-check"
@@ -106193,6 +106189,11 @@
       "feature_area": "feedback"
     }
   },
+  "What it costs": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "What it does": {
     "context": {
       "feature_area": "dr"
@@ -106213,11 +106214,6 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "offering-merges"
-    }
-  },
-  "What it runs": {
-    "context": {
-      "feature_area": "calculator"
     }
   },
   "What looks wrong in the notification rules.": {},
@@ -106488,6 +106484,11 @@
   "What you can request": {
     "context": {
       "feature_area": "proposals"
+    }
+  },
+  "What you run": {
+    "context": {
+      "feature_area": "calculator"
     }
   },
   "What you see is not narrowed to a provider, and provider work may be missing.": {
@@ -106848,6 +106849,11 @@
       "feature_area": "dr"
     }
   },
+  "Where it runs": {
+    "context": {
+      "feature_area": "calculator"
+    }
+  },
   "Where packages are stored and where restores land, shared by the DR policies of the organization’s infosystems.": {
     "context": {
       "feature_area": "infosystem-resilience"
@@ -106857,11 +106863,6 @@
   "Where restores land": {
     "context": {
       "primary_ui_type": "label"
-    }
-  },
-  "Where the application functions of every topology run. Databases, storage and services keep their own offerings.": {
-    "context": {
-      "feature_area": "calculator"
     }
   },
   "Where the controller nodes run: three in one site, or one in each of three sites.": {
@@ -109418,11 +109419,6 @@
   "Your organization's registry code": {
     "context": {
       "feature_area": "support"
-    }
-  },
-  "Your own functions": {
-    "context": {
-      "feature_area": "calculator"
     }
   },
   "Your password was accepted. Confirm with your passkey to finish signing in.": {
@@ -121169,7 +121165,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "calculator"
+      "feature_area": "forecast"
     }
   },
   "{price} / {period}": {

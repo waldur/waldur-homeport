@@ -59,7 +59,7 @@ interface TableConfig {
   enableExport: boolean;
   fullExport?: TableFullExport;
   showExportInDropdown: boolean;
-  dropdownActionsSize?: 'sm' | 'lg';
+  dropdownActionsSize?: 'sm' | 'md' | 'lg';
   showPageSizeSelector: boolean;
   hoverable: boolean;
   hoverShadow: { table?: boolean; grid?: boolean } | boolean;
