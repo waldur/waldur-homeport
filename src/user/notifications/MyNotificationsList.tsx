@@ -136,12 +136,25 @@ export const MyNotificationsList = () => {
     {
       title: translate('Status'),
       render: ({ row }) => (
-        <StateIndicator
-          variant={isSeen(row) ? 'neutral' : 'warning'}
-          label={isSeen(row) ? translate('Read') : translate('Unread')}
-          tone="outline"
-          shape="pill"
-        />
+        <div className="flex items-center gap-1.5">
+          <StateIndicator
+            variant={isSeen(row) ? 'neutral' : 'warning'}
+            label={isSeen(row) ? translate('Read') : translate('Unread')}
+            tone="outline"
+            shape="pill"
+          />
+          {row.matched_by_address ? (
+            <StateIndicator
+              variant="blue"
+              label={translate('Address match')}
+              tooltip={translate(
+                'Sent to your email address before it was recorded for your account.',
+              )}
+              tone="outline"
+              shape="pill"
+            />
+          ) : null}
+        </div>
       ),
     },
     {
