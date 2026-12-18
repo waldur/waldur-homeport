@@ -51,6 +51,7 @@
     "i18n:check:lang": "node locales/tools/checkTranslations.cjs --language",
     "i18n:clean": "node locales/tools/removeDeprecatedTranslations.cjs",
     "i18n:placeholders": "node locales/tools/checkPlaceholders.cjs",
+    "i18n:duplicates": "node locales/tools/checkDuplicateKeys.cjs",
     "i18n:search": "node locales/tools/searchTranslations.cjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"

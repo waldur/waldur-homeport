@@ -212,6 +212,9 @@ Run style and dependency checks:
     # A translation that drops or renames a {placeholder} or <tag> breaks at
     # runtime in that language only.
     - yarn i18n:placeholders
+    # JSON.parse keeps the last of two equal keys, so a second translation
+    # appended for a key already there silently replaces the first.
+    - yarn i18n:duplicates
     - |
       if ! git diff --exit-code --stat locales/en-GB.json; then
         echo "locales/en-GB.json is out of date. Run 'yarn i18n:extract' and commit the result."
