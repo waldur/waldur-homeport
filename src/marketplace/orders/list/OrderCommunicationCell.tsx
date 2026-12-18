@@ -9,7 +9,7 @@ import { OrderDetails } from 'waldur-js-client';
 import { BadgeVariant } from 'waldur-ui';
 import { Badge } from 'waldur-ui';
 
-import { stripHtml } from '@/core/sanitize';
+import { markdownToPlainText } from '@/core/sanitize';
 import { translate } from '@/i18n';
 import { DASH_ESCAPE_CODE } from '@/table/constants';
 
@@ -42,14 +42,14 @@ const getOrderCommunication = (
       ) : (
         <CheckCircleIcon weight="bold" />
       ),
-      message: stripHtml(order.consumer_message || ''),
+      message: markdownToPlainText(order.consumer_message || ''),
     };
   }
   return {
     label: translate('Information requested'),
     variant: 'warning',
     icon: <EnvelopeIcon weight="bold" />,
-    message: stripHtml(order.provider_message || ''),
+    message: markdownToPlainText(order.provider_message || ''),
   };
 };
 
