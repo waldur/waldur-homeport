@@ -810,11 +810,6 @@
     }
   },
   "1 offering promises no availability": {},
-  "1 open task across calls": {
-    "context": {
-      "feature_area": "review"
-    }
-  },
   "1 organization": {
     "context": {
       "feature_area": "roles"
@@ -5484,6 +5479,12 @@
       "feature_area": "reports"
     }
   },
+  "All notifications are marked as read.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "notifications"
+    }
+  },
   "All of the job's nodes, as the cluster metered it.": {
     "context": {
       "feature_area": "hpc"
@@ -7007,6 +7008,11 @@
   "Any existing review or scores from this reviewer will be discarded.": {
     "context": {
       "feature_area": "coi-review"
+    }
+  },
+  "Any kind": {
+    "context": {
+      "feature_area": "generated"
     }
   },
   "Any member of the project can reveal a project key. Pick a person for a personal key that only they can reveal; a person can hold one key per resource.": {
@@ -24789,6 +24795,7 @@
   },
   "Delivery": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "generated"
     }
   },
@@ -28212,6 +28219,7 @@
       "feature_area": "support"
     }
   },
+  "Email only": {},
   "Email or username": {
     "context": {
       "primary_ui_type": "title",
@@ -28243,6 +28251,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "list"
+    }
+  },
+  "Emails Waldur sends you, such as order results, invoices and review assignments, show up here.": {
+    "context": {
+      "feature_area": "notifications"
     }
   },
   "Emails are rendered in the preferred language of each recipient, or in the default site language if none is set.": {
@@ -44880,6 +44893,11 @@
       "feature_area": "settings"
     }
   },
+  "Mark all as read": {
+    "context": {
+      "feature_area": "notifications"
+    }
+  },
   "Mark as ERRED": {
     "context": {
       "feature_area": "actions"
@@ -48729,6 +48747,11 @@
   "New note": {
     "context": {
       "feature_area": "managed-projects"
+    }
+  },
+  "New notifications": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "New offering": {
@@ -53039,6 +53062,11 @@
     }
   },
   "Not saved: one of its components is missing.": {},
+  "Not sent": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Not sent for 1 proposal": {
     "context": {
       "feature_area": "manage"
@@ -53720,6 +53748,16 @@
   "Notifications are blocked for this site. To allow them, click the icon at the start of the address bar and open Site settings.": {},
   "Notifications are blocked for this site. To allow them, click the permissions icon in the address bar.": {},
   "Notifications are blocked for this site. To allow them, open Safari Settings, then Websites, then Notifications.": {},
+  "Notifications, {count} unread": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "shell"
+    }
+  },
   "Notifications: {step}": {
     "context": {
       "variables": {
@@ -56076,6 +56114,18 @@
       "feature_area": "generated"
     }
   },
+  "Open order": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "notifications"
+    }
+  },
+  "Open organization": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "notifications"
+    }
+  },
   "Open page": {
     "context": {
       "feature_area": "inbox"
@@ -56084,6 +56134,18 @@
   "Open playground": {
     "context": {
       "feature_area": "inference"
+    }
+  },
+  "Open project": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "notifications"
+    }
+  },
+  "Open proposal": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "notifications"
     }
   },
   "Open public page": {
@@ -56096,14 +56158,27 @@
       "feature_area": "meeting-notes"
     }
   },
+  "Open request": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "notifications"
+    }
+  },
   "Open resource": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "proposal"
     }
   },
   "Open resource pools": {
     "context": {
       "feature_area": "reports"
+    }
+  },
+  "Open review": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "notifications"
     }
   },
   "Open round ends": {
@@ -56293,6 +56368,11 @@
   "OpenAI v1": {
     "context": {
       "feature_area": "inference"
+    }
+  },
+  "OpenPortal": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "OpenPortal allocation": {
@@ -58201,7 +58281,7 @@
   },
   "Overdue tasks": {
     "context": {
-      "primary_ui_type": "title",
+      "primary_ui_type": "label",
       "feature_area": "review"
     }
   },
@@ -61453,6 +61533,7 @@
   "Poland": {},
   "Policies": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "policies"
     }
   },
@@ -66620,6 +66701,12 @@
       "feature_area": "details"
     }
   },
+  "Received": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "notifications"
+    }
+  },
   "Receives": {
     "context": {
       "feature_area": "pubsub"
@@ -67856,6 +67943,11 @@
   "Remote offering sync": {
     "context": {
       "feature_area": "remote-offering-sync"
+    }
+  },
+  "Remote offerings": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Remote organization": {
@@ -79162,6 +79254,11 @@
       "feature_area": "users"
     }
   },
+  "Show users the notifications sent to them: a tab in the profile, a bell in the top bar and a count on the dashboard.": {
+    "context": {
+      "feature_area": "features"
+    }
+  },
   "Show volumes ({count})": {
     "context": {
       "variables": {
@@ -83329,7 +83426,7 @@
   },
   "Tasks due soon": {
     "context": {
-      "primary_ui_type": "title",
+      "primary_ui_type": "label",
       "feature_area": "review"
     }
   },
@@ -83340,7 +83437,7 @@
   },
   "Tasks waiting for you": {
     "context": {
-      "primary_ui_type": "title",
+      "primary_ui_type": "label",
       "feature_area": "review"
     }
   },
@@ -90995,6 +91092,11 @@
       "feature_area": "matrix"
     }
   },
+  "This link or password works only from the email.": {
+    "context": {
+      "feature_area": "notifications"
+    }
+  },
   "This message will be included in the invitation email.": {
     "context": {
       "feature_area": "reviewer-discovery"
@@ -97260,6 +97362,12 @@
       "feature_area": "dr"
     }
   },
+  "Unable to mark notifications as read.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "notifications"
+    }
+  },
   "Unable to mark order as done.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -102701,6 +102809,7 @@
   "User accounts being created, updated, activated, deactivated or deleted, and offering user accounts.": {},
   "User actions": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "administration"
     }
   },
@@ -108561,16 +108670,6 @@
       "feature_area": "micro-app-poc"
     }
   },
-  "You have access to {count} resources. Click to learn how to get started.": {
-    "context": {
-      "variables": {
-        "count": {
-          "type": "number"
-        }
-      },
-      "feature_area": "dashboard"
-    }
-  },
   "You have already accepted this invitation.": {
     "context": {
       "feature_area": "invitations"
@@ -109297,6 +109396,7 @@
   },
   "Your resources": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "dashboard"
     }
   },
@@ -116306,16 +116406,6 @@
       "feature_area": "review"
     }
   },
-  "{count} open tasks across calls": {
-    "context": {
-      "variables": {
-        "count": {
-          "type": "number"
-        }
-      },
-      "feature_area": "review"
-    }
-  },
   "{count} order(s) have been approved.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -117335,29 +117425,6 @@
         }
       },
       "feature_area": "celery"
-    }
-  },
-  "{count} tasks are due within {days} days": {
-    "context": {
-      "variables": {
-        "count": {
-          "type": "number"
-        },
-        "days": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "review"
-    }
-  },
-  "{count} tasks are past their deadline": {
-    "context": {
-      "variables": {
-        "count": {
-          "type": "number"
-        }
-      },
-      "feature_area": "review"
     }
   },
   "{count} team members": {

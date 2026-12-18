@@ -1,4 +1,9 @@
-import { WarningCircleIcon } from '@phosphor-icons/react';
+import {
+  BellIcon,
+  ListChecksIcon,
+  RocketLaunchIcon,
+  WarningCircleIcon,
+} from '@phosphor-icons/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 
@@ -159,4 +164,34 @@ export const Spaceless: Story = {
       </div>
     </>
   ),
+};
+
+export const Horizontal: Story = {
+  name: 'Layout: horizontal',
+  parameters: story(
+    'One row per tile: the icon in a square, the label, and the value at the right end. For a short row of counts on a dashboard, each opening its list.',
+  ),
+  args: {
+    layout: 'horizontal',
+    stats: [
+      {
+        label: 'Tasks waiting for you',
+        value: 3,
+        icon: <ListChecksIcon weight="bold" />,
+        onClick: () => undefined,
+      },
+      {
+        label: 'New notifications',
+        value: 2,
+        icon: <BellIcon weight="bold" />,
+        onClick: () => undefined,
+      },
+      {
+        label: 'Your resources',
+        value: 19,
+        icon: <RocketLaunchIcon weight="bold" />,
+        onClick: () => undefined,
+      },
+    ],
+  },
 };

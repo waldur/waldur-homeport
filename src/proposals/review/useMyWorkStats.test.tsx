@@ -6,11 +6,17 @@ import configureStore from 'redux-mock-store';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { proposalMyTasksSummaryRetrieve } from 'waldur-js-client';
 
+import { StatCardGrid } from 'waldur-ui';
+
 import { router } from '@/router';
 import { renderWithProviders } from '@/test/harness';
 import { useUser } from '@/workspace/hooks';
 
-import { MyWorkCards } from './MyWorkCards';
+import { useMyWorkStats } from './useMyWorkStats';
+
+const MyWork = () => (
+  <StatCardGrid layout="horizontal" stats={useMyWorkStats()} />
+);
 
 let store: ReturnType<ReturnType<typeof configureStore>>;
 
@@ -18,7 +24,7 @@ const renderCards = (summary: Record<string, number>) => {
   vi.mocked(proposalMyTasksSummaryRetrieve).mockResolvedValue({
     data: { due_soon_days: 7, ...summary },
   } as any);
-  return renderWithProviders(<MyWorkCards />, {
+  return renderWithProviders(<MyWork />, {
     wrapper: ({ children }: { children: ReactNode }) => (
       <Provider store={store}>{children}</Provider>
     ),
@@ -35,7 +41,7 @@ const dueFilterSet = () =>
     )
     .map((action) => action.payload.item.value);
 
-describe('MyWorkCards', () => {
+describe('useMyWorkStats', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     store = configureStore()({ tables: {} });
@@ -48,9 +54,7 @@ describe('MyWorkCards', () => {
     expect(
       await screen.findByText('Tasks waiting for you'),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText('2 tasks are past their deadline'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Overdue tasks')).toBeInTheDocument();
     expect(screen.queryByText('Tasks due soon')).not.toBeInTheDocument();
   });
 
@@ -60,13 +64,15 @@ describe('MyWorkCards', () => {
     await waitFor(() =>
       expect(proposalMyTasksSummaryRetrieve).toHaveBeenCalled(),
     );
-    expect(screen.queryByTestId('my-work-cards')).not.toBeInTheDocument();
+    expect(screen.queryByText('Tasks waiting for you')).not.toBeInTheDocument();
   });
 
   it('opens My tasks on exactly the tasks a card counts', async () => {
     renderCards({ total: 5, overdue: 2, due_soon: 1 });
 
-    await userEvent.click(await screen.findByText('Overdue tasks'));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Overdue tasks' }),
+    );
     expect(dueFilterSet()).toEqual([
       expect.objectContaining({ value: 'overdue' }),
     ]);
@@ -76,7 +82,9 @@ describe('MyWorkCards', () => {
     );
 
     // The card for every task clears a Due filter left on the list.
-    await userEvent.click(screen.getByText('Tasks waiting for you'));
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Tasks waiting for you' }),
+    );
     expect(dueFilterSet().at(-1)).toBeNull();
   });
 });

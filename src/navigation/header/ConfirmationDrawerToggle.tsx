@@ -1,4 +1,4 @@
-import { BellIcon } from '@phosphor-icons/react';
+import { ListChecksIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { marketplaceProjectUpdateRequestsCount } from 'waldur-js-client';
@@ -97,7 +97,7 @@ export const ConfirmationDrawerToggle: React.FC = () => {
         // or switches a floating drawer.
         className="pointer-events-auto"
         data-drawer-toggle
-        icon={<BellIcon weight="bold" />}
+        icon={<ListChecksIcon weight="bold" />}
         indicator={showBullet && <HeaderButtonBullet />}
       />
     </div>

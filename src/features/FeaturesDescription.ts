@@ -437,6 +437,10 @@ export const FeaturesDescription: FeatureSection[] = [
         description: translate('List the deployment\'s micro-apps in the quick shortcuts menu, to the users each app is meant for.'),
       },
       {
+        key: 'show_notification_inbox',
+        description: translate('Show users the notifications sent to them: a tab in the profile, a bell in the top bar and a count on the dashboard.'),
+      },
+      {
         key: 'show_slug',
         description: translate('Enable display of slug field in user summary.'),
       },

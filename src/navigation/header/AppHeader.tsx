@@ -2,6 +2,7 @@ import { CaretLeftIcon, ListIcon } from '@phosphor-icons/react';
 import { useCurrentStateAndParams } from '@uirouter/react';
 import { FunctionComponent, useState } from 'react';
 
+import { NotificationsButton } from 'waldur-shell';
 import {
   useSidebar,
   BaseButton,
@@ -16,6 +17,8 @@ import { getLandingState } from '@/auth/landingState';
 import { getIconUrl } from '@/core/api';
 import { ENV } from '@/core/config';
 import { Link } from '@/core/Link';
+import { isFeatureVisible } from '@/features/connect';
+import { UserFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 import { hasSupport as hasSupportSelector } from '@/issues/hooks';
 import { isMatrixChatEnabled } from '@/matrix/utils';
@@ -132,6 +135,16 @@ export const AppHeader: FunctionComponent<AppHeaderProps> = ({
           {Boolean(user) && <SearchToggle compact />}
           {Boolean(user) && showSupportDrawer && <QuickIssueDrawerToggle />}
           {Boolean(user) && <ConfirmationDrawerToggle />}
+          {Boolean(user) &&
+            isFeatureVisible(UserFeatures.show_notification_inbox) && (
+              <div className="flex items-center ms-[3.25px]">
+                <NotificationsButton
+                  onClick={() =>
+                    router.stateService.go('profile.notifications')
+                  }
+                />
+              </div>
+            )}
           {isAssistantEnabled(user) && <LLMChatDrawerToggle />}
           {Boolean(user) && isSmallScr && (
             <span className="h-[40px] border-r border-r-secondary self-center ms-[0.25rem]" />

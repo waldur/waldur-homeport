@@ -408,6 +408,7 @@
   "Only the organization changes script checks.": "Only the organisation changes script checks.",
   "Only the plans the organization may order. Needed to create the infosystem.": "Only the plans the organisation may order. Needed to create the infosystem.",
   "Only {spendable} of the {allocated} allocated can be drawn — the organization credit balance is lower than this allocation.": "Only {spendable} of the {allocated} allocated can be drawn — the organisation credit balance is lower than this allocation.",
+  "Open organization": "Open organisation",
   "Optional. Attach a purchase order if your organization needs one to authorize this spend.": "Optional. Attach a purchase order if your organisation needs one to authorise this spend.",
   "Optional. Limit the token to actions on the listed organizations, projects, calls and so on. Leave empty for a token that is not restricted to any entity; only then can it carry the global staff or support permissions.": "Optional. Limit the token to actions on the listed organisations, projects, calls and so on. Leave empty for a token that is not restricted to any entity; only then can it carry the global staff or support permissions.",
   "Optionally customize the name and description of the project that will be created for you.": "Optionally customise the name and description of the project that will be created for you.",

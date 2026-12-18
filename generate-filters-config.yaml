@@ -193,6 +193,37 @@ overrides:
     sent_at:
       placeholder: 'YYYY-MM-DD'
 
+  my_notifications:
+    filters:
+      - section
+      - status
+    section:
+      label: Kind
+      placeholder: 'Any kind'
+      options:
+        - { label: 'Proposals', value: 'proposal' }
+        - { label: 'Orders', value: 'marketplace' }
+        - { label: 'Invoices', value: 'invoices' }
+        - { label: 'Projects', value: 'structure' }
+        - { label: 'Invitations', value: 'users' }
+        - { label: 'Onboarding', value: 'onboarding' }
+        - { label: 'Support', value: 'support' }
+        - { label: 'Bookings', value: 'booking' }
+        - { label: 'Policies', value: 'marketplace_policy' }
+        - { label: 'Remote offerings', value: 'marketplace_remote' }
+        - { label: 'User actions', value: 'user_actions' }
+        - { label: 'Chat', value: 'matrix_chat' }
+        - { label: 'Feedback', value: 'feedback' }
+        - { label: 'OpenPortal', value: 'openportal' }
+        - { label: 'General', value: 'core' }
+    status:
+      label: Delivery
+      placeholder: 'Any delivery'
+      options:
+        - { label: 'Sent', value: 'sent' }
+        - { label: 'Failed', value: 'failed' }
+        - { label: 'Not sent', value: 'disabled' }
+
   user_invitations:
     filters:
       - state

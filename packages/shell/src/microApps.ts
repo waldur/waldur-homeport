@@ -43,10 +43,13 @@ export interface MicroAppEntry {
 /** The feature flag that lists micro-apps at all. */
 export const MICRO_APPS_FEATURE = 'user.show_micro_apps';
 
+/** The feature flag that shows users the notifications sent to them. */
+export const NOTIFICATION_INBOX_FEATURE = 'user.show_notification_inbox';
+
 /** Runtime feature flags as the backend sends them: section → key → on. */
 export type FeatureFlags = Record<string, Record<string, boolean>> | undefined;
 
-const isFeatureOn = (features: FeatureFlags, feature: string) => {
+export const isFeatureOn = (features: FeatureFlags, feature: string) => {
   const [section, key] = feature.split('.');
   return Boolean(features?.[section]?.[key]);
 };

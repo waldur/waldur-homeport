@@ -74,7 +74,7 @@ export const HooksList: FunctionComponent = () => {
         },
       ]}
       showPageSizeSelector={true}
-      verboseName={translate('Notifications')}
+      verboseName={translate('Notification rules')}
       tableActions={<HookCreateButton refetch={props.fetch} />}
       rowActions={({ row }) => (
         <HooksRowActions row={row} refetch={props.fetch} />
