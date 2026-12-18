@@ -109,8 +109,14 @@ export const SectionCard = ({
       <CardToolbar className="max-w-full">{actions}</CardToolbar>
     </CardHeader>
     {/* A table sits right under the header divider, as in the portal's
-        ChartCard. */}
-    <CardContent className={cn('[&:has(>div>table)]:pt-0', contentClassName)}>
+        ChartCard: a SimpleTable, or a Table, whose own card loses its
+        rounded corners. */}
+    <CardContent
+      className={cn(
+        '[&:has(>div>table,>[data-slot=card])]:pt-0 [&>[data-slot=card]]:rounded-none',
+        contentClassName,
+      )}
+    >
       {children}
     </CardContent>
   </Card>
