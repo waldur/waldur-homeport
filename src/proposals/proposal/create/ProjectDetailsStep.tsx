@@ -211,6 +211,10 @@ export const ProjectDetailsStep = (props: StepComponentProps) => {
                       props.params.call?.proposal_field_config
                         ?.supporting_documentation_types
                     }
+                    maxPdfPages={
+                      props.params.call?.proposal_field_config
+                        ?.supporting_documents_max_pdf_pages
+                    }
                   />
                 )}
               />

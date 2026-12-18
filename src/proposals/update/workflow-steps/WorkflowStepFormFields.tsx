@@ -22,6 +22,8 @@ import {
 import { translate } from '@/i18n';
 import { getAllocationTimeOptions } from '@/proposals/utils';
 import {
+  APPLICANT_VISIBILITY_TIMING_OPTIONS,
+  applicantVisibilityTimingLabel,
   AUTOMATIC_DECISION_GUARD_OPTIONS,
   automaticDecisionGuardLabel,
   CONTRIBUTOR_SOURCE_OPTIONS,
@@ -49,6 +51,7 @@ import {
   contributorRole,
   discussionDisabledReason,
   dormantDiscussion,
+  isPostAward,
   StepFormPage,
   StepFormValues,
   stepFieldShown,
@@ -366,6 +369,15 @@ export const WorkflowStepFormFields: FC<WorkflowStepFormFieldsProps> = ({
     [],
   );
 
+  const applicantVisibilityTimingChoices = useMemo(
+    () =>
+      APPLICANT_VISIBILITY_TIMING_OPTIONS.map((value) => ({
+        value,
+        label: applicantVisibilityTimingLabel(value),
+      })),
+    [],
+  );
+
   const contributorSourceOptions = useMemo(() => {
     const options = CONTRIBUTOR_SOURCE_OPTIONS.map((value) => ({
       value,
@@ -442,13 +454,26 @@ export const WorkflowStepFormFields: FC<WorkflowStepFormFieldsProps> = ({
   );
   // An applicant step reads its inputs whatever the call says about showing
   // reviews to applicants, so say so when it takes reviews the call hides.
+  // What an input step produced waits for the results with its outcome: the
+  // applicant has none of it while they respond, reviews included.
+  const applicantInputs =
+    kind?.id === 'applicant_action' || values.completer === 'applicant'
+      ? (callSteps ?? []).filter((candidate) =>
+          (values.input_steps ?? []).includes(candidate.uuid),
+        )
+      : [];
+  const inputsAtResults = applicantInputs.filter(
+    (candidate) =>
+      // After the award the results are out.
+      !isPostAward(values.phase) &&
+      candidate.applicant_visibility_timing === 'at_results_publication',
+  );
   const showsHiddenReviews =
     reviewsHiddenFromApplicants &&
     kind?.id === 'applicant_action' &&
-    (callSteps ?? []).some(
+    applicantInputs.some(
       (candidate) =>
-        (values.input_steps ?? []).includes(candidate.uuid) &&
-        isReviewStep(candidate),
+        isReviewStep(candidate) && !inputsAtResults.includes(candidate),
     );
 
   const checklistOptions = useMemo(
@@ -880,6 +905,17 @@ export const WorkflowStepFormFields: FC<WorkflowStepFormFieldsProps> = ({
           />
         )}
 
+        {inputsAtResults.length > 0 && (
+          <AlertItem
+            variant="warning"
+            className="mb-5"
+            title={translate(
+              'Applicants will not see what these steps produced while they respond, because it is shown only when the results are published: {steps}.',
+              { steps: inputsAtResults.map((input) => input.name).join(', ') },
+            )}
+          />
+        )}
+
         {show('applicant_visible') && (
           <BooleanGroup
             name="applicant_visible"
@@ -901,6 +937,17 @@ export const WorkflowStepFormFields: FC<WorkflowStepFormFieldsProps> = ({
             description={translate(
               'Once the step is completed, its completer or a call manager may release its report -- a consolidated report or final feedback -- to the applicant, as written or edited. Released, the applicant reads it whatever the call says about showing reviews.',
             )}
+          />
+        )}
+
+        {show('applicant_visibility_timing') && (
+          <RadioGroup
+            name="applicant_visibility_timing"
+            label={translate('Outcome shown to the applicant')}
+            description={translate(
+              'What the applicant may see of this step: its outcome, its conditions and its released report. Shown when the results are published, it reads as still under way to them until the decision on their proposal is released.',
+            )}
+            choices={applicantVisibilityTimingChoices}
           />
         )}
 

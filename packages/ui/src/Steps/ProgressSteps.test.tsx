@@ -110,6 +110,24 @@ describe('ProgressSteps', () => {
     expect(within(review).queryByRole('button')).not.toBeInTheDocument();
   });
 
+  it('marks the step said to be current past one still under way', () => {
+    render(
+      <ProgressSteps
+        steps={[
+          { key: 'a', label: 'Submission', completed: true },
+          { key: 'b', label: 'Assessment', completed: false, current: false },
+          { key: 'c', label: 'Response', completed: false, current: true },
+        ]}
+      />,
+    );
+    expect(screen.getAllByRole('listitem', { current: 'step' })).toHaveLength(
+      1,
+    );
+    expect(
+      screen.getByRole('listitem', { current: 'step' }),
+    ).toHaveAccessibleName('Response');
+  });
+
   it('controls completed and current steps via activeIndex', () => {
     render(<ProgressSteps steps={numberedSteps(0)} activeIndex={1} />);
     expect(screen.getAllByTestId('CheckIcon')).toHaveLength(1);

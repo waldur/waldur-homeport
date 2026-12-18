@@ -1304,6 +1304,30 @@ overrides:
         - value: self
           label: Self-access
 
+  call_rounds_sent_emails:
+    operationId: call_rounds_sent_emails_list
+    filters:
+      - trigger
+      - status
+      - proposal_uuid
+    # Free text in the API: the caller names the events a mail is sent on.
+    trigger:
+      label: Mail
+      component: Select
+      options: props.triggerOptions
+    status:
+      enumOverrides:
+        sent: Handed over
+        failed: Failed
+        disabled: Switched off
+        opted_out: Opted out
+    proposal_uuid:
+      label: Proposal
+      name: proposal
+      operationId: proposal_proposals_list
+      extraQuery:
+        round_uuid: props.roundUuid
+
   promotions_campaigns:
     filters:
       - state

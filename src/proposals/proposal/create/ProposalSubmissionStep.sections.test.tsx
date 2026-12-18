@@ -8,6 +8,7 @@ import {
   proposalProposalsUpdateProjectDetails,
 } from 'waldur-js-client';
 
+import { useNotify } from '@/store/notify';
 import { renderWithProviders } from '@/test/harness';
 
 import { ProposalSubmissionStep } from './ProposalSubmissionStep';
@@ -361,6 +362,26 @@ describe('a call form with sections', () => {
 
     await waitFor(() => expect(isOpen('Section B')).toBe(true));
     expect(isOpen('Section A')).toBe(false);
+  });
+
+  it('says which file is over its page limit, in words that read alone', async () => {
+    const user = userEvent.setup();
+    const message = '“Project scope”: “plan.pdf” has 12 pages, limit 10.';
+    refuseSubmitFor('b1');
+    vi.mocked(proposalProposalsSubmit).mockRejectedValue({
+      status: 400,
+      compliance_checklist: [message],
+    });
+    renderWith(FORM);
+    await waitFor(() => expect(card('Section B')).toBeInTheDocument());
+
+    await user.click(screen.getByRole('button', { name: 'Submit' }));
+
+    await waitFor(() =>
+      expect(useNotify().showError).toHaveBeenCalledWith(
+        `Not submitted: ${message}`,
+      ),
+    );
   });
 
   it('opens the card of a question added since the page loaded', async () => {

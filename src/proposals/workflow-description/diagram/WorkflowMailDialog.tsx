@@ -34,6 +34,8 @@ export const WorkflowMailDialog: FC<WorkflowMailDialogProps> = ({
           query: { uuid: emailLogUuids },
         })
       ).data,
+    // The dialog says itself that the mail could not be read.
+    meta: { handlesErrorStatuses: [404] },
   });
   return (
     <ModalDialog

@@ -375,6 +375,7 @@ export const DryRunPreview: FC<DryRunPreviewProps> = ({
                     <ReleasedReportsSection
                       proposal={proposal}
                       releasable={[]}
+                      steps={states}
                     />
                   </PreviewSection>
                   <PreviewSection view={view} name={translate('Step inputs')}>
@@ -382,6 +383,7 @@ export const DryRunPreview: FC<DryRunPreviewProps> = ({
                       proposal={proposal}
                       steps={stepsShowingInputs(states)}
                       isApplicant={isApplicant}
+                      workflowStates={states}
                     />
                   </PreviewSection>
                   <PreviewSection view={view} name={translate('Contributions')}>

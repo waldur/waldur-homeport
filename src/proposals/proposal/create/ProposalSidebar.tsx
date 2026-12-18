@@ -3,7 +3,7 @@ import { ReactNode, useMemo, useState } from 'react';
 import { ProposalCanSubmitResponse } from 'waldur-js-client';
 
 import { uploadingFilesReason } from 'waldur-projects';
-import { BaseButton, cn, LinkButton } from 'waldur-ui';
+import { AlertItem, BaseButton, cn, LinkButton } from 'waldur-ui';
 
 import { Panel } from '@/core/Panel';
 import { FloatingSubmitButton } from '@/form/FloatingSubmitButton';
@@ -49,6 +49,8 @@ interface CompletionPageSidebarProps extends SidebarProps {
    * after the applicant has already pressed the button.
    */
   canSubmit?: ProposalCanSubmitResponse;
+  /** Why the last submit was refused, where only submitting finds out. */
+  refusedSubmit?: string[];
   /** A field fails its check: a summary or description over its limit, a
    * checklist answer outside its range, a repeating group short of rows.
    * handleSubmit would only mark the fields and stop; the button says so
@@ -333,6 +335,16 @@ export const ProposalSidebar = (props: CompletionPageSidebarProps) => {
                   </LinkButton>
                 )
               }
+            />
+          )}
+
+          {props.refusedSubmit?.length > 0 && (
+            <AlertItem
+              variant="error"
+              className="mt-1.5"
+              title={translate('Not submitted')}
+              body={props.refusedSubmit.join(' ')}
+              data-testid="refused-submit"
             />
           )}
 

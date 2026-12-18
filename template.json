@@ -7236,6 +7236,16 @@
       "feature_area": "call-forms"
     }
   },
+  "Applicants will not see what these steps produced while they respond, because it is shown only when the results are published: {steps}.": {
+    "context": {
+      "variables": {
+        "steps": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "workflow-steps"
+    }
+  },
   "Applicants will see these reviews while they respond, even though this call hides reviews.": {
     "context": {
       "feature_area": "workflow-steps"
@@ -14883,6 +14893,7 @@
       "feature_area": "diagram"
     }
   },
+  "Changes not submitted in time": {},
   "Changes requested": {
     "context": {
       "feature_area": "proposal"
@@ -18924,6 +18935,7 @@
       "feature_area": "workflow-description"
     }
   },
+  "Contribution handed to someone": {},
   "Contribution reopened": {
     "context": {
       "feature_area": "mail"
@@ -29339,6 +29351,7 @@
   "Enter a whole number of days, 1 or more.": {},
   "Enter a whole number of days, at least 1.": {},
   "Enter a whole number of days.": {},
+  "Enter a whole number of pages, at least 1.": {},
   "Enter a whole number of seconds, 1 or more.": {
     "context": {
       "feature_area": "common"
@@ -30331,6 +30344,7 @@
       "feature_area": "workflow-steps"
     }
   },
+  "Evaluator role assigned": {},
   "Evaluator role given or taken away": {
     "context": {
       "feature_area": "workflow-description"
@@ -30346,6 +30360,7 @@
       "feature_area": "mail"
     }
   },
+  "Evaluator role removed": {},
   "Evaluator roles": {
     "context": {
       "primary_ui_type": "title",
@@ -35857,6 +35872,8 @@
       "feature_area": "provider-calls"
     }
   },
+  "Handed contribution accepted": {},
+  "Handed contribution withdrawn": {},
   "Handed on": {
     "context": {
       "feature_area": "provider-calls"
@@ -35873,6 +35890,12 @@
         }
       },
       "feature_area": "provider-calls"
+    }
+  },
+  "Handed over": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "sent-emails"
     }
   },
   "Handed to you; accept it to fill it in.": {},
@@ -40488,6 +40511,11 @@
       "feature_area": "my-infrastructure"
     }
   },
+  "It was not sent, so no text was kept.": {
+    "context": {
+      "feature_area": "sent-emails"
+    }
+  },
   "It will be able to see what your staff account can see anywhere in this portal, not only in your own organizations and projects. Allow it only if you trust it with that.": {
     "context": {
       "feature_area": "oauth"
@@ -43934,7 +43962,7 @@
   "Mail": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "workflow-description"
+      "feature_area": "sent-emails"
     }
   },
   "Mail sent before sends were logged, without times: {steps}.": {
@@ -47396,6 +47424,11 @@
       "feature_area": "options"
     }
   },
+  "Most pages a supporting document in PDF may have, checked when it is uploaded and again when the proposal is submitted. It can be changed at any time: a draft holding a longer document is refused until the applicant replaces it. Leave empty for no limit.": {
+    "context": {
+      "feature_area": "configuration"
+    }
+  },
   "Most pages an uploaded PDF may have. Leave empty for no limit.": {
     "context": {
       "feature_area": "questions"
@@ -50345,6 +50378,11 @@
       "feature_area": "common"
     }
   },
+  "No mail is listed for the proposals of this round. Mail sent before this list existed is shown on its proposal only.": {
+    "context": {
+      "feature_area": "sent-emails"
+    }
+  },
   "No mail selected": {
     "context": {
       "feature_area": "mail"
@@ -52027,6 +52065,11 @@
       "action_type": "read"
     }
   },
+  "No: the proposal ended before the results": {
+    "context": {
+      "feature_area": "proposal"
+    }
+  },
   "Nobody": {
     "context": {
       "primary_ui_type": "label",
@@ -53016,6 +53059,16 @@
       "feature_area": "assignments"
     }
   },
+  "Not sent: the recipient switched this mail off.": {
+    "context": {
+      "feature_area": "sent-emails"
+    }
+  },
+  "Not sent: this notification is switched off on this site.": {
+    "context": {
+      "feature_area": "sent-emails"
+    }
+  },
   "Not set": {
     "context": {
       "primary_ui_type": "label",
@@ -53066,6 +53119,7 @@
       "feature_area": "options"
     }
   },
+  "Not shown to the applicant: the proposal ended before the results": {},
   "Not shown, not end-to-end encrypted: {names}": {
     "context": {
       "variables": {
@@ -53102,9 +53156,24 @@
       "feature_area": "reports"
     }
   },
+  "Not submitted": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Not submitted: answer the questions of the application form marked as required.": {
     "context": {
+      "feature_area": "create"
+    }
+  },
+  "Not submitted: {reasons}": {
+    "context": {
       "primary_ui_type": "error_message",
+      "variables": {
+        "reasons": {
+          "type": "unknown"
+        }
+      },
       "feature_area": "create"
     }
   },
@@ -56645,6 +56714,12 @@
       "feature_area": "telemetry"
     }
   },
+  "Opted out": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "sent-emails"
+    }
+  },
   "Option": {
     "context": {
       "primary_ui_type": "label",
@@ -57901,6 +57976,16 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "dry-run"
+    }
+  },
+  "Outcome shown to the applicant": {
+    "context": {
+      "feature_area": "workflow-steps"
+    }
+  },
+  "Outcome shown when the results are published": {
+    "context": {
+      "feature_area": "workflow-steps"
     }
   },
   "Outcome type": {
@@ -64132,6 +64217,12 @@
       "feature_area": "workflow-description"
     }
   },
+  "Proposal submitted (to applicants and call managers)": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "sent-emails"
+    }
+  },
   "Proposal submitted successfully": {
     "context": {
       "primary_ui_type": "success_message",
@@ -67548,6 +67639,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "releases"
+    }
+  },
+  "Released report shown when the results are published": {
+    "context": {
+      "feature_area": "workflow-steps"
     }
   },
   "Released {date}": {
@@ -77045,6 +77141,12 @@
       "feature_area": "diagram"
     }
   },
+  "Sent emails": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "sent-emails"
+    }
+  },
   "Sent for every event of this step in place of the call's wording of \"{kind}\". The other steps keep the call's wording.": {
     "context": {
       "variables": {
@@ -79249,6 +79351,13 @@
       "feature_area": "actions"
     }
   },
+  "Shown to the applicant": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "proposal"
+    }
+  },
+  "Shown to the applicant when the results are published": {},
   "Shown to the call’s managers.": {
     "context": {
       "feature_area": "offering-requests"
@@ -82454,6 +82563,12 @@
       "feature_area": "common"
     }
   },
+  "Switched off": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "sent-emails"
+    }
+  },
   "Switched off on this portal": {
     "context": {
       "feature_area": "mail"
@@ -84236,6 +84351,11 @@
     }
   },
   "The applicant reads the released report whatever the call says about showing reviews. It can be released once.": {
+    "context": {
+      "feature_area": "inputs"
+    }
+  },
+  "The applicant reads the released report when the results are published, whatever the call says about showing reviews. It can be released once.": {
     "context": {
       "feature_area": "inputs"
     }
@@ -86389,6 +86509,16 @@
   },
   "The lowest score cannot be below 0.": {},
   "The mail cannot be previewed.": {},
+  "The mail server accepted it. Mail returned later is not seen here.": {
+    "context": {
+      "feature_area": "sent-emails"
+    }
+  },
+  "The mail server could not be reached or refused it.": {
+    "context": {
+      "feature_area": "sent-emails"
+    }
+  },
   "The maintenance will be marked completed immediately. Please provide a reason that will be recorded in internal notes.": {
     "context": {
       "feature_area": "actions"
@@ -87669,6 +87799,11 @@
       "feature_area": "call-forms"
     }
   },
+  "The proposal ended before the results, so the applicant would not read the report.": {
+    "context": {
+      "feature_area": "inputs"
+    }
+  },
   "The proposal ends {state}": {
     "context": {
       "variables": {
@@ -87914,6 +88049,12 @@
     }
   },
   "The report has been released to the applicant.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "inputs"
+    }
+  },
+  "The report has been released. The applicant reads it when the results are published.": {
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "inputs"
@@ -89081,7 +89222,7 @@
   },
   "The text of this mail was not kept.": {
     "context": {
-      "feature_area": "diagram"
+      "feature_area": "sent-emails"
     }
   },
   "The three sites of the three-site layout must differ.": {
@@ -104554,6 +104695,11 @@
       "feature_area": "deploy"
     }
   },
+  "View mail": {
+    "context": {
+      "feature_area": "sent-emails"
+    }
+  },
   "View mode": {
     "context": {
       "feature_area": "charts"
@@ -105916,6 +106062,11 @@
       "feature_area": "micro-apps"
     }
   },
+  "What the applicant may see of this step: its outcome, its conditions and its released report. Shown when the results are published, it reads as still under way to them until the decision on their proposal is released.": {
+    "context": {
+      "feature_area": "workflow-steps"
+    }
+  },
   "What the approval changed": {
     "context": {
       "feature_area": "proposal"
@@ -106386,9 +106537,19 @@
       "feature_area": "agent-import"
     }
   },
+  "When the results are published": {
+    "context": {
+      "feature_area": "proposal"
+    }
+  },
   "When the round is completed": {
     "context": {
       "feature_area": "lifecycle"
+    }
+  },
+  "When the step is completed": {
+    "context": {
+      "feature_area": "workflow"
     }
   },
   "When the step is due for every proposal of the round. Left empty, its duration counts from now.": {
@@ -112676,6 +112837,11 @@
       "action_type": "read"
     }
   },
+  "sent emails": {
+    "context": {
+      "feature_area": "sent-emails"
+    }
+  },
   "server groups": {
     "context": {
       "feature_area": "deploy"
@@ -112978,6 +113144,11 @@
   "the applicant": {
     "context": {
       "feature_area": "create"
+    }
+  },
+  "the applicant learns how it ended only when the results are published": {
+    "context": {
+      "feature_area": "workflow-description"
     }
   },
   "the application form": {
@@ -114099,6 +114270,18 @@
       },
       "feature_area": "dr",
       "action_type": "read"
+    }
+  },
+  "{audience} ({role})": {
+    "context": {
+      "variables": {
+        "audience": {
+          "type": "unknown"
+        },
+        "role": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "{audience}, 1 person": {
@@ -118005,6 +118188,19 @@
       "feature_area": "create"
     }
   },
+  "{formats} (max. 25 MB, PDF max. {count} pages)": {
+    "context": {
+      "variables": {
+        "formats": {
+          "type": "unknown"
+        },
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "create"
+    }
+  },
   "{form} belongs to this call only, so it is deleted with its questions.": {
     "context": {
       "variables": {
@@ -118661,7 +118857,7 @@
           "type": "email"
         }
       },
-      "feature_area": "diagram"
+      "feature_area": "sent-emails"
     }
   },
   "{minutes} m": {

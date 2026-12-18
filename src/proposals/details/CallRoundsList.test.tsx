@@ -142,4 +142,38 @@ describe('Public call rounds list', () => {
     );
     expect(screen.getByTestId('round-adoption')).toBeInTheDocument();
   });
+
+  // Of the round's mail the backend leaves out that proposal's alone.
+  it('offers the sent mail to a manager on the team of one proposal', () => {
+    vi.spyOn(ENV, 'roles', 'get').mockReturnValue([
+      { name: 'CALL.MANAGER', permissions: ['CALL.UPDATE'] },
+    ] as any);
+    const expandAs = (user: any) => {
+      vi.mocked(workspaceHooks.useUser).mockReturnValue(user);
+      renderWithProviders(<CallRoundsList call={call} />);
+      return tableProps.current.expandableRow({
+        row: { ...protectedRound, proposals: [{ uuid: 'p1' }] },
+      }).props;
+    };
+    const manager = {
+      permissions: [
+        {
+          role_name: 'CALL.MANAGER',
+          scope_type: 'call',
+          scope_uuid: 'call-uuid',
+        },
+        {
+          role_name: 'PROPOSAL.MEMBER',
+          scope_type: 'proposal',
+          scope_uuid: 'p1',
+        },
+      ],
+    };
+    expect(expandAs(manager)).toMatchObject({
+      committee: undefined,
+      canReadMail: true,
+    });
+    expect(expandAs(reviewer).canReadMail).toBe(false);
+    expect(expandAs(undefined).canReadMail).toBe(false);
+  });
 });

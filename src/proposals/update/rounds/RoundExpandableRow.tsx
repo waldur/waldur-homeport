@@ -1,4 +1,4 @@
-import { FunctionComponent } from 'react';
+import { FunctionComponent, useState } from 'react';
 import { ProtectedRound } from 'waldur-js-client';
 
 import { PropertyItem, PropertyList } from 'waldur-ui';
@@ -7,6 +7,7 @@ import { translate } from '@/i18n';
 import { propVal } from '@/property/propertyFields';
 import { RoundMeetingNotesPanel } from '@/proposals/round/meeting-notes/RoundMeetingNotesPanel';
 import { RoundRankingTable } from '@/proposals/round/ranking/RoundRankingTable';
+import { RoundSentEmailsTable } from '@/proposals/round/sent-emails/RoundSentEmailsTable';
 import { RoundStepsPanel } from '@/proposals/round/steps/RoundStepsPanel';
 import { formatRoundCutoff } from '@/proposals/roundCutoff';
 import {
@@ -42,7 +43,18 @@ interface RoundExpandableRowProps {
    * notes are shown in tabs beside its details, editable by the call's
    * managers.
    */
-  committee?: { canEdit: boolean; callUuid?: string; refetch?(): void };
+  committee?: {
+    canEdit: boolean;
+    callUuid?: string;
+    refetch?(): void;
+  };
+  /**
+   * The mail sent for the round names its recipients: for the call's managers
+   * and support, not the panel. Apart from `committee`, which nobody on the
+   * team of one of the round's proposals gets: of the mail they miss their own
+   * proposal's alone, which the backend leaves out.
+   */
+  canReadMail?: boolean;
 }
 
 /**
@@ -217,8 +229,9 @@ const RoundDetails: FunctionComponent<RoundExpandableRowProps> = ({
 export const RoundExpandableRow: FunctionComponent<RoundExpandableRowProps> = (
   props,
 ) => {
-  const { row, committee } = props;
-  if (!committee) {
+  const { row, committee, canReadMail } = props;
+  const [tab, setTab] = useState('details');
+  if (!committee && !canReadMail) {
     return (
       <ExpandableContainer>
         <RoundDetails {...props} />
@@ -235,7 +248,8 @@ export const RoundExpandableRow: FunctionComponent<RoundExpandableRowProps> = (
     <ExpandableContainer>
       <EmbeddedTabs
         framed
-        defaultValue="details"
+        value={tab}
+        onValueChange={setTab}
         tabs={[
           {
             key: 'details',
@@ -250,8 +264,8 @@ export const RoundExpandableRow: FunctionComponent<RoundExpandableRowProps> = (
           {
             key: 'steps',
             title: translate('Steps'),
-            hidden: !committee.callUuid,
-            content: committee.callUuid ? (
+            hidden: !committee?.callUuid,
+            content: committee?.callUuid ? (
               <RoundStepsPanel
                 callUuid={committee.callUuid}
                 round={row}
@@ -263,20 +277,33 @@ export const RoundExpandableRow: FunctionComponent<RoundExpandableRowProps> = (
           {
             key: 'ranking',
             title: translate('Ranking'),
-            content: (
+            hidden: !committee,
+            content: committee ? (
               <RoundRankingTable round={round} canEdit={committee.canEdit} />
-            ),
+            ) : null,
           },
           {
             key: 'meeting-notes',
             title: translate('Meeting notes'),
-            content: (
+            hidden: !committee,
+            content: committee ? (
               <RoundMeetingNotesPanel
                 round={round}
                 canEdit={committee.canEdit}
                 onReportChange={committee.refetch}
               />
-            ),
+            ) : null,
+          },
+          {
+            key: 'sent-emails',
+            title: translate('Sent emails'),
+            hidden: !canReadMail,
+            // Read when the tab is opened, not with the row: the mail of
+            // what was done since would be missing.
+            content:
+              canReadMail && tab === 'sent-emails' ? (
+                <RoundSentEmailsTable round={round} />
+              ) : null,
           },
         ]}
       />

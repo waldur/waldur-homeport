@@ -69,6 +69,7 @@ const step = (overrides: Record<string, any>, roles: any[]) => ({
   status_labels: {},
   applicant: {
     visible: false,
+    visibility_timing: 'on_completion',
     label_kind: 'internal_check',
     label: 'Internal check',
     labels: {},

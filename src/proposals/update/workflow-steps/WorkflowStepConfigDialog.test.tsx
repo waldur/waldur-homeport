@@ -226,6 +226,33 @@ describe('WorkflowStepConfigDialog', () => {
       expect(await screen.findByText(hiddenReviewsWarning)).toBeVisible();
     });
 
+    it('says the opposite of reviews shown with the results', async () => {
+      vi.mocked(proposalProtectedCallsWorkflowStepsList).mockResolvedValue({
+        data: [
+          {
+            ...assessment,
+            order: 3,
+            applicant_visibility_timing: 'at_results_publication',
+          },
+          responseToReviews,
+        ],
+      } as any);
+      renderDialog(responseToReviews, vi.fn(), {
+        uuid: 'call-uuid',
+        reviews_visible_to_submitters: false,
+      });
+
+      const user = userEvent.setup();
+      await screen.findByLabelText(/^Name/);
+      await goToPage(user, 'Inputs and visibility');
+      expect(
+        await screen.findByText(
+          /^Applicants will not see what these steps produced while they respond/,
+        ),
+      ).toHaveTextContent(assessment.name);
+      expect(screen.queryByText(hiddenReviewsWarning)).toBeNull();
+    });
+
     it('says nothing when the call shows reviews to applicants', async () => {
       renderDialog(responseToReviews, vi.fn(), {
         uuid: 'call-uuid',
