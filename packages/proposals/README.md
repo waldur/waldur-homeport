@@ -13,6 +13,9 @@ proposal domain built from them.
 | `workflow/queries.ts`                      | Workflow state and step queries, `latestInstanceOfEachStep`                                                  |
 | `outcomes.ts`                              | Wording of step and contribution outcomes and statuses                                                       |
 | `CoiDeclaration`                           | The conflict-of-interest declaration a contributor confirms                                                  |
+| `conflicts/ConflictCheckCard`              | What an evaluator reads before the proposal opens: title, summary, applicants, requested resources           |
+| `conflicts/ReportConflictDialog`           | Report a conflict of interest with a proposal one holds a role on                                            |
+| `conflicts/coiTypes`                       | The types of conflict of interest, for a call's settings and a report                                        |
 | `contributions/ContributionOutcomeBadge`   | An outcome as a badge                                                                                        |
 | `contributions/SubmitContributionDialog`   | Submit a contribution with its outcome, conditions and comment                                               |
 | `contributions/DelegateContributionDialog` | Hand a contribution on to one of its candidates                                                              |

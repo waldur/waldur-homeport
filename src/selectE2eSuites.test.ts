@@ -21,6 +21,11 @@ describe('selectE2eSuites', () => {
     [['src/matrix/chat/RoomView.tsx'], 'matrix'],
     [['src/proposals/call-management/CallsList.tsx'], 'calls'],
     [['src/reviewer/ReviewsList.tsx'], 'calls'],
+    [['apps/expert-workspace/src/pages/TasksPage.tsx'], 'calls'],
+    [
+      ['apps/expert-workspace/README.md', 'src/matrix/chat/RoomView.tsx'],
+      'calls matrix',
+    ],
     [
       ['src/openstack/utils.ts', 'src/vmware/utils.ts', 'src/matrix/utils.ts'],
       'matrix openstack vmware',
@@ -58,6 +63,8 @@ describe('selectE2eSuites', () => {
     [['packages/ui/src/Button/Button.test.tsx']],
     [['packages/ui/src/Button/Button.stories.tsx']],
     [['packages/eslint-plugin-waldur/rules/no-literal-color.js']],
+    [['apps/expert-workspace/src/App.test.tsx']],
+    [['apps/ai-inference/src/components.tsx']],
   ])('a change no suite exercises (%j) selects none', (files) => {
     expect(selectE2eSuites(files)).toBe('none');
   });

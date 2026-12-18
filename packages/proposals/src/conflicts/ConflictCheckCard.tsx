@@ -1,10 +1,13 @@
 import { FC } from 'react';
+import { translate } from 'waldur-i18n-runtime';
 import { ConflictCheck, ConflictCheckApplicant } from 'waldur-js-client';
-
-import { PropertyItem, PropertyList } from 'waldur-ui';
-
-import { translate } from '@/i18n';
-import { propVal } from '@/property/propertyFields';
+import {
+  formatListValue,
+  formatProp,
+  formatTextValue,
+  PropertyItem,
+  PropertyList,
+} from 'waldur-ui';
 
 /**
  * An applicant's affiliations as plain words, whichever shape the identity
@@ -32,7 +35,9 @@ export const formatAffiliations = (
  * One applicant as the call shows them to its evaluators: the name, the
  * organization and the affiliations, as far as each is shown.
  */
-const describeApplicant = (applicant: ConflictCheckApplicant): string => {
+export const describeConflictApplicant = (
+  applicant: ConflictCheckApplicant,
+): string => {
   const parts = [applicant.full_name, applicant.organization].filter(Boolean);
   const affiliations = formatAffiliations(applicant.affiliations);
   if (affiliations.length) {
@@ -40,6 +45,15 @@ const describeApplicant = (applicant: ConflictCheckApplicant): string => {
   }
   return parts.length ? parts.join(' — ') : translate('Applicant not shown');
 };
+
+/** The summary as written, its line breaks kept. */
+const formatSummary = (summary: string) =>
+  summary?.trim()
+    ? formatProp(
+        <span className="whitespace-pre-wrap">{summary}</span>,
+        summary,
+      )
+    : null;
 
 /**
  * What an evaluator reads before the proposal opens to them, to decide
@@ -57,22 +71,25 @@ export const ConflictCheckCard: FC<{ check: ConflictCheck }> = ({ check }) => (
     <PropertyList variant="summary">
       <PropertyItem
         label={translate('Proposal')}
-        value={propVal.text(check.proposal_name)}
+        value={formatTextValue(check.proposal_name)}
       />
       <PropertyItem
         label={translate('Summary')}
-        value={propVal.richText(check.project_summary, { format: 'plain' })}
+        value={formatSummary(check.project_summary)}
       />
       <PropertyItem
         label={translate('Applicants')}
-        value={propVal.list(check.applicants.map(describeApplicant), {
-          display: 'stack',
-        })}
+        value={formatListValue(
+          check.applicants.map(describeConflictApplicant),
+          {
+            display: 'stack',
+          },
+        )}
         hideIfEmpty={false}
       />
       <PropertyItem
         label={translate('Requested resources')}
-        value={propVal.list(check.requested_offerings, { display: 'stack' })}
+        value={formatListValue(check.requested_offerings, { display: 'stack' })}
       />
     </PropertyList>
   </div>

@@ -1,9 +1,8 @@
+import { renderWithProviders } from '@/test/harness';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { proposalRoleAssignmentsReportConflict } from 'waldur-js-client';
-
-import { renderWithProviders } from '@/test/harness';
 
 import { formatAffiliations } from './ConflictCheckCard';
 import {

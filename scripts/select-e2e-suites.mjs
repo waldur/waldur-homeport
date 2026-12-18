@@ -8,12 +8,15 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 // Screens that only one family of suites drives. A change confined to them
-// runs those suites; the names are integration-testing's areas.
+// runs those suites; the names are integration-testing's areas. A micro-app
+// (apps/*) is listed under the area whose suites open it; one listed nowhere
+// is driven by no suite.
 export const AREAS = {
   openstack: ['src/openstack/'],
   vmware: ['src/vmware/'],
   matrix: ['src/matrix/'],
-  calls: ['src/proposals/', 'src/reviewer/'],
+  // The Expert workspace has a smoke test among the call suites.
+  calls: ['src/proposals/', 'src/reviewer/', 'apps/expert-workspace/'],
   // The reporting screens: of all the suites, only the read-only one opens
   // them (waldur/waldur-mastermind#1653). Their pages load lazily from
   // routes.ts; the files in SHARED below are loaded on every page.
@@ -64,6 +67,11 @@ const PACKAGE_SOURCE = /^packages\/[^/]+\/src\//;
 const TEST_FILE =
   /(\.test\.tsx?|\.stories\.tsx)$|\/__snapshots__\/|^src\/test\//;
 
+const areaOf = (file) =>
+  Object.keys(AREAS).find((name) =>
+    AREAS[name].some((root) => file.startsWith(root)),
+  );
+
 // "all", "none" or a space-separated list of areas.
 export function selectE2eSuites(files) {
   const areas = new Set();
@@ -73,12 +81,14 @@ export function selectE2eSuites(files) {
       if (TEST_FILE.test(file)) continue;
       return 'all';
     }
-    if (file.startsWith('src/')) {
+    if (file.startsWith('apps/')) {
+      if (TEST_FILE.test(file)) continue;
+      const area = areaOf(file);
+      if (area) areas.add(area);
+    } else if (file.startsWith('src/')) {
       if (TEST_FILE.test(file)) continue;
       if (SHARED.includes(file)) return 'all';
-      const area = Object.keys(AREAS).find((name) =>
-        AREAS[name].some((root) => file.startsWith(root)),
-      );
+      const area = areaOf(file);
       if (!area) return 'all';
       areas.add(area);
     } else if (IMAGE_FILES.some((prefix) => file.startsWith(prefix))) {

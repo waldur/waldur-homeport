@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -13,7 +14,9 @@ import {
   rolesList,
   usersMeRetrieve,
 } from 'waldur-js-client';
+import { ReportConflictDialog } from 'waldur-proposals';
 import { createTablesStore } from 'waldur-table';
+import { useModal } from 'waldur-ui';
 
 import { App } from './App';
 
@@ -31,6 +34,7 @@ const role = (uuid: string, proposal: string, call: string, extra = {}) => ({
   role_name: 'Lead rapporteur',
   is_lead: true,
   awaits_coi_confirmation: true,
+  proposal_state: 'submitted',
   coi_declaration_text: '',
   ...extra,
 });
@@ -141,6 +145,151 @@ describe('Expert workspace: Tasks', () => {
     expect(screen.getAllByRole('button', { name: 'No conflict' })).toHaveLength(
       2,
     );
+  });
+
+  it('shows the team, their institutions and the resources asked for, as the API gives them', async () => {
+    vi.mocked(proposalRoleAssignmentsList).mockResolvedValue(
+      page([
+        role('a1', 'Wind farm wake modelling', 'regular', {
+          conflict_check: {
+            proposal_name: 'Wind farm wake modelling',
+            project_summary: 'Wakes behind turbines.',
+            applicants: [
+              {
+                full_name: 'Ann Lee',
+                organization: 'University of Tartu',
+                affiliations: ['staff'],
+              },
+              // The call shows its evaluators no more of this one.
+              { full_name: null, organization: null, affiliations: null },
+            ],
+            requested_offerings: ['HPC cluster', 'Object storage'],
+          },
+        }),
+        role('a2', 'Turbulence closure learning', 'regular', {
+          conflict_check: null,
+        }),
+      ]),
+    );
+    renderApp();
+    await screen.findByText('Wind farm wake modelling');
+    expect(
+      screen.getAllByTestId('conflict-team').map((line) => line.textContent),
+    ).toEqual([
+      'Team: Ann Lee — University of Tartu — staff; Applicant not shown',
+    ]);
+    expect(
+      screen
+        .getAllByTestId('conflict-resources')
+        .map((line) => line.textContent),
+    ).toEqual(['Requests: HPC cluster, Object storage']);
+    // Nothing is fetched beyond the roles themselves.
+    expect(proposalRoleAssignmentsList).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers to report a conflict next to confirming none, and hands the dialog the queries to refresh', async () => {
+    const user = userEvent.setup();
+    const assignment = role('a1', 'Wind farm wake modelling', 'regular');
+    vi.mocked(proposalRoleAssignmentsList).mockResolvedValue(
+      page([assignment]),
+    );
+    renderApp();
+    await screen.findByText('Wind farm wake modelling');
+    expect(
+      screen
+        .getAllByRole('button', { name: /Report a conflict|No conflict/ })
+        .map((button) => button.textContent),
+    ).toEqual(['Report a conflict', 'No conflict']);
+
+    await user.click(screen.getByRole('button', { name: 'Report a conflict' }));
+    // Only what the dialog is handed: the app's queries, which
+    // useManagedMutation reads again before it closes the dialog, so the
+    // reported role is gone by then. Submitting is not driven here.
+    expect(useModal().openDialog).toHaveBeenCalledWith(ReportConflictDialog, {
+      resolve: {
+        assignment,
+        invalidateQueries: [{ queryKey: ['expert-workspace'] }],
+      },
+      size: 'md',
+    });
+  });
+
+  it('leaves out a role on a proposal no longer under evaluation', async () => {
+    vi.mocked(proposalRoleAssignmentsList).mockResolvedValue(
+      page([
+        role('a1', 'Wind farm wake modelling', 'regular', {
+          proposal_state: 'canceled',
+        }),
+      ]),
+    );
+    renderApp();
+    expect(await screen.findByText('Nothing is waiting for you')).toBeTruthy();
+    expect(screen.queryByText('Wind farm wake modelling')).toBeNull();
+  });
+
+  it('says once that the call hides the team', async () => {
+    vi.mocked(proposalRoleAssignmentsList).mockResolvedValue(
+      page([
+        role('a1', 'Wind farm wake modelling', 'regular', {
+          conflict_check: {
+            applicants: [
+              { full_name: null, organization: null, affiliations: null },
+              { full_name: null, organization: null, affiliations: null },
+            ],
+            requested_offerings: [],
+          },
+        }),
+      ]),
+    );
+    renderApp();
+    expect((await screen.findByTestId('conflict-team')).textContent).toBe(
+      'Team: not shown by the call',
+    );
+  });
+
+  it('counts affiliations of either shape, and not blank ones, as shown', async () => {
+    vi.mocked(proposalRoleAssignmentsList).mockResolvedValue(
+      page([
+        role('a1', 'Wind farm wake modelling', 'regular', {
+          conflict_check: {
+            applicants: [
+              { full_name: null, organization: null, affiliations: [''] },
+            ],
+            requested_offerings: [],
+          },
+        }),
+        role('a2', 'Tidal array layout', 'regular', {
+          conflict_check: {
+            applicants: [
+              {
+                full_name: null,
+                organization: null,
+                affiliations: { eduPersonAffiliation: ['faculty'] },
+              },
+            ],
+            requested_offerings: [],
+          },
+        }),
+      ]),
+    );
+    renderApp();
+    await screen.findByText('Tidal array layout');
+    expect(
+      screen.getAllByTestId('conflict-team').map((team) => team.textContent),
+    ).toEqual(['Team: not shown by the call', 'Team: faculty']);
+  });
+
+  it('leaves out a role whose conflict is already reported', async () => {
+    vi.mocked(proposalRoleAssignmentsList).mockResolvedValue(
+      page([
+        role('a1', 'Wind farm wake modelling', 'regular', {
+          has_standing_conflict: true,
+        }),
+      ]),
+    );
+    renderApp();
+    expect(await screen.findByText('Nothing is waiting for you')).toBeTruthy();
+    expect(screen.queryByText('Wind farm wake modelling')).toBeNull();
   });
 
   it('lists reports by call and cut-off, and counts the rest for the portal', async () => {

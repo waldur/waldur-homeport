@@ -6,11 +6,14 @@ import {
   proposalRoleAssignmentsList,
 } from 'waldur-js-client';
 
-import { myEvaluatorRolesFilter } from 'waldur-proposals';
+import {
+  ConflictCheckCard,
+  myEvaluatorRolesFilter,
+  ReportConflictDialog,
+} from 'waldur-proposals';
 import { Badge } from 'waldur-ui';
 
 import { formatDate } from '@/core/dateUtils';
-import { lazyComponent } from '@/core/lazyComponent';
 import { Link } from '@/core/Link';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
@@ -27,16 +30,9 @@ import { getArchivedCallReason, isRowOfArchivedCall } from '../archivedCall';
 import { CoiDeclaration } from '../coi-declaration/CoiDeclaration';
 import { coiStateLabel } from '../proposal-roles/constants';
 
-import { ConflictCheckCard } from './ConflictCheckCard';
 import { MyReviewsLayout } from './MyReviewsLayout';
 import { useMyWorkTitle } from './myWorkTitle';
 import { useMyReviewsTabs } from './tabs';
-
-const ReportConflictDialog = lazyComponent(() =>
-  import('./ReportConflictDialog').then((module) => ({
-    default: module.ReportConflictDialog,
-  })),
-);
 
 /** Whether the role opens its proposal to the holder now. */
 const opensProposal = (row: ProposalRoleAssignment) =>
@@ -59,7 +55,11 @@ const ReportConflictAction: FC<{
       title={translate('Report a conflict of interest')}
       action={() =>
         openDialog(ReportConflictDialog, {
-          resolve: { assignment: row, refetch },
+          resolve: {
+            assignment: row,
+            refetch,
+            invalidateQueries: [{ queryKey: ['my-evaluator-roles-count'] }],
+          },
           size: 'md',
         })
       }
