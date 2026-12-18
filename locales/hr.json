@@ -1967,5 +1967,7 @@
   "virtual machine": "virtualni stroj",
   "volume snapshot": "snimka volumena",
   "volumes": "volumeni",
-  "workloads": "radna opterećenja"
+  "workloads": "radna opterećenja",
+  "Bookable hours": "Dostupnost",
+  "Available in": "Dostupnost"
 }

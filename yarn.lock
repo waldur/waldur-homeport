@@ -14472,20 +14472,20 @@ __metadata:
   linkType: hard
 
 "semver@npm:^6.3.1":
-  version: 6.3.2
-  resolution: "semver@npm:6.3.2"
+  version: 6.3.1
+  resolution: "semver@npm:6.3.1"
   bin:
     semver: bin/semver.js
-  checksum: 10c0/210073b9a7ca6e854ae003d2a735937ac9bce09b34975f28e1dd4c9fce41c1ebfa11aa2babf25ed72c1c79037db39ef7cfba441d05888d558745f47becc14c8f
+  checksum: 10c0/e3d79b609071caa78bcb6ce2ad81c7966a46a7431d9d58b8800cfa9cb6a63699b3899a0e4bcce36167a284578212d9ae6942b6929ba4aa5015c079a67751d42d
   languageName: node
   linkType: hard
 
 "semver@npm:^7.3.5, semver@npm:^7.5.3, semver@npm:^7.7.1, semver@npm:^7.7.3":
-  version: 7.8.6
-  resolution: "semver@npm:7.8.6"
+  version: 7.8.5
+  resolution: "semver@npm:7.8.5"
   bin:
     semver: bin/semver.js
-  checksum: 10c0/bf0a4d16eb067e5391323649e46b4a268644d7f8ee88e37c7668d35e861ec145b6e7df576d898007fc0d9a2cedcbc33f71460aa3bbea18eedfa5af58c064d7fe
+  checksum: 10c0/b1f3127a5be8125a94f37188b361c212466c292c6910adce3ec106cff5dc211ccaedc4739c11bb70fda59d6fc1f040a9bca289f4e093451521a2372e5231fe0c
   languageName: node
   linkType: hard
 
@@ -16531,6 +16531,7 @@ __metadata:
     waldur-feedback: "workspace:*"
     waldur-form: "workspace:*"
     waldur-i18n-runtime: "workspace:*"
+    waldur-infosystem: "workspace:*"
     waldur-js-client: "npm:8.1.5-rc.13.dev.20261217162807.898"
     waldur-notifications: "workspace:*"
     waldur-projects: "workspace:*"
@@ -16553,6 +16554,103 @@ __metadata:
     luxon: "npm:^3.7.2"
   peerDependencies:
     react: ^18.3.0
+  languageName: unknown
+  linkType: soft
+
+"waldur-infosystem-costs@workspace:apps/infosystem-costs":
+  version: 0.0.0-use.local
+  resolution: "waldur-infosystem-costs@workspace:apps/infosystem-costs"
+  dependencies:
+    "@phosphor-icons/react": "npm:^2.1.7"
+    "@sentry/react": "npm:^8.55.0"
+    "@tailwindcss/vite": "npm:^4.3.3"
+    "@tanstack/react-query": "npm:^5.80.6"
+    "@types/react": "npm:^18.3.0"
+    "@types/react-dom": "npm:^18.3.0"
+    "@vitejs/plugin-react": "npm:^6.0.2"
+    final-form: "npm:^4.20.10"
+    final-form-calculate: "npm:1.3.2"
+    luxon: "npm:^3.7.2"
+    react: "npm:^18.3.0"
+    react-dom: "npm:^18.3.0"
+    react-dropzone: "npm:^14.3.5"
+    react-final-form: "npm:^6.5.9"
+    react-redux: "npm:^8.0.0"
+    react-select: "npm:^5.10.0"
+    redux: "npm:^4.2.1"
+    tailwindcss: "npm:^4.3.3"
+    typescript: "npm:^5.7.3"
+    vite: "npm:^8.0.16"
+    waldur-api-client: "workspace:*"
+    waldur-boot-splash: "workspace:*"
+    waldur-charts: "workspace:*"
+    waldur-design-tokens: "workspace:*"
+    waldur-form: "workspace:*"
+    waldur-i18n-runtime: "workspace:*"
+    waldur-infosystem: "workspace:*"
+    waldur-layout: "workspace:*"
+    waldur-notifications: "workspace:*"
+    waldur-shell: "workspace:*"
+    waldur-table: "workspace:*"
+    waldur-ui: "workspace:*"
+  languageName: unknown
+  linkType: soft
+
+"waldur-infosystem-resilience@workspace:apps/infosystem-resilience":
+  version: 0.0.0-use.local
+  resolution: "waldur-infosystem-resilience@workspace:apps/infosystem-resilience"
+  dependencies:
+    "@phosphor-icons/react": "npm:^2.1.7"
+    "@sentry/react": "npm:^8.55.0"
+    "@tailwindcss/vite": "npm:^4.3.3"
+    "@tanstack/react-query": "npm:^5.80.6"
+    "@types/react": "npm:^18.3.0"
+    "@types/react-dom": "npm:^18.3.0"
+    "@vitejs/plugin-react": "npm:^6.0.2"
+    final-form: "npm:^4.20.10"
+    final-form-calculate: "npm:1.3.2"
+    js-yaml: "npm:^4.3.1"
+    luxon: "npm:^3.7.2"
+    react: "npm:^18.3.0"
+    react-dom: "npm:^18.3.0"
+    react-dropzone: "npm:^14.3.5"
+    react-final-form: "npm:^6.5.9"
+    react-redux: "npm:^8.0.0"
+    react-select: "npm:^5.10.0"
+    redux: "npm:^4.2.1"
+    tailwindcss: "npm:^4.3.3"
+    typescript: "npm:^5.7.3"
+    vite: "npm:^8.0.16"
+    waldur-api-client: "workspace:*"
+    waldur-boot-splash: "workspace:*"
+    waldur-design-tokens: "workspace:*"
+    waldur-form: "workspace:*"
+    waldur-i18n-runtime: "workspace:*"
+    waldur-infosystem: "workspace:*"
+    waldur-layout: "workspace:*"
+    waldur-notifications: "workspace:*"
+    waldur-shell: "workspace:*"
+    waldur-table: "workspace:*"
+    waldur-ui: "workspace:*"
+    waldur-wizard: "workspace:*"
+  languageName: unknown
+  linkType: soft
+
+"waldur-infosystem@workspace:*, waldur-infosystem@workspace:packages/infosystem":
+  version: 0.0.0-use.local
+  resolution: "waldur-infosystem@workspace:packages/infosystem"
+  dependencies:
+    "@phosphor-icons/react": "npm:^2.1.7"
+    "@types/react": "npm:^18.3.0"
+    react: "npm:^18.3.0"
+  peerDependencies:
+    "@tanstack/react-query": ^5.80.6
+    react: ^18.3.0
+    waldur-api-client: "workspace:*"
+    waldur-design-tokens: "workspace:*"
+    waldur-i18n-runtime: "workspace:*"
+    waldur-table: "workspace:*"
+    waldur-ui: "workspace:*"
   languageName: unknown
   linkType: soft
 

@@ -1,0 +1,25 @@
+{
+  "name": "waldur-infosystem",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Infosystem labels, diagrams, template previews and the summaries of costs, resilience and disaster recovery, shared by the portal and the infosystem micro-apps",
+  "type": "module",
+  "main": "src/index.ts",
+  "dependencies": {
+    "@phosphor-icons/react": "^2.1.7"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.80.6",
+    "react": "^18.3.0",
+    "waldur-api-client": "workspace:*",
+    "waldur-design-tokens": "workspace:*",
+    "waldur-i18n-runtime": "workspace:*",
+    "waldur-table": "workspace:*",
+    "waldur-ui": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.0",
+    "react": "^18.3.0"
+  },
+  "license": "MIT"
+}

@@ -1237,5 +1237,7 @@
   "virtual machine": "macchina virtuale",
   "volume snapshot": "istantanea del volume",
   "volumes": "volumi",
-  "workloads": "carichi di lavoro"
+  "workloads": "carichi di lavoro",
+  "Bookable hours": "Disponibilità",
+  "Available in": "Disponibilità"
 }

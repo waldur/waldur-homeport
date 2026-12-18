@@ -1954,5 +1954,7 @@
   "virtual machine": "maszyna wirtualna",
   "volume snapshot": "migawka woluminu",
   "volumes": "Wolumeny",
-  "workloads": "Obciążenia"
+  "workloads": "Obciążenia",
+  "Bookable hours": "Dostępność",
+  "Available in": "Dostępność"
 }

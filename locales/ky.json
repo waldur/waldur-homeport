@@ -1935,5 +1935,7 @@
   "virtual machine": "виртуалдык машина",
   "volume snapshot": "көлөмүнүн сүрөтү",
   "volumes": "Томдор",
-  "workloads": "Жумуш жүктөрү"
+  "workloads": "Жумуш жүктөрү",
+  "Bookable hours": "Жеткиликтүүлүк",
+  "Available in": "Жеткиликтүүлүк"
 }

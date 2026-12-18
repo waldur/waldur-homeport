@@ -60,6 +60,18 @@ interface TableInternalProps<RowType = any> extends TableProps<RowType> {
   filterPosition: TableProps['filterPosition'];
 }
 
+/** Height of the table's rows, leaving out the details of expanded rows. */
+const measureCollapsed = (element: HTMLElement | null): number => {
+  if (!element) return 0;
+  let details = 0;
+  element
+    .querySelectorAll<HTMLElement>('[data-testid="expanded-row-cell"]')
+    .forEach((cell) => {
+      details += cell.closest('tr')?.offsetHeight ?? 0;
+    });
+  return Math.max(0, element.offsetHeight - details);
+};
+
 function TableInternal<RowType = any>(inputProps: TableInternalProps<RowType>) {
   // Apply default props
   const props = useMemo(
@@ -109,7 +121,10 @@ function TableInternal<RowType = any>(inputProps: TableInternalProps<RowType>) {
       if (tallestPage) setTallestPage(0);
       return;
     }
-    const height = tableResponsiveRef.current?.offsetHeight ?? 0;
+    // The floor is the tallest page of rows, not of rows opened to their
+    // details: an expanded row would otherwise keep the table that tall
+    // after it is collapsed, and push the pager down.
+    const height = measureCollapsed(tableResponsiveRef.current);
     if (height > tallestPage) setTallestPage(height);
   });
   const prevPaginationRef = useRef(props.pagination);

@@ -8,6 +8,7 @@ export const ROLE_TYPES = [
   { value: 'offering', label: translate('Offering') },
   { value: 'call', label: translate('Call') },
   { value: 'proposal', label: translate('Proposal') },
+  { value: 'infosystem', label: translate('Infosystem') },
   {
     value: 'service_provider',
     label: translate('Service provider organization'),

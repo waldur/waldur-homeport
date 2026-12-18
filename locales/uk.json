@@ -1980,5 +1980,7 @@
   "virtual machine": "віртуальна машина",
   "volume snapshot": "томний знімок",
   "volumes": "Обсяги",
-  "workloads": "Робочі навантаження"
+  "workloads": "Робочі навантаження",
+  "Bookable hours": "Доступність",
+  "Available in": "Доступність"
 }

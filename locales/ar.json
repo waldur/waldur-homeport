@@ -1976,5 +1976,7 @@
   "virtual machine": "آلة افتراضية",
   "volume snapshot": "لقطة حجم",
   "volumes": "أحجام",
-  "workloads": "أعباء العمل"
+  "workloads": "أعباء العمل",
+  "Bookable hours": "توافر",
+  "Available in": "توافر"
 }

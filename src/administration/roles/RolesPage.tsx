@@ -20,7 +20,7 @@ const CATALOGUE_TAB = {
 // a support user would land on a permanently empty table; hide the tab instead.
 const AVAILABILITY_TAB = {
   key: 'availability',
-  title: translate('Availability'),
+  title: translate('Available in'),
   component: lazyComponent(() =>
     import('../role-availabilities/RoleAvailabilitiesList').then((module) => ({
       default: module.RoleAvailabilitiesList,

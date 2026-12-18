@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { translate } from 'waldur-i18n-runtime';
 
 import { useControlId } from '../Form/controlId';
 
@@ -47,6 +48,16 @@ const tableFilterStyles = {
     height: selectProps.options?.length > 4 ? '175px' : undefined,
   }),
 };
+
+/**
+ * react-select's own texts are English ("Select...", "Loading...", "No
+ * options"); these are the same in the UI's language. A caller's own wins.
+ */
+const getMessageProps = () => ({
+  placeholder: translate('Select...'),
+  loadingMessage: () => translate('Loading...'),
+  noOptionsMessage: () => translate('No options'),
+});
 
 const defaultGetOptionValue = (option: any) => option.value;
 
@@ -116,7 +127,12 @@ const useBaseSelectProps = (props: AnySelectProps) => {
 
   return {
     /** Defaults; the caller's props are spread over these. */
-    defaults: { ...defaultPortalingProps, ...multiProps, ...tableFilterProps },
+    defaults: {
+      ...defaultPortalingProps,
+      ...getMessageProps(),
+      ...multiProps,
+      ...tableFilterProps,
+    },
     /** Spread after the caller's props: these always win. */
     overrides: {
       // `composeComponents` already folds in the caller's own `components`,

@@ -141,7 +141,7 @@ export const OfferingScheduler: FunctionComponent<OfferingSchedulerProps> = ({
       <Card bordered>
         <CardHeader>
           <CardTitle as="div">
-            <h3>{translate('Availability')}</h3>
+            <h3>{translate('Bookable hours')}</h3>
           </CardTitle>
         </CardHeader>
         <CardContent>

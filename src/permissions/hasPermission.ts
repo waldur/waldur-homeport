@@ -139,6 +139,13 @@ export const hasPermission = (
       return true;
     }
   }
+  if (request.infosystemId) {
+    if (
+      checkScope(user, 'infosystem', request.infosystemId, request.permission)
+    ) {
+      return true;
+    }
+  }
   if (request.resourceId) {
     if (checkScope(user, 'resource', request.resourceId, request.permission)) {
       return true;

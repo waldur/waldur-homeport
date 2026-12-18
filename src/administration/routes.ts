@@ -4,6 +4,7 @@ import { lazyComponent } from '@/core/lazyComponent';
 import { StateDeclaration } from '@/core/types';
 import { isFeatureVisible } from '@/features/connect';
 import {
+  InfosystemFeatures,
   InvitationsFeatures,
   MarketplaceFeatures,
   ProjectFeatures,
@@ -1139,6 +1140,24 @@ export const states: StateDeclaration[] = [
       breadcrumb: () => translate('Call templates'),
       permissions: [isStaff],
       feature: MarketplaceFeatures.show_call_management_functionality,
+    },
+  },
+
+  {
+    name: 'admin-infosystem-templates',
+    url: 'infosystem-templates/',
+    parent: 'admin-configuration',
+    component: lazyComponent(() =>
+      import('@/infosystem/templates/admin/TemplatesAdminList').then(
+        (module) => ({
+          default: module.TemplatesAdminList,
+        }),
+      ),
+    ),
+    data: {
+      breadcrumb: () => translate('Infosystem templates'),
+      permissions: [isStaff],
+      feature: InfosystemFeatures.enabled,
     },
   },
 

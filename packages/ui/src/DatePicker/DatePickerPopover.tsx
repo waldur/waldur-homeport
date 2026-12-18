@@ -28,7 +28,7 @@ import type { EntryResult } from './dateEntry';
 import { KeepInputFocusContext } from './keepInputFocus';
 import {
   DateMask,
-  MASK_HINTS,
+  getMaskHint,
   applyMask,
   browserDateOrder,
   caretAfterDigits,
@@ -148,10 +148,10 @@ export const commitSingleEntry = ({
 };
 
 /** What an empty input shows: `YYYY-MM-DD`, `YYYY-MM`, … */
-export const formatPlaceholder = (mask: DateMask) => MASK_HINTS[mask];
+export const formatPlaceholder = (mask: DateMask) => getMaskHint(mask);
 
 export const formatHint = (mask: DateMask) =>
-  translate('Format: {format}', { format: MASK_HINTS[mask] }) as string;
+  translate('Format: {format}', { format: getMaskHint(mask) }) as string;
 
 interface DateEntryInputProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,

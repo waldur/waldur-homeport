@@ -92,6 +92,11 @@ command instead of a hand-maintained script pair per app.
 
 ### Testing the subpath locally, with HMR
 
+The micro-app dev servers listen on `MICRO_APPS_PORT_BASE` plus a fixed
+offset per app (5180–5183 by default), and the root app's proxy reads the
+same variable. A second checkout on the machine sets its own base, e.g.
+`MICRO_APPS_PORT_BASE=11156`, for both its root dev server and its apps.
+
 The root app's own `vite.config.ts` can proxy a micro-app's subpath to its
 dev server, mirroring the production nginx routing below without a full
 Docker build — see `apps/micro-app-poc/README.md` for the exact commands.
@@ -284,6 +289,10 @@ Whatever the setting, an app is only ever listed for the users its
   Without one, or with a name the set lacks, the menu shows the title's
   initials. A new icon is added to that set.
 - **`features`**: feature flags (`section.key`) that must all be on.
+- **`anyFeatures`**: feature flags of which at least one must be on as
+  well, for an app made of modules that each have their own flag. Resilience
+  and DR lists `infosystem.resilience` and `infosystem.disaster_recovery`:
+  with both off it is not offered, even with `infosystem.enabled` on.
 - **`roles`**: the user must hold one of these roles (any scope); empty,
   with no `positions` either, means every signed-in user. Staff and support
   always pass.

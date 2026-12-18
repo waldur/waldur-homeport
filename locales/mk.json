@@ -1967,5 +1967,7 @@
   "virtual machine": "виртуелна машина",
   "volume snapshot": "снимка на волумен",
   "volumes": "волумени",
-  "workloads": "работни оптоварувања"
+  "workloads": "работни оптоварувања",
+  "Bookable hours": "Достапност",
+  "Available in": "Достапност"
 }

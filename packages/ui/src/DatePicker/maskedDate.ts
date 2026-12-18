@@ -1,4 +1,5 @@
 import { DateTime } from 'luxon';
+import { translate } from 'waldur-i18n-runtime';
 
 /**
  * The typed shapes a picker's text input accepts: a day, a day with a time
@@ -13,12 +14,19 @@ export const MASK_FORMATS: Record<DateMask, string> = {
   month: 'yyyy-MM',
 };
 
-/** The format as shown to people, in the hint under the field. */
-export const MASK_HINTS: Record<DateMask, string> = {
-  date: 'YYYY-MM-DD',
-  datetime: 'YYYY-MM-DD HH:MM',
-  month: 'YYYY-MM',
-};
+/**
+ * The format as shown to people, in the hint under the field and as the
+ * placeholder, with the letters of the UI's language: `YYYY-MM-DD`, in
+ * German `JJJJ-MM-TT`. The order stays ISO, which is what the mask types.
+ */
+export const getMaskHint = (mask: DateMask): string =>
+  (
+    ({
+      date: translate('YYYY-MM-DD'),
+      datetime: translate('YYYY-MM-DD HH:MM'),
+      month: translate('YYYY-MM'),
+    }) as Record<DateMask, string>
+  )[mask];
 
 /** Digits per segment, and the separator that follows each but the last. */
 const SEGMENTS: Record<DateMask, Array<[number, string]>> = {

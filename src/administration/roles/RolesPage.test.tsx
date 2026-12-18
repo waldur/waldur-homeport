@@ -33,7 +33,7 @@ describe('RolesPage', () => {
 
     expect(screen.getByText('Roles')).toBeInTheDocument();
     expect(screen.getByText('Catalog')).toBeInTheDocument();
-    expect(screen.getByText('Availability')).toBeInTheDocument();
+    expect(screen.getByText('Available in')).toBeInTheDocument();
     expect(screen.getByText('Hygiene')).toBeInTheDocument();
     expect(screen.getByText('Service profiles')).toBeInTheDocument();
   });
@@ -47,7 +47,7 @@ describe('RolesPage', () => {
     expect(screen.getByText('Catalog')).toBeInTheDocument();
     // The profile API is read-open; only its mutations are staff-only.
     expect(screen.getByText('Service profiles')).toBeInTheDocument();
-    expect(screen.queryByText('Availability')).not.toBeInTheDocument();
+    expect(screen.queryByText('Available in')).not.toBeInTheDocument();
     expect(screen.queryByText('Hygiene')).not.toBeInTheDocument();
   });
 });

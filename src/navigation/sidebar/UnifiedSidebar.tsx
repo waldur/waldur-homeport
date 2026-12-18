@@ -21,6 +21,7 @@ import { useProfileCompletenessContext } from '@/user/ProfileCompletenessContext
 import { useUser } from '@/workspace/hooks';
 import { checkHasNonProjectPermissions } from '@/workspace/selectors';
 
+import { InfosystemsListMenu } from './InfosystemsListMenu';
 import { ManagedOfferingsMenu } from './ManagedOfferingsMenu';
 import { MarketplaceTrigger } from './marketplace-popup/MarketplaceTrigger';
 import { MenuItem } from './MenuItem';
@@ -127,10 +128,17 @@ export const UnifiedSidebar = () => {
     />
   );
   const projectsMenu = (
-    <ProjectsListMenu
-      disabled={shouldBlockNavigation}
-      disabledTooltip={disabledTooltip}
-    />
+    <>
+      <ProjectsListMenu
+        disabled={shouldBlockNavigation}
+        disabledTooltip={disabledTooltip}
+      />
+      {/* Infosystems sit beside projects: both group resources. */}
+      <InfosystemsListMenu
+        disabled={shouldBlockNavigation}
+        disabledTooltip={disabledTooltip}
+      />
+    </>
   );
   const resourcesMenu = (
     <ResourcesMenu

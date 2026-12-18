@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useState } from 'react';
 
 import { getCssVar } from './cssVar';
-import { DiagramPalette, diagramPalette } from './diagram';
+import { DiagramPalette, diagramPalette, diagramTokens } from './diagram';
 import { getAppliedTheme, ThemeName } from './theme';
 
 /**
@@ -47,6 +47,10 @@ export function useAppliedTheme(): ThemeName {
   }, []);
   return theme;
 }
+
+/** The diagram tokens of the theme on screen, unresolved (var() names). */
+export const useDiagramTokens = (): DiagramPalette =>
+  diagramTokens(useAppliedTheme());
 
 /** The diagram palette of the theme on screen, resolved. */
 export const useDiagramPalette = (): DiagramPalette => {

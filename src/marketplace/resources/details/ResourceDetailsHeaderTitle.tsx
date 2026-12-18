@@ -2,6 +2,7 @@ import { FunctionComponent, ReactNode } from 'react';
 import { Resource } from 'waldur-js-client';
 
 import { CopyToClipboardButton } from '@/core/CopyToClipboardButton';
+import { ResourceInfosystems } from '@/infosystem/ResourceInfosystems';
 
 import { ResourceStateField } from '../list/ResourceStateField';
 
@@ -40,7 +41,11 @@ export const ResourceDetailsHeaderTitle: FunctionComponent<
 
         <ResourceFlags resource={resource} />
       </div>
-      <ParentResourceLink resource={resource} />
+      {/* Where the resource belongs: its parent and its infosystems. */}
+      <div className="mb-1.5 flex flex-wrap items-center gap-1.5 empty:hidden">
+        <ParentResourceLink resource={resource} />
+        <ResourceInfosystems resourceUuid={resource.uuid} />
+      </div>
     </>
   );
 };

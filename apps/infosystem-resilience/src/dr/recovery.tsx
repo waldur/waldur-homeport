@@ -1,0 +1,648 @@
+import {
+  BookOpenTextIcon,
+  CheckIcon,
+  KeyIcon,
+  LifebuoyIcon,
+  SealCheckIcon,
+  SignpostIcon,
+} from '@phosphor-icons/react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { FC } from 'react';
+import { getAllPages, MAX_PAGE_SIZE } from 'waldur-api-client';
+import {
+  formatDateTime,
+  formatJsxTemplate,
+  translate,
+} from 'waldur-i18n-runtime';
+import {
+  formatApproverCount,
+  formatMoreApprovalsNeeded,
+  formatMoreConfirmationsNeeded,
+  formatPeopleCount,
+} from 'waldur-infosystem';
+import { DR_QUERY_KEY } from 'waldur-infosystem/src/dr/labels';
+import {
+  PlanGate,
+  useActiveOperation,
+  useDrPolicy,
+  useRecoveryPlan,
+} from 'waldur-infosystem/src/dr/queries';
+import {
+  DrGateRun,
+  DrOperation,
+  DrPolicy,
+  DrRecoveryPlan,
+  InfosystemEnvironment,
+  infosystemDrOperationsGateApprove,
+  infosystemDrOperationsGateComplete,
+  infosystemDrOperationsGateConfirm,
+  infosystemEnvironmentsListUsersList,
+} from 'waldur-js-client';
+import { useManagedMutation } from 'waldur-shell';
+import {
+  AlertItem,
+  Badge,
+  BaseButton,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Progress,
+  ProgressSteps,
+  SafeMarkdown,
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+  Tag,
+  useModal,
+} from 'waldur-ui';
+
+import { lazyComponent } from '../parts';
+import { getRoles, PermissionEnum } from '../session';
+
+import {
+  describeGateRequirement,
+  getGateKindLabel,
+  GATE_POSITIONS,
+} from './gates';
+import { StepsSettings } from './plan';
+import { formatSeconds, isActive } from './progress';
+
+const RecoverWizard = lazyComponent(() =>
+  import('./RecoverWizard').then((module) => ({
+    default: module.RecoverWizard,
+  })),
+);
+
+/** Does a role grant approving the gates of a recovery? */
+const grantsApproval = (roleName: string) =>
+  Boolean(
+    getRoles()
+      .find((role) => role.name === roleName)
+      ?.permissions?.includes(PermissionEnum.APPROVE_DR_GATE),
+  );
+
+/**
+ * The people of the team who may approve a gate: whoever holds a role that
+ * grants it, an organization's clone of the DR approver role included.
+ */
+export const useApprovers = (infosystemUuid: string) =>
+  useQuery({
+    queryKey: [DR_QUERY_KEY, 'approvers', infosystemUuid],
+    queryFn: () =>
+      getAllPages((page) =>
+        infosystemEnvironmentsListUsersList({
+          path: { uuid: infosystemUuid },
+          query: { page, page_size: MAX_PAGE_SIZE },
+        }),
+      ).then(
+        (rows) =>
+          new Set(
+            rows
+              .filter((row) => grantsApproval(row.role_name))
+              .map((row) => row.user_uuid),
+          ),
+      ),
+  });
+
+/** Why a recovery cannot be started now, or nothing when it can. */
+export const getRecoverReason = ({
+  policy,
+  plan,
+  busy,
+}: {
+  policy?: DrPolicy;
+  plan?: DrRecoveryPlan;
+  busy: boolean;
+}) => {
+  if (busy) {
+    return translate('An operation is still going: wait for it, or abort it.');
+  }
+  if (!policy?.created) {
+    return translate('Save a DR policy first.');
+  }
+  if (
+    !policy.profiles?.length ||
+    plan?.gaps.some((gap) => gap.kind === 'no-target-profile')
+  ) {
+    return translate('Choose a target profile in the DR policy first.');
+  }
+  if (plan?.gaps.some((gap) => gap.kind === 'no-package')) {
+    return translate('There is no package to recover from yet: back up first.');
+  }
+  return undefined;
+};
+
+/**
+ * Opens the recovery wizard: the package and target, the plan review, and
+ * the request. Disabled, with the reason, while a recovery cannot start.
+ */
+const RecoverButton: FC<{
+  infosystem: InfosystemEnvironment;
+  canManage: boolean;
+}> = ({ infosystem, canManage }) => {
+  const { openDialog } = useModal();
+  const plan = useRecoveryPlan(infosystem.uuid);
+  const policy = useDrPolicy(infosystem);
+  const active = useActiveOperation(infosystem.uuid);
+  const reason = plan.isLoading
+    ? translate('Working out the recovery plan.')
+    : getRecoverReason({
+        policy: policy.data,
+        plan: plan.data,
+        busy: Boolean(active.data),
+      });
+  return (
+    <BaseButton
+      variant="primary"
+      size="lg"
+      label={translate('Recover')}
+      iconNode={<LifebuoyIcon weight="bold" />}
+      onClick={() =>
+        openDialog(RecoverWizard, {
+          resolve: {
+            infosystem,
+            policy: policy.data,
+            canManage,
+            revision: plan.data?.revision,
+          },
+          size: 'lg',
+        })
+      }
+      disabled={Boolean(reason)}
+      disabledReason={reason}
+    />
+  );
+};
+
+/** Everyone who has acted on a gate run so far. */
+export const actorsOf = (run: DrGateRun) =>
+  Array.from(
+    new Set([
+      ...(run.approvers || []),
+      ...(run.confirmations || []).flatMap((item) => item.confirmed_by || []),
+      ...(run.completed_by ? [run.completed_by] : []),
+    ]),
+  );
+
+/** How many more approvals or confirmations the run needs. */
+const missingOf = (run: DrGateRun) => {
+  if (run.kind === 'approval') {
+    return Math.max(0, run.approvals_required - run.approvals_given);
+  }
+  if (run.kind === 'secret') {
+    return run.confirmations.reduce(
+      (sum, item) => sum + Math.max(0, item.required - item.given),
+      0,
+    );
+  }
+  return run.completed_by ? 0 : 1;
+};
+
+type Work = 'transfer' | 'restore' | 'checks' | 'handover';
+
+const WORK_AFTER_POSITION: Record<string, Work[]> = {
+  'before-transfer': ['transfer', 'restore'],
+  'after-restore': [],
+  'before-level': [],
+  'before-applications': ['checks'],
+  'before-checks': [],
+  'before-handover': ['handover'],
+};
+
+const getWorkLabel = (work: Work) =>
+  ({
+    transfer: translate('Transfer'),
+    restore: translate('Restore'),
+    checks: translate('Applications and checks'),
+    handover: translate('Handover'),
+  })[work];
+
+/** Which work step the DR service reports it is in. */
+const workOfStage = (stage: string): Work =>
+  stage === 'restore'
+    ? 'restore'
+    : stage === 'verify'
+      ? 'checks'
+      : stage === 'cleanup'
+        ? 'handover'
+        : 'transfer';
+
+interface RunStep {
+  key: string;
+  label: string;
+  run?: DrGateRun;
+  work?: Work;
+}
+
+/**
+ * The steps of a recovery in order: requested, then each position's gates
+ * followed by the work that comes after it, then done. A gate that has run
+ * is shown as it ran; one still ahead as configured.
+ */
+export const buildRunSteps = (
+  op: DrOperation,
+  gates: PlanGate[],
+): RunStep[] => {
+  const runs = op.gates || [];
+  // A finished recovery is shown as it ran: a gate added since, or one it
+  // never reached, was no part of it.
+  const planned = isActive(op) ? gates : [];
+  const steps: RunStep[] = [
+    { key: 'requested', label: translate('Requested') },
+  ];
+  for (const position of GATE_POSITIONS) {
+    const here = [
+      ...runs.filter((run) => run.position === position),
+      ...planned
+        .filter(
+          (gate) =>
+            gate.position === position &&
+            !runs.some((run) => run.gate === gate.uuid),
+        )
+        .map((gate) => ({ gate: gate.uuid, title: gate.title })),
+    ];
+    for (const item of here) {
+      const run = 'state' in item ? (item as DrGateRun) : undefined;
+      steps.push({
+        key: `gate-${item.gate}`,
+        label: item.title,
+        run,
+      });
+    }
+    for (const work of WORK_AFTER_POSITION[position]) {
+      steps.push({ key: work, label: getWorkLabel(work), work });
+    }
+  }
+  steps.push({ key: 'done', label: translate('Completed') });
+  return steps;
+};
+
+/** Where the recovery is now, by step index. */
+export const currentStepIndex = (op: DrOperation, steps: RunStep[]) => {
+  if (op.state === 'COMPLETED') return steps.length - 1;
+  const stuck = steps.findIndex(
+    (step) => step.run && step.run.state !== 'cleared',
+  );
+  if (stuck >= 0) return stuck;
+  if (op.state === 'PENDING') return 0;
+  const work = workOfStage(op.stage);
+  const index = steps.findIndex((step) => step.work === work);
+  return index >= 0 ? index : 1;
+};
+
+export const RunSteps: FC<{ op: DrOperation; gates: PlanGate[] }> = ({
+  op,
+  gates,
+}) => {
+  const steps = buildRunSteps(op, gates);
+  const current = currentStepIndex(op, steps);
+  const failed =
+    op.state === 'FAILED' ||
+    steps[current]?.run?.state === 'timed-out' ||
+    op.state === 'ABORTED';
+  const waiting = Boolean(steps[current]?.run) && !failed;
+  return (
+    <div data-testid="recovery-run-steps" className="overflow-x-auto">
+      <ProgressSteps
+        className="min-w-160"
+        bgClass="bg-transparent"
+        activeIndex={op.state === 'COMPLETED' ? steps.length : current}
+        steps={steps.map((step, index) => ({
+          key: step.key,
+          label: step.label,
+          completed: false,
+          icon: step.run ? <SignpostIcon size={14} weight="bold" /> : undefined,
+          variant:
+            index === current
+              ? failed
+                ? 'danger'
+                : waiting
+                  ? 'warning'
+                  : undefined
+              : step.run
+                ? 'success'
+                : undefined,
+          description: step.run
+            ? [
+                step.run.state === 'cleared'
+                  ? translate('cleared after {time}', {
+                      time: formatSeconds(step.run.waited_seconds),
+                    })
+                  : step.run.state === 'timed-out'
+                    ? translate('timed out')
+                    : translate('waiting {time}', {
+                        time: formatSeconds(step.run.waited_seconds),
+                      }),
+              ]
+            : step.key === 'requested'
+              ? [formatDateTime(op.created)]
+              : step.key === 'done' && op.finished_at
+                ? [formatDateTime(op.finished_at)]
+                : undefined,
+        }))}
+      />
+    </div>
+  );
+};
+
+const RunbookSheet: FC<{ run: DrGateRun }> = ({ run }) => (
+  <Sheet>
+    <SheetTrigger asChild>
+      <BaseButton
+        variant="secondary"
+        label={translate('Open runbook')}
+        iconNode={<BookOpenTextIcon weight="bold" />}
+      />
+    </SheetTrigger>
+    <SheetContent side="right" className="w-full sm:max-w-xl">
+      <SheetHeader>
+        <SheetTitle>{run.title}</SheetTitle>
+      </SheetHeader>
+      <div className="overflow-y-auto p-4">
+        <SafeMarkdown text={run.instructions} />
+      </div>
+    </SheetContent>
+  </Sheet>
+);
+
+/** The gate a recovery waits at: what it needs, who did what, and the buttons. */
+export const GateCard: FC<{
+  op: DrOperation;
+  run: DrGateRun;
+}> = ({ op, run }) => {
+  const queryClient = useQueryClient();
+  const refetch = () =>
+    queryClient.invalidateQueries({ queryKey: [DR_QUERY_KEY] });
+  const timedOut = run.state === 'timed-out';
+  // What the viewer may do here, as the API decides it for this request.
+  const you = run.you;
+  const canAct = Boolean(you?.can_act);
+  const reason =
+    you?.reason ||
+    (timedOut
+      ? translate('The gate timed out.')
+      : translate('You cannot act on this gate.'));
+
+  const approve = useManagedMutation<unknown, unknown, void>({
+    mutationFn: () =>
+      infosystemDrOperationsGateApprove({
+        path: { uuid: op.uuid },
+        body: { gate: run.gate },
+      }),
+    successMessage: translate('Your approval has been recorded.'),
+    errorMessage: translate('Unable to approve.'),
+    closeModal: false,
+    refetch,
+    confirmation: {
+      title: translate('Approve {title}', { title: run.title }),
+      body: translate(
+        'Approve the gate {title}, so the recovery may go on once enough people have?',
+        { title: <b>{run.title}</b> },
+        formatJsxTemplate,
+      ),
+    },
+  });
+  const confirm = useManagedMutation<unknown, unknown, string>({
+    mutationFn: (secretName) =>
+      infosystemDrOperationsGateConfirm({
+        path: { uuid: op.uuid },
+        body: { gate: run.gate, secret_name: secretName },
+      }),
+    successMessage: translate('Your confirmation has been recorded.'),
+    errorMessage: translate('Unable to confirm.'),
+    closeModal: false,
+    refetch,
+  });
+  const complete = useManagedMutation<unknown, unknown, void>({
+    mutationFn: () =>
+      infosystemDrOperationsGateComplete({
+        path: { uuid: op.uuid },
+        body: { gate: run.gate },
+      }),
+    successMessage: translate('The step has been marked done.'),
+    errorMessage: translate('Unable to mark the step done.'),
+    closeModal: false,
+    refetch,
+    confirmation: {
+      title: translate('Mark step done'),
+      body: translate(
+        'Mark {title} done? The recovery goes on at once.',
+        { title: <b>{run.title}</b> },
+        formatJsxTemplate,
+      ),
+    },
+  });
+
+  const missing = missingOf(run);
+  const actors = actorsOf(run);
+  const timeout = run.timeout_seconds;
+
+  return (
+    <Card
+      className={timedOut ? 'border-danger' : 'border-warning'}
+      data-testid="recovery-gate-card"
+      data-state={run.state}
+    >
+      <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+        <CardTitle as="div" className="mb-0 flex flex-wrap items-center gap-2">
+          <SignpostIcon weight="bold" />
+          <span>{run.title}</span>
+          <Badge variant={timedOut ? 'danger' : 'warning'}>
+            {timedOut ? translate('Timed out') : getGateKindLabel(run.kind)}
+          </Badge>
+        </CardTitle>
+        <span className="text-sm text-tertiary">
+          {describeGateRequirement(run as any)}
+        </span>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        {timedOut && (
+          <AlertItem
+            variant="error"
+            title={translate('Nobody cleared the gate in time.')}
+            body={translate(
+              'The recovery failed with input-timeout at {time}. Start a new recovery once the gate can be cleared.',
+              { time: formatDateTime(run.deadline) },
+            )}
+          />
+        )}
+        {run.instructions && (
+          <div className="text-sm" data-testid="recovery-gate-instructions">
+            <SafeMarkdown text={run.instructions} smallTitles />
+          </div>
+        )}
+        {run.kind === 'secret' && (
+          <ul className="mb-0 flex list-none flex-col gap-2 ps-0">
+            {run.confirmations.map((item) => (
+              <li
+                key={item.secret_name}
+                className="flex flex-wrap items-center gap-2"
+                data-testid="recovery-secret"
+              >
+                <KeyIcon weight="bold" />
+                <span className="font-medium">{item.secret_name}</span>
+                <span className="text-sm text-tertiary">
+                  {translate('{given} of {required} shares', {
+                    given: item.given,
+                    required: item.required,
+                  })}
+                </span>
+                {item.confirmed_by.map((name) => (
+                  <Tag key={name} size="sm">
+                    {name}
+                  </Tag>
+                ))}
+                {!timedOut && you?.secrets?.includes(item.secret_name) && (
+                  <BaseButton
+                    variant="secondary"
+                    size="sm"
+                    label={translate('Confirm key share')}
+                    aria-label={translate('Confirm key share of {name}', {
+                      name: item.secret_name,
+                    })}
+                    onClick={() => confirm.mutate(item.secret_name)}
+                    pending={
+                      confirm.isPending &&
+                      confirm.variables === item.secret_name
+                    }
+                  />
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {run.kind === 'secret' && !timedOut && !you?.secrets?.length && (
+          <p
+            className="mb-0 text-sm text-tertiary"
+            data-testid="recovery-gate-reason"
+          >
+            {reason}
+          </p>
+        )}
+        {run.kind !== 'secret' && actors.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm text-tertiary">
+              {run.kind === 'approval'
+                ? translate('Approved by')
+                : translate('Done by')}
+            </span>
+            {actors.map((name) => (
+              <Tag key={name} size="sm">
+                <CheckIcon weight="bold" /> {name}
+              </Tag>
+            ))}
+          </div>
+        )}
+        {!timedOut && missing > 0 && run.kind !== 'manual' && (
+          <p className="mb-0 font-medium" data-testid="recovery-gate-missing">
+            {run.kind === 'approval'
+              ? formatMoreApprovalsNeeded(missing)
+              : formatMoreConfirmationsNeeded(missing)}
+          </p>
+        )}
+        {timeout ? (
+          <div className="flex flex-col gap-1">
+            <span className="text-sm text-tertiary">
+              {translate('Waiting {waited} of {timeout}', {
+                waited: formatSeconds(run.waited_seconds),
+                timeout: formatSeconds(timeout),
+              })}
+            </span>
+            <Progress
+              value={Math.min(run.waited_seconds, timeout)}
+              max={timeout}
+              variant={timedOut ? 'danger' : 'warning'}
+              label={translate('Time waited at the gate')}
+            />
+          </div>
+        ) : null}
+        <div className="flex flex-wrap gap-2">
+          {run.kind === 'approval' && !timedOut && (
+            <BaseButton
+              variant="primary"
+              label={translate('Approve')}
+              iconNode={<SealCheckIcon weight="bold" />}
+              onClick={() => approve.mutate()}
+              pending={approve.isPending}
+              disabled={!canAct}
+              disabledReason={reason}
+            />
+          )}
+          {run.kind === 'manual' && !timedOut && (
+            <BaseButton
+              variant="primary"
+              label={translate('Mark step done')}
+              iconNode={<CheckIcon weight="bold" />}
+              onClick={() => complete.mutate()}
+              pending={complete.isPending}
+              disabled={!canAct}
+              disabledReason={reason}
+            />
+          )}
+          {run.instructions && <RunbookSheet run={run} />}
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+/**
+ * A warning when the team has too few approvers, the requester aside, to
+ * clear the gate the recovery waits at.
+ */
+export const ApproverShortage: FC<{
+  op: DrOperation;
+  run: DrGateRun;
+  approvers: Set<string>;
+}> = ({ op, run, approvers }) => {
+  if (run.state !== 'pending' || run.kind === 'manual') return null;
+  const needed =
+    run.kind === 'approval'
+      ? run.approvals_required
+      : Math.max(0, ...run.confirmations.map((item) => item.required));
+  const available = [...approvers].filter(
+    (uuid) => uuid !== op.requested_by_uuid,
+  ).length;
+  if (available >= needed) return null;
+  return (
+    <AlertItem
+      variant="warning"
+      data-testid="recovery-approver-shortage"
+      title={translate(
+        'The gate needs {people}, and the team has {approvers} besides the requester.',
+        {
+          people: formatPeopleCount(needed),
+          approvers: formatApproverCount(available),
+        },
+      )}
+    />
+  );
+};
+
+/**
+ * The Recovery tab: the steps and gates of each operation, and Recover. A
+ * recovery itself is shown in the operation dialog, from the Operations
+ * table or the banner over the page while it runs.
+ */
+export const RecoveryTab: FC<{
+  infosystem: InfosystemEnvironment;
+  canManage: boolean;
+  canRequest: boolean;
+}> = ({ infosystem, canManage, canRequest }) => {
+  const policy = useDrPolicy(infosystem);
+  return (
+    <StepsSettings
+      infosystem={infosystem}
+      policy={policy.data}
+      canManage={canManage}
+      renderActions={(operation) =>
+        operation === 'recover' && canRequest ? (
+          <RecoverButton infosystem={infosystem} canManage={canManage} />
+        ) : null
+      }
+    />
+  );
+};

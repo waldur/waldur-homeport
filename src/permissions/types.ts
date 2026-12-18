@@ -52,6 +52,8 @@ export interface PermissionRequest {
    * is resolved against the call/proposal content types.
    */
   offeringId?: string;
+  /** Infosystem uuid, for the roles of an infosystem's own team. */
+  infosystemId?: string;
   /** Marketplace resource uuid, for a role held directly on the resource. */
   resourceId?: string;
   /** Resource project uuid, for a role held directly on the resource project. */

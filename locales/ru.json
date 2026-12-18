@@ -2002,5 +2002,7 @@
   "volume snapshot": "снимок тома",
   "volumes": "Объемы",
   "workloads": "Рабочие нагрузки",
-  "{count} days": "{count} дн."
+  "{count} days": "{count} дн.",
+  "Bookable hours": "Доступность",
+  "Available in": "Доступность"
 }

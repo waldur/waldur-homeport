@@ -11,6 +11,7 @@ import { lazyComponent } from '@/core/lazyComponent';
 import { isFeatureVisible } from '@/features/connect';
 import { MarketplaceFeatures, ProjectFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
+import { isResilienceVisible } from '@/infosystem/features';
 import { PageBarTab } from '@/navigation/types';
 import { usePageTabsTransmitter } from '@/navigation/usePageTabsTransmitter';
 
@@ -138,6 +139,18 @@ const RolesSection = lazyComponent(() =>
   })),
 );
 
+const OfferingPromiseSection = lazyComponent(() =>
+  import('@/infosystem/promises/OfferingPromiseSection').then((module) => ({
+    default: module.OfferingPromiseSection,
+  })),
+);
+
+const OfferingDataQualitySection = lazyComponent(() =>
+  import('./data-quality/OfferingDataQualitySection').then((module) => ({
+    default: module.OfferingDataQualitySection,
+  })),
+);
+
 const buildIntegrationTab = (offering: Offering): PageBarTab => {
   const CredentialsSection = getCredentialsSection(offering.type);
   const UserManagementSection = getUserManagementSection(offering.type);
@@ -236,6 +249,13 @@ const buildPublicInfoTab = (): PageBarTab => ({
       component: OfferingDocumentsSection,
       title: translate('Documents'),
     },
+    // What the infosystems using the offering calculate their availability
+    // from.
+    isResilienceVisible() && {
+      key: 'availability_promise',
+      component: OfferingPromiseSection,
+      title: translate('Availability promise'),
+    },
   ].filter(Boolean),
 });
 
@@ -291,6 +311,11 @@ const getTabs = (offering: Offering): PageBarTab[] =>
       title: translate('ToS management'),
     },
     offeringOwnsPricing(offering) && buildAccountingTab(),
+    isFeatureVisible(MarketplaceFeatures.offering_data_quality) && {
+      key: 'data_quality',
+      component: OfferingDataQualitySection,
+      title: translate('Data quality'),
+    },
   ].filter(Boolean) as PageBarTab[];
 
 export const OfferingEditUIView = ({

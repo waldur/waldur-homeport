@@ -65,10 +65,10 @@ const RADIX_MENU_IMPORTS = [
 // for a new hook; remove an entry here only together with its selector there.
 const UNKNOWN_CLASS_HOOKS = [
   // The SVG diagrams -- the call workflow's (proposals/workflow-description/
-  // diagram) and the offering order flow's (wd-of-*) -- style these through
-  // the <style> element each one renders, which no stylesheet the rule reads
-  // can see.
-  '^(?:wd|wg|pg)-[\\w-]+$',
+  // diagram), the offering order flow's (wd-of-*) and the infosystem
+  // topology's export (tg-) -- style these through the <style> element each
+  // one renders, which no stylesheet the rule reads can see.
+  '^(?:wd|wg|pg|tg)-[\\w-]+$',
   // Marks a disabled step's row for the role and notification matrices'
   // tests; its badge, not a style, tells the user.
   '^step-row--disabled$',
@@ -372,6 +372,32 @@ export default tseslint
                 regex: '^@uirouter/',
                 message:
                   'The table knows no router: go through TableHost (packages/table/src/host.tsx).',
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      // waldur-infosystem is shared by the portal and the infosystem
+      // micro-apps, so it reads nothing of the portal's and knows no router.
+      files: ['packages/infosystem/src/**/*.{ts,tsx}'],
+      ignores: ['**/*.test.{ts,tsx}', '**/*.stories.tsx'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            paths: [...RESTRICTED_IMPORTS, ...RADIX_MENU_IMPORTS],
+            patterns: [
+              {
+                regex: '^@/',
+                message:
+                  'waldur-infosystem imports nothing from the portal: take it from a package (waldur-ui, waldur-table, waldur-i18n-runtime, waldur-design-tokens).',
+              },
+              {
+                regex: '^@uirouter/',
+                message:
+                  "waldur-infosystem knows no router: take links as props or go through waldur-ui's LinkProvider.",
               },
             ],
           },

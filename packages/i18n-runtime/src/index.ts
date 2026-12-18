@@ -33,6 +33,7 @@ export {
   formatDayMonth,
   formatDayMonthTime,
   formatDaysUntil,
+  formatDurationSeconds,
   formatISODate,
   formatISOWithoutZone,
   formatLongDate,

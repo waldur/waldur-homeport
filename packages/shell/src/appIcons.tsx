@@ -1,10 +1,12 @@
 import {
+  CalculatorIcon,
   ChartPieSliceIcon,
   ClipboardTextIcon,
   CloudIcon,
   HouseIcon,
   Icon,
   IdentificationBadgeIcon,
+  LifebuoyIcon,
   MegaphoneIcon,
   SparkleIcon,
   SquaresFourIcon,
@@ -17,11 +19,13 @@ import {
  * these; add one here for a new app.
  */
 export const APP_ICONS: Record<string, Icon> = {
+  calculator: CalculatorIcon,
   'chart-pie-slice': ChartPieSliceIcon,
   'clipboard-text': ClipboardTextIcon,
   cloud: CloudIcon,
   house: HouseIcon,
   'identification-badge': IdentificationBadgeIcon,
+  lifebuoy: LifebuoyIcon,
   megaphone: MegaphoneIcon,
   sparkle: SparkleIcon,
   'squares-four': SquaresFourIcon,

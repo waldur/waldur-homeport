@@ -3,6 +3,7 @@ import { states as authCallbackRoutes } from '@/auth/callbacks/routes';
 import { states as authRoutes } from '@/auth/routes';
 import { states as customerRoutes } from '@/customer/routes';
 import { states as errorRoutes } from '@/error/routes';
+import { states as infosystemRoutes } from '@/infosystem/routes';
 import { states as invitationsRoutes } from '@/invitations/routes';
 import { states as invoicesRoutes } from '@/invoices/routes';
 import { states as issuesRoutes } from '@/issues/routes';
@@ -28,6 +29,7 @@ export const states: StateDeclaration[] = [
   ...authRoutes,
   ...authCallbackRoutes,
   ...customerRoutes,
+  ...infosystemRoutes,
   ...projectRoutes,
   ...proposalsRoutes,
   ...userRoutes,

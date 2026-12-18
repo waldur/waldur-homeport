@@ -10,6 +10,8 @@ export default defineConfig({
   base: process.env.DEV_SUBPATH ? '/provider-calls/' : '/',
   plugins: [react(), tailwindcss(), waldurBootSplash()],
   server: {
-    port: 5181,
+    // MICRO_APPS_PORT_BASE moves every micro-app dev server together, so
+    // two checkouts on one machine can each run their own.
+    port: Number(process.env.MICRO_APPS_PORT_BASE || 5180) + 1,
   },
 });

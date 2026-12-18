@@ -43,8 +43,8 @@ describe('EditProjectUserDialog', () => {
     expect(screen.getByText('Administrator')).toBeInTheDocument();
 
     // Check DateField
-    const dateInput = screen.getByPlaceholderText(
-      'YYYY-MM-DD',
+    const dateInput = screen.getByLabelText(
+      'Role expires on',
     ) as HTMLInputElement;
     expect(dateInput.value).toBe('2025-01-01');
   });
@@ -56,7 +56,7 @@ describe('EditProjectUserDialog', () => {
     renderComponent(mockProjectPermission, mockCustomer, mockRefetch);
 
     // Change only expiration date
-    const dateInput = screen.getByPlaceholderText('YYYY-MM-DD');
+    const dateInput = screen.getByLabelText('Role expires on');
     await user.clear(dateInput);
     await user.type(dateInput, '2025-12-31');
 

@@ -5449,6 +5449,8 @@
   "…and {count} more.": "…ir dar {count}.",
   "Resume": "Tęsti",
   "Select a group or leave empty…": "Pasirinkite grupę arba palikite tuščią…",
+  "Bookable hours": "Prieinamumas",
+  "Available in": "Prieinamumas",
   "1 private cloud": "1 privatus debesis",
   "Charged as part of the private cloud you choose.": "Skaičiuojama kaip pasirinkto privataus debesies dalis.",
   "Choose a project to see its private clouds in {cloud}.": "Pasirinkite projektą, kad matytumėte jo privačius debesis paslaugoje {cloud}.",

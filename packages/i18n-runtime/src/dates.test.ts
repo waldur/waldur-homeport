@@ -6,6 +6,7 @@ import {
   formatDate,
   formatDateTime,
   formatDateTimeWithSeconds,
+  formatDurationSeconds,
   formatDayMonth,
   formatDaysUntil,
   formatMonth,
@@ -254,6 +255,33 @@ describe('parseCalendarDate', () => {
       '2026-09-30',
     );
     expect(parseCalendarDate('2026-09-30').toISODate()).toBe('2026-09-30');
+  });
+});
+
+describe('formatDurationSeconds', () => {
+  afterEach(() => {
+    LanguageUtilsService.currentLanguage = undefined;
+  });
+
+  const setLanguage = (code: string) => {
+    LanguageUtilsService.currentLanguage = { code, label: code };
+  };
+
+  it('writes the two largest units in English', () => {
+    setLanguage('en');
+    expect(formatDurationSeconds(200)).toBe('3m 20s');
+    expect(formatDurationSeconds(3900)).toBe('1h 5m');
+    expect(formatDurationSeconds(3600)).toBe('1h');
+    expect(formatDurationSeconds(0)).toBe('0s');
+    expect(formatDurationSeconds(86400, 'long')).toBe('1 day');
+    expect(formatDurationSeconds(8 * 3600, 'long')).toBe('8 hours');
+  });
+
+  it('writes the units in German', () => {
+    setLanguage('de');
+    expect(formatDurationSeconds(200)).toBe('3 Min., 20 Sek.');
+    expect(formatDurationSeconds(86400, 'long')).toBe('1 Tag');
+    expect(formatDurationSeconds(8 * 3600, 'long')).toBe('8 Stunden');
   });
 });
 

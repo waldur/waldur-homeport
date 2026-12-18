@@ -35,4 +35,16 @@ describe('micro-apps registry', () => {
     const callsApp = apps.find((app) => app.name === 'provider-calls');
     expect(callsApp.visibleTo.positions).toEqual([]);
   });
+
+  it('keeps Resilience and DR behind the flags of its two modules', () => {
+    const { apps } = collectMicroApps();
+    const resilience = apps.find((app) => app.name === 'infosystem-resilience');
+    expect(resilience.visibleTo.features).toEqual(['infosystem.enabled']);
+    expect(resilience.visibleTo.anyFeatures).toEqual([
+      'infosystem.resilience',
+      'infosystem.disaster_recovery',
+    ]);
+    const costs = apps.find((app) => app.name === 'infosystem-costs');
+    expect(costs.visibleTo.anyFeatures).toEqual([]);
+  });
 });

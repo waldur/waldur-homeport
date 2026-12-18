@@ -705,6 +705,26 @@ export const states: StateDeclaration[] = [
   },
 
   {
+    name: 'organization-offering-data-quality',
+    url: 'offering-data-quality/',
+    component: lazyComponent(() =>
+      import('./offerings/data-quality/OrganizationOfferingDataQualityList').then(
+        (module) => ({ default: module.OrganizationOfferingDataQualityList }),
+      ),
+    ),
+    parent: 'organization',
+    data: {
+      breadcrumb: () => translate('Offering data quality'),
+      feature: MarketplaceFeatures.offering_data_quality,
+      // Only an organization that provides offerings has any to check.
+      permissions: [
+        (state) => Boolean(state.workspace.customer?.is_service_provider),
+      ],
+      priority: 132,
+    },
+  },
+
+  {
     name: 'marketplace-my-offerings',
     url: 'marketplace-my-offerings/',
     component: lazyComponent(() =>

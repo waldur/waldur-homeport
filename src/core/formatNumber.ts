@@ -1,7 +1,7 @@
-import { formatUsageValue } from 'waldur-i18n-runtime';
+import { formatLocalePercent, formatUsageValue } from 'waldur-i18n-runtime';
 
 // Shared with the micro-apps (waldur-i18n-runtime).
-export { formatUsageValue };
+export { formatLocalePercent, formatUsageValue };
 
 /**
  * A count for display: the user's locale decides the thousands separator, and

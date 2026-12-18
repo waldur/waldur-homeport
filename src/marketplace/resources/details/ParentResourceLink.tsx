@@ -1,6 +1,8 @@
 import { useCurrentStateAndParams } from '@uirouter/react';
 import { Resource } from 'waldur-js-client';
 
+import { Tag } from 'waldur-ui';
+
 import { Link } from '@/core/Link';
 import { formatJsxTemplate, translate } from '@/i18n';
 import openstackIcon from '@/images/appstore/icon-openstack.png';
@@ -39,32 +41,35 @@ export const ParentLink = ({
   </>
 );
 
+/**
+ * The resource's parent as a tag, `[icon] infosys-demo`, a link to it; the
+ * header sets it beside the infosystems the resource is part of.
+ */
 export const ParentResourceLink = ({ resource }: { resource: Resource }) => {
   // In the provider workspace the parent is opened in the provider's view too,
   // as the consumer page is not readable by provider-side roles.
   const { state, params } = useCurrentStateAndParams();
   const inProviderWorkspace = isDescendantOf('marketplace-provider', state);
-  return resource.parent_uuid && resource.parent_name ? (
-    <p className="text-quaternary text-xs mb-0">
+  if (!resource.parent_uuid || !resource.parent_name) return null;
+  return (
+    <Tag size="sm" className="gap-1.5" data-testid="parent-resource-tag">
+      <img src={openstackIcon} width={14} alt="" />
+      <span className="sr-only">{translate('Part of')}</span>
       {inProviderWorkspace ? (
-        <ParentLink
-          parent_name={resource.parent_name}
+        <Link
           state="marketplace-provider-resource-details"
           params={{ uuid: params.uuid, resource_uuid: resource.parent_uuid }}
-          icon={openstackIcon}
-          iconAlt="openstack"
-        />
+        >
+          {resource.parent_name}
+        </Link>
       ) : (
-        <ParentLink
-          parent_name={resource.parent_name}
+        <Link
           state="marketplace-resource-details"
           params={{ resource_uuid: resource.parent_uuid }}
-          icon={openstackIcon}
-          iconAlt="openstack"
-        />
+        >
+          {resource.parent_name}
+        </Link>
       )}
-    </p>
-  ) : (
-    <p className="me-1 max-sm:hidden"> </p>
+    </Tag>
   );
 };
