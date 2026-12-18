@@ -212,3 +212,124 @@ describe('parseGuidanceMarkdown', () => {
     expect(html).not.toContain('<br>');
   });
 });
+
+describe('remote images as links', () => {
+  const link = { remoteImages: 'link' } as const;
+  /** The HTML's nodes, inert. */
+  const fragment = (html: string) => {
+    const template = document.createElement('template');
+    template.innerHTML = html;
+    return template.content;
+  };
+  const parse = (html: string, options = {}) =>
+    fragment(sanitizeHtml(html, { ...link, ...options }));
+
+  it('shows images as before by default', () => {
+    expect(parseMarkdown('![x](https://tracker.example/p.png)')).toContain(
+      '<img src="https://tracker.example/p.png"',
+    );
+  });
+
+  it('turns an image from another site into a link to it', () => {
+    const html = parseMarkdown(
+      '![the chart](https://tracker.example/p.png?id=42)',
+      link,
+    );
+    expect(html).not.toContain('<img');
+    const a = fragment(html).querySelector('a')!;
+    expect(a.getAttribute('href')).toBe('https://tracker.example/p.png?id=42');
+    expect(a.getAttribute('target')).toBe('_blank');
+    expect(a.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(a.textContent).toBe('the chart');
+  });
+
+  it('names the link by the address when the image has no description', () => {
+    const a = parse('<img src="https://tracker.example/p.png">').querySelector(
+      'a',
+    )!;
+    expect(a.textContent).toBe('https://tracker.example/p.png');
+  });
+
+  it('turns a protocol-relative image into a link', () => {
+    const content = parse('<img src="//tracker.example/p.png" alt="x">');
+    expect(content.querySelector('img')).toBeNull();
+    expect(content.querySelector('a')!.getAttribute('href')).toBe(
+      '//tracker.example/p.png',
+    );
+  });
+
+  it("keeps a relative image and one on the page's own origin", () => {
+    const own = `${window.location.origin}/media/logo.png`;
+    const content = parse(
+      `<img src="/media/a.png"><img src="b.png"><img src="${own}">`,
+    );
+    expect(
+      [...content.querySelectorAll('img')].map((img) =>
+        img.getAttribute('src'),
+      ),
+    ).toEqual(['/media/a.png', 'b.png', own]);
+  });
+
+  it('keeps an image on an origin the caller allows', () => {
+    const content = parse(
+      '<img src="https://api.example.org/media/a.png">' +
+        '<img src="https://api.example.org.tracker.example/b.png">',
+      { imageOrigins: ['https://api.example.org/'] },
+    );
+    expect(
+      [...content.querySelectorAll('img')].map((img) =>
+        img.getAttribute('src'),
+      ),
+    ).toEqual(['https://api.example.org/media/a.png']);
+    expect(content.querySelector('a')!.getAttribute('href')).toBe(
+      'https://api.example.org.tracker.example/b.png',
+    );
+  });
+
+  it('shows an image inside a link as its description', () => {
+    const content = fragment(
+      parseMarkdown(
+        '[![logo](https://tracker.example/p.png)](https://example.org)',
+        link,
+      ),
+    );
+    const links = content.querySelectorAll('a');
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute('href')).toBe('https://example.org');
+    expect(links[0].textContent).toBe('logo');
+    expect(content.querySelector('img')).toBeNull();
+  });
+
+  it('drops an image without an address to its description', () => {
+    const content = parse('<p><img alt="nothing"></p>');
+    expect(content.querySelector('img')).toBeNull();
+    expect(content.querySelector('a')).toBeNull();
+    expect(content.textContent).toBe('nothing');
+  });
+
+  it('keeps an image given inline as data, which loads from nowhere', () => {
+    const src = 'data:image/png;base64,iVBORw0KGgo=';
+    const content = parse(`<img src="${src}" alt="dot">`);
+    expect(content.querySelector('img')!.getAttribute('src')).toBe(src);
+  });
+
+  it('drops an image the browser cannot place, without its address', () => {
+    const content = parse('<p>a<img src="https://[bad/p.png">b</p>');
+    expect(content.querySelector('img')).toBeNull();
+    expect(content.textContent).toBe('ab');
+  });
+
+  it('keeps the description as text, not markup', () => {
+    const content = parse(
+      '<img src="https://tracker.example/p.png" alt="<b>x</b>">',
+    );
+    expect(content.querySelector('b')).toBeNull();
+    expect(content.querySelector('a')!.textContent).toBe('<b>x</b>');
+  });
+
+  it('leaves a scheme the sanitizer refuses out of the link', () => {
+    const content = parse('<img src="javascript:alert(1)" alt="x">');
+    expect(content.querySelector('a')).toBeNull();
+    expect(content.textContent).toBe('x');
+  });
+});

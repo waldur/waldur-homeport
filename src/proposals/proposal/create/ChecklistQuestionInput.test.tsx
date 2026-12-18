@@ -2,9 +2,11 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import arrayMutators from 'final-form-arrays';
 import { Form, useFormState } from 'react-final-form';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as sdk from 'waldur-js-client';
 import type { QuestionTypeEnum } from 'waldur-js-client';
+
+import { configureApiClient } from 'waldur-api-client';
 
 import { renderWithProviders } from '@/test/harness';
 
@@ -322,5 +324,120 @@ describe('a repeating group refused by the backend', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
+  });
+});
+
+describe('a rich text answer the viewer may not change', () => {
+  const PIXEL = 'https://tracker.example/p.png?id=42';
+  const cell = 'c0ffee00c0ffee00c0ffee00c0ffee00';
+  const group = question({
+    uuid: 'g1',
+    description: 'Work packages',
+    question_type: 'repeating_group',
+    max_items: 5,
+    children: [{ uuid: cell, description: 'Plan', question_type: 'rich_text' }],
+  });
+  const renderInput = (q, initialValues, disabled: boolean) =>
+    renderWithProviders(
+      <Form
+        onSubmit={vi.fn()}
+        mutators={{ ...arrayMutators }}
+        initialValues={initialValues}
+        render={() => (
+          <ChecklistQuestionInput
+            question={q}
+            name="compliance_q"
+            disabled={disabled}
+          />
+        )}
+      />,
+    );
+
+  it("shows a group cell's image from another site as a link, not the editor", async () => {
+    const { container } = renderInput(
+      group,
+      { compliance_q: [{ [cell]: `**Plan** ![chart](${PIXEL})` }] },
+      true,
+    );
+    expect(await screen.findByRole('link', { name: 'chart' })).toHaveAttribute(
+      'href',
+      PIXEL,
+    );
+    expect(screen.getByText('Plan', { selector: 'strong' })).toBeVisible();
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
+    expect(container.querySelector(DEDICATED_INPUT.rich_text)).toBeNull();
+  });
+
+  it('shows a question of its own the same way', async () => {
+    renderInput(
+      question({ uuid: 'q', question_type: 'rich_text' }),
+      { compliance_q: `![chart](${PIXEL})` },
+      true,
+    );
+    expect(await screen.findByRole('link', { name: 'chart' })).toHaveAttribute(
+      'href',
+      PIXEL,
+    );
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  it('names a cell by its question', async () => {
+    renderInput(group, { compliance_q: [{ [cell]: 'Text' }] }, true);
+    expect(
+      await screen.findByRole('group', { name: 'Plan' }),
+    ).toHaveTextContent('Text');
+  });
+
+  it('names a question of its own by its label', async () => {
+    renderInput(
+      question({
+        uuid: 'q',
+        description: 'Summary',
+        question_type: 'rich_text',
+      }),
+      { compliance_q: 'Text' },
+      true,
+    );
+    expect(
+      await screen.findByRole('group', { name: 'Summary' }),
+    ).toHaveTextContent('Text');
+  });
+
+  describe("with the API's address known", () => {
+    beforeEach(() =>
+      configureApiClient({ apiEndpoint: 'https://api.example.org/' }),
+    );
+    // Back to unconfigured, as the other tests run.
+    afterEach(() => configureApiClient(undefined as any));
+
+    it("shows an image on the API's origin, and links one elsewhere", async () => {
+      const upload = 'https://api.example.org/media/plan.png';
+      renderInput(
+        question({ uuid: 'q', question_type: 'rich_text' }),
+        { compliance_q: `![plan](${upload}) ![chart](${PIXEL})` },
+        true,
+      );
+      expect(await screen.findByRole('img', { name: 'plan' })).toHaveAttribute(
+        'src',
+        upload,
+      );
+      expect(screen.getByRole('link', { name: 'chart' })).toHaveAttribute(
+        'href',
+        PIXEL,
+      );
+    });
+  });
+
+  it('keeps the editor in a cell the viewer may change', async () => {
+    const { container } = renderInput(
+      group,
+      { compliance_q: [{ [cell]: 'Plan' }] },
+      false,
+    );
+    await waitFor(() =>
+      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
+      expect(container.querySelector(DEDICATED_INPUT.rich_text)).not.toBeNull(),
+    );
   });
 });

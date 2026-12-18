@@ -76,14 +76,103 @@ const PURIFY_CONFIG: DOMPurifyConfig = {
   ALLOWED_URI_REGEXP,
 };
 
+export interface SanitizeOptions {
+  /**
+   * `link`: an image from another site shows as a link to it, so that
+   * opening the text does not tell that site who read it, and when. Use it
+   * for text one person writes for others to read, such as answers that
+   * reviewers or providers read. Defaults to `show`.
+   */
+  remoteImages?: 'show' | 'link';
+  /**
+   * With `link`, the origins whose images still show, besides the page's
+   * own: the API's, say. A URL is read as its origin.
+   */
+  imageOrigins?: readonly string[];
+}
+
+/** An image given inline, as a `data:` URI. */
+const DATA_URI = /^\s*data:/i;
+
+/** The URL's origin, read against the page; undefined if it is none. */
+const originOf = (url: string): string | undefined => {
+  try {
+    const { origin } = new URL(url, window.location.href);
+    return origin === 'null' ? undefined : origin;
+  } catch {
+    return undefined;
+  }
+};
+
+/**
+ * Each image of the sanitized HTML from an origin other than the page's or
+ * one of `imageOrigins` becomes a link to it, with its description as the
+ * text, or its address when it has none; inside a link, which cannot hold
+ * another, it becomes its description alone. The HTML is parsed into a
+ * template, whose content is inert, so no image loads while it is read.
+ */
+const linkRemoteImages = (
+  html: string,
+  imageOrigins: readonly string[] = [],
+): string => {
+  if (!/<img/i.test(html)) {
+    return html;
+  }
+  const allowed = new Set([window.location.origin]);
+  imageOrigins.forEach((url) => {
+    const origin = originOf(url);
+    if (origin) allowed.add(origin);
+  });
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  const doc = template.content.ownerDocument;
+  template.content.querySelectorAll('img').forEach((img) => {
+    const src = img.getAttribute('src') ?? '';
+    // Inline data (DOMPurify keeps it on an image) is fetched from nowhere.
+    if (DATA_URI.test(src)) {
+      return;
+    }
+    const origin = src.trim() ? originOf(src) : undefined;
+    if (origin && allowed.has(origin)) {
+      return;
+    }
+    const description = img.getAttribute('alt') || img.getAttribute('title');
+    if (!origin) {
+      // No address to link to: the description, if any.
+      img.replaceWith(doc.createTextNode(description ?? ''));
+      return;
+    }
+    const text = description || src;
+    if (img.closest('a')) {
+      img.replaceWith(doc.createTextNode(text));
+      return;
+    }
+    const link = doc.createElement('a');
+    link.setAttribute('href', src);
+    link.setAttribute('target', '_blank');
+    link.setAttribute('rel', 'noopener noreferrer');
+    link.textContent = text;
+    img.replaceWith(link);
+  });
+  return template.innerHTML;
+};
+
 /**
  * Sanitize an HTML string against the shared allowlist.
  * Use when the input is already HTML (e.g. from a rich-text API field).
  *
- * Pipeline: raw HTML → DOMPurify → safe HTML string
+ * Pipeline: raw HTML → DOMPurify → safe HTML string (→ remote images as
+ * links, with `remoteImages: 'link'`)
  */
-export const sanitizeHtml = (html: string): string =>
-  DOMPurify.sanitize(html, PURIFY_CONFIG);
+export const sanitizeHtml = (
+  html: string,
+  options: SanitizeOptions = {},
+): string => {
+  const safe = DOMPurify.sanitize(html, PURIFY_CONFIG);
+  return options.remoteImages === 'link'
+    ? linkRemoteImages(safe, options.imageOrigins)
+    : safe;
+};
 
 /**
  * Convert a Markdown string to safe HTML.
@@ -95,13 +184,19 @@ export const sanitizeHtml = (html: string): string =>
  * final HTML structure, including any URLs that the markdown→HTML step
  * may have introduced.
  */
-export const parseMarkdown = (markdown: string): string => {
+export const parseMarkdown = (
+  markdown: string,
+  options?: SanitizeOptions,
+): string => {
   try {
-    return sanitizeHtml(marked.parse(markdown, { async: false }) as string);
+    return sanitizeHtml(
+      marked.parse(markdown, { async: false }) as string,
+      options,
+    );
   } catch {
     // marked recurses per nesting level and overflows the stack on input such
     // as thousands of `>`. Show the text unformatted instead of crashing.
-    return sanitizeHtml(markdown);
+    return sanitizeHtml(markdown, options);
   }
 };
 

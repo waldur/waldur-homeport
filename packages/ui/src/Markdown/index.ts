@@ -9,3 +9,4 @@ export {
   sanitizeHtml,
   stripHtml,
 } from './sanitize';
+export type { SanitizeOptions } from './sanitize';

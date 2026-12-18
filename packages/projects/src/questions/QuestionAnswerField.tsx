@@ -39,6 +39,7 @@ import {
   RANGE_QUESTION_TYPES,
   useQuestionNumberValidator,
 } from './questionTypes';
+import { ReadOnlyRichText } from './ReadOnlyRichText';
 
 /** A web address: the browser's URL input (its keyboard, its autofill),
  * marked with a link. */
@@ -193,10 +194,14 @@ export const QuestionAnswerField = ({
             : undefined
       }
       component={
-        (components?.[type] ||
-          formComponents[type] ||
-          QUESTION_COMPONENTS[type] ||
-          StringField) as any
+        // Read-only rich text is never the editor, whatever the form gives:
+        // in a repeating group's cells too.
+        (type === 'rich_text' && props.disabled
+          ? ReadOnlyRichText
+          : components?.[type] ||
+            formComponents[type] ||
+            QUESTION_COMPONENTS[type] ||
+            StringField) as any
       }
       {...(isSelectType
         ? {

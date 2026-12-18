@@ -115,4 +115,31 @@ describe('SafeMarkdown', () => {
       );
     });
   });
+  describe('remote images', () => {
+    it('shows an image from another site as a link with remoteImages="link"', () => {
+      render(
+        <SafeMarkdown
+          text="![chart](https://tracker.example/p.png)"
+          remoteImages="link"
+        />,
+      );
+      expect(screen.queryByRole('img')).toBeNull();
+      expect(
+        screen.getByRole('link', { name: 'chart' }).getAttribute('href'),
+      ).toBe('https://tracker.example/p.png');
+    });
+
+    it('keeps an image from an allowed origin', () => {
+      render(
+        <SafeMarkdown
+          text="![chart](https://api.example.org/media/p.png)"
+          remoteImages="link"
+          imageOrigins={['https://api.example.org']}
+        />,
+      );
+      expect(screen.getByRole('img').getAttribute('src')).toBe(
+        'https://api.example.org/media/p.png',
+      );
+    });
+  });
 });

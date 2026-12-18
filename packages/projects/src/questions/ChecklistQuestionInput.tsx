@@ -9,7 +9,6 @@ import {
   legacyPhoneNumberHint,
   SelectField,
   submittablePhoneNumber,
-  TextField,
 } from 'waldur-form';
 import { translate } from 'waldur-i18n-runtime';
 import { FormText, GuidanceText } from 'waldur-ui';
@@ -53,10 +52,6 @@ const BOOLEAN_PROPS = {
   simpleValue: true,
   isClearable: true,
 };
-
-// Read-only, a rich text answer is shown as its text: the editor has no
-// read-only mode.
-const READ_ONLY_COMPONENTS = { ...BOOLEAN_AS_SELECT, rich_text: TextField };
 
 const isBlank = (value: unknown) =>
   value === null ||
@@ -213,7 +208,9 @@ export const ChecklistQuestionInput: FC<{
           <QuestionAnswerField
             question={question as any}
             name={name}
-            components={disabled ? READ_ONLY_COMPONENTS : BOOLEAN_AS_SELECT}
+            // Read-only rich text shows formatted: QuestionAnswerField sees
+            // to it, in a repeating group's cells too.
+            components={BOOLEAN_AS_SELECT}
             // The field checks the answer's range and form itself; required
             // is left to the form (see above).
             validateRequired={false}
