@@ -436,7 +436,7 @@ export const SidebarModeCard = ({
       </IconSquare>
     )}
     <span className="flex min-w-0 flex-1 flex-col gap-0.5 group-data-[collapsible=icon]/panel:hidden">
-      <span className="truncate text-base leading-tight font-medium text-secondary">
+      <span className="truncate text-sm leading-tight font-medium text-secondary">
         {title}
       </span>
       {subtitle && (
