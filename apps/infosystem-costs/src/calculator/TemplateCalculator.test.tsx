@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { formatSizing } from 'waldur-infosystem';
@@ -162,8 +162,18 @@ describe('TemplateCalculator', () => {
     const select = await screen.findByRole('combobox', {
       name: 'Offering for application',
     });
-    // Each environment shows the sizing it prices.
-    expect(screen.getAllByText('3 × 4 vCPU · 8 GB RAM')).toHaveLength(3);
+    // Each environment has the sizing it prices behind its price's hint.
+    // The first is the function's: its role and category.
+    const hints = screen.getAllByRole('button', { name: 'Details' });
+    expect(hints).toHaveLength(4);
+    await userEvent.hover(hints[0]);
+    expect(
+      await screen.findByText('Application · Virtual machines'),
+    ).toBeInTheDocument();
+    await userEvent.hover(hints[1]);
+    expect(
+      await screen.findByText('3 × 4 vCPU · 8 GB RAM'),
+    ).toBeInTheDocument();
     // The offering that cannot cover the sizing is listed, but not chosen.
     expect(
       screen.getByRole('option', { name: /Legacy VM.*Has no component/ }),
@@ -189,8 +199,8 @@ describe('TemplateCalculator', () => {
     // Each environment prices the chosen offering at its own size: test
     // and staging at a quarter, production in full: a stat card and a
     // table cell each for test and staging.
-    expect(screen.getAllByText('€30.00 / month')).toHaveLength(4);
-    expect(screen.getAllByText('€120.00 / month').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('€30.00')).toHaveLength(4);
+    expect(screen.getAllByText('€120.00').length).toBeGreaterThan(0);
 
     await userEvent.selectOptions(select, 'off-b');
     await waitFor(() =>
@@ -206,8 +216,12 @@ describe('TemplateCalculator', () => {
       ).toHaveValue('off-b'),
     );
     // The dearer offering does not cover test.
+    const missing = await screen.findByRole('cell', { name: /Not available/ });
+    await userEvent.hover(
+      within(missing).getByRole('button', { name: 'Details' }),
+    );
     expect(
-      await screen.findByText('Not available: No plan covers the sizing.'),
+      await screen.findByText('No plan covers the sizing.'),
     ).toBeInTheDocument();
   });
 
@@ -219,11 +233,6 @@ describe('TemplateCalculator', () => {
     await user.clear(size);
     await user.type(size, '100');
     await user.selectOptions(screen.getByLabelText('Functions of Test'), 'all');
-    expect(
-      screen.getByText(
-        "Each function at 100% of production's sizing, as many as production runs.",
-      ),
-    ).toBeInTheDocument();
     await waitFor(() =>
       expect(infosystemTemplatesQuote).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -252,7 +261,7 @@ describe('TemplateCalculator', () => {
     );
   });
 
-  it("opens the template's details from its card", async () => {
+  it("opens the chosen template's details", async () => {
     const user = userEvent.setup();
     renderWithProviders(<TemplateCalculator />);
     await user.click(
@@ -373,13 +382,16 @@ describe('TemplateCalculator platforms and services', () => {
     renderWithProviders(<TemplateCalculator />);
     await screen.findByRole('combobox', { name: 'Offering for application' });
     // Kubernetes, the first platform, is chosen from the start.
-    expect(screen.getByRole('radio', { name: /Kubernetes/ })).toBeChecked();
+    expect(screen.getByRole('button', { name: /Kubernetes/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     expect(infosystemTemplatesQuote).toHaveBeenCalledWith(
       expect.objectContaining({
         body: expect.objectContaining({ platform: 'cat-k8s' }),
       }),
     );
-    await user.click(screen.getByRole('radio', { name: /Virtual machines/ }));
+    await user.click(screen.getByRole('button', { name: /Virtual machines/ }));
     await waitFor(() =>
       expect(infosystemTemplatesQuote).toHaveBeenLastCalledWith(
         expect.objectContaining({
@@ -488,7 +500,7 @@ describe('TemplateCalculator with functions of your own', () => {
     const user = userEvent.setup();
     renderWithProviders(<TemplateCalculator />);
     await user.click(
-      await screen.findByRole('radio', { name: /Your own functions/ }),
+      await screen.findByRole('button', { name: 'Add your own functions' }),
     );
     const name = await screen.findByLabelText('Function name');
     await user.clear(name);
@@ -524,7 +536,7 @@ describe('TemplateCalculator with functions of your own', () => {
     const user = userEvent.setup();
     renderWithProviders(<TemplateCalculator />);
     await user.click(
-      await screen.findByRole('radio', { name: /Your own functions/ }),
+      await screen.findByRole('button', { name: 'Add your own functions' }),
     );
     await user.click(
       await screen.findByRole('button', { name: 'Add function' }),
@@ -542,11 +554,38 @@ describe('TemplateCalculator with functions of your own', () => {
     );
   });
 
+  it('moves to the functions once added, and back to a template', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<TemplateCalculator />);
+    await user.click(
+      await screen.findByRole('button', { name: 'Add your own functions' }),
+    );
+    // The button is gone, so the keyboard goes on in the first function.
+    expect(await screen.findByLabelText('Function name')).toHaveFocus();
+    expect(
+      screen.queryByRole('button', { name: 'Add your own functions' }),
+    ).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: /^Three-tier web application/ }),
+    );
+    expect(screen.queryByLabelText('Function name')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Add your own functions' }),
+    ).toBeInTheDocument();
+  });
+
+  it('opens on the functions when there is no template', async () => {
+    vi.mocked(infosystemTemplatesList).mockResolvedValue({ data: [] } as any);
+    renderWithProviders(<TemplateCalculator />);
+    expect(await screen.findByLabelText('Function name')).not.toHaveFocus();
+    expect(screen.queryByText('Starting point')).not.toBeInTheDocument();
+  });
+
   it('starts an infosystem from them', async () => {
     const user = userEvent.setup();
     renderWithProviders(<TemplateCalculator />);
     await user.click(
-      await screen.findByRole('radio', { name: /Your own functions/ }),
+      await screen.findByRole('button', { name: 'Add your own functions' }),
     );
     await screen.findByRole('combobox', { name: 'Offering for Function 1' });
     await user.click(screen.getByRole('button', { name: 'Create infosystem' }));

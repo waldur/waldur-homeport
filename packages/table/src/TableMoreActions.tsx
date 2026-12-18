@@ -10,13 +10,13 @@ import { TableProps } from './types';
 interface TableMoreActionsProps extends TableProps {
   actions?: ReactNode;
   showExport?: boolean;
-  size?: 'sm' | 'lg';
+  size?: 'sm' | 'md' | 'lg';
 }
 
 // Not the row menu's toggle: that one's `actions-toggle` test id names a row.
 export const PhoneMenuToggle = forwardRef<
   HTMLButtonElement,
-  { size: 'sm' | 'lg' }
+  { size: 'sm' | 'md' | 'lg' }
 >((props, ref) => (
   <BaseButton
     ref={ref}

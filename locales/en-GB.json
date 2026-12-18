@@ -120,7 +120,7 @@
   "Choose an organization role, a project role, or both.": "Choose an organisation role, a project role, or both.",
   "Choose how you would like to verify your organization. Automatic verification provides instant results if your company is registered in the selected business register.": "Choose how you would like to verify your organisation. Automatic verification provides instant results if your company is registered in the selected business register.",
   "Choose the organization to price for. An infosystem is optional: its environments start the forecast from what they run on today.": "Choose the organisation to price for. An infosystem is optional: its environments start the forecast from what they run on today.",
-  "Choose the organization's prices above to create it there.": "Choose the organisation's prices above to create it there.",
+  "Choose the organization's prices to create it there.": "Choose the organisation's prices to create it there.",
   "Client organization": "Client organisation",
   "Clone role into organization": "Clone role into organisation",
   "Color by": "Colour by",
