@@ -12370,5 +12370,14 @@
   "Distant co-authorship": "Varasem kaasautorlus",
   "Consortium membership": "Konsortsiumi liikmesus",
   "Conference participation": "Konverentsil osalemine",
-  "Professional society": "Erialaselts"
+  "Professional society": "Erialaselts",
+  "Contract not signed yet": "Leping pole veel allkirjastatud",
+  "No signed contract: no access": "Allkirjastatud leping puudub: juurdepääs puudub",
+  "Opens once your contract is signed": "Avaneb, kui sinu leping on allkirjastatud",
+  "Reference {reference}": "Viide {reference}",
+  "The proposal opens to you once your expert contract is signed. The peer-review office records the signature.": "Taotlus avaneb sulle, kui sinu eksperdileping on allkirjastatud. Allkirja registreerib hindamisbüroo.",
+  "The proposals of these calls open to you once your contract is signed. The peer-review office records the signature.": "Nende konkursside taotlused avanevad sulle, kui sinu leping on allkirjastatud. Allkirja registreerib hindamisbüroo.",
+  "Unsigned": "Allkirjastamata",
+  "Once your expert contract is signed, confirm you have no conflict of interest to open the proposal. The peer-review office records the signature.": "Kui sinu eksperdileping on allkirjastatud, kinnita, et sul pole huvide konflikti, ja taotlus avaneb sulle. Allkirja registreerib hindamisbüroo.",
+  "Opens once your contract is signed and you confirm no conflict of interest": "Avaneb, kui sinu leping on allkirjastatud ja oled kinnitanud huvide konflikti puudumise"
 }

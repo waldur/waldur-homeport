@@ -383,6 +383,61 @@ describe('Expert workspace: Tasks', () => {
     expect(screen.queryByText('Review Expired already')).toBeNull();
   });
 
+  it('lists a role waiting for its contract with the contracts, not as a conflict to confirm', async () => {
+    vi.mocked(proposalExpertContractsList).mockResolvedValue(
+      page([
+        {
+          uuid: 'k1',
+          call: 'regular',
+          call_name: 'Call regular',
+          // A contract for every cut-off of the call.
+          round: null,
+          round_name: null,
+          reference: 'EXP-1',
+        },
+      ]),
+    );
+    vi.mocked(proposalRoleAssignmentsList).mockResolvedValue(
+      page([
+        role('a1', 'Wind farm wake modelling', 'regular'),
+        role('c1', 'Contract-bound proposal', 'regular', {
+          awaits_expert_contract: true,
+          awaits_coi_confirmation: false,
+        }),
+        role('c2', 'Contract and conflict proposal', 'regular', {
+          awaits_expert_contract: true,
+        }),
+      ]),
+    );
+    renderApp();
+    await screen.findByText('Contract-bound proposal');
+    // The contract and the roles waiting for it share one heading.
+    expect(
+      screen
+        .getAllByTestId('contracts-group')
+        .map((group) => group.textContent),
+    ).toEqual(['Call regular']);
+    expect(screen.getByText('Contract not signed yet')).toBeTruthy();
+    // The signature alone opens one; the other then asks for the
+    // confirmation, which is taken only once the contract is signed.
+    expect(screen.getByText('Opens once your contract is signed')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Opens once your contract is signed and you confirm no conflict of interest',
+      ),
+    ).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'No conflict' })).toHaveLength(
+      1,
+    );
+    // The contract and the conflict to confirm; the waiting roles are not
+    // the user's to act on.
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: /^Tasks/ }).textContent,
+      ).toMatch(/\D2$/),
+    );
+  });
+
   it('counts the open work in the sidebar', async () => {
     vi.mocked(proposalRoleAssignmentsList).mockResolvedValue(
       page([role('a1', 'Wind farm wake modelling', 'regular')]),

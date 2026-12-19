@@ -10066,5 +10066,14 @@
   "Distant co-authorship": "Länger zurückliegende Koautorenschaft",
   "Consortium membership": "Konsortialmitgliedschaft",
   "Conference participation": "Konferenzteilnahme",
-  "Professional society": "Fachgesellschaft"
+  "Professional society": "Fachgesellschaft",
+  "Contract not signed yet": "Vertrag noch nicht unterzeichnet",
+  "No signed contract: no access": "Kein unterzeichneter Vertrag: kein Zugriff",
+  "Opens once your contract is signed": "Wird geöffnet, sobald Ihr Vertrag unterzeichnet ist",
+  "Reference {reference}": "Referenz {reference}",
+  "The proposal opens to you once your expert contract is signed. The peer-review office records the signature.": "Der Antrag wird für Sie geöffnet, sobald Ihr Expertenvertrag unterzeichnet ist. Das Peer-Review-Büro erfasst die Unterschrift.",
+  "The proposals of these calls open to you once your contract is signed. The peer-review office records the signature.": "Die Anträge dieser Ausschreibungen werden für Sie geöffnet, sobald Ihr Vertrag unterzeichnet ist. Das Peer-Review-Büro erfasst die Unterschrift.",
+  "Unsigned": "Nicht unterzeichnet",
+  "Once your expert contract is signed, confirm you have no conflict of interest to open the proposal. The peer-review office records the signature.": "Sobald Ihr Expertenvertrag unterzeichnet ist, bestätigen Sie, dass kein Interessenkonflikt besteht, um den Antrag zu öffnen. Das Peer-Review-Büro erfasst die Unterschrift.",
+  "Opens once your contract is signed and you confirm no conflict of interest": "Wird geöffnet, sobald Ihr Vertrag unterzeichnet ist und Sie bestätigt haben, dass kein Interessenkonflikt besteht"
 }

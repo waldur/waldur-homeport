@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/harness';
 
 import {
+  canConfirmNoConflict,
   canReportConflict,
   MyEvaluatorRolesPage,
 } from './MyEvaluatorRolesPage';
@@ -61,6 +62,41 @@ const { rows, tableProps } = vi.hoisted(() => ({
       is_active: true,
       conflict_check: null,
       created: '2026-10-03T00:00:00Z',
+    },
+    {
+      uuid: 'contract',
+      proposal_uuid: 'p4',
+      proposal_name: 'Contract-bound proposal',
+      call_name: 'Call D',
+      role_name: 'Second rapporteur',
+      is_lead: false,
+      coi_confirmation_required: true,
+      coi_confirmed_at: null,
+      coi_declaration_only: false,
+      awaits_coi_confirmation: true,
+      awaits_expert_contract: true,
+      has_standing_conflict: false,
+      is_active: true,
+      // The API serves no check until the contract is signed.
+      conflict_check: null,
+      created: '2026-10-04T00:00:00Z',
+    },
+    {
+      uuid: 'contract-only',
+      proposal_uuid: 'p5',
+      proposal_name: 'Contract-only proposal',
+      call_name: 'Call D',
+      role_name: 'Second rapporteur',
+      is_lead: false,
+      coi_confirmation_required: false,
+      coi_confirmed_at: null,
+      coi_declaration_only: false,
+      awaits_coi_confirmation: false,
+      awaits_expert_contract: true,
+      has_standing_conflict: false,
+      is_active: true,
+      conflict_check: null,
+      created: '2026-10-05T00:00:00Z',
     },
   ] as any[],
   tableProps: { value: null as any },
@@ -122,7 +158,9 @@ describe('MyEvaluatorRolesPage', () => {
       screen.queryByRole('link', { name: 'Waiting proposal' }),
     ).not.toBeInTheDocument();
     expect(screen.getAllByText('Waiting proposal')[0]).toBeInTheDocument();
-    expect(screen.getByText('Awaiting confirmation')).toBeInTheDocument();
+    expect(screen.getByTestId('row-waiting')).toHaveTextContent(
+      'Awaiting confirmation',
+    );
     expect(screen.getByTestId('row-waiting')).toHaveTextContent('has actions');
     // A conflict may come to light after the confirmation: still reportable.
     expect(screen.getByTestId('row-open')).toHaveTextContent('has actions');
@@ -150,6 +188,57 @@ describe('MyEvaluatorRolesPage', () => {
     expect(screen.getByTestId('row-conflicted')).not.toHaveTextContent(
       'has actions',
     );
+  });
+});
+
+describe('a role waiting for its expert contract', () => {
+  it('keeps the proposal closed and says the confirmation follows the contract', () => {
+    renderWithProviders(<MyEvaluatorRolesPage />);
+    expect(
+      screen.queryByRole('link', { name: 'Contract-bound proposal' }),
+    ).not.toBeInTheDocument();
+    const row = screen.getByTestId('row-contract');
+    expect(row).toHaveTextContent(
+      'Opens once your contract is signed and you confirm no conflict of interest',
+    );
+    // Nothing to confirm yet: the column says what it waits for.
+    expect(row).toHaveTextContent('Waiting for your contract');
+    expect(row).not.toHaveTextContent('Awaiting confirmation');
+    // A conflict may still be reported.
+    expect(row).toHaveTextContent('has actions');
+  });
+
+  it('says the signature alone opens it when no confirmation is asked', () => {
+    renderWithProviders(<MyEvaluatorRolesPage />);
+    expect(
+      screen.queryByRole('link', { name: 'Contract-only proposal' }),
+    ).not.toBeInTheDocument();
+    const row = screen.getByTestId('row-contract-only');
+    expect(row).toHaveTextContent('Opens once your contract is signed');
+    expect(row).not.toHaveTextContent('confirm no conflict');
+    expect(row).not.toHaveTextContent('Waiting for your contract');
+    expect(row).toHaveTextContent('No conflict on record');
+  });
+
+  it('is confirmed once the contract is signed, not before', () => {
+    expect(
+      canConfirmNoConflict({
+        awaits_coi_confirmation: true,
+        awaits_expert_contract: true,
+      } as any),
+    ).toBe(false);
+    expect(
+      canConfirmNoConflict({
+        awaits_coi_confirmation: true,
+        awaits_expert_contract: false,
+      } as any),
+    ).toBe(true);
+    expect(
+      canConfirmNoConflict({
+        awaits_coi_confirmation: false,
+        awaits_expert_contract: false,
+      } as any),
+    ).toBe(false);
   });
 });
 

@@ -17,12 +17,23 @@ is not archived (`visibleTo.positions`, from `users/me` `call_positions`).
 One page, grouped by kind and, within each, by call and cut-off. A group with
 nothing in it is left out; with nothing at all the page says so.
 
-| Group                                    | From                                                                                                                                                                            | Action                                                   |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Waiting for your contract                | `proposal-expert-contracts/?user_uuid=<me>&is_signed=false`                                                                                                                     | none: the office records the signature                   |
-| Confirm you have no conflict of interest | `proposal-role-assignments/?user_uuid=<me>&is_active=true`, those awaiting confirmation with no conflict on record, on a proposal still under evaluation (submitted, in review) | `confirm_no_conflict` or `report_conflict`               |
-| Invitations                              | `call-reviewer-pools/?my_invitations=true&invitation_status=pending`, and the pending items of `my-assignment-batches/?status=sent`                                             | accept or decline                                        |
-| Reports to write                         | `proposal-my-tasks/`, the contributions, reviews, steps and round reports                                                                                                       | reads the proposal here, writes the report in the portal |
+| Group                                    | From                                                                                                                                                                                                                                                            | Action                                                   |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Waiting for your contract                | `proposal-expert-contracts/?user_uuid=<me>&is_signed=false`, and the roles of `proposal-role-assignments/?user_uuid=<me>&is_active=true` with `awaits_expert_contract`, with no conflict on record, on a proposal still under evaluation (submitted, in review) | none: the office records the signature                   |
+| Confirm you have no conflict of interest | `proposal-role-assignments/?user_uuid=<me>&is_active=true`, those awaiting confirmation and not awaiting an expert contract, with no conflict on record, on a proposal still under evaluation (submitted, in review)                                            | `confirm_no_conflict` or `report_conflict`               |
+| Invitations                              | `call-reviewer-pools/?my_invitations=true&invitation_status=pending`, and the pending items of `my-assignment-batches/?status=sent`                                                                                                                             | accept or decline                                        |
+| Reports to write                         | `proposal-my-tasks/`, the contributions, reviews, steps and round reports                                                                                                                                                                                       | reads the proposal here, writes the report in the portal |
+
+The unsigned contracts and the roles waiting for one are grouped by call: a
+role names no cut-off, so it shares the heading of a contract for the whole
+call, while a contract for one cut-off has a heading of its own. A waiting role says what opens its proposal: the
+signature alone, or, when the role also awaits the conflict-of-interest
+confirmation, the signature and then that confirmation, which the backend
+takes only once the contract is signed.
+
+The sidebar counts the unsigned contracts and every item the user can act
+on: the roles to confirm, the invitations and the reports. A role waiting
+for its contract is not counted, as nothing on it is the user's to do.
 
 A role to confirm shows what its `conflict_check` holds: the expert's part,
 the applicant team with their organisations and affiliations, and the
@@ -41,9 +52,10 @@ the same filters.
 
 `proposals/`: the proposals the user's evaluator roles open now, by call,
 from `proposal-role-assignments/?user_uuid=<me>&is_active=true`. A role in
-effect is neither waiting for the conflict-of-interest confirmation nor
-under a standing conflict (`isRoleInEffect` in `packages/proposals`); a
-role still to confirm is on Tasks instead.
+effect is neither waiting for a signed expert contract nor for the
+conflict-of-interest confirmation, nor under a standing conflict
+(`isRoleInEffect` in `packages/proposals`); a role still waiting is on
+Tasks instead.
 
 ## A proposal
 
@@ -52,6 +64,11 @@ address that names no UUID reads as not open, without asking the API. The
 page first reads the user's roles on the proposal
 (`proposal-role-assignments/?user_uuid=<me>&proposal_uuid=<uuid>`):
 
+- a role waiting for a signed expert contract, on a call that requires
+  one, says so and shows nothing of the proposal; the contract comes first,
+  as the backend refuses the confirmation until it is signed, so a role that
+  also awaits the confirmation says it is asked for once the contract is
+  signed;
 - a role waiting for the conflict-of-interest confirmation shows nothing of
   the proposal, only a link back to Tasks;
 - a role with a conflict standing, or a 403 or 404 on the proposal, reads
@@ -66,14 +83,11 @@ page first reads the user's roles on the proposal
 | Documents            | the files answering the questions the answers show, a repeating group's included, and the supporting documentation, each to download    |
 | Technical assessment | the outputs of earlier steps released to the user's steps (`step_inputs`) and the released reports, through `waldur-proposals`' readers |
 
-The page does not check the expert's contract. A call that requires
-contracts grants no evaluator role without a signed one, but it keeps the
-roles it granted before it required them (its managers see those under
-`call_team.uncontracted`), and a call may record contracts it does not
-require. The page cannot tell these apart, since experts cannot read
-`requires_expert_contract`, so it shows what the API serves: an expert who
-kept a role from before the call required a contract can read the
-proposal.
+The contract is the backend's to check (waldur/waldur-mastermind#1736): on
+a call that requires contracts, an evaluator role opens nothing until a
+signed contract covers the proposal's cut-off, whenever the role was
+granted, and the API says so with `awaits_expert_contract`. Experts cannot
+read `requires_expert_contract`; the page goes by that flag alone.
 
 A call with no application form (the checklist's 400) has an empty form
 tab, and its supporting documents still list; a form that fails to load

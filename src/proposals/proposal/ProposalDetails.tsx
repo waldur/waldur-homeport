@@ -236,7 +236,10 @@ export const ProposalDetails = ({
     onApplicantTeam ? undefined : user?.uuid,
   );
   const heldRoles = useMemo(
-    () => (myRoleAssignments ?? []).filter((a) => !a.awaits_coi_confirmation),
+    () =>
+      (myRoleAssignments ?? []).filter(
+        (a) => !a.awaits_coi_confirmation && !a.awaits_expert_contract,
+      ),
     [myRoleAssignments],
   );
   const { canManageEvaluators, canViewEvaluators } = evaluatorAccess({
