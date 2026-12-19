@@ -1,12 +1,12 @@
 import { FunnelSimpleIcon } from '@phosphor-icons/react';
 import { translate } from 'waldur-i18n-runtime';
-import { Badge, BaseButton } from 'waldur-ui';
+import { Badge, BaseButton, type ButtonSize } from 'waldur-ui';
 
 interface TableFilterButtonProps {
   onClick: (event: React.MouseEvent) => void;
   hasFilter?: boolean;
   filterCount?: number;
-  size?: 'sm' | 'lg';
+  size?: ButtonSize;
 }
 
 export const TableFilterButton = ({
