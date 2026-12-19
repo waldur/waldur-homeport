@@ -126,6 +126,10 @@ export default tseslint
         // a form grid, allow-listed waldur-ui Table primitives (decision tree:
         // docs/table/migration-guide.md).
         'waldur-custom/no-hand-rolled-table': 'error',
+        // A table cell is one line of 14px text; only a name keeps its email
+        // under it. Existing cells: scripts/table-cell-text.baseline.json, the
+        // `yarn table-cells:check` ratchet.
+        'waldur-custom/table-cell-one-line': 'error',
         'waldur-custom/no-hand-rolled-modal-footer': 'error',
         // Zero instances remain: every native date/time input was replaced by
         // the waldur-ui pickers. See the rule's docblock.

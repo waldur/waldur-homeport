@@ -79,6 +79,16 @@ By default, columns truncate overflowing text with an ellipsis and display the f
 }
 ```
 
+### 5. One line per cell
+
+A cell is one line of 14px text. Never `text-xs` in a cell, and no second line
+(`flex-col`, `<br />`) except a person's email under their name. Anything else
+gets its own column, or is left out. `waldur-custom/table-cell-one-line`
+enforces this; existing cells are counted per file in
+`scripts/table-cell-text.baseline.json`, and `yarn table-cells:check` (CI)
+fails when a file has more or fewer than its count. After fixing cells, run
+`yarn table-cells:save` and commit the lower counts.
+
 ---
 
 ## Optional Columns

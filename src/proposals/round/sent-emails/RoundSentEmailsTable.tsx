@@ -162,71 +162,84 @@ export const RoundSentEmailsTable: FC<RoundSentEmailsTableProps> = ({
           <TableRefreshButton
             fetch={tableProps.fetch}
             loading={tableProps.loading}
+            size="sm"
           />
           <ExportMenu onExport={download} />
         </>
       }
       rowActions={RowActions}
+      // Every column can be hidden. The endpoint ignores the `field` its keys
+      // add, so they only drive the column menu.
+      hasOptionalColumns
       columns={[
         {
+          id: 'sent_at',
+          keys: ['sent_at'],
           title: translate('Sent'),
           render: ({ row }) => <>{formatDateTime(row.sent_at)}</>,
-          width: '19%',
-          ellipsis: false,
+          width: '12%',
         },
         {
+          id: 'proposal',
+          keys: ['proposal_name', 'proposal_uuid'],
           title: translate('Proposal'),
-          render: ({ row }) => (
-            <div className="flex flex-col">
-              <span className="wrap-anywhere">{row.proposal_name}</span>
-              <span className="text-quaternary text-xs wrap-anywhere">
-                {row.proposal_slug}
-              </span>
-            </div>
-          ),
+          render: ({ row }) => <>{row.proposal_name}</>,
           filter: 'proposal',
           inlineFilter: (row) => ({
             name: row.proposal_name,
             uuid: row.proposal_uuid,
           }),
-          width: '22%',
-          ellipsis: false,
+          width: '16%',
         },
         {
+          id: 'mail',
+          keys: ['template', 'trigger'],
           title: translate('Mail'),
-          render: ({ row }) => (
-            <div className="flex flex-col">
-              <span>{mailLabel(row)}</span>
-              {row.step_name ? (
-                <span className="text-quaternary text-xs">{row.step_name}</span>
-              ) : null}
-            </div>
-          ),
+          render: ({ row }) => <>{mailLabel(row)}</>,
           filter: 'trigger',
           inlineFilter: (row) =>
             triggerOptions.filter((option) => option.value === row.trigger),
-          width: '16%',
-          ellipsis: false,
+          width: '14%',
         },
         {
+          id: 'step',
+          keys: ['step_name'],
+          title: translate('Step'),
+          render: ({ row }) => <>{renderFieldOrDash(row.step_name)}</>,
+          width: '12%',
+        },
+        {
+          id: 'recipient',
+          keys: ['user_full_name', 'email'],
           title: translate('Recipient'),
           render: ({ row }) => (
             <div className="flex flex-col">
-              {row.user_full_name ? <span>{row.user_full_name}</span> : null}
-              <span className="wrap-anywhere">
-                {renderFieldOrDash(row.email)}
+              <span className="truncate">
+                {row.user_full_name || renderFieldOrDash(row.email)}
               </span>
-              {row.audience ? (
-                <span className="text-quaternary text-xs">
-                  {audienceLabel(row.audience)}
-                </span>
+              {row.user_full_name && row.email ? (
+                <span className="truncate text-quaternary">{row.email}</span>
               ) : null}
             </div>
           ),
-          width: '31%',
-          ellipsis: false,
+          width: '17%',
         },
         {
+          id: 'audience',
+          keys: ['audience'],
+          title: translate('Audience'),
+          render: ({ row }) => (
+            <>
+              {row.audience
+                ? audienceLabel(row.audience)
+                : renderFieldOrDash(null)}
+            </>
+          ),
+          width: '11%',
+        },
+        {
+          id: 'status',
+          keys: ['status'],
           title: translate('Status'),
           render: ({ row }) => {
             const status = deliveryStatus(row.status);
