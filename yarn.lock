@@ -300,10 +300,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/runtime@npm:^8.0.0":
-  version: 8.0.7
-  resolution: "@babel/runtime@npm:8.0.7"
-  checksum: 10c0/7ff1ca2d452a3359dc63bd36b25ff219ef04dfefbf7186900f1c296e55ade2ccc7f88dd2eb9d58ed253e3bde58fae97b9e40d80220ebfe510c99f7cf54837603
+"@babel/runtime@npm:^8.0.7":
+  version: 8.1.8
+  resolution: "@babel/runtime@npm:8.1.8"
+  checksum: 10c0/4a85d867a7c96e3303b61ad48e6a8b030f19206e0edc602ab99bac0292ebaff13f6aab206fa7d72e5704be9e4c3b981b81ce2c13b4d5e7b49dbc10e6f026747f
   languageName: node
   linkType: hard
 
@@ -2295,10 +2295,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@matrix-org/matrix-sdk-crypto-wasm@npm:^18.7.0":
-  version: 18.9.0
-  resolution: "@matrix-org/matrix-sdk-crypto-wasm@npm:18.9.0"
-  checksum: 10c0/415030114c82eb5eb88015da6ff172092de0f4e4142d9d266d1d62ef3975808134e6c93b5ed26c3cbc399fc7dd920234bbc4b0d9e02c50c4d9fa4f9c0ed1a1e3
+"@matrix-org/matrix-sdk-crypto-wasm@npm:19.3.1":
+  version: 19.3.1
+  resolution: "@matrix-org/matrix-sdk-crypto-wasm@npm:19.3.1"
+  checksum: 10c0/852020ec16d016bf7ce141215c479b9fa9a5b157f93008c64cbbb540bae93e6778ee288321543529310dc0dc92a3e5b094b1662ea9bb4daa16cbd2c405266c33
   languageName: node
   linkType: hard
 
@@ -7617,7 +7617,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"content-type@npm:^3.0.0":
+"content-type@npm:^3.1.1":
   version: 3.1.1
   resolution: "content-type@npm:3.1.1"
   checksum: 10c0/a9ff3f2afac5aae1356f545e19fc0d6dca644ee3bf694b788f178185954bfe46ba51ca309950e40e07681290da0b7934652fdb5b7fa4ec1e7d43cb71bd703e1f
@@ -10523,7 +10523,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"is-network-error@npm:^1.3.0":
+"is-network-error@npm:^1.3.2":
   version: 1.3.2
   resolution: "is-network-error@npm:1.3.2"
   checksum: 10c0/37edc576497b21d022754b49203358ee80fdac4a11a71a09687f38ad789ec437dd930c223301df39f1c920566692b31345e0108ae720996e592cab3879eca74f
@@ -11646,26 +11646,27 @@ __metadata:
   languageName: node
   linkType: hard
 
-"matrix-js-sdk@npm:~43.0.0":
-  version: 43.0.0
-  resolution: "matrix-js-sdk@npm:43.0.0"
+"matrix-js-sdk@npm:45.4.0":
+  version: 45.4.0
+  resolution: "matrix-js-sdk@npm:45.4.0"
   dependencies:
-    "@babel/runtime": "npm:^8.0.0"
-    "@matrix-org/matrix-sdk-crypto-wasm": "npm:^18.7.0"
+    "@babel/runtime": "npm:^8.0.7"
+    "@matrix-org/matrix-sdk-crypto-wasm": "npm:19.3.1"
     another-json: "npm:^0.2.0"
     bs58: "npm:^6.0.0"
-    content-type: "npm:^3.0.0"
+    content-type: "npm:^3.1.1"
     loglevel: "npm:^1.9.2"
     matrix-events-sdk: "npm:0.0.1"
-    matrix-widget-api: "npm:^1.19.0"
-    p-retry: "npm:8"
+    matrix-widget-api: "npm:^1.20.0"
+    p-retry: "npm:^9.0.0"
+    re2js: "npm:^2.8.6"
     sdp-transform: "npm:^3.0.0"
     unhomoglyph: "npm:^1.0.6"
-  checksum: 10c0/7631a02e210888a47e32e2d068e300aba7bc46e454e50cb86547d1070c5d4af8c2f479edd2fae56dabf90b3e369d0dba33f09a04e1dbdda20e3d56a2efff203f
+  checksum: 10c0/2e9694115b44ea685248f286adb1ee6e0eab41fbbf462951e83558c4418c5c007dff108b7f9861678f6b503a578400751e9bfdb95dff7f1f56a225f616dc5f60
   languageName: node
   linkType: hard
 
-"matrix-widget-api@npm:^1.19.0":
+"matrix-widget-api@npm:^1.20.0":
   version: 1.20.0
   resolution: "matrix-widget-api@npm:1.20.0"
   dependencies:
@@ -13151,12 +13152,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"p-retry@npm:8":
-  version: 8.0.1
-  resolution: "p-retry@npm:8.0.1"
+"p-retry@npm:^9.0.0":
+  version: 9.0.0
+  resolution: "p-retry@npm:9.0.0"
   dependencies:
-    is-network-error: "npm:^1.3.0"
-  checksum: 10c0/3ce078a179ba2303d29d516db57abed71abd940c29aff292f97f64e2682777b0cb2b03321f4e3badb8185137a3a85cc003ba8060a769b179a5ba8059e7ecdd2c
+    is-network-error: "npm:^1.3.2"
+  checksum: 10c0/69f80655ad6d08f6b1b15c007cca1586980a32d7a07ebe3e5a59a22cac4cf7d892a4700c6dbbe6dc6f0b1a6e90b289df586d76113c640f4ee35f2e23ad62c594
   languageName: node
   linkType: hard
 
@@ -13603,6 +13604,13 @@ __metadata:
     "@types/react-dom":
       optional: true
   checksum: 10c0/403b99f811ac13e910400ebef62bf4838879e8df3979cf5a471b4d22f4e7e291d2e4a52a35c08d861dcc58c6ac16da85c3c89f92503a47665d5555609774af4a
+  languageName: node
+  linkType: hard
+
+"re2js@npm:^2.8.6":
+  version: 2.11.0
+  resolution: "re2js@npm:2.11.0"
+  checksum: 10c0/02b07ac9bc73559be825e04fb6eaed833a517f86bd083b04dc7551d6fff0c8b94ab04f6b402aac685859aa08af8a145a8916589d79885f71927caebbb76c3b83
   languageName: node
   linkType: hard
 
@@ -16486,7 +16494,7 @@ __metadata:
     luxon: "npm:^3.7.2"
     magic-string: "npm:^0.30.21"
     markdown-to-jsx: "npm:^9.11.0"
-    matrix-js-sdk: "npm:~43.0.0"
+    matrix-js-sdk: "npm:45.4.0"
     mermaid: "npm:^11.16.1"
     modern-screenshot: "npm:4.7.0"
     monaco-editor: "npm:^0.52.2"

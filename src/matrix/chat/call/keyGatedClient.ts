@@ -1,4 +1,9 @@
-import { ClientEvent, MatrixClient, MatrixEvent } from 'matrix-js-sdk';
+import {
+  ClientEvent,
+  EventType,
+  MatrixClient,
+  MatrixEvent,
+} from 'matrix-js-sdk';
 
 /** The to-device event that carries a call member's media key. */
 export const CALL_KEYS_EVENT = 'io.element.call.encryption_keys';
@@ -55,8 +60,8 @@ async function senderDevice(
  * Whether a received to-device message is a key for this room's call that
  * its claimed sender really sent: Olm-encrypted, by the user it names, from
  * the device it names. matrix-js-sdk's key transport takes the user and
- * device as claimed, and also accepts keys sent in clear, so any room member
- * could otherwise slip a key in under another member's device.
+ * device as claimed, so any room member could otherwise slip a key in under
+ * another member's device.
  */
 export async function checkCallKey(
   client: MatrixClient,
@@ -103,6 +108,15 @@ export function keyGatedClient(
       sender: received.message.sender,
       content: received.message.content,
     });
+    // The key transport drops keys that were not sent encrypted. Only those
+    // checkCallKey found to be get here, but an event built from the decrypted
+    // message does not say so by itself.
+    event.makeEncrypted(
+      EventType.RoomMessageEncrypted,
+      {},
+      received.encryptionInfo?.senderCurve25519KeyBase64 ?? '',
+      '',
+    );
     listeners.forEach((listener) => listener(event));
   };
 

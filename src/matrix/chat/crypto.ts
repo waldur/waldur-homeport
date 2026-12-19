@@ -222,6 +222,44 @@ const startDehydration = async (
   }
 };
 
+/**
+ * Create the user's cross-signing identity and publish it, with its private
+ * keys in secret storage before its public ones are on the homeserver.
+ * matrix-js-sdk publishes first since 45: a tab closed in between would leave an
+ * identity whose keys are gone, and Tuwunel does not let it be replaced.
+ */
+const createIdentity = async (client: MatrixClient) => {
+  const internals = client.getCrypto() as any;
+  const machine = internals.getOlmMachineOrThrow();
+  const requests = await machine.bootstrapCrossSigning(true);
+  // Not through the SDK's bootstrapCrossSigning, which reads secret storage
+  // first: it fails on keys left there by a setup that was cut short, encrypted
+  // with a secret-storage key that is gone.
+  const keys = await machine.exportCrossSigningKeys();
+  const { secretStorage } = client;
+  await secretStorage.store('m.cross_signing.master', keys.masterKey);
+  await secretStorage.store(
+    'm.cross_signing.self_signing',
+    keys.self_signing_key,
+  );
+  await secretStorage.store(
+    'm.cross_signing.user_signing',
+    keys.userSigningKey,
+  );
+  for (const request of [
+    requests.uploadKeysRequest,
+    requests.uploadSigningKeysRequest,
+    requests.uploadSignaturesRequest,
+  ]) {
+    if (!request) continue;
+    await internals.outgoingRequestProcessor.makeOutgoingRequest(
+      request,
+      // The first upload needs no interactive auth (MSC3967).
+      (makeRequest: (auth: null) => Promise<void>) => makeRequest(null),
+    );
+  }
+};
+
 /** First session of a user without an identity on the homeserver. */
 const bootstrap = async (
   client: MatrixClient,
@@ -230,18 +268,14 @@ const bootstrap = async (
   const { lease } = await takeLease('bootstrap');
   const crypto = client.getCrypto()!;
   try {
-    // Secret storage first: it escrows the key and stores the cross-signing
+    // Secret storage first: it escrows the key, and takes the cross-signing
     // keys before their public halves are uploaded.
     await crypto.bootstrapSecretStorage({
       setupNewSecretStorage: true,
       setupNewKeyBackup: true,
       createSecretStorageKey: escrowedKeyFactory(client, lease, holder),
     });
-    await crypto.bootstrapCrossSigning({
-      setupNewCrossSigning: true,
-      // The first upload needs no interactive auth (MSC3967).
-      authUploadDeviceSigningKeys: (makeRequest) => makeRequest(null),
-    });
+    await createIdentity(client);
     await startDehydration(client, true);
   } finally {
     await releaseLease(lease);
