@@ -36,7 +36,15 @@ import { useMyReviewsTabs } from './tabs';
 
 /** Whether the role opens its proposal to the holder now. */
 const opensProposal = (row: ProposalRoleAssignment) =>
-  !row.awaits_coi_confirmation && !row.has_standing_conflict;
+  !row.awaits_expert_contract &&
+  !row.awaits_coi_confirmation &&
+  !row.has_standing_conflict;
+
+/** Whether the holder may confirm having no conflict of interest now: once
+ * the role asks for it, and once their expert contract, where the call
+ * requires one, is signed. */
+export const canConfirmNoConflict = (row: ProposalRoleAssignment) =>
+  Boolean(row.awaits_coi_confirmation) && !row.awaits_expert_contract;
 
 /**
  * A conflict can be reported while the role awaits the confirmation, or after
@@ -121,7 +129,9 @@ const ConfirmNoConflictAction: FC<{
 /**
  * The evaluator roles the user holds on proposals -- as a rapporteur, say --
  * and the way to them. A role that asks for it opens its proposal only once
- * the holder has confirmed having no conflict of interest.
+ * the holder has confirmed having no conflict of interest; on a call that
+ * requires expert contracts, only once theirs is signed, and the
+ * confirmation waits for it.
  */
 export const MyEvaluatorRolesPage: FC = () => {
   const myWorkTitle = useMyWorkTitle();
@@ -144,7 +154,18 @@ export const MyEvaluatorRolesPage: FC = () => {
       title: translate('Proposal'),
       render: ({ row }) =>
         !opensProposal(row) ? (
-          <span className="text-primary">{row.proposal_name}</span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-primary">{row.proposal_name}</span>
+            {row.awaits_expert_contract && !row.has_standing_conflict ? (
+              <Badge variant="warning" size="sm" shape="pill" tone="outline">
+                {row.awaits_coi_confirmation
+                  ? translate(
+                      'Opens once your contract is signed and you confirm no conflict of interest',
+                    )
+                  : translate('Opens once your contract is signed')}
+              </Badge>
+            ) : null}
+          </div>
         ) : (
           <Link
             state="proposals.manage-proposal"
@@ -179,7 +200,10 @@ export const MyEvaluatorRolesPage: FC = () => {
           </Badge>
         ) : row.awaits_coi_confirmation ? (
           <Badge variant="warning" size="sm" shape="pill" tone="outline">
-            {coiStateLabel(row)}
+            {/* The confirmation is taken once the contract is signed. */}
+            {row.awaits_expert_contract
+              ? translate('Waiting for your contract')
+              : coiStateLabel(row)}
           </Badge>
         ) : (
           <span className="text-quaternary">{coiStateLabel(row)}</span>
@@ -205,7 +229,7 @@ export const MyEvaluatorRolesPage: FC = () => {
               row={row}
               refetch={fetch}
               actions={[
-                ...(row.awaits_coi_confirmation
+                ...(canConfirmNoConflict(row)
                   ? [
                       ({ row, refetch }) => (
                         <ConfirmNoConflictAction row={row} refetch={refetch} />

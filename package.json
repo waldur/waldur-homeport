@@ -121,7 +121,7 @@
     "waldur-form": "workspace:*",
     "waldur-i18n-runtime": "workspace:*",
     "waldur-infosystem": "workspace:*",
-    "waldur-js-client": "8.1.5-rc.13.dev.20261217162807.898",
+    "waldur-js-client": "8.1.5-rc.14.dev.20261219173204.906",
     "waldur-notifications": "workspace:*",
     "waldur-projects": "workspace:*",
     "waldur-proposals": "workspace:*",

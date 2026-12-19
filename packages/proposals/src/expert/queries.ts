@@ -39,13 +39,12 @@ export const OPEN_ASSIGNMENT_BATCH_STATUSES: MyAssignmentBatchStatusEnum[] = [
 const OPEN_PROPOSAL_STATES: ProposalStates[] = ['submitted', 'in_review'];
 
 /**
- * The user's evaluator roles still waiting for the conflict-of-interest
- * confirmation that opens the proposal to them, on proposals still under
- * evaluation. A role whose holder has reported a conflict is no longer
- * theirs to confirm while it stands. The backend's task list keeps the same
- * three conditions.
+ * The user's evaluator roles still to act on, on proposals still under
+ * evaluation and with no conflict of interest standing: a role whose holder
+ * has reported a conflict is no longer theirs to confirm while it stands.
+ * Read once; `isConflictToConfirm` and `isAwaitingContract` tell them apart.
  */
-export const fetchMyConflictConfirmations = (
+export const fetchMyOpenRoles = (
   userUuid: string,
 ): Promise<ProposalRoleAssignment[]> =>
   getAllPages((page) =>
@@ -59,11 +58,27 @@ export const fetchMyConflictConfirmations = (
   ).then((roles) =>
     roles.filter(
       (role) =>
-        role.awaits_coi_confirmation &&
         !role.has_standing_conflict &&
         OPEN_PROPOSAL_STATES.includes(role.proposal_state),
     ),
   );
+
+/**
+ * A role waiting for the conflict-of-interest confirmation that opens the
+ * proposal to its holder, and not for an expert contract: the confirmation
+ * is taken once the contract is signed. The backend's task list keeps the
+ * same conditions.
+ */
+export const isConflictToConfirm = (role: ProposalRoleAssignment) =>
+  Boolean(role.awaits_coi_confirmation) && !role.awaits_expert_contract;
+
+/**
+ * A role that gives nothing until an expert contract covering the
+ * proposal's cut-off is signed: the call requires one, and the role was
+ * granted without it.
+ */
+export const isAwaitingContract = (role: ProposalRoleAssignment) =>
+  Boolean(role.awaits_expert_contract);
 
 /**
  * Pool invitations the user can still answer: pending, and not past their

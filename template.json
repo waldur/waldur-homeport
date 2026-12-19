@@ -51785,6 +51785,11 @@
       "feature_area": "integration"
     }
   },
+  "No signed contract: no access": {
+    "context": {
+      "feature_area": "evaluators"
+    }
+  },
   "No single date is valid for all selected resources, for example because a project has ended or a resource starts after another project ends. Select fewer resources or clear the termination date.": {
     "context": {
       "feature_area": "mass-actions"
@@ -55343,6 +55348,11 @@
       "feature_area": "workflow-steps"
     }
   },
+  "Once your expert contract is signed, confirm you have no conflict of interest to open the proposal. The peer-review office records the signature.": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "One POSIX group per project that uses your offerings, with a GID from the service provider’s POSIX ID pool. To keep the GIDs of groups your directory already holds:": {
     "context": {
       "feature_area": "service-providers"
@@ -56742,6 +56752,16 @@
   "Opens": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "Opens once your contract is signed": {
+    "context": {
+      "feature_area": "review"
+    }
+  },
+  "Opens once your contract is signed and you confirm no conflict of interest": {
+    "context": {
+      "feature_area": "review"
     }
   },
   "Opens {days} days before the project's end. It takes {total} days.": {
@@ -88041,6 +88061,11 @@
       "feature_area": "expert-workspace"
     }
   },
+  "The proposal opens to you once your expert contract is signed. The peer-review office records the signature.": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "The proposal page as a role of its call sees it now. It is read as an example person given the role: nobody real is viewed as, and nothing is saved or sent.": {
     "context": {
       "feature_area": "preview"
@@ -105440,7 +105465,7 @@
   },
   "Waiting for your contract": {
     "context": {
-      "feature_area": "expert-workspace"
+      "feature_area": "evaluators"
     }
   },
   "Waiting for your device to respond.": {

@@ -705,6 +705,47 @@ describe('Expert workspace: a proposal', () => {
     ).toBeTruthy();
   });
 
+  it('shows nothing of the proposal while the role waits for its contract', async () => {
+    withRoles([
+      role({ awaits_expert_contract: true, awaits_coi_confirmation: true }),
+    ]);
+    openPage('proposals', P1);
+    renderApp();
+    expect(await screen.findByText('Waiting for your contract')).toBeTruthy();
+    // The contract comes first: the confirmation waits for it, and is what
+    // opens the proposal once the contract is signed.
+    expect(
+      screen.queryByText('Confirm you have no conflict of interest first'),
+    ).toBeNull();
+    expect(
+      screen.getByText(
+        /Once your expert contract is signed, confirm you have no conflict of interest to open the proposal\./,
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText(/The proposal opens to you once/)).toBeNull();
+    expect(proposalProposalsRetrieve).not.toHaveBeenCalled();
+    expect(screen.queryByRole('tab')).toBeNull();
+    expect(
+      screen.getByRole('link', { name: 'Back to your tasks' }),
+    ).toBeTruthy();
+  });
+
+  it('says the signature alone opens the proposal when no confirmation is asked', async () => {
+    withRoles([
+      role({ awaits_expert_contract: true, awaits_coi_confirmation: false }),
+    ]);
+    openPage('proposals', P1);
+    renderApp();
+    expect(await screen.findByText('Waiting for your contract')).toBeTruthy();
+    expect(
+      screen.getByText(
+        /The proposal opens to you once your expert contract is signed\./,
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText(/confirm you have no conflict/)).toBeNull();
+    expect(proposalProposalsRetrieve).not.toHaveBeenCalled();
+  });
+
   it('opens nothing on a role with a conflict standing', async () => {
     withRoles([role({ has_standing_conflict: true })]);
     openPage('proposals', P1);

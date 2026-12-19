@@ -1,13 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import {
-  fetchMyConflictConfirmations,
   fetchMyEvaluatorRoles,
   fetchMyOpenAssignmentBatches,
   fetchMyOpenPoolInvitations,
+  fetchMyOpenRoles,
   fetchMyRolesInEffect,
   fetchMyTasks,
   fetchMyUnsignedContracts,
+  isAwaitingContract,
+  isConflictToConfirm,
   isOtherTask,
   isReportTask,
 } from 'waldur-proposals';
@@ -58,8 +60,9 @@ export const useMyRolesOnProposal = (proposalUuid: string, enabled: boolean) =>
 
 /**
  * The expert's open work, a list per group of the Tasks page: contracts to
- * sign, conflicts to confirm, invitations and assignments to answer, reports
- * to write, and how many other tasks wait in the portal.
+ * sign and the roles waiting for them, conflicts to confirm, invitations and
+ * assignments to answer, reports to write, and how many other tasks wait in
+ * the portal. The roles are read once for the two groups they fall in.
  */
 export const useExpertTasks = () => {
   const user = useCurrentUser();
@@ -69,11 +72,7 @@ export const useExpertTasks = () => {
     userUuid,
     fetchMyUnsignedContracts,
   );
-  const conflicts = useExpertQuery(
-    'conflicts',
-    userUuid,
-    fetchMyConflictConfirmations,
-  );
+  const roles = useExpertQuery('open-roles', userUuid, fetchMyOpenRoles);
   const invitations = useExpertQuery(
     'invitations',
     userUuid,
@@ -86,7 +85,15 @@ export const useExpertTasks = () => {
   );
   const tasks = useMyTasks();
 
-  const queries = [contracts, conflicts, invitations, assignments, tasks];
+  const queries = [contracts, roles, invitations, assignments, tasks];
+  const conflicts = useMemo(
+    () => (roles.data ?? []).filter(isConflictToConfirm),
+    [roles.data],
+  );
+  const awaitingContract = useMemo(
+    () => (roles.data ?? []).filter(isAwaitingContract),
+    [roles.data],
+  );
   const reports = useMemo(
     () => (tasks.data ?? []).filter(isReportTask),
     [tasks.data],
@@ -106,15 +113,20 @@ export const useExpertTasks = () => {
 
   return {
     contracts: contracts.data ?? [],
-    conflicts: conflicts.data ?? [],
+    awaitingContract,
+    conflicts,
     invitations: invitations.data ?? [],
     assignments: assignments.data ?? [],
     reports,
     otherCount,
-    /** What the sidebar counts: every item the page asks the user to act on. */
+    /**
+     * What the sidebar counts: the items the page asks the user to act on,
+     * and the unsigned contracts. A role waiting for its contract is not
+     * counted: nothing on it is the user's to do until the contract is.
+     */
     count:
       (contracts.data?.length ?? 0) +
-      (conflicts.data?.length ?? 0) +
+      conflicts.length +
       (invitations.data?.length ?? 0) +
       pendingAssignments +
       reports.length,

@@ -8,13 +8,15 @@ import { myEvaluatorRolesFilter } from './queries';
 
 /**
  * Whether an evaluator role opens its proposal to its holder now: held, not
- * waiting for the conflict-of-interest confirmation, and with no conflict
- * standing. The backend decides the same (`proposal_roles._effective`); this
- * only tells the lists apart before asking it.
+ * waiting for a signed expert contract (on a call that requires one) or for
+ * the conflict-of-interest confirmation, and with no conflict standing. The
+ * backend decides the same (`proposal_roles._effective`); this only tells the
+ * lists apart before asking it.
  */
 export const isRoleInEffect = (role: ProposalRoleAssignment) =>
   role.is_active !== false &&
   !role.revoked_at &&
+  !role.awaits_expert_contract &&
   !role.awaits_coi_confirmation &&
   !role.has_standing_conflict;
 

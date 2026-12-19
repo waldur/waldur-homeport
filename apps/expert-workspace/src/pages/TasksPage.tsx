@@ -109,39 +109,91 @@ const Due = ({ at, overdue }: { at: string | null; overdue?: boolean }) =>
     </span>
   ) : null;
 
-const ContractsSection = ({ contracts }: { contracts: ExpertContract[] }) => (
+/** An unsigned contract, or an evaluator role waiting for one. */
+type ContractEntry =
+  | { kind: 'contract'; contract: ExpertContract }
+  | { kind: 'role'; role: ProposalRoleAssignment };
+
+/**
+ * Contracts not yet signed, and the evaluator roles that give nothing until
+ * one is: a call that requires contracts opens its proposals only under a
+ * signed one, whenever the role was granted. Both are listed under one
+ * heading per call and cut-off. A role shows its proposal's title only, as
+ * the API gives it; the proposal itself stays closed. A role that also asks
+ * for the conflict-of-interest confirmation says that the confirmation, taken
+ * once the contract is signed, is what opens it.
+ */
+const ContractsSection = ({
+  contracts,
+  roles,
+}: {
+  contracts: ExpertContract[];
+  roles: ProposalRoleAssignment[];
+}) => (
   <SectionCard
     title={translate('Waiting for your contract')}
     description={translate(
       'The proposals of these calls open to you once your contract is signed. The peer-review office records the signature.',
     )}
   >
-    <CallGroupList
+    <CallGroupList<ContractEntry>
       name="contracts"
-      groups={groupByCall(contracts, (contract) => ({
-        callUuid: contract.call,
-        callName: contract.call_name,
-        roundUuid: contract.round,
-        roundName: contract.round_name,
-      }))}
-      renderItem={(contract) => (
-        <TaskRow
-          key={contract.uuid}
-          title={translate('Contract not signed yet')}
-          detail={
-            contract.reference
-              ? translate('Reference {reference}', {
-                  reference: contract.reference,
-                })
-              : undefined
-          }
-          actions={
-            <Badge variant="warning" shape="pill">
-              {translate('Unsigned')}
-            </Badge>
-          }
-        />
+      groups={groupByCall<ContractEntry>(
+        [
+          ...contracts.map((contract) => ({
+            kind: 'contract' as const,
+            contract,
+          })),
+          ...roles.map((role) => ({ kind: 'role' as const, role })),
+        ],
+        (entry) =>
+          entry.kind === 'contract'
+            ? {
+                callUuid: entry.contract.call,
+                callName: entry.contract.call_name,
+                roundUuid: entry.contract.round,
+                roundName: entry.contract.round_name,
+              }
+            : {
+                callUuid: entry.role.call_uuid,
+                callName: entry.role.call_name,
+              },
       )}
+      renderItem={(entry) =>
+        entry.kind === 'contract' ? (
+          <TaskRow
+            key={entry.contract.uuid}
+            title={translate('Contract not signed yet')}
+            detail={
+              entry.contract.reference
+                ? translate('Reference {reference}', {
+                    reference: entry.contract.reference,
+                  })
+                : undefined
+            }
+            actions={
+              <Badge variant="warning" shape="pill">
+                {translate('Unsigned')}
+              </Badge>
+            }
+          />
+        ) : (
+          <TaskRow
+            key={entry.role.uuid}
+            title={entry.role.proposal_name}
+            detail={entry.role.role_name}
+            actions={
+              <Badge variant="warning" shape="pill">
+                {entry.role.awaits_coi_confirmation
+                  ? translate(
+                      'Opens once your contract is signed and you confirm no conflict of interest',
+                    )
+                  : translate('Opens once your contract is signed')}
+              </Badge>
+            }
+          />
+        )
+      }
     />
   </SectionCard>
 );
@@ -591,6 +643,7 @@ const NothingToDo = () => (
 /** Whether the page has anything to show besides the other tasks' line. */
 const hasExpertWork = (tasks: ExpertTasks) =>
   tasks.contracts.length > 0 ||
+  tasks.awaitingContract.length > 0 ||
   tasks.conflicts.length > 0 ||
   tasks.invitations.length > 0 ||
   tasks.assignments.some((batch) =>
@@ -628,8 +681,11 @@ export const TasksPage = () => {
       >
         {() => (
           <div className="flex flex-col gap-5">
-            {tasks.contracts.length ? (
-              <ContractsSection contracts={tasks.contracts} />
+            {tasks.contracts.length || tasks.awaitingContract.length ? (
+              <ContractsSection
+                contracts={tasks.contracts}
+                roles={tasks.awaitingContract}
+              />
             ) : null}
             {tasks.conflicts.length ? (
               <ConflictsSection conflicts={tasks.conflicts} />

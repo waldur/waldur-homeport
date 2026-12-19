@@ -1,4 +1,8 @@
-import { LockSimpleIcon, ShieldCheckIcon } from '@phosphor-icons/react';
+import {
+  FileTextIcon,
+  LockSimpleIcon,
+  ShieldCheckIcon,
+} from '@phosphor-icons/react';
 import { formatUsageValue, translate } from 'waldur-i18n-runtime';
 import {
   MyTask,
@@ -88,6 +92,31 @@ const AwaitingConfirmation = () => (
   />
 );
 
+/**
+ * A role the call gives nothing until the expert's contract is signed. One
+ * that also asks for the conflict-of-interest confirmation opens only once
+ * that is given too, and the confirmation is taken after the signature.
+ */
+const AwaitingContract = ({ thenConfirm }: { thenConfirm: boolean }) => (
+  <NoResult
+    icon={<FileTextIcon weight="bold" size={24} />}
+    title={translate('Waiting for your contract')}
+    message={
+      <>
+        {thenConfirm
+          ? translate(
+              'Once your expert contract is signed, confirm you have no conflict of interest to open the proposal. The peer-review office records the signature.',
+            )
+          : translate(
+              'The proposal opens to you once your expert contract is signed. The peer-review office records the signature.',
+            )}{' '}
+        <BackToTasks />
+      </>
+    }
+    noAction
+  />
+);
+
 /** No role in effect, or the API does not show the proposal to the user. */
 const NotOpen = () => (
   <NoResult
@@ -165,10 +194,10 @@ const PROPOSAL_UUID =
 /**
  * One proposal as an expert reads it: its summary, the application, its
  * documents and what earlier steps produced. It opens only on a role in
- * effect: while the role waits for the conflict-of-interest confirmation,
- * the page shows nothing of the proposal and does not ask for it. An
- * unsigned expert contract needs no check here: a call that requires one
- * grants no role until it is signed (the backend's `expert_contracts`). Whatever the API does
+ * effect: while the role waits for a signed expert contract (on a call that
+ * requires one) or for the conflict-of-interest confirmation, the page shows
+ * nothing of the proposal and does not ask for it; the contract comes first,
+ * as the confirmation is refused until it is signed. Whatever the API does
  * not show the user (a 403 or 404) reads as not open to them, not as an
  * error. The page shows the proposal's content, never its applicant team:
  * what the API returns about them follows the call's disclosure setting.
@@ -180,18 +209,29 @@ export const ProposalPage = ({ proposalUuid }: { proposalUuid: string }) => {
   const tasks = useMyTasks();
   const held = roles.data ?? [];
   const inEffect = held.filter(isRoleInEffect);
-  // Only a role in effect opens the proposal; one waiting for confirmation,
-  // or with a conflict standing, does not. Without any evaluator role the
-  // proposal may still be the user's to read (a pool reviewer's review): the
-  // API decides.
+  // Only a role in effect opens the proposal; one waiting for its contract or
+  // for confirmation, or with a conflict standing, does not. Without any
+  // evaluator role the proposal may still be the user's to read (a pool
+  // reviewer's review): the API decides.
+  const waitingForContract = held.filter(
+    (role) => role.awaits_expert_contract && !role.has_standing_conflict,
+  );
+  const awaitingContract = !inEffect.length && waitingForContract.length > 0;
+  // The signature alone opens the proposal unless every such role also waits
+  // for the confirmation.
+  const thenConfirm = waitingForContract.every(
+    (role) => role.awaits_coi_confirmation,
+  );
   const awaiting =
     !inEffect.length &&
+    !awaitingContract &&
     held.some(
       (role) => role.awaits_coi_confirmation && !role.has_standing_conflict,
     );
   const conflicted =
     !inEffect.length && held.some((role) => role.has_standing_conflict);
-  const opens = valid && roles.isSuccess && !awaiting && !conflicted;
+  const opens =
+    valid && roles.isSuccess && !awaitingContract && !awaiting && !conflicted;
   const proposal = useProposal(proposalUuid, opens);
   const requested = useRequestedResources(proposalUuid, Boolean(proposal.data));
   const myTasks = (tasks.data ?? []).filter(
@@ -207,7 +247,12 @@ export const ProposalPage = ({ proposalUuid }: { proposalUuid: string }) => {
     { key: 'tasks', text: translate('Tasks'), to: pageHref('tasks') },
     ...(name ? [{ key: 'proposal', text: name, active: true }] : []),
   ];
-  const closed = !valid || awaiting || conflicted || proposal.data === null;
+  const closed =
+    !valid ||
+    awaitingContract ||
+    awaiting ||
+    conflicted ||
+    proposal.data === null;
 
   return (
     <Page>
@@ -243,7 +288,9 @@ export const ProposalPage = ({ proposalUuid }: { proposalUuid: string }) => {
         errorTitle={translate('Could not load the proposal')}
       >
         {() =>
-          awaiting ? (
+          awaitingContract ? (
+            <AwaitingContract thenConfirm={thenConfirm} />
+          ) : awaiting ? (
             <AwaitingConfirmation />
           ) : closed || !proposal.data ? (
             <NotOpen />

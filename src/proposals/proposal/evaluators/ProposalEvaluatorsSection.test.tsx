@@ -8,6 +8,7 @@ import {
 } from 'waldur-js-client';
 
 import { renderWithProviders } from '@/test/harness';
+import { useUser } from '@/workspace/hooks';
 
 import {
   groupByRole,
@@ -102,6 +103,7 @@ const section = (roleUuid: string) =>
 describe('ProposalEvaluatorsSection', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(useUser).mockReturnValue({} as any);
     vi.mocked(proposalProposalsRoleAssignmentsList).mockResolvedValue({
       data: [alice, bob],
     } as any);
@@ -145,6 +147,75 @@ describe('ProposalEvaluatorsSection', () => {
       await screen.findByText('Assign Lead rapporteur'),
     ).toBeInTheDocument();
     expect(screen.getByText('Assign Second rapporteur')).toBeInTheDocument();
+  });
+
+  it("tells the call's managers which holder has no signed contract", async () => {
+    vi.mocked(proposalProposalsRoleAssignmentsList).mockResolvedValue({
+      data: [{ ...alice, awaits_expert_contract: true }, bob],
+    } as any);
+    renderWithProviders(
+      <ProposalEvaluatorsSection
+        proposal={proposal}
+        roles={[lead, second]}
+        canManage
+        changesAnyHolder
+      />,
+    );
+    const leadSection = await section('lead-role');
+    expect(
+      await within(leadSection).findByText('No signed contract: no access'),
+    ).toBeInTheDocument();
+    const secondSection = await section('second-role');
+    expect(
+      within(secondSection).queryByText('No signed contract: no access'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('tells a viewer who cannot manage the evaluators the same about another holder', async () => {
+    // Staff or support without the call's update permission, or a manager
+    // once the call is archived: they see the row, it is not theirs.
+    vi.mocked(useUser).mockReturnValue({ uuid: 'support-uuid' } as any);
+    vi.mocked(proposalProposalsRoleAssignmentsList).mockResolvedValue({
+      data: [
+        { ...alice, user_uuid: 'alice-uuid', awaits_expert_contract: true },
+      ],
+    } as any);
+    renderWithProviders(
+      <ProposalEvaluatorsSection
+        proposal={proposal}
+        roles={[lead]}
+        canManage={false}
+        changesAnyHolder={false}
+      />,
+    );
+    const leadSection = await section('lead-role');
+    expect(
+      await within(leadSection).findByText('No signed contract: no access'),
+    ).toBeInTheDocument();
+    expect(
+      within(leadSection).queryByText('Waiting for your contract'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('tells the holder on their own row that it waits for their contract', async () => {
+    vi.mocked(useUser).mockReturnValue({ uuid: 'alice-uuid' } as any);
+    vi.mocked(proposalProposalsRoleAssignmentsList).mockResolvedValue({
+      data: [
+        { ...alice, user_uuid: 'alice-uuid', awaits_expert_contract: true },
+      ],
+    } as any);
+    renderWithProviders(
+      <ProposalEvaluatorsSection
+        proposal={proposal}
+        roles={[lead]}
+        canManage={false}
+        changesAnyHolder={false}
+      />,
+    );
+    const leadSection = await section('lead-role');
+    expect(
+      await within(leadSection).findByText('Waiting for your contract'),
+    ).toBeInTheDocument();
   });
 
   it('assigns a single role from the header, folded or not, and counts it under its own heading', async () => {

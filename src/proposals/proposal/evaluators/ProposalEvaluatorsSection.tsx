@@ -324,7 +324,11 @@ const EvaluatorsHeader: FC<EvaluatorsHeaderProps> = ({
   );
 };
 
-const coiCell = (row: ProposalRoleAssignment, overseeing: boolean) => {
+const coiCell = (
+  row: ProposalRoleAssignment,
+  overseeing: boolean,
+  viewerUuid: string | undefined,
+) => {
   // Those overseeing the proposal are told what to do about it; the holder
   // reading their own row, where they stand.
   const label = overseeing ? coiStateForOverseers(row) : coiStateLabel(row);
@@ -334,6 +338,21 @@ const coiCell = (row: ProposalRoleAssignment, overseeing: boolean) => {
     return (
       <Badge variant="danger" size="sm" shape="pill" tone="outline">
         {label}
+      </Badge>
+    );
+  }
+  // On a call that requires contracts, the role gives nothing until one is
+  // signed, and the confirmation waits for it too. Only the holder reading
+  // their own row is waiting for *their* contract: anyone else who sees the
+  // row (a manager, staff or support, whether or not they may change it)
+  // reads that the holder has none.
+  if (row.awaits_expert_contract) {
+    const own = Boolean(viewerUuid) && row.user_uuid === viewerUuid;
+    return (
+      <Badge variant="warning" size="sm" shape="pill" tone="outline">
+        {own
+          ? translate('Waiting for your contract')
+          : translate('No signed contract: no access')}
       </Badge>
     );
   }
@@ -411,7 +430,8 @@ const RoleHoldersTable: FC<RoleHoldersTableProps> = ({
     },
     {
       title: translate('Conflict of interest'),
-      render: ({ row }) => renderFieldOrDash(coiCell(row, canManage)),
+      render: ({ row }) =>
+        renderFieldOrDash(coiCell(row, canManage, user?.uuid)),
     },
     {
       title: translate('Assigned in'),
