@@ -21,6 +21,7 @@ import { AlertItem, BaseButton, Tooltip } from 'waldur-ui';
 
 import { AssistantComposer } from '@/ai-assistant/components/shared/AssistantComposer';
 import { LoadingDots } from '@/ai-assistant/components/shared/LoadingDots';
+import { ThreadViewport } from '@/ai-assistant/components/shared/ThreadViewport';
 import { UNTRUSTED_MARKDOWN_OPTIONS } from '@/ai-assistant/components/shared/untrustedMarkdown';
 import { UserMessageShell } from '@/ai-assistant/components/shared/UserMessageShell';
 import { CopyToClipboardButton } from '@/core/CopyToClipboardButton';
@@ -208,14 +209,14 @@ export const PlaygroundThread: FC<{
   disabled?: boolean;
 }> = ({ error, disabled }) => (
   <ThreadPrimitive.Root className="aui-root playground-thread flex flex-col h-full w-full overflow-hidden">
-    <ThreadPrimitive.Viewport className="aui-thread-viewport">
+    <ThreadViewport>
       <AuiIf condition={(s) => s.thread.messages.length === 0}>
         <PlaygroundWelcome />
       </AuiIf>
       <ThreadPrimitive.Messages
         components={{ UserMessage, EditComposer, AssistantMessage }}
       />
-    </ThreadPrimitive.Viewport>
+    </ThreadViewport>
     {/* Endpoint unreachable → surface it right above the composer and lock it. */}
     {error && (
       <AlertItem
