@@ -11,6 +11,7 @@ import { FC, MouseEvent, useCallback } from 'react';
 import { AssistantComposer } from '@/ai-assistant/components/shared/AssistantComposer';
 import { AssistantMessageContent } from '@/ai-assistant/components/shared/AssistantMessageContent';
 import { MessageActionPanel } from '@/ai-assistant/components/shared/MessageActionPanel';
+import { ThreadViewport } from '@/ai-assistant/components/shared/ThreadViewport';
 import { UserMessageShell } from '@/ai-assistant/components/shared/UserMessageShell';
 import { extractTextFromBlocks } from '@/ai-assistant/lib/messages/messageUtils';
 import { BlockBasedMetadata } from '@/ai-assistant/lib/types';
@@ -152,7 +153,7 @@ export const AnonymousThread: FC = () => {
       onClickCapture={onClickCapture}
     >
       {!isEmpty && <AnonymousThreadHeader />}
-      <ThreadPrimitive.Viewport className="aui-thread-viewport">
+      <ThreadViewport>
         <AuiIf condition={(s) => s.thread.isEmpty}>
           <AnonymousWelcome />
         </AuiIf>
@@ -162,7 +163,7 @@ export const AnonymousThread: FC = () => {
             AssistantMessage: AnonymousAssistantMessage,
           }}
         />
-      </ThreadPrimitive.Viewport>
+      </ThreadViewport>
       <AssistantComposer placeholder={translate('Ask about offerings…')} />
     </ThreadPrimitive.Root>
   );

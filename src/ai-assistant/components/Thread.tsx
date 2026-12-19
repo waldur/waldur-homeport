@@ -44,6 +44,7 @@ import {
 import { FeedbackButtons } from '@/ai-assistant/components/FeedbackButtons';
 import { AssistantComposer } from '@/ai-assistant/components/shared/AssistantComposer';
 import { AssistantMessageContent } from '@/ai-assistant/components/shared/AssistantMessageContent';
+import { ThreadViewport } from '@/ai-assistant/components/shared/ThreadViewport';
 import { UserMessageShell } from '@/ai-assistant/components/shared/UserMessageShell';
 import { VersionSelector } from '@/ai-assistant/components/shared/VersionSelector';
 import { getSuggestionCopy } from '@/ai-assistant/components/suggestionCopy';
@@ -87,7 +88,7 @@ export const Thread: FC = () => {
   return (
     <ThreadPrimitive.Root className="aui-root aui-thread-root">
       {!isSettledEmpty && <ThreadHeader />}
-      <ThreadPrimitive.Viewport className="aui-thread-viewport">
+      <ThreadViewport>
         {isSettledEmpty && <ThreadWelcome />}
 
         <ThreadPrimitive.Messages
@@ -97,7 +98,7 @@ export const Thread: FC = () => {
             AssistantMessage,
           }}
         />
-      </ThreadPrimitive.Viewport>
+      </ThreadViewport>
       <Composer />
     </ThreadPrimitive.Root>
   );
