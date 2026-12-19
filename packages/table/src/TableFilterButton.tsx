@@ -6,12 +6,14 @@ interface TableFilterButtonProps {
   onClick: (event: React.MouseEvent) => void;
   hasFilter?: boolean;
   filterCount?: number;
+  size?: 'sm' | 'lg';
 }
 
 export const TableFilterButton = ({
   onClick,
   hasFilter = false,
   filterCount = 0,
+  size = 'lg',
 }: TableFilterButtonProps) => {
   const count = hasFilter ? filterCount : 0;
   return (
@@ -22,7 +24,7 @@ export const TableFilterButton = ({
     <div className="inline-flex relative">
       <BaseButton
         variant="tertiary"
-        size="lg"
+        size={size}
         tooltip={translate('Set filters')}
         iconNode={<FunnelSimpleIcon weight="bold" />}
         onClick={onClick}

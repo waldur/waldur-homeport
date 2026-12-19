@@ -5,7 +5,9 @@ import { BaseButton, type ButtonSize } from 'waldur-ui';
 
 import { Sorting } from './types';
 
-export const LoadingSpinner: FunctionComponent = () => (
+export const LoadingSpinner: FunctionComponent<{ size?: ButtonSize }> = ({
+  size = 'lg',
+}) => (
   <BaseButton
     iconNode={
       <span className="animation-spin" data-slot="spinner">
@@ -16,7 +18,7 @@ export const LoadingSpinner: FunctionComponent = () => (
     onClick={() => {}}
     variant="text-secondary"
     disabled
-    size="lg"
+    size={size}
   />
 );
 
@@ -36,7 +38,7 @@ export const TableRefreshButton: FunctionComponent<TableRefreshButtonProps> = (
   const showSpinner = props.loading || (props.sorting && props.sorting.loading);
 
   if (showSpinner) {
-    return <LoadingSpinner />;
+    return <LoadingSpinner size={props.size} />;
   }
 
   return (

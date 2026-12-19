@@ -46,6 +46,7 @@ import requireBorderColor from './rules/require-border-color.js';
 import requireDarkPair from './rules/require-dark-pair.js';
 import requireFontSizeScale from './rules/require-font-size-scale.js';
 import requireWeightScale from './rules/require-weight-scale.js';
+import tableCellOneLine from './rules/table-cell-one-line.js';
 
 export default {
   rules: {
@@ -61,6 +62,7 @@ export default {
     'enforce-badge-right-icon-pattern': enforceBadgeRightIconPattern,
     'enforce-dialog-button-order': enforceDialogButtonOrder,
     'no-hand-rolled-table': noHandRolledTable,
+    'table-cell-one-line': tableCellOneLine,
     'no-native-date-input': noNativeDateInput,
     'no-display-date-tokens': noDisplayDateTokens,
     'no-browser-locale-date': noBrowserLocaleDate,

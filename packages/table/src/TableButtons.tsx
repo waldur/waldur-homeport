@@ -142,6 +142,7 @@ export const TableButtons: FunctionComponent<TableButtonsProps> = (props) => {
                 onClick={onClickFilterButton}
                 hasFilter={!!props.filtersStorage?.length}
                 filterCount={props.filtersStorage?.length || 0}
+                size={props.dropdownActionsSize}
               />
             )}
           {/* Display mode */}

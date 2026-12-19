@@ -125,26 +125,19 @@ export const CallRoundsList: FC<CallRoundsListProps> = ({
       columns={[
         {
           title: translate('Round'),
-          render: ({ row }) => (
-            <div className="flex flex-col">
-              <span>{row.name}</span>
-              <span className="text-quaternary text-xs">{row.slug}</span>
-            </div>
-          ),
+          render: ({ row }) => <>{row.name}</>,
           copyField: (row) => row.slug,
           ellipsis: false,
         },
         {
           title: translate('Start date'),
           render: ({ row }) => <>{formatDateTime(row.start_time)}</>,
-          width: '16%',
-          ellipsis: false,
+          width: '18%',
         },
         {
           title: translate('Cutoff date'),
           render: ({ row }) => <>{formatRoundCutoff(row)}</>,
-          width: '16%',
-          ellipsis: false,
+          width: '18%',
         },
         {
           title: translate('Proposals'),
@@ -167,7 +160,7 @@ export const CallRoundsList: FC<CallRoundsListProps> = ({
           render: ({ row }) => renderRoundState(row),
           // The status, the lifecycle stage and the held-decisions count wrap
           // onto a second line rather than run under the sticky actions.
-          width: '28%',
+          width: '24%',
           ellipsis: false,
         },
       ]}

@@ -57,7 +57,7 @@ const mail = {
   notification_key: 'proposal.proposal_state_changed',
   trigger: 'accepted',
   audience: 'applicant',
-  step_name: null,
+  step_name: 'Scientific review',
   email: 'applicant@example.com',
   user_full_name: 'Ada Applicant',
   subject: 'Accepted',
@@ -84,7 +84,9 @@ describe('RoundSentEmailsTable', () => {
     const [sent, failed] = screen.getAllByRole('row');
     expect(within(sent).getByText('Plasma edge')).toBeInTheDocument();
     expect(within(sent).getByText('Proposal accepted')).toBeInTheDocument();
+    expect(within(sent).getByText('Scientific review')).toBeInTheDocument();
     expect(within(sent).getByText('Ada Applicant')).toBeInTheDocument();
+    expect(within(sent).getByText('Applicant')).toBeInTheDocument();
     expect(within(sent).getByText('applicant@example.com')).toBeInTheDocument();
     expect(within(sent).getByText('Handed over')).toBeInTheDocument();
     expect(within(failed).getByText('Failed')).toBeInTheDocument();

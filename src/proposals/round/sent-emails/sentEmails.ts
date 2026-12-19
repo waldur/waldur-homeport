@@ -60,14 +60,14 @@ export const deliveryStatus = (
     },
     disabled: {
       label: translate('Switched off'),
-      variant: 'secondary' as const,
+      variant: 'neutral' as const,
       hint: translate(
         'Not sent: this notification is switched off on this site.',
       ),
     },
     opted_out: {
       label: translate('Opted out'),
-      variant: 'secondary' as const,
+      variant: 'neutral' as const,
       hint: translate('Not sent: the recipient switched this mail off.'),
     },
   })[status];
