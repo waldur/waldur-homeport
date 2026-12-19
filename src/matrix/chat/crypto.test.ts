@@ -72,6 +72,25 @@ const makeClient = (
       calls.push('bootstrapCrossSigning');
       await opts.authUploadDeviceSigningKeys?.(() => Promise.resolve());
     }),
+    getOlmMachineOrThrow: () => ({
+      bootstrapCrossSigning: resolved(() => {
+        calls.push('createIdentity');
+        return {
+          uploadSigningKeysRequest: 'identity',
+          uploadSignaturesRequest: 'signatures',
+        };
+      }),
+      exportCrossSigningKeys: resolved(() => ({
+        masterKey: 'msk',
+        self_signing_key: 'ssk',
+        userSigningKey: 'usk',
+      })),
+    }),
+    outgoingRequestProcessor: {
+      makeOutgoingRequest: resolved((request: string) => {
+        calls.push(`publish:${request}`);
+      }),
+    },
     resetEncryption: vi.fn(async (auth: any) => {
       calls.push('resetEncryption');
       await auth((authData: any) => {
@@ -115,6 +134,9 @@ const makeClient = (
       checkKey: resolved(() => options.keyOpens ?? true),
       // Where the dehydration key is stored: under the current key by default.
       isStored: resolved(() => ({ K1: {} })),
+      store: resolved((name: string, secret: string) => {
+        calls.push(`store:${name}=${secret}`);
+      }),
     },
   };
   return client as any;
@@ -167,9 +189,46 @@ describe('chat encryption', () => {
       'createRecoveryKey',
       'escrow',
       'bootstrapSecretStorage:write',
-      'bootstrapCrossSigning',
+      // The private keys are in secret storage before the identity is public:
+      // a setup cut short in between can simply start over.
+      'createIdentity',
+      'store:m.cross_signing.master=msk',
+      'store:m.cross_signing.self_signing=ssk',
+      'store:m.cross_signing.user_signing=usk',
+      'publish:identity',
+      'publish:signatures',
       'dehydration:{"createNewKey":true}',
     ]);
+  });
+
+  it('starts over without reading the keys an interrupted setup left', async () => {
+    const client = makeClient({ identity: false });
+    // They are encrypted with that setup's secret-storage key, which is gone.
+    client.crypto.bootstrapCrossSigning.mockRejectedValue(
+      new Error('getSecretStorageKey callback returned falsey'),
+    );
+
+    expect(
+      await setUpEncryption(
+        client,
+        { recovery_key: null },
+        new SecretStorageKeyHolder(),
+      ),
+    ).toBe('ready');
+  });
+
+  it('publishes no identity whose keys could not be stored', async () => {
+    const client = makeClient({ identity: false });
+    client.secretStorage.store.mockRejectedValue(new Error('network'));
+
+    await expect(
+      setUpEncryption(
+        client,
+        { recovery_key: null },
+        new SecretStorageKeyHolder(),
+      ),
+    ).rejects.toThrow('network');
+    expect(client.calls).not.toContain('publish:identity');
   });
 
   it('writes nothing when Waldur refuses the escrow', async () => {
@@ -523,5 +582,23 @@ describe('chat encryption', () => {
     expect(
       await holder.callbacks.getSecretStorageKey({ keys: { K1: {} } }),
     ).toEqual(['K1', new Uint8Array([1])]);
+  });
+});
+
+// The first setup reaches these through private matrix-js-sdk members; this
+// fails on an upgrade that drops them, instead of every new user's setup.
+describe('matrix-js-sdk internals the first setup relies on', () => {
+  it('still creates an identity without publishing it', async () => {
+    const { RustCrypto } =
+      await import('matrix-js-sdk/lib/rust-crypto/rust-crypto');
+    const { OutgoingRequestProcessor } =
+      await import('matrix-js-sdk/lib/rust-crypto/OutgoingRequestProcessor');
+
+    expect(typeof (RustCrypto.prototype as any).getOlmMachineOrThrow).toBe(
+      'function',
+    );
+    expect(typeof OutgoingRequestProcessor.prototype.makeOutgoingRequest).toBe(
+      'function',
+    );
   });
 });

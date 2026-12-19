@@ -24,6 +24,7 @@ const memberEvent = (
     type: CALL_MEMBER_EVENT,
     room_id: ROOM_ID,
     sender,
+    event_id: `$${sender}_${deviceId}`,
     state_key: `_${sender}_${deviceId}_m.call`,
     origin_server_ts: NOW,
     content,
@@ -95,7 +96,9 @@ function fakeHomeserver(userId = '@me:s', deviceId = 'DEV1') {
         ),
       ),
     ),
-    encryptAndSendToDevice: vi.fn(),
+    encryptAndSendToDevice: vi.fn(() => Promise.resolve()),
+    getCachedCapabilities: () => undefined,
+    fetchCapabilities: () => Promise.resolve({}),
   });
   return { client, room, state };
 }
@@ -126,7 +129,7 @@ describe('joinCallSession', () => {
       device_id: 'DEV1',
       membershipID: '@me:s:DEV1',
       expires: 60 * 60 * 1000,
-      focus_active: { type: 'livekit', focus_selection: 'oldest_membership' },
+      focus_active: { type: 'livekit', focus_selection: 'multi_sfu' },
       foci_preferred: [focus],
     });
     // The session reads its own membership back once sync delivers it.
@@ -211,6 +214,60 @@ describe('joinCallSession', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it("hands out the other members' media keys and our own", async () => {
+    const { client, room, state } = fakeHomeserver();
+    Object.assign(client, {
+      getCrypto: () => ({ getUserDeviceInfo: () => Promise.resolve() }),
+      getRoom: () => ({ getMember: () => ({ membership: 'join' }) }),
+    });
+    const focus = {
+      type: 'livekit',
+      livekit_service_url: 'https://lk.test',
+      livekit_alias: ROOM_ID,
+    };
+    state.set(
+      '_@other:s_DEV2_m.call',
+      memberEvent(
+        '@other:s',
+        'DEV2',
+        membership('DEV2', { foci_preferred: [focus] }),
+      ),
+    );
+    const handle = await joinCallSession(client, room, [focus], {
+      encrypt: true,
+    });
+    const identities = new Set<string>();
+    handle.session.on(
+      'encryption_key_changed' as any,
+      (_key: unknown, _index: number, _member: unknown, identity: string) =>
+        identities.add(identity),
+    );
+    await handle.joined;
+
+    client.emit(ClientEvent.ReceivedToDeviceMessage, {
+      message: {
+        type: 'io.element.call.encryption_keys',
+        sender: '@other:s',
+        content: {
+          keys: { index: 0, key: 'a2V5a2V5a2V5a2V5a2V5aw' },
+          room_id: ROOM_ID,
+          member: { claimed_device_id: 'DEV2', id: '@other:s:DEV2' },
+        },
+      },
+      encryptionInfo: {
+        sender: '@other:s',
+        senderDevice: 'DEV2',
+        senderCurve25519KeyBase64: 'curve',
+      },
+    });
+
+    await vi.waitFor(() => {
+      handle.session.reemitEncryptionKeys();
+      expect([...identities].sort()).toEqual(['@me:s:DEV1', '@other:s:DEV2']);
+    });
+    await handle.leave(1000);
   });
 
   it('gives up waiting for the membership when the call is left first', async () => {

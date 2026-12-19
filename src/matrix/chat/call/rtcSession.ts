@@ -183,7 +183,7 @@ export async function joinCallSession(
       // A session whose membership manager gave up counts as not joined, and
       // leaving it would skip the key transport it started.
       if (!session.isJoined()) (session as any).encryptionManager?.leave?.();
-      await session.leaveRoomSession(timeoutMs).catch(() => false);
+      await session.leave(timeoutMs).catch(() => false);
       client.removeListener(RoomStateEvent.Events, onStateEvent);
       window.removeEventListener('pagehide', onPageHide);
       session.off(MatrixRTCSessionEvent.MembershipManagerError, onError);
@@ -193,10 +193,9 @@ export async function joinCallSession(
   };
 
   try {
-    session.joinRTCSession(
+    session.join(
       { userId, deviceId, memberId: `${userId}:${deviceId}` },
       foci as any,
-      undefined,
       { ...CALL_SESSION_CONFIG, manageMediaKeys: encrypt },
     );
   } catch (error) {
