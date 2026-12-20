@@ -2,6 +2,7 @@ import {
   FileTextIcon,
   ListChecksIcon,
   UserCircleIcon,
+  UsersThreeIcon,
 } from '@phosphor-icons/react';
 import { ReactNode, useEffect } from 'react';
 import { forgetOtherUsersSessionData } from 'waldur-auth-core';
@@ -11,9 +12,11 @@ import { LinkProvider, SidebarNavItem, SidebarSection } from 'waldur-ui';
 
 import { portal } from './links';
 import { MyProposalsPage } from './pages/MyProposalsPage';
+import { PanelPage, PanelsPage } from './pages/PanelPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { ProposalPage } from './pages/ProposalPage';
 import { TasksPage } from './pages/TasksPage';
+import { useChairedPanels } from './panel/queries';
 import { useExpertTasks } from './queries';
 import {
   navigate,
@@ -52,6 +55,23 @@ const TasksNavItem = ({ active }: { active: boolean }) => {
       active={active}
       count={tasks.count || undefined}
       onClick={() => open(pageHref('tasks'))}
+    />
+  );
+};
+
+/**
+ * Panels, for a user who chairs a domain panel in a coming cut-off; no
+ * entry for anyone else. Inside AppShell, which knows the user.
+ */
+const PanelsNavItem = ({ active }: { active: boolean }) => {
+  const { panels } = useChairedPanels();
+  if (!panels.length) return null;
+  return (
+    <SidebarNavItem
+      icon={<UsersThreeIcon size={20} weight="bold" />}
+      label={translate('Panels')}
+      active={active}
+      onClick={() => open(pageHref('panels'))}
     />
   );
 };
@@ -108,6 +128,7 @@ export const App = () => {
                 label={translate('My proposals')}
                 active={route.page === 'proposals'}
               />
+              <PanelsNavItem active={route.page === 'panels'} />
               <AppNavItem
                 page="profile"
                 icon={<UserCircleIcon size={20} weight="bold" />}
@@ -120,6 +141,16 @@ export const App = () => {
       >
         {route.page === 'profile' ? (
           <ProfilePage />
+        ) : route.page === 'panels' ? (
+          route.roundUuid && route.panelUuid ? (
+            <PanelPage
+              key={`${route.roundUuid}:${route.panelUuid}`}
+              roundUuid={route.roundUuid}
+              panelUuid={route.panelUuid}
+            />
+          ) : (
+            <PanelsPage />
+          )
         ) : route.page === 'proposals' ? (
           route.proposalUuid ? (
             <ProposalPage

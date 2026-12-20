@@ -63,3 +63,5 @@ export * from './reviewer/ConnectOrcidAction';
 export * from './reviewer/SyncOrcidAction';
 export * from './reviewer/DisconnectOrcidAction';
 export * from './reviewer/ExpertiseFormDialog';
+export * from './expert/rapporteurPicks';
+export * from './expert/panelQueries';

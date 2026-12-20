@@ -1228,6 +1228,7 @@
     }
   },
   "A conflict is a person who has different usernames on different offerings of this service provider, for example because the offerings generate usernames differently.": {},
+  "A conflict of interest is recorded with this proposal.": {},
   "A connection from another component to {name}.": {
     "context": {
       "variables": {
@@ -1464,6 +1465,11 @@
   "A package store is the organization's S3 bucket each backup is written to as a package; a recovery and a validation read it back from there.": {
     "context": {
       "feature_area": "dr"
+    }
+  },
+  "A panel appears here for each coming cut-off of a call where you chair a domain panel.": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "A panel member's or reviewer's role on a round or on the call, or an evaluator's role on a proposal, is granted only to an expert whose contract for that round, or for the whole call, is recorded as signed. Contracts are recorded in the Expert contracts tab, which also lists roles granted before without one.": {
@@ -6370,6 +6376,16 @@
       "feature_area": "resource-requests-step"
     }
   },
+  "Already the lead.": {
+    "context": {
+      "feature_area": "expert"
+    }
+  },
+  "Already the second.": {
+    "context": {
+      "feature_area": "expert"
+    }
+  },
   "Already used by other pools: {ranges}.": {
     "context": {
       "variables": {
@@ -6378,6 +6394,15 @@
         }
       },
       "feature_area": "posix-id-pools"
+    }
+  },
+  "Already {role} on this proposal.": {
+    "context": {
+      "variables": {
+        "role": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "Also allowed by the service provider": {
@@ -6898,6 +6923,11 @@
     }
   },
   "Another person holds the same username at this provider. One of the two must be renamed.": {},
+  "Another pick is being saved.": {
+    "context": {
+      "feature_area": "panel"
+    }
+  },
   "Another policy": {
     "context": {
       "feature_area": "cost-policies"
@@ -10318,6 +10348,11 @@
         }
       },
       "feature_area": "reports"
+    }
+  },
+  "At the workload limit": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "At this rate the month ends below the minimum draw, and the shortfall is taken from the credit as lost.": {
@@ -14848,6 +14883,12 @@
       "feature_area": "cost-policies"
     }
   },
+  "Change the pick": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "panel"
+    }
+  },
   "Change the schedule of {step}": {
     "context": {
       "variables": {
@@ -18359,6 +18400,12 @@
       "feature_area": "reviewer-discovery"
     }
   },
+  "Confirming no conflict": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "expert"
+    }
+  },
   "Confirming...": {
     "context": {
       "feature_area": "reviewer-discovery"
@@ -18447,6 +18494,12 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "coi-review"
+    }
+  },
+  "Conflict recorded": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "expert"
     }
   },
   "Conflict recorded: no access": {},
@@ -20038,6 +20091,11 @@
       "feature_area": "proposal"
     }
   },
+  "Could not load the experts to pick from": {
+    "context": {
+      "feature_area": "panel"
+    }
+  },
   "Could not load the files of the application form": {
     "context": {
       "feature_area": "proposal"
@@ -20058,6 +20116,11 @@
       "feature_area": "my-infrastructure"
     }
   },
+  "Could not load the panel's proposals": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "Could not load the portal settings": {
     "context": {
       "feature_area": "infosystem-costs"
@@ -20066,6 +20129,11 @@
   "Could not load the proposal": {
     "context": {
       "feature_area": "expert-workspace"
+    }
+  },
+  "Could not load the rapporteurs of this proposal": {
+    "context": {
+      "feature_area": "panel"
     }
   },
   "Could not load the request questions": {
@@ -20106,6 +20174,11 @@
   "Could not load your disclosures": {
     "context": {
       "feature_area": "profile"
+    }
+  },
+  "Could not load your panels": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "Could not load your projects": {
@@ -22628,7 +22701,7 @@
           "type": "date"
         }
       },
-      "feature_area": "profile"
+      "feature_area": "expert-workspace"
     }
   },
   "Cut-off: {date}": {
@@ -31517,6 +31590,11 @@
       "feature_area": "reviewer-pool"
     }
   },
+  "Experts": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "Experts need a signed contract": {
     "context": {
       "feature_area": "configuration"
@@ -36383,7 +36461,8 @@
   },
   "Has access": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "label",
+      "feature_area": "expert"
     }
   },
   "Has any answer": {
@@ -42316,6 +42395,7 @@
   },
   "Lead": {
     "context": {
+      "primary_ui_type": "label",
       "feature_area": "evaluators"
     }
   },
@@ -49808,7 +49888,7 @@
   },
   "No answer": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "panel"
     }
   },
   "No application check: a validation proves the VMs run, not that the applications answer.": {
@@ -50560,6 +50640,11 @@
       "feature_area": "hooks"
     }
   },
+  "No expert of the panel can be picked: none is a member, or none is available for this cut-off.": {
+    "context": {
+      "feature_area": "panel"
+    }
+  },
   "No expertise keywords added.": {
     "context": {
       "feature_area": "team"
@@ -50812,6 +50897,11 @@
   "No language-specific logos configured": {
     "context": {
       "feature_area": "settings"
+    }
+  },
+  "No lead": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "No level has been reported for this run.": {
@@ -51629,6 +51719,11 @@
       "feature_area": "ranking"
     }
   },
+  "No proposal is routed to this panel": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "No proposal is waiting at a step.": {
     "context": {
       "feature_area": "call-management"
@@ -52219,6 +52314,12 @@
       "feature_area": "integration"
     }
   },
+  "No signed contract yet": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "expert"
+    }
+  },
   "No signed contract: no access": {
     "context": {
       "feature_area": "evaluators"
@@ -52666,6 +52767,11 @@
   "Nobody is eligible for this role on this proposal yet.": {
     "context": {
       "feature_area": "evaluators"
+    }
+  },
+  "Nobody is picked yet.": {
+    "context": {
+      "feature_area": "panel"
     }
   },
   "Nobody is told": {
@@ -53136,7 +53242,7 @@
   "Not available": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "profile"
+      "feature_area": "expert-workspace"
     }
   },
   "Not available here ({count})": {
@@ -55645,6 +55751,11 @@
       "feature_area": "matrix"
     }
   },
+  "On a call that requires an expert contract, the panel opens once yours covering this cut-off is signed.": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "On a negative outcome": {
     "context": {
       "feature_area": "workflow-steps"
@@ -56409,6 +56520,11 @@
   "Only the owner of a shared network can turn port security off on it.": {
     "context": {
       "feature_area": "actions"
+    }
+  },
+  "Only the panels you chair in a coming cut-off open here.": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "Only the people taking part in the discussion can open it, while the step is active.": {
@@ -61152,6 +61268,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Pick": {
+    "context": {
+      "feature_area": "panel"
+    }
+  },
   "Pick Pending upgrade to act on the upgrade.": {
     "context": {
       "feature_area": "changelog"
@@ -61224,6 +61345,11 @@
       "feature_area": "manage"
     }
   },
+  "Pick rapporteurs": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "Pick the site of the single-site layout.": {
     "context": {
       "feature_area": "common"
@@ -61262,6 +61388,11 @@
         }
       },
       "feature_area": "create"
+    }
+  },
+  "Picked": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Picked up column {title}. Use arrow keys to reorder, space to drop.": {
@@ -66900,6 +67031,7 @@
       "feature_area": "ranking"
     }
   },
+  "Rapporteurs are picked while the proposal is at its rapporteur assignment step.": {},
   "Rate": {
     "context": {
       "primary_ui_type": "title",
@@ -76038,6 +76170,12 @@
       "primary_ui_type": "label"
     }
   },
+  "Second": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "expert-workspace"
+    }
+  },
   "Second factor only": {
     "context": {
       "feature_area": "passkeys"
@@ -84945,6 +85083,7 @@
       "feature_area": "review"
     }
   },
+  "That pick has taken effect: only a call manager changes it now.": {},
   "The AI Assistant feature is currently disabled. Enable it in the configuration to access these settings.": {
     "context": {
       "feature_area": "ai-assistant"
@@ -85653,6 +85792,11 @@
       "feature_area": "proposal-roles"
     }
   },
+  "The call has no role for its panels' members to hold.": {
+    "context": {
+      "feature_area": "panel"
+    }
+  },
   "The call has no rounds yet.": {
     "context": {
       "feature_area": "details"
@@ -85753,6 +85897,16 @@
         }
       },
       "feature_area": "provider-calls"
+    }
+  },
+  "The call warns above {limit} proposals per expert.": {
+    "context": {
+      "variables": {
+        "limit": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "expert-workspace"
     }
   },
   "The call was disconnected.": {
@@ -86645,6 +86799,11 @@
   "The document must be a mapping of sections, such as offering, components and plans.": {
     "context": {
       "feature_area": "offering-templates"
+    }
+  },
+  "The domain panels you chair: pick a lead and a second rapporteur for each of their proposals.": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "The draft is being canceled.": {
@@ -88357,6 +88516,27 @@
       "feature_area": "contributions"
     }
   },
+  "The pick of {name} was rejected.": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "The pick of {name} was rejected: {reason}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "The plan cannot be worked out:": {
     "context": {
       "feature_area": "dr"
@@ -88903,6 +89083,11 @@
     }
   },
   "The proposals of these calls open to you once your contract is signed. The peer-review office records the signature.": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
+  "The proposals of this cut-off appear here once they are routed to your panel.": {
     "context": {
       "feature_area": "expert-workspace"
     }
@@ -98647,6 +98832,17 @@
       "feature_area": "projects"
     }
   },
+  "Unable to pick {name}.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "panel"
+    }
+  },
   "Unable to plot file": {
     "context": {
       "feature_area": "hpc"
@@ -106355,7 +106551,8 @@
   },
   "Waiting for approval": {
     "context": {
-      "feature_area": "my-infrastructure"
+      "primary_ui_type": "label",
+      "feature_area": "expert"
     }
   },
   "Waiting for consent": {
@@ -109660,6 +109857,11 @@
       "feature_area": "languages"
     }
   },
+  "You chair no panel": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "You choose the amount": {
     "context": {
       "feature_area": "details"
@@ -109694,6 +109896,11 @@
         }
       },
       "feature_area": "report"
+    }
+  },
+  "You do not chair this panel": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "You do not have a reviewer profile yet.": {
@@ -110395,6 +110602,19 @@
       "feature_area": "profile"
     }
   },
+  "Your earlier pick of {name} was withdrawn, but the new pick was refused: {reason}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "expert"
+    }
+  },
   "Your end": {
     "context": {
       "feature_area": "common"
@@ -110527,6 +110747,11 @@
       "feature_area": "support"
     }
   },
+  "Your panels": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "Your password was accepted. Confirm with your passkey to finish signing in.": {
     "context": {
       "feature_area": "auth"
@@ -110534,6 +110759,42 @@
   },
   "Your personnummer is checked against the company's signatories in Dun & Bradstreet's Nordic Right to Sign service.": {},
   "Your personnummer is matched against the board-member roster Bolagsverket maintains for the company.": {},
+  "Your pick of {name} was rejected.": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "panel"
+    }
+  },
+  "Your pick of {name} was rejected: {reason}": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "panel"
+    }
+  },
+  "Your pick of {old} is withdrawn and {name} is picked in their place.": {
+    "context": {
+      "variables": {
+        "old": {
+          "type": "unknown"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "panel"
+    }
+  },
   "Your place of birth": {
     "context": {
       "feature_area": "support"
@@ -110978,6 +111239,11 @@
           "type": "unknown"
         }
       }
+    }
+  },
+  "an evaluator": {
+    "context": {
+      "feature_area": "expert"
     }
   },
   "an evaluator role": {
@@ -116184,6 +116450,18 @@
       "feature_area": "my-infrastructure"
     }
   },
+  "{counts}; limit {limit}": {
+    "context": {
+      "variables": {
+        "counts": {
+          "type": "number"
+        },
+        "limit": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "{count} (at least {required})": {
     "context": {
       "variables": {
@@ -118689,6 +118967,21 @@
       "feature_area": "UserResourcesWidget"
     }
   },
+  "{count} this cut-off ({lead} lead, {second} second)": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        },
+        "lead": {
+          "type": "unknown"
+        },
+        "second": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "{count} to answer": {
     "context": {
       "variables": {
@@ -118942,6 +119235,19 @@
         }
       },
       "feature_area": "posix-id-pools"
+    }
+  },
+  "{count} {role} to pick": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        },
+        "role": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "expert-workspace"
     }
   },
   "{count} · View mail": {
@@ -120868,6 +121174,28 @@
         }
       },
       "feature_area": "ai-inference"
+    }
+  },
+  "{name} is picked as the lead.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "panel"
+    }
+  },
+  "{name} is picked as the second.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "panel"
     }
   },
   "{name} is restarting.": {
