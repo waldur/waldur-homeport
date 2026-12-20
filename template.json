@@ -1137,6 +1137,16 @@
       "feature_area": "call-templates"
     }
   },
+  "A call that requires a disclosure before review asks for one filed for that call, even when you have no conflict.": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
+  "A call that requires a disclosure before review counts only one filed for that call.": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "A change here also changes it for: {uses}.": {
     "context": {
       "variables": {
@@ -1282,6 +1292,11 @@
   "A custom .png image file for login page": {},
   "A custom PNG icon for Keycloak login button": {},
   "A custom favicon .png image file": {},
+  "A cut-off appears here once you sit on a panel of its call, until its results are out.": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "A daily check runs at 08:00 server time. On the scheduled day, the system collects data for each project in the organization. Archived and blocked organizations are skipped.": {
     "context": {
       "feature_area": "project-digest"
@@ -1331,6 +1346,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "schedule"
+    }
+  },
+  "A financial interest or anything else that could bias your evaluation.": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "A finished backup stores a package here.": {
@@ -2003,12 +2023,6 @@
     }
   },
   "AS token / HS token": {},
-  "ASSESSMENT": {
-    "context": {
-      "feature_area": "provider-calls",
-      "has_api_calls": true
-    }
-  },
   "AWARDS": {
     "context": {
       "feature_area": "provider-calls",
@@ -3738,6 +3752,11 @@
       "feature_area": "keys"
     }
   },
+  "Add keyword": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Add keywords describing your areas of expertise for proposal matching.": {
     "context": {
       "feature_area": "reviewer"
@@ -4054,7 +4073,7 @@
   },
   "Add science field": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Add section": {
@@ -4162,6 +4181,11 @@
   "Add the environments the infosystem runs in. Each gets its own components, costs and protection; a name left empty is the environment kind.": {
     "context": {
       "feature_area": "infosystem"
+    }
+  },
+  "Add the keywords of your fields, or connect ORCID to bring them in.": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "Add the networks behind your gateway that use the tunnel.": {
@@ -7209,6 +7233,11 @@
       "feature_area": "configuration"
     }
   },
+  "Applicants can add resources from these offerings:": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Applicants can request": {
     "context": {
       "feature_area": "configuration"
@@ -7812,6 +7841,11 @@
       "feature_area": "actions"
     }
   },
+  "Are you available?": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Are you sure you want to DELETE queues matching pattern?": {
     "context": {
       "feature_area": "rabbitmq"
@@ -7921,6 +7955,16 @@
         }
       },
       "feature_area": "expert-workspace"
+    }
+  },
+  "Are you sure you want to decline the review of {name}?": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "create-review"
     }
   },
   "Are you sure you want to decline this invitation to review proposals for \"{call}\"?\n\nBy declining, you will not receive proposal assignments for this call. You can be re-invited later if needed.": {
@@ -8775,16 +8819,6 @@
       },
       "feature_area": "cluster",
       "action_type": "read"
-    }
-  },
-  "Are you sure you want to reject the {name} proposal review?": {
-    "context": {
-      "variables": {
-        "name": {
-          "type": "string"
-        }
-      },
-      "feature_area": "create-review"
     }
   },
   "Are you sure you want to reject this managed project request?": {
@@ -9652,6 +9686,16 @@
       "feature_area": "calculator"
     }
   },
+  "As those who fill it in see it. Try answers to see what they show; nothing is saved.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "Ask": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
   "Ask a manager of the infosystem to add one.": {
     "context": {
       "feature_area": "dr"
@@ -9680,6 +9724,11 @@
   "Ask me anything…": {
     "context": {
       "feature_area": "ai-assistant"
+    }
+  },
+  "Ask someone to join": {
+    "context": {
+      "feature_area": "call"
     }
   },
   "Ask the AI assistant": {
@@ -9722,9 +9771,29 @@
       "feature_area": "questions"
     }
   },
+  "Ask to join": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
   "Ask your service provider for a new namespace, or create one with kubectl if your access allows it.": {
     "context": {
       "feature_area": "my-infrastructure"
+    }
+  },
+  "Ask {count} people": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "call"
+    }
+  },
+  "Asked": {
+    "context": {
+      "feature_area": "call"
     }
   },
   "Asked end date": {
@@ -13108,6 +13177,12 @@
       "feature_area": "steps"
     }
   },
+  "CALLS": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
+    }
+  },
   "CIDR": {
     "context": {
       "primary_ui_type": "title",
@@ -14596,6 +14671,11 @@
     }
   },
   "Change all quota limits by percentage": {},
+  "Change answer": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Change capacity limits by percentage": {},
   "Change case": {
     "context": {
@@ -16612,6 +16692,11 @@
       "feature_area": "options"
     }
   },
+  "Co-author, supervisor, relative…": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Co-authorship (Old)": {
     "context": {
       "primary_ui_type": "label"
@@ -18183,6 +18268,7 @@
       "feature_area": "create"
     }
   },
+  "Confirm the statement to file it.": {},
   "Confirm with passkey": {
     "context": {
       "feature_area": "auth"
@@ -18380,6 +18466,11 @@
       "feature_area": "configuration"
     }
   },
+  "Conflict-of-interest disclosures": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Conflict-of-interest, reviewer matching and assignment settings.": {},
   "Conflicting organization": {
     "context": {
@@ -18419,6 +18510,16 @@
   "Connect ORCID": {
     "context": {
       "feature_area": "reviewer"
+    }
+  },
+  "Connect ORCID and import them.": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
+  "Connect ORCID first.": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "Connect an AI client": {
@@ -18520,6 +18621,11 @@
   "Connecting": {
     "context": {
       "feature_area": "remote-offering-sync"
+    }
+  },
+  "Connecting ORCID brings in your affiliations, keywords and publications; Sync reads them again.": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "Connecting to chat...": {
@@ -19902,6 +20008,11 @@
       "feature_area": "proposal"
     }
   },
+  "Could not load the call’s settings": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Could not load the choices for a new VM.": {
     "context": {
       "feature_area": "my-infrastructure"
@@ -19982,9 +20093,19 @@
       "feature_area": "proposal"
     }
   },
+  "Could not load your availability": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Could not load your calls": {
     "context": {
       "feature_area": "call-forms"
+    }
+  },
+  "Could not load your disclosures": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "Could not load your projects": {
@@ -19998,6 +20119,11 @@
     }
   },
   "Could not load your reports": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
+  "Could not load your reviewer profile": {
     "context": {
       "feature_area": "expert-workspace"
     }
@@ -22495,6 +22621,16 @@
       "feature_area": "reports"
     }
   },
+  "Cut-off {date}": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "profile"
+    }
+  },
   "Cut-off: {date}": {
     "context": {
       "variables": {
@@ -22528,12 +22664,6 @@
   },
   "Cyprus": {},
   "Czech Republic": {},
-  "DEMAND": {
-    "context": {
-      "feature_area": "provider-calls",
-      "has_api_calls": true
-    }
-  },
   "DH group": {
     "context": {
       "feature_area": "options"
@@ -23290,6 +23420,11 @@
       "feature_area": "workflow-steps"
     }
   },
+  "Decided by the call's managers": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Decided: {count}": {
     "context": {
       "variables": {
@@ -23468,6 +23603,12 @@
         }
       },
       "feature_area": "reviewer-pool"
+    }
+  },
+  "Decline review": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "create-review"
     }
   },
   "Decline the award for \"{name}\"? The proposal will be canceled.": {
@@ -27968,6 +28109,11 @@
       "feature_area": "mail"
     }
   },
+  "Edit them in the portal": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Edit title": {
     "context": {
       "feature_area": "questions"
@@ -29389,7 +29535,7 @@
   "Enter a name.": {},
   "Enter a name...": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Enter a network address in CIDR format.": {
@@ -29440,7 +29586,7 @@
   },
   "Enter a summary...": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Enter a valid CIDR address.": {},
@@ -30894,10 +31040,25 @@
     }
   },
   "Everyone (anonymous)": {},
+  "Everyone else": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
   "Everyone evaluating on the call reads the proposal's step list.": {},
+  "Everyone has been asked to join.": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
   "Everyone in the project": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Everyone in this chat is already in the call.": {
+    "context": {
+      "feature_area": "call"
     }
   },
   "Everyone is signed out, you included. While the preset loads, the portal is unavailable; then it opens the sign-in page.": {
@@ -31317,6 +31478,11 @@
       "feature_area": "team"
     }
   },
+  "Expertise and keywords": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Expertise has been deleted.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -31327,6 +31493,12 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "reviewer"
+    }
+  },
+  "Expertise keyword has been removed.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "profile"
     }
   },
   "Expertise keywords": {
@@ -32974,6 +33146,16 @@
       "feature_area": "single-import"
     }
   },
+  "File a conflict-of-interest disclosure": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
+  "File a disclosure": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "File attachments": {
     "context": {
       "feature_area": "metadata"
@@ -32993,6 +33175,13 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "s3-browser"
+    }
+  },
+  "File disclosure": {
+    "context": {
+      "primary_ui_type": "submit_button",
+      "feature_area": "profile",
+      "action_type": "create"
     }
   },
   "File download failed": {
@@ -33051,6 +33240,19 @@
   "File/Directory Quotas (Inodes)": {
     "context": {
       "feature_area": "common"
+    }
+  },
+  "Filed {date}, valid until {until}": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        },
+        "until": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "profile"
     }
   },
   "Files": {
@@ -33993,6 +34195,11 @@
   },
   "Follows the micro-apps feature": {},
   "Font family used in the UI.": {},
+  "For": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "For 1 hour": {
     "context": {
       "primary_ui_type": "label"
@@ -34137,6 +34344,11 @@
   "For the DR agent's account; it may claim and report DR operations only.": {
     "context": {
       "feature_area": "team"
+    }
+  },
+  "For the coming cut-offs of the calls whose panels you sit on. A decision of the call's managers counts over your answer.": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "For your security, never share the following types of information:": {
@@ -34740,6 +34952,11 @@
       "feature_area": "reporting"
     }
   },
+  "Full reviewer profile in the portal": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "Full staff access": {
     "context": {
       "feature_area": "wizard"
@@ -34975,6 +35192,12 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "onboarding-setup"
+    }
+  },
+  "General (not counted for a call's review requirement)": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "profile"
     }
   },
   "General configuration": {
@@ -37025,7 +37248,7 @@
   },
   "How long the project should run. The call offers these lengths; no subscription requested may run longer.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "How long the store refuses to delete or overwrite a package. Empty for no lock.": {
@@ -37339,6 +37562,7 @@
       "feature_area": "support"
     }
   },
+  "I certify that this disclosure is complete and accurate to the best of my knowledge, and I will file a new one if my circumstances change.": {},
   "I confirm I have no conflict of interest with this proposal": {
     "context": {
       "feature_area": "create-review"
@@ -37453,7 +37677,7 @@
   },
   "IN THE PORTAL": {
     "context": {
-      "feature_area": "expert-workspace",
+      "feature_area": "provider-calls",
       "has_api_calls": true
     }
   },
@@ -38146,6 +38370,11 @@
       "feature_area": "single-import"
     }
   },
+  "Import from ORCID": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Import groups": {
     "context": {
       "feature_area": "project-groups"
@@ -38300,6 +38529,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "import"
+    }
+  },
+  "Imported from ORCID or added in the portal.": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "Importing Arrow licenses": {
@@ -48373,6 +48607,11 @@
       "feature_area": "wizard"
     }
   },
+  "Name what could bias your evaluation, or leave it empty to certify you have no conflict. A disclosure is not changed once filed: file a new one when your circumstances change.": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Name your project": {
     "context": {
       "feature_area": "create"
@@ -49916,6 +50155,11 @@
       "feature_area": "reviewer-discovery"
     }
   },
+  "No conflict declared": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "No conflict on record": {},
   "No conflicts of interest.": {
     "context": {
@@ -50043,9 +50287,19 @@
       "feature_area": "setup"
     }
   },
+  "No cut-off": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "No cut-off (continuously open)": {
     "context": {
       "feature_area": "rounds"
+    }
+  },
+  "No cut-off asks for your availability": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "No data": {
@@ -50159,6 +50413,11 @@
     }
   },
   "No differences.": {},
+  "No disclosure filed": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "No discount — add a tier to grant one.": {
     "context": {
       "feature_area": "plans"
@@ -50304,6 +50563,11 @@
   "No expertise keywords added.": {
     "context": {
       "feature_area": "team"
+    }
+  },
+  "No expertise yet": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "No explanation": {
@@ -51412,6 +51676,11 @@
       "feature_area": "team"
     }
   },
+  "No publications yet": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "No questions": {
     "context": {
       "feature_area": "offerings"
@@ -51862,7 +52131,7 @@
   },
   "No science fields given yet.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "No security groups selected": {
@@ -52404,6 +52673,11 @@
       "feature_area": "workflow-description"
     }
   },
+  "Nobody matches your search.": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
   "Nobody on the team: stand in": {
     "context": {
       "feature_area": "provider-calls"
@@ -52793,6 +53067,7 @@
       "feature_area": "calculator"
     }
   },
+  "Not answered": {},
   "Not applicable": {
     "context": {
       "feature_area": "PropertyList"
@@ -52858,7 +53133,12 @@
       "feature_area": "managed-projects"
     }
   },
-  "Not available": {},
+  "Not available": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "profile"
+    }
+  },
   "Not available here ({count})": {
     "context": {
       "variables": {
@@ -52867,6 +53147,11 @@
         }
       },
       "feature_area": "commands"
+    }
+  },
+  "Not available in the preview": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Not available while it has a problem.": {
@@ -54053,6 +54338,16 @@
   },
   "Notified": {},
   "Notified on": {},
+  "Notify": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
+  "Notify 1 person?": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
   "Notify addresses about new orders": {
     "context": {
       "feature_area": "integration"
@@ -54134,6 +54429,21 @@
   "Notify the current provider that the ticket has been withdrawn.": {
     "context": {
       "feature_area": "issues"
+    }
+  },
+  "Notify the rest": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
+  "Notify {count} people?": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "call"
     }
   },
   "Now": {
@@ -54348,7 +54658,8 @@
   },
   "ORCID": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "label",
+      "feature_area": "profile"
     }
   },
   "ORCID API Base URL. Use https://pub.sandbox.orcid.org/v3.0 for testing.": {},
@@ -56126,7 +56437,7 @@
       "feature_area": "proposal"
     }
   },
-  "Only the reviewer assigned to this review can submit it, send it back or add comments.": {},
+  "Only the reviewer assigned to this review can submit it, decline it or add comments.": {},
   "Only the user can let an app act as them. Stop impersonating to answer this request as yourself.": {
     "context": {
       "feature_area": "oauth"
@@ -57255,12 +57566,17 @@
           "type": "number"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Optional, for example a conflict of interest": {
     "context": {
       "feature_area": "review"
+    }
+  },
+  "Optional, for the call's managers: how many proposals you can take, or when you are away.": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "Optional. A call export file whose settings and workflow replace those of the template.": {
@@ -58226,6 +58542,11 @@
       "feature_area": "infosystem"
     }
   },
+  "Other conflicts": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Other engineering and technologies": {
     "context": {
       "primary_ui_type": "label"
@@ -58789,12 +59110,6 @@
       "feature_area": "analysis"
     }
   },
-  "PARTICIPATION": {
-    "context": {
-      "feature_area": "provider-calls",
-      "has_api_calls": true
-    }
-  },
   "PDF": {
     "context": {
       "feature_area": "core"
@@ -58940,6 +59255,12 @@
   "PROJECTS": {
     "context": {
       "feature_area": "ai-inference"
+    }
+  },
+  "PROPOSALS": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
     }
   },
   "Pace": {
@@ -60103,6 +60424,11 @@
       "feature_area": "assignments"
     }
   },
+  "People and organizations whose proposals you should not evaluate, for every call or one.": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "People have answered this form, so a question cannot become required.": {
     "context": {
       "feature_area": "questions"
@@ -60134,6 +60460,7 @@
       "feature_area": "proposal-roles"
     }
   },
+  "People who muted this chat won't be notified.": {},
   "People with different usernames on different offerings. They must be resolved before offerings can share accounts.": {
     "context": {
       "feature_area": "accounts"
@@ -60515,6 +60842,11 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "organization-create"
+    }
+  },
+  "Person or organization": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "Personal": {
@@ -62763,11 +63095,8 @@
       "feature_area": "billing"
     }
   },
-  "Preview the whole application": {
-    "context": {
-      "feature_area": "call-forms"
-    }
-  },
+  "Preview the whole application": {},
+  "Preview the whole form": {},
   "Preview {proposal} as…": {
     "context": {
       "variables": {
@@ -63355,6 +63684,11 @@
         }
       },
       "feature_area": "roles"
+    }
+  },
+  "Profile & availability": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "Profile complete": {
@@ -65558,6 +65892,12 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "team"
+    }
+  },
+  "Publications imported from ORCID.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "profile"
     }
   },
   "Publish after loading": {
@@ -67796,12 +68136,6 @@
       "feature_area": "reviewer-registry"
     }
   },
-  "Reject review": {
-    "context": {
-      "primary_ui_type": "title",
-      "feature_area": "create-review"
-    }
-  },
   "Reject suggestion": {
     "context": {
       "feature_area": "reviewer-discovery"
@@ -67913,6 +68247,11 @@
   "Rejection reason (optional)": {
     "context": {
       "feature_area": "actions"
+    }
+  },
+  "Relationship": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "Relationship (Editorial)": {
@@ -68413,6 +68752,16 @@
       "feature_area": "administration"
     }
   },
+  "Remove \"{keyword}\" from your expertise?": {
+    "context": {
+      "variables": {
+        "keyword": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "profile"
+    }
+  },
   "Remove Docker container after script execution": {},
   "Remove Loghorn in cluster": {
     "context": {
@@ -68495,6 +68844,12 @@
         }
       },
       "feature_area": "common"
+    }
+  },
+  "Remove expertise keyword": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "profile"
     }
   },
   "Remove external gateway": {
@@ -68843,6 +69198,16 @@
         }
       },
       "feature_area": "common"
+    }
+  },
+  "Remove {keyword}": {
+    "context": {
+      "variables": {
+        "keyword": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "profile"
     }
   },
   "Remove {name}": {
@@ -72336,7 +72701,7 @@
       "feature_area": "team"
     }
   },
-  "Review has been rejected.": {
+  "Review has been declined.": {
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "create-review"
@@ -75617,6 +75982,11 @@
     }
   },
   "Search organizations, projects, resources, calls…": {},
+  "Search people": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
   "Search permissions": {
     "context": {
       "feature_area": "wizard"
@@ -76079,7 +76449,7 @@
   },
   "Select a duration...": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Select a flavor...": {
@@ -76200,7 +76570,7 @@
   "Select a start and end date/time.": {},
   "Select a sub-domain...": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Select a unit and enter a value first": {
@@ -77211,6 +77581,11 @@
       "feature_area": "project-digest"
     }
   },
+  "Select who to ask first.": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
   "Select year": {
     "context": {
       "feature_area": "import-usage"
@@ -77414,11 +77789,6 @@
   "Send at": {
     "context": {
       "feature_area": "broadcasts"
-    }
-  },
-  "Send back": {
-    "context": {
-      "feature_area": "create-review"
     }
   },
   "Send confirmed invitations": {
@@ -78857,7 +79227,7 @@
   },
   "Share, %": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Shared": {
@@ -80689,6 +81059,11 @@
     }
   },
   "Someone who approves orders in this organization has to approve it. Nothing is created or billed until then.": {},
+  "Someone whose proposals you should not evaluate.": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Someone whose role may approve orders approves it; then the provider sets it up.": {
     "context": {
       "feature_area": "ai-inference"
@@ -82140,7 +82515,7 @@
   "Style of sidebar.": {},
   "Sub-domain": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Sub-domains": {
@@ -84084,7 +84459,11 @@
       "feature_area": "auto-provisioning-rules"
     }
   },
-  "Template based": {},
+  "Template based": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Template details": {},
   "Template differences": {
     "context": {
@@ -85227,6 +85606,11 @@
     }
   },
   "The call has neither a panel chair nor a vice-chair yet.": {},
+  "The call has no accepted offerings yet, so applicants cannot request any resources.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "The call has no call managers — add them in the Team tab.": {
     "context": {
       "feature_area": "proposal-roles"
@@ -85380,6 +85764,21 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "schedule"
+    }
+  },
+  "The call's managers and panel chairs match you to proposals by these.": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
+  "The call's managers have decided you are {decision} for this cut-off. Your answer is kept, but does not change their decision.": {
+    "context": {
+      "variables": {
+        "decision": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "profile"
     }
   },
   "The call's managers, managed in its Team tab.": {
@@ -86652,6 +87051,11 @@
     }
   },
   "The form filled in on this step. Its required questions must be answered before the step can be completed.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "The form has no questions yet, so applicants do not see this part.": {
     "context": {
       "feature_area": "call-forms"
     }
@@ -88798,7 +89202,7 @@
   },
   "The research fields of the project, each with its share in percent. The shares must total 100% to submit; the field with the largest share decides which panel evaluates the proposal.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "The resource has no backend ID, so the site agent leaves it out of membership sync.": {},
@@ -90254,6 +90658,11 @@
       "feature_area": "details"
     }
   },
+  "Their organization": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Their release failed when the results were published. Publish the results again to release them, then complete the round.": {
     "context": {
       "feature_area": "lifecycle"
@@ -90582,6 +90991,11 @@
       "feature_area": "import-users"
     }
   },
+  "There is nobody else in this chat yet.": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
   "There is nothing available to request yet.": {
     "context": {
       "feature_area": "resource-requests-step"
@@ -90725,6 +91139,11 @@
   "They belong to one call; a call created from the template starts without them.": {
     "context": {
       "feature_area": "call-templates"
+    }
+  },
+  "They get a notification to join the call.": {
+    "context": {
+      "feature_area": "call"
     }
   },
   "They join the step as they arrive. To open it now, give a reason; it is recorded on the round.": {
@@ -93188,6 +93607,19 @@
       "primary_ui_type": "label"
     }
   },
+  "To evaluate proposals of {round} in {call}.": {
+    "context": {
+      "variables": {
+        "round": {
+          "type": "unknown"
+        },
+        "call": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "profile"
+    }
+  },
   "To let a personal access token work from more networks, confirm it's you.": {
     "context": {
       "feature_area": "reauthentication"
@@ -94276,7 +94708,7 @@
           "type": "number"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Traceback": {
@@ -94380,7 +94812,7 @@
   },
   "Try again": {
     "context": {
-      "feature_area": "upload"
+      "feature_area": "manage"
     }
   },
   "Try again in a moment.": {
@@ -96198,6 +96630,12 @@
       "feature_area": "invitations"
     }
   },
+  "Unable to decline review.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "create-review"
+    }
+  },
   "Unable to decline the award.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -97080,6 +97518,12 @@
       "feature_area": "support"
     }
   },
+  "Unable to file the disclosure.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "profile"
+    }
+  },
   "Unable to find:": {
     "context": {
       "feature_area": "comments"
@@ -97172,6 +97616,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "import"
+    }
+  },
+  "Unable to import publications.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "profile"
     }
   },
   "Unable to import remote offerings.": {
@@ -98412,12 +98862,6 @@
       "feature_area": "manage"
     }
   },
-  "Unable to reject review.": {
-    "context": {
-      "primary_ui_type": "error_message",
-      "feature_area": "create-review"
-    }
-  },
   "Unable to reject suggestion.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -98528,6 +98972,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "endpoints"
+    }
+  },
+  "Unable to remove expertise keyword.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "profile"
     }
   },
   "Unable to remove floating IPs from resource.": {
@@ -99375,6 +99825,12 @@
   "Unable to save your answers.": {
     "context": {
       "feature_area": "feedback"
+    }
+  },
+  "Unable to save your availability.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "profile"
     }
   },
   "Unable to save your choice.": {
@@ -102628,7 +103084,7 @@
   },
   "Upload supporting documentation": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Upload with an S3 client": {
@@ -104772,6 +105228,11 @@
       "feature_area": "service-accounts"
     }
   },
+  "Valid until": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Validate": {
     "context": {
       "feature_area": "configuration"
@@ -106852,6 +107313,11 @@
   "What the call awards per component and round.": {
     "context": {
       "feature_area": "resource-pools"
+    }
+  },
+  "What the call's managers and panel chairs pick experts by.": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "What the calls you serve on are waiting for from you.": {
@@ -109701,6 +110167,11 @@
       "feature_area": "details"
     }
   },
+  "You're the only one here.": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
   "You've changed the project end date. Some resources now conflict with this date. Review the list below to align or confirm resource termination dates.": {
     "context": {
       "feature_area": "manage"
@@ -109819,6 +110290,17 @@
     }
   },
   "Your approval is needed.": {},
+  "Your availability": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
+  "Your availability has been saved.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "profile"
+    }
+  },
   "Your browser does not support screen sharing.": {
     "context": {
       "action_type": "read"
@@ -109907,6 +110389,12 @@
   },
   "Your details help us confirm your authorization to represent the organization and make the onboarding process faster and more reliable.": {},
   "Your details help us confirm your authorization to represent the organization.": {},
+  "Your disclosure has been filed.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "profile"
+    }
+  },
   "Your end": {
     "context": {
       "feature_area": "common"
@@ -110707,6 +111195,11 @@
   "automatically": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "available": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "avg {ms}ms": {
@@ -111774,6 +112267,11 @@
       "feature_area": "events"
     }
   },
+  "excluded from matching": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "expected per month": {},
   "expert contracts": {
     "context": {
@@ -112676,6 +113174,11 @@
   "none yet": {
     "context": {
       "feature_area": "lifecycle"
+    }
+  },
+  "not available": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "not needed": {
@@ -114720,6 +115223,16 @@
       "feature_area": "offering-merges"
     }
   },
+  "your answer: {answer}": {
+    "context": {
+      "variables": {
+        "answer": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "profile"
+    }
+  },
   "yr": {
     "context": {
       "feature_area": "renew-allocation"
@@ -114996,7 +115509,7 @@
           "type": "number"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{answered}/{total} required answered": {
@@ -115009,7 +115522,7 @@
           "type": "number"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{approvers} approve it, here or in the portal; then the provider sets it up.": {
@@ -118176,6 +118689,16 @@
       "feature_area": "UserResourcesWidget"
     }
   },
+  "{count} to answer": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "profile"
+    }
+  },
   "{count} to bind": {
     "context": {
       "variables": {
@@ -118858,7 +119381,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{file} has the same content as {other}, which is already in the list.": {
@@ -118871,7 +119394,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{file} is already in the list.": {
@@ -118881,7 +119404,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{file} was not added: it is larger than {size} MB.": {
@@ -118894,7 +119417,7 @@
           "type": "number"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{file} was not added: its format is not accepted. Accepted formats: {formats}.": {
@@ -118907,7 +119430,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{file} was not added: {reason}": {
@@ -118920,7 +119443,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{file} was not attached": {
@@ -118991,7 +119514,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{formats} (max. 25 MB, PDF max. {count} pages)": {
@@ -119004,7 +119527,7 @@
           "type": "number"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{form} belongs to this call only, so it is deleted with its questions.": {
@@ -119664,6 +120187,15 @@
         }
       },
       "feature_area": "sent-emails"
+    }
+  },
+  "{mentions}, join the call": {
+    "context": {
+      "variables": {
+        "mentions": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "{minutes} m": {
@@ -121561,6 +122093,16 @@
         }
       },
       "feature_area": "user"
+    }
+  },
+  "{panel} (chair)": {
+    "context": {
+      "variables": {
+        "panel": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "profile"
     }
   },
   "{part}: not part of the preview.": {
@@ -123842,7 +124384,7 @@
           "type": "string"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{title} action has been scheduled.": {
@@ -124751,6 +125293,16 @@
         }
       },
       "action_type": "create"
+    }
+  },
+  "{years} years": {
+    "context": {
+      "variables": {
+        "years": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "profile"
     }
   },
   "~{days} days": {

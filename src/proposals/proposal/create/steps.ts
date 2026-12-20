@@ -1,9 +1,9 @@
+import { ComplianceCard } from 'waldur-proposals';
 import { StepDefinition } from 'waldur-wizard';
 
 import { translate } from '@/i18n';
 import { Call, ProposalFieldConfig } from '@/proposals/types';
 
-import { ComplianceCard } from './complianceCards';
 import { ComplianceCardStep } from './ComplianceCardStep';
 import { ProjectDetailsStep } from './ProjectDetailsStep';
 import { ProposalComplianceStepExpanded } from './ProposalComplianceStepExpanded';

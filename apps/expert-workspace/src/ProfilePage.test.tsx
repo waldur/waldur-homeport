@@ -1,0 +1,293 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Provider } from 'react-redux';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  callReviewerPoolsList,
+  coiDisclosuresList,
+  externalLinksList,
+  myAssignmentBatchesList,
+  nestedReviewerProfileExpertiseDestroy,
+  proposalExpertAvailabilityAnswer,
+  proposalExpertAvailabilityList,
+  proposalExpertContractsList,
+  proposalMyTasksList,
+  proposalRoleAssignmentsList,
+  reviewerProfilesMeRetrieve,
+  rolesList,
+  usersMeRetrieve,
+} from 'waldur-js-client';
+import { createTablesStore } from 'waldur-table';
+import { useModal } from 'waldur-ui';
+
+import { App } from './App';
+import { AvailabilityAnswerDialog } from './profile/AvailabilitySection';
+
+// The test environment's location is a mock the History API does not move:
+// the page is chosen here instead.
+vi.mock('./router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./router')>()),
+  useRoute: () => ({ page: 'profile' }),
+}));
+
+const page = (data: unknown[]) =>
+  ({
+    data,
+    response: { headers: new Headers({ 'x-result-count': `${data.length}` }) },
+  }) as any;
+
+const profile = (extra = {}) => ({
+  uuid: 'profile-1',
+  orcid_id: '0000-0002-1825-0097',
+  orcid_last_sync: '2026-12-01T10:00:00Z',
+  expertise_set: [
+    {
+      uuid: 'e1',
+      expertise_keyword: 'Turbulence modelling',
+      proficiency_level: 'expert',
+      expertise_category_name: '',
+      years_experience: 12,
+    },
+  ],
+  publications: [
+    {
+      uuid: 'pub-old',
+      title: 'Older paper',
+      venue: 'J. Fluid Mech.',
+      publication_year: 2015,
+    },
+    {
+      uuid: 'pub-new',
+      title: 'Newer paper',
+      venue: 'Wind Energy',
+      publication_year: 2024,
+      doi: '10.1000/xyz',
+    },
+  ],
+  ...extra,
+});
+
+const round = (uuid: string, extra = {}) => ({
+  round_uuid: uuid,
+  round_name: `Cut-off ${uuid}`,
+  round_cutoff_time: '2027-03-01T12:00:00Z',
+  round_lifecycle_state: 'open',
+  call_uuid: 'regular',
+  call_name: 'Regular access 2027',
+  user_uuid: 'expert-1',
+  user_full_name: 'Expert One',
+  panels: [{ uuid: 'pn1', name: 'Engineering', is_chair: true }],
+  expert_answer: null,
+  expert_note: '',
+  expert_answered_at: null,
+  office_decision: null,
+  office_note: '',
+  office_decided_at: null,
+  office_decided_by_full_name: null,
+  is_available: false,
+  ...extra,
+});
+
+const renderApp = () =>
+  render(
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      }
+    >
+      <Provider store={createTablesStore()}>
+        <App />
+      </Provider>
+    </QueryClientProvider>,
+  );
+
+describe('Expert workspace: Profile & availability', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(usersMeRetrieve).mockResolvedValue({
+      data: {
+        uuid: 'expert-1',
+        is_staff: false,
+        permissions: [],
+        call_positions: ['panel_chair'],
+        micro_apps: { 'expert-workspace': true },
+      },
+    } as any);
+    vi.mocked(rolesList).mockResolvedValue(page([]));
+    vi.mocked(externalLinksList).mockResolvedValue(page([]));
+    // The sidebar's Tasks count.
+    vi.mocked(proposalExpertContractsList).mockResolvedValue(page([]));
+    vi.mocked(proposalRoleAssignmentsList).mockResolvedValue(page([]));
+    vi.mocked(callReviewerPoolsList).mockResolvedValue(page([]));
+    vi.mocked(myAssignmentBatchesList).mockResolvedValue({ data: [] } as any);
+    vi.mocked(proposalMyTasksList).mockResolvedValue(page([]));
+
+    vi.mocked(reviewerProfilesMeRetrieve).mockResolvedValue({
+      data: profile(),
+    } as any);
+    vi.mocked(proposalExpertAvailabilityList).mockResolvedValue(page([]));
+    vi.mocked(coiDisclosuresList).mockResolvedValue(page([]));
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('shows ORCID, expertise and publications, newest first', async () => {
+    renderApp();
+    expect(await screen.findByText('Turbulence modelling')).toBeTruthy();
+    expect(screen.getByTestId('orcid-connected').textContent).toContain(
+      '0000-0002-1825-0097',
+    );
+    expect(screen.getByRole('button', { name: 'Sync ORCID' })).toBeTruthy();
+    expect(
+      screen
+        .getAllByTestId('publication-row')
+        .map((row) => row.firstElementChild?.textContent),
+    ).toEqual(['Newer paper', 'Older paper']);
+  });
+
+  it('offers to connect ORCID when the profile has none', async () => {
+    vi.mocked(reviewerProfilesMeRetrieve).mockResolvedValue({
+      data: profile({ orcid_id: null, orcid_last_sync: null }),
+    } as any);
+    renderApp();
+    expect(
+      await screen.findByRole('button', { name: 'Connect ORCID' }),
+    ).toBeTruthy();
+  });
+
+  it('removes an expertise keyword after confirming', async () => {
+    const user = userEvent.setup();
+    vi.mocked(nestedReviewerProfileExpertiseDestroy).mockResolvedValue(
+      {} as any,
+    );
+    renderApp();
+    await screen.findByText('Turbulence modelling');
+    await user.click(
+      screen.getByRole('button', { name: 'Remove Turbulence modelling' }),
+    );
+    // The confirmation is the modal mock's, which says yes.
+    await waitFor(() =>
+      expect(nestedReviewerProfileExpertiseDestroy).toHaveBeenCalledWith({
+        path: { reviewer_profile_uuid: 'profile-1', uuid: 'e1' },
+      }),
+    );
+  });
+
+  it('asks for the user’s own disclosures only', async () => {
+    vi.mocked(coiDisclosuresList).mockResolvedValue(
+      page([
+        {
+          uuid: 'd1',
+          call_name: '',
+          personal_relationships: [
+            { name: 'Ann Lee', relationship_type: 'co-author' },
+          ],
+          other_conflicts_description: '',
+          certification_date: '2026-12-01T10:00:00Z',
+          created: '2026-12-01T10:00:00Z',
+          valid_until: '2027-12-01',
+          is_current: true,
+        },
+      ]),
+    );
+    renderApp();
+    const row = await screen.findByTestId('disclosure-row');
+    expect(row.textContent).toContain('General');
+    expect(row.textContent).toContain('Ann Lee, co-author');
+    expect(vi.mocked(coiDisclosuresList).mock.calls[0][0].query).toMatchObject({
+      reviewer_uuid: 'profile-1',
+    });
+  });
+
+  it('lists the coming cut-offs with what counts, and answers for one', async () => {
+    const user = userEvent.setup();
+    vi.mocked(proposalExpertAvailabilityList).mockResolvedValue(
+      page([
+        round('r1'),
+        round('r2', {
+          expert_answer: 'available',
+          office_decision: 'unavailable',
+          office_note: 'Over the limit',
+        }),
+      ]),
+    );
+    vi.mocked(proposalExpertAvailabilityAnswer).mockResolvedValue({
+      data: round('r1', { expert_answer: 'available' }),
+    } as any);
+    renderApp();
+    const rows = await screen.findAllByTestId('availability-row');
+    expect(rows).toHaveLength(2);
+    expect(rows[0].textContent).toContain('Not answered');
+    expect(rows[0].textContent).toContain('Engineering (chair)');
+    expect(rows[1].textContent).toContain('Not available');
+    expect(
+      within(rows[1]).getByTestId('office-decision').textContent,
+    ).toContain('Over the limit');
+    expect(screen.getByText('1 to answer')).toBeTruthy();
+
+    await user.click(within(rows[0]).getByRole('button', { name: 'Answer' }));
+    expect(useModal().openDialog).toHaveBeenCalledWith(
+      AvailabilityAnswerDialog,
+      {
+        resolve: { row: expect.objectContaining({ round_uuid: 'r1' }) },
+        size: 'md',
+      },
+    );
+  });
+
+  it('sends the answer the dialog is given', async () => {
+    const user = userEvent.setup();
+    vi.mocked(proposalExpertAvailabilityAnswer).mockResolvedValue({
+      data: round('r1', { expert_answer: 'available' }),
+    } as any);
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AvailabilityAnswerDialog resolve={{ row: round('r1') as any }} />
+      </QueryClientProvider>,
+    );
+    await user.click(screen.getByRole('radio', { name: 'Available' }));
+    await user.type(screen.getByRole('textbox'), ' Three at most ');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(proposalExpertAvailabilityAnswer).toHaveBeenCalledWith({
+        body: { round_uuid: 'r1', available: true, note: 'Three at most' },
+      }),
+    );
+  });
+
+  it('shows the availability without a reviewer profile, and offers to create one', async () => {
+    vi.mocked(reviewerProfilesMeRetrieve).mockRejectedValue({
+      response: { status: 404 },
+    });
+    vi.mocked(proposalExpertAvailabilityList).mockResolvedValue(
+      page([round('r1')]),
+    );
+    renderApp();
+    expect(
+      await screen.findByRole('button', { name: 'Create reviewer profile' }),
+    ).toBeTruthy();
+    expect(screen.getAllByTestId('availability-row')).toHaveLength(1);
+    expect(coiDisclosuresList).not.toHaveBeenCalled();
+  });
+
+  it('tells the expert their answer does not change a decision the managers made', () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AvailabilityAnswerDialog
+          resolve={{
+            row: round('r2', {
+              expert_answer: 'available',
+              office_decision: 'unavailable',
+            }) as any,
+          }}
+        />
+      </QueryClientProvider>,
+    );
+    expect(screen.getByTestId('decided-by-office').textContent).toContain(
+      'not available',
+    );
+  });
+});

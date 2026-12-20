@@ -42,6 +42,7 @@ import { useFitToWindow } from '../useFitToWindow';
 import { FormOutline } from './FormOutline';
 import { PreviewPanel } from './PreviewPanel';
 import { Selection, SettingsPanel } from './SettingsPanel';
+import { formLoading, WholePreview, wholePreviewLabel } from './WholePreview';
 
 const ADD_OPTIONS: Array<{ type: QuestionTypeEnum; label: () => string }> = [
   { type: 'text_input', label: () => translate('Question') },
@@ -142,6 +143,7 @@ const EditableForm = ({
   // The settings and the preview take turns beside the outline; choosing
   // another part keeps the one shown.
   const [view, setView] = useState<'settings' | 'preview'>('settings');
+  const [wholePreview, setWholePreview] = useState(false);
   const adds = useRef(0);
   const aside = useFitToWindow();
   const staff = useIsStaff();
@@ -240,6 +242,7 @@ const EditableForm = ({
     open(next);
   };
 
+  const loading = formLoading(questions, conditions);
   const key = selection ? selectionKey(selection) : undefined;
   const previewQuestions = useMemo(
     () =>
@@ -538,8 +541,10 @@ const EditableForm = ({
                 )}
               >
                 <PreviewPanel
-                  callUuid={callUuid}
+                  wholeLabel={wholePreviewLabel(builtIns)}
+                  onPreviewWhole={() => setWholePreview(true)}
                   questions={previewQuestions}
+                  loading={loading}
                   selectedUuid={
                     selection?.kind === 'edit'
                       ? selection.question.uuid
@@ -553,6 +558,16 @@ const EditableForm = ({
           </div>
         )}
       </QueryState>
+      {wholePreview && (
+        <WholePreview
+          callUuid={callUuid}
+          formName={form.name}
+          application={builtIns}
+          questions={previewQuestions}
+          loading={loading}
+          onClose={() => setWholePreview(false)}
+        />
+      )}
     </>
   );
 };

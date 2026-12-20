@@ -4,10 +4,11 @@ import { reportCardId } from './report/reportSteps';
 
 /**
  * The app's pages: Tasks, the proposals the user's roles open (My
- * proposals) and one proposal. The report, panel and profile pages come
- * with the Expert workspace's later issues (see README.md).
+ * proposals), one proposal, and the expert's profile and availability.
+ * The panel page comes with the Expert workspace's later issues (see
+ * README.md).
  */
-export type PageKey = 'tasks' | 'proposals';
+export type PageKey = 'tasks' | 'proposals' | 'profile';
 
 interface Route {
   page: PageKey;
@@ -22,12 +23,15 @@ const router = createAppRouter<Route>({
     if (first === 'proposals') {
       return { page: 'proposals', proposalUuid: second };
     }
+    if (first === 'profile') {
+      return { page: 'profile' };
+    }
     return { page: 'tasks' };
   },
   // The app's own pages only: any other path under the base is the portal's.
   ownsPath: (path) => {
     const first = path.split('/').find(Boolean);
-    return !first || first === 'proposals';
+    return !first || first === 'proposals' || first === 'profile';
   },
 });
 

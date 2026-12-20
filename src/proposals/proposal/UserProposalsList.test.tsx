@@ -1,4 +1,4 @@
-import { act } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { combineReducers, legacy_createStore as createStore } from 'redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -68,6 +68,51 @@ describe('UserProposalsList', () => {
       state: ['draft', 'submitted', 'in_review', 'accepted'],
       o: '-created',
     });
+  });
+
+  it('shows a proposal with a request for changes open as such', async () => {
+    const rows = [
+      {
+        uuid: 'p1',
+        name: 'Sent back',
+        call_name: 'Call',
+        round: { cutoff_time: null },
+        state: 'in_review',
+        open_change_requests: [{ uuid: 'r1' }],
+      },
+      {
+        uuid: 'p2',
+        name: 'Under review',
+        call_name: 'Call',
+        round: { cutoff_time: null },
+        state: 'in_review',
+        open_change_requests: [],
+      },
+    ];
+    // As the API does, return only the fields asked for.
+    vi.mocked(proposalProposalsList).mockImplementation((({ query }) =>
+      Promise.resolve({
+        data: rows.map((row) =>
+          Object.fromEntries(
+            Object.entries(row).filter(([key]) => query.field.includes(key)),
+          ),
+        ),
+        response: new Response('[]', {
+          headers: {
+            'content-type': 'application/json',
+            'x-result-count': '2',
+          },
+        }),
+      })) as any);
+    await renderList();
+    const row = (name: string) =>
+      screen.getByRole('row', { name: new RegExp(name) });
+    expect(
+      within(row('Sent back')).getByText('Changes requested'),
+    ).toBeInTheDocument();
+    expect(
+      within(row('Under review')).getByText('In review'),
+    ).toBeInTheDocument();
   });
 
   it('fetches once for a new filter', async () => {

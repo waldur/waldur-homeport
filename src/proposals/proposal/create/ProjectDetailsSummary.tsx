@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
 import { proposalPublicCallsRetrieve } from 'waldur-js-client';
 
+import { formatScienceFields } from 'waldur-proposals';
 import {
   AccordionCard,
   BaseButton,
@@ -23,7 +24,6 @@ import { sectionOpenProps, useSectionOpenState } from '../sectionOpen';
 import { CommentSection } from './CommentSection';
 import { DocumentationFiles } from './DocumentationFiles';
 import { getFieldStates, shouldRenderField } from './proposalFields';
-import { formatScienceFields } from './scienceFields';
 
 const ChangePanelDialog = lazyComponent(() =>
   import('./ChangePanelDialog').then((module) => ({

@@ -41,11 +41,11 @@ const renderAs = (user) => {
 
 const actions = () => [
   screen.getByRole('button', { name: 'Submit review' }),
-  screen.getByRole('button', { name: 'Send back' }),
+  screen.getByRole('button', { name: 'Decline review' }),
 ];
 
 describe('CreatePageSidebar review actions', () => {
-  it('lets the reviewer submit or send back their review', () => {
+  it('lets the reviewer submit or decline their review', () => {
     renderAs({ uuid: 'reviewer', is_staff: false });
 
     for (const button of actions()) {

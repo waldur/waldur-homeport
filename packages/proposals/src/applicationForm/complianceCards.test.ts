@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { ChecklistQuestion } from 'waldur-projects';
 
-import { ChecklistQuestion } from './ChecklistQuestionInput';
 import {
   getComplianceCards,
   getComplianceParts,

@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import { FC, useMemo } from 'react';
+import { FC } from 'react';
 import { proposalProposalsChecklistRetrieve } from 'waldur-js-client';
 
-import { getDependencyCheck, getVisibleQuestions } from 'waldur-projects';
+import { ChecklistQuestion } from 'waldur-projects';
+import { ComplianceFormCard, StepHeaderContent } from 'waldur-proposals';
 import { AccordionCard } from 'waldur-ui';
 import { StepComponentProps } from 'waldur-wizard';
 
@@ -13,12 +14,8 @@ import { CHECKLIST_NO_CONFIGURED_MSG } from '@/marketplace-checklist/constants';
 import { usesCallVocabulary } from '@/proposals/presentation';
 import { useNotify } from '@/store/notify';
 
-import {
-  ComplianceHeaderContent,
-  ComplianceQuestions,
-} from './ComplianceQuestions';
-import { complianceFieldName, proposalChecklistKey } from './complianceUtils';
-import { StepHeaderContent } from './StepHeaderContent';
+import { PortalAnswerComponents } from './ChecklistQuestionInput';
+import { proposalChecklistKey } from './complianceUtils';
 
 export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
   props,
@@ -71,28 +68,6 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
     refetchOnWindowFocus: false,
     staleTime: SHORT_STALE_TIME,
   });
-
-  // Filter to visible questions; a repeating group's questions are shown
-  // by the same answers, in every row at once
-  const { visibleQuestions, meetsDependencies } = useMemo(() => {
-    // The response is a union of array types; a common element type lets the
-    // helper keep the question fields
-    const questions: Array<
-      NonNullable<typeof checklistData>['questions'][number]
-    > = checklistData?.questions ?? [];
-    return {
-      visibleQuestions: getVisibleQuestions(
-        questions,
-        complianceFieldName,
-        values || {},
-      ),
-      meetsDependencies: getDependencyCheck(
-        questions,
-        complianceFieldName,
-        values || {},
-      ),
-    };
-  }, [checklistData, values]);
 
   if (!proposal?.uuid) {
     return (
@@ -147,29 +122,16 @@ export const ProposalComplianceStepExpanded: FC<StepComponentProps> = (
   }
 
   return (
-    <AccordionCard
-      id="step-compliance"
-      title={translate('Application form')}
-      subtitle={translate(
-        'Additional questions may appear based on your answers.',
-      )}
-      isOpen={isOpen}
-      onToggle={onToggle}
-      actions={
-        <ComplianceHeaderContent
-          questions={visibleQuestions}
-          meetsDependencies={meetsDependencies}
-          values={values}
-          answerErrors={answerErrors}
-          isCompleted={isCompleted}
-          isRequired={isRequired}
-        />
-      }
-    >
-      <ComplianceQuestions
-        questions={visibleQuestions}
-        meetsDependencies={meetsDependencies}
+    <PortalAnswerComponents>
+      <ComplianceFormCard
+        questions={checklistData.questions as ChecklistQuestion[]}
+        values={values || {}}
+        answerErrors={answerErrors}
+        isCompleted={isCompleted}
+        isRequired={isRequired}
+        isOpen={isOpen}
+        onToggle={onToggle}
       />
-    </AccordionCard>
+    </PortalAnswerComponents>
   );
 };

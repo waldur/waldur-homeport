@@ -12,6 +12,7 @@ import {
   useLayoutContext,
   useLocalParticipant,
   usePinnedTracks,
+  useRemoteParticipants,
   useSpeakingParticipants,
   useTracks,
 } from '@livekit/components-react';
@@ -44,6 +45,7 @@ import { useUser } from '@/workspace/hooks';
 import { useMatrixClient } from '../useMatrixClient';
 import { formatDisplayName } from '../utils';
 
+import { AskToJoinMenu } from './AskToJoinMenu';
 import { CallEncryptionNotice } from './CallEncryptionNotice';
 import { getCallDeviceId } from './callMembership';
 import { CallSettingsMenu } from './CallSettingsMenu';
@@ -52,6 +54,7 @@ import { computeLiveKitIdentities } from './liveKitIdentity';
 import { LocalScreenShareReporter } from './LocalScreenShareReporter';
 import { MatrixCallPortalContext } from './MatrixCallPortalContext';
 import { CallMemberInfo } from './types';
+import { AskToJoin, useAskToJoin } from './useAskToJoin';
 import { useEncryptedRoom } from './useEncryptedRoom';
 import { useFullscreen } from './useFullscreen';
 import { useMatrixCall } from './useMatrixCall';
@@ -176,11 +179,13 @@ const CallStage: FC<{
   encrypted?: boolean;
   containerRef: RefObject<HTMLElement>;
   fullscreenTarget?: HTMLElement | null;
+  askToJoin: AskToJoin;
 }> = ({
   compact = false,
   encrypted = false,
   containerRef,
   fullscreenTarget,
+  askToJoin,
 }) => {
   // Fullscreen the host's relocation container (the unit that travels between
   // dock / floating widget / PiP), not the inner view — otherwise the host
@@ -205,6 +210,12 @@ const CallStage: FC<{
   const pinnedTracks = usePinnedTracks(layoutContext);
   const userPinned = pinnedTracks?.[0];
   const speakers = useSpeakingParticipants();
+  const alone = useRemoteParticipants().length === 0;
+  const [askOpen, setAskOpen] = useState(false);
+  // The widget has no list, which would otherwise reopen by itself after it.
+  useEffect(() => {
+    if (compact) setAskOpen(false);
+  }, [compact]);
   const { localParticipant } = useLocalParticipant();
   const localIdentity = localParticipant?.identity ?? null;
 
@@ -245,6 +256,8 @@ const CallStage: FC<{
   // browsers without document PiP support.
   const { setPopOutCandidate, requestTogglePopOut, isInDocumentPiP } =
     useContext(MatrixCallPortalContext);
+  const menuContainer =
+    isFullscreen || isInDocumentPiP ? containerRef.current : null;
   // Document PiP only — the whole call view goes into an OS window. Hidden
   // entirely on browsers that don't support it (a permanent capability gap).
   const pipSupported =
@@ -319,6 +332,17 @@ const CallStage: FC<{
           </GridLayout>
         )}
       </div>
+      {alone && !compact && (
+        <div className="flex items-center justify-center gap-3 px-4 py-3 text-sm text-secondary">
+          <span>{translate("You're the only one here.")}</span>
+          <BaseButton
+            variant="tertiary"
+            size="sm"
+            onClick={() => setAskOpen(true)}
+            label={translate('Ask someone to join')}
+          />
+        </div>
+      )}
       {/* Custom control bar (instead of LiveKit's <ControlBar variation="minimal">)
           so each icon-only button carries a tooltip explaining what it does.
           TrackToggle / DisconnectButton are the same primitives ControlBar uses
@@ -341,9 +365,13 @@ const CallStage: FC<{
             primary controls. Hidden in the cramped floating widget. */}
         {!compact && (
           <>
-            <CallSettingsMenu
-              container={isFullscreen ? containerRef.current : null}
+            <AskToJoinMenu
+              ask={askToJoin}
+              open={askOpen}
+              onOpenChange={setAskOpen}
+              container={menuContainer}
             />
+            <CallSettingsMenu container={menuContainer} />
             {fullscreenSupported && (
               <Tooltip
                 label={
@@ -463,6 +491,7 @@ const MatrixCallView: FC<{
   const { client, userId } = useMatrixClient();
   const currentUser = useUser();
   const containerRef = useRef<HTMLDivElement>(null);
+  const askToJoin = useAskToJoin();
 
   // Confine the LiveKit log-level mutation to the component's lifetime.
   useEffect(() => {
@@ -538,6 +567,7 @@ const MatrixCallView: FC<{
               encrypted={encrypted}
               containerRef={containerRef}
               fullscreenTarget={fullscreenTarget}
+              askToJoin={askToJoin}
             />
           </LayoutContextProvider>
           {encrypted && <CallEncryptionNotice identityMap={identityMap} />}
