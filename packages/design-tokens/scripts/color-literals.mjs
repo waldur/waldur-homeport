@@ -58,7 +58,7 @@ const ALLOWED = {
     'a fixed light chart rendered off-screen for export',
   'src/map/SetLocationDialog.scss': "text on Leaflet's own white panel",
   // Fixed by someone else, or compiled into the defaults.
-  'src/core/OrcidLogo.tsx': 'ORCID brand colours',
+  'packages/proposals/src/reviewer/OrcidLogo.tsx': 'ORCID brand colours',
   'src/SettingsDescription.ts': 'generated: the default brand colour',
 };
 

@@ -1137,6 +1137,16 @@
       "feature_area": "call-templates"
     }
   },
+  "A call that requires a disclosure before review asks for one filed for that call, even when you have no conflict.": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
+  "A call that requires a disclosure before review counts only one filed for that call.": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "A change here also changes it for: {uses}.": {
     "context": {
       "variables": {
@@ -1282,6 +1292,11 @@
   "A custom .png image file for login page": {},
   "A custom PNG icon for Keycloak login button": {},
   "A custom favicon .png image file": {},
+  "A cut-off appears here once you sit on a panel of its call, until its results are out.": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "A daily check runs at 08:00 server time. On the scheduled day, the system collects data for each project in the organization. Archived and blocked organizations are skipped.": {
     "context": {
       "feature_area": "project-digest"
@@ -1331,6 +1346,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "schedule"
+    }
+  },
+  "A financial interest or anything else that could bias your evaluation.": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "A finished backup stores a package here.": {
@@ -3732,6 +3752,11 @@
       "feature_area": "keys"
     }
   },
+  "Add keyword": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Add keywords describing your areas of expertise for proposal matching.": {
     "context": {
       "feature_area": "reviewer"
@@ -4156,6 +4181,11 @@
   "Add the environments the infosystem runs in. Each gets its own components, costs and protection; a name left empty is the environment kind.": {
     "context": {
       "feature_area": "infosystem"
+    }
+  },
+  "Add the keywords of your fields, or connect ORCID to bring them in.": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "Add the networks behind your gateway that use the tunnel.": {
@@ -7809,6 +7839,11 @@
         }
       },
       "feature_area": "actions"
+    }
+  },
+  "Are you available?": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "Are you sure you want to DELETE queues matching pattern?": {
@@ -14606,6 +14641,11 @@
     }
   },
   "Change all quota limits by percentage": {},
+  "Change answer": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Change capacity limits by percentage": {},
   "Change case": {
     "context": {
@@ -16622,6 +16662,11 @@
       "feature_area": "options"
     }
   },
+  "Co-author, supervisor, relative…": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Co-authorship (Old)": {
     "context": {
       "primary_ui_type": "label"
@@ -18193,6 +18238,7 @@
       "feature_area": "create"
     }
   },
+  "Confirm the statement to file it.": {},
   "Confirm with passkey": {
     "context": {
       "feature_area": "auth"
@@ -18390,6 +18436,11 @@
       "feature_area": "configuration"
     }
   },
+  "Conflict-of-interest disclosures": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Conflict-of-interest, reviewer matching and assignment settings.": {},
   "Conflicting organization": {
     "context": {
@@ -18429,6 +18480,16 @@
   "Connect ORCID": {
     "context": {
       "feature_area": "reviewer"
+    }
+  },
+  "Connect ORCID and import them.": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
+  "Connect ORCID first.": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "Connect an AI client": {
@@ -18530,6 +18591,11 @@
   "Connecting": {
     "context": {
       "feature_area": "remote-offering-sync"
+    }
+  },
+  "Connecting ORCID brings in your affiliations, keywords and publications; Sync reads them again.": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "Connecting to chat...": {
@@ -19997,9 +20063,19 @@
       "feature_area": "proposal"
     }
   },
+  "Could not load your availability": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Could not load your calls": {
     "context": {
       "feature_area": "call-forms"
+    }
+  },
+  "Could not load your disclosures": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "Could not load your projects": {
@@ -20013,6 +20089,11 @@
     }
   },
   "Could not load your reports": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
+  "Could not load your reviewer profile": {
     "context": {
       "feature_area": "expert-workspace"
     }
@@ -22510,6 +22591,16 @@
       "feature_area": "reports"
     }
   },
+  "Cut-off {date}": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "profile"
+    }
+  },
   "Cut-off: {date}": {
     "context": {
       "variables": {
@@ -23297,6 +23388,11 @@
   "Decided by": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "Decided by the call's managers": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "Decided: {count}": {
@@ -27983,6 +28079,11 @@
       "feature_area": "mail"
     }
   },
+  "Edit them in the portal": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Edit title": {
     "context": {
       "feature_area": "questions"
@@ -31332,6 +31433,11 @@
       "feature_area": "team"
     }
   },
+  "Expertise and keywords": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Expertise has been deleted.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -31342,6 +31448,12 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "reviewer"
+    }
+  },
+  "Expertise keyword has been removed.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "profile"
     }
   },
   "Expertise keywords": {
@@ -32989,6 +33101,16 @@
       "feature_area": "single-import"
     }
   },
+  "File a conflict-of-interest disclosure": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
+  "File a disclosure": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "File attachments": {
     "context": {
       "feature_area": "metadata"
@@ -33008,6 +33130,13 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "s3-browser"
+    }
+  },
+  "File disclosure": {
+    "context": {
+      "primary_ui_type": "submit_button",
+      "feature_area": "profile",
+      "action_type": "create"
     }
   },
   "File download failed": {
@@ -33066,6 +33195,19 @@
   "File/Directory Quotas (Inodes)": {
     "context": {
       "feature_area": "common"
+    }
+  },
+  "Filed {date}, valid until {until}": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        },
+        "until": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "profile"
     }
   },
   "Files": {
@@ -34008,6 +34150,11 @@
   },
   "Follows the micro-apps feature": {},
   "Font family used in the UI.": {},
+  "For": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "For 1 hour": {
     "context": {
       "primary_ui_type": "label"
@@ -34152,6 +34299,11 @@
   "For the DR agent's account; it may claim and report DR operations only.": {
     "context": {
       "feature_area": "team"
+    }
+  },
+  "For the coming cut-offs of the calls whose panels you sit on. A decision of the call's managers counts over your answer.": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "For your security, never share the following types of information:": {
@@ -34755,6 +34907,11 @@
       "feature_area": "reporting"
     }
   },
+  "Full reviewer profile in the portal": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "Full staff access": {
     "context": {
       "feature_area": "wizard"
@@ -34990,6 +35147,12 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "onboarding-setup"
+    }
+  },
+  "General (not counted for a call's review requirement)": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "profile"
     }
   },
   "General configuration": {
@@ -37354,6 +37517,7 @@
       "feature_area": "support"
     }
   },
+  "I certify that this disclosure is complete and accurate to the best of my knowledge, and I will file a new one if my circumstances change.": {},
   "I confirm I have no conflict of interest with this proposal": {
     "context": {
       "feature_area": "create-review"
@@ -37468,7 +37632,7 @@
   },
   "IN THE PORTAL": {
     "context": {
-      "feature_area": "expert-workspace",
+      "feature_area": "provider-calls",
       "has_api_calls": true
     }
   },
@@ -38161,6 +38325,11 @@
       "feature_area": "single-import"
     }
   },
+  "Import from ORCID": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Import groups": {
     "context": {
       "feature_area": "project-groups"
@@ -38315,6 +38484,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "import"
+    }
+  },
+  "Imported from ORCID or added in the portal.": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "Importing Arrow licenses": {
@@ -48388,6 +48562,11 @@
       "feature_area": "wizard"
     }
   },
+  "Name what could bias your evaluation, or leave it empty to certify you have no conflict. A disclosure is not changed once filed: file a new one when your circumstances change.": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Name your project": {
     "context": {
       "feature_area": "create"
@@ -49931,6 +50110,11 @@
       "feature_area": "reviewer-discovery"
     }
   },
+  "No conflict declared": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "No conflict on record": {},
   "No conflicts of interest.": {
     "context": {
@@ -50058,9 +50242,19 @@
       "feature_area": "setup"
     }
   },
+  "No cut-off": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "No cut-off (continuously open)": {
     "context": {
       "feature_area": "rounds"
+    }
+  },
+  "No cut-off asks for your availability": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "No data": {
@@ -50174,6 +50368,11 @@
     }
   },
   "No differences.": {},
+  "No disclosure filed": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "No discount — add a tier to grant one.": {
     "context": {
       "feature_area": "plans"
@@ -50319,6 +50518,11 @@
   "No expertise keywords added.": {
     "context": {
       "feature_area": "team"
+    }
+  },
+  "No expertise yet": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "No explanation": {
@@ -51425,6 +51629,11 @@
   "No publications added.": {
     "context": {
       "feature_area": "team"
+    }
+  },
+  "No publications yet": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "No questions": {
@@ -52808,6 +53017,7 @@
       "feature_area": "calculator"
     }
   },
+  "Not answered": {},
   "Not applicable": {
     "context": {
       "feature_area": "PropertyList"
@@ -52873,7 +53083,12 @@
       "feature_area": "managed-projects"
     }
   },
-  "Not available": {},
+  "Not available": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "profile"
+    }
+  },
   "Not available here ({count})": {
     "context": {
       "variables": {
@@ -54368,7 +54583,8 @@
   },
   "ORCID": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "label",
+      "feature_area": "profile"
     }
   },
   "ORCID API Base URL. Use https://pub.sandbox.orcid.org/v3.0 for testing.": {},
@@ -57283,6 +57499,11 @@
       "feature_area": "review"
     }
   },
+  "Optional, for the call's managers: how many proposals you can take, or when you are away.": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Optional. A call export file whose settings and workflow replace those of the template.": {
     "context": {
       "feature_area": "call-templates"
@@ -58244,6 +58465,11 @@
   "Other component": {
     "context": {
       "feature_area": "infosystem"
+    }
+  },
+  "Other conflicts": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "Other engineering and technologies": {
@@ -60123,6 +60349,11 @@
       "feature_area": "assignments"
     }
   },
+  "People and organizations whose proposals you should not evaluate, for every call or one.": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "People have answered this form, so a question cannot become required.": {
     "context": {
       "feature_area": "questions"
@@ -60535,6 +60766,11 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "organization-create"
+    }
+  },
+  "Person or organization": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "Personal": {
@@ -63374,6 +63610,11 @@
       "feature_area": "roles"
     }
   },
+  "Profile & availability": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "Profile complete": {
     "context": {
       "primary_ui_type": "title",
@@ -65575,6 +65816,12 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "team"
+    }
+  },
+  "Publications imported from ORCID.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "profile"
     }
   },
   "Publish after loading": {
@@ -67926,6 +68173,11 @@
       "feature_area": "actions"
     }
   },
+  "Relationship": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Relationship (Editorial)": {
     "context": {
       "primary_ui_type": "label"
@@ -68424,6 +68676,16 @@
       "feature_area": "administration"
     }
   },
+  "Remove \"{keyword}\" from your expertise?": {
+    "context": {
+      "variables": {
+        "keyword": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "profile"
+    }
+  },
   "Remove Docker container after script execution": {},
   "Remove Loghorn in cluster": {
     "context": {
@@ -68506,6 +68768,12 @@
         }
       },
       "feature_area": "common"
+    }
+  },
+  "Remove expertise keyword": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "profile"
     }
   },
   "Remove external gateway": {
@@ -68854,6 +69122,16 @@
         }
       },
       "feature_area": "common"
+    }
+  },
+  "Remove {keyword}": {
+    "context": {
+      "variables": {
+        "keyword": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "profile"
     }
   },
   "Remove {name}": {
@@ -80695,6 +80973,11 @@
     }
   },
   "Someone who approves orders in this organization has to approve it. Nothing is created or billed until then.": {},
+  "Someone whose proposals you should not evaluate.": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Someone whose role may approve orders approves it; then the provider sets it up.": {
     "context": {
       "feature_area": "ai-inference"
@@ -85395,6 +85678,21 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "schedule"
+    }
+  },
+  "The call's managers and panel chairs match you to proposals by these.": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
+  "The call's managers have decided you are {decision} for this cut-off. Your answer is kept, but does not change their decision.": {
+    "context": {
+      "variables": {
+        "decision": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "profile"
     }
   },
   "The call's managers, managed in its Team tab.": {
@@ -90274,6 +90572,11 @@
       "feature_area": "details"
     }
   },
+  "Their organization": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Their release failed when the results were published. Publish the results again to release them, then complete the round.": {
     "context": {
       "feature_area": "lifecycle"
@@ -93206,6 +93509,19 @@
   "To do": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "To evaluate proposals of {round} in {call}.": {
+    "context": {
+      "variables": {
+        "round": {
+          "type": "unknown"
+        },
+        "call": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "profile"
     }
   },
   "To let a personal access token work from more networks, confirm it's you.": {
@@ -97106,6 +97422,12 @@
       "feature_area": "support"
     }
   },
+  "Unable to file the disclosure.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "profile"
+    }
+  },
   "Unable to find:": {
     "context": {
       "feature_area": "comments"
@@ -97198,6 +97520,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "import"
+    }
+  },
+  "Unable to import publications.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "profile"
     }
   },
   "Unable to import remote offerings.": {
@@ -98550,6 +98878,12 @@
       "feature_area": "endpoints"
     }
   },
+  "Unable to remove expertise keyword.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "profile"
+    }
+  },
   "Unable to remove floating IPs from resource.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -99395,6 +99729,12 @@
   "Unable to save your answers.": {
     "context": {
       "feature_area": "feedback"
+    }
+  },
+  "Unable to save your availability.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "profile"
     }
   },
   "Unable to save your choice.": {
@@ -104792,6 +105132,11 @@
       "feature_area": "service-accounts"
     }
   },
+  "Valid until": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "Validate": {
     "context": {
       "feature_area": "configuration"
@@ -106872,6 +107217,11 @@
   "What the call awards per component and round.": {
     "context": {
       "feature_area": "resource-pools"
+    }
+  },
+  "What the call's managers and panel chairs pick experts by.": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "What the calls you serve on are waiting for from you.": {
@@ -109839,6 +110189,17 @@
     }
   },
   "Your approval is needed.": {},
+  "Your availability": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
+  "Your availability has been saved.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "profile"
+    }
+  },
   "Your browser does not support screen sharing.": {
     "context": {
       "action_type": "read"
@@ -109927,6 +110288,12 @@
   },
   "Your details help us confirm your authorization to represent the organization and make the onboarding process faster and more reliable.": {},
   "Your details help us confirm your authorization to represent the organization.": {},
+  "Your disclosure has been filed.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "profile"
+    }
+  },
   "Your end": {
     "context": {
       "feature_area": "common"
@@ -110727,6 +111094,11 @@
   "automatically": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "available": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "avg {ms}ms": {
@@ -111794,6 +112166,11 @@
       "feature_area": "events"
     }
   },
+  "excluded from matching": {
+    "context": {
+      "feature_area": "profile"
+    }
+  },
   "expected per month": {},
   "expert contracts": {
     "context": {
@@ -112696,6 +113073,11 @@
   "none yet": {
     "context": {
       "feature_area": "lifecycle"
+    }
+  },
+  "not available": {
+    "context": {
+      "feature_area": "profile"
     }
   },
   "not needed": {
@@ -114738,6 +115120,16 @@
   "yes": {
     "context": {
       "feature_area": "offering-merges"
+    }
+  },
+  "your answer: {answer}": {
+    "context": {
+      "variables": {
+        "answer": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "profile"
     }
   },
   "yr": {
@@ -118196,6 +118588,16 @@
       "feature_area": "UserResourcesWidget"
     }
   },
+  "{count} to answer": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "profile"
+    }
+  },
   "{count} to bind": {
     "context": {
       "variables": {
@@ -121583,6 +121985,16 @@
       "feature_area": "user"
     }
   },
+  "{panel} (chair)": {
+    "context": {
+      "variables": {
+        "panel": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "profile"
+    }
+  },
   "{part}: not part of the preview.": {
     "context": {
       "variables": {
@@ -124771,6 +125183,16 @@
         }
       },
       "action_type": "create"
+    }
+  },
+  "{years} years": {
+    "context": {
+      "variables": {
+        "years": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "profile"
     }
   },
   "~{days} days": {

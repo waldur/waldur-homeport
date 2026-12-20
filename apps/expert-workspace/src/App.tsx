@@ -9,8 +9,9 @@ import { translate } from 'waldur-i18n-runtime';
 import { appIcon, AppShell, useCurrentUser } from 'waldur-shell';
 import { LinkProvider, SidebarNavItem, SidebarSection } from 'waldur-ui';
 
-import { portal, portalReviewerProfileUrl } from './links';
+import { portal } from './links';
 import { MyProposalsPage } from './pages/MyProposalsPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { ProposalPage } from './pages/ProposalPage';
 import { TasksPage } from './pages/TasksPage';
 import { useExpertTasks } from './queries';
@@ -78,9 +79,8 @@ const AppNavItem = ({
 /**
  * The Expert workspace: the few screens a call's expert (a rapporteur, a
  * panel chair, a pre-assigned expert, a pool member) needs, without the rest
- * of the portal. Tasks, the proposals open to the expert and each proposal
- * are here; the reviewer profile still opens in the portal until its page
- * joins the app.
+ * of the portal. Tasks, the proposals open to the expert, each proposal,
+ * and the expert's profile and availability are here.
  */
 export const App = () => {
   const route = useRoute();
@@ -108,18 +108,19 @@ export const App = () => {
                 label={translate('My proposals')}
                 active={route.page === 'proposals'}
               />
-            </SidebarSection>
-            <SidebarSection label={translate('IN THE PORTAL')}>
-              <SidebarNavItem
+              <AppNavItem
+                page="profile"
                 icon={<UserCircleIcon size={20} weight="bold" />}
-                label={translate('Reviewer profile')}
-                href={portalReviewerProfileUrl()}
+                label={translate('Profile & availability')}
+                active={route.page === 'profile'}
               />
             </SidebarSection>
           </>
         }
       >
-        {route.page === 'proposals' ? (
+        {route.page === 'profile' ? (
+          <ProfilePage />
+        ) : route.page === 'proposals' ? (
           route.proposalUuid ? (
             <ProposalPage
               key={route.proposalUuid}

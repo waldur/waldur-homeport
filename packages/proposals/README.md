@@ -38,6 +38,7 @@ proposal domain built from them.
 | `offering-requests/OfferingRequestCommitments`  | What a provider commits to by accepting a call's request: plan, per-proposal bounds, pools                   |
 | `offering-requests/AcceptOfferingRequestDialog` | Accept a call's request with those commitments, warning when the offering has no managers                    |
 | `offering-requests/offeringManagers.ts`         | `needsOfferingManagers`: the call hands steps to the offering's team and nobody is on it                     |
+| `reviewer/`                                     | The reviewer profile: `useReviewerProfile`, ORCID logo and actions, add keyword, create profile              |
 | `awards/awardLimits`                            | An award's amounts per component, granted against requested (`getAwardLimitLines`, `OrderAwardLimits`)       |
 
 ## Rules
