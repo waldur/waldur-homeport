@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { PropsWithChildren } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -14,7 +14,9 @@ vi.mock('@/matrix/chat/MatrixChatProvider', () => ({
   MatrixChatProvider: pass,
 }));
 vi.mock('@/matrix/chat/call/MatrixCallProvider', () => ({
-  MatrixCallProvider: pass,
+  MatrixCallProvider: ({ children }: PropsWithChildren) => (
+    <div data-testid="call-provider">{children}</div>
+  ),
 }));
 vi.mock('@/matrix/chat/call/MatrixCallPortalProvider', () => ({
   MatrixCallPortalProvider: pass,
@@ -52,6 +54,14 @@ describe('MatrixProviders', () => {
     render(<MatrixProviders>app</MatrixProviders>);
     expect(screen.getByTestId('ask-toasts')).toBeInTheDocument();
     expect(screen.getByTestId('desktop-notifications')).toBeInTheDocument();
+  });
+
+  // Outside it, joining a call from a toast would silently do nothing.
+  it('gives the toasts access to the call', () => {
+    render(<MatrixProviders>app</MatrixProviders>);
+    expect(
+      within(screen.getByTestId('call-provider')).getByTestId('ask-toasts'),
+    ).toBeInTheDocument();
   });
 
   // Whatever the mail type: the switch covers every way chat notifies.

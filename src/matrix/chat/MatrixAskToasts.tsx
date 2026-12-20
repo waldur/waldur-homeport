@@ -23,10 +23,12 @@ import {
   levelAllows,
   startAskPipeline,
 } from './askPipeline';
+import { getCallAvailability } from './call/callAvailability';
 import {
   isLocalScreenSharing,
   useLocalScreenSharing,
 } from './call/localScreenShare';
+import { useMatrixCall } from './call/useMatrixCall';
 import {
   getShowMessageText,
   markHiddenAsk,
@@ -153,6 +155,11 @@ export const MatrixAskToasts: FunctionComponent = () => {
   // The rooms the collapsed welcome toast counts.
   const summaryRoomsRef = useRef(new Set<string>());
   const pipelineRef = useRef<AskPipeline | null>(null);
+  // Read when a toast shows and again on its click: the call can change while
+  // the toast is up.
+  const call = useMatrixCall();
+  const callRef = useRef(call);
+  callRef.current = call;
   const connected = connectionState === 'connected';
 
   const waldurRooms = useMemo(
@@ -205,6 +212,25 @@ export const MatrixAskToasts: FunctionComponent = () => {
     // The welcomes of one batch that show now, once the batch is complete.
     let shownWelcomes: string[] = [];
 
+    // Not while in a call, which joining would drop, nor once the room's call
+    // is over, as that would start a new one.
+    const canJoinCall = (roomId: string, roomUuid: string) => {
+      const { rtcAvailable, callState, callRoomUuid } = callRef.current;
+      const room = client.getRoom(roomId);
+      return (
+        !!room &&
+        isCallGoing(room, Date.now()) &&
+        getCallAvailability({
+          rtcAvailable,
+          callState,
+          callRoomUuid,
+          roomUuid,
+          // Every Waldur room is.
+          roomEncrypted: true,
+        }).canStart
+      );
+    };
+
     const showToast = (roomId: string, title: string, event?: MatrixEvent) => {
       const waldurRoom = waldurRoomsRef.current.get(roomId);
       if (!waldurRoom) return;
@@ -220,18 +246,37 @@ export const MatrixAskToasts: FunctionComponent = () => {
       ) : (
         projectName
       );
+      const openChat = () =>
+        openSupportDrawer(openDrawer, {
+          defaultRoomUuid: waldurRoom.uuid,
+          discussion: isDiscussionRoom(waldurRoom.scope_type),
+        });
+      const joinable = canJoinCall(roomId, waldurRoom.uuid);
       show('info', title, message, {
         id: askToastId(roomId),
         duration: ASK_TOAST_DURATION_MS,
         actions: [
+          ...(joinable
+            ? [
+                {
+                  label: translate('Join call'),
+                  primary: true,
+                  onClick: () => {
+                    openChat();
+                    if (canJoinCall(roomId, waldurRoom.uuid)) {
+                      void callRef.current.startCall({
+                        roomId,
+                        roomUuid: waldurRoom.uuid,
+                      });
+                    }
+                  },
+                },
+              ]
+            : []),
           {
             label: translate('Open chat'),
-            primary: true,
-            onClick: () =>
-              openSupportDrawer(openDrawer, {
-                defaultRoomUuid: waldurRoom.uuid,
-                discussion: isDiscussionRoom(waldurRoom.scope_type),
-              }),
+            primary: !joinable,
+            onClick: openChat,
           },
         ],
       });

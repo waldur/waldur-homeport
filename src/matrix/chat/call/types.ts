@@ -15,6 +15,11 @@ export interface CallMemberInfo {
   expiresAt: number;
 }
 
+export interface CallRoom {
+  roomId: string;
+  roomUuid: string;
+}
+
 export interface MatrixCallContextValue {
   callState: CallState;
   credentials: LiveKitCredentials | null;
@@ -32,7 +37,8 @@ export interface MatrixCallContextValue {
   /** The MatrixRTC session of the call, which hands out its media keys. */
   callSession: CallSession | null;
   error: string | null;
-  startCall: () => Promise<void>;
+  /** Starts or joins the call of `room`, or of the active room. */
+  startCall: (room?: CallRoom) => Promise<void>;
   endCall: (errorMessage?: string) => void;
   markConnected: () => void;
 }

@@ -40946,7 +40946,8 @@
   },
   "Join call": {
     "context": {
-      "feature_area": "call"
+      "primary_ui_type": "label",
+      "feature_area": "chat"
     }
   },
   "Join organization": {

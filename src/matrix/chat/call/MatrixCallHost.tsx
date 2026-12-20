@@ -11,6 +11,8 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 
+import { useIsDrawerOpenWith } from '@/drawer/actions';
+import { DRAWER_SHELL_CLASS } from '@/drawer/shellClasses';
 import { translate } from '@/i18n';
 
 import { useAllMatrixRooms } from '../useAllMatrixRooms';
@@ -23,6 +25,10 @@ import { useMatrixCall } from './useMatrixCall';
 // The call view is the only consumer of livekit-client; fetched on the first
 // call rather than shipped to everyone who has chat enabled.
 const MatrixCallView = lazy(() => import('./MatrixCallView'));
+
+// How long a new call waits for an open drawer to take it. Past that the widget
+// shows: a live call must not be left without its controls.
+export const DOCK_WAIT_MS = 10_000;
 
 // Copy every same-origin stylesheet from the main document into the PiP
 // window so LiveKit and app components render the way they do in-page. Cross-origin
@@ -78,6 +84,23 @@ export const MatrixCallHost: FC = () => {
     callRoomId !== null &&
     registeredSlot !== null &&
     registeredSlot.roomId === callRoomId;
+
+  // A toast starts the call as it opens the drawer, which has a place for it
+  // only once it has loaded and opened the room.
+  const drawerOpen = useIsDrawerOpenWith(DRAWER_SHELL_CLASS.support);
+  const [awaitingDock, setAwaitingDock] = useState(true);
+  const inCall = callState !== 'idle';
+  useEffect(() => {
+    if (!inCall) {
+      setAwaitingDock(true);
+      return;
+    }
+    const timer = setTimeout(() => setAwaitingDock(false), DOCK_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [inCall]);
+  useEffect(() => {
+    if (useDock) setAwaitingDock(false);
+  }, [useDock]);
 
   const widgetTargetRef = useCallback((el: HTMLDivElement | null) => {
     setWidgetTarget(el);
@@ -187,7 +210,7 @@ export const MatrixCallHost: FC = () => {
 
   // Hide the floating widget chrome when the call lives in a Document PiP
   // window — the OS window is the entire UI in that mode.
-  const showWidget = !useDock && !pipWindow;
+  const showWidget = !useDock && !pipWindow && !(awaitingDock && drawerOpen);
 
   // Keys keep React reconciling the portal under the same fiber regardless of
   // whether the widget is rendered alongside it — otherwise a position shift
