@@ -267,16 +267,6 @@
       "feature_area": "details"
     }
   },
-  "(asked {amount})": {
-    "context": {
-      "variables": {
-        "amount": {
-          "type": "number"
-        }
-      },
-      "feature_area": "provider-calls"
-    }
-  },
   "(awarded: {amount})": {
     "context": {
       "variables": {
@@ -2223,18 +2213,6 @@
       "feature_area": "contributions"
     }
   },
-  "Accept the request for {offering}?": {
-    "context": {
-      "primary_ui_type": "title",
-      "variables": {
-        "offering": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "provider-calls",
-      "has_api_calls": true
-    }
-  },
   "Accept the request to receive work on the call’s proposals.": {
     "context": {
       "feature_area": "provider-calls"
@@ -2291,7 +2269,7 @@
   "Accepted, requested": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "provider-calls"
+      "feature_area": "demand"
     }
   },
   "Accepted: {count}": {
@@ -13725,7 +13703,7 @@
   "Call pool": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "provider-calls"
+      "feature_area": "demand"
     }
   },
   "Call reports": {
@@ -19750,13 +19728,6 @@
     }
   },
   "Costs of this infosystem are not shown to you.": {},
-  "Could not accept the request.": {
-    "context": {
-      "primary_ui_type": "error_message",
-      "feature_area": "provider-calls",
-      "has_api_calls": true
-    }
-  },
   "Could not access the clipboard.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -37122,11 +37093,6 @@
       "feature_area": "ai-assistant"
     }
   },
-  "How much the calls ask of your offerings, and how much they award.": {
-    "context": {
-      "feature_area": "provider-calls"
-    }
-  },
   "How new organizations are onboarded and how projects behave.": {
     "context": {
       "feature_area": "organizations-compliance"
@@ -49574,7 +49540,7 @@
   },
   "No amounts were asked for in this round.": {
     "context": {
-      "feature_area": "provider-calls"
+      "feature_area": "demand"
     }
   },
   "No answer": {
@@ -60083,7 +60049,7 @@
   "Pending, requested": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "provider-calls"
+      "feature_area": "demand"
     }
   },
   "Pending: Terms and conditions not accepted": {
@@ -64677,6 +64643,11 @@
   "Proposals are still in evaluation": {
     "context": {
       "feature_area": "update"
+    }
+  },
+  "Proposals asking for your offerings, by call and round. Expand a round for the amounts per component and what the call’s pools have left.": {
+    "context": {
+      "feature_area": "provider-calls"
     }
   },
   "Proposals asking for your offerings, by call and round. Expand a round for the amounts per component.": {
@@ -69601,8 +69572,7 @@
   "Request accepted.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "proposal",
-      "has_api_calls": true
+      "feature_area": "proposal"
     }
   },
   "Request access": {
@@ -69979,12 +69949,6 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "proposal"
-    }
-  },
-  "Requested / awarded": {
-    "context": {
-      "primary_ui_type": "title",
-      "feature_area": "provider-calls"
     }
   },
   "Requested amount": {
@@ -73680,7 +73644,7 @@
   "Round pool": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "provider-calls"
+      "feature_area": "demand"
     }
   },
   "Round reference": {
@@ -85315,15 +85279,6 @@
     }
   },
   "The call publishes results with the round, so its rounds need a cut-off.": {},
-  "The call puts no bounds on what a proposal may request of {offering}.": {
-    "context": {
-      "variables": {
-        "offering": {
-          "type": "unknown"
-        }
-      }
-    }
-  },
   "The call sets no bounds: a proposal may ask for any amount.": {
     "context": {
       "feature_area": "offering-requests"
@@ -110479,11 +110434,6 @@
     }
   },
   "any address": {},
-  "any amount": {
-    "context": {
-      "feature_area": "provider-calls"
-    }
-  },
   "any length the offering allows": {
     "context": {
       "feature_area": "details"
@@ -115160,7 +115110,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "orders"
+      "feature_area": "call-management"
     }
   },
   "{awarded} awarded of {requested} requested": {
@@ -115173,7 +115123,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "orders"
+      "feature_area": "awards"
     }
   },
   "{awarded} of {offered} awarded": {
@@ -115256,23 +115206,6 @@
       },
       "feature_area": "hpc",
       "action_type": "read"
-    }
-  },
-  "{call} will offer {offering} to its applicants. {commitments}": {
-    "context": {
-      "variables": {
-        "call": {
-          "type": "unknown"
-        },
-        "offering": {
-          "type": "unknown"
-        },
-        "commitments": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "provider-calls",
-      "has_api_calls": true
     }
   },
   "{call} · {round}": {
@@ -115610,35 +115543,6 @@
           "type": "number"
         }
       }
-    }
-  },
-  "{component}: fixed at {amount} per proposal": {
-    "context": {
-      "variables": {
-        "component": {
-          "type": "unknown"
-        },
-        "amount": {
-          "type": "number"
-        }
-      },
-      "feature_area": "provider-calls"
-    }
-  },
-  "{component}: {min} to {max} per proposal": {
-    "context": {
-      "variables": {
-        "component": {
-          "type": "unknown"
-        },
-        "min": {
-          "type": "unknown"
-        },
-        "max": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "provider-calls"
     }
   },
   "{component}: {price}": {
@@ -121603,23 +121507,6 @@
         }
       },
       "feature_area": "policy-watch"
-    }
-  },
-  "{pending} pending · {accepted} accepted · {closed} closed": {
-    "context": {
-      "variables": {
-        "pending": {
-          "type": "unknown"
-        },
-        "accepted": {
-          "type": "unknown"
-        },
-        "closed": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "provider-calls",
-      "action_type": "confirm"
     }
   },
   "{percentage}% complete": {

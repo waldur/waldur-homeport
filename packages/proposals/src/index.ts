@@ -1,13 +1,21 @@
 /**
  * Proposal workflow pieces shared by the portal and the micro-apps: the
  * contribution queries, their outcome and status wording, the dialogs
- * a contributor acts through, and the lists of an expert's open work. Router-free and store-free: what an
- * app knows (who is signed in, where its pages are) comes in as props, and
- * links go through waldur-ui's LinkProvider.
+ * a contributor acts through, the lists of an expert's open work, and what
+ * a provider in a call is asked for, commits to and provisions. Router-free
+ * and store-free: what an app knows (who is signed in, where its pages are)
+ * comes in as props, and links go through waldur-ui's LinkProvider.
  */
 export * from './types';
 export * from './outcomes';
 export * from './requestedLines';
+export * from './RequestedLinesCell';
+export * from './demand/offeringDemand';
+export * from './demand/DemandComponentsRow';
+export * from './awards/awardLimits';
+export * from './offering-requests/offeringManagers';
+export * from './offering-requests/OfferingRequestCommitments';
+export * from './offering-requests/AcceptOfferingRequestDialog';
 export * from './CoiDeclaration';
 export * from './conflicts/coiTypes';
 export * from './conflicts/ConflictCheckCard';

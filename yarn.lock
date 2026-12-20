@@ -16838,6 +16838,7 @@ __metadata:
     waldur-notifications: "workspace:*"
     waldur-projects: "workspace:*"
     waldur-shell: "workspace:*"
+    waldur-table: "workspace:*"
     waldur-ui: "workspace:*"
   languageName: unknown
   linkType: soft

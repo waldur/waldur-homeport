@@ -6,6 +6,7 @@ import {
   OrderDetails,
 } from 'waldur-js-client';
 
+import { OrderAwardLimits } from 'waldur-proposals';
 import { PropertyItem } from 'waldur-ui';
 
 import { translate } from '@/i18n';
@@ -13,10 +14,7 @@ import { OrderNameField } from '@/marketplace/orders/list/OrderNameField';
 import { OrderStateCell } from '@/marketplace/orders/list/OrderStateCell';
 import { OrderTypeCell } from '@/marketplace/orders/list/OrderTypeCell';
 import { ResourceNameField } from '@/marketplace/orders/list/ResourceNameField';
-import {
-  OrderAwardLimits,
-  OrderAwardSource,
-} from '@/marketplace/orders/OrderAwardContext';
+import { OrderAwardSource } from '@/marketplace/orders/OrderAwardContext';
 import { propVal } from '@/property/propertyFields';
 import { ExpandableContainer } from '@/table/ExpandableContainer';
 

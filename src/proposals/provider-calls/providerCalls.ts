@@ -3,25 +3,13 @@ import {
   OfferingTeamPerson,
   OfferingTeamSlot,
   OfferingTeamStep,
-  ProviderRequestedOffering,
 } from 'waldur-js-client';
 
 import { translate } from '@/i18n';
 
-type TeamCounts = Pick<
-  ProviderRequestedOffering,
-  'offering_managers_count' | 'team_steps_count' | 'state'
->;
-
-/**
- * Whether the call hands work to the offering's team and nobody is on it.
- * Only offering managers count: the provider organisation's owners answer
- * requests but do not assess.
- */
-export const needsOfferingManagers = (row: TeamCounts): boolean =>
-  row.state !== 'canceled' &&
-  row.team_steps_count > 0 &&
-  row.offering_managers_count === 0;
+/** The Demand page's `call` filter as a link carries it. */
+export const callFilterParam = (callUuid: string, callName: string) =>
+  `${callUuid}::${callName}`;
 
 /** The offering's Team tab, where its provider adds offering managers. */
 export const offeringTeamLink = (

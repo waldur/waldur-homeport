@@ -2,16 +2,13 @@ import { CheckIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
 import { ProviderRequestedOffering } from 'waldur-js-client';
 
-import { lazyComponent } from '@/core/lazyComponent';
+import { AcceptOfferingRequestDialog } from 'waldur-proposals';
+
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { ActionItem } from '@/resource/actions/ActionItem';
 
-const AcceptOfferingRequestDialog = lazyComponent(() =>
-  import('./AcceptOfferingRequestDialog').then((module) => ({
-    default: module.AcceptOfferingRequestDialog,
-  })),
-);
+import { OFFERING_REQUEST_ANSWERED_QUERIES } from './queries';
 
 interface AcceptOfferingRequestActionProps {
   row: ProviderRequestedOffering;
@@ -26,7 +23,11 @@ export const AcceptOfferingRequestAction: FC<
     <ActionItem
       action={() =>
         openDialog(AcceptOfferingRequestDialog, {
-          resolve: { row, refetch },
+          resolve: {
+            row,
+            refetch,
+            invalidateQueries: OFFERING_REQUEST_ANSWERED_QUERIES,
+          },
           size: 'lg',
         })
       }

@@ -2,13 +2,13 @@ import { useQuery } from '@tanstack/react-query';
 import { FC } from 'react';
 import { proposalRequestedOfferingsList } from 'waldur-js-client';
 
+import { needsOfferingManagers } from 'waldur-proposals';
 import { AlertItem } from 'waldur-ui';
 
 import { isFeatureVisible } from '@/features/connect';
 import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 
-import { needsOfferingManagers } from './providerCalls';
 import { ProviderCallsTable } from './ProviderCallsTable';
 
 interface OfferingCallsSectionProps {

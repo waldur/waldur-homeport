@@ -1,21 +1,15 @@
 import { FC, useMemo } from 'react';
+import { translate } from 'waldur-i18n-runtime';
 import {
   CallOfferingComponentBounds,
   CallPoolSummary,
   ProviderRequestedOffering,
 } from 'waldur-js-client';
-
+import { renderFieldOrDash, Table, useTable } from 'waldur-table';
 import { SingleProperty } from 'waldur-ui';
 
-import { translate } from '@/i18n';
-import {
-  componentLabel,
-  componentUnit,
-  formatDemandAmount,
-} from '@/proposals/provider-calls/offeringDemand';
-import Table from '@/table/Table';
-import { useTable } from '@/table/useTable';
-import { renderFieldOrDash } from '@/table/utils';
+import { formatDemandAmount } from '../demand/offeringDemand';
+import { componentLabel, componentUnit } from '../requestedLines';
 
 type RequestComponents = Pick<ProviderRequestedOffering, 'components'>;
 

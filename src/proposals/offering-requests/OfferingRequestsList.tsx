@@ -6,6 +6,8 @@ import {
   proposalRequestedOfferingsFacetsList,
 } from 'waldur-js-client';
 
+import { getRequestPlanName } from 'waldur-proposals';
+
 import { formatDateTime } from '@/core/dateUtils';
 import { translate } from '@/i18n';
 import { createFetcher } from '@/table/api';
@@ -27,7 +29,6 @@ import {
   CutoffCell,
 } from '../provider-calls/ProviderCallsTable';
 
-import { getRequestPlanName } from './OfferingRequestCommitments';
 import { OfferingRequestItemActions } from './OfferingRequestItemActions';
 import { OfferingRequestsListExpandableRow } from './OfferingRequestsListExpandableRow';
 import { withRequestedOfferingUuids } from './requestedOfferingFilterValues';

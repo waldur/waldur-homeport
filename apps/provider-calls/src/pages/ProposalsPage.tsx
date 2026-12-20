@@ -6,20 +6,14 @@ import {
   ProviderRequestedResource,
 } from 'waldur-js-client';
 import { Page, PageHeader } from 'waldur-layout';
+import { RequestedLinesCell } from 'waldur-proposals';
 import { Column, Table, useStableColumns, useTable } from 'waldur-table';
 import { Badge } from 'waldur-ui';
 
 import { InternalLink, PAGE_TITLES } from '../components';
-import { DASH, formatAmount, proposalStateBadge } from '../format';
+import { DASH, proposalStateBadge } from '../format';
 import { Provider } from '../providers';
 import { proposalHref } from '../router';
-
-const limitsText = (limits?: Record<string, number>) => {
-  const entries = Object.entries(limits ?? {});
-  return entries.length
-    ? entries.map(([key, value]) => `${key}: ${formatAmount(value)}`).join(', ')
-    : DASH;
-};
 
 const fetchRequestedResources = createFetcher(proposalRequestedResourcesList);
 
@@ -71,7 +65,12 @@ export const ProposalsPage = ({ provider }: { provider?: Provider }) => {
     {
       id: 'limits',
       title: translate('Requested'),
-      render: ({ row }) => limitsText(row.limits),
+      render: ({ row }) => (
+        <RequestedLinesCell
+          limits={row.limits}
+          components={row.requested_offering?.components}
+        />
+      ),
     },
     {
       id: 'po',

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { OfferingDemand, OfferingDemandComponent } from 'waldur-js-client';
 
 import {
-  callFilterParam,
   componentRows,
   describePoolLeft,
   formatDemandAmount,
@@ -59,10 +58,6 @@ describe('demand formatting', () => {
         remaining: 600_000,
       }),
     ).toBe('600K of 2M left');
-  });
-
-  it('carries a call into the Demand page filter', () => {
-    expect(callFilterParam('c1', 'Extreme Scale')).toBe('c1::Extreme Scale');
   });
 });
 

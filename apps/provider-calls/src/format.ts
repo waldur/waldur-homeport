@@ -8,11 +8,6 @@ import { BadgeVariant } from 'waldur-ui';
 
 export const DASH = '—';
 
-export const formatAmount = (value: number | null | undefined, unit = '') =>
-  value === null || value === undefined
-    ? DASH
-    : `${new Intl.NumberFormat().format(value)}${unit ? ` ${unit}` : ''}`;
-
 export const requestStateBadge = (
   state: RequestedOfferingStates,
 ): { label: string; variant: BadgeVariant } =>

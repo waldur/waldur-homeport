@@ -6,13 +6,20 @@ import {
   proposalOfferingDemandList,
 } from 'waldur-js-client';
 
+import {
+  componentRows,
+  DemandComponentsRow,
+  DemandRoundRow,
+  formatDemandAmount,
+  groupDemandRows,
+  roundOptions,
+} from 'waldur-proposals';
 import { Badge, HelpIcon } from 'waldur-ui';
 
 import { formatDateTime } from '@/core/dateUtils';
 import { Link } from '@/core/Link';
 import { translate } from '@/i18n';
 import { getRoundStatus } from '@/proposals/utils';
-import { ExpandableContainer } from '@/table/ExpandableContainer';
 import {
   ProposalOfferingDemandFilter,
   selectProposalOfferingDemandFilter,
@@ -23,16 +30,6 @@ import { useFilterValues } from '@/table/useFilterValues';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 import { useCustomer } from '@/workspace/hooks';
-
-import {
-  componentRows,
-  DemandComponentRow,
-  DemandRoundRow,
-  describePoolLeft,
-  formatDemandAmount,
-  groupDemandRows,
-  roundOptions,
-} from './offeringDemand';
 
 const TABLE = 'ProviderCallDemand';
 
@@ -69,79 +66,6 @@ const DASH = renderFieldOrDash(null) as string;
 
 const amount = (value: number | null) =>
   value ? formatDemandAmount(value) : DASH;
-
-/** Per component: what the round's proposals ask and were awarded, and
- * what the call's pools have left. */
-export const DemandComponentsRow: FC<{ row: DemandRoundRow }> = ({ row }) => {
-  const components = useMemo(() => componentRows(row), [row]);
-  const tableProps = useTable({
-    table: `${TABLE}-components-${row.key}`,
-    fetchData: () =>
-      Promise.resolve({ rows: components, resultCount: components.length }),
-  });
-  return (
-    <ExpandableContainer>
-      <Table<DemandComponentRow>
-        {...tableProps}
-        minHeight="auto"
-        columns={[
-          {
-            title: translate('Component'),
-            render: ({ row: component }) => (
-              <>
-                <span className="text-primary">{component.label}</span>
-                {component.unit ? (
-                  <span className="text-tertiary"> ({component.unit})</span>
-                ) : null}
-              </>
-            ),
-          },
-          {
-            title: translate('Pending, requested'),
-            render: ({ row: component }) => (
-              <>{amount(component.pendingRequested)}</>
-            ),
-          },
-          {
-            title: translate('Accepted, requested'),
-            render: ({ row: component }) => (
-              <>{amount(component.acceptedRequested)}</>
-            ),
-          },
-          {
-            title: translate('Awarded'),
-            render: ({ row: component }) => <>{amount(component.awarded)}</>,
-          },
-          {
-            title: translate('Round pool'),
-            render: ({ row: component }) => (
-              <>
-                {component.roundPool
-                  ? describePoolLeft(component.roundPool)
-                  : DASH}
-              </>
-            ),
-          },
-          {
-            title: translate('Call pool'),
-            render: ({ row: component }) => (
-              <>
-                {component.callPool
-                  ? describePoolLeft(component.callPool)
-                  : DASH}
-              </>
-            ),
-          },
-        ]}
-        verboseName={translate('components')}
-        emptyMessage={translate('No amounts were asked for in this round.')}
-        hideTitle
-        hasActionBar={false}
-        placeholderHasRetry={false}
-      />
-    </ExpandableContainer>
-  );
-};
 
 /** "GPU Hours: pending 25K, accepted 30K, awarded 20K", for the export. */
 const describeComponents = (row: DemandRoundRow) =>
