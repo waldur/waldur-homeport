@@ -150,6 +150,7 @@ describe('useTableExport as JSON', () => {
     expect(download).toHaveBeenCalledWith({
       query: 'vm',
       signal: expect.any(AbortSignal),
+      format: 'csv',
     });
     expect(fetchData).not.toHaveBeenCalled();
   });

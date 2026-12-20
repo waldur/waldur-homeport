@@ -174,6 +174,68 @@ describe('ExportDialog with a full export of its own format', () => {
   });
 });
 
+describe('ExportDialog with a full export in several formats', () => {
+  const download = vi.fn<TableFullExport['download']>(() => Promise.resolve());
+  const report: TableFullExport = {
+    label: 'Full report',
+    description: 'Every field, as CSV or Excel.',
+    formats: ['csv', 'excel'],
+    download,
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    (useModal as Mock).mockReturnValue({
+      openDialog: vi.fn(),
+      closeDialog: vi.fn(),
+    });
+    registerTable({
+      table: 'formats-table',
+      fetchData: () => Promise.resolve({ rows: [], resultCount: 0 }),
+    } as any);
+  });
+
+  const renderDialog = (format: string) =>
+    render(
+      <Provider store={createStore(() => ({ tables: {} }))}>
+        <ExportDialog
+          resolve={{
+            table: 'formats-table',
+            format: format as any,
+            ownProps: { fullExport: report } as any,
+          }}
+        />
+      </Provider>,
+    );
+
+  it('says what it holds in its own words', () => {
+    renderDialog('csv');
+    expect(
+      screen.getByText('Every field, as CSV or Excel.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/CSV, every page/)).not.toBeInTheDocument();
+  });
+
+  it('keeps a format it can write and tells the download which', async () => {
+    renderDialog('excel');
+    await userEvent.click(screen.getByText('Full report'));
+    expect(screen.getByText('Excel')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Export' }));
+    expect(download).toHaveBeenCalledTimes(1);
+    expect(download.mock.calls[0][0].format).toBe('excel');
+  });
+
+  it('falls back to its first format for one it cannot write', async () => {
+    renderDialog('pdf');
+    await userEvent.click(screen.getByText('Full report'));
+    expect(screen.getByText('CSV')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Export' }));
+    expect(download.mock.calls[0][0].format).toBe('csv');
+  });
+});
+
 describe('ExportDialog PDF size warning', () => {
   beforeEach(() => {
     vi.clearAllMocks();

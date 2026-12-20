@@ -220,10 +220,14 @@ export function useTableExport(table: string | undefined, props?) {
     const fullExport: TableFullExport = props?.fullExport;
     if (config.content === 'full' && fullExport) {
       try {
-        await fullExport.download({ query: tableState.query, signal });
+        await fullExport.download({
+          query: tableState.query,
+          signal,
+          format: config.format,
+        });
         if (signal.aborted) return;
         showSuccess(
-          fullExport.format
+          fullExport.format || fullExport.formats?.length
             ? translate('{name} has been exported.', {
                 name: fullExport.label,
               })
