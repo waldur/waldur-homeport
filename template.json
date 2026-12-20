@@ -20068,6 +20068,12 @@
       "feature_area": "scenarios"
     }
   },
+  "Could not send the message. Please try again.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "chat"
+    }
+  },
   "Could not share your screen.": {
     "context": {
       "action_type": "read"

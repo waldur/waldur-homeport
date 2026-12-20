@@ -83,6 +83,12 @@ const uploadMedia = async (
   return { file: { ...encryptedFile, url } };
 };
 
+type BuildContent = (media: UploadedMedia) => Record<string, any>;
+
+// How to send a staged file that is more than a file: a voice message that
+// failed is sent from the composer the next time.
+const stagedContent = new WeakMap<File, BuildContent>();
+
 /**
  * Stages files for upload and posts them to the active room on demand. The
  * attach button and the chat panel's drag-and-drop both feed the same pending
@@ -120,18 +126,26 @@ export function useMatrixFileUpload() {
       file: File,
       // Lets callers (voice messages) override the default file content with
       // custom event fields — e.g. the MSC3245 `m.audio` + waveform payload.
-      // `buildContent` receives the freshly uploaded media (a `url`, or an
+      // `newContent` receives the freshly uploaded media (a `url`, or an
       // encrypted `file`) so the caller doesn't have to upload separately.
-      buildContent?: (media: UploadedMedia) => Record<string, any>,
+      // Nobody else holds such a file, so it is staged if it fails.
+      newContent?: BuildContent,
       // Fields added to the event content, such as the relation that makes it
       // a reply. They go into the content the SDK encrypts, next to `file`.
       extraContent?: Record<string, any>,
     ): Promise<boolean> => {
       if (!file || !client || !activeRoomId) return false;
+      const buildContent = newContent ?? stagedContent.get(file);
+      const keepNew = () => {
+        if (!newContent) return;
+        stagedContent.set(file, newContent);
+        addFiles([file]);
+      };
       const room = client.getRoom?.(activeRoomId);
       const refusal = uploadRefusal(room);
       if (refusal) {
         NotifyService.error(refusal);
+        keepNew();
         return false;
       }
 
@@ -181,12 +195,13 @@ export function useMatrixFileUpload() {
         return true;
       } catch {
         NotifyService.error(translate('Upload failed.'));
+        keepNew();
         return false;
       } finally {
         setUploading(false);
       }
     },
-    [client, activeRoomId],
+    [client, activeRoomId, addFiles],
   );
 
   return {

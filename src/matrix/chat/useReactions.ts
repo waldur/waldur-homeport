@@ -22,8 +22,8 @@ interface UseReactionsResult {
  * - `react(key)` sends an `m.reaction` event. If the user already reacted
  *   with this key, it routes to `unreact` instead — keeps toggle semantics
  *   single-sourced.
- * - `unreact(key)` redacts the user's own reaction event. Silent on 404
- *   (reaction never persisted); surfaces a toast on other errors.
+ * - `unreact(key)` redacts the user's own reaction event. If that
+ *   fails the reaction comes back, so it surfaces a toast.
  *
  * State updates are driven by `useMatrixRoom`'s timeline listener, which
  * re-aggregates on every echo and redaction.
@@ -50,7 +50,6 @@ export function useReactions({
       try {
         await client.redactEvent(activeRoomId, existing.myEventId);
       } catch (e: any) {
-        if (e?.httpStatus === 404) return;
         const detail = e?.errcode || e?.message || 'unknown error';
         showError(
           translate('Could not remove reaction ({detail}).', { detail }),

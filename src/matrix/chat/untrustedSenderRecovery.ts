@@ -82,10 +82,7 @@ export const chatSessionBusy = (client: MatrixClient): boolean => {
   const userId = client.getUserId() ?? '';
   const deviceId = client.getDeviceId() ?? '';
   return client.getRooms().some((room) => {
-    // A failed message stays pending for good; only its status tells.
-    if (room.getPendingEvents().some(({ status }) => status !== 'not_sent')) {
-      return true;
-    }
+    if (room.getPendingEvents().length) return true;
     const membership = room.currentState.getStateEvents(
       CALL_MEMBER_EVENT,
       makeCallMemberStateKey(userId, deviceId, room.getVersion()),

@@ -22,6 +22,7 @@ import {
   startCrypto,
 } from './crypto';
 import { DehydrationGuard } from './dehydrationGuard';
+import { dropFailedSends } from './failedSends';
 import { createHomeserverFetch } from './homeserverFetch';
 import { MatrixChatContext } from './MatrixChatContext';
 import { getMatrixErrorMessage } from './matrixErrorMessage';
@@ -669,6 +670,7 @@ export const MatrixChatProvider: FC<PropsWithChildren> = ({ children }) => {
 
         onSyncRef.current = onSync;
         client.on(sdk.ClientEvent.Sync, onSync);
+        dropFailedSends(client);
         // The homeserver signed the session out: its device was removed (on
         // deactivation, from Element's session list, by Waldur's device cap) or
         // it rejected a token not yet due to expire. Whether the user may
