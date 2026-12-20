@@ -73,8 +73,8 @@ interface MatrixMessageInputProps {
   pendingFiles: File[];
   addFiles: (files: File[]) => void;
   removePending: (index: number) => void;
-  setPending: (files: File[]) => void;
-  clearPending: () => void;
+  /** Takes out a file that was sent. */
+  unstage: (file: File) => void;
   /**
    * Invoked when the user taps the microphone to start a voice message. The
    * owner holds the recorder and swaps in the recording controls.
@@ -202,8 +202,7 @@ export const MatrixMessageInput: FC<MatrixMessageInputProps> = ({
   pendingFiles,
   addFiles,
   removePending,
-  setPending,
-  clearPending,
+  unstage,
   onStartRecording,
   recordingSupported = true,
   recording = false,
@@ -525,10 +524,16 @@ export const MatrixMessageInput: FC<MatrixMessageInputProps> = ({
       setSending(true);
       isTypingRef.current = false;
       sendTypingIndicator(false);
+      // Now rather than once sent, which would delete what is typed meanwhile.
+      setMessage('');
+      const restoreText = () => {
+        if (text)
+          setMessage((prev) => (prev ? `${message}\n${prev}` : message));
+      };
 
       try {
-        // Post staged attachments first. Keep any that fail staged (and keep
-        // the text) so a partial failure is retryable instead of silently
+        // Post staged attachments first. Keep any that fail staged (and give
+        // back the text) so a partial failure is retryable instead of silently
         // dropping files; uploadFile already surfaced the error toast.
         // An open reply goes with the text, or with the first file when
         // there is no text.
@@ -536,7 +541,7 @@ export const MatrixMessageInput: FC<MatrixMessageInputProps> = ({
           ? buildReplyFields(replyTo.eventId, replyTo.sender, userId)
           : undefined;
         if (files.length > 0) {
-          const failed: File[] = [];
+          let failed = false;
           for (const [i, file] of files.entries()) {
             const replyHere = reply && !text && i === 0;
             const ok = await uploadFile(
@@ -544,14 +549,14 @@ export const MatrixMessageInput: FC<MatrixMessageInputProps> = ({
               undefined,
               replyHere ? reply : undefined,
             );
-            if (ok && replyHere) cancelReply();
-            if (!ok) failed.push(file);
+            if (ok && replyHere) cancelReply(replyTo.eventId);
+            if (ok) unstage(file);
+            else failed = true;
           }
-          if (failed.length > 0) {
-            setPending(failed);
+          if (failed) {
+            restoreText();
             return;
           }
-          clearPending();
           markOwnMessageSent();
         }
         if (!text) return;
@@ -566,15 +571,15 @@ export const MatrixMessageInput: FC<MatrixMessageInputProps> = ({
               userId,
             ) as any,
           );
-          cancelReply();
+          cancelReply(replyTo.eventId);
         } else if (content['m.mentions']) {
           await client.sendMessage(activeRoomId, content as any);
         } else {
           await client.sendTextMessage(activeRoomId, text);
         }
         markOwnMessageSent();
-        setMessage('');
       } catch {
+        restoreText();
         showError(translate('Could not send the message. Please try again.'));
       } finally {
         setSending(false);
@@ -598,8 +603,7 @@ export const MatrixMessageInput: FC<MatrixMessageInputProps> = ({
       canMentionRoom,
       confirm,
       uploadFile,
-      setPending,
-      clearPending,
+      unstage,
       setMessage,
       replyTo,
       cancelReply,
@@ -835,7 +839,7 @@ export const MatrixMessageInput: FC<MatrixMessageInputProps> = ({
                 ? null
                 : getSenderName(replyTo, memberNames)
             }
-            onCancel={cancelReply}
+            onCancel={() => cancelReply()}
           />
         )}
         {!recording && roomOpen && (

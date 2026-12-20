@@ -31,7 +31,8 @@ export interface MatrixMessageActions {
   /** The message the composer is replying to. */
   replyTo: MatrixChatMessage | null;
   startReply: (message: MatrixChatMessage) => void;
-  cancelReply: () => void;
+  /** Closes the open reply; given an event id, only a reply to that message. */
+  cancelReply: (eventId?: string) => void;
   /** The message being edited in place. */
   editingEventId: string | null;
   startEdit: (message: MatrixChatMessage) => void;
@@ -147,7 +148,13 @@ export function useMatrixMessageActionsValue(
     setEditingEventId(message.eventId);
   }, []);
 
-  const cancelReply = useCallback(() => setReplyTo(null), []);
+  const cancelReply = useCallback(
+    (eventId?: string) =>
+      setReplyTo((prev) =>
+        eventId && prev?.eventId !== eventId ? prev : null,
+      ),
+    [],
+  );
   const cancelEdit = useCallback(() => setEditingEventId(null), []);
 
   const editLastOwnMessage = useCallback(() => {

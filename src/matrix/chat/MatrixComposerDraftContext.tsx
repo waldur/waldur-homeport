@@ -15,9 +15,11 @@ interface ComposerDraft {
 
 const EMPTY_DRAFT: ComposerDraft = { text: '', files: [] };
 
+type TextUpdate = string | ((prev: string) => string);
+
 interface DraftContextValue {
   getDraft: (roomId: string | null) => ComposerDraft;
-  setText: (roomId: string | null, text: string) => void;
+  setText: (roomId: string | null, text: TextUpdate) => void;
   setFiles: (roomId: string | null, updater: (prev: File[]) => File[]) => void;
   clear: (roomId: string | null) => void;
 }
@@ -43,11 +45,15 @@ export const MatrixComposerDraftProvider: FC<PropsWithChildren> = ({
     [drafts],
   );
 
-  const setText = useCallback((roomId: string | null, text: string) => {
+  const setText = useCallback((roomId: string | null, text: TextUpdate) => {
     if (!roomId) return;
     setDrafts((prev) => ({
       ...prev,
-      [roomId]: { text, files: prev[roomId]?.files ?? [] },
+      [roomId]: {
+        text:
+          typeof text === 'function' ? text(prev[roomId]?.text ?? '') : text,
+        files: prev[roomId]?.files ?? [],
+      },
     }));
   }, []);
 
@@ -99,7 +105,7 @@ export function useMatrixComposerDraft(roomId: string | null) {
   return {
     draft: getDraft(roomId),
     setText: useCallback(
-      (text: string) => setText(roomId, text),
+      (text: TextUpdate) => setText(roomId, text),
       [setText, roomId],
     ),
     setFiles: useCallback(

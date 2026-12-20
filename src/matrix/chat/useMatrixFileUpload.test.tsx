@@ -422,3 +422,15 @@ describe('useMatrixFileUpload with a voice message that fails', () => {
     });
   });
 });
+
+describe('useMatrixFileUpload after a file is sent', () => {
+  it('takes out only that file', () => {
+    const [sent, added] = ['a.txt', 'a.txt'].map((name) => new File([], name));
+    const { result } = renderHook(() => useMatrixFileUpload());
+
+    result.current.unstage(sent);
+
+    expect(h.setFiles.mock.calls[0][0]([sent, added])).toEqual([added]);
+    expect(h.setFiles.mock.calls[0][0]([sent, added])[0]).toBe(added);
+  });
+});

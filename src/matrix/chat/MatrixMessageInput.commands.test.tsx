@@ -104,8 +104,7 @@ const composer = (
     pendingFiles={[]}
     addFiles={vi.fn()}
     removePending={vi.fn()}
-    setPending={vi.fn()}
-    clearPending={vi.fn()}
+    unstage={vi.fn()}
     {...props}
   />
 );
