@@ -168,3 +168,17 @@ describe('CallSettingsMenu', () => {
     expect(useNotify().showError).not.toHaveBeenCalled();
   });
 });
+
+it('says what its button does, until it is open', async () => {
+  render(<CallSettingsMenu />);
+  const button = screen.getByRole('button', { name: 'Audio & video settings' });
+  await userEvent.hover(button);
+  expect(await screen.findByRole('tooltip')).toHaveTextContent(
+    'Audio & video settings',
+  );
+  await userEvent.click(button);
+  expect(
+    await screen.findByTestId('call-device-settings-popover'),
+  ).toBeInTheDocument();
+  expect(screen.queryByRole('tooltip')).toBeNull();
+});

@@ -1,7 +1,7 @@
 {
-  "compiledByteSize": 63410,
-  "totalClasses": 244,
-  "totalUsed": 244,
+  "compiledByteSize": 62929,
+  "totalClasses": 238,
+  "totalUsed": 238,
   "totalUnused": 0,
   "unused": {},
   "selectors": [
@@ -543,20 +543,13 @@
     "@layer bootstrap > @keyframes tc-typing-bounce :: 30%",
     ".matrix-call-view",
     ".matrix-call-view .lk-media-device-select",
-    ".matrix-call-view .lk-focus-layout > .lk-participant-tile .lk-focus-toggle-button",
-    ".matrix-call-view .lk-focus-layout",
     ".matrix-call-view .lk-participant-tile",
-    ".matrix-call-view .lk-participant-placeholder svg",
-    ".matrix-call-view .lk-participant-placeholder svg path",
+    ".matrix-call-view .lk-participant-tile::after",
+    ".matrix-call-view .lk-participant-tile[data-lk-speaking=true]:not([data-lk-source=screen_share])",
     ".matrix-call-view .lk-participant-metadata-item",
-    ".matrix-call-view .lk-participant-name",
-    ".matrix-call-view .lk-participant-metadata-item:not(.lk-connection-quality) > svg",
     ".matrix-call-view .lk-track-muted-indicator-microphone svg",
-    ".matrix-call-view .lk-track-muted-indicator-camera svg",
     ".matrix-call-view .lk-track-muted-indicator-microphone",
-    ".matrix-call-view .lk-track-muted-indicator-camera",
     ".matrix-call-view .lk-track-muted-indicator-microphone[data-lk-muted=true]",
-    ".matrix-call-view .lk-track-muted-indicator-camera[data-lk-muted=true]",
     ".matrix-call-view .lk-control-bar .lk-button",
     ".matrix-call-view .lk-control-bar .lk-disconnect-button",
     ".matrix-call-view .lk-control-bar .lk-disconnect-button",
@@ -570,7 +563,7 @@
     ":where([data-theme=dark]) .matrix-call-view[data-lk-theme=default]",
     ".matrix-call-view[data-lk-theme=default]",
     ":where([data-theme=dark]) .matrix-call-view[data-lk-theme=default]",
-    ".matrix-call-view--compact .lk-participant-tile .lk-focus-toggle-button",
-    ".matrix-call-view--compact .lk-focus-layout"
+    ".matrix-call-view--compact .lk-participant-tile",
+    ".matrix-call-view--compact .lk-participant-tile::after"
   ]
 }

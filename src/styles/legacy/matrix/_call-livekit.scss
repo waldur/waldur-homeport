@@ -20,31 +20,23 @@
     list-style: none;
   }
 
-  .lk-focus-layout > .lk-participant-tile .lk-focus-toggle-button {
-    display: none;
-  }
-
-  // LiveKit defaults the carousel column to 1fr of 1fr:5fr, which on a
-  // narrow drawer crushes the thumbnail so names get clipped. Give it more
-  // breathing room with a sensible minimum.
-  .lk-focus-layout {
-    grid-template-columns: minmax(150px, 1.6fr) 5fr;
-  }
-
   .lk-participant-tile {
     border: 1px solid var(--lk-border-color);
-  }
 
-  .lk-participant-placeholder svg,
-  .lk-participant-placeholder svg path {
-    fill: var(--text-quinary);
+    // The speaking outline is drawn inside the border: follow its inner curve,
+    // and colour the border too, so that both read as one line.
+    &::after {
+      border-radius: calc(var(--lk-border-radius) - 1px);
+    }
+
+    &[data-lk-speaking='true']:not([data-lk-source='screen_share']) {
+      border-color: var(--lk-accent-bg);
+    }
   }
 
   // The name chip sits over the video feed, so it carries its own blurred
   // theme-surface scrim to stay legible on any frame rather than inheriting
   // LiveKit's fixed dark scrim (which breaks once --lk-fg flips for light).
-  // LiveKit already bottom-left-anchors the name within the metadata row, which
-  // matches the mockup.
   .lk-participant-metadata-item {
     padding: 0.308rem 0.769rem;
     background-color: color-mix(in srgb, var(--bg-primary) 85%, transparent);
@@ -54,31 +46,20 @@
     backdrop-filter: blur(4px);
   }
 
-  .lk-participant-name {
-    font-weight: var(--font-weight-semibold);
-  }
-
-  // LiveKit draws the encryption lock (and the screen-share icon) bare beside
-  // the name at full size and colour, while the muted mic sits in its own
-  // smaller, dimmed indicator. Scale and colour them alike so the chip reads
-  // as one row of status icons. The icons carry no viewBox, so a CSS width
-  // would crop them instead of resizing them.
-  .lk-participant-metadata-item:not(.lk-connection-quality) > svg,
-  .lk-track-muted-indicator-microphone svg,
-  .lk-track-muted-indicator-camera svg {
+  // Without a viewBox a CSS width would crop the icon instead of resizing it.
+  .lk-track-muted-indicator-microphone svg {
     color: var(--text-quaternary);
     transform: scale(0.72);
   }
 
-  .lk-track-muted-indicator-microphone,
-  .lk-track-muted-indicator-camera {
+  .lk-track-muted-indicator-microphone {
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
 
     // The tile shows the mic indicator only while muted, so LiveKit's dimming
-    // of the muted state says nothing and only makes the mic paler than the
-    // lock.
+    // of the muted state says nothing and only makes the icon paler.
     &[data-lk-muted='true'] {
       opacity: 1;
     }
@@ -139,17 +120,10 @@
   @include mirrored-ramp-color(--lk-danger, error, 500);
 }
 
-.matrix-call-view--compact {
-  // Single-tile compact mode has nothing to pin (there's only one tile) —
-  // hide any focus toggle the tile might render on hover.
-  .lk-participant-tile .lk-focus-toggle-button {
-    display: none;
-  }
-
-  // FocusLayout's default 2-column grid is meaningless when we only render
-  // one tile; stretch it to fill the available area instead.
-  .lk-focus-layout {
-    grid-template-columns: 1fr;
-    height: 100%;
+// The mini view's tile fills its window, which has the border and corners.
+.matrix-call-view--compact .lk-participant-tile {
+  &,
+  &::after {
+    border-radius: 0;
   }
 }

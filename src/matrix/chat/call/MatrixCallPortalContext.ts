@@ -10,7 +10,14 @@ export interface WidgetPosition {
   y: number;
 }
 
-export type PopOutCandidate = 'screen_share' | 'camera' | null;
+/** The messages of the conversation the call is docked in. */
+export interface DockedChat {
+  visible: boolean;
+  unread: number;
+  toggle: () => void;
+  /** Set when the call is above the messages, and as tall as its tiles. */
+  stageMaxHeight?: number;
+}
 
 interface MatrixCallPortalContextValue {
   registeredSlot: PortalSlotEntry | null;
@@ -23,16 +30,15 @@ interface MatrixCallPortalContextValue {
   setIsInDocumentPiP: (v: boolean) => void;
   onReturnToCall: (cb: () => void) => () => void;
   requestReturnToCall: () => void;
-  /** Widget asks the host to enter/exit PiP (document if available, else video). */
+  /** Asks the host to move the call into a Document PiP window, or back. */
   onTogglePopOut: (cb: () => void) => () => void;
   requestTogglePopOut: () => void;
   /**
-   * What MatrixCallView currently has worth popping out. The widget only
-   * shows its "Pop out" button when this is non-null and picks the matching
-   * `<video>` element accordingly.
+   * Set by the conversation while it has the call docked: the button that
+   * shows its messages sits in the call's own bar, in another React tree.
    */
-  popOutCandidate: PopOutCandidate;
-  setPopOutCandidate: (c: PopOutCandidate) => void;
+  dockedChat: DockedChat | null;
+  setDockedChat: (chat: DockedChat | null) => void;
 }
 
 const noop = () => {};
@@ -50,6 +56,6 @@ export const MatrixCallPortalContext =
     requestReturnToCall: noop,
     onTogglePopOut: () => noop,
     requestTogglePopOut: noop,
-    popOutCandidate: null,
-    setPopOutCandidate: noop,
+    dockedChat: null,
+    setDockedChat: noop,
   });

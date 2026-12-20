@@ -1,10 +1,9 @@
 import {
-  ArrowsInSimpleIcon,
-  ArrowsOutSimpleIcon,
   ChatsCircleIcon,
   CloudArrowUpIcon,
   PhoneIcon,
 } from '@phosphor-icons/react';
+import classNames from 'classnames';
 import {
   FC,
   useCallback,
@@ -16,7 +15,7 @@ import {
 } from 'react';
 import Dropzone from 'react-dropzone';
 
-import { BaseButton, Tooltip } from 'waldur-ui';
+import { BaseButton } from 'waldur-ui';
 
 import { LoadingErred } from '@/core/LoadingErred';
 import { translate } from '@/i18n';
@@ -25,8 +24,10 @@ import { NoResult } from '@/navigation/header/search/NoResult';
 import { useUser } from '@/workspace/hooks';
 
 import { CallInProgressBanner } from './call/CallInProgressBanner';
+import { getConversationLayout, getStageMaxHeight } from './call/callLayout';
 import { MatrixCallDockSlot } from './call/MatrixCallDockSlot';
 import { MatrixCallPortalContext } from './call/MatrixCallPortalContext';
+import { useElementSize } from './call/useElementSize';
 import { useMatrixCall } from './call/useMatrixCall';
 import { MatrixChatHeader } from './MatrixChatHeader';
 import { MatrixDesktopNotificationsNotice } from './MatrixDesktopNotificationsNotice';
@@ -89,7 +90,12 @@ export const MatrixChatDrawer: FC<MatrixChatDrawerProps> = ({
     roomUuid,
   );
   const { callState, callRoomId, callRoomUuid } = useMatrixCall();
-  const { requestReturnToCall } = useContext(MatrixCallPortalContext);
+  const {
+    requestReturnToCall,
+    isInDocumentPiP,
+    registeredSlot,
+    setDockedChat,
+  } = useContext(MatrixCallPortalContext);
   const { rooms: allRooms } = useAllMatrixRooms();
   const memberNames = useRoomMemberNames(roomUuid);
   const memberImages = useRoomMemberImages(roomUuid);
@@ -190,15 +196,66 @@ export const MatrixChatDrawer: FC<MatrixChatDrawerProps> = ({
     ? allRooms.find((r) => r.uuid === callRoomUuid)
     : null;
 
-  // Hidden during a live call lets the user focus on the video. Reset to
-  // visible whenever there's no live call (ended or errored) so chat is never
-  // stranded behind the toggle, which is itself hidden outside a live call.
-  const [chatVisible, setChatVisible] = useState(true);
+  const [bodyEl, setBodyEl] = useState<HTMLDivElement | null>(null);
+  const { width, height } = useElementSize(bodyEl);
+  // The button that shows the chat sits in the call's bar. Where that is not
+  // here, the chat stays up: the call failed, is in a Picture-in-Picture
+  // window, or in another view of this room (the drawer over the project's
+  // Communication tab).
+  const holdsCall = Boolean(bodyEl?.contains(registeredSlot?.el ?? null));
+  const hasCallBar = callLive && !isInDocumentPiP && holdsCall;
+  const ownLayout = getConversationLayout(width, height);
+  const layout = !hasCallBar && ownLayout === 'single' ? 'stacked' : ownLayout;
+  // Null until the user chooses: with room for one, a call opens on the call.
+  const [chatChoice, setChatChoice] = useState<boolean | null>(null);
   useEffect(() => {
-    if (!callLive) setChatVisible(true);
+    if (!callLive) setChatChoice(null);
   }, [callLive]);
+  const chatOpen = !hasCallBar || (chatChoice ?? layout !== 'single');
+  const showChat = !showCallView || chatOpen;
+  const chatBelowCall = showCallView && layout === 'stacked';
 
-  const showChat = !showCallView || chatVisible;
+  const room = allRooms.find((r) => r.uuid === roomUuid);
+  // As in the room list, a muted room's unread waits unannounced.
+  const unread =
+    room && room.notificationLevel !== 'mute' ? room.unreadCount : 0;
+  const callDocked = showCallView && hasCallBar;
+  const stageMaxHeight =
+    chatBelowCall && chatOpen && height > 0
+      ? getStageMaxHeight(height)
+      : undefined;
+  useEffect(() => {
+    if (!callDocked) return;
+    setDockedChat({
+      visible: chatOpen,
+      unread,
+      toggle: () => setChatChoice(!chatOpen),
+      stageMaxHeight,
+    });
+    return () => setDockedChat(null);
+  }, [callDocked, chatOpen, unread, stageMaxHeight, setDockedChat]);
+
+  const callPaneClass =
+    !showChat || layout === 'beside'
+      ? 'grow'
+      : layout === 'single'
+        ? // Only the call's bar (CALL_BAR_HEIGHT and less than the stage's
+          // padding), so that the call stays here rather than float over the
+          // messages being read.
+          'h-17 shrink-0'
+        : hasCallBar
+          ? // As tall as the call's tiles; the minimum, CALL_MIN_HEIGHT, is
+            // for a call that is connecting and has none yet.
+            'min-h-47 shrink-0'
+          : // A failed call's message, or where a popped out one went: gives
+            // way to the message box.
+            'h-45';
+  const chatPaneClass =
+    showCallView && layout === 'beside'
+      ? 'w-90 shrink-0 border-s border-secondary'
+      : chatBelowCall && !hasCallBar
+        ? 'min-h-38 grow shrink-0 basis-0'
+        : 'min-h-0 grow';
 
   // An ended session has no client left, so its panel replaces the
   // conversation whatever the drawer showed before.
@@ -238,11 +295,7 @@ export const MatrixChatDrawer: FC<MatrixChatDrawerProps> = ({
             )}
             <MatrixChatHeader
               roomUuid={roomUuid}
-              roomName={
-                roomName ||
-                allRooms.find((r) => r.uuid === roomUuid)?.room_name ||
-                translate('Chat')
-              }
+              roomName={roomName || room?.room_name || translate('Chat')}
               roomAlias={roomAlias}
               projectUuid={projectUuid}
               discussionUuid={discussionUuid}
@@ -273,7 +326,15 @@ export const MatrixChatDrawer: FC<MatrixChatDrawerProps> = ({
               </div>
             )}
 
-            <div className="grow overflow-hidden flex flex-col">
+            <div
+              ref={setBodyEl}
+              data-testid="conversation-body"
+              data-layout={showCallView ? layout : undefined}
+              className={classNames(
+                'min-h-0 grow overflow-hidden flex',
+                !(showCallView && layout === 'beside') && 'flex-col',
+              )}
+            >
               {showConnectionError && (
                 <div className="grow flex items-center justify-center p-3">
                   <LoadingErred
@@ -289,106 +350,78 @@ export const MatrixChatDrawer: FC<MatrixChatDrawerProps> = ({
               )}
               {showCallView && (
                 <div
-                  className="relative overflow-hidden flex"
-                  style={{ flex: showChat ? '0 0 60%' : '1 1 auto' }}
+                  className={classNames(
+                    'relative min-w-0 overflow-hidden flex',
+                    callPaneClass,
+                  )}
                 >
                   <MatrixCallDockSlot roomId={activeRoomId} />
-                  {callLive && (
-                    <div className="absolute top-2 end-2" style={{ zIndex: 2 }}>
-                      <Tooltip
-                        label={
-                          chatVisible
-                            ? translate('Hide chat')
-                            : translate('Show chat')
-                        }
-                        side="left"
-                      >
-                        <BaseButton
-                          onClick={() => setChatVisible((v) => !v)}
-                          aria-label={
-                            chatVisible
-                              ? translate('Hide chat')
-                              : translate('Show chat')
-                          }
-                          variant="tertiary"
-                          size="sm"
-                          iconNode={
-                            chatVisible ? (
-                              <ArrowsOutSimpleIcon weight="bold" />
-                            ) : (
-                              <ArrowsInSimpleIcon weight="bold" />
-                            )
-                          }
-                        />
-                      </Tooltip>
-                    </div>
-                  )}
                 </div>
               )}
               {showChat && !showConnectionError && (
-                <div className="grow overflow-hidden flex flex-col">
-                  {roomOpenElsewhere ? (
-                    <NoResult
-                      icon={<ChatsCircleIcon weight="bold" size={24} />}
-                      title={translate('Another conversation is open')}
-                      message={translate(
-                        'Only one conversation can be open at a time.',
-                      )}
-                      buttonTitle={translate('Open here')}
-                      callback={() => showRoomHere(roomUuid)}
-                    />
-                  ) : (
-                    <MatrixMessageList
-                      messages={messages}
-                      userId={userId}
-                      memberNames={resolvedMemberNames}
+                <div className={classNames('flex flex-col', chatPaneClass)}>
+                  <div className="min-h-0 grow overflow-hidden flex flex-col">
+                    {roomOpenElsewhere ? (
+                      <NoResult
+                        icon={<ChatsCircleIcon weight="bold" size={24} />}
+                        title={translate('Another conversation is open')}
+                        message={translate(
+                          'Only one conversation can be open at a time.',
+                        )}
+                        buttonTitle={translate('Open here')}
+                        callback={() => showRoomHere(roomUuid)}
+                      />
+                    ) : (
+                      <MatrixMessageList
+                        messages={messages}
+                        userId={userId}
+                        memberNames={resolvedMemberNames}
+                        memberImages={memberImages}
+                        loading={
+                          !restoring &&
+                          (loading ||
+                            connectionState === 'connecting' ||
+                            roomNotOpen)
+                        }
+                        loadingOlder={loadingOlder}
+                        hasOlderMessages={hasOlderMessages}
+                        onLoadOlder={loadOlderMessages}
+                        onReadLatest={markRoomRead}
+                      />
+                    )}
+                  </div>
+                  {!roomNotOpen && (
+                    <MatrixTypingIndicator
+                      typingUsers={typingUsers}
                       memberImages={memberImages}
-                      loading={
-                        !restoring &&
-                        (loading ||
-                          connectionState === 'connecting' ||
-                          roomNotOpen)
-                      }
-                      loadingOlder={loadingOlder}
-                      hasOlderMessages={hasOlderMessages}
-                      onLoadOlder={loadOlderMessages}
-                      onReadLatest={markRoomRead}
                     />
                   )}
+                  <div className="tc-composer-dock">
+                    {/* Beside the composer: the offer follows a message sent. A chat
+                        below a call has no room for it, so it waits. */}
+                    {isChatNotificationsEnabled() && !chatBelowCall && (
+                      <MatrixDesktopNotificationsNotice />
+                    )}
+                    <MatrixMessageInput
+                      roomUuid={roomUuid}
+                      uploadFile={uploadFile}
+                      uploading={uploading}
+                      pendingFiles={pendingFiles}
+                      addFiles={addFiles}
+                      removePending={removePending}
+                      unstage={unstage}
+                      onStartRecording={startRecording}
+                      recordingSupported={recorder.supported}
+                      recording={recorder.state === 'recording' || sendingVoice}
+                      recordingElapsedMs={recorder.elapsedMs}
+                      sendingVoice={sendingVoice}
+                      onCancelRecording={recorder.cancel}
+                      onSendVoice={sendVoiceMessage}
+                    />
+                  </div>
                 </div>
               )}
             </div>
-
-            {showChat && !showConnectionError && !roomNotOpen && (
-              <MatrixTypingIndicator
-                typingUsers={typingUsers}
-                memberImages={memberImages}
-              />
-            )}
-            {showChat && !showConnectionError && (
-              <div className="tc-composer-dock">
-                {/* Beside the composer: the offer follows a message sent. */}
-                {isChatNotificationsEnabled() && (
-                  <MatrixDesktopNotificationsNotice />
-                )}
-                <MatrixMessageInput
-                  roomUuid={roomUuid}
-                  uploadFile={uploadFile}
-                  uploading={uploading}
-                  pendingFiles={pendingFiles}
-                  addFiles={addFiles}
-                  removePending={removePending}
-                  unstage={unstage}
-                  onStartRecording={startRecording}
-                  recordingSupported={recorder.supported}
-                  recording={recorder.state === 'recording' || sendingVoice}
-                  recordingElapsedMs={recorder.elapsedMs}
-                  sendingVoice={sendingVoice}
-                  onCancelRecording={recorder.cancel}
-                  onSendVoice={sendVoiceMessage}
-                />
-              </div>
-            )}
           </div>
         )}
       </Dropzone>

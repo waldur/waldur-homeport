@@ -13,8 +13,8 @@ import {
   WIDGET_WIDTH,
 } from './MatrixCallFloatingWidget';
 import {
+  DockedChat,
   MatrixCallPortalContext,
-  PopOutCandidate,
   PortalSlotEntry,
   WidgetPosition,
 } from './MatrixCallPortalContext';
@@ -60,7 +60,7 @@ export const MatrixCallPortalProvider: FC<PropsWithChildren> = ({
   const [widgetPosition, setWidgetPositionState] =
     useState<WidgetPosition>(loadPosition);
   const [isInDocumentPiP, setIsInDocumentPiP] = useState(false);
-  const [popOutCandidate, setPopOutCandidate] = useState<PopOutCandidate>(null);
+  const [dockedChat, setDockedChat] = useState<DockedChat | null>(null);
   const returnListenersRef = useRef<Set<() => void>>(new Set());
   const popOutListenersRef = useRef<Set<() => void>>(new Set());
 
@@ -116,8 +116,8 @@ export const MatrixCallPortalProvider: FC<PropsWithChildren> = ({
       requestReturnToCall,
       onTogglePopOut,
       requestTogglePopOut,
-      popOutCandidate,
-      setPopOutCandidate,
+      dockedChat,
+      setDockedChat,
     }),
     [
       registeredSlot,
@@ -130,7 +130,7 @@ export const MatrixCallPortalProvider: FC<PropsWithChildren> = ({
       requestReturnToCall,
       onTogglePopOut,
       requestTogglePopOut,
-      popOutCandidate,
+      dockedChat,
     ],
   );
 

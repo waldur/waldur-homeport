@@ -41,9 +41,9 @@ export const CallTimelineRow: FC<{
   return (
     <div className="tc-call-event" data-event-id={message.eventId}>
       {started ? (
-        <PhoneIcon size={14} weight="bold" />
+        <PhoneIcon size={14} weight="bold" className="shrink-0" />
       ) : (
-        <PhoneSlashIcon size={14} weight="bold" />
+        <PhoneSlashIcon size={14} weight="bold" className="shrink-0" />
       )}
       <span>
         {started

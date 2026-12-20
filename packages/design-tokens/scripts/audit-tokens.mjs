@@ -65,6 +65,7 @@ export const KNOWN_RUNTIME_PREFIXES = [
   '--brand-', // Runtime-injected brand ramp (initBrandTokens)
   '--font-', // Runtime-injected typography (initFontFamily)
   '--radix-', // Radix UI dynamic animation/presence properties
+  '--lk-', // LiveKit components' own variables (@livekit/components-styles)
   '--bs-', // Legacy variables
   '--kt-', // Legacy layout dimensions
   '--test-', // Mock variables in unit tests

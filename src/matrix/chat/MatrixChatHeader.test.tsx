@@ -188,6 +188,14 @@ describe('MatrixChatHeader', () => {
     expect(await screen.findByText('End call')).toBeTruthy();
   });
 
+  it('shows a lock by the room name during its encrypted call', () => {
+    h.call.callState = 'connected';
+    h.call.callRoomUuid = 'room-1';
+    h.call.encrypted = true;
+    renderHeader({ roomAlias: '#llm:server' });
+    expect(screen.getByLabelText('End-to-end encrypted')).toBeInTheDocument();
+  });
+
   it('shows a disabled "Start call" when the active call is in a different room', async () => {
     const user = userEvent.setup();
     h.call.rtcAvailable = true;

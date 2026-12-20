@@ -477,6 +477,44 @@ describe('MatrixMessageList scroll preservation', () => {
     expect(scrollIntoView).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['stays on the newest message', 500, 1000],
+    ['keeps its place further up', 200, 200],
+  ])('%s when the list gets shorter', (_, scrollTop, expected) => {
+    const callbacks: (() => void)[] = [];
+    const original = globalThis.ResizeObserver;
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          callbacks.push(callback);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const { container } = renderList();
+    vi.stubGlobal('ResizeObserver', original);
+    // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
+    const stream = container.querySelector('.tc-stream') as HTMLDivElement;
+    const size = (clientHeight: number) =>
+      Object.defineProperties(stream, {
+        scrollHeight: { value: 1000, configurable: true },
+        clientHeight: { value: clientHeight, configurable: true },
+      });
+    const resize = () => callbacks.forEach((callback) => callback());
+    size(500);
+    resize();
+    stream.scrollTop = scrollTop;
+    fireEvent.scroll(stream);
+
+    size(100);
+    // The browser's own, for a position it adjusted: it comes before resize.
+    fireEvent.scroll(stream);
+    resize();
+    expect(stream.scrollTop).toBe(expected);
+  });
+
   it('does not scroll to bottom when older messages prepend while user is scrolled up', () => {
     const { container, rerender } = renderList({
       messages: [message('evt-2', 2000), message('evt-3', 3000)],

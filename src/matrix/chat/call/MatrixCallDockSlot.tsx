@@ -88,7 +88,7 @@ export const MatrixCallDockSlot: FC<MatrixCallDockSlotProps> = ({ roomId }) => {
     return (
       <div
         data-testid="dock-slot-pip-placeholder"
-        className="overflow-hidden flex flex-col items-center justify-center gap-1.5 h-full w-full bg-brand-subtle"
+        className="overflow-y-auto flex flex-col items-center justify-center-safe gap-1.5 h-full w-full bg-brand-subtle"
       >
         <PictureInPictureIcon
           size={32}
