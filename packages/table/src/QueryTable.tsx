@@ -1,5 +1,5 @@
 import { UseQueryResult } from '@tanstack/react-query';
-import { FC, useRef } from 'react';
+import { FC, useCallback, useRef } from 'react';
 
 import Table from './BaseTable';
 import { Column, TableProps } from './types';
@@ -110,15 +110,21 @@ export function QueryTable<T>({
     query.data ?? NO_ROWS,
     query.dataUpdatedAt,
   );
+  // One function for the table's whole life: the table fetches again when
+  // `fetch` changes, and a refetch renders this again, so a new function
+  // each render would refetch the list without end.
+  const refetchRef = useRef(query.refetch);
+  refetchRef.current = query.refetch;
+  const fetch = useCallback(() => {
+    refetchRef.current();
+  }, []);
   return (
     <Table
       {...tableProps}
       columns={useStableColumns(columns).map(withoutSorting)}
       loading={query.isLoading || tableProps.loading}
       error={query.isError ? query.error : tableProps.error}
-      fetch={() => {
-        query.refetch();
-      }}
+      fetch={fetch}
       title={title}
       // The bar holds the title and Refresh; a list under a page header
       // that already names it has neither.

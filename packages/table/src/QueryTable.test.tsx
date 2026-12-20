@@ -1,5 +1,9 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, renderHook, screen } from '@testing-library/react';
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQuery,
+} from '@tanstack/react-query';
+import { act, render, renderHook, screen } from '@testing-library/react';
 import { ReactNode } from 'react';
 import { Provider } from 'react-redux';
 import { describe, expect, it, vi } from 'vitest';
@@ -114,6 +118,27 @@ describe('QueryTable', () => {
     );
     expect(await screen.findByText('Something went wrong')).toBeTruthy();
     expect(screen.queryByText('Nothing here')).toBeNull();
+  });
+
+  it('fetches once, not on every render its own refetch causes', async () => {
+    const queryFn = vi.fn(() => Promise.resolve(makeRows(2)));
+    const Page = () => {
+      const query = useQuery({ queryKey: ['test-refetch-loop'], queryFn });
+      return (
+        <QueryTable
+          table="test-refetch-loop"
+          query={query}
+          columns={columns}
+          emptyMessage="Nothing"
+        />
+      );
+    };
+    render(<Page />, { wrapper });
+    expect(await screen.findByText('Row 2')).toBeTruthy();
+    // A refetch updates the query, which renders the table again: were that
+    // to fetch once more, the list would be fetched over and over.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
+    expect(queryFn.mock.calls.length).toBeLessThanOrEqual(2);
   });
 });
 
