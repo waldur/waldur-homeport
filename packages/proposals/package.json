@@ -23,6 +23,7 @@
     "waldur-notifications": "workspace:*",
     "waldur-projects": "workspace:*",
     "waldur-shell": "workspace:*",
+    "waldur-table": "workspace:*",
     "waldur-ui": "workspace:*"
   },
   "devDependencies": {

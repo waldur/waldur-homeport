@@ -8,6 +8,7 @@ import {
   ProviderRequestedOffering,
 } from 'waldur-js-client';
 
+import { needsOfferingManagers } from 'waldur-proposals';
 import { AlertItem, PropertyItem, PropertyList } from 'waldur-ui';
 
 import { Link } from '@/core/Link';
@@ -19,10 +20,9 @@ import { ROW_SECTIONS_CLASS, RowSection } from '@/proposals/ExpandableRowParts';
 import { ExpandableContainer } from '@/table/ExpandableContainer';
 import { useUser } from '@/workspace/hooks';
 
-import { callFilterParam } from './offeringDemand';
 import {
+  callFilterParam,
   getTeamPeople,
-  needsOfferingManagers,
   offeringTeamLink,
   phaseLabel,
   stepDoerText,

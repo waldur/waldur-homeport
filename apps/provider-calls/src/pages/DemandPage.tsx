@@ -1,110 +1,81 @@
-import { translate } from 'waldur-i18n-runtime';
+import { useMemo } from 'react';
+import { formatDateTime, translate } from 'waldur-i18n-runtime';
 import { OfferingDemand } from 'waldur-js-client';
 import { Page, PageHeader } from 'waldur-layout';
+import {
+  DemandComponentsRow,
+  DemandRoundRow,
+  groupDemandRows,
+} from 'waldur-proposals';
 import { Column, QueryTable, withRows } from 'waldur-table';
 
-import { PAGE_TITLES } from '../components';
-import { DASH, formatAmount } from '../format';
+import { PAGE_TITLES, PortalLink } from '../components';
+import { DASH } from '../format';
+import { publicCallUrl } from '../links';
 import { Provider } from '../providers';
 import { useOfferingDemand } from '../queries';
 
+const count = (group: OfferingDemand | null) =>
+  group?.proposals_count ? String(group.proposals_count) : DASH;
+
 /**
- * One row per offering, call and round: proposals still being decided,
- * accepted and closed, with what they request and what was awarded against
- * the call's pools. The endpoint returns the three state groups as separate
- * rows; they are folded into one here.
+ * One row per offering, call and round, as the portal's Demand page has
+ * them: proposals still being decided, accepted and closed counted apart.
+ * Opening a row shows, per component, what each group asks and was awarded,
+ * and what the call's pools have left.
  */
-interface DemandRow {
-  key: string;
-  offering: string;
-  call: string;
-  round: string;
-  cutoff: string | null;
-  pending: number;
-  accepted: number;
-  closed: number;
-  components: Map<
-    string,
-    { name: string; unit: string; requested: number; awarded: number }
-  >;
-}
-
-const fold = (rows: OfferingDemand[]): DemandRow[] => {
-  const byKey = new Map<string, DemandRow>();
-  for (const row of rows) {
-    const key = `${row.requested_offering_uuid}:${row.round_uuid}`;
-    if (!byKey.has(key)) {
-      byKey.set(key, {
-        key,
-        offering: row.offering_name,
-        call: row.call_name,
-        round: row.round_name,
-        cutoff: row.round_cutoff_time,
-        pending: 0,
-        accepted: 0,
-        closed: 0,
-        components: new Map(),
-      });
-    }
-    const folded = byKey.get(key);
-    folded[row.state_group] += row.proposals_count;
-    for (const component of row.components ?? []) {
-      const sum = folded.components.get(component.type) ?? {
-        name: component.name,
-        unit: component.measured_unit,
-        requested: 0,
-        awarded: 0,
-      };
-      sum.requested += component.requested;
-      sum.awarded += component.awarded ?? 0;
-      folded.components.set(component.type, sum);
-    }
-  }
-  return [...byKey.values()];
-};
-
 export const DemandPage = ({ provider }: { provider?: Provider }) => {
   const query = useOfferingDemand(provider?.uuid);
-  const folded = withRows(query, query.data ? fold(query.data) : undefined);
+  const rows = useMemo(
+    () => (query.data ? groupDemandRows(query.data) : undefined),
+    [query.data],
+  );
 
-  const columns: Column<DemandRow>[] = [
+  const columns: Column<DemandRoundRow>[] = [
     {
       id: 'offering',
       title: translate('Offering'),
-      render: ({ row }) => row.offering,
+      render: ({ row }) => row.offering_name,
     },
     {
       id: 'call',
       title: translate('Call'),
-      render: ({ row }) => row.call,
+      // A draft call has no public page yet.
+      render: ({ row }) => (
+        <PortalLink
+          href={
+            row.call_state === 'draft' ? null : publicCallUrl(row.call_uuid)
+          }
+        >
+          {row.call_name}
+        </PortalLink>
+      ),
     },
     {
       id: 'round',
       title: translate('Round'),
-      render: ({ row }) => row.round,
+      render: ({ row }) => row.round_name,
     },
     {
-      id: 'proposals',
-      title: translate('Proposals'),
+      id: 'cutoff',
+      title: translate('Cut-off'),
       render: ({ row }) =>
-        translate('{pending} pending · {accepted} accepted · {closed} closed', {
-          pending: row.pending,
-          accepted: row.accepted,
-          closed: row.closed,
-        }),
+        row.round_cutoff_time ? formatDateTime(row.round_cutoff_time) : DASH,
     },
     {
-      id: 'components',
-      title: translate('Requested / awarded'),
-      render: ({ row }) =>
-        row.components.size === 0
-          ? DASH
-          : [...row.components.values()]
-              .map(
-                (component) =>
-                  `${component.name}: ${formatAmount(component.requested, component.unit)} / ${formatAmount(component.awarded, component.unit)}`,
-              )
-              .join(', '),
+      id: 'pending',
+      title: translate('Pending'),
+      render: ({ row }) => count(row.pending),
+    },
+    {
+      id: 'accepted',
+      title: translate('Accepted'),
+      render: ({ row }) => count(row.accepted),
+    },
+    {
+      id: 'closed',
+      title: translate('Closed'),
+      render: ({ row }) => count(row.closed),
     },
   ];
 
@@ -113,14 +84,15 @@ export const DemandPage = ({ provider }: { provider?: Provider }) => {
       <PageHeader
         title={PAGE_TITLES.demand()}
         description={translate(
-          'How much the calls ask of your offerings, and how much they award.',
+          'Proposals asking for your offerings, by call and round. Expand a round for the amounts per component and what the call’s pools have left.',
         )}
       />
       <QueryTable
         table="provider-calls-demand"
-        query={folded}
+        query={withRows(query, rows)}
         columns={columns}
         rowKey="key"
+        expandableRow={DemandComponentsRow}
         emptyMessage={translate(
           'No call has proposals for your offerings yet.',
         )}

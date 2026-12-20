@@ -1,6 +1,7 @@
 import { FC, useCallback, useMemo } from 'react';
 import { BudgetReportPool } from 'waldur-js-client';
 
+import { componentUnit, formatDemandAmount } from 'waldur-proposals';
 import { Badge, EmptyState, StatCardGrid, Tooltip } from 'waldur-ui';
 
 import { ChartCard } from '@/core/ChartCard';
@@ -8,10 +9,6 @@ import { EChart } from '@/core/EChart';
 import { Link } from '@/core/Link';
 import { useChartThemeColors } from '@/dashboard/chartColors';
 import { translate } from '@/i18n';
-import {
-  componentUnit,
-  formatDemandAmount,
-} from '@/proposals/provider-calls/offeringDemand';
 import { DASH_ESCAPE_CODE } from '@/table/constants';
 import { Column } from '@/table/types';
 import { renderFieldOrDash } from '@/table/utils';

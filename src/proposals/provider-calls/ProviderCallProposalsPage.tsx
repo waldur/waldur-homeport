@@ -5,6 +5,7 @@ import {
   ProviderRequestedResource,
 } from 'waldur-js-client';
 
+import { formatRequestedLimits, RequestedLinesCell } from 'waldur-proposals';
 import { HelpIcon, PropertyItem } from 'waldur-ui';
 
 import { Link } from '@/core/Link';
@@ -17,32 +18,7 @@ import { ExpandableContainer } from '@/table/ExpandableContainer';
 import Table from '@/table/Table';
 import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
-import { renderFieldOrDash } from '@/table/utils';
 import { useCustomer } from '@/workspace/hooks';
-
-import { formatDemandAmount } from './offeringDemand';
-import { formatRequestedLimits, getRequestedLines } from './requestedLines';
-
-/** One compact line per component, so a long request is never cut off. */
-const RequestedCell: FC<{ row: ProviderRequestedResource }> = ({ row }) => {
-  const lines = getRequestedLines(
-    row.limits as Record<string, number>,
-    row.requested_offering?.components,
-  );
-  if (!lines.length) {
-    return <>{renderFieldOrDash(null)}</>;
-  }
-  return (
-    <div className="flex flex-col">
-      {lines.map((line) => (
-        <span key={line.key} className="whitespace-nowrap">
-          <span className="text-quaternary">{line.label}: </span>
-          {formatDemandAmount(line.amount, line.unit)}
-        </span>
-      ))}
-    </div>
-  );
-};
 
 /** The resource the proposal's award provisioned, once there is one. */
 const ProvisionedResourceRow: FC<{
@@ -175,7 +151,12 @@ const ProviderCallProposalsTable: FC<{ providerUuid: string }> = ({
     },
     {
       title: translate('Requested'),
-      render: RequestedCell,
+      render: ({ row }) => (
+        <RequestedLinesCell
+          limits={row.limits}
+          components={row.requested_offering?.components}
+        />
+      ),
       // One whole line per component: the cell widens rather than cut one.
       ellipsis: false,
     },

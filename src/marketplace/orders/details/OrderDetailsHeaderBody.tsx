@@ -1,6 +1,7 @@
 import { DownloadSimpleIcon } from '@phosphor-icons/react';
 import { OrderDetails } from 'waldur-js-client';
 
+import { OrderAwardLimits } from 'waldur-proposals';
 import { Badge, PropertyItem, PropertyList, SingleProperty } from 'waldur-ui';
 
 import { FileDownloader } from '@/form/upload/FileDownloader';
@@ -9,7 +10,7 @@ import { canUseMarketplaceShopUi } from '@/marketplace/canUseMarketplaceShopUi';
 import { propVal } from '@/property/propertyFields';
 import { useUser } from '@/workspace/hooks';
 
-import { OrderAwardLimits, OrderAwardSource } from '../OrderAwardContext';
+import { OrderAwardSource } from '../OrderAwardContext';
 import { shouldLinkProviderResource } from '../utils';
 
 import { OrderDetailsQuickBody } from './OrderDetailsQuickBody';

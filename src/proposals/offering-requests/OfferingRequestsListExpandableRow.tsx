@@ -1,14 +1,15 @@
 import { FunctionComponent } from 'react';
 import { ProviderRequestedOffering } from 'waldur-js-client';
 
+import {
+  formatDemandAmount,
+  getRequestedLines,
+  OfferingRequestCommitments,
+} from 'waldur-proposals';
 import { PropertyItem, PropertyList } from 'waldur-ui';
 
 import { translate } from '@/i18n';
-import { formatDemandAmount } from '@/proposals/provider-calls/offeringDemand';
-import { getRequestedLines } from '@/proposals/provider-calls/requestedLines';
 import { ExpandableContainer } from '@/table/ExpandableContainer';
-
-import { OfferingRequestCommitments } from './OfferingRequestCommitments';
 
 interface OwnProps {
   row: ProviderRequestedOffering;

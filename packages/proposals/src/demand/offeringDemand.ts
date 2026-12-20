@@ -1,13 +1,16 @@
+import { formatUsageValue, translate } from 'waldur-i18n-runtime';
 import {
   OfferingDemand,
   OfferingDemandComponent,
   OfferingDemandPool,
 } from 'waldur-js-client';
 
-import { componentLabel, componentUnit } from 'waldur-proposals';
+import { componentLabel, componentUnit } from '../requestedLines';
 
-import { formatUsageValue } from '@/core/formatNumber';
-import { translate } from '@/i18n';
+/**
+ * What the calls ask of a provider's offerings, round by round, as both the
+ * portal's Demand page and the provider call desk set it out.
+ */
 
 /**
  * One row of the Demand table: a round of a call on one of the provider's
@@ -42,10 +45,6 @@ export const formatDemandAmount = (
   if (!amount) return '';
   return unit ? `${amount} ${unit}` : amount;
 };
-
-/** The component's unit and the period its amounts are per. */
-// Shared with the micro-apps (waldur-proposals).
-export { componentLabel, componentUnit };
 
 /** One component of a round row, its figures side by side. */
 export interface DemandComponentRow {
@@ -157,7 +156,3 @@ export const roundOptions = (
   }
   return [...seen].map(([value, label]) => ({ value, label }));
 };
-
-/** The Demand page's `call` filter as a link carries it. */
-export const callFilterParam = (callUuid: string, callName: string) =>
-  `${callUuid}::${callName}`;

@@ -7,30 +7,38 @@ proposal domain built from them.
 
 ## What is here
 
-| Module                                     | What it holds                                                                                                |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `contributions/queries.ts`                 | Query hooks and keys for a proposal's contributions, their form answers, offering assessments and reopenings |
-| `workflow/queries.ts`                      | Workflow state and step queries, `latestInstanceOfEachStep`                                                  |
-| `outcomes.ts`                              | Wording of step and contribution outcomes and statuses                                                       |
-| `CoiDeclaration`                           | The conflict-of-interest declaration a contributor confirms                                                  |
-| `conflicts/ConflictCheckCard`              | What an evaluator reads before the proposal opens: title, summary, applicants, requested resources           |
-| `conflicts/ReportConflictDialog`           | Report a conflict of interest with a proposal one holds a role on                                            |
-| `conflicts/coiTypes`                       | The types of conflict of interest, for a call's settings and a report                                        |
-| `contributions/ContributionOutcomeBadge`   | An outcome as a badge                                                                                        |
-| `contributions/SubmitContributionDialog`   | Submit a contribution with its outcome, conditions and comment                                               |
-| `contributions/DelegateContributionDialog` | Hand a contribution on to one of its candidates                                                              |
-| `contributions/useContributionActions`     | Accept, decline and take back a handed-on contribution                                                       |
-| `contributions/ContributionCard`           | One contribution with the actions its holder may take                                                        |
-| `configuration/ProposalFieldsSection`      | A call's Project details fields, supporting document formats and PDF page limit, with their wording          |
-| `inputs/queries.ts`                        | Queries and rules for what earlier steps produced (`step_inputs`) and the reports released to the applicant  |
-| `inputs/StepOutputs`                       | Those outputs read-only: `StepInputsList`, `ContributionOutput`, `ReleasedReportBody`                        |
-| `inputs/StepAnswerValue`                   | A step answer as its reader sees it, a stored file as a download                                             |
-| `review/reviewScale.ts`                    | The scale a call scores reviews on, and a score written against it                                           |
-| `files`                                    | Stored files of answers and documents: `isFileUpload`, `FileLink`, `downloadApiFile`                         |
-| `expert/proposalRoles.ts`                  | An expert's evaluator roles, and whether one opens its proposal now (`isRoleInEffect`)                       |
-| `stepForm/StepChecklistForm`               | A step's form (`step_checklist`) with Save, and the actions an app adds below it (`renderActions`)           |
-| `stepForm/answers.ts`                      | A form's answers: which are filled, which required ones are missing, what to send                            |
-| `stepForm/answerFileUploader.ts`           | Upload of a file answer, and its error wording                                                               |
+| Module                                          | What it holds                                                                                                |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `contributions/queries.ts`                      | Query hooks and keys for a proposal's contributions, their form answers, offering assessments and reopenings |
+| `workflow/queries.ts`                           | Workflow state and step queries, `latestInstanceOfEachStep`                                                  |
+| `outcomes.ts`                                   | Wording of step and contribution outcomes and statuses                                                       |
+| `CoiDeclaration`                                | The conflict-of-interest declaration a contributor confirms                                                  |
+| `conflicts/ConflictCheckCard`                   | What an evaluator reads before the proposal opens: title, summary, applicants, requested resources           |
+| `conflicts/ReportConflictDialog`                | Report a conflict of interest with a proposal one holds a role on                                            |
+| `conflicts/coiTypes`                            | The types of conflict of interest, for a call's settings and a report                                        |
+| `contributions/ContributionOutcomeBadge`        | An outcome as a badge                                                                                        |
+| `contributions/SubmitContributionDialog`        | Submit a contribution with its outcome, conditions and comment                                               |
+| `contributions/DelegateContributionDialog`      | Hand a contribution on to one of its candidates                                                              |
+| `contributions/useContributionActions`          | Accept, decline and take back a handed-on contribution                                                       |
+| `contributions/ContributionCard`                | One contribution with the actions its holder may take                                                        |
+| `configuration/ProposalFieldsSection`           | A call's Project details fields, supporting document formats and PDF page limit, with their wording          |
+| `inputs/queries.ts`                             | Queries and rules for what earlier steps produced (`step_inputs`) and the reports released to the applicant  |
+| `inputs/StepOutputs`                            | Those outputs read-only: `StepInputsList`, `ContributionOutput`, `ReleasedReportBody`                        |
+| `inputs/StepAnswerValue`                        | A step answer as its reader sees it, a stored file as a download                                             |
+| `review/reviewScale.ts`                         | The scale a call scores reviews on, and a score written against it                                           |
+| `files`                                         | Stored files of answers and documents: `isFileUpload`, `FileLink`, `downloadApiFile`                         |
+| `expert/proposalRoles.ts`                       | An expert's evaluator roles, and whether one opens its proposal now (`isRoleInEffect`)                       |
+| `stepForm/StepChecklistForm`                    | A step's form (`step_checklist`) with Save, and the actions an app adds below it (`renderActions`)           |
+| `stepForm/answers.ts`                           | A form's answers: which are filled, which required ones are missing, what to send                            |
+| `stepForm/answerFileUploader.ts`                | Upload of a file answer, and its error wording                                                               |
+| `requestedLines.ts`                             | What a proposal asks of an offering, named and in units with their period (`getRequestedLines`)              |
+| `RequestedLinesCell`                            | Those lines in a table cell, one compact line per component                                                  |
+| `demand/offeringDemand.ts`                      | Demand rows: pending, accepted and closed groups of a round side by side, per component, with pools          |
+| `demand/DemandComponentsRow`                    | A demand row opened: each component's asks, awards and what the call's pools have left                       |
+| `offering-requests/OfferingRequestCommitments`  | What a provider commits to by accepting a call's request: plan, per-proposal bounds, pools                   |
+| `offering-requests/AcceptOfferingRequestDialog` | Accept a call's request with those commitments, warning when the offering has no managers                    |
+| `offering-requests/offeringManagers.ts`         | `needsOfferingManagers`: the call hands steps to the offering's team and nobody is on it                     |
+| `awards/awardLimits`                            | An award's amounts per component, granted against requested (`getAwardLimitLines`, `OrderAwardLimits`)       |
 
 ## Rules
 
@@ -38,6 +46,8 @@ proposal domain built from them.
   props: who is signed in (`currentUserUuid`), where its pages are
   (`formHref`). Links go through `waldur-ui`'s `AppLink`, drawn by the app's
   `LinkProvider`.
+  Tables are `waldur-table`'s, whose page and sorting live in the tables
+  store the app already provides (the portal's, or `mountMicroApp`'s).
 - **The backend decides what a viewer may do.** A contribution carries
   `can_fill`, `can_delegate` and `can_accept`; the components show the
   actions those allow and add no permission logic of their own.

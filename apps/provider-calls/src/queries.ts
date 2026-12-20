@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getAllPages, MAX_PAGE_SIZE } from 'waldur-api-client';
 import {
   marketplaceOrdersList,
+  marketplacePublicOfferingsRetrieve,
   MyTask,
   OfferingDemand,
   OrderDetails,
@@ -108,6 +109,26 @@ export const useOfferingDemand = (providerUuid?: string) =>
   });
 
 export const PROVIDER_CALLS_QUERY_KEY = KEY;
+
+/**
+ * An offering's components, to name an order's amounts and give their units.
+ * They seldom change, and every order on the offering shares one fetch.
+ */
+export const useOfferingComponents = (offeringUuid: string | undefined) =>
+  useQuery({
+    // Not under KEY: an offering's components do not change when an award
+    // is approved, which invalidates everything under KEY.
+    queryKey: ['offering-components', offeringUuid],
+    enabled: Boolean(offeringUuid),
+    queryFn: async () =>
+      (
+        await marketplacePublicOfferingsRetrieve({
+          path: { uuid: offeringUuid },
+          query: { field: ['components'] },
+        })
+      ).data.components,
+    staleTime: 5 * 60 * 1000,
+  });
 
 /**
  * The orders that awards placed on the provider's offerings. An award is

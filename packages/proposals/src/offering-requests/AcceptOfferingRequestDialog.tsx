@@ -1,33 +1,39 @@
+import { InvalidateQueryFilters } from '@tanstack/react-query';
 import { FC } from 'react';
+import { translate } from 'waldur-i18n-runtime';
 import {
   proposalRequestedOfferingsAccept,
   ProviderRequestedOffering,
 } from 'waldur-js-client';
+import { useManagedMutation } from 'waldur-shell';
+import {
+  AlertItem,
+  BaseButton,
+  CloseDialogButton,
+  ModalDialog,
+} from 'waldur-ui';
 
-import { AlertItem, BaseButton } from 'waldur-ui';
-
-import { translate } from '@/i18n';
-import { CloseDialogButton } from '@/modal/CloseDialogButton';
-import { ModalDialog } from '@/modal/ModalDialog';
-import { useManagedMutation } from '@/modal/useManagedMutation';
-import { needsOfferingManagers } from '@/proposals/provider-calls/providerCalls';
-
+import { needsOfferingManagers } from './offeringManagers';
 import { OfferingRequestCommitments } from './OfferingRequestCommitments';
-import { OFFERING_REQUEST_ANSWERED_QUERIES } from './queries';
 
 interface AcceptOfferingRequestDialogProps {
-  resolve: { row: ProviderRequestedOffering; refetch: () => void };
+  resolve: {
+    row: ProviderRequestedOffering;
+    refetch?: () => void;
+    /** What else the answer changes in the app: its lists, badges, counts. */
+    invalidateQueries?: InvalidateQueryFilters[];
+  };
 }
 
 /** Accepting a call's request, with what accepting commits the provider to. */
 export const AcceptOfferingRequestDialog: FC<
   AcceptOfferingRequestDialogProps
-> = ({ resolve: { row, refetch } }) => {
+> = ({ resolve: { row, refetch, invalidateQueries } }) => {
   const { mutate, isPending } = useManagedMutation<any, any, void>({
     mutationFn: () =>
       proposalRequestedOfferingsAccept({ path: { uuid: row.uuid } }),
     refetch,
-    invalidateQueries: OFFERING_REQUEST_ANSWERED_QUERIES,
+    invalidateQueries,
     successMessage: translate('Offering request has been accepted.'),
     errorMessage: translate('Unable to accept offering request.'),
   });

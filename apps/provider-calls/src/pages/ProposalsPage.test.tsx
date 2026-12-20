@@ -86,4 +86,39 @@ describe('ProposalsPage', () => {
     await userEvent.type(screen.getByRole('searchbox'), 'fold');
     await waitFor(() => expect(lastQuery().query).toBe('fold'));
   });
+
+  it('names what was requested, with units, as the offering lists it', async () => {
+    listMock.mockResolvedValue({
+      data: [
+        {
+          ...row,
+          limits: { cpu: 100, gpu_hours: 2_500 },
+          requested_offering: {
+            components: [
+              {
+                type: 'gpu_hours',
+                name: 'GPU hours',
+                measured_unit: 'hours',
+                limit_period: 'month',
+              },
+              { type: 'cpu', name: 'CPU cores', measured_unit: 'cores' },
+            ],
+          },
+        },
+      ],
+      response: {
+        headers: new Headers({
+          'content-type': 'application/json',
+          'x-result-count': '1',
+        }),
+      },
+    } as any);
+    render(<ProposalsPage provider={{ uuid: 'provider-1' } as any} />, {
+      wrapper,
+    });
+    expect(await screen.findByText('GPU hours:')).toBeTruthy();
+    expect(screen.getByText('2.5K hours per month')).toBeTruthy();
+    expect(screen.getByText('CPU cores:')).toBeTruthy();
+    expect(screen.getByText('100 cores')).toBeTruthy();
+  });
 });

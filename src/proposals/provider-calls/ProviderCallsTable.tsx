@@ -5,6 +5,7 @@ import {
   proposalRequestedOfferingsFacetsList,
 } from 'waldur-js-client';
 
+import { needsOfferingManagers } from 'waldur-proposals';
 import { Badge } from 'waldur-ui';
 
 import { formatDateTime } from '@/core/dateUtils';
@@ -31,7 +32,6 @@ import { renderFieldOrDash } from '@/table/utils';
 
 import { OfferingTeamStepsRow } from './OfferingTeamStepsRow';
 import { makeProviderCallRowActions } from './ProviderCallRowActions';
-import { needsOfferingManagers } from './providerCalls';
 
 // Counts what each filter can still take; see '@/table/facets'.
 const requestedOfferingFacets = { fetch: proposalRequestedOfferingsFacetsList };

@@ -8,11 +8,7 @@ import { DrawerProvider } from '@/drawer/DrawerContext';
 import { renderWithProviders } from '@/test/harness';
 import { useCustomer } from '@/workspace/hooks';
 
-import { groupDemandRows } from './offeringDemand';
-import {
-  DemandComponentsRow,
-  ProviderCallDemandPage,
-} from './ProviderCallDemandPage';
+import { ProviderCallDemandPage } from './ProviderCallDemandPage';
 
 const list = vi.mocked(proposalOfferingDemandList);
 
@@ -98,22 +94,6 @@ describe('ProviderCallDemandPage', () => {
     expect(list).toHaveBeenCalledWith({
       query: expect.objectContaining({ provider_uuid: 'provider1' }),
     });
-  });
-
-  it('opens a round to its amounts per component and the pools', async () => {
-    list.mockResolvedValue({ data: rows } as any);
-    const [spring] = groupDemandRows(rows as any);
-    renderWithProviders(
-      <DrawerProvider>
-        <Provider store={configureStore()({ tables: {} })}>
-          <DemandComponentsRow row={spring} />
-        </Provider>
-      </DrawerProvider>,
-    );
-    expect(await screen.findByText('20K')).toBeInTheDocument();
-    expect(screen.getByText('30K')).toBeInTheDocument();
-    expect(screen.getByText('30K of 50K left')).toBeInTheDocument();
-    expect(screen.getByText('100K of 120K left')).toBeInTheDocument();
   });
 
   it('says when no proposal asks for the provider yet', async () => {

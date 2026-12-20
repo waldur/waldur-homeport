@@ -10,6 +10,7 @@ import {
   OrderState,
 } from 'waldur-js-client';
 import { Page, PageHeader } from 'waldur-layout';
+import { OrderAwardLimits } from 'waldur-proposals';
 import { useManagedMutation } from 'waldur-shell';
 import {
   ActionsDropdown,
@@ -26,11 +27,11 @@ import {
   PortalLink,
   TableTabs,
 } from '../components';
-import { DASH, formatAmount } from '../format';
+import { DASH } from '../format';
 import { providerOrderUrl } from '../links';
 import { APPROVE_ORDER, can, REJECT_ORDER, useGrants } from '../permissions';
 import { Provider } from '../providers';
-import { PROVIDER_CALLS_QUERY_KEY } from '../queries';
+import { PROVIDER_CALLS_QUERY_KEY, useOfferingComponents } from '../queries';
 import { pageHref, proposalHref, useRoute } from '../router';
 
 const FILTERS: Record<string, OrderState[]> = {
@@ -44,29 +45,20 @@ const FILTERS: Record<string, OrderState[]> = {
 };
 
 /**
- * What the award grants against what the applicant asked, per component.
- * A cut is the thing a provider checks first: it was assessed as feasible
- * at the requested size, and is now asked to deliver another.
+ * What the award grants against what the applicant asked, per component,
+ * named and in units as the offering lists them. A cut is the thing a
+ * provider checks first: it was assessed as feasible at the requested size,
+ * and is now asked to deliver another.
  */
 const AwardedLimits = ({ order }: { order: OrderDetails }) => {
-  const awarded = order.award?.awarded_limits ?? {};
-  const requested = order.award?.requested_limits;
-  const keys = Object.keys({ ...awarded, ...(requested ?? {}) });
-  if (keys.length === 0) {
-    return <>{DASH}</>;
-  }
-  // One line: "storage: 300, cpu_hours: 40,000 (asked 50,000)".
-  const text = keys
-    .map((key) => {
-      const granted = awarded[key] as number | undefined;
-      const asked = requested?.[key] as number | undefined;
-      const line = `${key}: ${formatAmount(granted ?? null)}`;
-      return requested && asked !== granted
-        ? `${line} ${translate('(asked {amount})', { amount: formatAmount(asked ?? null) })}`
-        : line;
-    })
-    .join(', ');
-  return <>{text}</>;
+  const { data: components } = useOfferingComponents(
+    order.award ? order.offering_uuid : undefined,
+  );
+  return order.award ? (
+    <OrderAwardLimits award={order.award} components={components} />
+  ) : (
+    <>{DASH}</>
+  );
 };
 
 type BadgeTone = 'warning' | 'blue' | 'success' | 'danger' | 'neutral';

@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { OrderAward } from 'waldur-js-client';
 
-import { getAwardLimitLines, OrderAwardLimits } from './OrderAwardContext';
+import { getAwardLimitLines, OrderAwardLimits } from './awardLimits';
 
 const award = (overrides: Partial<OrderAward> = {}): OrderAward => ({
   proposal_uuid: 'p',
