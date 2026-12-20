@@ -1,4 +1,4 @@
-import { MatrixEvent, RoomStateEvent } from 'matrix-js-sdk';
+import { ClientEvent, MatrixEvent, Room, RoomStateEvent } from 'matrix-js-sdk';
 import { useCallback, useEffect, useState } from 'react';
 
 import { useMatrixClient } from '../useMatrixClient';
@@ -66,9 +66,16 @@ export const useCallMemberEvents = (
       }
     };
     client.on(RoomStateEvent.Events, handler);
+    // A new room's state events are emitted before the room is stored, so
+    // refresh() cannot find it yet: read a call already running there now.
+    const onRoom = (room: Room) => {
+      if (room.roomId === roomId) refresh();
+    };
+    client.on(ClientEvent.Room, onRoom);
 
     return () => {
       client.removeListener(RoomStateEvent.Events, handler);
+      client.removeListener(ClientEvent.Room, onRoom);
     };
   }, [client, roomId, refresh]);
 
