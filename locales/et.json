@@ -12468,5 +12468,11 @@
   "Restored your answers not saved yet.": "Taastasime sinu salvestamata vastused.",
   "Restored your answers not saved yet. Some were changed and saved elsewhere since, so those show the saved version.": "Taastasime sinu salvestamata vastused. Mõnda neist on vahepeal mujal muudetud ja salvestatud, seega on neil näha salvestatud versioon.",
   "Your answers not saved yet were changed and saved elsewhere since, so the form shows the saved version.": "Sinu salvestamata vastuseid on vahepeal mujal muudetud ja salvestatud, seega näitab vorm salvestatud versiooni.",
-  "Your answers not saved yet are kept in this tab and come back when you return to the report, but they are not saved.": "Sinu salvestamata vastused jäävad selles vahekaardis alles ja tulevad tagasi, kui aruande juurde naased, kuid neid ei ole salvestatud."
+  "Your answers not saved yet are kept in this tab and come back when you return to the report, but they are not saved.": "Sinu salvestamata vastused jäävad selles vahekaardis alles ja tulevad tagasi, kui aruande juurde naased, kuid neid ei ole salvestatud.",
+  "The scores reviewers give, overall and on each criterion: whole points from 1 to 5 unless the call sets its own, such as 0 to 5 in half points. Cannot be changed once the call has a score on it: a scored review, or a rating on a step's form that takes the call's scale.": "Hinded, mida ülevaatajad annavad, üldiselt ja iga kriteeriumi kohta: täispunktid 1 kuni 5, kui konkurss ei määra oma skaalat, näiteks 0 kuni 5 poolpunktides. Seda ei saa muuta, kui konkursil on juba hinne: hinnatud ülevaatus või hinnang sammu vormil, mis kasutab konkursi skaalat.",
+  "The scale cannot be changed once the call has a score on it: a scored review, or a rating on a step's form that takes the call's scale.": "Skaalat ei saa muuta, kui konkursil on juba hinne: hinnatud ülevaatus või hinnang sammu vormil, mis kasutab konkursi skaalat.",
+  "Score given: {score}": "Antud hinne: {score}",
+  "Clear score": "Tühjenda hinne",
+  "Must be a whole number.": "Peab olema täisarv.",
+  "Must be a number in steps of {step}.": "Arv peab olema sammuga {step}."
 }

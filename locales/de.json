@@ -10164,5 +10164,11 @@
   "Restored your answers not saved yet.": "Ihre noch nicht gespeicherten Antworten wurden wiederhergestellt.",
   "Restored your answers not saved yet. Some were changed and saved elsewhere since, so those show the saved version.": "Ihre noch nicht gespeicherten Antworten wurden wiederhergestellt. Einige wurden inzwischen an anderer Stelle geändert und gespeichert; dort wird die gespeicherte Fassung angezeigt.",
   "Your answers not saved yet were changed and saved elsewhere since, so the form shows the saved version.": "Ihre noch nicht gespeicherten Antworten wurden inzwischen an anderer Stelle geändert und gespeichert; das Formular zeigt daher die gespeicherte Fassung.",
-  "Your answers not saved yet are kept in this tab and come back when you return to the report, but they are not saved.": "Ihre noch nicht gespeicherten Antworten bleiben in diesem Tab erhalten und erscheinen wieder, wenn Sie zum Bericht zurückkehren, sind aber nicht gespeichert."
+  "Your answers not saved yet are kept in this tab and come back when you return to the report, but they are not saved.": "Ihre noch nicht gespeicherten Antworten bleiben in diesem Tab erhalten und erscheinen wieder, wenn Sie zum Bericht zurückkehren, sind aber nicht gespeichert.",
+  "The scores reviewers give, overall and on each criterion: whole points from 1 to 5 unless the call sets its own, such as 0 to 5 in half points. Cannot be changed once the call has a score on it: a scored review, or a rating on a step's form that takes the call's scale.": "Die Punktzahlen, die Gutachter vergeben, insgesamt und für jedes Kriterium: ganze Punkte von 1 bis 5, sofern die Ausschreibung keine eigene Skala festlegt, etwa 0 bis 5 in halben Punkten. Kann nicht mehr geändert werden, sobald die Ausschreibung eine Punktzahl hat: ein bewertetes Gutachten oder eine Bewertung im Formular eines Schritts, das die Skala der Ausschreibung verwendet.",
+  "The scale cannot be changed once the call has a score on it: a scored review, or a rating on a step's form that takes the call's scale.": "Die Skala kann nicht mehr geändert werden, sobald die Ausschreibung eine Punktzahl hat: ein bewertetes Gutachten oder eine Bewertung im Formular eines Schritts, das die Skala der Ausschreibung verwendet.",
+  "Score given: {score}": "Vergebene Punktzahl: {score}",
+  "Clear score": "Punktzahl zurücksetzen",
+  "Must be a whole number.": "Muss eine ganze Zahl sein.",
+  "Must be a number in steps of {step}.": "Die Zahl muss in Schritten von {step} angegeben werden."
 }

@@ -12,3 +12,12 @@ export type AnswerComponents = Partial<
  * be passed down to. A field's own `components` still win.
  */
 export const AnswerComponentsContext = createContext<AnswerComponents>({});
+
+/**
+ * The id of the error ChecklistQuestionInput shows under its question's
+ * answer (`answerErrorId`), for the field that answers it to be described
+ * by: undefined where nothing renders one, a bare QuestionAnswerField say.
+ */
+export const AnswerErrorIdContext = createContext<string | undefined>(
+  undefined,
+);

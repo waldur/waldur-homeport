@@ -327,13 +327,13 @@ export const GeneralConfigurationSection: FC<
               name="review_score_scale"
               label={translate('Review score scale')}
               description={translate(
-                'The scores reviewers give, overall and on each criterion: whole points from 1 to 5 unless the call sets its own, such as 0 to 5 in half points. Cannot be changed once a review of the call is scored.',
+                "The scores reviewers give, overall and on each criterion: whole points from 1 to 5 unless the call sets its own, such as 0 to 5 in half points. Cannot be changed once the call has a score on it: a scored review, or a rating on a step's form that takes the call's scale.",
               )}
               disabled={props.isReadOnly || props.call.has_scored_reviews}
               tooltip={
                 !props.isReadOnly && props.call.has_scored_reviews
                   ? translate(
-                      'The scale cannot be changed once a review of the call is scored.',
+                      "The scale cannot be changed once the call has a score on it: a scored review, or a rating on a step's form that takes the call's scale.",
                     )
                   : undefined
               }

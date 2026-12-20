@@ -444,7 +444,7 @@ describe('GeneralConfigurationSection review score scale', () => {
     expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled();
   });
 
-  it('cannot be changed once a review of the call is scored', async () => {
+  it('cannot be changed once the call has a score on it', async () => {
     renderWithProviders(
       <GeneralConfigurationSection
         call={{ ...call, has_scored_reviews: true }}
@@ -453,5 +453,17 @@ describe('GeneralConfigurationSection review score scale', () => {
     );
     await openTab('Evaluation');
     expect(screen.getByTestId('edit-review_score_scale')).toBeDisabled();
+    expect(
+      screen.getByTestId('edit-review_score_scale'),
+    ).toHaveAccessibleDescription(
+      "The scale cannot be changed once the call has a score on it: a scored review, or a rating on a step's form that takes the call's scale.",
+    );
+    // The rule the backend holds the scale to: a rating on a step's form
+    // that takes the call's scale locks it too.
+    expect(
+      screen.getByText(
+        "The scores reviewers give, overall and on each criterion: whole points from 1 to 5 unless the call sets its own, such as 0 to 5 in half points. Cannot be changed once the call has a score on it: a scored review, or a rating on a step's form that takes the call's scale.",
+      ),
+    ).toBeInTheDocument();
   });
 });

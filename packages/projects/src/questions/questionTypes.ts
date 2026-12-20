@@ -220,62 +220,122 @@ const questionRange = (question) =>
       }
     : { min: null, max: null };
 
-/** The scores a rating question takes: from `min` to `max` (null where the
- * question sets no bound) in steps of `step`. */
+/** The answers a number or rating question takes: from `min` to `max`
+ * (null where the question sets no bound) in steps of `step`. */
 export interface RatingScale {
   min: number | null;
   max: number | null;
-  /** Null while the scale says no step: any number in the range. */
+  /** Null for a number question with no `step_value`: any number in the
+   * range. A rating always has one. */
   step: number | null;
 }
 
+/** The types held to `step_value`, as the backend's STEP_TYPES. */
+const STEP_QUESTION_TYPES = ['number', 'rating'];
+
 /**
- * The step between a rating question's scores. The API returns none yet:
- * waldur/waldur-mastermind#1725 adds the question's effective step (the
- * call's review score step where the question sets none) to
- * `step_checklist`. Reading it here is all the form needs to offer the
- * scale's scores and refuse a score off them.
+ * The scale a rating or number question is answered on, as the API returns
+ * it: its range and its `step_value`. On a workflow step's form
+ * `step_checklist` returns a rating that takes the call's review scale with
+ * the call's min, max and step (the backend's `effective_scale`), so the
+ * form needs nothing more. A rating with no step of its own takes whole
+ * points, as the backend holds it: from the first whole number of its range
+ * to the last. Other types have no step.
  */
-const ratingStep = (): number | null => null;
+export const ratingScale = (question): RatingScale => {
+  const { min, max } = questionRange(question);
+  const step = STEP_QUESTION_TYPES.includes(question?.question_type)
+    ? questionBound(question?.step_value)
+    : null;
+  if (step !== null && step > 0) return { min, max, step };
+  if (question?.question_type !== 'rating') return { min, max, step: null };
+  return {
+    min: min === null ? null : Math.ceil(min),
+    max: max === null ? null : Math.floor(max),
+    step: 1,
+  };
+};
 
-/** The scale a rating question is scored on, as the API returns it. */
-export const ratingScale = (question): RatingScale => ({
-  ...questionRange(question),
-  step: ratingStep(),
-});
+// The backend keeps a question's bounds and step to four decimals and checks
+// a step exactly, in Decimal. So does this: a number is read from its
+// shortest decimal form (what String() gives) and counted in ten-thousandths
+// as a BigInt, with no float rounding and no limit on its size.
+const DECIMALS = 4;
+const UNITS = BigInt(10 ** DECIMALS);
 
-// Scales have at most two decimals: counted in hundredths, sums stay exact.
-const hundredths = (value: number) => Math.round(value * 100);
+/** `value` in ten-thousandths, exactly; null for one with more than four
+ * decimals, which no scale's step reaches, or for no finite number. */
+const toUnits = (value: number): bigint | null => {
+  if (!Number.isFinite(value)) return null;
+  const parts = /^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i.exec(String(value));
+  if (!parts) return null;
+  const [, sign, whole, fraction = '', exponent = '0'] = parts;
+  let digits = whole + fraction;
+  // The power of ten the digits are counted in, as ten-thousandths.
+  let power = Number(exponent) - fraction.length + DECIMALS;
+  if (power < 0) {
+    const dropped = digits.slice(power);
+    if (/[^0]/.test(dropped)) return null;
+    digits = digits.slice(0, power) || '0';
+    power = 0;
+  }
+  const units = BigInt(digits) * 10n ** BigInt(power);
+  return sign ? -units : units;
+};
+
+/** Whether two numbers are the same score, at the backend's precision. */
+export const sameScore = (a: number, b: number) => {
+  const units = toUnits(a);
+  return units !== null && units === toUnits(b);
+};
+
+/** A scale lists at most this many scores; one with more is typed. */
+const MAX_LISTED_SCORES = 1000n;
 
 /** Every score of a scale, lowest first; null for a scale without a range
- * or a step, whose scores cannot be listed. */
+ * or a step, or with no score or too many to list. */
 export const ratingScores = (scale: RatingScale): number[] | null => {
   if (scale.min === null || scale.max === null || !scale.step) return null;
-  const step = hundredths(scale.step);
-  if (step <= 0) return null;
+  const step = toUnits(scale.step);
+  const from = toUnits(scale.min);
+  const to = toUnits(scale.max);
+  if (step === null || step <= 0n || from === null || to === null) {
+    return null;
+  }
+  if (from > to || (to - from) / step + 1n > MAX_LISTED_SCORES) return null;
   const scores = [];
-  for (
-    let at = hundredths(scale.min);
-    at <= hundredths(scale.max);
-    at += step
-  ) {
-    scores.push(at / 100);
+  for (let at = from; at <= to; at += step) {
+    scores.push(Number(at) / Number(UNITS));
   }
   return scores;
 };
 
-/** Why a score in the range is off the scale's step; undefined when it is
- * on it, or the scale has no step. */
+/** Why an answer in the range is off the scale's step; undefined when it is
+ * on it, or the scale has no step. A rating's answer is a score. */
 export const ratingStepError = (
   value: number,
   scale: RatingScale,
+  isRating = true,
 ): string | undefined => {
-  if (!scale.step || hundredths(scale.step) <= 0) return undefined;
+  const step = scale.step === null ? null : toUnits(scale.step);
+  if (step === null || step <= 0n) return undefined;
   const from = scale.min ?? 0;
-  return (hundredths(value) - hundredths(from)) % hundredths(scale.step) === 0
-    ? undefined
-    : translate('Must be a score in steps of {step}.', { step: scale.step });
+  const units = toUnits(value);
+  const start = toUnits(from);
+  if (units !== null && start !== null && (units - start) % step === 0n) {
+    return undefined;
+  }
+  if (scale.step === 1 && Number.isInteger(from)) {
+    return translate('Must be a whole number.');
+  }
+  return isRating
+    ? translate('Must be a score in steps of {step}.', { step: scale.step })
+    : translate('Must be a number in steps of {step}.', { step: scale.step });
 };
+
+/** The id of the error shown under a question's answer (see
+ * ChecklistQuestionInput), for a field that is described by it. */
+export const answerErrorId = (name: string) => `${name}-answer-error`;
 
 /** What an answer must be, as a hint shown with the field: "Between 1000
  * and 100000". Undefined for a question without a range. */
@@ -327,8 +387,12 @@ export const useQuestionNumberValidator = (question) =>
       } else if (notNumber) {
         return translate('Enter a number.');
       }
-      if (question.question_type === 'rating') {
-        return ratingStepError(v, ratingScale(question));
+      if (STEP_QUESTION_TYPES.includes(question.question_type)) {
+        return ratingStepError(
+          v,
+          ratingScale(question),
+          question.question_type === 'rating',
+        );
       }
       return undefined;
     },
