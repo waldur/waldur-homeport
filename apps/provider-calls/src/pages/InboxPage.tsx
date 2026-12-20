@@ -60,7 +60,7 @@ export const InboxPage = ({
   const awards = useAwardOrders(providerUuid, ['pending-provider']);
 
   const overdueSlots = (slots.data ?? []).filter((slot) => slot.overdue);
-  const isTeam = !provider || provider.isOfferingManager;
+  const isTeam = !provider || provider.isTeam;
 
   const top = <T,>(query: RowsQuery<T>) =>
     withRows(query, query.data?.slice(0, SHOWN));

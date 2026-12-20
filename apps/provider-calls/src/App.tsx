@@ -32,7 +32,8 @@ import { ProposalPage } from './pages/ProposalPage';
 import { ProposalsPage } from './pages/ProposalsPage';
 import { RequestsPage } from './pages/RequestsPage';
 import { TeamWorkPage } from './pages/TeamWorkPage';
-import { Provider, useProviders } from './providers';
+import { useGrants } from './permissions';
+import { Provider, readsOnly, useProviders } from './providers';
 import {
   useAwardOrders,
   useRequestedOfferings,
@@ -75,13 +76,18 @@ const PageBreadcrumbs = ({ page }: { page: PageKey }) => {
 
 export const App = () => {
   const route = useRoute();
+  const grants = useGrants();
   const providers = useProviders();
   const list = providers.data ?? [];
   const selectedUuid = route.params.get('provider');
-  // The first provider until the user picks one: slots and requests carry no
-  // provider of their own, so a link into the portal needs one selected.
+  // The user's own team, else the first provider, until the user picks one:
+  // slots and requests carry no provider of their own, so a link into the
+  // portal needs one selected.
   const provider =
-    list.find((item) => item.uuid === selectedUuid) ?? list[0] ?? undefined;
+    list.find((item) => item.uuid === selectedUuid) ??
+    list.find((item) => item.isTeam) ??
+    list[0] ??
+    undefined;
 
   // Keep the selection in the URL, so a link to the page shows the same data.
   useEffect(() => {
@@ -173,7 +179,12 @@ export const App = () => {
         }
         orgSwitcher={
           <ScopeSwitcher
-            label={translate('Providers')}
+            label={translate('Service providers')}
+            caption={
+              readsOnly(grants.data, provider)
+                ? translate('Service provider · read-only')
+                : translate('Service provider')
+            }
             scopes={list.map((item) => ({ id: item.uuid, name: item.name }))}
             selectedId={provider?.uuid}
             onSelect={(uuid) =>
@@ -200,7 +211,7 @@ export const App = () => {
             <NoResult
               title={translate('You are not on a provider team')}
               message={translate(
-                'This page is for the owners and offering managers of a service provider. Assessments handed to you are in your Inbox.',
+                'This page is for those who answer call invitations for a service provider. Assessments handed to you are in your Inbox.',
               )}
               noAction
             />

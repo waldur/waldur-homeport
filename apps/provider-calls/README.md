@@ -37,11 +37,20 @@ and dialogs come from `waldur-proposals` (`packages/proposals`), which the
 portal uses as well. The step's form, the rest of the proposal and the
 award's orders stay on the portal's pages, linked.
 
-The provider switcher lists the organisations the user holds an offering
-role in, plus owned organisations a call has asked for an offering of.
+The provider switcher lists the organisations whose call invitations the
+user answers: through a role on one of its offerings (the team), or through
+a role on the organisation itself once a call has asked for one of its
+offerings. Some users look into every service provider:
+
+- staff, who may do anything;
+- support, who read everything and act nowhere: the backend refuses their
+  actions, so the desk offers none and labels the provider "read-only";
+- whoever holds a site-wide role that answers call invitations, which the
+  backend lets act on every offering.
+
 Requests and slots carry no provider of their own, so one provider is
-always selected (the first, until the user picks), and it is kept in the
-URL as `?provider=`.
+always selected (the user's own team, else the first, until the user
+picks), and it is kept in the URL as `?provider=`.
 
 ## Run it
 
