@@ -16227,6 +16227,11 @@
       "feature_area": "update"
     }
   },
+  "Clear score": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Clear search": {
     "context": {
       "feature_area": "administration"
@@ -47846,6 +47851,15 @@
   },
   "Must be 128 characters or fewer.": {},
   "Must be 500 characters or less.": {},
+  "Must be a number in steps of {step}.": {
+    "context": {
+      "variables": {
+        "step": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "Must be a score in steps of {step}.": {
     "context": {
       "variables": {
@@ -47855,6 +47869,7 @@
       }
     }
   },
+  "Must be a whole number.": {},
   "Must be above 0.": {},
   "Must be at least 1.": {},
   "Must be at least 1000 (lower values are reserved for system accounts). The value must fall within the offering’s POSIX ID pool and is rejected if already allocated.": {},
@@ -75280,6 +75295,16 @@
       "feature_area": "reviewer-discovery"
     }
   },
+  "Score given: {score}": {
+    "context": {
+      "variables": {
+        "score": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "questions"
+    }
+  },
   "Score interpretation": {
     "context": {
       "feature_area": "matching"
@@ -89069,7 +89094,7 @@
       "feature_area": "common"
     }
   },
-  "The scale cannot be changed once a review of the call is scored.": {
+  "The scale cannot be changed once the call has a score on it: a scored review, or a rating on a step's form that takes the call's scale.": {
     "context": {
       "feature_area": "configuration"
     }
@@ -89151,7 +89176,7 @@
       "feature_area": "affiliations"
     }
   },
-  "The scores reviewers give, overall and on each criterion: whole points from 1 to 5 unless the call sets its own, such as 0 to 5 in half points. Cannot be changed once a review of the call is scored.": {
+  "The scores reviewers give, overall and on each criterion: whole points from 1 to 5 unless the call sets its own, such as 0 to 5 in half points. Cannot be changed once the call has a score on it: a scored review, or a rating on a step's form that takes the call's scale.": {
     "context": {
       "feature_area": "configuration"
     }

@@ -193,6 +193,93 @@ describe('a year or rating answer on the proposal form', () => {
   });
 });
 
+describe('a number question with a step on the proposal form', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  const stepped = question({
+    question_type: 'number',
+    min_value: '0.0000',
+    max_value: '10.0000',
+    step_value: '0.5000',
+  });
+
+  it("moves its box's carets by the step", async () => {
+    renderQuestions([stepped]);
+    expect(await screen.findByRole('spinbutton')).toHaveAttribute(
+      'step',
+      '0.5',
+    );
+  });
+
+  it("counts its box's steps from the question's minimum", async () => {
+    // The browser counts a step from `min`: without it 3 on 1-10 in steps of
+    // 2 would be refused by the box, though the backend takes it.
+    renderQuestions([
+      question({
+        question_type: 'number',
+        min_value: '1.0000',
+        max_value: '10.0000',
+        step_value: '2.0000',
+      }),
+    ]);
+    const box = await screen.findByRole('spinbutton');
+    expect(box).toHaveAttribute('step', '2');
+    expect(box).toHaveAttribute('min', '1');
+    expect(box).toHaveAttribute('max', '10');
+  });
+
+  it('refuses an answer off the step, naming it', async () => {
+    renderQuestions([stepped]);
+    await userEvent.type(await screen.findByRole('spinbutton'), '4.3');
+    await userEvent.tab();
+    expect(
+      await screen.findByText('Must be a number in steps of 0.5.'),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('a rating question on the proposal form', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  const rated = (extra = {}) =>
+    question({
+      question_type: 'rating',
+      description: 'Excellence',
+      min_value: '1.0000',
+      max_value: '5.0000',
+      step_value: null,
+      ...extra,
+    });
+
+  it("is a radio group named by the question's label", async () => {
+    renderQuestions([rated({ required: true })]);
+    const group = await screen.findByRole('radiogroup');
+    expect(group).toHaveAccessibleName(/^Excellence/);
+    expect(group).toHaveAttribute('aria-required', 'true');
+  });
+
+  it('is described by the error under a saved score off its scale', async () => {
+    renderQuestions([rated()], { compliance_q1: 7 });
+    expect(
+      await screen.findByText('Must be between 1 and 5.'),
+    ).toBeInTheDocument();
+    const group = screen.getByRole('radiogroup');
+    expect(group).toHaveAttribute('aria-invalid', 'true');
+    expect(group).toHaveAccessibleDescription(
+      'Must be between 1 and 5. Score given: 7',
+    );
+  });
+
+  it('clears an optional score to no answer', async () => {
+    renderQuestions([rated()], { compliance_q1: 3 });
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Clear score' }),
+    );
+    expect(formValues().compliance_q1 ?? null).toBeNull();
+    expect(screen.queryAllByRole('radio', { checked: true })).toHaveLength(0);
+  });
+});
+
 describe('a number question with limits on the proposal form', () => {
   beforeEach(() => vi.clearAllMocks());
 

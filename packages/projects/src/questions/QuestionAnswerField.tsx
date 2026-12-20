@@ -37,6 +37,7 @@ import {
   isQuestionLikertType,
   isQuestionSelectType,
   RANGE_QUESTION_TYPES,
+  ratingScale,
   useQuestionNumberValidator,
 } from './questionTypes';
 import { RatingField } from './RatingField';
@@ -228,6 +229,16 @@ export const QuestionAnswerField = ({
       (type === 'rating' &&
         (components?.[type] || formComponents[type]) === undefined)
         ? { question }
+        : {})}
+      {...(type === 'number' && ratingScale(question).step !== null
+        ? // The box's carets move by the question's step, counted from its
+          // minimum as the backend counts it: the browser counts a step
+          // from `min`, else from 0.
+          {
+            step: ratingScale(question).step,
+            min: ratingScale(question).min ?? undefined,
+            max: ratingScale(question).max ?? undefined,
+          }
         : {})}
       {...(type === 'year'
         ? {

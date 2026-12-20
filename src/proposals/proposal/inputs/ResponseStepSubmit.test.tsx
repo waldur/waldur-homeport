@@ -134,36 +134,37 @@ describe('Submitting an applicant step with a form', () => {
     expect(proposalProposalsCompleteWorkflowStep).not.toHaveBeenCalled();
   });
 
-  it('does not complete the step when the answers are refused, and shows why', async () => {
-    vi.mocked(proposalProposalsSubmitStepChecklistAnswers).mockImplementation(
-      () =>
-        Promise.reject({
-          status: 400,
-          data: [
-            {
-              non_field_errors: [
-                'Response to the scientific evaluation: too long.',
-              ],
-            },
-          ],
-        }) as any,
-    );
-    renderStep();
-    await typeReply('Reply');
-    await submitResponse();
+  const refusal = {
+    non_field_errors: ['Response to the scientific evaluation: too long.'],
+  };
 
-    expect(
-      await screen.findByText(
-        'Response to the scientific evaluation: too long.',
-      ),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'The answers were not saved: correct the answers marked.',
-      ),
-    ).toBeInTheDocument();
-    expect(proposalProposalsCompleteWorkflowStep).not.toHaveBeenCalled();
-  });
+  it.each([
+    // What the backend sends: the refused answers keyed by position.
+    ['keyed by position', { '0': refusal }],
+    ['listed', [refusal]],
+  ])(
+    'does not complete the step when the answers are refused (%s), and shows why',
+    async (_, data) => {
+      vi.mocked(proposalProposalsSubmitStepChecklistAnswers).mockImplementation(
+        () => Promise.reject({ status: 400, data }) as any,
+      );
+      renderStep();
+      await typeReply('Reply');
+      await submitResponse();
+
+      expect(
+        await screen.findByText(
+          'Response to the scientific evaluation: too long.',
+        ),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          'The answers were not saved: correct the answers marked.',
+        ),
+      ).toBeInTheDocument();
+      expect(proposalProposalsCompleteWorkflowStep).not.toHaveBeenCalled();
+    },
+  );
 
   it('does not complete the step when saving fails on the server', async () => {
     vi.mocked(proposalProposalsSubmitStepChecklistAnswers).mockImplementation(
@@ -337,6 +338,40 @@ describe('answerSubmitErrors', () => {
         (field) => field !== 'compliance_b',
       ),
     ).toEqual({ 'FINAL_FORM/form-error': 'B: too long.' });
+  });
+
+  it('reads answers refused by position, as the backend keys them', () => {
+    expect(
+      answerSubmitErrors(
+        { status: 400, data: { '1': { non_field_errors: ['B: too long.'] } } },
+        answers,
+      ),
+    ).toEqual({
+      compliance_b: 'B: too long.',
+      'FINAL_FORM/form-error':
+        'The answers were not saved: correct the answers marked.',
+    });
+  });
+
+  it('shows a refusal keyed past the answers sent above the form', () => {
+    expect(
+      answerSubmitErrors(
+        { status: 400, data: { '2': { non_field_errors: ['Gone.'] } } },
+        answers,
+      ),
+    ).toEqual({ 'FINAL_FORM/form-error': 'Gone.' });
+  });
+
+  it('reads a body keyed by anything but positions as about the whole form', () => {
+    expect(
+      answerSubmitErrors(
+        {
+          status: 400,
+          data: { '0': ['A: too long.'], non_field_errors: ['Not open.'] },
+        },
+        answers,
+      ),
+    ).toEqual({ 'FINAL_FORM/form-error': 'A: too long. Not open.' });
   });
 
   it('reads a list of bare messages as about the whole form', () => {

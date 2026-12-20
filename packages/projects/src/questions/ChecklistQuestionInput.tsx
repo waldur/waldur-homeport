@@ -13,12 +13,16 @@ import {
 import { translate } from 'waldur-i18n-runtime';
 import { FormText, GuidanceText } from 'waldur-ui';
 
-import { AnswerComponentsContext } from './answerComponents';
+import {
+  AnswerComponentsContext,
+  AnswerErrorIdContext,
+} from './answerComponents';
 import { ChecklistFileUpload } from './ChecklistFileUpload';
 import { QuestionAnswerField } from './QuestionAnswerField';
 import { DependencyCheck } from './questionDependencies';
 import { QuestionDependencyHint } from './QuestionDependencyHint';
 import {
+  answerErrorId,
   getQuestionRangeHint,
   isQuestionFileType,
   RANGE_QUESTION_TYPES,
@@ -116,7 +120,7 @@ const AnswerError: FC<{
       if (!error) return null;
       return (
         <>
-          <FieldError error={error} />
+          <FieldError error={error} id={answerErrorId(name)} />
           {strictPhoneNumber &&
             !isBlank(input.value) &&
             error === meta.error && (
@@ -205,21 +209,23 @@ export const ChecklistQuestionInput: FC<{
             )}
           />
         ) : (
-          <QuestionAnswerField
-            question={question as any}
-            name={name}
-            // Read-only rich text shows formatted: QuestionAnswerField sees
-            // to it, in a repeating group's cells too.
-            components={BOOLEAN_AS_SELECT}
-            // The field checks the answer's range and form itself; required
-            // is left to the form (see above).
-            validateRequired={false}
-            validate={strictPhoneNumber ? submittablePhoneNumber : undefined}
-            isEqual={sameAnswer}
-            disabled={disabled}
-            {...(type === 'boolean' ? BOOLEAN_PROPS : {})}
-            {...(type === 'country' ? { isDisabled: disabled } : {})}
-          />
+          <AnswerErrorIdContext.Provider value={answerErrorId(name)}>
+            <QuestionAnswerField
+              question={question as any}
+              name={name}
+              // Read-only rich text shows formatted: QuestionAnswerField sees
+              // to it, in a repeating group's cells too.
+              components={BOOLEAN_AS_SELECT}
+              // The field checks the answer's range and form itself; required
+              // is left to the form (see above).
+              validateRequired={false}
+              validate={strictPhoneNumber ? submittablePhoneNumber : undefined}
+              isEqual={sameAnswer}
+              disabled={disabled}
+              {...(type === 'boolean' ? BOOLEAN_PROPS : {})}
+              {...(type === 'country' ? { isDisabled: disabled } : {})}
+            />
+          </AnswerErrorIdContext.Provider>
         )}
         <AnswerError
           name={name}

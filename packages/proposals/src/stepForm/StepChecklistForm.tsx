@@ -102,10 +102,29 @@ const errorMessages = (value: unknown): string[] =>
         : [];
 
 /**
+ * The entries of a refusal about the answers one by one, by the position of
+ * the answer sent: DRF lists one per answer, or (a ListSerializer since 3.15)
+ * keys them by position, `{"0": {...}}`, for the refused ones only. Null for
+ * any other body: a list of bare messages, `{detail: ...}`.
+ */
+const answerEntries = (body: unknown): Array<[number, unknown]> | null => {
+  if (Array.isArray(body)) {
+    return body.every((item) => typeof item === 'string')
+      ? null
+      : body.map((item, index) => [index, item]);
+  }
+  if (!body || typeof body !== 'object') return null;
+  const entries = Object.entries(body);
+  return entries.length && entries.every(([key]) => /^\d+$/.test(key))
+    ? entries.map(([key, item]) => [Number(key), item])
+    : null;
+};
+
+/**
  * A refused save as the form's submit errors. The backend checks the answers
- * in the order they were sent and answers with one entry per answer, so each
- * message goes under its own question; anything else is about the form as a
- * whole and is shown under it.
+ * in the order they were sent and answers with an entry per answer, by its
+ * position in what was sent, so each message goes under its own question;
+ * anything else is about the form as a whole and is shown under it.
  */
 export const answerSubmitErrors = (
   error: unknown,
@@ -116,9 +135,9 @@ export const answerSubmitErrors = (
   const body = getErrorBody(error);
   const errors: Record<string, string> = {};
   const general: string[] = [];
-  // One entry per answer sent; a list of bare messages is about the whole.
-  if (Array.isArray(body) && !body.every((item) => typeof item === 'string')) {
-    body.forEach((item, index) => {
+  const entries = answerEntries(body);
+  if (entries) {
+    entries.forEach(([index, item]) => {
       const messages = errorMessages(item);
       const answer = answers[index];
       if (!messages.length) return;

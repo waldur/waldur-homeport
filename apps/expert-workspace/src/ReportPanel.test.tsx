@@ -163,7 +163,11 @@ const contribution = (extra = {}) => ({
 });
 
 /** The individual report's form: the assessment written, a score not. */
-const reportForm = (answers: { assessment?: string; score?: number } = {}) => ({
+const reportForm = (
+  answers: { assessment?: string; score?: number } = {},
+  // The rating's scale as step_checklist returns it.
+  scale: Record<string, string | null> = {},
+) => ({
   checklist: { name: 'Individual report' },
   completion: {
     is_completed: false,
@@ -195,6 +199,8 @@ const reportForm = (answers: { assessment?: string; score?: number } = {}) => ({
       required: true,
       min_value: '1',
       max_value: '5',
+      step_value: null,
+      ...scale,
       section: null,
       dependencies_info: null,
       existing_answer:
@@ -280,6 +286,10 @@ const given = ({
     data: form,
   } as any);
 };
+
+/** The score checked on the report's rating, '' while none is. */
+const checkedScore = (panel: HTMLElement) =>
+  within(panel).queryByRole('radio', { checked: true })?.textContent ?? '';
 
 const openProposal = () => {
   route.current = { page: 'proposals', proposalUuid: P1 };
@@ -374,7 +384,7 @@ describe('Expert workspace: writing a report', () => {
       contributions: [contribution()],
     });
     const panel = await openProposal();
-    await user.type(await within(panel).findByRole('spinbutton'), '4');
+    await user.click(await within(panel).findByRole('radio', { name: '4' }));
     await user.click(within(panel).getByRole('button', { name: 'Save draft' }));
     await waitFor(() =>
       expect(proposalProposalsSubmitStepChecklistAnswers).toHaveBeenCalled(),
@@ -390,8 +400,7 @@ describe('Expert workspace: writing a report', () => {
 
   describe('a draft of the answers not saved', () => {
     const mine = reportDraftKey(ME, P1, 'cs-ind', 'c-mine')!;
-    const score = (panel: HTMLElement) =>
-      (within(panel).getByRole('spinbutton') as HTMLInputElement).value;
+    const score = checkedScore;
     /** The page goes, as on back or a reload, and opens again. */
     const leaveAndComeBack = () => {
       cleanup();
@@ -406,9 +415,9 @@ describe('Expert workspace: writing a report', () => {
         contributions: [contribution()],
       });
       let panel = await openProposal();
-      await user.type(await within(panel).findByRole('spinbutton'), '4');
+      await user.click(await within(panel).findByRole('radio', { name: '4' }));
       panel = await leaveAndComeBack();
-      await within(panel).findByRole('spinbutton');
+      await within(panel).findByRole('radiogroup');
       await waitFor(() => expect(score(panel)).toBe('4'));
       expect(
         within(panel).getByText('Restored your answers not saved yet.'),
@@ -431,7 +440,7 @@ describe('Expert workspace: writing a report', () => {
         contributions: [contribution()],
       });
       const panel = await openProposal();
-      await user.type(await within(panel).findByRole('spinbutton'), '4');
+      await user.click(await within(panel).findByRole('radio', { name: '4' }));
       // At once: no wait for the draft's own write.
       await user.click(screen.getByRole('link', { name: 'Tasks' }));
       expect(useModal().confirm).toHaveBeenCalled();
@@ -453,7 +462,7 @@ describe('Expert workspace: writing a report', () => {
         contributions: [contribution()],
       });
       const panel = await openProposal();
-      await within(panel).findByRole('spinbutton');
+      await within(panel).findByRole('radiogroup');
       await waitFor(() => expect(score(panel)).toBe('4'));
       await user.click(within(panel).getByRole('button', { name: 'Discard' }));
       expect(score(panel)).toBe('');
@@ -471,7 +480,7 @@ describe('Expert workspace: writing a report', () => {
         contributions: [contribution()],
       });
       const panel = await openProposal();
-      await user.type(await within(panel).findByRole('spinbutton'), '4');
+      await user.click(await within(panel).findByRole('radio', { name: '4' }));
       await waitFor(() =>
         expect(window.sessionStorage.getItem(mine)).not.toBeNull(),
       );
@@ -499,7 +508,7 @@ describe('Expert workspace: writing a report', () => {
       );
       const blank = reportDraftKey(ME, P1, 'cs-ind')!;
       const panel = await openProposal();
-      await user.type(await within(panel).findByRole('spinbutton'), '4');
+      await user.click(await within(panel).findByRole('radio', { name: '4' }));
       await waitFor(() =>
         expect(window.sessionStorage.getItem(blank)).not.toBeNull(),
       );
@@ -533,7 +542,7 @@ describe('Expert workspace: writing a report', () => {
         contributions: [contribution()],
       });
       const panel = await openProposal();
-      await within(panel).findByRole('spinbutton');
+      await within(panel).findByRole('radiogroup');
       await waitFor(() => expect(score(panel)).toBe('4'));
       expect(within(panel).getByRole('textbox').textContent).toBe(
         'Convincing validation plan.',
@@ -552,7 +561,7 @@ describe('Expert workspace: writing a report', () => {
         contributions: [contribution()],
       });
       let panel = await openProposal();
-      await user.type(await within(panel).findByRole('spinbutton'), '4');
+      await user.click(await within(panel).findByRole('radio', { name: '4' }));
       await waitFor(() =>
         expect(window.sessionStorage.getItem(mine)).not.toBeNull(),
       );
@@ -593,7 +602,7 @@ describe('Expert workspace: writing a report', () => {
         contributions: [contribution()],
       });
       const panel = await openProposal();
-      await within(panel).findByRole('spinbutton');
+      await within(panel).findByRole('radiogroup');
       await waitFor(() => expect(score(panel)).toBe('4'));
       expect(
         within(panel).getByText('Restored your answers not saved yet.'),
@@ -616,7 +625,7 @@ describe('Expert workspace: writing a report', () => {
         }),
       });
       const panel = await openProposal();
-      await within(panel).findByRole('spinbutton');
+      await within(panel).findByRole('radiogroup');
       await settled();
       expect(
         within(panel).queryByText('Restored your answers not saved yet.'),
@@ -636,7 +645,7 @@ describe('Expert workspace: writing a report', () => {
         roles: [role({ role_uuid: 'role-chair' })],
       });
       const panel = await openProposal();
-      await within(panel).findByRole('spinbutton');
+      await within(panel).findByRole('radiogroup');
       await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
       expect(score(panel)).toBe('');
       expect(
@@ -691,7 +700,7 @@ describe('Expert workspace: writing a report', () => {
         contributions: [contribution()],
       });
       const panel = await openProposal();
-      await user.type(await within(panel).findByRole('spinbutton'), '4');
+      await user.click(await within(panel).findByRole('radio', { name: '4' }));
       await user.click(screen.getByRole('link', { name: 'Tasks' }));
       expect(useModal().confirm).toHaveBeenCalled();
       act(() => {
@@ -720,7 +729,7 @@ describe('Expert workspace: writing a report', () => {
         expect(proposalProposalsDeclineContribution).toHaveBeenCalled(),
       );
       await settled();
-      await user.type(within(panel).getByRole('spinbutton'), '4');
+      await user.click(within(panel).getByRole('radio', { name: '4' }));
       await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
       cleanup();
       expect(window.sessionStorage.getItem(draft)).toBeNull();
@@ -736,7 +745,7 @@ describe('Expert workspace: writing a report', () => {
         contributions: [contribution()],
       });
       const panel = await openProposal();
-      await within(panel).findByRole('spinbutton');
+      await within(panel).findByRole('radiogroup');
       await settled();
       expect(score(panel)).toBe('');
       expect(
@@ -757,7 +766,7 @@ describe('Expert workspace: writing a report', () => {
         form: reportForm({ assessment: 'Convincing.', score: 3 }),
       });
       const panel = await openProposal();
-      await within(panel).findByRole('spinbutton');
+      await within(panel).findByRole('radiogroup');
       await settled();
       expect(score(panel)).toBe('3');
       expect(
@@ -774,7 +783,7 @@ describe('Expert workspace: writing a report', () => {
       contributions: [contribution()],
     });
     const panel = await openProposal();
-    await user.type(await within(panel).findByRole('spinbutton'), '4');
+    await user.click(await within(panel).findByRole('radio', { name: '4' }));
     const submit = within(panel).getByRole('button', { name: 'Submit report' });
     await waitFor(() => expect((submit as any).disabled).toBe(false));
     await user.click(submit);
@@ -1022,7 +1031,7 @@ describe('Expert workspace: writing a report', () => {
       contributions: [contribution()],
     });
     const panel = await openProposal();
-    await user.type(await within(panel).findByRole('spinbutton'), '4');
+    await user.click(await within(panel).findByRole('radio', { name: '4' }));
 
     const unload = new Event('beforeunload', { cancelable: true });
     const returnValue = vi.fn();
@@ -1091,7 +1100,7 @@ describe('Expert workspace: writing a report', () => {
       contributions: [],
     });
     const panel = await openProposal();
-    await user.type(await within(panel).findByRole('spinbutton'), '4');
+    await user.click(await within(panel).findByRole('radio', { name: '4' }));
     expect(
       vi.mocked(proposalProposalsStepChecklistRetrieve).mock.calls[0][0].query,
     ).not.toHaveProperty('contribution_uuid');
@@ -1174,7 +1183,7 @@ describe('Expert workspace: writing a report', () => {
       contributions: [contribution()],
     });
     const panel = await openProposal();
-    await user.type(await within(panel).findByRole('spinbutton'), '4');
+    await user.click(await within(panel).findByRole('radio', { name: '4' }));
     await user.click(within(panel).getByRole('button', { name: 'Decline' }));
     const [, body] = vi.mocked(useModal().confirm).mock.calls[0];
     render(<>{body}</>);
@@ -1273,6 +1282,8 @@ describe('Expert workspace: writing a report', () => {
           callbacks.push(this.entry);
         }
         observe() {}
+        // The rating's radios watch their own size.
+        unobserve() {}
         disconnect() {
           this.entry.on = false;
         }
@@ -1299,18 +1310,110 @@ describe('Expert workspace: writing a report', () => {
     expect(scrolled.mock.calls.length).toBe(after);
   });
 
-  it('shows a score off the scale on its field, as one to correct', async () => {
+  it("scores on the call's scale, as the form returns it", async () => {
+    const user = userEvent.setup();
+    given({
+      steps: [technical, individual(), consolidated()],
+      contributions: [contribution()],
+      form: reportForm(
+        {},
+        { min_value: '0.00', max_value: '5.00', step_value: '0.50' },
+      ),
+    });
+    const panel = await openProposal();
+    const scale = await within(panel).findByRole('radiogroup', {
+      name: 'Score: Excellence',
+    });
+    expect(
+      within(scale)
+        .getAllByRole('radio')
+        .map((radio) => radio.textContent),
+    ).toEqual([
+      '0',
+      '0.5',
+      '1',
+      '1.5',
+      '2',
+      '2.5',
+      '3',
+      '3.5',
+      '4',
+      '4.5',
+      '5',
+    ]);
+    await user.click(within(scale).getByRole('radio', { name: '4.5' }));
+    await user.click(within(panel).getByRole('button', { name: 'Save draft' }));
+    await waitFor(() =>
+      expect(proposalProposalsSubmitStepChecklistAnswers).toHaveBeenCalled(),
+    );
+    expect(
+      vi.mocked(proposalProposalsSubmitStepChecklistAnswers).mock.calls[0][0],
+    ).toMatchObject({
+      body: [{ question_uuid: 'q-score', answer_data: 4.5 }],
+    });
+  });
+
+  it("shows the backend's refusal of a score on its field", async () => {
     const user = userEvent.setup();
     given({
       steps: [technical, individual(), consolidated()],
       contributions: [contribution()],
     });
+    // As DRF's ListSerializer sends it: the refused answers keyed by their
+    // position in what was sent.
+    vi.mocked(proposalProposalsSubmitStepChecklistAnswers).mockRejectedValue({
+      status: 400,
+      data: {
+        '0': {
+          non_field_errors: [
+            'Score: Excellence: Enter a whole number between 1 and 5.',
+          ],
+        },
+      },
+    });
     const panel = await openProposal();
-    await user.type(await within(panel).findByRole('spinbutton'), '7');
-    await user.tab();
+    await user.click(await within(panel).findByRole('radio', { name: '4' }));
+    await user.click(within(panel).getByRole('button', { name: 'Save draft' }));
+    const scale = await within(panel).findByRole('radiogroup', {
+      name: 'Score: Excellence',
+    });
+    await waitFor(() =>
+      expect(scale.getAttribute('aria-invalid')).toBe('true'),
+    );
+    // The field's error, which the radio group is described by.
+    const error = within(panel)
+      .getAllByRole('alert')
+      .find((alert) =>
+        alert.textContent?.includes(
+          'Score: Excellence: Enter a whole number between 1 and 5.',
+        ),
+      );
+    expect(error?.id).toBeTruthy();
+    expect((scale.getAttribute('aria-describedby') ?? '').split(' ')).toContain(
+      error?.id,
+    );
+    expect(
+      within(panel).getByText(
+        'The answers were not saved: correct the answers marked.',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('shows a score off the scale on its field, as one to correct', async () => {
+    given({
+      steps: [technical, individual(), consolidated()],
+      contributions: [contribution()],
+      // Saved before the scale was 1 to 5: shown as it is, not rounded.
+      form: reportForm({ assessment: 'Convincing validation plan.', score: 7 }),
+    });
+    const panel = await openProposal();
     expect(
       await within(panel).findByText('Must be between 1 and 5.'),
     ).toBeTruthy();
+    expect(within(panel).getByTestId('rating-off-scale').textContent).toBe(
+      'Score given: 7',
+    );
+    expect(checkedScore(panel)).toBe('');
     expect(within(panel).getByTestId('report-progress').textContent).toBe(
       'To correct: Score: Excellence',
     );
@@ -1335,7 +1438,7 @@ describe('Expert workspace: writing a report', () => {
       new Promise(() => undefined) as any,
     );
     const panel = await openProposal();
-    await user.type(await within(panel).findByRole('spinbutton'), '4');
+    await user.click(await within(panel).findByRole('radio', { name: '4' }));
     await user.click(
       within(panel).getByRole('button', { name: 'Submit report' }),
     );
@@ -1569,7 +1672,7 @@ describe('Expert workspace: writing a report', () => {
       page([contributeTask('step:s-ind:contribute')]),
     );
     const panel = await openProposal();
-    await user.type(await within(panel).findByRole('spinbutton'), '4');
+    await user.click(await within(panel).findByRole('radio', { name: '4' }));
     // Their slot is made meanwhile: the tasks name it, the contributions
     // read do not hold it yet.
     vi.mocked(proposalMyTasksList).mockResolvedValue(
@@ -1585,9 +1688,7 @@ describe('Expert workspace: writing a report', () => {
       ),
     );
     await settled();
-    expect(
-      (within(panel).getByRole('spinbutton') as HTMLInputElement).value,
-    ).toBe('4');
+    expect(checkedScore(panel)).toBe('4');
   });
 
   /** The user leaves the tab and comes back to it. */
@@ -1641,7 +1742,7 @@ describe('Expert workspace: writing a report', () => {
       contributions: [contribution()],
     });
     const panel = await openProposal();
-    await user.type(await within(panel).findByRole('spinbutton'), '4');
+    await user.click(await within(panel).findByRole('radio', { name: '4' }));
     const reads = vi.mocked(proposalProposalsContributionsList).mock.calls
       .length;
     const forms = vi.mocked(proposalProposalsStepChecklistRetrieve).mock.calls
@@ -1657,9 +1758,7 @@ describe('Expert workspace: writing a report', () => {
       ).toBeGreaterThan(reads),
     );
     await settled();
-    expect(
-      (within(panel).getByRole('spinbutton') as HTMLInputElement).value,
-    ).toBe('4');
+    expect(checkedScore(panel)).toBe('4');
     // The form itself is not read again over the answers.
     expect(
       vi.mocked(proposalProposalsStepChecklistRetrieve).mock.calls.length,
@@ -1673,7 +1772,7 @@ describe('Expert workspace: writing a report', () => {
       contributions: [contribution()],
     });
     const panel = await openProposal();
-    await user.type(await within(panel).findByRole('spinbutton'), '4');
+    await user.click(await within(panel).findByRole('radio', { name: '4' }));
     // The call team withdraws it meanwhile.
     vi.mocked(proposalProposalsContributionsList).mockResolvedValue({
       data: [contribution({ status: 'withdrawn' })],
@@ -1682,9 +1781,7 @@ describe('Expert workspace: writing a report', () => {
       queryClient.invalidateQueries({ queryKey: ['ProposalContributions'] }),
     );
     await settled();
-    expect(
-      (within(panel).getByRole('spinbutton') as HTMLInputElement).value,
-    ).toBe('4');
+    expect(checkedScore(panel)).toBe('4');
   });
 
   it('says so when the reports cannot be read, and opens no blank form', async () => {
@@ -1764,10 +1861,10 @@ describe('Expert workspace: writing a report', () => {
     });
     const panel = await openProposal();
     await waitFor(() =>
-      expect(within(panel).getAllByRole('spinbutton')).toHaveLength(2),
+      expect(within(panel).getAllByRole('radiogroup')).toHaveLength(2),
     );
-    for (const field of within(panel).getAllByRole('spinbutton')) {
-      await user.type(field, '4');
+    for (const field of within(panel).getAllByRole('radiogroup')) {
+      await user.click(within(field).getByRole('radio', { name: '4' }));
     }
     const pushState = vi.spyOn(window.history, 'pushState');
     await user.click(screen.getByRole('link', { name: 'Tasks' }));
@@ -1811,8 +1908,9 @@ describe('Expert workspace: writing a report', () => {
     expect(
       await within(panel).findByText('Convincing validation plan.'),
     ).toBeTruthy();
-    const score = within(panel).getByRole('spinbutton') as HTMLInputElement;
-    expect(score.disabled || score.readOnly).toBe(true);
+    for (const score of within(panel).getAllByRole('radio')) {
+      expect((score as HTMLButtonElement).disabled).toBe(true);
+    }
     for (const name of ['Save draft', 'Submit report', 'Decline']) {
       expect(within(panel).queryByRole('button', { name })).toBeNull();
     }
@@ -1860,12 +1958,12 @@ describe('Expert workspace: writing a report', () => {
       new Error('Refused'),
     );
     const panel = await openProposal();
-    await user.type(await within(panel).findByRole('spinbutton'), '4');
+    await user.click(await within(panel).findByRole('radio', { name: '4' }));
     await user.click(within(panel).getByRole('button', { name: 'Save draft' }));
     expect(
       await within(panel).findByText('Unable to save checklist answers.'),
     ).toBeTruthy();
-    await user.type(within(panel).getByRole('spinbutton'), '{Backspace}3');
+    await user.click(within(panel).getByRole('radio', { name: '3' }));
     expect(
       within(panel).queryByText('Unable to save checklist answers.'),
     ).toBeNull();
@@ -2006,14 +2104,14 @@ describe('Expert workspace: writing a report', () => {
       } as any);
     });
     const panel = await openProposal();
-    await user.type(await within(panel).findByRole('spinbutton'), '4');
+    await user.click(await within(panel).findByRole('radio', { name: '4' }));
     const draft = reportDraftKey(ME, P1, 'cs-ind', 'c-handed')!;
     await waitFor(() =>
       expect(window.sessionStorage.getItem(draft)).not.toBeNull(),
     );
     await user.click(within(panel).getByRole('button', { name: 'Hand back' }));
     await waitFor(() =>
-      expect(within(panel).queryByRole('spinbutton')).toBeNull(),
+      expect(within(panel).queryByRole('radiogroup')).toBeNull(),
     );
     // Its draft goes with it.
     expect(window.sessionStorage.getItem(draft)).toBeNull();
@@ -2042,10 +2140,10 @@ describe('Expert workspace: writing a report', () => {
       } as any);
     });
     const panel = await openProposal();
-    await user.type(await within(panel).findByRole('spinbutton'), '4');
+    await user.click(await within(panel).findByRole('radio', { name: '4' }));
     await user.click(within(panel).getByRole('button', { name: 'Hand back' }));
     await waitFor(() =>
-      expect(within(panel).queryByRole('spinbutton')).toBeNull(),
+      expect(within(panel).queryByRole('radiogroup')).toBeNull(),
     );
     // Handed to the chair again, and taken over, with no reload.
     vi.mocked(proposalProposalsContributionsList).mockResolvedValue({
@@ -2054,7 +2152,7 @@ describe('Expert workspace: writing a report', () => {
     await act(() =>
       queryClient.invalidateQueries({ queryKey: ['ProposalContributions'] }),
     );
-    await user.type(await within(panel).findByRole('spinbutton'), '3');
+    await user.click(await within(panel).findByRole('radio', { name: '3' }));
     await user.click(screen.getByRole('link', { name: 'Tasks' }));
     expect(
       vi
