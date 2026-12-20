@@ -57,8 +57,12 @@ export const getAwardLimitLines = (
   });
 };
 
-const amount = (value: number | null, unit: string) =>
-  value === null
+/** An amount of a component in its unit ("40,000 hours"), or a dash. */
+export const formatComponentAmount = (
+  value: number | null | undefined,
+  unit = '',
+) =>
+  value === null || value === undefined
     ? DASH_ESCAPE_CODE
     : [formatUsageValue(value), unit].filter(Boolean).join(' ');
 
@@ -81,11 +85,11 @@ export const OrderAwardLimits: FC<{
           <span className="text-quaternary">{line.label}: </span>
           {award.requested_limits
             ? translate('{awarded} awarded of {requested} requested', {
-                awarded: amount(line.awarded, line.unit),
-                requested: amount(line.requested, line.unit),
+                awarded: formatComponentAmount(line.awarded, line.unit),
+                requested: formatComponentAmount(line.requested, line.unit),
               })
             : translate('{awarded} awarded', {
-                awarded: amount(line.awarded, line.unit),
+                awarded: formatComponentAmount(line.awarded, line.unit),
               })}
         </span>
       ))}

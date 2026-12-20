@@ -3,6 +3,7 @@ import {
   CheckSquareOffsetIcon,
   EnvelopeSimpleIcon,
   FileTextIcon,
+  PackageIcon,
   TrayIcon,
   UsersThreeIcon,
 } from '@phosphor-icons/react';
@@ -28,6 +29,7 @@ import {
 import { AwardsPage } from './pages/AwardsPage';
 import { DemandPage } from './pages/DemandPage';
 import { InboxPage } from './pages/InboxPage';
+import { OfferingsPage } from './pages/OfferingsPage';
 import { ProposalPage } from './pages/ProposalPage';
 import { ProposalsPage } from './pages/ProposalsPage';
 import { RequestsPage } from './pages/RequestsPage';
@@ -58,6 +60,7 @@ const PAGES: Record<
 > = {
   inbox: InboxPage,
   requests: RequestsPage,
+  offerings: OfferingsPage,
   team: TeamWorkPage,
   proposals: ProposalsPage,
   awards: AwardsPage,
@@ -148,6 +151,7 @@ export const App = () => {
                 // see, not work waiting for them: no count.
                 provider ? waiting.data?.length : undefined,
               )}
+              {navItem('offerings', <PackageIcon size={20} weight="bold" />)}
             </SidebarSection>
             <SidebarSection label={translate('ASSESSMENT')}>
               {navItem('team', <UsersThreeIcon size={20} weight="bold" />)}
