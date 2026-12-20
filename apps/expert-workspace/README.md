@@ -5,8 +5,9 @@ panel chairs, pre-assigned experts, reviewer pool members — as a standalone
 micro-app on `waldur-shell` (see `docs/micro-apps.md`). The plan is
 waldur/waldur-homeport#799; this app has its Tasks page
 (waldur/waldur-homeport#801), the proposals open to the expert with a
-page to read each (waldur/waldur-homeport#802), and the expert's profile and
-availability (waldur/waldur-homeport#805).
+page to read each (waldur/waldur-homeport#802), the expert's profile and
+availability (waldur/waldur-homeport#805), and, for domain panel chairs,
+picking their panel's rapporteurs (waldur/waldur-homeport#804).
 
 Every image holds it; users are offered it in Administration → User interface
 → Micro-apps. The menu lists it for holders of `CALL.REVIEWER` or
@@ -181,9 +182,9 @@ one the reason given.
 
 Not yet here, each with its own issue: viewing a PDF in the page (the API
 serves documents inline with waldur/waldur-mastermind#1624; until then each
-document has Download, and its row has room for a View action), a rating
-scale's step (waldur/waldur-mastermind#1725: `ratingStep` in
-`packages/projects` reads it) and panels (#804).
+document has Download, and its row has room for a View action), and a
+rating scale's step (waldur/waldur-mastermind#1725: `ratingStep` in
+`packages/projects` reads it).
 
 ## Profile & availability
 
@@ -223,6 +224,41 @@ connection returns to wherever the deployment's `ORCID_REDIRECT_URI` points.
 The pieces the portal shows too live in `packages/proposals` (`reviewer/`):
 the ORCID logo and actions, the add-keyword dialog, the create-profile prompt
 and the profile query.
+
+## Panels
+
+`panels/`, in the sidebar only for a user who chairs a domain panel in a
+coming cut-off: the panels come from their own availability rows
+(`proposal-expert-availability/`, `panels[].is_chair`, as the backend
+decides the chair per round), one per round whose results are not out.
+`panels/<round>/<panel>/` opens one; an address naming a panel the user
+does not chair reads as not theirs, without asking the API.
+
+| Part                                                           | From                                                                                                                                                                                                                                                                                          |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Proposals                                                      | `proposal-proposals/?round_uuid=&panel_uuid=`                                                                                                                                                                                                                                                 |
+| Lead, second and where each pick stands; what is still to pick | the panel's `assignment-summary` on the protected call (`round_uuid`, `panel_uuid`): each expert's holdings, and the gaps                                                                                                                                                                     |
+| Experts and their load                                         | the same summary: availability, proposals of the cut-off held as lead and as second, the call's workload limit                                                                                                                                                                                |
+| A proposal's picker                                            | the call's roles held by the panel's members (`proposal_roles`, `eligible_from=panel:member`), the proposal's holders with the rejected picks (`role_assignments/?include_revoked=true`) and the candidates (`role_assignment_candidates/?role_uuid=`), each with their availability and load |
+
+Lead and Second (`planPick` in `packages/proposals`) assign the expert
+(`role_assignments`), make a second the lead while the role has none
+(`set_role_lead`), and replace a pick of the chair's still waiting for a
+call manager's approval by withdrawing it first (`revoke_role_assignment`,
+after a confirmation). As the backend has it, a pick that took effect, and
+a lead that is set, are the call manager's to change: the buttons say so.
+A candidate holding another role on the proposal, or with a conflict of
+interest recorded, has both buttons disabled with the reason in the row;
+whether a conflict is recorded is for those overseeing the call, so for a
+chair the API leaves it out and refuses the pick itself. A pick the call
+managers rejected shows with their reason.
+
+Where a pick stands: waiting for approval, rejected, or picked. Whether the
+expert's contract is signed and their conflict confirmed is for the holder
+and those overseeing the call; the API leaves it out for a chair, and the
+page shows it only to those who read it. An expert's access to the
+proposal waits for their signed contract whatever the page shows: the
+backend decides it.
 
 ## Run it
 
