@@ -1,4 +1,12 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { FC, PropsWithChildren, useContext, useEffect, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -62,6 +70,12 @@ import { MatrixCallPortalProvider } from './MatrixCallPortalProvider';
 
 const wrapper: FC<PropsWithChildren> = ({ children }) => (
   <MatrixCallPortalProvider>{children}</MatrixCallPortalProvider>
+);
+
+const PopOut: FC = () => (
+  <button onClick={useContext(MatrixCallPortalContext).requestTogglePopOut}>
+    Pop out
+  </button>
 );
 
 const RegisterSlot: FC<{ roomId: string }> = ({ roomId }) => {
@@ -139,6 +153,85 @@ describe('MatrixCallHost', () => {
       // eslint-disable-next-line testing-library/no-node-access
       expect(target.querySelector('[data-testid="call-view"]')).not.toBeNull(),
     );
+  });
+
+  describe('popped out', () => {
+    let popup: HTMLIFrameElement;
+    const popOut = async () => {
+      h.callState = 'connected';
+      h.callRoomId = '!abc:s';
+      const ui = () => (
+        <>
+          <MatrixCallHost />
+          <PopOut />
+        </>
+      );
+      const { rerender, unmount } = render(ui(), { wrapper });
+      await screen.findByTestId('call-view');
+      await userEvent.click(screen.getByRole('button', { name: 'Pop out' }));
+      const { body } = popup.contentDocument!;
+      await within(body).findByTestId('call-view');
+      return { body, rerender: () => rerender(ui()), unmount };
+    };
+
+    beforeEach(() => {
+      popup = document.createElement('iframe');
+      document.body.appendChild(popup);
+      vi.stubGlobal('documentPictureInPicture', {
+        requestWindow: () => Promise.resolve(popup.contentWindow),
+      });
+      document.documentElement.dataset.theme = 'dark';
+    });
+    afterEach(() => {
+      cleanup();
+      popup.remove();
+      delete document.documentElement.dataset.theme;
+      vi.unstubAllGlobals();
+    });
+
+    it('has the theme and brand colours of the page, and follows them', async () => {
+      const page = document.documentElement;
+      page.style.setProperty('--brand-600', 'teal');
+      await popOut();
+      const { dataset, style } = popup.contentDocument!.documentElement;
+      expect(dataset.theme).toBe('dark');
+      expect(style.getPropertyValue('--brand-600')).toBe('teal');
+      page.dataset.theme = 'light';
+      await waitFor(() => expect(dataset.theme).toBe('light'));
+      page.style.removeProperty('--brand-600');
+    });
+
+    it('closes the window when the call ends', async () => {
+      const { rerender } = await popOut();
+      const close = vi.spyOn(popup.contentWindow!, 'close');
+      h.callState = 'error';
+      rerender();
+      expect(close).not.toHaveBeenCalled();
+      h.callState = 'idle';
+      rerender();
+      expect(close).toHaveBeenCalled();
+    });
+
+    it('closes the window when the chat goes, as on signing out', async () => {
+      const { unmount } = await popOut();
+      const close = vi.spyOn(popup.contentWindow!, 'close');
+      unmount();
+      expect(close).toHaveBeenCalled();
+    });
+
+    // The browser strips the event handlers of what is left in the window.
+    it('takes the call back before the window is gone', async () => {
+      const { body } = await popOut();
+      let left: HTMLElement | null = null;
+      popup.contentWindow!.addEventListener('pagehide', () => {
+        left = within(body).queryByTestId('call-view');
+      });
+      act(() => {
+        popup.contentWindow!.dispatchEvent(new Event('pagehide'));
+      });
+      expect(left).toBeNull();
+      expect(screen.getByTestId('call-view')).toBeInTheDocument();
+    });
   });
 
   it('keeps MatrixCallView mounted across target switches', async () => {

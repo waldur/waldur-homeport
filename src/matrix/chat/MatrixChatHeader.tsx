@@ -29,6 +29,7 @@ import { HeaderButtonBullet } from '@/navigation/header/HeaderButtonBullet';
 import { useNotify } from '@/store/notify';
 import { ActionsMenu } from '@/table/ActionsDropdown';
 
+import { CallLock } from './call/CallLock';
 import { useCallAvailability } from './call/useCallAvailability';
 import { useMatrixCall } from './call/useMatrixCall';
 import { getChatAvatarClass } from './chatColors';
@@ -142,7 +143,7 @@ export const MatrixChatHeader: FC<MatrixChatHeaderProps> = ({
   onBack,
 }) => {
   const members = useRoomMembers();
-  const { startCall, endCall } = useMatrixCall();
+  const { startCall, endCall, encrypted } = useMatrixCall();
   const call = useCallAvailability(roomUuid);
   const { client, activeRoomId, activeRoomUuid, connectionState } =
     useMatrixClient();
@@ -386,6 +387,7 @@ export const MatrixChatHeader: FC<MatrixChatHeaderProps> = ({
         ) : (
           <RoomName name={roomName}>{roomName}</RoomName>
         )}
+        {isThisRoomsCall && encrypted && <CallLock />}
         {roomOpen && members.length > 0 && (
           <Popover>
             <PopoverTrigger asChild>

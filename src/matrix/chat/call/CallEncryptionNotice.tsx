@@ -8,14 +8,16 @@ import { FC, useEffect, useReducer } from 'react';
 
 import { translate } from '@/i18n';
 
+import { CallPerson } from './callParticipants';
+
 /**
  * Names the participants of an encrypted call whose media arrives in clear,
  * such as from a client without end-to-end encryption. It is not shown: in
  * clear, it could as well come from the call server as from them.
  */
 export const CallEncryptionNotice: FC<{
-  identityMap: Map<string, string>;
-}> = ({ identityMap }) => {
+  people: Map<string, CallPerson>;
+}> = ({ people }) => {
   const room = useRoomContext();
   const participants = useRemoteParticipants();
   const [, refresh] = useReducer((n: number) => n + 1, 0);
@@ -34,7 +36,7 @@ export const CallEncryptionNotice: FC<{
   );
   if (!inClear.length) return null;
   const names = inClear.map(
-    (p) => identityMap.get(p.identity) || p.name || p.identity,
+    (p) => people.get(p.identity)?.displayName || p.name || p.identity,
   );
   return (
     <div

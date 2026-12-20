@@ -14,6 +14,7 @@ import { useDrawer } from '@/drawer/actions';
 import { translate } from '@/i18n';
 import { openSupportDrawer } from '@/support/openSupportDrawer';
 
+import { CallLock } from './CallLock';
 import { MatrixCallPortalContext } from './MatrixCallPortalContext';
 import { useMatrixCall } from './useMatrixCall';
 
@@ -22,10 +23,8 @@ interface MatrixCallFloatingWidgetProps {
 }
 
 export const WIDGET_WIDTH = 320;
-// Header (~32px) + LiveKit ControlBar (~50px) eat ~82px of chrome, leaving
-// 180px for the video — which matches a 320-wide 16:9 frame exactly, so the
-// compact tile fits under `object-fit: cover` with no crop and no letterbox.
-export const WIDGET_HEIGHT = 262;
+// Borders, header (36px) and call bar (65px) around a true 16:9 picture.
+export const WIDGET_HEIGHT = 282;
 export const MIN_MARGIN = 8;
 
 function clamp(value: number, min: number, max: number): number {
@@ -36,7 +35,7 @@ export const MatrixCallFloatingWidget = forwardRef<
   HTMLDivElement,
   MatrixCallFloatingWidgetProps
 >(({ roomName }, portalTargetRef) => {
-  const { callRoomUuid } = useMatrixCall();
+  const { callRoomUuid, encrypted } = useMatrixCall();
   const { openDrawer } = useDrawer();
   const { widgetPosition, setWidgetPosition, requestReturnToCall } = useContext(
     MatrixCallPortalContext,
@@ -116,6 +115,10 @@ export const MatrixCallFloatingWidget = forwardRef<
   return (
     <div
       data-testid="matrix-call-widget"
+      // It floats over an open drawer too, and is not the page behind it. The
+      // second one is read on press: by the click, a toggled icon is gone.
+      data-drawer-keep-open
+      data-dialog-inside=""
       className="shadow-[var(--drawer-floating-shadow)] rounded-lg flex flex-col bg-primary border border-secondary fixed z-[1080]"
       style={{
         right: effectivePos.x,
@@ -128,7 +131,9 @@ export const MatrixCallFloatingWidget = forwardRef<
         className="flex items-center gap-1.5 px-1.5 py-1 border-b border-b-secondary cursor-grab select-none touch-none"
         onPointerDown={onPointerDown}
       >
-        <span className="grow truncate">{roomName}</span>
+        <span className="truncate">{roomName}</span>
+        {encrypted && <CallLock />}
+        <span className="grow" />
         <BaseButton
           variant="tertiary"
           size="sm"

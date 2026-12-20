@@ -8,6 +8,7 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
+  Tooltip,
 } from 'waldur-ui';
 
 import { FilterBox } from '@/form/FilterBox';
@@ -265,15 +266,17 @@ export const AskToJoinMenu: FC<AskToJoinMenuProps> = ({
   container,
 }) => (
   <Popover open={open} onOpenChange={onOpenChange}>
-    <PopoverTrigger asChild>
-      <button
-        type="button"
-        className="lk-button"
-        title={translate('Ask to join')}
-      >
-        <UserPlusIcon size={20} weight="bold" />
-      </button>
-    </PopoverTrigger>
+    <Tooltip label={translate('Ask to join')}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className="lk-button"
+          aria-label={translate('Ask to join')}
+        >
+          <UserPlusIcon size={20} weight="bold" />
+        </button>
+      </PopoverTrigger>
+    </Tooltip>
     <PopoverContent
       container={container ?? undefined}
       side="top"

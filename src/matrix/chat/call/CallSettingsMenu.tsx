@@ -3,7 +3,13 @@ import { GearSixIcon } from '@phosphor-icons/react';
 import { Track } from 'livekit-client';
 import { FC } from 'react';
 
-import { Popover, PopoverContent, PopoverTrigger, Select } from 'waldur-ui';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  Select,
+  Tooltip,
+} from 'waldur-ui';
 
 import { translate } from '@/i18n';
 import { useNotify } from '@/store/notify';
@@ -109,15 +115,17 @@ export const CallSettingsMenu: FC<CallSettingsMenuProps> = ({ container }) => {
 
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          className="lk-button"
-          title={translate('Audio & video settings')}
-        >
-          <GearSixIcon size={20} weight="bold" />
-        </button>
-      </PopoverTrigger>
+      <Tooltip label={translate('Audio & video settings')}>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            className="lk-button"
+            aria-label={translate('Audio & video settings')}
+          >
+            <GearSixIcon size={20} weight="bold" />
+          </button>
+        </PopoverTrigger>
+      </Tooltip>
       <PopoverContent
         container={container ?? undefined}
         side="top"

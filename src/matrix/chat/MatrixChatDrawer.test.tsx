@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { FC, useLayoutEffect } from 'react';
+import { FC, useContext, useLayoutEffect } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ENV } from '@/core/config';
@@ -17,6 +17,7 @@ const h = vi.hoisted(() => ({
   memberNames: new Map<string, string>(),
   cancelRecording: vi.fn(),
   registerRoomView: vi.fn(),
+  width: 800,
 }));
 
 vi.mock('./useMatrixClient', () => ({
@@ -44,9 +45,8 @@ vi.mock('./call/useMatrixCall', () => ({
   }),
 }));
 
-vi.mock('./call/MatrixCallDockSlot', () => ({
-  MatrixCallDockSlot: ({ roomId }: { roomId: string | null }) =>
-    roomId ? <div data-testid="dock-slot" data-room-id={roomId} /> : null,
+vi.mock('./call/useElementSize', () => ({
+  useElementSize: () => ({ width: h.width, height: 700 }),
 }));
 
 vi.mock('./MatrixMessageList', () => ({
@@ -92,11 +92,14 @@ vi.mock('./call/CallInProgressBanner', () => ({
   CallInProgressBanner: () => <div data-testid="call-banner" />,
 }));
 
+import { MatrixCallPortalContext } from './call/MatrixCallPortalContext';
+import { MatrixCallPortalProvider } from './call/MatrixCallPortalProvider';
 import { MatrixChatDrawer } from './MatrixChatDrawer';
 
 beforeEach(() => {
   ENV.plugins.WALDUR_CORE.MATRIX_CHAT_NOTIFICATIONS_ENABLED = true;
   vi.mocked(useUser).mockReturnValue({ full_name: 'Test User' } as any);
+  h.width = 800;
   h.callState = 'idle';
   h.callRoomId = null;
   h.callRoomUuid = null;
@@ -331,28 +334,6 @@ describe('MatrixChatDrawer — dock slot + chat layout', () => {
     ).toBeInTheDocument();
   });
 
-  it('toggling the chat-visibility button hides chat but keeps the dock slot', async () => {
-    h.callState = 'connected';
-    h.callRoomId = '!room1:s';
-    h.callRoomUuid = 'room-1';
-    const user = userEvent.setup();
-    render(<MatrixChatDrawer roomUuid="room-1" />);
-
-    expect(screen.getByTestId('dock-slot')).toBeInTheDocument();
-    expect(screen.getByTestId('message-list')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /hide chat/i }));
-
-    expect(screen.queryByTestId('message-list')).toBeNull();
-    expect(screen.queryByTestId('message-input')).toBeNull();
-    expect(screen.getByTestId('dock-slot')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /show chat/i }));
-
-    expect(screen.getByTestId('message-list')).toBeInTheDocument();
-    expect(screen.getByTestId('message-input')).toBeInTheDocument();
-  });
-
   // A project has exactly one room; switching conversations belongs to the
   // room list, which remounts the drawer.
   it('offers no room switcher even when several rooms are active', () => {
@@ -446,5 +427,137 @@ describe('MatrixChatDrawer — a session restart', () => {
       'data-loading',
       'true',
     );
+  });
+});
+
+describe('MatrixChatDrawer — call and chat layout', () => {
+  // Stands in for the call's bar, which the host renders in another tree.
+  const ChatButton: FC = () => {
+    const { dockedChat, setIsInDocumentPiP } = useContext(
+      MatrixCallPortalContext,
+    );
+    return (
+      <>
+        {dockedChat && (
+          <button onClick={dockedChat.toggle}>
+            chat {dockedChat.visible ? 'shown' : 'hidden'} {dockedChat.unread}
+          </button>
+        )}
+        <button onClick={() => setIsInDocumentPiP(true)}>pip</button>
+      </>
+    );
+  };
+  const ui = () => (
+    <MatrixCallPortalProvider>
+      <ChatButton />
+      <MatrixChatDrawer roomUuid="room-1" />
+    </MatrixCallPortalProvider>
+  );
+  const chatButton = () => screen.queryByRole('button', { name: /^chat/ });
+  const layout = () => screen.getByTestId('conversation-body').dataset.layout;
+
+  beforeEach(() => {
+    h.callState = 'connected';
+    h.callRoomId = '!room1:s';
+    h.callRoomUuid = 'room-1';
+    h.rooms = [{ uuid: 'room-1', state: 'active', unreadCount: 3 }];
+  });
+
+  it('puts the chat beside the call in a wide conversation', () => {
+    h.width = 1074;
+    render(ui());
+    expect(layout()).toBe('beside');
+  });
+
+  it('puts the chat below the call in a drawer', () => {
+    render(ui());
+    expect(layout()).toBe('stacked');
+    expect(screen.getByTestId('message-input')).toBeInTheDocument();
+    expect(screen.queryByTestId('desktop-notice')).toBeNull();
+  });
+
+  it('opens on the call where only one fits, and switches to the chat', async () => {
+    h.width = 358;
+    render(ui());
+    const slot = screen.getByTestId('dock-slot');
+    expect(screen.queryByTestId('message-list')).toBeNull();
+
+    await userEvent.click(screen.getByText('chat hidden 3'));
+    expect(screen.getByTestId('message-list')).toBeInTheDocument();
+    // The very same element: losing it would float the call over the chat.
+    expect(screen.getByTestId('dock-slot')).toBe(slot);
+  });
+
+  it('keeps the dock slot when the chat is hidden or the width changes', async () => {
+    const { rerender } = render(ui());
+    const slot = screen.getByTestId('dock-slot');
+    await userEvent.click(screen.getByText('chat shown 3'));
+    expect(screen.queryByTestId('message-list')).toBeNull();
+    expect(screen.queryByTestId('message-input')).toBeNull();
+    for (const width of [1074, 358, 800]) {
+      h.width = width;
+      rerender(ui());
+      expect(screen.getByTestId('dock-slot')).toBe(slot);
+    }
+  });
+
+  it('keeps the chat mounted when a call starts', () => {
+    h.callState = 'idle';
+    h.callRoomId = null;
+    const { rerender } = render(ui());
+    const input = screen.getByTestId('message-input');
+    h.callState = 'connected';
+    h.callRoomId = '!room1:s';
+    rerender(ui());
+    expect(screen.getByTestId('message-input')).toBe(input);
+  });
+
+  it.each([
+    ['fails', () => (h.callState = 'error')],
+    [
+      'moves to Picture-in-Picture',
+      () => userEvent.click(screen.getByText('pip')),
+    ],
+  ])('brings a hidden chat back when the call %s', async (_, happen) => {
+    h.width = 358;
+    const { rerender } = render(ui());
+    expect(screen.queryByTestId('message-list')).toBeNull();
+    await happen();
+    rerender(ui());
+    expect(screen.getByTestId('message-list')).toBeInTheDocument();
+    expect(chatButton()).toBeNull();
+  });
+
+  // The project's Communication tab, and the drawer opened over it.
+  it('hides the chat only of the view that has the call', async () => {
+    const both = (drawer: boolean) => (
+      <MatrixCallPortalProvider>
+        <ChatButton />
+        <div data-testid="tab">
+          <MatrixChatDrawer roomUuid="room-1" />
+        </div>
+        {drawer && (
+          <div data-testid="drawer">
+            <MatrixChatDrawer roomUuid="room-1" />
+          </div>
+        )}
+      </MatrixCallPortalProvider>
+    );
+    const list = (view: string) =>
+      within(screen.getByTestId(view)).queryByTestId('message-list');
+    const { rerender } = render(both(false));
+    await userEvent.click(screen.getByText('chat shown 3'));
+    expect(list('tab')).toBeNull();
+
+    rerender(both(true));
+    expect(list('tab')).toBeInTheDocument();
+    h.rooms = [{ uuid: 'room-1', state: 'active', unreadCount: 4 }];
+    rerender(both(true));
+    await userEvent.click(screen.getByText('chat shown 4'));
+    expect(list('drawer')).toBeNull();
+    expect(list('tab')).toBeInTheDocument();
+
+    rerender(both(false));
+    expect(list('tab')).toBeInTheDocument();
   });
 });

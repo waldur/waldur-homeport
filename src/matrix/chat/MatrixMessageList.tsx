@@ -112,6 +112,8 @@ const MatrixMessageListInner: FC<MatrixMessageListProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const wasAtBottomRef = useRef(true);
+  // The list's height at its last resize, 0 while it is hidden.
+  const heightRef = useRef(0);
   // The message we keep stationary while content above the viewport changes
   // height — history prepend AND the images inside those older messages, which
   // decode asynchronously well after the prepend. Stored as the topmost visible
@@ -126,6 +128,9 @@ const MatrixMessageListInner: FC<MatrixMessageListProps> = ({
   const checkIfAtBottom = useCallback(() => {
     const el = containerRef.current;
     if (!el) return;
+    // Mid-resize the browser moves the list itself: not the user leaving the
+    // bottom. The resize observer, which runs next, goes by where they were.
+    if (heightRef.current && heightRef.current !== el.clientHeight) return;
     wasAtBottomRef.current = isScrolledToBottom(el);
   }, []);
 
@@ -313,6 +318,23 @@ const MatrixMessageListInner: FC<MatrixMessageListProps> = ({
     el.addEventListener('load', onMediaLoad, true);
     return () => el.removeEventListener('load', onMediaLoad, true);
   }, [loading, restoreAnchor]);
+
+  // A call above the chat changes the list's height as people come and go.
+  // Parked at the bottom, stay there. Not for a list that was hidden: it may
+  // hold new messages below what the user last saw.
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    heightRef.current = el.clientHeight;
+    const observer = new ResizeObserver(() => {
+      const wasHidden = heightRef.current === 0;
+      heightRef.current = el.clientHeight;
+      if (!wasHidden && el.clientHeight > 0 && wasAtBottomRef.current)
+        el.scrollTop = el.scrollHeight;
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [loading]);
 
   // After older messages prepend, re-pin the anchored message so the viewport
   // stays put instead of jumping. The media-load listener above keeps it pinned

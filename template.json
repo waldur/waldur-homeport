@@ -36806,7 +36806,7 @@
   },
   "Hide chat": {
     "context": {
-      "feature_area": "chat"
+      "feature_area": "call"
     }
   },
   "Hide custom": {
@@ -61426,6 +61426,11 @@
       "feature_area": "table"
     }
   },
+  "Pin for me": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
   "Place of birth": {
     "context": {
       "primary_ui_type": "label",
@@ -62560,6 +62565,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "reports"
+    }
+  },
+  "Poor connection": {
+    "context": {
+      "feature_area": "call"
     }
   },
   "Poor match": {
@@ -79682,7 +79692,17 @@
   },
   "Show chat": {
     "context": {
-      "feature_area": "chat"
+      "feature_area": "call"
+    }
+  },
+  "Show chat ({count} unread)": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "call"
     }
   },
   "Show concealed roles": {
@@ -102311,6 +102331,11 @@
     }
   },
   "Unpaused": {},
+  "Unpin": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
   "Unpin column": {
     "context": {
       "feature_area": "table"
@@ -110941,6 +110966,11 @@
         }
       },
       "feature_area": "expert-workspace"
+    }
+  },
+  "Your screen": {
+    "context": {
+      "feature_area": "call"
     }
   },
   "Your search \"{query}\" did not match any {verboseName}.": {
@@ -121434,6 +121464,16 @@
         }
       },
       "feature_area": "reviewer-pool"
+    }
+  },
+  "{name}'s screen": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "call"
     }
   },
   "{name}, version {version}": {

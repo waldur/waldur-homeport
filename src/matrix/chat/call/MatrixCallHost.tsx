@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -62,6 +63,8 @@ export const MatrixCallHost: FC = () => {
   );
   const [widgetTarget, setWidgetTarget] = useState<HTMLDivElement | null>(null);
   const [pipWindow, setPipWindow] = useState<Window | null>(null);
+  // Set once the call has moved, unlike pipWindow.
+  const [shownIn, setShownIn] = useState(window);
   // Bumped on fullscreenchange so the relocation effect re-evaluates once the
   // call's fullscreen ends and the element can be re-homed.
   const [relocateTick, setRelocateTick] = useState(0);
@@ -143,8 +146,8 @@ export const MatrixCallHost: FC = () => {
     if (isCallFullscreenActive()) return;
     if (containerNode.parentElement === destination) return;
     destination.appendChild(containerNode);
-    containerNode.querySelectorAll('video, audio').forEach((node) => {
-      const media = node as HTMLMediaElement;
+    setShownIn(destination.ownerDocument.defaultView ?? window);
+    containerNode.querySelectorAll('video').forEach((media) => {
       const stream = media.srcObject;
       if (stream) {
         media.srcObject = null;
@@ -162,7 +165,30 @@ export const MatrixCallHost: FC = () => {
     };
   }, [containerNode]);
 
-  // Pop-out toggle dispatched from the floating widget.
+  // The theme, and the brand colours and font that a deployment sets on <html>.
+  useLayoutEffect(() => {
+    if (!pipWindow) return;
+    const page = document.documentElement;
+    const popOut = pipWindow.document.documentElement;
+    const copy = () => {
+      popOut.dataset.theme = page.dataset.theme ?? 'light';
+      popOut.style.cssText = page.style.cssText;
+    };
+    copy();
+    const observer = new MutationObserver(copy);
+    observer.observe(page, { attributeFilter: ['data-theme', 'style'] });
+    return () => observer.disconnect();
+  }, [pipWindow]);
+
+  // A window without a call has nothing to show. A failed call keeps it, with
+  // its message and Retry.
+  const callEnded = callState === 'idle';
+  useEffect(() => {
+    if (callEnded) pipWindow?.close();
+    return () => pipWindow?.close();
+  }, [callEnded, pipWindow]);
+
+  // Pop-out toggle, from the call's bar or the place it was popped out of.
   useEffect(() => {
     const handle = async () => {
       if (pipWindow) {
@@ -176,9 +202,8 @@ export const MatrixCallHost: FC = () => {
       if (requestingPipRef.current) return;
       requestingPipRef.current = true;
       try {
-        // Roomy landscape window: tall enough that LiveKit's grid lays the
-        // tiles out the way it does docked, instead of paginating as it did in
-        // the short default window.
+        // Roomy landscape window: the short default one would put most people
+        // on other pages.
         const win: Window = await dpip.requestWindow({
           width: 960,
           height: 720,
@@ -188,6 +213,9 @@ export const MatrixCallHost: FC = () => {
         win.document.body.style.height = '100vh';
         win.document.body.style.background = 'var(--bg-primary)';
         const onUnload = () => {
+          // At once: the closing window strips the event handlers of whatever
+          // is left in it. The relocation effect then gives it a place.
+          if (containerNode) document.adoptNode(containerNode);
           setPipWindow(null);
           setIsInDocumentPiP(false);
         };
@@ -204,7 +232,7 @@ export const MatrixCallHost: FC = () => {
     return onTogglePopOut(() => {
       void handle();
     });
-  }, [onTogglePopOut, pipWindow, setIsInDocumentPiP]);
+  }, [containerNode, onTogglePopOut, pipWindow, setIsInDocumentPiP]);
 
   if (callState === 'idle' || !containerNode) return null;
 
@@ -229,6 +257,7 @@ export const MatrixCallHost: FC = () => {
           <MatrixCallView
             compact={showWidget}
             fullscreenTarget={containerNode}
+            shownIn={shownIn}
           />
         </Suspense>,
         containerNode,
