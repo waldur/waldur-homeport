@@ -30664,7 +30664,7 @@
       "feature_area": "lifecycle"
     }
   },
-  "Every field, including the amount requested per offering component and the review scores.": {
+  "Every field, including the amount requested per offering component and the review scores. CSV or Excel, every page; the Excel workbook adds the answers to the questions asked of each resource request.": {
     "context": {
       "feature_area": "manage"
     }
@@ -31568,6 +31568,11 @@
     }
   },
   "Export the proposals (CSV)": {
+    "context": {
+      "feature_area": "manage"
+    }
+  },
+  "Export the proposals (Excel)": {
     "context": {
       "feature_area": "manage"
     }
@@ -96978,6 +96983,12 @@
         }
       },
       "feature_area": "bulk"
+    }
+  },
+  "Unable to export.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "manage"
     }
   },
   "Unable to extend disk.": {

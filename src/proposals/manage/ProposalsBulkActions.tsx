@@ -13,10 +13,12 @@ import { lazyComponent } from '@/core/lazyComponent';
 import { downloadFile } from '@/form/upload/FileDownloader';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
+import { useNotify } from '@/store/notify';
 
 import { Call } from '../types';
 
 import { buildCallExportUrl } from './callExportUrl';
+import { ExportFileFormat } from './panelExportUrl';
 
 const NotifyProposalsDialog = lazyComponent(() =>
   import('./NotifyProposalsDialog').then((module) => ({
@@ -54,19 +56,26 @@ export const makeProposalsBulkActions =
   ): FC<{ rows: Proposal[]; refetch: () => void; size?: ButtonSize }> =>
   ({ rows, refetch, size = 'lg' }) => {
     const { openDialog } = useModal();
+    const { showErrorResponse } = useNotify();
     const count = rows.length;
     const proposalUuids = rows.map((row) => row.uuid);
     const exportSelection = (
       action: 'export-proposals' | 'export-reviews',
       stateParameter: 'proposal_state' | 'review_state',
       suffix: string,
+      fileFormat: ExportFileFormat = 'csv',
     ) =>
       downloadFile(
-        buildCallExportUrl(call, action, stateParameter, {
-          proposal_uuids: proposalUuids,
-        }),
-        `${call.slug || call.uuid}-${suffix}.csv`,
-      );
+        buildCallExportUrl(
+          call,
+          action,
+          stateParameter,
+          { proposal_uuids: proposalUuids },
+          undefined,
+          fileFormat,
+        ),
+        `${call.slug || call.uuid}-${suffix}.${fileFormat}`,
+      ).catch((e) => showErrorResponse(e, translate('Unable to export.')));
     return (
       <Menu>
         <Menu.TriggerButton variant="primary" size={size}>
@@ -125,6 +134,22 @@ export const makeProposalsBulkActions =
                 }
               >
                 {`${translate('Export the proposals (CSV)')} (${count})`}
+              </Menu.Item>
+              {/* The workbook adds the answers to the questions asked of
+                  each resource request, which the CSV leaves out. */}
+              <Menu.Item
+                icon={<DownloadSimpleIcon weight="bold" />}
+                disabled={count === 0}
+                onSelect={() =>
+                  exportSelection(
+                    'export-proposals',
+                    'proposal_state',
+                    'selected-proposals',
+                    'xlsx',
+                  )
+                }
+              >
+                {`${translate('Export the proposals (Excel)')} (${count})`}
               </Menu.Item>
               <Menu.Item
                 icon={<DownloadSimpleIcon weight="bold" />}

@@ -213,10 +213,22 @@ export interface TableFullExport {
    * covers every page; another format's description says what it holds.
    */
   format?: ExportFormat;
+  /**
+   * The formats the server can write it in, the first the default: the
+   * dialog's format picker offers these when the full export is chosen, and
+   * `download` is told which. Its description says what it holds, as with
+   * `format`, which this replaces.
+   */
+  formats?: ExportFormat[];
   /** Shown when the download fails, in place of the table's own message. */
   errorMessage?: string;
-  /** `query` is the table's search term; `signal` aborts the download. */
-  download(options: { query?: string; signal?: AbortSignal }): Promise<void>;
+  /** `query` is the table's search term; `signal` aborts the download;
+   * `format` is the one picked from `formats`, or `format`, or CSV. */
+  download(options: {
+    query?: string;
+    signal?: AbortSignal;
+    format?: ExportFormat;
+  }): Promise<void>;
 }
 
 export interface TableProps<RowType = any> extends TableState {

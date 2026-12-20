@@ -37,7 +37,19 @@ interface ExportDialogProps {
 
 export const ExportDialog = (props: ExportDialogProps) => {
   const fullExport = props.resolve.ownProps?.fullExport;
-  const fullFormat = fullExport?.format ?? 'csv';
+  // The formats the server writes it in, the first the default.
+  const fullFormats = useMemo<ExportFormat[]>(
+    () =>
+      fullExport?.formats?.length
+        ? fullExport.formats
+        : [fullExport?.format ?? 'csv'],
+    [fullExport],
+  );
+  const fullFormat = fullFormats[0];
+  // Says what it holds in its own description, whatever the format.
+  const ownFullDescription = Boolean(
+    fullExport?.format || fullExport?.formats?.length,
+  );
   // Nothing but the full export: no table rows to pick from.
   const fullOnly = Boolean(fullExport) && !props.resolve.table;
   const tableState = useSelector(getTableState(props.resolve.table));
@@ -72,13 +84,15 @@ export const ExportDialog = (props: ExportDialogProps) => {
         field: 'content',
         updates: {
           format: (content, values: any) =>
-            content === 'full' ? fullFormat : values.format,
+            content === 'full' && !fullFormats.includes(values.format)
+              ? fullFormat
+              : values.format,
           allPages: (content, values: any) =>
             content === 'full' ? true : values.allPages,
         },
       }),
     ],
-    [fullFormat],
+    [fullFormat, fullFormats],
   );
 
   const { exportTable, abort, progress } = useTableExport(
@@ -152,7 +166,7 @@ export const ExportDialog = (props: ExportDialogProps) => {
                         label: fullExport.label,
                         // Said before the choice, not after. Another format
                         // than CSV says what it holds in its own description.
-                        description: fullExport.format
+                        description: ownFullDescription
                           ? fullExport.description
                           : [
                               fullExport.description,
@@ -169,11 +183,20 @@ export const ExportDialog = (props: ExportDialogProps) => {
                   name="format"
                   label={translate('Format')}
                   simpleValue={true}
-                  options={EXPORT_OPTIONS}
+                  options={
+                    values.content === 'full'
+                      ? EXPORT_OPTIONS.filter((option) =>
+                          fullFormats.includes(option.value),
+                        )
+                      : EXPORT_OPTIONS
+                  }
                   required={true}
                   isClearable={false}
                   validate={required}
-                  isDisabled={submitting || values.content === 'full'}
+                  isDisabled={
+                    submitting ||
+                    (values.content === 'full' && fullFormats.length < 2)
+                  }
                 />
 
                 {pdfWarning && (
@@ -205,7 +228,7 @@ export const ExportDialog = (props: ExportDialogProps) => {
                     whatever the table's filters and pages: there is nothing
                     to choose. */}
                 {!fullOnly &&
-                  !(values.content === 'full' && fullExport?.format) && (
+                  !(values.content === 'full' && ownFullDescription) && (
                     <BooleanGroup
                       name="allPages"
                       label={

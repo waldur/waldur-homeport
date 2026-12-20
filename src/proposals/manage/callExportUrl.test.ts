@@ -72,3 +72,32 @@ describe('buildCallExportUrl filters', () => {
     expect(url).toContain('proposal_name=perovskite');
   });
 });
+
+describe('buildCallExportUrl file format', () => {
+  it('asks for the workbook by name', () => {
+    const url = buildCallExportUrl(
+      call,
+      'export-proposals',
+      'proposal_state',
+      { round_uuid: 'r1' },
+      undefined,
+      'xlsx',
+    );
+    expect(url).toContain('round_uuid=r1');
+    expect(url).toContain('file_format=xlsx');
+  });
+
+  // CSV is the endpoint's default.
+  it('leaves the format out for CSV', () => {
+    expect(
+      buildCallExportUrl(
+        call,
+        'export-proposals',
+        'proposal_state',
+        {},
+        undefined,
+        'csv',
+      ),
+    ).not.toContain('file_format');
+  });
+});

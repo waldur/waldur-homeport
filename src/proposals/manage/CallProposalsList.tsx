@@ -20,6 +20,7 @@ import {
   ProposalProposalsFilterFormId,
 } from '@/table/generated/ProposalProposalsFilter';
 import Table from '@/table/Table';
+import { TableFullExport } from '@/table/types';
 import { useFilterValues } from '@/table/useFilterValues';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
@@ -112,24 +113,28 @@ export const CallProposalsList: FC<CallProposalsListProps> = ({ call }) => {
 
   // Written by the server: it holds a column per requested offering component
   // and the review scores, none of which are columns in this table.
-  const fullExport = useMemo(
+  const fullExport = useMemo<TableFullExport>(
     () => ({
       label: translate('Full report'),
       description: translate(
-        'Every field, including the amount requested per offering component and the review scores.',
+        'Every field, including the amount requested per offering component and the review scores. CSV or Excel, every page; the Excel workbook adds the answers to the questions asked of each resource request.',
       ),
-      download: ({ query, signal }) =>
-        downloadFile(
+      formats: ['csv', 'excel'],
+      download: ({ query, signal, format }) => {
+        const fileFormat = format === 'excel' ? 'xlsx' : 'csv';
+        return downloadFile(
           buildCallExportUrl(
             call,
             'export-proposals',
             'proposal_state',
             formFilters,
             query,
+            fileFormat,
           ),
-          `${call.slug || call.uuid}-proposals.csv`,
+          `${call.slug || call.uuid}-proposals.${fileFormat}`,
           signal,
-        ),
+        );
+      },
     }),
     [call, formFilters],
   );
