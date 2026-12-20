@@ -2,17 +2,24 @@ import { useEffect, useRef } from 'react';
 import { createAppRouter } from 'waldur-shell';
 
 /**
- * A History API router just big enough for this app's six flat pages: the
+ * A History API router just big enough for this app's flat pages: the
  * path picks the page, `?provider=` the provider. waldur-shell's createAppRouter;
  * swap it for react-router if the app grows nested routes or route-level
  * data loading.
  */
 export type PageKey =
-  'inbox' | 'requests' | 'team' | 'proposals' | 'awards' | 'demand';
+  | 'inbox'
+  | 'requests'
+  | 'offerings'
+  | 'team'
+  | 'proposals'
+  | 'awards'
+  | 'demand';
 
 const PAGE_KEYS: PageKey[] = [
   'inbox',
   'requests',
+  'offerings',
   'team',
   'proposals',
   'awards',

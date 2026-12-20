@@ -18,17 +18,18 @@ interface → Micro-apps.
 
 The sidebar groups the pages by the stage of a call they belong to.
 
-| Section       | Page                  | What it shows                                                                                                                 | Endpoints                                                                                                  |
-| ------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-|               | Inbox                 | Task counts, the user's tasks, calls waiting for an answer, team slots soonest due                                            | `proposal-my-tasks/` (+ `summary/`), `proposal-requested-offerings/?state=requested`, `…/team_slots/`      |
-| Participation | Call invitations      | Every call that asked for an offering; accept, or decline with a reason                                                       | `proposal-requested-offerings/` (+ `accept/`, `cancel/`)                                                   |
-| Assessment    | Technical assessments | Every open slot of the provider's offerings, and the user's own tasks                                                         | `…/team_slots/`, `proposal-my-tasks/`                                                                      |
-| Awards        | Awards to provision   | Orders awards placed on the provider's offerings: awarded vs requested amounts; approve to provision, or refuse with a reason | `marketplace-orders/?provider_uuid=&from_award=true&state=`, `approve_by_provider/`, `reject_by_provider/` |
-| Demand        | Proposals             | What applicants request of the provider's offerings                                                                           | `proposal-requested-resources/`                                                                            |
-| Demand        | Demand overview       | Proposals and requested/awarded amounts per offering, call and round                                                          | `proposal-offering-demand/`                                                                                |
+| Section       | Page                  | What it shows                                                                                                                 | Endpoints                                                                                                            |
+| ------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+|               | Inbox                 | Task counts, the user's tasks, calls waiting for an answer, team slots soonest due                                            | `proposal-my-tasks/` (+ `summary/`), `proposal-requested-offerings/?state=requested`, `…/team_slots/`                |
+| Participation | Call invitations      | Every call that asked for an offering; accept, or decline with a reason                                                       | `proposal-requested-offerings/` (+ `accept/`, `cancel/`)                                                             |
+| Participation | Offerings in calls    | The accepted offerings of open calls: rounds, plan, limits per proposal, budget, and the questions on each request            | `proposal-requested-offerings/?state=accepted&call_state=`, `proposal-public-calls/…/offerings/…/request_checklist/` |
+| Assessment    | Technical assessments | Every open slot of the provider's offerings, and the user's own tasks                                                         | `…/team_slots/`, `proposal-my-tasks/`                                                                                |
+| Awards        | Awards to provision   | Orders awards placed on the provider's offerings: awarded vs requested amounts; approve to provision, or refuse with a reason | `marketplace-orders/?provider_uuid=&from_award=true&state=`, `approve_by_provider/`, `reject_by_provider/`           |
+| Demand        | Proposals             | What applicants request of the provider's offerings                                                                           | `proposal-requested-resources/`                                                                                      |
+| Demand        | Demand overview       | Proposals and requested/awarded amounts per offering, call and round                                                          | `proposal-offering-demand/`                                                                                          |
 
 The URLs keep the pages' earlier keys (`requests/`, `team/`, `awards/`,
-`demand/`), so links made before the renaming still open them.
+`demand/`; Offerings in calls is `offerings/`), so links made before the renaming still open them.
 
 A proposal opens here too (`proposals/<uuid>/`), as the offering team sees
 it: the team's contributions with what each asks of its offering, submitted,
@@ -92,7 +93,7 @@ A provider has two checkpoints after a proposal is awarded:
 ## Known gaps
 
 - **No router dependency.** `src/router.ts` is a small History API router
-  for six flat pages. Swap it for react-router once pages nest or load data
+  for seven flat pages. Swap it for react-router once pages nest or load data
   per route.
 - **Two lists and the inbox are still fetched whole.** Call invitations,
   Awards to provision, Proposals and My tasks are `waldur-table`'s `Table` fetching its own pages

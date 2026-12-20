@@ -24,6 +24,15 @@ export const offeringTeamProposalUrl = (
 export const providerOfferingRequestsUrl = (providerUuid: string) =>
   portalPageUrl(`/providers/${providerUuid}/offering-requests/`);
 
+/** The offering as its provider manages it. */
+export const providerOfferingUrl = (
+  providerUuid: string,
+  offeringUuid: string,
+) =>
+  portalPageUrl(
+    `/providers/${providerUuid}/marketplace-provider-offering-details/${offeringUuid}/`,
+  );
+
 export const providerOrdersUrl = (providerUuid: string) =>
   portalPageUrl(`/providers/${providerUuid}/orders/`);
 

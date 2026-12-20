@@ -398,6 +398,11 @@
       "feature_area": "views"
     }
   },
+  "(required)": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "(today)": {
     "context": {
       "feature_area": "project"
@@ -19952,6 +19957,11 @@
       "feature_area": "expert-workspace"
     }
   },
+  "Could not load the request questions": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "Could not load the trends": {
     "context": {
       "feature_area": "ai-inference"
@@ -30812,6 +30822,11 @@
   "Every round": {
     "context": {
       "feature_area": "reviewer-pool"
+    }
+  },
+  "Every round of the call.": {
+    "context": {
+      "feature_area": "provider-calls"
     }
   },
   "Every saved version of the workflow.": {
@@ -45919,6 +45934,7 @@
   },
   "Maximum per proposal": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "offerings"
     }
   },
@@ -47004,6 +47020,7 @@
   },
   "Minimum per proposal": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "offerings"
     }
   },
@@ -52653,6 +52670,11 @@
       "feature_area": "ai-inference"
     }
   },
+  "None of your offerings is in an open or upcoming call. Accept a call invitation to add one.": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "None of your other calls has a form.": {
     "context": {
       "feature_area": "call-forms"
@@ -55174,6 +55196,7 @@
       "feature_area": "images"
     }
   },
+  "Offerings in calls": {},
   "Offerings in this category must set a value whenever their attributes are saved.": {
     "context": {
       "feature_area": "structure"
@@ -56946,6 +56969,7 @@
   },
   "Opens": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "proposal"
     }
   },
@@ -61176,6 +61200,16 @@
         }
       },
       "feature_area": "infosystem"
+    }
+  },
+  "Plan: {plan}": {
+    "context": {
+      "variables": {
+        "plan": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "provider-calls"
     }
   },
   "Planned": {
@@ -66095,6 +66129,11 @@
         }
       },
       "feature_area": "call-forms"
+    }
+  },
+  "Questions on each request": {
+    "context": {
+      "feature_area": "provider-calls"
     }
   },
   "Questions to answer: edit the request": {
@@ -73741,6 +73780,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "rounds"
+    }
+  },
+  "Rounds open to the offering": {
+    "context": {
+      "feature_area": "provider-calls"
     }
   },
   "Rounds that get the team": {
@@ -85133,6 +85177,11 @@
     }
   },
   "The call allocates on the round's fixed date, so its rounds need a cut-off.": {},
+  "The call asks no questions on requests for this offering.": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "The call cannot be activated": {
     "context": {
       "feature_area": "workflow-check"
@@ -85284,6 +85333,16 @@
       "feature_area": "offering-requests"
     }
   },
+  "The call sets no budget for this offering.": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
+  "The call sets no limits per proposal.": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "The call sets no pool for this offering.": {
     "context": {
       "feature_area": "offering-requests"
@@ -85295,6 +85354,16 @@
     }
   },
   "The call starts evaluation at the round cut-off, so its rounds need one.": {},
+  "The call uses the form {form}. Its questions are shown once the call is active.": {
+    "context": {
+      "variables": {
+        "form": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "provider-calls"
+    }
+  },
   "The call was disconnected.": {
     "context": {
       "feature_area": "call"
@@ -86580,6 +86649,11 @@
       "feature_area": "call-forms"
     }
   },
+  "The form has no questions yet.": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "The form is the call’s own: changing it changes no other call, and the source stays as it is.": {
     "context": {
       "feature_area": "call-forms"
@@ -87574,6 +87648,11 @@
   "The offerings to merge away.": {
     "context": {
       "feature_area": "wizard"
+    }
+  },
+  "The offerings you have agreed to offer in calls, and what each call asks of them: rounds, limits per proposal, budget and the questions applicants answer.": {
+    "context": {
+      "feature_area": "provider-calls"
     }
   },
   "The official registration number of your company": {
@@ -106758,7 +106837,11 @@
       "feature_area": "workflow-description"
     }
   },
-  "What the call awards": {},
+  "What the call awards": {
+    "context": {
+      "feature_area": "provider-calls"
+    }
+  },
   "What the call awards per component and round.": {
     "context": {
       "feature_area": "resource-pools"
@@ -114758,6 +114841,16 @@
         }
       },
       "feature_area": "change-limits"
+    }
+  },
+  "{amount} (fixed)": {
+    "context": {
+      "variables": {
+        "amount": {
+          "type": "number"
+        }
+      },
+      "feature_area": "provider-calls"
     }
   },
   "{amount} + usage": {

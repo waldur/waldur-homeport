@@ -23,6 +23,7 @@ export const appTitle = () => translate('Provider call desk');
 export const PAGE_TITLES: Record<PageKey, () => string> = {
   inbox: () => translate('Inbox'),
   requests: () => translate('Call invitations'),
+  offerings: () => translate('Offerings in calls'),
   team: () => translate('Technical assessments'),
   proposals: () => translate('Proposals'),
   awards: () => translate('Awards to provision'),
