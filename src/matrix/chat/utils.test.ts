@@ -195,6 +195,27 @@ describe('mapEventToMessage', () => {
   });
 });
 
+describe('mapEventToMessage room mentions', () => {
+  const map = (room: unknown, mayNotify: boolean) =>
+    mapEventToMessage(
+      makeEvent({
+        msgtype: 'm.text',
+        body: '@room hi',
+        'm.mentions': { room },
+      }),
+      {
+        getMember: () => null,
+        currentState: { mayTriggerNotifOfType: () => mayNotify },
+      } as any,
+    );
+
+  it('marks one only from a sender whose @room notifies', () => {
+    expect(map(true, true).mentionsRoom).toBe(true);
+    expect(map(true, false).mentionsRoom).toBeUndefined();
+    expect(map('yes', true).mentionsRoom).toBeUndefined();
+  });
+});
+
 describe('getSenderName', () => {
   it('returns the Waldur full name when the sender is a known room member', () => {
     const names = new Map([['@robin:waldur.example.com', 'Robin Hood']]);

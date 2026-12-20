@@ -107,6 +107,26 @@ describe('MatrixMessageItem does not render raw HTML in untrusted bodies', () =>
     expect(container.querySelector('script')).toBeNull();
   });
 
+  it('marks a room mention as it marks a person, and not a longer word', () => {
+    const { container } = render(
+      <MatrixMessageItem
+        message={{
+          ...textMessage('@room, join. Not @roommate'),
+          mentionsRoom: true,
+        }}
+        isOwn={false}
+        senderName="Alice"
+        memberNames={new Map()}
+        currentUserId="@me:server"
+      />,
+    );
+    expect(screen.getByText('@room')).toHaveClass('tc-mention-tag');
+    // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
+    expect(container.querySelectorAll('.tc-mention-tag')).toHaveLength(1);
+    // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
+    expect(container.querySelector('.mentions-me')).not.toBeNull();
+  });
+
   it('does not emit raw HTML inside a mention segment', () => {
     const { container } = render(
       <MatrixMessageItem
