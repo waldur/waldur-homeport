@@ -1,21 +1,24 @@
+import { translate } from 'waldur-i18n-runtime';
 import {
   arrangeBySection,
+  ChecklistQuestion,
   DependencyCheck,
   getDependencyCheck,
   getVisibleQuestions,
   isDisplayOnlyQuestionType,
 } from 'waldur-projects';
 
-import { translate } from '@/i18n';
-
-import { ChecklistQuestion } from './ChecklistQuestionInput';
 import {
   complianceFieldName,
   getMissingComplianceAnswers,
-} from './complianceUtils';
+} from '../stepForm/answers';
 
 /** The step of a form without sections, and the start of every card's id. */
 export const COMPLIANCE_STEP = 'step-compliance';
+
+/** The element around a compliance question on the form, to go to it. */
+export const complianceQuestionAnchorId = (uuid: string) =>
+  `compliance-question-${uuid}`;
 
 export const isComplianceStep = (id: string) => id.startsWith(COMPLIANCE_STEP);
 

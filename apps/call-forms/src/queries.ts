@@ -1,4 +1,4 @@
-import { QueryClient, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, QueryClient, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { getAllPages, MAX_PAGE_SIZE } from 'waldur-api-client';
 import {
@@ -12,9 +12,12 @@ import {
   proposalProtectedCallsRetrieve,
   proposalProtectedCallsWorkflowCheckRetrieve,
   proposalProtectedCallsWorkflowStepsList,
+  rolesList,
   WorkflowCheckFinding,
 } from 'waldur-js-client';
+import { isFeatureOn, PROJECT_FEATURES } from 'waldur-projects';
 import { ProposalFieldsCall } from 'waldur-proposals';
+import { fetchRuntimeConfig } from 'waldur-runtime-config';
 import { useGrants } from 'waldur-shell';
 
 import { canUpdateCall } from './permissions';
@@ -146,6 +149,61 @@ export const useProjectDetailsFields = (callUuid: string) =>
     }),
   );
 
+/** The role whoever starts an application gets on it. */
+const APPLICANT_ROLE = 'PROPOSAL.MANAGER';
+
+/** What the parts every application has are made of for a call. */
+export interface ApplicationParts {
+  call: Pick<
+    ProtectedCall,
+    | 'proposal_field_config'
+    | 'allowed_duration_months'
+    | 'offerings'
+    | 'resource_templates'
+    | 'resource_template_selection_mode'
+  >;
+  /** The deployment asks for science domains. */
+  scienceDomains: boolean;
+  /** What the deployment calls the role an applicant starts with. */
+  applicantRole?: string;
+}
+
+export const useApplicationParts = (callUuid: string) =>
+  keepLoadedOnError(
+    useQuery<ApplicationParts>({
+      queryKey: [CALL_FORMS_QUERY_KEY, 'application-parts', callUuid],
+      queryFn: async () => {
+        const [{ data }, config, roles] = await Promise.all([
+          proposalProtectedCallsRetrieve({
+            path: { uuid: callUuid },
+            query: {
+              field: [
+                'proposal_field_config',
+                'allowed_duration_months',
+                'offerings',
+                'resource_templates',
+                'resource_template_selection_mode',
+              ],
+            },
+          }),
+          fetchRuntimeConfig(),
+          // Only a label: the preview does without it.
+          rolesList({ query: { name: APPLICANT_ROLE } }).then(
+            (response) => response.data ?? [],
+            () => [],
+          ),
+        ]);
+        const role = roles.find(({ name }) => name === APPLICANT_ROLE);
+        return {
+          call: data,
+          scienceDomains: isFeatureOn(config, PROJECT_FEATURES.scienceDomain),
+          applicantRole: role?.description || role?.name,
+        };
+      },
+      ...REFRESH_ON_RETURN,
+    }),
+  );
+
 /** A workflow step as the step forms pages show it. */
 export type CallStep = Pick<
   CallWorkflowStep,
@@ -220,21 +278,22 @@ export type EditableForm = Pick<
  * only the forms their calls own (waldur-mastermind#1585). The checklist
  * administration also serves call managers the shared forms their call uses,
  * with `can_edit` false (waldur-mastermind#1586); those, and forms it does not
- * serve them at all, are read-only.
+ * serve them at all (then without `form`), are read-only.
  */
 export const useFormAccess = (formUuid: string) =>
   keepLoadedOnError(
     useQuery({
       queryKey: [CALL_FORMS_QUERY_KEY, 'access', formUuid],
       queryFn: async (): Promise<
-        { access: 'edit'; form: EditableForm } | { access: 'read-only' }
+        | { access: 'edit'; form: EditableForm }
+        | { access: 'read-only'; form?: EditableForm }
       > => {
         try {
           const { data } = await checklistsAdminRetrieve({
             path: { uuid: formUuid },
           });
           return data.can_edit === false
-            ? { access: 'read-only' }
+            ? { access: 'read-only', form: data }
             : { access: 'edit', form: data };
         } catch (error) {
           if ([403, 404].includes(error?.response?.status)) {
@@ -300,5 +359,9 @@ export const useFormConditions = (
       return conditions.filter((condition) => ofForm.has(condition.question));
     },
     enabled: Boolean(questionUrls),
+    // A question added or removed changes the key: the previews keep the
+    // conditions they have, and the answers tried in them, until the new
+    // ones come.
+    placeholderData: keepPreviousData,
     ...REFRESH_ON_RETURN,
   });

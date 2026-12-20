@@ -17,6 +17,7 @@ import {
   checklistsAdminQuestionsList,
   checklistsAdminReorder,
   checklistsAdminRetrieve,
+  configurationRetrieve,
   externalLinksList,
   proposalProtectedCallsAvailableComplianceChecklistsList,
   proposalProtectedCallsList,
@@ -1102,11 +1103,288 @@ describe('Call forms', () => {
       await waitFor(() => expect(selectedItem()).toContain('Your science'));
       await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
       expect(await preview().findByText('Nothing to preview')).toBeTruthy();
-      expect(
-        preview()
-          .getByRole('link', { name: /Preview the whole application/ })
-          .getAttribute('href'),
-      ).toContain('/call/autumn/validation/?tab=dry-run');
+    });
+
+    describe('of the whole application', () => {
+      const whole = () => within(screen.getByTestId('whole-preview'));
+      const openWhole = async (name = 'Preview the whole application') => {
+        await userEvent.click(await screen.findByRole('button', { name }));
+        await screen.findByTestId('whole-preview');
+      };
+      /** The cards' titles, in the order the preview shows them. */
+      const textOrder = (...texts: string[]) => {
+        const all = screen.getByTestId('whole-preview').textContent;
+        return [...texts].sort((a, b) => all.indexOf(a) - all.indexOf(b));
+      };
+
+      beforeEach(() => {
+        vi.mocked(configurationRetrieve).mockResolvedValue({
+          data: { LANGUAGES: [], FEATURES: {} },
+        } as any);
+        vi.mocked(rolesList).mockResolvedValue(
+          page([
+            { name: 'CALL.MANAGER', permissions: ['CALL.UPDATE'] },
+            { name: 'PROPOSAL.MANAGER', description: 'Lead applicant' },
+          ]),
+        );
+        vi.mocked(proposalProtectedCallsRetrieve).mockResolvedValue({
+          data: {
+            has_proposals: false,
+            proposal_field_config: {
+              field_project_summary: 'required',
+              field_description: 'hidden',
+              field_science_fields: 'optional',
+              field_supporting_documentation: 'optional',
+              supporting_documentation_types: ['pdf'],
+              supporting_documents_max_pdf_pages: 5,
+            },
+            allowed_duration_months: [6, 12],
+            offerings: [
+              {
+                uuid: 'offering-1',
+                offering_name: 'Cluster hours',
+                provider_name: 'Centre North',
+              },
+            ],
+            resource_templates: [],
+          },
+        } as any);
+      });
+
+      it('shows the form between the parts every application has', async () => {
+        renderApp();
+        await screen.findByText('Describe your aims');
+        await openWhole();
+        expect(await whole().findByText('Cluster hours')).toBeTruthy();
+        const parts = [
+          'Project details',
+          'Your science',
+          'Describe your aims',
+          'Publications',
+          'Final remarks',
+          'Resource requests',
+          'Project team',
+        ].filter((part) => whole().queryByText(part));
+        expect(parts).toContain('Your science');
+        expect(textOrder(...parts)).toEqual(parts);
+        expect(whole().getByText('0/1 required answered')).toBeTruthy();
+
+        // The fields the call asks for; science fields follow the feature.
+        expect(whole().getByRole('textbox', { name: 'Name' })).toBeTruthy();
+        expect(whole().getByRole('textbox', { name: 'Summary' })).toBeTruthy();
+        expect(
+          whole().getByText('PDF (max. 25 MB, PDF max. 5 pages)'),
+        ).toBeTruthy();
+        expect(
+          whole().queryByRole('textbox', { name: 'Description' }),
+        ).toBeNull();
+        expect(whole().queryByText('Science fields')).toBeNull();
+        expect(whole().getByText('Project duration')).toBeTruthy();
+        expect(whole().getByText('Lead applicant')).toBeTruthy();
+      });
+
+      it('shows what an answer elsewhere in the form shows, and saves nothing', async () => {
+        renderApp();
+        await screen.findByText('Describe your aims');
+        await openWhole();
+        await whole().findByText('Describe your aims');
+        const before = sdkCalls();
+        expect(whole().queryByText('Any ethics issues?')).toBeNull();
+        expect(whole().getByText('0/4 fields filled')).toBeTruthy();
+        const name = () =>
+          whole().getByRole('textbox', { name: 'Name' }) as HTMLInputElement;
+        await userEvent.type(name(), 'Cold cures');
+        expect(whole().getByText('1/4 fields filled')).toBeTruthy();
+        await userEvent.type(
+          whole().getByRole('textbox', { name: /Describe your aims/ }),
+          'Cure colds',
+        );
+        expect(await whole().findByText('Any ethics issues?')).toBeTruthy();
+        expect(whole().getByText('1/1 required answered')).toBeTruthy();
+
+        await userEvent.click(
+          within(screen.getByRole('dialog')).getByRole('button', {
+            name: 'Reset',
+          }),
+        );
+        await waitFor(() =>
+          expect(whole().queryByText('Any ethics issues?')).toBeNull(),
+        );
+        expect(name().value).toBe('');
+        expect(sdkCalls()).toEqual(before);
+      });
+
+      it('answers its own fields, not those of the page behind it', async () => {
+        vi.mocked(checklistsAdminQuestionsList).mockResolvedValue(
+          page([
+            ...QUESTIONS,
+            question('useful', 'likert', 'Was it useful?', 7),
+          ]),
+        );
+        vi.mocked(proposalProtectedCallsRetrieve).mockResolvedValue({
+          data: {
+            has_proposals: false,
+            proposal_field_config: { field_description: 'optional' },
+          },
+        } as any);
+        renderApp();
+        // Open in the settings and the side preview too.
+        await userEvent.click(await screen.findByText('Was it useful?'));
+        await preview().findByRole('radio', { name: 'Agree' });
+        await openWhole();
+        await whole().findByText('Was it useful?');
+
+        await userEvent.click(whole().getByText('Agree'));
+        const agree = (radio: HTMLElement) =>
+          (radio as HTMLInputElement).checked;
+        expect(agree(whole().getByRole('radio', { name: 'Agree' }))).toBe(true);
+        expect(
+          agree(preview().getByRole('radio', { name: 'Agree', hidden: true })),
+        ).toBe(false);
+
+        await userEvent.click(whole().getByText('Description'));
+        await userEvent.keyboard('Aims');
+        expect(
+          (
+            whole().getByPlaceholderText(
+              'Enter a description...',
+            ) as HTMLTextAreaElement
+          ).value,
+        ).toBe('Aims');
+      });
+
+      it('says so when the conditions do not load, and loads them again', async () => {
+        const conditions = vi.mocked(checklistsAdminQuestionDependenciesList);
+        const load = conditions.getMockImplementation()!;
+        conditions.mockRejectedValue(new Error('Offline'));
+        renderApp();
+        // The side preview, too, rather than a form without its conditions.
+        await userEvent.click(await screen.findByText('Describe your aims'));
+        expect(
+          await preview().findByText('Could not load the form'),
+        ).toBeTruthy();
+        expect(preview().queryByText('Any ethics issues?')).toBeNull();
+        await userEvent.click(
+          await screen.findByRole('button', {
+            name: 'Preview the whole application',
+          }),
+        );
+        const dialog = within(await screen.findByRole('dialog'));
+        expect(await dialog.findByText('Could not load the form')).toBeTruthy();
+        expect(screen.queryByTestId('whole-preview')).toBeNull();
+
+        conditions.mockImplementation(load);
+        await userEvent.click(dialog.getByRole('button', { name: 'Reload' }));
+        expect(await whole().findByText('Describe your aims')).toBeTruthy();
+        expect(whole().queryByText('Any ethics issues?')).toBeNull();
+      });
+
+      it('keeps the answers tried when a question is added', async () => {
+        renderApp();
+        await openWhole();
+        const aims = await whole().findByRole('textbox', {
+          name: /Describe your aims/,
+        });
+        await userEvent.type(aims, 'Cure colds');
+        expect(await whole().findByText('Any ethics issues?')).toBeTruthy();
+
+        // The form's questions reload with one more, as after an add.
+        vi.mocked(checklistsAdminQuestionsList).mockResolvedValue(
+          page([...QUESTIONS, question('budget', 'text_input', 'Budget', 8)]),
+        );
+        await act(() => queryClient.invalidateQueries());
+        expect(await whole().findByText('Budget')).toBeTruthy();
+        expect(
+          (
+            whole().getByRole('textbox', {
+              name: /Describe your aims/,
+            }) as HTMLTextAreaElement
+          ).value,
+        ).toBe('Cure colds');
+        expect(whole().getByText('Any ethics issues?')).toBeTruthy();
+      });
+
+      it('includes unsaved changes, and keeps them once closed', async () => {
+        renderApp();
+        await userEvent.click(await screen.findByText('Describe your aims'));
+        const field = await screen.findByDisplayValue('Describe your aims');
+        await userEvent.type(field, ' in detail');
+        await openWhole();
+        expect(
+          await whole().findByText('Describe your aims in detail'),
+        ).toBeTruthy();
+        await userEvent.click(
+          within(screen.getByRole('dialog')).getByRole('button', {
+            name: 'Close',
+          }),
+        );
+        await waitFor(() =>
+          expect(screen.queryByTestId('whole-preview')).toBeNull(),
+        );
+        expect(
+          screen.getByDisplayValue('Describe your aims in detail'),
+        ).toBeTruthy();
+        expect(hasUnsavedChanges()).toBe(true);
+      });
+
+      it.each([
+        ['one', 'single', 'radio', '1 resource'],
+        ['any', 'multiple', 'checkbox', '2 resources'],
+      ])(
+        'lets %s of the call’s templates be chosen',
+        async (_, selection, role, chosen) => {
+          vi.mocked(proposalProtectedCallsRetrieve).mockResolvedValue({
+            data: {
+              has_proposals: false,
+              offerings: [{ uuid: 'o', offering_name: 'Cluster hours' }],
+              resource_templates: [
+                { uuid: 't', name: 'Small allocation' },
+                { uuid: 'u', name: 'Large allocation' },
+              ],
+              resource_template_selection_mode: selection,
+            },
+          } as any);
+          renderApp();
+          await openWhole();
+          expect(await whole().findByText('Small allocation')).toBeTruthy();
+          expect(whole().queryByText('Cluster hours')).toBeNull();
+          for (const name of ['Small allocation', 'Large allocation']) {
+            await userEvent.click(whole().getByRole(role, { name }));
+          }
+          expect(whole().getByText(chosen)).toBeTruthy();
+        },
+      );
+
+      it('previews a shared form the user cannot edit', async () => {
+        vi.mocked(checklistsAdminRetrieve).mockResolvedValue({
+          data: { uuid: 'form-1', name: 'Shared form', can_edit: false },
+        } as any);
+        renderApp();
+        await screen.findByText('This form is shared');
+        await openWhole();
+        expect(await whole().findByText('Describe your aims')).toBeTruthy();
+        expect(whole().queryByText('Any ethics issues?')).toBeNull();
+      });
+
+      it('offers no preview of a shared form the user cannot read', async () => {
+        vi.mocked(checklistsAdminRetrieve).mockRejectedValue({
+          response: { status: 404 },
+        });
+        renderApp();
+        await screen.findByText('This form is shared');
+        expect(
+          screen.queryByRole('button', { name: /Preview the whole/ }),
+        ).toBeNull();
+      });
+
+      it('shows a step’s form alone', async () => {
+        renderAt(stepFormHref('autumn', 'tech'));
+        await screen.findByText('Describe your aims');
+        await openWhole('Preview the whole form');
+        expect(await whole().findByText('Describe your aims')).toBeTruthy();
+        expect(whole().queryByText('Project details')).toBeNull();
+        expect(whole().queryByText('Project team')).toBeNull();
+      });
     });
 
     it('shows the questions an answer shows, and Reset hides them again', async () => {

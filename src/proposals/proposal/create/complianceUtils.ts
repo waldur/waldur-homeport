@@ -10,10 +10,10 @@ import { translate } from '@/i18n';
 export {
   answerErrors,
   complianceFieldName,
+  complianceQuestionAnchorId,
   extractComplianceAnswers,
   getMissingComplianceAnswers,
   isComplianceAnswerFilled,
-  isComplianceAnswerRefused,
   isComplianceQuestionAnswered,
   isStoredAnswer,
   withAutofillValues,
@@ -31,10 +31,6 @@ export const hasRequiredComplianceQuestion = (
 /** The proposal's checklist with every question, hidden ones included. */
 export const proposalChecklistKey = (proposalUuid: string | undefined) =>
   ['ProposalChecklist', proposalUuid, 'include_all'] as const;
-
-/** The element around a compliance question on the form, to go to it. */
-export const complianceQuestionAnchorId = (uuid: string) =>
-  `compliance-question-${uuid}`;
 
 /**
  * What to tell the user when a save never reached the API (a network

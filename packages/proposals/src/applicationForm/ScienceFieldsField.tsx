@@ -3,13 +3,11 @@ import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
 import { Field } from 'react-final-form';
 import { FieldArray } from 'react-final-form-arrays';
+import { getAllPages } from 'waldur-api-client';
+import { FormGroup, NumberField, SelectField } from 'waldur-form';
+import { translate } from 'waldur-i18n-runtime';
 import { scienceSubDomainsList } from 'waldur-js-client';
-
 import { Badge, BaseButton } from 'waldur-ui';
-
-import { getAllPages } from '@/core/api';
-import { FormGroup, NumberField, SelectField } from '@/form';
-import { translate } from '@/i18n';
 
 import {
   isCompleteScienceField,

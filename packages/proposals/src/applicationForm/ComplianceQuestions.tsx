@@ -1,23 +1,20 @@
 import { FC, useMemo } from 'react';
-
+import { translate } from 'waldur-i18n-runtime';
 import {
+  ChecklistQuestion,
+  ChecklistQuestionInput,
   ChecklistQuestionList,
   DependencyCheck,
   isDisplayOnlyQuestionType,
 } from 'waldur-projects';
 
-import { translate } from '@/i18n';
-
-import {
-  ChecklistQuestion,
-  ChecklistQuestionInput,
-} from './ChecklistQuestionInput';
 import {
   complianceFieldName,
-  complianceQuestionAnchorId,
   isComplianceAnswerRefused,
   isComplianceQuestionAnswered,
-} from './complianceUtils';
+} from '../stepForm/answers';
+
+import { complianceQuestionAnchorId } from './complianceCards';
 import { StepHeaderContent } from './StepHeaderContent';
 
 interface ComplianceQuestionsProps {

@@ -7,6 +7,7 @@ import {
   RequestedResource,
 } from 'waldur-js-client';
 
+import { StepHeaderContent } from 'waldur-proposals';
 import { AccordionCard } from 'waldur-ui';
 import { StepComponentProps } from 'waldur-wizard';
 
@@ -21,7 +22,6 @@ import { useTable } from '@/table/useTable';
 
 import { AddCommentButton } from '../../create-review/AddCommentButton';
 import { FieldReviewComments } from '../../create-review/FieldReviewComments';
-import { StepHeaderContent } from '../StepHeaderContent';
 
 import { AddResourceButton } from './AddResourceButton';
 import { FORM_ID, ProposalResourcesFilter } from './ProposalResourcesFilter';

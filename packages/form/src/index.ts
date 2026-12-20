@@ -46,6 +46,7 @@ export * from './YearField';
 export * from './CommaSeparatedListField';
 export * from './FileUploadField';
 export * from './upload/AttachmentCard';
+export * from './upload/AttachmentItemPending';
 export * from './upload/UploadContainer';
 export * from './editField';
 
