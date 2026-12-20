@@ -23,6 +23,7 @@ import { BaseButton, Tag } from 'waldur-ui';
 import { Image } from '@/core/Image';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
+import { useNotify } from '@/store/notify';
 
 import {
   CommandPopup,
@@ -251,6 +252,7 @@ export const MatrixMessageInput: FC<MatrixMessageInputProps> = ({
   const members = useMentionCandidates();
   const canMentionRoom = useCanMentionRoom();
   const { confirm } = useModal();
+  const { showError } = useNotify();
   const {
     replyTo,
     cancelReply,
@@ -573,7 +575,7 @@ export const MatrixMessageInput: FC<MatrixMessageInputProps> = ({
         markOwnMessageSent();
         setMessage('');
       } catch {
-        // Message will be retried by the SDK
+        showError(translate('Could not send the message. Please try again.'));
       } finally {
         setSending(false);
       }
@@ -602,6 +604,7 @@ export const MatrixMessageInput: FC<MatrixMessageInputProps> = ({
       replyTo,
       cancelReply,
       userId,
+      showError,
     ],
   );
 

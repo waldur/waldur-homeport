@@ -52,6 +52,7 @@ const makeClient = () => {
     startClient: vi.fn(),
     stopClient: vi.fn(),
     logout: vi.fn(() => Promise.resolve()),
+    cancelPendingEvent: vi.fn(),
     getRoom: vi.fn(() => ({ getMyMembership: () => 'join' })),
     joinRoom: vi.fn(),
     matrixRTC: { start: vi.fn() },
@@ -105,6 +106,14 @@ describe('MatrixChatProvider', () => {
   afterEach(() => {
     vi.clearAllMocks();
     vi.useRealTimers();
+  });
+
+  it('drops a message that failed to send, as it would block the room', async () => {
+    renderProvider();
+    await act(() => ctx.connect('room-uuid'));
+    const failed = { status: 'not_sent' };
+    h.client.handlers['Room.localEchoUpdated'](failed);
+    expect(h.client.cancelPendingEvent).toHaveBeenCalledWith(failed);
   });
 
   it('connects with a web session and opens the room', async () => {

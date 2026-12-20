@@ -105,7 +105,7 @@ describe('useReactions', () => {
     expect(useNotify().showError).toHaveBeenCalled();
   });
 
-  it('unreact() swallows 404 silently', async () => {
+  it('unreact() says so on a 404, as the reaction comes back', async () => {
     redactEvent.mockRejectedValueOnce(
       Object.assign(new Error('not found'), { httpStatus: 404 }),
     );
@@ -122,7 +122,7 @@ describe('useReactions', () => {
       await result.current.unreact('👍');
     });
 
-    expect(useNotify().showError).not.toHaveBeenCalled();
+    expect(useNotify().showError).toHaveBeenCalled();
   });
 
   it('unreact() shows an error toast for non-404 failures', async () => {

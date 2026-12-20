@@ -1,13 +1,16 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({ client: null as any }));
+const h = vi.hoisted(() => ({ client: null as any, setFiles: vi.fn() }));
 
 vi.mock('./useMatrixClient', () => ({
   useMatrixClient: () => ({ client: h.client, activeRoomId: '!room:hs' }),
 }));
 vi.mock('./MatrixComposerDraftContext', () => ({
-  useMatrixComposerDraft: () => ({ draft: { files: [] }, setFiles: vi.fn() }),
+  useMatrixComposerDraft: () => ({
+    draft: { files: [] },
+    setFiles: h.setFiles,
+  }),
 }));
 
 import { NotifyService } from '@/store/notify';
@@ -386,6 +389,36 @@ describe('useMatrixFileUpload with extra content', () => {
       msgtype: 'm.audio',
       file: { url: 'mxc://hs/f' },
       ...reply,
+    });
+  });
+});
+
+describe('useMatrixFileUpload with a voice message that fails', () => {
+  const voice = (media: UploadedMedia) => ({ msgtype: 'm.audio', ...media });
+  const file = new File(['audio'], 'voice-message', { type: 'audio/webm' });
+
+  it('stages it, and sends it as a voice message the next time', async () => {
+    h.client = {
+      uploadContent: vi.fn().mockResolvedValue({ content_uri: 'mxc://hs/v' }),
+      sendMessage: vi.fn().mockRejectedValue(new Error('offline')),
+      getRoom: () => ({ hasEncryptionStateEvent: () => false }),
+      getAccessToken: () => 'token',
+    };
+    const { result } = renderHook(() => useMatrixFileUpload());
+
+    await act(() => result.current.uploadFile(file, voice));
+    expect(h.setFiles).toHaveBeenCalledOnce();
+    expect(h.setFiles.mock.calls[0][0]([])).toEqual([file]);
+
+    // The composer keeps staged what fails again, so it is not added twice.
+    await act(() => result.current.uploadFile(file));
+    expect(h.setFiles).toHaveBeenCalledOnce();
+
+    h.client.sendMessage.mockResolvedValue({});
+    await act(() => result.current.uploadFile(file));
+    expect(h.client.sendMessage).toHaveBeenLastCalledWith('!room:hs', {
+      msgtype: 'm.audio',
+      url: 'mxc://hs/v',
     });
   });
 });

@@ -372,11 +372,6 @@ describe('chatSessionBusy', () => {
     ).toBe(true);
   });
 
-  it('is idle when the only unsent message failed', () => {
-    const getPendingEvents = () => [{ status: 'not_sent' }];
-    expect(chatSessionBusy(client([room({ getPendingEvents })]))).toBe(false);
-  });
-
   it('is busy while this device is in a call', () => {
     const getStateEvents = vi.fn((type: string, key: string) =>
       type === 'org.matrix.msc3401.call.member' &&

@@ -4,6 +4,7 @@ import { ComponentProps, FC, PropsWithChildren, createElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useModal } from '@/modal/actions';
+import { useNotify } from '@/store/notify';
 
 const h = vi.hoisted(() => ({
   client: {
@@ -373,6 +374,24 @@ describe('MatrixMessageInput partial upload failure', () => {
     await user.click(screen.getByRole('button', { name: 'Send' }));
     await waitFor(() => expect(h.client.sendTextMessage).toHaveBeenCalled());
     expect(hasSentOwnMessage()).toBe(false);
+  });
+
+  it('says so when the message fails, and keeps it for another try', async () => {
+    const user = userEvent.setup();
+    h.client.sendTextMessage.mockRejectedValueOnce(new Error('offline'));
+    renderComposer('uuid-1');
+    const textbox = screen.getByRole('textbox', { name: 'Message' });
+    await user.type(textbox, 'hi');
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    await waitFor(() =>
+      expect(useNotify().showError).toHaveBeenCalledWith(
+        'Could not send the message. Please try again.',
+      ),
+    );
+    expect(textbox).toHaveValue('hi');
+
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    await waitFor(() => expect(textbox).toHaveValue(''));
   });
 });
 
