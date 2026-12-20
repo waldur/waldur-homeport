@@ -38,7 +38,7 @@ export const CallInProgressBanner: FC = () => {
       <BaseButton
         variant="tertiary"
         size="sm"
-        onClick={startCall}
+        onClick={() => startCall()}
         iconNode={<PhonePlusIcon size={16} weight="bold" />}
         label={translate('Join call')}
       />

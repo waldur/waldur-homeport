@@ -455,6 +455,8 @@ const MatrixCallView: FC<{
     endCall,
     markConnected,
     callMembers,
+    callRoomId,
+    callRoomUuid,
     encrypted,
     callSession,
   } = useMatrixCall();
@@ -552,7 +554,14 @@ const MatrixCallView: FC<{
       {callState === 'error' && (
         <CallErrorPanel
           message={error}
-          onRetry={startCall}
+          // The failed call's room, which need not be the open one.
+          onRetry={() =>
+            startCall(
+              callRoomId && callRoomUuid
+                ? { roomId: callRoomId, roomUuid: callRoomUuid }
+                : undefined,
+            )
+          }
           onClose={() => endCall()}
         />
       )}

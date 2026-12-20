@@ -13,7 +13,7 @@ interface CallAvailabilityInput {
   roomUuid: string | null;
   /** The room is end-to-end encrypted, so its calls are too. */
   roomEncrypted: boolean;
-  /** The room is the active one: a call always starts in the active room. */
+  /** The room is the active one, for callers that start in the active room. */
   roomOpen?: boolean;
 }
 

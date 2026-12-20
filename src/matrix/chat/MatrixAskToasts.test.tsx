@@ -48,6 +48,12 @@ const h = vi.hoisted(() => ({
   // Lets the real hook answer, with its query and the cross-tab channel.
   realEmailSettings: false,
   chatEnabled: false,
+  call: {
+    rtcAvailable: true,
+    callState: 'idle',
+    startCall: vi.fn(() => Promise.resolve()),
+  },
+  canEncrypt: true,
 }));
 
 const makeWaldurRoom = (scope_name = 'Project X') => ({
@@ -74,6 +80,10 @@ vi.mock('./useMatrixClient', () => ({
     connectionState: h.connectionState,
     userId: h.userId,
   }),
+}));
+vi.mock('./call/useMatrixCall', () => ({ useMatrixCall: () => h.call }));
+vi.mock('./call/callEncryption', () => ({
+  canEncryptCallMedia: () => h.canEncrypt,
 }));
 vi.mock('./useMemberMatrixRooms', () => ({
   useMemberMatrixRooms: () => ({ data: h.rooms }),
@@ -204,6 +214,10 @@ describe('MatrixAskToasts', () => {
     h.emailSettings = null;
     h.connectionState = 'connected';
     h.userId = ME;
+    h.call.rtcAvailable = true;
+    h.call.callState = 'idle';
+    h.call.startCall.mockClear();
+    h.canEncrypt = true;
     h.client = Object.assign(new EventEmitter(), {
       isInitialSyncComplete: () => true,
       // No level for all rooms picked: rooms follow Mentions.
@@ -966,6 +980,95 @@ describe('MatrixAskToasts', () => {
           silent: false,
         }),
       );
+    });
+  });
+
+  describe('join call', () => {
+    const addCallMember = () => {
+      const member = makeEvent('$member', {
+        type: CALL_MEMBER_EVENT,
+        content: { device_id: 'DEV', application: 'm.call' },
+      });
+      member.getStateKey = () => '_@alice:x_DEV_m.call';
+      room.callMembers.push(member);
+    };
+    const mentionDuringCall = () => {
+      addCallMember();
+      emitMention('$1');
+      act(() => vi.advanceTimersByTime(ASK_DELAY_MS));
+    };
+    const lastActions = () => vi.mocked(show).mock.calls.at(-1)[3].actions;
+    const labels = () => lastActions().map((action) => action.label);
+    const joinCall = () =>
+      lastActions()
+        .find((action) => action.label === 'Join call')
+        .onClick();
+
+    it("opens the chat and joins the toast's room", () => {
+      renderToasts();
+      mentionDuringCall();
+      expect(labels()).toEqual(['Join call', 'Open chat']);
+      joinCall();
+      expect(openSupportDrawer).toHaveBeenCalledWith(
+        h.openDrawer,
+        expect.objectContaining({ defaultRoomUuid: 'room-uuid' }),
+      );
+      expect(h.call.startCall).toHaveBeenCalledWith({
+        roomId: '!r:x',
+        roomUuid: 'room-uuid',
+      });
+    });
+
+    it('is not offered while the room has no call', () => {
+      renderToasts();
+      emitMention('$1');
+      act(() => vi.advanceTimersByTime(ASK_DELAY_MS));
+      expect(labels()).toEqual(['Open chat']);
+    });
+
+    // Joining would drop the call they are in.
+    it.each(['discovering', 'connecting', 'connected'])(
+      'is not offered while a call is %s',
+      (callState) => {
+        h.call.callState = callState;
+        renderToasts();
+        mentionDuringCall();
+        expect(labels()).toEqual(['Open chat']);
+      },
+    );
+
+    it('is not offered where calls cannot work', () => {
+      h.call.rtcAvailable = false;
+      const { unmount } = renderToasts();
+      mentionDuringCall();
+      expect(labels()).toEqual(['Open chat']);
+      unmount();
+
+      h.call.rtcAvailable = true;
+      h.canEncrypt = false;
+      renderToasts();
+      mentionDuringCall();
+      expect(labels()).toEqual(['Open chat']);
+    });
+
+    // It would start a new, empty call.
+    it('only opens the chat once the call has ended', () => {
+      renderToasts();
+      mentionDuringCall();
+      room.callMembers.length = 0;
+      joinCall();
+      expect(openSupportDrawer).toHaveBeenCalled();
+      expect(h.call.startCall).not.toHaveBeenCalled();
+    });
+
+    it('only opens the chat once another call was joined', () => {
+      const { rerender } = renderToasts();
+      mentionDuringCall();
+      h.call.callState = 'connected';
+      rerender(<MatrixAskToasts />);
+      joinCall();
+      expect(openSupportDrawer).toHaveBeenCalled();
+      expect(h.call.startCall).not.toHaveBeenCalled();
     });
   });
 

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/drawer/actions', () => ({
   useDrawer: () => ({ openDrawer: vi.fn(), closeDrawer: vi.fn() }),
+  useIsDrawerOpenWith: () => h.drawerOpen,
 }));
 
 vi.mock('@/support/openSupportDrawer', () => ({
@@ -16,6 +17,7 @@ const h = vi.hoisted(() => ({
   callRoomUuid: null as string | null,
   rooms: [] as any[],
   callViewMountCount: 0,
+  drawerOpen: false,
 }));
 
 vi.mock('./useMatrixCall', () => ({
@@ -54,7 +56,7 @@ vi.mock('./MatrixCallView', () => {
   return { __esModule: true, default: MockCallView };
 });
 
-import { MatrixCallHost } from './MatrixCallHost';
+import { DOCK_WAIT_MS, MatrixCallHost } from './MatrixCallHost';
 import { MatrixCallPortalContext } from './MatrixCallPortalContext';
 import { MatrixCallPortalProvider } from './MatrixCallPortalProvider';
 
@@ -82,6 +84,7 @@ beforeEach(() => {
   h.callRoomId = null;
   h.callRoomUuid = null;
   h.callViewMountCount = 0;
+  h.drawerOpen = false;
   h.rooms = [
     {
       uuid: 'uuid-1',
@@ -155,5 +158,67 @@ describe('MatrixCallHost', () => {
     rerender(<Harness withSlot={true} />);
     await act(async () => {});
     expect(h.callViewMountCount).toBe(1);
+  });
+
+  describe('joined from a toast, which opens the drawer', () => {
+    const Harness: FC<{ withSlot?: boolean }> = ({ withSlot }) => (
+      <>
+        <MatrixCallHost />
+        {withSlot && <RegisterSlot roomId="!abc:s" />}
+      </>
+    );
+    const widget = () => screen.queryByTestId('call-widget-portal-target');
+    const join = () => {
+      const view = render(<Harness />, { wrapper });
+      h.callState = 'discovering';
+      h.callRoomId = '!abc:s';
+      h.drawerOpen = true;
+      view.rerender(<Harness />);
+      return view;
+    };
+
+    it('keeps the widget away until the drawer has the call', () => {
+      const { rerender } = join();
+      expect(widget()).toBeNull();
+      // The call can connect before the drawer has loaded.
+      h.callState = 'connected';
+      rerender(<Harness />);
+      expect(widget()).toBeNull();
+
+      rerender(<Harness withSlot />);
+      expect(widget()).toBeNull();
+      // From here on the widget is for a call whose room is not on screen.
+      rerender(<Harness />);
+      expect(widget()).toBeInTheDocument();
+    });
+
+    it('shows the widget if the drawer is closed first', () => {
+      const { rerender } = join();
+      h.drawerOpen = false;
+      rerender(<Harness />);
+      expect(widget()).toBeInTheDocument();
+    });
+
+    it('shows the widget if the drawer never takes the call', () => {
+      vi.useFakeTimers();
+      try {
+        join();
+        act(() => vi.advanceTimersByTime(DOCK_WAIT_MS));
+        expect(widget()).toBeInTheDocument();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('waits again for the next call', () => {
+      const { rerender } = join();
+      rerender(<Harness withSlot />);
+      rerender(<Harness />);
+      h.callState = 'idle';
+      rerender(<Harness />);
+      h.callState = 'discovering';
+      rerender(<Harness />);
+      expect(widget()).toBeNull();
+    });
   });
 });

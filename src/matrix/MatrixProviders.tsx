@@ -20,15 +20,11 @@ const MatrixProviders: FunctionComponent<PropsWithChildren> = ({
 }) => (
   <MatrixChatProvider>
     <MatrixAutoConnect />
-    {isChatNotificationsEnabled() && (
-      <>
-        <MatrixAskToasts />
-        <MatrixDesktopNotifications />
-      </>
-    )}
+    {isChatNotificationsEnabled() && <MatrixDesktopNotifications />}
     <MatrixUnreadTitle />
     <MatrixRoomListSync />
     <MatrixCallProvider>
+      {isChatNotificationsEnabled() && <MatrixAskToasts />}
       <MatrixCallPortalProvider>
         <MatrixCallHost />
         <MatrixComposerDraftProvider>{children}</MatrixComposerDraftProvider>

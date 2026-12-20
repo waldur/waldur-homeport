@@ -99,6 +99,20 @@ describe('MatrixCallProvider', () => {
     expect(result.current.callRoomUuid).toBe('uuid-1');
   });
 
+  it('starts the call in the room asked for, not the open one', async () => {
+    const { result } = renderHook(useCtx, { wrapper });
+    await act(async () => {
+      await result.current.startCall({
+        roomId: '!other:s',
+        roomUuid: 'uuid-2',
+      });
+    });
+    expect(h.joinCallSession.mock.calls[0][1]).toEqual({ roomId: '!other:s' });
+    expect(h.acquireToken.mock.calls[0][0]).toBe('!other:s');
+    expect(result.current.callRoomId).toBe('!other:s');
+    expect(result.current.callRoomUuid).toBe('uuid-2');
+  });
+
   it('ends the call when the chat session ends', async () => {
     // An ended session takes the client away: no heartbeat and no way to
     // announce the leave, so media must not keep flowing on its own.

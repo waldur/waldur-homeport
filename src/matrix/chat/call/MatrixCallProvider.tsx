@@ -19,7 +19,7 @@ import { getCallDeviceId } from './callMembership';
 import { MatrixCallContext } from './MatrixCallContext';
 import { findActiveFocus } from './parseCallMembers';
 import { CallSession, CallSessionHandle, joinCallSession } from './rtcSession';
-import { CallState, LiveKitCredentials } from './types';
+import { CallRoom, CallState, LiveKitCredentials } from './types';
 import { useCallMemberEvents } from './useCallMemberEvents';
 import { useLiveKitToken } from './useLiveKitToken';
 
@@ -100,125 +100,133 @@ export const MatrixCallProvider: FC<PropsWithChildren> = ({ children }) => {
     [leaveSession],
   );
 
-  const startCall = useCallback(async () => {
-    if (!activeRoomId) {
-      setError('No active room');
-      return;
-    }
-    if (!client) {
-      setError('Matrix client not connected');
-      return;
-    }
-
-    const targetRoomId = activeRoomId;
-    const targetRoomUuid = activeRoomUuid;
-    const generation = ++callGenerationRef.current;
-    // A call already running is left, not orphaned by the new one.
-    leaveSession();
-    setCallRoomId(targetRoomId);
-    setCallRoomUuid(targetRoomUuid);
-    setCallState('discovering');
-    setError(null);
-
-    // From here on, a logout or the session ending cancels this start.
-    inCallRef.current = true;
-    const fail = (message = translate('Could not connect to the call.')) => {
-      // Nothing of this attempt, such as a late lost membership, may replace
-      // the error below.
-      callGenerationRef.current++;
-      inCallRef.current = false;
-      leaveSession();
-      setCallState('error');
-      setError(message);
-    };
-
-    // Publish the membership first: the call token is only issued for a
-    // device that is a member of the room's call.
-    const room = client.getRoom?.(targetRoomId);
-    const deviceId = getCallDeviceId(client);
-    // Who is in the call already decides its focus; read it before our own
-    // membership lands, which would otherwise be the oldest to a slow sync.
-    const activeFocus = findActiveFocus(room, Date.now(), {
-      userId: client.getUserId?.() || '',
-      deviceId,
-    });
-    const ownFocus = await getFocus(targetRoomId);
-    if (callGenerationRef.current !== generation) return;
-    if (!room) {
-      fail();
-      return;
-    }
-    // Element Call encrypts every call in an encrypted room; a member
-    // joining in clear could neither see nor hear it. Crypto also remembers
-    // a room it has seen encrypted, should its state no longer say so.
-    const encrypt = await isRoomEncrypted(client, room, targetRoomId).catch(
-      () => false,
-    );
-    if (callGenerationRef.current !== generation) return;
-    if (encrypt && !canEncryptCallMedia()) {
-      fail(translate("This browser can't take part in encrypted calls."));
-      return;
-    }
-    setEncrypted(encrypt);
-    // A membership withdrawn just before must not land after the new one.
-    await leavingRef.current;
-    if (callGenerationRef.current !== generation) return;
-    let handle: CallSessionHandle;
-    try {
-      handle = await joinCallSession(client, room, ownFocus ? [ownFocus] : [], {
-        encrypt,
-      });
-    } catch {
-      if (callGenerationRef.current === generation) fail();
-      return;
-    }
-    if (callGenerationRef.current !== generation) {
-      // endCall ran while the session was loading, before it could leave it.
-      leavingRef.current = handle.leave(CALL_LEAVE_TIMEOUT_MS);
-      return;
-    }
-    sessionRef.current = handle;
-    setCallSession(handle.session);
-    try {
-      await withTimeout(handle.joined, CALL_CONNECT_TIMEOUT_MS);
-    } catch {
-      if (callGenerationRef.current === generation) fail();
-      return;
-    }
-    // Bail if endCall ran (or another startCall superseded us) meanwhile;
-    // endCall has already left the session above.
-    if (callGenerationRef.current !== generation) return;
-    // Should the session give up on the membership later, the others no
-    // longer see this device in the call: end it here too.
-    handle.lost.then(() => {
-      if (callGenerationRef.current === generation) {
-        endCall(translate('The call was disconnected.'));
+  const startCall = useCallback(
+    async (callRoom?: CallRoom) => {
+      const targetRoomId = callRoom?.roomId ?? activeRoomId;
+      const targetRoomUuid = callRoom?.roomUuid ?? activeRoomUuid;
+      if (!targetRoomId) {
+        setError('No active room');
+        return;
       }
-    });
+      if (!client) {
+        setError('Matrix client not connected');
+        return;
+      }
 
-    const creds = await acquireToken(targetRoomId, activeFocus, {
-      encrypted: encrypt,
-    });
-    if (callGenerationRef.current !== generation) return;
-    if (!creds) {
-      // Withdraw the membership published above. Stay anchored to the room so
-      // the error panel docks in place; the raw token/SFU failure stays in the
-      // network response, never shown to the user.
-      fail();
-      return;
-    }
+      const generation = ++callGenerationRef.current;
+      // A call already running is left, not orphaned by the new one.
+      leaveSession();
+      setCallRoomId(targetRoomId);
+      setCallRoomUuid(targetRoomUuid);
+      setCallState('discovering');
+      setError(null);
 
-    setCredentials(creds);
-    setCallState('connecting');
-  }, [
-    activeRoomId,
-    activeRoomUuid,
-    client,
-    getFocus,
-    acquireToken,
-    leaveSession,
-    endCall,
-  ]);
+      // From here on, a logout or the session ending cancels this start.
+      inCallRef.current = true;
+      const fail = (message = translate('Could not connect to the call.')) => {
+        // Nothing of this attempt, such as a late lost membership, may replace
+        // the error below.
+        callGenerationRef.current++;
+        inCallRef.current = false;
+        leaveSession();
+        setCallState('error');
+        setError(message);
+      };
+
+      // Publish the membership first: the call token is only issued for a
+      // device that is a member of the room's call.
+      const room = client.getRoom?.(targetRoomId);
+      const deviceId = getCallDeviceId(client);
+      // Who is in the call already decides its focus; read it before our own
+      // membership lands, which would otherwise be the oldest to a slow sync.
+      const activeFocus = findActiveFocus(room, Date.now(), {
+        userId: client.getUserId?.() || '',
+        deviceId,
+      });
+      const ownFocus = await getFocus(targetRoomId);
+      if (callGenerationRef.current !== generation) return;
+      if (!room) {
+        fail();
+        return;
+      }
+      // Element Call encrypts every call in an encrypted room; a member
+      // joining in clear could neither see nor hear it. Crypto also remembers
+      // a room it has seen encrypted, should its state no longer say so.
+      const encrypt = await isRoomEncrypted(client, room, targetRoomId).catch(
+        () => false,
+      );
+      if (callGenerationRef.current !== generation) return;
+      if (encrypt && !canEncryptCallMedia()) {
+        fail(translate("This browser can't take part in encrypted calls."));
+        return;
+      }
+      setEncrypted(encrypt);
+      // A membership withdrawn just before must not land after the new one.
+      await leavingRef.current;
+      if (callGenerationRef.current !== generation) return;
+      let handle: CallSessionHandle;
+      try {
+        handle = await joinCallSession(
+          client,
+          room,
+          ownFocus ? [ownFocus] : [],
+          {
+            encrypt,
+          },
+        );
+      } catch {
+        if (callGenerationRef.current === generation) fail();
+        return;
+      }
+      if (callGenerationRef.current !== generation) {
+        // endCall ran while the session was loading, before it could leave it.
+        leavingRef.current = handle.leave(CALL_LEAVE_TIMEOUT_MS);
+        return;
+      }
+      sessionRef.current = handle;
+      setCallSession(handle.session);
+      try {
+        await withTimeout(handle.joined, CALL_CONNECT_TIMEOUT_MS);
+      } catch {
+        if (callGenerationRef.current === generation) fail();
+        return;
+      }
+      // Bail if endCall ran (or another startCall superseded us) meanwhile;
+      // endCall has already left the session above.
+      if (callGenerationRef.current !== generation) return;
+      // Should the session give up on the membership later, the others no
+      // longer see this device in the call: end it here too.
+      handle.lost.then(() => {
+        if (callGenerationRef.current === generation) {
+          endCall(translate('The call was disconnected.'));
+        }
+      });
+
+      const creds = await acquireToken(targetRoomId, activeFocus, {
+        encrypted: encrypt,
+      });
+      if (callGenerationRef.current !== generation) return;
+      if (!creds) {
+        // Withdraw the membership published above. Stay anchored to the room so
+        // the error panel docks in place; the raw token/SFU failure stays in the
+        // network response, never shown to the user.
+        fail();
+        return;
+      }
+
+      setCredentials(creds);
+      setCallState('connecting');
+    },
+    [
+      activeRoomId,
+      activeRoomUuid,
+      client,
+      getFocus,
+      acquireToken,
+      leaveSession,
+      endCall,
+    ],
+  );
 
   const markConnected = useCallback(() => {
     if (!inCallRef.current) return;
