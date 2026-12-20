@@ -270,6 +270,62 @@ describe('joinCallSession', () => {
     await handle.leave(1000);
   });
 
+  it('rejoins as a new membership while its old one is still in the state', async () => {
+    const { client, room, state } = fakeHomeserver();
+    // Our leave has not come back through sync yet.
+    state.set(
+      '_@me:s_DEV1_m.call',
+      memberEvent('@me:s', 'DEV1', membership('DEV1')),
+    );
+
+    const handle = await joinCallSession(client, room, []);
+    await handle.joined;
+
+    // With the old created_ts, the others would take the rejoin for the
+    // membership they already sent their media keys to.
+    expect(client.sendStateEvent.mock.calls[0][2]).not.toHaveProperty(
+      'created_ts',
+    );
+    // The new membership, under the same state key, is seen.
+    await vi.waitFor(() =>
+      expect(handle.session.memberships.map((m) => m.deviceId)).toEqual([
+        'DEV1',
+      ]),
+    );
+    await handle.leave(1000);
+  });
+
+  it('rejoins after a leave that never reached the homeserver', async () => {
+    const { client, room } = fakeHomeserver();
+    // Tuwunel answers state equal to the current one with the event it already
+    // has, and sends nothing through sync.
+    const send = client.sendStateEvent.getMockImplementation();
+    let current: { content: string; answer: any } | undefined;
+    client.sendStateEvent.mockImplementation((...args: any[]) => {
+      const content = JSON.stringify(args[2]);
+      if (current?.content === content) return current.answer;
+      current = { content, answer: send(...args) };
+      return current.answer;
+    });
+    const first = await joinCallSession(client, room, []);
+    await first.joined;
+    await vi.waitFor(() => expect(first.session.memberships).toHaveLength(1));
+    client.sendStateEvent.mockImplementationOnce(() =>
+      Promise.reject(new Error('offline')),
+    );
+    await first.leave(10);
+
+    const second = await joinCallSession(client, room, []);
+    await second.joined;
+
+    await vi.waitFor(() =>
+      expect(second.session.memberships.map((m) => m.deviceId)).toEqual([
+        'DEV1',
+      ]),
+    );
+    await second.leave(1000);
+  });
+
   it('gives up waiting for the membership when the call is left first', async () => {
     const { client, room } = fakeHomeserver();
     client.sendStateEvent.mockImplementation(
