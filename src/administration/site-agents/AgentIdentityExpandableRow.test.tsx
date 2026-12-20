@@ -64,11 +64,11 @@ const agentWith = (queues: any[]) => ({
   summary: {},
 });
 
-const renderRow = (queues: any[]) =>
+const renderRow = (queues: any[], row = identity) =>
   renderWithProviders(
     <Provider store={makeStore(queues)}>
       <DrawerProvider>
-        <AgentIdentityExpandableRow row={identity} />
+        <AgentIdentityExpandableRow row={row} />
       </DrawerProvider>
     </Provider>,
   );
@@ -126,6 +126,52 @@ describe('AgentIdentityExpandableRow', () => {
     } as any);
 
     renderRow([]);
+
+    expect(await screen.findByText('No queue found')).toBeInTheDocument();
+  });
+
+  it('does not flag a polling-only agent for having no queue', async () => {
+    vi.mocked(marketplaceSiteAgentConnectionStatsRetrieve).mockResolvedValue({
+      data: agentWith([]),
+    } as any);
+
+    renderRow([], {
+      ...identity,
+      services: [
+        { uuid: 's-1', name: 'order_process', mode: 'order_process' },
+        { uuid: 's-2', name: 'report', mode: 'report' },
+      ],
+    });
+
+    expect(await screen.findByText('Polling only')).toBeInTheDocument();
+    expect(screen.queryByText('No queue found')).not.toBeInTheDocument();
+  });
+
+  it('warns when an event-processing agent has no queue', async () => {
+    vi.mocked(marketplaceSiteAgentConnectionStatsRetrieve).mockResolvedValue({
+      data: agentWith([]),
+    } as any);
+
+    renderRow([], {
+      ...identity,
+      services: [{ uuid: 's-1', name: 'event_process', mode: 'event_process' }],
+    });
+
+    expect(await screen.findByText('No queue found')).toBeInTheDocument();
+  });
+
+  it('warns when a service has no mode', async () => {
+    vi.mocked(marketplaceSiteAgentConnectionStatsRetrieve).mockResolvedValue({
+      data: agentWith([]),
+    } as any);
+
+    renderRow([], {
+      ...identity,
+      services: [
+        { uuid: 's-1', name: 'order_process', mode: 'order_process' },
+        { uuid: 's-2', name: 'agent', mode: null },
+      ],
+    });
 
     expect(await screen.findByText('No queue found')).toBeInTheDocument();
   });

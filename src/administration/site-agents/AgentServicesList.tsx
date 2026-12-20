@@ -16,6 +16,7 @@ import { Column } from '@/table/types';
 import { TableWithPortal } from '@/table/types';
 import { useTable } from '@/table/useTable';
 
+import { AgentServiceExpandableRow } from './AgentServiceExpandableRow';
 import { AgentServiceRowActions } from './AgentServiceRowActions';
 
 const mandatoryFields: Array<keyof AgentService> = [
@@ -109,6 +110,7 @@ export const AgentServicesList: FC<TableWithPortal> = ({ portal }) => {
       verboseName={translate('Agent service')}
       hasQuery
       enableExport
+      expandableRow={AgentServiceExpandableRow}
       rowActions={({ row }) => (
         <AgentServiceRowActions row={row} refetch={tableProps.fetch} />
       )}

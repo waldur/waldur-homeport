@@ -40,11 +40,27 @@ const getStateBadgeVariant = (state: string): BadgeVariant => {
   }
 };
 
-const EventDeliverySection: FC<{ agentUuid: string }> = ({ agentUuid }) => {
+const EVENT_PROCESS_MODE = 'event_process';
+
+// An agent whose services all poll the API (order processing, membership
+// sync, reporting) never registers an event queue: that is not a fault. A
+// service registered without a mode may process events, so it keeps the
+// warning.
+const isPollingOnly = (services: AgentIdentity['services']) =>
+  services?.length > 0 &&
+  services.every(
+    (service) => service.mode && service.mode !== EVENT_PROCESS_MODE,
+  );
+
+const EventDeliverySection: FC<{
+  agentUuid: string;
+  services: AgentIdentity['services'];
+}> = ({ agentUuid, services }) => {
   const { data, isLoading, isError } = useAgentConnectionStats();
   const agent = data?.agents.find((a) => a.uuid === agentUuid);
   const queues = agent?.queues ?? [];
   const hasConsumerQueue = queues.some((q) => q.kind === 'consumer');
+  const pollingOnly = queues.length === 0 && isPollingOnly(services);
 
   return (
     <>
@@ -55,7 +71,7 @@ const EventDeliverySection: FC<{ agentUuid: string }> = ({ agentUuid }) => {
             variant={
               hasConsumerQueue
                 ? 'primary'
-                : queues.length > 0
+                : queues.length > 0 || pollingOnly
                   ? 'secondary'
                   : 'warning'
             }
@@ -66,7 +82,9 @@ const EventDeliverySection: FC<{ agentUuid: string }> = ({ agentUuid }) => {
               ? translate('Unified consumer')
               : queues.length > 0
                 ? translate('Legacy subscriptions')
-                : translate('No queue found')}
+                : pollingOnly
+                  ? translate('Polling only')
+                  : translate('No queue found')}
           </Badge>
         )}
       </h6>
@@ -84,6 +102,12 @@ const EventDeliverySection: FC<{ agentUuid: string }> = ({ agentUuid }) => {
           agentUuid={agentUuid}
           queues={queues}
         />
+      ) : pollingOnly ? (
+        <p className="text-quaternary">
+          {translate(
+            'No service of this agent processes events: it polls the API on a schedule, so it needs no event queue.',
+          )}
+        </p>
       ) : (
         <p className="text-quaternary">
           {translate(
@@ -101,7 +125,7 @@ export const AgentIdentityExpandableRow: FC<
   return (
     <ExpandableContainer>
       <div className="mb-3">
-        <EventDeliverySection agentUuid={row.uuid} />
+        <EventDeliverySection agentUuid={row.uuid} services={row.services} />
       </div>
       <div className="mb-3">
         <AgentConfigurationStatusSection identityUuid={row.uuid} />
