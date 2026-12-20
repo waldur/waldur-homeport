@@ -51860,6 +51860,11 @@
       "feature_area": "openstack-tenant"
     }
   },
+  "No service of this agent processes events: it polls the API on a schedule, so it needs no event queue.": {
+    "context": {
+      "feature_area": "site-agents"
+    }
+  },
   "No service offerings can be ordered here yet.": {
     "context": {
       "feature_area": "calculator"
@@ -61868,6 +61873,11 @@
   "Polling interval": {
     "context": {
       "feature_area": "openstack"
+    }
+  },
+  "Polling only": {
+    "context": {
+      "feature_area": "site-agents"
     }
   },
   "Pool": {
@@ -97601,6 +97611,11 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "details"
+    }
+  },
+  "Unable to load the agent identity.": {
+    "context": {
+      "feature_area": "site-agents"
     }
   },
   "Unable to load the agent's configuration.": {

@@ -7,6 +7,7 @@ import {
 import { Code } from 'waldur-ui';
 
 import { formatDateTime } from '@/core/dateUtils';
+import { Link } from '@/core/Link';
 import { translate } from '@/i18n';
 import { createFetcher } from '@/table/api';
 import { DASH_ESCAPE_CODE } from '@/table/constants';
@@ -23,6 +24,7 @@ const mandatoryFields: Array<keyof AgentIdentity> = [
   'uuid',
   'url',
   'offering',
+  'offering_name',
   'name',
   'version',
   'config_file_path',
@@ -48,15 +50,19 @@ export const AgentIdentitiesList: FC<TableWithPortal> = ({ portal }) => {
     },
     {
       title: translate('Offering'),
-      render: ({ row }) => (
-        <Code className="text-quaternary">
-          {row.offering
-            ? `${row.offering.substring(0, 8)}...`
-            : DASH_ESCAPE_CODE}
-        </Code>
-      ),
+      render: ({ row }) =>
+        row.offering ? (
+          <Link
+            state="admin-marketplace-offering-details"
+            params={{ offering_uuid: row.offering }}
+          >
+            {row.offering_name || `${row.offering.substring(0, 8)}...`}
+          </Link>
+        ) : (
+          DASH_ESCAPE_CODE
+        ),
       copyField: (row) => row.offering,
-      keys: ['offering'],
+      keys: ['offering', 'offering_name'],
       id: 'offering',
     },
     {
