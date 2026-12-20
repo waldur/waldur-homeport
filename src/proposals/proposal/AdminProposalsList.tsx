@@ -84,7 +84,8 @@ export const AdminProposalsList: FC<any> = ({ ...props }) => {
           filter: 'state',
           inlineFilter: (row) =>
             getProposalStateOptions().filter((s) => s.value === row.state),
-          keys: ['state', 'decision_held'],
+          // The badge reads "Changes requested" while a request is open.
+          keys: ['state', 'decision_held', 'open_change_requests'],
           id: 'state',
         },
         {

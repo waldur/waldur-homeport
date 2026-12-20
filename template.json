@@ -7923,6 +7923,16 @@
       "feature_area": "expert-workspace"
     }
   },
+  "Are you sure you want to decline the review of {name}?": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "create-review"
+    }
+  },
   "Are you sure you want to decline this invitation to review proposals for \"{call}\"?\n\nBy declining, you will not receive proposal assignments for this call. You can be re-invited later if needed.": {
     "context": {
       "variables": {
@@ -8775,16 +8785,6 @@
       },
       "feature_area": "cluster",
       "action_type": "read"
-    }
-  },
-  "Are you sure you want to reject the {name} proposal review?": {
-    "context": {
-      "variables": {
-        "name": {
-          "type": "string"
-        }
-      },
-      "feature_area": "create-review"
     }
   },
   "Are you sure you want to reject this managed project request?": {
@@ -23468,6 +23468,12 @@
         }
       },
       "feature_area": "reviewer-pool"
+    }
+  },
+  "Decline review": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "create-review"
     }
   },
   "Decline the award for \"{name}\"? The proposal will be canceled.": {
@@ -56126,7 +56132,7 @@
       "feature_area": "proposal"
     }
   },
-  "Only the reviewer assigned to this review can submit it, send it back or add comments.": {},
+  "Only the reviewer assigned to this review can submit it, decline it or add comments.": {},
   "Only the user can let an app act as them. Stop impersonating to answer this request as yourself.": {
     "context": {
       "feature_area": "oauth"
@@ -67796,12 +67802,6 @@
       "feature_area": "reviewer-registry"
     }
   },
-  "Reject review": {
-    "context": {
-      "primary_ui_type": "title",
-      "feature_area": "create-review"
-    }
-  },
   "Reject suggestion": {
     "context": {
       "feature_area": "reviewer-discovery"
@@ -72336,7 +72336,7 @@
       "feature_area": "team"
     }
   },
-  "Review has been rejected.": {
+  "Review has been declined.": {
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "create-review"
@@ -77414,11 +77414,6 @@
   "Send at": {
     "context": {
       "feature_area": "broadcasts"
-    }
-  },
-  "Send back": {
-    "context": {
-      "feature_area": "create-review"
     }
   },
   "Send confirmed invitations": {
@@ -96198,6 +96193,12 @@
       "feature_area": "invitations"
     }
   },
+  "Unable to decline review.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "create-review"
+    }
+  },
   "Unable to decline the award.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -98410,12 +98411,6 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "manage"
-    }
-  },
-  "Unable to reject review.": {
-    "context": {
-      "primary_ui_type": "error_message",
-      "feature_area": "create-review"
     }
   },
   "Unable to reject suggestion.": {

@@ -149,7 +149,7 @@ export const isOwnReview = (
 ): boolean => !!review?.reviewer_uuid && review.reviewer_uuid === user?.uuid;
 
 /**
- * Why the user may not submit, send back or comment on a review, or nothing
+ * Why the user may not submit, decline or comment on a review, or nothing
  * when they may. As on the server, that is the review's reviewer and staff
  * only: a call manager reads every review of their call but writes none.
  */
@@ -161,7 +161,7 @@ export const getReviewActionsLockedReason = (
     return undefined;
   }
   return translate(
-    'Only the reviewer assigned to this review can submit it, send it back or add comments.',
+    'Only the reviewer assigned to this review can submit it, decline it or add comments.',
   );
 };
 
