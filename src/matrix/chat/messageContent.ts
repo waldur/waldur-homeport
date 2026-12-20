@@ -138,7 +138,10 @@ export function withMentions(
 ): TextContent {
   if (!userIds.length) return content;
   const all = new Set([...(content['m.mentions']?.user_ids ?? []), ...userIds]);
-  return { ...content, 'm.mentions': { user_ids: [...all] } };
+  return {
+    ...content,
+    'm.mentions': { ...content['m.mentions'], user_ids: [...all] },
+  };
 }
 
 /**
@@ -146,6 +149,7 @@ export function withMentions(
  * shown by clients without edits ("* new text"); m.new_content is what the
  * message becomes. Only people mentioned for the first time are listed at
  * the top level, so an edit doesn't ping everyone the message already did.
+ * For the same reason `@room` is kept in m.new_content alone.
  */
 export function buildEditContent(
   originalEventId: string,
@@ -167,7 +171,7 @@ export function buildEditContent(
     'm.mentions': { user_ids: allMentions.filter((id) => !before.has(id)) },
     'm.new_content': {
       ...newContent,
-      'm.mentions': { user_ids: allMentions },
+      'm.mentions': { ...newContent['m.mentions'], user_ids: allMentions },
     },
     'm.relates_to': { rel_type: 'm.replace', event_id: originalEventId },
   };

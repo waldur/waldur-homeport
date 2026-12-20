@@ -13,6 +13,7 @@ import { MatrixMessageActions } from './MatrixMessageActions';
 import { useMatrixMessageActions } from './MatrixMessageActionsContext';
 import { MatrixMessageEditor } from './MatrixMessageEditor';
 import { MatrixReplyQuote } from './MatrixReplyQuote';
+import { ROOM_MENTION } from './messageContent';
 import { MessageReactionChips } from './MessageReactionChips';
 import { MessageReactionToolbar } from './MessageReactionToolbar';
 import {
@@ -65,6 +66,18 @@ interface MentionMatch {
   isSelf: boolean;
 }
 
+const ROOM_MATCH: MentionMatch = {
+  userId: ROOM_MENTION,
+  name: ROOM_MENTION.slice(1),
+  isSelf: false,
+};
+
+// `@roommate` is not a room mention; a name may be followed by anything.
+const mentionPattern = (mention: MentionMatch) =>
+  mention === ROOM_MATCH
+    ? `${ROOM_MATCH.name}(?!\\w)`
+    : escapeRegExp(mention.name);
+
 /**
  * Split `body` into alternating text / mention segments. Mentions are matched
  * by display name to avoid trusting client-rendered links, and longest names
@@ -79,10 +92,7 @@ function splitBodyAroundMentions(
   if (!mentions.length) return [{ type: 'text', value: body }];
 
   const sorted = [...mentions].sort((a, b) => b.name.length - a.name.length);
-  const pattern = new RegExp(
-    `@(${sorted.map((m) => escapeRegExp(m.name)).join('|')})`,
-    'g',
-  );
+  const pattern = new RegExp(`@(${sorted.map(mentionPattern).join('|')})`, 'g');
 
   const out: ReturnType<typeof splitBodyAroundMentions> = [];
   let cursor = 0;
@@ -104,25 +114,26 @@ function splitBodyAroundMentions(
 const TextBody: FC<{
   body: string;
   mentionedUserIds?: string[];
+  mentionsRoom?: boolean;
   memberNames?: Map<string, string>;
   currentUserId?: string | null;
-}> = ({ body, mentionedUserIds, memberNames, currentUserId }) => {
+}> = ({ body, mentionedUserIds, mentionsRoom, memberNames, currentUserId }) => {
   const segments = useMemo(() => {
-    if (!mentionedUserIds?.length || !memberNames) return null;
     // Pillify only mentions whose target has a Waldur full name. Matrix
     // shortname or localpart fallbacks (e.g. `@hendrik`) are left as plain
     // text — the canonical tag in Waldur is always the full name.
-    const mentions: MentionMatch[] = mentionedUserIds
+    const mentions: MentionMatch[] = (mentionedUserIds ?? [])
       .map((userId) => ({
         userId,
-        name: memberNames.get(userId) ?? '',
+        name: memberNames?.get(userId) ?? '',
         isSelf: userId === currentUserId,
       }))
       .filter((m) => m.name);
+    if (mentionsRoom) mentions.push(ROOM_MATCH);
     if (!mentions.length) return null;
     const split = splitBodyAroundMentions(body, mentions);
     return split.some((s) => s.type === 'mention') ? split : null;
-  }, [body, mentionedUserIds, memberNames, currentUserId]);
+  }, [body, mentionedUserIds, mentionsRoom, memberNames, currentUserId]);
 
   if (!segments) {
     return (
@@ -212,6 +223,7 @@ const MediaContent: FC<{
       <TextBody
         body={message.body}
         mentionedUserIds={message.mentionedUserIds}
+        mentionsRoom={message.mentionsRoom}
         memberNames={memberNames}
         currentUserId={currentUserId}
       />
@@ -309,6 +321,7 @@ const MediaContent: FC<{
         <TextBody
           body={message.body}
           mentionedUserIds={message.mentionedUserIds}
+          mentionsRoom={message.mentionsRoom}
           memberNames={memberNames}
           currentUserId={currentUserId}
         />
@@ -346,7 +359,9 @@ export const MatrixMessageItem: FC<MatrixMessageItemProps> = ({
     );
   };
   const mentionsMe =
-    !!currentUserId && !!message.mentionedUserIds?.includes(currentUserId);
+    !!currentUserId &&
+    (!!message.mentionedUserIds?.includes(currentUserId) ||
+      (!!message.mentionsRoom && !isOwn));
 
   return (
     <div

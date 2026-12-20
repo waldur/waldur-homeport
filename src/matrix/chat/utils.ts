@@ -138,6 +138,13 @@ export function mapEventToMessage(
       )
     : undefined;
 
+  // As receivers' push rules judge it: anyone can write the field, but only
+  // a sender with the power level notifies the room.
+  const mentionsRoom =
+    (mentionsField?.room === true &&
+      room?.currentState?.mayTriggerNotifOfType?.('room', senderId)) ||
+    undefined;
+
   // MSC3245 marks a clip as a voice note; MSC1767 carries the precomputed
   // waveform + duration so the player draws bars without re-decoding the blob.
   const audioExt = content['org.matrix.msc1767.audio'];
@@ -180,6 +187,7 @@ export function mapEventToMessage(
     fileInvalid: file === null || undefined,
     info: content.info,
     mentionedUserIds,
+    mentionsRoom,
     isVoice,
     waveform,
     durationMs,

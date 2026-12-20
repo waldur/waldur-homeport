@@ -104,6 +104,32 @@ describe('useMatrixMessageActionsValue', () => {
     expect(content['m.mentions']).toEqual({ user_ids: [] });
   });
 
+  it.each([
+    ['a message', {}],
+    ['a reply', { replyToEventId: '$parent' }],
+  ])(
+    'keeps @room in an edit of %s without notifying again',
+    async (_, over) => {
+      const parent = message({ eventId: '$parent', sender: '@bob:s' });
+      const msg = message({ body: '@room at 10', mentionsRoom: true, ...over });
+      const { result } = renderHook(() =>
+        useMatrixMessageActionsValue([parent, msg]),
+      );
+      await act(() => result.current.saveEdit(msg, '@room at 11'));
+      const content = h.client.sendMessage.mock.calls[0][1];
+      expect(content['m.new_content']['m.mentions'].room).toBe(true);
+      expect(content['m.mentions']).not.toHaveProperty('room');
+    },
+  );
+
+  it('makes no room mention of an @room that was not one', async () => {
+    const msg = message({ body: 'hello' });
+    const { result } = renderHook(() => useMatrixMessageActionsValue([msg]));
+    await act(() => result.current.saveEdit(msg, '@room hello'));
+    const content = h.client.sendMessage.mock.calls[0][1];
+    expect(content['m.new_content']['m.mentions']).not.toHaveProperty('room');
+  });
+
   it('sends an edit and closes the editor', async () => {
     const msg = message({ mentionedUserIds: [] });
     const { result } = renderHook(() => useMatrixMessageActionsValue([msg]));

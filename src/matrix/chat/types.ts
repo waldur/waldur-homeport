@@ -41,6 +41,8 @@ export interface MatrixChatMessage {
   reactors?: Record<string, string[]>;
   /** Matrix user IDs mentioned in this message (from `m.mentions.user_ids`). */
   mentionedUserIds?: string[];
+  /** The message notifies the whole room, by a sender who may. */
+  mentionsRoom?: boolean;
   /** True for MSC3245 voice messages (`org.matrix.msc3245.voice` present). */
   isVoice?: boolean;
   /**

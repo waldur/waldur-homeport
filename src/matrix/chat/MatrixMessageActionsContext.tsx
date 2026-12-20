@@ -179,7 +179,12 @@ export function useMatrixMessageActionsValue(
       const content = buildEditContent(
         message.eventId,
         withMentions(
-          buildTextContent(trimmed, members, message.type),
+          buildTextContent(
+            trimmed,
+            members,
+            message.type,
+            message.mentionsRoom,
+          ),
           replyMentions,
         ),
         [...(message.mentionedUserIds ?? []), ...replyMentions],
