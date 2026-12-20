@@ -88,9 +88,9 @@ const columns: Column<OfferingDeliveryHealth>[] = [
     exportTitle: translate('Agents'),
     render: ({ row }) =>
       row.agents.length ? (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-3 whitespace-nowrap">
           {row.agents.map((agent) => (
-            <div key={agent.uuid} className="flex flex-wrap items-center gap-1">
+            <div key={agent.uuid} className="flex items-center gap-1">
               <span>
                 {agent.name} {renderFieldOrDash(agent.version)}
               </span>
