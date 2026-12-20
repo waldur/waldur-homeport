@@ -140,10 +140,9 @@ export const App = () => {
                 summary.data?.total,
               )}
             </SidebarSection>
-            {/* By the stage of a call the work belongs to: whether an
-                offering takes part, the team's assessment of proposals,
-                what the award provisions, and what is being asked for. */}
-            <SidebarSection label={translate('PARTICIPATION')}>
+            {/* By what the work is about: the calls an offering takes part
+                in, the proposals that ask for it, and what awards deliver. */}
+            <SidebarSection label={translate('CALLS')}>
               {navItem(
                 'requests',
                 <EnvelopeSimpleIcon size={20} weight="bold" />,
@@ -153,8 +152,10 @@ export const App = () => {
               )}
               {navItem('offerings', <PackageIcon size={20} weight="bold" />)}
             </SidebarSection>
-            <SidebarSection label={translate('ASSESSMENT')}>
+            <SidebarSection label={translate('PROPOSALS')}>
+              {navItem('proposals', <FileTextIcon size={20} weight="bold" />)}
               {navItem('team', <UsersThreeIcon size={20} weight="bold" />)}
+              {navItem('demand', <ChartBarIcon size={20} weight="bold" />)}
             </SidebarSection>
             <SidebarSection label={translate('AWARDS')}>
               {navItem(
@@ -162,10 +163,6 @@ export const App = () => {
                 <CheckSquareOffsetIcon size={20} weight="bold" />,
                 provider ? awardsWaiting.data?.length : undefined,
               )}
-            </SidebarSection>
-            <SidebarSection label={translate('DEMAND')}>
-              {navItem('proposals', <FileTextIcon size={20} weight="bold" />)}
-              {navItem('demand', <ChartBarIcon size={20} weight="bold" />)}
             </SidebarSection>
             {provider ? (
               <SidebarSection label={translate('IN THE PORTAL')}>
