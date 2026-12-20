@@ -8,7 +8,8 @@ import { router } from '@/router';
 import { UsersService } from '@/user/UsersService';
 
 const mockIsAuthenticated = vi.fn(() => true);
-vi.mock('waldur-auth-core', () => ({
+vi.mock('waldur-auth-core', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('waldur-auth-core')>()),
   configureAuthCore: vi.fn(),
   isAuthenticated: () => mockIsAuthenticated(),
 }));
@@ -142,5 +143,26 @@ describe('setupAuthCore', () => {
     ).toBeLessThan(
       vi.mocked(UsersService.refreshCurrentUser).mock.invocationCallOrder[0],
     );
+  });
+
+  it("forgets on login what another user kept in the tab, not the user's own", async () => {
+    const { setupAuthCore } = await import('./authCoreSetup');
+    setupAuthCore();
+    sessionStorage.setItem('waldur/user-session/app/draft:u-before:c1', '{}');
+    sessionStorage.setItem('waldur/user-session/app/draft:u-now:c2', '{}');
+    vi.mocked(UsersService.refreshCurrentUser).mockResolvedValue({
+      uuid: 'u-now',
+    } as any);
+
+    const config = vi.mocked(configureAuthCore).mock.calls[0][0];
+    await config.onLogin?.();
+
+    expect(
+      sessionStorage.getItem('waldur/user-session/app/draft:u-before:c1'),
+    ).toBeNull();
+    expect(
+      sessionStorage.getItem('waldur/user-session/app/draft:u-now:c2'),
+    ).toBe('{}');
+    sessionStorage.clear();
   });
 });

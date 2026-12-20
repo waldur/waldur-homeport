@@ -28,3 +28,9 @@ export {
   clearAuthTokens,
 } from './authService';
 export type { SigninResult } from './authService';
+
+export {
+  forgetOtherUsersSessionData,
+  forgetUserSessionData,
+  USER_SESSION_PREFIX,
+} from './userSessionData';

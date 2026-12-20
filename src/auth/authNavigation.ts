@@ -1,5 +1,7 @@
 import { User } from 'waldur-js-client';
 
+import { forgetUserSessionData } from 'waldur-auth-core';
+
 import { initApiClient } from '@/core/api';
 import { ENV } from '@/core/config';
 import { createTabChannel } from '@/core/tabChannel';
@@ -262,7 +264,9 @@ export function localLogout() {
   router.stateService.go('login');
 }
 
+/** Signing out on purpose: what the user kept in the tab goes too. */
 export function explicitLogout() {
   RedirectStorage.remove();
+  forgetUserSessionData();
   localLogout();
 }

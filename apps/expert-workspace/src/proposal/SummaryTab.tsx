@@ -23,15 +23,19 @@ export const describeRoles = (roles: ProposalRoleAssignment[]) =>
     .join(', ');
 
 /** "Individual report due 10 May 2027", for each open task with a deadline. */
-export const describeDueTasks = (tasks: MyTask[]) =>
-  tasks
-    .filter((task) => task.due_at)
-    .map((task) =>
-      translate('{task} due {date}', {
-        task: task.step_name || task.needed_label,
-        date: formatDate(task.due_at),
-      }),
-    );
+export const describeDueTasks = (tasks: MyTask[]) => [
+  // Once each: two reports of one step due the same day are one deadline.
+  ...new Set(
+    tasks
+      .filter((task) => task.due_at)
+      .map((task) =>
+        translate('{task} due {date}', {
+          task: task.step_name || task.needed_label,
+          date: formatDate(task.due_at),
+        }),
+      ),
+  ),
+];
 
 /** The requests, an offering each with what is asked of it. */
 const groupByOffering = (rows: RequestedResource[]) => {

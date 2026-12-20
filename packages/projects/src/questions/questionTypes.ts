@@ -220,6 +220,63 @@ const questionRange = (question) =>
       }
     : { min: null, max: null };
 
+/** The scores a rating question takes: from `min` to `max` (null where the
+ * question sets no bound) in steps of `step`. */
+export interface RatingScale {
+  min: number | null;
+  max: number | null;
+  /** Null while the scale says no step: any number in the range. */
+  step: number | null;
+}
+
+/**
+ * The step between a rating question's scores. The API returns none yet:
+ * waldur/waldur-mastermind#1725 adds the question's effective step (the
+ * call's review score step where the question sets none) to
+ * `step_checklist`. Reading it here is all the form needs to offer the
+ * scale's scores and refuse a score off them.
+ */
+const ratingStep = (): number | null => null;
+
+/** The scale a rating question is scored on, as the API returns it. */
+export const ratingScale = (question): RatingScale => ({
+  ...questionRange(question),
+  step: ratingStep(),
+});
+
+// Scales have at most two decimals: counted in hundredths, sums stay exact.
+const hundredths = (value: number) => Math.round(value * 100);
+
+/** Every score of a scale, lowest first; null for a scale without a range
+ * or a step, whose scores cannot be listed. */
+export const ratingScores = (scale: RatingScale): number[] | null => {
+  if (scale.min === null || scale.max === null || !scale.step) return null;
+  const step = hundredths(scale.step);
+  if (step <= 0) return null;
+  const scores = [];
+  for (
+    let at = hundredths(scale.min);
+    at <= hundredths(scale.max);
+    at += step
+  ) {
+    scores.push(at / 100);
+  }
+  return scores;
+};
+
+/** Why a score in the range is off the scale's step; undefined when it is
+ * on it, or the scale has no step. */
+export const ratingStepError = (
+  value: number,
+  scale: RatingScale,
+): string | undefined => {
+  if (!scale.step || hundredths(scale.step) <= 0) return undefined;
+  const from = scale.min ?? 0;
+  return (hundredths(value) - hundredths(from)) % hundredths(scale.step) === 0
+    ? undefined
+    : translate('Must be a score in steps of {step}.', { step: scale.step });
+};
+
 /** What an answer must be, as a hint shown with the field: "Between 1000
  * and 100000". Undefined for a question without a range. */
 export const getQuestionRangeHint = (question): string | undefined => {
@@ -269,6 +326,9 @@ export const useQuestionNumberValidator = (question) =>
         }
       } else if (notNumber) {
         return translate('Enter a number.');
+      }
+      if (question.question_type === 'rating') {
+        return ratingStepError(v, ratingScale(question));
       }
       return undefined;
     },

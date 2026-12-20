@@ -2,9 +2,9 @@ import { MyTask } from 'waldur-js-client';
 import { createPortalLinks } from 'waldur-shell';
 
 /**
- * Links into the portal for what this app does not hold yet: a report's
- * form, the reviewer profile. Each moves into the app with its own
- * issue, and its link here with it.
+ * Links into the portal for what this app does not hold yet: a review's
+ * form, a round report, the reviewer profile. Each moves into the app with
+ * its own issue, and its link here with it.
  */
 export const portal = createPortalLinks('expert-workspace');
 
@@ -39,3 +39,15 @@ export const reportTaskUrl = (task: MyTask): string | null => {
   }
   return null;
 };
+
+/**
+ * Whether a report task is written in this app: a contribution to one of
+ * the proposal's steps as a whole, or one handed to the user to take over,
+ * which the proposal's report panel holds. A review, a round report, a
+ * step to complete and an offering's assessment are still the portal's.
+ */
+export const isWrittenHere = (task: MyTask) =>
+  ['contribute', 'accept_delegation'].includes(task.needed) &&
+  task.target === 'proposal' &&
+  Boolean(task.proposal_uuid) &&
+  !task.offering_uuid;

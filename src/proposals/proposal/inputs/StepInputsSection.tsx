@@ -8,6 +8,7 @@ import {
   StepContributionWithAnswers,
 } from 'waldur-js-client';
 
+import { uploadingFilesReason } from 'waldur-projects';
 import {
   AwaitsResultsBadge,
   ContributionOutput,
@@ -175,13 +176,22 @@ const ResponseStepCard: FC<StepCardProps> = ({
       iconNode={<PaperPlaneTiltIcon weight="bold" />}
       onClick={() => submit(form)}
       pending={form ? form.submitting : complete.isPending}
-      disabled={(hasForm && unanswered > 0) || !!archived}
+      disabled={
+        (hasForm && unanswered > 0) ||
+        !!archived ||
+        !!form?.unavailable ||
+        !!form?.uploading
+      }
       disabledReason={
         archived
           ? archived
-          : hasForm && unanswered > 0
-            ? translate('Save answers to the required questions first.')
-            : undefined
+          : form?.unavailable
+            ? translate('The form could not be loaded.')
+            : form?.uploading
+              ? uploadingFilesReason()
+              : hasForm && unanswered > 0
+                ? translate('Save answers to the required questions first.')
+                : undefined
       }
     />
   );

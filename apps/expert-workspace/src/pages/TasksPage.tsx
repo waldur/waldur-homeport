@@ -33,13 +33,14 @@ import {
 import { useManagedMutation } from 'waldur-shell';
 import { Badge, BaseButton, NoResult, TextLink, useModal } from 'waldur-ui';
 
-import { portalReviewsUrl, reportTaskUrl } from '../links';
+import { isWrittenHere, portalReviewsUrl, reportTaskUrl } from '../links';
 import {
   EXPERT_WORKSPACE_QUERY_KEY,
   ExpertTasks,
   useExpertTasks,
 } from '../queries';
-import { pageHref, proposalHref } from '../router';
+import { taskContributionUuid } from '../report/reportSteps';
+import { pageHref, proposalHref, reportHref } from '../router';
 
 /** A call and its cut-off, over the rows they hold. */
 const CallGroupList = <T,>({
@@ -557,7 +558,7 @@ const ReportsSection = ({ reports }: { reports: MyTask[] }) => (
   <SectionCard
     title={translate('Reports to write')}
     description={translate(
-      'Your reports and reviews, soonest due first. Read the proposal here; the report is still written in the portal.',
+      'Your reports and reviews, soonest due first. A report is written beside the proposal; a review is still written in the portal.',
     )}
   >
     <CallGroupList
@@ -569,7 +570,8 @@ const ReportsSection = ({ reports }: { reports: MyTask[] }) => (
         roundName: task.round_name,
       }))}
       renderItem={(task) => {
-        const href = reportTaskUrl(task);
+        const here = isWrittenHere(task);
+        const href = here ? null : reportTaskUrl(task);
         const proposal = task.proposal_uuid
           ? proposalHref(task.proposal_uuid)
           : null;
@@ -591,7 +593,19 @@ const ReportsSection = ({ reports }: { reports: MyTask[] }) => (
             actions={
               <>
                 <Due at={task.due_at} overdue={task.is_overdue} />
-                {proposal ? (
+                {here ? (
+                  <TextLink
+                    to={reportHref(
+                      task.proposal_uuid,
+                      task.call_step_uuid,
+                      taskContributionUuid(task),
+                    )}
+                  >
+                    {task.needed === 'accept_delegation'
+                      ? translate('Take over or hand back')
+                      : translate('Write the report')}
+                  </TextLink>
+                ) : proposal ? (
                   <TextLink to={proposal}>
                     {translate('Read the proposal')}
                   </TextLink>
@@ -655,7 +669,7 @@ const hasExpertWork = (tasks: ExpertTasks) =>
  * Everything a call's expert has to do, by kind and, within each, by call and
  * cut-off: contracts waiting for a signature, conflicts of interest to
  * confirm, invitations and assignments to answer, reports to write. Answers
- * are given here; reports are still written in the portal.
+ * are given here, and reports written beside their proposal.
  */
 export const TasksPage = () => {
   const tasks = useExpertTasks();

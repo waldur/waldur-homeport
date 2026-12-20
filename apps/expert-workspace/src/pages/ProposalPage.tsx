@@ -3,6 +3,7 @@ import {
   LockSimpleIcon,
   ShieldCheckIcon,
 } from '@phosphor-icons/react';
+import { ReactNode, useState } from 'react';
 import { formatUsageValue, translate } from 'waldur-i18n-runtime';
 import {
   MyTask,
@@ -28,6 +29,7 @@ import {
   SummaryTab,
 } from '../proposal/SummaryTab';
 import { useMyRolesOnProposal, useMyTasks } from '../queries';
+import { ReportPanel, useMyReports } from '../report/ReportPanel';
 import { pageHref } from '../router';
 
 /** "CPU partition: 400,000 node hours requested", every offering asked. */
@@ -192,6 +194,29 @@ const PROPOSAL_UUID =
   /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
 
 /**
+ * The proposal's tabs, with the user's reports beside them where there are
+ * any. The tabs keep their place, and the tab open, as the reports come.
+ */
+const ProposalWithReports = ({
+  tabs,
+  reports,
+}: {
+  tabs: ReactNode;
+  reports: ReactNode;
+}) => (
+  <div
+    className={
+      reports
+        ? 'grid grid-cols-1 items-start gap-5 xl:grid-cols-2'
+        : 'grid grid-cols-1 items-start gap-5'
+    }
+  >
+    {tabs}
+    {reports}
+  </div>
+);
+
+/**
  * One proposal as an expert reads it: its summary, the application, its
  * documents and what earlier steps produced. It opens only on a role in
  * effect: while the role waits for a signed expert contract (on a call that
@@ -201,7 +226,7 @@ const PROPOSAL_UUID =
  * not show the user (a 403 or 404) reads as not open to them, not as an
  * error. The page shows the proposal's content, never its applicant team:
  * what the API returns about them follows the call's disclosure setting.
- * The report is still written in the portal (waldur/waldur-homeport#803).
+ * Beside it, the reports the user writes on it (see ReportPanel).
  */
 export const ProposalPage = ({ proposalUuid }: { proposalUuid: string }) => {
   const valid = PROPOSAL_UUID.test(proposalUuid ?? '');
@@ -237,6 +262,26 @@ export const ProposalPage = ({ proposalUuid }: { proposalUuid: string }) => {
   const myTasks = (tasks.data ?? []).filter(
     (task) => task.proposal_uuid === proposalUuid && isReportTask(task),
   );
+  const reports = useMyReports(
+    proposalUuid,
+    inEffect,
+    myTasks,
+    Boolean(proposal.data),
+  );
+  // Once shown, the panel stays: a form in it may hold answers not saved
+  // yet while the reports are read again.
+  const [shownFor, setShownFor] = useState<string | null>(null);
+  if (reports.entries.length && shownFor !== proposalUuid) {
+    setShownFor(proposalUuid);
+  }
+  const hasReports = shownFor === proposalUuid;
+  // The page waits for the reports only the first time: read again (after
+  // a failure, say), they load in their own column, and the tab open stays.
+  const [readFor, setReadFor] = useState<string | null>(null);
+  if (proposal.data && !reports.isLoading && readFor !== proposalUuid) {
+    setReadFor(proposalUuid);
+  }
+  const firstReportsLoad = reports.isLoading && readFor !== proposalUuid;
 
   const name =
     proposal.data?.slug ||
@@ -277,7 +322,9 @@ export const ProposalPage = ({ proposalUuid }: { proposalUuid: string }) => {
         query={{
           // A failed refetch keeps the page it had loaded.
           isLoading:
-            valid && (roles.isLoading || (!closed && proposal.isLoading)),
+            valid &&
+            (roles.isLoading ||
+              (!closed && (proposal.isLoading || firstReportsLoad))),
           isError:
             valid &&
             (roles.isLoadingError || (!closed && proposal.isLoadingError)),
@@ -295,11 +342,49 @@ export const ProposalPage = ({ proposalUuid }: { proposalUuid: string }) => {
           ) : closed || !proposal.data ? (
             <NotOpen />
           ) : (
-            <ProposalTabs
-              proposal={proposal.data}
-              roles={inEffect}
-              tasks={myTasks}
-              requested={requested.data ?? []}
+            <ProposalWithReports
+              tabs={
+                <ProposalTabs
+                  proposal={proposal.data}
+                  roles={inEffect}
+                  tasks={myTasks}
+                  requested={requested.data ?? []}
+                />
+              }
+              reports={
+                reports.isError ? (
+                  // The reports could not be read: said where they would be.
+                  <QueryState
+                    query={{
+                      isLoading: false,
+                      isError: true,
+                      refetch: reports.refetch,
+                    }}
+                    errorTitle={translate('Could not load your reports')}
+                  >
+                    {null}
+                  </QueryState>
+                ) : reports.entries.length || hasReports ? (
+                  <ReportPanel
+                    proposal={proposal.data}
+                    entries={reports.entries}
+                    tasks={myTasks}
+                  />
+                ) : reports.isLoading ? (
+                  <div data-testid="report-panel-loading">
+                    <QueryState
+                      query={{
+                        isLoading: true,
+                        isError: false,
+                        refetch: reports.refetch,
+                      }}
+                      errorTitle={translate('Could not load your reports')}
+                    >
+                      {null}
+                    </QueryState>
+                  </div>
+                ) : null
+              }
             />
           )
         }

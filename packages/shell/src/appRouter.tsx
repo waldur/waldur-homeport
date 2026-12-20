@@ -51,6 +51,15 @@ export interface AppRouter<Route> {
   navigate: (href: string) => void;
   /** Same as navigate, without a history entry: for correcting the URL. */
   replace: (href: string) => void;
+  /**
+   * Asks ``leave`` before navigate() or an in-app link leaves the page,
+   * such as a form with answers not saved yet: false, or a blocker that
+   * fails, stays. A move within the page (its query or hash) is not asked,
+   * nor is replace(). The browser's back and forward and a reload are not
+   * intercepted: one while the blockers are asked drops the move asked
+   * about. Returns the release, for the form to call once saved or gone.
+   */
+  block: (leave: () => boolean | Promise<boolean>) => () => void;
   /** Whether `href` is one of this app's pages, rather than the portal's. */
   isAppHref: (href: string) => boolean;
   /** Click handler for an in-app `<a href>`: client-side unless modified
@@ -113,9 +122,53 @@ export const createAppRouter = <Route,>({
   };
   const getSearch = () => window.location.search;
 
-  const navigate = (href: string) => {
+  const go = (href: string) => {
     window.history.pushState(null, '', href);
     window.dispatchEvent(new Event(event));
+  };
+  const blockers = new Set<() => boolean | Promise<boolean>>();
+  // Whether the blockers are being asked: a second move meanwhile is
+  // dropped, rather than asked about again.
+  let asking = false;
+  // Back or forward while they are asked has moved the page already: the
+  // move asked about is dropped, whatever the answer.
+  let moves = 0;
+  window.addEventListener('popstate', () => {
+    moves += 1;
+    asking = false;
+  });
+  const mayLeave = async () => {
+    try {
+      for (const leave of [...blockers]) {
+        if (!(await leave())) return false;
+      }
+      return true;
+    } catch {
+      // A blocker that fails stays: the safe answer for a form in use.
+      return false;
+    }
+  };
+  const navigate = (href: string) => {
+    const samePage =
+      new URL(href, window.location.href).pathname === window.location.pathname;
+    if (!blockers.size || samePage) {
+      go(href);
+      return;
+    }
+    if (asking) return;
+    asking = true;
+    const asked = moves;
+    void mayLeave().then((leaves) => {
+      if (asked !== moves) return;
+      asking = false;
+      if (leaves) go(href);
+    });
+  };
+  const block = (leave: () => boolean | Promise<boolean>) => {
+    blockers.add(leave);
+    return () => {
+      blockers.delete(leave);
+    };
   };
   const replace = (href: string) => {
     window.history.replaceState(null, '', href);
@@ -161,6 +214,7 @@ export const createAppRouter = <Route,>({
     href,
     navigate,
     replace,
+    block,
     isAppHref,
     onLinkClick,
     renderLink,

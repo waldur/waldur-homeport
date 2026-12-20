@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -116,6 +116,96 @@ describe('createAppRouter', () => {
 
     await user.click(link);
     expect(window.history.pushState).toHaveBeenCalledTimes(1);
+    expect(router.getRoute().page).toBe('awards');
+  });
+
+  it('asks a blocker before leaving the page, until it is released', async () => {
+    const router = routerAt('/calls/');
+    const leave = vi.fn().mockResolvedValueOnce(false).mockResolvedValue(true);
+    const release = router.block(leave);
+    render(router.renderLink('/calls/awards/'));
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole('link'));
+    expect(leave).toHaveBeenCalledTimes(1);
+    expect(window.history.pushState).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('link'));
+    expect(window.history.pushState).toHaveBeenCalledTimes(1);
+    expect(router.getRoute().page).toBe('awards');
+
+    release();
+    act(() => router.navigate('/calls/'));
+    expect(leave).toHaveBeenCalledTimes(2);
+    expect(router.getRoute().page).toBe('home');
+  });
+
+  it('asks once, while a first leave is being asked, and not for the same page', async () => {
+    const router = routerAt('/calls/form/');
+    let answer: (leaves: boolean) => void = () => undefined;
+    const leave = vi.fn(
+      () => new Promise<boolean>((resolve) => (answer = resolve)),
+    );
+    const release = router.block(leave);
+
+    act(() => router.navigate('/calls/form/?tab=notes#a'));
+    expect(leave).not.toHaveBeenCalled();
+    expect(window.history.pushState).toHaveBeenCalledTimes(1);
+
+    act(() => router.navigate('/calls/awards/'));
+    act(() => router.navigate('/calls/awards/'));
+    expect(leave).toHaveBeenCalledTimes(1);
+    await act(() => Promise.resolve(answer(true)));
+    await waitFor(() => expect(router.getRoute().page).toBe('awards'));
+    release();
+  });
+
+  it('stays when a blocker throws or rejects', async () => {
+    const rejections: unknown[] = [];
+    const record = (event: PromiseRejectionEvent) =>
+      rejections.push(event.reason);
+    window.addEventListener('unhandledrejection', record);
+    const router = routerAt('/calls/form/');
+    const throws = router.block(() => {
+      throw new Error('broken');
+    });
+    act(() => router.navigate('/calls/awards/'));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    expect(router.getRoute().page).toBe('form');
+    throws();
+    const rejects = router.block(() => Promise.reject(new Error('broken')));
+    act(() => router.navigate('/calls/awards/'));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    expect(router.getRoute().page).toBe('form');
+    expect(window.history.pushState).not.toHaveBeenCalled();
+    rejects();
+    window.removeEventListener('unhandledrejection', record);
+    expect(rejections).toEqual([]);
+  });
+
+  it('drops the move asked about when the browser goes back meanwhile', async () => {
+    const router = routerAt('/calls/form/');
+    let answer: (leaves: boolean) => void = () => undefined;
+    router.block(() => new Promise<boolean>((resolve) => (answer = resolve)));
+    act(() => router.navigate('/calls/awards/'));
+    act(() => {
+      setUrl('/calls/');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await act(() => Promise.resolve(answer(true)));
+    expect(window.history.pushState).not.toHaveBeenCalled();
+    expect(router.getRoute().page).toBe('home');
+  });
+
+  it('does not intercept the browser going back', () => {
+    const router = routerAt('/calls/form/');
+    const leave = vi.fn().mockResolvedValue(false);
+    router.block(leave);
+    act(() => {
+      setUrl('/calls/awards/');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    expect(leave).not.toHaveBeenCalled();
     expect(router.getRoute().page).toBe('awards');
   });
 

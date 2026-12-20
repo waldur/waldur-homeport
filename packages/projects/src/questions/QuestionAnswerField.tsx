@@ -39,6 +39,7 @@ import {
   RANGE_QUESTION_TYPES,
   useQuestionNumberValidator,
 } from './questionTypes';
+import { RatingField } from './RatingField';
 import { ReadOnlyRichText } from './ReadOnlyRichText';
 
 /** A web address: the browser's URL input (its keyboard, its autofill),
@@ -65,7 +66,7 @@ const QUESTION_COMPONENTS: Partial<Record<QuestionTypeEnum, ComponentType>> = {
   country: CountrySelectField,
   phone_number: InternationalPhoneNumberField,
   year: YearField,
-  rating: NumberField,
+  rating: RatingField as ComponentType,
   likert: LikertField as ComponentType,
   rich_text: TextField,
 };
@@ -222,7 +223,12 @@ export const QuestionAnswerField = ({
               : {}),
           }
         : {})}
-      {...(isQuestionLikertType(type) ? { question } : {})}
+      {...(isQuestionLikertType(type) ||
+      // A rating's field draws the question's scale.
+      (type === 'rating' &&
+        (components?.[type] || formComponents[type]) === undefined)
+        ? { question }
+        : {})}
       {...(type === 'year'
         ? {
             minYear:

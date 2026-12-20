@@ -16821,6 +16821,8 @@ __metadata:
   resolution: "waldur-proposals@workspace:packages/proposals"
   dependencies:
     "@types/react": "npm:^18.3.0"
+    es-toolkit: "npm:^1.52.0"
+    final-form-arrays: "npm:^3.1.0"
     react: "npm:^18.3.0"
     react-dom: "npm:^18.3.0"
   peerDependencies:
@@ -16835,6 +16837,7 @@ __metadata:
     waldur-form: "workspace:*"
     waldur-i18n-runtime: "workspace:*"
     waldur-notifications: "workspace:*"
+    waldur-projects: "workspace:*"
     waldur-shell: "workspace:*"
     waldur-ui: "workspace:*"
   languageName: unknown

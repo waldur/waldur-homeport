@@ -17,14 +17,34 @@ export const proposalContributionsKey = (proposalUuid: string) =>
  * backend narrows the list -- a blind review shows a team only its own -- so
  * asking is safe for anyone who sees the proposal.
  */
-export const useProposalContributions = (proposalUuid: string) =>
+export const useProposalContributions = (
+  proposalUuid: string,
+  {
+    enabled = true,
+    surfaceErrors = false,
+    refetchOnWindowFocus = false,
+  }: {
+    enabled?: boolean;
+    /**
+     * Whether a failed read is the query's error, rather than an empty
+     * list. Every reader of the list on a page must ask the same, as they
+     * share it.
+     */
+    surfaceErrors?: boolean;
+    /** Whether the list is read again when the user comes back to the tab. */
+    refetchOnWindowFocus?: boolean | 'always';
+  } = {},
+) =>
   useQuery({
     queryKey: proposalContributionsKey(proposalUuid),
-    queryFn: () =>
-      proposalProposalsContributionsList({ path: { uuid: proposalUuid } })
-        .then((response) => response.data ?? [])
-        .catch(() => []),
-    refetchOnWindowFocus: false,
+    queryFn: () => {
+      const read = proposalProposalsContributionsList({
+        path: { uuid: proposalUuid },
+      }).then((response) => response.data ?? []);
+      return surfaceErrors ? read : read.catch(() => []);
+    },
+    refetchOnWindowFocus,
+    enabled,
   });
 
 /**

@@ -59,7 +59,19 @@ Pages and routing are shared as well; don't copy them from another app:
     gives `useRoute`, `navigate`, `replace`, and `renderLink` for
     `LinkProvider`, and `href(path, query)` for the URL of one of the
     app's pages: its base, the path, and a query string of the values
-    that are set.
+    that are set. `block(leave)` asks `leave` before `navigate` or an
+    in-app link leaves the page (a form with answers not saved): false,
+    or a blocker that throws or rejects, stays. A move within the page
+    (query, hash) and `replace` are not asked, and a second move while
+    one is asked about is dropped, as is the one asked about when the
+    browser goes back or forward meanwhile. Blockers guard in-app
+    navigation only: the browser's back and forward and a reload are not
+    intercepted, so a page that must not lose input keeps a local draft
+    of it (as the expert workspace's report forms do, in `sessionStorage`
+    under waldur-auth-core's `USER_SESSION_PREFIX`: signing out on
+    purpose forgets it, signing in forgets other users', an expired
+    session keeps it). Pair it with a `beforeunload` listener for closing
+    the tab and portal links.
   - `createPortalLinks(appName)` links back into the portal, both under it
     and on a standalone dev server: `page(path)`, `resource(uuid)` (a
     resource's details page), `logout()` for `AppShell`'s `logoutHref`, and
