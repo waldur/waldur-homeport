@@ -68,6 +68,7 @@ export const SiteAgentManagement = () => {
         'Manage site agent identities, services, and processors for event-based integrations.',
       )}
       tabs={visibleTabs}
+      syncWithUrlKey="tab"
     />
   );
 };
