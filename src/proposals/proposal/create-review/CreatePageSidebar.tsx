@@ -57,14 +57,14 @@ export const CreatePageSidebar: FC<CreatePageSidebarProps> = ({
 
   const rejectMutation = useManagedMutation<any, any, void>({
     mutationFn: () => proposalReviewsReject({ path: { uuid: review.uuid } }),
-    successMessage: translate('Review has been rejected.'),
-    errorMessage: translate('Unable to reject review.'),
+    successMessage: translate('Review has been declined.'),
+    errorMessage: translate('Unable to decline review.'),
     refetch,
     confirmation: {
-      title: translate('Reject review'),
+      title: translate('Decline review'),
       body: review
         ? translate(
-            'Are you sure you want to reject the {name} proposal review?',
+            'Are you sure you want to decline the review of {name}?',
             {
               name: <b>{review.proposal_name}</b>,
             },
@@ -101,7 +101,7 @@ export const CreatePageSidebar: FC<CreatePageSidebarProps> = ({
             onClick={() => rejectMutation.mutate()}
             disabled={!!lockedReason}
             disabledReason={lockedReason}
-            label={translate('Send back')}
+            label={translate('Decline review')}
             variant="danger"
             className="w-full mt-1.5"
             pending={rejectMutation.isPending}

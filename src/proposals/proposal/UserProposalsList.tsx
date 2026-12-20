@@ -146,7 +146,8 @@ export const UserProposalsList: FC<UserProposalsListProps> = ({
     {
       title: translate('State'),
       render: ({ row }) => <ProposalStateBadge row={row} />,
-      keys: ['state'],
+      // The badge reads "Changes requested" while a request is open.
+      keys: ['state', 'open_change_requests'],
       orderField: 'state',
       filter: 'state',
       inlineFilter: (row) =>
