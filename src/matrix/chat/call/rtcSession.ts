@@ -44,9 +44,9 @@ type SessionRoom = ConstructorParameters<
  * The room as the call session sees it: its call member state holds only the
  * memberships that are valid now, as parseCallMembers reads them. Any room
  * member can write these events, and the session takes `expires` and
- * `created_ts` as they come.
+ * `created_ts` as they come. `staleEventId` is left out as well.
  */
-export function sessionRoom(room: Room): SessionRoom {
+export function sessionRoom(room: Room, staleEventId?: string): SessionRoom {
   const liveTimeline = {
     getState: (direction: typeof EventTimeline.FORWARDS) => {
       const state = room.getLiveTimeline().getState(direction);
@@ -59,7 +59,11 @@ export function sessionRoom(room: Room): SessionRoom {
           const now = Date.now();
           return state
             .getStateEvents(type)
-            .filter((event) => isValidCallMemberEvent(event, now));
+            .filter(
+              (event) =>
+                isValidCallMemberEvent(event, now) &&
+                (!staleEventId || event.getId() !== staleEventId),
+            );
         },
       };
     },
@@ -120,9 +124,26 @@ export async function joinCallSession(
     MatrixRTCSessionEvent,
     Status,
   } = await loadMatrixRTC();
+  const userId = client.getUserId() || '';
+  const deviceId = client.getDeviceId() || '';
+  const stateKey = makeCallMemberStateKey(userId, deviceId, room.getVersion());
+  // Our membership of an earlier call may still be in the room state, when its
+  // leave has not come back through sync. The session would take it for its own
+  // and publish the new one with the old `created_ts`, by which the others know
+  // a membership they already sent their media keys to: they would not send
+  // them again, and this session has none.
+  const staleEvent = room
+    .getLiveTimeline()
+    .getState(EventTimeline.FORWARDS)
+    ?.getStateEvents(CALL_MEMBER_EVENT, stateKey);
+  // If that leave never reached the homeserver, the new membership must not
+  // equal the old one: Tuwunel would answer with the old event and tell nobody.
+  const expiryMs = CALL_SESSION_CONFIG.membershipEventExpiryMs;
+  const membershipEventExpiryMs =
+    staleEvent?.getContent().expires === expiryMs ? expiryMs + 1 : expiryMs;
   const session = new MatrixRTCSession(
     keyGatedClient(client, room.roomId),
-    sessionRoom(room),
+    sessionRoom(room, staleEvent?.getId()),
     {
       ...ROOM_CALL_SLOT,
     },
@@ -142,14 +163,11 @@ export async function joinCallSession(
   };
   client.on(RoomStateEvent.Events, onStateEvent);
 
-  const userId = client.getUserId() || '';
-  const deviceId = client.getDeviceId() || '';
   // The session withdraws the membership when the call is left, but nothing
   // runs when the tab closes: leave from pagehide with a request that
   // outlives the page, or other members see this device in the call until
   // the membership expires, an hour later. From the moment of joining, as
   // the membership may land while the call is still being set up.
-  const stateKey = makeCallMemberStateKey(userId, deviceId, room.getVersion());
   const onPageHide = () => sendLeaveOnUnload(client, room.roomId, stateKey);
   window.addEventListener('pagehide', onPageHide);
 
@@ -196,7 +214,11 @@ export async function joinCallSession(
     session.join(
       { userId, deviceId, memberId: `${userId}:${deviceId}` },
       foci as any,
-      { ...CALL_SESSION_CONFIG, manageMediaKeys: encrypt },
+      {
+        ...CALL_SESSION_CONFIG,
+        membershipEventExpiryMs,
+        manageMediaKeys: encrypt,
+      },
     );
   } catch (error) {
     void leave(1000);
