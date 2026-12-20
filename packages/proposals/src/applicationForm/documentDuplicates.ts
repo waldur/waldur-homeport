@@ -1,12 +1,13 @@
+import { translate } from 'waldur-i18n-runtime';
 import { ProposalDocumentation } from 'waldur-js-client';
 
-import { translate } from '@/i18n';
+import { documentDisplayName } from '../files';
 
 /**
  * An attached document as the duplicate check reads it. `file_hash` is the
  * SHA-256 of its content, as the backend compares it when refusing a copy.
  */
-type AttachedDocument = Pick<ProposalDocumentation, 'file_name'> & {
+export type AttachedDocument = Pick<ProposalDocumentation, 'file_name'> & {
   file_hash?: string | null;
 };
 
@@ -17,14 +18,6 @@ type AttachedDocument = Pick<ProposalDocumentation, 'file_name'> & {
  */
 export const sameFile = (a: File, b: File) =>
   a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
-
-/** The name an attached document is shown with: storage adds a path and a
- * suffix to it. */
-export const documentDisplayName = (fileName: string) =>
-  fileName
-    .split('/')
-    .pop()
-    .replace(/_[^_]+\./, '.');
 
 const digests = new WeakMap<File, Promise<string | null>>();
 

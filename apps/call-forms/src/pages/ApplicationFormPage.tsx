@@ -11,6 +11,7 @@ import { BaseButton, LoadingSpinner, NoResult } from 'waldur-ui';
 
 import { FormEditor } from '../components/FormEditor';
 import { NewFormDialog, useStartForm } from '../components/NewFormDialog';
+import { PreviewFormButton } from '../components/WholePreview';
 import { EditableCall, useHasProposals } from '../queries';
 
 const NoForm = ({ call }: { call: EditableCall }) => {
@@ -153,17 +154,23 @@ const SharedForm = ({ call }: { call: EditableCall }) => {
             )
       }
       actions={
-        canChange ? (
-          <div className="flex flex-wrap justify-center gap-3">
-            <OwnCopyButton call={call} />
-            <NewFormButton
-              call={call}
-              label={translate('Start another form')}
-            />
-          </div>
-        ) : undefined
+        <div className="flex flex-wrap justify-center gap-3">
+          {canChange && (
+            <>
+              <OwnCopyButton call={call} />
+              <NewFormButton
+                call={call}
+                label={translate('Start another form')}
+              />
+            </>
+          )}
+          <PreviewFormButton
+            callUuid={call.uuid}
+            formUuid={call.compliance_checklist}
+            application
+          />
+        </div>
       }
-      noAction={!canChange}
     />
   );
 };

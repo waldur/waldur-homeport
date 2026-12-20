@@ -1,11 +1,12 @@
 import { DateTime } from 'luxon';
 
 import { formatISODate } from '@/core/dateUtils';
-import { translate } from '@/i18n';
 import {
   calculateMonthsDifference,
   PREPAID_DURATION_MONTHS,
 } from '@/marketplace/details/plan/prepaidConstraints';
+
+export { formatPrepaidMonths } from 'waldur-proposals';
 
 /** Months, not an end date: at proposal time the allocation day is unknown. */
 export { PREPAID_DURATION_MONTHS };
@@ -61,9 +62,3 @@ export const getLongestPrepaidMonths = (
     .filter((months): months is number => months !== null);
   return durations.length ? Math.max(...durations) : null;
 };
-
-/** A number of months on its own, for the surfaces that only name the length. */
-export const formatPrepaidMonths = (months: number): string =>
-  months === 1
-    ? translate('1 month')
-    : translate('{count} months', { count: months });

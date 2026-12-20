@@ -27,6 +27,7 @@ import {
   NewStepFormDialog,
   useStartStepForm,
 } from '../components/NewFormDialog';
+import { PreviewFormButton } from '../components/WholePreview';
 import { callStepsSettingsUrl } from '../links';
 import { CallStep, EditableCall, useCallSteps } from '../queries';
 import { leaveTo, stepFormHref, stepsHref } from '../router';
@@ -355,6 +356,7 @@ const SharedStepForm = (props: StepProps) => {
               />
             </>
           )}
+          <PreviewFormButton callUuid={call.uuid} formUuid={step.checklist} />
           <AppLink
             to={callStepsSettingsUrl(call.uuid)}
             className={buttonVariants({ variant: 'tertiary', size: 'lg' })}

@@ -1,21 +1,17 @@
-import {
-  ArrowCounterClockwiseIcon,
-  ArrowSquareOutIcon,
-  EyeIcon,
-} from '@phosphor-icons/react';
+import { ArrowCounterClockwiseIcon, EyeIcon } from '@phosphor-icons/react';
 import arrayMutators from 'final-form-arrays';
 import { useMemo, useState } from 'react';
 import { Form } from 'react-final-form';
 import { translate } from 'waldur-i18n-runtime';
+import { QueryState, QueryStateQuery } from 'waldur-layout';
 import {
   ChecklistQuestionInput,
   ChecklistQuestionList,
   getDependencyCheck,
   getVisibleQuestions,
 } from 'waldur-projects';
-import { AlertItem, AppLink, BaseButton, cn, NoResult } from 'waldur-ui';
+import { AlertItem, BaseButton, cn, NoResult } from 'waldur-ui';
 
-import { callDryRunUrl } from '../links';
 import {
   PreviewQuestion,
   previewFieldName,
@@ -89,10 +85,15 @@ const PreviewBody = ({
 };
 
 interface PreviewPanelProps {
-  callUuid: string;
   questions: PreviewQuestion[];
+  /** The questions' and conditions' loading: without the conditions, the
+   * preview would show questions they hide. */
+  loading: QueryStateQuery;
   /** The part chosen in the outline, or the one being added. */
   selectedUuid?: string;
+  /** What opens the preview of the whole form. */
+  wholeLabel: string;
+  onPreviewWhole(): void;
 }
 
 /**
@@ -101,9 +102,11 @@ interface PreviewPanelProps {
  * they are kept while other parts are chosen, and nothing is sent or saved.
  */
 export const PreviewPanel = ({
-  callUuid,
   questions,
+  loading,
   selectedUuid,
+  wholeLabel,
+  onPreviewWhole,
 }: PreviewPanelProps) => {
   // A new form for each reset: no answers, none touched.
   const [resets, setResets] = useState(0);
@@ -134,19 +137,26 @@ export const PreviewPanel = ({
                 'As applicants see it. Try answers to see what they show; nothing is saved.',
               )}
             </p>
-            <Form
-              key={resets}
-              onSubmit={noSubmit}
-              mutators={{ ...arrayMutators }}
-              subscription={{ values: true }}
-              render={({ values }) => (
-                <PreviewBody
-                  questions={questions}
-                  selectedUuid={selectedUuid}
-                  values={values}
+            <QueryState
+              query={loading}
+              errorTitle={translate('Could not load the form')}
+            >
+              {() => (
+                <Form
+                  key={resets}
+                  onSubmit={noSubmit}
+                  mutators={{ ...arrayMutators }}
+                  subscription={{ values: true }}
+                  render={({ values }) => (
+                    <PreviewBody
+                      questions={questions}
+                      selectedUuid={selectedUuid}
+                      values={values}
+                    />
+                  )}
                 />
               )}
-            />
+            </QueryState>
           </>
         ) : (
           <NoResult
@@ -160,13 +170,12 @@ export const PreviewPanel = ({
         )}
       </div>
       <div className="border-t border-secondary px-6 py-4">
-        <AppLink
-          to={callDryRunUrl(callUuid)}
-          className="inline-flex items-center gap-1 text-sm font-semibold text-brand"
-        >
-          {translate('Preview the whole application')}
-          <ArrowSquareOutIcon weight="bold" aria-hidden="true" />
-        </AppLink>
+        <BaseButton
+          variant="tertiary"
+          label={wholeLabel}
+          iconNode={<EyeIcon weight="bold" />}
+          onClick={onPreviewWhole}
+        />
       </div>
     </section>
   );

@@ -29,6 +29,7 @@ export {
   getProjectNameRestrictionHint,
   validateProjectName,
 } from './projectName';
+export { validateMaxLength } from './validators';
 export { AddProjectAction, useAddProject } from './useAddProject';
 export type { AddProjectAction as AddProjectActionProps } from './useAddProject';
 export { QuestionAnswerField } from './questions/QuestionAnswerField';

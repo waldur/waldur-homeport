@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import { FC, useMemo } from 'react';
+import { FC, useId, useMemo } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { Radio } from 'waldur-ui';
 
@@ -66,6 +66,9 @@ export const LikertField: FC<LikertFieldProps> = ({
   disabled,
   inline,
 }) => {
+  // Not the field's name: a page may show the question twice (a form and its
+  // preview), and radios of one name are one group.
+  const group = useId();
   const options = useMemo(() => getLikertOptions(question ?? {}), [question]);
 
   return (
@@ -78,8 +81,7 @@ export const LikertField: FC<LikertFieldProps> = ({
     >
       {options.map((opt) => (
         <Radio
-          id={`${input.name}-${opt.value}`}
-          name={input.name}
+          name={group}
           checked={input.value === opt.value}
           onChange={() => input.onChange(opt.value)}
           readOnly={disabled}

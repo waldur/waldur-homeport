@@ -4048,7 +4048,7 @@
   },
   "Add science field": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Add section": {
@@ -7203,6 +7203,11 @@
       "feature_area": "configuration"
     }
   },
+  "Applicants can add resources from these offerings:": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Applicants can request": {
     "context": {
       "feature_area": "configuration"
@@ -9644,6 +9649,11 @@
   "As the template names": {
     "context": {
       "feature_area": "calculator"
+    }
+  },
+  "As those who fill it in see it. Try answers to see what they show; nothing is saved.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Ask a manager of the infosystem to add one.": {
@@ -19902,6 +19912,11 @@
       "feature_area": "proposal"
     }
   },
+  "Could not load the call’s settings": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Could not load the choices for a new VM.": {
     "context": {
       "feature_area": "my-infrastructure"
@@ -29389,7 +29404,7 @@
   "Enter a name.": {},
   "Enter a name...": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Enter a network address in CIDR format.": {
@@ -29440,7 +29455,7 @@
   },
   "Enter a summary...": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Enter a valid CIDR address.": {},
@@ -37025,7 +37040,7 @@
   },
   "How long the project should run. The call offers these lengths; no subscription requested may run longer.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "How long the store refuses to delete or overwrite a package. Empty for no lock.": {
@@ -51862,7 +51877,7 @@
   },
   "No science fields given yet.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "No security groups selected": {
@@ -52867,6 +52882,11 @@
         }
       },
       "feature_area": "commands"
+    }
+  },
+  "Not available in the preview": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Not available while it has a problem.": {
@@ -57255,7 +57275,7 @@
           "type": "number"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Optional, for example a conflict of interest": {
@@ -62763,11 +62783,8 @@
       "feature_area": "billing"
     }
   },
-  "Preview the whole application": {
-    "context": {
-      "feature_area": "call-forms"
-    }
-  },
+  "Preview the whole application": {},
+  "Preview the whole form": {},
   "Preview {proposal} as…": {
     "context": {
       "variables": {
@@ -76073,7 +76090,7 @@
   },
   "Select a duration...": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Select a flavor...": {
@@ -76194,7 +76211,7 @@
   "Select a start and end date/time.": {},
   "Select a sub-domain...": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Select a unit and enter a value first": {
@@ -78846,7 +78863,7 @@
   },
   "Share, %": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Shared": {
@@ -82129,7 +82146,7 @@
   "Style of sidebar.": {},
   "Sub-domain": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Sub-domains": {
@@ -84073,7 +84090,11 @@
       "feature_area": "auto-provisioning-rules"
     }
   },
-  "Template based": {},
+  "Template based": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Template details": {},
   "Template differences": {
     "context": {
@@ -85216,6 +85237,11 @@
     }
   },
   "The call has neither a panel chair nor a vice-chair yet.": {},
+  "The call has no accepted offerings yet, so applicants cannot request any resources.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "The call has no call managers — add them in the Team tab.": {
     "context": {
       "feature_area": "proposal-roles"
@@ -86641,6 +86667,11 @@
     }
   },
   "The form filled in on this step. Its required questions must be answered before the step can be completed.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "The form has no questions yet, so applicants do not see this part.": {
     "context": {
       "feature_area": "call-forms"
     }
@@ -88787,7 +88818,7 @@
   },
   "The research fields of the project, each with its share in percent. The shares must total 100% to submit; the field with the largest share decides which panel evaluates the proposal.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "The resource has no backend ID, so the site agent leaves it out of membership sync.": {},
@@ -94265,7 +94296,7 @@
           "type": "number"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Traceback": {
@@ -94369,7 +94400,7 @@
   },
   "Try again": {
     "context": {
-      "feature_area": "upload"
+      "feature_area": "manage"
     }
   },
   "Try again in a moment.": {
@@ -102617,7 +102648,7 @@
   },
   "Upload supporting documentation": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Upload with an S3 client": {
@@ -114985,7 +115016,7 @@
           "type": "number"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{answered}/{total} required answered": {
@@ -114998,7 +115029,7 @@
           "type": "number"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{approvers} approve it, here or in the portal; then the provider sets it up.": {
@@ -118847,7 +118878,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{file} has the same content as {other}, which is already in the list.": {
@@ -118860,7 +118891,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{file} is already in the list.": {
@@ -118870,7 +118901,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{file} was not added: it is larger than {size} MB.": {
@@ -118883,7 +118914,7 @@
           "type": "number"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{file} was not added: its format is not accepted. Accepted formats: {formats}.": {
@@ -118896,7 +118927,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{file} was not added: {reason}": {
@@ -118909,7 +118940,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{file} was not attached": {
@@ -118980,7 +119011,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{formats} (max. 25 MB, PDF max. {count} pages)": {
@@ -118993,7 +119024,7 @@
           "type": "number"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{form} belongs to this call only, so it is deleted with its questions.": {
@@ -123831,7 +123862,7 @@
           "type": "string"
         }
       },
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "{title} action has been scheduled.": {

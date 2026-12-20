@@ -6,9 +6,15 @@ import {
 } from 'waldur-js-client';
 
 import {
+  ChecklistQuestion,
   getVisibleQuestions,
   isDisplayOnlyQuestionType,
 } from 'waldur-projects';
+import {
+  COMPLIANCE_STEP,
+  getComplianceParts,
+  titleComplianceParts,
+} from 'waldur-proposals';
 import { AccordionCard } from 'waldur-ui';
 
 import { SHORT_STALE_TIME } from '@/core/constants';
@@ -21,13 +27,7 @@ import { useNotify } from '@/store/notify';
 
 import { sectionOpenProps, useSectionOpenState } from '../sectionOpen';
 
-import { ChecklistQuestion } from './ChecklistQuestionInput';
 import { ComplianceAnswers } from './ComplianceAnswers';
-import {
-  COMPLIANCE_STEP,
-  getComplianceParts,
-  titleComplianceParts,
-} from './complianceCards';
 import { complianceFieldName, proposalHasCompliance } from './complianceUtils';
 
 /**

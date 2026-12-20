@@ -3,6 +3,7 @@ import { ReactNode, useMemo, useState } from 'react';
 import { ProposalCanSubmitResponse } from 'waldur-js-client';
 
 import { uploadingFilesReason } from 'waldur-projects';
+import { isComplianceStep } from 'waldur-proposals';
 import { AlertItem, BaseButton, cn, LinkButton } from 'waldur-ui';
 
 import { Panel } from '@/core/Panel';
@@ -12,8 +13,6 @@ import { TosNotification } from '@/form/TosNotification';
 import { translate } from '@/i18n';
 import { ProposalCostTotal } from '@/proposals/ProposalCostTotal';
 import { FormSteps } from '@/wizard/FormSteps';
-
-import { isComplianceStep } from './complianceCards';
 
 /** A compliance question in the way of submitting: a required one left
  * unanswered, or one whose answer its field refuses (`invalid`), with its

@@ -39,8 +39,6 @@ export { SelectField } from './select/SelectField';
 export { TextField } from './TextField';
 export { BaseSecretField } from './SecretField';
 
-// Built here, not taken from waldur-form: this StringField can show a
-// character count.
 export const StringGroup = withFormGroup(StringField);
 export const SelectGroup = withFormGroup(SelectField);
 export const TextGroup = withFormGroup(TextField);

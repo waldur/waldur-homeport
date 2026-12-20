@@ -17,6 +17,17 @@ import {
 } from 'waldur-js-client';
 
 import { AnswerFileUploadContext, usePendingUploads } from 'waldur-projects';
+import {
+  COMPLIANCE_STEP,
+  documentDisplayName,
+  duplicatesOfAttached,
+  getComplianceCards,
+  getComplianceParts,
+  getQuestionStep,
+  type RefusedDocument,
+  toScienceFieldRows,
+  toScienceFieldsBody,
+} from 'waldur-proposals';
 import { AlertItem } from 'waldur-ui';
 import { StepDefinition } from 'waldur-wizard';
 
@@ -56,12 +67,6 @@ import { useOpenFromRail } from '../useOpenFromRail';
 
 import { ChangeRequestNotice } from './ChangeRequestNotice';
 import {
-  COMPLIANCE_STEP,
-  getComplianceCards,
-  getComplianceParts,
-  getQuestionStep,
-} from './complianceCards';
-import {
   answerErrors,
   complianceErrorsByField,
   extractComplianceAnswers,
@@ -77,19 +82,13 @@ import {
   withoutRefusedPhoneNumbers,
 } from './complianceUtils';
 import { DeleteDraftAction } from './DeleteDraftAction';
-import {
-  documentDisplayName,
-  duplicatesOfAttached,
-} from './documentDuplicates';
 import { isProposalFieldFilled } from './proposalFields';
 import { ProposalSidebar } from './ProposalSidebar';
 import {
   areRequestAnswersComplete,
   useRequestAnswersCompletion,
 } from './resource-requests-step/requestAnswers';
-import { toScienceFieldRows, toScienceFieldsBody } from './scienceFields';
 import { createComplianceCardStep, createProposalSteps } from './steps';
-import type { RefusedDocument } from './UploadDocumentationFiles';
 import { useGoToComplianceQuestion } from './useGoToComplianceQuestion';
 
 // Check if compliance checklist is complete based on current form values:

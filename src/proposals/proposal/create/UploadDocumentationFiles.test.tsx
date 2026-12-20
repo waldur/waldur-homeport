@@ -2,6 +2,8 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { DocumentFormat } from 'waldur-proposals';
+
 import { useNotify } from '@/store/notify';
 import { renderWithProviders } from '@/test/harness';
 
@@ -10,12 +12,19 @@ import { UploadDocumentationFiles } from './UploadDocumentationFiles';
 const pdf = (name: string, content = '%PDF-1.4') =>
   new File([content], name, { type: 'application/pdf', lastModified: 1 });
 
+const PROPOSAL = {
+  uuid: 'p1',
+  state: 'draft' as const,
+  created_by_uuid: 'u1',
+  supporting_documentation: [],
+};
+
 const renderUpload = (pending: File[] = []) => {
   const onChange = vi.fn();
   renderWithProviders(
     <UploadDocumentationFiles
       input={{ value: pending, onChange }}
-      proposal={{ uuid: 'p1', supporting_documentation: [] }}
+      proposal={PROPOSAL}
     />,
   );
   return onChange;
@@ -44,7 +53,7 @@ describe('UploadDocumentationFiles', () => {
     renderWithProviders(
       <UploadDocumentationFiles
         input={{ value: [], onChange }}
-        proposal={{ uuid: 'p1', supporting_documentation: [] }}
+        proposal={PROPOSAL}
         formats={['pdf']}
       />,
     );
@@ -63,10 +72,10 @@ describe('UploadDocumentationFiles', () => {
   });
 
   it('names the page limit where the call takes PDF', () => {
-    const upload = (formats?: string[]) => (
+    const upload = (formats?: DocumentFormat[]) => (
       <UploadDocumentationFiles
         input={{ value: [], onChange: vi.fn() }}
-        proposal={{ uuid: 'p1', supporting_documentation: [] }}
+        proposal={PROPOSAL}
         formats={formats}
         maxPdfPages={10}
       />
@@ -103,9 +112,13 @@ describe('UploadDocumentationFiles', () => {
       <UploadDocumentationFiles
         input={{ value: [], onChange }}
         proposal={{
-          uuid: 'p1',
+          ...PROPOSAL,
           supporting_documentation: [
             {
+              uuid: 'd1',
+              file: 'cv.pdf',
+              file_size: 8,
+              created: '2026-12-20T10:00:00Z',
               file_name: 'proposal_project_supporting_documentation/cv.pdf',
               // SHA-256 of "%PDF-1.4"
               file_hash:
@@ -172,7 +185,7 @@ describe('a file the upload area refuses', () => {
     renderWithProviders(
       <UploadDocumentationFiles
         input={{ value: [], onChange }}
-        proposal={{ uuid: 'p1', supporting_documentation: [] }}
+        proposal={PROPOSAL}
         formats={['pdf']}
       />,
     );
@@ -206,7 +219,7 @@ describe('a file the upload area refuses', () => {
     renderWithProviders(
       <UploadDocumentationFiles
         input={{ value: [], onChange: vi.fn() }}
-        proposal={{ uuid: 'p1', supporting_documentation: [] }}
+        proposal={PROPOSAL}
         refused={[
           {
             name: 'renamed-docx.pdf',
