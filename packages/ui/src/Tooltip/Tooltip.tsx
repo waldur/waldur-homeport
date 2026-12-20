@@ -1,7 +1,14 @@
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { Slot } from '@radix-ui/react-slot';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { ComponentPropsWithoutRef, forwardRef, ReactNode } from 'react';
+import {
+  ComponentPropsWithoutRef,
+  forwardRef,
+  ReactNode,
+  useCallback,
+  useRef,
+  useState,
+} from 'react';
 
 import { cn } from '../cn';
 
@@ -165,6 +172,28 @@ export const Tooltip = forwardRef<HTMLButtonElement, TooltipProps>(
     },
     ref,
   ) => {
+    const triggerRef = useRef<HTMLButtonElement | null>(null);
+    const setTrigger = useCallback(
+      (node: HTMLButtonElement | null) => {
+        triggerRef.current = node;
+        if (typeof ref === 'function') ref(node);
+        else if (ref) ref.current = node;
+      },
+      [ref],
+    );
+    const [container, setContainer] = useState<Element>();
+    // The trigger may be in a Picture-in-Picture window, or in a fullscreen
+    // element, outside of which nothing is painted.
+    const findContainer = (open: boolean) => {
+      const home = triggerRef.current?.ownerDocument as
+        (Document & { webkitFullscreenElement?: Element | null }) | undefined;
+      if (open && home) {
+        setContainer(
+          home.fullscreenElement ?? home.webkitFullscreenElement ?? home.body,
+        );
+      }
+    };
+
     if (!label && !(alwaysMount && trigger === 'hover'))
       return (
         <Slot ref={ref} className={className} {...rest}>
@@ -210,17 +239,24 @@ export const Tooltip = forwardRef<HTMLButtonElement, TooltipProps>(
 
     return (
       <TooltipPrimitive.Provider delayDuration={delayDuration}>
-        <TooltipPrimitive.Root>
+        <TooltipPrimitive.Root
+          onOpenChange={findContainer}
+          // Radix follows the pointer to the bubble on the page only, and
+          // would leave the bubble open in another window.
+          disableHoverableContent={
+            container && container.ownerDocument !== document
+          }
+        >
           <TooltipPrimitive.Trigger
             asChild
-            ref={ref}
+            ref={setTrigger}
             className={className}
             {...rest}
           >
             {children}
           </TooltipPrimitive.Trigger>
           {label && (
-            <TooltipPrimitive.Portal>
+            <TooltipPrimitive.Portal container={container}>
               <TooltipPrimitive.Content
                 id={id}
                 side={side}
