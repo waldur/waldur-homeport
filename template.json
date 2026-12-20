@@ -9656,6 +9656,11 @@
       "feature_area": "call-forms"
     }
   },
+  "Ask": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
   "Ask a manager of the infosystem to add one.": {
     "context": {
       "feature_area": "dr"
@@ -9684,6 +9689,11 @@
   "Ask me anything…": {
     "context": {
       "feature_area": "ai-assistant"
+    }
+  },
+  "Ask someone to join": {
+    "context": {
+      "feature_area": "call"
     }
   },
   "Ask the AI assistant": {
@@ -9726,9 +9736,29 @@
       "feature_area": "questions"
     }
   },
+  "Ask to join": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
   "Ask your service provider for a new namespace, or create one with kubectl if your access allows it.": {
     "context": {
       "feature_area": "my-infrastructure"
+    }
+  },
+  "Ask {count} people": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "call"
+    }
+  },
+  "Asked": {
+    "context": {
+      "feature_area": "call"
     }
   },
   "Asked end date": {
@@ -30909,10 +30939,25 @@
     }
   },
   "Everyone (anonymous)": {},
+  "Everyone else": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
   "Everyone evaluating on the call reads the proposal's step list.": {},
+  "Everyone has been asked to join.": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
   "Everyone in the project": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Everyone in this chat is already in the call.": {
+    "context": {
+      "feature_area": "call"
     }
   },
   "Everyone is signed out, you included. While the preset loads, the portal is unavailable; then it opens the sign-in page.": {
@@ -52419,6 +52464,11 @@
       "feature_area": "workflow-description"
     }
   },
+  "Nobody matches your search.": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
   "Nobody on the team: stand in": {
     "context": {
       "feature_area": "provider-calls"
@@ -54073,6 +54123,16 @@
   },
   "Notified": {},
   "Notified on": {},
+  "Notify": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
+  "Notify 1 person?": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
   "Notify addresses about new orders": {
     "context": {
       "feature_area": "integration"
@@ -54154,6 +54214,21 @@
   "Notify the current provider that the ticket has been withdrawn.": {
     "context": {
       "feature_area": "issues"
+    }
+  },
+  "Notify the rest": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
+  "Notify {count} people?": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "call"
     }
   },
   "Now": {
@@ -60154,6 +60229,7 @@
       "feature_area": "proposal-roles"
     }
   },
+  "People who muted this chat won't be notified.": {},
   "People with different usernames on different offerings. They must be resolved before offerings can share accounts.": {
     "context": {
       "feature_area": "accounts"
@@ -75628,6 +75704,11 @@
     }
   },
   "Search organizations, projects, resources, calls…": {},
+  "Search people": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
   "Search permissions": {
     "context": {
       "feature_area": "wizard"
@@ -77220,6 +77301,11 @@
   "Select which sections to include in the digest. Leave all unchecked to include all sections.": {
     "context": {
       "feature_area": "project-digest"
+    }
+  },
+  "Select who to ask first.": {
+    "context": {
+      "feature_area": "call"
     }
   },
   "Select year": {
@@ -90602,6 +90688,11 @@
       "feature_area": "import-users"
     }
   },
+  "There is nobody else in this chat yet.": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
   "There is nothing available to request yet.": {
     "context": {
       "feature_area": "resource-requests-step"
@@ -90745,6 +90836,11 @@
   "They belong to one call; a call created from the template starts without them.": {
     "context": {
       "feature_area": "call-templates"
+    }
+  },
+  "They get a notification to join the call.": {
+    "context": {
+      "feature_area": "call"
     }
   },
   "They join the step as they arrive. To open it now, give a reason; it is recorded on the round.": {
@@ -109721,6 +109817,11 @@
       "feature_area": "details"
     }
   },
+  "You're the only one here.": {
+    "context": {
+      "feature_area": "call"
+    }
+  },
   "You've changed the project end date. Some resources now conflict with this date. Review the list below to align or confirm resource termination dates.": {
     "context": {
       "feature_area": "manage"
@@ -119684,6 +119785,15 @@
         }
       },
       "feature_area": "sent-emails"
+    }
+  },
+  "{mentions}, join the call": {
+    "context": {
+      "variables": {
+        "mentions": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "{minutes} m": {
