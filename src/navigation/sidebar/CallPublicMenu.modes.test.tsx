@@ -168,7 +168,7 @@ describe('CallPublicMenu per access mode', () => {
       providers: [{ uuid: 'provider-1', name: 'North' }],
     });
     expect(sections).toEqual(['Call management']);
-    expect(items).toEqual(['Provider calls']);
+    expect(items).toEqual(['Provider call desk']);
   });
 
   it('gives an applicant no calls section in marketplace mode', () => {
@@ -198,27 +198,27 @@ describe('CallPublicMenu per access mode', () => {
 
   it('gives a provider its calls in the Calls section', () => {
     renderAs(applicant, 'both', { providers: [south] });
-    expect(items()).toContain('Provider calls');
+    expect(items()).toContain('Provider call desk');
   });
 
   it('names each provider when there are several', () => {
     renderAs(applicant, 'both', { providers: [north, south] });
     expect(items()).toEqual(
       expect.arrayContaining([
-        'Provider calls: Northern Centre',
-        'Provider calls: Southern Centre',
+        'Provider call desk: Northern Centre',
+        'Provider call desk: Southern Centre',
       ]),
     );
-    expect(items()).not.toContain('Provider calls');
+    expect(items()).not.toContain('Provider call desk');
   });
 
   it('gives an applicant or a reviewer no provider entry', () => {
     renderAs(applicant, 'both');
     expect(items()).not.toEqual(
-      expect.arrayContaining([expect.stringMatching(/^Provider calls/)]),
+      expect.arrayContaining([expect.stringMatching(/^Provider call desk/)]),
     );
     renderAs(reviewer, 'both');
-    expect(items().some((item) => item.startsWith('Provider calls'))).toBe(
+    expect(items().some((item) => item.startsWith('Provider call desk'))).toBe(
       false,
     );
   });
@@ -229,6 +229,6 @@ describe('CallPublicMenu per access mode', () => {
     expect(screen.getByTestId('section')).toHaveTextContent(
       'Access management',
     );
-    expect(items()).toContain('Provider calls');
+    expect(items()).toContain('Provider call desk');
   });
 });

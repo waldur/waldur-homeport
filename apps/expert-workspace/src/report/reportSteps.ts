@@ -147,7 +147,7 @@ export const myReportSteps = ({
   heldSlots?: ReadonlySet<string>;
 }): ReportEntry[] =>
   steps
-    // An offering's assessment is its team's work, in Calls for providers.
+    // An offering's assessment is its team's work, in the Provider call desk.
     .filter((step) => !step.per_requested_offering)
     .flatMap((step): ReportEntry[] => {
       const mine = contributions.filter(

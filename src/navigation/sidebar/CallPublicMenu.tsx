@@ -106,10 +106,10 @@ const ProviderCallsMenuItems: FC<{
         provider={provider}
         title={
           providers.length > 1
-            ? translate('Provider calls: {provider}', {
+            ? translate('Provider call desk: {provider}', {
                 provider: provider.name,
               })
-            : translate('Provider calls')
+            : translate('Provider call desk')
         }
         activeState={
           active && currentUuid === provider.uuid ? activeStateName : undefined

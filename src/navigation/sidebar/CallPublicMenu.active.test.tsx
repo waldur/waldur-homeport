@@ -147,19 +147,21 @@ describe('CallPublicMenu provider entry', () => {
     'marketplace-provider-call-tasks',
     'marketplace-provider-call-proposals',
     'marketplace-provider-call-demand',
-  ])('%s highlights Provider calls', (name) => {
-    expect(highlightedOn(name, { uuid: 'south' })).toEqual(['Provider calls']);
+  ])('%s highlights Provider call desk', (name) => {
+    expect(highlightedOn(name, { uuid: 'south' })).toEqual([
+      'Provider call desk',
+    ]);
   });
 
   // Opened from the provider's proposals, a proposal stays the provider's:
   // the offering team's view of it is a page of the provider's own.
-  it('keeps a proposal opened by the provider on Provider calls', () => {
+  it('keeps a proposal opened by the provider on Provider call desk', () => {
     expect(
       highlightedOn('provider-call-proposal', {
         uuid: 'south',
         proposal_uuid: 'p-1',
       }),
-    ).toEqual(['Provider calls']);
+    ).toEqual(['Provider call desk']);
   });
 
   it('leaves a proposal opened otherwise on My proposals', () => {
@@ -172,6 +174,6 @@ describe('CallPublicMenu provider entry', () => {
     vi.mocked(useProviderCallScopes).mockReturnValue([north, south]);
     expect(
       highlightedOn('marketplace-provider-call-proposals', { uuid: 'north' }),
-    ).toEqual(['Provider calls: Northern Centre']);
+    ).toEqual(['Provider call desk: Northern Centre']);
   });
 });

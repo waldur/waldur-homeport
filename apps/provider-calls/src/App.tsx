@@ -19,7 +19,7 @@ import {
   useBreadcrumbs,
 } from 'waldur-ui';
 
-import { callsCrumb } from './components';
+import { appCrumb, appTitle, PAGE_TITLES } from './components';
 import {
   portal,
   providerOfferingRequestsUrl,
@@ -63,22 +63,10 @@ const PAGES: Record<
   demand: DemandPage,
 };
 
-const PAGE_TITLES: Record<PageKey, () => string> = {
-  inbox: () => translate('Inbox'),
-  requests: () => translate('Requests'),
-  team: () => translate('Team work'),
-  proposals: () => translate('Proposals'),
-  awards: () => translate('Awards'),
-  demand: () => translate('Demand'),
-};
-
-/** A list page's trail: Calls › the page. A detail page sets its own. */
+/** A list page's trail: the app › the page. A detail page sets its own. */
 const PageBreadcrumbs = ({ page }: { page: PageKey }) => {
   const items = useMemo<IBreadcrumbItem[]>(
-    () => [
-      callsCrumb(),
-      { key: page, text: PAGE_TITLES[page](), active: true },
-    ],
+    () => [appCrumb(), { key: page, text: PAGE_TITLES[page](), active: true }],
     [page],
   );
   useBreadcrumbs(items);
@@ -106,17 +94,12 @@ export const App = () => {
   const waiting = useRequestedOfferings(provider?.uuid, ['requested']);
   const awardsWaiting = useAwardOrders(provider?.uuid, ['pending-provider']);
 
-  const navItem = (
-    page: PageKey,
-    label: string,
-    icon: ReactElement,
-    count?: number,
-  ) => {
+  const navItem = (page: PageKey, icon: ReactElement, count?: number) => {
     const href = pageHref(page);
     return (
       <SidebarNavItem
         icon={icon}
-        label={label}
+        label={PAGE_TITLES[page]()}
         active={route.page === page}
         count={count || undefined}
         onClick={() => navigate(href)}
@@ -133,9 +116,9 @@ export const App = () => {
         appName="provider-calls"
         app={{
           icon: appIcon('megaphone'),
-          title: translate('Calls for providers'),
+          title: appTitle(),
           description: translate(
-            "Requests from calls, your team's assessments, awards and demand.",
+            "Call invitations, your team's technical assessments, awards and demand.",
           ),
         }}
         logoutHref={portal.logout()}
@@ -144,39 +127,35 @@ export const App = () => {
             <SidebarSection>
               {navItem(
                 'inbox',
-                translate('Inbox'),
                 <TrayIcon size={20} weight="bold" />,
                 summary.data?.total,
               )}
             </SidebarSection>
-            <SidebarSection label={translate('CALLS')}>
+            {/* By the stage of a call the work belongs to: whether an
+                offering takes part, the team's assessment of proposals,
+                what the award provisions, and what is being asked for. */}
+            <SidebarSection label={translate('PARTICIPATION')}>
               {navItem(
                 'requests',
-                translate('Requests'),
                 <EnvelopeSimpleIcon size={20} weight="bold" />,
-                waiting.data?.length,
+                // Without a provider the lists are everything the user can
+                // see, not work waiting for them: no count.
+                provider ? waiting.data?.length : undefined,
               )}
-              {navItem(
-                'team',
-                translate('Team work'),
-                <UsersThreeIcon size={20} weight="bold" />,
-              )}
-              {navItem(
-                'proposals',
-                translate('Proposals'),
-                <FileTextIcon size={20} weight="bold" />,
-              )}
+            </SidebarSection>
+            <SidebarSection label={translate('ASSESSMENT')}>
+              {navItem('team', <UsersThreeIcon size={20} weight="bold" />)}
+            </SidebarSection>
+            <SidebarSection label={translate('AWARDS')}>
               {navItem(
                 'awards',
-                translate('Awards'),
                 <CheckSquareOffsetIcon size={20} weight="bold" />,
-                awardsWaiting.data?.length,
+                provider ? awardsWaiting.data?.length : undefined,
               )}
-              {navItem(
-                'demand',
-                translate('Demand'),
-                <ChartBarIcon size={20} weight="bold" />,
-              )}
+            </SidebarSection>
+            <SidebarSection label={translate('DEMAND')}>
+              {navItem('proposals', <FileTextIcon size={20} weight="bold" />)}
+              {navItem('demand', <ChartBarIcon size={20} weight="bold" />)}
             </SidebarSection>
             {provider ? (
               <SidebarSection label={translate('IN THE PORTAL')}>
@@ -207,7 +186,7 @@ export const App = () => {
           <PageBreadcrumbs page={route.page} />
         )}
         <QueryState
-          // Inbox and Team work need no provider: they still open when the
+          // Inbox and Technical assessments need no provider: they still open when the
           // providers fail to load.
           query={{
             isLoading: providers.isLoading,

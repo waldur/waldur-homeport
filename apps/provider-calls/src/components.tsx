@@ -9,12 +9,30 @@ import {
   TextLink,
 } from 'waldur-ui';
 
-import { pageHref } from './router';
+import { PageKey, pageHref } from './router';
+
+/** The app's name, in its sidebar heading and at the root of every trail. */
+export const appTitle = () => translate('Provider call desk');
+
+/**
+ * Each page's name, shared by its sidebar entry, its heading and its crumb,
+ * so the three never drift apart. Named after what the page holds: a call
+ * asking for an offering is an invitation, not one more "request" beside the
+ * applicants' proposals.
+ */
+export const PAGE_TITLES: Record<PageKey, () => string> = {
+  inbox: () => translate('Inbox'),
+  requests: () => translate('Call invitations'),
+  team: () => translate('Technical assessments'),
+  proposals: () => translate('Proposals'),
+  awards: () => translate('Awards to provision'),
+  demand: () => translate('Demand overview'),
+};
 
 /** The app's root crumb, which every trail starts with. */
-export const callsCrumb = (): IBreadcrumbItem => ({
-  key: 'calls',
-  text: translate('Calls'),
+export const appCrumb = (): IBreadcrumbItem => ({
+  key: 'app',
+  text: appTitle(),
   to: pageHref('inbox'),
 });
 
@@ -41,7 +59,7 @@ export const PortalLink = ({
 }) => (href ? <TextLink to={href}>{children}</TextLink> : <>{children}</>);
 
 /**
- * On the pages that open without a provider (Inbox, Team work): the user's
+ * On the pages that open without a provider (Inbox, Technical assessments): the user's
  * providers could not be loaded, so what follows is not narrowed to one.
  */
 export const ProvidersFailedAlert = ({ onRetry }: { onRetry: () => void }) => (

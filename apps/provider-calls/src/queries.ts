@@ -23,9 +23,9 @@ import {
  *
  * These lists are fetched whole (every page): the inbox and the sidebar
  * count them and preview their first rows, and the team slots and demand
- * endpoints are not paginated. The full lists on the Requests, Awards,
- * Proposals and Team work pages fetch their own pages instead (`useTable`
- * with `createFetcher`).
+ * endpoints are not paginated. The full lists on the Call invitations,
+ * Awards to provision, Proposals and Technical assessments pages fetch their
+ * own pages instead (`useTable` with `createFetcher`).
  */
 const KEY = 'provider-calls';
 
@@ -58,12 +58,17 @@ export const useTasks = (providerUuid?: string) =>
       ),
   });
 
+/**
+ * Waiting work of one provider. Without one the endpoint would list every
+ * call the user can see, staff and support included, which is no one's work.
+ */
 export const useRequestedOfferings = (
   providerUuid?: string,
   state?: RequestedOfferingStates[],
 ) =>
   useQuery<ProviderRequestedOffering[]>({
     queryKey: [KEY, 'requested-offerings', providerUuid, state],
+    enabled: Boolean(providerUuid),
     queryFn: () =>
       getAllPages((page) =>
         proposalRequestedOfferingsList({

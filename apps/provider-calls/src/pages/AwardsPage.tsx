@@ -20,7 +20,12 @@ import {
 } from 'waldur-table';
 import { Badge, MenuActionItem } from 'waldur-ui';
 
-import { InternalLink, PortalLink, TableTabs } from '../components';
+import {
+  InternalLink,
+  PAGE_TITLES,
+  PortalLink,
+  TableTabs,
+} from '../components';
 import { DASH, formatAmount } from '../format';
 import { providerOrderUrl } from '../links';
 import { APPROVE_ORDER, can, REJECT_ORDER, useGrants } from '../permissions';
@@ -345,7 +350,7 @@ export const AwardsPage = ({ provider }: { provider?: Provider }) => {
   return (
     <Page>
       <PageHeader
-        title={translate('Awards')}
+        title={PAGE_TITLES.awards()}
         description={translate(
           'Awarded proposals are provisioned as orders on your offerings. Check what was granted against what you assessed, then approve or refuse.',
         )}

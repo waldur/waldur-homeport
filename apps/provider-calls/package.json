@@ -6,8 +6,8 @@
   "type": "module",
   "waldur": {
     "icon": "megaphone",
-    "title": "Calls for providers",
-    "description": "Requests from calls, your team's assessments, awards and demand.",
+    "title": "Provider call desk",
+    "description": "Call invitations, your team's technical assessments, awards and demand.",
     "visibleTo": {
       "features": [
         "marketplace.show_call_management_functionality"
