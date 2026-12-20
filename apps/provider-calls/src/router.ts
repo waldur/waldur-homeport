@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { createAppRouter } from 'waldur-shell';
 
 /**
- * A History API router just big enough for this app's five flat pages: the
+ * A History API router just big enough for this app's six flat pages: the
  * path picks the page, `?provider=` the provider. waldur-shell's createAppRouter;
  * swap it for react-router if the app grows nested routes or route-level
  * data loading.

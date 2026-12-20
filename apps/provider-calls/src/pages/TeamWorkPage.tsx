@@ -6,7 +6,7 @@ import { Page, PageHeader } from 'waldur-layout';
 import { QueryTable, Table, useStableColumns, useTable } from 'waldur-table';
 
 import { getSlotColumns, getTaskColumns } from '../columns';
-import { ProvidersFailedAlert, TableTabs } from '../components';
+import { PAGE_TITLES, ProvidersFailedAlert, TableTabs } from '../components';
 import { Provider } from '../providers';
 import { useTeamSlots } from '../queries';
 import { pageHref, useRoute } from '../router';
@@ -70,7 +70,7 @@ export const TeamWorkPage = ({
   return (
     <Page>
       <PageHeader
-        title={translate('Team work')}
+        title={PAGE_TITLES.team()}
         description={translate(
           'Assessments the calls hand to your offering teams, soonest due first.',
         )}

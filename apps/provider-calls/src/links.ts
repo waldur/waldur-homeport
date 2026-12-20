@@ -53,7 +53,7 @@ export const taskUrl = (task: MyTask): string | null => {
         ? portalPageUrl(`/proposal-review/${task.target_uuid}/`)
         : null;
     case 'offering_requests':
-      return null; // answered here, on the Requests page
+      return null; // answered here, on the Call invitations page
     default:
       return null;
   }

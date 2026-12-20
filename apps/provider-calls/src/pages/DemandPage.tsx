@@ -3,6 +3,7 @@ import { OfferingDemand } from 'waldur-js-client';
 import { Page, PageHeader } from 'waldur-layout';
 import { Column, QueryTable, withRows } from 'waldur-table';
 
+import { PAGE_TITLES } from '../components';
 import { DASH, formatAmount } from '../format';
 import { Provider } from '../providers';
 import { useOfferingDemand } from '../queries';
@@ -110,7 +111,7 @@ export const DemandPage = ({ provider }: { provider?: Provider }) => {
   return (
     <Page>
       <PageHeader
-        title={translate('Demand')}
+        title={PAGE_TITLES.demand()}
         description={translate(
           'How much the calls ask of your offerings, and how much they award.',
         )}

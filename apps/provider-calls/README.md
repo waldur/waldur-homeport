@@ -1,4 +1,4 @@
-# waldur-provider-calls (proof of concept)
+# Provider call desk (`waldur-provider-calls`, proof of concept)
 
 A service provider's work in calls for proposals, as a standalone micro-app
 on `waldur-shell`: the calls asking for the provider's offerings, the
@@ -9,21 +9,26 @@ It is built around the **offering manager**. The provider's owners get the
 same app: they answer requests and see the team's slots, but have no
 assessments of their own unless an offering has no manager and they stand
 in. Offering evaluators, who hold no organisation role, see their tasks on
-the Inbox and Team work pages.
+the Inbox and Technical assessments pages.
 
 Every image holds it; users are offered it in Administration → User
 interface → Micro-apps.
 
 ## Pages
 
-| Page      | What it shows                                                                                                                 | Endpoints                                                                                                              |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Inbox     | Task counts, the user's tasks, calls waiting for an answer, team slots soonest due                                            | `proposal-my-tasks/` (+ `summary/`), `proposal-requested-offerings/?state=requested`, `…/team_slots/`                  |
-| Requests  | Every call that asked for an offering; accept, or decline with a reason                                                       | `proposal-requested-offerings/` (+ `accept/`, `cancel/`)                                                               |
-| Team work | Every open slot of the provider's offerings, and the user's own tasks                                                         | `…/team_slots/`, `proposal-my-tasks/`                                                                                  |
-| Proposals | What applicants request of the provider's offerings                                                                           | `proposal-requested-resources/`                                                                                        |
-| Awards    | Orders awards placed on the provider's offerings: awarded vs requested amounts; approve to provision, or refuse with a reason | `marketplace-orders/?provider_uuid=&state=` (kept where `award` is set), `approve_by_provider/`, `reject_by_provider/` |
-| Demand    | Proposals and requested/awarded amounts per offering, call and round                                                          | `proposal-offering-demand/`                                                                                            |
+The sidebar groups the pages by the stage of a call they belong to.
+
+| Section       | Page                  | What it shows                                                                                                                 | Endpoints                                                                                                  |
+| ------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+|               | Inbox                 | Task counts, the user's tasks, calls waiting for an answer, team slots soonest due                                            | `proposal-my-tasks/` (+ `summary/`), `proposal-requested-offerings/?state=requested`, `…/team_slots/`      |
+| Participation | Call invitations      | Every call that asked for an offering; accept, or decline with a reason                                                       | `proposal-requested-offerings/` (+ `accept/`, `cancel/`)                                                   |
+| Assessment    | Technical assessments | Every open slot of the provider's offerings, and the user's own tasks                                                         | `…/team_slots/`, `proposal-my-tasks/`                                                                      |
+| Awards        | Awards to provision   | Orders awards placed on the provider's offerings: awarded vs requested amounts; approve to provision, or refuse with a reason | `marketplace-orders/?provider_uuid=&from_award=true&state=`, `approve_by_provider/`, `reject_by_provider/` |
+| Demand        | Proposals             | What applicants request of the provider's offerings                                                                           | `proposal-requested-resources/`                                                                            |
+| Demand        | Demand overview       | Proposals and requested/awarded amounts per offering, call and round                                                          | `proposal-offering-demand/`                                                                                |
+
+The URLs keep the pages' earlier keys (`requests/`, `team/`, `awards/`,
+`demand/`), so links made before the renaming still open them.
 
 A proposal opens here too (`proposals/<uuid>/`), as the offering team sees
 it: the team's contributions with what each asks of its offering, submitted,
@@ -66,29 +71,30 @@ A provider has two checkpoints after a proposal is awarded:
   each awarded offering, consumer side already approved. The provider
   approves it (the resource is provisioned) or refuses it (nothing is, and
   that offering drops out of the award's extensions and final report). This
-  is the Awards page.
+  is the Awards to provision page.
 - **Extension and closing steps.** A call can add an extension phase
   (applicant request, then e.g. a per-offering feasibility assessment by the
   offering team, then a decision) and a closing phase (final report). Their
   offering-team steps go to the managers of the offerings the award
-  _provisioned_, not the ones requested. Their slots and tasks already appear
-  on the Inbox and Team work pages, but are not marked as post-award:
-  `OfferingTeamSlot` and `MyTask` carry no phase.
+  _provisioned_, not the ones requested. Their slots and tasks appear on the
+  Inbox and Technical assessments pages, badged Extension or Closing from the
+  `phase` that `OfferingTeamSlot` and `MyTask` carry.
 
 ## Known gaps
 
 - **No router dependency.** `src/router.ts` is a small History API router
-  for five flat pages. Swap it for react-router once pages nest or load data
+  for six flat pages. Swap it for react-router once pages nest or load data
   per route.
-- **Two lists and the inbox are still fetched whole.** Requests, Awards,
-  Proposals and My tasks are `waldur-table`'s `Table` fetching its own pages
+- **Two lists and the inbox are still fetched whole.** Call invitations,
+  Awards to provision, Proposals and My tasks are `waldur-table`'s `Table` fetching its own pages
   (`useTable` with `createFetcher`), with sorting where the endpoint orders
   and search on Awards and Proposals. Team slots and Demand come from
   endpoints that are not paginated, so `QueryTable` (`src/components.tsx`)
   pages them in the browser. The inbox's previews and the sidebar's counts
-  still fetch the whole Requests, Awards and My tasks lists; they need a
+  still fetch the whole Call invitations, Awards to provision and My tasks
+  lists; they need a
   count of their own first.
-- **A list without a title bar has no Refresh.** Requests, My tasks and the
+- **A list without a title bar has no Refresh.** Call invitations, My tasks and the
   in-memory lists show the table's error view if they fail to load, and are
   retried by reloading the page.
 - **A step's form is filled in the portal.** The card links there while

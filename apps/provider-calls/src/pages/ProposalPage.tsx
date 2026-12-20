@@ -36,7 +36,7 @@ import {
   useBreadcrumbs,
 } from 'waldur-ui';
 
-import { callsCrumb } from '../components';
+import { appCrumb, PAGE_TITLES } from '../components';
 import { ContributionsTable } from '../ContributionsTable';
 import { proposalStateBadge } from '../format';
 import { offeringTeamProposalUrl } from '../links';
@@ -201,10 +201,10 @@ export const ProposalPage = ({
   const name = proposal.data?.slug || proposal.data?.name;
   const breadcrumbs = useMemo<IBreadcrumbItem[]>(
     () => [
-      callsCrumb(),
+      appCrumb(),
       {
         key: 'proposals',
-        text: translate('Proposals'),
+        text: PAGE_TITLES.proposals(),
         to: pageHref('proposals'),
       },
       ...(name ? [{ key: 'proposal', text: name, active: true }] : []),

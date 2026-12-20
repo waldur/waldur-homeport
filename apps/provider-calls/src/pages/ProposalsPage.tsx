@@ -9,7 +9,7 @@ import { Page, PageHeader } from 'waldur-layout';
 import { Column, Table, useStableColumns, useTable } from 'waldur-table';
 import { Badge } from 'waldur-ui';
 
-import { InternalLink } from '../components';
+import { InternalLink, PAGE_TITLES } from '../components';
 import { DASH, formatAmount, proposalStateBadge } from '../format';
 import { Provider } from '../providers';
 import { proposalHref } from '../router';
@@ -101,7 +101,7 @@ export const ProposalsPage = ({ provider }: { provider?: Provider }) => {
   return (
     <Page>
       <PageHeader
-        title={translate('Proposals')}
+        title={PAGE_TITLES.proposals()}
         description={translate(
           'What applicants request of your offerings, newest first.',
         )}

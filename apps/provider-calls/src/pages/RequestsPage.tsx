@@ -9,7 +9,7 @@ import { Page, PageHeader } from 'waldur-layout';
 import { Table, useStableColumns, useTable } from 'waldur-table';
 
 import { getRequestColumns } from '../columns';
-import { TableTabs } from '../components';
+import { PAGE_TITLES, TableTabs } from '../components';
 import { Provider } from '../providers';
 import { RequestActions } from '../RequestActions';
 import { pageHref, useRoute } from '../router';
@@ -48,7 +48,7 @@ export const RequestsPage = ({ provider }: { provider?: Provider }) => {
   return (
     <Page>
       <PageHeader
-        title={translate('Requests from calls')}
+        title={PAGE_TITLES.requests()}
         description={translate(
           'Calls ask to offer your offerings to their applicants. Accepting commits the offering to the amounts the call allows per proposal.',
         )}
@@ -76,7 +76,7 @@ export const RequestsPage = ({ provider }: { provider?: Provider }) => {
         emptyMessage={
           filter === 'waiting'
             ? translate('No call is waiting for an answer.')
-            : translate('No requests here.')
+            : translate('No call invitations here.')
         }
       />
     </Page>

@@ -4,7 +4,7 @@ import { QueryTable, RowsQuery, withRows } from 'waldur-table';
 import { BaseButton, StatCardBadge, StatCardGrid } from 'waldur-ui';
 
 import { getRequestColumns, getSlotColumns, getTaskColumns } from '../columns';
-import { ProvidersFailedAlert } from '../components';
+import { PAGE_TITLES, ProvidersFailedAlert } from '../components';
 import { DASH } from '../format';
 import { Provider } from '../providers';
 import {
@@ -68,7 +68,7 @@ export const InboxPage = ({
   return (
     <Page>
       <PageHeader
-        title={translate('Inbox')}
+        title={PAGE_TITLES.inbox()}
         description={
           provider
             ? translate('What needs you in calls for {provider}.', {
@@ -112,9 +112,11 @@ export const InboxPage = ({
                 value: summary.data?.overdue ?? DASH,
               },
               {
-                label: translate('Requests to answer'),
+                label: translate('Invitations to answer'),
                 value: waiting.data?.length ?? DASH,
-                link: { to: pageHref('requests'), label: translate('Answer') },
+                link: provider
+                  ? { to: pageHref('requests'), label: translate('Answer') }
+                  : undefined,
               },
               {
                 label: translate('Open team slots'),

@@ -2008,6 +2008,18 @@
     }
   },
   "AS token / HS token": {},
+  "ASSESSMENT": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
+    }
+  },
+  "AWARDS": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
+    }
+  },
   "Abbreviation": {
     "context": {
       "primary_ui_type": "title",
@@ -11354,12 +11366,6 @@
       "feature_area": "proposal"
     }
   },
-  "Awards": {
-    "context": {
-      "feature_area": "provider-calls",
-      "has_api_calls": true
-    }
-  },
   "Awards past the resource pools": {
     "context": {
       "feature_area": "configuration"
@@ -13119,12 +13125,6 @@
       "feature_area": "steps"
     }
   },
-  "CALLS": {
-    "context": {
-      "feature_area": "provider-calls",
-      "has_api_calls": true
-    }
-  },
   "CIDR": {
     "context": {
       "primary_ui_type": "title",
@@ -13610,6 +13610,13 @@
       "feature_area": "ai-assistant"
     }
   },
+  "Call invitations": {},
+  "Call invitations, your team's technical assessments, awards and demand.": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
+    }
+  },
   "Call is playing in Picture-in-Picture": {
     "context": {
       "feature_area": "call"
@@ -13864,13 +13871,6 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "roles"
-    }
-  },
-  "Calls for providers": {
-    "context": {
-      "primary_ui_type": "title",
-      "feature_area": "provider-calls",
-      "has_api_calls": true
     }
   },
   "Calls need this offering’s managers, and it has none": {
@@ -22541,6 +22541,12 @@
   },
   "Cyprus": {},
   "Czech Republic": {},
+  "DEMAND": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
+    }
+  },
   "DH group": {
     "context": {
       "feature_area": "options"
@@ -24906,8 +24912,7 @@
   },
   "Demand": {
     "context": {
-      "feature_area": "marketplace",
-      "has_api_calls": true
+      "feature_area": "marketplace"
     }
   },
   "Demand for this call": {
@@ -24915,6 +24920,7 @@
       "feature_area": "provider-calls"
     }
   },
+  "Demand overview": {},
   "Demo presets": {
     "context": {
       "feature_area": "administration"
@@ -38543,9 +38549,7 @@
   },
   "Inbox": {
     "context": {
-      "primary_ui_type": "title",
-      "feature_area": "provider-calls",
-      "has_api_calls": true
+      "primary_ui_type": "title"
     }
   },
   "Incident": {
@@ -39840,6 +39844,12 @@
     }
   },
   "Invitations management": {},
+  "Invitations to answer": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "provider-calls"
+    }
+  },
   "Invite": {
     "context": {
       "feature_area": "team"
@@ -49657,6 +49667,12 @@
       "feature_area": "provider-calls"
     }
   },
+  "No call invitations here.": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
+    }
+  },
   "No call is waiting for an answer.": {
     "context": {
       "feature_area": "provider-calls",
@@ -51496,12 +51512,6 @@
   "No request types selected": {
     "context": {
       "feature_area": "steps"
-    }
-  },
-  "No requests here.": {
-    "context": {
-      "feature_area": "provider-calls",
-      "has_api_calls": true
     }
   },
   "No resource available for renewal.": {
@@ -58751,6 +58761,12 @@
       "feature_area": "analysis"
     }
   },
+  "PARTICIPATION": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
+    }
+  },
   "PDF": {
     "context": {
       "feature_area": "core"
@@ -64618,8 +64634,7 @@
   "Proposals": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "marketplace",
-      "has_api_calls": true
+      "feature_area": "marketplace"
     }
   },
   "Proposals advancing through review, being canceled, and their documents.": {},
@@ -65047,12 +65062,12 @@
       "feature_area": "actions"
     }
   },
-  "Provider calls": {
+  "Provider call desk": {
     "context": {
       "feature_area": "sidebar"
     }
   },
-  "Provider calls: {provider}": {
+  "Provider call desk: {provider}": {
     "context": {
       "variables": {
         "provider": {
@@ -70143,8 +70158,7 @@
   },
   "Requests": {
     "context": {
-      "feature_area": "requests",
-      "has_api_calls": true
+      "feature_area": "requests"
     }
   },
   "Requests and awards": {
@@ -70177,25 +70191,7 @@
       "feature_area": "marketplace"
     }
   },
-  "Requests from calls": {
-    "context": {
-      "feature_area": "provider-calls",
-      "has_api_calls": true
-    }
-  },
-  "Requests from calls, your team's assessments, awards and demand.": {
-    "context": {
-      "feature_area": "provider-calls",
-      "has_api_calls": true
-    }
-  },
   "Requests offering code for all issues.": {},
-  "Requests to answer": {
-    "context": {
-      "primary_ui_type": "label",
-      "feature_area": "provider-calls"
-    }
-  },
   "Requests: {resources}": {
     "context": {
       "variables": {
@@ -83938,12 +83934,6 @@
       "feature_area": "provider-calls"
     }
   },
-  "Team work": {
-    "context": {
-      "feature_area": "provider-calls",
-      "has_api_calls": true
-    }
-  },
   "Team: {applicants}": {
     "context": {
       "variables": {
@@ -83976,6 +83966,7 @@
       "feature_area": "expert-workspace"
     }
   },
+  "Technical assessments": {},
   "Technical code used by accounting software.": {
     "context": {
       "feature_area": "offerings"

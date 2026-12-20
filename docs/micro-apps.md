@@ -281,8 +281,8 @@ Whatever the setting, an app is only ever listed for the users its
 ```json
 {
   "waldur": {
-    "title": "Calls for providers",
-    "description": "Requests, assessments and awards in calls",
+    "title": "Provider call desk",
+    "description": "Invitations, assessments and awards in calls",
     "icon": "megaphone",
     "visibleTo": {
       "features": ["marketplace.show_call_management_functionality"],
