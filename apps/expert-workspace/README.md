@@ -4,8 +4,9 @@ The few screens a call's expert needs — lead and second rapporteurs, domain
 panel chairs, pre-assigned experts, reviewer pool members — as a standalone
 micro-app on `waldur-shell` (see `docs/micro-apps.md`). The plan is
 waldur/waldur-homeport#799; this app has its Tasks page
-(waldur/waldur-homeport#801), and the proposals open to the expert with a
-page to read each (waldur/waldur-homeport#802).
+(waldur/waldur-homeport#801), the proposals open to the expert with a
+page to read each (waldur/waldur-homeport#802), and the expert's profile and
+availability (waldur/waldur-homeport#805).
 
 Every image holds it; users are offered it in Administration → User interface
 → Micro-apps. The menu lists it for holders of `CALL.REVIEWER` or
@@ -182,9 +183,46 @@ Not yet here, each with its own issue: viewing a PDF in the page (the API
 serves documents inline with waldur/waldur-mastermind#1624; until then each
 document has Download, and its row has room for a View action), a rating
 scale's step (waldur/waldur-mastermind#1725: `ratingStep` in
-`packages/projects` reads it), availability for the next cut-off
-(waldur/waldur-mastermind#1630), panels (#804) and the profile (#805).
-Until then the sidebar links to the portal's reviewer profile.
+`packages/projects` reads it) and panels (#804).
+
+## Profile & availability
+
+`profile/`: what the call's managers and panel chairs pick experts by.
+
+| Section                          | From                                                                                                                                                                          | Action                                                                                                              |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Availability                     | `proposal-expert-availability/`: the coming rounds of the calls whose panels the user sits on, until their results are out, the soonest first (waldur/waldur-mastermind#1630) | Answer or Change answer: available or not, with a note (`answer/`)                                                  |
+| ORCID                            | `reviewer-profiles/me/`                                                                                                                                                       | Connect, Sync, Disconnect (`connect_orcid`, `sync_orcid`, `disconnect_orcid`)                                       |
+| Expertise and keywords           | the profile's `expertise_set`                                                                                                                                                 | Add keyword (the portal's dialog), remove one                                                                       |
+| Publications                     | the profile's `publications`, newest first                                                                                                                                    | Import from ORCID (`import_publications`); editing one is the portal's                                              |
+| Conflict-of-interest disclosures | `coi-disclosures/?reviewer_uuid=<profile>`: the list also holds the disclosures of calls the user manages, so it is asked for the user's own                                  | File a disclosure: a person or organization, another conflict, or nothing (no conflict), for one call or in general |
+
+A round shows what counts for it: the call managers' decision when they made
+one (with their note, and the user's own answer beside it), else the user's
+answer; with neither, "Not answered", which the backend reads as not
+available. A call that needs availability offers only the experts available
+for the round in its rapporteur picker.
+
+A disclosure is a certified statement: the API takes no change or removal of
+one once filed, so the page lists them and files new ones. One that declares
+nothing certifies that the expert has no conflict. A call that requires a
+disclosure before review (`COI_DISCLOSURE_REQUIRED`) counts only a current one
+filed for that call, so the call picker lists the calls the user serves (of
+their panels' coming cut-offs and the proposals their roles open), starts on
+the call when there is only one, and names the general disclosure as not
+counted for a call. A disclosure is current while `is_current` holds and
+`valid_until` has not passed (the backend does not clear `is_current` when it
+runs out), expired after that, and withdrawn once `is_current` is cleared.
+
+Without a reviewer profile the page offers to create one (the portal's
+prompt) and still shows availability, which does not need one.
+Affiliations, the biography, alternative names and publishing the profile
+stay in the portal's reviewer profile, which the page links to. The ORCID
+connection returns to wherever the deployment's `ORCID_REDIRECT_URI` points.
+
+The pieces the portal shows too live in `packages/proposals` (`reviewer/`):
+the ORCID logo and actions, the add-keyword dialog, the create-profile prompt
+and the profile query.
 
 ## Run it
 
