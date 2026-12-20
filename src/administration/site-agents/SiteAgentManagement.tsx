@@ -33,6 +33,15 @@ const tabs = [
       })),
     ),
   },
+  {
+    key: 'delivery',
+    title: translate('Resource delivery'),
+    component: lazyComponent(() =>
+      import('./DeliveryHealthList').then((module) => ({
+        default: module.DeliveryHealthList,
+      })),
+    ),
+  },
 ];
 
 // Staff only: the tokens belong to service accounts, not to the viewer.
