@@ -114,12 +114,11 @@ export function useMatrixFileUpload() {
     [setFiles],
   );
 
-  const setPending = useCallback(
-    (files: File[]) => setFiles(() => files),
+  // By identity: files can be added while others are being sent.
+  const unstage = useCallback(
+    (file: File) => setFiles((prev) => prev.filter((f) => f !== file)),
     [setFiles],
   );
-
-  const clearPending = useCallback(() => setFiles(() => []), [setFiles]);
 
   const uploadFile = useCallback(
     async (
@@ -210,7 +209,6 @@ export function useMatrixFileUpload() {
     pendingFiles: draft.files,
     addFiles,
     removePending,
-    setPending,
-    clearPending,
+    unstage,
   };
 }

@@ -77,8 +77,7 @@ const composer = (
     pendingFiles={[]}
     addFiles={vi.fn()}
     removePending={vi.fn()}
-    setPending={vi.fn()}
-    clearPending={vi.fn()}
+    unstage={vi.fn()}
     {...props}
   />
 );
@@ -274,8 +273,7 @@ describe('MatrixMessageInput partial upload failure', () => {
     const uploadFile = vi
       .fn()
       .mockImplementation((f: File) => Promise.resolve(f.name !== 'b.png'));
-    const setPending = vi.fn();
-    const clearPending = vi.fn();
+    const unstage = vi.fn();
 
     render(
       <MatrixMessageInput
@@ -285,8 +283,7 @@ describe('MatrixMessageInput partial upload failure', () => {
         pendingFiles={[fileA, fileB]}
         addFiles={vi.fn()}
         removePending={vi.fn()}
-        setPending={setPending}
-        clearPending={clearPending}
+        unstage={unstage}
       />,
       { wrapper },
     );
@@ -295,11 +292,10 @@ describe('MatrixMessageInput partial upload failure', () => {
     await user.type(textarea, 'caption');
     await user.click(screen.getByRole('button', { name: 'Send' }));
 
-    await waitFor(() => expect(setPending).toHaveBeenCalledWith([fileB]));
-    expect(uploadFile).toHaveBeenCalledTimes(2);
-    expect(clearPending).not.toHaveBeenCalled();
-    expect(h.client.sendTextMessage).not.toHaveBeenCalled(); // text preserved
-    expect((textarea as HTMLTextAreaElement).value).toBe('caption');
+    await waitFor(() => expect(uploadFile).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(textarea).toHaveValue('caption'));
+    expect(unstage).toHaveBeenCalledExactlyOnceWith(fileA);
+    expect(h.client.sendTextMessage).not.toHaveBeenCalled();
     expect(hasSentOwnMessage()).toBe(false);
   });
 
@@ -307,8 +303,7 @@ describe('MatrixMessageInput partial upload failure', () => {
     const user = userEvent.setup();
     const fileA = new File(['a'], 'a.png', { type: 'image/png' });
     const uploadFile = vi.fn().mockResolvedValue(true);
-    const setPending = vi.fn();
-    const clearPending = vi.fn();
+    const unstage = vi.fn();
 
     render(
       <MatrixMessageInput
@@ -318,8 +313,7 @@ describe('MatrixMessageInput partial upload failure', () => {
         pendingFiles={[fileA]}
         addFiles={vi.fn()}
         removePending={vi.fn()}
-        setPending={setPending}
-        clearPending={clearPending}
+        unstage={unstage}
       />,
       { wrapper },
     );
@@ -330,7 +324,7 @@ describe('MatrixMessageInput partial upload failure', () => {
     await waitFor(() =>
       expect(h.client.sendTextMessage).toHaveBeenCalledWith('!room:s', 'hi'),
     );
-    expect(clearPending).toHaveBeenCalledTimes(1);
+    expect(unstage).toHaveBeenCalledExactlyOnceWith(fileA);
     // What offers desktop notifications in the drawer.
     await waitFor(() => expect(hasSentOwnMessage()).toBe(true));
   });
@@ -345,8 +339,7 @@ describe('MatrixMessageInput partial upload failure', () => {
         pendingFiles={[new File(['a'], 'a.png', { type: 'image/png' })]}
         addFiles={vi.fn()}
         removePending={vi.fn()}
-        setPending={vi.fn()}
-        clearPending={vi.fn()}
+        unstage={vi.fn()}
       />,
       { wrapper },
     );
@@ -365,8 +358,7 @@ describe('MatrixMessageInput partial upload failure', () => {
         pendingFiles={[]}
         addFiles={vi.fn()}
         removePending={vi.fn()}
-        setPending={vi.fn()}
-        clearPending={vi.fn()}
+        unstage={vi.fn()}
       />,
       { wrapper },
     );
@@ -395,6 +387,61 @@ describe('MatrixMessageInput partial upload failure', () => {
   });
 });
 
+describe('MatrixMessageInput while a message is being sent', () => {
+  const textbox = () => screen.getByRole('textbox', { name: 'Message' });
+  const sendButton = () => screen.getByRole('button', { name: 'Send' });
+
+  it('clears at once and keeps what is typed meanwhile', async () => {
+    const user = userEvent.setup();
+    let sent: () => void;
+    h.client.sendTextMessage.mockReturnValue(
+      new Promise<void>((resolve) => (sent = resolve)),
+    );
+    renderComposer('uuid-1');
+    await user.type(textbox(), 'first{Enter}');
+    expect(textbox()).toHaveValue('');
+    await user.type(textbox(), 'second');
+
+    sent();
+    await waitFor(() => expect(sendButton()).toBeEnabled());
+    expect(textbox()).toHaveValue('second');
+    await user.keyboard('{Enter}');
+    expect(h.client.sendTextMessage).toHaveBeenLastCalledWith(
+      '!room:s',
+      'second',
+    );
+  });
+
+  it('puts the text back before what was typed since, if it fails', async () => {
+    const user = userEvent.setup();
+    let fail: (error: Error) => void;
+    h.client.sendTextMessage.mockReturnValue(
+      new Promise((_resolve, reject) => (fail = reject)),
+    );
+    renderComposer('uuid-1');
+    await user.type(textbox(), 'first{Enter}');
+    await user.type(textbox(), 'second');
+
+    fail(new Error('offline'));
+    await waitFor(() => expect(textbox()).toHaveValue('first\nsecond'));
+  });
+
+  it('keeps what is typed when a file sent without text fails', async () => {
+    const user = userEvent.setup();
+    let done: (ok: boolean) => void;
+    renderComposer('uuid-1', {
+      uploadFile: () => new Promise<boolean>((resolve) => (done = resolve)),
+      pendingFiles: [new File(['a'], 'a.txt', { type: 'text/plain' })],
+    });
+    await user.click(sendButton());
+    await user.type(textbox(), 'typed');
+
+    done(false);
+    await waitFor(() => expect(sendButton()).toBeEnabled());
+    expect(textbox()).toHaveValue('typed');
+  });
+});
+
 describe('PendingAttachments object-URL lifecycle', () => {
   it('creates one URL per image and reuses it across re-renders', () => {
     const createSpy = vi
@@ -412,8 +459,7 @@ describe('PendingAttachments object-URL lifecycle', () => {
       uploading: false,
       addFiles: vi.fn(),
       removePending: vi.fn(),
-      setPending: vi.fn(),
-      clearPending: vi.fn(),
+      unstage: vi.fn(),
     };
 
     const { rerender } = render(
@@ -476,8 +522,7 @@ describe('MatrixMessageInput replies', () => {
           pendingFiles={pendingFiles}
           addFiles={vi.fn()}
           removePending={vi.fn()}
-          setPending={vi.fn()}
-          clearPending={vi.fn()}
+          unstage={vi.fn()}
         />
       </MatrixMessageActionsProvider>,
       { wrapper },
@@ -502,7 +547,7 @@ describe('MatrixMessageInput replies', () => {
         'm.relates_to': { 'm.in_reply_to': { event_id: '$parent' } },
       }),
     );
-    expect(value.cancelReply).toHaveBeenCalled();
+    expect(value.cancelReply).toHaveBeenCalledWith('$parent');
     expect(h.client.sendTextMessage).not.toHaveBeenCalled();
   });
 
@@ -528,7 +573,7 @@ describe('MatrixMessageInput replies', () => {
       undefined,
       undefined,
     );
-    expect(value.cancelReply).toHaveBeenCalled();
+    expect(value.cancelReply).toHaveBeenCalledWith('$parent');
   });
 
   it('cancels the reply with Escape', async () => {
@@ -539,7 +584,7 @@ describe('MatrixMessageInput replies', () => {
       screen.getByRole('textbox', { name: 'Message' }),
       '{Escape}',
     );
-    expect(value.cancelReply).toHaveBeenCalled();
+    expect(value.cancelReply).toHaveBeenCalledWith();
   });
 
   it('drops a command picked while another room is active', async () => {
@@ -575,8 +620,7 @@ describe('MatrixMessageInput replies', () => {
           pendingFiles={[]}
           addFiles={vi.fn()}
           removePending={vi.fn()}
-          setPending={vi.fn()}
-          clearPending={vi.fn()}
+          unstage={vi.fn()}
         />
       </MatrixMessageActionsProvider>,
       { wrapper },
@@ -614,8 +658,7 @@ describe('MatrixMessageInput voice message', () => {
         pendingFiles={[]}
         addFiles={vi.fn()}
         removePending={vi.fn()}
-        setPending={vi.fn()}
-        clearPending={vi.fn()}
+        unstage={vi.fn()}
         recording
         onSendVoice={onSendVoice}
       />,
@@ -655,8 +698,7 @@ describe('MatrixMessageInput mention list', () => {
         pendingFiles={[]}
         addFiles={vi.fn()}
         removePending={vi.fn()}
-        setPending={vi.fn()}
-        clearPending={vi.fn()}
+        unstage={vi.fn()}
       />,
       { wrapper },
     );
@@ -700,8 +742,7 @@ describe('MatrixMessageInput @room', () => {
         pendingFiles={[]}
         addFiles={vi.fn()}
         removePending={vi.fn()}
-        setPending={vi.fn()}
-        clearPending={vi.fn()}
+        unstage={vi.fn()}
       />,
       { wrapper },
     );

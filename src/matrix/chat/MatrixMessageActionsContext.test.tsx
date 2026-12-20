@@ -88,6 +88,18 @@ describe('useMatrixMessageActionsValue', () => {
     expect(result.current.canDelete(theirs)).toBe(false);
   });
 
+  it('closes a reply once sent, but not one opened since', () => {
+    const first = message({ eventId: '$first' });
+    const second = message({ eventId: '$second' });
+    const { result } = renderHook(() => useMatrixMessageActionsValue([]));
+
+    act(() => result.current.startReply(second));
+    act(() => result.current.cancelReply(first.eventId));
+    expect(result.current.replyTo).toBe(second);
+    act(() => result.current.cancelReply(second.eventId));
+    expect(result.current.replyTo).toBeNull();
+  });
+
   it('keeps mentioning the replied-to sender in an edited reply', async () => {
     h.room.findEventById.mockReturnValue({ getSender: () => '@alice:s' });
     const reply = message({

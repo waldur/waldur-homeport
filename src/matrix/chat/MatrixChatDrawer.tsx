@@ -100,8 +100,7 @@ export const MatrixChatDrawer: FC<MatrixChatDrawerProps> = ({
     pendingFiles,
     addFiles,
     removePending,
-    setPending,
-    clearPending,
+    unstage,
   } = useMatrixFileUpload();
   const recorder = useVoiceRecorder();
   const [sendingVoice, setSendingVoice] = useState(false);
@@ -158,7 +157,7 @@ export const MatrixChatDrawer: FC<MatrixChatDrawerProps> = ({
           ? buildReplyFields(replyTo.eventId, replyTo.sender, userId)
           : undefined,
       );
-      if (sent && replyTo) cancelReply();
+      if (sent && replyTo) cancelReply(replyTo.eventId);
     } finally {
       setSendingVoice(false);
     }
@@ -379,8 +378,7 @@ export const MatrixChatDrawer: FC<MatrixChatDrawerProps> = ({
                   pendingFiles={pendingFiles}
                   addFiles={addFiles}
                   removePending={removePending}
-                  setPending={setPending}
-                  clearPending={clearPending}
+                  unstage={unstage}
                   onStartRecording={startRecording}
                   recordingSupported={recorder.supported}
                   recording={recorder.state === 'recording' || sendingVoice}
