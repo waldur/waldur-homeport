@@ -42,6 +42,7 @@ import { router } from '@/router';
 import { setCurrentResource } from '@/workspace/actions';
 import { useCustomer, useUser } from '@/workspace/hooks';
 
+import { DeliveryProblemsBar } from './DeliveryProblemsBar';
 import {
   fetchData,
   fetchProviderData,
@@ -578,6 +579,7 @@ export const ResourceDetailsContainer: FunctionComponent<
         )}
         {messagingBar}
         {resource && <PolicyAttributionBanner resource={resource} />}
+        {resource && <DeliveryProblemsBar resource={resource} />}
         {resource?.offering_uuid && (
           <PublicMaintenanceCard offeringUuid={resource.offering_uuid} />
         )}

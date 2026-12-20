@@ -370,6 +370,7 @@
   "No roles are available in this organization. Ask staff to reveal a concealed role or reactivate one.": "No roles are available in this organisation. Ask staff to reveal a concealed role or reactivate one.",
   "No roles in this catalog yet.": "No roles in this catalogue yet.",
   "No settings in the plugin catalog: edit them as JSON on the Advanced (JSON) tab.": "No settings in the plugin catalogue: edit them as JSON on the Advanced (JSON) tab.",
+  "No site agent of this offering takes synchronization requests: they need event processing and version 1.0.5 or later.": "No site agent of this offering takes synchronisation requests: they need event processing and version 1.0.5 or later.",
   "No valid organizations to import": "No valid organisations to import",
   "None of the organization's {count} resources have a backend_id set. Set it to the Arrow license reference to show the resource's consumption here and to sync its consumption history.": "None of the organisation's {count} resources have a backend_id set. Set it to the Arrow licence reference to show the resource's consumption here and to sync its consumption history.",
   "Normalization": "Normalisation",

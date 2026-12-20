@@ -5261,11 +5261,23 @@
       "feature_area": "agent-tokens"
     }
   },
+  "Agent {name} removed.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "site-agents"
+    }
+  },
   "Agent-only fields per component, as JSON.": {
     "context": {
       "feature_area": "integration"
     }
   },
+  "Agents": {},
   "Aggregate TRES (GrpTRES)": {
     "context": {
       "feature_area": "qos"
@@ -9678,6 +9690,11 @@
   "Ask the AI assistant": {
     "context": {
       "feature_area": "header"
+    }
+  },
+  "Ask the agent to resync": {
+    "context": {
+      "feature_area": "site-agents"
     }
   },
   "Ask the applicant to accept or decline the award after the allocation decision. A decline cancels the proposal.": {
@@ -41790,6 +41807,16 @@
       "feature_area": "site-agents"
     }
   },
+  "Last run {date}": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "site-agents"
+    }
+  },
   "Last sent": {
     "context": {
       "feature_area": "project-digest"
@@ -41804,6 +41831,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "reports"
+    }
+  },
+  "Last sync": {
+    "context": {
+      "primary_ui_type": "title"
     }
   },
   "Last update {time}": {
@@ -48551,6 +48583,11 @@
   },
   "Never at current rate": {},
   "Never listed, and opening it shows that it is not available": {},
+  "Never ran": {
+    "context": {
+      "feature_area": "site-agents"
+    }
+  },
   "Never reported": {
     "context": {
       "feature_area": "usage-monitoring"
@@ -49375,6 +49412,11 @@
   "No affinity scores computed": {
     "context": {
       "feature_area": "assignments"
+    }
+  },
+  "No agent registered": {
+    "context": {
+      "feature_area": "site-agents"
     }
   },
   "No aggregated data found. Try adjusting your filters.": {
@@ -51399,6 +51441,11 @@
       "feature_area": "infosystem"
     }
   },
+  "No resource of this offering is reported as not applied or not confirmed.": {
+    "context": {
+      "feature_area": "site-agents"
+    }
+  },
   "No resource of this project": {
     "context": {
       "feature_area": "infosystem"
@@ -51798,6 +51845,21 @@
   "No site": {
     "context": {
       "feature_area": "data-quality"
+    }
+  },
+  "No site agent is registered for this offering.": {
+    "context": {
+      "feature_area": "site-agents"
+    }
+  },
+  "No site agent of this offering takes messages. It picks the resource up on its next scheduled run.": {
+    "context": {
+      "feature_area": "site-agents"
+    }
+  },
+  "No site agent of this offering takes synchronization requests: they need event processing and version 1.0.5 or later.": {
+    "context": {
+      "feature_area": "site-agents"
     }
   },
   "No software found": {
@@ -52613,6 +52675,12 @@
       "feature_area": "PropertyList"
     }
   },
+  "Not applied": {},
+  "Not applied on the backend": {
+    "context": {
+      "feature_area": "site-agents"
+    }
+  },
   "Not applied yet: generating assignments always picks reviewers by affinity, best first, whatever is chosen here.": {},
   "Not asked": {
     "context": {
@@ -52736,6 +52804,12 @@
       "feature_area": "providers"
     }
   },
+  "Not confirmed": {},
+  "Not confirmed by the site agent": {
+    "context": {
+      "feature_area": "site-agents"
+    }
+  },
   "Not connected": {
     "context": {
       "feature_area": "site-agents"
@@ -52821,6 +52895,11 @@
   "Not found?": {
     "context": {
       "feature_area": "team"
+    }
+  },
+  "Not heard from for over an hour.": {
+    "context": {
+      "feature_area": "site-agents"
     }
   },
   "Not helpful": {
@@ -53306,6 +53385,7 @@
       "feature_area": "dr"
     }
   },
+  "Not verifiable": {},
   "Not verified": {
     "context": {
       "feature_area": "details"
@@ -58197,6 +58277,12 @@
       "feature_area": "diagram"
     }
   },
+  "Outdated": {
+    "context": {
+      "feature_area": "site-agents"
+    }
+  },
+  "Outdated: older than 1.0.8rc7, which re-applies a pause whose message it missed. Unknown version: no version the portal can read. Silent: not heard from for over an hour.": {},
   "Outgoing emails": {
     "context": {
       "feature_area": "issues"
@@ -59405,6 +59491,7 @@
       "feature_area": "api-keys"
     }
   },
+  "Paused or downscaled resources whose QoS the offering does not set, so whether it was applied cannot be told. Counted only, not listed.": {},
   "Paused resources": {
     "context": {
       "feature_area": "policies"
@@ -68162,6 +68249,17 @@
       "feature_area": "providers"
     }
   },
+  "Remove agent {name}": {
+    "context": {
+      "primary_ui_type": "title",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "site-agents"
+    }
+  },
   "Remove all selected checklists.": {
     "context": {
       "feature_area": "checklists"
@@ -68479,6 +68577,16 @@
   "Remove the end date so projects are not scheduled for expiration.": {
     "context": {
       "feature_area": "project"
+    }
+  },
+  "Remove the record of agent \"{name}\"? Do this only for an agent that no longer runs. Its services, processors and event queue are removed with it; an agent that is still running registers again only when it restarts, and receives no events until then.": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "site-agents"
     }
   },
   "Remove the rule of {component}? Proposals may then request any amount of it.": {
@@ -70508,6 +70616,12 @@
       "feature_area": "actions"
     }
   },
+  "Resource delivery": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "site-agents"
+    }
+  },
   "Resource details": {
     "context": {
       "primary_ui_type": "title",
@@ -70871,7 +70985,7 @@
   "Resource synchronization has been requested.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "site-agent"
+      "feature_area": "site-agents"
     }
   },
   "Resource synchronization is in progress…": {
@@ -71108,6 +71222,7 @@
       "feature_area": "mass-actions"
     }
   },
+  "Resources asked to sync again whose last sync is over a day old.": {},
   "Resources by country": {
     "context": {
       "feature_area": "resources-geography"
@@ -71306,6 +71421,7 @@
       "feature_area": "details"
     }
   },
+  "Resources whose reported QoS does not match their pause or downscale, including a lifted pause the backend still applies.": {},
   "Resources will need to be manually recreated": {
     "context": {
       "feature_area": "project"
@@ -79735,6 +79851,11 @@
       "feature_area": "UserPendingActionsList"
     }
   },
+  "Silent": {
+    "context": {
+      "feature_area": "site-agents"
+    }
+  },
   "Simulate user growth scenarios and federation adoption projections": {},
   "Since": {
     "context": {
@@ -83022,7 +83143,7 @@
   "Synchronize resources": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "site-agent"
+      "feature_area": "site-agents"
     }
   },
   "Synchronized from identity provider": {
@@ -84454,6 +84575,11 @@
   "The agent reacts to orders and changes as they happen, instead of polling Waldur.": {
     "context": {
       "feature_area": "integration"
+    }
+  },
+  "The agent reported no version that can be read.": {
+    "context": {
+      "feature_area": "site-agents"
     }
   },
   "The allocation decision becomes active again with its outcome cleared, and the proposal counts as undecided until it is decided anew. The applicant is not notified. The reopening is recorded in the event log of the proposal, without the reason or the outcome taken back, and the applicant's team sees that entry only once the round publishes its results.": {
@@ -89061,6 +89187,17 @@
       "feature_area": "policies"
     }
   },
+  "The site agent has been asked to resync {name}.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "site-agents"
+    }
+  },
   "The site agent of this offering has not contacted Waldur for over an hour, so the warnings may be out of date. Check that it is running.": {},
   "The site agent of this offering has stopped reporting to Waldur.": {},
   "The site agent reads its configuration when it starts. A change made in Waldur reaches it after its services are restarted.": {},
@@ -89072,7 +89209,7 @@
           "type": "string"
         }
       },
-      "feature_area": "site-agent"
+      "feature_area": "site-agents"
     }
   },
   "The site itself: {value}": {
@@ -94792,6 +94929,12 @@
       "feature_area": "bulk"
     }
   },
+  "Unable to ask the site agent to resync.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "site-agents"
+    }
+  },
   "Unable to assign checklist.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -98183,6 +98326,12 @@
       "feature_area": "auto-provisioning-rules"
     }
   },
+  "Unable to remove the agent.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "site-agents"
+    }
+  },
   "Unable to remove the attribute.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -98389,7 +98538,7 @@
   "Unable to request resource synchronization.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "site-agent"
+      "feature_area": "site-agents"
     }
   },
   "Unable to request the API key.": {
@@ -101004,6 +101153,11 @@
       "feature_area": "rabbitmq"
     }
   },
+  "Unknown version": {
+    "context": {
+      "feature_area": "site-agents"
+    }
+  },
   "Unlimited": {
     "context": {
       "feature_area": "administration"
@@ -101984,6 +102138,11 @@
   "Upgrade commands": {
     "context": {
       "feature_area": "changelog"
+    }
+  },
+  "Upgrade the agent: older releases do not re-apply a pause they missed.": {
+    "context": {
+      "feature_area": "site-agents"
     }
   },
   "Upgrade to {version}": {
@@ -113185,6 +113344,11 @@
         }
       },
       "feature_area": "sram"
+    }
+  },
+  "site agent offerings": {
+    "context": {
+      "feature_area": "site-agents"
     }
   },
   "site {name}": {
