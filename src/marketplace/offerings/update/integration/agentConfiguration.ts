@@ -347,9 +347,10 @@ export const editedPath = (change: Record<string, any>): string => {
 };
 
 // A backend settings message names the backend whose schema refused the
-// value: `<backend>: <message>` (_check_shared_data in mastermind's
+// value: `<backend>: <message>`, or `<backend>, <backend>: <message>` for
+// backends that share one schema (_check_shared_data in mastermind's
 // agent_configuration.py).
-const BACKEND_MESSAGE = /^([a-z][\w-]*): (.+)$/;
+const BACKEND_MESSAGE = /^([a-z][\w-]*(?:, [a-z][\w-]*)*): (.+)$/;
 
 /**
  * Server errors as `dotted.path: message` lines. A message about one backend
