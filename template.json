@@ -33220,6 +33220,11 @@
       "feature_area": "table"
     }
   },
+  "Filter by name": {
+    "context": {
+      "feature_area": "layout"
+    }
+  },
   "Filter by name...": {
     "context": {
       "feature_area": "article-codes"
@@ -33291,6 +33296,16 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "table"
+    }
+  },
+  "Filter {label}": {
+    "context": {
+      "variables": {
+        "label": {
+          "type": "string"
+        }
+      },
+      "feature_area": "layout"
     }
   },
   "Filtered by": {
@@ -53722,6 +53737,17 @@
       "feature_area": "reports"
     }
   },
+  "Nothing matches “{query}”.": {
+    "context": {
+      "variables": {
+        "query": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "layout",
+      "action_type": "filter"
+    }
+  },
   "Nothing matches. Clear the search or choose All.": {
     "context": {
       "feature_area": "my-infrastructure"
@@ -65224,8 +65250,7 @@
   "Providers": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "settings",
-      "has_api_calls": true
+      "feature_area": "settings"
     }
   },
   "Providers publish them in the marketplace. Ask your organization which ones you can use.": {
@@ -77875,7 +77900,8 @@
   "Service provider": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "details"
+      "feature_area": "details",
+      "has_api_calls": true
     }
   },
   "Service provider & category — unique across this provider’s offerings in the same category": {
@@ -77966,6 +77992,12 @@
   },
   "Service provider project groups": {},
   "Service provider verifies technical feasibility of the proposal.": {},
+  "Service provider · read-only": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
+    }
+  },
   "Service provider — unique across all of this provider’s offerings": {
     "context": {
       "primary_ui_type": "label"
@@ -77974,7 +78006,8 @@
   "Service providers": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "marketplace"
+      "feature_area": "marketplace",
+      "has_api_calls": true
     }
   },
   "Service providers can only access the specific fields the user consented to when using their offerings.": {
@@ -91923,7 +91956,7 @@
       "feature_area": "details"
     }
   },
-  "This page is for the owners and offering managers of a service provider. Assessments handed to you are in your Inbox.": {
+  "This page is for those who answer call invitations for a service provider. Assessments handed to you are in your Inbox.": {
     "context": {
       "feature_area": "provider-calls",
       "has_api_calls": true

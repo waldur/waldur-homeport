@@ -9,7 +9,7 @@ export type GrantedRole = Pick<
   MePermission,
   'scope_type' | 'scope_uuid' | 'role_name' | 'expiration_time'
 > &
-  Partial<Pick<MePermission, 'scope_name' | 'customer_uuid'>>;
+  Partial<Pick<MePermission, 'scope_name' | 'customer_uuid' | 'customer_name'>>;
 
 /**
  * What the signed-in user may do, for client-side mirrors of the backend's
@@ -20,6 +20,8 @@ export type GrantedRole = Pick<
 export interface Grants {
   userUuid?: string;
   isStaff: boolean;
+  /** Support staff: see everything, without staff's powers. */
+  isSupport?: boolean;
   /** /users/me/'s roles, each with its expiry. */
   permissions: GrantedRole[];
   /** Role name → the permissions it carries. */
@@ -100,6 +102,7 @@ export const fetchGrants = async (): Promise<Grants> => {
   return {
     userUuid: me?.uuid,
     isStaff: Boolean(me?.is_staff),
+    isSupport: Boolean(me?.is_support),
     permissions: me?.permissions ?? [],
     roles: new Map(
       roles.map((role) => [role.name, new Set(role.permissions ?? [])]),

@@ -74,6 +74,12 @@ export const TopBar = ({
 export interface OrgSwitcherProps {
   badge?: ReactNode;
   name: string;
+  /**
+   * What the name is, in a small line above it ("Service provider"). With
+   * one, a switcher that opens a menu is drawn as an outlined button: a bare
+   * name in the top bar reads as a page title, not as something to click.
+   */
+  caption?: string;
   /** Composed as the dropdown's content — Menu.Item/Label/Separator. */
   children?: ReactNode;
   className?: string;
@@ -82,13 +88,21 @@ export interface OrgSwitcherProps {
 export const OrgSwitcher = ({
   badge,
   name,
+  caption,
   children,
   className,
 }: OrgSwitcherProps) => {
   const label = (
     <>
       {badge && <Avatar name={name} size={24} />}
-      <span className="truncate">{name}</span>
+      {caption ? (
+        <span className="flex min-w-0 flex-col items-start text-start leading-tight">
+          <span className="text-xs font-normal text-tertiary">{caption}</span>
+          <span className="max-w-full truncate">{name}</span>
+        </span>
+      ) : (
+        <span className="truncate">{name}</span>
+      )}
     </>
   );
   // Nothing to switch to (a single organisation): the name alone, not a
@@ -120,6 +134,7 @@ export const OrgSwitcher = ({
             // the TopBar, not the sidebar, so it shouldn't inherit the
             // sidebar's own SIDEBAR_STYLE-driven hover color.
             'text-primary hover:bg-primary-hover',
+            caption && 'border border-secondary px-2.5',
             className,
           )}
         >
