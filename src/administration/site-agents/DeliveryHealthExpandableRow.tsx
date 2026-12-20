@@ -5,6 +5,7 @@ import {
   OfferingDeliveryHealth,
 } from 'waldur-js-client';
 
+import { CellHint } from 'waldur-table';
 import { Badge, Code } from 'waldur-ui';
 
 import { formatDateTime } from '@/core/dateUtils';
@@ -48,17 +49,14 @@ const columns: Column<DeliveryAffectedResource>[] = [
   },
   {
     title: translate('Problem'),
+    // The reason (dates, reported and expected QoS) is a sentence: behind an
+    // info icon it keeps the cell to one line.
     render: ({ row }) => (
-      <Badge variant="warning">{getDeliveryProblemLabel(row.problem)}</Badge>
+      <CellHint hint={row.reason}>
+        <Badge variant="warning">{getDeliveryProblemLabel(row.problem)}</Badge>
+      </CellHint>
     ),
     id: 'problem',
-  },
-  {
-    title: translate('Reason'),
-    render: ({ row }) => <>{row.reason}</>,
-    // A sentence support has to read whole: wrap it instead of truncating.
-    ellipsis: false,
-    id: 'reason',
   },
   {
     title: translate('Last sync'),
