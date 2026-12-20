@@ -1,5 +1,7 @@
 import { createAppRouter } from 'waldur-shell';
 
+import { reportCardId } from './report/reportSteps';
+
 /**
  * The app's pages: Tasks, the proposals the user's roles open (My
  * proposals) and one proposal. The report, panel and profile pages come
@@ -29,7 +31,7 @@ const router = createAppRouter<Route>({
   },
 });
 
-export const { useRoute, navigate, replace, renderLink } = router;
+export const { useRoute, navigate, replace, renderLink, block } = router;
 
 /** The URL of one of the app's pages. */
 export const pageHref = (page: PageKey) =>
@@ -38,3 +40,18 @@ export const pageHref = (page: PageKey) =>
 /** One proposal, as the expert reads it. */
 export const proposalHref = (proposalUuid: string) =>
   router.href(`proposals/${encodeURIComponent(proposalUuid)}/`);
+
+/**
+ * A report the expert writes, in its panel beside the proposal, which the
+ * panel scrolls to: the contribution's, or the step's first, named by its
+ * call step.
+ */
+export const reportHref = (
+  proposalUuid: string,
+  callStepUuid?: string | null,
+  contributionUuid?: string,
+) =>
+  proposalHref(proposalUuid) +
+  (callStepUuid
+    ? `#${encodeURIComponent(reportCardId(callStepUuid, contributionUuid))}`
+    : '');

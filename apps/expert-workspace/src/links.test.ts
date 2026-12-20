@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MyTask } from 'waldur-js-client';
 
-import { reportTaskUrl } from './links';
+import { isWrittenHere, reportTaskUrl } from './links';
 
 const task = (extra: Partial<MyTask>) => extra as MyTask;
 
@@ -34,5 +34,26 @@ describe('reportTaskUrl', () => {
 
   it('opens nowhere for a task without a target', () => {
     expect(reportTaskUrl(task({ target: 'review' }))).toBeNull();
+  });
+});
+
+describe('isWrittenHere', () => {
+  const contribute = task({
+    needed: 'contribute',
+    target: 'proposal',
+    proposal_uuid: 'p1',
+  });
+
+  it('writes a contribution to a proposal in its panel', () => {
+    expect(isWrittenHere(contribute)).toBe(true);
+    expect(isWrittenHere({ ...contribute, needed: 'accept_delegation' })).toBe(
+      true,
+    );
+  });
+
+  it("leaves an offering's assessment, a review and a step to complete to the portal", () => {
+    expect(isWrittenHere({ ...contribute, offering_uuid: 'o1' })).toBe(false);
+    expect(isWrittenHere({ ...contribute, needed: 'review' })).toBe(false);
+    expect(isWrittenHere({ ...contribute, needed: 'complete' })).toBe(false);
   });
 });

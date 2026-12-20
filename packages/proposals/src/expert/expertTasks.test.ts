@@ -64,6 +64,7 @@ describe('the kinds of an expert task', () => {
   it('counts reports, reviews and completed steps as the expert’s reports', () => {
     expect(isReportTask({ needed: 'contribute' })).toBe(true);
     expect(isReportTask({ needed: 'review' })).toBe(true);
+    expect(isReportTask({ needed: 'accept_delegation' })).toBe(true);
     expect(isReportTask({ needed: 'confirm_no_coi' })).toBe(false);
   });
 

@@ -40,4 +40,18 @@ describe('LogoutPage', () => {
     expect(closeDesktopNotifications).toHaveBeenCalledWith();
     expect(leftAtClose).toBe(false);
   });
+
+  it('forgets what the user kept in the tab', () => {
+    sessionStorage.setItem('waldur/user-session/app/draft:u1:c1', '{}');
+    vi.mocked(apiAuthLogout).mockResolvedValue({ data: {} } as Awaited<
+      ReturnType<typeof apiAuthLogout>
+    >);
+
+    render(<LogoutPage />);
+
+    expect(
+      sessionStorage.getItem('waldur/user-session/app/draft:u1:c1'),
+    ).toBeNull();
+    sessionStorage.clear();
+  });
 });

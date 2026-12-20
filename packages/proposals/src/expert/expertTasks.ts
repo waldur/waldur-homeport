@@ -9,6 +9,8 @@ import type { MyTask } from 'waldur-js-client';
  */
 export const EXPERT_REPORT_NEEDS: ReadonlyArray<MyTask['needed']> = [
   'contribute',
+  // A report handed to the expert, to take over or hand back.
+  'accept_delegation',
   'review',
   'complete',
   'write_round_report',

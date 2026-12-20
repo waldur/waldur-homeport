@@ -90,9 +90,12 @@ export const useRequestedResources = (proposalUuid: string, enabled: boolean) =>
   });
 
 /** The proposal's workflow steps, the latest run of each. */
-export const useWorkflowStates = (proposalUuid: string) =>
+export const useWorkflowStates = (proposalUuid: string, enabled = true) =>
   useQuery({
     queryKey: proposalWorkflowStatesKey(proposalUuid),
     queryFn: () => fetchProposalWorkflowStates(proposalUuid),
-    ...READ_ONCE,
+    enabled,
+    // Read again when the user comes back to the tab, as the tasks are: what
+    // a report waits for follows the steps.
+    refetchOnWindowFocus: 'always',
   });

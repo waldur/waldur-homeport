@@ -5,6 +5,10 @@
   "description": "Proposal workflow components (contributions, outcomes) shared by Waldur HomePort and its micro-apps",
   "type": "module",
   "main": "src/index.ts",
+  "dependencies": {
+    "es-toolkit": "^1.52.0",
+    "final-form-arrays": "^3.1.0"
+  },
   "peerDependencies": {
     "@phosphor-icons/react": "^2.1.7",
     "@tanstack/react-query": "^5.80.6",
@@ -17,6 +21,7 @@
     "waldur-form": "workspace:*",
     "waldur-i18n-runtime": "workspace:*",
     "waldur-notifications": "workspace:*",
+    "waldur-projects": "workspace:*",
     "waldur-shell": "workspace:*",
     "waldur-ui": "workspace:*"
   },

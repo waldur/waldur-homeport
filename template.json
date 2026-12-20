@@ -14942,6 +14942,11 @@
       "feature_area": "diagram"
     }
   },
+  "Changes not saved yet": {
+    "context": {
+      "feature_area": "report"
+    }
+  },
   "Changes not submitted in time": {},
   "Changes requested": {
     "context": {
@@ -15402,7 +15407,7 @@
   "Checklist answers saved.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "proposal"
+      "feature_area": "stepForm"
     }
   },
   "Checklist has been added.": {
@@ -17263,6 +17268,11 @@
         }
       },
       "feature_area": "lifecycle"
+    }
+  },
+  "Complete it in the portal": {
+    "context": {
+      "feature_area": "report"
     }
   },
   "Complete it without that work": {
@@ -19997,6 +20007,11 @@
     }
   },
   "Could not load your proposals": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
+  "Could not load your reports": {
     "context": {
       "feature_area": "expert-workspace"
     }
@@ -23473,6 +23488,12 @@
       "feature_area": "contributions"
     }
   },
+  "Decline the report": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "report"
+    }
+  },
   "Decline the request for {offering}?": {
     "context": {
       "primary_ui_type": "title",
@@ -26472,6 +26493,21 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "create"
+    }
+  },
+  "Draft saved {date}": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "report"
+    }
+  },
+  "Draft saved.": {
+    "context": {
+      "feature_area": "report"
     }
   },
   "Drafts started before a rule was added are not re-checked, and the rules do not limit who may join the project once the proposal is granted.": {
@@ -30755,6 +30791,16 @@
   "Every remaining resource is terminated. A project left with no active resources is deleted.": {
     "context": {
       "feature_area": "policy-watch"
+    }
+  },
+  "Every report of {steps} is in. The form opens once the step is completed.": {
+    "context": {
+      "variables": {
+        "steps": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "report"
     }
   },
   "Every resource here is already in an infosystem.": {
@@ -35894,6 +35940,12 @@
       "feature_area": "meeting-notes"
     }
   },
+  "Hand back": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "report"
+    }
+  },
   "Hand new slots to": {
     "context": {
       "feature_area": "provider-calls"
@@ -35941,6 +35993,12 @@
       "feature_area": "proposal"
     }
   },
+  "Hand the report back": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "report"
+    }
+  },
   "Hand to": {
     "context": {
       "feature_area": "provider-calls"
@@ -35950,7 +36008,7 @@
   "Handed contribution withdrawn": {},
   "Handed on": {
     "context": {
-      "feature_area": "provider-calls"
+      "feature_area": "report"
     }
   },
   "Handed on {count} of {total} slots.": {
@@ -35972,6 +36030,11 @@
       "feature_area": "sent-emails"
     }
   },
+  "Handed to you": {
+    "context": {
+      "feature_area": "report"
+    }
+  },
   "Handed to you; accept it to fill it in.": {},
   "Handed to {name}": {
     "context": {
@@ -35979,7 +36042,8 @@
         "name": {
           "type": "string"
         }
-      }
+      },
+      "feature_area": "report"
     }
   },
   "Handed to {name}, awaiting their answer": {
@@ -47782,6 +47846,15 @@
   },
   "Must be 128 characters or fewer.": {},
   "Must be 500 characters or less.": {},
+  "Must be a score in steps of {step}.": {
+    "context": {
+      "variables": {
+        "step": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "Must be above 0.": {},
   "Must be at least 1.": {},
   "Must be at least 1000 (lower values are reserved for system accounts). The value must fall within the offering’s POSIX ID pool and is rejected if already allocated.": {},
@@ -51385,6 +51458,11 @@
       "feature_area": "reports"
     }
   },
+  "No reports to write": {
+    "context": {
+      "feature_area": "report"
+    }
+  },
   "No request selected": {
     "context": {
       "feature_area": "support"
@@ -52995,6 +53073,11 @@
   "Not on the service path": {
     "context": {
       "feature_area": "analysis"
+    }
+  },
+  "Not open yet": {
+    "context": {
+      "feature_area": "report"
     }
   },
   "Not opened": {
@@ -56400,6 +56483,11 @@
     }
   },
   "Open the connections": {},
+  "Open the discussion in the portal": {
+    "context": {
+      "feature_area": "report"
+    }
+  },
   "Open the final report": {
     "context": {
       "primary_ui_type": "title",
@@ -69397,6 +69485,11 @@
       "feature_area": "inputs"
     }
   },
+  "Reports this one is based on": {
+    "context": {
+      "feature_area": "report"
+    }
+  },
   "Reports to write": {
     "context": {
       "feature_area": "expert-workspace"
@@ -71707,6 +71800,16 @@
         }
       },
       "feature_area": "actions"
+    }
+  },
+  "Restored your answers not saved yet.": {
+    "context": {
+      "feature_area": "report"
+    }
+  },
+  "Restored your answers not saved yet. Some were changed and saved elsewhere since, so those show the saved version.": {
+    "context": {
+      "feature_area": "report"
     }
   },
   "Restored {count} team members.": {
@@ -74697,6 +74800,11 @@
   "Save details": {
     "context": {
       "feature_area": "infosystem"
+    }
+  },
+  "Save draft": {
+    "context": {
+      "feature_area": "report"
     }
   },
   "Save filter": {
@@ -81675,6 +81783,16 @@
       "feature_area": "shared"
     }
   },
+  "Still to answer: {questions}": {
+    "context": {
+      "variables": {
+        "questions": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "report"
+    }
+  },
   "Stock": {
     "context": {
       "feature_area": "service-providers"
@@ -82041,9 +82159,7 @@
   },
   "Submit answers": {
     "context": {
-      "primary_ui_type": "submit_button",
-      "feature_area": "proposal",
-      "action_type": "create"
+      "feature_area": "proposal"
     }
   },
   "Submit changes": {
@@ -83471,6 +83587,11 @@
       "feature_area": "contributions"
     }
   },
+  "Take over or hand back": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "Take the agent's settings from its configuration file.": {
     "context": {
       "feature_area": "agent-import"
@@ -84608,10 +84729,22 @@
       "feature_area": "announcements"
     }
   },
+  "The answers are being submitted.": {
+    "context": {
+      "primary_ui_type": "submit_button",
+      "feature_area": "stepForm",
+      "action_type": "create"
+    }
+  },
   "The answers have been saved.": {
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "resource-requests-step"
+    }
+  },
+  "The answers not saved yet are lost.": {
+    "context": {
+      "feature_area": "report"
     }
   },
   "The answers to the application form were not saved": {
@@ -84628,7 +84761,7 @@
   },
   "The answers were not saved: correct the answers marked.": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "stepForm"
     }
   },
   "The app has no settings.": {},
@@ -86413,6 +86546,11 @@
       "feature_area": "call-management"
     }
   },
+  "The form could not be loaded.": {
+    "context": {
+      "feature_area": "inputs"
+    }
+  },
   "The form filled in on this step. It is advisory: the step can be completed without answering it.": {
     "context": {
       "feature_area": "call-forms"
@@ -86429,6 +86567,21 @@
     }
   },
   "The form of a step of a call you manage.": {},
+  "The form opens once the earlier steps are complete.": {
+    "context": {
+      "feature_area": "report"
+    }
+  },
+  "The form opens once the reports are submitted. Waiting for: {steps}.": {
+    "context": {
+      "variables": {
+        "steps": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "report"
+    }
+  },
   "The forms evaluators and applicants fill in on the workflow steps of {call}, in the order the steps run. Start a step’s own form here, or choose one in the call’s Steps & settings.": {
     "context": {
       "variables": {
@@ -87685,6 +87838,11 @@
       "feature_area": "call-forms"
     }
   },
+  "The people writing this step discuss it in a room of their own.": {
+    "context": {
+      "feature_area": "report"
+    }
+  },
   "The person it is handed to can no longer fill it in, and is told. What they wrote stays.": {
     "context": {
       "feature_area": "contributions"
@@ -88408,6 +88566,11 @@
       "feature_area": "reports"
     }
   },
+  "The report goes back to whoever handed it to you, who is told.": {
+    "context": {
+      "feature_area": "report"
+    }
+  },
   "The report has been released to the applicant.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -88420,9 +88583,24 @@
       "feature_area": "inputs"
     }
   },
+  "The report is being accepted.": {
+    "context": {
+      "feature_area": "report"
+    }
+  },
+  "The report is being declined.": {
+    "context": {
+      "feature_area": "report"
+    }
+  },
   "The report is being fetched.": {
     "context": {
       "feature_area": "reports"
+    }
+  },
+  "The report is being handed back.": {
+    "context": {
+      "feature_area": "report"
     }
   },
   "The report is being made.": {
@@ -88430,9 +88608,26 @@
       "feature_area": "dr"
     }
   },
+  "The report is being submitted.": {
+    "context": {
+      "feature_area": "report"
+    }
+  },
   "The report is closed as a duplicate of the one you pick.": {
     "context": {
       "feature_area": "inbox"
+    }
+  },
+  "The report is handed back.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "report"
+    }
+  },
+  "The report is withdrawn: it is no longer part of the step's work.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "report"
     }
   },
   "The report month has ended, so the billing is treated as validated (checked every 12 hours). Later syncs leave it unchanged.": {},
@@ -89354,6 +89549,11 @@
   "The step starts together with the step before it, and the steps after both wait until both have ended.": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "The step's discussion is closed.": {
+    "context": {
+      "feature_area": "report"
     }
   },
   "The step's own wording is removed.": {
@@ -91933,6 +92133,11 @@
     }
   },
   "This recovery key does not unlock your chat encryption. Check that it is the latest one your Matrix app showed you.": {},
+  "This report is handed to you. Accept it to write it, or hand it back.": {
+    "context": {
+      "feature_area": "report"
+    }
+  },
   "This request cannot be updated in its current state.": {
     "context": {
       "feature_area": "issues"
@@ -92856,6 +93061,16 @@
         }
       },
       "feature_area": "details"
+    }
+  },
+  "To correct: {questions}": {
+    "context": {
+      "variables": {
+        "questions": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "report"
     }
   },
   "To create or rotate a personal access token, confirm it's you.": {
@@ -95890,6 +96105,12 @@
       "feature_area": "contributions"
     }
   },
+  "Unable to decline the report.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "report"
+    }
+  },
   "Unable to decline the request.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -97446,6 +97667,11 @@
       "feature_area": "common"
     }
   },
+  "Unable to load the form.": {
+    "context": {
+      "feature_area": "stepForm"
+    }
+  },
   "Unable to load the invoice items.": {
     "context": {
       "feature_area": "resources"
@@ -97620,6 +97846,11 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "matrix"
+    }
+  },
+  "Unable to load your reports.": {
+    "context": {
+      "feature_area": "report"
     }
   },
   "Unable to locate email information": {
@@ -98811,7 +99042,7 @@
   },
   "Unable to save checklist answers.": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "stepForm"
     }
   },
   "Unable to save goal.": {
@@ -99432,6 +99663,12 @@
         }
       },
       "feature_area": "hpc"
+    }
+  },
+  "Unable to submit the report.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "report"
     }
   },
   "Unable to submit the response.": {
@@ -107482,6 +107719,11 @@
       "feature_area": "workflow"
     }
   },
+  "Why you cannot write it": {
+    "context": {
+      "feature_area": "report"
+    }
+  },
   "Why-So analysis": {
     "context": {
       "feature_area": "reporting"
@@ -108073,6 +108315,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "cost-policies"
+    }
+  },
+  "Write the report": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "Write the sizing as type=amount pairs, such as vcpu=4 ram=8.": {},
@@ -108842,6 +109089,27 @@
       "feature_area": "cards"
     }
   },
+  "You declined the report.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "report"
+    }
+  },
+  "You declined this report.": {
+    "context": {
+      "feature_area": "report"
+    }
+  },
+  "You declined this report: {reason}": {
+    "context": {
+      "variables": {
+        "reason": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "report"
+    }
+  },
   "You do not have a reviewer profile yet.": {
     "context": {
       "feature_area": "reviewer"
@@ -108975,6 +109243,21 @@
       "feature_area": "order-auto-approval"
     }
   },
+  "You handed this report on: it is not yours to write until it is handed back.": {
+    "context": {
+      "feature_area": "report"
+    }
+  },
+  "You handed this report to {name}: it is theirs to write until they hand it back.": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "report"
+    }
+  },
   "You have access to multiple modes. Each gives you a tailored view of Waldur for a specific job. You can switch anytime from the sidebar.": {
     "context": {
       "feature_area": "micro-app-poc"
@@ -109050,6 +109333,11 @@
   "You have no quotas yet.": {
     "context": {
       "feature_area": "quotas"
+    }
+  },
+  "You have no reports to write on this proposal now.": {
+    "context": {
+      "feature_area": "report"
     }
   },
   "You have not been given access to an organization or project.": {},
@@ -109263,9 +109551,19 @@
       "feature_area": "invitations"
     }
   },
+  "You will not write this report: it is taken out of the step's work, with your reason.": {
+    "context": {
+      "feature_area": "report"
+    }
+  },
   "You will receive an email with your assigned proposals": {
     "context": {
       "feature_area": "invitations"
+    }
+  },
+  "You withdrew this report: it is no longer part of the step's work.": {
+    "context": {
+      "feature_area": "report"
     }
   },
   "You'll stop getting email about chat messages you haven't read.": {
@@ -109366,6 +109664,22 @@
   "Your answers are being submitted.": {
     "context": {
       "feature_area": "feedback"
+    }
+  },
+  "Your answers are saved, but the report to submit was not found. Reload the page and submit it again.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "report"
+    }
+  },
+  "Your answers not saved yet are kept in this tab and come back when you return to the report, but they are not saved.": {
+    "context": {
+      "feature_area": "report"
+    }
+  },
+  "Your answers not saved yet were changed and saved elsewhere since, so the form shows the saved version.": {
+    "context": {
+      "feature_area": "report"
     }
   },
   "Your application will be available in your dashboard with the relevant submitted information. If your application is rejected, it will remain available for 30 days so you can review the feedback. After this period, it will be automatically removed.": {
@@ -109661,7 +109975,13 @@
       "feature_area": "access"
     }
   },
-  "Your reports and reviews, soonest due first. Read the proposal here; the report is still written in the portal.": {
+  "Your report is submitted.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "report"
+    }
+  },
+  "Your reports and reviews, soonest due first. A report is written beside the proposal; a review is still written in the portal.": {
     "context": {
       "feature_area": "expert-workspace"
     }
@@ -123436,7 +123756,8 @@
         "date": {
           "type": "date"
         }
-      }
+      },
+      "feature_area": "proposal"
     }
   },
   "{task}: {proposal}": {

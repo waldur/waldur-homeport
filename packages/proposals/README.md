@@ -28,6 +28,9 @@ proposal domain built from them.
 | `review/reviewScale.ts`                    | The scale a call scores reviews on, and a score written against it                                           |
 | `files`                                    | Stored files of answers and documents: `isFileUpload`, `FileLink`, `downloadApiFile`                         |
 | `expert/proposalRoles.ts`                  | An expert's evaluator roles, and whether one opens its proposal now (`isRoleInEffect`)                       |
+| `stepForm/StepChecklistForm`               | A step's form (`step_checklist`) with Save, and the actions an app adds below it (`renderActions`)           |
+| `stepForm/answers.ts`                      | A form's answers: which are filled, which required ones are missing, what to send                            |
+| `stepForm/answerFileUploader.ts`           | Upload of a file answer, and its error wording                                                               |
 
 ## Rules
 
@@ -48,15 +51,16 @@ Follow the `waldur-form` extraction: `git mv` the module into this
 package, replace the old file in `src/` with a one-line re-export so the
 portal's imports do not change, and swap the module's `@/` imports for
 their package equivalents (`waldur-i18n-runtime`, `waldur-form`,
-`waldur-shell`'s `useManagedMutation`, `waldur-notifications`).
+`waldur-shell`'s `useManagedMutation`, `waldur-notifications`). What only
+the portal does around a moved piece stays in `src/`: the step's form there
+(`StepChecklistSection.tsx`) adds its accordion card, the rich-text editor
+and the navigation guard around `StepChecklistForm`.
 
 Still in `src/` and next in line:
 
 - `StepContributionsSection.tsx`: its card and delegation actions duplicate
   `ContributionCard` and `useContributionActions` here. Move it once the
   open MRs editing it (!8254, !8255) have merged, and drop the copies.
-- `StepChecklistSection.tsx`, the step's form: needs file upload in
-  `waldur-form`.
 - The portal's `StepInputsSection` and `ReleasedReportsSection` cards:
   their read-only parts are here, the cards stay in `src/` with what only
   the portal does in them (the applicant's response form, the release

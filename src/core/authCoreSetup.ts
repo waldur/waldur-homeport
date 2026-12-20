@@ -1,4 +1,8 @@
-import { configureAuthCore, isAuthenticated } from 'waldur-auth-core';
+import {
+  configureAuthCore,
+  forgetOtherUsersSessionData,
+  isAuthenticated,
+} from 'waldur-auth-core';
 import { requestReauthentication } from 'waldur-shell';
 
 import { isDemoPresetsEnabled } from '@/administration/demo-presets/gate';
@@ -70,7 +74,10 @@ export function setupAuthCore() {
     // cached getCurrentUser() would hand back whoever was signed in before.
     onLogin: async () => {
       resetSessionState();
-      await UsersService.refreshCurrentUser();
+      const user = await UsersService.refreshCurrentUser();
+      // What someone else kept in the tab (a form's draft, left by a
+      // session that expired) is not for this user.
+      if (user?.uuid) forgetOtherUsersSessionData(user.uuid);
     },
     onDemoReset: (preset) => {
       if (isDemoPresetsEnabled()) {

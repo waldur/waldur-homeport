@@ -18,12 +18,19 @@ import {
 import { ReleasedReportsSection } from './ReleasedReportsSection';
 import { StepInputsSection } from './StepInputsSection';
 
+// How the form stands, as the mocked section hands it to the step's buttons.
+const formState = vi.hoisted(() => ({ extra: {} as Record<string, unknown> }));
+
 vi.mock('../StepChecklistSection', async (importOriginal) => ({
   ...(await importOriginal()),
   StepChecklistSection: ({ canEdit, renderActions }) => (
     <div>
       {canEdit ? 'Response form' : 'Response read-only'}
-      {renderActions?.({ saveThen: (then) => then(), submitting: false })}
+      {renderActions?.({
+        saveThen: (then) => then(),
+        submitting: false,
+        ...formState.extra,
+      })}
     </div>
   ),
 }));
@@ -262,6 +269,24 @@ describe('StepInputsSection', () => {
     expect(
       screen.getByRole('button', { name: /Submit response/ }),
     ).toBeInTheDocument();
+  });
+
+  it('offers no submit while the form is not loaded or a file uploads', async () => {
+    for (const extra of [{ unavailable: true }, { uploading: true }]) {
+      formState.extra = extra;
+      const { unmount } = renderWithProviders(
+        <StepInputsSection
+          proposal={proposal}
+          steps={[responseStep]}
+          isApplicant
+        />,
+      );
+      expect(
+        await screen.findByRole('button', { name: /Submit response/ }),
+      ).toBeDisabled();
+      unmount();
+    }
+    formState.extra = {};
   });
 
   it('says when such a step has no form to fill', async () => {

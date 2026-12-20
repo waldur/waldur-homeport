@@ -485,6 +485,16 @@ describe('authNavigation', () => {
       expect(AuthTokenStorage.get()).toBeNull();
       expect(router.stateService.go).toHaveBeenCalledWith('login');
     });
+
+    it('keeps what the user kept in the tab, for their return', () => {
+      // A session that expired (a 401) ends here too.
+      sessionStorage.setItem('waldur/user-session/app/draft:u1:c1', '{}');
+      localLogout();
+      expect(
+        sessionStorage.getItem('waldur/user-session/app/draft:u1:c1'),
+      ).toBe('{}');
+      sessionStorage.clear();
+    });
   });
 
   describe('explicitLogout', () => {
@@ -496,6 +506,17 @@ describe('authNavigation', () => {
       explicitLogout();
       expect(RedirectStorage.get()).toBeNull();
       expect(router.stateService.go).toHaveBeenCalledWith('login');
+    });
+
+    it('forgets what the user kept in the tab', () => {
+      sessionStorage.setItem('waldur/user-session/app/draft:u1:c1', '{}');
+      sessionStorage.setItem('waldur/other', '1');
+      explicitLogout();
+      expect(
+        sessionStorage.getItem('waldur/user-session/app/draft:u1:c1'),
+      ).toBeNull();
+      expect(sessionStorage.getItem('waldur/other')).toBe('1');
+      sessionStorage.clear();
     });
   });
 

@@ -17,12 +17,12 @@ is not archived (`visibleTo.positions`, from `users/me` `call_positions`).
 One page, grouped by kind and, within each, by call and cut-off. A group with
 nothing in it is left out; with nothing at all the page says so.
 
-| Group                                    | From                                                                                                                                                                                                                                                            | Action                                                   |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Waiting for your contract                | `proposal-expert-contracts/?user_uuid=<me>&is_signed=false`, and the roles of `proposal-role-assignments/?user_uuid=<me>&is_active=true` with `awaits_expert_contract`, with no conflict on record, on a proposal still under evaluation (submitted, in review) | none: the office records the signature                   |
-| Confirm you have no conflict of interest | `proposal-role-assignments/?user_uuid=<me>&is_active=true`, those awaiting confirmation and not awaiting an expert contract, with no conflict on record, on a proposal still under evaluation (submitted, in review)                                            | `confirm_no_conflict` or `report_conflict`               |
-| Invitations                              | `call-reviewer-pools/?my_invitations=true&invitation_status=pending`, and the pending items of `my-assignment-batches/?status=sent`                                                                                                                             | accept or decline                                        |
-| Reports to write                         | `proposal-my-tasks/`, the contributions, reviews, steps and round reports                                                                                                                                                                                       | reads the proposal here, writes the report in the portal |
+| Group                                    | From                                                                                                                                                                                                                                                            | Action                                                                         |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Waiting for your contract                | `proposal-expert-contracts/?user_uuid=<me>&is_signed=false`, and the roles of `proposal-role-assignments/?user_uuid=<me>&is_active=true` with `awaits_expert_contract`, with no conflict on record, on a proposal still under evaluation (submitted, in review) | none: the office records the signature                                         |
+| Confirm you have no conflict of interest | `proposal-role-assignments/?user_uuid=<me>&is_active=true`, those awaiting confirmation and not awaiting an expert contract, with no conflict on record, on a proposal still under evaluation (submitted, in review)                                            | `confirm_no_conflict` or `report_conflict`                                     |
+| Invitations                              | `call-reviewer-pools/?my_invitations=true&invitation_status=pending`, and the pending items of `my-assignment-batches/?status=sent`                                                                                                                             | accept or decline                                                              |
+| Reports to write                         | `proposal-my-tasks/`, the contributions, reviews, steps and round reports                                                                                                                                                                                       | a report on a proposal: its panel here; a review or a round report: the portal |
 
 The unsigned contracts and the roles waiting for one are grouped by call: a
 role names no cut-off, so it shares the heading of a contract for the whole
@@ -95,13 +95,96 @@ leaves them listed too. The page shows the proposal's content, never its
 applicant team: what the API returns about the team follows the call's
 disclosure setting, and none of it is put on the page.
 
+## Writing a report
+
+Beside the tabs, a panel holds the reports the user writes on the
+proposal (`ReportPanel`, `report/reportSteps.ts`), apart from an
+offering's assessment:
+
+- each contribution the user holds (`contributions/`; the backend makes
+  one per contributor when the step starts, so a lead-only step has none
+  for a second rapporteur), each in a card of its own: one handed to them
+  is a second card on its step. A review's slot (`review_uuid`) is the
+  review's, written in the portal, and a step where the user holds one
+  opens no blank report either;
+- each started step they write with no contribution yet, as their role,
+  or its lead, came after the step started: their role names the step's
+  contributors (`contributor_proposal_role_uuid`, `contributors_lead_only`)
+  or their tasks ask them to contribute to it (the step's own task,
+  `step:<step>:contribute`, or a contribute task about a slot new to the
+  page; one about a slot the contributions hold, or the user held on the
+  page before, is stale, as after a hand-back). The form is the step's blank one; the
+  first save, file or submission makes their slot, as in the portal, and
+  the slot takes over the card: while its form holds answers not saved,
+  or is being submitted, it stays the blank one, and its answers stay in
+  view as it turns into the slot's;
+- each step not started yet that the user's roles will write.
+
+A contribution taken away (withdrawn, expired) opens no new one; a form
+with answers not saved stays while its report is read as gone, and a
+report the user withdrew (a call manager's decline) stays, saying so. No
+blank report opens while the contributions are unknown or their last read
+failed: the panel says it could not load them, with a retry. A task on
+Tasks to write a report, or to take over one handed to the user, opens
+the panel at its card (`proposals/<uuid>/#report-<call step>-<slot>`, or
+`#report-<call step>` for the step's first), kept in view while the forms
+around it load, until the user scrolls; an offering's assessment, a
+review and a step to complete still open in the portal. On an archived
+call the form is read-only, with the portal's reason on the card, and
+Accept and Hand back are disabled with it; a report the user handed on
+says to whom, and one handed back leaves the panel, answers not saved
+and all. The steps and the contributions are read again when the user
+comes back to the tab, as the tasks are, so what a report waits for and
+which reports are theirs follow; the forms themselves are not, and a
+form with answers not saved holds its card. After a failed read the
+reports load again in their own column, the tab open staying.
+
+| Part            | From                                                                                                                                                                                                                                                                                         |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Earlier reports | the step's inputs (`step_inputs`), an offering's assessment left to the Technical assessment tab: a consolidated report's individual ones                                                                                                                                                    |
+| The form        | `step_checklist/`, through `waldur-proposals`' `StepChecklistForm`, the portal's; Save draft sends `submit_step_checklist_answers/`                                                                                                                                                          |
+| Submit report   | saves what is not saved yet, then `submit_contribution/` (with an outcome when the step has outcomes); disabled, naming them, while a required answer is missing or an answer is to correct, and while a file uploads; not offered when the form failed to load (it says so, with Try again) |
+| Decline         | `decline_contribution/`: with a reason, taking it out of the step's work; for a report handed to the user, Hand back returns it to its holder, keeping no reason. It warns when answers are not saved, and waits for a submission under way                                                  |
+| Handed to you   | a report handed to the user and not accepted yet: Accept (`accept_contribution/`) or Hand back                                                                                                                                                                                               |
+| Discussion      | a link to the step's discussion in the portal, where the call has one: its room is the portal's chat                                                                                                                                                                                         |
+
+Leaving the page with answers not saved asks first, once however many forms
+hold them: the browser's prompt on closing the tab or following a portal
+link, the app's on its own links (`block` in the app router), which says
+the answers are kept in the tab but not saved. The browser's back and
+forward are not intercepted, and one while the app asks closes the
+question and drops the move asked about. Instead a form keeps a draft of
+the answers not saved in the tab's `sessionStorage`
+(`report/reportDraft.tsx`), per user and per report (the slot, or the
+proposal's step for a report with no slot yet, which the slot takes over
+once a save or a file makes it), written shortly after each change and as
+the form goes, each answer with the saved one it was typed over. Coming
+back, the form's answers are read afresh, and the form takes back as
+unsaved only the answers whose saved one is still the one they were typed
+over, saying so, with Discard; one saved since, elsewhere, shows the saved
+version, and the notice says so. A successful save or submission,
+Discard, a decline or hand-back, and the report turning read-only
+(submitted, declined, closed, archived) drop the draft. Files are not
+kept: a file question, or a group with one, is left out of it. The drafts
+are kept under waldur-auth-core's `USER_SESSION_PREFIX`: signing out on
+purpose (the portal's logout page) forgets them, a session that expires
+keeps them for the user's return, and signing in, as the app opens,
+forgets any other user's. Only the user's own slot, never one handed to
+them, takes over a blank report's draft.
+
+A step not started yet shows "Not open yet" and what it waits for: the
+reports of the steps it reads, or, where the backend says they are all in
+(`ready_to_complete`, given to whoever completes the step), the step's
+completion, with a link to the portal for them. A submitted report shows its answers read-only, a declined
+one the reason given.
+
 Not yet here, each with its own issue: viewing a PDF in the page (the API
 serves documents inline with waldur/waldur-mastermind#1624; until then each
-document has Download, and its row has room for a View action), writing the
-report (#803: Tasks links each report to the portal's form, "Write in the
-portal"), availability for the next cut-off (waldur/waldur-mastermind#1630),
-panels (#804) and the profile (#805). Until then the sidebar links to the
-portal's reviewer profile.
+document has Download, and its row has room for a View action), a rating
+scale's step (waldur/waldur-mastermind#1725: `ratingStep` in
+`packages/projects` reads it), availability for the next cut-off
+(waldur/waldur-mastermind#1630), panels (#804) and the profile (#805).
+Until then the sidebar links to the portal's reviewer profile.
 
 ## Run it
 

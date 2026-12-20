@@ -15,6 +15,8 @@ import { useRouter } from '@uirouter/react';
 import { useEffect, FunctionComponent } from 'react';
 import { apiAuthLogout } from 'waldur-js-client';
 
+import { forgetUserSessionData } from 'waldur-auth-core';
+
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { RedirectStorage } from '@/core/StorageManager';
 import { translate } from '@/i18n';
@@ -26,6 +28,10 @@ import { clearAuthCache } from './authNavigation';
 export const LogoutPage: FunctionComponent = () => {
   const router = useRouter();
   useEffect(() => {
+    // Signing out on purpose: what the user typed and kept in the tab (a
+    // form's draft) is not for whoever uses the tab next. A session that
+    // merely ends keeps it for the user's return.
+    forgetUserSessionData();
     // Delete this session's event consumers while still authenticated — the
     // backend tears down their RabbitMQ queues and users, so the DRF token
     // being deleted below stops working as a broker credential immediately

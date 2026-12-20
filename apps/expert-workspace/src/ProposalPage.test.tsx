@@ -853,9 +853,11 @@ describe('Expert workspace: my proposals', () => {
     expect(screen.getByText('Panel member')).toBeTruthy();
   });
 
-  it('links a report task to the proposal in the app and its form in the portal', async () => {
+  it('links a review task to the proposal in the app and its form in the portal', async () => {
     withRoles([]);
-    vi.mocked(proposalMyTasksList).mockResolvedValue(page([task()]));
+    vi.mocked(proposalMyTasksList).mockResolvedValue(
+      page([task({ needed: 'review', target: 'review', target_uuid: 'rv1' })]),
+    );
     renderApp();
     const read = await screen.findByRole('link', {
       name: 'Read the proposal',
@@ -865,6 +867,6 @@ describe('Expert workspace: my proposals', () => {
       screen
         .getByRole('link', { name: 'Write in the portal' })
         .getAttribute('href'),
-    ).toMatch(new RegExp(`/proposals/${P1}/#step-contributions-cs-report$`));
+    ).toMatch(/\/proposal-review\/rv1\/$/);
   });
 });
