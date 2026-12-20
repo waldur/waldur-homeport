@@ -40,6 +40,7 @@ import {
   useAwardOrders,
   useRequestedOfferings,
   useTaskSummary,
+  useTeamSlots,
 } from './queries';
 import {
   navigate,
@@ -102,6 +103,8 @@ export const App = () => {
   const summary = useTaskSummary(provider?.uuid);
   const waiting = useRequestedOfferings(provider?.uuid, ['requested']);
   const awardsWaiting = useAwardOrders(provider?.uuid, ['pending-provider']);
+  // The same list the Technical assessments page shows, so the two agree.
+  const teamSlots = useTeamSlots(provider?.uuid);
 
   const navItem = (page: PageKey, icon: ReactElement, count?: number) => {
     const href = pageHref(page);
@@ -154,7 +157,13 @@ export const App = () => {
               {navItem('offerings', <PackageIcon size={20} weight="bold" />)}
             </SidebarSection>
             <SidebarSection label={translate('ASSESSMENT')}>
-              {navItem('team', <UsersThreeIcon size={20} weight="bold" />)}
+              {navItem(
+                'team',
+                <UsersThreeIcon size={20} weight="bold" />,
+                // The team's open assessments. Without a provider the slots
+                // are every one the user can see: no count, as above.
+                provider ? teamSlots.data?.length : undefined,
+              )}
             </SidebarSection>
             <SidebarSection label={translate('AWARDS')}>
               {navItem(

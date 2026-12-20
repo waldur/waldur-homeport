@@ -101,9 +101,14 @@ A provider has two checkpoints after a proposal is awarded:
   and search on Awards and Proposals. Team slots and Demand come from
   endpoints that are not paginated, so `QueryTable` (`src/components.tsx`)
   pages them in the browser. The inbox's previews and the sidebar's counts
-  still fetch the whole Call invitations, Awards to provision and My tasks
-  lists; they need a
+  still fetch the whole Call invitations, Awards to provision, My tasks and
+  team slots lists; they need a
   count of their own first.
+- **The sidebar counts what waits for the provider:** the user's tasks on
+  Inbox, requests to answer on Call invitations, open team slots on Technical
+  assessments, and award orders to approve on Awards to provision. With no
+  provider selected the lists hold everything the user can see, so only Inbox
+  is counted.
 - **A list without a title bar has no Refresh.** Call invitations, My tasks and the
   in-memory lists show the table's error view if they fail to load, and are
   retried by reloading the page.
