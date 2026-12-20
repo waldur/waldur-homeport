@@ -2003,12 +2003,6 @@
     }
   },
   "AS token / HS token": {},
-  "ASSESSMENT": {
-    "context": {
-      "feature_area": "provider-calls",
-      "has_api_calls": true
-    }
-  },
   "AWARDS": {
     "context": {
       "feature_area": "provider-calls",
@@ -13108,6 +13102,12 @@
       "feature_area": "steps"
     }
   },
+  "CALLS": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
+    }
+  },
   "CIDR": {
     "context": {
       "primary_ui_type": "title",
@@ -22528,12 +22528,6 @@
   },
   "Cyprus": {},
   "Czech Republic": {},
-  "DEMAND": {
-    "context": {
-      "feature_area": "provider-calls",
-      "has_api_calls": true
-    }
-  },
   "DH group": {
     "context": {
       "feature_area": "options"
@@ -58789,12 +58783,6 @@
       "feature_area": "analysis"
     }
   },
-  "PARTICIPATION": {
-    "context": {
-      "feature_area": "provider-calls",
-      "has_api_calls": true
-    }
-  },
   "PDF": {
     "context": {
       "feature_area": "core"
@@ -58940,6 +58928,12 @@
   "PROJECTS": {
     "context": {
       "feature_area": "ai-inference"
+    }
+  },
+  "PROPOSALS": {
+    "context": {
+      "feature_area": "provider-calls",
+      "has_api_calls": true
     }
   },
   "Pace": {
