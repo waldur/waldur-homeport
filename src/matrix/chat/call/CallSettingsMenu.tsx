@@ -18,7 +18,8 @@ interface CallSettingsMenuProps {
   /**
    * Render the popover inside this element. Needed when the call is
    * fullscreened — the Fullscreen API only paints the fullscreened subtree, so
-   * anything portaled to <body> would be invisible. Everywhere else it stays
+   * anything portaled to <body> would be invisible. In Picture-in-Picture,
+   * <body> is the main window's. Everywhere else it stays
    * in <body>: Safari mis-paints the drawer's content while a fixed layer sits
    * inside the drawer.
    */

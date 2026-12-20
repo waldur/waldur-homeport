@@ -5,13 +5,22 @@ import { useMatrixClient } from './useMatrixClient';
 import { useRoomMemberNames } from './useRoomMemberNames';
 import { isBotUser, resolveMemberName } from './utils';
 
-/** The active room's members who can be @-mentioned, by display name. */
-export function useMentionCandidates(): MentionCandidate[] {
+interface MentionRoom {
+  roomId: string | null;
+  roomUuid: string | null;
+}
+
+/** Members of `target`, or the active room, to @-mention, by display name. */
+export function useMentionCandidates(target?: MentionRoom): MentionCandidate[] {
   const { client, activeRoomId, activeRoomUuid, userId } = useMatrixClient();
-  const memberNames = useRoomMemberNames(activeRoomUuid);
+  const { roomId, roomUuid } = target ?? {
+    roomId: activeRoomId,
+    roomUuid: activeRoomUuid,
+  };
+  const memberNames = useRoomMemberNames(roomUuid);
   return useMemo(() => {
-    if (!client || !activeRoomId) return [];
-    const room = client.getRoom(activeRoomId);
+    if (!client || !roomId) return [];
+    const room = client.getRoom(roomId);
     if (!room) return [];
     return (
       room
@@ -28,5 +37,5 @@ export function useMentionCandidates(): MentionCandidate[] {
           a.displayName.localeCompare(b.displayName),
         )
     );
-  }, [client, activeRoomId, userId, memberNames]);
+  }, [client, roomId, userId, memberNames]);
 }
