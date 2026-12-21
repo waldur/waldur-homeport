@@ -11,7 +11,11 @@ import {
   TextGroup,
 } from 'waldur-form';
 import { formatDate, translate } from 'waldur-i18n-runtime';
-import { CoiDisclosureForm, coiDisclosuresCreate } from 'waldur-js-client';
+import {
+  CoiDisclosureForm,
+  coiDisclosuresCreate,
+  coiDisclosuresWithdraw,
+} from 'waldur-js-client';
 import { QueryState, SectionCard } from 'waldur-layout';
 import { useManagedMutation } from 'waldur-shell';
 import {
@@ -187,7 +191,61 @@ const DisclosureFormDialog = ({
   );
 };
 
-const DisclosureRow = ({ disclosure }: { disclosure: CoiDisclosureForm }) => {
+/**
+ * Withdraws a disclosure the expert filed. The API keeps it on record,
+ * marked withdrawn; it no longer counts for a call that requires one.
+ */
+const WithdrawDisclosureButton = ({
+  disclosure,
+  profileUuid,
+}: {
+  disclosure: CoiDisclosureForm;
+  profileUuid: string;
+}) => {
+  const scope = disclosure.call_name || translate('General');
+  const confirmation = useMemo(
+    () => ({
+      title: translate('Withdraw disclosure'),
+      body: translate(
+        'Withdraw your disclosure for {scope}? It stays on record, marked withdrawn. A call that requires a disclosure before review asks you to file a new one.',
+        { scope },
+      ),
+      options: {
+        type: 'warning' as const,
+        positiveButton: translate('Withdraw'),
+      },
+    }),
+    [scope],
+  );
+  const { mutate, isPending } = useManagedMutation<any, any, void>({
+    mutationFn: () =>
+      coiDisclosuresWithdraw({ path: { uuid: disclosure.uuid } }),
+    successMessage: translate('Your disclosure has been withdrawn.'),
+    errorMessage: translate('Unable to withdraw the disclosure.'),
+    invalidateQueries: [
+      { queryKey: [EXPERT_WORKSPACE_QUERY_KEY, 'disclosures', profileUuid] },
+    ],
+    confirmation,
+  });
+  return (
+    <BaseButton
+      size="sm"
+      variant="text-secondary"
+      label={translate('Withdraw')}
+      aria-label={translate('Withdraw disclosure for {scope}', { scope })}
+      pending={isPending}
+      onClick={() => mutate()}
+    />
+  );
+};
+
+const DisclosureRow = ({
+  disclosure,
+  profileUuid,
+}: {
+  disclosure: CoiDisclosureForm;
+  profileUuid: string;
+}) => {
   const relationships = declaredRelationships(disclosure);
   const state = disclosureState(disclosure);
   return (
@@ -222,24 +280,43 @@ const DisclosureRow = ({ disclosure }: { disclosure: CoiDisclosureForm }) => {
             until: formatDate(disclosure.valid_until),
           })}
         </span>
+        {disclosure.withdrawn_at ? (
+          <span className="text-sm text-tertiary">
+            {translate('Withdrawn {date}', {
+              date: formatDate(disclosure.withdrawn_at),
+            })}
+          </span>
+        ) : null}
       </div>
-      <Badge variant={state === 'current' ? 'success' : 'neutral'} shape="pill">
-        {
+      <div className="flex items-center gap-2">
+        <Badge
+          variant={state === 'current' ? 'success' : 'neutral'}
+          shape="pill"
+        >
           {
-            current: translate('Current'),
-            expired: translate('Expired'),
-            withdrawn: translate('Withdrawn'),
-          }[state]
-        }
-      </Badge>
+            {
+              current: translate('Current'),
+              expired: translate('Expired'),
+              withdrawn: translate('Withdrawn'),
+            }[state]
+          }
+        </Badge>
+        {disclosure.is_current ? (
+          <WithdrawDisclosureButton
+            disclosure={disclosure}
+            profileUuid={profileUuid}
+          />
+        ) : null}
+      </div>
     </li>
   );
 };
 
 /**
  * The conflict-of-interest disclosures the expert has filed
- * (`coi-disclosures/`), and a new one. The API keeps a filed disclosure as it is: it cannot be
- * changed or removed here.
+ * (`coi-disclosures/`), a new one, and withdrawing one. The API keeps a
+ * filed disclosure as it is: it is not changed or deleted, a withdrawn one
+ * stays on record marked withdrawn.
  */
 export const DisclosuresSection = ({
   profileUuid,
@@ -300,7 +377,11 @@ export const DisclosuresSection = ({
         {() => (
           <ul className="m-0 flex list-none flex-col p-0">
             {rows.map((disclosure) => (
-              <DisclosureRow key={disclosure.uuid} disclosure={disclosure} />
+              <DisclosureRow
+                key={disclosure.uuid}
+                disclosure={disclosure}
+                profileUuid={profileUuid}
+              />
             ))}
           </ul>
         )}
