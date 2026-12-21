@@ -123,8 +123,18 @@ export const fetchMyOpenAssignmentBatches = async (): Promise<
 };
 
 /**
- * The user's expert contracts not yet signed: the positions they hold give
- * no access to a proposal until the contract is.
+ * Whether the contract's call grants its expert roles only under a signed
+ * contract. A backend that does not say is taken to require it, as before.
+ */
+const callRequiresContract = (contract: ExpertContract) =>
+  (contract as ExpertContract & { call_requires_contract?: boolean })
+    .call_requires_contract !== false;
+
+/**
+ * The user's expert contracts not yet signed on calls that require one: the
+ * positions they hold give no access to a proposal until the contract is.
+ * On a call that does not require it the contract is only on record, and
+ * nothing waits for its signature.
  */
 export const fetchMyUnsignedContracts = (
   userUuid: string,
@@ -138,7 +148,7 @@ export const fetchMyUnsignedContracts = (
         page_size: MAX_PAGE_SIZE,
       },
     }),
-  );
+  ).then((contracts) => contracts.filter(callRequiresContract));
 
 /**
  * Everything waiting for the user across calls, soonest due first. With
