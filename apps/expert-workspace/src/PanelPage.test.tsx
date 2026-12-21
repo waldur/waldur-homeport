@@ -486,10 +486,8 @@ describe('Expert workspace: Panel', () => {
       page([availability(false)]),
     );
     renderApp();
-    await screen.findByText('Nothing is waiting for you');
-    await waitFor(() =>
-      expect(proposalExpertAvailabilityList).toHaveBeenCalled(),
-    );
+    // A panel member not answered for the cut-off is asked on Tasks.
+    await screen.findByText('Next cut-off');
     expect(screen.queryByRole('button', { name: 'Panels' })).toBeNull();
   });
 

@@ -130,8 +130,14 @@ describe('Expert workspace: Profile & availability', () => {
     vi.mocked(coiDisclosuresList).mockResolvedValue(page([]));
   });
 
+  // jsdom has no scrollIntoView: the scroll tests stub it, and it goes
+  // back to what it was after each test.
+  const scrollIntoView = Element.prototype.scrollIntoView;
+
   afterEach(() => {
     vi.restoreAllMocks();
+    window.location.href = 'http://localhost/';
+    Element.prototype.scrollIntoView = scrollIntoView;
   });
 
   it('shows ORCID, expertise and publications, newest first', async () => {
@@ -236,6 +242,32 @@ describe('Expert workspace: Profile & availability', () => {
         size: 'md',
       },
     );
+  });
+
+  it('opens at the availability when a link names it, once its rows are in', async () => {
+    const scrolled: string[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this.id);
+    };
+    window.location.href = 'http://localhost/profile/#availability';
+    vi.mocked(proposalExpertAvailabilityList).mockResolvedValue(
+      page([round('r1')]),
+    );
+    renderApp();
+    await screen.findByTestId('availability-row');
+    await waitFor(() => expect(scrolled).toEqual(['availability']));
+  });
+
+  it('stays at the top when no link names the availability', async () => {
+    const scrolled = vi.fn();
+    Element.prototype.scrollIntoView = scrolled;
+    window.location.href = 'http://localhost/profile/';
+    vi.mocked(proposalExpertAvailabilityList).mockResolvedValue(
+      page([round('r1')]),
+    );
+    renderApp();
+    await screen.findByTestId('availability-row');
+    expect(scrolled).not.toHaveBeenCalled();
   });
 
   it('sends the answer the dialog is given', async () => {

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -8,6 +8,8 @@ import {
   externalLinksList,
   myAssignmentBatchesList,
   myAssignmentBatchesRetrieve,
+  proposalExpertAvailabilityAnswer,
+  proposalExpertAvailabilityList,
   proposalExpertContractsList,
   proposalMyTasksList,
   proposalRoleAssignmentsList,
@@ -59,6 +61,51 @@ const task = (key: string, needed: string, extra = {}) => ({
   ...extra,
 });
 
+/** A step not started yet that the user's role will write for. */
+const upcoming = (key: string, extra = {}) =>
+  task(key, 'contribute', {
+    key: `upcoming:${key}`,
+    is_upcoming: true,
+    waits_for: ['Individual reports'],
+    step_name: 'Consolidated report',
+    due_at: null,
+    progress: null,
+    role_name: 'Rapporteur',
+    is_lead: true,
+    ...extra,
+  });
+
+const round = (uuid: string, extra = {}) => ({
+  round_uuid: uuid,
+  round_name: `Cut-off ${uuid}`,
+  round_cutoff_time: '2027-09-01T12:00:00Z',
+  round_lifecycle_state: 'open',
+  call_uuid: 'regular',
+  call_name: 'Regular access 2027',
+  user_uuid: 'expert-1',
+  user_full_name: 'Expert One',
+  panels: [],
+  expert_answer: null,
+  expert_note: '',
+  expert_answered_at: null,
+  office_decision: null,
+  office_note: '',
+  office_decided_at: null,
+  office_decided_by_full_name: null,
+  is_available: false,
+  ...extra,
+});
+
+/** The rows of the report tables, header rows left out. */
+const reportRows = () =>
+  screen
+    .getAllByRole('row')
+    .filter((row) => !within(row).queryAllByRole('columnheader').length);
+
+/** The sidebar's Tasks entry, with its count. */
+const tasksNavText = () =>
+  screen.getByRole('button', { name: /^Tasks/ }).textContent;
+
 const renderApp = () =>
   render(
     <QueryClientProvider
@@ -91,6 +138,7 @@ describe('Expert workspace: Tasks', () => {
     vi.mocked(callReviewerPoolsList).mockResolvedValue(page([]));
     vi.mocked(myAssignmentBatchesList).mockResolvedValue({ data: [] } as any);
     vi.mocked(proposalMyTasksList).mockResolvedValue(page([]));
+    vi.mocked(proposalExpertAvailabilityList).mockResolvedValue(page([]));
   });
 
   afterEach(() => {
@@ -452,5 +500,262 @@ describe('Expert workspace: Tasks', () => {
         screen.getByRole('button', { name: /^Tasks/ }).textContent,
       ).toContain('2'),
     );
+  });
+  it("shows the user's part and where each report stands, with the link to go on", async () => {
+    vi.mocked(proposalMyTasksList).mockResolvedValue(
+      page([
+        task('1', 'contribute', {
+          proposal_slug: 'REG-27-03-001',
+          call_step_uuid: 'cs-ind',
+          role_name: 'Rapporteur',
+          is_lead: true,
+          progress: {
+            status: 'draft',
+            answered: 3,
+            required: 5,
+            last_saved_at: '2027-04-01T10:00:00Z',
+          },
+        }),
+        task('2', 'contribute', {
+          call_step_uuid: 'cs-ind',
+          role_name: 'Rapporteur',
+          is_lead: false,
+          progress: {
+            status: 'not_started',
+            answered: 0,
+            required: 5,
+            last_saved_at: null,
+          },
+        }),
+        // The backend's name already says lead: not marked twice.
+        task('3', 'contribute', {
+          call_step_uuid: 'cs-ind',
+          role_name: 'Lead rapporteur',
+          is_lead: true,
+          progress: null,
+        }),
+        task('4', 'accept_delegation', {
+          call_step_uuid: 'cs-ind',
+          role_name: 'Rapporteur',
+          is_lead: false,
+        }),
+      ]),
+    );
+    renderApp();
+    await screen.findByText('Reports to write');
+    const [draft, notStarted, noForm, handedOver] = reportRows();
+
+    expect(draft.textContent).toContain('REG-27-03-001');
+    expect(within(draft).getByTestId('report-part-notes').textContent).toBe(
+      'Rapporteur (lead)',
+    );
+    expect(within(draft).getByText('Draft saved')).toBeTruthy();
+    expect(within(draft).getByText('3 of 5 answered')).toBeTruthy();
+    expect(
+      within(draft).getByRole('link', { name: 'Continue: Proposal 1' }),
+    ).toBeTruthy();
+
+    expect(
+      within(notStarted).getByTestId('report-part-notes').textContent,
+    ).toBe('Rapporteur');
+    expect(within(notStarted).getByText('Not started')).toBeTruthy();
+    expect(
+      within(notStarted).getByRole('link', { name: 'Start: Proposal 2' }),
+    ).toBeTruthy();
+
+    expect(within(noForm).getByTestId('report-part-notes').textContent).toBe(
+      'Lead rapporteur',
+    );
+    expect(
+      within(noForm).getByRole('link', {
+        name: 'Write the report: Proposal 3',
+      }),
+    ).toBeTruthy();
+    expect(within(noForm).queryByText('Not started')).toBeNull();
+
+    // A report handed over is taken over or handed back, whatever its form.
+    expect(
+      within(handedOver).getByTestId('report-part-notes').textContent,
+    ).toBe('Task 4 · Rapporteur');
+    expect(
+      within(handedOver).getByRole('link', {
+        name: 'Take over or hand back: Proposal 4',
+      }),
+    ).toBeTruthy();
+  });
+
+  it('asks for the steps coming up, lists them last and locked, and counts none', async () => {
+    vi.mocked(proposalMyTasksList).mockResolvedValue(
+      page([
+        task('1', 'contribute'),
+        upcoming('2'),
+        upcoming('3', { waits_for: [] }),
+      ]),
+    );
+    renderApp();
+    await screen.findByText('Reports to write');
+    expect(vi.mocked(proposalMyTasksList).mock.calls[0][0].query).toMatchObject(
+      { include_upcoming: true },
+    );
+
+    const [open, waiting, notYet] = reportRows();
+    expect(
+      within(open).getByRole('link', {
+        name: 'Write the report: Proposal 1',
+      }),
+    ).toBeTruthy();
+    expect(
+      within(waiting).getByText('Opens when Individual reports are in'),
+    ).toBeTruthy();
+    expect(within(notYet).getByText('Not started yet')).toBeTruthy();
+    for (const row of [waiting, notYet]) {
+      // Nothing to write yet: the proposal can be read, no more.
+      expect(
+        within(row)
+          .getAllByRole('link')
+          .map((link) => link.textContent),
+      ).toEqual(['Read the proposal']);
+      // No deadline either.
+      expect(row.textContent).not.toMatch(/2027|Overdue/);
+    }
+    // Each link names its proposal, as every row has the same ones.
+    expect(
+      within(waiting).getByRole('link', {
+        name: 'Read the proposal: Proposal 2',
+      }),
+    ).toBeTruthy();
+    // Only the open report is counted.
+    await waitFor(() => expect(tasksNavText()).toMatch(/Tasks\D*1$/));
+  });
+
+  it('says nothing is waiting when only steps coming up are listed, and counts nothing', async () => {
+    vi.mocked(proposalMyTasksList).mockResolvedValue(page([upcoming('1')]));
+    renderApp();
+    expect(await screen.findByText('Nothing is waiting for you')).toBeTruthy();
+    expect(
+      screen.getByText('Opens when Individual reports are in'),
+    ).toBeTruthy();
+    expect(tasksNavText()).not.toMatch(/\d/);
+  });
+
+  it('asks for the availability of the soonest cut-off not answered, and saves the answer', async () => {
+    const user = userEvent.setup();
+    let answered = false;
+    vi.mocked(proposalExpertAvailabilityList).mockImplementation((() =>
+      Promise.resolve(
+        page(
+          answered
+            ? [
+                round('r1', { expert_answer: 'available' }),
+                round('r2', { expert_answer: 'unavailable' }),
+                round('r3', { office_decision: 'available' }),
+              ]
+            : [
+                round('r1', { expert_answer: 'available' }),
+                round('r2', { expert_note: 'Away in August' }),
+                round('r3'),
+              ],
+        ),
+      )) as any);
+    vi.mocked(proposalExpertAvailabilityAnswer).mockImplementation((() => {
+      answered = true;
+      return Promise.resolve({
+        data: round('r2', { expert_answer: 'unavailable' }),
+      });
+    }) as any);
+    renderApp();
+    const card = await screen.findByTestId('next-cutoff');
+    expect(card.textContent).toContain(
+      'Tell the peer-review office whether you can review for Cut-off r2 of Regular access 2027.',
+    );
+    expect(
+      within(card)
+        .getByRole('link', { name: 'Add a note on your profile' })
+        .getAttribute('href'),
+    ).toMatch(/\/profile\/#availability$/);
+
+    await user.click(
+      within(card).getByRole('button', { name: 'Not available' }),
+    );
+    expect(proposalExpertAvailabilityAnswer).toHaveBeenCalledWith({
+      body: { round_uuid: 'r2', available: false, note: 'Away in August' },
+    });
+    // Read again: nothing is left to answer, so the card goes.
+    await waitFor(() => expect(screen.queryByTestId('next-cutoff')).toBeNull());
+    expect(await screen.findByText('Nothing is waiting for you')).toBeTruthy();
+  });
+
+  it('waits for the availability before saying nothing is waiting', async () => {
+    // One answer for every read: the sidebar's panels read it too.
+    let answer: (value: unknown) => void = () => undefined;
+    const answered = new Promise((resolve) => {
+      answer = resolve;
+    });
+    vi.mocked(proposalExpertAvailabilityList).mockReturnValue(answered as any);
+    renderApp();
+    await waitFor(() => expect(proposalMyTasksList).toHaveBeenCalled());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    expect(screen.queryByText('Nothing is waiting for you')).toBeNull();
+
+    await act(() => {
+      answer(page([round('r1')]));
+      return answered;
+    });
+    expect(await screen.findByTestId('next-cutoff')).toBeTruthy();
+    expect(screen.queryByText('Nothing is waiting for you')).toBeNull();
+  });
+
+  it('lets one answer at a time be sent, and both again once a save fails', async () => {
+    const user = userEvent.setup();
+    vi.mocked(proposalExpertAvailabilityList).mockResolvedValue(
+      page([round('r1')]),
+    );
+    let fail: (reason: unknown) => void = () => undefined;
+    vi.mocked(proposalExpertAvailabilityAnswer).mockReturnValue(
+      new Promise((_, reject) => {
+        fail = reject;
+      }) as any,
+    );
+    renderApp();
+    const card = await screen.findByTestId('next-cutoff');
+    const available = () =>
+      within(card).getByRole('button', {
+        name: /^Available/,
+      }) as HTMLButtonElement;
+    const unavailable = () =>
+      within(card).getByRole('button', {
+        name: /^Not available/,
+      }) as HTMLButtonElement;
+
+    await user.click(available());
+    // The answer is being saved: neither can be sent meanwhile.
+    await waitFor(() => expect(available().disabled).toBe(true));
+    expect(unavailable().disabled).toBe(true);
+    expect(unavailable().getAttribute('aria-describedby')).toBeTruthy();
+    expect(proposalExpertAvailabilityAnswer).toHaveBeenCalledTimes(1);
+
+    act(() => fail({ response: { status: 500 } }));
+    // Not saved: the card stays, and either answer can be sent again.
+    await waitFor(() => expect(available().disabled).toBe(false));
+    expect(unavailable().disabled).toBe(false);
+    expect(screen.getByTestId('next-cutoff')).toBeTruthy();
+  });
+
+  it('asks nothing about availability once every cut-off is answered or decided', async () => {
+    vi.mocked(proposalExpertAvailabilityList).mockResolvedValue(
+      page([
+        round('r1', { expert_answer: 'unavailable' }),
+        round('r2', { office_decision: 'available' }),
+      ]),
+    );
+    renderApp();
+    expect(await screen.findByText('Nothing is waiting for you')).toBeTruthy();
+    await waitFor(() =>
+      expect(proposalExpertAvailabilityList).toHaveBeenCalled(),
+    );
+    // Let the answer land before looking for the card.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    expect(screen.queryByText('Next cut-off')).toBeNull();
+    expect(screen.getByText('Nothing is waiting for you')).toBeTruthy();
   });
 });

@@ -140,8 +140,22 @@ export const fetchMyUnsignedContracts = (
     }),
   );
 
-/** Everything waiting for the user across calls, soonest due first. */
-export const fetchMyTasks = (): Promise<MyTask[]> =>
+/**
+ * Everything waiting for the user across calls, soonest due first. With
+ * `includeUpcoming`, followed by the steps not started yet that the user's
+ * evaluator roles will work on (`is_upcoming`): nothing to do yet, and never
+ * counted by the backend's summary. Only the Expert workspace asks for them;
+ * the portal's Reviews pages list the open work alone.
+ */
+export const fetchMyTasks = ({
+  includeUpcoming = false,
+}: { includeUpcoming?: boolean } = {}): Promise<MyTask[]> =>
   getAllPages((page) =>
-    proposalMyTasksList({ query: { page, page_size: MAX_PAGE_SIZE } }),
+    proposalMyTasksList({
+      query: {
+        page,
+        page_size: MAX_PAGE_SIZE,
+        ...(includeUpcoming ? { include_upcoming: true } : {}),
+      },
+    }),
   );

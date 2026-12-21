@@ -35,6 +35,11 @@ export const availabilityLabel = (status: AvailabilityStatus) =>
 export const countUnanswered = (rows: ExpertAvailability[]) =>
   rows.filter((row) => availabilityStatus(row) === 'unanswered').length;
 
+/** The soonest cut-off the expert has not answered for and the office has
+ * not decided either, of rows that come the soonest first. */
+export const firstUnanswered = (rows: ExpertAvailability[] | undefined) =>
+  (rows ?? []).find((row) => availabilityStatus(row) === 'unanswered');
+
 /** The body of an answer: the note trimmed, the rest as given. */
 export const availabilityAnswerBody = (
   roundUuid: string,
