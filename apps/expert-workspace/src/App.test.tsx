@@ -431,6 +431,39 @@ describe('Expert workspace: Tasks', () => {
     expect(screen.queryByText('Review Expired already')).toBeNull();
   });
 
+  it('leaves out a contract whose call does not require one', async () => {
+    vi.mocked(proposalExpertContractsList).mockResolvedValue(
+      page([
+        {
+          uuid: 'k1',
+          call: 'regular',
+          call_name: 'Call regular',
+          round: null,
+          round_name: null,
+          reference: 'EXP-1',
+          call_requires_contract: false,
+        },
+        {
+          uuid: 'k2',
+          call: 'extreme',
+          call_name: 'Call extreme',
+          round: null,
+          round_name: null,
+          reference: 'EXP-2',
+          call_requires_contract: true,
+        },
+      ]),
+    );
+    renderApp();
+    await screen.findByText('Call extreme');
+    expect(
+      screen
+        .getAllByTestId('contracts-group')
+        .map((group) => group.textContent),
+    ).toEqual(['Call extreme']);
+    expect(screen.queryByText('Call regular')).toBeNull();
+  });
+
   it('lists a role waiting for its contract with the contracts, not as a conflict to confirm', async () => {
     vi.mocked(proposalExpertContractsList).mockResolvedValue(
       page([
