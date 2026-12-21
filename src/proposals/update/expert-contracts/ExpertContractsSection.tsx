@@ -1,10 +1,6 @@
-import { FC, useCallback, useMemo } from 'react';
-import {
-  ExpertContract,
-  proposalExpertContractsList,
-  proposalExpertContractsUncontractedList,
-  UncontractedGrant,
-} from 'waldur-js-client';
+import { useQueryClient } from '@tanstack/react-query';
+import { FC, useCallback, useMemo, useState } from 'react';
+import { ExpertContract, proposalExpertContractsList } from 'waldur-js-client';
 
 import { AlertItem, Badge } from 'waldur-ui';
 
@@ -15,7 +11,7 @@ import { translate } from '@/i18n';
 import { Call } from '@/proposals/types';
 import { canUpdateCall, getCallReadOnlyReason } from '@/proposals/utils';
 import { ActionsDropdown } from '@/table/ActionsDropdown';
-import { createClientPaginatedFetcher, createFetcher } from '@/table/api';
+import { createFetcher } from '@/table/api';
 import {
   ProposalExpertContractsFilter,
   ProposalExpertContractsFilterFormId,
@@ -26,13 +22,15 @@ import { Column } from '@/table/types';
 import { useFilterValues } from '@/table/useFilterValues';
 import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
-import { RoleField } from '@/user/affiliations/RoleField';
 import { useUser } from '@/workspace/hooks';
+
+import { CALL_EXPERTS_QUERY_KEY } from '../../team/WaitingForContract';
 
 import {
   ExpertContractDeleteAction,
   ExpertContractEditAction,
 } from './ExpertContractActions';
+import { ExpertsTable } from './ExpertsTable';
 
 const ExpertContractFormDialog = lazyComponent(() =>
   import('./ExpertContractFormDialog').then((module) => ({
@@ -41,7 +39,6 @@ const ExpertContractFormDialog = lazyComponent(() =>
 );
 
 const CONTRACTS_TABLE = 'ExpertContracts';
-const UNCONTRACTED_TABLE = 'ExpertContractsUncontracted';
 
 const Expert: FC<{ name?: string; email?: string }> = ({ name, email }) => (
   <div className="flex flex-col">
@@ -64,6 +61,20 @@ const getContractColumns = (): Column<ExpertContract>[] => [
   {
     title: translate('Covers'),
     render: ({ row }) => <span>{coverageLabel(row.round_name)}</span>,
+  },
+  {
+    title: translate('Signed by the expert'),
+    render: ({ row }) =>
+      row.expert_signed_on
+        ? formatDate(row.expert_signed_on)
+        : renderFieldOrDash(row.expert_signed_on),
+  },
+  {
+    title: translate('Signed by the call office'),
+    render: ({ row }) =>
+      row.ju_signed_on
+        ? formatDate(row.ju_signed_on)
+        : renderFieldOrDash(row.ju_signed_on),
   },
   {
     title: translate('Signed on'),
@@ -93,32 +104,6 @@ const getContractColumns = (): Column<ExpertContract>[] => [
   },
 ];
 
-/** A row key for a grant, which carries no UUID of its own. */
-const withRowKey = (grants: UncontractedGrant[]) =>
-  grants.map((grant) => ({
-    ...grant,
-    uuid: [grant.user_uuid, grant.role_name, grant.round_uuid ?? 'call'].join(
-      '-',
-    ),
-  }));
-
-const getUncontractedColumns = (): Column<UncontractedGrant>[] => [
-  {
-    title: translate('Expert'),
-    render: ({ row }) => (
-      <Expert name={row.user_full_name} email={row.user_email} />
-    ),
-  },
-  {
-    title: translate('Role'),
-    render: ({ row }) => <RoleField row={row} />,
-  },
-  {
-    title: translate('Where'),
-    render: ({ row }) => <span>{coverageLabel(row.round_name)}</span>,
-  },
-];
-
 interface ExpertContractsSectionProps {
   call: Call;
   isReadOnly?: boolean;
@@ -126,9 +111,9 @@ interface ExpertContractsSectionProps {
 
 /**
  * The experts' contracts of a call -- for one round, or for the whole call
- * -- and the team roles held without a signed one. While the call requires
- * contracts, a panel member's or reviewer's role is granted only on a
- * signed contract covering where it is granted.
+ * -- and every expert named on it, per round, with the contract covering
+ * them. While the call requires contracts, what an expert was named for
+ * waits until both parties have signed the contract covering it.
  */
 export const ExpertContractsSection: FC<ExpertContractsSectionProps> = ({
   call,
@@ -152,38 +137,21 @@ export const ExpertContractsSection: FC<ExpertContractsSectionProps> = ({
     queryField: 'query',
   });
 
-  // The roles without a contract follow the round picked for the contracts.
-  const uncontractedFilter = useMemo(
-    () => ({ round_uuid: formFilters?.round_uuid }),
-    [formFilters?.round_uuid],
-  );
-  const fetchUncontracted = useCallback(
-    async (request) => {
-      const { data } = await proposalExpertContractsUncontractedList({
-        query: {
-          call_uuid: call.uuid,
-          ...(request.filter?.round_uuid
-            ? { round_uuid: request.filter.round_uuid }
-            : {}),
-        },
-      });
-      return createClientPaginatedFetcher(withRowKey(data))(request);
-    },
-    [call.uuid],
-  );
-  const uncontractedTable = useTable({
-    table: UNCONTRACTED_TABLE,
-    fetchData: fetchUncontracted,
-    filter: uncontractedFilter,
-  });
-
+  // The experts follow the round picked for the contracts; a change in
+  // either table reloads the other, and the team's waiting badges.
+  const [version, setVersion] = useState(0);
+  const queryClient = useQueryClient();
   const refetchAll = useCallback(() => {
     contractsTable.fetch();
-    uncontractedTable.fetch();
-  }, [contractsTable.fetch, uncontractedTable.fetch]);
+    setVersion((value) => value + 1);
+    queryClient.invalidateQueries({ queryKey: [CALL_EXPERTS_QUERY_KEY] });
+  }, [contractsTable.fetch, queryClient]);
+  const onExpertsChange = useCallback(() => {
+    contractsTable.fetch();
+    queryClient.invalidateQueries({ queryKey: [CALL_EXPERTS_QUERY_KEY] });
+  }, [contractsTable.fetch, queryClient]);
 
   const contractColumns = useMemo(getContractColumns, []);
-  const uncontractedColumns = useMemo(getUncontractedColumns, []);
 
   if (!canManage) {
     return (
@@ -205,7 +173,7 @@ export const ExpertContractsSection: FC<ExpertContractsSectionProps> = ({
           variant="info"
           title={translate('The call does not require expert contracts.')}
           body={translate(
-            'Contracts can be recorded ahead. Turn on "Experts need a signed contract" in General configuration, under Panel and experts, to grant panel and reviewer roles only on a signed one.',
+            'Contracts can be recorded ahead. Turn on "Experts need a signed contract" in General configuration, under Panel and experts, to give experts access only once both parties have signed.',
           )}
         />
       ) : null}
@@ -254,15 +222,12 @@ export const ExpertContractsSection: FC<ExpertContractsSectionProps> = ({
           )
         }
       />
-      <Table<UncontractedGrant>
-        {...uncontractedTable}
-        columns={uncontractedColumns}
-        title={translate('Roles without a signed contract')}
-        subtitle={translate(
-          'Panel members and reviewers of the call or of its rounds whose contract for where they hold the role is not recorded as signed: granted before the call required contracts, or whose contract was unsigned or deleted since. To see one round only, set the round filter of the Expert contracts table.',
-        )}
-        verboseName={translate('roles without a signed contract')}
-        placeholderHasRetry={false}
+      <ExpertsTable
+        call={call}
+        roundUuid={formFilters?.round_uuid}
+        isReadOnly={isReadOnly}
+        onChange={onExpertsChange}
+        version={version}
       />
     </div>
   );

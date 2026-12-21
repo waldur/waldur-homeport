@@ -1472,11 +1472,6 @@
       "feature_area": "expert-workspace"
     }
   },
-  "A panel member's or reviewer's role on a round or on the call, or an evaluator's role on a proposal, is granted only to an expert whose contract for that round, or for the whole call, is recorded as signed. Contracts are recorded in the Expert contracts tab, which also lists roles granted before without one.": {
-    "context": {
-      "feature_area": "configuration"
-    }
-  },
   "A parameter must be a mapping of its fields.": {
     "context": {
       "feature_area": "offering-templates"
@@ -1676,6 +1671,7 @@
       "feature_area": "posix-id-pools"
     }
   },
+  "A signature date cannot be in the future.": {},
   "A single \"Today\" line crosses every row, and the right edge of each bar is implicitly the next reset for that row (visible because periods can differ across rows).": {
     "context": {
       "feature_area": "views"
@@ -19156,7 +19152,7 @@
   "Continuously open": {},
   "Contract": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "title"
     }
   },
   "Contract not signed yet": {
@@ -19191,7 +19187,7 @@
       "feature_area": "list"
     }
   },
-  "Contracts can be recorded ahead. Turn on \"Experts need a signed contract\" in General configuration, under Panel and experts, to grant panel and reviewer roles only on a signed one.": {
+  "Contracts can be recorded ahead. Turn on \"Experts need a signed contract\" in General configuration, under Panel and experts, to give experts access only once both parties have signed.": {
     "context": {
       "feature_area": "expert-contracts"
     }
@@ -31205,6 +31201,11 @@
       "feature_area": "demo-presets"
     }
   },
+  "Everyone named on the call, per round, and the contract covering it. While the call requires contracts, an expert waits until both the expert and the call office have signed. To see one round only, set the round filter of the Expert contracts table.": {
+    "context": {
+      "feature_area": "expert-contracts"
+    }
+  },
   "Everyone on the proposal team now.": {
     "context": {
       "feature_area": "manage"
@@ -31668,7 +31669,12 @@
   "Expertise not scored": {},
   "Experts": {
     "context": {
-      "feature_area": "expert-workspace"
+      "feature_area": "expert-contracts"
+    }
+  },
+  "Experts can be named as panel members, reviewers, panel chairs or evaluators before their contract is signed: the assignment waits, giving no access and sending no mail, until both the expert's and the call office's signatures are recorded on their contract for that round, or for the whole call. Contracts and signatures are recorded in the Expert contracts tab, which lists who is still waiting.": {
+    "context": {
+      "feature_area": "configuration"
     }
   },
   "Experts need a signed contract": {
@@ -48803,6 +48809,11 @@
       "feature_area": "system"
     }
   },
+  "Named as": {
+    "context": {
+      "primary_ui_type": "title"
+    }
+  },
   "Named contact": {
     "context": {
       "primary_ui_type": "label",
@@ -50376,6 +50387,11 @@
   "No content to preview. Switch to Write tab to add content.": {
     "context": {
       "feature_area": "tos"
+    }
+  },
+  "No contract": {
+    "context": {
+      "feature_area": "expert-contracts"
     }
   },
   "No contract yet": {
@@ -52401,6 +52417,11 @@
       "feature_area": "integration"
     }
   },
+  "No signed contract of this expert covers the round yet. The role is assigned, but gives no access and sends no mail until both parties have signed.": {
+    "context": {
+      "feature_area": "evaluators"
+    }
+  },
   "No signed contract yet": {
     "context": {
       "primary_ui_type": "label",
@@ -53774,6 +53795,11 @@
       "feature_area": "resource-requests-step"
     }
   },
+  "Not required": {
+    "context": {
+      "feature_area": "expert-contracts"
+    }
+  },
   "Not restricted": {
     "context": {
       "feature_area": "wizard"
@@ -53900,6 +53926,11 @@
         }
       },
       "feature_area": "call"
+    }
+  },
+  "Not signed by both parties": {
+    "context": {
+      "feature_area": "expert-contracts"
     }
   },
   "Not signed in": {
@@ -54385,6 +54416,11 @@
   "Nothing would change on any invoice.": {
     "context": {
       "feature_area": "billing"
+    }
+  },
+  "Nothing yet": {
+    "context": {
+      "feature_area": "expert-contracts"
     }
   },
   "Nothing yet.": {
@@ -59717,11 +59753,6 @@
       "feature_area": "team"
     }
   },
-  "Panel members and reviewers of the call or of its rounds whose contract for where they hold the role is not recorded as signed: granted before the call required contracts, or whose contract was unsigned or deleted since. To see one round only, set the round filter of the Expert contracts table.": {
-    "context": {
-      "feature_area": "expert-contracts"
-    }
-  },
   "Panel members join the discussion": {
     "context": {
       "feature_area": "workflow-steps"
@@ -59748,6 +59779,7 @@
       "feature_area": "panels"
     }
   },
+  "Panel vice-chair": {},
   "Panel: {name}": {
     "context": {
       "variables": {
@@ -67847,6 +67879,11 @@
       "feature_area": "details"
     }
   },
+  "Record signature": {
+    "context": {
+      "feature_area": "expert-contracts"
+    }
+  },
   "Record the adoption of the results before publishing them.": {
     "context": {
       "feature_area": "rounds"
@@ -74155,11 +74192,6 @@
   "Roles this rule granted will be revoked the next time a user who no longer matches signs in. Roles granted by a person, and roles granted by other rules, are never touched.": {
     "context": {
       "feature_area": "auto-provisioning-rules"
-    }
-  },
-  "Roles without a signed contract": {
-    "context": {
-      "feature_area": "expert-contracts"
     }
   },
   "Roles – {call}": {
@@ -80699,7 +80731,20 @@
   },
   "Signed": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "label",
+      "feature_area": "expert-contracts"
+    }
+  },
+  "Signed by the call office": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "expert-contracts"
+    }
+  },
+  "Signed by the expert": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "expert-contracts"
     }
   },
   "Signed in as": {
@@ -80719,8 +80764,7 @@
   },
   "Signed on": {
     "context": {
-      "primary_ui_type": "title",
-      "feature_area": "expert-contracts"
+      "primary_ui_type": "title"
     }
   },
   "Signed report": {
@@ -86493,6 +86537,29 @@
       "feature_area": "expert-contracts"
     }
   },
+  "The contract of {expert} for the whole call: once both signatures are recorded, the expert's waiting assignments in every round open to them and they are told by email.": {
+    "context": {
+      "variables": {
+        "expert": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "expert-contracts"
+    }
+  },
+  "The contract of {expert} for {round}. Once both signatures are recorded, the expert's waiting assignments there open to them and they are told by email.": {
+    "context": {
+      "variables": {
+        "expert": {
+          "type": "unknown"
+        },
+        "round": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "expert-contracts"
+    }
+  },
   "The contribution cannot be submitted yet": {
     "context": {
       "feature_area": "contributions"
@@ -90243,6 +90310,12 @@
   "The share of time the service should be up, such as 99.9. The Resilience tab then says whether the promises of its offerings meet it.": {
     "context": {
       "feature_area": "infosystem"
+    }
+  },
+  "The signatures have been recorded.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "expert-contracts"
     }
   },
   "The signed validation runs of a period, as one page.": {
@@ -99203,6 +99276,12 @@
       "feature_area": "expert-contracts"
     }
   },
+  "Unable to record the signatures.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "expert-contracts"
+    }
+  },
   "Unable to recover project.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -106812,6 +106891,11 @@
       "primary_ui_type": "label"
     }
   },
+  "Waiting for contract": {
+    "context": {
+      "feature_area": "evaluators"
+    }
+  },
   "Waiting for input": {
     "context": {
       "feature_area": "dr"
@@ -106923,6 +107007,11 @@
   "Waiting on the applicant": {
     "context": {
       "feature_area": "dry-run"
+    }
+  },
+  "Waiting only": {
+    "context": {
+      "feature_area": "expert-contracts"
     }
   },
   "Waiting {waited} of {timeout}": {
@@ -108198,7 +108287,12 @@
       "feature_area": "cost-policies"
     }
   },
-  "When the contract was fully signed. Leave empty while it is not.": {
+  "When the call office signed. The contract is signed once both dates are recorded.": {
+    "context": {
+      "feature_area": "expert-contracts"
+    }
+  },
+  "When the expert signed. Leave empty while they have not.": {
     "context": {
       "feature_area": "expert-contracts"
     }
@@ -108468,7 +108562,7 @@
       "feature_area": "chat"
     }
   },
-  "While the call requires contracts, an expert gets a panel member's or reviewer's role on a round only once their contract for that round, or for the whole call, is signed.": {
+  "While the call requires contracts, what an expert was named for on a round opens to them once their contract for that round, or for the whole call, is signed by both parties.": {
     "context": {
       "feature_area": "expert-contracts"
     }
@@ -108671,7 +108765,7 @@
   "Whole call": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "offering-requests"
+      "feature_area": "expert-contracts"
     }
   },
   "Whole order": {
@@ -112863,6 +112957,11 @@
       "feature_area": "team"
     }
   },
+  "experts": {
+    "context": {
+      "feature_area": "expert-contracts"
+    }
+  },
   "expire after {n} days": {
     "context": {
       "variables": {
@@ -114674,11 +114773,6 @@
       "feature_area": "roles"
     }
   },
-  "roles without a signed contract": {
-    "context": {
-      "feature_area": "expert-contracts"
-    }
-  },
   "round": {
     "context": {
       "feature_area": "schedule"
@@ -115719,6 +115813,11 @@
   "waiting for a lead": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "waiting for contract": {
+    "context": {
+      "feature_area": "evaluators"
     }
   },
   "waiting for someone to mark it done": {},
@@ -124127,6 +124226,18 @@
         }
       },
       "feature_area": "auto-provisioning-rules"
+    }
+  },
+  "{role} on {proposal}": {
+    "context": {
+      "variables": {
+        "role": {
+          "type": "unknown"
+        },
+        "proposal": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "{role} sees {step}": {

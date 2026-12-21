@@ -130,6 +130,13 @@ describe('TeamSection', () => {
     });
   });
 
+  it('re-reads who waits for an expert contract after a team change', () => {
+    const { queryClient } = renderSection(holder(RoleEnum.PROPOSAL_MANAGER));
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    dropdownProps.value.refetchUsers();
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['CallExperts'] });
+  });
+
   it('offers a proposal manager every proposal role', () => {
     renderSection(holder(RoleEnum.PROPOSAL_MANAGER));
     expect(dropdownProps.value.roles).toEqual([

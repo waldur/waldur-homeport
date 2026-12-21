@@ -126,6 +126,30 @@ describe('AssignEvaluatorDialog', () => {
     ).toHaveAttribute('aria-disabled', 'true');
   });
 
+  it('offers an expert without a signed contract, saying the role will wait', async () => {
+    const user = userEvent.setup();
+    vi.mocked(proposalProposalsRoleAssignmentCandidatesList).mockResolvedValue({
+      data: [
+        candidate({
+          uuid: 'frank',
+          full_name: 'Frank',
+          awaits_expert_contract: true,
+        }),
+      ],
+    } as any);
+    renderDialog();
+
+    await openAndSelectOption(
+      user,
+      'Evaluator',
+      'Frank — waiting for contract',
+    );
+    expect(await screen.findByTestId('waiting-for-contract')).toHaveTextContent(
+      'Waiting for contract',
+    );
+    expect(screen.getByRole('button', { name: 'Assign' })).toBeEnabled();
+  });
+
   it('searches the candidates as the user types', async () => {
     const user = userEvent.setup();
     renderDialog([anyone]);

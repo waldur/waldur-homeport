@@ -30,6 +30,7 @@ import {
   SetPanelChairButton,
 } from '../team/SetPanelChairButton';
 import { TeamSection } from '../team/TeamSection';
+import { CallExpertWaitingBadge } from '../team/WaitingForContract';
 import {
   canOpenCallEditPage,
   canReadCallReviewers,
@@ -314,7 +315,16 @@ const Body = ({ call, refetch, loading }) => {
                     row.role_name === RoleEnum.CALL_PANEL_MEMBER
                   }
                   roleSuffix={(row) => (
-                    <PanelChairBadge row={row} call={call} />
+                    <>
+                      <PanelChairBadge row={row} call={call} />
+                      {row.role_name === RoleEnum.CALL_PANEL_MEMBER ||
+                      row.role_name === RoleEnum.CALL_REVIEWER ? (
+                        <CallExpertWaitingBadge
+                          call={call}
+                          userUuid={row.user_uuid}
+                        />
+                      ) : null}
+                    </>
                   )}
                 />
                 {perRound ? (

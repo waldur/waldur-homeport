@@ -14,6 +14,8 @@ import { GenericPermission } from '@/permissions/types';
 import { Call } from '@/proposals/types';
 import { ActionItem } from '@/resource/actions/ActionItem';
 
+import { CALL_EXPERTS_QUERY_KEY } from './WaitingForContract';
+
 /** Whoever names the panel chair seats: the call, or one of its rounds on
  * a call whose team is per round. */
 interface ChairSeats {
@@ -66,6 +68,8 @@ export const SetPanelChairButton: FC<SetPanelChairButtonProps> = ({
     successMessage: translate('Panel chairs have been updated.'),
     errorMessage: translate('Unable to update panel chairs.'),
     refetch,
+    // A chair seat is an assignment that may wait for a contract.
+    invalidateQueries: [{ queryKey: [CALL_EXPERTS_QUERY_KEY] }],
   });
 
   if (!PANEL_MEMBER_ROLES.includes(permission.role_name)) {

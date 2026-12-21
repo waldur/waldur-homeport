@@ -10,6 +10,7 @@ import { RoleEnum } from '@/permissions/enums';
 import { inActionsMenu, renderWithProviders } from '@/test/harness';
 
 import { PanelChairBadge, SetPanelChairButton } from './SetPanelChairButton';
+import { CALL_EXPERTS_QUERY_KEY } from './WaitingForContract';
 
 const { captured, mutate } = vi.hoisted(() => ({
   captured: { value: null as any },
@@ -64,6 +65,13 @@ describe('SetPanelChairButton', () => {
     captured.value.mutationFn(body);
     return vi.mocked(proposalProtectedCallsPartialUpdate).mock.calls[0][0];
   };
+
+  it('refreshes who waits for a contract once a seat changes', () => {
+    renderButton({ uuid: 'call-1', panel_chair_uuid: '' });
+    expect(captured.value.invalidateQueries).toEqual([
+      { queryKey: [CALL_EXPERTS_QUERY_KEY] },
+    ]);
+  });
 
   it('sets the member as chair via a call PATCH', async () => {
     renderButton({ uuid: 'call-1', panel_chair_uuid: '' });
