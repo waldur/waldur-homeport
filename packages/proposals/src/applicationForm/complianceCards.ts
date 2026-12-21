@@ -46,6 +46,9 @@ export interface ComplianceCard {
   completed: boolean;
   /** The rules a repeating group's questions are shown by. */
   meetsDependencies: DependencyCheck;
+  /** Every question of the form shown, in whichever card: a sum's inputs
+   * may be in another. */
+  formQuestions: ChecklistQuestion[];
 }
 
 const isAnswerable = (question: ChecklistQuestion) =>
@@ -139,9 +142,12 @@ export const getComplianceCards = (
   formName: string,
   errors?: Record<string, unknown>,
 ): ComplianceCard[] => {
-  const visible = new Set(
-    getVisibleQuestions(questions, complianceFieldName, values),
+  const formQuestions = getVisibleQuestions(
+    questions,
+    complianceFieldName,
+    values,
   );
+  const visible = new Set(formQuestions);
   const meetsDependencies = getDependencyCheck(
     questions,
     complianceFieldName,
@@ -171,6 +177,7 @@ export const getComplianceCards = (
       completed:
         required && !answerable.some((question) => missing.has(question.uuid)),
       meetsDependencies,
+      formQuestions,
     };
   });
 };

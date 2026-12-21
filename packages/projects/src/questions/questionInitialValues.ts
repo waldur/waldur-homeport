@@ -42,4 +42,5 @@ export const questionInitialValues = (
     max_items: r.max_items ?? undefined,
     column_totals: r.column_totals ?? [],
     unique_columns: r.unique_columns ?? [],
+    sum_of: r.sum_of ?? [],
   }) as unknown as ChecklistQuestionForm;

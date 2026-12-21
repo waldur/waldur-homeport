@@ -2,6 +2,7 @@ import { FC, useLayoutEffect, useMemo, useRef } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import {
   ChecklistQuestion,
+  FormQuestionsContext,
   getDependencyCheck,
   getVisibleQuestions,
 } from 'waldur-projects';
@@ -71,10 +72,13 @@ export const ComplianceCardView: FC<CardState & { card: ComplianceCard }> = ({
 }) => {
   useKeepTextOpen(card.textOnly, values, () => onToggle(true));
   const questions = (
-    <ComplianceQuestions
-      questions={card.items}
-      meetsDependencies={card.meetsDependencies}
-    />
+    // A sum finds its inputs among the whole form's questions.
+    <FormQuestionsContext.Provider value={card.formQuestions}>
+      <ComplianceQuestions
+        questions={card.items}
+        meetsDependencies={card.meetsDependencies}
+      />
+    </FormQuestionsContext.Provider>
   );
   // Text only: nothing to fold away or count.
   if (card.textOnly) {

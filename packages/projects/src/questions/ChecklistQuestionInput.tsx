@@ -30,6 +30,7 @@ import {
 } from './questionTypes';
 import { RepeatingGroupField } from './RepeatingGroupField';
 import { RichTextAnswer } from './RichTextAnswer';
+import { isSumQuestion, SumAnswerField } from './SumAnswerField';
 
 /** A checklist question on a proposal form: its type, label, options and
  * limits, as the API returns them. */
@@ -189,7 +190,9 @@ export const ChecklistQuestionInput: FC<{
             dependencyInfo={question.dependencies_info as any}
           />
         )}
-        {type === 'repeating_group' ? (
+        {isSumQuestion(question) ? (
+          <SumAnswerField question={question} name={name} />
+        ) : type === 'repeating_group' ? (
           <RepeatingGroupField
             question={question}
             name={name}
@@ -227,14 +230,16 @@ export const ChecklistQuestionInput: FC<{
             />
           </AnswerErrorIdContext.Provider>
         )}
-        <AnswerError
-          name={name}
-          validate={isRange ? numberValidator : undefined}
-          // A read-only answer is not the viewer's to correct.
-          showValidation={!disabled && type !== 'repeating_group'}
-          strictPhoneNumber={strictPhoneNumber}
-        />
-        {rangeHint && (
+        {!isSumQuestion(question) && (
+          <AnswerError
+            name={name}
+            validate={isRange ? numberValidator : undefined}
+            // A read-only answer is not the viewer's to correct.
+            showValidation={!disabled && type !== 'repeating_group'}
+            strictPhoneNumber={strictPhoneNumber}
+          />
+        )}
+        {rangeHint && !isSumQuestion(question) && (
           <FormText as="div" variant="muted" data-testid="question-range">
             {rangeHint}
           </FormText>

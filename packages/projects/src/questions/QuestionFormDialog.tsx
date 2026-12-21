@@ -41,6 +41,7 @@ import { questionMessages } from './questionMessages';
 import {
   AUTOFILL_QUESTION_TYPES,
   canHideFromApplicant,
+  isCallFormChecklistType,
   isDisplayOnlyQuestionType,
   RANGE_QUESTION_TYPES,
 } from './questionTypes';
@@ -325,6 +326,18 @@ export const QuestionEditor: FC<QuestionEditorProps> = ({
       // form shows nothing to clear them with.
       body.column_totals = [];
       body.unique_columns = [];
+    }
+    // Only a NUMBER question of a call's form, outside a repeating group,
+    // holds a sum.
+    body.sum_of =
+      formData.question_type === 'number' &&
+      !body.parent &&
+      isCallFormChecklistType(checklist?.checklist_type)
+        ? formData.sum_of || []
+        : [];
+    // A sum is worked out from its inputs, so it is never required.
+    if (body.sum_of.length) {
+      body.required = false;
     }
     // A layout element takes no answer, and a question of a repeating group
     // is answered and exported in the group's rows: the server refuses an
