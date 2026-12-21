@@ -2,6 +2,7 @@ import { UsersThreeIcon } from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
 import { formatDate, translate } from 'waldur-i18n-runtime';
 import {
+  MyTask,
   PanelAssignmentSummary,
   PanelAssignmentSummaryGap,
   PanelAssignmentSummaryHolding,
@@ -16,6 +17,7 @@ import {
 } from 'waldur-proposals';
 import { Badge, BaseButton, NoResult, TextLink } from 'waldur-ui';
 
+import { ProposalTasks, reportTasksByProposal } from '../panel/ProposalTasks';
 import {
   useCallWorkflowSteps,
   useChairedPanels,
@@ -24,6 +26,7 @@ import {
   usePanelSummary,
 } from '../panel/queries';
 import { PickStateBadge, RapporteurPicker } from '../panel/RapporteurPicker';
+import { useMyTasks } from '../queries';
 import { pageHref, panelHref, proposalHref } from '../router';
 
 const panelTitle = (panel: ChairedPanel) =>
@@ -140,12 +143,15 @@ const ProposalRow = ({
   callUuid,
   holdings,
   gaps,
+  tasks,
   stepKeys,
 }: {
   proposal: Proposal;
   callUuid: string;
   holdings: (PanelAssignmentSummaryHolding & { full_name: string })[];
   gaps: PanelAssignmentSummaryGap[];
+  /** The user's own reports on the proposal, such as the final feedback. */
+  tasks: MyTask[];
   /** The steps that pick the rapporteurs; undefined while not known. */
   stepKeys: Set<string> | undefined;
 }) => {
@@ -194,6 +200,7 @@ const ProposalRow = ({
             ))}
             <GapBadges gaps={gaps} />
           </div>
+          <ProposalTasks tasks={tasks} />
         </div>
         <BaseButton
           label={open ? translate('Close') : translate('Pick rapporteurs')}
@@ -275,6 +282,13 @@ const PanelContent = ({ panel }: { panel: ChairedPanel }) => {
     () => byProposal(summary.data),
     [summary.data],
   );
+  // The chair's own reports, such as the final feedback: a failed read
+  // leaves the rows without them.
+  const myTasks = useMyTasks();
+  const tasks = useMemo(
+    () => reportTasksByProposal(myTasks.data ?? []),
+    [myTasks.data],
+  );
   // Which step picks the rapporteurs: read from the call's steps and roles.
   // Should either fail to load, the backend says when a proposal is not at it.
   const roles = usePanelMemberRoles(panel.callUuid);
@@ -323,6 +337,7 @@ const PanelContent = ({ panel }: { panel: ChairedPanel }) => {
                   callUuid={panel.callUuid}
                   holdings={holdings.get(proposal.uuid) ?? []}
                   gaps={gaps.get(proposal.uuid) ?? []}
+                  tasks={tasks.get(proposal.uuid)}
                   stepKeys={stepKeys}
                 />
               ))}
