@@ -4,7 +4,7 @@ import {
   QuestionIcon,
   SquaresFourIcon,
 } from '@phosphor-icons/react';
-import { ReactNode, useEffect, useMemo, useState } from 'react';
+import { CSSProperties, ReactNode, useEffect, useMemo, useState } from 'react';
 import { useBootSplashDismiss } from 'waldur-boot-splash/react';
 import { translate } from 'waldur-i18n-runtime';
 import { NotificationProvider } from 'waldur-notifications';
@@ -58,6 +58,10 @@ import {
 import { UserMenu } from './UserMenu';
 import { ShellLanguageProvider } from './useShellLanguage';
 import { ShellThemeProvider, useShellTheme } from './useShellTheme';
+
+// Above dialogs, as in the portal, or an error raised in one is hidden
+// behind it.
+const TOAST_STYLE: CSSProperties = { zIndex: 'var(--z-index-toast)' };
 
 /** The top bar's link back to a page of the portal. */
 export interface AppShellBackLink {
@@ -406,7 +410,7 @@ function AppShellContent({
           way waldur-homeport's own NotificationContainer is a sibling of
           UIView rather than its ancestor. Every micro-app gets a working
           toast stack for free, matching ShellErrorBoundary below. */}
-        <NotificationProvider />
+        <NotificationProvider viewportStyle={TOAST_STYLE} />
         <SidebarProvider
           // `page`, the whole window as in the portal (Layout.tsx): waldur-ui's
           // page-* breakpoints (StepperLayout, tables) measure it.

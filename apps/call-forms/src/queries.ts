@@ -2,8 +2,10 @@ import { keepPreviousData, QueryClient, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { getAllPages, MAX_PAGE_SIZE } from 'waldur-api-client';
 import {
+  callManagingOrganisationsList,
   CallWorkflowStep,
   Checklist,
+  checklistsAdminList,
   checklistsAdminQuestionDependenciesList,
   checklistsAdminQuestionsList,
   checklistsAdminRetrieve,
@@ -20,7 +22,7 @@ import { ProposalFieldsCall } from 'waldur-proposals';
 import { fetchRuntimeConfig } from 'waldur-runtime-config';
 import { useGrants } from 'waldur-shell';
 
-import { canUpdateCall } from './permissions';
+import { canUpdateCall, maintainsTemplatesOf } from './permissions';
 
 export const CALL_FORMS_QUERY_KEY = 'call-forms';
 
@@ -235,13 +237,21 @@ export const useCallSteps = (callUuid: string) =>
   );
 
 const FORM_CHECKS_KEY = [CALL_FORMS_QUERY_KEY, 'form-checks'];
+const FORM_TEMPLATES_KEY = [CALL_FORMS_QUERY_KEY, 'form-templates'];
 
 /**
  * Reads the form checks again, after a change to a form's questions: saving
- * and moving a question call the API directly, so nothing else does.
+ * and moving a question call the API directly, so nothing else does. The
+ * templates, whose list counts the questions, are read when next shown.
  */
-export const invalidateFormChecks = (queryClient: QueryClient) =>
-  queryClient.invalidateQueries({ queryKey: FORM_CHECKS_KEY });
+export const questionsChanged = (queryClient: QueryClient) =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: FORM_CHECKS_KEY }),
+    queryClient.invalidateQueries({
+      queryKey: FORM_TEMPLATES_KEY,
+      refetchType: 'none',
+    }),
+  ]);
 
 /** A finding of the workflow check about a question or a whole form. */
 export type FormFinding = WorkflowCheckFinding & { form: string };
@@ -280,7 +290,10 @@ export type EditableForm = Pick<
  * with `can_edit` false (waldur-mastermind#1586); those, and forms it does not
  * serve them at all (then without `form`), are read-only.
  */
-export const useFormAccess = (formUuid: string) =>
+export const useFormAccess = (
+  formUuid: string,
+  options?: { refetchOnMount: false },
+) =>
   keepLoadedOnError(
     useQuery({
       queryKey: [CALL_FORMS_QUERY_KEY, 'access', formUuid],
@@ -303,6 +316,7 @@ export const useFormAccess = (formUuid: string) =>
         }
       },
       ...REFRESH_ON_RETURN,
+      ...options,
     }),
   );
 
@@ -365,3 +379,97 @@ export const useFormConditions = (
     placeholderData: keepPreviousData,
     ...REFRESH_ON_RETURN,
   });
+
+/** The kinds of form a template is for: a call's application form, or a
+ * workflow step's. */
+export const TEMPLATE_TYPES = ['proposal_compliance', 'workflow_step'] as const;
+
+export type TemplateType = (typeof TEMPLATE_TYPES)[number];
+
+/** A form template as the templates pages show it. */
+export type FormTemplate = Pick<
+  Checklist,
+  | 'uuid'
+  | 'name'
+  | 'description'
+  | 'questions_count'
+  | 'customer'
+  | 'customer_name'
+  | 'can_edit'
+> & { checklist_type: TemplateType };
+
+/**
+ * The form templates the user reads: application and step forms no call
+ * owns. Staff read all of them; anyone else those of the organizations they
+ * edit or may create calls in, and the ones the whole portal shares.
+ */
+export const useFormTemplates = () =>
+  keepLoadedOnError(
+    useQuery<FormTemplate[]>({
+      queryKey: FORM_TEMPLATES_KEY,
+      queryFn: async () => {
+        const templates = await getAllPages((page) =>
+          checklistsAdminList({
+            query: {
+              is_form_template: true,
+              checklist_type__in: [...TEMPLATE_TYPES],
+              page,
+              page_size: MAX_PAGE_SIZE,
+            },
+          }),
+        );
+        return (templates as FormTemplate[]).sort((a, b) =>
+          a.name.localeCompare(b.name),
+        );
+      },
+      ...REFRESH_ON_RETURN,
+    }),
+  );
+
+/** An organization whose form templates the user keeps. */
+export interface TemplateOwner {
+  /** The call managing organization. */
+  uuid: string;
+  customer_uuid: string;
+  customer_name: string;
+}
+
+/**
+ * The organizations the user keeps form templates for: those they may
+ * create calls in, every call managing organization for staff.
+ */
+export const useTemplateOwners = () => {
+  const grants = useGrants(REFRESH_ON_RETURN);
+  const organizations = useQuery<TemplateOwner[]>({
+    queryKey: [CALL_FORMS_QUERY_KEY, 'template-owners'],
+    queryFn: async () => {
+      const all = await getAllPages((page) =>
+        callManagingOrganisationsList({
+          query: { page, page_size: MAX_PAGE_SIZE },
+        }),
+      );
+      return all
+        .map(({ uuid, customer_uuid, customer_name }) => ({
+          uuid,
+          customer_uuid,
+          customer_name,
+        }))
+        .sort((a, b) => a.customer_name.localeCompare(b.customer_name));
+    },
+    ...REFRESH_ON_RETURN,
+  });
+  const data = useMemo(
+    () =>
+      organizations.data?.filter((organization) =>
+        maintainsTemplatesOf(grants.data, organization),
+      ),
+    [organizations.data, grants.data],
+  );
+  return {
+    data,
+    isStaff: Boolean(grants.data?.isStaff),
+    isLoading: organizations.isLoading || grants.isLoading,
+    isError: organizations.isLoadingError || grants.isLoadingError,
+    refetch: () => Promise.all([organizations.refetch(), grants.refetch()]),
+  };
+};

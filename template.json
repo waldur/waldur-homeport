@@ -819,6 +819,7 @@
   "1 person": {},
   "1 private cloud": {},
   "1 proposal": {},
+  "1 question": {},
   "1 release with breaking changes": {
     "context": {
       "feature_area": "changelog"
@@ -1145,6 +1146,15 @@
   "A call that requires a disclosure before review counts only one filed for that call.": {
     "context": {
       "feature_area": "profile"
+    }
+  },
+  "A call uses {template} itself, not a copy of it, so only staff can change it. Make a copy to change it without changing that call.": {
+    "context": {
+      "variables": {
+        "template": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "A change here also changes it for: {uses}.": {
@@ -1762,6 +1772,16 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "system"
+    }
+  },
+  "A template for application forms. A call starts from a copy of it.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "A template for step forms. A step starts from a copy of it.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "A user matches when every group of criteria you fill in matches: listed users, organizations, roles and identity attributes": {
@@ -2908,6 +2928,16 @@
         }
       },
       "feature_area": "actions"
+    }
+  },
+  "Actions for {template}": {
+    "context": {
+      "variables": {
+        "template": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
     }
   },
   "Actions found: {count}": {
@@ -5520,6 +5550,11 @@
     }
   },
   "All file types accepted": {},
+  "All form templates": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "All instances in this group are placed on the same physical host.": {},
   "All invitation emails have been successfully sent.": {
     "context": {
@@ -6803,6 +6838,11 @@
       "feature_area": "calculator"
     }
   },
+  "An organization’s templates are shown to those who manage one of its calls or may create calls in it.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "An owner or manager of the organization adds them.": {
     "context": {
       "feature_area": "workspace"
@@ -7392,6 +7432,11 @@
       "feature_area": "steps"
     }
   },
+  "Application and step forms that calls start their own forms from. A form started from a template is a copy: changing the template later leaves it as it is.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Application checks": {
     "context": {
       "feature_area": "dr"
@@ -7419,6 +7464,11 @@
     }
   },
   "Application form outline": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "Application forms": {
     "context": {
       "feature_area": "call-forms"
     }
@@ -12439,6 +12489,12 @@
       "primary_ui_type": "title"
     }
   },
+  "Blank template": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "call-forms"
+    }
+  },
   "Blind review": {
     "context": {
       "feature_area": "workflow-steps"
@@ -15081,6 +15137,11 @@
       "feature_area": "workflow"
     }
   },
+  "Changes here can reach calls": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Changes in the last month": {
     "context": {
       "feature_area": "dashboard"
@@ -16099,6 +16160,11 @@
     "context": {
       "feature_area": "calculator",
       "has_api_calls": true
+    }
+  },
+  "Choose what the template starts from, and give it a name.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Choose what this call asks applicants for. Name and project duration are always required. A field cannot be made required once the call has proposals.": {
@@ -19499,6 +19565,12 @@
       "feature_area": "system"
     }
   },
+  "Copy of a template": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "call-forms"
+    }
+  },
   "Copy options": {
     "context": {
       "feature_area": "details"
@@ -20068,6 +20140,12 @@
       "feature_area": "create"
     }
   },
+  "Could not create the template.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "call-forms"
+    }
+  },
   "Could not create the virtual machine.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -20101,6 +20179,12 @@
         }
       },
       "feature_area": "chat"
+    }
+  },
+  "Could not delete the template.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "call-forms"
     }
   },
   "Could not delete {name}.": {
@@ -20244,6 +20328,11 @@
       "feature_area": "provider-calls"
     }
   },
+  "Could not load the templates": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Could not load the trends": {
     "context": {
       "feature_area": "ai-inference"
@@ -20274,9 +20363,19 @@
       "feature_area": "call-forms"
     }
   },
+  "Could not load your calls and organizations": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Could not load your disclosures": {
     "context": {
       "feature_area": "profile"
+    }
+  },
+  "Could not load your organizations": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Could not load your panels": {
@@ -20378,6 +20477,12 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "scenarios"
+    }
+  },
+  "Could not save the template.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "call-forms"
     }
   },
   "Could not send the message. Please try again.": {
@@ -21350,6 +21455,11 @@
   "Create target": {
     "context": {
       "feature_area": "dr"
+    }
+  },
+  "Create template": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Create ticket": {
@@ -25094,6 +25204,16 @@
       "feature_area": "s3-browser"
     }
   },
+  "Delete {template}?": {
+    "context": {
+      "variables": {
+        "template": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
   "Deleted": {
     "context": {
       "primary_ui_type": "label",
@@ -27911,6 +28031,11 @@
   "Edit minimum reviewers per proposal": {
     "context": {
       "primary_ui_type": "title"
+    }
+  },
+  "Edit name and description": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Edit name for the selected template": {
@@ -30942,6 +31067,11 @@
   "Every call ends in an allocation decision.": {
     "context": {
       "feature_area": "actions"
+    }
+  },
+  "Every call may start its forms from the template.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Every click replays the whole path from the submission.": {
@@ -34703,6 +34833,12 @@
     }
   },
   "Form required": {},
+  "Form templates": {
+    "context": {
+      "primary_ui_type": "text_content",
+      "feature_area": "call-forms"
+    }
+  },
   "Form: {form}": {
     "context": {
       "variables": {
@@ -34751,6 +34887,11 @@
   "Former institution": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Forms started from the template are copies and stay as they are. A call or step that uses the template itself changes with it.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Formula": {
@@ -35647,6 +35788,11 @@
   "Give the new call its own copies of the forms instead of sharing them.": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "Give the template a name.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Give the virtual machine a name to create it.": {
@@ -40996,6 +41142,11 @@
       "feature_area": "matrix"
     }
   },
+  "It may have been deleted, or belong to an organization whose templates you do not see.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "It may have been deleted, or it belongs to another project.": {
     "context": {
       "feature_area": "my-infrastructure"
@@ -41261,6 +41412,16 @@
   "Its questions are added after the ones above.": {
     "context": {
       "feature_area": "wizard"
+    }
+  },
+  "Its questions are deleted with it. Forms already started from it keep theirs.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "Its questions, options and conditions.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Its resources stay with the infosystem that owns it: nothing is bound here, and it costs nothing here.": {
@@ -44162,6 +44323,7 @@
       "feature_area": "list"
     }
   },
+  "Loading your organizations…": {},
   "Loading...": {
     "context": {
       "feature_area": "pubsub"
@@ -44861,6 +45023,11 @@
   "Make civil number field mandatory in invitation creation form.": {
     "context": {
       "feature_area": "features"
+    }
+  },
+  "Make one blank, or save a call’s form as a template from its page.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Make payments menu visible for staff users only.": {
@@ -49530,6 +49697,11 @@
       "feature_area": "issues"
     }
   },
+  "New template": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "New this month": {
     "context": {
       "primary_ui_type": "label",
@@ -50052,6 +50224,11 @@
   "No application form answers to show.": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "No application form templates yet.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "No archived chats": {
@@ -52567,6 +52744,11 @@
   "No step comes before this one.": {
     "context": {
       "feature_area": "workflow-steps"
+    }
+  },
+  "No step form templates yet.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "No step of this call has a form.": {
@@ -56653,6 +56835,18 @@
     }
   },
   "Only sometimes": {},
+  "Only staff and the call organizers of {organization} can change {template}. A form you start from it is a copy that you can change.": {
+    "context": {
+      "variables": {
+        "organization": {
+          "type": "unknown"
+        },
+        "template": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "Only staff can add roles.": {
     "context": {
       "primary_ui_type": "submit_button",
@@ -56672,6 +56866,11 @@
     }
   },
   "Only the call manager takes a role away from someone else.": {},
+  "Only the calls of this organization start their forms from the template.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Only the calls of this organization use the checklist, and only its people see it. Leave empty for a checklist the whole portal shares.": {
     "context": {
       "feature_area": "checklists"
@@ -67556,6 +67755,7 @@
       "feature_area": "metrics"
     }
   },
+  "Read-only": {},
   "Read-only links to the protection and validation status, for someone without an account.": {
     "context": {
       "feature_area": "dr"
@@ -75710,6 +75910,11 @@
       "feature_area": "integration"
     }
   },
+  "Save template": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Save the call's settings and workflow, with the questions of its forms, as a call template. Rounds, offerings, documents and people are left out.": {
     "context": {
       "feature_area": "transfer"
@@ -75749,6 +75954,11 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "workflow-check"
+    }
+  },
+  "Saved as a template. New forms can start from it now.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Saved as an unpublished call template. Publish it under Administration to offer it to call managers.": {
@@ -82229,7 +82439,11 @@
       "feature_area": "system"
     }
   },
-  "Start with no questions.": {},
+  "Start with no questions.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "Start-end date": {
     "context": {
       "feature_area": "project"
@@ -82510,6 +82724,7 @@
       "feature_area": "mail"
     }
   },
+  "Step form": {},
   "Step forms": {
     "context": {
       "primary_ui_type": "text_content",
@@ -84967,6 +85182,11 @@
   "Template files": {
     "context": {
       "feature_area": "create"
+    }
+  },
+  "Template for": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Template for auto-generated resource slugs, overriding the default 10-character slugified name. Available variables: {customer_slug}, {project_slug}, {project_name}, {offering_slug}, {year}, {month}, {counter}, {counter_padded}.": {
@@ -88396,6 +88616,15 @@
       "feature_area": "project-groups"
     }
   },
+  "The name was in use, so it is called {template}.": {
+    "context": {
+      "variables": {
+        "template": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "The network is too large: the prefix length must be at least /{length}.": {
     "context": {
       "variables": {
@@ -88646,6 +88875,11 @@
   "The only resource of the component: a single point of failure.": {
     "context": {
       "feature_area": "infosystem"
+    }
+  },
+  "The open question has unsaved changes": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "The operation has been asked to stop.": {
@@ -90904,6 +91138,33 @@
       "feature_area": "offering-templates"
     }
   },
+  "The template is a copy of the form as it is now, with its questions, options and conditions. Later changes to either one leave the other as it is.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "The template is deleted.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "call-forms"
+    }
+  },
+  "The template is ready to edit.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "The template is saved.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "call-forms"
+    }
+  },
+  "The template will not have them. To include them, cancel and save the question first.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "The template's own changes since": {
     "context": {
       "feature_area": "workflow-check"
@@ -91508,6 +91769,11 @@
     }
   },
   "There are no templates to copy.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "There are no templates yet": {
     "context": {
       "feature_area": "call-forms"
     }
@@ -93620,6 +93886,16 @@
         }
       },
       "feature_area": "import"
+    }
+  },
+  "This template is not available": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
+  "This template is read-only": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "This ticket's provider helpdesk has been removed from Waldur. Deleting removes the file from Waldur only; any copy on the provider's helpdesk stays.": {
@@ -108088,6 +108364,11 @@
       "feature_area": "settings"
     }
   },
+  "What the template is for, shown to those choosing a template.": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "What this proposal produced once it was accepted.": {
     "context": {
       "feature_area": "proposal"
@@ -110624,6 +110905,11 @@
       "action_type": "create"
     }
   },
+  "You have no access to form templates": {
+    "context": {
+      "feature_area": "call-forms"
+    }
+  },
   "You have no calendar link.": {
     "context": {
       "feature_area": "calendar"
@@ -111286,6 +111572,11 @@
   "Your organization's registry code": {
     "context": {
       "feature_area": "support"
+    }
+  },
+  "Your organization’s call organizers and staff make them.": {
+    "context": {
+      "feature_area": "call-forms"
     }
   },
   "Your panels": {
@@ -125313,6 +125604,26 @@
         }
       },
       "feature_area": "proposal"
+    }
+  },
+  "{template} is shared by the whole portal, so only staff can change it. A form you start from it is a copy that you can change.": {
+    "context": {
+      "variables": {
+        "template": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
+    }
+  },
+  "{template} is shared by the whole portal, so only staff can change it. Make a copy to change it for your organization.": {
+    "context": {
+      "variables": {
+        "template": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-forms"
     }
   },
   "{title} (continued)": {

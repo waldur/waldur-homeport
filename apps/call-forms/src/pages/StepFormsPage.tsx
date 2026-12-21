@@ -27,6 +27,7 @@ import {
   NewStepFormDialog,
   useStartStepForm,
 } from '../components/NewFormDialog';
+import { SaveAsTemplateButton } from '../components/TemplateDialogs';
 import { PreviewFormButton } from '../components/WholePreview';
 import { callStepsSettingsUrl } from '../links';
 import { CallStep, EditableCall, useCallSteps } from '../queries';
@@ -493,12 +494,20 @@ const StepForm = ({
                 ) : null
               }
               actions={
-                <StepFormActions
-                  call={call}
-                  step={step}
-                  steps={steps.data}
-                  uses={uses}
-                />
+                <>
+                  <SaveAsTemplateButton
+                    call={call}
+                    type="workflow_step"
+                    formUuid={step.checklist}
+                    formName={step.checklist_name}
+                  />
+                  <StepFormActions
+                    call={call}
+                    step={step}
+                    steps={steps.data}
+                    uses={uses}
+                  />
+                </>
               }
             />
           ) : (

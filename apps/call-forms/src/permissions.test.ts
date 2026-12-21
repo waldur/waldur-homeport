@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Grants } from 'waldur-api-client';
 
-import { canUpdateCall } from './permissions';
+import { canUpdateCall, maintainsTemplatesOf } from './permissions';
 
 const call = { uuid: 'call-1', manager_uuid: 'organizer-1' };
 
@@ -42,5 +42,47 @@ describe('canUpdateCall', () => {
     expect(
       canUpdateCall({ isStaff: true, permissions: [], roles: new Map() }, call),
     ).toBe(true);
+  });
+});
+
+describe('maintainsTemplatesOf', () => {
+  const organization = { uuid: 'organizer-1', customer_uuid: 'customer-1' };
+  const creator = (scope_type: string, scope_uuid: string): Grants => ({
+    isStaff: false,
+    permissions: [
+      { role_name: 'CREATOR', scope_type, scope_uuid, expiration_time: null },
+    ],
+    roles: new Map([['CREATOR', new Set(['CALL.CREATE'])]]),
+  });
+
+  it('accepts CALL.CREATE on the organization or its customer, and staff', () => {
+    expect(
+      maintainsTemplatesOf(
+        creator('call_organizer', 'organizer-1'),
+        organization,
+      ),
+    ).toBe(true);
+    expect(
+      maintainsTemplatesOf(creator('customer', 'customer-1'), organization),
+    ).toBe(true);
+    expect(
+      maintainsTemplatesOf(
+        { isStaff: true, permissions: [], roles: new Map() },
+        organization,
+      ),
+    ).toBe(true);
+  });
+
+  it('refuses CALL.CREATE elsewhere, and CALL.UPDATE alone', () => {
+    expect(
+      maintainsTemplatesOf(
+        creator('call_organizer', 'organizer-2'),
+        organization,
+      ),
+    ).toBe(false);
+    expect(
+      maintainsTemplatesOf(grants('EDITOR', 'call', 'call-1'), organization),
+    ).toBe(false);
+    expect(maintainsTemplatesOf(undefined, organization)).toBe(false);
   });
 });

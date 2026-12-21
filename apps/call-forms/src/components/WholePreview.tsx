@@ -133,10 +133,11 @@ export const wholePreviewLabel = (application: boolean) =>
     : translate('Preview the whole form');
 
 interface WholePreviewProps {
-  callUuid: string;
+  /** The call whose form it is; none for a template. */
+  callUuid?: string;
   formName: string;
   /** The call's application form, shown among the application's other parts;
-   * a step's form is shown alone. */
+   * a step's form, or a template, is shown alone. Needs the call. */
   application: boolean;
   questions: PreviewQuestion[];
   /** The questions' and conditions' loading (see formLoading). */
@@ -227,7 +228,7 @@ export const WholePreview = ({
           errorTitle={translate('Could not load the form')}
         >
           {() =>
-            application ? (
+            application && callUuid ? (
               <WithApplicationParts callUuid={callUuid}>
                 {renderForm}
               </WithApplicationParts>
@@ -242,7 +243,8 @@ export const WholePreview = ({
 };
 
 interface PreviewFormButtonProps {
-  callUuid: string;
+  /** The call whose form it is; none for a template. */
+  callUuid?: string;
   formUuid: string;
   /** The call's application form, not a step's. */
   application?: boolean;

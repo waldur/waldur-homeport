@@ -362,8 +362,10 @@ const SectionList = ({
 };
 
 interface FormOutlineProps {
-  callUuid: string;
-  /** The application's built-in parts, around the form's own questions. */
+  /** The call whose form it is; none for a template. */
+  callUuid?: string;
+  /** The call's application: its built-in parts, around the form's own
+   * questions. Needs the call. */
   builtIns?: boolean;
   questions: FormQuestion[];
   /** URLs of the questions shown only under a condition. */
@@ -716,7 +718,7 @@ export const FormOutline = ({
         }
         data-outline
       >
-        {builtIns && (
+        {builtIns && callUuid && (
           <BuiltInPart
             icon={<IdentificationCardIcon size={20} weight="bold" />}
             title={translate('Project details')}
@@ -752,7 +754,7 @@ export const FormOutline = ({
             {translate('This form has no questions yet.')}
           </li>
         )}
-        {builtIns && (
+        {builtIns && callUuid && (
           <>
             <BuiltInPart
               icon={<CubeIcon size={20} weight="bold" />}

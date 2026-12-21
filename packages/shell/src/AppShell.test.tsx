@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   externalLinksList,
@@ -72,6 +72,15 @@ describe('AppShell', () => {
     expect(screen.queryByText('Navigation')).not.toBeInTheDocument();
     expect(screen.queryByText('Switcher')).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Back to call' })).toBeNull();
+  });
+
+  it('shows messages above an open dialog', async () => {
+    renderShell(true);
+    await screen.findByText('Page');
+    const messages = within(
+      screen.getByRole('region', { name: /notifications/i }),
+    ).getByRole('list');
+    expect(messages.style.zIndex).toBe('var(--z-index-toast)');
   });
 
   it('shows the bell only where the notification inbox is on', async () => {

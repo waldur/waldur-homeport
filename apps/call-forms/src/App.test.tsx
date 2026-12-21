@@ -9,6 +9,10 @@ import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as sdk from 'waldur-js-client';
 import {
+  callManagingOrganisationsList,
+  checklistsAdminCreate,
+  checklistsAdminDuplicate,
+  checklistsAdminList,
   checklistsAdminQuestionDependenciesList,
   checklistsAdminQuestionsCreate,
   checklistsAdminQuestionsPartialUpdate,
@@ -43,6 +47,8 @@ import {
   replace,
   stepFormHref,
   stepsHref,
+  templateHref,
+  templatesHref,
 } from './router';
 import { hasUnsavedChanges } from './unsavedChanges';
 
@@ -209,6 +215,7 @@ describe('Call forms', () => {
       ]),
     );
     vi.mocked(externalLinksList).mockResolvedValue(page([]));
+    vi.mocked(callManagingOrganisationsList).mockResolvedValue(page([]));
     vi.mocked(proposalProtectedCallsList).mockResolvedValue(page(CALLS));
     vi.mocked(proposalProtectedCallsRetrieve).mockResolvedValue({
       data: { has_proposals: false },
@@ -2949,6 +2956,414 @@ describe('Call forms', () => {
       replace(stepFormHref('autumn', 'admin'));
       expect(await screen.findByText(/Proposals have reached it/)).toBeTruthy();
       expect(screen.queryByRole('button', { name: 'Add a form' })).toBeNull();
+    });
+  });
+
+  describe('Form templates', () => {
+    const TEMPLATES = [
+      {
+        uuid: 'ours',
+        name: 'Our application form',
+        checklist_type: 'proposal_compliance',
+        questions_count: 3,
+        customer: 'customer-1',
+        customer_name: 'Science Org',
+        can_edit: true,
+      },
+      {
+        uuid: 'portal',
+        name: 'Portal review form',
+        checklist_type: 'workflow_step',
+        questions_count: 1,
+        customer: null,
+        customer_name: null,
+        can_edit: false,
+      },
+    ];
+
+    /** Signs in someone who may create calls in the organization. */
+    const asOrganizer = () => {
+      signIn([
+        ...managerOf('autumn', 'spring'),
+        {
+          role_name: 'CUSTOMER.CALL_ORGANIZER',
+          scope_type: 'call_organizer',
+          scope_uuid: 'organizer-1',
+          expiration_time: null,
+        },
+      ]);
+      vi.mocked(rolesList).mockResolvedValue(
+        page([
+          { name: 'CALL.MANAGER', permissions: ['CALL.UPDATE'] },
+          {
+            name: 'CUSTOMER.CALL_ORGANIZER',
+            permissions: ['CALL.UPDATE', 'CALL.CREATE'],
+          },
+        ]),
+      );
+    };
+
+    beforeEach(() => {
+      vi.mocked(callManagingOrganisationsList).mockResolvedValue(
+        page([
+          {
+            uuid: 'organizer-1',
+            customer_uuid: 'customer-1',
+            customer_name: 'Science Org',
+          },
+          {
+            uuid: 'organizer-2',
+            customer_uuid: 'customer-2',
+            customer_name: 'Other Org',
+          },
+        ]),
+      );
+      vi.mocked(checklistsAdminList).mockResolvedValue(page(TEMPLATES));
+    });
+
+    it('lets a call manager who may not create calls only read them', async () => {
+      vi.mocked(checklistsAdminList).mockResolvedValue(
+        page(TEMPLATES.map((item) => ({ ...item, can_edit: false }))),
+      );
+      vi.mocked(checklistsAdminRetrieve).mockResolvedValue({
+        data: { can_edit: false },
+      } as never);
+      renderAt(formHref('autumn'));
+      await userEvent.click(await screen.findByText('Form templates'));
+      const ours = await screen.findByRole('link', {
+        name: /^Our application form/,
+      });
+      expect(ours.textContent).toContain('Read-only');
+      expect(screen.queryByRole('button', { name: 'New template' })).toBeNull();
+      expect(screen.queryByRole('button', { name: /^Actions for/ })).toBeNull();
+      await userEvent.click(ours);
+      expect(
+        await screen.findByText(
+          /Only staff and the call organizers of Science Org can change/,
+        ),
+      ).toBeTruthy();
+      expect(
+        screen.getByRole('button', { name: 'Preview the whole form' }),
+      ).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Make a copy' })).toBeNull();
+    });
+
+    it('lists the templates by kind, the portal’s read-only', async () => {
+      asOrganizer();
+      renderAt(templatesHref('autumn'));
+      const ours = await screen.findByRole('link', {
+        name: /^Our application form/,
+      });
+      expect(ours.textContent).toContain('Science Org');
+      expect(ours.textContent).toContain('3 questions');
+      const portal = await screen.findByRole('link', {
+        name: /^Portal review form/,
+      });
+      expect(portal.textContent).toContain('Whole portal');
+      expect(portal.textContent).toContain('Read-only');
+      expect(
+        screen.getByRole('button', {
+          name: 'Actions for Our application form',
+        }),
+      ).toBeTruthy();
+      expect(
+        screen.queryByRole('button', {
+          name: 'Actions for Portal review form',
+        }),
+      ).toBeNull();
+      expect(
+        vi.mocked(checklistsAdminList).mock.calls[0][0].query,
+      ).toMatchObject({
+        is_form_template: true,
+        checklist_type__in: ['proposal_compliance', 'workflow_step'],
+      });
+    });
+
+    it('makes a blank template of the call’s organization and opens it', async () => {
+      asOrganizer();
+      vi.mocked(checklistsAdminCreate).mockResolvedValue({
+        data: { uuid: 'new-template' },
+      } as any);
+      renderAt(templatesHref('autumn'));
+      await userEvent.click(
+        (await screen.findAllByRole('button', { name: 'New template' }))[0],
+      );
+      const dialog = await screen.findByRole('dialog');
+      const [kind, organization] = within(dialog).getAllByRole('combobox');
+      await userEvent.selectOptions(kind, 'workflow_step');
+      // Only the organizations the user may create calls in.
+      expect(
+        within(organization)
+          .getAllByRole('option')
+          .map((option) => option.textContent),
+      ).toEqual(['Science Org']);
+      await userEvent.type(within(dialog).getByRole('textbox'), 'Panel form');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: 'Create template' }),
+      );
+      await waitFor(() =>
+        expect(checklistsAdminCreate).toHaveBeenCalledWith({
+          body: {
+            name: 'Panel form',
+            customer: 'customer-1',
+            checklist_type: 'workflow_step',
+          },
+        }),
+      );
+      await waitFor(() =>
+        expect(window.location.pathname).toBe('/templates/new-template/'),
+      );
+    });
+
+    it('saves a call’s application form as a template', async () => {
+      asOrganizer();
+      vi.mocked(checklistsAdminDuplicate).mockResolvedValue({
+        data: { uuid: 'saved' },
+      } as any);
+      renderApp('autumn');
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'Save as template' }),
+      );
+      const dialog = await screen.findByRole('dialog');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: 'Save template' }),
+      );
+      await waitFor(() =>
+        expect(checklistsAdminDuplicate).toHaveBeenCalledWith({
+          path: { uuid: 'form-1' },
+          body: { name: 'Form of Autumn call', customer: 'customer-1' },
+        }),
+      );
+    });
+
+    it('offers no Save as template to a call manager who may not create calls', async () => {
+      renderApp('autumn');
+      await screen.findByText('Form of Autumn call');
+      await screen.findAllByText('Describe your aims');
+      expect(
+        screen.queryByRole('button', { name: 'Save as template' }),
+      ).toBeNull();
+    });
+
+    it('says why a template is read-only, and offers a copy of it', async () => {
+      asOrganizer();
+      vi.mocked(checklistsAdminList).mockResolvedValue(
+        page([{ ...TEMPLATES[0], can_edit: false }, TEMPLATES[1]]),
+      );
+      vi.mocked(checklistsAdminRetrieve).mockResolvedValue({
+        data: { can_edit: false },
+      } as never);
+      const { unmount } = renderAt(templateHref('ours', 'autumn'));
+      expect(await screen.findByText(/not a copy of it/)).toBeTruthy();
+      unmount();
+      renderAt(templateHref('portal', 'autumn'));
+      expect(
+        await screen.findByText(/is shared by the whole portal/),
+      ).toBeTruthy();
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Make a copy' }),
+      );
+      const dialog = await screen.findByRole('dialog');
+      expect(
+        within(dialog).getByRole<HTMLInputElement>('textbox', { name: 'Name' })
+          .value,
+      ).toBe('Portal review form');
+    });
+
+    it('opens a template in the editor', async () => {
+      asOrganizer();
+      renderAt(templateHref('ours', 'autumn'));
+      expect(
+        await screen.findByRole('heading', { name: 'Our application form' }),
+      ).toBeTruthy();
+      expect(
+        (await screen.findAllByText('Describe your aims')).length,
+      ).toBeGreaterThan(0);
+      // A template has no call's built-in parts around it.
+      expect(screen.queryByText('Project team')).toBeNull();
+    });
+
+    it('keeps a template open that was opened without a call', async () => {
+      asOrganizer();
+      renderAt(templateHref('ours', undefined, 'question-1'));
+      expect(
+        await screen.findByRole('heading', { name: 'Our application form' }),
+      ).toBeTruthy();
+      await waitFor(() => expect(window.location.search).toContain('call='));
+      expect(window.location.pathname).toBe('/templates/ours/');
+      expect(window.location.search).toContain('question=question1');
+    });
+
+    it('waits for the calls, and tells when they fail, before saying there is no access', async () => {
+      let fail: (reason: Error) => void;
+      vi.mocked(proposalProtectedCallsList).mockReturnValue(
+        new Promise((_resolve, reject) => {
+          fail = reject;
+        }) as never,
+      );
+      renderAt(templatesHref());
+      await waitFor(() =>
+        expect(callManagingOrganisationsList).toHaveBeenCalled(),
+      );
+      await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+      const denied = 'You have no access to form templates';
+      expect(screen.queryByText(denied)).toBeNull();
+      await act(() => Promise.resolve(fail(new Error('500'))));
+      expect(
+        await screen.findByText('Could not load your calls and organizations'),
+      ).toBeTruthy();
+      expect(screen.queryByText(denied)).toBeNull();
+    });
+
+    it('gives no reason for a read-only template before it knows the user', async () => {
+      asOrganizer();
+      vi.mocked(checklistsAdminRetrieve).mockResolvedValue({
+        data: { can_edit: false },
+      } as never);
+      let answer: (value: unknown) => void;
+      vi.mocked(callManagingOrganisationsList).mockReturnValue(
+        new Promise((resolve) => {
+          answer = resolve;
+        }) as never,
+      );
+      renderAt(templateHref('ours', 'autumn'));
+      await screen.findByRole('heading', { name: 'Our application form' });
+      await waitFor(() => expect(checklistsAdminRetrieve).toHaveBeenCalled());
+      await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+      expect(screen.queryByText('This template is read-only')).toBeNull();
+      act(() =>
+        answer(
+          page([
+            {
+              uuid: 'organizer-1',
+              customer_uuid: 'customer-1',
+              customer_name: 'Science Org',
+            },
+          ]),
+        ),
+      );
+      expect(await screen.findByText(/not a copy of it/)).toBeTruthy();
+    });
+
+    it('warns that unsaved changes are not in the template, and keeps them', async () => {
+      asOrganizer();
+      renderApp('autumn');
+      await userEvent.click(
+        (await screen.findAllByText('Describe your aims'))[0],
+      );
+      await userEvent.type(
+        await screen.findByDisplayValue('Describe your aims'),
+        ' in detail',
+      );
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'Save as template' }),
+      );
+      const dialog = await screen.findByRole('dialog');
+      expect(
+        within(dialog).getByText('The open question has unsaved changes'),
+      ).toBeTruthy();
+      expect(hasUnsavedChanges()).toBe(true);
+    });
+
+    it('makes one template however fast it is submitted, and tells its final name', async () => {
+      asOrganizer();
+      vi.mocked(checklistsAdminDuplicate).mockResolvedValue({
+        data: { uuid: 'saved', name: 'Form of Autumn call (Science Org)' },
+      } as any);
+      renderApp('autumn');
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'Save as template' }),
+      );
+      const save = await screen.findByRole('button', { name: 'Save template' });
+      // Both before the button shows it is busy, as userEvent cannot.
+      act(() => {
+        save.click();
+        save.click();
+      });
+      await waitFor(() =>
+        expect(vi.mocked(useNotify)().showSuccess).toHaveBeenCalledWith(
+          'Saved as a template. New forms can start from it now. The name was in use, so it is called Form of Autumn call (Science Org).',
+        ),
+      );
+      expect(checklistsAdminDuplicate).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not let staff share a form with the portal because the organizations failed to load', async () => {
+      vi.mocked(usersMeRetrieve).mockResolvedValue({
+        data: {
+          uuid: 'user-1',
+          is_staff: true,
+          permissions: [],
+          micro_apps: { 'call-forms': true },
+        },
+      } as any);
+      const loaded = vi
+        .mocked(callManagingOrganisationsList)
+        .getMockImplementation();
+      vi.mocked(callManagingOrganisationsList).mockRejectedValue(
+        new Error('500'),
+      );
+      renderApp('autumn');
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'Save as template' }),
+      );
+      const dialog = await screen.findByRole('dialog');
+      const save = within(dialog).getByRole<HTMLButtonElement>('button', {
+        name: 'Save template',
+      });
+      expect(
+        await within(dialog).findAllByText('Could not load your organizations'),
+      ).not.toHaveLength(0);
+      expect(save.disabled).toBe(true);
+      vi.mocked(callManagingOrganisationsList).mockImplementation(loaded);
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: 'Reload' }),
+      );
+      expect(
+        (await within(dialog).findByRole<HTMLSelectElement>('combobox')).value,
+      ).toBe('customer-1');
+      expect(save.disabled).toBe(false);
+    });
+
+    it('tells staff which calls a change to a template reaches', async () => {
+      vi.mocked(usersMeRetrieve).mockResolvedValue({
+        data: {
+          uuid: 'user-1',
+          is_staff: true,
+          permissions: [],
+          micro_apps: { 'call-forms': true },
+        },
+      } as any);
+      renderAt(templateHref('ours', 'autumn'));
+      expect(
+        await screen.findByText('Changes here can reach calls'),
+      ).toBeTruthy();
+    });
+
+    it('saves only a step form as a template from a step', async () => {
+      asOrganizer();
+      vi.mocked(proposalProtectedCallsWorkflowStepsList).mockResolvedValue({
+        data: [step('tech', 'Technical assessment', 1, 'form-1')],
+      } as any);
+      // The step fills in the application form.
+      const { unmount } = renderAt(stepFormHref('autumn', 'tech'));
+      await screen.findAllByText('Describe your aims');
+      expect(
+        screen.queryByRole('button', { name: 'Save as template' }),
+      ).toBeNull();
+      unmount();
+      vi.mocked(checklistsAdminRetrieve).mockResolvedValue({
+        data: {
+          uuid: 'form-1',
+          url: '/checklists/form-1/',
+          name: 'Review',
+          checklist_type: 'workflow_step',
+        },
+      } as any);
+      renderAt(stepFormHref('autumn', 'tech'));
+      expect(
+        await screen.findByRole('button', { name: 'Save as template' }),
+      ).toBeTruthy();
     });
   });
 
