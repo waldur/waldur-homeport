@@ -11,6 +11,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  Tooltip,
 } from 'waldur-ui';
 
 import { formatDateTime } from '@/core/dateUtils';
@@ -176,6 +177,15 @@ export const AgentIdentityExpandableRow: FC<
                   <TableHead>{translate('Mode')}</TableHead>
                   <TableHead>{translate('State')}</TableHead>
                   <TableHead>{translate('Created')}</TableHead>
+                  <TableHead>
+                    <Tooltip
+                      label={translate(
+                        'When the service last reported to Waldur: polling services on every cycle, event-driven ones with each event they handle. Also set when Waldur marks a service idle, 10 minutes after its last run.',
+                      )}
+                    >
+                      <span>{translate('Last activity')}</span>
+                    </Tooltip>
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -193,6 +203,11 @@ export const AgentIdentityExpandableRow: FC<
                       </Badge>
                     </TableCell>
                     <TableCell>{formatDateTime(service.created)}</TableCell>
+                    <TableCell>
+                      {service.modified
+                        ? formatDateTime(service.modified)
+                        : DASH_ESCAPE_CODE}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

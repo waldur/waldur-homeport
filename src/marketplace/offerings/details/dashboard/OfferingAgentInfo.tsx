@@ -77,8 +77,11 @@ export const OfferingAgentInfo: FC<OwnProps> = ({
             colon
             value={agentIdentity.version}
           />
+          {/* Every agent process of the offering shares this identity and
+              reports when it started: the most recent start is shown, not
+              how long the agent as a whole has been up. */}
           <PropertyItem
-            label={translate('Uptime')}
+            label={translate('Since last restart')}
             colon
             value={formatUptime(agentIdentity.last_restarted)}
           />

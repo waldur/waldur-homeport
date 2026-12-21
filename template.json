@@ -42040,7 +42040,7 @@
   "Last activity": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "analytics"
+      "feature_area": "site-agents"
     }
   },
   "Last at its insert point.": {
@@ -80641,6 +80641,11 @@
       "feature_area": "cost-policies"
     }
   },
+  "Since last restart": {
+    "context": {
+      "feature_area": "dashboard"
+    }
+  },
   "Since {when}": {
     "context": {
       "variables": {
@@ -108084,6 +108089,11 @@
   "When the round is completed": {
     "context": {
       "feature_area": "lifecycle"
+    }
+  },
+  "When the service last reported to Waldur: polling services on every cycle, event-driven ones with each event they handle. Also set when Waldur marks a service idle, 10 minutes after its last run.": {
+    "context": {
+      "feature_area": "site-agents"
     }
   },
   "When the step is completed": {
