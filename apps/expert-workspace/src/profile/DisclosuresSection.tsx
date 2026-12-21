@@ -1,4 +1,5 @@
 import { ShieldWarningIcon } from '@phosphor-icons/react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { Form } from 'react-final-form';
 import {
@@ -217,14 +218,17 @@ const WithdrawDisclosureButton = ({
     }),
     [scope],
   );
+  const queryClient = useQueryClient();
+  const queryKey = [EXPERT_WORKSPACE_QUERY_KEY, 'disclosures', profileUuid];
   const { mutate, isPending } = useManagedMutation<any, any, void>({
     mutationFn: () =>
       coiDisclosuresWithdraw({ path: { uuid: disclosure.uuid } }),
     successMessage: translate('Your disclosure has been withdrawn.'),
     errorMessage: translate('Unable to withdraw the disclosure.'),
-    invalidateQueries: [
-      { queryKey: [EXPERT_WORKSPACE_QUERY_KEY, 'disclosures', profileUuid] },
-    ],
+    invalidateQueries: [{ queryKey }],
+    // A refusal most often means the disclosure was withdrawn elsewhere
+    // meanwhile: read the list again so the row says so.
+    onError: () => queryClient.invalidateQueries({ queryKey }),
     confirmation,
   });
   return (
@@ -301,7 +305,9 @@ const DisclosureRow = ({
             }[state]
           }
         </Badge>
-        {disclosure.is_current ? (
+        {/* An expired disclosure stays is_current in the API: only an
+            unexpired one is offered for withdrawal. */}
+        {state === 'current' ? (
           <WithdrawDisclosureButton
             disclosure={disclosure}
             profileUuid={profileUuid}

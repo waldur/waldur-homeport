@@ -271,12 +271,12 @@ describe('pickProgress and contractLabel', () => {
     );
     expect(due.label).toMatch(/^Report due /);
     expect(due.variant).toBe('warning');
-    expect(
-      progress(
-        { report_state: 'due', report_due_at: '2027-03-01T12:00:00Z' },
-        'signed',
-      ).variant,
-    ).toBe('danger');
+    const overdue = progress(
+      { report_state: 'due', report_due_at: '2027-03-01T12:00:00Z' },
+      'signed',
+    );
+    expect(overdue.label).toMatch(/^Report overdue since /);
+    expect(overdue.variant).toBe('danger');
     expect(progress({ report_state: 'submitted' }, 'signed').label).toBe(
       'Report submitted',
     );

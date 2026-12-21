@@ -307,6 +307,37 @@ describe('Expert workspace: Panel', () => {
     });
   });
 
+  it('disables a candidate with a recorded conflict for the chair, and says why', async () => {
+    vi.mocked(proposalProposalsRoleAssignmentCandidatesList).mockResolvedValue({
+      data: [
+        candidate('e1', 'Ada Lovelace', { holds_role: true }),
+        candidate('e2', 'Grace Hopper', { has_recorded_conflict: false }),
+        // A chair reads that a conflict stands, not its type or evidence.
+        candidate('e5', 'Conflicted Expert', {
+          has_recorded_conflict: true,
+          conflict_type: null,
+          conflict_reason: null,
+        }),
+      ],
+    } as any);
+    renderApp();
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Pick rapporteurs' }),
+    );
+    const [, grace, conflicted] = await screen.findAllByTestId('candidate');
+    expect(
+      within(conflicted).getByTestId('candidate-refusal').textContent,
+    ).toBe('A conflict of interest is recorded with this proposal.');
+    for (const button of within(conflicted).getAllByRole('button')) {
+      expect((button as HTMLButtonElement).disabled).toBe(true);
+    }
+    expect(within(grace).queryByTestId('candidate-refusal')).toBeNull();
+    expect(
+      (within(grace).getByTestId('pick-second-e2') as HTMLButtonElement)
+        .disabled,
+    ).toBe(false);
+  });
+
   it('shows the chair’s own reports on a proposal, such as the final feedback', async () => {
     vi.mocked(proposalMyTasksList).mockResolvedValue(
       page([
