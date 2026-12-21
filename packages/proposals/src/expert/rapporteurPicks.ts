@@ -293,6 +293,20 @@ export const workloadLabel = (
     : counts;
 };
 
+/**
+ * "Expertise match 72%": how well the candidate's reviewer profile matches
+ * the proposal. The candidates come best match first; null when the
+ * candidate has no reviewer profile that may be scored.
+ */
+export const expertiseMatchLabel = (
+  candidate: Pick<ProposalRoleCandidate, 'expertise_match'>,
+) =>
+  candidate.expertise_match == null
+    ? translate('Expertise not scored')
+    : translate('Expertise match {percent}%', {
+        percent: Math.round(candidate.expertise_match * 100),
+      });
+
 const sameUuid = (a: string, b: string) =>
   a.replace(/-/g, '').toLowerCase() === b.replace(/-/g, '').toLowerCase();
 

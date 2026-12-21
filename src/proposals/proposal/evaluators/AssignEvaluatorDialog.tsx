@@ -9,6 +9,7 @@ import {
   ProposalRoleCandidate,
 } from 'waldur-js-client';
 
+import { expertiseMatchLabel } from 'waldur-proposals';
 import { AlertItem } from 'waldur-ui';
 
 import { Link } from '@/core/Link';
@@ -64,8 +65,13 @@ export const candidateUnavailableReason = (
 const candidateLabel = (candidate: ProposalRoleCandidate) => {
   const name = candidate.full_name || candidate.username;
   const who = candidate.email ? `${name} (${candidate.email})` : name;
+  // Candidates come best expertise match first: say why.
+  const withMatch =
+    candidate.expertise_match != null
+      ? `${who} · ${expertiseMatchLabel(candidate)}`
+      : who;
   const reason = candidateUnavailableReason(candidate);
-  return reason ? `${who} — ${reason}` : who;
+  return reason ? `${withMatch} — ${reason}` : withMatch;
 };
 
 const CandidateField = ({

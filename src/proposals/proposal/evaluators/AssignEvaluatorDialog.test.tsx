@@ -55,7 +55,7 @@ describe('AssignEvaluatorDialog', () => {
     vi.clearAllMocks();
     vi.mocked(proposalProposalsRoleAssignmentCandidatesList).mockResolvedValue({
       data: [
-        candidate({ uuid: 'alice', full_name: 'Alice' }),
+        candidate({ uuid: 'alice', full_name: 'Alice', expertise_match: 0.72 }),
         // Outside the call team a conflict is unknown, not absent.
         candidate({
           uuid: 'erin',
@@ -105,6 +105,10 @@ describe('AssignEvaluatorDialog', () => {
         name: /Bob — conflict of interest recorded/,
       }),
     ).toHaveAttribute('aria-disabled', 'true');
+    // The candidates come best match first, and say so.
+    expect(
+      screen.getByRole('option', { name: 'Alice · Expertise match 72%' }),
+    ).toBeInTheDocument();
     // An unknown conflict is no reason to refuse.
     expect(screen.getByRole('option', { name: 'Erin' })).not.toHaveAttribute(
       'aria-disabled',
