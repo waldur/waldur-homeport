@@ -3,7 +3,14 @@ import {
   QueryClientProvider,
   useQuery,
 } from '@tanstack/react-query';
-import { act, render, renderHook, screen } from '@testing-library/react';
+import {
+  act,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { ReactNode } from 'react';
 import { Provider } from 'react-redux';
 import { describe, expect, it, vi } from 'vitest';
@@ -139,6 +146,28 @@ describe('QueryTable', () => {
     // to fetch once more, the list would be fetched over and over.
     await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
     expect(queryFn.mock.calls.length).toBeLessThanOrEqual(2);
+  });
+
+  it('runs the query again on Refresh', async () => {
+    const queryFn = vi.fn(() => Promise.resolve(makeRows(2)));
+    const Page = () => {
+      const query = useQuery({ queryKey: ['test-refresh'], queryFn });
+      return (
+        <QueryTable
+          table="test-refresh"
+          title="Preview"
+          query={query}
+          columns={columns}
+          emptyMessage="Nothing"
+        />
+      );
+    };
+    render(<Page />, { wrapper });
+    expect(await screen.findByText('Row 2')).toBeTruthy();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
+    const calls = queryFn.mock.calls.length;
+    await userEvent.click(screen.getByRole('button', { name: /refresh/i }));
+    await waitFor(() => expect(queryFn.mock.calls.length).toBe(calls + 1));
   });
 });
 
