@@ -94,6 +94,23 @@ vi.mock('./steps', () => ({
             {params.values?.resources_init?.length ?? 0}
           </span>
           <Field name="description" component="input" aria-label="Desc" />
+          <Field
+            name="contact_emails"
+            render={({ input, meta }) => (
+              <>
+                <input
+                  {...input}
+                  value={input.value ?? ''}
+                  aria-label="Contact emails"
+                />
+                <span data-testid="contact-emails-error">
+                  {meta.touched &&
+                    !meta.dirtySinceLastSubmit &&
+                    (meta.submitError || '')}
+                </span>
+              </>
+            )}
+          />
           <Field name="supporting_documentation" render={() => null} />
           <button
             type="button"
@@ -177,11 +194,19 @@ const proposal = {
   can_submit: { can_submit: true, error: null },
 };
 
-const renderStep = () => {
+const renderStep = ({
+  call,
+  changes = {},
+}: { call?: any; changes?: Record<string, unknown> } = {}) => {
   const ui = (p) => (
-    <ProposalSubmissionStep proposal={p} refetch={vi.fn()} reviews={[]} />
+    <ProposalSubmissionStep
+      proposal={p}
+      call={call}
+      refetch={vi.fn()}
+      reviews={[]}
+    />
   );
-  const { rerender } = renderWithProviders(ui(proposal));
+  const { rerender } = renderWithProviders(ui({ ...proposal, ...changes }));
   // What Save as draft and a revisit both do: the proposal comes back as a
   // new object, which rebuilds the form's initialValues.
   const refetchProposal = (changes = {}) =>
@@ -490,6 +515,92 @@ describe('ProposalSubmissionStep', () => {
       expect(proposalProposalsUpdateProjectDetails).toHaveBeenCalledTimes(2),
     );
     expect(proposalProposalsAttachDocument).toHaveBeenCalledTimes(1);
+  });
+
+  describe('contact emails', () => {
+    const asking = {
+      proposal_field_config: { field_contact_emails: 'optional' },
+    };
+    const sentBody = () =>
+      vi.mocked(proposalProposalsUpdateProjectDetails).mock.lastCall?.[0]
+        ?.body as Record<string, unknown>;
+
+    it('are not sent while the call does not ask for them', async () => {
+      // The backend refuses any while the call hides them, and the proposal
+      // may hold some from before.
+      vi.mocked(proposalProposalsUpdateProjectDetails).mockResolvedValue(
+        {} as any,
+      );
+      renderStep({ changes: { contact_emails: 'old@example.org' } });
+      await userEvent.click(screen.getByText('Save as draft'));
+      await waitFor(() =>
+        expect(proposalProposalsUpdateProjectDetails).toHaveBeenCalled(),
+      );
+      expect(sentBody()).not.toHaveProperty('contact_emails');
+    });
+
+    it('are sent where the call asks for them, an emptied field clearing them', async () => {
+      vi.mocked(proposalProposalsUpdateProjectDetails).mockResolvedValue(
+        {} as any,
+      );
+      renderStep({
+        call: asking,
+        changes: { contact_emails: 'old@example.org' },
+      });
+      const input = screen.getByLabelText('Contact emails');
+      expect(input).toHaveValue('old@example.org');
+      await userEvent.clear(input);
+      await userEvent.click(screen.getByText('Save as draft'));
+      await waitFor(() =>
+        expect(proposalProposalsUpdateProjectDetails).toHaveBeenCalled(),
+      );
+      expect(sentBody()).toHaveProperty('contact_emails', '');
+    });
+
+    it('are not sent where the proposal was read without them and the field was left alone', async () => {
+      // The call may have asked again since the proposal was read: an empty
+      // value would clear addresses the form never showed.
+      vi.mocked(proposalProposalsUpdateProjectDetails).mockResolvedValue(
+        {} as any,
+      );
+      renderStep({ call: asking });
+      expect(screen.getByLabelText('Contact emails')).toHaveValue('');
+      await userEvent.click(screen.getByText('Save as draft'));
+      await waitFor(() =>
+        expect(proposalProposalsUpdateProjectDetails).toHaveBeenCalled(),
+      );
+      expect(sentBody()).not.toHaveProperty('contact_emails');
+    });
+
+    it('show the refusal of the backend on their field', async () => {
+      const body = { contact_emails: ['Invalid email address: pi@example'] };
+      vi.mocked(proposalProposalsUpdateProjectDetails).mockRejectedValue({
+        ...body,
+        data: body,
+        status: 400,
+      });
+      const { showError, showErrorResponse, showSuccess } = useNotify();
+      renderStep({ call: asking });
+      await userEvent.type(
+        screen.getByLabelText('Contact emails'),
+        'pi@example',
+      );
+
+      await userEvent.click(screen.getByText('Save as draft'));
+
+      await waitFor(() =>
+        expect(screen.getByTestId('contact-emails-error')).toHaveTextContent(
+          'Invalid email address: pi@example',
+        ),
+      );
+      expect(showError).toHaveBeenCalledWith(
+        'The project details were not saved. Invalid email address: pi@example',
+      );
+      expect(showErrorResponse).not.toHaveBeenCalled();
+      expect(showSuccess).not.toHaveBeenCalled();
+      expect(togglePanel).toHaveBeenCalledWith('step-project', true);
+      expect(screen.getByTestId('dirty')).toHaveTextContent('contact_emails');
+    });
   });
 
   describe('a checklist answer', () => {

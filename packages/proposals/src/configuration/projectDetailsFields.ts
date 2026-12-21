@@ -8,13 +8,14 @@ import { ProposalFieldName, ProposalFieldState } from '../types';
  * Character limits of the Project details fields, mirroring the backend: name
  * is the model's `max_length`, description DESCRIPTION_LENGTH
  * (waldur_core.core.models), the description column's size, and summary
- * PROJECT_SUMMARY_LENGTH (proposal.models). The serializers refuse anything
- * longer.
+ * PROJECT_SUMMARY_LENGTH (proposal.models), and the contact emails the model's
+ * `max_length`. The serializers refuse anything longer.
  */
 export const PROPOSAL_FIELD_MAX_LENGTH = {
   name: 150,
   project_summary: 1000,
   description: 4096,
+  contact_emails: 640,
 } as const;
 
 /** Fields the call can configure, in the order the form renders them. */
@@ -23,6 +24,7 @@ const CONFIGURABLE_FIELDS: ProposalFieldName[] = [
   'description',
   'science_fields',
   'supporting_documentation',
+  'contact_emails',
 ];
 
 /**
@@ -38,6 +40,10 @@ const CONFIGURABLE_FIELDS: ProposalFieldName[] = [
  * without one, so hiding it left a required field nobody could fill. One the
  * call merely offers follows the feature, as the project forms do, so a
  * deployment without science domains shows no picker on every proposal.
+ *
+ * Contact emails are not asked unless the call asks for them: they are copied
+ * on the proposal's mail, and the backend refuses them while the call hides
+ * them.
  */
 export const getFieldStates = (
   config: CallProposalFieldConfig | undefined,
@@ -53,6 +59,7 @@ export const getFieldStates = (
         : scienceFields,
     supporting_documentation:
       config?.field_supporting_documentation ?? 'optional',
+    contact_emails: config?.field_contact_emails ?? 'hidden',
   };
 };
 

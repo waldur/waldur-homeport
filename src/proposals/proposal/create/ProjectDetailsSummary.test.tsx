@@ -44,6 +44,32 @@ describe('ProjectDetailsSummary', () => {
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 
+  it('shows the contact emails to whoever may read them', async () => {
+    vi.mocked(proposalPublicCallsRetrieve).mockResolvedValue({
+      data: { proposal_field_config: { field_contact_emails: 'optional' } },
+    } as any);
+    const { unmount } = renderWithProviders(
+      <ProjectDetailsSummary
+        proposal={{
+          ...proposal,
+          contact_emails: 'pi@example.org, office@example.org',
+        }}
+      />,
+    );
+    await userEvent.click(screen.getByText('Project details'));
+    const row = await screen.findByRole('definition', {
+      name: 'Contact emails',
+    });
+    expect(row).toHaveTextContent('pi@example.org, office@example.org');
+    unmount();
+
+    // Left out of the proposal for a reviewer: no row at all.
+    renderWithProviders(<ProjectDetailsSummary proposal={proposal} />);
+    await userEvent.click(screen.getByText('Project details'));
+    await screen.findByText('Quantum Error Correction Simulations');
+    expect(screen.queryByText('Contact emails')).not.toBeInTheDocument();
+  });
+
   it("shows a reviewer's comment under its field and adds one to it", async () => {
     const onAddCommentClick = vi.fn();
     const review = {

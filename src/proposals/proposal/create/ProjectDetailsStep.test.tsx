@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Form } from 'react-final-form';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -87,5 +88,96 @@ describe('ProjectDetailsStep', () => {
       proposal: { supporting_documentation: [] },
     });
     expect(screen.getByText('1/4 fields filled')).toBeInTheDocument();
+  });
+
+  describe('contact emails', () => {
+    it('are not asked unless the call asks for them', () => {
+      renderStep();
+      expect(
+        screen.queryByRole('textbox', { name: 'Contact emails' }),
+      ).not.toBeInTheDocument();
+      // Name and summary; the description is optional but counted.
+      expect(screen.getByText('0/3 fields filled')).toBeInTheDocument();
+    });
+
+    it('are asked, counted and checked where the call asks for them', async () => {
+      const user = userEvent.setup();
+      renderStep({
+        config: { field_contact_emails: 'required' },
+        proposal: { state: 'draft' },
+      });
+      const control = screen.getByRole('textbox', { name: /Contact emails/ });
+      expect(control).toBeEnabled();
+      expect(control).not.toHaveAttribute('maxLength');
+      expect(screen.getByText('0/4 fields filled')).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          'Comma-separated addresses that receive a copy of every mail sent to the applicant about this proposal.',
+        ),
+      ).toBeInTheDocument();
+
+      await user.type(control, 'pi@example.org, not-an-address');
+      await user.tab();
+      expect(
+        await screen.findByText('Invalid email: not-an-address'),
+      ).toBeInTheDocument();
+    });
+
+    it('refuse a list too long rather than cutting it short', async () => {
+      const user = userEvent.setup();
+      renderStep({
+        config: { field_contact_emails: 'optional' },
+        proposal: { state: 'draft' },
+      });
+      const control = screen.getByRole('textbox', { name: 'Contact emails' });
+      const list = Array.from(
+        { length: 40 },
+        (_, index) => `pi${index}@example.org`,
+      ).join(', ');
+      await user.click(control);
+      await user.paste(list);
+      await user.tab();
+      expect(control).toHaveValue(list);
+      expect(
+        await screen.findByText('Must be 640 characters or less.'),
+      ).toBeInTheDocument();
+    });
+
+    it('are locked once submitted, unless a request for changes unlocks them', () => {
+      const submitted = {
+        state: 'in_review',
+        open_change_requests: [
+          {
+            uuid: 'r1',
+            step_uuid: 's1',
+            unlocked_parts: ['field:project_summary'],
+          },
+        ],
+      };
+      const { unmount } = renderStep({
+        config: { field_contact_emails: 'optional' },
+        proposal: submitted,
+      });
+      expect(
+        screen.getByRole('textbox', { name: 'Contact emails' }),
+      ).toBeDisabled();
+      unmount();
+
+      renderStep({
+        config: { field_contact_emails: 'optional' },
+        proposal: {
+          ...submitted,
+          open_change_requests: [
+            {
+              ...submitted.open_change_requests[0],
+              unlocked_parts: ['field:contact_emails'],
+            },
+          ],
+        },
+      });
+      expect(
+        screen.getByRole('textbox', { name: 'Contact emails' }),
+      ).toBeEnabled();
+    });
   });
 });

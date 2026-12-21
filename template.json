@@ -17053,6 +17053,21 @@
       "feature_area": "questions"
     }
   },
+  "Comma-separated addresses copied (Cc) on the mail to the applicant, such as a shared mailbox. An address the mail already reaches is not added again. Nothing is sent when the rule reaches nobody.": {
+    "context": {
+      "feature_area": "mail"
+    }
+  },
+  "Comma-separated addresses that each receive their own copy of the mail, such as a shared mailbox. An address the mail already reaches is not mailed again. Nothing is sent when the rule reaches nobody.": {
+    "context": {
+      "feature_area": "mail"
+    }
+  },
+  "Comma-separated addresses that receive a copy of every mail sent to the applicant about this proposal.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Comma-separated allowlist phrases that bypass injection detection.": {},
   "Comma-separated list of CIDR networks, e.g. 203.0.113.0/24. Leave empty to allow any source.": {
     "context": {
@@ -19066,6 +19081,11 @@
       "feature_area": "create"
     }
   },
+  "Contact emails": {
+    "context": {
+      "feature_area": "proposal"
+    }
+  },
   "Contact info": {
     "context": {
       "feature_area": "deploy"
@@ -19347,6 +19367,17 @@
       "feature_area": "celery"
     }
   },
+  "Copied to: {addresses}": {
+    "context": {
+      "variables": {
+        "addresses": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "mail",
+      "action_type": "create"
+    }
+  },
   "Copied!": {
     "context": {
       "feature_area": "site-agent"
@@ -19366,6 +19397,11 @@
   "Copies of a component serve while any of them is up. Given its site is up, its pool is:": {
     "context": {
       "feature_area": "analysis"
+    }
+  },
+  "Copies of the mail to the applicant": {
+    "context": {
+      "feature_area": "configuration"
     }
   },
   "Copies the package to the target.": {
@@ -32218,6 +32254,11 @@
   "Extra Scopes": {
     "context": {
       "feature_area": "steps"
+    }
+  },
+  "Extra email addresses": {
+    "context": {
+      "feature_area": "mail"
     }
   },
   "Extra fields": {
@@ -67715,6 +67756,11 @@
     }
   },
   "Recalculating...": {},
+  "Receive a copy of every mail sent to the applicant about this proposal.": {
+    "context": {
+      "feature_area": "create"
+    }
+  },
   "Receive assignments": {
     "context": {
       "feature_area": "invitations"
@@ -89280,6 +89326,12 @@
         }
       },
       "feature_area": "cost-policies"
+    }
+  },
+  "The project details were not saved.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "create"
     }
   },
   "The project falls back to the offering's default goal.": {
