@@ -218,8 +218,11 @@ runs out), expired after that, and withdrawn once `is_current` is cleared.
 Without a reviewer profile the page offers to create one (the portal's
 prompt) and still shows availability, which does not need one.
 Affiliations, the biography, alternative names and publishing the profile
-stay in the portal's reviewer profile, which the page links to. The ORCID
-connection returns to wherever the deployment's `ORCID_REDIRECT_URI` points.
+stay in the portal's reviewer profile, which the page links to. ORCID
+returns every connection to the deployment's `ORCID_REDIRECT_URI`, the
+portal's `/orcid-callback/`; Connect ORCID remembers the page it started on
+(`orcidReturn`, in the tab's session storage) and the callback sends the
+user back to it.
 
 The pieces the portal shows too live in `packages/proposals` (`reviewer/`):
 the ORCID logo and actions, the add-keyword dialog, the create-profile prompt

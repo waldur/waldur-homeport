@@ -7,6 +7,8 @@ import {
 import { useManagedMutation } from 'waldur-shell';
 import { BaseButton } from 'waldur-ui';
 
+import { rememberOrcidReturn } from './orcidReturn';
+
 interface ConnectOrcidActionProps {
   profile: ReviewerProfile;
 }
@@ -21,6 +23,7 @@ export const ConnectOrcidAction: FC<ConnectOrcidActionProps> = ({
       });
       const authUrl = result.data.authorization_url;
       if (authUrl) {
+        rememberOrcidReturn();
         window.location.href = authUrl;
       }
     },
