@@ -84,6 +84,13 @@ describe('getConsumerStatus', () => {
       getConsumerStatus(queue(), { messages: 5, consumers: 0 }).label,
     ).toBe('Disconnected');
   });
+
+  // RabbitMQ without statistics lists queues with no consumer count.
+  it('does not call a queue disconnected when its consumers are unknown', () => {
+    const status = getConsumerStatus(queue(), { messages: 5, consumers: null });
+    expect(status.label).toBe('Unknown');
+    expect(status.variant).toBe('neutral');
+  });
 });
 
 describe('formatting helpers', () => {

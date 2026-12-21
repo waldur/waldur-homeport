@@ -5,9 +5,12 @@ import { BadgeVariant } from 'waldur-ui';
 import { formatDateTime } from '@/core/dateUtils';
 import { translate } from '@/i18n';
 
+import { consumersUnknown } from '../rabbitmq/RabbitMQQueueHealthBadge';
+
 export interface QueueStats {
   messages: number;
-  consumers: number;
+  /** Null when RabbitMQ keeps no statistics: unknown, not none. */
+  consumers: number | null;
 }
 
 // Every type the backend can route to a consumer, with a readable label.
@@ -129,6 +132,15 @@ export const getConsumerStatus = (
       variant: 'neutral',
       tooltip: translate(
         'The queue exists; RabbitMQ statistics are not available.',
+      ),
+    };
+  }
+  if (consumersUnknown(stats.consumers)) {
+    return {
+      label: translate('Unknown'),
+      variant: 'neutral',
+      tooltip: translate(
+        'RabbitMQ keeps no statistics, so whether a client reads the queue is unknown.',
       ),
     };
   }

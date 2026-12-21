@@ -5407,7 +5407,8 @@
   },
   "Alert": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "label",
+      "feature_area": "rabbitmq"
     }
   },
   "Alert if a table grows by more than this percentage in a month.": {},
@@ -66965,6 +66966,21 @@
       "feature_area": "rabbitmq"
     }
   },
+  "RabbitMQ keeps no statistics, so the number of consumers is unknown.": {
+    "context": {
+      "feature_area": "rabbitmq"
+    }
+  },
+  "RabbitMQ keeps no statistics, so whether a client reads the queue is unknown.": {
+    "context": {
+      "feature_area": "pubsub"
+    }
+  },
+  "RabbitMQ keeps no statistics, so whether anyone reads the queue is unknown.": {
+    "context": {
+      "feature_area": "rabbitmq"
+    }
+  },
   "RabbitMQ queue": {
     "context": {
       "primary_ui_type": "label",
@@ -102252,7 +102268,7 @@
   "Unknown": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "create",
+      "feature_area": "pubsub",
       "action_type": "read"
     }
   },

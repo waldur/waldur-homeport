@@ -16,6 +16,8 @@ import { formatCount } from '@/core/formatNumber';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 
+import { ConsumerCount } from '../rabbitmq/RabbitMQQueueHealthBadge';
+
 import { getTopQueues } from './api';
 
 export const PubSubTopQueuesCard: FC = () => {
@@ -74,7 +76,9 @@ export const PubSubTopQueuesCard: FC = () => {
                 >
                   {formatCount(queue.messages)}
                 </TableCell>
-                <TableCell className="text-end">{queue.consumers}</TableCell>
+                <TableCell className="text-end">
+                  <ConsumerCount consumers={queue.consumers} />
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

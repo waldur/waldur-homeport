@@ -141,6 +141,17 @@ describe('RabbitMQVhostExpandableRow', () => {
     expect(screen.getByText('classic')).toBeInTheDocument();
   });
 
+  it('shows unknown consumers as unknown, not as none', async () => {
+    vi.mocked(marketplaceSiteAgentConnectionStatsRetrieve).mockResolvedValue({
+      data: { agents: [], summary: {} },
+    } as any);
+
+    renderRow(vhost([{ ...baseQueue, consumers: null }]));
+
+    expect(await screen.findByText(CONSUMER_QUEUE)).toBeInTheDocument();
+    expect(screen.getAllByText('Unknown').length).toBeGreaterThan(0);
+  });
+
   it('shows a dash for a consumer queue no agent owns', async () => {
     vi.mocked(marketplaceSiteAgentConnectionStatsRetrieve).mockResolvedValue({
       data: { agents: [], summary: {} },
