@@ -38,7 +38,7 @@ const pickMutationKey = (proposalUuid: string, roleUuid: string) => [
   roleUuid,
 ];
 
-export const PickStateBadge = ({
+const PickStateBadge = ({
   assignment,
 }: {
   assignment: Parameters<typeof pickState>[0];

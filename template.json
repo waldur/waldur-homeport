@@ -19164,6 +19164,18 @@
       "feature_area": "expert-workspace"
     }
   },
+  "Contract not yet signed": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "expert"
+    }
+  },
+  "Contract signed": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "expert"
+    }
+  },
   "Contract sum": {
     "context": {
       "feature_area": "payment-profiles"
@@ -50356,6 +50368,12 @@
       "feature_area": "tos"
     }
   },
+  "No contract yet": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "expert"
+    }
+  },
   "No contribution is asked of your team here.": {
     "context": {
       "feature_area": "provider-calls"
@@ -61483,7 +61501,8 @@
   },
   "Picked": {
     "context": {
-      "primary_ui_type": "label"
+      "primary_ui_type": "label",
+      "feature_area": "expert"
     }
   },
   "Picked up column {title}. Use arrow keys to reorder, space to drop.": {
@@ -70067,6 +70086,22 @@
       "action_type": "create"
     }
   },
+  "Report due": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "expert"
+    }
+  },
+  "Report due {date}": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "expert"
+    }
+  },
   "Report has been sent": {
     "context": {
       "primary_ui_type": "success_message",
@@ -70081,6 +70116,12 @@
   },
   "Report is invalid.": {},
   "Report released to the applicant": {},
+  "Report submitted": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "expert"
+    }
+  },
   "Report the rest when a component goes down.": {
     "context": {
       "feature_area": "integration"

@@ -153,6 +153,7 @@ describe('Expert workspace: Panel', () => {
             is_chair: false,
             availability: 'available',
             availability_set_by_office: false,
+            contract_state: 'sent',
             round_count: 1,
             round_lead_count: 1,
             round_second_count: 0,
@@ -167,6 +168,8 @@ describe('Expert workspace: Panel', () => {
                 role_name: 'Rapporteur',
                 is_lead: true,
                 approval_state: 'proposed',
+                report_state: null,
+                report_due_at: null,
               },
             ],
           },
@@ -288,6 +291,8 @@ describe('Expert workspace: Panel', () => {
     expect(within(row).getByText('Ada Lovelace')).toBeTruthy();
     expect(within(row).getByText('Waiting for approval')).toBeTruthy();
     expect(within(row).getByText('1 Rapporteur to pick')).toBeTruthy();
+    const expert = screen.getByTestId('panel-expert');
+    expect(within(expert).getByText('Contract not yet signed')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Panels' })).toBeTruthy();
     expect(
       vi.mocked(proposalProposalsList).mock.calls[0][0].query,
