@@ -29,6 +29,7 @@ export type OutcomeStatus =
   | 'failed'
   | 'canceled'
   | 'not-awarded'
+  | 'declined'
   | 'offering-not-accepted'
   | 'unknown';
 
@@ -37,6 +38,9 @@ export interface OutcomeStatusInput {
   change?: AwardComparisonRow['change'];
   offeringState?: string | null;
   orderState?: string | null;
+  /** The applicant declined the awarded item while accepting the award, so
+   * nothing was provisioned for it. */
+  declined?: boolean;
 }
 
 const ORDER_STATUS: Record<string, OutcomeStatus> = {
@@ -56,9 +60,13 @@ export const outcomeStatus = ({
   change,
   offeringState,
   orderState,
+  declined,
 }: OutcomeStatusInput): OutcomeStatus => {
   if (change === 'removed') {
     return 'not-awarded';
+  }
+  if (declined) {
+    return 'declined';
   }
   if (orderState && ORDER_STATUS[orderState]) {
     return ORDER_STATUS[orderState];
@@ -85,6 +93,7 @@ export const outcomeStatusLabel = (status: OutcomeStatus) =>
     failed: translate('Provisioning failed'),
     canceled: translate('Canceled'),
     'not-awarded': translate('Not awarded'),
+    declined: translate('Declined by applicant'),
     'offering-not-accepted': translate('Offering not accepted for this call'),
     unknown: translate('Unknown'),
   })[status];
@@ -102,6 +111,7 @@ export const OUTCOME_STATUS_VARIANTS: Record<
   failed: 'danger',
   canceled: 'neutral',
   'not-awarded': 'neutral',
+  declined: 'neutral',
   'offering-not-accepted': 'warning',
   unknown: 'neutral',
 };
@@ -109,18 +119,20 @@ export const OUTCOME_STATUS_VARIANTS: Record<
 /**
  * "1 of 2 requests were allocated." — or nothing when every request was.
  * Items the call manager added count too: they are part of what the proposal
- * was granted.
+ * was granted. Items the applicant declined do not: nothing was to be
+ * allocated for them.
  */
 export const allocationSummary = (statuses: OutcomeStatus[]) => {
-  if (!statuses.length) {
+  const counted = statuses.filter((s) => s !== 'declined');
+  if (!counted.length) {
     return null;
   }
-  const allocated = statuses.filter((s) => s === 'allocated').length;
-  if (allocated === statuses.length) {
+  const allocated = counted.filter((s) => s === 'allocated').length;
+  if (allocated === counted.length) {
     return null;
   }
   return translate('{allocated} of {total} requests were allocated.', {
     allocated,
-    total: statuses.length,
+    total: counted.length,
   });
 };
