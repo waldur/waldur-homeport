@@ -32,7 +32,7 @@ const OTHER_ROLE_ICONS: Icon[] = [
   ...new Set(Object.values(TEMPLATE_ROLE_ICONS)),
 ];
 
-/** An icon for each of a call's evaluator roles, no two alike. */
+/** An icon for each of a call's evaluator roles, no two alike while they last. */
 export const evaluatorRoleIcons = (
   roles: Array<{ uuid: string; key?: string }>,
 ): Record<string, Icon> => {

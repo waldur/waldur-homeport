@@ -63,6 +63,7 @@ import {
 } from '../../proposal-roles/queries';
 import { evaluatorRoleIcons } from '../../proposal-roles/roleIcons';
 import { Proposal } from '../../types';
+import { contributionStatusLabel } from '../../workflow/constants';
 import { proposalWorkflowStatesKey } from '../../workflow/queries';
 import {
   proposalContributionsKey,
@@ -492,19 +493,29 @@ const EndedHoldersTable: FC<EndedHoldersTableProps> = ({
           contributions,
           workflowStates,
         );
+        if (made.length === 1) {
+          return (
+            <ContributionStatusBadge
+              contribution={made[0].contribution}
+              stepActive={made[0].step.status === 'active'}
+            />
+          );
+        }
+        // Several steps: one line of statuses, as a badge each would not fit.
+        const labels = made.map(({ contribution, step }) => ({
+          step: contribution.step_name,
+          status: contributionStatusLabel(
+            contribution.status,
+            step.status === 'active',
+          ),
+        }));
         return renderFieldOrDash(
-          made.length ? (
-            <div className="flex flex-wrap gap-x-2 gap-y-1">
-              {made.map(({ contribution, step }) => (
-                <span key={contribution.uuid} className="whitespace-nowrap">
-                  {made.length > 1 && `${contribution.step_name}: `}
-                  <ContributionStatusBadge
-                    contribution={contribution}
-                    stepActive={step.status === 'active'}
-                  />
-                </span>
-              ))}
-            </div>
+          labels.length ? (
+            <span
+              title={labels.map((l) => `${l.step}: ${l.status}`).join(', ')}
+            >
+              {labels.map((l) => l.status).join(', ')}
+            </span>
           ) : null,
         );
       },
@@ -578,26 +589,31 @@ const RoleHoldersTable: FC<RoleHoldersTableProps> = ({
       title: translate('Evaluator'),
       render: ({ row }) => (
         <div className="flex flex-col">
-          <span className="text-primary">
-            {row.user_full_name}
-            {row.is_lead && (
-              <Badge
-                variant="primary"
-                size="sm"
-                shape="pill"
-                tone="outline"
-                className="ms-1.5"
-              >
-                {translate('Lead')}
-              </Badge>
-            )}
-          </span>
+          <span className="text-primary">{row.user_full_name}</span>
           {row.user_email && (
             <span className="text-quaternary">{row.user_email}</span>
           )}
         </div>
       ),
     },
+    ...(section.role?.allows_lead || section.rows.some((row) => row.is_lead)
+      ? [
+          {
+            title: translate('Role'),
+            width: '125px',
+            render: ({ row }) => (
+              <Badge
+                variant={row.is_lead ? 'info' : 'neutral'}
+                size="sm"
+                shape="pill"
+                tone="outline"
+              >
+                {row.is_lead ? translate('Lead') : section.name}
+              </Badge>
+            ),
+          },
+        ]
+      : []),
     {
       title: translate('Conflict of interest'),
       render: ({ row }) =>
@@ -827,6 +843,9 @@ export const ProposalEvaluatorsSection: FC<ProposalEvaluatorsSectionProps> = ({
       }
       {...sectionOpenProps(openState, 'step-evaluators', true)}
     >
+      {showEnded && history.isLoading && (
+        <p className="text-quaternary">{translate('Loading...')}</p>
+      )}
       {showEnded && history.isError && (
         <p className="text-quaternary">
           {translate('Unable to load ended assignments.')}

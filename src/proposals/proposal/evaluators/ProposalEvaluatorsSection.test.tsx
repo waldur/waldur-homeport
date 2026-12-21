@@ -153,6 +153,28 @@ describe('ProposalEvaluatorsSection', () => {
     ).toBeInTheDocument();
   });
 
+  it('names the lead in the role column, and the role for the others', async () => {
+    vi.mocked(proposalProposalsRoleAssignmentsList).mockResolvedValue({
+      data: [
+        alice,
+        { ...alice, uuid: 'a2', user_full_name: 'Dan', is_lead: false },
+      ],
+    } as any);
+    renderWithProviders(
+      <ProposalEvaluatorsSection
+        proposal={proposal}
+        roles={[{ ...lead, name: 'Rapporteur', max_holders: 2 }]}
+        canManage
+        changesAnyHolder
+      />,
+    );
+    const leadSection = await section('lead-role');
+    await within(leadSection).findByText('Dan');
+    expect(within(leadSection).getAllByText('Lead')).toHaveLength(1);
+    // The table's title, and Dan's role.
+    expect(within(leadSection).getAllByText('Rapporteur')).toHaveLength(2);
+  });
+
   it("tells the call's managers which holder has no signed contract", async () => {
     vi.mocked(proposalProposalsRoleAssignmentsList).mockResolvedValue({
       data: [{ ...alice, awaits_expert_contract: true }, bob],
@@ -445,6 +467,58 @@ describe('ended assignments', () => {
     expect(await within(leadSection).findByText('Declined')).toBeVisible();
     // Someone gone does not count as holding the role.
     expect(within(leadSection).getByText('Complete')).toBeInTheDocument();
+  });
+
+  it('says so while they load', async () => {
+    vi.mocked(proposalProposalsRoleAssignmentsList).mockImplementation(((
+      options: any,
+    ) =>
+      options.query?.include_revoked
+        ? new Promise(() => {})
+        : Promise.resolve({ data: [alice] })) as any);
+    renderWithProviders(
+      <ProposalEvaluatorsSection
+        proposal={proposal}
+        roles={[lead]}
+        canManage
+        changesAnyHolder
+      />,
+    );
+    const leadSection = await section('lead-role');
+    await within(leadSection).findByText('Alice');
+    expect(screen.queryByText('Loading...')).toBeNull();
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Show ended' }));
+    expect(await screen.findByText('Loading...')).toBeInTheDocument();
+  });
+
+  it('names each status when the role contributed to several steps', async () => {
+    vi.mocked(proposalProposalsContributionsList).mockResolvedValue({
+      data: [
+        { ...slot, step_name: 'Evaluation' },
+        {
+          ...slot,
+          uuid: 's2',
+          proposal_step_uuid: 'second',
+          step_name: 'Report',
+          status: 'submitted',
+        },
+      ],
+    } as any);
+    renderWithProviders(
+      <ProposalEvaluatorsSection
+        proposal={proposal}
+        roles={[lead]}
+        canManage
+        changesAnyHolder
+        workflowStates={[...steps, { ...steps[0], uuid: 'second' }]}
+      />,
+    );
+    await section('lead-role');
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Show ended' }));
+    expect(await screen.findByText('Declined, Submitted')).toHaveAttribute(
+      'title',
+      'Evaluation: Declined, Report: Submitted',
+    );
   });
 
   it('is not offered to an evaluator, even one who assigns others', async () => {
