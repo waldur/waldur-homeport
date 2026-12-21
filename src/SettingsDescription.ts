@@ -1168,7 +1168,7 @@ export const SettingsDescription = [
       },
       {
         key: 'ORCID_REDIRECT_URI',
-        description: translate('ORCID OAuth2 Redirect URI. Typically {HOMEPORT_URL}/orcid-callback/'),
+        description: translate('ORCID OAuth2 Redirect URI. Must be {HOMEPORT_URL}/orcid-callback/, the portal page that completes the connection; register the same URI with ORCID.'),
         default: '',
         type: 'url_field',
       },
