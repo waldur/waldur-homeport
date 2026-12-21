@@ -254,13 +254,14 @@ export const pickProgress = (
     if (!holding.report_due_at) {
       return { label: translate('Report due'), variant: 'warning' };
     }
-    const label = translate('Report due {date}', {
-      date: formatDate(holding.report_due_at),
-    });
-    return {
-      label,
-      variant: new Date(holding.report_due_at) < now ? 'danger' : 'warning',
-    };
+    // Overdue is said in words, not by the badge's colour alone.
+    const date = formatDate(holding.report_due_at);
+    return new Date(holding.report_due_at) < now
+      ? {
+          label: translate('Report overdue since {date}', { date }),
+          variant: 'danger',
+        }
+      : { label: translate('Report due {date}', { date }), variant: 'warning' };
   }
   return (
     contractLabel(contractState) ?? {

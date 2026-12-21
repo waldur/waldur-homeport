@@ -258,6 +258,80 @@ describe('Expert workspace: Profile & availability', () => {
     );
   });
 
+  it('offers no withdrawal on an expired disclosure', async () => {
+    vi.mocked(coiDisclosuresList).mockResolvedValue(
+      page([
+        {
+          uuid: 'd1',
+          call_name: 'Spring call',
+          personal_relationships: [],
+          other_conflicts_description: '',
+          certification_date: '2025-01-01T10:00:00Z',
+          created: '2025-01-01T10:00:00Z',
+          valid_until: '2026-01-05',
+          // The API leaves an expired disclosure current.
+          is_current: true,
+          withdrawn_at: null,
+        },
+      ]),
+    );
+    renderApp();
+    const row = await screen.findByTestId('disclosure-row');
+    expect(row.textContent).toContain('Expired');
+    expect(within(row).queryByRole('button', { name: /Withdraw/ })).toBeNull();
+  });
+
+  it('reads the list again when a withdrawal is refused', async () => {
+    const user = userEvent.setup();
+    const disclosure = {
+      uuid: 'd1',
+      call_name: 'Spring call',
+      personal_relationships: [],
+      other_conflicts_description: '',
+      certification_date: '2026-12-01T10:00:00Z',
+      created: '2026-12-01T10:00:00Z',
+      valid_until: '2099-12-01',
+      is_current: true,
+      withdrawn_at: null,
+    };
+    // Withdrawn elsewhere meanwhile: the API refuses, the list has moved on.
+    vi.mocked(coiDisclosuresList)
+      .mockResolvedValueOnce(page([disclosure]))
+      .mockResolvedValue(
+        page([
+          {
+            ...disclosure,
+            is_current: false,
+            withdrawn_at: '2026-12-21T10:00:00Z',
+          },
+        ]),
+      );
+    vi.mocked(coiDisclosuresWithdraw).mockRejectedValue({
+      response: {
+        status: 400,
+        data: ['This disclosure is no longer current.'],
+      },
+    });
+    renderApp();
+    const row = await screen.findByTestId('disclosure-row');
+    await user.click(
+      within(row).getByRole('button', {
+        name: 'Withdraw disclosure for Spring call',
+      }),
+    );
+    await waitFor(() =>
+      expect(
+        within(screen.getByTestId('disclosure-row')).queryByRole('button', {
+          name: /Withdraw/,
+        }),
+      ).toBeNull(),
+    );
+    expect(coiDisclosuresList).toHaveBeenCalledTimes(2);
+    expect(screen.getByTestId('disclosure-row').textContent).toContain(
+      'Withdrawn',
+    );
+  });
+
   it('lists the coming cut-offs with what counts, and answers for one', async () => {
     const user = userEvent.setup();
     vi.mocked(proposalExpertAvailabilityList).mockResolvedValue(
