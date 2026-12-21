@@ -36,10 +36,12 @@ const rule = {
 /** The form in a dialog: its footer holds what the form puts there. */
 const Dialog = ({
   withRule = true,
+  recipient,
   onDone = () => undefined,
   onDirtyChange = () => undefined,
 }: {
   withRule?: boolean;
+  recipient?: string;
   onDone?(saved?: string): void;
   onDirtyChange?(dirty: boolean): void;
 }) => {
@@ -49,7 +51,9 @@ const Dialog = ({
       <RuleForm
         callUuid="call-uuid"
         step={step}
-        rule={withRule ? rule : undefined}
+        rule={
+          withRule ? { ...rule, ...(recipient && { recipient }) } : undefined
+        }
         footerSlot={slot}
         onDone={onDone}
         onDirtyChange={onDirtyChange}
@@ -108,6 +112,90 @@ describe('RuleForm', () => {
     renderDialog({ onDirtyChange });
     await userEvent.click(await screen.findByLabelText('Enabled'));
     await waitFor(() => expect(onDirtyChange).toHaveBeenLastCalledWith(true));
+  });
+
+  it('saves the extra addresses, each a copy of its own for a team audience', async () => {
+    const update = vi
+      .mocked(sdk.callWorkflowStepNotificationRulesPartialUpdate)
+      .mockResolvedValue({ data: rule } as any);
+    renderDialog();
+    const field = await screen.findByRole('textbox', {
+      name: 'Extra email addresses',
+    });
+    expect(
+      screen.getByText(/each receive their own copy of the mail/),
+    ).toBeInTheDocument();
+    await userEvent.type(field, 'office@example.org, hosting@example.org');
+    await userEvent.click(
+      within(screen.getByTestId('footer')).getByTestId('mail-rule-save'),
+    );
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith({
+        path: { uuid: 'rule-uuid' },
+        body: expect.objectContaining({
+          extra_emails: 'office@example.org, hosting@example.org',
+        }),
+      }),
+    );
+  });
+
+  it('says the addresses are copied on the mail to the applicant', async () => {
+    renderDialog({ recipient: 'applicant' });
+    await screen.findByRole('textbox', { name: 'Extra email addresses' });
+    expect(
+      await screen.findByText(/copied \(Cc\) on the mail to the applicant/),
+    ).toBeInTheDocument();
+  });
+
+  it('refuses an address that is not one, naming it', async () => {
+    renderDialog();
+    const field = await screen.findByRole('textbox', {
+      name: 'Extra email addresses',
+    });
+    await userEvent.type(field, 'office@example.org, office');
+    await userEvent.tab();
+    expect(
+      await screen.findByText('Invalid email: office'),
+    ).toBeInTheDocument();
+  });
+
+  it('refuses a list too long rather than cutting it short', async () => {
+    renderDialog();
+    const field = await screen.findByRole('textbox', {
+      name: 'Extra email addresses',
+    });
+    const list = Array.from(
+      { length: 40 },
+      (_, index) => `office${index}@example.org`,
+    ).join(', ');
+    await userEvent.click(field);
+    await userEvent.paste(list);
+    await userEvent.tab();
+    expect(field).toHaveValue(list);
+    expect(
+      await screen.findByText('Must be 640 characters or less.'),
+    ).toBeInTheDocument();
+  });
+
+  it('shows the refusal of the backend on the field', async () => {
+    vi.mocked(
+      sdk.callWorkflowStepNotificationRulesPartialUpdate,
+    ).mockRejectedValue({
+      status: 400,
+      data: { extra_emails: ['Invalid email address: a@b.c-'] },
+    });
+    renderDialog();
+    const field = await screen.findByRole('textbox', {
+      name: 'Extra email addresses',
+    });
+    await userEvent.type(field, 'a@b.c-');
+    await userEvent.click(
+      within(screen.getByTestId('footer')).getByTestId('mail-rule-save'),
+    );
+    // On the field, and in the notice over the form.
+    expect(
+      await screen.findAllByText('Invalid email address: a@b.c-'),
+    ).toHaveLength(2);
   });
 
   it('adds a rule from a form with an enabled Save', async () => {

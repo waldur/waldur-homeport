@@ -4,7 +4,11 @@ import { Field } from 'react-final-form';
 import { FormGroup, SelectGroup, StringGroup, TextGroup } from 'waldur-form';
 import { translate } from 'waldur-i18n-runtime';
 import { PublicCall } from 'waldur-js-client';
-import { validateMaxLength } from 'waldur-projects';
+import {
+  composeValidators,
+  validateEmails,
+  validateMaxLength,
+} from 'waldur-projects';
 
 import {
   asksForDuration,
@@ -34,6 +38,12 @@ const validateSummary: FieldValidator<string> = (value, _allValues, meta) =>
     : validateMaxLength(PROPOSAL_FIELD_MAX_LENGTH.project_summary)(value);
 const validateDescription = validateMaxLength(
   PROPOSAL_FIELD_MAX_LENGTH.description,
+);
+// Checked, not capped with the native `maxLength`, which would cut a pasted
+// list short and could leave a wrong address that still reads as one.
+const validateContactEmails = composeValidators(
+  validateEmails,
+  validateMaxLength(PROPOSAL_FIELD_MAX_LENGTH.contact_emails),
 );
 
 interface ProjectDetailsFieldsProps {
@@ -166,6 +176,24 @@ export const ProjectDetailsFields = ({
             {renderAfter('supporting_documentation')}
           </>
         )}
+      {isFieldVisible(states, 'contact_emails') && (
+        <>
+          <StringGroup
+            name="contact_emails"
+            controlId={controlId('contact_emails')}
+            label={translate('Contact emails')}
+            placeholder={translate('Enter email addresses separated by commas')}
+            description={translate(
+              'Comma-separated addresses that receive a copy of every mail sent to the applicant about this proposal.',
+            )}
+            showCharacterCount
+            validate={validateContactEmails}
+            required={isFieldRequired(states, 'contact_emails')}
+            disabled={isLocked('contact_emails')}
+          />
+          {renderAfter('contact_emails')}
+        </>
+      )}
     </>
   );
 };

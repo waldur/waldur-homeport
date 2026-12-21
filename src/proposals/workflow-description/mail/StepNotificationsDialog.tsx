@@ -37,6 +37,7 @@ import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
+import { splitEmailList } from '@/proposals/emailList';
 import {
   callWorkflowStepsKey,
   fetchCallWorkflowSteps,
@@ -145,12 +146,25 @@ const MailList: FC<{
     },
     {
       title: translate('Audience'),
-      render: ({ row }) => (
-        <>
-          {recipientLabel(row.recipient)}
-          {row.proposal_role_name ? ` (${row.proposal_role_name})` : ''}
-        </>
-      ),
+      render: ({ row }) => {
+        const extra = splitEmailList(row.extra_emails);
+        return (
+          <>
+            {recipientLabel(row.recipient)}
+            {row.proposal_role_name ? ` (${row.proposal_role_name})` : ''}
+            {extra.length > 0 && (
+              <div
+                className="text-quaternary text-sm"
+                data-testid="rule-extra-emails"
+              >
+                {translate('Copied to: {addresses}', {
+                  addresses: extra.join(', '),
+                })}
+              </div>
+            )}
+          </>
+        );
+      },
     },
     {
       title: translate('State'),

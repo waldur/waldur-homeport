@@ -21,12 +21,13 @@ export type ProposalFieldState = ProposalFieldStateEnum;
  * duration is not a field at all — allocation derives it (see projectDuration.ts).
  *
  * Narrower than the SDK's `field: string`, which OpenAPI cannot express: the
- * label maps in the UI are keyed on exactly these four. */
+ * label maps in the UI are keyed on exactly these. */
 export type ProposalFieldName =
   | 'project_summary'
   | 'description'
   | 'science_fields'
-  | 'supporting_documentation';
+  | 'supporting_documentation'
+  | 'contact_emails';
 
 /** Consumers a field feeds, as reported by the backend. Labels are translated
  * in the UI rather than sent over the wire; likewise narrower than the SDK's
@@ -37,7 +38,8 @@ export type ProposalFieldUsage =
   | 'reviewer_matching'
   | 'manager_lists'
   | 'ai_assistant'
-  | 'export_import';
+  | 'export_import'
+  | 'applicant_mail_copies';
 
 /** The generated row, with its loose string fields narrowed to the unions the
  * UI switches on. */

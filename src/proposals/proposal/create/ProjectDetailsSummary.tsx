@@ -14,7 +14,9 @@ import {
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
+import { propVal } from '@/property/propertyFields';
 import { publicCallKey } from '@/proposals/callQueries';
+import { splitEmailList } from '@/proposals/emailList';
 import { isOnProposalTeam } from '@/proposals/team/teamRules';
 import { Proposal, ProposalReview } from '@/proposals/types';
 import { useUser } from '@/workspace/hooks';
@@ -168,6 +170,22 @@ export const ProjectDetailsSummary: FC<ProjectDetailsSummaryProps> = ({
             }
           />
         )}
+
+        {/* Absent for whoever may not read them: reviewers and experts. */}
+        {proposal.contact_emails !== undefined &&
+          shouldRenderField(
+            fieldStates,
+            'contact_emails',
+            proposal.contact_emails,
+          ) && (
+            <PropertyItem
+              label={translate('Contact emails')}
+              value={propVal.list(splitEmailList(proposal.contact_emails))}
+              tooltip={translate(
+                'Receive a copy of every mail sent to the applicant about this proposal.',
+              )}
+            />
+          )}
 
         {proposal.supporting_documentation?.length > 0 && (
           <CommentSection

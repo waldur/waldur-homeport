@@ -64,6 +64,33 @@ describe('ProposalFieldsSection', () => {
     );
   });
 
+  it('names the contact emails and the mail copies they feed', () => {
+    renderWithProviders(
+      <ProposalFieldsSection
+        call={
+          {
+            uuid: 'call-uuid',
+            state: 'draft',
+            proposal_field_metadata: [
+              {
+                field: 'contact_emails',
+                state: 'hidden',
+                allowed_states: ['required', 'optional', 'hidden'],
+                usage: ['applicant_mail_copies'],
+              },
+            ],
+          } as any
+        }
+        refetch={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('Contact emails')).toBeInTheDocument();
+    expect(
+      screen.getByText('Copies of the mail to the applicant'),
+    ).toHaveAttribute('data-variant', 'neutral');
+    expect(screen.getByTestId('edit-field_contact_emails')).toBeEnabled();
+  });
+
   it('warns only when the field is not asked', () => {
     const { unmount } = renderSection('optional');
     expect(matchingBadge()).toHaveAttribute('data-variant', 'neutral');

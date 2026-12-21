@@ -152,6 +152,27 @@ describe('StepNotificationsDialog', () => {
     expect(screen.queryByTestId('step-notifications-back')).toBeNull();
   });
 
+  it('names the addresses a rule copies, under its audience', async () => {
+    vi.mocked(sdk.callWorkflowStepNotificationRulesList).mockResolvedValue({
+      data: [
+        {
+          ...startRule,
+          extra_emails:
+            'office@example.org, OFFICE@example.org,, hosting@example.org',
+        },
+        deadlineRule,
+      ],
+    } as any);
+    renderDialog();
+    const list = await screen.findByTestId('step-notifications-list');
+    const copies = await within(list).findAllByTestId('rule-extra-emails');
+    // Once each, as the backend mails them.
+    expect(copies).toHaveLength(1);
+    expect(copies[0]).toHaveTextContent(
+      'Copied to: office@example.org, hosting@example.org',
+    );
+  });
+
   it('opens on the mail it is asked for, on its preview', async () => {
     renderDialog({
       mail: { trigger: 'deadline_approaching', recipient: 'applicant' },

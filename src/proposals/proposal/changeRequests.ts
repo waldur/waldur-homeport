@@ -78,6 +78,8 @@ export const changeRequestPartLabel = (part: string): string => {
       return translate('Science fields');
     case fieldPart('requested_duration_months'):
       return translate('Project duration');
+    case fieldPart('contact_emails'):
+      return translate('Contact emails');
     case 'documents':
       return translate('Supporting documentation');
     case 'resources':

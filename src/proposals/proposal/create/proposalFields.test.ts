@@ -50,6 +50,21 @@ describe('proposal field states', () => {
     expect(states.description).toBe('optional');
     expect(states.science_fields).toBe('optional');
     expect(states.supporting_documentation).toBe('optional');
+    // Copied on the proposal's mail: never asked unless the call asks.
+    expect(states.contact_emails).toBe('hidden');
+  });
+
+  it('asks for contact emails only where the call does', () => {
+    const optional = getFieldStates({ field_contact_emails: 'optional' });
+    expect(isFieldVisible(optional, 'contact_emails')).toBe(true);
+    expect(getRequiredFields(optional)).not.toContain('contact_emails');
+    expect(getTrackedFields(optional)).toContain('contact_emails');
+
+    const required = getFieldStates({ field_contact_emails: 'required' });
+    expect(getRequiredFields(required)).toContain('contact_emails');
+    expect(getTrackedFields(getFieldStates({}))).not.toContain(
+      'contact_emails',
+    );
   });
 
   it('reads what the call configured', () => {

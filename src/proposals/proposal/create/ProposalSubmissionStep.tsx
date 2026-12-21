@@ -82,7 +82,11 @@ import {
   withoutRefusedPhoneNumbers,
 } from './complianceUtils';
 import { DeleteDraftAction } from './DeleteDraftAction';
-import { isProposalFieldFilled } from './proposalFields';
+import {
+  getFieldStates,
+  isFieldVisible,
+  isProposalFieldFilled,
+} from './proposalFields';
 import { ProposalSidebar } from './ProposalSidebar';
 import {
   areRequestAnswersComplete,
@@ -118,10 +122,31 @@ const isComplianceComplete = (
 
 // The science fields are sent without the rows the applicant added but left
 // without a sub-domain.
-const toProjectDetailsBody = (formValues: any) => ({
-  ...formValues,
-  science_fields: toScienceFieldsBody(formValues.science_fields),
-});
+//
+// Contact emails are sent only where the call asks for them: the backend
+// refuses any while the call hides them, and the proposal may still hold some
+// from before the call stopped asking. Where it asks, an emptied field is sent
+// as empty, which clears them; the form would otherwise leave it out. Not when
+// the loaded proposal left them out and the field was not filled in: the
+// call may have asked again since the proposal was read, and an empty value
+// would clear addresses the form never showed, or be refused where they are
+// locked.
+const toProjectDetailsBody = (
+  formValues: any,
+  fieldStates: ReturnType<typeof getFieldStates>,
+  proposal: object | undefined,
+) => {
+  const { contact_emails, ...rest } = formValues;
+  const sendsContactEmails =
+    isFieldVisible(fieldStates, 'contact_emails') &&
+    (Boolean(proposal && 'contact_emails' in proposal) ||
+      contact_emails !== undefined);
+  return {
+    ...rest,
+    ...(sendsContactEmails ? { contact_emails: contact_emails ?? '' } : {}),
+    science_fields: toScienceFieldsBody(formValues.science_fields),
+  };
+};
 
 interface AttachedDocuments {
   uploaded: File[];
@@ -136,6 +161,24 @@ const NOTHING_ATTACHED: AttachedDocuments = { uploaded: [], refused: [] };
 
 /** A file the backend would not take: a duplicate, a wrong type. */
 const isRefusal = (error: any) => error?.status === 400;
+
+// Project details fields whose refusal the backend words for the field
+// itself: it is shown under the field, as well as in the notice.
+const DETAIL_FIELDS_WITH_OWN_ERRORS = ['contact_emails'];
+
+/** The refused Project details fields, each with why, or nothing. */
+const detailFieldErrors = (
+  error: unknown,
+): Record<string, string> | undefined => {
+  if (!isRefusal(error)) return undefined;
+  const errors = Object.fromEntries(
+    DETAIL_FIELDS_WITH_OWN_ERRORS.map((field) => [
+      field,
+      getFieldErrorMessages(error, field).join(' '),
+    ]).filter(([, message]) => message),
+  );
+  return Object.keys(errors).length ? errors : undefined;
+};
 
 const describeRefusedDocument = ({
   file,
@@ -219,6 +262,13 @@ const FORM_MUTATORS: Record<string, Mutator> = {
     state.formState.submitErrors = errors;
     state.formState.lastSubmittedValues = errors ? { ...sent } : undefined;
   },
+  // A field shows its error once touched, as after a submit: one the backend
+  // refused may never have been left by the applicant.
+  touchFields: ([names], state) => {
+    (names as string[]).forEach((name) => {
+      if (state.fields[name]) state.fields[name].touched = true;
+    });
+  },
 };
 const isSavedByDraft = (field: string) =>
   !MIRRORED_FIELDS.some(
@@ -278,6 +328,8 @@ export const ProposalSubmissionStep: FC<{
       description: proposal.description,
       project_summary: proposal.project_summary,
       science_fields: toScienceFieldRows(proposal.science_fields),
+      // Left out of the proposal for whoever may not read them.
+      contact_emails: proposal.contact_emails,
       // One of the call's allowed_duration_months; null where it offers none.
       requested_duration_months: proposal.requested_duration_months ?? null,
       resources: [],
@@ -336,6 +388,10 @@ export const ProposalSubmissionStep: FC<{
       { complianceRequired },
     );
   }, [shouldAddComplianceStep, complianceRequired, call]);
+  const fieldStates = useMemo(
+    () => getFieldStates(call?.proposal_field_config),
+    [call],
+  );
 
   // Changes asked of a submitted proposal reopen only the sections holding
   // a part they unlock; a draft shows them all.
@@ -469,7 +525,7 @@ export const ProposalSubmissionStep: FC<{
       if (!changesRequested || anyFieldUnlocked(changeRequests)) {
         await proposalProposalsUpdateProjectDetails({
           path: { uuid: proposal_uuid },
-          body: toProjectDetailsBody(formValues),
+          body: toProjectDetailsBody(formValues, fieldStates, proposal),
         });
       }
       const compliance = isPartEditable(proposal, 'compliance')
@@ -487,7 +543,14 @@ export const ProposalSubmissionStep: FC<{
         : NOTHING_ATTACHED;
       return { ...attached, ...compliance };
     },
-    [proposal, proposal_uuid, changesRequested, changeRequests, checklistData],
+    [
+      proposal,
+      proposal_uuid,
+      changesRequested,
+      changeRequests,
+      checklistData,
+      fieldStates,
+    ],
   );
 
   // A refused file, named with why, as the backend wrote it: under the
@@ -668,6 +731,19 @@ export const ProposalSubmissionStep: FC<{
     [showError, showErrorResponse],
   );
 
+  // Project details the backend refused, on their fields, in a card opened
+  // to show them. Nothing else of the save was sent.
+  const reportDetailErrors = useCallback(
+    (errors: Record<string, string>) => {
+      formRef.current?.mutators.touchFields(Object.keys(errors));
+      if (!isLeft.current) openPanel('step-project');
+      showError(
+        `${translate('The project details were not saved.')} ${Object.values(errors).join(' ')}`,
+      );
+    },
+    [openPanel, showError],
+  );
+
   // Answers the backend refused, on the fields it named: the cards holding
   // them open to show them. A refusal naming none is shown as it came.
   const reportComplianceRefusal = useCallback(
@@ -755,6 +831,12 @@ export const ProposalSubmissionStep: FC<{
             : translate('Access request updated successfully'),
         );
       } catch (error) {
+        const detailErrors = detailFieldErrors(error);
+        if (detailErrors) {
+          formRef.current?.mutators.setSubmitErrors(detailErrors, formValues);
+          reportDetailErrors(detailErrors);
+          return;
+        }
         reportError(error, translate('Something went wrong'));
       }
     },
@@ -885,6 +967,11 @@ export const ProposalSubmissionStep: FC<{
           reloadCall();
           return { [FORM_ERROR]: 'compliance' };
         }
+        const detailErrors = detailFieldErrors(error);
+        if (detailErrors) {
+          reportDetailErrors(detailErrors);
+          return { ...detailErrors, [FORM_ERROR]: 'details' };
+        }
         reportError(error, translate('Something went wrong'));
         return { [FORM_ERROR]: error };
       }
@@ -898,6 +985,7 @@ export const ProposalSubmissionStep: FC<{
       refetch,
       reloadCall,
       reportComplianceRefusal,
+      reportDetailErrors,
       router,
       queryClient,
       openAnswers,
