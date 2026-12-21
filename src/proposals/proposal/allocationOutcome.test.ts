@@ -50,6 +50,16 @@ describe('outcomeStatus', () => {
     ).toBe('allocated');
   });
 
+  it('reports an item the applicant declined as declined', () => {
+    expect(
+      outcomeStatus({
+        resource: null,
+        offeringState: 'accepted',
+        declined: true,
+      }),
+    ).toBe('declined');
+  });
+
   it('admits it does not know when nothing explains a missing resource', () => {
     expect(outcomeStatus({ resource: null, offeringState: 'accepted' })).toBe(
       'unknown',
@@ -70,5 +80,13 @@ describe('allocationSummary', () => {
     expect(
       allocationSummary(['awaiting-provider', 'refused', 'allocated']),
     ).toBe('1 of 3 requests were allocated.');
+  });
+
+  it('leaves out the items the applicant declined', () => {
+    expect(allocationSummary(['allocated', 'declined'])).toBeNull();
+    expect(allocationSummary(['declined'])).toBeNull();
+    expect(allocationSummary(['awaiting-start', 'declined'])).toBe(
+      '0 of 1 requests were allocated.',
+    );
   });
 });
