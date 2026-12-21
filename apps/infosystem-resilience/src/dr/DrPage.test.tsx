@@ -29,11 +29,18 @@ import { DrPage } from './DrPage';
 import { DrPolicyDialog } from './DrPolicyDialog';
 
 /**
+ * Lets the page's pending queries land, inside act() so the updates they
+ * make are not warned about.
+ */
+const settle = (ms = 50) =>
+  act(() => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+
+/**
  * An item of a panel's Actions menu: the labelled toggle, not a row's,
  * opened once the panel's data has come.
  */
 const panelAction = async (name: string) => {
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await settle();
   const toggle = await waitFor(() => {
     const found = screen
       .getAllByRole('button', { name: /Actions/ })
@@ -714,34 +721,35 @@ describe('Disaster recovery: operations', () => {
   });
 
   it('refreshes the header and the tables when the running operation ends', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    let running = true;
-    vi.mocked(infosystemDrOperationsList).mockImplementation((({ query }) =>
-      Promise.resolve(
-        mockListResponse(
-          query.state && !running
-            ? []
-            : [operation('op-1', running ? 'RUNNING' : 'COMPLETED', 43)],
-        ),
-      )) as any);
-    openTab('operations');
-    renderPage();
-    await screen.findByText('43%');
-    const countCalls = vi.mocked(infosystemDrValidationsCount).mock.calls
-      .length;
-    const tableCalls = vi
-      .mocked(infosystemDrOperationsList)
-      .mock.calls.filter(([options]) => !options.query.state).length;
-    running = false;
+    // The clock moves only when the test moves it, and always inside act():
+    // a clock that also follows real time runs the page's polls and tooltip
+    // timers outside act(), and React logs each update with its whole
+    // component stack.
+    vi.useFakeTimers();
     try {
-      // The polls and tooltips this lets run update state: inside act(),
-      // or each update logs a warning with its whole component stack.
+      let running = true;
+      vi.mocked(infosystemDrOperationsList).mockImplementation((({ query }) =>
+        Promise.resolve(
+          mockListResponse(
+            query.state && !running
+              ? []
+              : [operation('op-1', running ? 'RUNNING' : 'COMPLETED', 43)],
+          ),
+        )) as any);
+      openTab('operations');
+      renderPage();
+      await act(() => vi.advanceTimersByTimeAsync(100));
+      expect(screen.getByText('43%')).toBeInTheDocument();
+      const countCalls = vi.mocked(infosystemDrValidationsCount).mock.calls
+        .length;
+      const tableCalls = vi
+        .mocked(infosystemDrOperationsList)
+        .mock.calls.filter(([options]) => !options.query.state).length;
+      running = false;
       await act(() => vi.advanceTimersByTimeAsync(10000));
-      await waitFor(() =>
-        expect(
-          vi.mocked(infosystemDrValidationsCount).mock.calls.length,
-        ).toBeGreaterThan(countCalls),
-      );
+      expect(
+        vi.mocked(infosystemDrValidationsCount).mock.calls.length,
+      ).toBeGreaterThan(countCalls);
       expect(
         vi
           .mocked(infosystemDrOperationsList)
@@ -884,7 +892,7 @@ describe('Disaster recovery: operation details', () => {
     openTab('protection');
     renderPage();
     await screen.findByRole('tab', { name: /Protection/ });
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await settle();
     expect(screen.queryByTestId('dr-active-operation')).not.toBeInTheDocument();
   });
 
