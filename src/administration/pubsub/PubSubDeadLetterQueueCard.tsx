@@ -20,6 +20,8 @@ import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 import { propVal } from '@/property/propertyFields';
 
+import { ConsumerCount } from '../rabbitmq/RabbitMQQueueHealthBadge';
+
 import { getDeadLetterQueue } from './api';
 import { getDlqLevel } from './utils';
 
@@ -109,7 +111,7 @@ export const PubSubDeadLetterQueueCard: FC = () => {
                         {formatCount(queue.messages)}
                       </TableCell>
                       <TableCell className="text-end">
-                        {queue.consumers}
+                        <ConsumerCount consumers={queue.consumers} />
                       </TableCell>
                     </TableRow>
                   ))}

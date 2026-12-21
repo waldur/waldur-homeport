@@ -18,7 +18,10 @@ import type { RmqQueueStats, RmqVhostStats } from './api';
 import { QueueKindBadge } from './QueueKindBadge';
 import { RabbitMQQueueActions } from './RabbitMQQueueActions';
 import { RabbitMQQueueConfigPopover } from './RabbitMQQueueConfigPopover';
-import { RabbitMQQueueHealthBadge } from './RabbitMQQueueHealthBadge';
+import {
+  ConsumerCount,
+  RabbitMQQueueHealthBadge,
+} from './RabbitMQQueueHealthBadge';
 
 interface RabbitMQVhostExpandableRowProps {
   row: RmqVhostStats;
@@ -116,11 +119,7 @@ export const RabbitMQVhostExpandableRow: FC<
         {
           title: translate('Consumers'),
           render: ({ row: queue }: { row: RmqQueueStats }) => (
-            <span
-              className={queue.consumers > 0 ? 'text-success' : 'text-danger'}
-            >
-              {queue.consumers}
-            </span>
+            <ConsumerCount consumers={queue.consumers} colored />
           ),
         },
         {

@@ -13,6 +13,7 @@ import {
   purgeRabbitMQQueues,
   type RmqQueueStats,
 } from './api';
+import { ConsumerCount } from './RabbitMQQueueHealthBadge';
 
 interface RabbitMQQueueActionsProps {
   vhost: string;
@@ -91,7 +92,8 @@ export const RabbitMQQueueActions: FC<RabbitMQQueueActionsProps> = ({
             {queue.messages.toLocaleString()}
           </p>
           <p>
-            <strong>{translate('Consumers')}:</strong> {queue.consumers}
+            <strong>{translate('Consumers')}:</strong>{' '}
+            <ConsumerCount consumers={queue.consumers} />
           </p>
           <p className="text-danger mb-0">
             {translate(
