@@ -668,6 +668,18 @@ const RoleHoldersTable: FC<RoleHoldersTableProps> = ({
   );
 };
 
+// On a phone the title and the caret keep the first line and the controls get
+// a row of their own below, as a table's toolbar does under its title.
+const PHONE_HEADER_LAYOUT = cn(
+  'page-max-sm:[&>[data-slot=accordion-card-header]]:flex-wrap',
+  'page-max-sm:[&>[data-slot=accordion-card-header]>button]:flex-1',
+  'page-max-sm:[&>[data-slot=accordion-card-header]>div]:contents',
+  'page-max-sm:[&>[data-slot=accordion-card-header]>div>button]:self-start',
+  'page-max-sm:[&>[data-slot=accordion-card-header]>div>div]:order-last',
+  'page-max-sm:[&>[data-slot=accordion-card-header]>div>div]:w-full',
+  'page-max-sm:[&>[data-slot=accordion-card-header]>div>div]:pt-3',
+);
+
 /**
  * Who holds the call's evaluator roles on the proposal -- its rapporteurs,
  * say -- one section per role, with their conflict-of-interest state. Never
@@ -756,13 +768,14 @@ export const ProposalEvaluatorsSection: FC<ProposalEvaluatorsSectionProps> = ({
   return (
     <AccordionCard
       id="step-evaluators"
+      className={PHONE_HEADER_LAYOUT}
       title={translate('Evaluators')}
       subtitle={translate(
         'Who evaluates the proposal in the call’s evaluator roles. The applicant does not see them.',
       )}
       actions={
         isLoading || isError ? undefined : (
-          <div className="flex flex-wrap items-center justify-end gap-4 sm:flex-nowrap sm:whitespace-nowrap">
+          <div className="flex items-center gap-4 whitespace-nowrap">
             {changesAnyHolder && (
               <Switch
                 label={translate('Show ended')}
