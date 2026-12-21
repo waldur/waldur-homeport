@@ -259,6 +259,29 @@ describe('QuestionFormDialog', () => {
     expect(screen.queryByLabelText('Fill in from profile')).toBeNull();
   });
 
+  it('offers a sum only on the forms of a call', async () => {
+    for (const [checklist_type, offered] of [
+      ['workflow_step', true],
+      ['project_metadata', false],
+      ['onboarding_customer', false],
+    ] as const) {
+      const user = userEvent.setup();
+      const { unmount } = renderWithProviders(
+        <QuestionFormDialog
+          resolve={{ checklist: { ...checklist, checklist_type } }}
+        />,
+      );
+      await screen.findByPlaceholderText('Type your question here...');
+      await openAndSelectOption(user, 'Question type', 'Number');
+      if (offered) {
+        expect(await findSelectByLabel('Sum of')).toBeTruthy();
+      } else {
+        expect(screen.queryByLabelText('Sum of')).toBeNull();
+      }
+      unmount();
+    }
+  });
+
   it("hides an evaluation form question's answers from the applicant", async () => {
     const user = userEvent.setup();
     renderWithProviders(

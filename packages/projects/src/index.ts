@@ -46,6 +46,10 @@ export {
 } from './questions/ChecklistLayout';
 export type { LayoutBlock, LayoutQuestion } from './questions/ChecklistLayout';
 export {
+  FormQuestionsContext,
+  isSumQuestion,
+} from './questions/SumAnswerField';
+export {
   breaksGroupRules,
   fitsTable,
   getRowShownChildren,

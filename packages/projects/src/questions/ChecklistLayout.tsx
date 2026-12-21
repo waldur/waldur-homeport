@@ -1,7 +1,8 @@
-import { Fragment, ReactNode } from 'react';
+import { Fragment, ReactNode, useContext } from 'react';
 import { cn, FormText, PropertyItem, PropertyList } from 'waldur-ui';
 
 import { isDisplayOnlyQuestionType } from './questionTypes';
+import { FormQuestionsContext } from './SumAnswerField';
 
 export interface LayoutQuestion {
   uuid?: string;
@@ -94,6 +95,7 @@ export const ChecklistQuestionList = <Q extends LayoutQuestion>({
   questions: Q[];
   renderQuestion: (question: Q) => ReactNode;
 }) => {
+  const formQuestions = useContext(FormQuestionsContext);
   const render = (question: Q) =>
     isDisplayOnlyQuestionType(question.question_type) ? (
       <ChecklistLayoutElement key={question.uuid} question={question} />
@@ -101,7 +103,9 @@ export const ChecklistQuestionList = <Q extends LayoutQuestion>({
       <Fragment key={question.uuid}>{renderQuestion(question)}</Fragment>
     );
   return (
-    <>
+    // A sum finds its inputs among the form's questions, unless the list
+    // is only part of a form that says what its questions are.
+    <FormQuestionsContext.Provider value={formQuestions ?? (questions as any)}>
       {arrangeBySection(questions).map(({ question, members }) => {
         if (question.question_type !== 'section') {
           return render(question);
@@ -120,7 +124,7 @@ export const ChecklistQuestionList = <Q extends LayoutQuestion>({
           </section>
         );
       })}
-    </>
+    </FormQuestionsContext.Provider>
   );
 };
 

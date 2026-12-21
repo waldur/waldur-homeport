@@ -1713,6 +1713,11 @@
   },
   "A step the call team handles internally.": {},
   "A submitted proposal requests this offering, so its rules no longer change.": {},
+  "A sum is worked out from its inputs, so it is never required: make its inputs required instead.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "A summary of the conversation goes to the helpdesk, and only you can confirm it.": {
     "context": {
       "feature_area": "commands"
@@ -3283,6 +3288,11 @@
   "Add a new mapping:": {
     "context": {
       "feature_area": "project-templates"
+    }
+  },
+  "Add a note on your profile": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "Add a note to the provider": {
@@ -26769,6 +26779,11 @@
       "feature_area": "create"
     }
   },
+  "Draft saved": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "Draft saved {date}": {
     "context": {
       "variables": {
@@ -26950,7 +26965,7 @@
           "type": "date"
         }
       },
-      "feature_area": "expert-workspace"
+      "feature_area": "panel"
     }
   },
   "Due {date} ({source})": {
@@ -49581,6 +49596,11 @@
       }
     }
   },
+  "Next cut-off": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "Next cutoff": {
     "context": {
       "feature_area": "proposals"
@@ -53949,6 +53969,11 @@
       "feature_area": "discussions"
     }
   },
+  "Not started yet": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "Not started: {count}": {
     "context": {
       "variables": {
@@ -54370,6 +54395,11 @@
   "Nothing to undo yet: make a decision first.": {
     "context": {
       "feature_area": "dry-run"
+    }
+  },
+  "Nothing to write yet: these reports open once the steps they read are in.": {
+    "context": {
+      "feature_area": "expert-workspace"
     }
   },
   "Nothing waiting for you on these offerings.": {
@@ -56790,7 +56820,7 @@
   "Oops... No page found.": {},
   "Open": {
     "context": {
-      "primary_ui_type": "label",
+      "primary_ui_type": "title",
       "feature_area": "blocks"
     }
   },
@@ -57560,6 +57590,16 @@
   "Opens once your contract is signed and you confirm no conflict of interest": {
     "context": {
       "feature_area": "review"
+    }
+  },
+  "Opens when {steps} are in": {
+    "context": {
+      "variables": {
+        "steps": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "expert-workspace"
     }
   },
   "Opens {days} days before the project's end. It takes {total} days.": {
@@ -67459,11 +67499,7 @@
       "feature_area": "openstack"
     }
   },
-  "Read the proposal": {
-    "context": {
-      "feature_area": "expert-workspace"
-    }
-  },
+  "Read the proposal": {},
   "Read this instance and its volumes more often for a while, for example while you investigate a problem. Afterwards they are read at the usual interval again.": {
     "context": {
       "feature_area": "metrics"
@@ -70141,6 +70177,7 @@
   },
   "Report due {date}": {
     "context": {
+      "primary_ui_type": "label",
       "variables": {
         "date": {
           "type": "date"
@@ -70162,6 +70199,17 @@
     }
   },
   "Report is invalid.": {},
+  "Report overdue since {date}": {
+    "context": {
+      "primary_ui_type": "label",
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "expert"
+    }
+  },
   "Report released to the applicant": {},
   "Report submitted": {
     "context": {
@@ -83571,6 +83619,11 @@
       "feature_area": "payments"
     }
   },
+  "Sum of": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Sum of all project credits must not exceed the organization's total available credit.": {
     "context": {
       "feature_area": "credits"
@@ -84425,11 +84478,7 @@
       "feature_area": "contributions"
     }
   },
-  "Take over or hand back": {
-    "context": {
-      "feature_area": "expert-workspace"
-    }
-  },
+  "Take over or hand back": {},
   "Take the agent's settings from its configuration file.": {
     "context": {
       "feature_area": "agent-import"
@@ -84814,6 +84863,19 @@
     }
   },
   "Tell me what you need and I will help you find the best offering in the service catalog.": {},
+  "Tell the peer-review office whether you can review for {round} of {call}.": {
+    "context": {
+      "variables": {
+        "round": {
+          "type": "unknown"
+        },
+        "call": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "expert-workspace"
+    }
+  },
   "Tell us what worked": {
     "context": {
       "feature_area": "shared"
@@ -85565,6 +85627,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "announcements"
+    }
+  },
+  "The answer is the sum of the answers to these questions, worked out whenever one of them is saved; it cannot be given directly. A single choice adds the number its option stands for. Leave empty for a question answered as usual.": {
+    "context": {
+      "feature_area": "questions"
     }
   },
   "The answers are being submitted.": {
@@ -90611,7 +90678,22 @@
       "feature_area": "reviewer-suggestions"
     }
   },
+  "The sum of other questions of this form.": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "The sum of the three kinds below. Usage spends granted credit first, then paid, then withdrawable.": {},
+  "The sum of: {questions}.": {
+    "context": {
+      "variables": {
+        "questions": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "questions"
+    }
+  },
   "The support user has been activated.": {
     "context": {
       "primary_ui_type": "success_message",
@@ -100333,8 +100415,7 @@
   },
   "Unable to save your availability.": {
     "context": {
-      "primary_ui_type": "error_message",
-      "feature_area": "profile"
+      "primary_ui_type": "error_message"
     }
   },
   "Unable to save your choice.": {
@@ -109242,6 +109323,11 @@
       "feature_area": "activity"
     }
   },
+  "Worked out from the answers": {
+    "context": {
+      "feature_area": "questions"
+    }
+  },
   "Worker": {
     "context": {
       "primary_ui_type": "label"
@@ -109487,11 +109573,7 @@
       "feature_area": "cost-policies"
     }
   },
-  "Write the report": {
-    "context": {
-      "feature_area": "expert-workspace"
-    }
-  },
+  "Write the report": {},
   "Write the sizing as type=amount pairs, such as vcpu=4 ram=8.": {},
   "Written on": {
     "context": {
@@ -110851,6 +110933,11 @@
       "feature_area": "shell"
     }
   },
+  "Your answer is being saved.": {
+    "context": {
+      "feature_area": "expert-workspace"
+    }
+  },
   "Your answer is being sent.": {
     "context": {
       "feature_area": "oauth"
@@ -110901,8 +110988,7 @@
   },
   "Your availability has been saved.": {
     "context": {
-      "primary_ui_type": "success_message",
-      "feature_area": "profile"
+      "primary_ui_type": "success_message"
     }
   },
   "Your browser does not support screen sharing.": {
@@ -111153,6 +111239,11 @@
   "Your panels": {
     "context": {
       "feature_area": "expert-workspace"
+    }
+  },
+  "Your part": {
+    "context": {
+      "primary_ui_type": "title"
     }
   },
   "Your password was accepted. Confirm with your passkey to finish signing in.": {
@@ -115955,6 +116046,18 @@
       "feature_area": "list"
     }
   },
+  "{action}: {proposal}": {
+    "context": {
+      "variables": {
+        "action": {
+          "type": "unknown"
+        },
+        "proposal": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "{added} added, {removed} removed, {modified} modified": {
     "context": {
       "variables": {
@@ -116163,6 +116266,19 @@
           "type": "number"
         }
       }
+    }
+  },
+  "{answered} of {required} answered": {
+    "context": {
+      "variables": {
+        "answered": {
+          "type": "unknown"
+        },
+        "required": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "expert-workspace"
     }
   },
   "{answered} of {total} answered": {
@@ -116509,8 +116625,7 @@
         "round": {
           "type": "unknown"
         }
-      },
-      "feature_area": "expert-workspace"
+      }
     }
   },
   "{cap}{unit}": {
@@ -123418,6 +123533,28 @@
       "feature_area": "create"
     }
   },
+  "{question} (each of its options must be a number)": {
+    "context": {
+      "primary_ui_type": "label",
+      "variables": {
+        "question": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "questions"
+    }
+  },
+  "{question} (it adds up this question)": {
+    "context": {
+      "primary_ui_type": "label",
+      "variables": {
+        "question": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "questions"
+    }
+  },
   "{question} (same row)": {
     "context": {
       "variables": {
@@ -124183,8 +124320,7 @@
         "role": {
           "type": "unknown"
         }
-      },
-      "feature_area": "proposal"
+      }
     }
   },
   "{role} does not see {step}": {
@@ -125125,19 +125261,6 @@
         }
       },
       "feature_area": "proposal"
-    }
-  },
-  "{task}: {proposal}": {
-    "context": {
-      "variables": {
-        "task": {
-          "type": "unknown"
-        },
-        "proposal": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "expert-workspace"
     }
   },
   "{title} (continued)": {
