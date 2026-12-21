@@ -61,6 +61,47 @@ const getAwardAuthorLine = (row: AwardComparisonRow): string | null => {
   return null;
 };
 
+/**
+ * The applicant's answer to an item they may decline: optional until they
+ * answer, declined once they decline it. None for an item they accepted, or
+ * for one they were never asked about.
+ */
+const getAwardResponse = (
+  row: AwardComparisonRow,
+): 'declined' | 'optional' | null => {
+  const awarded = row.awarded;
+  if (awarded?.applicant_response === 'declined') {
+    return 'declined';
+  }
+  if (
+    awarded &&
+    !awarded.applicant_response &&
+    awarded.requested_offering.optional_to_accept
+  ) {
+    return 'optional';
+  }
+  return null;
+};
+
+const AwardResponseBadge: FC<{ row: AwardComparisonRow }> = ({ row }) => {
+  const response = getAwardResponse(row);
+  if (response === 'declined') {
+    return (
+      <Badge variant="danger" shape="pill" tone="outline">
+        {translate('Declined by applicant')}
+      </Badge>
+    );
+  }
+  if (response === 'optional') {
+    return (
+      <Badge variant="info" shape="pill" tone="outline">
+        {translate('Optional')}
+      </Badge>
+    );
+  }
+  return null;
+};
+
 /** The offering an item is awarded on, with the change badge where the
  * award differs from the request: one line for the table row. The cell
  * clips what does not fit, so the name gives way and the badge stays whole. */
@@ -82,6 +123,11 @@ export const AwardOfferingCell: FC<{ row: AwardComparisonRow }> = ({ row }) => {
       {row.change !== 'unchanged' && (
         <span className="shrink-0" data-testid="award-change-badge">
           <AwardChangeBadge change={row.change} />
+        </span>
+      )}
+      {getAwardResponse(row) && (
+        <span className="shrink-0" data-testid="award-response-badge">
+          <AwardResponseBadge row={row} />
         </span>
       )}
     </span>

@@ -2193,10 +2193,16 @@
       "feature_area": "cookies"
     }
   },
+  "Accept at least one item. To decline everything, decline the award instead.": {
+    "context": {
+      "feature_area": "proposal"
+    }
+  },
   "Accept award": {
     "context": {
-      "primary_ui_type": "title",
-      "feature_area": "proposal"
+      "primary_ui_type": "submit_button",
+      "feature_area": "proposal",
+      "action_type": "create"
     }
   },
   "Accept booking request for resource": {
@@ -23776,6 +23782,11 @@
       "primary_ui_type": "title",
       "feature_area": "reviewer-suggestions",
       "has_api_calls": true
+    }
+  },
+  "Declined by applicant": {
+    "context": {
+      "feature_area": "proposal"
     }
   },
   "Declined the invitation; not invited again.": {
@@ -54332,6 +54343,11 @@
       "feature_area": "project-groups"
     }
   },
+  "Nothing would be accepted": {
+    "context": {
+      "feature_area": "proposal"
+    }
+  },
   "Nothing would change": {
     "context": {
       "feature_area": "billing"
@@ -57734,6 +57750,11 @@
   "Optional rescue image. Required for volume-backed instances; only stable-device rescue images (Glance hw_rescue_device or hw_rescue_bus) are listed.": {
     "context": {
       "feature_area": "actions"
+    }
+  },
+  "Optional to accept": {
+    "context": {
+      "feature_area": "offerings"
     }
   },
   "Optional · {answered}/{total} answered": {
@@ -85499,6 +85520,11 @@
       "feature_area": "proposal"
     }
   },
+  "The applicant may decline what is awarded on this offering while accepting the rest of the award. A declined item is not provisioned.": {
+    "context": {
+      "feature_area": "offerings"
+    }
+  },
   "The applicant may edit the parts you choose and submit the changes. The proposal stays in review on this step, which does not lapse meanwhile. You can request changes again after each submission.": {
     "context": {
       "feature_area": "workflow"
@@ -85703,6 +85729,11 @@
   "The awarded duration has been updated.": {
     "context": {
       "primary_ui_type": "success_message",
+      "feature_area": "proposal"
+    }
+  },
+  "The awarded resources will be provisioned. You may decline the items below: untick an item to decline it, and it is not provisioned.": {
+    "context": {
       "feature_area": "proposal"
     }
   },
@@ -88254,6 +88285,12 @@
   "The offering does not let customers set spending limits on this resource.": {
     "context": {
       "feature_area": "change-limits"
+    }
+  },
+  "The offering has been updated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "offerings"
     }
   },
   "The offering has no active plans.": {
@@ -101725,6 +101762,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "offering-templates"
+    }
+  },
+  "Unable to update the offering.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "offerings"
     }
   },
   "Unable to update the panel's chair.": {
