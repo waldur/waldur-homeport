@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -733,18 +733,23 @@ describe('Disaster recovery: operations', () => {
       .mocked(infosystemDrOperationsList)
       .mock.calls.filter(([options]) => !options.query.state).length;
     running = false;
-    await vi.advanceTimersByTimeAsync(10000);
-    await waitFor(() =>
+    try {
+      // The polls and tooltips this lets run update state: inside act(),
+      // or each update logs a warning with its whole component stack.
+      await act(() => vi.advanceTimersByTimeAsync(10000));
+      await waitFor(() =>
+        expect(
+          vi.mocked(infosystemDrValidationsCount).mock.calls.length,
+        ).toBeGreaterThan(countCalls),
+      );
       expect(
-        vi.mocked(infosystemDrValidationsCount).mock.calls.length,
-      ).toBeGreaterThan(countCalls),
-    );
-    expect(
-      vi
-        .mocked(infosystemDrOperationsList)
-        .mock.calls.filter(([options]) => !options.query.state).length,
-    ).toBeGreaterThan(tableCalls);
-    vi.useRealTimers();
+        vi
+          .mocked(infosystemDrOperationsList)
+          .mock.calls.filter(([options]) => !options.query.state).length,
+      ).toBeGreaterThan(tableCalls);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('aborts an operation that is still going, from its row menu', async () => {
