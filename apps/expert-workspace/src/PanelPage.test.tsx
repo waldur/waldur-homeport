@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -299,6 +299,59 @@ describe('Expert workspace: Panel', () => {
       path: { uuid: 'c1' },
       query: { round_uuid: 'r1', panel_uuid: 'p1' },
     });
+  });
+
+  it('shows the chair’s own reports on a proposal, such as the final feedback', async () => {
+    vi.mocked(proposalMyTasksList).mockResolvedValue(
+      page([
+        {
+          key: 'contribution:slot-1',
+          needed: 'contribute',
+          needed_label: 'Contribute',
+          detail: '',
+          view: 'participant',
+          proposal_uuid: 'prop-1',
+          proposal_name: 'Wind farm wake modelling',
+          call_step_uuid: 'step-ff',
+          step_name: 'Final feedback',
+          due_at: '2027-05-01T00:00:00Z',
+          is_overdue: true,
+          target: 'proposal',
+          target_section: null,
+          target_uuid: null,
+        },
+        {
+          // A proposal of another panel: not on this page.
+          key: 'contribution:slot-2',
+          needed: 'contribute',
+          needed_label: 'Contribute',
+          detail: '',
+          proposal_uuid: 'prop-other',
+          step_name: 'Final feedback',
+          due_at: null,
+          is_overdue: false,
+          target: 'proposal',
+        },
+      ]),
+    );
+    renderApp();
+    const task = await screen.findByTestId('panel-proposal-task');
+    expect(screen.getAllByTestId('panel-proposal-task')).toHaveLength(1);
+    const link = within(task).getByRole('link', {
+      name: 'Contribute · Final feedback',
+    });
+    expect(link.getAttribute('href')).toMatch(/proposals\/prop-1\/#.*step-ff/);
+    expect(within(task).getByText('Overdue')).toBeTruthy();
+  });
+
+  it('lists the proposals when the tasks cannot be read', async () => {
+    vi.mocked(proposalMyTasksList).mockRejectedValue(new Error('down'));
+    renderApp();
+    await waitFor(() => expect(proposalMyTasksList).toHaveBeenCalled());
+    // Let the rejected read settle before looking at the rows.
+    await act(async () => {});
+    expect(await screen.findByTestId('panel-proposal')).toBeTruthy();
+    expect(screen.queryByTestId('panel-proposal-task')).toBeNull();
   });
 
   it('shows each candidate’s load, and why one cannot be picked', async () => {
