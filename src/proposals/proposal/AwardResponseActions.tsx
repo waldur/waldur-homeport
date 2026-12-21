@@ -1,11 +1,15 @@
 import { CheckCircleIcon, XCircleIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { FC, useMemo } from 'react';
-import { proposalProposalsCompleteWorkflowStep } from 'waldur-js-client';
+import {
+  AwardedResource,
+  proposalProposalsCompleteWorkflowStep,
+} from 'waldur-js-client';
 
 import { AlertItem, BaseButton } from 'waldur-ui';
 
 import { translate } from '@/i18n';
+import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { AwardComparisonRow, awardDiffers } from '@/proposals/awardedResources';
 import { usesCallVocabulary } from '@/proposals/presentation';
@@ -19,6 +23,7 @@ import {
   proposalWorkflowStatesKey,
 } from '../workflow/queries';
 
+import { AcceptAwardDialog, isOptionalItem } from './AcceptAwardDialog';
 import { AllocationDecisionComment } from './AllocationDecisionComment';
 
 interface AwardResponseActionsProps {
@@ -44,6 +49,17 @@ export const AwardResponseActions: FC<AwardResponseActionsProps> = ({
   // their request.
   const hasAward = Boolean(awardRows?.length);
   const differs = hasAward && awardDiffers(awardRows);
+  // Items the applicant may decline while accepting the rest: accepting such
+  // an award asks which of them to keep.
+  const awarded = useMemo(
+    () =>
+      (awardRows ?? [])
+        .map((row) => row.awarded)
+        .filter((item): item is AwardedResource => Boolean(item)),
+    [awardRows],
+  );
+  const hasOptionalItems = awarded.some(isOptionalItem);
+  const { openDialog } = useModal();
 
   const { data } = useQuery({
     queryKey: proposalWorkflowStatesKey(proposal.uuid),
@@ -164,7 +180,18 @@ export const AwardResponseActions: FC<AwardResponseActionsProps> = ({
       )}
       <BaseButton
         variant="primary"
-        onClick={() => acceptAward.mutate()}
+        onClick={() =>
+          hasOptionalItems
+            ? openDialog(AcceptAwardDialog, {
+                resolve: {
+                  proposal,
+                  stepUuid: activeStep!.uuid,
+                  awarded,
+                  refetch,
+                },
+              })
+            : acceptAward.mutate()
+        }
         pending={acceptAward.isPending}
         className="w-full mt-1.5"
         iconNode={<CheckCircleIcon weight="bold" />}
