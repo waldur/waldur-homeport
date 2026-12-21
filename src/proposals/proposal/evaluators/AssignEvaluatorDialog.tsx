@@ -1,4 +1,4 @@
-import { UserPlusIcon } from '@phosphor-icons/react';
+import { UserSwitchIcon } from '@phosphor-icons/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo } from 'react';
 import { Form, useForm } from 'react-final-form';
@@ -223,7 +223,7 @@ export const AssignEvaluatorDialog = ({
               subtitle={translate(
                 'Evaluators read the proposal as the call shows it to reviewers. The applicant does not see who they are.',
               )}
-              iconNode={<UserPlusIcon weight="bold" />}
+              iconNode={<UserSwitchIcon weight="bold" />}
               iconColor="success"
               footer={
                 <>

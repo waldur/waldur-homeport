@@ -1,7 +1,7 @@
 import {
   CrownSimpleIcon,
   UserMinusIcon,
-  UserPlusIcon,
+  UserSwitchIcon,
 } from '@phosphor-icons/react';
 import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { FC, useCallback, useMemo, useRef, useState } from 'react';
@@ -322,22 +322,29 @@ const EvaluatorsHeader: FC<EvaluatorsHeaderProps> = ({
           // Outline: the step's Complete is the page's one primary.
           variant="tertiary"
           title={translate('Assign {role}', { role: assignable[0].name })}
+          iconNode={<UserSwitchIcon weight="bold" />}
           disabled={Boolean(unassignable[assignable[0].uuid])}
           disabledReason={unassignable[assignable[0].uuid]}
         />
       ) : assignable.length > 1 ? (
         <ActionsMenu
           side="bottom"
-          toggle="add"
-          variant="tertiary"
-          size={isPhone ? 'lg' : undefined}
-          label={translate('Assign')}
+          // Not the "add" toggle: its plus stands for adding something new.
+          toggle="labeled"
+          toggleClassName=""
+          size={isPhone ? 'lg' : 'md'}
+          label={
+            <>
+              <UserSwitchIcon weight="bold" size={20} />
+              {translate('Assign')}
+            </>
+          }
         >
           {assignable.map((section) => (
             <ActionItem
               key={section.uuid}
               title={translate('Assign {role}', { role: section.name })}
-              iconNode={<UserPlusIcon weight="bold" />}
+              iconNode={<UserSwitchIcon weight="bold" />}
               disabled={Boolean(unassignable[section.uuid])}
               tooltip={unassignable[section.uuid]}
               action={() =>
