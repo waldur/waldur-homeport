@@ -493,6 +493,8 @@ const EndedHoldersTable: FC<EndedHoldersTableProps> = ({
     },
     {
       title: translate('Reason'),
+      // Phones have no hover to read a cut reason; the table scrolls sideways.
+      className: 'page-max-sm:min-w-60',
       render: ({ row }) => endedReasonCell(row),
     },
   ];
