@@ -18,6 +18,7 @@ import { states as proposalsRoutes } from '@/proposals/routes';
 import { states as providerHelpdeskRoutes } from '@/provider-helpdesk/routes';
 import { states as rancherRoutes } from '@/rancher/routes';
 import { states as reportingRoutes } from '@/reporting/routes';
+import { states as reviewerRoutes } from '@/reviewer/routes';
 import { states as userRoutes } from '@/user/routes';
 
 import { states as aboutRoutes } from './about';
@@ -44,6 +45,7 @@ export const states: StateDeclaration[] = [
   ...administrationRoutes,
   ...rancherRoutes,
   ...reportingRoutes,
+  ...reviewerRoutes,
   ...openportalRoutes,
   ...oauthRoutes,
   ...aboutRoutes,

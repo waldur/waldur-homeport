@@ -60,6 +60,7 @@ export * from './reviewer/useReviewerProfile';
 export * from './reviewer/useUpdateReviewerProfile';
 export * from './reviewer/CreateProfilePrompt';
 export * from './reviewer/ConnectOrcidAction';
+export * from './reviewer/orcidReturn';
 export * from './reviewer/SyncOrcidAction';
 export * from './reviewer/DisconnectOrcidAction';
 export * from './reviewer/ExpertiseFormDialog';

@@ -11553,6 +11553,11 @@
       "feature_area": "metrics"
     }
   },
+  "Back to your profile": {
+    "context": {
+      "feature_area": "reviewer"
+    }
+  },
   "Back to your tasks": {},
   "Back up first": {
     "context": {
@@ -18700,6 +18705,11 @@
   "Connecting ORCID brings in your affiliations, keywords and publications; Sync reads them again.": {
     "context": {
       "feature_area": "profile"
+    }
+  },
+  "Connecting ORCID…": {
+    "context": {
+      "feature_area": "reviewer"
     }
   },
   "Connecting to chat...": {
@@ -54807,9 +54817,21 @@
       }
     }
   },
+  "ORCID access was not granted, so nothing was linked.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "reviewer"
+    }
+  },
   "ORCID data synchronized successfully.": {
     "context": {
       "primary_ui_type": "success_message",
+      "feature_area": "reviewer"
+    }
+  },
+  "ORCID did not return an authorization code.": {
+    "context": {
+      "primary_ui_type": "error_message",
       "feature_area": "reviewer"
     }
   },
@@ -54833,6 +54855,11 @@
   "ORCID integration settings": {
     "context": {
       "feature_area": "settings"
+    }
+  },
+  "ORCID was not connected.": {
+    "context": {
+      "feature_area": "reviewer"
     }
   },
   "ORGANIZATION": {

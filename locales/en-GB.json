@@ -382,6 +382,7 @@
   "OIDC authorization endpoint URL. Reserved for future OAuth 2.0 authorization code flow integration.": "OIDC authorisation endpoint URL. Reserved for future OAuth 2.0 authorisation code flow integration.",
   "ORCID OAuth Authorization URL. Use https://sandbox.orcid.org/oauth for testing.": "ORCID OAuth Authorisation URL. Use https://sandbox.orcid.org/oauth for testing.",
   "ORCID data synchronized successfully.": "ORCID data synchronised successfully.",
+  "ORCID did not return an authorization code.": "ORCID did not return an authorisation code.",
   "ORGANIZATION": "ORGANISATION",
   "Offering details synchronization has been scheduled.": "Offering details synchronisation has been scheduled.",
   "Offering invoices synchronization has been scheduled.": "Offering invoices synchronisation has been scheduled.",
