@@ -7,7 +7,11 @@ import { Link } from '@/core/Link';
 import { translate } from '@/i18n';
 import { useUser } from '@/workspace/hooks';
 
-import { OFFERING_TEAM_PROPOSAL_STATE, ownProposalViews } from './proposalView';
+import {
+  OFFERING_TEAM_PROPOSAL_STATE,
+  offeringTeamViews,
+  ownProposalViews,
+} from './proposalView';
 
 export const ProposalRoleBasedTabs = ({
   proposal,
@@ -59,15 +63,9 @@ export const ProposalRoleBasedTabs = ({
   const showsCallManagerTab = own.callManager;
   const current = router.globals.current.name;
   const currentProvider = router.globals.params?.uuid;
-  // One tab per provider whose offering team the user is on, and the one
-  // the page is open as, should a staff member or the provider's owner
-  // have come here without such a role.
-  const offeringTeams =
-    current === OFFERING_TEAM_PROPOSAL_STATE &&
-    currentProvider &&
-    !own.offeringTeams.some((item) => item.uuid === currentProvider)
-      ? [...own.offeringTeams, { uuid: currentProvider, name: '' }]
-      : own.offeringTeams;
+  // One tab per provider whose offering team's view the user may open, the
+  // same whichever tab the page is open on.
+  const offeringTeams = offeringTeamViews(proposal);
 
   // With nothing to switch between, the bar is a control that does nothing —
   // which is every applicant on a marketplace-only deployment, and an
