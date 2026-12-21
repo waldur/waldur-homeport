@@ -2860,6 +2860,11 @@
       "feature_area": "support"
     }
   },
+  "Action required: Terms of Service not accepted.": {
+    "context": {
+      "feature_area": "user"
+    }
+  },
   "Action thresholds": {
     "context": {
       "feature_area": "policies"
@@ -60553,11 +60558,6 @@
       "feature_area": "header"
     }
   },
-  "Pending terms of service": {
-    "context": {
-      "feature_area": "dashboard"
-    }
-  },
   "Pending upgrade": {
     "context": {
       "feature_area": "changelog"
@@ -72830,6 +72830,11 @@
   "Review PDF": {
     "context": {
       "feature_area": "details"
+    }
+  },
+  "Review and accept": {
+    "context": {
+      "feature_area": "user"
     }
   },
   "Review and confirm": {
@@ -110309,16 +110314,6 @@
       "feature_area": "user"
     }
   },
-  "You have {count} offering(s) with unaccepted terms of service": {
-    "context": {
-      "variables": {
-        "count": {
-          "type": "number"
-        }
-      },
-      "feature_area": "dashboard"
-    }
-  },
   "You have {count} pending organization onboarding application(s)": {
     "context": {
       "variables": {
@@ -110555,6 +110550,26 @@
   "Your OpenStack project — the scope that owns all the networks, routers, and instances below.": {},
   "Your Waldur installation needs to be upgraded. For upgrade instructions, please visit:": {},
   "Your access lasts as long as the longest subscription requested.": {},
+  "Your access to {count} offerings is blocked until you accept their Terms of Service.": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "user"
+    }
+  },
+  "Your access to {offering} is blocked until you accept its Terms of Service.": {
+    "context": {
+      "variables": {
+        "offering": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "user"
+    }
+  },
   "Your account": {
     "context": {
       "feature_area": "chat"

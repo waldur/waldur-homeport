@@ -36,6 +36,7 @@ import { PAGE_CONTAINER_CLASSNAME } from '@/navigation/pageContainer';
 import { GracePeriodWarningBar } from '@/project/GracePeriodWarningBar';
 import { RemovedProjectWarningBar } from '@/project/RemovedProjectWarningBar';
 import { OfferingUsersWarningBar } from '@/user/OfferingUsersWarningBar';
+import { PendingTosWarningBar } from '@/user/PendingTosWarningBar';
 import { ProfileCompletenessProvider } from '@/user/ProfileCompletenessContext';
 import { UsersService } from '@/user/UsersService';
 import { useUser } from '@/workspace/hooks';
@@ -216,6 +217,7 @@ const LayoutContent: React.FC<PropsWithChildren> = ({ children }) => {
                     </div>
                     <BreadcrumbMain mobile ref={breadcrumbBarRef} />
                     {!hasHero && pageTabs}
+                    <PendingTosWarningBar />
                     <Announcements extraRef={slotRef.announcements} />
                     <WarningBar />
                     <OfferingUsersWarningBar />

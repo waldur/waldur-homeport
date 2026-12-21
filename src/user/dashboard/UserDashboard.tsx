@@ -2,13 +2,11 @@ import {
   SignInIcon,
   BuildingsIcon,
   RocketLaunchIcon,
-  CertificateIcon,
 } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { FC, useEffect, useMemo, useState } from 'react';
 import {
   marketplaceGlobalCategoriesRetrieve,
-  marketplacePublicOfferingsList,
   onboardingVerificationsList,
   userInvitationsList,
 } from 'waldur-js-client';
@@ -18,11 +16,7 @@ import { StatCardGrid, StatCardGridItem } from 'waldur-ui';
 import { fetchResultCount } from '@/core/api';
 import { lazyComponent } from '@/core/lazyComponent';
 import { isFeatureVisible } from '@/features/connect';
-import {
-  CustomerFeatures,
-  MarketplaceFeatures,
-  UserFeatures,
-} from '@/FeaturesEnums';
+import { CustomerFeatures, UserFeatures } from '@/FeaturesEnums';
 import { translate } from '@/i18n';
 import { isExperimentalUiComponentsVisible } from '@/marketplace/utils';
 import { useModal } from '@/modal/actions';
@@ -55,8 +49,6 @@ export const UserDashboard: FC = () => {
     useState<number>(0);
   const [_isLoadingVerifications, setIsLoadingVerifications] =
     useState<boolean>(true);
-  const [pendingConsentsCount, setPendingConsentsCount] = useState<number>(0);
-  const [_isLoadingConsents, setIsLoadingConsents] = useState<boolean>(true);
 
   // Reuse the same query as sidebar ResourcesMenu for resource counts
   const { data: counters } = useQuery({
@@ -78,7 +70,6 @@ export const UserDashboard: FC = () => {
   const showOnboardingWidgets = isFeatureVisible(
     CustomerFeatures.show_onboarding,
   );
-  const showTosWidget = isFeatureVisible(MarketplaceFeatures.display_user_tos);
 
   useEffect(() => {
     if (!user) return;
@@ -128,30 +119,6 @@ export const UserDashboard: FC = () => {
     fetchEscalatedVerificationsCount();
   }, [user?.uuid, showOnboardingWidgets]);
 
-  useEffect(() => {
-    if (!user || !showTosWidget) return;
-    const fetchPendingConsentsCount = async () => {
-      try {
-        setIsLoadingConsents(true);
-        const response = await marketplacePublicOfferingsList({
-          query: {
-            has_active_terms_of_service: true,
-            user_uses_offering: true,
-            user_has_consent: false,
-            page_size: 1,
-          },
-        });
-        setPendingConsentsCount(fetchResultCount(response));
-      } catch {
-        setPendingConsentsCount(0);
-      } finally {
-        setIsLoadingConsents(false);
-      }
-    };
-
-    fetchPendingConsentsCount();
-  }, [user?.uuid, showTosWidget]);
-
   if (!user) {
     return null;
   }
@@ -159,7 +126,6 @@ export const UserDashboard: FC = () => {
   const hasActiveInvitations = invitationsCount > 0;
   const hasEscalatedVerifications = escalatedVerificationsCount > 0;
   const hasResources = resourcesCount > 0;
-  const hasPendingConsents = pendingConsentsCount > 0;
 
   const openActiveInvitations = () => {
     openDialog(ActiveInvitationsDialog, {
@@ -170,10 +136,6 @@ export const UserDashboard: FC = () => {
 
   const goToOnboardingApplications = () => {
     router.stateService.go('profile.onboarding-applications');
-  };
-
-  const goToTosManagement = () => {
-    router.stateService.go('profile.tos-management');
   };
 
   const openResourcesDialog = () => {
@@ -196,8 +158,7 @@ export const UserDashboard: FC = () => {
   const showOtherWidgets =
     showDashboardWidgets &&
     (hasActiveInvitations ||
-      (showOnboardingWidgets && hasEscalatedVerifications) ||
-      (showTosWidget && hasPendingConsents));
+      (showOnboardingWidgets && hasEscalatedVerifications));
 
   return (
     <>
@@ -258,28 +219,6 @@ export const UserDashboard: FC = () => {
                 />
               </div>
             )}
-          {showTosWidget && hasPendingConsents && (
-            <div>
-              <DashboardCard
-                title={translate('Pending terms of service')}
-                message={translate(
-                  'You have {count} offering(s) with unaccepted terms of service',
-                  { count: pendingConsentsCount },
-                )}
-                icon={
-                  <CertificateIcon
-                    size={32}
-                    className="text-[var(--fg-white)]"
-                    weight="bold"
-                  />
-                }
-                isLoading={false}
-                hasItems={true}
-                backgroundColor="bg-danger"
-                onClick={goToTosManagement}
-              />
-            </div>
-          )}
         </div>
       )}
 

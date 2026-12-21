@@ -24,6 +24,7 @@ import {
   isStaffOrSupportOrImpersonating,
 } from '@/workspace/selectors';
 
+import { USER_TOS_MANAGEMENT_STATE } from './constants';
 import { arePasskeysEnabled } from './passkeys/utils';
 import { canUsePersonalAccessTokens as canUserUsePersonalAccessTokens } from './personal-access-tokens/canUsePersonalAccessTokens';
 import { UsersService } from './UsersService';
@@ -239,7 +240,7 @@ export const states: StateDeclaration[] = [
     },
   },
   {
-    name: 'profile.tos-management',
+    name: USER_TOS_MANAGEMENT_STATE,
     url: 'tos-management/',
     component: lazyComponent(() =>
       import('./dashboard/UserTosManagement').then((module) => ({
