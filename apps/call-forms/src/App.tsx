@@ -16,7 +16,7 @@ import {
   SidebarSection,
 } from 'waldur-ui';
 
-import { portal } from './links';
+import { callManageUrl, portal } from './links';
 import { ApplicationFormPage } from './pages/ApplicationFormPage';
 import { FormChecksPage } from './pages/FormChecksPage';
 import { ProjectDetailsPage } from './pages/ProjectDetailsPage';
@@ -171,6 +171,15 @@ export const App = () => {
           ),
         }}
         logoutHref={portal.logout()}
+        // Only once a call the user can edit is open.
+        backLink={
+          call
+            ? {
+                href: callManageUrl(call.uuid),
+                label: translate('Back to call'),
+              }
+            : undefined
+        }
         sidebarContent={
           <SidebarSection>
             <SidebarNavItem

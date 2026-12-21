@@ -11485,6 +11485,12 @@
       "feature_area": "auth"
     }
   },
+  "Back to call": {
+    "context": {
+      "primary_ui_type": "label",
+      "feature_area": "call-forms"
+    }
+  },
   "Back to check": {
     "context": {
       "feature_area": "workflow-steps"

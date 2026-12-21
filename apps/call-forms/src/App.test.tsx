@@ -381,6 +381,26 @@ describe('Call forms', () => {
     expect(screen.getByRole('button', { name: /Choose a call/ })).toBeTruthy();
   });
 
+  it('links back to the open call in the portal', async () => {
+    renderApp();
+    await screen.findByText('Form of Autumn call');
+    const back = () => screen.getByRole('link', { name: 'Back to call' });
+    expect(back().getAttribute('href')).toContain('/call/autumn/manage/');
+
+    await userEvent.click(screen.getByRole('button', { name: /Autumn call/ }));
+    await userEvent.click(
+      screen.getByRole('menuitemradio', { name: 'Spring call' }),
+    );
+    await screen.findByText('This call has no form');
+    expect(back().getAttribute('href')).toContain('/call/spring/manage/');
+  });
+
+  it('offers no way back to a call the user cannot edit', async () => {
+    renderApp('reviewed');
+    await screen.findByText('You cannot edit the form of this call');
+    expect(screen.queryByRole('link', { name: 'Back to call' })).toBeNull();
+  });
+
   it('explains itself to a user without calls to edit', async () => {
     signIn([]);
     renderApp();

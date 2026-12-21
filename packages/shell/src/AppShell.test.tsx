@@ -7,9 +7,13 @@ import {
   usersMeRetrieve,
 } from 'waldur-js-client';
 
-import { AppShell } from './AppShell';
+import { AppShell, AppShellProps } from './AppShell';
 
-const renderShell = (available: boolean, features = {}) => {
+const renderShell = (
+  available: boolean,
+  features = {},
+  backLink?: AppShellProps['backLink'],
+) => {
   vi.mocked(usersMeRetrieve).mockResolvedValue({
     data: {
       uuid: 'u1',
@@ -25,6 +29,7 @@ const renderShell = (available: boolean, features = {}) => {
         app={{ title: 'Demo app' }}
         sidebarContent={<span>Navigation</span>}
         orgSwitcher={<span>Switcher</span>}
+        backLink={backLink}
       >
         <span>Page</span>
       </AppShell>
@@ -44,8 +49,21 @@ describe('AppShell', () => {
     expect(screen.getByText('Switcher')).toBeInTheDocument();
   });
 
+  it('links back to the page it was opened from, only when given one', async () => {
+    const { unmount } = renderShell(true);
+    await screen.findByText('Page');
+    expect(screen.queryByRole('link', { name: 'Back to call' })).toBeNull();
+    unmount();
+
+    renderShell(true, {}, { href: '/call/c1/manage/', label: 'Back to call' });
+    await screen.findByText('Page');
+    expect(
+      screen.getByRole('link', { name: 'Back to call' }).getAttribute('href'),
+    ).toBe('/call/c1/manage/');
+  });
+
   it('leaves only its name and an explanation of one that is not', async () => {
-    renderShell(false);
+    renderShell(false, {}, { href: '/call/c1/manage/', label: 'Back to call' });
     expect(
       await screen.findByText('This app is not available to you'),
     ).toBeInTheDocument();
@@ -53,6 +71,7 @@ describe('AppShell', () => {
     expect(screen.queryByText('Page')).not.toBeInTheDocument();
     expect(screen.queryByText('Navigation')).not.toBeInTheDocument();
     expect(screen.queryByText('Switcher')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Back to call' })).toBeNull();
   });
 
   it('shows the bell only where the notification inbox is on', async () => {

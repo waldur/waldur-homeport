@@ -1,4 +1,9 @@
-import { ListIcon, QuestionIcon, SquaresFourIcon } from '@phosphor-icons/react';
+import {
+  CaretLeftIcon,
+  ListIcon,
+  QuestionIcon,
+  SquaresFourIcon,
+} from '@phosphor-icons/react';
 import { ReactNode, useEffect, useMemo, useState } from 'react';
 import { useBootSplashDismiss } from 'waldur-boot-splash/react';
 import { translate } from 'waldur-i18n-runtime';
@@ -12,6 +17,7 @@ import {
   ModalRoot,
   BreadcrumbsProvider,
   BreadcrumbTrail,
+  buttonVariants,
   Sidebar,
   SidebarAppHeader,
   SidebarAppHeaderProps,
@@ -53,6 +59,12 @@ import { UserMenu } from './UserMenu';
 import { ShellLanguageProvider } from './useShellLanguage';
 import { ShellThemeProvider, useShellTheme } from './useShellTheme';
 
+/** The top bar's link back to a page of the portal. */
+export interface AppShellBackLink {
+  href: string;
+  label: string;
+}
+
 export interface AppShellProps {
   /** Rendered centered in the sidebar's brand row (SidebarBrand), above
    * sidebarHeader. By default the deployment's own sidebar logo (its
@@ -77,6 +89,9 @@ export interface AppShellProps {
   sidebarHeader?: ReactNode;
   /** SidebarSection/SidebarNavItem tree — app-specific nav structure. */
   sidebarContent: ReactNode;
+  /** A way back to where the app was opened from, at the start of the top
+   * bar: the portal's "Go back", pointing at a fixed page. Omit for none. */
+  backLink?: AppShellBackLink;
   /** The already-built org/customer switcher (an OrgSwitcher + its menu
    * content) — org data is inherently app-specific, so this slot takes the
    * finished element rather than raw data, the same way TopBar's own
@@ -198,7 +213,14 @@ function MobileSidebarToggle() {
  * its own padding so its badge lines up with the page below, as
  * waldur-homeport's header items are. Behind the phone toggle it keeps it.
  */
-function LeadingSwitcher({ children }: { children: ReactNode }) {
+function LeadingSwitcher({
+  children,
+  first,
+}: {
+  children: ReactNode;
+  /** Nothing before it in the bar, such as a back link. */
+  first: boolean;
+}) {
   const { isMobile } = useSidebar();
   return (
     // data-slot: the breadcrumbs' divider shows only while this holds a
@@ -206,10 +228,38 @@ function LeadingSwitcher({ children }: { children: ReactNode }) {
     // organisation), and an empty wrapper then hides.
     <div
       data-slot="org-switcher"
-      className={cn('flex min-w-0 empty:hidden', !isMobile && '-ms-1.5')}
+      className={cn(
+        'flex min-w-0 empty:hidden',
+        !isMobile && first && '-ms-1.5',
+      )}
     >
       {children}
     </div>
+  );
+}
+
+/**
+ * Back to the page the app was opened from, shaped as the portal's "Go back"
+ * (AppHeader.tsx): a caret and a label. On a phone only the caret shows, the
+ * label staying its accessible name.
+ */
+function BackLink({ href, label }: AppShellBackLink) {
+  const { isMobile } = useSidebar();
+  return (
+    <a
+      href={href}
+      className={cn(
+        buttonVariants({ variant: 'text-primary', size: 'md' }),
+        // First in the bar beside the open sidebar: pulled back by its own
+        // padding, so the caret lines up with the page below.
+        // A button, not a text link: no underline on hover.
+        'shrink-0 text-base no-underline hover:no-underline',
+        !isMobile && '-ms-3',
+      )}
+    >
+      <CaretLeftIcon size={18} weight="bold" className="shrink-0" />
+      <span className="max-sm:sr-only">{label}</span>
+    </a>
   );
 }
 
@@ -292,6 +342,7 @@ function AppShellContent({
   sidebarHeader,
   sidebarContent,
   orgSwitcher,
+  backLink,
   topBarCenter,
   onAppsClick,
   onHelpClick,
@@ -396,8 +447,11 @@ function AppShellContent({
               left={
                 <>
                   <MobileSidebarToggle />
+                  {offered && backLink ? <BackLink {...backLink} /> : null}
                   {offered && orgSwitcher ? (
-                    <LeadingSwitcher>{orgSwitcher}</LeadingSwitcher>
+                    <LeadingSwitcher first={!backLink}>
+                      {orgSwitcher}
+                    </LeadingSwitcher>
                   ) : null}
                 </>
               }
