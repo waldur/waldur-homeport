@@ -291,7 +291,7 @@ describe('Expert workspace: Panel', () => {
     expect(within(row).getByText('Wind farm wake modelling')).toBeTruthy();
     expect(within(row).getByText('Ada Lovelace')).toBeTruthy();
     expect(within(row).getByText('Waiting for approval')).toBeTruthy();
-    expect(within(row).getByText('1 Rapporteur to pick')).toBeTruthy();
+    expect(within(row).getByText('Rapporteur: 1 to pick')).toBeTruthy();
     const expert = screen.getByTestId('panel-expert');
     expect(within(expert).getByText('Contract not yet signed')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Panels' })).toBeTruthy();
