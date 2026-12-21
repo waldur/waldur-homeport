@@ -9,6 +9,7 @@ import { translate } from '@/i18n';
 import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
+import { PENDING_TOS_OFFERINGS_QUERY_KEY } from '@/user/constants';
 
 export const TosViewDialog = ({
   resolve: { tos, offering = undefined, refetch = undefined },
@@ -45,6 +46,7 @@ export const TosViewDialog = ({
     ),
     errorMessage: translate('Unable to accept Terms of Service.'),
     refetch,
+    invalidateQueries: [{ queryKey: PENDING_TOS_OFFERINGS_QUERY_KEY }],
   });
 
   return (

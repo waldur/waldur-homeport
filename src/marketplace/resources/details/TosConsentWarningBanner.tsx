@@ -14,7 +14,10 @@ import { useModal } from '@/modal/actions';
 import { router } from '@/router';
 import { useNotify } from '@/store/notify';
 import { setFilterQuery } from '@/table/actions';
-import { USER_TOS_MANAGEMENT_TABLE_ID } from '@/user/constants';
+import {
+  USER_TOS_MANAGEMENT_STATE,
+  USER_TOS_MANAGEMENT_TABLE_ID,
+} from '@/user/constants';
 
 import { ResourceWarningBar } from './ResourceWarningBar';
 
@@ -48,7 +51,7 @@ export const TosConsentWarningBanner: FC<TosConsentWarningBannerProps> = ({
   // marketplace.display_user_tos, which is off unless a deployment turns it
   // on. The banner is not behind that flag, so its button must not send the
   // user to the feature-disabled page.
-  const tosPageVisible = isStateVisible('profile.tos-management');
+  const tosPageVisible = isStateVisible(USER_TOS_MANAGEMENT_STATE);
 
   const openTerms = async () => {
     if (!offering.uuid) return;
@@ -83,7 +86,7 @@ export const TosConsentWarningBanner: FC<TosConsentWarningBannerProps> = ({
       openTerms();
       return;
     }
-    router.stateService.go('profile.tos-management').then(() => {
+    router.stateService.go(USER_TOS_MANAGEMENT_STATE).then(() => {
       setTimeout(() => {
         dispatch(setFilterQuery(USER_TOS_MANAGEMENT_TABLE_ID, offering.name));
       }, 100);

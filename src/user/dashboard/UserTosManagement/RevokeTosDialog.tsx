@@ -27,6 +27,7 @@ import { ModalDialog } from '@/modal/ModalDialog';
 import { ScopeSubtitle } from '@/modal/ScopeSubtitle';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { renderFieldOrDash } from '@/table/utils';
+import { PENDING_TOS_OFFERINGS_QUERY_KEY } from '@/user/constants';
 
 export const RevokeTosDialog = ({
   resolve: { tos, offering, refetch, offeringUuid },
@@ -49,6 +50,7 @@ export const RevokeTosDialog = ({
     ),
     errorMessage: translate('Unable to revoke Terms of service consent.'),
     refetch,
+    invalidateQueries: [{ queryKey: PENDING_TOS_OFFERINGS_QUERY_KEY }],
   });
 
   return (
