@@ -146,9 +146,11 @@ describe('ProposalEvaluatorsSection', () => {
       within(header).getByRole('button', { name: /Assign/ }),
     );
     expect(
-      await screen.findByText('Assign Lead rapporteur'),
+      await screen.findByRole('menuitem', { name: 'Lead rapporteur' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Assign Second rapporteur')).toBeInTheDocument();
+    expect(
+      screen.getByRole('menuitem', { name: 'Second rapporteur' }),
+    ).toBeInTheDocument();
   });
 
   it("tells the call's managers which holder has no signed contract", async () => {

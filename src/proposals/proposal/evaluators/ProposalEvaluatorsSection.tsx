@@ -4,7 +4,14 @@ import {
   UserSwitchIcon,
 } from '@phosphor-icons/react';
 import { useQueries, useQueryClient } from '@tanstack/react-query';
-import { FC, useCallback, useMemo, useRef, useState } from 'react';
+import {
+  createElement,
+  FC,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   CallProposalRole,
   ProposalRoleAssignment,
@@ -54,6 +61,7 @@ import {
   useEndedProposalRoleAssignments,
   useProposalRoleAssignments,
 } from '../../proposal-roles/queries';
+import { evaluatorRoleIcons } from '../../proposal-roles/roleIcons';
 import { Proposal } from '../../types';
 import { proposalWorkflowStatesKey } from '../../workflow/queries';
 import {
@@ -307,6 +315,7 @@ const EvaluatorsHeader: FC<EvaluatorsHeaderProps> = ({
   });
   const assignable = canManage ? counted : [];
   const unassignable = useUnassignableReasons(proposal, assignable);
+  const roleIcons = evaluatorRoleIcons(roles);
   if (!counted.length) return null;
   return (
     <div
@@ -343,8 +352,10 @@ const EvaluatorsHeader: FC<EvaluatorsHeaderProps> = ({
           {assignable.map((section) => (
             <ActionItem
               key={section.uuid}
-              title={translate('Assign {role}', { role: section.name })}
-              iconNode={<UserSwitchIcon weight="bold" />}
+              title={section.name}
+              iconNode={createElement(roleIcons[section.uuid], {
+                weight: 'bold',
+              })}
               disabled={Boolean(unassignable[section.uuid])}
               tooltip={unassignable[section.uuid]}
               action={() =>
