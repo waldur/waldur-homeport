@@ -35,10 +35,19 @@ export const availabilityLabel = (status: AvailabilityStatus) =>
 export const countUnanswered = (rows: ExpertAvailability[]) =>
   rows.filter((row) => availabilityStatus(row) === 'unanswered').length;
 
-/** The soonest cut-off the expert has not answered for and the office has
- * not decided either, of rows that come the soonest first. */
-export const firstUnanswered = (rows: ExpertAvailability[] | undefined) =>
-  (rows ?? []).find((row) => availabilityStatus(row) === 'unanswered');
+/** The soonest cut-off still ahead that the expert has not answered for
+ * and the office has not decided either, of rows that come the soonest
+ * first. The listing also keeps rounds past their cut-off until their
+ * results are out; those are no longer the next one. */
+export const firstUnanswered = (
+  rows: ExpertAvailability[] | undefined,
+  now: Date = new Date(),
+) =>
+  (rows ?? []).find(
+    (row) =>
+      availabilityStatus(row) === 'unanswered' &&
+      (!row.round_cutoff_time || new Date(row.round_cutoff_time) > now),
+  );
 
 /** The body of an answer: the note trimmed, the rest as given. */
 export const availabilityAnswerBody = (
