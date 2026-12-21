@@ -361,7 +361,7 @@ export const GeneralConfigurationSection: FC<
               name="requires_expert_contract"
               label={translate('Experts need a signed contract')}
               description={translate(
-                "A panel member's or reviewer's role on a round or on the call, or an evaluator's role on a proposal, is granted only to an expert whose contract for that round, or for the whole call, is recorded as signed. Contracts are recorded in the Expert contracts tab, which also lists roles granted before without one.",
+                "Experts can be named as panel members, reviewers, panel chairs or evaluators before their contract is signed: the assignment waits, giving no access and sending no mail, until both the expert's and the call office's signatures are recorded on their contract for that round, or for the whole call. Contracts and signatures are recorded in the Expert contracts tab, which lists who is still waiting.",
               )}
               disabled={props.isReadOnly}
               renderValue={(value) =>

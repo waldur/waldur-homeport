@@ -42,20 +42,28 @@ describe('expertContractBody', () => {
         round: WHOLE_CALL,
         reference: ' EHPC-1 ',
       }),
-    ).toEqual({ round: null, signed_on: null, reference: 'EHPC-1', notes: '' });
+    ).toEqual({
+      round: null,
+      expert_signed_on: null,
+      ju_signed_on: null,
+      reference: 'EHPC-1',
+      notes: '',
+    });
   });
 
-  it('saves the round and the signing date', () => {
+  it("saves the round and each party's signing date", () => {
     expect(
       expertContractBody({
         user: { uuid: 'u' },
         round: 'round-1',
-        signed_on: '2026-12-01',
+        expert_signed_on: '2026-12-01',
+        ju_signed_on: '2026-12-03',
         notes: 'Countersigned',
       }),
     ).toEqual({
       round: 'round-1',
-      signed_on: '2026-12-01',
+      expert_signed_on: '2026-12-01',
+      ju_signed_on: '2026-12-03',
       reference: '',
       notes: 'Countersigned',
     });
@@ -73,6 +81,33 @@ describe('getContractRoundOptions', () => {
 });
 
 describe('ExpertContractFormDialog', () => {
+  it('records a contract for the expert and round it was asked for', async () => {
+    const user = userEvent.setup();
+    vi.mocked(proposalExpertContractsCreate).mockResolvedValueOnce({} as any);
+    renderWithProviders(
+      <ExpertContractFormDialog
+        resolve={{
+          call,
+          refetch: vi.fn(),
+          initial: {
+            user: { uuid: 'expert-uuid', full_name: 'Expert Example' },
+            round: 'round-1',
+          },
+        }}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Add' }));
+    await waitFor(() =>
+      expect(proposalExpertContractsCreate).toHaveBeenCalledWith({
+        body: expect.objectContaining({
+          call: 'call-uuid',
+          user: 'expert-uuid',
+          round: 'round-1',
+        }),
+      }),
+    );
+  });
+
   it('records a contract for the whole call by default', async () => {
     const user = userEvent.setup();
     vi.mocked(proposalExpertContractsCreate).mockResolvedValueOnce({} as any);
@@ -91,7 +126,8 @@ describe('ExpertContractFormDialog', () => {
           call: 'call-uuid',
           user: 'expert-uuid',
           round: null,
-          signed_on: null,
+          expert_signed_on: null,
+          ju_signed_on: null,
           reference: 'EHPC-2026-123',
           notes: '',
         },
@@ -116,7 +152,9 @@ describe('ExpertContractFormDialog', () => {
             user_full_name: 'Expert Example',
             user_email: 'expert@example.com',
             round: 'round-1',
-            signed_on: '2026-12-01',
+            expert_signed_on: '2026-12-01',
+            ju_signed_on: null,
+            signed_on: null,
             reference: 'EHPC-1',
             notes: '',
           } as any,
@@ -133,7 +171,8 @@ describe('ExpertContractFormDialog', () => {
         path: { uuid: 'contract-1' },
         body: {
           round: 'round-1',
-          signed_on: '2026-12-01',
+          expert_signed_on: '2026-12-01',
+          ju_signed_on: null,
           reference: 'EHPC-1',
           notes: '',
         },

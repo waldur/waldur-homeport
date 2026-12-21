@@ -35,6 +35,7 @@ import { TeamDropdownActions } from './TeamDropdownActions';
 import { TEAM_EVENT_TYPES } from './teamRules';
 import { useProposalTeamRules } from './useProposalTeamRules';
 import { UsersList } from './UsersList';
+import { CALL_EXPERTS_QUERY_KEY } from './WaitingForContract';
 
 const isReviewerRow = (row: GenericPermission) =>
   row.role_name === RoleEnum.CALL_REVIEWER ||
@@ -146,7 +147,9 @@ export const TeamSection: FC<
   const refetchUsers = useCallback(() => {
     fetchUsers();
     onTeamChange?.();
-  }, [fetchUsers, onTeamChange]);
+    // Who waits for an expert contract changes with the team.
+    queryClient.invalidateQueries({ queryKey: [CALL_EXPERTS_QUERY_KEY] });
+  }, [fetchUsers, onTeamChange, queryClient]);
 
   const showTeamActions = !props.readOnlyMode && (!rules || rules.dropdown);
   // Invitations and the change log are for those who manage the team.

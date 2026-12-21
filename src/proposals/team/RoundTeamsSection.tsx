@@ -23,6 +23,10 @@ import { useCanAddTeamMember } from './AddUserButton';
 import { RoundPicker } from './RoundPicker';
 import { PanelChairBadge, SetPanelChairButton } from './SetPanelChairButton';
 import { TeamSection } from './TeamSection';
+import {
+  useExpertsWaitingForContract,
+  WaitingForContractBadge,
+} from './WaitingForContract';
 
 const ROUND_ROLES = [RoleEnum.ROUND_PANEL_MEMBER, RoleEnum.ROUND_REVIEWER];
 
@@ -51,8 +55,9 @@ export const CopyTeamMenu: FC<{
         path: { uuid: round.uuid },
         body: { source_round: from.uuid },
       }),
-    // Someone the round may not be given -- a suspended reviewer, an expert
-    // without a contract for it -- is left out, and said so with the reason.
+    // Someone the round may not be given -- a suspended reviewer, say -- is
+    // left out, and said so with the reason. An expert without a contract
+    // for it is copied, waiting for the contract.
     onSuccess: ({ data }: { data: RoundTeamCopyResult }) => {
       if (!data.skipped.length) {
         showSuccess(translate('The team has been copied.'));
@@ -122,6 +127,8 @@ export const RoundTeamsSection: FC<{ call: Call; isReadOnly?: boolean }> = ({
     () => rounds?.find((r) => r.uuid === selected) ?? rounds?.[0],
     [rounds, selected],
   );
+  // Who of the round's team waits for their expert contract.
+  const waiting = useExpertsWaitingForContract(call, round?.uuid);
 
   if (!rounds) {
     return <LoadingSpinner />;
@@ -183,7 +190,12 @@ export const RoundTeamsSection: FC<{ call: Call; isReadOnly?: boolean }> = ({
       hasExtraRowActions={(row) =>
         row.role_name === RoleEnum.ROUND_PANEL_MEMBER
       }
-      roleSuffix={(row) => <PanelChairBadge row={row} call={round} />}
+      roleSuffix={(row) => (
+        <>
+          <PanelChairBadge row={row} call={round} />
+          <WaitingForContractBadge userUuid={row.user_uuid} waiting={waiting} />
+        </>
+      )}
     />
   );
 };

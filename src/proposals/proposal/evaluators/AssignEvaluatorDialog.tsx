@@ -70,7 +70,12 @@ const candidateLabel = (candidate: ProposalRoleCandidate) => {
     candidate.expertise_match != null
       ? `${who} · ${expertiseMatchLabel(candidate)}`
       : who;
-  const reason = candidateUnavailableReason(candidate);
+  const reason =
+    candidateUnavailableReason(candidate) ||
+    // Assignable: the role waits for the contract.
+    (candidate.awaits_expert_contract
+      ? translate('waiting for contract')
+      : undefined);
   return reason ? `${withMatch} — ${reason}` : withMatch;
 };
 
@@ -253,6 +258,18 @@ export const AssignEvaluatorDialog = ({
                 validate={required}
               />
               <CandidateField proposal={proposal} role={role} />
+              {values.user?.awaits_expert_contract ? (
+                <AlertItem
+                  variant="warning"
+                  type="floating"
+                  className="mb-4"
+                  data-testid="waiting-for-contract"
+                  title={translate('Waiting for contract')}
+                  body={translate(
+                    'No signed contract of this expert covers the round yet. The role is assigned, but gives no access and sends no mail until both parties have signed.',
+                  )}
+                />
+              ) : null}
               {role?.holders_warning && (
                 <AlertItem
                   variant="warning"
