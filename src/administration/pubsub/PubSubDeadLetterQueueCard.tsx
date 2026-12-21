@@ -26,7 +26,7 @@ import { getDeadLetterQueue } from './api';
 import { getDlqLevel } from './utils';
 
 export const PubSubDeadLetterQueueCard: FC = () => {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ['PubSubDeadLetterQueue'],
     queryFn: getDeadLetterQueue,
     staleTime: FAST_STALE_TIME,
@@ -43,7 +43,9 @@ export const PubSubDeadLetterQueueCard: FC = () => {
       subtitle={
         data
           ? translate('{count} messages', { count: messageCount })
-          : translate('Loading...')
+          : isError
+            ? translate('Unavailable')
+            : translate('Loading...')
       }
       defaultOpen={hasMessages}
       className="mb-5"

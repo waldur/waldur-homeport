@@ -21,7 +21,7 @@ import { ConsumerCount } from '../rabbitmq/RabbitMQQueueHealthBadge';
 import { getTopQueues } from './api';
 
 export const PubSubTopQueuesCard: FC = () => {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ['PubSubTopQueues'],
     queryFn: getTopQueues,
     staleTime: FAST_STALE_TIME,
@@ -37,7 +37,9 @@ export const PubSubTopQueuesCard: FC = () => {
               count: data.total_queues,
               messages: formatCount(data.total_messages),
             })
-          : translate('Loading...')
+          : isError
+            ? translate('Unavailable')
+            : translate('Loading...')
       }
       defaultOpen={false}
       className="mb-5"
@@ -83,6 +85,10 @@ export const PubSubTopQueuesCard: FC = () => {
             ))}
           </TableBody>
         </Table>
+      ) : isError ? (
+        <p className="text-quaternary mb-0">
+          {translate('Failed to load queue stats.')}
+        </p>
       ) : (
         <p className="text-quaternary mb-0">{translate('No queues found.')}</p>
       )}
