@@ -31,7 +31,15 @@ export const getAttribution = (
   if (!attrs) return null;
   const pa = attrs['_policy_attribution'] as
     Record<string, PolicyAttribution> | undefined;
-  return pa?.[field] || null;
+  const entry = pa?.[field];
+  // Only a policy's request explains a flag that is set. An entry staff wrote
+  // names no policy, and one a policy wrote when it lifted the flag (a
+  // ``reset_*`` action) outlives that lift: the flag was set again later, by
+  // the project grace period, say, which records nothing here.
+  if (!entry?.policy_class || entry.action?.startsWith('reset_')) {
+    return null;
+  }
+  return entry;
 };
 
 export const POLICY_LABELS: Record<string, string> = {

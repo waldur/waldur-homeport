@@ -60096,6 +60096,16 @@
     }
   },
   "Paused at limit": {},
+  "Paused because this resource is in its grace period, which ends on {date}.": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "details"
+    }
+  },
   "Paused because this resource is in its grace period.": {
     "context": {
       "feature_area": "details"
@@ -71589,6 +71599,11 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "actions"
+    }
+  },
+  "Resource paused: grace period": {
+    "context": {
+      "feature_area": "details"
     }
   },
   "Resource paused: usage limit reached": {},

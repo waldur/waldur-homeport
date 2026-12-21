@@ -1,10 +1,23 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { DateTime } from 'luxon';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { marketplaceProjectEstimatedCostPoliciesRetrieve } from 'waldur-js-client';
 
+import { queryClient } from '@/core/queryClient';
+import { goToErrorPage } from '@/error/utils';
 import { renderWithProviders } from '@/test/harness';
 
 import { PolicyAttributionBanner } from './PolicyAttributionBanner';
+
+vi.mock('@/error/utils', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/error/utils')>()),
+  goToErrorPage: vi.fn(),
+}));
+
+vi.mock('@/customer/cost-policies/CostPolicyLinks', () => ({
+  useCanFixCostPolicy: () => false,
+  useCostPolicyDialogs: () => ({}),
+}));
 
 const resource = (overrides: Record<string, unknown> = {}) =>
   ({
@@ -85,5 +98,124 @@ describe('PolicyAttributionBanner on a resource held by a usage limit', () => {
         'Reported usage reached the configured limit. It will be unpaused automatically when usage drops below the limit.',
       ),
     ).toBeInTheDocument();
+  });
+});
+
+describe('PolicyAttributionBanner on a resource paused by a cost policy', () => {
+  afterEach(() => {
+    queryClient.clear();
+    vi.clearAllMocks();
+  });
+
+  it('keeps the page when the policy that paused it is gone', async () => {
+    vi.mocked(
+      marketplaceProjectEstimatedCostPoliciesRetrieve,
+    ).mockRejectedValue({ status: 404, response: { status: 404 } });
+    renderWithProviders(
+      <PolicyAttributionBanner
+        resource={resource({
+          usage_limit_restriction: null,
+          attributes: {
+            _policy_attribution: {
+              paused: {
+                policy_class: 'ProjectEstimatedCostPolicy',
+                policy_uuid: 'deleted-policy',
+                action: 'request_pausing',
+                scope_name: 'Project A',
+                limit_cost: '100',
+              },
+            },
+          },
+        })}
+      />,
+      // The application's client, whose error handler leaves the page on 404.
+      { queryClient },
+    );
+
+    await waitFor(() =>
+      expect(
+        marketplaceProjectEstimatedCostPoliciesRetrieve,
+      ).toHaveBeenCalledWith({ path: { uuid: 'deleted-policy' } }),
+    );
+    await waitFor(() =>
+      expect(
+        queryClient.getQueryState([
+          'PolicyAttributionCostPolicy',
+          'ProjectEstimatedCostPolicy',
+          'deleted-policy',
+        ])?.status,
+      ).toBe('error'),
+    );
+    expect(goToErrorPage).not.toHaveBeenCalled();
+    expect(screen.getByText('Resource paused by policy')).toBeInTheDocument();
+    expect(screen.getByText(/Project A/)).toBeInTheDocument();
+  });
+
+  it.each([
+    [
+      'a lift the policy recorded before the flag was set again',
+      {
+        policy_class: 'ProjectEstimatedCostPolicy',
+        policy_uuid: 'deleted-policy',
+        action: 'reset_pausing',
+        scope_name: 'Project A',
+      },
+    ],
+    [
+      'an entry staff wrote',
+      { source: 'staff', user_uuid: 'staff-user', timestamp: '2026-10-12' },
+    ],
+  ])('names no policy for %s', (_, entry) => {
+    renderWithProviders(
+      <PolicyAttributionBanner
+        resource={resource({
+          usage_limit_restriction: null,
+          attributes: { _policy_attribution: { paused: entry } },
+        })}
+      />,
+      { queryClient },
+    );
+
+    expect(
+      marketplaceProjectEstimatedCostPoliciesRetrieve,
+    ).not.toHaveBeenCalled();
+    expect(
+      screen.queryByText('Resource paused by policy'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText('This was set manually by an administrator.'),
+    ).toBeInTheDocument();
+  });
+
+  it('says a pause the grace period holds is the grace period', () => {
+    renderWithProviders(
+      <PolicyAttributionBanner
+        resource={resource({
+          usage_limit_restriction: null,
+          is_in_grace_period: true,
+          grace_period_end_date: '2027-01-30',
+          attributes: {
+            _policy_attribution: {
+              paused: {
+                policy_class: 'ProjectEstimatedCostPolicy',
+                policy_uuid: 'deleted-policy',
+                action: 'reset_pausing',
+              },
+            },
+          },
+        })}
+      />,
+      { queryClient },
+    );
+
+    expect(
+      screen.getByText('Resource paused: grace period'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Paused because this resource is in its grace period/),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('This was set manually by an administrator.'),
+    ).not.toBeInTheDocument();
   });
 });
