@@ -4,6 +4,7 @@ import configureStore from 'redux-mock-store';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { marketplaceSiteAgentConnectionStatsRetrieve } from 'waldur-js-client';
 
+import { formatDateTime } from '@/core/dateUtils';
 import { DrawerProvider } from '@/drawer/DrawerContext';
 import { setTableQueryRows } from '@/table/mockTableQuery';
 import { renderWithProviders } from '@/test/harness';
@@ -174,6 +175,35 @@ describe('AgentIdentityExpandableRow', () => {
     });
 
     expect(await screen.findByText('No queue found')).toBeInTheDocument();
+  });
+
+  // Every process of the offering shares the identity, and polling ones
+  // register on every cycle: each service shows when it was last active.
+  it('shows when each service was last active', async () => {
+    vi.mocked(marketplaceSiteAgentConnectionStatsRetrieve).mockResolvedValue({
+      data: agentWith([]),
+    } as any);
+
+    renderRow([], {
+      ...identity,
+      services: [
+        {
+          uuid: 's-1',
+          name: 'report',
+          mode: 'report',
+          state: 'Active',
+          created: '2026-12-13T20:11:21Z',
+          modified: '2026-12-21T08:34:25Z',
+        },
+      ],
+    });
+
+    expect(
+      await screen.findByRole('columnheader', { name: /Last activity/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(formatDateTime('2026-12-21T08:34:25Z')),
+    ).toBeInTheDocument();
   });
 
   it('degrades gracefully when connection stats fail', async () => {
