@@ -86,6 +86,27 @@ describe('ProposalRoleBasedTabs', () => {
     expect(screen.getByText('Offering team: Northern')).toBeInTheDocument();
   });
 
+  it('gives staff the offering team view of every provider on every tab', () => {
+    const north = { uuid: 'north', name: 'Northern' };
+    for (const name of [
+      'proposals.manage-proposal',
+      'call-management.proposal-details',
+      'provider-call-proposal',
+    ]) {
+      (useRouter().globals as any).current = { name, parent: null };
+      const { unmount } = renderTabs(undefined, {
+        uuid: 'proposal-1',
+        offering_team_providers: [],
+        offering_team_views: [north, south],
+      });
+      expect(screen.getByText('Offering team: Northern')).toBeInTheDocument();
+      expect(
+        screen.getByText('Offering team: Southern Centre'),
+      ).toBeInTheDocument();
+      unmount();
+    }
+  });
+
   it('shows no bar to an evaluator, whose work is on the plain page', () => {
     vi.mocked(useUser).mockReturnValue({ uuid: 'u', permissions: [] } as any);
     const { container } = renderTabs(undefined, {

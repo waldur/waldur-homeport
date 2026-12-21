@@ -63,6 +63,25 @@ export const ownProposalViews = (
 };
 
 /**
+ * The providers whose offering team's view of the proposal the user may
+ * open, one tab each, the same on every tab of the page: their own teams,
+ * and for staff and support, who look into any provider, every provider the
+ * proposal asks of. Not whether the applicant's view is a preview to them:
+ * that is their own teams only (`ownProposalViews`).
+ */
+export const offeringTeamViews = (
+  proposal: Pick<Proposal, 'offering_team_views' | 'offering_team_providers'>,
+): { uuid: string; name: string }[] => {
+  if (
+    !proposal ||
+    !isFeatureVisible(MarketplaceFeatures.show_call_management_functionality)
+  ) {
+    return [];
+  }
+  return proposal.offering_team_views ?? proposal.offering_team_providers ?? [];
+};
+
+/**
  * Whether the user has a view of the proposal besides the applicant's: the
  * call team's, or an offering team's. Then the applicant's view is a preview
  * for them. An evaluator, or someone handed a slot, has no other: the plain
