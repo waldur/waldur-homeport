@@ -5300,11 +5300,6 @@
       "feature_area": "dashboard"
     }
   },
-  "Agent processor": {
-    "context": {
-      "feature_area": "site-agents"
-    }
-  },
   "Agent processors": {
     "context": {
       "primary_ui_type": "title",
@@ -5319,11 +5314,6 @@
   "Agent runs the current configuration": {
     "context": {
       "feature_area": "integration"
-    }
-  },
-  "Agent service": {
-    "context": {
-      "feature_area": "site-agents"
     }
   },
   "Agent services": {
@@ -28805,11 +28795,6 @@
       "feature_area": "list"
     }
   },
-  "Emails Waldur sends you, such as order results, invoices and review assignments, show up here.": {
-    "context": {
-      "feature_area": "notifications"
-    }
-  },
   "Emails are rendered in the preferred language of each recipient, or in the default site language if none is set.": {
     "context": {
       "feature_area": "project-digest"
@@ -28818,6 +28803,11 @@
   "Emails contains": {
     "context": {
       "feature_area": "generated"
+    }
+  },
+  "Emails sent to you, such as order results, invoices and review assignments, show up here.": {
+    "context": {
+      "feature_area": "notifications"
     }
   },
   "Embargoed": {
@@ -112063,6 +112053,21 @@
       "feature_area": "reports"
     }
   },
+  "agent identities": {
+    "context": {
+      "feature_area": "site-agents"
+    }
+  },
+  "agent processors": {
+    "context": {
+      "feature_area": "site-agents"
+    }
+  },
+  "agent services": {
+    "context": {
+      "feature_area": "site-agents"
+    }
+  },
   "agent tokens": {
     "context": {
       "feature_area": "agent-tokens"
@@ -120113,19 +120118,6 @@
       "feature_area": "posix-id-pools"
     }
   },
-  "{count} {role} to pick": {
-    "context": {
-      "variables": {
-        "count": {
-          "type": "number"
-        },
-        "role": {
-          "type": "unknown"
-        }
-      },
-      "feature_area": "expert-workspace"
-    }
-  },
   "{count} · View mail": {
     "context": {
       "variables": {
@@ -124744,6 +124736,19 @@
         }
       },
       "feature_area": "workflow-description"
+    }
+  },
+  "{role}: {count} to pick": {
+    "context": {
+      "variables": {
+        "role": {
+          "type": "unknown"
+        },
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "expert-workspace"
     }
   },
   "{round} · no pool of its own": {

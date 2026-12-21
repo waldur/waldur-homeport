@@ -129,7 +129,7 @@ const GapBadges = ({ gaps }: { gaps: PanelAssignmentSummaryGap[] }) => (
       <span key={gap.role_uuid} className="flex flex-wrap gap-1.5">
         {gap.missing_holders > 0 ? (
           <Badge variant="warning" size="sm" shape="pill">
-            {translate('{count} {role} to pick', {
+            {translate('{role}: {count} to pick', {
               count: gap.missing_holders,
               role: gap.role_name,
             })}

@@ -85,7 +85,7 @@ export const AgentProcessorsList: FC<TableWithPortal> = ({ portal }) => {
       {...tableProps}
       columns={columns}
       title={translate('Agent processors')}
-      verboseName={translate('Agent processor')}
+      verboseName={translate('agent processors')}
       hasQuery
       enableExport
       rowActions={({ row }) => (
