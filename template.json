@@ -19181,7 +19181,7 @@
   "Contribution": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "dry-run"
+      "feature_area": "evaluators"
     }
   },
   "Contribution declined": {
@@ -29348,6 +29348,18 @@
         }
       },
       "feature_area": "workflow-steps"
+    }
+  },
+  "Ended at": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "evaluators"
+    }
+  },
+  "Ended by": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "evaluators"
     }
   },
   "Ending with": {
@@ -50665,6 +50677,11 @@
   "No evaluations recorded yet.": {
     "context": {
       "feature_area": "policies"
+    }
+  },
+  "No evaluator assignment has ended on this proposal.": {
+    "context": {
+      "feature_area": "evaluators"
     }
   },
   "No event has been delivered yet.": {
@@ -73550,6 +73567,7 @@
       "feature_area": "tos"
     }
   },
+  "Revoked manually": {},
   "Revoked trend": {
     "context": {
       "primary_ui_type": "label",
@@ -79853,6 +79871,11 @@
   "Show end date field in project create dialog.": {
     "context": {
       "feature_area": "features"
+    }
+  },
+  "Show ended": {
+    "context": {
+      "feature_area": "evaluators"
     }
   },
   "Show ended bindings": {
@@ -98149,6 +98172,11 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "project-digest"
+    }
+  },
+  "Unable to load ended assignments.": {
+    "context": {
+      "feature_area": "evaluators"
     }
   },
   "Unable to load event consumer settings.": {
@@ -123976,6 +124004,16 @@
         }
       },
       "feature_area": "workflow-description"
+    }
+  },
+  "{role}: ended assignments": {
+    "context": {
+      "variables": {
+        "role": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "evaluators"
     }
   },
   "{round} · no pool of its own": {

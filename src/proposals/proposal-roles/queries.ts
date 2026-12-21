@@ -74,6 +74,29 @@ export const useProposalRoleAssignments = (proposalUuid: string) =>
   });
 
 /**
+ * The evaluator role assignments that have ended on a proposal. Keyed under
+ * the current ones, so whatever refreshes those refreshes these.
+ */
+export const useEndedProposalRoleAssignments = (
+  proposalUuid: string,
+  enabled: boolean,
+) =>
+  useQuery<ProposalRoleAssignment[]>({
+    queryKey: [...proposalRoleAssignmentsKey(proposalUuid), 'ended'],
+    queryFn: () =>
+      proposalProposalsRoleAssignmentsList({
+        path: { uuid: proposalUuid },
+        query: { include_revoked: true },
+      }).then((response) =>
+        (response.data ?? []).filter((assignment) => assignment.revoked_at),
+      ),
+    enabled: Boolean(proposalUuid) && enabled,
+    refetchOnWindowFocus: false,
+    retry: false,
+    meta: OWN_ERROR_STATE,
+  });
+
+/**
  * The evaluator roles the viewer holds on a proposal, including those still
  * waiting for the viewer's conflict-of-interest confirmation.
  */

@@ -582,6 +582,7 @@ export const ProposalDetails = ({
               roles={callProposalRoles ?? []}
               canManage={canManageEvaluators && !archived}
               changesAnyHolder={changesAnyHolder(user, proposal)}
+              workflowStates={workflowStates}
             />
           )}
           {show.myReviewerSuggestions && (

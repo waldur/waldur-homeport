@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useEffect, useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  proposalProposalsContributionsList,
   proposalProposalsRoleAssignmentCandidatesList,
   proposalProposalsRoleAssignmentsList,
 } from 'waldur-js-client';
@@ -11,6 +12,7 @@ import { renderWithProviders } from '@/test/harness';
 import { useUser } from '@/workspace/hooks';
 
 import {
+  contributionsOf,
   groupByRole,
   ProposalEvaluatorsSection,
 } from './ProposalEvaluatorsSection';
@@ -371,6 +373,101 @@ describe('ProposalEvaluatorsSection panel', () => {
     expect(header).toHaveAttribute('aria-expanded', 'true');
     await userEvent.click(header);
     expect(header).toHaveAttribute('aria-expanded', 'false');
+  });
+});
+
+describe('ended assignments', () => {
+  const carol = assignment({
+    uuid: 'c1',
+    created: '2026-12-01T09:00:00Z',
+    role_uuid: 'lead-role',
+    role_name: 'Lead rapporteur',
+    user_uuid: 'carol',
+    user_full_name: 'Carol',
+    revoked_at: '2026-12-10T09:00:00Z',
+    revoked_by_full_name: 'Manager',
+    revoked_reason: 'Recused for a conflict of interest.',
+  });
+  const steps = [
+    {
+      uuid: 'instance',
+      status: 'completed',
+      contributor_proposal_role_uuid: 'lead-role',
+    },
+  ] as any;
+  const slot = {
+    uuid: 's1',
+    proposal_step_uuid: 'instance',
+    contributor_uuid: 'carol',
+    status: 'declined',
+    submitted_at: null,
+  } as any;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(useUser).mockReturnValue({} as any);
+    vi.mocked(proposalProposalsRoleAssignmentsList).mockImplementation(((
+      options: any,
+    ) =>
+      Promise.resolve({
+        data: options.query?.include_revoked ? [alice, carol] : [alice],
+      })) as any);
+    vi.mocked(proposalProposalsContributionsList).mockResolvedValue({
+      data: [slot],
+    } as any);
+  });
+
+  it('shows them on demand, with who ended them, why and what they contributed', async () => {
+    renderWithProviders(
+      <ProposalEvaluatorsSection
+        proposal={proposal}
+        roles={[lead]}
+        canManage
+        changesAnyHolder
+        workflowStates={steps}
+      />,
+    );
+    const leadSection = await section('lead-role');
+    expect(await within(leadSection).findByText('Alice')).toBeInTheDocument();
+    expect(within(leadSection).queryByText('Carol')).toBeNull();
+
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Show ended' }));
+    expect(await within(leadSection).findByText('Carol')).toBeInTheDocument();
+    expect(
+      within(leadSection).getByText('Lead rapporteur: ended assignments'),
+    ).toBeInTheDocument();
+    expect(within(leadSection).getByText('Manager')).toBeInTheDocument();
+    expect(
+      within(leadSection).getByText('Recused for a conflict of interest.'),
+    ).toBeInTheDocument();
+    expect(await within(leadSection).findByText('Declined')).toBeVisible();
+    // Someone gone does not count as holding the role.
+    expect(within(leadSection).getByText('Complete')).toBeInTheDocument();
+  });
+
+  it('is not offered to an evaluator, even one who assigns others', async () => {
+    renderWithProviders(
+      <ProposalEvaluatorsSection
+        proposal={proposal}
+        roles={[lead]}
+        canManage
+        changesAnyHolder={false}
+      />,
+    );
+    await section('lead-role');
+    expect(screen.queryByRole('checkbox')).toBeNull();
+  });
+
+  it('leaves work done after a role was given again to the later assignment', () => {
+    const again = { ...carol, uuid: 'c2', created: '2026-12-12T09:00:00Z' };
+    const current = { ...again, revoked_at: null };
+    const roleSection = { rows: [current], ended: [carol] };
+    const of = (row: any, submitted_at: string) =>
+      contributionsOf(row, roleSection, [{ ...slot, submitted_at }], steps)
+        .length;
+    expect(of(carol, '2026-12-15T09:00:00Z')).toBe(0);
+    expect(of(current, '2026-12-15T09:00:00Z')).toBe(1);
+    expect(of(carol, '2026-12-05T09:00:00Z')).toBe(1);
   });
 });
 
