@@ -101944,6 +101944,12 @@
       "feature_area": "organization-create"
     }
   },
+  "Unable to withdraw the disclosure.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "profile"
+    }
+  },
   "Unable to withdraw the proposal.": {
     "context": {
       "primary_ui_type": "error_message",
@@ -108893,6 +108899,22 @@
       "feature_area": "proposal"
     }
   },
+  "Withdraw disclosure": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "profile"
+    }
+  },
+  "Withdraw disclosure for {scope}": {
+    "context": {
+      "variables": {
+        "scope": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "profile"
+    }
+  },
   "Withdraw proposal": {
     "context": {
       "primary_ui_type": "title",
@@ -108924,6 +108946,16 @@
   "Withdraw this key request? The key was never created, so it is removed at once.": {
     "context": {
       "feature_area": "api-keys"
+    }
+  },
+  "Withdraw your disclosure for {scope}? It stays on record, marked withdrawn. A call that requires a disclosure before review asks you to file a new one.": {
+    "context": {
+      "variables": {
+        "scope": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "profile"
     }
   },
   "Withdrawable": {
@@ -108978,6 +109010,16 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "reports"
+    }
+  },
+  "Withdrawn {date}": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        }
+      },
+      "feature_area": "profile"
     }
   },
   "Withheld": {
@@ -110807,6 +110849,12 @@
   "Your details help us confirm your authorization to represent the organization and make the onboarding process faster and more reliable.": {},
   "Your details help us confirm your authorization to represent the organization.": {},
   "Your disclosure has been filed.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "profile"
+    }
+  },
+  "Your disclosure has been withdrawn.": {
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "profile"

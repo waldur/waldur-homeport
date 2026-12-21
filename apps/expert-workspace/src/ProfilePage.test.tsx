@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   callReviewerPoolsList,
   coiDisclosuresList,
+  coiDisclosuresWithdraw,
   externalLinksList,
   myAssignmentBatchesList,
   nestedReviewerProfileExpertiseDestroy,
@@ -200,6 +201,55 @@ describe('Expert workspace: Profile & availability', () => {
     expect(vi.mocked(coiDisclosuresList).mock.calls[0][0].query).toMatchObject({
       reviewer_uuid: 'profile-1',
     });
+  });
+
+  it('withdraws a current disclosure after confirming, and offers nothing on a withdrawn one', async () => {
+    const user = userEvent.setup();
+    vi.mocked(coiDisclosuresList).mockResolvedValue(
+      page([
+        {
+          uuid: 'd1',
+          call_name: 'Spring call',
+          personal_relationships: [],
+          other_conflicts_description: '',
+          certification_date: '2026-12-01T10:00:00Z',
+          created: '2026-12-01T10:00:00Z',
+          valid_until: '2099-12-01',
+          is_current: true,
+          withdrawn_at: null,
+        },
+        {
+          uuid: 'd2',
+          call_name: 'Autumn call',
+          personal_relationships: [],
+          other_conflicts_description: '',
+          certification_date: '2026-10-01T10:00:00Z',
+          created: '2026-10-01T10:00:00Z',
+          valid_until: '2099-10-01',
+          is_current: false,
+          withdrawn_at: '2026-11-01T10:00:00Z',
+        },
+      ]),
+    );
+    vi.mocked(coiDisclosuresWithdraw).mockResolvedValue({} as any);
+    renderApp();
+    const rows = await screen.findAllByTestId('disclosure-row');
+    expect(rows).toHaveLength(2);
+    expect(
+      within(rows[1]).queryByRole('button', { name: /Withdraw/ }),
+    ).toBeNull();
+    expect(rows[1].textContent).toContain('Withdrawn');
+    await user.click(
+      within(rows[0]).getByRole('button', {
+        name: 'Withdraw disclosure for Spring call',
+      }),
+    );
+    // The confirmation is the modal mock's, which says yes.
+    await waitFor(() =>
+      expect(coiDisclosuresWithdraw).toHaveBeenCalledWith({
+        path: { uuid: 'd1' },
+      }),
+    );
   });
 
   it('lists the coming cut-offs with what counts, and answers for one', async () => {
