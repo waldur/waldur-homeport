@@ -72,6 +72,7 @@ const candidate = (uuid: string, name: string, extra = {}) => ({
   round_second_count: 1,
   workload_limit: 6,
   workload_warning: false,
+  expertise_match: 0.5,
   ...extra,
 });
 
@@ -371,6 +372,7 @@ describe('Expert workspace: Panel', () => {
       within(grace).getByText('2 this cut-off (1 lead, 1 second); limit 6'),
     ).toBeTruthy();
     expect(within(grace).getByText('At the workload limit')).toBeTruthy();
+    expect(within(grace).getByText('Expertise match 50%')).toBeTruthy();
     expect(
       within(conflicted).getByTestId('candidate-refusal').textContent,
     ).toBe('Already Chair on this proposal.');

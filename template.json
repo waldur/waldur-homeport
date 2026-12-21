@@ -31656,6 +31656,16 @@
       "feature_area": "reviewer-pool"
     }
   },
+  "Expertise match {percent}%": {
+    "context": {
+      "variables": {
+        "percent": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
+  "Expertise not scored": {},
   "Experts": {
     "context": {
       "feature_area": "expert-workspace"

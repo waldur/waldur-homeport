@@ -10,6 +10,7 @@ import { QueryState } from 'waldur-layout';
 import { formatErrorResponse } from 'waldur-notifications';
 import {
   executePickPlan,
+  expertiseMatchLabel,
   isCurrentHolder,
   openRejections,
   PickSlot,
@@ -210,6 +211,9 @@ const CandidateRow = ({
         </span>
         <span className="text-sm text-quaternary">
           {workloadLabel(candidate)}
+        </span>
+        <span className="text-sm text-quaternary">
+          {expertiseMatchLabel(candidate)}
         </span>
         {blocked && reason ? (
           <span className="text-sm text-danger" data-testid="candidate-refusal">

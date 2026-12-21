@@ -4,6 +4,7 @@ import {
   candidateRefusal,
   chairedPanels,
   contractLabel,
+  expertiseMatchLabel,
   isCurrentHolder,
   openRejections,
   pickingRefusal,
@@ -284,6 +285,20 @@ describe('pickProgress and contractLabel', () => {
   it('shows no contract where the call requires none', () => {
     expect(contractLabel('not_required')).toBeUndefined();
     expect(contractLabel('signed')?.variant).toBe('success');
+  });
+});
+
+describe('expertiseMatchLabel', () => {
+  it('shows the match as a percentage, or that there is no profile', () => {
+    expect(expertiseMatchLabel({ expertise_match: 0.7249 })).toBe(
+      'Expertise match 72%',
+    );
+    expect(expertiseMatchLabel({ expertise_match: 0 })).toBe(
+      'Expertise match 0%',
+    );
+    expect(expertiseMatchLabel({ expertise_match: null })).toBe(
+      'Expertise not scored',
+    );
   });
 });
 
