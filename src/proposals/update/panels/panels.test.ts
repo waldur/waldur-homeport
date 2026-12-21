@@ -1,7 +1,57 @@
 import { describe, expect, it } from 'vitest';
 
 import { panelRequestBody } from './CallPanelFormDialog';
-import { formatPanelDomains, getPanelRowActions } from './utils';
+import {
+  formatPanelChairs,
+  formatPanelDomains,
+  getPanelRowActions,
+  roundChairOf,
+} from './utils';
+
+const seats = [
+  {
+    round_uuid: 'r1',
+    round_name: 'Cut-off 1',
+    chair_uuid: 'u1',
+    chair_name: 'Ada',
+  },
+  {
+    round_uuid: 'r2',
+    round_name: 'Cut-off 2',
+    chair_uuid: 'u2',
+    chair_name: 'Ben',
+  },
+];
+
+describe('formatPanelChairs', () => {
+  it("lists each round's chair on a per-round call", () => {
+    expect(
+      formatPanelChairs({ chair_name: null, round_chairs: seats }, true),
+    ).toBe('Cut-off 1: Ada, Cut-off 2: Ben');
+  });
+
+  it("shows the panel's own chair on a call-wide team", () => {
+    expect(
+      formatPanelChairs({ chair_name: 'Cy', round_chairs: [] }, false),
+    ).toBe('Cy');
+  });
+
+  it('is empty when no round names a chair', () => {
+    expect(
+      formatPanelChairs({ chair_name: null, round_chairs: [] }, true),
+    ).toBe('');
+  });
+});
+
+describe('roundChairOf', () => {
+  it("finds the round's chair", () => {
+    expect(roundChairOf({ round_chairs: seats }, 'r2')).toBe('u2');
+  });
+
+  it('is null for a round without one', () => {
+    expect(roundChairOf({ round_chairs: seats }, 'r3')).toBeNull();
+  });
+});
 
 describe('formatPanelDomains', () => {
   it('lists domains, then sub-domains, by code and name', () => {

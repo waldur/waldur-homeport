@@ -13,6 +13,35 @@ export const formatPanelDomains = (
     )
     .join(', ');
 
+/** The panel's chair for one round, by uuid, or null when it names none. */
+export const roundChairOf = (
+  panel: Pick<CallPanel, 'round_chairs'>,
+  roundUuid: string,
+): string | null =>
+  panel.round_chairs?.find((seat) => seat.round_uuid === roundUuid)
+    ?.chair_uuid ?? null;
+
+/**
+ * Who chairs the panel: its chair for every round, or on a call whose team
+ * is per round each round's chair, as "Round: Name".
+ */
+export const panelChairLines = (
+  panel: Pick<CallPanel, 'chair_name' | 'round_chairs'>,
+  perRound: boolean,
+): string[] =>
+  perRound
+    ? (panel.round_chairs ?? []).map(
+        (seat) => `${seat.round_name}: ${seat.chair_name}`,
+      )
+    : panel.chair_name
+      ? [panel.chair_name]
+      : [];
+
+export const formatPanelChairs = (
+  panel: Pick<CallPanel, 'chair_name' | 'round_chairs'>,
+  perRound: boolean,
+): string => panelChairLines(panel, perRound).join(', ');
+
 export type PanelRowAction = 'export' | 'edit' | 'delete';
 
 /**
