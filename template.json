@@ -17131,7 +17131,7 @@
   },
   "Comma-separated addresses that receive a copy of every mail sent to the applicant about this proposal.": {
     "context": {
-      "feature_area": "create"
+      "feature_area": "applicationForm"
     }
   },
   "Comma-separated allowlist phrases that bypass injection detection.": {},
@@ -32766,6 +32766,11 @@
       "feature_area": "steps"
     }
   },
+  "Failed to load queue stats.": {
+    "context": {
+      "feature_area": "pubsub"
+    }
+  },
   "Failed to load quota information.": {
     "context": {
       "feature_area": "ai-assistant"
@@ -40156,7 +40161,7 @@
           "type": "email"
         }
       },
-      "feature_area": "core"
+      "feature_area": "projects"
     }
   },
   "Invalid export data format - must start with \"offering:\"": {
@@ -102537,7 +102542,7 @@
   "Unavailable": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "form"
+      "feature_area": "pubsub"
     }
   },
   "Unbind": {
