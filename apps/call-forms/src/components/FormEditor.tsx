@@ -26,7 +26,7 @@ import { buildPreviewQuestions, DRAFT_UUID } from '../preview';
 import {
   EditableForm as Form,
   formQuestionsKey,
-  invalidateFormChecks,
+  questionsChanged,
   useFormAccess,
   useFormConditions,
   useFormQuestions,
@@ -108,7 +108,7 @@ const answeredLockOf = (
 };
 
 interface EditableFormProps {
-  callUuid: string;
+  callUuid?: string;
   form: Form;
   builtIns: boolean;
   notice?: ReactNode;
@@ -301,7 +301,7 @@ const EditableForm = ({
     await queryClient.cancelQueries({ queryKey: key });
     queryClient.setQueryData(key, stored);
     // A question moved into a section, or out of one, changes the findings.
-    void invalidateFormChecks(queryClient);
+    void questionsChanged(queryClient);
     return stored;
   };
 
@@ -573,7 +573,8 @@ const EditableForm = ({
 };
 
 interface FormEditorProps {
-  callUuid: string;
+  /** The call whose form it is; none for a template. */
+  callUuid?: string;
   formUuid: string;
   /** The application's built-in parts around the form, as applicants see them. */
   builtIns?: boolean;

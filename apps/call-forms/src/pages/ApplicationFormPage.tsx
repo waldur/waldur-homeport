@@ -11,6 +11,7 @@ import { BaseButton, LoadingSpinner, NoResult } from 'waldur-ui';
 
 import { FormEditor } from '../components/FormEditor';
 import { NewFormDialog, useStartForm } from '../components/NewFormDialog';
+import { SaveAsTemplateButton } from '../components/TemplateDialogs';
 import { PreviewFormButton } from '../components/WholePreview';
 import { EditableCall, useHasProposals } from '../queries';
 
@@ -201,7 +202,17 @@ export const ApplicationFormPage = ({
         formUuid={call.compliance_checklist}
         questionUuid={questionUuid}
         builtIns
-        actions={<FormActions call={call} />}
+        actions={
+          <>
+            <SaveAsTemplateButton
+              call={call}
+              type="proposal_compliance"
+              formUuid={call.compliance_checklist}
+              formName={call.compliance_checklist_name}
+            />
+            <FormActions call={call} />
+          </>
+        }
         readOnly={<SharedForm call={call} />}
       />
     ) : (

@@ -8,7 +8,9 @@ type Page =
   | { page: 'project-details' }
   | { page: 'steps' }
   | { page: 'step'; stepUuid: string }
-  | { page: 'checks' };
+  | { page: 'checks' }
+  | { page: 'templates' }
+  | { page: 'template'; templateUuid: string };
 
 type Route = Page & {
   /** The chosen call, from `?call=`. */
@@ -28,6 +30,12 @@ const parsePage = (path: string): Page => {
   }
   if (first === 'checks') {
     return { page: 'checks' };
+  }
+  if (first === 'templates') {
+    const templateUuid = normalizeUuid(second);
+    return templateUuid
+      ? { page: 'template', templateUuid }
+      : { page: 'templates' };
   }
   if (first !== 'steps') {
     return { page: 'application' };
@@ -105,3 +113,21 @@ export const stepFormHref = (
 /** What the checks of the call's workflow found in its forms. */
 export const checksHref = (callUuid?: string) =>
   router.href('checks/', { call: callUuid });
+
+/**
+ * The form templates, keeping the call chosen so the call's pages open on it
+ * again.
+ */
+export const templatesHref = (callUuid?: string) =>
+  router.href('templates/', { call: callUuid });
+
+/** A form template, open on a question if one is given. */
+export const templateHref = (
+  templateUuid: string,
+  callUuid?: string,
+  questionUuid?: string,
+) =>
+  router.href(`templates/${templateUuid}/`, {
+    call: callUuid,
+    question: questionUuid,
+  });

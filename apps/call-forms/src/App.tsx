@@ -1,5 +1,6 @@
 import {
   ClipboardTextIcon,
+  CopySimpleIcon,
   FlowArrowIcon,
   IdentificationCardIcon,
   ListChecksIcon,
@@ -21,11 +22,13 @@ import { ApplicationFormPage } from './pages/ApplicationFormPage';
 import { FormChecksPage } from './pages/FormChecksPage';
 import { ProjectDetailsPage } from './pages/ProjectDetailsPage';
 import { StepFormsPage } from './pages/StepFormsPage';
+import { TemplatesPage } from './pages/TemplatesPage';
 import {
   EditableCall,
   useCallSteps,
   useEditableCalls,
   useFormChecks,
+  useTemplateOwners,
 } from './queries';
 import {
   checksHref,
@@ -35,6 +38,8 @@ import {
   renderLink,
   replace,
   stepsHref,
+  templateHref,
+  templatesHref,
   useRoute,
 } from './router';
 
@@ -135,29 +140,45 @@ export const App = () => {
   const route = useRoute();
   const { callUuid } = route;
   const onSteps = route.page === 'steps' || route.page === 'step';
-  // Another call opens on the same page; a step is the call's own.
+  const onTemplates = route.page === 'templates' || route.page === 'template';
+  // Another call opens on the same page; a step is the call's own. The
+  // templates belong to no call: choosing one there keeps the list open.
   const pageHref = onSteps
     ? stepsHref
     : route.page === 'project-details'
       ? projectDetailsHref
       : route.page === 'checks'
         ? checksHref
-        : formHref;
+        : onTemplates
+          ? templatesHref
+          : formHref;
   /** Opens a page of the sidebar: the one open already adds no history
    * entry for Back to stop at. */
   const openPage = (href: string, open: boolean) =>
     open ? replace(href) : leaveTo(href);
   const calls = useEditableCalls();
   const list = calls.data ?? [];
+  const owners = useTemplateOwners();
+  // Whoever edits a call, or keeps an organization's templates, reads them.
+  const seesTemplates =
+    list.length > 0 || owners.isStaff || Boolean(owners.data?.length);
   // A call named in the URL is never swapped for another one: the user would
   // edit the wrong call's form.
   const call = callUuid ? list.find((item) => item.uuid === callUuid) : list[0];
 
+  const openTemplate =
+    route.page === 'template' ? route.templateUuid : undefined;
+  const { questionUuid } = route;
   useEffect(() => {
     if (call && !callUuid) {
-      replace(pageHref(call.uuid));
+      // A template opened without a call stays open.
+      replace(
+        openTemplate
+          ? templateHref(openTemplate, call.uuid, questionUuid)
+          : pageHref(call.uuid),
+      );
     }
-  }, [call, callUuid, pageHref]);
+  }, [call, callUuid, pageHref, openTemplate, questionUuid]);
 
   return (
     <LinkProvider renderLink={renderLink}>
@@ -181,40 +202,57 @@ export const App = () => {
             : undefined
         }
         sidebarContent={
-          <SidebarSection>
-            <SidebarNavItem
-              icon={<ClipboardTextIcon size={20} weight="bold" />}
-              label={translate('Application form')}
-              active={route.page === 'application'}
-              onClick={() =>
-                openPage(formHref(callUuid), route.page === 'application')
-              }
-            />
-            <SidebarNavItem
-              icon={<IdentificationCardIcon size={20} weight="bold" />}
-              label={translate('Project details fields')}
-              active={route.page === 'project-details'}
-              onClick={() =>
-                openPage(
-                  projectDetailsHref(callUuid),
-                  route.page === 'project-details',
-                )
-              }
-            />
-            {call && (
-              <StepFormsNavItem
-                callUuid={call.uuid}
-                active={onSteps}
-                onList={route.page === 'steps'}
+          <>
+            <SidebarSection>
+              <SidebarNavItem
+                icon={<ClipboardTextIcon size={20} weight="bold" />}
+                label={translate('Application form')}
+                active={route.page === 'application'}
+                onClick={() =>
+                  openPage(formHref(callUuid), route.page === 'application')
+                }
               />
-            )}
-            {call && (
-              <FormChecksNavItem
-                callUuid={call.uuid}
-                active={route.page === 'checks'}
+              <SidebarNavItem
+                icon={<IdentificationCardIcon size={20} weight="bold" />}
+                label={translate('Project details fields')}
+                active={route.page === 'project-details'}
+                onClick={() =>
+                  openPage(
+                    projectDetailsHref(callUuid),
+                    route.page === 'project-details',
+                  )
+                }
               />
+              {call && (
+                <StepFormsNavItem
+                  callUuid={call.uuid}
+                  active={onSteps}
+                  onList={route.page === 'steps'}
+                />
+              )}
+              {call && (
+                <FormChecksNavItem
+                  callUuid={call.uuid}
+                  active={route.page === 'checks'}
+                />
+              )}
+            </SidebarSection>
+            {(seesTemplates || onTemplates) && (
+              <SidebarSection label={translate('Templates')}>
+                <SidebarNavItem
+                  icon={<CopySimpleIcon size={20} weight="bold" />}
+                  label={translate('Form templates')}
+                  active={onTemplates}
+                  onClick={() =>
+                    openPage(
+                      templatesHref(callUuid),
+                      route.page === 'templates',
+                    )
+                  }
+                />
+              </SidebarSection>
             )}
-          </SidebarSection>
+          </>
         }
         orgSwitcher={
           <ScopeSwitcher
@@ -233,34 +271,45 @@ export const App = () => {
           />
         }
       >
-        <QueryState
-          query={calls}
-          placement="fill"
-          errorTitle={translate('Could not load your calls')}
-          isEmpty={!call}
-          empty={list.length ? <CallNotEditable /> : <NoCalls />}
-        >
-          {() =>
-            onSteps ? (
-              <StepFormsPage
-                key={call.uuid}
-                call={call}
-                stepUuid={route.page === 'step' ? route.stepUuid : undefined}
-                questionUuid={route.questionUuid}
-              />
-            ) : route.page === 'project-details' ? (
-              <ProjectDetailsPage key={call.uuid} call={call} />
-            ) : route.page === 'checks' ? (
-              <FormChecksPage key={call.uuid} call={call} />
-            ) : (
-              <ApplicationFormPage
-                key={call.uuid}
-                call={call}
-                questionUuid={route.questionUuid}
-              />
-            )
-          }
-        </QueryState>
+        {onTemplates ? (
+          <TemplatesPage
+            templateUuid={
+              route.page === 'template' ? route.templateUuid : undefined
+            }
+            callUuid={callUuid}
+            customerUuid={call?.customer_uuid}
+            questionUuid={route.questionUuid}
+          />
+        ) : (
+          <QueryState
+            query={calls}
+            placement="fill"
+            errorTitle={translate('Could not load your calls')}
+            isEmpty={!call}
+            empty={list.length ? <CallNotEditable /> : <NoCalls />}
+          >
+            {() =>
+              onSteps ? (
+                <StepFormsPage
+                  key={call.uuid}
+                  call={call}
+                  stepUuid={route.page === 'step' ? route.stepUuid : undefined}
+                  questionUuid={route.questionUuid}
+                />
+              ) : route.page === 'project-details' ? (
+                <ProjectDetailsPage key={call.uuid} call={call} />
+              ) : route.page === 'checks' ? (
+                <FormChecksPage key={call.uuid} call={call} />
+              ) : (
+                <ApplicationFormPage
+                  key={call.uuid}
+                  call={call}
+                  questionUuid={route.questionUuid}
+                />
+              )
+            }
+          </QueryState>
+        )}
       </AppShell>
     </LinkProvider>
   );

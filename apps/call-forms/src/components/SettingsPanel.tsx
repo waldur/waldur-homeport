@@ -21,7 +21,7 @@ import {
   EditableForm,
   formConditionsKey,
   formQuestionsKey,
-  invalidateFormChecks,
+  questionsChanged,
 } from '../queries';
 
 /** What the panel shows: a question of the form, or one being added. */
@@ -86,7 +86,7 @@ const DeleteButton = ({
         queryClient.invalidateQueries({
           queryKey: formConditionsKey(form.uuid),
         }),
-        invalidateFormChecks(queryClient),
+        questionsChanged(queryClient),
       ]);
     },
     // The server says why, such as a form people have answered.
@@ -247,7 +247,7 @@ export const SettingsPanel = ({
             queryClient.invalidateQueries({
               queryKey: formConditionsKey(form.uuid),
             }),
-            invalidateFormChecks(queryClient),
+            questionsChanged(queryClient),
           ]);
         }}
         panelActions={
