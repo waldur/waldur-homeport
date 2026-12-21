@@ -2,7 +2,7 @@ import { DownloadSimpleIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
 import { CallPanel, proposalProtectedCallsPanelsList } from 'waldur-js-client';
 
-import { BaseButton } from 'waldur-ui';
+import { BaseButton, Tooltip } from 'waldur-ui';
 
 import { CreateModalButton } from '@/core/buttons';
 import { lazyComponent } from '@/core/lazyComponent';
@@ -19,9 +19,17 @@ import { useUser } from '@/workspace/hooks';
 
 import { Call } from '../../types';
 
-import { CallPanelDeleteAction, CallPanelEditAction } from './CallPanelActions';
+import {
+  CallPanelDeleteAction,
+  CallPanelEditAction,
+  CallPanelRoundChairAction,
+} from './CallPanelActions';
 import { PanelExportActions } from './PanelExportActions';
-import { formatPanelDomains, getPanelRowActions } from './utils';
+import {
+  formatPanelDomains,
+  getPanelRowActions,
+  panelChairLines,
+} from './utils';
 
 const CallPanelFormDialog = lazyComponent(() =>
   import('./CallPanelFormDialog').then((module) => ({
@@ -49,6 +57,8 @@ export const CallPanelsSection: FC<CallPanelsSectionProps> = ({
   // CALL.UPDATE reads the panels but would be refused the files.
   const canExport = canExportCall(useUser(), call);
   const rowActions = getPanelRowActions({ canExport, isReadOnly });
+  // A call whose team is per round names each panel's chair round by round.
+  const perRound = call.team_scope === 'round';
   const tableProps = useTable({
     table: 'CallPanels',
     fetchData: createFetcher(proposalProtectedCallsPanelsList, {
@@ -66,8 +76,23 @@ export const CallPanelsSection: FC<CallPanelsSectionProps> = ({
       render: ({ row }) => renderFieldOrDash(formatPanelDomains(row)),
     },
     {
-      title: translate('Chair'),
-      render: ({ row }) => renderFieldOrDash(row.chair_name),
+      title: perRound ? translate('Chair per round') : translate('Chair'),
+      // One line: the chairs in round order, each round's named in the
+      // tooltip.
+      render: ({ row }) => {
+        if (!perRound) return renderFieldOrDash(row.chair_name);
+        const seats = row.round_chairs ?? [];
+        if (!seats.length) return renderFieldOrDash(null);
+        return (
+          <Tooltip
+            label={panelChairLines(row, true).map((line) => (
+              <div key={line}>{line}</div>
+            ))}
+          >
+            <span>{seats.map((seat) => seat.chair_name).join(' · ')}</span>
+          </Tooltip>
+        );
+      },
     },
     {
       title: translate('Members'),
@@ -133,6 +158,17 @@ export const CallPanelsSection: FC<CallPanelsSectionProps> = ({
                         refetch={refetch}
                       />
                     ),
+                    ...(perRound
+                      ? [
+                          ({ row, refetch }) => (
+                            <CallPanelRoundChairAction
+                              row={row}
+                              call={call}
+                              refetch={refetch}
+                            />
+                          ),
+                        ]
+                      : []),
                     ({ row, refetch }) => (
                       <CallPanelDeleteAction
                         row={row}

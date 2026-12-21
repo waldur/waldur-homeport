@@ -1,3 +1,4 @@
+import { CrownIcon } from '@phosphor-icons/react';
 import {
   CallPanel,
   proposalProtectedCallsPanelsDestroy,
@@ -6,7 +7,9 @@ import {
 import { EditModalButton } from '@/core/buttons';
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
+import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
+import { ActionItem } from '@/resource/actions/ActionItem';
 import { RemovalActionItem } from '@/resource/actions/RemovalActionItem';
 
 import { Call } from '../../types';
@@ -14,6 +17,12 @@ import { Call } from '../../types';
 const CallPanelFormDialog = lazyComponent(() =>
   import('./CallPanelFormDialog').then((module) => ({
     default: module.CallPanelFormDialog,
+  })),
+);
+
+const SetRoundChairDialog = lazyComponent(() =>
+  import('./SetRoundChairDialog').then((module) => ({
+    default: module.SetRoundChairDialog,
   })),
 );
 
@@ -35,6 +44,35 @@ export const CallPanelEditAction = ({
     size="lg"
   />
 );
+
+/** On a call whose team is per round: who chairs the panel in a round. */
+export const CallPanelRoundChairAction = ({
+  row,
+  call,
+  refetch,
+}: CallPanelActionProps) => {
+  const { openDialog } = useModal();
+  return (
+    <ActionItem
+      title={translate('Set chair for a round')}
+      iconNode={<CrownIcon weight="bold" />}
+      action={() =>
+        openDialog(SetRoundChairDialog, {
+          resolve: { call, panel: row, refetch },
+          size: 'lg',
+        })
+      }
+      disabled={!row.member_details.length}
+      tooltip={
+        row.member_details.length
+          ? undefined
+          : translate(
+              'Add members to the panel first: its chair is one of them.',
+            )
+      }
+    />
+  );
+};
 
 export const CallPanelDeleteAction = ({
   row,

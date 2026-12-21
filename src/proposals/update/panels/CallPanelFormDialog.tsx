@@ -11,6 +11,8 @@ import {
   scienceSubDomainsList,
 } from 'waldur-js-client';
 
+import { FormText } from 'waldur-ui';
+
 import { required } from '@/core/validators';
 import {
   NumberGroup,
@@ -70,6 +72,8 @@ export const CallPanelFormDialog = ({
 }) => {
   const { call, panel, refetch } = resolve;
   const isEdit = Boolean(panel);
+  // Such a call names the panel's chair round by round, from the row action.
+  const perRound = call.team_scope === 'round';
 
   const { data: domains = [], isLoading: loadingDomains } = useQuery({
     queryKey: ['CallPanelDomains'],
@@ -220,18 +224,26 @@ export const CallPanelFormDialog = ({
                 isLoading={loadingMembers}
                 isClearable={true}
               />
-              <SelectGroup
-                name="chair"
-                label={translate('Chair')}
-                description={translate(
-                  "One of the panel's members. Takes the evaluator roles held by the chair of a proposal's panel.",
-                )}
-                options={chairOptions}
-                getOptionValue={(option: Option) => option.uuid}
-                getOptionLabel={(option: Option) => option.label}
-                simpleValue={true}
-                isClearable={true}
-              />
+              {perRound ? (
+                <FormText className="mb-5">
+                  {translate(
+                    "The call names its team per round: set the panel's chair for each round with the panel's “Set chair for a round” action.",
+                  )}
+                </FormText>
+              ) : (
+                <SelectGroup
+                  name="chair"
+                  label={translate('Chair')}
+                  description={translate(
+                    "One of the panel's members. Takes the evaluator roles held by the chair of a proposal's panel.",
+                  )}
+                  options={chairOptions}
+                  getOptionValue={(option: Option) => option.uuid}
+                  getOptionLabel={(option: Option) => option.label}
+                  simpleValue={true}
+                  isClearable={true}
+                />
+              )}
               <NumberGroup
                 name="order"
                 label={translate('Position')}

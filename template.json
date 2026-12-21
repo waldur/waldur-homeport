@@ -3799,6 +3799,11 @@
       "feature_area": "team"
     }
   },
+  "Add members to the panel first: its chair is one of them.": {
+    "context": {
+      "feature_area": "panels"
+    }
+  },
   "Add metric": {
     "context": {
       "feature_area": "metrics"
@@ -14645,6 +14650,22 @@
     "context": {
       "primary_ui_type": "title",
       "feature_area": "review"
+    }
+  },
+  "Chair of {panel} per round": {
+    "context": {
+      "variables": {
+        "panel": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "panels"
+    }
+  },
+  "Chair per round": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "panels"
     }
   },
   "Challenge code": {
@@ -42474,6 +42495,11 @@
       "feature_area": "openstack"
     }
   },
+  "Leave empty to clear the round’s chair of this panel.": {
+    "context": {
+      "feature_area": "panels"
+    }
+  },
   "Leave empty to include every Arrow resource.": {
     "context": {
       "feature_area": "billing"
@@ -64168,7 +64194,7 @@
       "feature_area": "update"
     }
   },
-  "Project details fields a new call does not ask for at all. Applied when the call is created; changing this never alters an existing call.": {},
+  "Project details fields a new call does not ask for at all. Applied when the call is created; changing this never alters an existing call. Contact emails are not asked for unless listed as required.": {},
   "Project details fields a new call requires by default. Applied when the call is created; changing this never alters an existing call.": {},
   "Project details fields have been updated.": {
     "context": {
@@ -78820,6 +78846,11 @@
       "feature_area": "common"
     }
   },
+  "Set chair for a round": {
+    "context": {
+      "feature_area": "panels"
+    }
+  },
   "Set columns in {name} category": {
     "context": {
       "variables": {
@@ -85866,6 +85897,16 @@
       "feature_area": "reviewer-discovery"
     }
   },
+  "The call names its team per round: each round has its own chair of the panel, one of the panel's members sitting on that round's panel. A chair replaced loses the evaluator roles held as the panel's chair in that round.": {
+    "context": {
+      "feature_area": "panels"
+    }
+  },
+  "The call names its team per round: set the panel's chair for each round with the panel's “Set chair for a round” action.": {
+    "context": {
+      "feature_area": "panels"
+    }
+  },
   "The call needs proposals and accepted pool members with a reviewer profile.": {
     "context": {
       "feature_area": "assignments"
@@ -88468,6 +88509,12 @@
     }
   },
   "The panel has been updated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "panels"
+    }
+  },
+  "The panel's chair has been updated.": {
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "panels"
@@ -101635,6 +101682,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "offering-templates"
+    }
+  },
+  "Unable to update the panel's chair.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "panels"
     }
   },
   "Unable to update the panel.": {
