@@ -27,7 +27,7 @@ interface AcceptAwardFormValues {
 export const isOptionalItem = (item: AwardedResource) =>
   Boolean(item.requested_offering?.optional_to_accept);
 
-/** The UUIDs of the optional items left unticked. */
+/** The UUIDs of the optional items switched off. */
 export const declinedItems = (
   optional: AwardedResource[],
   accept: Record<string, boolean> | undefined,
@@ -50,7 +50,7 @@ interface AcceptAwardDialogProps {
 
 /**
  * Accepting an award that holds items the applicant may decline: each
- * optional item is ticked, and an item left unticked is declined and not
+ * optional item is switched on, and an item switched off is declined and not
  * provisioned. Declining them all is declining the award, which the backend
  * refuses here, so the dialog says so before it is sent.
  */
@@ -125,7 +125,7 @@ export const AcceptAwardDialog: FC<AcceptAwardDialogProps> = ({ resolve }) => {
           >
             <p className="mb-4">
               {translate(
-                'The awarded resources will be provisioned. You may decline the items below: untick an item to decline it, and it is not provisioned.',
+                'The awarded resources will be provisioned. You may decline the items below: switch an item off to decline it, and it is not provisioned.',
               )}
             </p>
             {optional.map((item) => (

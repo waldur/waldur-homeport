@@ -104,32 +104,47 @@ const AwardResponseBadge: FC<{ row: AwardComparisonRow }> = ({ row }) => {
 
 /** The offering an item is awarded on, with the change badge where the
  * award differs from the request: one line for the table row. The cell
- * clips what does not fit, so the name gives way and the badge stays whole. */
+ * clips what does not fit, so the name gives way and the badge stays whole.
+ * An item the applicant was asked about carries a second badge, and two do
+ * not leave the name room on one line: the badges then go under the name. */
 export const AwardOfferingCell: FC<{ row: AwardComparisonRow }> = ({ row }) => {
   const offering = (row.awarded ?? row.requested).requested_offering;
-  return (
-    <span className="flex min-w-0 items-center gap-1.5">
-      <span
-        className={classNames(
-          'min-w-0 truncate',
-          row.change === 'removed'
-            ? 'text-quaternary line-through'
-            : 'font-medium text-primary',
-        )}
-        title={offering.offering_name}
-      >
-        {offering.offering_name}
-      </span>
-      {row.change !== 'unchanged' && (
-        <span className="shrink-0" data-testid="award-change-badge">
-          <AwardChangeBadge change={row.change} />
-        </span>
+  const response = getAwardResponse(row);
+  const name = (
+    <span
+      className={classNames(
+        'min-w-0 truncate',
+        row.change === 'removed'
+          ? 'text-quaternary line-through'
+          : 'font-medium text-primary',
       )}
-      {getAwardResponse(row) && (
+      title={offering.offering_name}
+    >
+      {offering.offering_name}
+    </span>
+  );
+  const changeBadge = row.change !== 'unchanged' && (
+    <span className="shrink-0" data-testid="award-change-badge">
+      <AwardChangeBadge change={row.change} />
+    </span>
+  );
+  if (!response) {
+    return (
+      <span className="flex min-w-0 items-center gap-1.5">
+        {name}
+        {changeBadge}
+      </span>
+    );
+  }
+  return (
+    <span className="flex min-w-0 flex-col gap-1">
+      {name}
+      <span className="flex flex-wrap items-center gap-1.5">
+        {changeBadge}
         <span className="shrink-0" data-testid="award-response-badge">
           <AwardResponseBadge row={row} />
         </span>
-      )}
+      </span>
     </span>
   );
 };

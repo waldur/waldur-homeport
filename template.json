@@ -85747,7 +85747,7 @@
       "feature_area": "proposal"
     }
   },
-  "The awarded resources will be provisioned. You may decline the items below: untick an item to decline it, and it is not provisioned.": {
+  "The awarded resources will be provisioned. You may decline the items below: switch an item off to decline it, and it is not provisioned.": {
     "context": {
       "feature_area": "proposal"
     }
