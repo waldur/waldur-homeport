@@ -778,6 +778,8 @@ export const ProposalEvaluatorsSection: FC<ProposalEvaluatorsSectionProps> = ({
           <div className="flex items-center gap-4 whitespace-nowrap">
             {changesAnyHolder && (
               <Switch
+                // The card's header is bold, and the label would take it on.
+                className="font-normal"
                 label={translate('Show ended')}
                 checked={endedToggled}
                 onCheckedChange={setEndedToggled}
