@@ -15,7 +15,13 @@ import {
   StepContribution,
 } from 'waldur-js-client';
 
-import { AccordionCard, Badge, cn, Switch } from 'waldur-ui';
+import {
+  AccordionCard,
+  Badge,
+  cn,
+  Switch,
+  usePageBreakpointDown,
+} from 'waldur-ui';
 
 import { CreateModalButton } from '@/core/buttons';
 import { formatDateTime } from '@/core/dateUtils';
@@ -284,6 +290,8 @@ const EvaluatorsHeader: FC<EvaluatorsHeaderProps> = ({
 }) => {
   const user = useUser();
   const { openDialog } = useModal();
+  // The 44px touch height on a phone, as a table's toolbar buttons have.
+  const isPhone = usePageBreakpointDown('sm');
   const counted = sections.filter((section) => section.role);
   const resolveFor = (section: RoleSection) => ({
     proposal,
@@ -310,7 +318,7 @@ const EvaluatorsHeader: FC<EvaluatorsHeaderProps> = ({
           dialog={AssignEvaluatorDialog}
           resolve={resolveFor(assignable[0])}
           size="md"
-          buttonSize="sm"
+          buttonSize={isPhone ? 'lg' : 'sm'}
           // Outline: the step's Complete is the page's one primary.
           variant="tertiary"
           title={translate('Assign {role}', { role: assignable[0].name })}
@@ -322,6 +330,7 @@ const EvaluatorsHeader: FC<EvaluatorsHeaderProps> = ({
           side="bottom"
           toggle="add"
           variant="tertiary"
+          size={isPhone ? 'lg' : undefined}
           label={translate('Assign')}
         >
           {assignable.map((section) => (
@@ -777,7 +786,7 @@ export const ProposalEvaluatorsSection: FC<ProposalEvaluatorsSectionProps> = ({
       )}
       actions={
         isLoading || isError ? undefined : (
-          <div className="flex items-center gap-4 whitespace-nowrap">
+          <div className="flex items-center gap-4 whitespace-nowrap page-max-sm:flex-wrap">
             {changesAnyHolder && (
               <Switch
                 // The card's header is bold, and the label would take it on.
