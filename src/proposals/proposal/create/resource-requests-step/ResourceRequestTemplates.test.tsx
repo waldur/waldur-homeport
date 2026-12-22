@@ -46,12 +46,19 @@ const mockSavedRequests = (requests: any[]) =>
     data: requests,
   } as any);
 
-const renderTemplates = (mode: 'single' | 'multiple') => {
+const renderTemplates = (
+  mode: 'single' | 'multiple',
+  roundTemplates?: any[],
+) => {
   const store = createStore(combineReducers({ tables }));
   const ui = (call) => (
     <Provider store={store}>
       <DrawerProvider>
-        <ResourceRequestTemplates call={call} proposal={proposal} />
+        <ResourceRequestTemplates
+          call={call}
+          roundTemplates={roundTemplates}
+          proposal={proposal}
+        />
       </DrawerProvider>
     </Provider>
   );
@@ -79,6 +86,24 @@ describe('ResourceRequestTemplates', () => {
     await screen.findByText('Basic tier');
     expect(screen.getAllByRole('radio')).toHaveLength(2);
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+  });
+
+  it("lists only the templates open to the proposal's round", async () => {
+    renderTemplates('multiple', [long]);
+    await screen.findByText('Long tier');
+    expect(screen.queryByText('Basic tier')).not.toBeInTheDocument();
+  });
+
+  it('keeps a requested template listed after its round is closed', async () => {
+    mockSavedRequests([
+      { uuid: 'request-1', call_resource_template: basic.url },
+    ]);
+    renderTemplates('multiple', [long]);
+    expect(await screen.findByText('Basic tier')).toBeInTheDocument();
+    // Still ticked, so nothing is removed unasked.
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /save/i })).toBeDisabled(),
+    );
   });
 
   it('has nothing to save right after a single-mode draft loads', async () => {

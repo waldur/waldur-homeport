@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { proposalPublicCallsRetrieve } from 'waldur-js-client';
 
+import { SHORT_STALE_TIME } from '@/core/constants';
+
 import { Call } from './types';
 
 /**
@@ -22,6 +24,29 @@ import { Call } from './types';
  */
 export const publicCallKey = (uuid: string, fields: readonly string[]) =>
   ['Call', uuid, [...fields].sort().join(',')] as const;
+
+/**
+ * The public call; with a round, only the offerings and templates a proposal
+ * of that round may request.
+ */
+export const usePublicCall = (
+  callUuid: string,
+  roundUuid?: string,
+  enabled = true,
+) =>
+  useQuery({
+    queryKey: roundUuid
+      ? ['publicCall', callUuid, 'round', roundUuid]
+      : ['publicCall', callUuid],
+    queryFn: () =>
+      proposalPublicCallsRetrieve({
+        path: { uuid: callUuid },
+        query: roundUuid ? { round_uuid: roundUuid } : undefined,
+      }).then((response) => response.data),
+    enabled,
+    refetchOnWindowFocus: false,
+    staleTime: SHORT_STALE_TIME,
+  });
 
 const FIXED_DURATION_FIELDS = ['fixed_duration_in_days'] as const;
 

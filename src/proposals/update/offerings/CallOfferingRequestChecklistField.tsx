@@ -5,8 +5,6 @@ import {
   RequestedOffering,
 } from 'waldur-js-client';
 
-import { PropertyList } from 'waldur-ui';
-
 import { AsyncSelectEditField, EditFieldProvider } from '@/form/editFields';
 import { createLoadOptions } from '@/form/select/createLoadOptions';
 import { translate } from '@/i18n';
@@ -43,6 +41,7 @@ interface CallOfferingRequestChecklistFieldProps {
  * The questions asked on each resource request for this offering: a
  * resource request form, picked among the call organisation's and the shared
  * ones. Fixed by the backend once a proposal has requested the offering.
+ * A row: the caller holds the `PropertyList`.
  */
 export const CallOfferingRequestChecklistField: FC<
   CallOfferingRequestChecklistFieldProps
@@ -81,26 +80,24 @@ export const CallOfferingRequestChecklistField: FC<
       callback={mutateAsync}
       readOnlyReason={readOnlyReason}
     >
-      <PropertyList>
-        <AsyncSelectEditField
-          name="request_checklist"
-          label={translate('Request questions')}
-          description={translate(
-            'A resource request form whose questions the applicant answers on each request for this offering. Cannot be changed once a proposal has requested the offering.',
-          )}
-          loadOptions={loadOptions}
-          getOptionValue={(option) => option.uuid}
-          getOptionLabel={(option) => option.name}
-          format={(value) => formatRequestChecklist(value, offering)}
-          emptyValue={null}
-          isClearable
-          placeholder={translate('No questions')}
-          disabled={Boolean(readOnlyReason)}
-          renderValue={() =>
-            offering.request_checklist_name || translate('No questions')
-          }
-        />
-      </PropertyList>
+      <AsyncSelectEditField
+        name="request_checklist"
+        label={translate('Request questions')}
+        description={translate(
+          'A resource request form whose questions the applicant answers on each request for this offering. Cannot be changed once a proposal has requested the offering.',
+        )}
+        loadOptions={loadOptions}
+        getOptionValue={(option) => option.uuid}
+        getOptionLabel={(option) => option.name}
+        format={(value) => formatRequestChecklist(value, offering)}
+        emptyValue={null}
+        isClearable
+        placeholder={translate('No questions')}
+        disabled={Boolean(readOnlyReason)}
+        renderValue={() =>
+          offering.request_checklist_name || translate('No questions')
+        }
+      />
     </EditFieldProvider>
   );
 };

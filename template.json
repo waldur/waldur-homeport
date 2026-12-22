@@ -56842,6 +56842,11 @@
       "feature_area": "manage"
     }
   },
+  "Only proposals of these rounds may request this offering. Leave empty for all rounds.": {
+    "context": {
+      "feature_area": "offerings"
+    }
+  },
   "Only proposals routed to the member's panel": {
     "context": {
       "primary_ui_type": "label"
@@ -74842,6 +74847,12 @@
       "feature_area": "rounds"
     }
   },
+  "Rounds have been updated.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "offerings"
+    }
+  },
   "Rounds open to the offering": {
     "context": {
       "feature_area": "provider-calls"
@@ -92412,6 +92423,11 @@
       "feature_area": "call-designer"
     }
   },
+  "This call has no offerings for this round.": {
+    "context": {
+      "feature_area": "resource-requests-step"
+    }
+  },
   "This call has no resource pools, so there is nothing to measure awards against. Requests and awards are listed below.": {
     "context": {
       "feature_area": "reports"
@@ -102191,6 +102207,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "allocation"
+    }
+  },
+  "Unable to update rounds.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "offerings"
     }
   },
   "Unable to update rules.": {
@@ -123341,6 +123363,16 @@
         }
       },
       "feature_area": "offerings"
+    }
+  },
+  "{offering} is not open to this proposal's round. Choose another offering; until then the proposal cannot be submitted.": {
+    "context": {
+      "variables": {
+        "offering": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "resource-requests-step"
     }
   },
   "{offering}, site {site}": {

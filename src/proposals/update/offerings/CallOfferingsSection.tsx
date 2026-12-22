@@ -18,6 +18,7 @@ import { AddOfferingButton } from './AddOfferingButton';
 import { CallOfferingExpandableRow } from './CallOfferingExpandableRow';
 import { CallOfferingPurchaseOrderField } from './CallOfferingPurchaseOrderField';
 import { CallOfferingRequestStateField } from './CallOfferingRequestStateField';
+import { formatOfferingRounds } from './CallOfferingRoundsField';
 import { CallOfferingRowActions } from './CallOfferingRowActions';
 
 interface CallOfferingsSectionProps {
@@ -73,6 +74,15 @@ export const CallOfferingsSection: FC<CallOfferingsSectionProps> = (props) => {
         {
           title: translate('Provider'),
           render: ({ row }) => <>{renderFieldOrDash(row.provider_name)}</>,
+        },
+        {
+          title: translate('Rounds'),
+          render: ({ row }) => (
+            // Every name is in the expanded row.
+            <span className="block truncate max-w-65">
+              {formatOfferingRounds(row, props.call)}
+            </span>
+          ),
         },
         {
           title: translate('Purchase order'),

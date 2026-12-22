@@ -115,6 +115,8 @@ const TemplateRequestQuestionsCell = ({
 
 interface ResourceRequestTemplatesProps {
   call: PublicCall;
+  /** The templates open to the proposal's round; every one when left out. */
+  roundTemplates?: PublicCall['resource_templates'];
   proposal: Proposal;
   reviews?: ProposalReview[];
   // Parent form's `form.change`, used to keep `resources_init` (the step's
@@ -267,6 +269,7 @@ const ReportSingleChoice = ({
 
 export const ResourceRequestTemplates: FC<ResourceRequestTemplatesProps> = ({
   call,
+  roundTemplates,
   proposal,
   reviews,
   change,
@@ -305,9 +308,24 @@ export const ResourceRequestTemplates: FC<ResourceRequestTemplatesProps> = ({
     });
   }, [data, change, queryClient, proposal.uuid]);
 
+  // A template already requested keeps its row after the round loses its
+  // offering: the proposal cannot be submitted until the applicant removes it.
+  const listedTemplates = useMemo(
+    () =>
+      (call.resource_templates || []).filter(
+        (template) =>
+          !roundTemplates ||
+          roundTemplates.some((open) => open.uuid === template.uuid) ||
+          data?.some(
+            (resource) => resource.call_resource_template === template.url,
+          ),
+      ),
+    [call.resource_templates, roundTemplates, data],
+  );
+
   const tableProps = useTable({
     table: TABLE_ID,
-    fetchData: createClientPaginatedFetcher(call.resource_templates),
+    fetchData: createClientPaginatedFetcher(listedTemplates),
   });
 
   // Get selected rows from table state
@@ -440,7 +458,7 @@ export const ResourceRequestTemplates: FC<ResourceRequestTemplatesProps> = ({
       // selection with the visible rows, so paginating would silently drop
       // pre-selected templates on other pages and delete their resource
       // requests on save.
-      rows={call.resource_templates || []}
+      rows={listedTemplates}
       hasPagination={false}
       enableMultiSelect={!single}
       fieldType={single ? 'radio' : undefined}
