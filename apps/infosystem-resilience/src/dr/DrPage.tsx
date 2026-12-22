@@ -162,27 +162,52 @@ const ProtectionTab: FC<{
           </ActionsMenu>
         </CardHeader>
         <CardContent>
-          {(!data.store || !data.dr_services?.length) && (
-            <div className="mb-4 flex flex-col gap-4">
-              {!data.store && (
-                <AlertItem
-                  variant="warning"
-                  type="floating"
-                  title={translate(
-                    'No package store is chosen: the infosystem cannot be backed up.',
-                  )}
-                />
+          {/* Both gaps stop every backup: one alert lists them. */}
+          {!data.store && !data.dr_services?.length ? (
+            <AlertItem
+              variant="warning"
+              type="floating"
+              className="mb-4"
+              title={translate('Backups cannot run')}
+              body={
+                <ul className="m-0 list-disc ps-5">
+                  <li>{translate('No package store is chosen.')}</li>
+                  <li>
+                    {translate('No DR service is in the infosystem team.')}{' '}
+                    {canManageTeam ? (
+                      <Link
+                        state="infosystem.manage"
+                        params={{
+                          infosystem_uuid: infosystem.uuid,
+                          tab: 'team',
+                        }}
+                      >
+                        {translate('Add a DR service')}
+                      </Link>
+                    ) : (
+                      translate('Ask a manager of the infosystem to add one.')
+                    )}
+                  </li>
+                </ul>
+              }
+            />
+          ) : !data.store ? (
+            <AlertItem
+              variant="warning"
+              type="floating"
+              className="mb-4"
+              title={translate(
+                'No package store is chosen: the infosystem cannot be backed up.',
               )}
-              {!data.dr_services?.length && (
-                <DrServicesSummary
-                  policy={data}
-                  infosystemUuid={infosystem.uuid}
-                  canManageTeam={canManageTeam}
-                  className=""
-                />
-              )}
-            </div>
-          )}
+            />
+          ) : !data.dr_services?.length ? (
+            <DrServicesSummary
+              policy={data}
+              infosystemUuid={infosystem.uuid}
+              canManageTeam={canManageTeam}
+              className="mb-4"
+            />
+          ) : null}
           <PropertyList
             variant="summary"
             termWidth="lg"
