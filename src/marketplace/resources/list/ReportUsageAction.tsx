@@ -12,7 +12,7 @@ import { validateState } from '@/resource/actions/base';
 import { useValidators } from '@/resource/actions/useValidators';
 import { useUser } from '@/workspace/hooks';
 
-import { ResourceAction } from '../actions/constants';
+import { ResourceAction, USAGE_REPORTABLE_STATES } from '../actions/constants';
 
 const ResourceCreateUsageDialog = lazyComponent(() =>
   import('@/marketplace/resources/usage/ResourceCreateUsageDialog').then(
@@ -20,7 +20,7 @@ const ResourceCreateUsageDialog = lazyComponent(() =>
   ),
 );
 
-const validators = [validateState('OK')];
+const validators = [validateState(...USAGE_REPORTABLE_STATES)];
 
 export const ReportUsageAction = ({
   resource,
