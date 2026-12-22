@@ -10,3 +10,15 @@ export const ResourceUsageTab = ({ resource }: { resource: Resource }) => (
     <UsageCard resource={resource} />
   </>
 );
+
+/** The Usage tab of a resource opened from the provider workspace. */
+export const ProviderResourceUsageTab = ({
+  resource,
+}: {
+  resource: Resource;
+}) => (
+  <>
+    <SpendingLimitStatusCard resource={resource} />
+    <UsageCard resource={resource} providerView />
+  </>
+);

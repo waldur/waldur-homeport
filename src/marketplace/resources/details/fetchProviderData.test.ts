@@ -78,4 +78,23 @@ describe('getProviderResourceTabs', () => {
       keys({ uuid: 'resource-uuid', report: [{ header: 'h', body: 'b' }] }),
     ).toContain('report');
   });
+
+  it.each([
+    ['usage-based', { is_usage_based: true }],
+    ['limit-based', { is_limit_based: true }],
+  ])('adds the usage tab for a %s resource', (_, fields) => {
+    expect(keys({ uuid: 'resource-uuid', ...fields })).toContain(
+      'usage-history',
+    );
+  });
+
+  it('leaves the usage tab out for a fixed-price resource', () => {
+    expect(
+      keys({
+        uuid: 'resource-uuid',
+        is_usage_based: false,
+        is_limit_based: false,
+      }),
+    ).not.toContain('usage-history');
+  });
 });

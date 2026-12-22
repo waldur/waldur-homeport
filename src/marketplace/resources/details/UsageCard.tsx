@@ -28,7 +28,16 @@ import { UsageExportDropdown } from '../usage/UsageExportDropdown';
 import { getComponentsAndUsages } from '../usage/utils';
 import { getUsageHistoryPeriodOptions } from '../usage/utils';
 
-export const UsageCard = ({ resource }: { resource: Resource }) => {
+export const UsageCard = ({
+  resource,
+  providerView = false,
+}: {
+  resource: Resource;
+  // Opened from the provider workspace: the offering is read through the
+  // provider endpoint, and the per-user filter is left out because the team
+  // route is the consumer's.
+  providerView?: boolean;
+}) => {
   const [mode, setMode] = useState<'chart' | 'table'>('chart');
   const resourceRef = useMemo(
     () => ({
@@ -56,10 +65,12 @@ export const UsageCard = ({ resource }: { resource: Resource }) => {
   // The team stays closed to a call manager reading what their call allocated;
   // the per-user filter is left out for them rather than failing.
   const user = useUser();
-  const canListTeam = !isReadOnlyProjectReader(user, {
-    uuid: resource.project_uuid,
-    customer_uuid: resource.customer_uuid,
-  });
+  const canListTeam =
+    !providerView &&
+    !isReadOnlyProjectReader(user, {
+      uuid: resource.project_uuid,
+      customer_uuid: resource.customer_uuid,
+    });
   const {
     data: team,
     isLoading: teamIsLoading,
@@ -90,9 +101,10 @@ export const UsageCard = ({ resource }: { resource: Resource }) => {
     error,
     data: value,
   } = useQuery({
-    queryKey: ['UsageCard', resourceRef, period],
+    queryKey: ['UsageCard', resourceRef, period, providerView],
     queryFn: () =>
       getComponentsAndUsages(resourceRef.uuid, period, {
+        providerView,
         offeringUuid: resource.offering_uuid,
       }),
   });

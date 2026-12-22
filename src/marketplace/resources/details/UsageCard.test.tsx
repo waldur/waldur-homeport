@@ -39,8 +39,10 @@ const answer = (team: Promise<unknown>) => {
 
 const httpError = (status: number) => ({ status, response: { status } });
 
-const renderCard = async () => {
-  renderWithProviders(<UsageCard resource={resource} />);
+const renderCard = async (providerView = false) => {
+  renderWithProviders(
+    <UsageCard resource={resource} providerView={providerView} />,
+  );
   // The usage query has settled once the card body leaves its spinner.
   await screen.findByText('Offering does not have any usage-based components.');
 };
@@ -77,5 +79,20 @@ describe('UsageCard', () => {
     expect(
       await screen.findByRole('button', { name: 'Reload' }),
     ).toBeInTheDocument();
+  });
+
+  it('reads through the provider endpoints in the provider view', async () => {
+    // The team route is the consumer's: a provider-side role gets no answer
+    // from it, so it is not asked, and the offering comes from the provider.
+    answer(Promise.resolve([]));
+
+    await renderCard(true);
+
+    expect(getComponentsAndUsages).toHaveBeenCalledWith(
+      'resource-uuid',
+      expect.any(Number),
+      expect.objectContaining({ providerView: true }),
+    );
+    expect(sdk.marketplaceResourcesTeamList).not.toHaveBeenCalled();
   });
 });
