@@ -1,4 +1,8 @@
-import { PlusIcon, ShieldCheckIcon } from '@phosphor-icons/react';
+import {
+  PencilSimpleIcon,
+  PlusCircleIcon,
+  PlusIcon,
+} from '@phosphor-icons/react';
 import { FC, ReactNode, useMemo } from 'react';
 import { NumberGroup, SelectGroup, StringGroup } from 'waldur-form';
 import { translate } from 'waldur-i18n-runtime';
@@ -531,7 +535,11 @@ export const DrPolicyDialog: FC<{
       data={{ infosystem, policy, canManageTeam, reopen }}
       submitLabel={translate('Save')}
       modalProps={{
-        iconNode: <ShieldCheckIcon weight="bold" />,
+        iconNode: policy.created ? (
+          <PencilSimpleIcon weight="bold" />
+        ) : (
+          <PlusCircleIcon weight="bold" />
+        ),
         iconColor: 'success',
       }}
       onSubmit={async (values) => {

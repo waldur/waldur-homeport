@@ -1,8 +1,4 @@
-import {
-  FileHtmlIcon,
-  LinkIcon,
-  ShareNetworkIcon,
-} from '@phosphor-icons/react';
+import { FileHtmlIcon, LinkIcon } from '@phosphor-icons/react';
 import { DateTime } from 'luxon';
 import { FC, useMemo, useState } from 'react';
 import {
@@ -232,7 +228,6 @@ export const StatusLinksDialog: FC<{
       subtitle={translate(
         'Read-only links to the protection and validation status, for someone without an account.',
       )}
-      iconNode={<ShareNetworkIcon weight="bold" />}
       footer={<CloseDialogButton label={translate('Close')} />}
     >
       <div className="flex flex-col gap-4">

@@ -1,4 +1,4 @@
-import { DownloadSimpleIcon, FileCodeIcon } from '@phosphor-icons/react';
+import { DownloadSimpleIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { dump } from 'js-yaml';
 import { FC, useMemo } from 'react';
@@ -52,7 +52,6 @@ export const ManifestDialog: FC<{
       subtitle={
         <ScopeSubtitle label={translate('Infosystem')} name={infosystem.name} />
       }
-      iconNode={<FileCodeIcon weight="bold" />}
       footer={
         <>
           {text && (
