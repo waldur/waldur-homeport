@@ -23,7 +23,7 @@
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
     "dompurify": "^3.5.1",
-    "es-toolkit": "^1.52.0",
+    "es-toolkit": "^1.53.1",
     "luxon": "^3.7.2",
     "marked": "^18.0.3",
     "react-day-picker": "^10.0.2",

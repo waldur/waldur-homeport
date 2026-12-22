@@ -14,7 +14,7 @@
     "@dnd-kit/sortable": "^8.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@phosphor-icons/react": "^2.1.7",
-    "es-toolkit": "^1.52.0",
+    "es-toolkit": "^1.53.1",
     "final-form-arrays": "^3.1.0",
     "luxon": "^3.7.2",
     "react-final-form-arrays": "^3.1.4"
