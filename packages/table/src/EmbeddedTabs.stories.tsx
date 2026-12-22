@@ -6,8 +6,8 @@ import { EmbeddedTabs } from './EmbeddedTabs';
 
 /**
  * Tabs whose panels are tables, as in an expandable row or a card section.
- * Only the open panel is mounted, so only its table fetches. The panels here
- * are plain placeholders; see docs/tabs.md.
+ * A panel mounts the first time its tab opens, so a tab nobody opened never
+ * fetches. The panels here are plain placeholders; see docs/tabs.md.
  */
 const meta: Meta<typeof EmbeddedTabs> = {
   title: 'Data Display/Table/EmbeddedTabs',
