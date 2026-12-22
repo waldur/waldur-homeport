@@ -475,7 +475,7 @@ describe('Disaster recovery: objectives and protection status', () => {
     );
     expect(
       screen.getByRole('link', {
-        name: 'Add the agent account with the DR service role',
+        name: 'Add a DR service',
       }),
     ).toBeInTheDocument();
     vi.mocked(useUser).mockReturnValue({

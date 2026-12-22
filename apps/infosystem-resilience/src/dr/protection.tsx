@@ -147,7 +147,7 @@ export const DrServicesSummary: FC<{
               state="infosystem.manage"
               params={{ infosystem_uuid: infosystemUuid, tab: 'team' }}
             >
-              {translate('Add the agent account with the DR service role')}
+              {translate('Add a DR service')}
             </Link>
           ) : (
             translate('Ask a manager of the infosystem to add one.')
