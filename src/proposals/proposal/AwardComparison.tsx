@@ -1,16 +1,23 @@
 import classNames from 'classnames';
 import { FC, Fragment, ReactNode } from 'react';
+import { RequestedResource } from 'waldur-js-client';
 
+import { offeringRequestedTotals } from 'waldur-proposals';
 import { Badge, BadgeVariant, PropertyItem } from 'waldur-ui';
 
 import { translate } from '@/i18n';
-import { AwardComparisonRow } from '@/proposals/awardedResources';
+import { AmountsComparison } from '@/proposals/AmountsComparison';
+import {
+  AwardComparisonRow,
+  isAwardComparable,
+} from '@/proposals/awardedResources';
 import { MissingOptionsHint } from '@/proposals/MissingOptionsHint';
 import {
   getRequestableComponents,
   getRowLimits,
   hasRequestedAmount,
 } from '@/proposals/requestedResourceCost';
+import { ProposalResource } from '@/proposals/types';
 import { renderFieldOrDash } from '@/table/utils';
 
 type AwardChange = Exclude<AwardComparisonRow['change'], 'unchanged'>;
@@ -34,11 +41,17 @@ const changeLabel = (change: AwardChange) =>
  * How an awarded item differs from the request. An item awarded as requested
  * gets no badge: the award is called out only where it differs.
  */
-export const AwardChangeBadge: FC<{ change: AwardComparisonRow['change'] }> = ({
-  change,
-}) =>
+export const AwardChangeBadge: FC<{
+  change: AwardComparisonRow['change'];
+  tooltip?: string;
+}> = ({ change, tooltip }) =>
   change === 'unchanged' ? null : (
-    <Badge variant={CHANGE_VARIANTS[change]} shape="pill" tone="outline">
+    <Badge
+      variant={CHANGE_VARIANTS[change]}
+      shape="pill"
+      tone="outline"
+      tooltip={tooltip}
+    >
       {changeLabel(change)}
     </Badge>
   );
@@ -102,52 +115,88 @@ const AwardResponseBadge: FC<{ row: AwardComparisonRow }> = ({ row }) => {
   return null;
 };
 
-/** The offering an item is awarded on, with the change badge where the
- * award differs from the request: one line for the table row. The cell
- * clips what does not fit, so the name gives way and the badge stays whole.
- * An item the applicant was asked about carries a second badge, and two do
- * not leave the name room on one line: the badges then go under the name. */
-export const AwardOfferingCell: FC<{ row: AwardComparisonRow }> = ({ row }) => {
-  const offering = (row.awarded ?? row.requested).requested_offering;
-  const response = getAwardResponse(row);
-  const name = (
+/** An offering's name with the change badge beside it: one line for the
+ * table row. The cell clips what does not fit, so the name gives way and the
+ * badge stays whole. A second badge does not leave the name room on one line:
+ * the badges then go under the name. */
+const OfferingWithChange: FC<{
+  name: string;
+  nameClassName: string;
+  change: AwardComparisonRow['change'];
+  tooltip?: string;
+  responseBadge?: ReactNode;
+}> = ({ name, nameClassName, change, tooltip, responseBadge }) => {
+  const nameNode = (
     <span
-      className={classNames(
-        'min-w-0 truncate',
-        row.change === 'removed'
-          ? 'text-quaternary line-through'
-          : 'font-medium text-primary',
-      )}
-      title={offering.offering_name}
+      className={classNames('min-w-0 truncate', nameClassName)}
+      title={name}
     >
-      {offering.offering_name}
+      {name}
     </span>
   );
-  const changeBadge = row.change !== 'unchanged' && (
+  const changeBadge = change !== 'unchanged' && (
     <span className="shrink-0" data-testid="award-change-badge">
-      <AwardChangeBadge change={row.change} />
+      <AwardChangeBadge change={change} tooltip={tooltip} />
     </span>
   );
-  if (!response) {
+  if (!responseBadge) {
     return (
       <span className="flex min-w-0 items-center gap-1.5">
-        {name}
+        {nameNode}
         {changeBadge}
       </span>
     );
   }
   return (
     <span className="flex min-w-0 flex-col gap-1">
-      {name}
+      {nameNode}
       <span className="flex flex-wrap items-center gap-1.5">
         {changeBadge}
         <span className="shrink-0" data-testid="award-response-badge">
-          <AwardResponseBadge row={row} />
+          {responseBadge}
         </span>
       </span>
     </span>
   );
 };
+
+/** The offering an item is awarded on, with the change badge where the
+ * award differs from the request, and the applicant's answer to an item they
+ * were asked about. */
+export const AwardOfferingCell: FC<{ row: AwardComparisonRow }> = ({ row }) => (
+  <OfferingWithChange
+    name={(row.awarded ?? row.requested).requested_offering.offering_name}
+    nameClassName={
+      row.change === 'removed'
+        ? 'text-quaternary line-through'
+        : 'font-medium text-primary'
+    }
+    change={row.change}
+    responseBadge={
+      getAwardResponse(row) ? <AwardResponseBadge row={row} /> : undefined
+    }
+  />
+);
+
+/** The offering that was requested, with what became of it in the award: the
+ * badge's tooltip names the offering a moved request went to. */
+export const RequestedOfferingCell: FC<{
+  row: ProposalResource;
+  award?: AwardComparisonRow;
+}> = ({ row, award }) => (
+  <OfferingWithChange
+    name={row.requested_offering.offering_name}
+    nameClassName="text-primary"
+    change={award?.change ?? 'unchanged'}
+    tooltip={
+      award?.change === 'moved'
+        ? translate('To {offering}', {
+            offering: award.awarded.requested_offering.offering_name,
+          })
+        : undefined
+    }
+  />
+);
 
 /**
  * What the row leaves out, as the expanded row's key/value details: the
@@ -198,10 +247,12 @@ export const AwardDetails: FC<{
           }
         />
       ))}
-      <PropertyItem
-        label={translate('Amounts')}
-        value={<AwardAmountsCell row={row} />}
-      />
+      {!isAwardComparable(row) && (
+        <PropertyItem
+          label={translate('Amounts')}
+          value={<AwardAmountsCell row={row} />}
+        />
+      )}
       {row.change === 'moved' && (
         <PropertyItem
           label={translate('Requested on')}
@@ -217,6 +268,48 @@ export const AwardDetails: FC<{
       {showMissingOptions && <MissingOptionsHint item={row.awarded} />}
       {children}
     </>
+  );
+};
+
+/**
+ * The line's requested, recommended and awarded amounts side by side.
+ * Nothing for a line that has no request to set the award against: its
+ * amounts are among its details. With the proposal's requests, `requests`,
+ * a recommendation shared by several requests of the offering is set against
+ * their total.
+ */
+export const AwardAmountsComparison: FC<{
+  row: AwardComparisonRow;
+  requests?: RequestedResource[];
+}> = ({ row, requests }) => {
+  const { requested, awarded } = row;
+  const components = getRequestableComponents(requested?.requested_offering);
+  if (!isAwardComparable(row) || !components.length) {
+    return null;
+  }
+  return (
+    <div>
+      <AmountsComparison
+        id={`award-${(awarded ?? requested).uuid}`}
+        components={components}
+        requested={getRowLimits(requested)}
+        recommended={requested.recommended_limits}
+        awarded={awarded ? getRowLimits(awarded) : {}}
+        offeringRequested={
+          requests
+            ? offeringRequestedTotals(
+                requests,
+                requested.requested_offering?.uuid,
+              )
+            : null
+        }
+      />
+      {awarded && !hasRequestedAmount(awarded) && (
+        <span className="mt-1.5 block text-danger text-xs">
+          {translate('No amount awarded yet.')}
+        </span>
+      )}
+    </div>
   );
 };
 

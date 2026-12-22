@@ -143,6 +143,16 @@ export interface AwardComparisonRow {
   optionLines?: AwardOptionLine[];
 }
 
+/**
+ * Whether the line's awarded amounts can be read against the requested ones,
+ * component by component: not for an item nobody requested, nor for one moved
+ * to another offering, which has other components.
+ */
+export const isAwardComparable = ({ requested, awarded }: AwardComparisonRow) =>
+  Boolean(requested) &&
+  (!awarded ||
+    awarded.requested_offering.uuid === requested.requested_offering.uuid);
+
 const sameLimits = (a: Record<string, number>, b: Record<string, number>) => {
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
   return [...keys].every((key) => Number(a[key] ?? 0) === Number(b[key] ?? 0));

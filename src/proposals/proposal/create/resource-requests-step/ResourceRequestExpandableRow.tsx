@@ -1,12 +1,19 @@
+import { offeringRequestedTotals } from 'waldur-proposals';
 import { PropertyItem, PropertyList } from 'waldur-ui';
 
 import { translate } from '@/i18n';
 import { formatComponentQuantity } from '@/marketplace/common/componentQuantity';
+import { AmountsComparison } from '@/proposals/AmountsComparison';
+import {
+  AwardComparisonRow,
+  isAwardComparable,
+} from '@/proposals/awardedResources';
 import {
   getRequestableComponents,
   getRowLimits,
 } from '@/proposals/requestedResourceCost';
 import { ProposalResource } from '@/proposals/types';
+import { useProposalResourceRows } from '@/proposals/useProposalResourceRows';
 import { BooleanField } from '@/table/BooleanField';
 import { ExpandableContainer } from '@/table/ExpandableContainer';
 import { renderFieldOrDash } from '@/table/utils';
@@ -35,9 +42,12 @@ const renderOption = (value: unknown) =>
 export const ResourceRequestExpandableRow = ({
   row,
   proposalUuid,
+  award,
 }: {
   row: ProposalResource;
   proposalUuid?: string;
+  /** What became of the request in the award, for a viewer who may read it. */
+  award?: AwardComparisonRow;
 }) => {
   const offering = row.requested_offering;
   const attributes = row.attributes ?? {};
@@ -46,6 +56,18 @@ export const ResourceRequestExpandableRow = ({
   const limits = getRowLimits(row);
   const components = getRequestableComponents(offering);
   const options = offering.options;
+  const awarded =
+    award && isAwardComparable(award)
+      ? award.awarded
+        ? getRowLimits(award.awarded)
+        : {}
+      : null;
+  const compares = Boolean(row.recommended_limits || awarded);
+  // The recommendation is for the whole offering: read the proposal's other
+  // requests of it (the query the requests table shares) to set it against.
+  const { data: proposalRows } = useProposalResourceRows(
+    row.recommended_limits && proposalUuid ? proposalUuid : '',
+  );
 
   return (
     <ExpandableContainer>
@@ -73,7 +95,20 @@ export const ResourceRequestExpandableRow = ({
             />
           ))}
         </PropertyList.Section>
-        {components.length > 0 ? (
+        {components.length > 0 && compares ? (
+          <AmountsComparison
+            id={`request-${row.uuid}`}
+            components={components}
+            requested={limits}
+            recommended={row.recommended_limits}
+            awarded={awarded}
+            offeringRequested={
+              proposalRows
+                ? offeringRequestedTotals(proposalRows, offering.uuid)
+                : null
+            }
+          />
+        ) : components.length > 0 ? (
           <div>
             <h6 className="mb-2.5">{translate('Requested amounts')}</h6>
             <PropertyList.Section>
@@ -105,9 +140,16 @@ export const ResourceRequestExpandableRow = ({
  * the answers are read with. Built once per proposal: a new component on
  * every render would remount each expanded row.
  */
-export const requestExpandableRowFor = (proposalUuid: string) =>
+export const requestExpandableRowFor = (
+  proposalUuid: string,
+  awardRows?: AwardComparisonRow[],
+) =>
   function ProposalResourceRequestRow({ row }: { row: ProposalResource }) {
     return (
-      <ResourceRequestExpandableRow row={row} proposalUuid={proposalUuid} />
+      <ResourceRequestExpandableRow
+        row={row}
+        proposalUuid={proposalUuid}
+        award={awardRows?.find((award) => award.requested?.uuid === row.uuid)}
+      />
     );
   };

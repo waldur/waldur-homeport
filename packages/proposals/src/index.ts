@@ -9,6 +9,7 @@
 export * from './types';
 export * from './outcomes';
 export * from './requestedLines';
+export * from './useProposalResourceRows';
 export * from './RequestedLinesCell';
 export * from './demand/offeringDemand';
 export * from './demand/DemandComponentsRow';
@@ -29,6 +30,7 @@ export * from './contributions/useContributionActions';
 export * from './contributions/ContributionActLock';
 export * from './contributions/contributionText';
 export * from './contributions/RequestedFromOffering';
+export * from './contributions/recommendedAmounts';
 export * from './expert/expertTasks';
 export * from './expert/queries';
 export * from './callForms/formUse';

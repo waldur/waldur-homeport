@@ -7,6 +7,7 @@ import {
   proposalPublicCallsRetrieve,
 } from 'waldur-js-client';
 
+import { offeringRequestedTotals } from 'waldur-proposals';
 import { FormField, FormLabel } from 'waldur-ui';
 import { WizardForm, WizardFormStepProps } from 'waldur-wizard';
 
@@ -20,8 +21,13 @@ import { PlanDescriptionButton } from '@/marketplace/details/plan/PlanDescriptio
 import { PrepaidMonthsModeProvider } from '@/marketplace/details/plan/prepaidDurationMode';
 import { ReadOnlyComponentsProvider } from '@/marketplace/details/plan/readOnlyComponents';
 import { TabbedPlanComponents } from '@/marketplace/details/plan/TabbedPlanComponents';
+import { AmountsComparison } from '@/proposals/AmountsComparison';
 import { fixedRuleComponents } from '@/proposals/budgets';
 import { PREPAID_DURATION_MONTHS } from '@/proposals/prepaidDuration';
+import {
+  getRequestableComponents,
+  getRowLimits,
+} from '@/proposals/requestedResourceCost';
 
 import { RequestBudgetBounds } from './RequestBudgetBounds';
 
@@ -43,6 +49,12 @@ export const ResourceRequestWizardFormSecondPage: FunctionComponent<
   const form = useForm();
   const { offering, mainOffering, plan, limits, attributes } = values;
   const isAward = Boolean(props.data?.award);
+  // Only on the offering it was requested on: another has other components.
+  const requestedResource =
+    isAward &&
+    props.data.requestedResource?.requested_offering.uuid === offering?.uuid
+      ? props.data.requestedResource
+      : undefined;
 
   // A call that fixes the duration caps the subscription inside it.
   const { data: call } = useQuery({
@@ -213,19 +225,43 @@ export const ResourceRequestWizardFormSecondPage: FunctionComponent<
                   limits={limits}
                 />
               )}
-              <PrepaidMonthsModeProvider value={prepaidMonthsMode}>
-                <ReadOnlyComponentsProvider value={fixedComponents}>
-                  <TabbedPlanComponents
-                    offering={offeringDetails}
-                    plan={plan}
-                    limits={limits}
-                    customer={{ url: mainOffering?.customer_uuid }}
-                    prepaidDurationMonths={
-                      attributes?.[PREPAID_DURATION_MONTHS]
+              {requestedResource && (
+                <div className="mb-4">
+                  <AmountsComparison
+                    id={`award-form-${requestedResource.uuid}`}
+                    components={getRequestableComponents(
+                      requestedResource.requested_offering,
+                    )}
+                    requested={getRowLimits(requestedResource)}
+                    recommended={requestedResource.recommended_limits}
+                    awarded={limits ?? {}}
+                    offeringRequested={
+                      props.data.proposalRequests
+                        ? offeringRequestedTotals(
+                            props.data.proposalRequests,
+                            requestedResource.requested_offering.uuid,
+                          )
+                        : null
                     }
                   />
-                </ReadOnlyComponentsProvider>
-              </PrepaidMonthsModeProvider>
+                </div>
+              )}
+              <div className="mb-4">
+                <PrepaidMonthsModeProvider value={prepaidMonthsMode}>
+                  <ReadOnlyComponentsProvider value={fixedComponents}>
+                    <TabbedPlanComponents
+                      inDialog
+                      offering={offeringDetails}
+                      plan={plan}
+                      limits={limits}
+                      customer={{ url: mainOffering?.customer_uuid }}
+                      prepaidDurationMonths={
+                        attributes?.[PREPAID_DURATION_MONTHS]
+                      }
+                    />
+                  </ReadOnlyComponentsProvider>
+                </PrepaidMonthsModeProvider>
+              </div>
             </>
           )}
           {isAward && (

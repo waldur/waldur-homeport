@@ -13,7 +13,7 @@ import Table from '@/table/Table';
 import { Column } from '@/table/types';
 import { useTable } from '@/table/useTable';
 
-import { AwardChangeBadge } from '../AwardComparison';
+import { RequestedOfferingCell } from '../AwardComparison';
 import { FieldReviewComments } from '../create-review/FieldReviewComments';
 import { OwnOfferingsNote } from '../OwnOfferingsNote';
 import { sectionOpenProps, useSectionOpenState } from '../sectionOpen';
@@ -43,36 +43,22 @@ const fitSummaryColumns = (
   }));
 
 /**
- * The offering column, with what became of the request in the award beneath
- * the name for a viewer who may read it. Beneath rather than in a column of
- * its own: the progress rail leaves this table no room for another. Only a
- * line the award changed is marked: one awarded as requested needs no word,
- * and a badge on every row would bury the ones that differ.
+ * The offering column, with what became of the request in the award beside
+ * the name for a viewer who may read it. Only a line the award changed is
+ * marked: a badge on every row would bury the ones that differ.
  */
 const offeringWithAwardColumn = (
   awardRows: AwardComparisonRow[],
 ): Column<ProposalResource> => ({
   title: translate('Offering'),
-  render: ({ row }) => {
-    const match = awardRows.find((award) => award.requested?.uuid === row.uuid);
-    return (
-      <div className="flex flex-col gap-1 items-start">
-        <span className="text-primary">
-          {row.requested_offering.offering_name}
-        </span>
-        {match && match.change !== 'unchanged' && (
-          <AwardChangeBadge change={match.change} />
-        )}
-        {match?.change === 'moved' && (
-          <span className="text-quaternary">
-            {translate('To {offering}', {
-              offering: match.awarded.requested_offering.offering_name,
-            })}
-          </span>
-        )}
-      </div>
-    );
-  },
+  // A long name is cut short inside the column instead of widening it.
+  className: 'min-w-60 max-w-0',
+  render: ({ row }) => (
+    <RequestedOfferingCell
+      row={row}
+      award={awardRows.find((award) => award.requested?.uuid === row.uuid)}
+    />
+  ),
 });
 
 interface ResourceRequestsSummaryProps {
@@ -99,8 +85,8 @@ export const ResourceRequestsSummary = ({
   );
   // The answers to the offering's questions are read with the proposal.
   const ExpandableRow = useMemo(
-    () => requestExpandableRowFor(proposal.uuid),
-    [proposal.uuid],
+    () => requestExpandableRowFor(proposal.uuid, awardRows),
+    [proposal.uuid, awardRows],
   );
   const tableProps = useTable({
     // Its own key: the applicant's editable table keeps separate state.

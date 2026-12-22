@@ -7,7 +7,8 @@ import { MarketplaceFeatures } from '@/FeaturesEnums';
 import { FieldError } from '@/form';
 import { PriceTooltip } from '@/price/PriceTooltip';
 
-export const WarningTooltip = () => {
+/** `inline`: right after a title or the tabs, instead of at the far end. */
+export const WarningTooltip = ({ inline }: { inline?: boolean }) => {
   const { submitErrors } = useFormState({
     subscription: { submitErrors: true },
   });
@@ -26,8 +27,10 @@ export const WarningTooltip = () => {
         />
       )}
       {!shouldConcealPrices && (
-        <div className="ms-auto text-quaternary">
-          <PriceTooltip size={20} />
+        <div
+          className={inline ? 'flex self-center' : 'ms-auto text-quaternary'}
+        >
+          <PriceTooltip size={inline ? 16 : 20} muted={inline} />
         </div>
       )}
     </>

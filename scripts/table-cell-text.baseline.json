@@ -42,7 +42,6 @@
   "src/proposals/manage/CallDiscussionsList.tsx": 1,
   "src/proposals/manage/reviewer-discovery/ReviewerDiscoverySection.tsx": 1,
   "src/proposals/offering-requests/OfferingRequestsList.tsx": 1,
-  "src/proposals/proposal/create/ResourceRequestsSummary.tsx": 1,
   "src/proposals/proposal/ProposalCallTabs.tsx": 1,
   "src/proposals/proposal/reviewer-suggestions/SuggestedReviewersSection.tsx": 1,
   "src/proposals/provider-calls/ProviderCallProposalsPage.tsx": 2,

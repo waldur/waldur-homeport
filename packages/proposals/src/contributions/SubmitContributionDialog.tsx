@@ -13,14 +13,24 @@ import { AlertItem, CloseDialogButton, ModalDialog } from 'waldur-ui';
 
 import { outcomeOptions } from '../outcomes';
 import { ProposalRef } from '../types';
+import {
+  proposalResourceRowsKey,
+  useProposalResourceRows,
+} from '../useProposalResourceRows';
 import { proposalWorkflowStatesKey } from '../workflow/queries';
 
 import { proposalContributionsKey } from './queries';
+import {
+  cleanRecommendedLimits,
+  getRecommendableComponents,
+} from './recommendedAmounts';
+import { RecommendedAmountsFields } from './RecommendedAmountsFields';
 
 interface SubmitContributionValues {
   outcome?: string;
   conditions?: string;
   comment?: string;
+  recommended_limits?: Record<string, number | string | null>;
 }
 
 /**
@@ -59,6 +69,31 @@ export const SubmitContributionDialog: FC<SubmitContributionDialogProps> = ({
   const options = useMemo(() => outcomeOptions(outcomes), [outcomes]);
   const { showErrorResponse } = useNotify();
   const [refusal, setRefusal] = useState<string>();
+  // Null on a step that collects no recommended amounts.
+  const collectsAmounts = Boolean(contribution.recommended_limits);
+  const requests = useProposalResourceRows(
+    collectsAmounts ? proposal.uuid : '',
+  );
+  const components = useMemo(
+    () =>
+      getRecommendableComponents(
+        requests.data ?? [],
+        contribution.requested_offering_uuid,
+        contribution.recommendable_components,
+      ),
+    [
+      requests.data,
+      contribution.requested_offering_uuid,
+      contribution.recommendable_components,
+    ],
+  );
+
+  const initialValues = useMemo(
+    () => ({
+      recommended_limits: contribution.recommended_limits ?? undefined,
+    }),
+    [contribution.recommended_limits],
+  );
 
   const submit = useManagedMutation<any, any, SubmitContributionValues>({
     mutationFn: (values) =>
@@ -72,6 +107,14 @@ export const SubmitContributionDialog: FC<SubmitContributionDialogProps> = ({
               ? (values.conditions ?? '')
               : '',
           comment: values.comment ?? '',
+          // Left out when the requests did not load: there was nothing to fill in.
+          ...(collectsAmounts && requests.data
+            ? {
+                recommended_limits: cleanRecommendedLimits(
+                  values.recommended_limits,
+                ),
+              }
+            : {}),
         },
       }),
     successMessage: translate('Contribution submitted.'),
@@ -91,12 +134,18 @@ export const SubmitContributionDialog: FC<SubmitContributionDialogProps> = ({
     invalidateQueries: [
       { queryKey: proposalContributionsKey(proposal.uuid) },
       { queryKey: proposalWorkflowStatesKey(proposal.uuid) },
+      ...(collectsAmounts
+        ? [{ queryKey: proposalResourceRowsKey(proposal.uuid) }]
+        : []),
     ],
   });
 
   return (
     <Form<SubmitContributionValues>
       onSubmit={(values) => submit.mutate(values)}
+      // Starts from what the contribution holds now. Reopening clears its
+      // recommendation, so a reopened one starts empty.
+      initialValues={initialValues}
     >
       {({ handleSubmit, values }) => (
         <form onSubmit={handleSubmit}>
@@ -109,6 +158,7 @@ export const SubmitContributionDialog: FC<SubmitContributionDialogProps> = ({
                 <CloseDialogButton variant="tertiary" />
                 <SubmitButton
                   submitting={submit.isPending}
+                  disabled={requests.isLoading}
                   label={translate('Submit')}
                 />
               </>
@@ -155,6 +205,17 @@ export const SubmitContributionDialog: FC<SubmitContributionDialogProps> = ({
                   'The conditions under which the offering can serve the proposal',
                 )}
               />
+            )}
+            {requests.isError && (
+              <AlertItem
+                variant="warning"
+                type="floating"
+                className="mb-4"
+                title={translate('Unable to load the requested amounts.')}
+              />
+            )}
+            {components.length > 0 && (
+              <RecommendedAmountsFields components={components} />
             )}
             <TextGroup
               name="comment"

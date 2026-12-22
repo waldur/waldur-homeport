@@ -30,7 +30,10 @@ import {
   StepContributionWithAnswers,
 } from 'waldur-js-client';
 
-import { getRequestedLines } from 'waldur-proposals';
+import {
+  getRecommendableComponents,
+  getRequestedLines,
+} from 'waldur-proposals';
 import {
   AccordionCard,
   AlertItem,
@@ -49,6 +52,7 @@ import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { PermissionEnum } from '@/permissions/enums';
 import { hasPermission } from '@/permissions/hasPermission';
+import { AmountsComparison } from '@/proposals/AmountsComparison';
 import { useArchivedCallReason } from '@/proposals/archivedCall';
 import { useAwardedResources } from '@/proposals/awardedResources';
 import { CoiDeclaration } from '@/proposals/coi-declaration/CoiDeclaration';
@@ -380,6 +384,32 @@ const RequestedAmounts: FC<{ requested: RequestedResource[] }> = ({
   );
 };
 
+/** What the offering's team recommended, beside what was requested. */
+const RecommendedAmounts: FC<{
+  requested: RequestedResource[];
+  contribution: StepContribution;
+}> = ({ requested, contribution }) => {
+  const components = getRecommendableComponents(
+    requested,
+    contribution.requested_offering_uuid,
+  );
+  return (
+    <div data-testid="contribution-recommended">
+      <AmountsComparison
+        id={`contribution-${contribution.uuid}`}
+        components={components.map(({ component }) => component)}
+        requested={Object.fromEntries(
+          components.map(({ component, requested: amount }) => [
+            component.type,
+            amount,
+          ]),
+        )}
+        recommended={contribution.recommended_limits}
+      />
+    </div>
+  );
+};
+
 /** What the viewer may do with a contribution, and the mutations doing it:
  *  shared by its row's actions menu and its details. */
 const useContributionActions = ({
@@ -520,6 +550,9 @@ const ContributionDetails: FC<ContributionCardProps> = ({
           run={run}
           awarded={awarded}
         />
+      ) : requested?.length &&
+        Object.keys(contribution.recommended_limits ?? {}).length ? (
+        <RecommendedAmounts requested={requested} contribution={contribution} />
       ) : requested?.length ? (
         <RequestedAmounts requested={requested} />
       ) : null}

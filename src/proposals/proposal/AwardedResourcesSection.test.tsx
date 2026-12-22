@@ -277,7 +277,7 @@ describe('AwardedResourcesSection', () => {
     }
     // The changed amount, with what was asked for beside it.
     expect(await screen.findByText('600 h')).toBeInTheDocument();
-    expect(screen.getByText('requested 1000 h')).toBeInTheDocument();
+    expect(screen.getByText('1,000 h')).toBeInTheDocument();
     // A request the award dropped stays visible as not awarded.
     expect(screen.getByText('GPU Burst Capacity')).toBeInTheDocument();
     expect(screen.getByText('Not awarded')).toBeInTheDocument();
