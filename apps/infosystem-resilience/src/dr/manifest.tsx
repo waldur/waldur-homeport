@@ -1,4 +1,4 @@
-import { DownloadSimpleIcon, FileCodeIcon } from '@phosphor-icons/react';
+import { CopyIcon, DownloadSimpleIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { dump } from 'js-yaml';
 import { FC, useMemo } from 'react';
@@ -9,11 +9,10 @@ import {
   InfosystemEnvironment,
   infosystemEnvironmentsDrManifestRetrieve,
 } from 'waldur-js-client';
+import { useNotify } from 'waldur-notifications';
 import {
   AlertItem,
   BaseButton,
-  CloseDialogButton,
-  CopyButton,
   LoadingSpinner,
   ModalDialog,
   saveFile,
@@ -33,6 +32,7 @@ export const manifestToYaml = (manifest: Record<string, unknown>) =>
 export const ManifestDialog: FC<{
   resolve: { infosystem: InfosystemEnvironment };
 }> = ({ resolve: { infosystem } }) => {
+  const { showSuccess } = useNotify();
   const query = useQuery({
     queryKey: [DR_QUERY_KEY, 'manifest', infosystem.uuid],
     queryFn: () =>
@@ -52,32 +52,35 @@ export const ManifestDialog: FC<{
       subtitle={
         <ScopeSubtitle label={translate('Infosystem')} name={infosystem.name} />
       }
-      iconNode={<FileCodeIcon weight="bold" />}
       footer={
-        <>
-          {text && (
-            <>
-              <CopyButton
-                value={text}
-                name={translate('manifest')}
-                label={translate('Copy')}
-                copiedLabel={translate('Copied')}
-              />
-              <BaseButton
-                variant="secondary"
-                label={translate('Download')}
-                iconNode={<DownloadSimpleIcon weight="bold" />}
-                onClick={() =>
-                  saveFile(
-                    new Blob([text], { type: 'application/yaml' }),
-                    fileName,
-                  )
-                }
-              />
-            </>
-          )}
-          <CloseDialogButton label={translate('Close')} />
-        </>
+        text ? (
+          <>
+            {/* Dialog footer buttons are all one size. */}
+            <BaseButton
+              variant="tertiary"
+              size="lg"
+              label={translate('Copy')}
+              iconNode={<CopyIcon weight="bold" />}
+              onClick={() =>
+                navigator.clipboard
+                  .writeText(text)
+                  .then(() => showSuccess(translate('Manifest copied.')))
+              }
+            />
+            <BaseButton
+              variant="secondary"
+              size="lg"
+              label={translate('Download')}
+              iconNode={<DownloadSimpleIcon weight="bold" />}
+              onClick={() =>
+                saveFile(
+                  new Blob([text], { type: 'application/yaml' }),
+                  fileName,
+                )
+              }
+            />
+          </>
+        ) : undefined
       }
     >
       {query.isLoading ? (

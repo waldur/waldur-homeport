@@ -1,4 +1,8 @@
-import { PlusIcon, ShieldCheckIcon } from '@phosphor-icons/react';
+import {
+  PencilSimpleIcon,
+  PlusCircleIcon,
+  PlusIcon,
+} from '@phosphor-icons/react';
 import { FC, ReactNode, useMemo } from 'react';
 import { NumberGroup, SelectGroup, StringGroup } from 'waldur-form';
 import { translate } from 'waldur-i18n-runtime';
@@ -171,6 +175,7 @@ const StoreStep: FC<WizardStepProps> = (props) => {
       {stores.data?.length === 0 && (
         <AlertItem
           variant="info"
+          type="floating"
           className="mb-4"
           title={translate(
             'The organization has no package store yet. Create one to back up this infosystem.',
@@ -190,7 +195,7 @@ const StoreStep: FC<WizardStepProps> = (props) => {
         placeholder={translate('None')}
       />
       <BaseButton
-        variant="tertiary"
+        variant="text-primary"
         size="sm"
         label={translate('Create store')}
         iconNode={<PlusIcon weight="bold" />}
@@ -239,7 +244,7 @@ const TargetsStep: FC<WizardStepProps> = (props) => {
         description={translate('In order: the first is used by default.')}
       />
       <BaseButton
-        variant="tertiary"
+        variant="text-primary"
         size="sm"
         label={translate('Create target')}
         iconNode={<PlusIcon weight="bold" />}
@@ -531,7 +536,11 @@ export const DrPolicyDialog: FC<{
       data={{ infosystem, policy, canManageTeam, reopen }}
       submitLabel={translate('Save')}
       modalProps={{
-        iconNode: <ShieldCheckIcon weight="bold" />,
+        iconNode: policy.created ? (
+          <PencilSimpleIcon weight="bold" />
+        ) : (
+          <PlusCircleIcon weight="bold" />
+        ),
         iconColor: 'success',
       }}
       onSubmit={async (values) => {

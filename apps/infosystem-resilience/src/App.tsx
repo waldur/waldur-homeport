@@ -69,13 +69,19 @@ const EnvironmentPage = ({
   return (
     <Page>
       <PageHeader
-        context={
-          <a href={environmentUrl(infosystem.uuid)} className="hover:underline">
-            {[infosystem.infosystem_name, infosystem.name]
-              .filter(Boolean)
-              .join(' › ')}
-          </a>
-        }
+        breadcrumbs={[
+          {
+            key: 'infosystem',
+            text: infosystem.infosystem_name,
+            to: portal.page(`/infosystems/${infosystem.infosystem}/`),
+          },
+          {
+            key: 'environment',
+            text: infosystem.name,
+            to: environmentUrl(infosystem.uuid),
+          },
+          { key: 'page', text: title, active: true },
+        ]}
         title={title}
       />
       {children}

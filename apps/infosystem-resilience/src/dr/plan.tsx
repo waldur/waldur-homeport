@@ -1,9 +1,8 @@
 import {
   ArrowDownIcon,
   ArrowUpIcon,
-  LockSimpleIcon,
   PencilSimpleIcon,
-  PlusIcon,
+  PlusCircleIcon,
   SignpostIcon,
 } from '@phosphor-icons/react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -48,6 +47,7 @@ import {
   BadgeVariant,
   BaseButton,
   HelpIcon,
+  ProgressSteps,
   PropertyCard,
   PropertyItem,
   ScrollRegion,
@@ -168,35 +168,13 @@ export const getWhoMayAct = (gate: PlanGate) => {
 /** The row's step or gate, with what sets it apart. */
 const StepCell: FC<{ row: DrPlanRow }> = ({ row }) => {
   if (!isGateRow(row)) {
-    return (
-      // Name and badge on one line, like the expandable rows' names.
-      <div className="flex items-center gap-1.5 whitespace-nowrap">
-        <span className="font-medium text-primary">{row.title}</span>
-        <Badge
-          variant="neutral"
-          size="sm"
-          leftIcon={<LockSimpleIcon weight="bold" />}
-          rightIcon={
-            <HelpIcon
-              size={14}
-              label={translate(
-                'The steps follow the components and their boot levels: change those to change the steps.',
-              )}
-            />
-          }
-          shape="pill"
-          tone="outline"
-          className="shrink-0"
-        >
-          {translate('Generated from the manifest')}
-        </Badge>
-      </div>
-    );
+    // The note under the table says the manifest sets the steps.
+    return <span className="text-primary">{row.title}</span>;
   }
   return (
     <div className="flex items-center gap-1.5 whitespace-nowrap">
       <SignpostIcon weight="bold" className="text-warning" aria-hidden />
-      <span className="font-medium text-primary">{row.gate.title}</span>
+      <span className="text-primary">{row.gate.title}</span>
       {!isGateEnabled(row.gate) && <DisabledStepBadge />}
     </div>
   );
@@ -324,7 +302,6 @@ export const PlanFindings: FC<{
           key={`${finding.code}-${finding.gate}-${index}`}
           variant={FINDING_VARIANTS[finding.severity] ?? 'info'}
           type="floating"
-          className="bg-primary"
           data-testid="dr-plan-finding"
           data-code={finding.code}
           title={finding.message}
@@ -410,59 +387,43 @@ const PlanSequencePreview: FC<{ plan: DrPlan }> = ({ plan }) => {
         </span>
       }
     >
+      {/* As a run's steps on the Recovery tab: the library's steps. */}
       <ScrollRegion
-        className="overflow-x-auto pt-4 pb-1.5"
+        className="overflow-x-auto pt-4"
         label={translate('Step sequence')}
       >
-        <ol
-          className="m-0 flex list-none gap-3 p-0"
-          data-testid="dr-plan-sequence"
-        >
-          {stages.map((stage, index) => (
-            <li
-              key={`${stage.stage}-${index}`}
-              className="flex min-w-40 flex-1 flex-col gap-2 rounded-md border border-secondary bg-secondary p-3"
-              data-testid="dr-plan-sequence-stage"
-            >
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-xs font-semibold text-primary">
-                  {getStageLabel(stage.stage)}
+        <ProgressSteps
+          className="min-w-160"
+          bgClass="bg-transparent"
+          // A preview: no stage is under way.
+          activeIndex={-1}
+          steps={stages.map((stage, index) => ({
+            key: `${stage.stage}-${index}`,
+            label: getStageLabel(stage.stage),
+            completed: false,
+            description: [
+              stage.seconds ? (
+                <span data-testid="dr-plan-sequence-estimate">
+                  {translate('≈ {estimate}', {
+                    estimate: formatSeconds(stage.seconds),
+                  })}
                 </span>
-                <span className="text-xs text-quaternary">
-                  {stage.seconds
-                    ? translate('≈ {estimate}', {
-                        estimate: formatSeconds(stage.seconds),
-                      })
-                    : null}
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-1">
-                {stage.rows.map((row) =>
-                  isGateRow(row) ? (
-                    <Badge
-                      key={row.key}
-                      variant="warning"
-                      size="sm"
-                      leftIcon={<SignpostIcon weight="bold" />}
-                      data-testid="dr-plan-sequence-gate"
-                    >
+              ) : null,
+              ...stage.rows.map((row) =>
+                isGateRow(row) ? (
+                  <>
+                    {translate('Gate:')}{' '}
+                    <span data-testid="dr-plan-sequence-gate">
                       {row.gate.title}
-                    </Badge>
-                  ) : (
-                    <Badge
-                      key={row.key}
-                      variant="neutral"
-                      size="sm"
-                      data-testid="dr-plan-sequence-step"
-                    >
-                      {row.title}
-                    </Badge>
-                  ),
-                )}
-              </div>
-            </li>
-          ))}
-        </ol>
+                    </span>
+                  </>
+                ) : (
+                  <span data-testid="dr-plan-sequence-step">{row.title}</span>
+                ),
+              ),
+            ].filter(Boolean),
+          }))}
+        />
       </ScrollRegion>
     </PropertyCard>
   );
@@ -576,14 +537,12 @@ export const StepsSettings: FC<{
       return null;
     }
     return (
-      <div
-        className="step-group-header step-group-header--phase"
+      <span
+        className="text-xs font-medium text-quaternary"
         data-testid="dr-plan-stage"
       >
-        <span className="step-group-header__title">
-          {getStageLabel(row.stage)}
-        </span>
-      </div>
+        {getStageLabel(row.stage)}
+      </span>
     );
   };
 
@@ -599,12 +558,12 @@ export const StepsSettings: FC<{
         <AlertItem
           variant="error"
           type="floating"
-          className="mb-5 bg-primary"
+          className="mb-4"
           data-testid="dr-plan-error"
           title={translate('Unable to load the plan.')}
           actions={
             <BaseButton
-              variant="tertiary"
+              variant="text-primary"
               size="sm"
               label={translate('Try again')}
               onClick={() => plan.refetch()}
@@ -624,7 +583,7 @@ export const StepsSettings: FC<{
         <AlertItem
           variant="info"
           type="floating"
-          className="mb-5 bg-primary"
+          className="mb-4"
           data-testid="dr-plan-unavailable"
           title={translate('{operation} cannot be requested yet.', {
             operation: getOperationTitle(operation),
@@ -667,7 +626,7 @@ export const StepsSettings: FC<{
                 variant="tertiary"
                 size="lg"
                 label={translate('Add gate')}
-                iconNode={<PlusIcon weight="bold" />}
+                iconNode={<PlusCircleIcon weight="bold" />}
                 onClick={() =>
                   openDialog(GateDialog, {
                     resolve: { infosystem, policy, operation },
@@ -738,6 +697,8 @@ export const StepsSettings: FC<{
           )
         }
         rowGroupHeader={rowGroupHeader}
+        // A stage heads its rows as a band, as grouped tables do elsewhere.
+        className="[&_[data-slot=table-group-header]]:[--table-row-bg:var(--bg-tertiary)] dark:[&_[data-slot=table-group-header]]:[--table-row-bg:var(--bg-quaternary)]"
       />
       <p className="mt-2.5 mb-0 text-xs text-quaternary">
         {translate(

@@ -475,7 +475,7 @@ describe('Disaster recovery: objectives and protection status', () => {
     );
     expect(
       screen.getByRole('link', {
-        name: 'Add the agent account with the DR service role',
+        name: 'Add a DR service',
       }),
     ).toBeInTheDocument();
     vi.mocked(useUser).mockReturnValue({
@@ -483,6 +483,17 @@ describe('Disaster recovery: objectives and protection status', () => {
       permissions: [],
       roles: new Map(),
     });
+  });
+
+  it('lists both reasons in one alert when backups cannot run', async () => {
+    vi.mocked(infosystemEnvironmentsDrPolicyRetrieve).mockResolvedValue({
+      data: { ...POLICY, store: null, dr_services: [] },
+    } as any);
+    openTab('protection');
+    renderPage();
+    expect(await screen.findByText('Backups cannot run')).toBeInTheDocument();
+    expect(screen.getByText('No package store is chosen.')).toBeInTheDocument();
+    expect(screen.queryByTestId('dr-no-service')).not.toBeInTheDocument();
   });
 
   it('lists the DR services, and when each was last seen', async () => {
@@ -1140,7 +1151,7 @@ describe('Disaster recovery: mixed permissions', () => {
     );
     expect(vi.mocked(useModal().openDialog).mock.calls.at(-1)[1]).toEqual({
       resolve: { infosystem: INFOSYSTEM },
-      size: 'xl',
+      size: 'lg',
     });
     // The policy's application checks follow the summary.
     expect(screen.getByText('Application checks')).toBeInTheDocument();

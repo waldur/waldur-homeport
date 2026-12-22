@@ -1,8 +1,4 @@
-import {
-  FileHtmlIcon,
-  LinkIcon,
-  ShareNetworkIcon,
-} from '@phosphor-icons/react';
+import { FileHtmlIcon, LinkIcon } from '@phosphor-icons/react';
 import { DateTime } from 'luxon';
 import { FC, useMemo, useState } from 'react';
 import {
@@ -232,8 +228,6 @@ export const StatusLinksDialog: FC<{
       subtitle={translate(
         'Read-only links to the protection and validation status, for someone without an account.',
       )}
-      iconNode={<ShareNetworkIcon weight="bold" />}
-      footer={<CloseDialogButton label={translate('Close')} />}
     >
       <div className="flex flex-col gap-4">
         {created && <CreatedLink link={created} />}
@@ -252,6 +246,12 @@ export const StatusLinksDialog: FC<{
           {...tableProps}
           columns={columns}
           hideTitle
+          // A dialog table's toolbar, as in the Feature rules dialog.
+          headerClassName="min-h-[40px] py-0"
+          minHeight="auto"
+          // One frame: the card holds the toolbar and the rows, so the
+          // border a dialog draws round a table's rows is dropped.
+          className="[&_[data-slot=table-responsive]]:rounded-none [&_[data-slot=table-responsive]]:border-0"
           verboseName={translate('status links')}
           placeholderHasRetry={false}
           emptyMessage={translate('No status link has been made yet.')}
@@ -269,7 +269,7 @@ export const StatusLinksDialog: FC<{
             adding ? null : (
               <BaseButton
                 variant="primary"
-                size="lg"
+                size="sm"
                 label={translate('New link')}
                 iconNode={<LinkIcon weight="bold" />}
                 onClick={() => {
