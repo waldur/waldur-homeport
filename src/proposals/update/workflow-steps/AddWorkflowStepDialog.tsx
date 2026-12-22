@@ -26,12 +26,15 @@ import {
 } from '@/proposals/workflow/queries';
 import { useNotify } from '@/store/notify';
 
+import { copyFormToStep } from './copyStepForm';
 import { useConfirmPathChange } from './pathChangeImpact';
 import {
   allocationDecisionLockedReason,
   buildStepBody,
   EMPTY_STEP_VALUES,
+  OfferedStepForm,
   stepFormPages,
+  stepFormToCopy,
   StepFormValues,
   stepSubmissionErrors,
 } from './stepForm';
@@ -42,6 +45,7 @@ import {
   submitShowingErrors,
   useStepFormPage,
 } from './StepFormWizard';
+import { useStepForms } from './useStepForms';
 import {
   ApplyKindDefaults,
   WorkflowStepFormFields,
@@ -225,19 +229,36 @@ export const AddWorkflowStepDialog: FC<Props> = ({ resolve }) => {
     [kinds],
   );
 
+  const { data: forms } = useStepForms(call.uuid, call.customer_uuid);
+
+  // A copy of a shared form is made once the step exists. When that fails,
+  // the step stays and the user is told it has no form.
   const submitMutation = useManagedMutation<
+    { formError?: unknown },
     unknown,
-    unknown,
-    CallWorkflowStepRequest
+    { body: CallWorkflowStepRequest; copy?: OfferedStepForm }
   >({
-    mutationFn: (body) =>
-      proposalProtectedCallsWorkflowStepsSet({
+    mutationFn: async ({ body, copy }) => {
+      const { data: added } = await proposalProtectedCallsWorkflowStepsSet({
         path: { uuid: call.uuid },
         body,
-      }),
+      });
+      if (!copy) return {};
+      return {
+        formError: await copyFormToStep(call.uuid, added.uuid, copy, null),
+      };
+    },
     successMessage: translate('Workflow step added.'),
     refetch,
     invalidateQueries: [{ queryKey: callWorkflowStepsKey(call.uuid) }],
+    onSuccess: ({ formError }) => {
+      if (formError) {
+        showErrorResponse(
+          formError,
+          translate('The step was added without its form.'),
+        );
+      }
+    },
   });
 
   const onSubmit = useCallback(
@@ -246,11 +267,14 @@ export const AddWorkflowStepDialog: FC<Props> = ({ resolve }) => {
       if (!kind) {
         return { kind: translate('Required') };
       }
+      const copy = stepFormToCopy(values, null, forms);
       const body: CallWorkflowStepRequest = {
         ...buildStepBody(values, kind),
         kind: kind.id,
         is_enabled: true,
       };
+      // The step gets a copy of the shared form once it exists.
+      if (copy) body.checklist = null;
       // The new step joins the end of the path of proposals submitted from
       // now on; cancelling keeps the dialog and its values.
       const lastOrder = steps.reduce((max, s) => Math.max(max, s.order), -1);
@@ -270,14 +294,14 @@ export const AddWorkflowStepDialog: FC<Props> = ({ resolve }) => {
       });
       if (!confirmed) return;
       try {
-        await submitMutation.mutateAsync(body);
+        await submitMutation.mutateAsync({ body, copy });
       } catch (error) {
         const errors = stepSubmissionErrors(error);
         if (errors) return errors;
         showErrorResponse(error, translate('Unable to add workflow step.'));
       }
     },
-    [kinds, submitMutation, showErrorResponse, steps, confirmPathChange],
+    [kinds, forms, submitMutation, showErrorResponse, steps, confirmPathChange],
   );
 
   return (

@@ -9,6 +9,7 @@ import {
   StepKind,
 } from 'waldur-js-client';
 
+import { replacedStepFormMessage } from 'waldur-proposals';
 import { AlertItem, BaseButton } from 'waldur-ui';
 
 import { LoadingSpinner } from '@/core/LoadingSpinner';
@@ -18,9 +19,15 @@ import { CloseDialogButton } from '@/modal/CloseDialogButton';
 import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { Call } from '@/proposals/types';
-import { findKind, stepName } from '@/proposals/workflow/constants';
+import { useConfirmReplaceForm } from '@/proposals/update/useConfirmReplaceForm';
+import {
+  findKind,
+  kindHasField,
+  stepName,
+} from '@/proposals/workflow/constants';
 import {
   callWorkflowStepsKey,
+  fetchCallWorkflowSteps,
   useWorkflowStepKinds,
 } from '@/proposals/workflow/queries';
 import {
@@ -30,13 +37,16 @@ import {
 } from '@/proposals/workflow-description/queries';
 import { useNotify } from '@/store/notify';
 
+import { copyFormToStep } from './copyStepForm';
 import { StepCheckPage } from './StepCheckPage';
 import {
   allocationDecisionLockedReason,
   buildStepBody,
   fieldFormName,
+  OfferedStepForm,
   StepFormPage,
   stepFormPages,
+  stepFormToCopy,
   StepFormValues,
   stepFormValues,
   stepSubmissionErrors,
@@ -48,6 +58,7 @@ import {
   submitShowingErrors,
   useStepFormPage,
 } from './StepFormWizard';
+import { useStepForms } from './useStepForms';
 import { WorkflowStepFormFields } from './WorkflowStepFormFields';
 
 interface Props {
@@ -248,16 +259,44 @@ export const WorkflowStepConfigDialog: FC<Props> = ({ resolve }) => {
 
   const queryClient = useQueryClient();
 
+  const { data: forms } = useStepForms(
+    call.uuid,
+    call.customer_uuid,
+    kindHasField(kind, 'checklist'),
+  );
+  const confirmReplace = useConfirmReplaceForm();
+
+  // A copy of a shared form is made once the settings are saved. When that
+  // fails, the settings stay saved and the user is told the form was not
+  // replaced.
   const submitMutation = useManagedMutation<
+    { formError?: unknown },
     unknown,
-    unknown,
-    PatchedCallWorkflowStepRequest
+    { body: PatchedCallWorkflowStepRequest; copy?: OfferedStepForm }
   >({
-    mutationFn: (body) =>
-      proposalProtectedCallsWorkflowStepsPartialUpdate({
+    mutationFn: async ({ body, copy }) => {
+      await proposalProtectedCallsWorkflowStepsPartialUpdate({
         path: { uuid: call.uuid, obj_uuid: step.uuid },
         body,
-      }),
+      });
+      if (!copy) return {};
+      return {
+        formError: await copyFormToStep(
+          call.uuid,
+          step.uuid,
+          copy,
+          step.checklist ?? null,
+        ),
+      };
+    },
+    onSuccess: ({ formError }) => {
+      if (formError) {
+        showErrorResponse(
+          formError,
+          translate('The settings were saved, but the step kept its form.'),
+        );
+      }
+    },
     successMessage: translate('Workflow step configuration updated.'),
     refetch,
     invalidateQueries: [
@@ -270,6 +309,21 @@ export const WorkflowStepConfigDialog: FC<Props> = ({ resolve }) => {
 
   const onSubmit = useCallback(
     async (values: StepFormValues) => {
+      const copy = stepFormToCopy(values, step.checklist, forms);
+      // A copy replacing a form of the call's own may delete that form.
+      if (copy && step.checklist && !step.checklist_shared) {
+        const steps = await queryClient
+          .fetchQuery({
+            queryKey: callWorkflowStepsKey(call.uuid),
+            queryFn: () => fetchCallWorkflowSteps(call.uuid),
+          })
+          .catch(() => [step]);
+        const confirmed = await confirmReplace(
+          step.checklist_name,
+          replacedStepFormMessage(call, step, steps),
+        );
+        if (!confirmed) return;
+      }
       const body: PatchedCallWorkflowStepRequest = {
         ...buildStepBody(values, kind),
         // Only when the user actually moved the switch, so saving an
@@ -279,8 +333,10 @@ export const WorkflowStepConfigDialog: FC<Props> = ({ resolve }) => {
           ? { is_enabled: values.is_enabled }
           : {}),
       };
+      // The step keeps its form until the copy replaces it.
+      if (copy) delete body.checklist;
       try {
-        await submitMutation.mutateAsync(body);
+        await submitMutation.mutateAsync({ body, copy });
       } catch (error) {
         // Pull the table back in line with the backend whatever happened.
         queryClient.invalidateQueries({
@@ -294,7 +350,16 @@ export const WorkflowStepConfigDialog: FC<Props> = ({ resolve }) => {
         );
       }
     },
-    [kind, step, submitMutation, queryClient, call.uuid, showErrorResponse],
+    [
+      kind,
+      step,
+      forms,
+      confirmReplace,
+      submitMutation,
+      queryClient,
+      call,
+      showErrorResponse,
+    ],
   );
 
   return (

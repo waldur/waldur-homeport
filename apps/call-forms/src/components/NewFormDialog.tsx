@@ -13,6 +13,7 @@ import {
   proposalProtectedCallsWorkflowStepsStartForm,
 } from 'waldur-js-client';
 import { useNotify } from 'waldur-notifications';
+import { replacedFormMessage, replacedStepFormMessage } from 'waldur-proposals';
 import {
   BaseButton,
   CloseDialogButton,
@@ -34,7 +35,6 @@ import {
   useCallSteps,
   useEditableCalls,
 } from '../queries';
-import { otherUses, stepsUsingApplicationForm } from '../stepForms';
 import { confirmDiscard } from '../unsavedChanges';
 
 type Source = 'template' | 'call' | 'step' | 'blank';
@@ -169,40 +169,6 @@ const useStartFailed = () => {
 };
 
 /**
- * What becomes of the call's application form when another one replaces it.
- * ``steps`` is undefined while the call's steps are not loaded.
- */
-const replacedFormMessage = (
-  call: EditableCall,
-  steps: CallStep[] | undefined,
-) => {
-  const form = call.compliance_checklist_name;
-  if (call.compliance_checklist_shared) {
-    return translate(
-      'This call stops using {form}. It stays available to the other calls and the portal.',
-      { form },
-    );
-  }
-  if (!steps) {
-    return translate(
-      '{form} belongs to this call only. It is deleted with its questions, unless a step of the call uses it too.',
-      { form },
-    );
-  }
-  const uses = stepsUsingApplicationForm(call, steps);
-  if (uses.length) {
-    return translate(
-      'The application stops using {form}. It stays on: {uses}.',
-      { form, uses: uses.join(', ') },
-    );
-  }
-  return translate(
-    '{form} belongs to this call only, so it is deleted with its questions.',
-    { form },
-  );
-};
-
-/**
  * Gives the call a form of its own, asking first when it would replace the
  * one it has. The form replaced is deleted only when nothing else uses it:
  * not another call, nor a step of this call.
@@ -248,32 +214,6 @@ export const useStartForm = (call: EditableCall, onDone?: () => void) => {
     );
   };
   return { start, isPending: mutation.isPending };
-};
-
-/** What becomes of the step's form when another one replaces it. */
-const replacedStepFormMessage = (
-  call: EditableCall,
-  step: CallStep,
-  steps: CallStep[],
-) => {
-  const form = step.checklist_name;
-  if (step.checklist_shared) {
-    return translate(
-      'This step stops using {form}. It stays available to the other calls and the portal.',
-      { form },
-    );
-  }
-  const uses = otherUses(call, step, steps);
-  if (uses.length) {
-    return translate('This step stops using {form}. It stays on: {uses}.', {
-      form,
-      uses: uses.join(', '),
-    });
-  }
-  return translate(
-    '{form} belongs to this step only. It is deleted with its questions, unless someone has already filled it in.',
-    { form },
-  );
 };
 
 /**

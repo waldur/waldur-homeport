@@ -37817,9 +37817,19 @@
     }
   },
   "How the user registered (e.g. eduTEAMS, local)": {},
+  "How this call uses the form": {
+    "context": {
+      "feature_area": "configuration"
+    }
+  },
   "How this page reads to the applicant, as far as your role lets you read it. Your own work on the proposal is on its own tab.": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "How this step uses the form": {
+    "context": {
+      "feature_area": "workflow-steps"
     }
   },
   "How to access": {
@@ -44993,6 +45003,11 @@
   "Make a copy": {
     "context": {
       "feature_area": "call-forms"
+    }
+  },
+  "Make a copy for this call": {
+    "context": {
+      "primary_ui_type": "label"
     }
   },
   "Make a copy for this step": {
@@ -55148,7 +55163,7 @@
   "ORCID OAuth Authorization URL. Use https://sandbox.orcid.org/oauth for testing.": {},
   "ORCID OAuth2 Client ID for reviewer profile integration.": {},
   "ORCID OAuth2 Client Secret.": {},
-  "ORCID OAuth2 Redirect URI. Typically {HOMEPORT_URL}/orcid-callback/": {
+  "ORCID OAuth2 Redirect URI. Must be {HOMEPORT_URL}/orcid-callback/, the portal page that completes the connection; register the same URI with ORCID.": {
     "context": {
       "variables": {
         "HOMEPORT_URL": {
@@ -56849,6 +56864,7 @@
       "action_type": "create"
     }
   },
+  "Only staff can edit the questions, and their changes also apply to this call.": {},
   "Only staff can manage OpenStack tenant.": {
     "context": {
       "action_type": "update"
@@ -70218,7 +70234,7 @@
   },
   "Replace form": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "update"
     }
   },
   "Replace key": {
@@ -70284,7 +70300,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "update"
     }
   },
   "Replace {name}?": {
@@ -86323,6 +86339,12 @@
       "feature_area": "call-management"
     }
   },
+  "The call has its own copy of the form.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "configuration"
+    }
+  },
   "The call has neither a panel chair nor a vice-chair yet.": {},
   "The call has no accepted offerings yet, so applicants cannot request any resources.": {
     "context": {
@@ -90640,6 +90662,12 @@
       "feature_area": "accounts"
     }
   },
+  "The settings were saved, but the step kept its form.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "workflow-steps"
+    }
+  },
   "The setup wizard guides you through connecting to Arrow and mapping customers to Waldur organizations. It saves the settings with sync disabled and no export type reference: set both in the settings to start syncing.": {
     "context": {
       "feature_area": "settings"
@@ -90892,6 +90920,12 @@
   },
   "The step starts together with the step before it, and the steps after both wait until both have ended.": {
     "context": {
+      "feature_area": "workflow-steps"
+    }
+  },
+  "The step was added without its form.": {
+    "context": {
+      "primary_ui_type": "error_message",
       "feature_area": "workflow-steps"
     }
   },
@@ -96893,6 +96927,12 @@
   "Unable to connect to the discovery endpoint.": {
     "context": {
       "feature_area": "steps"
+    }
+  },
+  "Unable to copy the form.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "configuration"
     }
   },
   "Unable to copy the questions.": {
@@ -104656,6 +104696,11 @@
       "feature_area": "ranking"
     }
   },
+  "Use the original": {
+    "context": {
+      "primary_ui_type": "label"
+    }
+  },
   "Use the up and down arrow keys to move it, space or enter to drop it, escape to cancel.": {
     "context": {
       "feature_area": "call-forms"
@@ -110540,6 +110585,7 @@
       "feature_area": "oauth"
     }
   },
+  "You can edit the questions. Later changes to the original won't affect this call.": {},
   "You can find offerings to order in the service catalog": {},
   "You can mark it done.": {},
   "You can no longer create this kind of token here.": {
@@ -115649,7 +115695,7 @@
   },
   "the application form": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "callForms"
     }
   },
   "the assistant": {

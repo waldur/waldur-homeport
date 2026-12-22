@@ -5,10 +5,13 @@ import {
   proposalProtectedCallsStepChecklistsList,
   proposalProtectedCallsWorkflowStepKindsList,
   proposalProtectedCallsWorkflowStepsSet,
+  proposalProtectedCallsWorkflowStepsStartForm,
 } from 'waldur-js-client';
 
 import { STEP_KINDS } from '@/proposals/workflow/stepKinds.fixture';
+import { useNotify } from '@/store/notify';
 import { renderWithProviders } from '@/test/harness';
+import { openAndSelectOption } from '@/test/select';
 
 import { AddWorkflowStepDialog } from './AddWorkflowStepDialog';
 
@@ -226,5 +229,73 @@ describe('AddWorkflowStepDialog', () => {
     await waitFor(() =>
       expect(screen.getByLabelText(/Allocation decision/)).toBeVisible(),
     );
+  });
+
+  describe('with a copy of a shared form', () => {
+    beforeEach(() => {
+      vi.mocked(proposalProtectedCallsStepChecklistsList).mockResolvedValue({
+        data: [
+          { uuid: 'shared-uuid', name: 'Shared review', owned_by_call: false },
+        ],
+      } as any);
+      vi.mocked(proposalProtectedCallsWorkflowStepsSet).mockResolvedValue({
+        data: { uuid: 'new-step-uuid' },
+      } as any);
+    });
+
+    const addWithSharedForm = async (user) => {
+      renderDialog();
+      await pickKind(user, 'Assessment');
+      await user.type(await screen.findByLabelText(/^Name/), 'Second opinion');
+      await goToPage(user, 'Outcome and review');
+      await openAndSelectOption(user, /^Checklist$/, 'Shared review');
+      expect(
+        screen.getByRole('radio', { name: /Make a copy for this call/ }),
+      ).toBeChecked();
+      await create(user);
+    };
+
+    it('adds the step, then gives it the copy', async () => {
+      const user = userEvent.setup();
+      vi.mocked(proposalProtectedCallsWorkflowStepsStartForm).mockResolvedValue(
+        {} as any,
+      );
+      await addWithSharedForm(user);
+
+      await waitFor(() =>
+        expect(
+          proposalProtectedCallsWorkflowStepsStartForm,
+        ).toHaveBeenCalledWith({
+          path: { uuid: 'call-uuid', obj_uuid: 'new-step-uuid' },
+          body: {
+            source: 'template',
+            checklist: 'shared-uuid',
+            name: 'Shared review',
+            replace: false,
+            replacing: null,
+          },
+        }),
+      );
+      expect(
+        vi.mocked(proposalProtectedCallsWorkflowStepsSet).mock.calls[0][0].body,
+      ).toMatchObject({ checklist: null });
+    });
+
+    it('keeps the step and says so when the copy is refused', async () => {
+      const user = userEvent.setup();
+      const refusal = { status: 400 };
+      vi.mocked(proposalProtectedCallsWorkflowStepsStartForm).mockRejectedValue(
+        refusal,
+      );
+      await addWithSharedForm(user);
+
+      const { showErrorResponse } = useNotify();
+      await waitFor(() =>
+        expect(showErrorResponse).toHaveBeenCalledWith(
+          refusal,
+          'The step was added without its form.',
+        ),
+      );
+    });
   });
 });
