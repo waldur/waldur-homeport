@@ -1,4 +1,5 @@
 import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as sdk from 'waldur-js-client';
 
@@ -82,9 +83,21 @@ describe('UsageCard', () => {
   });
 
   it('reads through the provider endpoints in the provider view', async () => {
-    // The team route is the consumer's: a provider-side role gets no answer
-    // from it, so it is not asked, and the offering comes from the provider.
-    answer(Promise.resolve([]));
+    // The consumer's routes answer 404 to a role only on the offering's side.
+    const member = (name: string) => ({
+      uuid: name,
+      username: `${name}@example.com`,
+      full_name: name,
+      offering_user_username: `${name}-login`,
+    });
+    vi.mocked(sdk.marketplaceProviderResourcesTeamList).mockResolvedValue({
+      data: [member('Alice'), member('Bob')],
+    } as any);
+    vi.mocked(getComponentsAndUsages).mockResolvedValue({
+      components: [],
+      usages: [],
+      userUsages: [{ username: 'Alice-login', usage: 1 }],
+    } as any);
 
     await renderCard(true);
 
@@ -93,6 +106,14 @@ describe('UsageCard', () => {
       expect.any(Number),
       expect.objectContaining({ providerView: true }),
     );
+    expect(sdk.marketplaceProviderResourcesTeamList).toHaveBeenCalledWith({
+      path: { uuid: 'resource-uuid' },
+    });
     expect(sdk.marketplaceResourcesTeamList).not.toHaveBeenCalled();
+
+    // Only members with usage are offered.
+    await userEvent.click(await screen.findByRole('combobox'));
+    expect(await screen.findByText('Alice')).toBeInTheDocument();
+    expect(screen.queryByText('Bob')).not.toBeInTheDocument();
   });
 });

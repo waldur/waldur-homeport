@@ -1,7 +1,11 @@
 import { ChartBarIcon, TableIcon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { marketplaceResourcesTeamList, Resource } from 'waldur-js-client';
+import {
+  marketplaceProviderResourcesTeamList,
+  marketplaceResourcesTeamList,
+  Resource,
+} from 'waldur-js-client';
 
 import {
   BaseButton,
@@ -33,9 +37,9 @@ export const UsageCard = ({
   providerView = false,
 }: {
   resource: Resource;
-  // Opened from the provider workspace: the offering is read through the
-  // provider endpoint, and the per-user filter is left out because the team
-  // route is the consumer's.
+  // Opened from the provider workspace: the offering and the team are read
+  // through the provider endpoints, as the consumer's answer 404 to a user
+  // with a role only on the offering's side.
   providerView?: boolean;
 }) => {
   const [mode, setMode] = useState<'chart' | 'table'>('chart');
@@ -66,7 +70,7 @@ export const UsageCard = ({
   // the per-user filter is left out for them rather than failing.
   const user = useUser();
   const canListTeam =
-    !providerView &&
+    providerView ||
     !isReadOnlyProjectReader(user, {
       uuid: resource.project_uuid,
       customer_uuid: resource.customer_uuid,
@@ -77,12 +81,14 @@ export const UsageCard = ({
     error: teamError,
     refetch: refetchTeam,
   } = useQuery({
-    queryKey: ['ResourceTeam', resource.uuid],
+    queryKey: ['ResourceTeam', resource.uuid, providerView],
 
     queryFn: () =>
-      marketplaceResourcesTeamList({ path: { uuid: resource.uuid } }).then(
-        (r) => r.data,
-      ),
+      (providerView
+        ? marketplaceProviderResourcesTeamList
+        : marketplaceResourcesTeamList)({
+        path: { uuid: resource.uuid },
+      }).then((r) => r.data),
 
     staleTime: UI_STALE_TIME,
     enabled: canListTeam,
