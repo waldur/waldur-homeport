@@ -485,6 +485,17 @@ describe('Disaster recovery: objectives and protection status', () => {
     });
   });
 
+  it('lists both reasons in one alert when backups cannot run', async () => {
+    vi.mocked(infosystemEnvironmentsDrPolicyRetrieve).mockResolvedValue({
+      data: { ...POLICY, store: null, dr_services: [] },
+    } as any);
+    openTab('protection');
+    renderPage();
+    expect(await screen.findByText('Backups cannot run')).toBeInTheDocument();
+    expect(screen.getByText('No package store is chosen.')).toBeInTheDocument();
+    expect(screen.queryByTestId('dr-no-service')).not.toBeInTheDocument();
+  });
+
   it('lists the DR services, and when each was last seen', async () => {
     openTab('protection');
     renderPage();

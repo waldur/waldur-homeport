@@ -3279,6 +3279,11 @@
       "feature_area": "freeipa"
     }
   },
+  "Add a DR service": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "Add a Network (CIDR) option to this offering to keep the subnets clear of its networks.": {
     "context": {
       "feature_area": "options"
@@ -4228,11 +4233,6 @@
   "Add template": {
     "context": {
       "feature_area": "auto-provisioning-rules"
-    }
-  },
-  "Add the agent account with the DR service role": {
-    "context": {
-      "feature_area": "dr"
     }
   },
   "Add the commands to run after the setup lines.": {},
@@ -11752,6 +11752,11 @@
     }
   },
   "Backup schedule": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "Backups cannot run": {
     "context": {
       "feature_area": "dr"
     }
@@ -49972,6 +49977,11 @@
       "feature_area": "dr"
     }
   },
+  "No DR service is in the infosystem team.": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
   "No Kubernetes cluster": {
     "context": {
       "feature_area": "my-infrastructure"
@@ -51774,6 +51784,11 @@
     }
   },
   "No package": {
+    "context": {
+      "feature_area": "dr"
+    }
+  },
+  "No package store is chosen.": {
     "context": {
       "feature_area": "dr"
     }
