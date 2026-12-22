@@ -1,12 +1,9 @@
-import { useQuery } from '@tanstack/react-query';
 import { UIView, useCurrentStateAndParams } from '@uirouter/react';
 import classNames from 'classnames';
 import { FC, useMemo } from 'react';
-import { proposalPublicCallsRetrieve } from 'waldur-js-client';
 
 import { useBreadcrumbs } from 'waldur-ui';
 
-import { SHORT_STALE_TIME } from '@/core/constants';
 import { lazyComponent } from '@/core/lazyComponent';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { isFeatureVisible } from '@/features/connect';
@@ -17,6 +14,7 @@ import { LayoutSlot } from '@/navigation/slots';
 import { useTitle } from '@/navigation/title';
 import { PageBarTab } from '@/navigation/types';
 import { usePageTabsTransmitter } from '@/navigation/usePageTabsTransmitter';
+import { usePublicCall } from '@/proposals/callQueries';
 
 import { usePublicCallBreadcrumbItems } from '../utils';
 
@@ -80,22 +78,7 @@ export const PublicCallDetailsContainer: FC = () => {
     params: { call_uuid },
   } = useCurrentStateAndParams();
 
-  const {
-    data: call,
-    isLoading,
-    error,
-    refetch,
-  } = useQuery({
-    queryKey: ['publicCall', call_uuid],
-
-    queryFn: () =>
-      proposalPublicCallsRetrieve({ path: { uuid: call_uuid } }).then(
-        (r) => r.data,
-      ),
-
-    refetchOnWindowFocus: false,
-    staleTime: SHORT_STALE_TIME,
-  });
+  const { data: call, isLoading, error, refetch } = usePublicCall(call_uuid);
 
   useTitle(call ? call.name : translate('Call details'));
 

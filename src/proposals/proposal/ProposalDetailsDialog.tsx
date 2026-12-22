@@ -1,18 +1,16 @@
-import { useQuery } from '@tanstack/react-query';
 import { FC } from 'react';
 import {
-  proposalPublicCallsRetrieve,
   ProposalWorkflowStepInstance,
   type ProposalReview,
 } from 'waldur-js-client';
 
 import { Tabs, TabsItem } from 'waldur-ui';
 
-import { SHORT_STALE_TIME } from '@/core/constants';
 import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 import { ModalDialog } from '@/modal/ModalDialog';
+import { usePublicCall } from '@/proposals/callQueries';
 import { usesCallVocabulary, showsCallContext } from '@/proposals/presentation';
 import { Proposal } from '@/proposals/types';
 
@@ -46,18 +44,7 @@ export const ProposalDetailsDialog: FC<ProposalDetailsDialogProps> = ({
     isLoading,
     error,
     refetch,
-  } = useQuery({
-    queryKey: ['publicCall', proposal.call_uuid],
-
-    queryFn: () =>
-      proposalPublicCallsRetrieve({ path: { uuid: proposal.call_uuid } }).then(
-        (r) => r.data,
-      ),
-
-    enabled: showsCallContext(),
-    refetchOnWindowFocus: false,
-    staleTime: SHORT_STALE_TIME,
-  });
+  } = usePublicCall(proposal.call_uuid, undefined, showsCallContext());
 
   const withCall = showsCallContext();
   const reviewTabs = reviews ?? [];
