@@ -1,0 +1,142 @@
+import { createElement, MouseEvent } from 'react';
+import { createAppRouter } from 'waldur-shell';
+
+import { confirmDiscard, hasUnsavedChanges } from './unsavedChanges';
+
+type Page =
+  | { page: 'application' }
+  | { page: 'project-details' }
+  | { page: 'steps' }
+  | { page: 'step'; stepUuid: string }
+  | { page: 'workflow-steps' }
+  | { page: 'checks' }
+  | { page: 'templates' }
+  | { page: 'template'; templateUuid: string };
+
+type Route = Page & {
+  /** The chosen call, from `?call=`. */
+  callUuid?: string;
+  /** The question a form opens on, from `?question=`. */
+  questionUuid?: string;
+};
+
+// The API writes uuids without dashes; a pasted one may have them.
+const normalizeUuid = (uuid: string | null | undefined) =>
+  uuid?.replace(/-/g, '').toLowerCase() || undefined;
+
+const parsePage = (path: string): Page => {
+  const [first, second] = path.split('/').filter(Boolean);
+  if (first === 'project-details') {
+    return { page: 'project-details' };
+  }
+  if (first === 'checks') {
+    return { page: 'checks' };
+  }
+  if (first === 'workflow' && second === 'steps') {
+    return { page: 'workflow-steps' };
+  }
+  if (first === 'templates') {
+    const templateUuid = normalizeUuid(second);
+    return templateUuid
+      ? { page: 'template', templateUuid }
+      : { page: 'templates' };
+  }
+  if (first !== 'steps') {
+    return { page: 'application' };
+  }
+  const stepUuid = normalizeUuid(second);
+  return stepUuid ? { page: 'step', stepUuid } : { page: 'steps' };
+};
+
+const router = createAppRouter<Route>({
+  appName: 'call-designer',
+  parse: (path, params) => ({
+    ...parsePage(path),
+    callUuid: normalizeUuid(params.get('call')),
+    questionUuid: normalizeUuid(params.get('question')),
+  }),
+});
+
+export const { useRoute, replace } = router;
+
+/** Opens another page of the app, asking first about unsaved changes. */
+export const leaveTo = async (href: string) => {
+  if (await confirmDiscard()) {
+    router.navigate(href);
+  }
+};
+
+/**
+ * For waldur-ui's LinkProvider: as the router's own, but a link to another
+ * page of the app asks first about unsaved changes. The portal's pages are
+ * plain links, which the browser's own leave warning covers.
+ */
+export const renderLink = (to: string) => {
+  if (!router.isAppHref(to)) {
+    return router.renderLink(to);
+  }
+  const follow = router.onLinkClick(to);
+  const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    const modified =
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button > 0;
+    if (!hasUnsavedChanges() || modified || event.defaultPrevented) {
+      follow(event);
+      return;
+    }
+    event.preventDefault();
+    void leaveTo(to);
+  };
+  return createElement('a', { href: to, onClick });
+};
+
+/** The application form page of a call, open on a question if one is given. */
+export const formHref = (callUuid?: string, questionUuid?: string) =>
+  router.href('', { call: callUuid, question: questionUuid });
+
+/** Which Project details fields the call asks applicants for. */
+export const projectDetailsHref = (callUuid?: string) =>
+  router.href('project-details/', { call: callUuid });
+
+/** The list of a call's workflow steps and their forms. */
+export const stepsHref = (callUuid?: string) =>
+  router.href('steps/', { call: callUuid });
+
+/** The form of one of a call's workflow steps, open on a question if one is
+ * given. */
+export const stepFormHref = (
+  callUuid: string,
+  stepUuid: string,
+  questionUuid?: string,
+) =>
+  router.href(`steps/${stepUuid}/`, { call: callUuid, question: questionUuid });
+
+/** The call's workflow steps, as the portal's Steps & settings tab edits
+ * them. */
+export const workflowStepsHref = (callUuid?: string) =>
+  router.href('workflow/steps/', { call: callUuid });
+
+/** What the workflow check found in the call's forms, steps and settings. */
+export const checksHref = (callUuid?: string) =>
+  router.href('checks/', { call: callUuid });
+
+/**
+ * The form templates, keeping the call chosen so the call's pages open on it
+ * again.
+ */
+export const templatesHref = (callUuid?: string) =>
+  router.href('templates/', { call: callUuid });
+
+/** A form template, open on a question if one is given. */
+export const templateHref = (
+  templateUuid: string,
+  callUuid?: string,
+  questionUuid?: string,
+) =>
+  router.href(`templates/${templateUuid}/`, {
+    call: callUuid,
+    question: questionUuid,
+  });

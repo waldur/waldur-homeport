@@ -39,7 +39,7 @@ interface QuestionFormProps {
   visibilityQuestions?: VisibilityQuestion[];
   // Unsaved questions: no answer guidance, no review triggers, no order.
   local?: boolean;
-  // A dialog of its own, or a panel beside the page (the Call forms app).
+  // A dialog of its own, or a panel beside the page (the Call designer app).
   layout?: 'dialog' | 'panel';
   // The panel's Cancel and Escape; the dialog closes itself.
   onCancel?(): void;

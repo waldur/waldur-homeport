@@ -16238,9 +16238,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"waldur-call-forms@workspace:apps/call-forms":
+"waldur-call-designer@workspace:apps/call-designer":
   version: 0.0.0-use.local
-  resolution: "waldur-call-forms@workspace:apps/call-forms"
+  resolution: "waldur-call-designer@workspace:apps/call-designer"
   dependencies:
     "@dnd-kit/core": "npm:^6.3.1"
     "@dnd-kit/sortable": "npm:^8.0.0"
@@ -16820,6 +16820,7 @@ __metadata:
   resolution: "waldur-proposals@workspace:packages/proposals"
   dependencies:
     "@types/react": "npm:^18.3.0"
+    classnames: "npm:^2.2.5"
     es-toolkit: "npm:^1.52.0"
     final-form-arrays: "npm:^3.1.0"
     react: "npm:^18.3.0"
@@ -16831,6 +16832,7 @@ __metadata:
     react: ^18.3.0
     react-dom: ^18.3.0
     react-final-form: ^6.5.9
+    react-final-form-arrays: ^3.1.4
     waldur-api-client: "workspace:*"
     waldur-auth-core: "workspace:*"
     waldur-form: "workspace:*"
@@ -16840,6 +16842,7 @@ __metadata:
     waldur-shell: "workspace:*"
     waldur-table: "workspace:*"
     waldur-ui: "workspace:*"
+    waldur-wizard: "workspace:*"
   languageName: unknown
   linkType: soft
 

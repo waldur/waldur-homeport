@@ -170,7 +170,7 @@ describe('CallUpdateContainer access', () => {
   });
 });
 
-describe('CallUpdateContainer Call forms notice', () => {
+describe('CallUpdateContainer Call designer notice', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(useCurrentStateAndParams).mockReturnValue({
@@ -184,10 +184,10 @@ describe('CallUpdateContainer Call forms notice', () => {
     vi.mocked(useQuickShortcuts).mockReturnValue({
       apps: [
         {
-          key: 'call-forms',
-          title: 'Call forms',
+          key: 'call-designer',
+          title: 'Call designer',
           description: '',
-          href: '/call-forms/',
+          href: '/call-designer/',
         },
       ],
       links: [],
@@ -209,13 +209,13 @@ describe('CallUpdateContainer Call forms notice', () => {
   it('offers to start a form on the tab with the form picker', async () => {
     await openCall('application-form', { compliance_checklist: null });
     expect(
-      screen.getByRole('link', { name: /Start in Call forms/ }),
+      screen.getByRole('link', { name: /Start in Call designer/ }),
     ).toBeTruthy();
   });
 
   it('says nothing of a missing form on the other application tabs', async () => {
     await openCall('applicant-eligibility', { compliance_checklist: null });
-    expect(screen.queryByRole('link', { name: /Call forms/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Call designer/ })).toBeNull();
   });
 
   it('links to the form from every application tab', async () => {
@@ -223,7 +223,7 @@ describe('CallUpdateContainer Call forms notice', () => {
       compliance_checklist: 'form-uuid',
     });
     expect(
-      screen.getByRole('link', { name: /Edit in Call forms/ }),
+      screen.getByRole('link', { name: /Edit in Call designer/ }),
     ).toBeTruthy();
   });
 });

@@ -30,7 +30,7 @@ import { useModal } from '@/modal/actions';
 import { PageBarTab } from '@/navigation/types';
 import { usePageTabsTransmitter } from '@/navigation/usePageTabsTransmitter';
 import { Call } from '@/proposals/types';
-import { useCallFormChecksHref } from '@/proposals/update/EditInCallFormsLink';
+import { useCallDesignerChecksHref } from '@/proposals/update/EditInCallDesignerLink';
 import { StepFormPage } from '@/proposals/update/workflow-steps/stepForm';
 import { WorkflowStepConfigDialog } from '@/proposals/update/workflow-steps/WorkflowStepConfigDialog';
 import { canUpdateCall } from '@/proposals/utils';
@@ -267,7 +267,7 @@ const ShowDisabledSwitch: FC = () => {
 const CheckTab: FC = () => {
   const { call, check, onOpenStep, hint, canConfigure } = useValidation();
   const openValidationTab = useOpenValidationTab();
-  const appHref = useCallFormChecksHref(call.uuid);
+  const appHref = useCallDesignerChecksHref(call.uuid);
   // The app edits only the forms of calls the user may change, as the steps.
   const formChecksHref = canConfigure ? appHref : null;
   const formChecksUnavailableReason = canConfigure

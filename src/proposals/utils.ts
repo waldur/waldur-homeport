@@ -15,7 +15,6 @@ import { usePresetBreadcrumbItems } from '@/navigation/header/breadcrumb/utils';
 import { PermissionEnum, RoleEnum } from '@/permissions/enums';
 import { hasPermission } from '@/permissions/hasPermission';
 import {
-  AllocationTime,
   Call,
   CallOfferingState,
   CallState,
@@ -26,15 +25,6 @@ import {
   checkIsOwnerOrStaff,
   checkIsStaffOrSupport,
 } from '@/workspace/selectors';
-
-// Allocation timing is a call-level policy on the allocation decision workflow
-// step (not per-round): 'on_decision' provisions immediately, 'fixed_date' uses
-// the round's allocation date.
-export const getAllocationTimeOptions = () =>
-  [
-    { value: 'on_decision', label: translate('On decision') },
-    { value: 'fixed_date', label: translate('Fixed date') },
-  ] as { value: AllocationTime; label: string }[];
 
 export const getCallStateOptions = () =>
   [

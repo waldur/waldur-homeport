@@ -4,6 +4,7 @@ import { UIRouter, UIView } from '@uirouter/react';
 import { FunctionComponent, Suspense } from 'react';
 import { Provider } from 'react-redux';
 
+import { setMatrixChatCheck } from 'waldur-proposals';
 import { ReauthenticationRoot } from 'waldur-shell';
 import { LinkProvider } from 'waldur-ui';
 
@@ -19,6 +20,7 @@ import { DrawerProvider } from '@/drawer/DrawerContext';
 import { DrawerRoot } from '@/drawer/DrawerRoot';
 import { RestoreOpenDrawer } from '@/drawer/RestoreOpenDrawer';
 import { MatrixRoot } from '@/matrix/MatrixRoot';
+import { isMatrixChatEnabled } from '@/matrix/utils';
 import { ModalProvider } from '@/modal/ModalContext';
 import { ModalRoot } from '@/modal/ModalRoot';
 import { RealtimeRoot } from '@/realtime/RealtimeRoot';
@@ -33,6 +35,10 @@ import { NotificationContainer } from './NotificationContainer';
 import { router } from './router';
 import { states } from './states';
 import { ThemeProvider } from './theme/ThemeProvider';
+
+// The workflow step settings (waldur-proposals) offer chat by the portal's
+// own switches.
+setMatrixChatCheck(isMatrixChatEnabled);
 
 states.forEach((state) => router.stateRegistry.register(state));
 
