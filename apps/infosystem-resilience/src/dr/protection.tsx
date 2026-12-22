@@ -136,6 +136,7 @@ export const DrServicesSummary: FC<{
       <AlertItem
         variant="warning"
         className="mt-4"
+        type="floating"
         data-testid="dr-no-service"
         title={translate(
           'No DR service is in the infosystem team, so the agent cannot take a backup.',

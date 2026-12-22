@@ -166,12 +166,17 @@ const ProtectionTab: FC<{
             <AlertItem
               variant="warning"
               className="mb-4"
+              type="floating"
               title={translate(
                 'No package store is chosen: the infosystem cannot be backed up.',
               )}
             />
           )}
-          <PropertyList variant="summary" data-testid="dr-policy-summary">
+          <PropertyList
+            variant="summary"
+            termWidth="lg"
+            data-testid="dr-policy-summary"
+          >
             <PropertyItem
               label={translate('Package store')}
               value={
