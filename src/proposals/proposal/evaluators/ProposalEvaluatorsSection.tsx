@@ -448,7 +448,7 @@ const endedCell = (row: ProposalRoleAssignment) => {
   return (
     <div className="flex flex-col">
       <span>
-        <span className="whitespace-nowrap">
+        <span className="page-sm:whitespace-nowrap">
           {formatDateTime(row.revoked_at)}
         </span>
         {row.revoked_by_full_name && (
@@ -568,7 +568,11 @@ const EndedHoldersTable: FC<EndedHoldersTableProps> = ({
         <div className="flex flex-col">
           <span>{row.user_full_name}</span>
           {row.user_email && (
-            <span className="text-quaternary">{row.user_email}</span>
+            // An address has no spaces to break at: on a phone it would push
+            // the other columns out of view.
+            <span className="text-quaternary page-max-sm:[overflow-wrap:anywhere]">
+              {row.user_email}
+            </span>
           )}
         </div>
       ),
