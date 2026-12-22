@@ -1,9 +1,14 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import { renderWithProviders } from '@/test/harness';
 
-import { ResourceFlags } from './ResourceFlags';
+import {
+  getGracePeriodPauseReason,
+  getNonPolicyReason,
+  ResourceFlags,
+} from './ResourceFlags';
 
 const pastEnd = '2020-01-01';
 
@@ -102,5 +107,82 @@ describe('ResourceFlags', () => {
 
     expect(screen.queryByText('In grace')).not.toBeInTheDocument();
     expect(screen.getByText('Expired')).toBeInTheDocument();
+  });
+});
+
+describe('getGracePeriodPauseReason', () => {
+  const reason = (entry, overrides = {}, field = 'paused') =>
+    getGracePeriodPauseReason(
+      {
+        ...inGrace,
+        attributes: { _policy_attribution: { [field]: entry } },
+        ...overrides,
+      } as any,
+      field,
+    );
+  const slurm = { policy_class: 'SlurmPeriodicUsagePolicy' };
+
+  it.each([
+    ['the grace period recorded itself', { source: 'grace_period' }],
+    ['nobody recorded the pause', undefined],
+    ['a policy only recorded its lift', { ...slurm, action: 'reset_pausing' }],
+  ])('names the grace period when %s', (_, entry) => {
+    expect(reason(entry)).toMatch(/is in its grace period, which ends on/);
+  });
+
+  it.each([
+    ['staff set it', { source: 'staff' }],
+    [
+      'a policy holds it',
+      { ...slurm, action: 'request_slurm_resource_pausing' },
+    ],
+  ])('names nothing when %s', (_, entry) => {
+    expect(reason(entry)).toBeNull();
+  });
+
+  it('names nothing outside the grace period or for another flag', () => {
+    expect(reason(undefined, { is_in_grace_period: false })).toBeNull();
+    expect(reason(undefined, {}, 'downscaled')).toBeNull();
+  });
+
+  it('names the grace period to a reader the attributes are withheld from', () => {
+    expect(reason(undefined, { attributes: undefined })).toMatch(
+      /in its grace period/,
+    );
+    expect(
+      reason(undefined, { attributes: undefined, is_in_grace_period: false }),
+    ).toBeNull();
+  });
+
+  it('gives way to the usage limit, and to staff, as the reason', () => {
+    const staffPause = {
+      ...inGrace,
+      attributes: { _policy_attribution: { paused: { source: 'staff' } } },
+    } as any;
+    expect(getNonPolicyReason(staffPause, 'paused')).toBe('Manually set');
+    expect(
+      getNonPolicyReason(
+        { ...staffPause, usage_limit_restriction: 'paused' },
+        'paused',
+      ),
+    ).toMatch(/usage reached the limit/);
+  });
+
+  it('is the tooltip of the Paused badge', async () => {
+    renderFlags({
+      ...inGrace,
+      state: 'OK',
+      paused: true,
+      offering_plugin_options: { supports_pausing: true },
+      attributes: {
+        _policy_attribution: { paused: { source: 'grace_period' } },
+      },
+    });
+
+    await userEvent.hover(screen.getByText('Paused'));
+
+    expect(
+      (await screen.findAllByText(/is in its grace period, which ends on/))[0],
+    ).toBeInTheDocument();
   });
 });

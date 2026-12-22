@@ -5,7 +5,10 @@ import { formatMediumDateTime } from '@/core/dateUtils';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 import { getUserLocale } from '@/i18n/LanguageUtilsService';
-import { POLICY_LABELS } from '@/marketplace/resources/details/ResourceFlags';
+import {
+  getNonPolicyReason,
+  POLICY_LABELS,
+} from '@/marketplace/resources/details/ResourceFlags';
 import { useProject } from '@/workspace/hooks';
 
 import { ResourceHealth } from '../types';
@@ -99,7 +102,7 @@ const ResourceHealthDetails: FC<{ row: ResourceHealth }> = ({ row }) => {
               </p>
             ) : (
               <p className="text-quaternary mb-0">
-                {translate('Manually set — no policy attribution recorded.')}
+                {getNonPolicyReason(resource, bucket)}
               </p>
             )}
           </>

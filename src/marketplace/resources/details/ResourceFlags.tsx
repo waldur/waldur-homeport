@@ -15,6 +15,8 @@ import { formatDate, formatMediumDateTime } from '@/core/dateUtils';
 import { translate } from '@/i18n';
 
 export interface PolicyAttribution {
+  /** Who set the flag when no policy did. */
+  source?: 'staff' | 'grace_period' | 'usage_limit';
   policy_class?: string;
   policy_uuid?: string;
   action?: string;
@@ -23,24 +25,69 @@ export interface PolicyAttribution {
   limit_cost?: string;
 }
 
+const getEntry = (
+  resource: Resource,
+  field: string,
+): PolicyAttribution | undefined => {
+  const attrs = resource.attributes as Record<string, unknown> | undefined;
+  const pa = attrs?.['_policy_attribution'] as
+    Record<string, PolicyAttribution> | undefined;
+  return pa?.[field];
+};
+
 export const getAttribution = (
   resource: Resource,
   field: string,
 ): PolicyAttribution | null => {
-  const attrs = resource.attributes as Record<string, unknown> | undefined;
-  if (!attrs) return null;
-  const pa = attrs['_policy_attribution'] as
-    Record<string, PolicyAttribution> | undefined;
-  const entry = pa?.[field];
-  // Only a policy's request explains a flag that is set. An entry staff wrote
-  // names no policy, and one a policy wrote when it lifted the flag (a
-  // ``reset_*`` action) outlives that lift: the flag was set again later, by
-  // the project grace period, say, which records nothing here.
+  const entry = getEntry(resource, field);
+  // Only a policy's request explains a flag that is set. An entry with a
+  // source names no policy, and one a policy wrote when it lifted the flag (a
+  // ``reset_*`` action) outlives that lift: the flag was set again later.
   if (!entry?.policy_class || entry.action?.startsWith('reset_')) {
     return null;
   }
   return entry;
 };
+
+/** Why the grace period holds the resource paused, or null when it does not.
+ *
+ * The entry's source decides. Without one (a pause from before the grace
+ * period recorded itself, or attributes the API withholds from read-only
+ * grants), a pause no policy explains is taken for the grace period's while the
+ * resource is in it.
+ */
+export const getGracePeriodPauseReason = (
+  resource: Resource,
+  field: string,
+): string | null => {
+  if (field !== 'paused') return null;
+  if (getAttribution(resource, field)) return null;
+  const source = getEntry(resource, field)?.source;
+  if (source ? source !== 'grace_period' : !resource.is_in_grace_period) {
+    return null;
+  }
+  if (!resource.is_in_grace_period) {
+    // The same hold keeps the resource paused until it is terminated.
+    return translate(
+      'Paused because the end date of this resource or its project has passed.',
+    );
+  }
+  return resource.grace_period_end_date
+    ? translate(
+        'Paused because this resource is in its grace period, which ends on {date}.',
+        { date: formatDate(resource.grace_period_end_date) },
+      )
+    : translate('Paused because this resource is in its grace period.');
+};
+
+/** Why a flag no policy explains is set (``getAttribution`` is null). */
+export const getNonPolicyReason = (
+  resource: Resource,
+  field: string,
+): string =>
+  resource.usage_limit_restriction === field
+    ? translate('Set automatically because reported usage reached the limit')
+    : (getGracePeriodPauseReason(resource, field) ?? translate('Manually set'));
 
 export const POLICY_LABELS: Record<string, string> = {
   ProjectEstimatedCostPolicy: 'Project cost policy',
@@ -97,9 +144,7 @@ const FlagBadge = ({
 
   const tooltipLabel = attribution
     ? formatAttribution(attribution)
-    : resource.usage_limit_restriction === field
-      ? translate('Set automatically because reported usage reached the limit')
-      : translate('Manually set');
+    : getNonPolicyReason(resource, field);
 
   return (
     <Tooltip label={tooltipLabel}>

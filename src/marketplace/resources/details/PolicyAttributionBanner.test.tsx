@@ -218,4 +218,50 @@ describe('PolicyAttributionBanner on a resource paused by a cost policy', () => 
       screen.queryByText('This was set manually by an administrator.'),
     ).not.toBeInTheDocument();
   });
+
+  it('says a pause staff set during the grace period is manual', () => {
+    renderWithProviders(
+      <PolicyAttributionBanner
+        resource={resource({
+          usage_limit_restriction: null,
+          is_in_grace_period: true,
+          attributes: {
+            _policy_attribution: { paused: { source: 'staff' } },
+          },
+        })}
+      />,
+      { queryClient },
+    );
+
+    expect(
+      screen.getByText('This was set manually by an administrator.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('Resource paused: grace period'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('names the end date once the grace period that paused it is over', () => {
+    renderWithProviders(
+      <PolicyAttributionBanner
+        resource={resource({
+          usage_limit_restriction: null,
+          is_in_grace_period: false,
+          attributes: {
+            _policy_attribution: { paused: { source: 'grace_period' } },
+          },
+        })}
+      />,
+      { queryClient },
+    );
+
+    expect(
+      screen.getByText('Resource paused: end date reached'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Paused because the end date of this resource or its project has passed.',
+      ),
+    ).toBeInTheDocument();
+  });
 });
