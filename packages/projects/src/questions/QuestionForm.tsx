@@ -39,7 +39,7 @@ interface QuestionFormProps {
   visibilityQuestions?: VisibilityQuestion[];
   // Unsaved questions: no answer guidance, no review triggers, no order.
   local?: boolean;
-  // A dialog of its own, or a panel beside the page (the Call forms app).
+  // A dialog of its own, or a panel beside the page (the Call designer app).
   layout?: 'dialog' | 'panel';
   // The panel's Cancel and Escape; the dialog closes itself.
   onCancel?(): void;
@@ -208,7 +208,7 @@ export const QuestionForm: FC<QuestionFormProps> = ({
                   }
                 : undefined
             }
-            className={layout === 'panel' ? 'flex h-full flex-col' : undefined}
+            className={layout === 'panel' ? 'flex min-h-0 flex-col' : undefined}
           >
             {onDirtyChange && (
               <FormSpy
@@ -231,11 +231,13 @@ export const QuestionForm: FC<QuestionFormProps> = ({
               >
                 <h2
                   tabIndex={-1}
-                  className="border-b border-secondary px-6 py-4 text-lg font-semibold"
+                  className="scroll-mb-24 border-b border-secondary px-6 py-4 text-lg font-semibold"
                 >
                   {title}
                 </h2>
-                <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
+                {/* The scroll margin keeps a focused field clear of the
+                  buttons below. */}
+                <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4 **:scroll-mb-24">
                   {lock.answers && (
                     <AlertItem
                       type="floating"
@@ -250,7 +252,9 @@ export const QuestionForm: FC<QuestionFormProps> = ({
                   )}
                   {tabs}
                 </div>
-                <div className="flex items-center gap-2 border-t border-secondary px-6 py-4">
+                {/* In view while the panel ends below the page's visible
+                  area, as StickyActionBar is. */}
+                <div className="sticky bottom-0 z-10 flex items-center gap-2 rounded-b-xl border-t border-secondary bg-primary px-6 py-4">
                   <div className="me-auto">{panelActions}</div>
                   <BaseButton
                     variant="tertiary"

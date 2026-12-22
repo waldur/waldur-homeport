@@ -201,7 +201,7 @@ export const MyNotificationsList = () => {
           ) : null;
         }}
         emptyMessage={translate(
-          'Emails Waldur sends you, such as order results, invoices and review assignments, show up here.',
+          'Emails sent to you, such as order results, invoices and review assignments, show up here.',
         )}
         tableActions={
           <BaseButton

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import type { MyTask } from 'waldur-js-client';
 import {
   fetchMyEvaluatorRoles,
   fetchMyOpenAssignmentBatches,
@@ -37,9 +38,33 @@ const useExpertQuery = <T>(
     ...REFRESH_ON_RETURN,
   });
 
-/** Everything waiting for the user, as the Tasks page and a proposal read it. */
-export const useMyTasks = () =>
-  useExpertQuery('tasks', useCurrentUser()?.uuid, fetchMyTasks);
+const withoutUpcoming = (tasks: MyTask[]) =>
+  tasks.filter((task) => !task.is_upcoming);
+
+/**
+ * The user's tasks, read once for the whole app with the steps coming up
+ * (`is_upcoming`), which only the Tasks page lists. Each hook selects what
+ * it needs from the one cached list.
+ */
+const useMyTaskList = (select?: (tasks: MyTask[]) => MyTask[]) => {
+  const userUuid = useCurrentUser()?.uuid;
+  return useQuery({
+    queryKey: [EXPERT_WORKSPACE_QUERY_KEY, 'tasks', userUuid],
+    queryFn: () => fetchMyTasks({ includeUpcoming: true }),
+    enabled: Boolean(userUuid),
+    select,
+    ...REFRESH_ON_RETURN,
+  });
+};
+
+/**
+ * Everything waiting for the user, as a proposal and a panel read it: the
+ * open work, without the steps not started yet.
+ */
+export const useMyTasks = () => useMyTaskList(withoutUpcoming);
+
+/** The open work, followed by the steps coming up: the Tasks page's list. */
+const useMyTasksWithUpcoming = () => useMyTaskList();
 
 /** The proposals the user's evaluator roles open to them now. */
 export const useMyRolesInEffect = () =>
@@ -83,7 +108,7 @@ export const useExpertTasks = () => {
     userUuid,
     fetchMyOpenAssignmentBatches,
   );
-  const tasks = useMyTasks();
+  const tasks = useMyTasksWithUpcoming();
 
   const queries = [contracts, roles, invitations, assignments, tasks];
   const conflicts = useMemo(
@@ -95,11 +120,25 @@ export const useExpertTasks = () => {
     [roles.data],
   );
   const reports = useMemo(
-    () => (tasks.data ?? []).filter(isReportTask),
+    () =>
+      (tasks.data ?? []).filter(
+        (task) => !task.is_upcoming && isReportTask(task),
+      ),
+    [tasks.data],
+  );
+  // Reports whose step has not started: listed, locked, and never counted.
+  const upcoming = useMemo(
+    () =>
+      (tasks.data ?? []).filter(
+        (task) => task.is_upcoming && isReportTask(task),
+      ),
     [tasks.data],
   );
   const otherCount = useMemo(
-    () => (tasks.data ?? []).filter(isOtherTask).length,
+    () =>
+      (tasks.data ?? []).filter(
+        (task) => !task.is_upcoming && isOtherTask(task),
+      ).length,
     [tasks.data],
   );
   const pendingAssignments = (assignments.data ?? []).reduce(
@@ -118,11 +157,13 @@ export const useExpertTasks = () => {
     invitations: invitations.data ?? [],
     assignments: assignments.data ?? [],
     reports,
+    upcoming,
     otherCount,
     /**
      * What the sidebar counts: the items the page asks the user to act on,
      * and the unsigned contracts. A role waiting for its contract is not
-     * counted: nothing on it is the user's to do until the contract is.
+     * counted: nothing on it is the user's to do until the contract is,
+     * nor is a report whose step has not started.
      */
     count:
       (contracts.data?.length ?? 0) +

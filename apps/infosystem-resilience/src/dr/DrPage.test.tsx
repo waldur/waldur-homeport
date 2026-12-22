@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -29,11 +29,18 @@ import { DrPage } from './DrPage';
 import { DrPolicyDialog } from './DrPolicyDialog';
 
 /**
+ * Lets the page's pending queries land, inside act() so the updates they
+ * make are not warned about.
+ */
+const settle = (ms = 50) =>
+  act(() => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+
+/**
  * An item of a panel's Actions menu: the labelled toggle, not a row's,
  * opened once the panel's data has come.
  */
 const panelAction = async (name: string) => {
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await settle();
   const toggle = await waitFor(() => {
     const found = screen
       .getAllByRole('button', { name: /Actions/ })
@@ -468,7 +475,7 @@ describe('Disaster recovery: objectives and protection status', () => {
     );
     expect(
       screen.getByRole('link', {
-        name: 'Add the agent account with the DR service role',
+        name: 'Add a DR service',
       }),
     ).toBeInTheDocument();
     vi.mocked(useUser).mockReturnValue({
@@ -476,6 +483,17 @@ describe('Disaster recovery: objectives and protection status', () => {
       permissions: [],
       roles: new Map(),
     });
+  });
+
+  it('lists both reasons in one alert when backups cannot run', async () => {
+    vi.mocked(infosystemEnvironmentsDrPolicyRetrieve).mockResolvedValue({
+      data: { ...POLICY, store: null, dr_services: [] },
+    } as any);
+    openTab('protection');
+    renderPage();
+    expect(await screen.findByText('Backups cannot run')).toBeInTheDocument();
+    expect(screen.getByText('No package store is chosen.')).toBeInTheDocument();
+    expect(screen.queryByTestId('dr-no-service')).not.toBeInTheDocument();
   });
 
   it('lists the DR services, and when each was last seen', async () => {
@@ -714,37 +732,43 @@ describe('Disaster recovery: operations', () => {
   });
 
   it('refreshes the header and the tables when the running operation ends', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    let running = true;
-    vi.mocked(infosystemDrOperationsList).mockImplementation((({ query }) =>
-      Promise.resolve(
-        mockListResponse(
-          query.state && !running
-            ? []
-            : [operation('op-1', running ? 'RUNNING' : 'COMPLETED', 43)],
-        ),
-      )) as any);
-    openTab('operations');
-    renderPage();
-    await screen.findByText('43%');
-    const countCalls = vi.mocked(infosystemDrValidationsCount).mock.calls
-      .length;
-    const tableCalls = vi
-      .mocked(infosystemDrOperationsList)
-      .mock.calls.filter(([options]) => !options.query.state).length;
-    running = false;
-    await vi.advanceTimersByTimeAsync(10000);
-    await waitFor(() =>
+    // The clock moves only when the test moves it, and always inside act():
+    // a clock that also follows real time runs the page's polls and tooltip
+    // timers outside act(), and React logs each update with its whole
+    // component stack.
+    vi.useFakeTimers();
+    try {
+      let running = true;
+      vi.mocked(infosystemDrOperationsList).mockImplementation((({ query }) =>
+        Promise.resolve(
+          mockListResponse(
+            query.state && !running
+              ? []
+              : [operation('op-1', running ? 'RUNNING' : 'COMPLETED', 43)],
+          ),
+        )) as any);
+      openTab('operations');
+      renderPage();
+      await act(() => vi.advanceTimersByTimeAsync(100));
+      expect(screen.getByText('43%')).toBeInTheDocument();
+      const countCalls = vi.mocked(infosystemDrValidationsCount).mock.calls
+        .length;
+      const tableCalls = vi
+        .mocked(infosystemDrOperationsList)
+        .mock.calls.filter(([options]) => !options.query.state).length;
+      running = false;
+      await act(() => vi.advanceTimersByTimeAsync(10000));
       expect(
         vi.mocked(infosystemDrValidationsCount).mock.calls.length,
-      ).toBeGreaterThan(countCalls),
-    );
-    expect(
-      vi
-        .mocked(infosystemDrOperationsList)
-        .mock.calls.filter(([options]) => !options.query.state).length,
-    ).toBeGreaterThan(tableCalls);
-    vi.useRealTimers();
+      ).toBeGreaterThan(countCalls);
+      expect(
+        vi
+          .mocked(infosystemDrOperationsList)
+          .mock.calls.filter(([options]) => !options.query.state).length,
+      ).toBeGreaterThan(tableCalls);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('aborts an operation that is still going, from its row menu', async () => {
@@ -879,7 +903,7 @@ describe('Disaster recovery: operation details', () => {
     openTab('protection');
     renderPage();
     await screen.findByRole('tab', { name: /Protection/ });
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await settle();
     expect(screen.queryByTestId('dr-active-operation')).not.toBeInTheDocument();
   });
 
@@ -1127,7 +1151,7 @@ describe('Disaster recovery: mixed permissions', () => {
     );
     expect(vi.mocked(useModal().openDialog).mock.calls.at(-1)[1]).toEqual({
       resolve: { infosystem: INFOSYSTEM },
-      size: 'xl',
+      size: 'lg',
     });
     // The policy's application checks follow the summary.
     expect(screen.getByText('Application checks')).toBeInTheDocument();

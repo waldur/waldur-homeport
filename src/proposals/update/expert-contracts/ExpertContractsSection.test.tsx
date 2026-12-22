@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { proposalExpertContractsUncontractedList } from 'waldur-js-client';
+import { proposalExpertContractsExpertsList } from 'waldur-js-client';
 
 import { renderWithProviders } from '@/test/harness';
 
@@ -50,44 +50,67 @@ const call = {
 } as any;
 
 describe('ExpertContractsSection', () => {
-  it('lists the contracts of the call and the roles held without one', () => {
+  it('lists the contracts of the call and its experts', () => {
     renderWithProviders(<ExpertContractsSection call={call} />);
     expect(
       screen.getByRole('region', { name: 'Expert contracts' }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole('region', { name: 'Roles without a signed contract' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Experts' })).toBeInTheDocument();
     expect(tables.ExpertContracts.filter).toEqual({ call_uuid: 'call-uuid' });
     expect(
       screen.queryByText('The call does not require expert contracts.'),
     ).not.toBeInTheDocument();
   });
 
-  it('asks for the roles without a contract in the round picked', async () => {
-    vi.mocked(proposalExpertContractsUncontractedList).mockResolvedValueOnce({
-      data: [
+  it('lists the experts of the round picked, those waiting first when asked', async () => {
+    const row = (values: any) => ({
+      user_full_name: 'Rita Reviewer',
+      user_email: 'rita@example.com',
+      round_name: 'Cut-off 1',
+      assignments: [
         {
-          user_uuid: 'u1',
-          user_full_name: 'Rita Reviewer',
-          user_email: 'rita@example.com',
-          role_name: 'CALL.REVIEWER',
-          round_uuid: null,
-          round_name: null,
+          kind: 'reviewer',
+          name: 'Reviewer',
+          proposal_uuid: null,
+          proposal_name: null,
         },
+      ],
+      contract_state: 'none',
+      contract_uuid: null,
+      contract_round_uuid: null,
+      expert_signed_on: null,
+      ju_signed_on: null,
+      signed_on: null,
+      reference: null,
+      ...values,
+    });
+    vi.mocked(proposalExpertContractsExpertsList).mockResolvedValue({
+      data: [
+        row({ user_uuid: 'u1', round_uuid: 'round-1', pending: true }),
+        row({
+          user_uuid: 'u2',
+          round_uuid: 'round-1',
+          pending: false,
+          contract_state: 'signed',
+        }),
       ],
     } as any);
     renderWithProviders(<ExpertContractsSection call={call} />);
-    const page = await tables.ExpertContractsUncontracted.fetchData({
+    const page = await tables.ExpertContractsExperts.fetchData({
       currentPage: 1,
       pageSize: 10,
       filter: { round_uuid: 'round-1' },
     });
-    expect(proposalExpertContractsUncontractedList).toHaveBeenCalledWith({
+    expect(proposalExpertContractsExpertsList).toHaveBeenCalledWith({
       query: { call_uuid: 'call-uuid', round_uuid: 'round-1' },
     });
-    expect(page.resultCount).toBe(1);
-    expect(page.rows[0].uuid).toBe('u1-CALL.REVIEWER-call');
+    expect(page.rows.map((r) => r.uuid)).toEqual(['u1-round-1', 'u2-round-1']);
+    const waiting = await tables.ExpertContractsExperts.fetchData({
+      currentPage: 1,
+      pageSize: 10,
+      filter: { waitingOnly: true },
+    });
+    expect(waiting.rows.map((r) => r.uuid)).toEqual(['u1-round-1']);
   });
 
   it('says when the call does not require contracts yet', () => {

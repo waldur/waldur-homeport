@@ -1,11 +1,12 @@
 import { EnvelopeSimpleIcon } from '@phosphor-icons/react';
 import { useQueryClient } from '@tanstack/react-query';
-import { createContext, FC, ReactNode, useCallback, useMemo } from 'react';
+import { FC, ReactNode, useCallback, useMemo } from 'react';
 import {
   CallWorkflowStep,
   WorkflowStepResponsibleUser,
 } from 'waldur-js-client';
 
+import { WorkflowStepsContextValue } from 'waldur-proposals';
 import { Badge, BaseButton, EmptyState } from 'waldur-ui';
 
 import { lazyComponent } from '@/core/lazyComponent';
@@ -41,22 +42,6 @@ const DirectEmailInviteDialog = lazyComponent(() =>
     (m) => ({ default: m.DirectEmailInviteDialog }),
   ),
 );
-
-/**
- * What the steps table knows that a step's expanded row needs to manage the
- * people on it: the call, its other steps (to name the step assigning an
- * evaluator role) and whether the call may be changed.
- */
-export interface WorkflowStepsContextValue {
-  call?: Call;
-  steps: CallWorkflowStep[];
-  isReadOnly?: boolean;
-  viewOnly?: boolean;
-}
-
-export const WorkflowStepsContext = createContext<WorkflowStepsContextValue>({
-  steps: [],
-});
 
 /**
  * Where the people on a step come from, which decides where they are

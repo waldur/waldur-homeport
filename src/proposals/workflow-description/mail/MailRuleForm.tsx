@@ -13,7 +13,12 @@ import {
 
 import { AlertItem, BaseButton } from 'waldur-ui';
 
-import { BooleanGroup, NumberGroup, SelectGroup } from '@/form';
+import {
+  composeValidators,
+  validateEmails,
+  validateMaxLength,
+} from '@/core/validators';
+import { BooleanGroup, NumberGroup, SelectGroup, StringGroup } from '@/form';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { useCallProposalRoles } from '@/proposals/proposal-roles/queries';
@@ -37,7 +42,17 @@ export interface RuleValues {
   is_enabled: boolean;
   proposal_role?: string | null;
   notified_proposal_roles: string[];
+  extra_emails?: string | null;
 }
+
+/** The model's `max_length` of the rule's extra addresses. */
+const EXTRA_EMAILS_MAX_LENGTH = 640;
+// Checked, not capped with the native `maxLength`, which would cut a pasted
+// list short and could leave a wrong address that still reads as one.
+const validateExtraEmails = composeValidators(
+  validateEmails,
+  validateMaxLength(EXTRA_EMAILS_MAX_LENGTH),
+);
 
 const NAMES_ROLE = ['proposal_role', 'proposal_role_lead'];
 const RULE_FIELDS = [
@@ -47,6 +62,7 @@ const RULE_FIELDS = [
   'is_enabled',
   'proposal_role',
   'notified_proposal_roles',
+  'extra_emails',
 ];
 
 const ruleSubmissionErrors = (error: unknown): Record<string, string> => {
@@ -118,6 +134,7 @@ export const RuleForm: FC<{
             is_enabled: rule.is_enabled ?? true,
             proposal_role: rule.proposal_role ?? null,
             notified_proposal_roles: rule.notified_proposal_roles ?? [],
+            extra_emails: rule.extra_emails ?? '',
           }
         : {
             trigger: 'step_started',
@@ -126,6 +143,7 @@ export const RuleForm: FC<{
             is_enabled: true,
             proposal_role: null,
             notified_proposal_roles: [],
+            extra_emails: '',
             ...defaults,
           },
     [rule, defaults],
@@ -146,6 +164,9 @@ export const RuleForm: FC<{
       notified_proposal_roles: isApplicantAudience(values.recipient, step)
         ? values.notified_proposal_roles
         : [],
+      // An emptied field is left out of the values: sent empty, it clears
+      // the addresses.
+      extra_emails: values.extra_emails ?? '',
     };
     let saved: string | undefined;
     try {
@@ -254,6 +275,22 @@ export const RuleForm: FC<{
               }))}
             />
           )}
+          <StringGroup
+            name="extra_emails"
+            label={translate('Extra email addresses')}
+            placeholder={translate('Enter email addresses separated by commas')}
+            description={
+              isApplicantAudience(values.recipient, step)
+                ? translate(
+                    'Comma-separated addresses copied (Cc) on the mail to the applicant, such as a shared mailbox. An address the mail already reaches is not added again. Nothing is sent when the rule reaches nobody.',
+                  )
+                : translate(
+                    'Comma-separated addresses that each receive their own copy of the mail, such as a shared mailbox. An address the mail already reaches is not mailed again. Nothing is sent when the rule reaches nobody.',
+                  )
+            }
+            showCharacterCount
+            validate={validateExtraEmails}
+          />
           <BooleanGroup name="is_enabled" label={translate('Enabled')} />
           {footerSlot &&
             createPortal(

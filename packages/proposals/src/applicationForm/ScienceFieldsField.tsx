@@ -62,6 +62,7 @@ export const ScienceFieldsField: FC<OwnProps> = ({
     <FormGroup
       label={translate('Science fields')}
       required={required}
+      space={4}
       description={translate(
         'The research fields of the project, each with its share in percent. The shares must total 100% to submit; the field with the largest share decides which panel evaluates the proposal.',
       )}

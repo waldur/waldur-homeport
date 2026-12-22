@@ -8,6 +8,7 @@ import { Call } from '@/proposals/types';
 import { ExpandableContainer } from '@/table/ExpandableContainer';
 
 import { CallOfferingComponentRules } from './CallOfferingComponentRules';
+import { CallOfferingOptionalToAcceptField } from './CallOfferingOptionalToAcceptField';
 import { CallOfferingRequestChecklistField } from './CallOfferingRequestChecklistField';
 
 interface CallOfferingExpandableRowProps {
@@ -28,6 +29,14 @@ export const CallOfferingExpandableRow: FunctionComponent<
     />
     <div className="mt-3">
       <CallOfferingRequestChecklistField
+        offering={row}
+        call={call}
+        refetch={refetch}
+        readOnlyReason={readOnlyReason}
+      />
+    </div>
+    <div className="mt-3">
+      <CallOfferingOptionalToAcceptField
         offering={row}
         call={call}
         refetch={refetch}

@@ -10,6 +10,7 @@ import {
   isDisplayOnlyQuestionType,
   isGroupAnswerComplete,
   isQuestionFileType,
+  isSumQuestion,
   RepeatingGroupQuestion,
 } from 'waldur-projects';
 
@@ -149,8 +150,10 @@ export const getMissingComplianceAnswers = <Q extends ComplianceQuestion>(
       ) {
         return [{ ...question, position, invalid: true }];
       }
+      // A sum is worked out on the server from its inputs, never given.
       if (
         question.required &&
+        !isSumQuestion(question) &&
         !isComplianceQuestionAnswered(question, value, meetsDependencies)
       ) {
         return [{ ...question, position, invalid: false }];

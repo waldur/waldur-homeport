@@ -70,6 +70,7 @@ export const AuthEnum = {
 export const CallEnum = {
   call_document_added: 'call_document_added',
   call_document_removed: 'call_document_removed',
+  expert_assignments_activated: 'expert_assignments_activated',
   review_assignment_force_unblocked: 'review_assignment_force_unblocked',
   review_assignments_closed_on_leaving_pool: 'review_assignments_closed_on_leaving_pool',
   reviewer_invitation_force_accepted: 'reviewer_invitation_force_accepted',
@@ -419,6 +420,7 @@ export const ProposalEnum = {
   proposal_change_request_closed: 'proposal_change_request_closed',
   proposal_changes_requested: 'proposal_changes_requested',
   proposal_changes_submitted: 'proposal_changes_submitted',
+  proposal_contribution_deadline_extended: 'proposal_contribution_deadline_extended',
   proposal_contribution_reopened: 'proposal_contribution_reopened',
   proposal_contribution_submitted: 'proposal_contribution_submitted',
   proposal_created: 'proposal_created',
@@ -683,6 +685,7 @@ export const UsersEnum = {
   auth_login_failed_with_saml2: 'auth_login_failed_with_saml2',
   auth_login_failed_with_username: 'auth_login_failed_with_username',
   auth_login_failed_with_valimo: 'auth_login_failed_with_valimo',
+  cookie_consent_updated: 'cookie_consent_updated',
   dedicated_user_created: 'dedicated_user_created',
   event_consumer_registered_with_broad_credential: 'event_consumer_registered_with_broad_credential',
   event_consumer_resync_requested: 'event_consumer_resync_requested',

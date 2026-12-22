@@ -13,6 +13,7 @@ export const getFieldLabel = (field: ProposalFieldName): string =>
     description: translate('Description'),
     science_fields: translate('Science fields'),
     supporting_documentation: translate('Supporting documentation'),
+    contact_emails: translate('Contact emails'),
   })[field] ?? field;
 
 export const getStateLabel = (state: ProposalFieldState): string =>
@@ -37,6 +38,7 @@ export const getUsageLabel = (usage: ProposalFieldUsage): string =>
     manager_lists: translate('Proposal lists'),
     ai_assistant: translate('AI assistant'),
     export_import: translate('Export'),
+    applicant_mail_copies: translate('Copies of the mail to the applicant'),
   })[usage] ?? usage;
 
 /**

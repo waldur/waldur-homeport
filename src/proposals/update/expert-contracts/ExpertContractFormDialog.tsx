@@ -25,6 +25,8 @@ import { useManagedMutation } from '@/modal/useManagedMutation';
 import { UserListOptionInline } from '@/project/team/UserListOptionInline';
 import { Call } from '@/proposals/types';
 
+import { notInFuture, todayISO } from './signatureDates';
+
 /** The round select's value for a contract covering every round. */
 export const WHOLE_CALL = 'whole-call';
 
@@ -38,7 +40,8 @@ interface ExpertOption {
 export interface ExpertContractFormValues {
   user: ExpertOption;
   round: string;
-  signed_on?: string | Date | null;
+  expert_signed_on?: string | Date | null;
+  ju_signed_on?: string | Date | null;
   reference?: string;
   notes?: string;
 }
@@ -54,7 +57,10 @@ export const getContractRoundOptions = (call: Pick<Call, 'rounds'>) => [
 /** The fields a contract's form saves, as the API takes them. */
 export const expertContractBody = (values: ExpertContractFormValues) => ({
   round: values.round && values.round !== WHOLE_CALL ? values.round : null,
-  signed_on: values.signed_on ? formatISODate(values.signed_on) : null,
+  expert_signed_on: values.expert_signed_on
+    ? formatISODate(values.expert_signed_on)
+    : null,
+  ju_signed_on: values.ju_signed_on ? formatISODate(values.ju_signed_on) : null,
   reference: values.reference?.trim() ?? '',
   notes: values.notes ?? '',
 });
@@ -68,17 +74,19 @@ interface ExpertContractFormDialogProps {
   resolve: {
     call: Call;
     contract?: ExpertContract;
+    /** A new contract's expert and round, picked where it was asked for. */
+    initial?: { user: ExpertOption; round?: string | null };
     refetch(): void;
   };
 }
 
 /**
  * Records an expert's contract for a round of the call, or for the whole
- * call. While the call requires contracts, the expert can be given a panel
- * or reviewer role there only once the contract is recorded as signed.
+ * call, and each party's signature. While the call requires contracts, what
+ * the expert was named for there opens to them once both have signed.
  */
 export const ExpertContractFormDialog: FC<ExpertContractFormDialogProps> = ({
-  resolve: { call, contract, refetch },
+  resolve: { call, contract, initial, refetch },
 }) => {
   const isEdit = Boolean(contract);
   const roundOptions = useMemo(() => getContractRoundOptions(call), [call]);
@@ -93,12 +101,15 @@ export const ExpertContractFormDialog: FC<ExpertContractFormDialogProps> = ({
               email: contract.user_email,
             },
             round: contract.round ?? WHOLE_CALL,
-            signed_on: contract.signed_on ?? undefined,
+            expert_signed_on: contract.expert_signed_on ?? undefined,
+            ju_signed_on: contract.ju_signed_on ?? undefined,
             reference: contract.reference ?? '',
             notes: contract.notes ?? '',
           }
-        : { round: WHOLE_CALL },
-    [contract],
+        : initial
+          ? { user: initial.user, round: initial.round ?? WHOLE_CALL }
+          : { round: WHOLE_CALL },
+    [contract, initial],
   );
 
   const mutation = useManagedMutation<any, any, ExpertContractFormValues>({
@@ -137,7 +148,7 @@ export const ExpertContractFormDialog: FC<ExpertContractFormDialogProps> = ({
                 : translate('Add expert contract')
             }
             subtitle={translate(
-              "While the call requires contracts, an expert gets a panel member's or reviewer's role on a round only once their contract for that round, or for the whole call, is signed.",
+              'While the call requires contracts, what an expert was named for on a round opens to them once their contract for that round, or for the whole call, is signed by both parties.',
             )}
             iconNode={<FileTextIcon weight="bold" />}
             iconColor={isEdit ? 'warning' : 'success'}
@@ -190,10 +201,22 @@ export const ExpertContractFormDialog: FC<ExpertContractFormDialogProps> = ({
               isDisabled={isEdit}
             />
             <DateGroup
-              name="signed_on"
-              label={translate('Signed on')}
+              name="expert_signed_on"
+              maxDate={todayISO()}
+              validate={notInFuture}
+              label={translate('Signed by the expert')}
               description={translate(
-                'When the contract was fully signed. Leave empty while it is not.',
+                'When the expert signed. Leave empty while they have not.',
+              )}
+              placeholder="YYYY-MM-DD"
+            />
+            <DateGroup
+              name="ju_signed_on"
+              maxDate={todayISO()}
+              validate={notInFuture}
+              label={translate('Signed by the call office')}
+              description={translate(
+                'When the call office signed. The contract is signed once both dates are recorded.',
               )}
               placeholder="YYYY-MM-DD"
             />

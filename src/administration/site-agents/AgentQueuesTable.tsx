@@ -10,7 +10,10 @@ import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
 import { QueueKindBadge } from '../rabbitmq/QueueKindBadge';
-import { RabbitMQQueueHealthBadge } from '../rabbitmq/RabbitMQQueueHealthBadge';
+import {
+  ConsumerCount,
+  RabbitMQQueueHealthBadge,
+} from '../rabbitmq/RabbitMQQueueHealthBadge';
 
 interface AgentQueuesTableProps {
   agentUuid: string;
@@ -56,12 +59,13 @@ export const AgentQueuesTable: FC<AgentQueuesTableProps> = ({
       },
       {
         title: translate('Consumers connected'),
-        render: ({ row }: { row: AgentQueueInfo }) =>
-          row.consumers > 0 ? (
-            <span className="text-success">{row.consumers}</span>
-          ) : (
-            <span className="text-danger">{translate('Not connected')}</span>
-          ),
+        render: ({ row }: { row: AgentQueueInfo }) => (
+          <ConsumerCount
+            consumers={row.consumers}
+            none={translate('Not connected')}
+            colored
+          />
+        ),
       },
       {
         title: translate('Backlog'),

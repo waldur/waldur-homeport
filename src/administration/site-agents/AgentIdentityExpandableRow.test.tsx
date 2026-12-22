@@ -161,6 +161,28 @@ describe('AgentIdentityExpandableRow', () => {
     expect(await screen.findByText('No queue found')).toBeInTheDocument();
   });
 
+  // RabbitMQ without statistics: whether the agent reads its queue is unknown.
+  it('does not call an agent not connected when its consumers are unknown', async () => {
+    const queues = [
+      {
+        name: CONSUMER_QUEUE,
+        messages: 0,
+        consumers: null,
+        object_type: null,
+        kind: 'consumer',
+      },
+    ];
+    vi.mocked(marketplaceSiteAgentConnectionStatsRetrieve).mockResolvedValue({
+      data: agentWith(queues),
+    } as any);
+
+    renderRow(queues);
+
+    expect(await screen.findByText(CONSUMER_QUEUE)).toBeInTheDocument();
+    expect(screen.queryByText('Not connected')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Unknown').length).toBeGreaterThan(0);
+  });
+
   it('warns when a service has no mode', async () => {
     vi.mocked(marketplaceSiteAgentConnectionStatsRetrieve).mockResolvedValue({
       data: agentWith([]),

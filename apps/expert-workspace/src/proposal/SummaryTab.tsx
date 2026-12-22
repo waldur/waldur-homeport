@@ -8,19 +8,11 @@ import {
 import { RequestedFromOffering } from 'waldur-proposals';
 import { formatDateValue, PropertyList } from 'waldur-ui';
 
-/**
- * The user's part on the proposal: "Lead rapporteur", "Panel chair (lead)".
- * Whether the role is already the lead's is read from its key, which the
- * call gives in no language, not from its name, which may be in any.
- */
+import { describeRole } from '../roleLabel';
+
+/** The user's part on the proposal: "Lead rapporteur", "Panel chair (lead)". */
 export const describeRoles = (roles: ProposalRoleAssignment[]) =>
-  roles
-    .map((role) =>
-      role.is_lead && !/(^|_)lead(_|$)/.test(role.role_key ?? '')
-        ? translate('{role} (lead)', { role: role.role_name })
-        : role.role_name,
-    )
-    .join(', ');
+  roles.map(describeRole).join(', ');
 
 /** "Individual report due 10 May 2027", for each open task with a deadline. */
 export const describeDueTasks = (tasks: MyTask[]) => [

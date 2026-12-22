@@ -75,6 +75,8 @@ export interface ChecklistQuestionForm {
   min_files_count?: string;
   // Only for a question that accepts PDF files alone
   max_pdf_pages?: string;
+  // A NUMBER question's answer is the sum of these questions' answers
+  sum_of?: string[];
   // Repeating group: the group a question belongs to, and a group's row bounds
   parent?: string | null;
   // The section a question is shown under

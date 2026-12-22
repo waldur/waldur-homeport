@@ -19,6 +19,7 @@ import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { getUUID } from '@/core/utils';
 import { translate } from '@/i18n';
 import { propVal } from '@/property/propertyFields';
+import { splitEmailList } from '@/proposals/emailList';
 import {
   ROW_SECTIONS_CLASS,
   RoundCutoff,
@@ -220,6 +221,10 @@ const DraftDetails: FC<{ proposal: Proposal }> = ({ proposal }) => {
           label={translate('Summary')}
           value={proposal.project_summary}
           valueClass="whitespace-pre-line"
+        />
+        <PropertyItem
+          label={translate('Contact emails')}
+          value={propVal.list(splitEmailList(proposal.contact_emails))}
         />
       </PropertyList>
     </RowSection>

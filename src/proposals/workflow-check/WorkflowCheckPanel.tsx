@@ -70,11 +70,11 @@ interface FindingActionsProps {
   onAction?: () => void;
   /** Why a step cannot be opened here, when it cannot. */
   stepUnavailableReason?: string;
-  /** The Call forms app's Form checks page of the call, which opens a form
+  /** The Call designer app's Checks page of the call, which opens a form
    * finding's question; null when the user cannot change the call's forms
    * there. */
   formChecksHref?: string | null;
-  /** Why the forms cannot be opened in Call forms, when they cannot. */
+  /** Why the forms cannot be opened in Call designer, when they cannot. */
   formChecksUnavailableReason?: string;
 }
 
@@ -131,7 +131,7 @@ export const FindingActions: FC<FindingActionsProps> = ({
     return (
       <ActionsDropdown>
         <ActionItem
-          title={translate('Open in Call forms')}
+          title={translate('Open in Call designer')}
           action={run(() => {
             if (formChecksHref) {
               window.location.assign(formChecksHref);
@@ -144,7 +144,7 @@ export const FindingActions: FC<FindingActionsProps> = ({
               ? undefined
               : (formChecksUnavailableReason ??
                 translate(
-                  'The Call forms app changes the forms of a call, and it is not offered to you.',
+                  'The Call designer app changes the forms of a call, and it is not offered to you.',
                 ))
           }
         />

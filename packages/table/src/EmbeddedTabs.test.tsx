@@ -115,7 +115,7 @@ describe('EmbeddedTabs', () => {
     expect(panels()).not.toHaveClass('border');
   });
 
-  it('lays out every panel by default and wires each tab to its panel', async () => {
+  it('mounts a panel the first time its tab opens and keeps it laid out after', async () => {
     const user = userEvent.setup();
     render(<EmbeddedTabs tabs={tabs} defaultValue="one" />);
     // A tab's panel is the one labelled by that tab.
@@ -126,21 +126,36 @@ describe('EmbeddedTabs', () => {
         .find((panel) => panel.getAttribute('aria-labelledby') === tab.id);
     };
 
-    // Every panel is laid out up front, so the block has the tallest's height.
-    expect(screen.getByText('First panel')).toBeInTheDocument();
-    expect(panelOf(/Two/)).toHaveTextContent('Second panel');
-    expect(panelOf(/Two/)).toHaveAttribute('aria-hidden', 'true');
+    // Before any switch only the open panel is mounted, so it alone sizes the
+    // block and the others do not fetch.
     expect(panelOf(/One/)).toHaveTextContent('First panel');
+    expect(panelOf(/One/)).toHaveAttribute('aria-hidden', 'false');
+    expect(panelOf(/Two/)).toBeEmptyDOMElement();
+    expect(screen.queryByText('Fourth panel')).not.toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /One/ })).toHaveAttribute(
       'aria-controls',
       panelOf(/One/).id,
     );
 
     await user.click(screen.getByRole('tab', { name: /Two/ }));
+    await user.click(screen.getByRole('tab', { name: /One/ }));
 
-    // The first panel stays laid out, invisible, to keep the height.
+    // The tab opened before stays laid out, invisible, to keep its height;
+    // the one never opened is still not mounted.
+    expect(panelOf(/One/)).toHaveAttribute('aria-hidden', 'false');
     expect(panelOf(/Two/)).toHaveTextContent('Second panel');
-    expect(panelOf(/Two/)).toHaveAttribute('aria-hidden', 'false');
-    expect(panelOf(/One/)).toHaveAttribute('aria-hidden', 'true');
+    expect(panelOf(/Two/)).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.queryByText('Fourth panel')).not.toBeInTheDocument();
+  });
+
+  it('mounts a tab opened through a controlled value', () => {
+    const { rerender } = render(<EmbeddedTabs tabs={tabs} value="one" />);
+    expect(screen.queryByText('Fourth panel')).not.toBeInTheDocument();
+
+    rerender(<EmbeddedTabs tabs={tabs} value="four" />);
+    rerender(<EmbeddedTabs tabs={tabs} value="one" />);
+
+    expect(screen.getByText('Fourth panel')).toBeInTheDocument();
+    expect(screen.queryByText('Second panel')).not.toBeInTheDocument();
   });
 });

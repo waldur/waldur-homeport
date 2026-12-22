@@ -61,29 +61,90 @@ const getAwardAuthorLine = (row: AwardComparisonRow): string | null => {
   return null;
 };
 
+/**
+ * The applicant's answer to an item they may decline: optional until they
+ * answer, declined once they decline it. None for an item they accepted, or
+ * for one they were never asked about.
+ */
+const getAwardResponse = (
+  row: AwardComparisonRow,
+): 'declined' | 'optional' | null => {
+  const awarded = row.awarded;
+  if (awarded?.applicant_response === 'declined') {
+    return 'declined';
+  }
+  if (
+    awarded &&
+    !awarded.applicant_response &&
+    awarded.requested_offering.optional_to_accept
+  ) {
+    return 'optional';
+  }
+  return null;
+};
+
+const AwardResponseBadge: FC<{ row: AwardComparisonRow }> = ({ row }) => {
+  const response = getAwardResponse(row);
+  if (response === 'declined') {
+    return (
+      <Badge variant="danger" shape="pill" tone="outline">
+        {translate('Declined by applicant')}
+      </Badge>
+    );
+  }
+  if (response === 'optional') {
+    return (
+      <Badge variant="info" shape="pill" tone="outline">
+        {translate('Optional')}
+      </Badge>
+    );
+  }
+  return null;
+};
+
 /** The offering an item is awarded on, with the change badge where the
  * award differs from the request: one line for the table row. The cell
- * clips what does not fit, so the name gives way and the badge stays whole. */
+ * clips what does not fit, so the name gives way and the badge stays whole.
+ * An item the applicant was asked about carries a second badge, and two do
+ * not leave the name room on one line: the badges then go under the name. */
 export const AwardOfferingCell: FC<{ row: AwardComparisonRow }> = ({ row }) => {
   const offering = (row.awarded ?? row.requested).requested_offering;
-  return (
-    <span className="flex min-w-0 items-center gap-1.5">
-      <span
-        className={classNames(
-          'min-w-0 truncate',
-          row.change === 'removed'
-            ? 'text-quaternary line-through'
-            : 'font-medium text-primary',
-        )}
-        title={offering.offering_name}
-      >
-        {offering.offering_name}
-      </span>
-      {row.change !== 'unchanged' && (
-        <span className="shrink-0" data-testid="award-change-badge">
-          <AwardChangeBadge change={row.change} />
-        </span>
+  const response = getAwardResponse(row);
+  const name = (
+    <span
+      className={classNames(
+        'min-w-0 truncate',
+        row.change === 'removed'
+          ? 'text-quaternary line-through'
+          : 'font-medium text-primary',
       )}
+      title={offering.offering_name}
+    >
+      {offering.offering_name}
+    </span>
+  );
+  const changeBadge = row.change !== 'unchanged' && (
+    <span className="shrink-0" data-testid="award-change-badge">
+      <AwardChangeBadge change={row.change} />
+    </span>
+  );
+  if (!response) {
+    return (
+      <span className="flex min-w-0 items-center gap-1.5">
+        {name}
+        {changeBadge}
+      </span>
+    );
+  }
+  return (
+    <span className="flex min-w-0 flex-col gap-1">
+      {name}
+      <span className="flex flex-wrap items-center gap-1.5">
+        {changeBadge}
+        <span className="shrink-0" data-testid="award-response-badge">
+          <AwardResponseBadge row={row} />
+        </span>
+      </span>
     </span>
   );
 };

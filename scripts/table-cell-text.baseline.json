@@ -54,7 +54,6 @@
   "src/proposals/review/MyAssignmentsPage.tsx": 1,
   "src/proposals/review/MyInvitationsPage.tsx": 1,
   "src/proposals/round/ranking/RoundRankingTable.tsx": 1,
-  "src/proposals/workflow-description/scenarios/CheckResults.tsx": 1,
   "src/reporting/organization-summary/OrganizationResourcesTable.tsx": 2,
   "src/reporting/provider/OfferingComponentUsageList.tsx": 2,
   "src/site-agent/agent-tokens/ServiceAccountTokensTable.tsx": 1

@@ -108,6 +108,7 @@ const fromAward = (row: AwardComparisonRow): OutcomeRow => {
       change: row.change,
       offeringState: (awarded ?? row.requested)?.requested_offering.state,
       orderState: awarded?.order_state,
+      declined: awarded?.applicant_response === 'declined',
     }),
     rejectionComment: awarded?.order_rejection_comment,
     provisionError: awarded?.provision_error || undefined,

@@ -8,6 +8,7 @@ import { translate } from '@/i18n';
 import { propVal } from '@/property/propertyFields';
 import { ExpandableContainer } from '@/table/ExpandableContainer';
 
+import { ConsumerCount } from '../rabbitmq/RabbitMQQueueHealthBadge';
 import { getConsumerQueueName } from '../rabbitmq/utils';
 
 import { formatObjectType, QueueStats } from './eventConsumers';
@@ -67,7 +68,7 @@ const QueueFields: FC<{ row: EventConsumer; stats?: QueueStats }> = ({
     />
     <PropertyItem
       label={translate('Clients connected')}
-      value={stats ? propVal.count(stats.consumers) : null}
+      value={stats ? <ConsumerCount consumers={stats.consumers} /> : null}
     />
   </>
 );

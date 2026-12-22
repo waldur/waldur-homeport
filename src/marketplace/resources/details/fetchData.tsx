@@ -719,6 +719,19 @@ export const getProviderResourceTabs = ({
   if (apiKeysTab) {
     tabs.push(apiKeysTab);
   }
+  // Usage rows are readable by the offering's organization and its offering
+  // managers, so the provider follows what its agent reported here.
+  if (resource.is_usage_based || resource.is_limit_based) {
+    tabs.push({
+      key: 'usage-history',
+      title: translate('Usage'),
+      component: lazyComponent(() =>
+        import('./ResourceUsageTab').then((module) => ({
+          default: module.ProviderResourceUsageTab,
+        })),
+      ),
+    });
+  }
   // The provider sets the secrets its offering asks it for, and reads those
   // the customer entered, through the provider endpoints.
   if (hasOptionSecrets(resource)) {

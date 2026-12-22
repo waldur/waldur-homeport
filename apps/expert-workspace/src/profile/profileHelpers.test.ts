@@ -6,6 +6,7 @@ import {
   availabilityAnswerBody,
   availabilityStatus,
   countUnanswered,
+  firstUnanswered,
 } from './availability';
 import {
   declaredRelationships,
@@ -41,6 +42,22 @@ describe('availability', () => {
         { office_decision: null, expert_answer: 'unavailable' },
       ] as any),
     ).toBe(1);
+  });
+
+  it('offers the soonest unanswered cut-off that is still ahead', () => {
+    const now = new Date('2026-12-21T12:00:00Z');
+    const row = (uuid: string, cutoff: string, answer = null) =>
+      ({
+        round_uuid: uuid,
+        round_cutoff_time: cutoff,
+        office_decision: null,
+        expert_answer: answer,
+      }) as any;
+    const past = row('past', '2026-03-06T00:00:00Z');
+    const answered = row('answered', '2027-01-10T00:00:00Z', 'available');
+    const next = row('next', '2027-01-20T00:00:00Z');
+    expect(firstUnanswered([past, answered, next], now)).toBe(next);
+    expect(firstUnanswered([past], now)).toBeUndefined();
   });
 
   it('sends the answer as a boolean with the note trimmed', () => {

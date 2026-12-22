@@ -54,9 +54,9 @@
       "port": 5185
     },
     {
-      "name": "call-forms",
+      "name": "call-designer",
       "runtimeExecutable": "yarn",
-      "runtimeArgs": ["workspace", "waldur-call-forms", "dev:subpath"],
+      "runtimeArgs": ["workspace", "waldur-call-designer", "dev:subpath"],
       "port": 5186
     },
     {

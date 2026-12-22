@@ -1,6 +1,8 @@
-import { translate } from 'waldur-i18n-runtime';
+import { formatDate, translate } from 'waldur-i18n-runtime';
 import {
   CallWorkflowStep,
+  ContractStateEnum,
+  PanelAssignmentSummaryHolding,
   ExpertAvailability,
   Proposal,
   ProposalRoleAssignment,
@@ -76,8 +78,9 @@ const isChangeable = (holder: Holder) => holder.approval_state === 'proposed';
 
 /**
  * Why the backend would refuse the candidate whatever the slot, or
- * undefined. A recorded conflict is known to those overseeing the call
- * only; for a chair it is null, and the backend refuses the pick itself.
+ * undefined. A chair learns that a recorded conflict rules a candidate out,
+ * but not its type or evidence: those are for whoever oversees the call. A
+ * conflict detected only when the pick is made is still refused then.
  */
 export const candidateRefusal = (
   candidate: Pick<
@@ -209,6 +212,65 @@ export const pickState = (
   return { label: translate('Picked'), variant: 'success' };
 };
 
+/** The expert's contract for the cut-off, or undefined when none is required. */
+export const contractLabel = (
+  contractState: ContractStateEnum | undefined,
+): { label: string; variant: PickStateVariant } | undefined => {
+  switch (contractState) {
+    case 'none':
+      return { label: translate('No contract yet'), variant: 'warning' };
+    case 'sent':
+      return {
+        label: translate('Contract not yet signed'),
+        variant: 'warning',
+      };
+    case 'signed':
+      return { label: translate('Contract signed'), variant: 'success' };
+    default:
+      return undefined;
+  }
+};
+
+/**
+ * Where a pick stands past the pick, from the panel's summary: waiting for
+ * approval, then the expert's contract for the cut-off, then their report.
+ * The summary gives the chair the contract's state only, never its terms.
+ */
+export const pickProgress = (
+  holding: Pick<
+    PanelAssignmentSummaryHolding,
+    'approval_state' | 'report_state' | 'report_due_at'
+  >,
+  contractState: ContractStateEnum | undefined,
+  now: Date = new Date(),
+): { label: string; variant: PickStateVariant } => {
+  if (holding.approval_state === 'proposed') {
+    return { label: translate('Waiting for approval'), variant: 'warning' };
+  }
+  if (holding.report_state === 'submitted') {
+    return { label: translate('Report submitted'), variant: 'success' };
+  }
+  if (holding.report_state === 'due') {
+    if (!holding.report_due_at) {
+      return { label: translate('Report due'), variant: 'warning' };
+    }
+    // Overdue is said in words, not by the badge's colour alone.
+    const date = formatDate(holding.report_due_at);
+    return new Date(holding.report_due_at) < now
+      ? {
+          label: translate('Report overdue since {date}', { date }),
+          variant: 'danger',
+        }
+      : { label: translate('Report due {date}', { date }), variant: 'warning' };
+  }
+  return (
+    contractLabel(contractState) ?? {
+      label: translate('Picked'),
+      variant: 'success',
+    }
+  );
+};
+
 /** "3 this cut-off (1 lead, 2 second)", the candidate's load in the round. */
 export const workloadLabel = (
   candidate: Pick<
@@ -231,6 +293,20 @@ export const workloadLabel = (
       })
     : counts;
 };
+
+/**
+ * "Expertise match 72%": how well the candidate's reviewer profile matches
+ * the proposal. The candidates come best match first; null when the
+ * candidate has no reviewer profile that may be scored.
+ */
+export const expertiseMatchLabel = (
+  candidate: Pick<ProposalRoleCandidate, 'expertise_match'>,
+) =>
+  candidate.expertise_match == null
+    ? translate('Expertise not scored')
+    : translate('Expertise match {percent}%', {
+        percent: Math.round(candidate.expertise_match * 100),
+      });
 
 const sameUuid = (a: string, b: string) =>
   a.replace(/-/g, '').toLowerCase() === b.replace(/-/g, '').toLowerCase();

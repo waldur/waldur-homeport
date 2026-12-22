@@ -1563,7 +1563,7 @@ describe('Expert workspace: writing a report', () => {
     route.current = { page: 'tasks' };
     renderApp();
     const link = await screen.findByRole('link', {
-      name: 'Take over or hand back',
+      name: 'Take over or hand back: Wind farm wake modelling',
     });
     expect(link.getAttribute('href')).toBe(
       `/proposals/${P1}/#report-cs-ind-c-mine`,
@@ -2267,10 +2267,12 @@ describe('Expert workspace: writing a report', () => {
     );
     route.current = { page: 'tasks' };
     renderApp();
-    const link = await screen.findByRole('link', { name: 'Write the report' });
+    const link = await screen.findByRole('link', {
+      name: 'Write the report: Wind farm wake modelling',
+    });
     expect(link.getAttribute('href')).toBe(`/proposals/${P1}/#report-cs-ind`);
     expect(
-      screen.queryByRole('link', { name: 'Write in the portal' }),
+      screen.queryByRole('link', { name: /^Write in the portal/ }),
     ).toBeNull();
   });
 });

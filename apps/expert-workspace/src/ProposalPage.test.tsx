@@ -673,6 +673,33 @@ describe('Expert workspace: a proposal', () => {
     expect(document.body.textContent).not.toContain('Juhtiv raportöör (lead)');
   });
 
+  it('leaves out the steps coming up, which the Tasks page alone lists', async () => {
+    vi.mocked(proposalMyTasksList).mockResolvedValue(
+      page([
+        task(),
+        task({
+          key: 'upcoming:t2',
+          is_upcoming: true,
+          waits_for: ['Individual report'],
+          step_name: 'Consolidated report',
+          // A deadline the backend does not give a step coming up: here to
+          // show the task would be read if it were not left out.
+          due_at: '2027-06-01T00:00:00Z',
+        }),
+      ]),
+    );
+    openPage('proposals', P1);
+    renderApp();
+    // The summary lists every deadline of the user's open reports.
+    expect(
+      await screen.findByText(
+        'Wakes cost offshore farms a tenth of their yield.',
+      ),
+    ).toBeTruthy();
+    expect(screen.getAllByText(/Individual report due /).length).toBeTruthy();
+    expect(document.body.textContent).not.toContain('Consolidated report');
+  });
+
   it('says so when no step releases anything to the user', async () => {
     vi.mocked(proposalProposalsStepInputsList).mockRejectedValue({
       response: { status: 403 },
@@ -860,12 +887,14 @@ describe('Expert workspace: my proposals', () => {
     );
     renderApp();
     const read = await screen.findByRole('link', {
-      name: 'Read the proposal',
+      name: 'Read the proposal: Wind farm wake modelling',
     });
     expect(read.getAttribute('href')).toBe(`/proposals/${P1}/`);
     expect(
       screen
-        .getByRole('link', { name: 'Write in the portal' })
+        .getByRole('link', {
+          name: 'Write in the portal: Wind farm wake modelling',
+        })
         .getAttribute('href'),
     ).toMatch(/\/proposal-review\/rv1\/$/);
   });

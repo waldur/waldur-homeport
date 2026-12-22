@@ -32,3 +32,20 @@ export const validateMaxLength = (maxLength: number) => (value: string) =>
   countCharacters(value) > maxLength
     ? translate('Must be {max} characters or less.', { max: maxLength })
     : undefined;
+
+/** Each address of a comma-separated list, or of an array, is one. */
+export const validateEmails = (value: string | string[] | null | undefined) => {
+  const emailRegex = /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/;
+  const entries = Array.isArray(value)
+    ? value
+    : typeof value === 'string'
+      ? value.split(',')
+      : [];
+  for (const entry of entries) {
+    const trimmed = entry.trim();
+    if (trimmed && !emailRegex.test(trimmed)) {
+      return translate('Invalid email: {email}', { email: trimmed });
+    }
+  }
+  return undefined;
+};

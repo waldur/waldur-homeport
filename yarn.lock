@@ -8686,10 +8686,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"entities@npm:^8.0.0":
-  version: 8.0.0
-  resolution: "entities@npm:8.0.0"
-  checksum: 10c0/938e631664c19451823344a351aeeafd74fae2d5fa51e4d5b6ff635afaefd4bacf0f609989888c04c42733f46ffdac15211608267ebb02488005891a4793e94d
+"entities@npm:^9.0.0":
+  version: 9.0.0
+  resolution: "entities@npm:9.0.0"
+  checksum: 10c0/ef713ce6256d2d878390376f0c42e6ccfeee9032c57c48bd224b9a48f8eb44d4403ad4321d1aeebe973fb08eac8ab324abeebc04a92748c0bac9261968e6d395
   languageName: node
   linkType: hard
 
@@ -13175,9 +13175,9 @@ __metadata:
   linkType: hard
 
 "papaparse@npm:^5.4.0":
-  version: 5.5.4
-  resolution: "papaparse@npm:5.5.4"
-  checksum: 10c0/8942ae45dcc171b720fd67953f825a544fdeeeadb85cf28a239d016fd6cff0c59650e667b3158a9a0153c6e1d7674c199603bcf360d854ce7edce822eb7f7bb6
+  version: 5.7.2
+  resolution: "papaparse@npm:5.7.2"
+  checksum: 10c0/c972043024026c644866b46a4ebef3af7d5a5ef6babaedb9b332de2c2f86fbec1dd10974d40674a5b932549846ebd34907c6df5ae6915a796ddcece1fa728ef3
   languageName: node
   linkType: hard
 
@@ -13218,11 +13218,11 @@ __metadata:
   linkType: hard
 
 "parse5@npm:^8.0.1":
-  version: 8.0.1
-  resolution: "parse5@npm:8.0.1"
+  version: 8.1.1
+  resolution: "parse5@npm:8.1.1"
   dependencies:
-    entities: "npm:^8.0.0"
-  checksum: 10c0/c3c1c5aab55f6e4be5245599790e56e64be7764a4a0edd7f98db4fe3bb380f63add752fa047dff0496446c25f4104f0c7c1967723de640bde92306a7bb67ed2f
+    entities: "npm:^9.0.0"
+  checksum: 10c0/b0c248e09baf90ad137ccc3542ecb6d942b6b98e38cd693da20b392d6d440ac4475dbf97fa58eecd01bbaadba39b738d88c6dfce5d8ae2681ef561e0481e69a7
   languageName: node
   linkType: hard
 
@@ -16238,9 +16238,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"waldur-call-forms@workspace:apps/call-forms":
+"waldur-call-designer@workspace:apps/call-designer":
   version: 0.0.0-use.local
-  resolution: "waldur-call-forms@workspace:apps/call-forms"
+  resolution: "waldur-call-designer@workspace:apps/call-designer"
   dependencies:
     "@dnd-kit/core": "npm:^6.3.1"
     "@dnd-kit/sortable": "npm:^8.0.0"
@@ -16543,7 +16543,7 @@ __metadata:
     waldur-form: "workspace:*"
     waldur-i18n-runtime: "workspace:*"
     waldur-infosystem: "workspace:*"
-    waldur-js-client: "npm:8.1.5-rc.14.dev.20261221030357.931"
+    waldur-js-client: "npm:8.1.5-rc.14.dev.20261221213059.947"
     waldur-notifications: "workspace:*"
     waldur-projects: "workspace:*"
     waldur-proposals: "workspace:*"
@@ -16665,10 +16665,10 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"waldur-js-client@npm:8.1.5-rc.14.dev.20261221030357.931":
-  version: 8.1.5-rc.14.dev.20261221030357.931
-  resolution: "waldur-js-client@npm:8.1.5-rc.14.dev.20261221030357.931"
-  checksum: 10c0/c733594d686f8f56d592e5f27185214e13bcd1cb47acdd325bb675993d15c7223e15f16bc417c61bfe5cb22228658cbd514a1628c6e60d2c98ae5ac55d1c8dc5
+"waldur-js-client@npm:8.1.5-rc.14.dev.20261221213059.947":
+  version: 8.1.5-rc.14.dev.20261221213059.947
+  resolution: "waldur-js-client@npm:8.1.5-rc.14.dev.20261221213059.947"
+  checksum: 10c0/32da2b30a8f53cdc13f12eda7a43406091a4f67fbeca5ef459a7f1b3ab9e912656c5740ffd9885e150ce72736fe65f35d17e7029b5d761c58d0ffeb1a431129b
   languageName: node
   linkType: hard
 
@@ -16820,6 +16820,7 @@ __metadata:
   resolution: "waldur-proposals@workspace:packages/proposals"
   dependencies:
     "@types/react": "npm:^18.3.0"
+    classnames: "npm:^2.2.5"
     es-toolkit: "npm:^1.52.0"
     final-form-arrays: "npm:^3.1.0"
     react: "npm:^18.3.0"
@@ -16831,6 +16832,7 @@ __metadata:
     react: ^18.3.0
     react-dom: ^18.3.0
     react-final-form: ^6.5.9
+    react-final-form-arrays: ^3.1.4
     waldur-api-client: "workspace:*"
     waldur-auth-core: "workspace:*"
     waldur-form: "workspace:*"
@@ -16840,6 +16842,7 @@ __metadata:
     waldur-shell: "workspace:*"
     waldur-table: "workspace:*"
     waldur-ui: "workspace:*"
+    waldur-wizard: "workspace:*"
   languageName: unknown
   linkType: soft
 

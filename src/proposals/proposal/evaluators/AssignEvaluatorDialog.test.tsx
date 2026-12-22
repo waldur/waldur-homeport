@@ -55,7 +55,7 @@ describe('AssignEvaluatorDialog', () => {
     vi.clearAllMocks();
     vi.mocked(proposalProposalsRoleAssignmentCandidatesList).mockResolvedValue({
       data: [
-        candidate({ uuid: 'alice', full_name: 'Alice' }),
+        candidate({ uuid: 'alice', full_name: 'Alice', expertise_match: 0.72 }),
         // Outside the call team a conflict is unknown, not absent.
         candidate({
           uuid: 'erin',
@@ -105,6 +105,10 @@ describe('AssignEvaluatorDialog', () => {
         name: /Bob — conflict of interest recorded/,
       }),
     ).toHaveAttribute('aria-disabled', 'true');
+    // The candidates come best match first, and say so.
+    expect(
+      screen.getByRole('option', { name: 'Alice · Expertise match 72%' }),
+    ).toBeInTheDocument();
     // An unknown conflict is no reason to refuse.
     expect(screen.getByRole('option', { name: 'Erin' })).not.toHaveAttribute(
       'aria-disabled',
@@ -120,6 +124,30 @@ describe('AssignEvaluatorDialog', () => {
         name: /Dave — already Second rapporteur on this proposal/,
       }),
     ).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('offers an expert without a signed contract, saying the role will wait', async () => {
+    const user = userEvent.setup();
+    vi.mocked(proposalProposalsRoleAssignmentCandidatesList).mockResolvedValue({
+      data: [
+        candidate({
+          uuid: 'frank',
+          full_name: 'Frank',
+          awaits_expert_contract: true,
+        }),
+      ],
+    } as any);
+    renderDialog();
+
+    await openAndSelectOption(
+      user,
+      'Evaluator',
+      'Frank — waiting for contract',
+    );
+    expect(await screen.findByTestId('waiting-for-contract')).toHaveTextContent(
+      'Waiting for contract',
+    );
+    expect(screen.getByRole('button', { name: 'Assign' })).toBeEnabled();
   });
 
   it('searches the candidates as the user types', async () => {

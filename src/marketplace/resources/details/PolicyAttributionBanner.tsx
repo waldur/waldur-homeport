@@ -12,7 +12,7 @@ import {
   Resource,
 } from 'waldur-js-client';
 
-import { formatMediumDateTime } from '@/core/dateUtils';
+import { formatDate, formatMediumDateTime } from '@/core/dateUtils';
 import { defaultCurrency } from '@/core/formatCurrency';
 import { getCostPolicySummary } from '@/customer/cost-policies/costPolicyDetails';
 import {
@@ -133,6 +133,11 @@ const useAttributedCostPolicy = (attribution: PolicyAttribution) => {
     enabled: Boolean(retrieve && attribution.policy_uuid),
     retry: false,
     refetchOnWindowFocus: false,
+    // A policy that cannot be read is expected: it was deleted after it set
+    // the flag, or it is an organization policy a project role may not see.
+    // Both answer 404, which the global handler would otherwise turn into the
+    // not-found page in place of the whole resource.
+    meta: { skipGlobalErrorRedirect: true },
   });
   return data ?? null;
 };
@@ -252,6 +257,30 @@ export const PolicyAttributionBanner: FC<{ resource: Resource }> = ({
                   resource,
                   usageLimitRecovery,
                 )}
+                colored
+              />
+            );
+          }
+
+          // A pause with no policy behind it while the resource is in its
+          // grace period is the grace period's own, which records nothing.
+          if (field === 'paused' && resource.is_in_grace_period) {
+            return (
+              <AnnouncementBar
+                key={field}
+                icon={Icon}
+                variant="warning"
+                label={translate('Resource paused: grace period')}
+                description={
+                  resource.grace_period_end_date
+                    ? translate(
+                        'Paused because this resource is in its grace period, which ends on {date}.',
+                        { date: formatDate(resource.grace_period_end_date) },
+                      )
+                    : translate(
+                        'Paused because this resource is in its grace period.',
+                      )
+                }
                 colored
               />
             );

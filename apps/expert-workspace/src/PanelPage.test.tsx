@@ -72,6 +72,7 @@ const candidate = (uuid: string, name: string, extra = {}) => ({
   round_second_count: 1,
   workload_limit: 6,
   workload_warning: false,
+  expertise_match: 0.5,
   ...extra,
 });
 
@@ -153,6 +154,7 @@ describe('Expert workspace: Panel', () => {
             is_chair: false,
             availability: 'available',
             availability_set_by_office: false,
+            contract_state: 'sent',
             round_count: 1,
             round_lead_count: 1,
             round_second_count: 0,
@@ -167,6 +169,8 @@ describe('Expert workspace: Panel', () => {
                 role_name: 'Rapporteur',
                 is_lead: true,
                 approval_state: 'proposed',
+                report_state: null,
+                report_due_at: null,
               },
             ],
           },
@@ -287,7 +291,9 @@ describe('Expert workspace: Panel', () => {
     expect(within(row).getByText('Wind farm wake modelling')).toBeTruthy();
     expect(within(row).getByText('Ada Lovelace')).toBeTruthy();
     expect(within(row).getByText('Waiting for approval')).toBeTruthy();
-    expect(within(row).getByText('1 Rapporteur to pick')).toBeTruthy();
+    expect(within(row).getByText('Rapporteur: 1 to pick')).toBeTruthy();
+    const expert = screen.getByTestId('panel-expert');
+    expect(within(expert).getByText('Contract not yet signed')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Panels' })).toBeTruthy();
     expect(
       vi.mocked(proposalProposalsList).mock.calls[0][0].query,
@@ -299,6 +305,37 @@ describe('Expert workspace: Panel', () => {
       path: { uuid: 'c1' },
       query: { round_uuid: 'r1', panel_uuid: 'p1' },
     });
+  });
+
+  it('disables a candidate with a recorded conflict for the chair, and says why', async () => {
+    vi.mocked(proposalProposalsRoleAssignmentCandidatesList).mockResolvedValue({
+      data: [
+        candidate('e1', 'Ada Lovelace', { holds_role: true }),
+        candidate('e2', 'Grace Hopper', { has_recorded_conflict: false }),
+        // A chair reads that a conflict stands, not its type or evidence.
+        candidate('e5', 'Conflicted Expert', {
+          has_recorded_conflict: true,
+          conflict_type: null,
+          conflict_reason: null,
+        }),
+      ],
+    } as any);
+    renderApp();
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Pick rapporteurs' }),
+    );
+    const [, grace, conflicted] = await screen.findAllByTestId('candidate');
+    expect(
+      within(conflicted).getByTestId('candidate-refusal').textContent,
+    ).toBe('A conflict of interest is recorded with this proposal.');
+    for (const button of within(conflicted).getAllByRole('button')) {
+      expect((button as HTMLButtonElement).disabled).toBe(true);
+    }
+    expect(within(grace).queryByTestId('candidate-refusal')).toBeNull();
+    expect(
+      (within(grace).getByTestId('pick-second-e2') as HTMLButtonElement)
+        .disabled,
+    ).toBe(false);
   });
 
   it('shows the chair’s own reports on a proposal, such as the final feedback', async () => {
@@ -366,6 +403,7 @@ describe('Expert workspace: Panel', () => {
       within(grace).getByText('2 this cut-off (1 lead, 1 second); limit 6'),
     ).toBeTruthy();
     expect(within(grace).getByText('At the workload limit')).toBeTruthy();
+    expect(within(grace).getByText('Expertise match 50%')).toBeTruthy();
     expect(
       within(conflicted).getByTestId('candidate-refusal').textContent,
     ).toBe('Already Chair on this proposal.');
@@ -486,10 +524,8 @@ describe('Expert workspace: Panel', () => {
       page([availability(false)]),
     );
     renderApp();
-    await screen.findByText('Nothing is waiting for you');
-    await waitFor(() =>
-      expect(proposalExpertAvailabilityList).toHaveBeenCalled(),
-    );
+    // A panel member not answered for the cut-off is asked on Tasks.
+    await screen.findByText('Next cut-off');
     expect(screen.queryByRole('button', { name: 'Panels' })).toBeNull();
   });
 

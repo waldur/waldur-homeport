@@ -4,6 +4,7 @@ import { formatDate, translate } from 'waldur-i18n-runtime';
 import {
   MyTask,
   PanelAssignmentSummary,
+  PanelAssignmentSummaryExpert,
   PanelAssignmentSummaryGap,
   PanelAssignmentSummaryHolding,
   Proposal,
@@ -11,8 +12,10 @@ import {
 import { Page, PageHeader, QueryState, SectionCard } from 'waldur-layout';
 import {
   ChairedPanel,
+  contractLabel,
   pickingRefusal,
   pickingStepKeys,
+  pickProgress,
   workloadLabel,
 } from 'waldur-proposals';
 import { Badge, BaseButton, NoResult, TextLink } from 'waldur-ui';
@@ -25,7 +28,7 @@ import {
   usePanelProposals,
   usePanelSummary,
 } from '../panel/queries';
-import { PickStateBadge, RapporteurPicker } from '../panel/RapporteurPicker';
+import { RapporteurPicker } from '../panel/RapporteurPicker';
 import { useMyTasks } from '../queries';
 import { pageHref, panelHref, proposalHref } from '../router';
 
@@ -95,18 +98,22 @@ export const PanelsPage = () => {
   );
 };
 
+type PanelHolding = PanelAssignmentSummaryHolding &
+  Pick<PanelAssignmentSummaryExpert, 'full_name' | 'contract_state'>;
+
 /** Each proposal's holdings and gaps, from the panel's summary. */
 const byProposal = (summary: PanelAssignmentSummary | undefined) => {
-  const holdings = new Map<
-    string,
-    (PanelAssignmentSummaryHolding & { full_name: string })[]
-  >();
+  const holdings = new Map<string, PanelHolding[]>();
   const gaps = new Map<string, PanelAssignmentSummaryGap[]>();
   for (const expert of summary?.experts ?? []) {
     for (const holding of expert.holdings) {
       holdings.set(holding.proposal_uuid, [
         ...(holdings.get(holding.proposal_uuid) ?? []),
-        { ...holding, full_name: expert.full_name },
+        {
+          ...holding,
+          full_name: expert.full_name,
+          contract_state: expert.contract_state,
+        },
       ]);
     }
   }
@@ -122,7 +129,7 @@ const GapBadges = ({ gaps }: { gaps: PanelAssignmentSummaryGap[] }) => (
       <span key={gap.role_uuid} className="flex flex-wrap gap-1.5">
         {gap.missing_holders > 0 ? (
           <Badge variant="warning" size="sm" shape="pill">
-            {translate('{count} {role} to pick', {
+            {translate('{role}: {count} to pick', {
               count: gap.missing_holders,
               role: gap.role_name,
             })}
@@ -138,6 +145,15 @@ const GapBadges = ({ gaps }: { gaps: PanelAssignmentSummaryGap[] }) => (
   </>
 );
 
+const ProgressBadge = ({ holding }: { holding: PanelHolding }) => {
+  const progress = pickProgress(holding, holding.contract_state);
+  return (
+    <Badge variant={progress.variant} size="sm" shape="pill" tone="outline">
+      {progress.label}
+    </Badge>
+  );
+};
+
 const ProposalRow = ({
   proposal,
   callUuid,
@@ -148,7 +164,7 @@ const ProposalRow = ({
 }: {
   proposal: Proposal;
   callUuid: string;
-  holdings: (PanelAssignmentSummaryHolding & { full_name: string })[];
+  holdings: PanelHolding[];
   gaps: PanelAssignmentSummaryGap[];
   /** The user's own reports on the proposal, such as the final feedback. */
   tasks: MyTask[];
@@ -182,15 +198,7 @@ const ProposalRow = ({
                       className="flex items-center gap-1.5"
                     >
                       <span className="text-primary">{holding.full_name}</span>
-                      <PickStateBadge
-                        assignment={{
-                          approval_state: holding.approval_state,
-                          revoked_at: null,
-                          has_standing_conflict: null,
-                          awaits_expert_contract: null,
-                          awaits_coi_confirmation: null,
-                        }}
-                      />
+                      <ProgressBadge holding={holding} />
                     </span>
                   ))
                 ) : (
@@ -219,6 +227,19 @@ const ProposalRow = ({
       ) : null}
     </li>
   );
+};
+
+const ContractBadge = ({
+  expert,
+}: {
+  expert: Pick<PanelAssignmentSummaryExpert, 'contract_state'>;
+}) => {
+  const contract = contractLabel(expert.contract_state);
+  return contract ? (
+    <Badge variant={contract.variant} size="sm" shape="pill" tone="outline">
+      {contract.label}
+    </Badge>
+  ) : null;
 };
 
 /** The panel's experts and their load in the cut-off, from the summary. */
@@ -256,6 +277,7 @@ const ExpertsCard = ({ summary }: { summary: PanelAssignmentSummary }) => (
                 {translate('Available')}
               </Badge>
             ) : null}
+            <ContractBadge expert={expert} />
             {expert.workload_warning ? (
               <Badge variant="warning" size="sm" shape="pill">
                 {translate('At the workload limit')}

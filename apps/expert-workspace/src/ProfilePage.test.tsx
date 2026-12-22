@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   callReviewerPoolsList,
   coiDisclosuresList,
+  coiDisclosuresWithdraw,
   externalLinksList,
   myAssignmentBatchesList,
   nestedReviewerProfileExpertiseDestroy,
@@ -130,8 +131,14 @@ describe('Expert workspace: Profile & availability', () => {
     vi.mocked(coiDisclosuresList).mockResolvedValue(page([]));
   });
 
+  // jsdom has no scrollIntoView: the scroll tests stub it, and it goes
+  // back to what it was after each test.
+  const scrollIntoView = Element.prototype.scrollIntoView;
+
   afterEach(() => {
     vi.restoreAllMocks();
+    window.location.href = 'http://localhost/';
+    Element.prototype.scrollIntoView = scrollIntoView;
   });
 
   it('shows ORCID, expertise and publications, newest first', async () => {
@@ -202,6 +209,129 @@ describe('Expert workspace: Profile & availability', () => {
     });
   });
 
+  it('withdraws a current disclosure after confirming, and offers nothing on a withdrawn one', async () => {
+    const user = userEvent.setup();
+    vi.mocked(coiDisclosuresList).mockResolvedValue(
+      page([
+        {
+          uuid: 'd1',
+          call_name: 'Spring call',
+          personal_relationships: [],
+          other_conflicts_description: '',
+          certification_date: '2026-12-01T10:00:00Z',
+          created: '2026-12-01T10:00:00Z',
+          valid_until: '2099-12-01',
+          is_current: true,
+          withdrawn_at: null,
+        },
+        {
+          uuid: 'd2',
+          call_name: 'Autumn call',
+          personal_relationships: [],
+          other_conflicts_description: '',
+          certification_date: '2026-10-01T10:00:00Z',
+          created: '2026-10-01T10:00:00Z',
+          valid_until: '2099-10-01',
+          is_current: false,
+          withdrawn_at: '2026-11-01T10:00:00Z',
+        },
+      ]),
+    );
+    vi.mocked(coiDisclosuresWithdraw).mockResolvedValue({} as any);
+    renderApp();
+    const rows = await screen.findAllByTestId('disclosure-row');
+    expect(rows).toHaveLength(2);
+    expect(
+      within(rows[1]).queryByRole('button', { name: /Withdraw/ }),
+    ).toBeNull();
+    expect(rows[1].textContent).toContain('Withdrawn');
+    await user.click(
+      within(rows[0]).getByRole('button', {
+        name: 'Withdraw disclosure for Spring call',
+      }),
+    );
+    // The confirmation is the modal mock's, which says yes.
+    await waitFor(() =>
+      expect(coiDisclosuresWithdraw).toHaveBeenCalledWith({
+        path: { uuid: 'd1' },
+      }),
+    );
+  });
+
+  it('offers no withdrawal on an expired disclosure', async () => {
+    vi.mocked(coiDisclosuresList).mockResolvedValue(
+      page([
+        {
+          uuid: 'd1',
+          call_name: 'Spring call',
+          personal_relationships: [],
+          other_conflicts_description: '',
+          certification_date: '2025-01-01T10:00:00Z',
+          created: '2025-01-01T10:00:00Z',
+          valid_until: '2026-01-05',
+          // The API leaves an expired disclosure current.
+          is_current: true,
+          withdrawn_at: null,
+        },
+      ]),
+    );
+    renderApp();
+    const row = await screen.findByTestId('disclosure-row');
+    expect(row.textContent).toContain('Expired');
+    expect(within(row).queryByRole('button', { name: /Withdraw/ })).toBeNull();
+  });
+
+  it('reads the list again when a withdrawal is refused', async () => {
+    const user = userEvent.setup();
+    const disclosure = {
+      uuid: 'd1',
+      call_name: 'Spring call',
+      personal_relationships: [],
+      other_conflicts_description: '',
+      certification_date: '2026-12-01T10:00:00Z',
+      created: '2026-12-01T10:00:00Z',
+      valid_until: '2099-12-01',
+      is_current: true,
+      withdrawn_at: null,
+    };
+    // Withdrawn elsewhere meanwhile: the API refuses, the list has moved on.
+    vi.mocked(coiDisclosuresList)
+      .mockResolvedValueOnce(page([disclosure]))
+      .mockResolvedValue(
+        page([
+          {
+            ...disclosure,
+            is_current: false,
+            withdrawn_at: '2026-12-21T10:00:00Z',
+          },
+        ]),
+      );
+    vi.mocked(coiDisclosuresWithdraw).mockRejectedValue({
+      response: {
+        status: 400,
+        data: ['This disclosure is no longer current.'],
+      },
+    });
+    renderApp();
+    const row = await screen.findByTestId('disclosure-row');
+    await user.click(
+      within(row).getByRole('button', {
+        name: 'Withdraw disclosure for Spring call',
+      }),
+    );
+    await waitFor(() =>
+      expect(
+        within(screen.getByTestId('disclosure-row')).queryByRole('button', {
+          name: /Withdraw/,
+        }),
+      ).toBeNull(),
+    );
+    expect(coiDisclosuresList).toHaveBeenCalledTimes(2);
+    expect(screen.getByTestId('disclosure-row').textContent).toContain(
+      'Withdrawn',
+    );
+  });
+
   it('lists the coming cut-offs with what counts, and answers for one', async () => {
     const user = userEvent.setup();
     vi.mocked(proposalExpertAvailabilityList).mockResolvedValue(
@@ -236,6 +366,32 @@ describe('Expert workspace: Profile & availability', () => {
         size: 'md',
       },
     );
+  });
+
+  it('opens at the availability when a link names it, once its rows are in', async () => {
+    const scrolled: string[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this.id);
+    };
+    window.location.href = 'http://localhost/profile/#availability';
+    vi.mocked(proposalExpertAvailabilityList).mockResolvedValue(
+      page([round('r1')]),
+    );
+    renderApp();
+    await screen.findByTestId('availability-row');
+    await waitFor(() => expect(scrolled).toEqual(['availability']));
+  });
+
+  it('stays at the top when no link names the availability', async () => {
+    const scrolled = vi.fn();
+    Element.prototype.scrollIntoView = scrolled;
+    window.location.href = 'http://localhost/profile/';
+    vi.mocked(proposalExpertAvailabilityList).mockResolvedValue(
+      page([round('r1')]),
+    );
+    renderApp();
+    await screen.findByTestId('availability-row');
+    expect(scrolled).not.toHaveBeenCalled();
   });
 
   it('sends the answer the dialog is given', async () => {

@@ -5,7 +5,6 @@ export {
   describeScale,
   formatScore,
   formatScoreNumber,
-  nearestScore,
   picksFromSegments,
   picksWithStars,
   reviewScaleOf,

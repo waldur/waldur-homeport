@@ -1,14 +1,10 @@
 import { CalendarCheckIcon } from '@phosphor-icons/react';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Form } from 'react-final-form';
 import { RadioGroup, required, SubmitButton, TextGroup } from 'waldur-form';
 import { formatDateTime, translate } from 'waldur-i18n-runtime';
-import {
-  ExpertAvailability,
-  proposalExpertAvailabilityAnswer,
-} from 'waldur-js-client';
+import { ExpertAvailability } from 'waldur-js-client';
 import { QueryState, SectionCard } from 'waldur-layout';
-import { useManagedMutation } from 'waldur-shell';
 import {
   Badge,
   BaseButton,
@@ -18,17 +14,14 @@ import {
   useModal,
 } from 'waldur-ui';
 
-import { EXPERT_WORKSPACE_QUERY_KEY } from '../queries';
-
 import {
-  availabilityAnswerBody,
   availabilityLabel,
   availabilityStatus,
   AvailabilityStatus,
   countUnanswered,
   isDecidedByOffice,
 } from './availability';
-import { useMyAvailability } from './queries';
+import { useAnswerAvailability, useMyAvailability } from './queries';
 
 const STATUS_VARIANT = {
   available: 'success',
@@ -47,15 +40,7 @@ export const AvailabilityAnswerDialog = ({
 }: {
   resolve: { row: ExpertAvailability };
 }) => {
-  const mutation = useManagedMutation<any, any, AnswerValues>({
-    mutationFn: (values) =>
-      proposalExpertAvailabilityAnswer({
-        body: availabilityAnswerBody(row.round_uuid, values),
-      }),
-    successMessage: translate('Your availability has been saved.'),
-    errorMessage: translate('Unable to save your availability.'),
-    invalidateQueries: [{ queryKey: [EXPERT_WORKSPACE_QUERY_KEY] }],
-  });
+  const mutation = useAnswerAvailability();
   const initialValues = useMemo<Partial<AnswerValues>>(
     () => ({
       available: row.expert_answer || undefined,
@@ -66,7 +51,9 @@ export const AvailabilityAnswerDialog = ({
   return (
     <Form<AnswerValues>
       initialValues={initialValues}
-      onSubmit={(values) => mutation.mutateAsync(values)}
+      onSubmit={(values) =>
+        mutation.mutateAsync({ roundUuid: row.round_uuid, ...values })
+      }
       render={({ handleSubmit, submitting, invalid }) => (
         <form onSubmit={handleSubmit}>
           <ModalDialog
@@ -196,6 +183,27 @@ const AvailabilityRow = ({ row }: { row: ExpertAvailability }) => {
   );
 };
 
+/** The section's id, and the hash that opens the page at it. */
+export const AVAILABILITY_SECTION_ID = 'availability';
+
+/**
+ * A link to the section (the Tasks page's "Add a note on your profile")
+ * opens the page at it. The app's router does not scroll to a hash, and the
+ * section's rows load after it is drawn: it is scrolled to once they are
+ * in, and only once, so a later read does not move the page.
+ */
+const useScrollToSection = (loaded: boolean) => {
+  const done = useRef(false);
+  useEffect(() => {
+    if (!loaded || done.current) return;
+    done.current = true;
+    if (window.location.hash !== `#${AVAILABILITY_SECTION_ID}`) return;
+    document
+      .getElementById(AVAILABILITY_SECTION_ID)
+      ?.scrollIntoView?.({ block: 'start' });
+  }, [loaded]);
+};
+
 /**
  * Whether the expert is available to evaluate the coming cut-offs of the
  * calls whose panels they sit on (waldur/waldur-mastermind#1630). The
@@ -206,9 +214,10 @@ export const AvailabilitySection = () => {
   const availability = useMyAvailability();
   const rows = availability.data ?? [];
   const unanswered = countUnanswered(rows);
+  useScrollToSection(!availability.isLoading);
   return (
     <SectionCard
-      id="availability"
+      id={AVAILABILITY_SECTION_ID}
       title={translate('Availability')}
       description={translate(
         "For the coming cut-offs of the calls whose panels you sit on. A decision of the call's managers counts over your answer.",

@@ -29,7 +29,11 @@ export {
   getProjectNameRestrictionHint,
   validateProjectName,
 } from './projectName';
-export { validateMaxLength } from './validators';
+export {
+  composeValidators,
+  validateEmails,
+  validateMaxLength,
+} from './validators';
 export { AddProjectAction, useAddProject } from './useAddProject';
 export type { AddProjectAction as AddProjectActionProps } from './useAddProject';
 export { QuestionAnswerField } from './questions/QuestionAnswerField';
@@ -45,6 +49,10 @@ export {
   ChecklistQuestionList,
 } from './questions/ChecklistLayout';
 export type { LayoutBlock, LayoutQuestion } from './questions/ChecklistLayout';
+export {
+  FormQuestionsContext,
+  isSumQuestion,
+} from './questions/SumAnswerField';
 export {
   breaksGroupRules,
   fitsTable,

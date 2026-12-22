@@ -112,7 +112,7 @@ export const AgentIdentitiesList: FC<TableWithPortal> = ({ portal }) => {
       {...tableProps}
       columns={columns}
       title={translate('Agent identities')}
-      verboseName={translate('Agent identity')}
+      verboseName={translate('agent identities')}
       hasQuery
       enableExport
       expandableRow={AgentIdentityExpandableRow}

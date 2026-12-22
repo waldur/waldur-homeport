@@ -169,3 +169,53 @@ describe('AwardOfferingCell', () => {
     expect(badge).toHaveTextContent('Changed');
   });
 });
+
+describe('AwardOfferingCell answer badge', () => {
+  const row = (awarded: Record<string, unknown>) =>
+    ({
+      uuid: 'award-1',
+      awarded: {
+        uuid: 'award-1',
+        requested_offering: {
+          offering_name: 'Support',
+          optional_to_accept: true,
+        },
+        applicant_response: '',
+        ...awarded,
+      },
+      change: 'unchanged',
+    }) as any;
+
+  it('marks an item the applicant may still decline as optional', () => {
+    renderWithProviders(<AwardOfferingCell row={row({})} />);
+    expect(screen.getByTestId('award-response-badge')).toHaveTextContent(
+      'Optional',
+    );
+  });
+
+  it('says when the applicant declined an item', () => {
+    renderWithProviders(
+      <AwardOfferingCell row={row({ applicant_response: 'declined' })} />,
+    );
+    expect(screen.getByTestId('award-response-badge')).toHaveTextContent(
+      'Declined by applicant',
+    );
+  });
+
+  it('shows nothing for an accepted item or one nobody was asked about', () => {
+    renderWithProviders(
+      <AwardOfferingCell row={row({ applicant_response: 'accepted' })} />,
+    );
+    renderWithProviders(
+      <AwardOfferingCell
+        row={row({
+          requested_offering: {
+            offering_name: 'HPC',
+            optional_to_accept: false,
+          },
+        })}
+      />,
+    );
+    expect(screen.queryByTestId('award-response-badge')).toBeNull();
+  });
+});

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useFormState } from 'react-final-form';
+import { useEffect, useState } from 'react';
+import { useForm, useFormState } from 'react-final-form';
 import {
   required,
   StringGroup,
@@ -28,6 +28,7 @@ import {
   QuestionSelectionFields,
   YesNoOptionsWarning,
 } from './QuestionSelectionFields';
+import { QuestionSumFields } from './QuestionSumFields';
 import {
   AUTOFILL_QUESTION_TYPES,
   canHideFromApplicant,
@@ -172,6 +173,21 @@ export const QuestionGeneralForm = ({
     !local &&
     !displayOnly &&
     !values.parent;
+  // Only a NUMBER question of a call's form, outside a repeating group,
+  // holds a sum; a sum is worked out, so it is never required.
+  const sumOffered =
+    values.question_type === 'number' &&
+    isCallFormChecklistType(checklist?.checklist_type) &&
+    !local &&
+    !values.parent;
+  const isSum = sumOffered && Boolean(values.sum_of?.length);
+  const form = useForm();
+  // The switch reads as the save will leave it.
+  useEffect(() => {
+    if (isSum && values.required) {
+      form.change('required', false);
+    }
+  }, [isSum, values.required, form]);
   const typeOptions = getTypeOptions({
     local,
     inGroup: Boolean(values.parent),
@@ -238,13 +254,17 @@ export const QuestionGeneralForm = ({
               ? translate('Is required in every row?')
               : translate('Is required?')
           }
-          disabled={requiredLocked}
+          disabled={requiredLocked || isSum}
           description={
-            requiredLocked
+            isSum
               ? translate(
-                  'People have answered this form, so a question cannot become required.',
+                  'A sum is worked out from its inputs, so it is never required: make its inputs required instead.',
                 )
-              : undefined
+              : requiredLocked
+                ? translate(
+                    'People have answered this form, so a question cannot become required.',
+                  )
+                : undefined
           }
           space={4}
         />
@@ -282,21 +302,29 @@ export const QuestionGeneralForm = ({
           )}
         </>
       ) : RANGE_QUESTION_TYPES.includes(values.question_type) ? (
-        <AnsweredFields>
-          <NumberGroup
-            name="min_value"
-            placeholder="0"
-            label={translate('Min value')}
-            space={4}
-          />
-          <NumberGroup
-            name="max_value"
-            label={translate('Max value')}
-            placeholder="0"
-            validate={notBelowMin}
-            space={4}
-          />
-        </AnsweredFields>
+        <>
+          <AnsweredFields>
+            <NumberGroup
+              name="min_value"
+              placeholder="0"
+              label={translate('Min value')}
+              space={4}
+            />
+            <NumberGroup
+              name="max_value"
+              label={translate('Max value')}
+              placeholder="0"
+              validate={notBelowMin}
+              space={4}
+            />
+          </AnsweredFields>
+          {sumOffered && (
+            <QuestionSumFields
+              checklistUuid={checklist?.uuid}
+              questionUuid={questionUuid}
+            />
+          )}
+        </>
       ) : values.question_type === 'likert' ? (
         <>
           <QuestionLikertFields />

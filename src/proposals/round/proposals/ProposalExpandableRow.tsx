@@ -15,6 +15,7 @@ import { Link } from '@/core/Link';
 import { translate } from '@/i18n';
 import { CHECKLIST_NO_CONFIGURED_MSG } from '@/marketplace-checklist/constants';
 import { propVal } from '@/property/propertyFields';
+import { splitEmailList } from '@/proposals/emailList';
 import { useProposalStepOwner } from '@/proposals/manage/ProposalStepCell';
 import { ComplianceAnswers } from '@/proposals/proposal/create/ComplianceAnswers';
 import { reviewScaleOf } from '@/proposals/review/reviewScale';
@@ -153,6 +154,11 @@ export const ProposalExpandableRow: React.FC<ProposalExpandableRowProps> = ({
         <PropertyItem
           label={translate('Project summary')}
           value={row.project_summary}
+          className="mb-2.5"
+        />
+        <PropertyItem
+          label={translate('Contact emails')}
+          value={propVal.list(splitEmailList(row.contact_emails))}
           className="mb-2.5"
         />
       </PropertyList>

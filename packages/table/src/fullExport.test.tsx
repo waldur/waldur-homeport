@@ -66,6 +66,13 @@ describe('Table fullExport', () => {
     const { ownProps } = openDialog.mock.calls[0][1].resolve;
     expect(ownProps.fullExport).toBeUndefined();
   });
+
+  it('keeps its name when drawn as an icon alone', () => {
+    renderTable({ exportIconOnly: true });
+    expect(screen.getByRole('button', { name: 'Export' })).toHaveTextContent(
+      /^$/,
+    );
+  });
 });
 
 // Both stay mounted so the dialog keeps its height.

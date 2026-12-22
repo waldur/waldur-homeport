@@ -123,8 +123,10 @@ export const fetchMyOpenAssignmentBatches = async (): Promise<
 };
 
 /**
- * The user's expert contracts not yet signed: the positions they hold give
- * no access to a proposal until the contract is.
+ * The user's expert contracts not yet signed on calls that require one: the
+ * positions they hold give no access to a proposal until the contract is.
+ * On a call that does not require it the contract is only on record, and
+ * nothing waits for its signature.
  */
 export const fetchMyUnsignedContracts = (
   userUuid: string,
@@ -138,10 +140,26 @@ export const fetchMyUnsignedContracts = (
         page_size: MAX_PAGE_SIZE,
       },
     }),
+  ).then((contracts) =>
+    contracts.filter((contract) => contract.call_requires_contract),
   );
 
-/** Everything waiting for the user across calls, soonest due first. */
-export const fetchMyTasks = (): Promise<MyTask[]> =>
+/**
+ * Everything waiting for the user across calls, soonest due first. With
+ * `includeUpcoming`, followed by the steps not started yet that the user's
+ * evaluator roles will work on (`is_upcoming`): nothing to do yet, and never
+ * counted by the backend's summary. Only the Expert workspace asks for them;
+ * the portal's Reviews pages list the open work alone.
+ */
+export const fetchMyTasks = ({
+  includeUpcoming = false,
+}: { includeUpcoming?: boolean } = {}): Promise<MyTask[]> =>
   getAllPages((page) =>
-    proposalMyTasksList({ query: { page, page_size: MAX_PAGE_SIZE } }),
+    proposalMyTasksList({
+      query: {
+        page,
+        page_size: MAX_PAGE_SIZE,
+        ...(includeUpcoming ? { include_upcoming: true } : {}),
+      },
+    }),
   );

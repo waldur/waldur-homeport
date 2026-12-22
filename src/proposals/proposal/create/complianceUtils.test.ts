@@ -912,6 +912,16 @@ describe('getMissingComplianceAnswers', () => {
     expect(uuids({})).toEqual(['a']);
   });
 
+  it('never lists a sum, which the server works out from its inputs', () => {
+    const total = question('t', true, {
+      question_type: 'number',
+      sum_of: ['a'],
+    });
+    expect(
+      getMissingComplianceAnswers([question('a', false), total], {}),
+    ).toEqual([]);
+  });
+
   it('gives each its place among the questions shown', () => {
     expect(
       getMissingComplianceAnswers(questions, { compliance_a: 'yes' }).map(

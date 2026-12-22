@@ -3,12 +3,16 @@ import {
   QueryClient,
   QueryClientProvider,
 } from '@tanstack/react-query';
-import { ComponentType, StrictMode } from 'react';
+import { ComponentType, StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { createTablesStore } from 'waldur-table';
 
-import { bootstrapMicroApp, MicroAppBootstrapConfig } from './bootstrap';
+import {
+  bootstrapMicroApp,
+  MicroAppBootstrapConfig,
+  whenMicroAppBootstrapped,
+} from './bootstrap';
 import { createPortalLinks } from './portalLinks';
 import { ReauthenticationCancelled } from './reauthentication/api';
 
@@ -64,6 +68,26 @@ export const createMicroAppQueryClient = (queryKey?: string) => {
 };
 
 /**
+ * Renders the app once more when bootstrapping has finished. The app is
+ * rendered at once, behind AppShell's splash, while the user's dictionary
+ * is still loading: text the app translates in its own body, such as the
+ * title and sidebar labels it hands AppShell, would otherwise stay English.
+ */
+const RenderedAgainWhenBootstrapped = ({ App }: { App: ComponentType }) => {
+  const [, setBootstrapped] = useState(false);
+  useEffect(() => {
+    let mounted = true;
+    void whenMicroAppBootstrapped().then(() => {
+      if (mounted) setBootstrapped(true);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+  return <App />;
+};
+
+/**
  * Imported from `waldur-shell/mount`, not the package root: it brings in
  * waldur-table and react-redux, which the portal and the rest of the shell
  * have no use for when they import `waldur-shell`.
@@ -90,7 +114,7 @@ export const mountMicroApp = ({
     <StrictMode>
       <QueryClientProvider client={queryClient}>
         <Provider store={tablesStore}>
-          <App />
+          <RenderedAgainWhenBootstrapped App={App} />
         </Provider>
       </QueryClientProvider>
     </StrictMode>,

@@ -135,8 +135,8 @@ export default defineConfig({
         changeOrigin: true,
         ws: true,
       },
-      // apps/call-forms, same arrangement (its dev:subpath script).
-      '/call-forms': {
+      // apps/call-designer, same arrangement (its dev:subpath script).
+      '/call-designer': {
         target: 'http://localhost:5186',
         changeOrigin: true,
         ws: true,

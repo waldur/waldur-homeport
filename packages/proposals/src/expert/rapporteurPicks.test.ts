@@ -3,10 +3,13 @@ import { describe, expect, it } from 'vitest';
 import {
   candidateRefusal,
   chairedPanels,
+  contractLabel,
+  expertiseMatchLabel,
   isCurrentHolder,
   openRejections,
   pickingRefusal,
   pickingStepKeys,
+  pickProgress,
   pickState,
   planPick,
   workloadLabel,
@@ -228,6 +231,74 @@ describe('isCurrentHolder and pickState', () => {
     expect(
       state({ awaits_expert_contract: false, awaits_coi_confirmation: false }),
     ).toBe('Has access');
+  });
+});
+
+describe('pickProgress and contractLabel', () => {
+  const now = new Date('2027-03-10T12:00:00Z');
+  const progress = (extra = {}, contract?: any) =>
+    pickProgress(
+      {
+        approval_state: '',
+        report_state: null,
+        report_due_at: null,
+        ...extra,
+      },
+      contract,
+      now,
+    );
+
+  it('waits for approval before anything else', () => {
+    expect(progress({ approval_state: 'proposed' }, 'signed').label).toBe(
+      'Waiting for approval',
+    );
+  });
+
+  it('follows the contract until the report starts', () => {
+    expect(progress({}, 'none').label).toBe('No contract yet');
+    expect(progress({}, 'sent')).toEqual({
+      label: 'Contract not yet signed',
+      variant: 'warning',
+    });
+    expect(progress({}, 'signed').label).toBe('Contract signed');
+    expect(progress({}, 'not_required').label).toBe('Picked');
+  });
+
+  it('then says when the report is due, and when it is in', () => {
+    const due = progress(
+      { report_state: 'due', report_due_at: '2027-03-20T12:00:00Z' },
+      'signed',
+    );
+    expect(due.label).toMatch(/^Report due /);
+    expect(due.variant).toBe('warning');
+    const overdue = progress(
+      { report_state: 'due', report_due_at: '2027-03-01T12:00:00Z' },
+      'signed',
+    );
+    expect(overdue.label).toMatch(/^Report overdue since /);
+    expect(overdue.variant).toBe('danger');
+    expect(progress({ report_state: 'submitted' }, 'signed').label).toBe(
+      'Report submitted',
+    );
+  });
+
+  it('shows no contract where the call requires none', () => {
+    expect(contractLabel('not_required')).toBeUndefined();
+    expect(contractLabel('signed')?.variant).toBe('success');
+  });
+});
+
+describe('expertiseMatchLabel', () => {
+  it('shows the match as a percentage, or that there is no profile', () => {
+    expect(expertiseMatchLabel({ expertise_match: 0.7249 })).toBe(
+      'Expertise match 72%',
+    );
+    expect(expertiseMatchLabel({ expertise_match: 0 })).toBe(
+      'Expertise match 0%',
+    );
+    expect(expertiseMatchLabel({ expertise_match: null })).toBe(
+      'Expertise not scored',
+    );
   });
 });
 
