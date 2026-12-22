@@ -17,3 +17,12 @@ export enum ResourceAction {
   SYNCHRONIZE = 'synchronize',
   VERSION_HISTORY = 'version_history',
 }
+
+// The states the backend accepts usage reports in: everything but a resource
+// that does not exist yet or any more. An Erred resource usually still runs.
+export const USAGE_REPORTABLE_STATES = [
+  'OK',
+  'Updating',
+  'Terminating',
+  'Erred',
+] as const;
