@@ -1,3 +1,4 @@
+import { ArrowRightIcon } from '@phosphor-icons/react';
 import { FC, useMemo, useState } from 'react';
 import { WorkflowVersion } from 'waldur-js-client';
 
@@ -13,12 +14,13 @@ import {
   useCallWorkflowVersions,
   useTemplateWorkflowDescription,
 } from '@/proposals/workflow-description/queries';
+import { widthOfLongest } from '@/proposals/workflow-description/selectWidth';
 import { useValidationTableExport } from '@/proposals/workflow-description/validationExport';
 import Table from '@/table/Table';
 import { Column } from '@/table/types';
 import { useRowsTable } from '@/table/useRowsTable';
 
-import { WorkflowDiffView } from './WorkflowDiffView';
+import { diffSummary, WorkflowDiffView } from './WorkflowDiffView';
 
 const reasonLabel = (reason: WorkflowVersion['reason']): string =>
   ({
@@ -48,6 +50,12 @@ const versionChanges = (version: WorkflowVersion): string => {
   });
 };
 
+/** Whether the template has changed since the call was created from it. */
+export const hasNewerTemplate = (call: Call) =>
+  call.template_latest_version != null &&
+  call.template_version != null &&
+  call.template_latest_version > call.template_version;
+
 /** What the call changed from the template it was created from. */
 const ChangesFromTemplate: FC<{ call: Call }> = ({ call }) => {
   const [showTemplateUpdate, setShowTemplateUpdate] = useState(false);
@@ -56,10 +64,7 @@ const ChangesFromTemplate: FC<{ call: Call }> = ({ call }) => {
     'template',
     'current',
   );
-  const newerTemplate =
-    call.template_latest_version != null &&
-    call.template_version != null &&
-    call.template_latest_version > call.template_version;
+  const newerTemplate = hasNewerTemplate(call);
   const templateUpdate = useCallWorkflowDiff(
     call.uuid,
     'template',
@@ -104,7 +109,12 @@ const ChangesFromTemplate: FC<{ call: Call }> = ({ call }) => {
       )}
       {showTemplateUpdate && templateUpdate.data && (
         <div className="mb-5">
-          <h5>{translate("The template's own changes since")}</h5>
+          <h5 className="mb-1">
+            {translate("The template's own changes since")}
+          </h5>
+          <p className="text-quaternary">
+            {diffSummary(templateUpdate.data.changes)}
+          </p>
           <WorkflowDiffView changes={templateUpdate.data.changes} />
         </div>
       )}
@@ -112,7 +122,6 @@ const ChangesFromTemplate: FC<{ call: Call }> = ({ call }) => {
         changes={data.changes}
         before={templateDescription}
         after={callDescription}
-        emptyText={translate('No behavioral changes from the template.')}
       />
     </>
   );
@@ -209,11 +218,9 @@ const CompareVersions: FC<{ call: Call }> = ({ call }) => {
     <div data-testid="workflow-compare">
       {canCompare ? (
         <>
-          <div className="flex flex-wrap items-end gap-2.5 mb-4">
-            <div className="grow max-w-[260px]">
-              <div className="text-xs text-quaternary mb-1">
-                {translate('From')}
-              </div>
+          {/* Between the header and the table, as the Roles tab's legend. */}
+          <div className="flex flex-wrap items-center gap-2.5 border-b border-b-secondary py-2.5">
+            <div style={{ width: widthOfLongest(options) }}>
               <Select
                 aria-label={translate('From')}
                 options={options}
@@ -223,10 +230,12 @@ const CompareVersions: FC<{ call: Call }> = ({ call }) => {
                 isSearchable={false}
               />
             </div>
-            <div className="grow max-w-[260px]">
-              <div className="text-xs text-quaternary mb-1">
-                {translate('To')}
-              </div>
+            <ArrowRightIcon
+              aria-hidden
+              className="text-quaternary"
+              weight="bold"
+            />
+            <div style={{ width: widthOfLongest(options) }}>
               <Select
                 aria-label={translate('To')}
                 options={options}
@@ -236,6 +245,14 @@ const CompareVersions: FC<{ call: Call }> = ({ call }) => {
                 isSearchable={false}
               />
             </div>
+            {diff.data && (
+              <span className="text-sm text-quaternary">
+                {translate('{behaviour} behavioral, {cosmetic} cosmetic', {
+                  behaviour: diff.data.changes.summary.behaviour ?? 0,
+                  cosmetic: diff.data.changes.summary.cosmetic ?? 0,
+                })}
+              </span>
+            )}
           </div>
           {diff.isLoading ? (
             <LoadingSpinner />
@@ -244,7 +261,8 @@ const CompareVersions: FC<{ call: Call }> = ({ call }) => {
           ) : null}
         </>
       ) : (
-        <p className="text-quaternary mb-0">
+        // The panel's body opens without its top inset, for the table.
+        <p className="text-quaternary mb-0 pt-4">
           {latest
             ? translate(
                 'Only one version is saved so far. Each change to the steps or settings saves a new version, which can then be compared with this one.',
@@ -267,10 +285,7 @@ export const changesViews = (call: Call) =>
     {
       value: 'template',
       label: translate('Changes from template'),
-      intro: translate(
-        'Created from the template "{name}": what changed from it.',
-        { name: call.template_name },
-      ),
+      intro: translate('Created from "{name}".', { name: call.template_name }),
       hidden: !call.template_uuid,
     },
     {

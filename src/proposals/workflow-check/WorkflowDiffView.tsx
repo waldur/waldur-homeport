@@ -1,5 +1,4 @@
-import classNames from 'classnames';
-import { FC, ReactNode, useMemo } from 'react';
+import { FC, useMemo } from 'react';
 import {
   WorkflowChanges,
   WorkflowDescription,
@@ -7,12 +6,13 @@ import {
   WorkflowFieldChange,
 } from 'waldur-js-client';
 
-import { Badge, EmptyState } from 'waldur-ui';
+import { Badge, PropertyItem } from 'waldur-ui';
 
 import { translate } from '@/i18n';
 import { stepFieldLabel } from '@/proposals/workflow-description/explain';
 import { StepSummary } from '@/proposals/workflow-description/StepSummary';
 import { fromDescription } from '@/proposals/workflow-description/summary';
+import { ExpandableContainer } from '@/table/ExpandableContainer';
 import Table from '@/table/Table';
 import { Column } from '@/table/types';
 import { useRowsTable } from '@/table/useRowsTable';
@@ -53,16 +53,12 @@ const changeVariant = (change: DiffRow['change']) =>
     ({
       added: 'success',
       removed: 'danger',
-      changed: 'primary',
+      changed: 'blue',
       moved: 'neutral',
     }) as const
   )[change];
 
 const fieldLabel = (field: string): string => stepFieldLabel(field);
-
-// A value longer than this is cut, with the whole of it in the tooltip: a
-// rewritten description must not push the table off the screen.
-const MAX_VALUE_LENGTH = 160;
 
 const formatValue = (value: unknown): string => {
   if (value === null || value === undefined || value === '') {
@@ -82,13 +78,9 @@ const formatValue = (value: unknown): string => {
   return String(value);
 };
 
-const shorten = (text: string): string =>
-  text.length > MAX_VALUE_LENGTH
-    ? `${text.slice(0, MAX_VALUE_LENGTH - 1)}…`
-    : text;
-
-const FieldChange: FC<{ change: WorkflowFieldChange }> = ({ change }) => {
-  const parts: ReactNode[] = [];
+/** What changed in a field: "14 → 21", or what was added and removed. */
+const fieldChangeText = (change: WorkflowFieldChange): string => {
+  const parts: string[] = [];
   if (change.added.length) {
     parts.push(
       translate('added {values}', {
@@ -103,21 +95,9 @@ const FieldChange: FC<{ change: WorkflowFieldChange }> = ({ change }) => {
       }),
     );
   }
-  if (!parts.length) {
-    parts.push(`${formatValue(change.old)} → ${formatValue(change.new)}`);
-  }
-  const text = parts.join('; ');
-  return (
-    <li
-      className={classNames(
-        'whitespace-normal wrap-anywhere',
-        change.kind === 'cosmetic' && 'text-quaternary',
-      )}
-      title={text.length > MAX_VALUE_LENGTH ? text : undefined}
-    >
-      <span>{fieldLabel(change.field)}</span>: {shorten(text)}
-    </li>
-  );
+  return parts.length
+    ? parts.join('; ')
+    : `${formatValue(change.old)} → ${formatValue(change.new)}`;
 };
 
 /** The rows of a diff: behaviour changes first, cosmetic ones after. */
@@ -156,52 +136,101 @@ export const diffRows = (changes: WorkflowChanges): DiffRow[] => {
   ];
 };
 
+/** How many behavioral and cosmetic changes there are, in a sentence. */
+export const diffSummary = (changes: WorkflowChanges): string => {
+  const behaviour = changes.summary.behaviour ?? 0;
+  const cosmetic = changes.summary.cosmetic ?? 0;
+  if (!behaviour) return translate('No behavioral changes.');
+  return behaviour === 1
+    ? translate('1 behavioral change, {cosmetic} cosmetic.', { cosmetic })
+    : translate('{count} behavioral changes, {cosmetic} cosmetic.', {
+        count: behaviour,
+        cosmetic,
+      });
+};
+
 /**
  * The changes between two versions of a call's workflow, by step and
  * field. Cosmetic changes -- names, descriptions -- are muted. With the
  * descriptions of both sides, a changed step shows its summary before and
- * after.
+ * after in the expanded row.
  */
 export const WorkflowDiffView: FC<{
   changes: WorkflowChanges;
   before?: WorkflowDescription;
   after?: WorkflowDescription;
-  emptyText?: string;
-}> = ({ changes, before, after, emptyText }) => {
+}> = ({ changes, before, after }) => {
   const rows = useMemo(() => diffRows(changes), [changes]);
   const tableProps = useRowsTable('WorkflowDiff', rows, rows);
-  const behaviour = changes.summary.behaviour ?? 0;
-  const sentence = (description: WorkflowDescription | undefined, key) => {
-    const step = description?.steps.find((s) => s.key === key);
-    return step && description ? (
-      <StepSummary step={fromDescription(step, description)} />
-    ) : null;
-  };
+  const Details = useMemo(() => {
+    const sentence = (
+      description: WorkflowDescription | undefined,
+      row: DiffRow,
+    ) => {
+      const step =
+        row.kind === 'behaviour' &&
+        description?.steps.find((s) => s.key === row.stepKey);
+      return step ? (
+        <StepSummary
+          step={fromDescription(step, description)}
+          className="text-sm mb-0"
+        />
+      ) : null;
+    };
+    return function DiffDetails({ row }: { row: DiffRow }) {
+      return (
+        // Sentences wrap on a phone instead of scrolling sideways.
+        <ExpandableContainer
+          asTable
+          className="max-sm:max-w-[calc(100cqw-30px)]"
+        >
+          {row.fields.map((field, index) => (
+            <PropertyItem
+              key={index}
+              label={fieldLabel(field.field)}
+              value={fieldChangeText(field)}
+            />
+          ))}
+          <PropertyItem
+            label={translate('Before')}
+            value={sentence(before, row)}
+          />
+          <PropertyItem
+            label={translate('After')}
+            value={sentence(after, row)}
+          />
+        </ExpandableContainer>
+      );
+    };
+  }, [before, after]);
   const columns: Column<DiffRow>[] = [
-    // What and Change hold a name and a badge: sized to them, so Details,
-    // which holds the field changes and the before/after sentences, gets
-    // the rest of the width.
+    // Type, What and Change hold a label, a name and a badge: sized to them,
+    // so Details gets the rest of the width.
+    {
+      title: translate('Type'),
+      width: '12%',
+      render: ({ row }) => sectionLabel(row.section),
+    },
     {
       title: translate('What'),
-      ellipsis: false,
       width: '22%',
       render: ({ row }) => (
-        <div>
-          <div className="text-quaternary">{sectionLabel(row.section)}</div>
-          <div className="text-primary">{row.name}</div>
+        <span>
+          <span className="text-primary">{row.name}</span>
           {row.oldName && (
-            <div className="text-quaternary">
-              {translate('was {name}', { name: row.oldName })}
-            </div>
+            <span className="text-quaternary">
+              {' '}
+              {translate('(was {name})', { name: row.oldName })}
+            </span>
           )}
-        </div>
+        </span>
       ),
     },
     {
       title: translate('Change'),
       width: '12%',
       render: ({ row }) => (
-        <div className="flex flex-wrap gap-1">
+        <div className="flex gap-1">
           <Badge
             variant={changeVariant(row.change)}
             size="sm"
@@ -220,68 +249,36 @@ export const WorkflowDiffView: FC<{
     },
     {
       title: translate('Details'),
-      ellipsis: false,
-      render: ({ row }) => (
-        <div>
-          {row.fields.length > 0 && (
-            <ul className="mb-0 ps-3">
-              {row.fields.map((field, index) => (
-                <FieldChange key={index} change={field} />
-              ))}
-            </ul>
-          )}
-          {row.stepKey && row.kind === 'behaviour' && (before || after) && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5 mt-2">
-              <div>
-                <div className="text-quaternary uppercase">
-                  {translate('Before')}
-                </div>
-                {sentence(before, row.stepKey) ?? renderFieldOrDash(null)}
-              </div>
-              <div>
-                <div className="text-quaternary uppercase">
-                  {translate('After')}
-                </div>
-                {sentence(after, row.stepKey) ?? renderFieldOrDash(null)}
-              </div>
-            </div>
-          )}
-        </div>
-      ),
+      render: ({ row }) =>
+        renderFieldOrDash(
+          row.fields
+            .map(
+              (field) =>
+                `${fieldLabel(field.field)}: ${fieldChangeText(field)}`,
+            )
+            .join('; '),
+        ),
     },
   ];
   return (
     <div data-testid="workflow-diff">
-      {behaviour ? (
-        <p className="mb-2.5">
-          {behaviour === 1
-            ? translate('1 behavioral change, {cosmetic} cosmetic.', {
-                cosmetic: changes.summary.cosmetic ?? 0,
-              })
-            : translate('{count} behavioral changes, {cosmetic} cosmetic.', {
-                count: behaviour,
-                cosmetic: changes.summary.cosmetic ?? 0,
-              })}
-        </p>
-      ) : (
-        <EmptyState
-          size="sm"
-          className="mb-2.5"
-          message={emptyText ?? translate('No behavioral changes.')}
-        />
-      )}
-      {rows.length > 0 && (
-        <Table<DiffRow>
-          {...tableProps}
-          showPageSizeSelector
-          columns={columns}
-          verboseName={translate('Changes')}
-          hideTitle
-          hasActionBar={false}
-          minHeight="auto"
-          placeholderHasRetry={false}
-        />
-      )}
+      <Table<DiffRow>
+        {...tableProps}
+        showPageSizeSelector
+        columns={columns}
+        expandableRow={Details}
+        isRowExpandable={(row) =>
+          row.fields.length > 0 ||
+          Boolean(row.stepKey && row.kind === 'behaviour' && (before || after))
+        }
+        verboseName={translate('Changes')}
+        hideTitle
+        hasActionBar={false}
+        minHeight="auto"
+        cardBordered={false}
+        bodyClassName="p-0"
+        placeholderHasRetry={false}
+      />
     </div>
   );
 };

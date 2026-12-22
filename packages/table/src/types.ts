@@ -316,6 +316,9 @@ export interface TableProps<RowType = any> extends TableState {
   /** A server-written export, offered in the dialog as a second choice of
    * content. For tables whose rows hold more than their columns show. */
   fullExport?: TableFullExport;
+  /** Draw the Export as its icon alone, named by a tooltip: for a header
+   * without room for the word. */
+  exportIconOnly?: boolean;
   showExportInDropdown?: boolean;
   placeholderComponent?: React.ReactNode;
   placeholderActions?: React.ReactNode;

@@ -25,7 +25,9 @@ export const TableExportButton: FunctionComponent<
     <BaseButton
       variant="tertiary"
       size={props.dropdownActionsSize ?? 'lg'}
-      label={translate('Export')}
+      {...(props.exportIconOnly
+        ? { 'aria-label': translate('Export'), tooltip: translate('Export') }
+        : { label: translate('Export') })}
       iconNode={<ExportIcon weight="bold" />}
       onClick={() => openExportDialog(props.table, 'clipboard', props)}
       disabled={props.rows?.length === 0}

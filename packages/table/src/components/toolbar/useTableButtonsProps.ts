@@ -29,6 +29,7 @@ export function useTableButtonsProps() {
     hasOptionalColumns: config.hasOptionalColumns,
     enableExport: config.enableExport,
     fullExport: config.fullExport,
+    exportIconOnly: config.exportIconOnly,
     showExportInDropdown: config.showExportInDropdown,
     dropdownActionsSize: config.dropdownActionsSize,
     gridItem: slots.gridItem,

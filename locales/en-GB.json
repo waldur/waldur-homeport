@@ -340,7 +340,6 @@
   "No Waldur organization matches the user's IdP organization (\"{name}\").": "No Waldur organisation matches the user's IdP organisation (\"{name}\").",
   "No affiliated organizations found": "No affiliated organisations found",
   "No affiliations are configured for this organization.": "No affiliations are configured for this organisation.",
-  "No behavioral changes from the template.": "No behavioural changes from the template.",
   "No behavioral changes.": "No behavioural changes.",
   "No catalog metric left to adopt.": "No catalogue metric left to adopt.",
   "No consumption data returned from Arrow API for the license references": "No consumption data returned from Arrow API for the licence references",

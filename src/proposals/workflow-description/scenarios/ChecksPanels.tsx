@@ -3,17 +3,18 @@ import { useQueryClient } from '@tanstack/react-query';
 import { FC, useCallback, useEffect, useMemo, useRef } from 'react';
 import { WorkflowDescription } from 'waldur-js-client';
 
-import { BaseButton } from 'waldur-ui';
+import { AlertItem, BaseButton } from 'waldur-ui';
 
-import { formatDateTime } from '@/core/dateUtils';
-import { LoadingSpinner, LoadingSpinnerSimple } from '@/core/LoadingSpinner';
+import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 import { useNotify } from '@/store/notify';
 
+import { PanelHeaderControls } from '../PanelHeaderControls';
 import { OpenStep } from '../RoleMatrix';
 
-import { CoverageNote, ScenarioCounts, ScenariosTable } from './CheckResults';
-import { scenarioRows } from './checks';
+import { lastRunError } from './CallScenariosSubtitle';
+import { ScenariosTable } from './CheckResults';
+import { coverageText, scenarioRows } from './checks';
 import {
   callScenariosFinished,
   useCallScenarios,
@@ -38,20 +39,6 @@ const useRunFinished = (running: boolean, onFinished: () => void) => {
   }, [running, onFinished]);
 };
 
-const CheckedAt: FC<{ checkedAt?: string | null; version?: number | null }> = ({
-  checkedAt,
-  version,
-}) => (
-  <span className="text-quaternary text-xs">
-    {checkedAt
-      ? translate('Checked {when} on version {version}', {
-          when: formatDateTime(checkedAt),
-          version: version ?? '—',
-        })
-      : translate('Not checked on the latest version yet.')}
-  </span>
-);
-
 /**
  * A template's saved scenarios: each by name, what it is about and, expanded,
  * what it checks. Definitions only: they run on each call created from the
@@ -72,7 +59,7 @@ export const TemplateScenariosPanel: FC<{
   }
   return (
     <div data-testid="template-scenarios">
-      <p className="text-quaternary text-xs">
+      <p className="text-quaternary">
         {translate(
           "These scenarios run on each call created from this template, from the call's Validation page.",
         )}
@@ -138,44 +125,11 @@ export const CallScenariosPanel: FC<{
       </p>
     );
   }
+  const gaps = coverageText(data.coverage, names);
   return (
     <div data-testid="call-scenarios">
-      <div className="flex flex-wrap items-center justify-between gap-2.5 mb-2.5">
-        <div className="flex flex-col gap-1">
-          <ScenarioCounts
-            count={rows.length}
-            totals={data.checked_at ? data.totals : null}
-          />
-          {data.checked_at ? (
-            <CheckedAt checkedAt={data.checked_at} version={data.version} />
-          ) : (
-            <span className="text-quaternary text-xs">
-              {translate('From the template {name}', {
-                name: data.template.name,
-              })}
-            </span>
-          )}
-          {running && (
-            <span
-              className="text-quaternary text-xs flex items-center gap-1.5"
-              data-testid="call-scenarios-running"
-            >
-              <LoadingSpinnerSimple size={16} />
-              {translate(
-                'Running the scenarios. The results below refresh when they are done.',
-              )}
-            </span>
-          )}
-          {!running && data.error && (
-            <span
-              className="text-warning text-xs"
-              data-testid="call-scenarios-error"
-            >
-              {data.error}
-            </span>
-          )}
-        </div>
-        {canRun && (
+      {canRun && (
+        <PanelHeaderControls>
           <BaseButton
             variant="secondary"
             size="lg"
@@ -194,14 +148,24 @@ export const CallScenariosPanel: FC<{
               })
             }
           />
-        )}
-      </div>
-      <p className="text-quaternary text-xs">
-        {translate(
-          'Each scenario is a dry run on a synthetic proposal: nothing is sent and nothing is kept.',
-        )}
-      </p>
-      <CoverageNote coverage={data.coverage} names={names} />
+        </PanelHeaderControls>
+      )}
+      {lastRunError(data) && (
+        <AlertItem
+          variant="error"
+          title={translate('The last run kept no results')}
+          body={data.error}
+          data-testid="call-scenarios-error"
+        />
+      )}
+      {gaps.length > 0 && (
+        <AlertItem
+          variant="warning"
+          title={translate('Not every path is covered')}
+          body={gaps.join(' ')}
+          data-testid="scenario-coverage"
+        />
+      )}
       <ScenariosTable
         name={`call-scenarios-${callUuid}`}
         rows={rows}
