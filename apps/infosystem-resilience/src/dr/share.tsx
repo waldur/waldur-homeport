@@ -228,7 +228,6 @@ export const StatusLinksDialog: FC<{
       subtitle={translate(
         'Read-only links to the protection and validation status, for someone without an account.',
       )}
-      footer={<CloseDialogButton label={translate('Close')} />}
     >
       <div className="flex flex-col gap-4">
         {created && <CreatedLink link={created} />}

@@ -13,7 +13,6 @@ import { useNotify } from 'waldur-notifications';
 import {
   AlertItem,
   BaseButton,
-  CloseDialogButton,
   LoadingSpinner,
   ModalDialog,
   saveFile,
@@ -54,37 +53,34 @@ export const ManifestDialog: FC<{
         <ScopeSubtitle label={translate('Infosystem')} name={infosystem.name} />
       }
       footer={
-        <>
-          {text && (
-            <>
-              {/* Footer buttons are all one size, as Close. */}
-              <BaseButton
-                variant="tertiary"
-                size="lg"
-                label={translate('Copy')}
-                iconNode={<CopyIcon weight="bold" />}
-                onClick={() =>
-                  navigator.clipboard
-                    .writeText(text)
-                    .then(() => showSuccess(translate('Manifest copied.')))
-                }
-              />
-              <BaseButton
-                variant="secondary"
-                size="lg"
-                label={translate('Download')}
-                iconNode={<DownloadSimpleIcon weight="bold" />}
-                onClick={() =>
-                  saveFile(
-                    new Blob([text], { type: 'application/yaml' }),
-                    fileName,
-                  )
-                }
-              />
-            </>
-          )}
-          <CloseDialogButton label={translate('Close')} />
-        </>
+        text ? (
+          <>
+            {/* Dialog footer buttons are all one size. */}
+            <BaseButton
+              variant="tertiary"
+              size="lg"
+              label={translate('Copy')}
+              iconNode={<CopyIcon weight="bold" />}
+              onClick={() =>
+                navigator.clipboard
+                  .writeText(text)
+                  .then(() => showSuccess(translate('Manifest copied.')))
+              }
+            />
+            <BaseButton
+              variant="secondary"
+              size="lg"
+              label={translate('Download')}
+              iconNode={<DownloadSimpleIcon weight="bold" />}
+              onClick={() =>
+                saveFile(
+                  new Blob([text], { type: 'application/yaml' }),
+                  fileName,
+                )
+              }
+            />
+          </>
+        ) : undefined
       }
     >
       {query.isLoading ? (
