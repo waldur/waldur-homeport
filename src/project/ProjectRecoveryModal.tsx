@@ -3,6 +3,7 @@ import {
   CheckIcon,
   WarningIcon,
 } from '@phosphor-icons/react';
+import { DateTime } from 'luxon';
 import { FC, useMemo } from 'react';
 import { Form } from 'react-final-form';
 import {
@@ -21,6 +22,7 @@ import {
   TableRow,
 } from 'waldur-ui';
 
+import { required } from '@/core/validators';
 import { RadioGroup, DateGroup, SubmitButton } from '@/form';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
@@ -30,6 +32,8 @@ import { ScopeSubtitle } from '@/modal/ScopeSubtitle';
 import { useNotify } from '@/store/notify';
 import { RoleField } from '@/user/affiliations/RoleField';
 import { useUser } from '@/workspace/hooks';
+
+import { getEndDateStatus } from './endDateStatus';
 
 interface ProjectRecoveryModalProps {
   resolve: { project: Project };
@@ -92,6 +96,12 @@ export const ProjectRecoveryModal: FC<ProjectRecoveryModalProps> = ({
     }
   };
 
+  // The backend refuses a recovery that leaves the project expired: the daily
+  // end date task would remove it again.
+  const isExpired = getEndDateStatus(project, 0)?.kind === 'expired';
+  // Ending today leaves the project open only when it has a grace period.
+  const hasGracePeriod =
+    (project.grace_period_days ?? project.customer_grace_period_days ?? 0) > 0;
   const hasTerminationMetadata = !!project.termination_metadata;
   const previousMembers =
     (project.termination_metadata as any)?.user_roles || [];
@@ -241,10 +251,25 @@ export const ProjectRecoveryModal: FC<ProjectRecoveryModalProps> = ({
               <DateGroup
                 name="end_date"
                 placeholder="YYYY-MM-DD"
-                label={translate('End date (optional)')}
-                description={translate(
-                  'Set an expiration date for the recovered project',
-                )}
+                label={
+                  isExpired
+                    ? translate('End date')
+                    : translate('End date (optional)')
+                }
+                description={
+                  isExpired
+                    ? translate(
+                        "The project's end date has passed. Without a later one, the project would be removed again.",
+                      )
+                    : translate(
+                        'Set an expiration date for the recovered project',
+                      )
+                }
+                required={isExpired}
+                validate={isExpired ? required : undefined}
+                minDate={DateTime.now()
+                  .plus({ days: hasGracePeriod ? 0 : 1 })
+                  .toISODate()}
               />
             </div>
 

@@ -9,7 +9,8 @@ import { canRequestProjectEndDateChange } from './useChangeEndDateRequest';
 const PROJECT = {
   uuid: 'project-1',
   customer_uuid: 'customer-1',
-} as Pick<Project, 'uuid' | 'customer_uuid'>;
+  is_removed: false,
+} as Pick<Project, 'uuid' | 'customer_uuid' | 'is_removed'>;
 
 const makeUser = (overrides: Partial<User> = {}): User =>
   ({
@@ -53,6 +54,13 @@ describe('canRequestProjectEndDateChange', () => {
   it('returns true for a project role that may ask for a change', () => {
     const user = userWithRole('project', 'project-1', [REQUEST]);
     expect(canRequestProjectEndDateChange(user, PROJECT)).toBe(true);
+  });
+
+  it('returns false for a removed project', () => {
+    const user = userWithRole('customer', 'customer-1', [REQUEST]);
+    expect(
+      canRequestProjectEndDateChange(user, { ...PROJECT, is_removed: true }),
+    ).toBe(false);
   });
 
   it('returns false for a project role that may not ask', () => {

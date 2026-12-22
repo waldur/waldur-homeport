@@ -2865,11 +2865,6 @@
       "feature_area": "reviewer-discovery"
     }
   },
-  "Action is disabled for removed project": {
-    "context": {
-      "feature_area": "manage"
-    }
-  },
   "Action is in progress": {
     "context": {
       "feature_area": "actions"
@@ -89713,6 +89708,11 @@
   "The project will become visible again. By default, members revoked at deletion stay revoked. Optionally restore them or send invitations.": {
     "context": {
       "feature_area": "projects"
+    }
+  },
+  "The project's end date has passed. Without a later one, the project would be removed again.": {
+    "context": {
+      "feature_area": "project"
     }
   },
   "The project's resources are scheduled for termination on this date plus the grace period, if one is configured. Offerings that disable the grace period terminate them on this date.": {

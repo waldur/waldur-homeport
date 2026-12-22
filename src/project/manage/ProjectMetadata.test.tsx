@@ -73,6 +73,19 @@ describe('ProjectMetadata edit controls', () => {
     expect(checklist).not.toHaveAttribute('data-hide-actions');
   });
 
+  it('shows the project fields of a removed project read-only', async () => {
+    vi.mocked(useUser).mockReturnValue(userWith('PROJECT.EDITOR'));
+    renderWithProviders(
+      <ProjectMetadata project={{ ...project, is_removed: true }} />,
+    );
+
+    expect(await screen.findByText('Purpose')).toBeInTheDocument();
+    expect(screen.getAllByTestId('property-list')[0]).toHaveAttribute(
+      'data-hide-actions',
+      'true',
+    );
+  });
+
   it('lets a project editor change project fields and hides checklist answers they cannot update', async () => {
     vi.mocked(useUser).mockReturnValue(userWith('PROJECT.EDITOR'));
     renderWithProviders(<ProjectMetadata project={project} />);

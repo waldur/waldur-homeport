@@ -11,12 +11,13 @@ import { ChangeEndDateRequestFlowDialog } from './ChangeEndDateRequestFlowDialog
 /** Mirrors the backend: asking is a permission of its own, and whoever sets
  * the date directly (and so approves requests) has nobody to ask. Both are
  * checked on the project and its organization (or site-wide), as there; a
- * role on the organization's service provider counts for neither. */
+ * role on the organization's service provider counts for neither. A removed
+ * project has to be recovered instead. */
 export const canRequestProjectEndDateChange = (
   user: User | null | undefined,
-  project: Pick<Project, 'uuid' | 'customer_uuid'>,
+  project: Pick<Project, 'uuid' | 'customer_uuid' | 'is_removed'>,
 ): boolean => {
-  if (!user || user.is_staff) {
+  if (!user || user.is_staff || project.is_removed) {
     return false;
   }
   const scopes = { projectId: project.uuid, customerId: project.customer_uuid };
