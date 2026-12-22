@@ -17,6 +17,7 @@ export const getCheckLabel = (check: string): string =>
     'global-custom-role': translate('Custom role offered everywhere'),
     'scope-prefix-mismatch': translate('Name claims the wrong scope'),
     'cross-scope-permission': translate('Permissions that never apply'),
+    'cannot-grant-member': translate('Cannot grant the member role'),
     'label-missing': translate('No description'),
     'label-equals-name': translate('Description repeats the code'),
   })[check] || check;

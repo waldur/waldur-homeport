@@ -14439,6 +14439,11 @@
       "feature_area": "course-accounts"
     }
   },
+  "Cannot grant the member role": {
+    "context": {
+      "feature_area": "hygiene"
+    }
+  },
   "Cannot rotate a revoked token.": {
     "context": {
       "feature_area": "personal-access-tokens"

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { RoleHygieneFinding } from 'waldur-js-client';
 
-import { filterFindings } from './utils';
+import { filterFindings, getCheckLabel } from './utils';
 
 const finding = (
   overrides: Partial<RoleHygieneFinding> = {},
@@ -16,6 +16,18 @@ const finding = (
   message: 'Name is free-form text rather than a SCOPE.CODE machine code.',
   details: {},
   ...overrides,
+});
+
+describe('getCheckLabel', () => {
+  it('names the check for a role that cannot grant the member role', () => {
+    expect(getCheckLabel('cannot-grant-member')).toBe(
+      'Cannot grant the member role',
+    );
+  });
+
+  it('falls back to the code of an unknown check', () => {
+    expect(getCheckLabel('added-later')).toBe('added-later');
+  });
 });
 
 describe('filterFindings', () => {
