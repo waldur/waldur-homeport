@@ -1,7 +1,13 @@
 import { FieldValidator } from 'final-form';
 import { ReactNode, useMemo } from 'react';
-import { Field } from 'react-final-form';
-import { FormGroup, SelectGroup, StringGroup, TextGroup } from 'waldur-form';
+import { Field, useField } from 'react-final-form';
+import {
+  CharacterCount,
+  FormGroup,
+  SelectGroup,
+  StringGroup,
+  TextGroup,
+} from 'waldur-form';
 import { translate } from 'waldur-i18n-runtime';
 import { PublicCall } from 'waldur-js-client';
 import {
@@ -30,8 +36,8 @@ import { ScienceFieldsField } from './ScienceFieldsField';
 // limit before it existed is accepted as long as it is left as it was loaded,
 // and its counter stays grey. Only an edited value has to fit.
 //
-// The textareas take `maxCharacters`, not the native `maxLength`, which would
-// cut a long paste silently instead of showing why it is refused.
+// The textareas take no native `maxLength`, which would cut a long paste
+// silently instead of showing why it is refused.
 const validateSummary: FieldValidator<string> = (value, _allValues, meta) =>
   meta?.initial !== undefined && value === meta.initial
     ? undefined
@@ -45,6 +51,33 @@ const validateContactEmails = composeValidators(
   validateEmails,
   validateMaxLength(PROPOSAL_FIELD_MAX_LENGTH.contact_emails),
 );
+
+/**
+ * A field's character count, on its label's row: under the control it took a
+ * line of its own and pushed the next field away.
+ */
+const LabelCounter = ({
+  name,
+  id,
+  max,
+}: {
+  name: string;
+  id: string;
+  max?: number;
+}) => {
+  const { input, meta } = useField(name, {
+    subscription: { value: true, pristine: true },
+  });
+  return (
+    <CharacterCount
+      id={id}
+      value={input.value}
+      max={max}
+      pristine={meta.pristine}
+      className="mt-0 mb-1.5"
+    />
+  );
+};
 
 interface ProjectDetailsFieldsProps {
   call?: Partial<
@@ -83,6 +116,8 @@ export const ProjectDetailsFields = ({
   // Otherwise a field's id is its name.
   const controlId = (field: string) =>
     idPrefix ? `${idPrefix}-${field}` : undefined;
+  const counterId = (field: string) =>
+    `${controlId(field) ?? field}-character-count`;
   return (
     <>
       <StringGroup
@@ -91,8 +126,16 @@ export const ProjectDetailsFields = ({
         placeholder={translate('Enter a name...')}
         label={translate('Name')}
         maxLength={PROPOSAL_FIELD_MAX_LENGTH.name}
-        showCharacterCount
+        quickAction={
+          <LabelCounter
+            name="name"
+            id={counterId('name')}
+            max={PROPOSAL_FIELD_MAX_LENGTH.name}
+          />
+        }
+        aria-describedby={counterId('name')}
         required
+        space={4}
         disabled={isLocked('name')}
       />
       {renderAfter('name')}
@@ -102,9 +145,17 @@ export const ProjectDetailsFields = ({
             name="project_summary"
             controlId={controlId('project_summary')}
             placeholder={translate('Enter a summary...')}
-            maxCharacters={PROPOSAL_FIELD_MAX_LENGTH.project_summary}
+            quickAction={
+              <LabelCounter
+                name="project_summary"
+                id={counterId('project_summary')}
+                max={PROPOSAL_FIELD_MAX_LENGTH.project_summary}
+              />
+            }
+            aria-describedby={counterId('project_summary')}
             validate={validateSummary}
             label={translate('Summary')}
+            space={4}
             required={isFieldRequired(states, 'project_summary')}
             disabled={isLocked('project_summary')}
           />
@@ -117,9 +168,17 @@ export const ProjectDetailsFields = ({
             name="description"
             controlId={controlId('description')}
             placeholder={translate('Enter a description...')}
-            maxCharacters={PROPOSAL_FIELD_MAX_LENGTH.description}
+            quickAction={
+              <LabelCounter
+                name="description"
+                id={counterId('description')}
+                max={PROPOSAL_FIELD_MAX_LENGTH.description}
+              />
+            }
+            aria-describedby={counterId('description')}
             validate={validateDescription}
             label={translate('Description')}
+            space={4}
             required={isFieldRequired(states, 'description')}
             disabled={isLocked('description')}
           />
@@ -140,6 +199,7 @@ export const ProjectDetailsFields = ({
           name={DURATION_FIELD}
           controlId={controlId(DURATION_FIELD)}
           label={translate('Project duration')}
+          space={4}
           description={translate(
             'How long the project should run. The call offers these lengths; no subscription requested may run longer.',
           )}
@@ -156,6 +216,7 @@ export const ProjectDetailsFields = ({
           <>
             <FormGroup
               label={translate('Upload supporting documentation')}
+              space={4}
               required={isFieldRequired(states, 'supporting_documentation')}
             >
               <Field
@@ -186,7 +247,14 @@ export const ProjectDetailsFields = ({
             description={translate(
               'Comma-separated addresses that receive a copy of every mail sent to the applicant about this proposal.',
             )}
-            showCharacterCount
+            space={4}
+            quickAction={
+              <LabelCounter
+                name="contact_emails"
+                id={counterId('contact_emails')}
+              />
+            }
+            aria-describedby={counterId('contact_emails')}
             validate={validateContactEmails}
             required={isFieldRequired(states, 'contact_emails')}
             disabled={isLocked('contact_emails')}
