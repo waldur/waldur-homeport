@@ -1151,7 +1151,7 @@ describe('Disaster recovery: mixed permissions', () => {
     );
     expect(vi.mocked(useModal().openDialog).mock.calls.at(-1)[1]).toEqual({
       resolve: { infosystem: INFOSYSTEM },
-      size: 'xl',
+      size: 'lg',
     });
     // The policy's application checks follow the summary.
     expect(screen.getByText('Application checks')).toBeInTheDocument();

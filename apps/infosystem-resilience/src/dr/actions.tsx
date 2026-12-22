@@ -198,7 +198,7 @@ export const ShowManifestAction: FC<{ infosystem: InfosystemEnvironment }> = ({
       title={translate('Show DRIM manifest')}
       iconNode={<FileCodeIcon weight="bold" />}
       action={() =>
-        openDialog(ManifestDialog, { resolve: { infosystem }, size: 'xl' })
+        openDialog(ManifestDialog, { resolve: { infosystem }, size: 'lg' })
       }
     />
   );

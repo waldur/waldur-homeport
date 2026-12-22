@@ -231,19 +231,6 @@ export const StatusLinksDialog: FC<{
       footer={<CloseDialogButton label={translate('Close')} />}
     >
       <div className="flex flex-col gap-4">
-        {!adding && (
-          <BaseButton
-            variant="primary"
-            size="sm"
-            className="self-start"
-            label={translate('New link')}
-            iconNode={<LinkIcon weight="bold" />}
-            onClick={() => {
-              setCreated(undefined);
-              setAdding(true);
-            }}
-          />
-        )}
         {created && <CreatedLink link={created} />}
         {adding && (
           <NewLinkForm
@@ -260,10 +247,9 @@ export const StatusLinksDialog: FC<{
           {...tableProps}
           columns={columns}
           hideTitle
-          // One frame: the dialog draws the table's border, not a card.
-          hasActionBar={false}
-          cardBordered={false}
-          bodyClassName="p-0"
+          // One frame: the card holds the toolbar and the rows, so the
+          // border a dialog draws round a table's rows is dropped.
+          className="[&_[data-slot=table-responsive]]:rounded-none [&_[data-slot=table-responsive]]:border-0"
           verboseName={translate('status links')}
           placeholderHasRetry={false}
           emptyMessage={translate('No status link has been made yet.')}
@@ -276,6 +262,20 @@ export const StatusLinksDialog: FC<{
                 />
               </ActionsDropdown>
             ) : null
+          }
+          tableActions={
+            adding ? null : (
+              <BaseButton
+                variant="primary"
+                size="sm"
+                label={translate('New link')}
+                iconNode={<LinkIcon weight="bold" />}
+                onClick={() => {
+                  setCreated(undefined);
+                  setAdding(true);
+                }}
+              />
+            )
           }
         />
       </div>
