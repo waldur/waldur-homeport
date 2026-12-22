@@ -249,6 +249,7 @@ export const StatusLinksDialog: FC<{
           hideTitle
           // A dialog table's toolbar, as in the Feature rules dialog.
           headerClassName="min-h-[40px] py-0"
+          minHeight="auto"
           // One frame: the card holds the toolbar and the rows, so the
           // border a dialog draws round a table's rows is dropped.
           className="[&_[data-slot=table-responsive]]:rounded-none [&_[data-slot=table-responsive]]:border-0"
