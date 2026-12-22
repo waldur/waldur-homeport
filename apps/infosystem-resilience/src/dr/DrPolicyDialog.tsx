@@ -175,6 +175,7 @@ const StoreStep: FC<WizardStepProps> = (props) => {
       {stores.data?.length === 0 && (
         <AlertItem
           variant="info"
+          type="floating"
           className="mb-4"
           title={translate(
             'The organization has no package store yet. Create one to back up this infosystem.',
