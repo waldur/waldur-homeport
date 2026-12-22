@@ -11,7 +11,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@phosphor-icons/react": "^2.1.7",
     "classnames": "^2.2.5",
-    "es-toolkit": "^1.52.0",
+    "es-toolkit": "^1.53.1",
     "jszip": "^3.10.1",
     "luxon": "^3.7.2",
     "papaparse": "^5.4.0",
