@@ -68,7 +68,7 @@ export const resourcesListRequiredFields = (hasExpandableView = true) =>
   [
     'uuid',
     'name',
-    hasExpandableView ? 'attributes' : null, // Expandable view
+    'attributes', // Expandable view, ResourceFlags tooltip (who set the flag)
     'available_actions', // CreateLexisLinkAction
     'end_date', // EditResourceEndDateAction
     'offering_type', // Expandable view, Actions
@@ -98,6 +98,7 @@ export const resourcesListRequiredFields = (hasExpandableView = true) =>
     'paused', // ResourceFlags inline badge
     'downscaled', // ResourceFlags inline badge
     'restrict_member_access', // ResourceFlags inline badge
+    'usage_limit_restriction', // ResourceFlags tooltip
     'is_in_grace_period', // ResourceFlags inline badge
     'grace_period_end_date', // ResourceFlags in-grace tooltip
     'project_end_date', // Project end date column + resource details popup

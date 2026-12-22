@@ -12,7 +12,7 @@ import {
   Resource,
 } from 'waldur-js-client';
 
-import { formatDate, formatMediumDateTime } from '@/core/dateUtils';
+import { formatMediumDateTime } from '@/core/dateUtils';
 import { defaultCurrency } from '@/core/formatCurrency';
 import { getCostPolicySummary } from '@/customer/cost-policies/costPolicyDetails';
 import {
@@ -25,6 +25,7 @@ import { AnnouncementBar } from '@/navigation/header/announcements/AnnouncementB
 
 import {
   getAttribution,
+  getGracePeriodPauseReason,
   PolicyAttribution,
   POLICY_LABELS,
 } from './ResourceFlags';
@@ -262,25 +263,19 @@ export const PolicyAttributionBanner: FC<{ resource: Resource }> = ({
             );
           }
 
-          // A pause with no policy behind it while the resource is in its
-          // grace period is the grace period's own, which records nothing.
-          if (field === 'paused' && resource.is_in_grace_period) {
+          const gracePeriodReason = getGracePeriodPauseReason(resource, field);
+          if (gracePeriodReason) {
             return (
               <AnnouncementBar
                 key={field}
                 icon={Icon}
                 variant="warning"
-                label={translate('Resource paused: grace period')}
-                description={
-                  resource.grace_period_end_date
-                    ? translate(
-                        'Paused because this resource is in its grace period, which ends on {date}.',
-                        { date: formatDate(resource.grace_period_end_date) },
-                      )
-                    : translate(
-                        'Paused because this resource is in its grace period.',
-                      )
+                label={
+                  resource.is_in_grace_period
+                    ? translate('Resource paused: grace period')
+                    : translate('Resource paused: end date reached')
                 }
+                description={gracePeriodReason}
                 colored
               />
             );

@@ -45576,16 +45576,7 @@
       "feature_area": "cost-policies"
     }
   },
-  "Manually set": {
-    "context": {
-      "feature_area": "details"
-    }
-  },
-  "Manually set — no policy attribution recorded.": {
-    "context": {
-      "feature_area": "policy-watch"
-    }
-  },
+  "Manually set": {},
   "Map Arrow Customers to Waldur": {
     "context": {
       "feature_area": "setup"
@@ -60521,14 +60512,14 @@
     }
   },
   "Paused at limit": {},
+  "Paused because the end date of this resource or its project has passed.": {},
   "Paused because this resource is in its grace period, which ends on {date}.": {
     "context": {
       "variables": {
         "date": {
           "type": "date"
         }
-      },
-      "feature_area": "details"
+      }
     }
   },
   "Paused because this resource is in its grace period.": {
@@ -72089,6 +72080,11 @@
       "feature_area": "actions"
     }
   },
+  "Resource paused: end date reached": {
+    "context": {
+      "feature_area": "details"
+    }
+  },
   "Resource paused: grace period": {
     "context": {
       "feature_area": "details"
@@ -79336,11 +79332,7 @@
     }
   },
   "Set at least one of order processing, membership sync or reporting.": {},
-  "Set automatically because reported usage reached the limit": {
-    "context": {
-      "feature_area": "details"
-    }
-  },
+  "Set automatically because reported usage reached the limit": {},
   "Set backend ID": {
     "context": {
       "primary_ui_type": "label",

@@ -19,6 +19,7 @@ import { formatISODate } from '@/core/dateUtils';
 import { isHeldGate } from '@/customer/cost-policies/triggerStatus';
 import { getCostPolicyActionOptions } from '@/customer/cost-policies/utils';
 import { translate } from '@/i18n';
+import { getAttribution } from '@/marketplace/resources/details/ResourceFlags';
 import { Project } from '@/workspace/types';
 
 import { buildCreditBreakdown } from './creditBreakdown';
@@ -252,7 +253,11 @@ export const usePolicyWatchData = (project: Project): PolicyWatchData => {
             // The date the resource actually terminates: its own end date or the
             // project-driven one, grace period included.
             'resource_effective_end_date',
+            // Why a flag is set: who set it, the usage limit or the grace period.
             'attributes',
+            'usage_limit_restriction',
+            'is_in_grace_period',
+            'grace_period_end_date',
             'offering_uuid',
             'offering_name',
             'offering_type',
@@ -563,14 +568,14 @@ export const usePolicyWatchData = (project: Project): PolicyWatchData => {
       const hasThreshold = Boolean(sp) || hasQuota;
       const bucket = bucketForResource(r, saturation);
 
+      // The flag that is set, as the bucket has it, and the policy holding it.
+      const attributionField = r.paused
+        ? 'paused'
+        : r.downscaled
+          ? 'downscaled'
+          : undefined;
       const attribution =
-        r.attributes?._policy_attribution?.paused ||
-        r.attributes?._policy_attribution?.downscaled;
-      let attributionField: 'paused' | 'downscaled' | undefined;
-      if (r.attributes?._policy_attribution?.paused)
-        attributionField = 'paused';
-      else if (r.attributes?._policy_attribution?.downscaled)
-        attributionField = 'downscaled';
+        (attributionField && getAttribution(r, attributionField)) || undefined;
 
       const matchedPolicy =
         sp &&
