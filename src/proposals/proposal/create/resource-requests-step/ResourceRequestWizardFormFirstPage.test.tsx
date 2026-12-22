@@ -111,6 +111,15 @@ describe('ResourceRequestWizardFormFirstPage', () => {
     expect(values().attributes).toEqual({});
   });
 
+  it("asks for the offerings of the proposal's round", async () => {
+    renderPage({ data: { call: { uuid: 'call-1' }, roundUuid: 'round-1' } });
+    await screen.findByRole('combobox', { name: 'Offering' });
+    expect(proposalPublicCallsRetrieve).toHaveBeenLastCalledWith({
+      path: { uuid: 'call-1' },
+      query: { round_uuid: 'round-1' },
+    });
+  });
+
   it('warns when the proposal already requests the chosen offering', async () => {
     resourceRows.current = [request('r1', premium), request('r2', premium)];
     renderPage({
@@ -203,5 +212,125 @@ describe('ResourceRequestWizardFormFirstPage', () => {
 
     await screen.findByText('There are no offerings to request');
     expect(screen.queryByText(NOTICE)).not.toBeInTheDocument();
+  });
+
+  describe("with the proposal's round", () => {
+    const CLOSED =
+      "HPC Premium Allocation is not open to this proposal's round. Choose another offering; until then the proposal cannot be submitted.";
+
+    // The round-filtered call no longer lists an offering closed to the round
+    // after the request was saved: the picker emptied, and the applicant
+    // could not tell this request was what kept the proposal from submitting.
+    it('keeps an offering closed to the round selected when editing, and says so', async () => {
+      vi.mocked(proposalPublicCallsRetrieve).mockResolvedValue({
+        data: { offerings: [] },
+      } as any);
+      const values = renderPage({
+        initialValues: { offering: premium },
+        data: {
+          call: { uuid: 'call-1' },
+          roundUuid: 'round-1',
+          editingRequestUuid: 'r1',
+        },
+      });
+
+      expect(await screen.findByText(CLOSED)).toBeInTheDocument();
+      expect(
+        screen.getByRole('combobox', { name: 'Offering' }),
+      ).toBeInTheDocument();
+      expect(screen.getByText('HPC Premium Allocation')).toBeInTheDocument();
+      expect(values().offering.uuid).toBe(premium.uuid);
+      expect(
+        screen.queryByText('There are no offerings to request'),
+      ).not.toBeInTheDocument();
+    });
+
+    // The API sends the saved offering with its request options, which
+    // react-select would take for a group of choices.
+    it('drops the warning once another offering is chosen', async () => {
+      vi.mocked(proposalPublicCallsRetrieve).mockResolvedValue({
+        data: { offerings: [slurm] },
+      } as any);
+      renderPage({
+        initialValues: {
+          offering: { ...premium, options: { order: [], options: {} } },
+        },
+        data: {
+          call: { uuid: 'call-1' },
+          roundUuid: 'round-1',
+          editingRequestUuid: 'r1',
+        },
+      });
+
+      expect(await screen.findByText(CLOSED)).toBeInTheDocument();
+      const user = userEvent.setup();
+      await user.click(screen.getByRole('combobox', { name: 'Offering' }));
+      await user.click(await screen.findByText('SLURM HPC Allocation'));
+      await waitFor(() =>
+        expect(screen.queryByText(CLOSED)).not.toBeInTheDocument(),
+      );
+    });
+
+    it('says nothing of the round for an offering it is open to', async () => {
+      renderPage({
+        initialValues: { offering: premium },
+        data: {
+          call: { uuid: 'call-1' },
+          roundUuid: 'round-1',
+          editingRequestUuid: 'r1',
+        },
+      });
+
+      await screen.findByRole('combobox', { name: 'Offering' });
+      expect(screen.queryByText(CLOSED)).not.toBeInTheDocument();
+    });
+
+    it('does not blame the round for an offering that lost its plan', async () => {
+      vi.mocked(proposalPublicCallsRetrieve).mockResolvedValue({
+        data: { offerings: [{ ...premium, plan: null }, slurm] },
+      } as any);
+      renderPage({
+        initialValues: { offering: premium },
+        data: {
+          call: { uuid: 'call-1' },
+          roundUuid: 'round-1',
+          editingRequestUuid: 'r1',
+        },
+      });
+
+      await screen.findByRole('combobox', { name: 'Offering' });
+      expect(screen.queryByText(CLOSED)).not.toBeInTheDocument();
+    });
+
+    it('says the round is closed out when the call has offerings for others', async () => {
+      vi.mocked(proposalPublicCallsRetrieve).mockImplementation(
+        ({ query }: any) =>
+          Promise.resolve({
+            data: { offerings: query?.round_uuid ? [] : [premium] },
+          }) as any,
+      );
+      renderPage({ data: { call: { uuid: 'call-1' }, roundUuid: 'round-1' } });
+
+      expect(
+        await screen.findByText('This call has no offerings for this round.'),
+      ).toBeInTheDocument();
+      expect(proposalPublicCallsRetrieve).toHaveBeenCalledWith({
+        path: { uuid: 'call-1' },
+        query: undefined,
+      });
+    });
+
+    it('says the call has no offerings when it has none for any round', async () => {
+      vi.mocked(proposalPublicCallsRetrieve).mockResolvedValue({
+        data: { offerings: [] },
+      } as any);
+      renderPage({ data: { call: { uuid: 'call-1' }, roundUuid: 'round-1' } });
+
+      expect(
+        await screen.findByText(
+          'No offerings have been added to this call yet.',
+        ),
+      ).toBeInTheDocument();
+    });
   });
 });

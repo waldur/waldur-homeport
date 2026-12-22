@@ -1,17 +1,15 @@
-import { useQuery } from '@tanstack/react-query';
 import { FunctionComponent, useMemo } from 'react';
 import { Field, useForm, useFormState } from 'react-final-form';
-import { proposalPublicCallsRetrieve } from 'waldur-js-client';
 
 import { AlertItem, FormField, FormLabel } from 'waldur-ui';
 import { WizardForm, WizardFormStepProps } from 'waldur-wizard';
 
-import { SHORT_STALE_TIME } from '@/core/constants';
 import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { required } from '@/core/validators';
 import { SelectField } from '@/form';
 import { translate } from '@/i18n';
+import { usePublicCall } from '@/proposals/callQueries';
 import { showsCallContext } from '@/proposals/presentation';
 import { useProposalResourceRows } from '@/proposals/useProposalResourceRows';
 
@@ -41,17 +39,7 @@ export const ResourceRequestWizardFormFirstPage: FunctionComponent<
     isLoading,
     error,
     refetch,
-  } = useQuery({
-    queryKey: ['publicCall', props.data.call.uuid],
-
-    queryFn: () =>
-      proposalPublicCallsRetrieve({
-        path: { uuid: props.data.call.uuid },
-      }).then((r) => r.data),
-
-    refetchOnWindowFocus: false,
-    staleTime: SHORT_STALE_TIME,
-  });
+  } = usePublicCall(props.data.call.uuid, props.data.roundUuid);
   const options = useMemo(() => {
     if (!call) return [];
     return (
@@ -75,11 +63,49 @@ export const ResourceRequestWizardFormFirstPage: FunctionComponent<
   } = useFormState({ subscription: { values: true } });
   const { change } = useForm();
 
+  const isEdit = Boolean(props.data?.editingRequestUuid);
+  const roundUuid = props.data.roundUuid;
+
+  // A request saved before its offering was closed to the proposal's round:
+  // the round-filtered call no longer lists it. Dropping it from the picker
+  // would clear the choice, or hide the picker altogether, and leave the
+  // applicant no clue that this request is what blocks submission. Keep it
+  // selected and say why it has to change.
+  const closedOffering =
+    isEdit &&
+    roundUuid &&
+    call &&
+    offering?.uuid &&
+    // The call's own list, not the options: those also leave out an offering
+    // without a plan, which the round does not explain.
+    !call.offerings?.some((option) => option.uuid === offering.uuid)
+      ? offering
+      : null;
+  const pickerOptions = useMemo(() => {
+    if (!closedOffering) return options;
+    // Without its `options`, as above: react-select takes them for a group.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { options: requestOptions, ...rest } = closedOffering;
+    return [...options, rest];
+  }, [options, closedOffering]);
+
+  // With a round, an empty list may mean the round is closed out or that the
+  // call has nothing at all; only the unfiltered call tells which.
+  const needsUnfilteredCall = Boolean(
+    roundUuid && call && call.offerings?.length === 0,
+  );
+  const { data: unfilteredCall } = usePublicCall(
+    props.data.call.uuid,
+    undefined,
+    needsUnfilteredCall,
+  );
+  const callHasNoOfferings =
+    !roundUuid || (unfilteredCall && unfilteredCall.offerings?.length === 0);
+
   // A second request on an offering the proposal already asks for is allowed
   // (another configuration, another period) and numbered at allocation, but
   // is more often a slip: say so, do not block. Awards and templates are not
   // proposal requests and pass no proposal, which keeps the query off.
-  const isEdit = Boolean(props.data?.editingRequestUuid);
   const { data: existingRows } = useProposalResourceRows(
     props.data?.proposalUuid,
   );
@@ -114,7 +140,7 @@ export const ResourceRequestWizardFormFirstPage: FunctionComponent<
           <LoadingSpinner />
         ) : error ? (
           <LoadingErred loadData={refetch} />
-        ) : options.length === 0 ? (
+        ) : pickerOptions.length === 0 ? (
           <div className="text-center text-quaternary">
             <h2 className="text-quaternary">
               {translate('There are no offerings to request')}
@@ -132,7 +158,11 @@ export const ResourceRequestWizardFormFirstPage: FunctionComponent<
             ) : (
               <p className="mb-0">
                 {showsCallContext()
-                  ? translate('No offerings have been added to this call yet.')
+                  ? callHasNoOfferings
+                    ? translate(
+                        'No offerings have been added to this call yet.',
+                      )
+                    : translate('This call has no offerings for this round.')
                   : translate('There is nothing available to request yet.')}
               </p>
             )}
@@ -145,7 +175,7 @@ export const ResourceRequestWizardFormFirstPage: FunctionComponent<
                 <SelectField
                   input={input}
                   meta={meta}
-                  options={options}
+                  options={pickerOptions}
                   isClearable={true}
                   getOptionValue={(option) => option.uuid}
                   getOptionLabel={(option) => option.offering_name}
@@ -169,7 +199,18 @@ export const ResourceRequestWizardFormFirstPage: FunctionComponent<
             )}
           </Field>
         )}
-        {repeatNotice && options.length > 0 && (
+        {closedOffering && (
+          <AlertItem
+            variant="warning"
+            type="floating"
+            className="mt-4"
+            title={translate(
+              "{offering} is not open to this proposal's round. Choose another offering; until then the proposal cannot be submitted.",
+              { offering: closedOffering.offering_name },
+            )}
+          />
+        )}
+        {repeatNotice && pickerOptions.length > 0 && (
           <AlertItem
             variant="warning"
             type="floating"

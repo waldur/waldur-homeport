@@ -1,9 +1,8 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState, FC } from 'react';
 import { Form, useFormState } from 'react-final-form';
 import {
   proposalProposalsResourcesList,
-  proposalPublicCallsRetrieve,
   RequestedResource,
 } from 'waldur-js-client';
 
@@ -11,8 +10,10 @@ import { StepHeaderContent } from 'waldur-proposals';
 import { AccordionCard } from 'waldur-ui';
 import { StepComponentProps } from 'waldur-wizard';
 
-import { SHORT_STALE_TIME } from '@/core/constants';
+import { LoadingErred } from '@/core/LoadingErred';
+import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
+import { usePublicCall } from '@/proposals/callQueries';
 import { PROPOSAL_FLUSH_TABLE_CLASS } from '@/proposals/flushTable';
 import { Proposal, ProposalResource, ProposalReview } from '@/proposals/types';
 import { invalidateProposalCanSubmit } from '@/proposals/useProposalCanSubmit';
@@ -205,17 +206,16 @@ export const FormResourceRequestsStep = (props: StepComponentProps) => {
 
   // Only the templates branch and the Add button read this; the table below
   // renders from the proposal's own resources.
-  const { data: call } = useQuery({
-    queryKey: ['publicCall', proposal.call_uuid],
+  const { data: call } = usePublicCall(proposal.call_uuid);
 
-    queryFn: () =>
-      proposalPublicCallsRetrieve({ path: { uuid: proposal.call_uuid } }).then(
-        (r) => r.data,
-      ),
-
-    refetchOnWindowFocus: false,
-    staleTime: SHORT_STALE_TIME,
-  });
+  const choosesTemplates =
+    Boolean(call?.resource_templates?.length) && !readOnlyMode;
+  // The templates the proposal's round may request.
+  const roundCall = usePublicCall(
+    proposal.call_uuid,
+    proposal.round?.uuid,
+    choosesTemplates,
+  );
 
   // Memoize onFetch to prevent infinite re-render loops
   // (onFetch is in useTableQuery's useEffect dependency array)
@@ -289,9 +289,14 @@ export const FormResourceRequestsStep = (props: StepComponentProps) => {
         </div>
       }
     >
-      {call?.resource_templates?.length && !readOnlyMode ? (
+      {choosesTemplates && roundCall.isLoading ? (
+        <LoadingSpinner />
+      ) : choosesTemplates && !roundCall.data ? (
+        <LoadingErred loadData={roundCall.refetch} />
+      ) : choosesTemplates ? (
         <ResourceRequestTemplates
           call={call}
+          roundTemplates={roundCall.data.resource_templates}
           proposal={proposal}
           change={change}
           reviews={reviews}

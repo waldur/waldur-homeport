@@ -309,6 +309,8 @@ export const ResourceRequestFormDialog: FC<OwnProps> = (props) => {
           uuid: proposal.call_uuid,
           name: proposal.call_name,
         },
+        // Narrows the picker to what the proposal's round may request.
+        roundUuid: proposal.round?.uuid,
         // The picker cannot hold the stored document — it is a URL, not a File
         // — so hand it to the purchase order block separately, or an editor
         // sees an empty field where their attachment should be.
