@@ -155,9 +155,12 @@ export const UsageCard = ({
           <h3>{translate('Usage history')}</h3>
         </CardTitle>
         <CardToolbar className="gap-3">
-          {teamError && !teamRefused ? (
+          {teamError && !teamRefused && !team ? (
             <LoadingErred message={translate('Error')} loadData={refetchTeam} />
-          ) : usersFilterOptions.length > 0 ? (
+          ) : usersFilterOptions.length > 0 || users.length > 0 ? (
+            // A selection outlives a change of period, so the filter stays
+            // while it applies, even if the new period has no user to offer.
+            //
             // Fixed, not content-sized: the select fills its container, so on
             // its own it would claim the whole toolbar row and push the other
             // controls onto the next one, or grow with each chip.

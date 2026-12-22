@@ -36,6 +36,16 @@ describe('ResourceUsageChart', () => {
     expect(container.textContent).toContain(FOOTNOTE);
   });
 
+  it('leaves the explanation out without a current usage to explain', () => {
+    // As when the history is narrowed to some users.
+    const { container } = renderChart({
+      offeringType: 'OpenStack.Tenant',
+      currentLimit: 88064,
+    });
+
+    expect(container.textContent).not.toContain(FOOTNOTE);
+  });
+
   it('says nothing about dashed lines on a chart without them', () => {
     const { container } = renderChart({ offeringType: 'OpenStack.Tenant' });
 

@@ -87,7 +87,7 @@ export const ResourceUsageChart: FunctionComponent<ResourceUsageChartProps> = ({
         }
       />
       {offeringComponent.billing_type === 'limit' &&
-        (context?.currentUsage != null || context?.currentLimit != null) && (
+        context?.currentUsage != null && (
           <p className="mt-2 text-sm text-tertiary">
             {translate(
               'Each bar shows the highest amount recorded in that month. The dashed lines show current usage and the current limit.',

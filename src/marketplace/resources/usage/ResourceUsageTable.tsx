@@ -1,5 +1,5 @@
 import { FunctionComponent } from 'react';
-import { OfferingComponent, Resource } from 'waldur-js-client';
+import { OfferingComponent, ProjectUser, Resource } from 'waldur-js-client';
 
 import { translate } from '@/i18n';
 import { TableWithTabs } from '@/table/TableWithTabs';
@@ -13,14 +13,18 @@ interface ResourceUsageTableProps {
   >;
   resource: Pick<Resource, 'name'>;
   offeringType?: string;
+  users?: Pick<ProjectUser, 'offering_user_username'>[];
 }
 
 export const ResourceUsageTable: FunctionComponent<ResourceUsageTableProps> = ({
   offeringComponent,
   resource,
   offeringType,
+  users,
 }) => {
-  const tabs = useResourceUsageTabs();
+  // Total usages are the whole resource's, so they are left out while the
+  // history is narrowed to some users.
+  const tabs = useResourceUsageTabs(users?.length > 0);
 
   return (
     <TableWithTabs
@@ -30,6 +34,7 @@ export const ResourceUsageTable: FunctionComponent<ResourceUsageTableProps> = ({
         offeringComponent,
         resource,
         offeringType,
+        users,
       }}
     />
   );

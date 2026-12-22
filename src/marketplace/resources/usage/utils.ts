@@ -8,6 +8,7 @@ import {
   marketplaceComponentUserUsagesList,
   marketplaceComponentUsagesList,
   OfferingComponent,
+  ProjectUser,
 } from 'waldur-js-client';
 
 import { buttonVariants } from 'waldur-ui';
@@ -262,6 +263,55 @@ const getMonthsPeriods = (months): DateTime[] => {
     periods.push(DateTime.now().minus({ months: i }));
   }
   return periods;
+};
+
+// Usage is stored with two decimals; rounding drops what floats add to a sum.
+const sumUsage = (records: { usage?: number | string }[]) =>
+  Math.round(
+    records.reduce((total, { usage }) => total + Number(usage || 0), 0) * 100,
+  ) / 100;
+
+/**
+ * Narrow monthly usages to the given users: each month's amount becomes the
+ * sum of what they used, so bars and totals agree with the per-user rows.
+ * No users means no filter. Limits belong to the resource and are kept.
+ */
+export const filterUsagesByUsers = <
+  U extends Pick<ComponentUsage, 'billing_period'> & {
+    component_type?: string;
+    type?: string;
+  },
+  UU extends Pick<
+    ComponentUserUsage,
+    'username' | 'component_type' | 'billing_period'
+  > & { usage?: number | string },
+>(
+  usages: U[],
+  userUsages: UU[],
+  users?: Pick<ProjectUser, 'offering_user_username'>[],
+): { usages: U[]; userUsages: UU[] } => {
+  if (!users?.length) {
+    return { usages, userUsages };
+  }
+  const usernames = new Set(users.map((user) => user.offering_user_username));
+  const selected = (userUsages || []).filter((usage) =>
+    usernames.has(usage.username),
+  );
+  return {
+    usages: (usages || []).map((usage) => ({
+      ...usage,
+      usage: sumUsage(
+        selected.filter(
+          (record) =>
+            record.component_type === (usage.component_type || usage.type) &&
+            record.billing_period === usage.billing_period,
+        ),
+      ),
+      // Takes precedence over `usage` when set, and is the whole resource's.
+      total_consumed: undefined,
+    })),
+    userUsages: selected,
+  };
 };
 
 export const getFormattedUsages = (
@@ -612,8 +662,8 @@ export const getComponentsAndUsages = async (
   }
 };
 
-export const useResourceUsageTabs = () => {
-  return [
+export const useResourceUsageTabs = (onlyUserUsages = false) => {
+  const tabs = [
     {
       key: 'marketplace-component-usages',
       title: translate('Total usages'),
@@ -633,4 +683,7 @@ export const useResourceUsageTabs = () => {
       ),
     },
   ];
+  return onlyUserUsages
+    ? tabs.filter((tab) => tab.key === 'marketplace-component-user-usages')
+    : tabs;
 };
