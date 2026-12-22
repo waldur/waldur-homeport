@@ -1,4 +1,8 @@
-import { ScenarioResult, ScenarioTotals } from 'waldur-js-client';
+import {
+  ScenarioCoverage,
+  ScenarioResult,
+  ScenarioTotals,
+} from 'waldur-js-client';
 
 import { translate } from '@/i18n';
 import { ProposalState } from '@/proposals/types';
@@ -197,7 +201,7 @@ export const scenarioRows = (
   }));
 };
 
-export const stepNames = (keys: string[], names: Map<string, string>) =>
+const stepNames = (keys: string[], names: Map<string, string>) =>
   keys.map((key) => names.get(key) ?? key).join(', ');
 
 /** A scenario key from its name: lower case, words joined by underscores. */
@@ -219,3 +223,28 @@ export const namedScenario = (
   name: values.name || '',
   description: values.description || '',
 });
+
+/** The steps and outcomes no scenario walks, as sentences: none when the
+ * scenarios reach every enabled step. */
+export const coverageText = (
+  coverage: ScenarioCoverage | null | undefined,
+  names: Map<string, string>,
+): string[] => {
+  if (!coverage) return [];
+  const untried = Object.entries(coverage.untried_outcomes);
+  return [
+    coverage.unexercised.length &&
+      translate('No scenario reaches: {steps}.', {
+        steps: stepNames(coverage.unexercised, names),
+      }),
+    untried.length &&
+      translate('Outcomes no scenario takes: {outcomes}.', {
+        outcomes: untried
+          .map(
+            ([key, outcomes]) =>
+              `${names.get(key) ?? key} (${outcomes.join(', ')})`,
+          )
+          .join('; '),
+      }),
+  ].filter(Boolean) as string[];
+};

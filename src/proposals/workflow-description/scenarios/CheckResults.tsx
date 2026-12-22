@@ -1,9 +1,5 @@
 import { FC, useMemo } from 'react';
-import {
-  ScenarioCoverage,
-  ScenarioResult,
-  ScenarioTotals,
-} from 'waldur-js-client';
+import { ScenarioResult } from 'waldur-js-client';
 
 import { Badge, BaseButton, EmptyState } from 'waldur-ui';
 
@@ -19,13 +15,7 @@ import { PathSteps } from '../diagram/WorkflowPathsPanel';
 import { OpenStep } from '../RoleMatrix';
 import { useValidationTableExport } from '../validationExport';
 
-import {
-  assertionText,
-  scenarioCount,
-  scenarioOutcome,
-  ScenarioRow,
-  stepNames,
-} from './checks';
+import { assertionText, ScenarioRow } from './checks';
 
 const SCENARIO_BADGES = {
   passed: { variant: 'success', label: () => translate('Passed') },
@@ -72,7 +62,11 @@ export const ScenariosTable: FC<{
       function ScenarioDetails({ row }: { row: ScenarioRow }) {
         const result = row.result;
         return (
-          <ExpandableContainer>
+          // Sentences wrap on a phone instead of scrolling sideways.
+          <ExpandableContainer className="max-sm:max-w-[calc(100cqw-30px)]">
+            {row.description ? (
+              <p className="text-quaternary mb-2.5">{row.description}</p>
+            ) : null}
             {result?.path.length ? (
               <p className="mb-2.5">
                 <PathSteps
@@ -110,7 +104,7 @@ export const ScenariosTable: FC<{
               </ul>
             ) : row.assertions.length ? (
               <>
-                <p className="text-quaternary text-xs mb-1.5">
+                <p className="text-quaternary mb-1.5">
                   {translate('What the scenario checks at its end:')}
                 </p>
                 <ul className="mb-0" data-testid="scenario-assertions">
@@ -139,14 +133,9 @@ export const ScenariosTable: FC<{
     ellipsis: false,
     export: (row) =>
       row.description ? `${row.name}: ${row.description}` : row.name,
-    render: ({ row }) => (
-      <div className="flex flex-col gap-1">
-        <span className="text-primary">{row.name}</span>
-        {row.description ? (
-          <span className="text-quaternary">{row.description}</span>
-        ) : null}
-      </div>
-    ),
+    // What the scenario is about is in the expanded row: the cell stays
+    // one line.
+    render: ({ row }) => <span className="text-primary">{row.name}</span>,
   };
   const resultColumns: Column<ScenarioRow>[] = [
     {
@@ -207,85 +196,10 @@ export const ScenariosTable: FC<{
       expandableRow={Details}
       hideTitle
       hasActionBar={false}
+      minHeight="auto"
+      cardBordered={false}
+      bodyClassName="p-0"
       placeholderHasRetry={false}
     />
-  );
-};
-
-/**
- * How many scenarios there are and how the last run went: "5 scenarios ·
- * 5 passed", or "not run yet" before they have ever run.
- */
-export const ScenarioCounts: FC<{
-  count: number;
-  totals?: ScenarioTotals | null;
-}> = ({ count, totals }) => {
-  if (!count && !totals?.total) {
-    return (
-      <span
-        className="text-quaternary whitespace-nowrap"
-        data-testid="scenario-counts"
-      >
-        {translate('No scenarios')}
-      </span>
-    );
-  }
-  const outcome = totals?.total ? scenarioOutcome(totals) : null;
-  return (
-    <span
-      className="inline-flex items-center gap-2 whitespace-nowrap"
-      data-testid="scenario-counts"
-    >
-      <span>{scenarioCount(count || totals?.total || 0)}</span>
-      <span className="text-quaternary" aria-hidden>
-        ·
-      </span>
-      {outcome ? (
-        <Badge variant={outcome.variant} size="sm" tone="outline">
-          {outcome.label}
-        </Badge>
-      ) : (
-        <span className="text-quaternary">{translate('not run yet')}</span>
-      )}
-    </span>
-  );
-};
-
-/** The steps and outcomes no scenario walks. */
-export const CoverageNote: FC<{
-  coverage?: ScenarioCoverage | null;
-  names: Map<string, string>;
-}> = ({ coverage, names }) => {
-  if (!coverage) return null;
-  const untried = Object.entries(coverage.untried_outcomes);
-  if (!coverage.unexercised.length && !untried.length) {
-    return (
-      <p className="text-quaternary text-xs mb-2.5">
-        {translate('The scenarios reach every enabled step.')}
-      </p>
-    );
-  }
-  return (
-    <div className="text-xs mb-2.5" data-testid="scenario-coverage">
-      {coverage.unexercised.length ? (
-        <p className="mb-1">
-          {translate('No scenario reaches: {steps}.', {
-            steps: stepNames(coverage.unexercised, names),
-          })}
-        </p>
-      ) : null}
-      {untried.length ? (
-        <p className="mb-0 text-quaternary">
-          {translate('Outcomes no scenario takes: {outcomes}.', {
-            outcomes: untried
-              .map(
-                ([key, outcomes]) =>
-                  `${names.get(key) ?? key} (${outcomes.join(', ')})`,
-              )
-              .join('; '),
-          })}
-        </p>
-      ) : null}
-    </div>
   );
 };

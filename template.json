@@ -418,6 +418,16 @@
       "feature_area": "call-management"
     }
   },
+  "(was {name})": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "workflow-check"
+    }
+  },
   "({count} required questions unanswered)": {
     "context": {
       "variables": {
@@ -648,8 +658,7 @@
         "cosmetic": {
           "type": "unknown"
         }
-      },
-      "feature_area": "workflow-check"
+      }
     }
   },
   "1 binding": {
@@ -15506,7 +15515,7 @@
       "action_type": "create"
     }
   },
-  "Checked {when} on version {version}": {
+  "Checked {when}, version {version}": {
     "context": {
       "variables": {
         "when": {
@@ -15515,7 +15524,8 @@
         "version": {
           "type": "unknown"
         }
-      }
+      },
+      "feature_area": "scenarios"
     }
   },
   "Checking": {
@@ -21582,6 +21592,16 @@
       "feature_area": "user"
     }
   },
+  "Created from \"{name}\".": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "workflow-check"
+    }
+  },
   "Created from a template": {
     "context": {
       "feature_area": "workflow-check"
@@ -21590,16 +21610,6 @@
   "Created from template": {
     "context": {
       "feature_area": "call-management"
-    }
-  },
-  "Created from the template \"{name}\": what changed from it.": {
-    "context": {
-      "variables": {
-        "name": {
-          "type": "string"
-        }
-      },
-      "feature_area": "workflow-check"
     }
   },
   "Created from version": {
@@ -27059,6 +27069,16 @@
       "feature_area": "policies"
     }
   },
+  "Dry runs from the template {name}: nothing is sent or kept.": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "feature_area": "scenarios"
+    }
+  },
   "Due": {
     "context": {
       "primary_ui_type": "title",
@@ -27484,11 +27504,6 @@
   "Each row must give a different answer to these questions.": {
     "context": {
       "feature_area": "questions"
-    }
-  },
-  "Each scenario is a dry run on a synthetic proposal: nothing is sent and nothing is kept.": {
-    "context": {
-      "feature_area": "scenarios"
     }
   },
   "Each service’s limits show here once it is active.": {
@@ -35188,16 +35203,6 @@
   "From the provider account": {
     "context": {
       "feature_area": "import-users"
-    }
-  },
-  "From the template {name}": {
-    "context": {
-      "variables": {
-        "name": {
-          "type": "string"
-        }
-      },
-      "feature_area": "scenarios"
     }
   },
   "From this component": {},
@@ -50328,16 +50333,7 @@
       "feature_area": "dr"
     }
   },
-  "No behavioral changes from the template.": {
-    "context": {
-      "feature_area": "workflow-check"
-    }
-  },
-  "No behavioral changes.": {
-    "context": {
-      "feature_area": "workflow-check"
-    }
-  },
+  "No behavioral changes.": {},
   "No billing lines found for this customer in the current period": {
     "context": {
       "feature_area": "mappings"
@@ -52607,11 +52603,6 @@
       "feature_area": "scenarios"
     }
   },
-  "No scenarios": {
-    "context": {
-      "feature_area": "scenarios"
-    }
-  },
   "No science fields given yet.": {
     "context": {
       "feature_area": "applicationForm"
@@ -53704,7 +53695,6 @@
       "feature_area": "diagram"
     }
   },
-  "Not checked on the latest version yet.": {},
   "Not completed": {
     "context": {
       "feature_area": "lifecycle"
@@ -53777,6 +53767,11 @@
   "Not equal to": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Not every path is covered": {
+    "context": {
+      "feature_area": "scenarios"
     }
   },
   "Not every suggested reviewer was invited.": {
@@ -54102,6 +54097,11 @@
   },
   "Not reviewed for this type": {},
   "Not run yet": {
+    "context": {
+      "feature_area": "scenarios"
+    }
+  },
+  "Not run yet.": {
     "context": {
       "feature_area": "scenarios"
     }
@@ -75271,7 +75271,7 @@
       "feature_area": "my-infrastructure"
     }
   },
-  "Running the scenarios. The results below refresh when they are done.": {
+  "Running now.": {
     "context": {
       "feature_area": "scenarios"
     }
@@ -76038,7 +76038,7 @@
   },
   "Saved paths the workflow must keep passing.": {
     "context": {
-      "feature_area": "workflow-description"
+      "feature_area": "scenarios"
     }
   },
   "Saves the offering, its components, plans and agent configuration as an offering template. Secrets, files, screenshots, organizations and resources are left out.": {
@@ -88268,6 +88268,11 @@
   },
   "The last operation on this resource failed.": {},
   "The last port must not be lower than the first one.": {},
+  "The last run kept no results": {
+    "context": {
+      "feature_area": "scenarios"
+    }
+  },
   "The last task reported an error": {
     "context": {
       "feature_area": "offering-merges"
@@ -90509,11 +90514,6 @@
   "The scenarios did not run.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "scenarios"
-    }
-  },
-  "The scenarios reach every enabled step.": {
-    "context": {
       "feature_area": "scenarios"
     }
   },
@@ -113508,6 +113508,11 @@
       "feature_area": "events"
     }
   },
+  "every step reached": {
+    "context": {
+      "feature_area": "scenarios"
+    }
+  },
   "excluded from matching": {
     "context": {
       "feature_area": "profile"
@@ -114435,11 +114440,6 @@
         }
       },
       "feature_area": "common"
-    }
-  },
-  "not run yet": {
-    "context": {
-      "feature_area": "scenarios"
     }
   },
   "not seen yet": {
@@ -116398,16 +116398,6 @@
       "feature_area": "workflow-description"
     }
   },
-  "was {name}": {
-    "context": {
-      "variables": {
-        "name": {
-          "type": "string"
-        }
-      },
-      "feature_area": "workflow-check"
-    }
-  },
   "weak suggestion": {},
   "week": {
     "context": {
@@ -117067,7 +117057,8 @@
         "cosmetic": {
           "type": "unknown"
         }
-      }
+      },
+      "feature_area": "workflow-check"
     }
   },
   "{busy} busy, {down} unavailable, load {load}": {
@@ -117692,8 +117683,7 @@
         "cosmetic": {
           "type": "unknown"
         }
-      },
-      "feature_area": "workflow-check"
+      }
     }
   },
   "{count} blocked by a conflict of interest": {

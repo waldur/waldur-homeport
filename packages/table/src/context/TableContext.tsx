@@ -58,6 +58,7 @@ interface TableConfig {
   enableMultiSelect: boolean;
   enableExport: boolean;
   fullExport?: TableFullExport;
+  exportIconOnly?: boolean;
   showExportInDropdown: boolean;
   dropdownActionsSize?: 'sm' | 'md' | 'lg';
   showPageSizeSelector: boolean;

@@ -18,7 +18,14 @@ import {
   WorkflowDescription,
 } from 'waldur-js-client';
 
-import { HelpIcon, SegmentedControl, Select, Switch } from 'waldur-ui';
+import {
+  cn,
+  HelpIcon,
+  SegmentedControl,
+  Select,
+  Switch,
+  useBreakpointDown,
+} from 'waldur-ui';
 
 import { fetchResultCount } from '@/core/api';
 import { lazyComponent } from '@/core/lazyComponent';
@@ -37,6 +44,7 @@ import { canUpdateCall } from '@/proposals/utils';
 import { summaryText } from '@/proposals/workflow-check/findings';
 import {
   changesViews,
+  hasNewerTemplate,
   WorkflowChangesSection,
 } from '@/proposals/workflow-check/WorkflowChangesSection';
 import {
@@ -44,6 +52,7 @@ import {
   useOpenValidationTab,
   WorkflowCheckPanel,
 } from '@/proposals/workflow-check/WorkflowCheckPanel';
+import { diffSummary } from '@/proposals/workflow-check/WorkflowDiffView';
 import { useUser } from '@/workspace/hooks';
 import { isStaff } from '@/workspace/selectors';
 
@@ -59,9 +68,14 @@ import {
   callWorkflowHistoryKey,
   useCallWorkflowCheck,
   useCallWorkflowDescription,
+  useCallWorkflowDiff,
   useCallWorkflowVersions,
 } from './queries';
 import { RoleMatrix, RoleMatrixLegend } from './RoleMatrix';
+import {
+  CallScenariosSubtitle,
+  listsCallScenarios,
+} from './scenarios/CallScenariosSubtitle';
 import { useCallScenarios } from './scenarios/queries';
 import { widthOfLongest } from './selectWidth';
 import { actorTitle } from './summary';
@@ -103,19 +117,35 @@ const ValidationPanel: FC<{
   subtitle: ReactNode;
   actions?: ReactNode;
   bodyClassName?: string;
+  /** The Export as its icon alone, beside controls that need the room. */
+  exportIconOnly?: boolean;
   children: ReactNode;
-}> = ({ title, subtitle, actions, bodyClassName, children }) => {
+}> = ({
+  title,
+  subtitle,
+  actions,
+  bodyClassName,
+  exportIconOnly,
+  children,
+}) => {
   const { call } = useValidation();
-  const exportSlot = useValidationExport(call);
+  const exportSlot = useValidationExport(call, exportIconOnly);
   // Where the view's own controls go (PanelHeaderControls), before Export.
   const [controlsSlot, setControlsSlot] = useState<HTMLDivElement | null>(null);
   return (
     <Panel
       cardBordered
+      // A long subtitle wraps beside the controls, not pushes them below it.
+      className="[&>[data-slot=card-header]>:first-child]:grow [&>[data-slot=card-header]>:first-child]:basis-80"
       title={title}
       subtitle={subtitle}
       subtitleClassName="font-normal"
-      bodyClassName={bodyClassName}
+      // A table card's body opens onto its header row: the panel's own body
+      // sets the space above it, so the table adds none of its own.
+      bodyClassName={cn(
+        '[&_[data-slot=card][data-variant=table]:not([data-slot=expanded-row-content]_*)>[data-slot=card-content]:first-child]:pt-0',
+        bodyClassName,
+      )}
       actions={
         <div className="flex flex-wrap items-center gap-3 font-normal">
           {actions}
@@ -455,10 +485,14 @@ const DryRunTab: FC = () => {
 
 const ScenariosTab: FC = () => {
   const { description, call, canConfigure, onOpenStep } = useValidation();
+  const { data } = useCallScenarios(call.uuid);
   return (
     <ValidationPanel
       title={translate('Scenarios')}
-      subtitle={translate('Saved paths the workflow must keep passing.')}
+      subtitle={<CallScenariosSubtitle data={data} />}
+      // The table, or the full-width alerts above it, start right under the
+      // header, as on a table card: each brings its own spacing.
+      bodyClassName={listsCallScenarios(data) ? 'pt-0' : undefined}
     >
       <CallScenariosPanel
         callUuid={call.uuid}
@@ -474,21 +508,52 @@ const ChangesTab: FC = () => {
   const { call } = useValidation();
   const views = changesViews(call);
   const [view, setView] = useState(views[0].value);
+  const options = views.map(({ value, label }) => ({ value, label }));
+  const isPhone = useBreakpointDown('md');
+  const templateDiff = useCallWorkflowDiff(
+    call.uuid,
+    'template',
+    'current',
+    view === 'template',
+  );
+  const intro = views.find((candidate) => candidate.value === view)?.intro;
   return (
     <ValidationPanel
       title={translate('Changes')}
-      // The history table starts right under the header; the other views
-      // open with text.
-      bodyClassName={view === 'history' ? 'pt-0' : undefined}
-      subtitle={views.find((candidate) => candidate.value === view)?.intro}
+      exportIconOnly
+      // The tables start right under the header, unless the template's
+      // newer version is announced first.
+      bodyClassName={
+        view !== 'template' || !hasNewerTemplate(call) ? 'pt-0' : undefined
+      }
+      subtitle={
+        view === 'template' && templateDiff.data
+          ? `${intro} ${diffSummary(templateDiff.data.changes)}`
+          : intro
+      }
       actions={
-        <SegmentedControl<string>
-          aria-label={translate('Changes')}
-          size="lg"
-          options={views.map(({ value, label }) => ({ value, label }))}
-          value={view}
-          onValueChange={setView}
-        />
+        // The three labels do not fit a phone side by side.
+        isPhone ? (
+          <div style={{ width: widthOfLongest(options) }}>
+            <Select
+              aria-label={translate('Changes')}
+              size="lg"
+              options={options}
+              value={options.find((option) => option.value === view)}
+              onChange={(option: any) => setView(option.value)}
+              isClearable={false}
+              isSearchable={false}
+            />
+          </div>
+        ) : (
+          <SegmentedControl<string>
+            aria-label={translate('Changes')}
+            size="lg"
+            options={options}
+            value={view}
+            onValueChange={setView}
+          />
+        )
       }
     >
       <WorkflowChangesSection call={call} view={view} />

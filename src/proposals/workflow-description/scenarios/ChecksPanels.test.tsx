@@ -23,8 +23,6 @@ vi.mock('./queries', async (importOriginal) => ({
 }));
 
 vi.mock('./CheckResults', () => ({
-  ScenarioCounts: () => null,
-  CoverageNote: () => null,
   ScenariosTable: ({ rows }) => (
     <div data-testid="results">
       {rows.map((row) => `${row.key}:${row.result?.status ?? 'none'}`)}
@@ -73,16 +71,14 @@ describe('CallScenariosPanel', () => {
     renderPanel();
     await userEvent.click(screen.getByText('Run scenarios'));
     expect(state.mutate).toHaveBeenCalledTimes(1);
-    expect(screen.queryByTestId('call-scenarios-running')).toBeNull();
   });
 
-  it('says a run is on its way and holds the button until it is done', () => {
+  it('holds the button while a run is on its way', () => {
     state.scenarios = scenarios({
       status: 'running',
       requested_at: '2026-10-10T10:05:00Z',
     });
     renderPanel();
-    expect(screen.getByTestId('call-scenarios-running')).toBeInTheDocument();
     expect(screen.queryByText('Run scenarios')).toBeNull();
     expect(screen.getByText('Running…')).toBeInTheDocument();
   });
@@ -112,6 +108,21 @@ describe('CallScenariosPanel', () => {
       'Another dry run of the call was in progress.',
     );
     expect(screen.getByTestId('results')).toHaveTextContent('accepted:passed');
+  });
+
+  it('names the steps no scenario reaches', () => {
+    state.scenarios = scenarios({
+      coverage: {
+        steps: 2,
+        exercised: [],
+        unexercised: ['extension'],
+        untried_outcomes: {},
+      },
+    });
+    renderPanel();
+    expect(screen.getByTestId('scenario-coverage')).toHaveTextContent(
+      'No scenario reaches: extension.',
+    );
   });
 
   it('lists the scenarios before they have ever run', () => {

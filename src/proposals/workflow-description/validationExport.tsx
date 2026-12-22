@@ -49,6 +49,7 @@ interface ExportSlot {
   /** Where in the panel's header a table puts its Export. */
   element: HTMLElement | null;
   report: TableFullExport;
+  iconOnly?: boolean;
   /** Says a table's Export is in the header; the returned call takes it
    * back. */
   claim(): () => void;
@@ -66,6 +67,7 @@ const ExportSlotContext = createContext<ExportSlot | null>(null);
  */
 export const useValidationExport = (
   call: Call,
+  iconOnly?: boolean,
 ): { button: ReactNode; slot: ExportSlot } => {
   const report = useValidationReport(call);
   const [element, setElement] = useState<HTMLElement | null>(null);
@@ -82,8 +84,8 @@ export const useValidationExport = (
       setDrawing((current) => (current === offered ? null : current));
   }, []);
   const slot = useMemo<ExportSlot>(
-    () => ({ element, report, claim, offerDrawing }),
-    [element, report, claim, offerDrawing],
+    () => ({ element, report, iconOnly, claim, offerDrawing }),
+    [element, report, iconOnly, claim, offerDrawing],
   );
   const button = (
     <>
@@ -102,7 +104,7 @@ export const useValidationExport = (
           </Menu.Item>
         </ExportMenu>
       ) : (
-        <TableExportButton fullExport={report} />
+        <TableExportButton fullExport={report} exportIconOnly={iconOnly} />
       )}
     </>
   );
@@ -143,6 +145,7 @@ export const useValidationTableExport = (): Partial<TableProps> => {
         ? {
             enableExport: true,
             fullExport: slot.report,
+            exportIconOnly: slot.iconOnly,
             portal: { toolbar: slot.element ?? undefined },
           }
         : {},
