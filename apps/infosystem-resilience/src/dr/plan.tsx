@@ -2,7 +2,7 @@ import {
   ArrowDownIcon,
   ArrowUpIcon,
   PencilSimpleIcon,
-  PlusIcon,
+  PlusCircleIcon,
   SignpostIcon,
 } from '@phosphor-icons/react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -626,7 +626,7 @@ export const StepsSettings: FC<{
                 variant="tertiary"
                 size="lg"
                 label={translate('Add gate')}
-                iconNode={<PlusIcon weight="bold" />}
+                iconNode={<PlusCircleIcon weight="bold" />}
                 onClick={() =>
                   openDialog(GateDialog, {
                     resolve: { infosystem, policy, operation },
