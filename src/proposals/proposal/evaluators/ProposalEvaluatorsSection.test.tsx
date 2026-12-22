@@ -534,16 +534,174 @@ describe('ended assignments', () => {
     expect(screen.queryByRole('checkbox')).toBeNull();
   });
 
-  it('leaves work done after a role was given again to the later assignment', () => {
-    const again = { ...carol, uuid: 'c2', created: '2026-12-12T09:00:00Z' };
-    const current = { ...again, revoked_at: null };
-    const roleSection = { rows: [current], ended: [carol] };
-    const of = (row: any, submitted_at: string) =>
-      contributionsOf(row, roleSection, [{ ...slot, submitted_at }], steps)
-        .length;
-    expect(of(carol, '2026-12-15T09:00:00Z')).toBe(0);
-    expect(of(current, '2026-12-15T09:00:00Z')).toBe(1);
-    expect(of(carol, '2026-12-05T09:00:00Z')).toBe(1);
+  it('credits each piece of work to the assignment it was done under', () => {
+    const again = {
+      ...carol,
+      uuid: 'c2',
+      created: '2026-12-12T09:00:00Z',
+      revoked_at: null,
+    };
+    const roleSection = { rows: [again], ended: [carol] };
+    const submitted = (submitted_at: string) => ({
+      ...slot,
+      status: 'submitted',
+      submitted_at,
+    });
+    const of = (row: any, contribution: any) =>
+      contributionsOf(row, roleSection, [contribution], steps).length;
+    expect(of(carol, submitted('2026-12-15T09:00:00Z'))).toBe(0);
+    expect(of(again, submitted('2026-12-15T09:00:00Z'))).toBe(1);
+    expect(of(carol, submitted('2026-12-05T09:00:00Z'))).toBe(1);
+    expect(of(again, submitted('2026-12-05T09:00:00Z'))).toBe(0);
+    // Not submitted: only the latest assignment shows it.
+    expect(of(carol, slot)).toBe(0);
+    expect(of(again, slot)).toBe(1);
+  });
+
+  it("counts the completer's form of a step the role completes", () => {
+    const completed = [
+      {
+        uuid: 'instance',
+        status: 'completed',
+        contributor_proposal_role_uuid: null,
+        completer_proposal_role_uuid: 'lead-role',
+      },
+    ] as any;
+    const roleSection = { rows: [], ended: [carol] };
+    expect(contributionsOf(carol, roleSection, [slot], completed)).toHaveLength(
+      1,
+    );
+    // Another role's step is not this role's work.
+    expect(
+      contributionsOf(
+        carol,
+        roleSection,
+        [slot],
+        [{ ...completed[0], completer_proposal_role_uuid: 'second-role' }],
+      ),
+    ).toHaveLength(0);
+  });
+
+  it("shows a completer's form on the ended row", async () => {
+    vi.mocked(proposalProposalsContributionsList).mockResolvedValue({
+      data: [
+        { ...slot, status: 'submitted', submitted_at: '2026-12-05T09:00:00Z' },
+      ],
+    } as any);
+    renderWithProviders(
+      <ProposalEvaluatorsSection
+        proposal={proposal}
+        roles={[lead]}
+        canManage
+        changesAnyHolder
+        workflowStates={[
+          {
+            uuid: 'instance',
+            status: 'completed',
+            contributor_proposal_role_uuid: null,
+            completer_proposal_role_uuid: 'lead-role',
+          } as any,
+        ]}
+      />,
+    );
+    await section('lead-role');
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Show ended' }));
+    const leadSection = await section('lead-role');
+    await within(leadSection).findByText('Carol');
+    expect(await within(leadSection).findByText('Submitted')).toBeVisible();
+  });
+
+  it('shows on each row of someone ended twice only the work done under it', async () => {
+    const carolAgain = {
+      ...carol,
+      uuid: 'c2',
+      created: '2026-12-12T09:00:00Z',
+      revoked_at: '2026-12-20T09:00:00Z',
+      revoked_reason: 'Ended again.',
+    };
+    vi.mocked(proposalProposalsRoleAssignmentsList).mockImplementation(((
+      options: any,
+    ) =>
+      Promise.resolve({
+        data: options.query?.include_revoked
+          ? [alice, carol, carolAgain]
+          : [alice],
+      })) as any);
+    vi.mocked(proposalProposalsContributionsList).mockResolvedValue({
+      data: [
+        { ...slot, status: 'submitted', submitted_at: '2026-12-05T09:00:00Z' },
+        {
+          ...slot,
+          uuid: 's2',
+          proposal_step_uuid: 'second',
+          status: 'declined',
+        },
+      ],
+    } as any);
+    renderWithProviders(
+      <ProposalEvaluatorsSection
+        proposal={proposal}
+        roles={[lead]}
+        canManage
+        changesAnyHolder
+        workflowStates={[...steps, { ...steps[0], uuid: 'second' }]}
+      />,
+    );
+    await section('lead-role');
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Show ended' }));
+    const leadSection = await section('lead-role');
+    await within(leadSection).findByText('Ended again.');
+    await within(leadSection).findAllByText('Submitted');
+    // Once each, never both on both rows.
+    expect(within(leadSection).getAllByText('Submitted')).toHaveLength(1);
+    expect(within(leadSection).getAllByText('Declined')).toHaveLength(1);
+    const later = within(leadSection)
+      .getAllByRole('row')
+      .find((row) => within(row).queryByText('Ended again.'));
+    expect(within(later).getByText('Declined')).toBeInTheDocument();
+    expect(within(later).queryByText('Submitted')).toBeNull();
+  });
+
+  it('never asks for ended assignments when the toggle is not offered', async () => {
+    renderWithProviders(
+      <ProposalEvaluatorsSection
+        proposal={proposal}
+        roles={[lead]}
+        canManage
+        changesAnyHolder={false}
+      />,
+    );
+    await within(await section('lead-role')).findByText('Alice');
+    expect(proposalProposalsRoleAssignmentsList).toHaveBeenCalled();
+    for (const [options] of vi.mocked(proposalProposalsRoleAssignmentsList).mock
+      .calls) {
+      expect((options as any).query?.include_revoked).toBeFalsy();
+    }
+    expect(proposalProposalsContributionsList).not.toHaveBeenCalled();
+  });
+
+  it('says so, with a retry, when the contributions cannot be read', async () => {
+    vi.mocked(proposalProposalsContributionsList).mockRejectedValueOnce(
+      new Error('boom'),
+    );
+    renderWithProviders(
+      <ProposalEvaluatorsSection
+        proposal={proposal}
+        roles={[lead]}
+        canManage
+        changesAnyHolder
+        workflowStates={steps}
+      />,
+    );
+    await section('lead-role');
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Show ended' }));
+    expect(
+      await screen.findByText('Unable to load what they contributed.'),
+    ).toBeInTheDocument();
+    // Unknown is not "none": no contribution column while it is unread.
+    expect(screen.queryByText('Contribution')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /Reload/ }));
+    expect(await screen.findByText('Declined')).toBeVisible();
   });
 });
 

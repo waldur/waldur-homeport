@@ -29336,7 +29336,7 @@
   },
   "Ended": {
     "context": {
-      "primary_ui_type": "label",
+      "primary_ui_type": "title",
       "feature_area": "collectors"
     }
   },
@@ -29348,18 +29348,6 @@
         }
       },
       "feature_area": "workflow-steps"
-    }
-  },
-  "Ended at": {
-    "context": {
-      "primary_ui_type": "title",
-      "feature_area": "evaluators"
-    }
-  },
-  "Ended by": {
-    "context": {
-      "primary_ui_type": "title",
-      "feature_area": "evaluators"
     }
   },
   "Ending with": {
@@ -73567,7 +73555,11 @@
       "feature_area": "tos"
     }
   },
-  "Revoked manually": {},
+  "Revoked manually": {
+    "context": {
+      "feature_area": "evaluators"
+    }
+  },
   "Revoked trend": {
     "context": {
       "primary_ui_type": "label",
@@ -98724,6 +98716,11 @@
   "Unable to load what the earlier steps produced.": {
     "context": {
       "feature_area": "inputs"
+    }
+  },
+  "Unable to load what they contributed.": {
+    "context": {
+      "feature_area": "evaluators"
     }
   },
   "Unable to load who was given access to the project.": {

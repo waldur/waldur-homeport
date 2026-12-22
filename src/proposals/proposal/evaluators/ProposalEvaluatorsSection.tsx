@@ -3,7 +3,7 @@ import {
   UserMinusIcon,
   UserSwitchIcon,
 } from '@phosphor-icons/react';
-import { useQueries, useQueryClient } from '@tanstack/react-query';
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   createElement,
   FC,
@@ -15,6 +15,7 @@ import {
 import {
   CallProposalRole,
   ProposalRoleAssignment,
+  proposalProposalsContributionsList,
   proposalProposalsRevokeRoleAssignment,
   proposalProposalsRoleAssignmentCandidatesList,
   proposalProposalsSetRoleLead,
@@ -33,6 +34,8 @@ import {
 import { CreateModalButton } from '@/core/buttons';
 import { formatDateTime } from '@/core/dateUtils';
 import { lazyComponent } from '@/core/lazyComponent';
+import { LoadingErred } from '@/core/LoadingErred';
+import { OWN_ERROR_STATE } from '@/core/queryRetry';
 import { translate } from '@/i18n';
 import { useModal } from '@/modal/actions';
 import { useManagedMutation } from '@/modal/useManagedMutation';
@@ -65,10 +68,7 @@ import { evaluatorRoleIcons } from '../../proposal-roles/roleIcons';
 import { Proposal } from '../../types';
 import { contributionStatusLabel } from '../../workflow/constants';
 import { proposalWorkflowStatesKey } from '../../workflow/queries';
-import {
-  proposalContributionsKey,
-  useProposalContributions,
-} from '../contributions/queries';
+import { proposalContributionsKey } from '../contributions/queries';
 import { ContributionStatusBadge } from '../contributions/StepContributionsSection';
 import { sectionOpenProps, useSectionOpenState } from '../sectionOpen';
 
@@ -373,10 +373,39 @@ const EvaluatorsHeader: FC<EvaluatorsHeaderProps> = ({
   );
 };
 
+const isSubmitted = (contribution: StepContribution) =>
+  contribution.status === 'submitted' && Boolean(contribution.submitted_at);
+
 /**
- * What a holder contributed to the steps their role works on. Someone given
- * the role again keeps one slot per step: an earlier, ended assignment takes
- * from it only what was submitted before it ended.
+ * The assignment, among one person's assignments in a role (current and
+ * ended, oldest first), that a contribution of theirs belongs to. The backend
+ * keeps one slot per step and person, and reopens it when the role is given
+ * again, so the slot's own times decide: a submitted contribution belongs to
+ * the assignment held when it was submitted, else the latest one given before
+ * it; one not submitted -- pending, declined, expired -- to the latest
+ * assignment only. No decline time is exposed, so a decline made before the
+ * role was given again shows on the latest row, not the one it was made under.
+ */
+const ownerOf = (
+  contribution: StepContribution,
+  held: ProposalRoleAssignment[],
+) => {
+  const latest = held[held.length - 1];
+  if (!isSubmitted(contribution)) return latest;
+  const at = Date.parse(contribution.submitted_at);
+  const givenBefore = held.filter((a) => Date.parse(a.created) <= at);
+  return (
+    givenBefore.find((a) => !a.revoked_at || at < Date.parse(a.revoked_at)) ??
+    givenBefore[givenBefore.length - 1] ??
+    held[0]
+  );
+};
+
+/**
+ * What a holder contributed to the steps their role works on: as the step's
+ * contributor, or by filling in the completer's form of a step the role
+ * completes and nobody contributes to. Each contribution is credited to one
+ * of the person's assignments in the role only (see `ownerOf`).
  */
 export const contributionsOf = (
   row: ProposalRoleAssignment,
@@ -384,36 +413,62 @@ export const contributionsOf = (
   contributions: StepContribution[],
   steps: ProposalWorkflowStepInstance[],
 ) => {
-  const heldAgain = [...section.rows, ...section.ended].some(
-    (other) =>
-      other.user_uuid === row.user_uuid &&
-      Date.parse(other.created) > Date.parse(row.created),
-  );
+  const all = [...section.rows, ...section.ended];
+  if (!all.some((other) => other.uuid === row.uuid)) all.push(row);
+  const held = all
+    .filter(
+      (other) =>
+        other.user_uuid === row.user_uuid && other.role_uuid === row.role_uuid,
+    )
+    .sort((a, b) => Date.parse(a.created) - Date.parse(b.created));
   return contributions.flatMap((contribution) => {
     const step = steps.find((s) => s.uuid === contribution.proposal_step_uuid);
+    const stepRole =
+      step?.contributor_proposal_role_uuid ??
+      step?.completer_proposal_role_uuid;
     if (
+      !step ||
       contribution.contributor_uuid !== row.user_uuid ||
-      step?.contributor_proposal_role_uuid !== row.role_uuid
+      stepRole !== row.role_uuid
     ) {
       return [];
     }
-    const inTime =
-      !heldAgain ||
-      (contribution.submitted_at &&
-        Date.parse(contribution.submitted_at) <= Date.parse(row.revoked_at));
-    return inTime ? [{ contribution, step }] : [];
+    return ownerOf(contribution, held)?.uuid === row.uuid
+      ? [{ contribution, step }]
+      : [];
   });
 };
 
-/** Why an assignment ended; the backend gives no reason for one ended by hand. */
-const endedReasonCell = (row: ProposalRoleAssignment) => {
+/**
+ * When, by whom and why an assignment ended, in one cell so a phone shows it
+ * beside the evaluator. The backend gives no reason for one ended by hand.
+ */
+const endedCell = (row: ProposalRoleAssignment) => {
   const reason = row.approval_reason || row.revoked_reason;
-  return reason ? (
-    <span className="line-clamp-2 break-words" title={reason}>
-      {reason}
-    </span>
-  ) : (
-    translate('Revoked manually')
+  return (
+    <div className="flex flex-col">
+      <span>
+        <span className="whitespace-nowrap">
+          {formatDateTime(row.revoked_at)}
+        </span>
+        {row.revoked_by_full_name && (
+          <>
+            {' · '}
+            <span>{row.revoked_by_full_name}</span>
+          </>
+        )}
+      </span>
+      {reason ? (
+        <span
+          className="line-clamp-2 break-words text-quaternary"
+          title={reason}
+        >
+          {reason}
+        </span>
+      ) : (
+        <span className="text-quaternary">{translate('Revoked manually')}</span>
+      )}
+    </div>
   );
 };
 
@@ -461,6 +516,9 @@ const coiCell = (
 interface EndedHoldersTableProps {
   section: RoleSection;
   contributions: StepContribution[];
+  /** Whether the contributions could not be read, and how to try again. */
+  contributionsErred: boolean;
+  reloadContributions(): void;
   workflowStates: ProposalWorkflowStepInstance[];
 }
 
@@ -468,8 +526,39 @@ interface EndedHoldersTableProps {
 const EndedHoldersTable: FC<EndedHoldersTableProps> = ({
   section,
   contributions,
+  contributionsErred,
+  reloadContributions,
   workflowStates,
 }) => {
+  const contributionColumn: Column<ProposalRoleAssignment> = {
+    title: translate('Contribution'),
+    render: ({ row }) => {
+      const made = contributionsOf(row, section, contributions, workflowStates);
+      if (made.length === 1) {
+        return (
+          <ContributionStatusBadge
+            contribution={made[0].contribution}
+            stepActive={made[0].step.status === 'active'}
+          />
+        );
+      }
+      // Several steps: one line of statuses, as a badge each would not fit.
+      const labels = made.map(({ contribution, step }) => ({
+        step: contribution.step_name,
+        status: contributionStatusLabel(
+          contribution.status,
+          step.status === 'active',
+        ),
+      }));
+      return renderFieldOrDash(
+        labels.length ? (
+          <span title={labels.map((l) => `${l.step}: ${l.status}`).join(', ')}>
+            {labels.map((l) => l.status).join(', ')}
+          </span>
+        ) : null,
+      );
+    },
+  };
   const columns: Column<ProposalRoleAssignment>[] = [
     {
       title: translate('Evaluator'),
@@ -484,56 +573,11 @@ const EndedHoldersTable: FC<EndedHoldersTableProps> = ({
         </div>
       ),
     },
+    // Unread contributions are not shown as none: the error says so below.
+    ...(contributionsErred ? [] : [contributionColumn]),
     {
-      title: translate('Contribution'),
-      render: ({ row }) => {
-        const made = contributionsOf(
-          row,
-          section,
-          contributions,
-          workflowStates,
-        );
-        if (made.length === 1) {
-          return (
-            <ContributionStatusBadge
-              contribution={made[0].contribution}
-              stepActive={made[0].step.status === 'active'}
-            />
-          );
-        }
-        // Several steps: one line of statuses, as a badge each would not fit.
-        const labels = made.map(({ contribution, step }) => ({
-          step: contribution.step_name,
-          status: contributionStatusLabel(
-            contribution.status,
-            step.status === 'active',
-          ),
-        }));
-        return renderFieldOrDash(
-          labels.length ? (
-            <span
-              title={labels.map((l) => `${l.step}: ${l.status}`).join(', ')}
-            >
-              {labels.map((l) => l.status).join(', ')}
-            </span>
-          ) : null,
-        );
-      },
-    },
-    {
-      title: translate('Ended at'),
-      className: 'whitespace-nowrap',
-      render: ({ row }) => formatDateTime(row.revoked_at),
-    },
-    {
-      title: translate('Ended by'),
-      render: ({ row }) => renderFieldOrDash(row.revoked_by_full_name),
-    },
-    {
-      title: translate('Reason'),
-      // Phones have no hover to read a cut reason; the table scrolls sideways.
-      className: 'page-max-sm:min-w-60',
-      render: ({ row }) => endedReasonCell(row),
+      title: translate('Ended'),
+      render: ({ row }) => endedCell(row),
     },
   ];
   return (
@@ -542,6 +586,13 @@ const EndedHoldersTable: FC<EndedHoldersTableProps> = ({
         {translate('{role}: ended assignments', { role: section.name })}
       </div>
       <SimpleTable columns={columns} rows={section.ended} />
+      {contributionsErred && (
+        <LoadingErred
+          className="border-t border-secondary p-4"
+          message={translate('Unable to load what they contributed.')}
+          loadData={reloadContributions}
+        />
+      )}
     </div>
   );
 };
@@ -745,8 +796,19 @@ export const ProposalEvaluatorsSection: FC<ProposalEvaluatorsSectionProps> = ({
   const [endedToggled, setEndedToggled] = useState(false);
   const showEnded = changesAnyHolder && endedToggled;
   const history = useEndedProposalRoleAssignments(proposal.uuid, showEnded);
-  const { data: contributions } = useProposalContributions(proposal.uuid, {
+  // A query of its own, not the page's shared list: that one reads a failure
+  // as no contributions, and an ended row must not say "none" when unknown.
+  // Under the list's key, so invalidating the list refreshes it too.
+  const endedContributions = useQuery({
+    queryKey: [...proposalContributionsKey(proposal.uuid), 'ended'],
+    queryFn: () =>
+      proposalProposalsContributionsList({
+        path: { uuid: proposal.uuid },
+      }).then((response) => response.data ?? []),
     enabled: showEnded,
+    refetchOnWindowFocus: false,
+    retry: false,
+    meta: OWN_ERROR_STATE,
   });
 
   // The assignment step's gate depends on the holders, so the step actions
@@ -802,7 +864,9 @@ export const ProposalEvaluatorsSection: FC<ProposalEvaluatorsSectionProps> = ({
         {section.ended.length > 0 && (
           <EndedHoldersTable
             section={section}
-            contributions={contributions ?? []}
+            contributions={endedContributions.data ?? []}
+            contributionsErred={endedContributions.isError}
+            reloadContributions={() => endedContributions.refetch()}
             workflowStates={workflowStates}
           />
         )}
