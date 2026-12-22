@@ -7,7 +7,7 @@ import {
   proposalProposalsAwardedResourcesDestroy,
 } from 'waldur-js-client';
 
-import { AccordionCard, BaseButton } from 'waldur-ui';
+import { AccordionCard, BaseButton, PropertyList } from 'waldur-ui';
 
 import { lazyComponent } from '@/core/lazyComponent';
 import { LoadingErred } from '@/core/LoadingErred';
@@ -44,7 +44,11 @@ import { useTable } from '@/table/useTable';
 import { renderFieldOrDash } from '@/table/utils';
 
 import { useConfirmApplicantChange } from './actingForApplicant';
-import { AwardDetails, AwardOfferingCell } from './AwardComparison';
+import {
+  AwardAmountsComparison,
+  AwardDetails,
+  AwardOfferingCell,
+} from './AwardComparison';
 import { AwardedDuration } from './AwardedDuration';
 import { OfferingAssessmentNote } from './contributions/OfferingAssessmentNote';
 import { useOfferingAssessments } from './contributions/queries';
@@ -214,18 +218,21 @@ export const AwardedResourcesSection: FC<AwardedResourcesSectionProps> = ({
   const expandableRow = useMemo(
     () =>
       ({ row }: { row: AwardComparisonRow }) => (
-        <ExpandableContainer asTable>
-          <AwardDetails row={row} showMissingOptions={editable}>
-            {assessmentsFor(row, assessments).map((assessment) => (
-              <OfferingAssessmentNote
-                key={assessment.contribution_uuid}
-                assessment={assessment}
-              />
-            ))}
-          </AwardDetails>
+        <ExpandableContainer className="flex flex-col gap-6">
+          <PropertyList variant="summary" termWidth="175px">
+            <AwardDetails row={row} showMissingOptions={editable}>
+              {assessmentsFor(row, assessments).map((assessment) => (
+                <OfferingAssessmentNote
+                  key={assessment.contribution_uuid}
+                  assessment={assessment}
+                />
+              ))}
+            </AwardDetails>
+          </PropertyList>
+          <AwardAmountsComparison row={row} requests={requests.data} />
         </ExpandableContainer>
       ),
-    [assessments, editable],
+    [assessments, editable, requests.data],
   );
 
   const rows = useMemo(

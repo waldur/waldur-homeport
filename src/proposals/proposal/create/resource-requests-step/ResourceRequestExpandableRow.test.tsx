@@ -1,7 +1,13 @@
 import { screen } from '@testing-library/react';
+import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { proposalProposalsResourceChecklistRetrieve } from 'waldur-js-client';
+import {
+  proposalProposalsResourceChecklistRetrieve,
+  proposalProposalsResourcesList,
+} from 'waldur-js-client';
 
+import { DrawerProvider } from '@/drawer/DrawerContext';
+import { createTablesStore } from '@/table/store';
 import { renderWithProviders } from '@/test/harness';
 
 import { ResourceRequestExpandableRow } from './ResourceRequestExpandableRow';
@@ -66,6 +72,145 @@ describe('ResourceRequestExpandableRow', () => {
     );
 
     expect(screen.queryByText('Requested amounts')).not.toBeInTheDocument();
+  });
+});
+
+describe('ResourceRequestExpandableRow comparison', () => {
+  const headers = () =>
+    screen.getAllByRole('columnheader').map((cell) => cell.textContent);
+
+  it('sets the recommended and awarded amounts beside the requested', async () => {
+    const row = request({
+      requested_offering: { ...request().requested_offering, uuid: 'o1' },
+      recommended_limits: { cpu_hours: 30000 },
+    });
+    renderWithProviders(
+      <Provider store={createTablesStore()}>
+        <DrawerProvider>
+          <ResourceRequestExpandableRow
+            row={row}
+            award={{
+              uuid: 'a1',
+              requested: row,
+              awarded: { ...row, limits: { cpu_hours: 25000 } },
+              change: 'changed',
+            }}
+          />
+        </DrawerProvider>
+      </Provider>,
+    );
+
+    expect(
+      await screen.findByRole('row', {
+        name: 'CPU Core Hours 40,000 hours 30,000 hours 25,000 hours',
+      }),
+    ).toBeInTheDocument();
+    expect(headers()).toEqual([
+      'Component',
+      'Requested',
+      'Recommended',
+      'Awarded',
+    ]);
+  });
+
+  it('lists every component, past the size of a page', async () => {
+    const components = Array.from({ length: 12 }, (_, index) => ({
+      type: `c${index}`,
+      name: `Component ${index}`,
+      measured_unit: 'hours',
+      billing_type: 'limit',
+    }));
+    renderWithProviders(
+      <Provider store={createTablesStore()}>
+        <DrawerProvider>
+          <ResourceRequestExpandableRow
+            row={request({
+              recommended_limits: {},
+              requested_offering: {
+                ...request().requested_offering,
+                components,
+              },
+            })}
+          />
+        </DrawerProvider>
+      </Provider>,
+    );
+
+    expect(await screen.findByText('Component 11')).toBeInTheDocument();
+  });
+
+  it('shows no recommendation to a viewer who may not read it', () => {
+    renderWithProviders(
+      <ResourceRequestExpandableRow
+        row={request({ recommended_limits: null })}
+      />,
+    );
+
+    expect(screen.queryByText('Recommended')).not.toBeInTheDocument();
+    expect(screen.getByText('Requested amounts')).toBeInTheDocument();
+  });
+});
+
+describe('ResourceRequestExpandableRow recommendation for the offering', () => {
+  const headers = () =>
+    screen.getAllByRole('columnheader').map((cell) => cell.textContent);
+
+  const own = (uuid: string, cpu: number) =>
+    request({
+      uuid,
+      limits: { cpu_hours: cpu },
+      requested_offering: { ...request().requested_offering, uuid: 'o1' },
+      recommended_limits: { cpu_hours: 50000 },
+    });
+
+  const renderRow = (rows: any[]) => {
+    vi.mocked(proposalProposalsResourcesList).mockResolvedValue({
+      data: rows,
+    } as any);
+    renderWithProviders(
+      <Provider store={createTablesStore()}>
+        <DrawerProvider>
+          <ResourceRequestExpandableRow row={rows[0]} proposalUuid="p1" />
+        </DrawerProvider>
+      </Provider>,
+    );
+  };
+
+  beforeEach(() => vi.clearAllMocks());
+
+  it('sets it against the total of the offering requests', async () => {
+    const other = request({
+      uuid: 'request-3',
+      limits: { cpu_hours: 999 },
+      requested_offering: { ...request().requested_offering, uuid: 'o2' },
+    });
+    renderRow([own('request-1', 40000), own('request-2', 20000), other]);
+
+    expect(
+      await screen.findByRole('row', {
+        name: 'CPU Core Hours 40,000 hours 60,000 hours 50,000 hours',
+      }),
+    ).toBeInTheDocument();
+    expect(headers()).toEqual([
+      'Component',
+      'Requested',
+      'Requested on this offering',
+      'Recommended for this offering',
+    ]);
+  });
+
+  it('adds no total for the only request of the offering', async () => {
+    renderRow([own('request-1', 40000)]);
+
+    expect(
+      await screen.findByRole('row', {
+        name: 'CPU Core Hours 40,000 hours 50,000 hours',
+      }),
+    ).toBeInTheDocument();
+    await vi.waitFor(() =>
+      expect(proposalProposalsResourcesList).toHaveBeenCalled(),
+    );
+    expect(headers()).toEqual(['Component', 'Requested', 'Recommended']);
   });
 });
 

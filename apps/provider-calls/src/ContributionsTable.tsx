@@ -71,6 +71,32 @@ const requestedLines = (rows: ProviderRequestedResource[] | undefined) =>
         .join(' '),
     );
 
+/**
+ * The recommended amounts as lines, labelled from the components of every
+ * request on the offering: a recommendation is for the offering as a whole,
+ * and a component may be asked for on only one of its requests.
+ */
+export const recommendedLines = (
+  rows: ProviderRequestedResource[] | undefined,
+  recommended: Record<string, number> | null | undefined,
+) => {
+  if (!rows?.length || !recommended) {
+    return [];
+  }
+  const components = [
+    ...new Map(
+      rows
+        .flatMap((row) => row.requested_offering?.components ?? [])
+        .map((component) => [component.type, component]),
+    ).values(),
+  ];
+  return getRequestedLines(recommended, components).map((line) =>
+    [`${line.label}:`, formatUsageValue(line.amount), line.unit]
+      .filter(Boolean)
+      .join(' '),
+  );
+};
+
 /** Still open to be filled in: its own team's, or handed to the viewer. */
 const isFillable = (
   row: StepContribution,
@@ -112,6 +138,7 @@ const ContributionDetails = ({
 }) => {
   const unanswered = row.unanswered_required_count ?? 0;
   const lines = requestedLines(requested);
+  const recommended = recommendedLines(requested, row.recommended_limits);
   const outcomes = step.contribution_outcomes ?? [];
   const team = contributionTitle(row);
   return (
@@ -124,6 +151,18 @@ const ContributionDetails = ({
               <ul className="mb-0">
                 {lines.map((line, index) => (
                   <li key={`${index}-${line}`}>{line}</li>
+                ))}
+              </ul>
+            ) : null
+          }
+        />
+        <PropertyList.Item
+          label={translate('Recommended')}
+          value={
+            recommended.length ? (
+              <ul className="mb-0">
+                {recommended.map((line) => (
+                  <li key={line}>{line}</li>
                 ))}
               </ul>
             ) : null

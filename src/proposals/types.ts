@@ -68,6 +68,9 @@ export interface ProposalResource {
   /** Requested component limits (e.g. { cpu_hours: 80000, storage: 500 });
    * a top-level field on the requested resource, not part of attributes. */
   limits?: Record<string, number>;
+  /** What the offering's team recommends; null until it does, or for a viewer
+   * who may not read it. */
+  recommended_limits?: Record<string, number> | null;
   created_by: string;
   created_by_name: string;
   description: string;

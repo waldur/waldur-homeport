@@ -17,6 +17,7 @@ import {
   pickOfferingLimits,
 } from '@/proposals/awardedResources';
 import { Proposal } from '@/proposals/types';
+import { useProposalResourceRows } from '@/proposals/useProposalResourceRows';
 import { useNotify } from '@/store/notify';
 
 import { ResourceRequestWizardFormFirstPage } from './create/resource-requests-step/ResourceRequestWizardFormFirstPage';
@@ -61,6 +62,13 @@ export const AwardedResourceFormDialog: FC<AwardedResourceFormDialogProps> = ({
   const { closeDialog } = useModal();
   const queryClient = useQueryClient();
   const isEdit = Boolean(awardedResource);
+  // The request the item came from, to award against.
+  const { data: requests } = useProposalResourceRows(
+    awardedResource?.requested_resource ? proposal.uuid : '',
+  );
+  const requestedResource = requests?.find(
+    (request) => request.uuid === awardedResource?.requested_resource,
+  );
 
   const onSubmit = useCallback(
     async (formData) => {
@@ -173,6 +181,10 @@ export const AwardedResourceFormDialog: FC<AwardedResourceFormDialogProps> = ({
       data={{
         call: { uuid: proposal.call_uuid, name: proposal.call_name },
         award: true,
+        requestedResource,
+        // The proposal's requests: a recommendation is for the whole
+        // offering, set against all its requests of it.
+        proposalRequests: requests,
       }}
       onChange={handleFormChange}
     />

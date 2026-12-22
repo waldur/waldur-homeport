@@ -6626,7 +6626,7 @@
   },
   "Amounts": {
     "context": {
-      "feature_area": "proposal"
+      "feature_area": "proposals"
     }
   },
   "An IPv4 or IPv6 network with its prefix length, for example 192.168.42.0/24 or 2001:db8::/64.": {
@@ -68119,7 +68119,13 @@
       "feature_area": "setup"
     }
   },
+  "Recommended amounts": {},
   "Recommended for Atlassian Cloud. Uses the client ID and secret of a service account OAuth 2.0 credential; Waldur renews the access tokens itself.": {},
+  "Recommended for this offering": {
+    "context": {
+      "feature_area": "proposals"
+    }
+  },
   "Recommended on {offering}: {amounts}": {
     "context": {
       "variables": {
@@ -71042,7 +71048,7 @@
   "Requested": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "proposal"
+      "feature_area": "proposals"
     }
   },
   "Requested amount": {
@@ -71151,6 +71157,11 @@
   "Requested on": {
     "context": {
       "feature_area": "proposal"
+    }
+  },
+  "Requested on this offering": {
+    "context": {
+      "feature_area": "proposals"
     }
   },
   "Requested pausing": {
@@ -94756,7 +94767,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "create"
+      "feature_area": "proposal"
     }
   },
   "ToS acceptance statistics": {
@@ -99285,6 +99296,11 @@
   "Unable to load the reports.": {
     "context": {
       "feature_area": "reports"
+    }
+  },
+  "Unable to load the requested amounts.": {
+    "context": {
+      "feature_area": "contributions"
     }
   },
   "Unable to load the resources.": {
