@@ -114,7 +114,7 @@ export const PreviewPanel = ({
   return (
     <section
       aria-labelledby="preview-heading"
-      className="flex h-full min-h-0 flex-col"
+      className="flex min-h-0 flex-col"
       data-testid="preview-panel"
     >
       <div className="flex items-center justify-between gap-3 border-b border-secondary px-6 py-4">
@@ -129,7 +129,7 @@ export const PreviewPanel = ({
           onClick={() => setResets((count) => count + 1)}
         />
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
+      <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4 **:scroll-mb-24">
         {selectedUuid ? (
           <>
             <p className="mb-4 text-sm text-tertiary">
@@ -169,7 +169,7 @@ export const PreviewPanel = ({
           />
         )}
       </div>
-      <div className="border-t border-secondary px-6 py-4">
+      <div className="sticky bottom-0 z-10 rounded-b-xl border-t border-secondary bg-primary px-6 py-4">
         <BaseButton
           variant="tertiary"
           label={wholeLabel}

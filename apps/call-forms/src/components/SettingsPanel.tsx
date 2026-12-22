@@ -186,7 +186,9 @@ export const SettingsPanel = ({
   return (
     <div
       ref={panel}
-      className="flex h-full flex-col [&_h2]:outline-none"
+      // Full height while the question loads: a panel shrunk to the spinner
+      // would shorten the page and lose its scroll position.
+      className="flex min-h-0 flex-col lg:has-[>[data-slot=editor-loading]]:h-(--layout-sticky-height) [&_h2]:outline-none"
       data-testid="settings-panel"
     >
       <QuestionEditor
