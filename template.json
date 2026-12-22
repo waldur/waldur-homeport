@@ -45496,6 +45496,12 @@
       "feature_area": "proposal"
     }
   },
+  "Manifest copied.": {
+    "context": {
+      "primary_ui_type": "success_message",
+      "feature_area": "dr"
+    }
+  },
   "Manifest errors": {
     "context": {
       "feature_area": "dr"
@@ -114104,11 +114110,6 @@
   "mails": {
     "context": {
       "feature_area": "diagram"
-    }
-  },
-  "manifest": {
-    "context": {
-      "feature_area": "dr"
     }
   },
   "manual": {
