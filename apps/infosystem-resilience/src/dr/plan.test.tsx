@@ -536,13 +536,17 @@ describe('Steps & settings', () => {
 
   it('previews the stages with their steps and enabled gates, against the RTO', async () => {
     renderSection();
-    const sequence = await screen.findByTestId('dr-plan-sequence');
-    const stages = within(sequence).getAllByTestId('dr-plan-sequence-stage');
-    expect(stages.map((item) => item.firstChild?.textContent)).toEqual([
-      'Transfer≈ 3m 48s',
-      'Restore≈ 20m',
-      'Boot≈ 12m 12s',
-    ]);
+    const sequence = await screen.findByRole('region', {
+      name: 'Step sequence',
+    });
+    for (const stage of ['Transfer', 'Restore', 'Boot']) {
+      expect(within(sequence).getByText(stage)).toBeInTheDocument();
+    }
+    expect(
+      within(sequence)
+        .getAllByTestId('dr-plan-sequence-estimate')
+        .map((item) => item.textContent),
+    ).toEqual(['≈ 3m 48s', '≈ 20m', '≈ 12m 12s']);
     expect(
       within(sequence)
         .getAllByTestId('dr-plan-sequence-gate')

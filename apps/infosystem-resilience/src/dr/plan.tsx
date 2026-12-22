@@ -48,6 +48,7 @@ import {
   BadgeVariant,
   BaseButton,
   HelpIcon,
+  ProgressSteps,
   PropertyCard,
   PropertyItem,
   ScrollRegion,
@@ -409,55 +410,43 @@ const PlanSequencePreview: FC<{ plan: DrPlan }> = ({ plan }) => {
         </span>
       }
     >
+      {/* As a run's steps on the Recovery tab: the library's steps. */}
       <ScrollRegion
-        className="overflow-x-auto pt-4 pb-1.5"
+        className="overflow-x-auto pt-4"
         label={translate('Step sequence')}
       >
-        <ol
-          className="m-0 flex list-none gap-3 p-0"
-          data-testid="dr-plan-sequence"
-        >
-          {stages.map((stage, index) => (
-            <li
-              key={`${stage.stage}-${index}`}
-              className="flex min-w-40 flex-1 flex-col gap-2 rounded-md border border-secondary bg-secondary p-3"
-              data-testid="dr-plan-sequence-stage"
-            >
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-xs font-semibold text-primary">
-                  {getStageLabel(stage.stage)}
+        <ProgressSteps
+          className="min-w-160"
+          bgClass="bg-transparent"
+          // A preview: no stage is under way.
+          activeIndex={-1}
+          steps={stages.map((stage, index) => ({
+            key: `${stage.stage}-${index}`,
+            label: getStageLabel(stage.stage),
+            completed: false,
+            description: [
+              stage.seconds ? (
+                <span data-testid="dr-plan-sequence-estimate">
+                  {translate('≈ {estimate}', {
+                    estimate: formatSeconds(stage.seconds),
+                  })}
                 </span>
-                <span className="text-xs text-quaternary">
-                  {stage.seconds
-                    ? translate('≈ {estimate}', {
-                        estimate: formatSeconds(stage.seconds),
-                      })
-                    : null}
-                </span>
-              </div>
-              <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm text-secondary">
-                {stage.rows.map((row) =>
-                  isGateRow(row) ? (
-                    <li key={row.key} className="flex items-center gap-1.5">
-                      <SignpostIcon
-                        weight="bold"
-                        className="shrink-0 text-warning"
-                        aria-hidden
-                      />
-                      <span data-testid="dr-plan-sequence-gate">
-                        {row.gate.title}
-                      </span>
-                    </li>
-                  ) : (
-                    <li key={row.key} data-testid="dr-plan-sequence-step">
-                      {row.title}
-                    </li>
-                  ),
-                )}
-              </ul>
-            </li>
-          ))}
-        </ol>
+              ) : null,
+              ...stage.rows.map((row) =>
+                isGateRow(row) ? (
+                  <>
+                    {translate('Gate:')}{' '}
+                    <span data-testid="dr-plan-sequence-gate">
+                      {row.gate.title}
+                    </span>
+                  </>
+                ) : (
+                  <span data-testid="dr-plan-sequence-step">{row.title}</span>
+                ),
+              ),
+            ].filter(Boolean),
+          }))}
+        />
       </ScrollRegion>
     </PropertyCard>
   );
