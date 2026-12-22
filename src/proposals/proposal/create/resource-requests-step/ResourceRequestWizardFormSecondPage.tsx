@@ -2,16 +2,13 @@ import { useQuery } from '@tanstack/react-query';
 import { DateTime } from 'luxon';
 import { FunctionComponent, useEffect, useMemo } from 'react';
 import { Field, useForm, useFormState } from 'react-final-form';
-import {
-  marketplacePublicOfferingsRetrieve,
-  proposalPublicCallsRetrieve,
-} from 'waldur-js-client';
+import { marketplacePublicOfferingsRetrieve } from 'waldur-js-client';
 
 import { offeringRequestedTotals } from 'waldur-proposals';
 import { FormField, FormLabel } from 'waldur-ui';
 import { WizardForm, WizardFormStepProps } from 'waldur-wizard';
 
-import { SHORT_STALE_TIME, UI_STALE_TIME } from '@/core/constants';
+import { UI_STALE_TIME } from '@/core/constants';
 import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { getUUID } from '@/core/utils';
@@ -23,6 +20,7 @@ import { ReadOnlyComponentsProvider } from '@/marketplace/details/plan/readOnlyC
 import { TabbedPlanComponents } from '@/marketplace/details/plan/TabbedPlanComponents';
 import { AmountsComparison } from '@/proposals/AmountsComparison';
 import { fixedRuleComponents } from '@/proposals/budgets';
+import { usePublicCall } from '@/proposals/callQueries';
 import { PREPAID_DURATION_MONTHS } from '@/proposals/prepaidDuration';
 import {
   getRequestableComponents,
@@ -57,15 +55,7 @@ export const ResourceRequestWizardFormSecondPage: FunctionComponent<
       : undefined;
 
   // A call that fixes the duration caps the subscription inside it.
-  const { data: call } = useQuery({
-    queryKey: ['publicCall', props.data.call.uuid],
-    queryFn: () =>
-      proposalPublicCallsRetrieve({
-        path: { uuid: props.data.call.uuid },
-      }).then((r) => r.data),
-    refetchOnWindowFocus: false,
-    staleTime: SHORT_STALE_TIME,
-  });
+  const { data: call } = usePublicCall(props.data.call.uuid);
 
   const prepaidMonthsMode = useMemo(
     () => ({
