@@ -324,7 +324,6 @@ export const PlanFindings: FC<{
           key={`${finding.code}-${finding.gate}-${index}`}
           variant={FINDING_VARIANTS[finding.severity] ?? 'info'}
           type="floating"
-          className="bg-primary"
           data-testid="dr-plan-finding"
           data-code={finding.code}
           title={finding.message}
@@ -436,30 +435,26 @@ const PlanSequencePreview: FC<{ plan: DrPlan }> = ({ plan }) => {
                     : null}
                 </span>
               </div>
-              <div className="flex flex-wrap gap-1">
+              <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm text-secondary">
                 {stage.rows.map((row) =>
                   isGateRow(row) ? (
-                    <Badge
-                      key={row.key}
-                      variant="warning"
-                      size="sm"
-                      leftIcon={<SignpostIcon weight="bold" />}
-                      data-testid="dr-plan-sequence-gate"
-                    >
-                      {row.gate.title}
-                    </Badge>
+                    <li key={row.key} className="flex items-center gap-1.5">
+                      <SignpostIcon
+                        weight="bold"
+                        className="shrink-0 text-warning"
+                        aria-hidden
+                      />
+                      <span data-testid="dr-plan-sequence-gate">
+                        {row.gate.title}
+                      </span>
+                    </li>
                   ) : (
-                    <Badge
-                      key={row.key}
-                      variant="neutral"
-                      size="sm"
-                      data-testid="dr-plan-sequence-step"
-                    >
+                    <li key={row.key} data-testid="dr-plan-sequence-step">
                       {row.title}
-                    </Badge>
+                    </li>
                   ),
                 )}
-              </div>
+              </ul>
             </li>
           ))}
         </ol>
@@ -599,7 +594,7 @@ export const StepsSettings: FC<{
         <AlertItem
           variant="error"
           type="floating"
-          className="mb-5 bg-primary"
+          className="mb-4"
           data-testid="dr-plan-error"
           title={translate('Unable to load the plan.')}
           actions={
@@ -624,7 +619,7 @@ export const StepsSettings: FC<{
         <AlertItem
           variant="info"
           type="floating"
-          className="mb-5 bg-primary"
+          className="mb-4"
           data-testid="dr-plan-unavailable"
           title={translate('{operation} cannot be requested yet.', {
             operation: getOperationTitle(operation),

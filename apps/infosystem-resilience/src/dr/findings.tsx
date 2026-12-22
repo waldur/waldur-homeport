@@ -1,4 +1,3 @@
-import { WarningOctagonIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import {
@@ -6,7 +5,13 @@ import {
   DrPlanOperation,
 } from 'waldur-infosystem/src/dr/queries';
 import { DrPolicy, InfosystemEnvironment } from 'waldur-js-client';
-import { Badge, BadgeVariant, BaseButton, Card, useModal } from 'waldur-ui';
+import {
+  AlertItem,
+  Badge,
+  BadgeVariant,
+  BaseButton,
+  useModal,
+} from 'waldur-ui';
 
 import { lazyComponent } from '../parts';
 
@@ -97,40 +102,43 @@ export const FindingsSummary: FC<{
   );
   if (!severities.length) return null;
   return (
-    <Card
-      bordered
-      className="mb-5 flex-row flex-wrap items-center gap-2 px-4 py-3"
+    <AlertItem
+      variant={
+        counts.error > 0 ? 'error' : counts.warning > 0 ? 'warning' : 'info'
+      }
+      type="floating"
+      className="mb-4"
       data-testid="dr-findings-summary"
-    >
-      {counts.error > 0 && (
-        <span className="inline-flex items-center gap-1 font-medium text-danger">
-          <WarningOctagonIcon weight="bold" aria-hidden />
-          {getBlockedText(operation)}
+      title={
+        counts.error > 0 ? getBlockedText(operation) : translate('Findings')
+      }
+      titleAfter={
+        <span className="flex flex-wrap gap-2">
+          {severities.map((severity) => (
+            <Badge
+              key={severity}
+              variant={COUNT_VARIANTS[severity]}
+              data-testid="dr-findings-count"
+              data-severity={severity}
+            >
+              {describeCount(severity, counts[severity])}
+            </Badge>
+          ))}
         </span>
-      )}
-      <span className="text-sm text-tertiary">{translate('Findings:')}</span>
-      {severities.map((severity) => (
-        <Badge
-          key={severity}
-          variant={COUNT_VARIANTS[severity]}
-          data-testid="dr-findings-count"
-          data-severity={severity}
-        >
-          {describeCount(severity, counts[severity])}
-        </Badge>
-      ))}
-      <BaseButton
-        variant="tertiary"
-        size="sm"
-        className="ms-auto"
-        label={translate('Review findings')}
-        onClick={() =>
-          openDialog(FindingsDialog, {
-            resolve: { infosystem, policy, operation },
-            size: 'lg',
-          })
-        }
-      />
-    </Card>
+      }
+      actions={
+        <BaseButton
+          variant="tertiary"
+          size="sm"
+          label={translate('Review findings')}
+          onClick={() =>
+            openDialog(FindingsDialog, {
+              resolve: { infosystem, policy, operation },
+              size: 'lg',
+            })
+          }
+        />
+      }
+    />
   );
 };
