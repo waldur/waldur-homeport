@@ -5,13 +5,7 @@ import {
   DrPlanOperation,
 } from 'waldur-infosystem/src/dr/queries';
 import { DrPolicy, InfosystemEnvironment } from 'waldur-js-client';
-import {
-  AlertItem,
-  Badge,
-  BadgeVariant,
-  BaseButton,
-  useModal,
-} from 'waldur-ui';
+import { AlertItem, BaseButton, useModal } from 'waldur-ui';
 
 import { lazyComponent } from '../parts';
 
@@ -57,12 +51,6 @@ export const countFindings = (
     counts.error += fit.manifestErrors.length;
   }
   return counts;
-};
-
-const COUNT_VARIANTS: Record<keyof FindingCounts, BadgeVariant> = {
-  error: 'danger',
-  warning: 'warning',
-  info: 'neutral',
 };
 
 const describeCount = (severity: keyof FindingCounts, count: number) =>
@@ -112,20 +100,9 @@ export const FindingsSummary: FC<{
       title={
         counts.error > 0 ? getBlockedText(operation) : translate('Findings')
       }
-      titleAfter={
-        <span className="flex flex-wrap gap-2">
-          {severities.map((severity) => (
-            <Badge
-              key={severity}
-              variant={COUNT_VARIANTS[severity]}
-              data-testid="dr-findings-count"
-              data-severity={severity}
-            >
-              {describeCount(severity, counts[severity])}
-            </Badge>
-          ))}
-        </span>
-      }
+      body={severities
+        .map((severity) => describeCount(severity, counts[severity]))
+        .join(', ')}
       actions={
         <BaseButton
           variant="text-primary"

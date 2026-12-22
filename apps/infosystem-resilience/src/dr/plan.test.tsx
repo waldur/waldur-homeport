@@ -506,14 +506,7 @@ describe('Steps & settings', () => {
     renderSection();
     const summary = await screen.findByTestId('dr-findings-summary');
     expect(summary).toHaveTextContent('Recovery is blocked');
-    expect(
-      within(summary)
-        .getAllByTestId('dr-findings-count')
-        .map((item) => [item.dataset.severity, item.textContent]),
-    ).toEqual([
-      ['error', '1 error'],
-      ['warning', '1 warning'],
-    ]);
+    expect(summary).toHaveTextContent('1 error, 1 warning');
     // Not stacked over the table any more.
     expect(screen.queryByTestId('dr-plan-finding')).not.toBeInTheDocument();
     await userEvent.click(
