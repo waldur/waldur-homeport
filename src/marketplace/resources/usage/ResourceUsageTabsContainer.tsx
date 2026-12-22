@@ -11,6 +11,8 @@ import { generateColors } from 'waldur-design-tokens';
 import { ResourceMetaInfo } from '@/marketplace/resources/usage/ResourceMetaInfo';
 import { ResourceUsageTabs } from '@/marketplace/resources/usage/ResourceUsageTabs';
 
+import { filterUsagesByUsers } from './utils';
+
 interface ResourceUsageTabsContainerProps {
   resource: Pick<
     Resource,
@@ -35,16 +37,14 @@ interface ResourceUsageTabsContainerProps {
 export const ResourceUsageTabsContainer: FunctionComponent<
   ResourceUsageTabsContainerProps
 > = ({ resource, data, months, hideHeader, displayMode, users }) => {
-  const userUsages = useMemo(() => {
-    const records =
-      users?.length && data?.userUsages
-        ? data.userUsages.filter((usage) =>
-            users.some(
-              (user) => usage.username === user.offering_user_username,
-            ),
-          )
-        : data?.userUsages;
-    return (records || []).sort((a, b) => a.username.localeCompare(b.username));
+  const { usages, userUsages } = useMemo(() => {
+    const filtered = filterUsagesByUsers(data.usages, data.userUsages, users);
+    return {
+      usages: filtered.usages,
+      userUsages: [...(filtered.userUsages || [])].sort((a, b) =>
+        a.username.localeCompare(b.username),
+      ),
+    };
   }, [data, users]);
 
   return (
@@ -53,11 +53,12 @@ export const ResourceUsageTabsContainer: FunctionComponent<
       <ResourceUsageTabs
         resource={resource}
         components={data.components}
-        usages={data.usages}
+        usages={usages}
         userUsages={userUsages}
         months={months}
         offeringType={data.offeringType}
-        currentUsages={resource.current_usages}
+        // The resource's current usage is not the selected users'.
+        currentUsages={users?.length ? undefined : resource.current_usages}
         currentLimits={resource.limits}
         colors={generateColors(data.components.length, {
           colorStart: 0.25,
@@ -65,6 +66,7 @@ export const ResourceUsageTabsContainer: FunctionComponent<
           useEndAsStart: true,
         })}
         displayMode={displayMode}
+        users={users}
       />
     </>
   );

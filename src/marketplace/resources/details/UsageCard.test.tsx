@@ -116,4 +116,39 @@ describe('UsageCard', () => {
     expect(await screen.findByText('Alice')).toBeInTheDocument();
     expect(screen.queryByText('Bob')).not.toBeInTheDocument();
   });
+
+  it('keeps the filter while a user is selected and the period has none', async () => {
+    vi.mocked(sdk.marketplaceResourcesTeamList).mockResolvedValue({
+      data: [
+        {
+          uuid: 'alice',
+          full_name: 'Alice',
+          offering_user_username: 'alice-login',
+        },
+      ],
+    } as any);
+    const answerUsages = (userUsages: unknown[]) =>
+      vi.mocked(getComponentsAndUsages).mockResolvedValue({
+        components: [],
+        usages: [],
+        userUsages,
+      } as any);
+    answerUsages([{ username: 'alice-login', usage: 1 }]);
+    await renderCard();
+    await userEvent.click(await screen.findByRole('combobox'));
+    await userEvent.click(await screen.findByText('Alice'));
+
+    answerUsages([]);
+    await userEvent.click(screen.getByText('From creation'));
+    await waitFor(() =>
+      expect(getComponentsAndUsages).toHaveBeenCalledTimes(2),
+    );
+    await screen.findByText(
+      'Offering does not have any usage-based components.',
+    );
+
+    // Still shown, so the selection can be seen and cleared.
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Alice' }));
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+  });
 });

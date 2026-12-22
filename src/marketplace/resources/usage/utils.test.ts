@@ -10,6 +10,7 @@ import {
 
 import { ComponentUsage, ComponentUserUsage } from './types';
 import {
+  filterUsagesByUsers,
   getComponentsAndUsages,
   getEChartOptions,
   getTotalUsagePeriod,
@@ -694,5 +695,52 @@ describe('ResourceUsageChart', () => {
 
       expect(tooltip).toContain('Monthly peak: <b>228</b> GB');
     });
+  });
+});
+
+describe('filterUsagesByUsers', () => {
+  const usages = [
+    { type: 'cpu', billing_period: '2026-11-01', usage: 9, total_consumed: 9 },
+    { type: 'cpu', billing_period: '2026-12-01', usage: 9, total_consumed: 9 },
+    { type: 'ram', billing_period: '2026-12-01', usage: 9, total_consumed: 9 },
+  ];
+  const record = (username, component_type, billing_period, usage) => ({
+    username,
+    component_type,
+    billing_period,
+    usage,
+  });
+  const userUsages = [
+    record('ann', 'cpu', '2026-12-01', '0.10'),
+    record('bob', 'cpu', '2026-12-01', '0.20'),
+    record('carl', 'cpu', '2026-12-01', '5.00'),
+    record('ann', 'ram', '2026-12-01', '3.00'),
+  ];
+  const user = (offering_user_username) => ({ offering_user_username });
+
+  it('leaves everything as it is without a selection', () => {
+    expect(filterUsagesByUsers(usages, userUsages, [])).toEqual({
+      usages,
+      userUsages,
+    });
+  });
+
+  it("makes each month the sum of the selected users' usage", () => {
+    const filtered = filterUsagesByUsers(usages, userUsages, [
+      user('ann'),
+      user('bob'),
+    ]);
+    expect(filtered.usages.map((u) => [u.type, u.usage])).toEqual([
+      ['cpu', 0],
+      ['cpu', 0.3],
+      ['ram', 3],
+    ]);
+    // It would win over `usage` in the chart.
+    expect(filtered.usages.every((u) => !u.total_consumed)).toBe(true);
+    expect(filtered.userUsages.map((u) => u.username)).toEqual([
+      'ann',
+      'bob',
+      'ann',
+    ]);
   });
 });

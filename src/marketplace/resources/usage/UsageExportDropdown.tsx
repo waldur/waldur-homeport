@@ -12,6 +12,7 @@ import { ExportData } from '@/table/exporters/types';
 
 import { ComponentUsage, ComponentUserUsage } from './types';
 import {
+  filterUsagesByUsers,
   getFormattedUsages,
   getTotalUsagePeriod,
   getUsagePeriods,
@@ -51,12 +52,17 @@ export interface UsageExportDropdownProps {
 const exportAsPng = (props: UsageExportDropdownProps) => {
   const color = getBrandColor();
   let exportSuccessed = false;
+  const { usages, userUsages } = filterUsagesByUsers(
+    props.data.usages,
+    props.data.userUsages,
+    props.users,
+  );
 
   props.data.components.forEach((component, index) => {
     const options = getEChartOptions(
       component,
-      props.data.usages,
-      props.data.userUsages,
+      usages,
+      userUsages,
       props.months,
       color,
       undefined,
@@ -129,22 +135,18 @@ export const useUsageExport = (props: UsageExportDropdownProps) => {
         return;
       }
 
-      const usages = props.data.usages;
-      const userUsages = props.data.userUsages;
+      const { usages, userUsages } = filterUsagesByUsers(
+        props.data.usages,
+        props.data.userUsages,
+        props.users,
+      );
       const components = props.data.components;
 
       const hasUserStats = Boolean(userUsages?.length);
-      // Roster from the usage records (incl. robot accounts); non-empty users prop = active filter
-      const filterUsernames = props.users?.length
-        ? props.users.map((user) => user.offering_user_username)
-        : null;
+      // Roster from the usage records (incl. robot accounts)
       const usernames = [
         ...new Set((userUsages || []).map((usage) => usage.username)),
-      ]
-        .filter(
-          (username) => !filterUsernames || filterUsernames.includes(username),
-        )
-        .sort((a, b) => a.localeCompare(b));
+      ].sort((a, b) => a.localeCompare(b));
       const exportData: ExportData = {
         fields: [],
         data: [],

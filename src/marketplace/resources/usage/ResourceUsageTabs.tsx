@@ -1,5 +1,5 @@
 import { FunctionComponent } from 'react';
-import { Resource, OfferingComponent } from 'waldur-js-client';
+import { OfferingComponent, ProjectUser, Resource } from 'waldur-js-client';
 
 import { Tabs, TabsList, TabsTrigger, TabsContent } from 'waldur-ui';
 
@@ -24,6 +24,7 @@ interface ResourceUsageTabsProps {
   colors: string[];
   displayMode?: 'chart' | 'table';
   hasExport?: boolean;
+  users?: Pick<ProjectUser, 'offering_user_username'>[];
 }
 
 export const ResourceUsageTabs: FunctionComponent<ResourceUsageTabsProps> = (
@@ -49,6 +50,7 @@ export const ResourceUsageTabs: FunctionComponent<ResourceUsageTabsProps> = (
               offeringComponent={component}
               resource={props.resource}
               offeringType={props.offeringType}
+              users={props.users}
             />
           ) : (
             <div className="flex justify-center">

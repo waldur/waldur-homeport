@@ -61,14 +61,7 @@ describe('useUsageExport', () => {
         },
       ],
     },
-    users: [
-      {
-        uuid: '123',
-        username: '1b2f',
-        full_name: 'User',
-        offering_user_username: 'user_1',
-      },
-    ],
+    users: [],
 
     months: 1,
   };
@@ -162,7 +155,8 @@ describe('useUsageExport', () => {
 
   it('should export only the users passed in (mirrors the chart user filter)', () => {
     // Data contains usage for two users, but the caller narrows the filter
-    // to user_1 only — the export must not leak the unselected user's rows.
+    // to user_1 only — the export must not leak the unselected user's rows,
+    // nor count them in the totals.
     const propsWithTwoUsers = {
       ...defaultProps,
       data: {
@@ -199,8 +193,8 @@ describe('useUsageExport', () => {
         fields: ['Username', 'Date', 'CPU/cores', 'RAM/GB'],
         data: [
           ['user_1', 'January 2024', 5, 4],
-          ['Total of January 2024', 'January 2024', 10, 8],
-          ['Total', 'Jan 2024', 10, 8],
+          ['Total of January 2024', 'January 2024', 5, 4],
+          ['Total', 'Jan 2024', 5, 4],
         ],
       },
     );
