@@ -128,7 +128,7 @@ export const FindingsSummary: FC<{
       }
       actions={
         <BaseButton
-          variant="tertiary"
+          variant="text-primary"
           size="sm"
           label={translate('Review findings')}
           onClick={() =>

@@ -563,7 +563,7 @@ export const StepsSettings: FC<{
           title={translate('Unable to load the plan.')}
           actions={
             <BaseButton
-              variant="tertiary"
+              variant="text-primary"
               size="sm"
               label={translate('Try again')}
               onClick={() => plan.refetch()}
