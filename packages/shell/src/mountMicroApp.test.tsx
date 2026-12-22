@@ -3,7 +3,7 @@ import { act, screen } from '@testing-library/react';
 import { useStore } from 'react-redux';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { bootstrapMicroApp } from './bootstrap';
+import { bootstrapMicroApp, whenMicroAppBootstrapped } from './bootstrap';
 import {
   createMicroAppQueryClient,
   mountMicroApp,
@@ -11,7 +11,10 @@ import {
 } from './mountMicroApp';
 import { ReauthenticationCancelled } from './reauthentication/api';
 
-vi.mock('./bootstrap', () => ({ bootstrapMicroApp: vi.fn() }));
+vi.mock('./bootstrap', () => ({
+  bootstrapMicroApp: vi.fn(),
+  whenMicroAppBootstrapped: vi.fn(() => Promise.resolve()),
+}));
 
 afterEach(() => {
   vi.clearAllMocks();
@@ -101,6 +104,32 @@ describe('mountMicroApp', () => {
     const config = vi.mocked(bootstrapMicroApp).mock.calls[0][0];
     expect(config.requireSession).toBe(true);
     expect(config.onSessionExpired).toBeInstanceOf(Function);
+  });
+
+  it('renders the app again once bootstrapped, so text it translated before the dictionary loaded is redone', async () => {
+    let finishBootstrap: () => void = () => undefined;
+    vi.mocked(whenMicroAppBootstrapped).mockReturnValueOnce(
+      new Promise<undefined>((resolve) => {
+        finishBootstrap = () => resolve(undefined);
+      }),
+    );
+    // Stands in for translate(): what it returns depends on the dictionary
+    // loaded when the app's body runs.
+    let dictionaryLoaded = false;
+    const App = () => (
+      <span>
+        {dictionaryLoaded ? 'Ekspertide tööruum' : 'Expert workspace'}
+      </span>
+    );
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    act(() => {
+      mountMicroApp({ appName: 'expert-workspace', App, container });
+    });
+    expect(screen.getByText('Expert workspace')).toBeInTheDocument();
+    dictionaryLoaded = true;
+    finishBootstrap();
+    expect(await screen.findByText('Ekspertide tööruum')).toBeInTheDocument();
   });
 
   it("keeps an app's own session-expired handler", () => {
