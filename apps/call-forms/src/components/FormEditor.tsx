@@ -37,7 +37,6 @@ import {
   hasUnsavedChanges,
   setUnsavedChanges,
 } from '../unsavedChanges';
-import { useFitToWindow } from '../useFitToWindow';
 
 import { FormOutline } from './FormOutline';
 import { PreviewPanel } from './PreviewPanel';
@@ -145,7 +144,6 @@ const EditableForm = ({
   const [view, setView] = useState<'settings' | 'preview'>('settings');
   const [wholePreview, setWholePreview] = useState(false);
   const adds = useRef(0);
-  const aside = useFitToWindow();
   const staff = useIsStaff();
   const answeredCount = form.answered_completions_count ?? 0;
   // Staff are not limited on a form people have answered.
@@ -460,8 +458,9 @@ const EditableForm = ({
                 })
               }
             />
-            {/* Sticky and as tall as the window, so Save stays in view. */}
-            <div ref={aside} className="flex flex-col gap-4 lg:sticky lg:top-4">
+            {/* As tall as its content, up to the visible area: longer
+              settings scroll inside the panel, above its buttons. */}
+            <div className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--layout-sticky-top)+16px)] lg:max-h-[calc(var(--layout-sticky-height)-32px)]">
               <SegmentedControl<'settings' | 'preview'>
                 aria-label={translate('Show')}
                 fullWidth
@@ -475,7 +474,7 @@ const EditableForm = ({
               <aside
                 aria-label={translate('Settings')}
                 className={cn(
-                  'min-h-0 flex-1 rounded-xl border border-secondary bg-primary',
+                  'flex min-h-0 flex-col rounded-xl border border-secondary bg-primary',
                   view !== 'settings' && 'hidden',
                 )}
               >
@@ -536,7 +535,7 @@ const EditableForm = ({
               <aside
                 aria-label={translate('Preview')}
                 className={cn(
-                  'min-h-0 flex-1 rounded-xl border border-secondary bg-primary',
+                  'flex min-h-0 flex-col rounded-xl border border-secondary bg-primary',
                   view !== 'preview' && 'hidden',
                 )}
               >
