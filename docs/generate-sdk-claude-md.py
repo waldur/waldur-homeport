@@ -16,6 +16,10 @@ from collections import defaultdict
 
 import yaml
 
+# libyaml's loader reads the multi-megabyte schema about 2.7x faster than
+# safe_load, by the same rules. PyYAML built without libyaml does not have it.
+SCHEMA_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
 STATIC_HEADER = """\
 # Waldur TypeScript SDK (waldur-js-client)
 
@@ -128,7 +132,7 @@ const { data: resource } = await marketplaceResourcesRetrieve({
 
 def load_schema(path):
     with open(path) as f:
-        return yaml.safe_load(f)
+        return yaml.load(f, Loader=SCHEMA_LOADER)
 
 
 def extract_tag_stats(schema):
