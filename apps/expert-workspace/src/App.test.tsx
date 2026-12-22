@@ -475,6 +475,7 @@ describe('Expert workspace: Tasks', () => {
           round: null,
           round_name: null,
           reference: 'EXP-1',
+          call_requires_contract: true,
         },
       ]),
     );
