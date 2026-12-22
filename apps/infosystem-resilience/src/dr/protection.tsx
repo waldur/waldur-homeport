@@ -129,13 +129,14 @@ export const DrServicesSummary: FC<{
   policy: DrPolicy;
   infosystemUuid: string;
   canManageTeam: boolean;
-}> = ({ policy, infosystemUuid, canManageTeam }) => {
+  className?: string;
+}> = ({ policy, infosystemUuid, canManageTeam, className = 'mt-4' }) => {
   const services: DrService[] = policy.dr_services || [];
   if (!services.length) {
     return (
       <AlertItem
         variant="warning"
-        className="mt-4"
+        className={className}
         type="floating"
         data-testid="dr-no-service"
         title={translate(

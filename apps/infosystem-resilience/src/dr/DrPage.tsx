@@ -162,15 +162,26 @@ const ProtectionTab: FC<{
           </ActionsMenu>
         </CardHeader>
         <CardContent>
-          {!data.store && (
-            <AlertItem
-              variant="warning"
-              className="mb-4"
-              type="floating"
-              title={translate(
-                'No package store is chosen: the infosystem cannot be backed up.',
+          {(!data.store || !data.dr_services?.length) && (
+            <div className="mb-4 flex flex-col gap-4">
+              {!data.store && (
+                <AlertItem
+                  variant="warning"
+                  type="floating"
+                  title={translate(
+                    'No package store is chosen: the infosystem cannot be backed up.',
+                  )}
+                />
               )}
-            />
+              {!data.dr_services?.length && (
+                <DrServicesSummary
+                  policy={data}
+                  infosystemUuid={infosystem.uuid}
+                  canManageTeam={canManageTeam}
+                  className=""
+                />
+              )}
+            </div>
           )}
           <PropertyList
             variant="summary"
@@ -247,13 +258,6 @@ const ProtectionTab: FC<{
               }
             />
           </PropertyList>
-          {!data.dr_services?.length && (
-            <DrServicesSummary
-              policy={data}
-              infosystemUuid={infosystem.uuid}
-              canManageTeam={canManageTeam}
-            />
-          )}
         </CardContent>
       </Card>
       <ApplicationChecksTable
