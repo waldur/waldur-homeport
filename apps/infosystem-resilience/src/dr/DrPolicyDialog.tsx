@@ -195,7 +195,7 @@ const StoreStep: FC<WizardStepProps> = (props) => {
         placeholder={translate('None')}
       />
       <BaseButton
-        variant="tertiary"
+        variant="text-primary"
         size="sm"
         label={translate('Create store')}
         iconNode={<PlusIcon weight="bold" />}
@@ -244,7 +244,7 @@ const TargetsStep: FC<WizardStepProps> = (props) => {
         description={translate('In order: the first is used by default.')}
       />
       <BaseButton
-        variant="tertiary"
+        variant="text-primary"
         size="sm"
         label={translate('Create target')}
         iconNode={<PlusIcon weight="bold" />}
