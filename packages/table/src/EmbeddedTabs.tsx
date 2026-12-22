@@ -30,10 +30,11 @@ interface EmbeddedTabsProps {
   listClassName?: string;
   panelsClassName?: string;
   /**
-   * Lay out every panel, the closed ones invisible, so the block is as tall as
-   * its tallest tab and never jumps as tabs change. On by default; every
-   * panel mounts (and its table fetches) up front. `false` mounts only the
-   * open panel.
+   * Keep every tab opened so far laid out, the closed ones invisible, so the
+   * block is as tall as the tallest of them and does not jump when switching
+   * back. A tab mounts (and its table fetches) the first time it opens; one
+   * never opened neither mounts nor sizes the block. On by default; `false`
+   * mounts only the open panel.
    */
   keepTallest?: boolean;
 }
@@ -41,9 +42,9 @@ interface EmbeddedTabsProps {
 /**
  * Tabs whose panels are tables (or details), in an expandable row or a card
  * section: waldur-ui's data-driven `Tabs` with the strip and table-card
- * styling those places share. Every panel is laid out so the block keeps the
- * tallest tab's height (`keepTallest={false}` mounts only the open one); a
- * missing or hidden choice falls back to the first tab.
+ * styling those places share. Every tab opened so far stays laid out so the
+ * block keeps the tallest one's height (`keepTallest={false}` mounts only the
+ * open one); a missing or hidden choice falls back to the first tab.
  */
 export const EmbeddedTabs: FC<EmbeddedTabsProps> = ({
   tabs,
@@ -74,6 +75,10 @@ export const EmbeddedTabs: FC<EmbeddedTabsProps> = ({
     visibleTabs.filter((tab) => !tab.disabled).map((tab) => tab.key),
     value ?? internalValue,
   );
+  const [opened, setOpened] = useState<string[]>([]);
+  if (activeValue && !opened.includes(activeValue)) {
+    setOpened([...opened, activeValue]);
+  }
 
   const panelsFrame = cn(
     framed &&
@@ -149,9 +154,10 @@ export const EmbeddedTabs: FC<EmbeddedTabsProps> = ({
           </TabsTrigger>
         ))}
       </TabsList>
-      {/* Every panel in one grid cell: a closed one keeps its height but is
-          invisible (out of reach and of the Tab order), so the block is as
-          tall as the tallest tab. */}
+      {/* Every panel in one grid cell: a closed one that was opened before
+          keeps its height but is invisible (out of reach and of the Tab
+          order), so the block is as tall as the tallest tab opened so far.
+          One never opened stays empty. */}
       <div className={cn('grid', panelsFrame)}>
         {visibleTabs.map((tab) => {
           const open = tab.key === activeValue;
@@ -167,7 +173,7 @@ export const EmbeddedTabs: FC<EmbeddedTabsProps> = ({
                 !open && 'invisible',
               )}
             >
-              {tab.content}
+              {(open || opened.includes(tab.key)) && tab.content}
             </div>
           );
         })}

@@ -159,7 +159,7 @@ const { activeKey, handleSelect } = useUrlTab(tabs, 'tab');
 
 ## `EmbeddedTabs`
 
-Tabs embedded in another surface, an expandable row or a card section, whose panels are tables or row details: the data form of `Tabs` with the strip and table-card styling those places share. (Formerly `PanelTabs`.) Only the open panel is mounted, so only its table fetches. Every expandable row with tabs uses it.
+Tabs embedded in another surface, an expandable row or a card section, whose panels are tables or row details: the data form of `Tabs` with the strip and table-card styling those places share. (Formerly `PanelTabs`.) A panel mounts the first time its tab opens, so a tab nobody opened never fetches; panels opened before stay laid out, invisible, so the block keeps the tallest one's height (`keepTallest={false}` mounts only the open panel). Every expandable row with tabs uses it.
 
 ```tsx
 import { EmbeddedTabs } from '@/table/EmbeddedTabs';
