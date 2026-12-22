@@ -364,10 +364,10 @@ describe('Steps & settings', () => {
     await userEvent.click(within(boot).getAllByRole('button')[0]);
   });
 
-  it('locks the steps: generated from the manifest, with no actions', async () => {
+  it('locks the steps: system steps, with no actions', async () => {
     renderSection();
     const transfer = await rowOf('Transfer the package');
-    expect(transfer).toHaveTextContent('Generated from the manifest');
+    expect(transfer).toHaveTextContent('System step');
     expect(
       within(transfer).queryByRole('button', { name: 'Actions' }),
     ).not.toBeInTheDocument();

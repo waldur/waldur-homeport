@@ -1,7 +1,6 @@
 import {
   ArrowDownIcon,
   ArrowUpIcon,
-  LockSimpleIcon,
   PencilSimpleIcon,
   PlusIcon,
   SignpostIcon,
@@ -169,35 +168,13 @@ export const getWhoMayAct = (gate: PlanGate) => {
 /** The row's step or gate, with what sets it apart. */
 const StepCell: FC<{ row: DrPlanRow }> = ({ row }) => {
   if (!isGateRow(row)) {
-    return (
-      // Name and badge on one line, like the expandable rows' names.
-      <div className="flex items-center gap-1.5 whitespace-nowrap">
-        <span className="font-medium text-primary">{row.title}</span>
-        <Badge
-          variant="neutral"
-          size="sm"
-          leftIcon={<LockSimpleIcon weight="bold" />}
-          rightIcon={
-            <HelpIcon
-              size={14}
-              label={translate(
-                'The steps follow the components and their boot levels: change those to change the steps.',
-              )}
-            />
-          }
-          shape="pill"
-          tone="outline"
-          className="shrink-0"
-        >
-          {translate('Generated from the manifest')}
-        </Badge>
-      </div>
-    );
+    // The note under the table says the manifest sets the steps.
+    return <span className="text-primary">{row.title}</span>;
   }
   return (
     <div className="flex items-center gap-1.5 whitespace-nowrap">
       <SignpostIcon weight="bold" className="text-warning" aria-hidden />
-      <span className="font-medium text-primary">{row.gate.title}</span>
+      <span className="text-primary">{row.gate.title}</span>
       {!isGateEnabled(row.gate) && <DisabledStepBadge />}
     </div>
   );
@@ -560,14 +537,12 @@ export const StepsSettings: FC<{
       return null;
     }
     return (
-      <div
-        className="step-group-header step-group-header--phase"
+      <span
+        className="text-xs font-medium text-quaternary"
         data-testid="dr-plan-stage"
       >
-        <span className="step-group-header__title">
-          {getStageLabel(row.stage)}
-        </span>
-      </div>
+        {getStageLabel(row.stage)}
+      </span>
     );
   };
 
@@ -722,6 +697,8 @@ export const StepsSettings: FC<{
           )
         }
         rowGroupHeader={rowGroupHeader}
+        // A stage heads its rows as a band, as grouped tables do elsewhere.
+        className="[&_[data-slot=table-group-header]]:[--table-row-bg:var(--bg-tertiary)] dark:[&_[data-slot=table-group-header]]:[--table-row-bg:var(--bg-quaternary)]"
       />
       <p className="mt-2.5 mb-0 text-xs text-quaternary">
         {translate(
