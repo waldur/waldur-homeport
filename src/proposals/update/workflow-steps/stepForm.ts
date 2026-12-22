@@ -12,6 +12,8 @@ import {
   WorkflowCriterionRequest,
 } from 'waldur-js-client';
 
+import { FormUse } from 'waldur-proposals';
+
 import { getErrorBody } from '@/core/ErrorMessageFormatter';
 import { translate } from '@/i18n';
 import { isMatrixChatEnabled } from '@/matrix/utils';
@@ -74,6 +76,8 @@ export interface StepFormValues {
   coi_declaration_text: string;
   criteria: CriterionInput[];
   checklist: string | null;
+  /** How the step takes up a newly picked shared form: a copy or the original. */
+  checklist_use: FormUse;
   checklist_required: boolean;
   applicant_visible: boolean;
   input_steps: string[];
@@ -144,6 +148,7 @@ export const EMPTY_STEP_VALUES: StepFormValues = {
   coi_declaration_text: '',
   criteria: [],
   checklist: '',
+  checklist_use: 'copy',
   checklist_required: true,
   applicant_visible: false,
   input_steps: [],
@@ -244,6 +249,7 @@ export const stepFormValues = (step: CallWorkflowStep): StepFormValues => ({
       weight: c.weight ?? 1,
     })),
   checklist: step.checklist ?? '',
+  checklist_use: 'copy',
   checklist_required: step.checklist_required ?? true,
   applicant_visible: step.applicant_visible ?? false,
   input_steps: step.input_steps ?? [],
@@ -731,6 +737,7 @@ const FIELD_PAGES: Record<keyof StepFormValues, StepFormPage> = {
   discussion_call_managers: 'evaluation',
   discussion_panel_members: 'evaluation',
   checklist: 'evaluation',
+  checklist_use: 'evaluation',
   checklist_required: 'evaluation',
   input_steps: 'inputs',
   applicant_visible: 'inputs',
@@ -772,6 +779,7 @@ const CONFIG_FIELDS: Partial<Record<keyof StepFormValues, string>> = {
   run_condition_kind: 'run_condition',
   run_condition_outcomes: 'run_condition',
   run_condition_score_spread: 'run_condition',
+  checklist_use: 'checklist',
 };
 
 const byRole = (values: StepFormValues) =>
@@ -867,6 +875,7 @@ export const stepFieldShown = (
     case 'completer_proposal_role':
       return values.completer === 'proposal_role';
     case 'checklist_required':
+    case 'checklist_use':
       return Boolean(values.checklist);
     case 'contributors_lead_only':
     case 'collects_reviewer_suggestions':
@@ -955,3 +964,39 @@ export const pagesWithErrors = (
   );
   return pages.filter((page) => failing.has(page));
 };
+
+/** A form the step dialogs offer (``step_checklists``). */
+export interface OfferedStepForm {
+  uuid: string;
+  name: string;
+  owned_by_call: boolean;
+}
+
+/**
+ * Whether the step is asked how to take up the picked form: one newly picked
+ * that is not the call's own. ``savedChecklist`` is the step's form now,
+ * null for a step yet to be added.
+ */
+export const asksStepFormUse = (
+  values: Pick<StepFormValues, 'checklist'>,
+  savedChecklist: string | null | undefined,
+  forms: OfferedStepForm[] | undefined,
+): boolean => {
+  if (!values.checklist || values.checklist === savedChecklist) return false;
+  const form = forms?.find((candidate) => candidate.uuid === values.checklist);
+  return Boolean(form && !form.owned_by_call);
+};
+
+/**
+ * The shared form the step gets a copy of on save, or undefined when it
+ * takes the picked form as it is.
+ */
+export const stepFormToCopy = (
+  values: Pick<StepFormValues, 'checklist' | 'checklist_use'>,
+  savedChecklist: string | null | undefined,
+  forms: OfferedStepForm[] | undefined,
+): OfferedStepForm | undefined =>
+  asksStepFormUse(values, savedChecklist, forms) &&
+  values.checklist_use === 'copy'
+    ? forms?.find((form) => form.uuid === values.checklist)
+    : undefined;

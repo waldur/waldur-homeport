@@ -6,10 +6,14 @@ import {
   proposalProtectedCallsWorkflowStepKindsList,
   proposalProtectedCallsWorkflowStepsList,
   proposalProtectedCallsWorkflowStepsPartialUpdate,
+  proposalProtectedCallsWorkflowStepsStartForm,
 } from 'waldur-js-client';
 
+import { useModal } from '@/modal/actions';
 import { STEP_KINDS } from '@/proposals/workflow/stepKinds.fixture';
+import { useNotify } from '@/store/notify';
 import { renderWithProviders } from '@/test/harness';
+import { openAndSelectOption } from '@/test/select';
 
 import { WorkflowStepConfigDialog } from './WorkflowStepConfigDialog';
 
@@ -316,9 +320,157 @@ describe('WorkflowStepConfigDialog', () => {
     expect(await screen.findByText('Checklist')).toBeInTheDocument();
     await waitFor(() =>
       expect(proposalProtectedCallsStepChecklistsList).toHaveBeenCalledWith({
-        query: { customer_uuid: 'customer-uuid' },
+        query: { customer_uuid: 'customer-uuid', call_uuid: 'call-uuid' },
       }),
     );
+  });
+
+  describe('a shared form', () => {
+    const FORMS = [
+      { uuid: 'shared-uuid', name: 'Shared review', owned_by_call: false },
+      { uuid: 'own-uuid', name: 'Own review', owned_by_call: true },
+    ];
+
+    beforeEach(() => {
+      vi.mocked(proposalProtectedCallsStepChecklistsList).mockResolvedValue({
+        data: FORMS,
+      } as any);
+      vi.mocked(proposalProtectedCallsWorkflowStepsStartForm).mockResolvedValue(
+        {} as any,
+      );
+    });
+
+    const pickForm = async (user, step, name: string) => {
+      renderDialog(step);
+      await screen.findByLabelText(/^Name/);
+      await goToPage(user, 'Outcome and review');
+      await openAndSelectOption(user, /^Checklist$/, name);
+    };
+
+    const patchedBody = () =>
+      vi.mocked(proposalProtectedCallsWorkflowStepsPartialUpdate).mock
+        .calls[0][0].body;
+
+    it('gives the step a copy by default, after saving its settings', async () => {
+      const user = userEvent.setup();
+      await pickForm(user, assessment, 'Shared review');
+
+      expect(
+        screen.getByRole('radio', { name: /Make a copy for this call/ }),
+      ).toBeChecked();
+      await save(user);
+
+      await waitFor(() =>
+        expect(
+          proposalProtectedCallsWorkflowStepsStartForm,
+        ).toHaveBeenCalledWith({
+          path: { uuid: 'call-uuid', obj_uuid: 'report-uuid' },
+          body: {
+            source: 'template',
+            checklist: 'shared-uuid',
+            name: 'Shared review',
+            replace: false,
+            replacing: null,
+          },
+        }),
+      );
+      // The step keeps no shared form of its own meanwhile.
+      expect(patchedBody()).not.toHaveProperty('checklist');
+    });
+
+    it('attaches the original when the user chooses it', async () => {
+      const user = userEvent.setup();
+      await pickForm(user, assessment, 'Shared review');
+
+      await user.click(screen.getByRole('radio', { name: /Use the original/ }));
+      await save(user);
+
+      await waitFor(() =>
+        expect(patchedBody()).toMatchObject({ checklist: 'shared-uuid' }),
+      );
+      expect(
+        proposalProtectedCallsWorkflowStepsStartForm,
+      ).not.toHaveBeenCalled();
+    });
+
+    it("attaches the call's own form without asking", async () => {
+      const user = userEvent.setup();
+      await pickForm(user, assessment, 'Own review');
+
+      expect(screen.queryByText('Make a copy for this call')).toBeNull();
+      await save(user);
+
+      await waitFor(() =>
+        expect(patchedBody()).toMatchObject({ checklist: 'own-uuid' }),
+      );
+      expect(
+        proposalProtectedCallsWorkflowStepsStartForm,
+      ).not.toHaveBeenCalled();
+    });
+
+    it("asks before a copy replaces the step's own form", async () => {
+      const user = userEvent.setup();
+      const { confirm } = useModal();
+      vi.mocked(confirm).mockRejectedValueOnce(undefined);
+      vi.mocked(proposalProtectedCallsWorkflowStepsList).mockResolvedValue({
+        data: [],
+      } as any);
+      const withOwnForm = {
+        ...assessment,
+        checklist: 'own-uuid',
+        checklist_name: 'Own review',
+        checklist_shared: false,
+      };
+      await pickForm(user, withOwnForm, 'Shared review');
+      await save(user);
+
+      await waitFor(() =>
+        expect(confirm).toHaveBeenCalledWith(
+          'Replace Own review?',
+          'Own review belongs to this step only. It is deleted with its questions, unless someone has already filled it in.',
+          expect.anything(),
+        ),
+      );
+      // Declined: nothing is saved.
+      expect(
+        proposalProtectedCallsWorkflowStepsPartialUpdate,
+      ).not.toHaveBeenCalled();
+
+      await save(user);
+      await waitFor(() =>
+        expect(
+          proposalProtectedCallsWorkflowStepsStartForm,
+        ).toHaveBeenCalledWith(
+          expect.objectContaining({
+            body: expect.objectContaining({
+              replace: true,
+              replacing: 'own-uuid',
+            }),
+          }),
+        ),
+      );
+    });
+
+    it('says so when the settings were saved but the copy was refused', async () => {
+      const user = userEvent.setup();
+      const refusal = { status: 400 };
+      vi.mocked(proposalProtectedCallsWorkflowStepsStartForm).mockRejectedValue(
+        refusal,
+      );
+      await pickForm(user, assessment, 'Shared review');
+      await save(user);
+
+      const { showErrorResponse } = useNotify();
+      await waitFor(() =>
+        expect(showErrorResponse).toHaveBeenCalledWith(
+          refusal,
+          'The settings were saved, but the step kept its form.',
+        ),
+      );
+      expect(
+        proposalProtectedCallsWorkflowStepsPartialUpdate,
+      ).toHaveBeenCalled();
+    });
   });
 
   it('shows a refused form under the checklist field', async () => {

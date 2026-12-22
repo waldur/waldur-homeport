@@ -1,6 +1,7 @@
 import { FC, useContext } from 'react';
 import { CallWorkflowStep } from 'waldur-js-client';
 
+import { SharedFormBadge } from 'waldur-proposals';
 import { PropertyItem } from 'waldur-ui';
 
 import { translate } from '@/i18n';
@@ -75,7 +76,14 @@ export const WorkflowStepExpandableRow: FC<OwnProps> = ({ row, fetch }) => {
         )}
         <PropertyItem
           label={translate('Checklist')}
-          value={row.checklist_name}
+          value={
+            row.checklist_name && (
+              <span className="inline-flex items-center gap-2">
+                {row.checklist_name}
+                {row.checklist_shared && <SharedFormBadge />}
+              </span>
+            )
+          }
         />
         <PropertyItem
           label={translate('Responsible role')}

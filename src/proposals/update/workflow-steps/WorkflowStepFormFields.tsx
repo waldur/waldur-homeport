@@ -1,12 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { FC, ReactNode, useEffect, useMemo, useRef } from 'react';
 import { useForm } from 'react-final-form';
-import {
-  CallWorkflowStep,
-  proposalProtectedCallsStepChecklistsList,
-  StepKind,
-} from 'waldur-js-client';
+import { CallWorkflowStep, StepKind } from 'waldur-js-client';
 
+import { formUseOptions } from 'waldur-proposals';
 import { AlertItem } from 'waldur-ui';
 
 import { required } from '@/core/validators';
@@ -48,6 +45,7 @@ import { useCallProposalRoles } from '../../proposal-roles/queries';
 import { CriteriaListField } from './CriteriaListField';
 import { StatusLabelsFields } from './StatusLabelsFields';
 import {
+  asksStepFormUse,
   contributorRole,
   discussionDisabledReason,
   dormantDiscussion,
@@ -56,6 +54,7 @@ import {
   StepFormValues,
   stepFieldShown,
 } from './stepForm';
+import { useStepForms } from './useStepForms';
 
 /**
  * When the kind picked in the Add dialog changes, start the step from that
@@ -414,18 +413,11 @@ export const WorkflowStepFormFields: FC<WorkflowStepFormFieldsProps> = ({
     [],
   );
 
-  // The call-manager-accessible catalogue (workflow-step checklists only),
-  // not the staff-only checklist admin API, which refuses call managers.
-  // Limited to the forms the call's organisation may use.
-  const { data: checklists } = useQuery({
-    queryKey: ['workflowStepChecklists', customerUuid],
-    queryFn: () =>
-      proposalProtectedCallsStepChecklistsList(
-        customerUuid ? { query: { customer_uuid: customerUuid } } : undefined,
-      ).then((response) => response.data ?? []),
-    refetchOnWindowFocus: false,
-    enabled: has('checklist'),
-  });
+  const { data: checklists } = useStepForms(
+    callUuid,
+    customerUuid,
+    has('checklist'),
+  );
 
   // The call's other steps, the ones before this step being its possible
   // inputs.
@@ -859,6 +851,15 @@ export const WorkflowStepFormFields: FC<WorkflowStepFormFieldsProps> = ({
             placeholder={translate('Select...')}
           />
         )}
+
+        {show('checklist_use') &&
+          asksStepFormUse(values, step?.checklist, checklists) && (
+            <RadioGroup
+              name="checklist_use"
+              label={translate('How this step uses the form')}
+              choices={formUseOptions()}
+            />
+          )}
 
         {show('checklist_required') && (
           <BooleanGroup

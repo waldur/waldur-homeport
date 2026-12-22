@@ -11,6 +11,7 @@ import {
 import { useMemo, useState } from 'react';
 import { translate } from 'waldur-i18n-runtime';
 import { Page, PageHeader, QueryState } from 'waldur-layout';
+import { otherUses, SharedFormBadge } from 'waldur-proposals';
 import {
   AlertItem,
   AppLink,
@@ -32,7 +33,6 @@ import { PreviewFormButton } from '../components/WholePreview';
 import { callStepsSettingsUrl } from '../links';
 import { CallStep, EditableCall, useCallSteps } from '../queries';
 import { leaveTo, stepFormHref, stepsHref } from '../router';
-import { otherUses } from '../stepForms';
 
 type ButtonVariant = 'primary' | 'secondary' | 'tertiary';
 
@@ -152,21 +152,6 @@ const LockedMark = () => {
   );
 };
 
-/** The form is also used outside this call. */
-const SharedBadge = () => {
-  const label = translate('Also used by other calls or by the whole portal.');
-  return (
-    <Tooltip label={label}>
-      <span className="inline-flex">
-        <Badge variant="neutral" size="sm">
-          {translate('Shared')}
-        </Badge>
-        <span className="sr-only">{label}</span>
-      </span>
-    </Tooltip>
-  );
-};
-
 const StepRow = ({
   call,
   step,
@@ -204,7 +189,7 @@ const StepRow = ({
           <span className="text-secondary wrap-anywhere">
             {step.checklist_name}
           </span>
-          {step.checklist_shared && <SharedBadge />}
+          {step.checklist_shared && <SharedFormBadge />}
           <RequiredBadge step={step} />
         </span>
       ) : (

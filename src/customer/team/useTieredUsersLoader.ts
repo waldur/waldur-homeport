@@ -11,7 +11,7 @@ const customerUsersAutocomplete = (customerUuid: string) =>
   createLoadOptions(
     customersUsersList,
     'user_keyword',
-    { o: 'concatenated_name' },
+    { o: ['concatenated_name'] },
     { customer_uuid: customerUuid },
   );
 
