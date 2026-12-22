@@ -42,7 +42,7 @@ import {
 } from './proposalFieldCopy';
 
 /** What the section reads of a call: the portal passes its whole call, the
- * Call forms app only these fields. */
+ * Call designer app only these fields. */
 export type ProposalFieldsCall = Pick<
   ProtectedCall,
   | 'uuid'

@@ -18,7 +18,7 @@ export type { ProposalFieldName, ProposalFieldState } from 'waldur-proposals';
 
 export type ProposalFieldConfig = CallProposalFieldConfig;
 
-export type AllocationTime = 'on_decision' | 'fixed_date';
+export type { AllocationTime } from 'waldur-proposals';
 
 export type CallState = 'active' | 'draft' | 'archived';
 

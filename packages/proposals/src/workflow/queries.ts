@@ -35,8 +35,10 @@ export const fetchProposalWorkflowStates = (
     path: { uuid: proposalUuid },
   }).then((r) => latestInstanceOfEachStep(r.data ?? []));
 
+export const CALL_WORKFLOW_STEPS_KEY = 'callWorkflowSteps';
+
 export const callWorkflowStepsKey = (callUuid: string) =>
-  ['callWorkflowSteps', callUuid] as const;
+  [CALL_WORKFLOW_STEPS_KEY, callUuid] as const;
 
 export const fetchCallWorkflowSteps = (
   callUuid: string,

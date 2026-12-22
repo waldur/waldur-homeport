@@ -49,10 +49,10 @@ import { CallResourceTemplates } from './configuration/CallResourceTemplates';
 import { GeneralConfigurationSection } from './configuration/GeneralConfigurationSection';
 import { CallDocumentsSection } from './documents/CallDocumentsSection';
 import {
-  callFormsNoticeTitle,
-  EditInCallFormsLink,
-  useCallFormsHref,
-} from './EditInCallFormsLink';
+  callDesignerNoticeTitle,
+  EditInCallDesignerLink,
+  useCallDesignerHref,
+} from './EditInCallDesignerLink';
 import { CallEligibilitySection } from './eligibility/CallEligibilitySection';
 import { ReviewerEligibilitySection } from './eligibility/ReviewerEligibilitySection';
 import { ExpertContractsSection } from './expert-contracts/ExpertContractsSection';
@@ -69,17 +69,17 @@ import { WorkflowStepsSection } from './workflow-steps/WorkflowStepsSection';
 const APPLICATION_FORM_TAB = 'application-form';
 
 /** On the Application form tabs: the form's questions are edited in the
- * Call forms app. While the call has none, only the picker's tab says so:
- * the notice offers the picker or starting a form in Call forms. */
-const CallFormsNotice = ({ call, tabKey }) =>
-  useCallFormsHref(call) &&
+ * Call designer app. While the call has none, only the picker's tab says so:
+ * the notice offers the picker or starting a form in Call designer. */
+const CallDesignerNotice = ({ call, tabKey }) =>
+  useCallDesignerHref(call) &&
   (call.compliance_checklist || tabKey === APPLICATION_FORM_TAB) ? (
     <AlertItem
       variant="info"
       iconSize="sm"
       iconClassName="mt-0"
-      title={callFormsNoticeTitle(call)}
-      actions={<EditInCallFormsLink call={call} />}
+      title={callDesignerNoticeTitle(call)}
+      actions={<EditInCallDesignerLink call={call} />}
       className="mb-6"
     />
   ) : null;
@@ -379,7 +379,7 @@ const Body = ({ call, refetch, loading }) => {
         <PageHero call={call} refetch={refetch} />
       </LayoutSlot>
       {!isReadOnly && applicationTabKeys.includes(tabSpec?.key) && (
-        <CallFormsNotice call={call} tabKey={tabSpec.key} />
+        <CallDesignerNotice call={call} tabKey={tabSpec.key} />
       )}
       <Component
         call={call}
@@ -393,7 +393,7 @@ const Body = ({ call, refetch, loading }) => {
 
 /**
  * Reloads the call when the browser shows the page again from its
- * back/forward cache, as after Back from Call forms: the form may have been
+ * back/forward cache, as after Back from Call designer: the form may have been
  * started or replaced there.
  */
 const useRefetchOnPageRestore = (refetch: () => void) => {

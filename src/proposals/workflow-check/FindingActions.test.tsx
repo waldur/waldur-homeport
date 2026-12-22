@@ -38,19 +38,19 @@ const formFinding = {
 describe('FindingActions of a form finding', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("opens the call's Form checks in Call forms", async () => {
+  it("opens the call's Form checks in Call designer", async () => {
     const assign = vi.fn();
     vi.stubGlobal('location', { ...window.location, assign });
     render(
       <FindingActions
         finding={formFinding}
-        formChecksHref="/call-forms/checks/?call=c1"
+        formChecksHref="/call-designer/checks/?call=c1"
       />,
     );
     await userEvent.click(
-      screen.getByRole('button', { name: 'Open in Call forms' }),
+      screen.getByRole('button', { name: 'Open in Call designer' }),
     );
-    expect(assign).toHaveBeenCalledWith('/call-forms/checks/?call=c1');
+    expect(assign).toHaveBeenCalledWith('/call-designer/checks/?call=c1');
   });
 
   it('says why when the forms cannot be changed there', () => {
@@ -64,7 +64,7 @@ describe('FindingActions of a form finding', () => {
     expect(
       (
         screen.getByRole('button', {
-          name: 'Open in Call forms',
+          name: 'Open in Call designer',
         }) as HTMLButtonElement
       ).disabled,
     ).toBe(true);

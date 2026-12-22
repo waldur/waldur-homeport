@@ -858,7 +858,7 @@
   },
   "1 submission has answers to this form": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "1 suggestion to review": {
@@ -1164,7 +1164,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "A change is added to or taken from granted credit, and can lower the total only by the granted credit left. Record a prepayment with Top up instead.": {
@@ -1776,12 +1776,12 @@
   },
   "A template for application forms. A call starts from a copy of it.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "A template for step forms. A step starts from a copy of it.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "A user matches when every group of criteria you fill in matches: listed users, organizations, roles and identity attributes": {
@@ -2937,7 +2937,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Actions found: {count}": {
@@ -3302,7 +3302,7 @@
   },
   "Add a form": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Add a link": {
@@ -5542,7 +5542,7 @@
   "All file types accepted": {},
   "All form templates": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "All instances in this group are placed on the same physical host.": {},
@@ -5796,7 +5796,7 @@
   },
   "All step forms": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "All the user's citizenships": {
@@ -6830,7 +6830,7 @@
   },
   "An organization’s templates are shown to those who manage one of its calls or may create calls in it.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "An owner or manager of the organization adds them.": {
@@ -7318,7 +7318,7 @@
   },
   "Applicants can add resources from these offerings:": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Applicants can request": {
@@ -7328,17 +7328,22 @@
   },
   "Applicants fill in only the built-in parts, such as the project details. A form can no longer be chosen, because the call already has proposals.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Applicants fill in only the built-in parts, such as the project details. Start a form of the call’s own from a template, from another call or blank.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Applicants fill in only the built-in parts, such as the project details. Whether a form can still be chosen could not be checked.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
+    }
+  },
+  "Applicants filled in only the built-in parts, such as the project details. The call is archived, so it can no longer get a form.": {
+    "context": {
+      "feature_area": "call-designer"
     }
   },
   "Applicants learn the decision": {
@@ -7353,7 +7358,7 @@
   },
   "Applicants see it once the answers below meet its conditions.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Applicants see this step as \"{name}\".": {
@@ -7383,7 +7388,7 @@
   },
   "Applicants will no longer see it.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Applicants will not see what these steps produced while they respond, because it is shown only when the results are published: {steps}.": {
@@ -7424,7 +7429,7 @@
   },
   "Application and step forms that calls start their own forms from. A form started from a template is a copy: changing the template later leaves it as it is.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Application checks": {
@@ -7455,12 +7460,12 @@
   },
   "Application form outline": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Application forms": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Application has been created.": {
@@ -9750,7 +9755,7 @@
   },
   "As applicants see it. Try answers to see what they show; nothing is saved.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "As each decision is made": {
@@ -9781,7 +9786,7 @@
   },
   "As those who fill it in see it. Try answers to see what they show; nothing is saved.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Ask": {
@@ -10055,7 +10060,7 @@
   },
   "Assigned reviewers": {
     "context": {
-      "feature_area": "workflow"
+      "feature_area": "mail"
     }
   },
   "Assigned tickets": {
@@ -11546,7 +11551,7 @@
   "Back to call": {
     "context": {
       "primary_ui_type": "label",
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Back to check": {
@@ -12482,7 +12487,7 @@
   "Blank template": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Blind review": {
@@ -13023,7 +13028,7 @@
   },
   "Built in": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Builtin components are billed as configured on the Components tab.": {},
@@ -13695,6 +13700,12 @@
       "primary_ui_type": "label"
     }
   },
+  "Call designer": {
+    "context": {
+      "primary_ui_type": "title",
+      "feature_area": "call-designer"
+    }
+  },
   "Call details": {
     "context": {
       "primary_ui_type": "label",
@@ -13728,12 +13739,6 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "transfer"
-    }
-  },
-  "Call forms": {
-    "context": {
-      "primary_ui_type": "title",
-      "feature_area": "call-forms"
     }
   },
   "Call imported": {
@@ -13822,9 +13827,9 @@
       "feature_area": "update"
     }
   },
-  "Call managers and call organizers edit the forms of their calls here. Archived calls are read-only and are not listed.": {
+  "Call managers and call organizers set the forms and the workflow of their calls here.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Call managers join the discussion": {
@@ -14797,7 +14802,7 @@
   "Change a value to enable saving.": {
     "context": {
       "primary_ui_type": "submit_button",
-      "feature_area": "workflow-steps",
+      "feature_area": "mail",
       "action_type": "create"
     }
   },
@@ -15129,7 +15134,7 @@
   },
   "Changes here can reach calls": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Changes in the last month": {
@@ -15759,7 +15764,7 @@
   },
   "Choose a call": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Choose a category": {
@@ -15791,12 +15796,12 @@
   },
   "Choose a part of the form to change it, or add a new one.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Choose a part of the form to see it as applicants do.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Choose a profile on the Protection tab": {
@@ -15891,7 +15896,7 @@
   },
   "Choose a step": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Choose a submission deadline": {
@@ -16143,7 +16148,7 @@
   },
   "Choose what the form starts from, and give it a name.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Choose what the infosystem runs and where, and see what each environment costs.": {
@@ -16154,7 +16159,7 @@
   },
   "Choose what the template starts from, and give it a name.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Choose what this call asks applicants for. Name and project duration are always required. A field cannot be made required once the call has proposals.": {
@@ -17084,7 +17089,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Combined": {
@@ -18289,6 +18294,11 @@
   "Configure resource limits and plugin options. All fields are optional.": {
     "context": {
       "feature_area": "steps"
+    }
+  },
+  "Configure step": {
+    "context": {
+      "feature_area": "call-designer"
     }
   },
   "Configure step: {name}": {
@@ -19558,7 +19568,7 @@
   "Copy of a template": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Copy options": {
@@ -20103,9 +20113,9 @@
       "feature_area": "my-infrastructure"
     }
   },
-  "Could not check the forms": {
+  "Could not check the call": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Could not connect to the call.": {
@@ -20133,7 +20143,7 @@
   "Could not create the template.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Could not create the virtual machine.": {
@@ -20174,7 +20184,7 @@
   "Could not delete the template.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Could not delete {name}.": {
@@ -20230,7 +20240,7 @@
   },
   "Could not load the Project details fields": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Could not load the application form": {
@@ -20238,9 +20248,14 @@
       "feature_area": "proposal"
     }
   },
+  "Could not load the call": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "Could not load the call’s settings": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Could not load the choices for a new VM.": {
@@ -20280,7 +20295,7 @@
   },
   "Could not load the form": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Could not load the inference services": {
@@ -20320,7 +20335,7 @@
   },
   "Could not load the templates": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Could not load the trends": {
@@ -20330,7 +20345,7 @@
   },
   "Could not load the workflow steps": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Could not load what the infosystem runs on": {
@@ -20350,12 +20365,12 @@
   },
   "Could not load your calls": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Could not load your calls and organizations": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Could not load your disclosures": {
@@ -20365,7 +20380,7 @@
   },
   "Could not load your organizations": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Could not load your panels": {
@@ -20408,6 +20423,12 @@
     "context": {
       "primary_ui_type": "error_message",
       "feature_area": "chat"
+    }
+  },
+  "Could not open the step.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "call-designer"
     }
   },
   "Could not reach the inference endpoint. It may be offline or not publicly reachable — contact the provider if this persists.": {},
@@ -20472,7 +20493,7 @@
   "Could not save the template.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Could not send the message. Please try again.": {
@@ -20489,13 +20510,13 @@
   "Could not start the form.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Could not start the form: another form was set meanwhile. The page shows it now.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Could not start {name}.": {
@@ -21065,7 +21086,7 @@
   },
   "Create form": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Create from template": {
@@ -21449,7 +21470,7 @@
   },
   "Create template": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Create ticket": {
@@ -25201,7 +25222,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Deleted": {
@@ -26136,7 +26157,7 @@
   },
   "Discard changes": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Discard recording": {
@@ -27007,7 +27028,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Dry run": {
@@ -27908,7 +27929,7 @@
       "feature_area": "configuration"
     }
   },
-  "Edit in Call forms": {
+  "Edit in Call designer": {
     "context": {
       "feature_area": "update"
     }
@@ -28025,7 +28046,7 @@
   },
   "Edit name and description": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Edit name for the selected template": {
@@ -30896,7 +30917,7 @@
   },
   "Evaluator role": {
     "context": {
-      "feature_area": "workflow-steps"
+      "feature_area": "mail"
     }
   },
   "Evaluator role assigned": {},
@@ -31061,7 +31082,7 @@
   },
   "Every call may start its forms from the template.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Every click replays the whole path from the submission.": {
@@ -34804,7 +34825,7 @@
   },
   "Form": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Form answers": {
@@ -34812,14 +34833,9 @@
       "feature_area": "proposal"
     }
   },
-  "Form checks": {
-    "context": {
-      "feature_area": "call-forms"
-    }
-  },
   "Form outline": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Form progress": {
@@ -34831,7 +34847,7 @@
   "Form templates": {
     "context": {
       "primary_ui_type": "text_content",
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Form: {form}": {
@@ -34884,9 +34900,14 @@
       "primary_ui_type": "label"
     }
   },
+  "Forms": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "Forms started from the template are copies and stay as they are. A call or step that uses the template itself changes with it.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Formula": {
@@ -35787,7 +35808,7 @@
   },
   "Give the template a name.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Give the virtual machine a name to create it.": {
@@ -37045,7 +37066,7 @@
   },
   "Hidden for these answers": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Hidden from the applicant": {
@@ -41149,7 +41170,7 @@
   },
   "It may have been deleted, or belong to an organization whose templates you do not see.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "It may have been deleted, or it belongs to another project.": {
@@ -41159,7 +41180,7 @@
   },
   "It may have been removed from the call’s workflow. Choose a step from the list.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "It may have changed meanwhile. Close this and try again.": {
@@ -41354,7 +41375,7 @@
   },
   "Its columns are deleted with it.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Its components and connections are copied as planned ones, sized for the environment, so their cost shows before anything is ordered.": {
@@ -41370,7 +41391,7 @@
   "Its evaluation is closed until the call is activated again. The award stage continues: the award response, provisioning, extensions and the final report.": {},
   "Its form holds their answers, so it can no longer be replaced.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Its functions become planned components on the offerings chosen, with their connections. Nothing is ordered.": {
@@ -41421,12 +41442,12 @@
   },
   "Its questions are deleted with it. Forms already started from it keep theirs.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Its questions, options and conditions.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Its resources stay with the infosystem that owns it: nothing is bound here, and it costs nothing here.": {
@@ -45002,7 +45023,7 @@
   },
   "Make a copy": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Make a copy for this call": {
@@ -45012,7 +45033,7 @@
   },
   "Make a copy for this step": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Make a decision first: a scenario is a path.": {
@@ -45037,7 +45058,7 @@
   },
   "Make one blank, or save a call’s form as a template from its page.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Make payments menu visible for staff users only.": {
@@ -47834,14 +47855,14 @@
       "feature_area": "proposals"
     }
   },
-  "Mistakes in the forms of {call} that only show once people fill them in. None of them stops the call from being activated.": {
+  "Mistakes in the workflow and the forms of {call}. Errors stop the call from being activated; warnings and notes show what may go wrong once people use it.": {
     "context": {
       "variables": {
         "call": {
           "type": "unknown"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Mitigation": {
@@ -48438,7 +48459,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Moved": {},
@@ -48449,7 +48470,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Mr": {
@@ -49498,7 +49519,7 @@
   },
   "New form": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "New half month plan fee": {
@@ -49709,7 +49730,7 @@
   },
   "New template": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "New this month": {
@@ -50238,7 +50259,7 @@
   },
   "No application form templates yet.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "No archived chats": {
@@ -51094,7 +51115,7 @@
   },
   "No form": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "No free floating IPs": {
@@ -51473,9 +51494,9 @@
       "action_type": "read"
     }
   },
-  "No mistakes found in the forms": {
+  "No mistakes found": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "No models": {
@@ -52134,7 +52155,7 @@
   },
   "No questions in this section yet.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "No questions to show.": {
@@ -52758,12 +52779,12 @@
   },
   "No step form templates yet.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "No step of this call has a form.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "No step of this call has been decided in bulk yet.": {
@@ -53425,7 +53446,7 @@
   },
   "None of your other calls has a form.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "None of your permissions can be restricted to an entity.": {
@@ -53618,7 +53639,7 @@
   },
   "Not available in the preview": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Not available while it has a problem.": {
@@ -54542,7 +54563,7 @@
   },
   "Nothing selected": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Nothing stops the call from being activated: {summary}, which do not block.": {
@@ -54581,7 +54602,7 @@
   },
   "Nothing to preview": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Nothing to read from this step.": {
@@ -55832,7 +55853,7 @@
   },
   "Offering teams": {
     "context": {
-      "feature_area": "workflow-steps"
+      "feature_area": "mail"
     }
   },
   "Offering teams' lists, for steps they work on.": {
@@ -56879,7 +56900,7 @@
   "Only the call manager takes a role away from someone else.": {},
   "Only the calls of this organization start their forms from the template.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Only the calls of this organization use the checklist, and only its people see it. Leave empty for a checklist the whole portal shares.": {
@@ -57080,9 +57101,9 @@
       "primary_ui_type": "label"
     }
   },
-  "Open Steps & settings": {
+  "Open Steps": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Open again": {
@@ -57129,6 +57150,11 @@
     "context": {
       "primary_ui_type": "label",
       "feature_area": "chat"
+    }
+  },
+  "Open checks": {
+    "context": {
+      "feature_area": "call-designer"
     }
   },
   "Open console": {
@@ -57183,7 +57209,7 @@
       "feature_area": "chat"
     }
   },
-  "Open in Call forms": {
+  "Open in Call designer": {
     "context": {
       "feature_area": "workflow-check"
     }
@@ -60019,7 +60045,7 @@
   },
   "Panel chair and vice-chair": {
     "context": {
-      "feature_area": "workflow"
+      "feature_area": "mail"
     }
   },
   "Panel chair or vice-chair": {},
@@ -61004,7 +61030,7 @@
   },
   "People have answered this question, so it cannot be deleted.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "People have answered this question, so this cannot change.": {},
@@ -61855,7 +61881,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Pie": {
@@ -65626,7 +65652,7 @@
   },
   "Proposals have reached this step": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Proposals have reached this step, so its form can no longer be replaced.": {},
@@ -67059,7 +67085,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Questions on each request": {
@@ -70234,7 +70260,7 @@
   },
   "Replace form": {
     "context": {
-      "feature_area": "update"
+      "feature_area": "callForms"
     }
   },
   "Replace key": {
@@ -70300,7 +70326,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "update"
+      "feature_area": "callForms"
     }
   },
   "Replace {name}?": {
@@ -75923,7 +75949,7 @@
   },
   "Save template": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Save the call's settings and workflow, with the questions of its forms, as a call template. Rounds, offerings, documents and people are left out.": {
@@ -75969,7 +75995,7 @@
   },
   "Saved as a template. New forms can start from it now.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Saved as an unpublished call template. Publish it under Administration to offer it to call managers.": {
@@ -80781,8 +80807,7 @@
         "name": {
           "type": "string"
         }
-      },
-      "feature_area": "call-forms"
+      }
     }
   },
   "Showing first {count} rows with mapped values": {
@@ -82320,7 +82345,7 @@
   },
   "Start another form": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Start call": {
@@ -82389,7 +82414,7 @@
   },
   "Start from": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Start from a template": {
@@ -82418,7 +82443,7 @@
       "feature_area": "plan"
     }
   },
-  "Start in Call forms": {
+  "Start in Call designer": {
     "context": {
       "feature_area": "update"
     }
@@ -82452,7 +82477,7 @@
   },
   "Start with no questions.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Start-end date": {
@@ -82739,7 +82764,7 @@
   "Step forms": {
     "context": {
       "primary_ui_type": "text_content",
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Step inputs": {
@@ -82880,9 +82905,9 @@
       "feature_area": "update"
     }
   },
-  "Steps are added in the call’s Steps & settings.": {
+  "Steps are added on the Steps page.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Steps decided in bulk": {},
@@ -85174,7 +85199,7 @@
   },
   "Template based": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Template details": {},
@@ -85197,7 +85222,7 @@
   },
   "Template for": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Template for auto-generated resource slugs, overriding the default 10-character slugified name. Available variables: {customer_slug}, {project_slug}, {project_name}, {offering_slug}, {year}, {month}, {counter}, {counter_padded}.": {
@@ -85694,7 +85719,7 @@
       "feature_area": "deploy"
     }
   },
-  "The Call forms app changes the forms of a call, and it is not offered to you.": {
+  "The Call designer app changes the forms of a call, and it is not offered to you.": {
     "context": {
       "feature_area": "workflow-check"
     }
@@ -86057,11 +86082,6 @@
   },
   "The applicant's labels cannot show counts: the applicant is not told how their evaluation is staffed.": {},
   "The applicant's own step cannot have a discussion: discussions are for the people evaluating the proposal.": {},
-  "The application and step forms of the calls you manage.": {
-    "context": {
-      "feature_area": "call-forms"
-    }
-  },
   "The application form cannot be changed once proposals exist for this call.": {
     "context": {
       "feature_area": "configuration"
@@ -86324,7 +86344,7 @@
   "The call has a form of its own.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "The call has been created.": {
@@ -86348,7 +86368,7 @@
   "The call has neither a panel chair nor a vice-chair yet.": {},
   "The call has no accepted offerings yet, so applicants cannot request any resources.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "The call has no call managers — add them in the Team tab.": {
@@ -86435,11 +86455,6 @@
       },
       "feature_area": "provider-calls",
       "has_api_calls": true
-    }
-  },
-  "The call may be archived, or you may not have permission to update it. Choose another call at the top of the page.": {
-    "context": {
-      "feature_area": "call-forms"
     }
   },
   "The call names a team per round: the reviewer joins this round's pool.": {
@@ -86686,9 +86701,9 @@
       "feature_area": "site-agent"
     }
   },
-  "The checks read the application form and the step forms this call owns. Forms other calls use too are left to staff.": {
+  "The checks read the call’s workflow steps, its settings, and the application form and step forms it owns. Forms other calls use too are left to staff.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "The chosen call or round is not one you can report on here.": {
@@ -87727,7 +87742,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "The fixed date falls on a non-working day: moved to the next working day.": {
@@ -87840,17 +87855,17 @@
   },
   "The form filled in on this step. It is advisory: the step can be completed without answering it.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "The form filled in on this step. Its required questions must be answered before the step can be completed.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "The form has no questions yet, so applicants do not see this part.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "The form has no questions yet.": {
@@ -87860,7 +87875,7 @@
   },
   "The form is the call’s own: changing it changes no other call, and the source stays as it is.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "The form of a step of a call you manage.": {},
@@ -87879,14 +87894,29 @@
       "feature_area": "report"
     }
   },
-  "The forms evaluators and applicants fill in on the workflow steps of {call}, in the order the steps run. Start a step’s own form here, or choose one in the call’s Steps & settings.": {
+  "The forms and workflow of the calls you manage.": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
+  "The forms evaluators and applicants fill in on the workflow steps of {call}, in the order the steps run. Start a step’s own form here, or choose one in the step’s settings.": {
     "context": {
       "variables": {
         "call": {
           "type": "unknown"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
+    }
+  },
+  "The forms evaluators and applicants filled in on the workflow steps of {call}, in the order the steps ran. The call is archived, so they can no longer be changed.": {
+    "context": {
+      "variables": {
+        "call": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-designer"
     }
   },
   "The forms of an archived call are not changed.": {
@@ -88896,7 +88926,7 @@
   },
   "The open question has unsaved changes": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "The operation has been asked to stop.": {
@@ -89163,7 +89193,7 @@
   },
   "The people who will work on the project, and their roles.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "The people writing this step discuss it in a room of their own.": {
@@ -89659,7 +89689,7 @@
   },
   "The project’s title, summary and other details. Which of them applicants give is set in the call.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "The proposal ended before the results, so the applicant would not read the report.": {
@@ -89822,7 +89852,7 @@
   "The quantity is the limit the customer requests multiplied by the length of the subscription in months, not the plan amount.": {},
   "The question has changes that are not saved.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "The question is being saved.": {
@@ -89837,10 +89867,10 @@
           "type": "unknown"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
-  "The questions of the application form are edited in Call forms.": {},
+  "The questions of the application form are edited in Call designer.": {},
   "The questions of the request are not loaded.": {
     "context": {
       "feature_area": "resource-requests-step"
@@ -89848,7 +89878,7 @@
   },
   "The questions of the section stay in the form, outside any section.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "The queue exists; RabbitMQ statistics are not available.": {
@@ -90099,7 +90129,7 @@
   "The resource's usage reached its limit. It resumes on its own once usage is under the limit again: when a limit is raised or a new period begins.": {},
   "The resources applicants ask for, from the offerings of the call.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "The resources are scheduled for termination on this date, so the day before is the last full day of use.": {
@@ -90376,6 +90406,11 @@
   "The rules of a step's mail are changed from the step's Notifications action, on the call's workflow steps.": {
     "context": {
       "feature_area": "mail"
+    }
+  },
+  "The rules of the mail each step sends, in the portal.": {
+    "context": {
+      "feature_area": "call-designer"
     }
   },
   "The run has been withdrawn.": {
@@ -90871,7 +90906,7 @@
   "The step has a form of its own.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "The step has been marked done.": {
@@ -90882,12 +90917,17 @@
   },
   "The step is completed without a form. Proposals have reached it, so it can no longer get one.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
-  "The step is completed without a form. Start one of the call’s own from a template, another step or blank, or choose one in the call’s Steps & settings.": {
+  "The step is completed without a form. Start one of the call’s own from a template, another step or blank, or choose one in the step’s settings.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
+    }
+  },
+  "The step is completed without a form. The call is archived, so it can no longer get one.": {
+    "context": {
+      "feature_area": "call-designer"
     }
   },
   "The step is hidden from applicants, who see it as 'Internal check' whatever it is labeled. Make it visible to applicants to label it for them.": {
@@ -90938,6 +90978,16 @@
     "context": {
       "primary_ui_type": "success_message",
       "feature_area": "mail"
+    }
+  },
+  "The steps a proposal to {call} goes through, in the order they run: who completes each, for how long, and what follows. Open a step to see its settings; its form is edited in Step forms.": {
+    "context": {
+      "variables": {
+        "call": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "call-designer"
     }
   },
   "The steps come from the manifest: the components and their boot levels set them. Gates stop the operation until people clear them; a disabled gate is kept but not run. A change applies to operations requested from now on.": {
@@ -91169,29 +91219,29 @@
   },
   "The template is a copy of the form as it is now, with its questions, options and conditions. Later changes to either one leave the other as it is.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "The template is deleted.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "The template is ready to edit.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "The template is saved.": {
     "context": {
       "primary_ui_type": "success_message",
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "The template will not have them. To include them, cancel and save the question first.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "The template's own changes since": {
@@ -91799,12 +91849,12 @@
   },
   "There are no templates to copy.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "There are no templates yet": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "There are no {verboseName} yet.": {
@@ -92262,7 +92312,7 @@
       "feature_area": "update"
     }
   },
-  "This application form is shared with other calls or the whole portal. To change its questions, make a copy of the call’s own in Call forms.": {
+  "This application form is shared with other calls or the whole portal. To change its questions, make a copy of the call’s own in Call designer.": {
     "context": {
       "feature_area": "update"
     }
@@ -92344,11 +92394,11 @@
       "feature_area": "reports"
     }
   },
-  "This call has no application form. Choose a ready form below, or start a form of the call’s own in Call forms: blank, from a template or from another call.": {},
+  "This call has no application form. Choose a ready form below, or start a form of the call’s own in Call designer: blank, from a template or from another call.": {},
   "This call has no form": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "This call has no resource pools, so there is nothing to measure awards against. Requests and awards are listed below.": {
@@ -92358,7 +92408,7 @@
   },
   "This call has no workflow steps": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "This call has proposals and accepts every format: the formats can no longer be restricted.": {
@@ -92787,19 +92837,24 @@
       "feature_area": "s3-browser"
     }
   },
+  "This form can no longer be changed": {
+    "context": {
+      "feature_area": "call-designer"
+    }
+  },
   "This form has no questions yet.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "This form is shared": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "This form is used in more places of the call": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "This identity provider does not expose its supported claims in the discovery document. You can manually add claim names below based on your IdP documentation.": {
@@ -93775,7 +93830,7 @@
   },
   "This step has no form": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "This step has no form: submitting it only confirms the step is done.": {
@@ -93795,12 +93850,18 @@
   },
   "This step is not in the call": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "This step is the applicant's to answer. The applicant is told that you answered it on their behalf, with your name and your reason.": {
     "context": {
       "feature_area": "workflow"
+    }
+  },
+  "This step no longer exists. The page shows the steps as they are now.": {
+    "context": {
+      "primary_ui_type": "error_message",
+      "feature_area": "call-designer"
     }
   },
   "This step runs once per round: it is completed by its round reports, or by the call managers for the round, from the round's row on the call's Rounds tab.": {
@@ -93919,12 +93980,12 @@
   },
   "This template is not available": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "This template is read-only": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "This ticket's provider helpdesk has been removed from Waldur. Deleting removes the file from Waldur only; any copy on the provider's helpdesk stays.": {
@@ -94579,7 +94640,7 @@
   },
   "To move it, press space or enter, then the up and down arrow keys, also into or out of a section. Press space or enter again to drop it, or escape to cancel.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "To period": {
@@ -98090,7 +98151,7 @@
   "Unable to delete the question.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Unable to delete the request.": {
@@ -99480,7 +99541,7 @@
   "Unable to move the question.": {
     "context": {
       "primary_ui_type": "error_message",
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Unable to move workflow step.": {
@@ -104703,7 +104764,7 @@
   },
   "Use the up and down arrow keys to move it, space or enter to drop it, escape to cancel.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Use these tabs to manage different aspects of the reviewer pool:": {
@@ -108406,7 +108467,7 @@
   },
   "What the template is for, shown to those choosing a template.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "What this proposal produced once it was accepted.": {
@@ -109190,7 +109251,7 @@
   },
   "Whoever completes the step": {
     "context": {
-      "feature_area": "workflow"
+      "feature_area": "mail"
     }
   },
   "Whoever holds the role “{role}” on each proposal, assigned there by the step “{steps}”. Nobody is invited at the call level.": {
@@ -110640,7 +110701,7 @@
   },
   "You can still change wording and help, rename and add options, and add optional questions. Answered questions keep their answer type, limits and conditions and cannot be deleted, and no question can become required.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "You can view reports of {count} organizations. Pick one from the filter above to load the reports recommended for that organization.": {
@@ -110678,9 +110739,9 @@
       "feature_area": "team"
     }
   },
-  "You cannot edit the form of this call": {
+  "You cannot edit this call": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "You cannot see who evaluates this proposal.": {
@@ -110948,7 +111009,7 @@
   },
   "You have no access to form templates": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "You have no calendar link.": {
@@ -110958,7 +111019,7 @@
   },
   "You have no calls to edit": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "You have no key here yet. A project manager can issue you one.": {
@@ -111088,6 +111149,11 @@
   "You may need to assign a replacement reviewer to maintain review coverage.": {
     "context": {
       "feature_area": "coi-review"
+    }
+  },
+  "You may not have permission to update it. Choose another call at the top of the page.": {
+    "context": {
+      "feature_area": "call-designer"
     }
   },
   "You may not read this secret back.": {
@@ -111617,7 +111683,7 @@
   },
   "Your organization’s call organizers and staff make them.": {
     "context": {
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "Your panels": {
@@ -112157,7 +112223,7 @@
   },
   "and": {
     "context": {
-      "feature_area": "workflow-steps"
+      "feature_area": "data-access"
     }
   },
   "and {count} more": {
@@ -117015,6 +117081,15 @@
       "action_type": "read"
     }
   },
+  "{call} (archived)": {
+    "context": {
+      "variables": {
+        "call": {
+          "type": "unknown"
+        }
+      }
+    }
+  },
   "{call} · {round}": {
     "context": {
       "variables": {
@@ -119847,7 +119922,7 @@
           "type": "number"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "{count} suggestions to review": {
@@ -120784,7 +120859,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "{form} is also used by other calls or by the whole portal, so a change to it would change their steps too. Only staff can change it. Proposals have reached this step, so it can no longer switch to a copy of its own.": {
@@ -120794,7 +120869,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "{form} is also used by other calls or by the whole portal, so only staff can change it. Make a copy of your own to edit it here; the other calls keep the original.": {
@@ -120804,7 +120879,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "{form} is also used by other calls or by the whole portal, so only staff can change it. The call already has proposals, so it can no longer switch to a copy of its own.": {
@@ -120814,7 +120889,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "{found}/{total} important": {
@@ -120994,7 +121069,7 @@
           "type": "number"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "{group} admits {peer} on {ports}": {
@@ -123978,7 +124053,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "{question} is at position {position} of {count} in the form.": {
@@ -123994,7 +124069,7 @@
           "type": "number"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "{question} moves to position {position} in section {section}.": {
@@ -124010,7 +124085,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "{question} moves to position {position} in the form.": {
@@ -124023,7 +124098,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "{question} was not moved. It is back in its place.": {
@@ -124033,7 +124108,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "{question}: {total} in total, at most {max}": {
@@ -125669,7 +125744,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "{template} is shared by the whole portal, so only staff can change it. Make a copy to change it for your organization.": {
@@ -125679,7 +125754,7 @@
           "type": "unknown"
         }
       },
-      "feature_area": "call-forms"
+      "feature_area": "call-designer"
     }
   },
   "{title} (continued)": {

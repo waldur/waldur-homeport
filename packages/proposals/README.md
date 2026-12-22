@@ -40,6 +40,15 @@ proposal domain built from them.
 | `offering-requests/offeringManagers.ts`         | `needsOfferingManagers`: the call hands steps to the offering's team and nobody is on it                     |
 | `reviewer/`                                     | The reviewer profile: `useReviewerProfile`, ORCID logo and actions, add keyword, create profile              |
 | `awards/awardLimits`                            | An award's amounts per component, granted against requested (`getAwardLimitLines`, `OrderAwardLimits`)       |
+| `workflow-steps/WorkflowStepsSection`           | A call's workflow steps: phases, stages, row actions, expanded rows, Add/Configure dialogs, sequence         |
+| `workflow-steps/WorkflowStepsContext`           | What a page adds to the steps: the evaluators under a step (`renderEvaluators`), the link to its form        |
+| `workflow-steps/stepForm.ts`                    | A step's settings as a form: pages, fields, values, request body; `setMatrixChatCheck` for chat              |
+| `workflow/constants`, `stages`, `statusLabels`  | Step kinds, roles, transition modes and their wording; which steps run together; status labels               |
+| `workflow/StepGroupHeader`, `WorkflowStepLabel` | The phase and parallel-stage headers of a steps table; a step's name with its details                        |
+| `workflow-description/`                         | The call's workflow description, check and history queries; a step in words (`summary`, `explain`)           |
+| `workflow-check/`                               | What the workflow check found: where each finding is fixed (`findingTarget`), and its summary alert          |
+| `review/criteriaScore`                          | Weighted review criteria: each one's share and label                                                         |
+| `roles/`                                        | A call's evaluator roles (`useCallProposalRoles`), and the warning that a role or step lacks people          |
 
 ## Rules
 
@@ -66,6 +75,11 @@ their package equivalents (`waldur-i18n-runtime`, `waldur-form`,
 the portal does around a moved piece stays in `src/`: the step's form there
 (`StepChecklistSection.tsx`) adds its accordion card, the rich-text editor
 and the navigation guard around `StepChecklistForm`.
+
+The workflow steps keep two pieces in `src/`, which the portal's
+`WorkflowStepsSection` passes in: the people on each step (`StepEvaluators`,
+the call's team, invitations and reviewer pool) and the step's mail dialog
+(`StepNotificationsDialog`).
 
 Still in `src/` and next in line:
 
