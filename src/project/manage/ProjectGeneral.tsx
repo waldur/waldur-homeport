@@ -70,7 +70,7 @@ export const ProjectGeneral: React.FC<ProjectGeneralProps> = ({ project }) => {
       {canUpdateProject && <ProjectAvatar project={project} />}
 
       <PropertyCard bordered title={translate('Details')}>
-        <PropertyList hideActions={!canUpdateProject}>
+        <PropertyList hideActions={!canUpdateProject || project.is_removed}>
           <StringEditField
             name="name"
             label={translate('Name')}

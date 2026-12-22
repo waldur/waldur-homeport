@@ -62,10 +62,12 @@ export const ProjectMembershipRestrictions: FC<
     staleTime: STALE_TIME,
   });
 
-  const canEdit = hasPermission(user, {
-    permission: PermissionEnum.CREATE_PROJECT,
-    customerId: project.customer_uuid,
-  });
+  const canEdit =
+    !project.is_removed &&
+    hasPermission(user, {
+      permission: PermissionEnum.CREATE_PROJECT,
+      customerId: project.customer_uuid,
+    });
 
   const { mutateAsync: updateProject } = useManagedMutation({
     mutationFn: (formData: Record<string, any>) =>

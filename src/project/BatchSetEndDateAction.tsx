@@ -27,14 +27,17 @@ export const BatchSetEndDateAction = ({
   const user = useUser();
 
   // The dialog PATCHes end_date, which the backend guards with
-  // PROJECT.SET_END_DATE on the customer.
+  // PROJECT.SET_END_DATE on the customer. It refuses any edit of a removed
+  // project, which has to be recovered first.
   const validProjects = useMemo(
     () =>
-      rows.filter((project) =>
-        hasPermission(user, {
-          permission: PermissionEnum.SET_PROJECT_END_DATE,
-          customerId: project.customer_uuid,
-        }),
+      rows.filter(
+        (project) =>
+          !project.is_removed &&
+          hasPermission(user, {
+            permission: PermissionEnum.SET_PROJECT_END_DATE,
+            customerId: project.customer_uuid,
+          }),
       ),
     [rows, user],
   );

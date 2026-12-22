@@ -98,6 +98,7 @@ export const ProjectsList = () => {
       'billing_price_estimate',
       'image',
       'grace_period_days',
+      'is_removed', // BatchProjectActions
       'is_in_grace_period',
       'effective_end_date',
     ],

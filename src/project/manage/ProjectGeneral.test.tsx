@@ -53,6 +53,17 @@ describe('ProjectGeneral edit controls', () => {
     expect(screen.getByText('Avatar')).toBeInTheDocument();
   });
 
+  it('shows the fields of a removed project read-only', () => {
+    vi.mocked(useUser).mockReturnValue(editor);
+    renderWithProviders(
+      <ProjectGeneral project={{ ...project, is_removed: true }} />,
+    );
+    expect(screen.getByTestId('property-list')).toHaveAttribute(
+      'data-hide-actions',
+      'true',
+    );
+  });
+
   it('shows support the fields read-only, without the avatar upload', () => {
     vi.mocked(useUser).mockReturnValue(support);
     renderWithProviders(<ProjectGeneral project={project} />);

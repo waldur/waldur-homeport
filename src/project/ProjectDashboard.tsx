@@ -198,7 +198,8 @@ export const ProjectDashboard: FunctionComponent<{}> = () => {
               <Panel
                 title={translate('Description')}
                 actions={
-                  canEditProject && (
+                  canEditProject &&
+                  !isProjectRemoved && (
                     <BaseButton
                       label={translate('Edit')}
                       iconNode={<PencilSimpleIcon weight="bold" />}
@@ -236,7 +237,8 @@ export const ProjectDashboard: FunctionComponent<{}> = () => {
                   </>
                 }
                 actions={
-                  user.is_staff && (
+                  user.is_staff &&
+                  !isProjectRemoved && (
                     <BaseButton
                       onClick={handleEditStaffNotes}
                       tooltip={translate('Edit staff notes')}

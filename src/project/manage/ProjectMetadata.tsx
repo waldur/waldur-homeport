@@ -126,7 +126,7 @@ export const ProjectMetadata: React.FC<ProjectMetadataProps> = ({
   return (
     <EditFieldProvider scope={project} callback={updateProject}>
       <PropertyCard bordered>
-        <PropertyList hideActions={!canUpdateProject}>
+        <PropertyList hideActions={!canUpdateProject || project.is_removed}>
           {isFeatureVisible(ProjectFeatures.oecd_fos_2007_code) && (
             <SelectEditField
               name="oecd_fos_2007_code"
@@ -162,7 +162,6 @@ export const ProjectMetadata: React.FC<ProjectMetadataProps> = ({
                       resolve: { project },
                     })
                   }
-                  disabled={project.is_removed}
                 />
               }
             />
@@ -177,13 +176,8 @@ export const ProjectMetadata: React.FC<ProjectMetadataProps> = ({
             value={affiliationDisplay}
             actions={
               <CompactEditButton
+                fieldName={translate('Affiliation')}
                 onClick={openAffiliationDialog}
-                disabled={project.is_removed}
-                tooltip={
-                  project.is_removed
-                    ? translate('Action is disabled for removed project')
-                    : undefined
-                }
                 variant="secondary"
               />
             }
