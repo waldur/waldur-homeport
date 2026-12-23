@@ -29,6 +29,7 @@ vi.mock('../../../../packages/form/src/DateField', () => ({
  */
 const DEDICATED_INPUT: Record<QuestionTypeEnum, string | null> = {
   boolean: '[data-slot="select"]',
+  confirmation: 'input[type="checkbox"]',
   single_select: '[data-slot="select"]',
   multi_select: '[data-slot="select"]',
   text_input: 'input[type="text"]',
@@ -179,6 +180,24 @@ describe('a checklist question on the proposal form', () => {
     );
     await screen.findAllByText('Question');
     expect(formValues()).toEqual(saved);
+  });
+});
+
+describe('a confirmation on the proposal form', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('is a checkbox named by its statement', async () => {
+    renderQuestions([
+      question({ question_type: 'confirmation', required: true }),
+    ]);
+    const box = await screen.findByRole('checkbox', { name: 'Question' });
+    expect(box).not.toBeChecked();
+    expect(box).toHaveAttribute('aria-required', 'true');
+    expect(screen.getAllByText('Question')).toHaveLength(1);
+    await userEvent.click(box);
+    expect(formValues().compliance_q1).toBe(true);
+    await userEvent.click(box);
+    expect(formValues().compliance_q1).toBe(false);
   });
 });
 

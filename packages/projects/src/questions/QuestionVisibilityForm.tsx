@@ -61,13 +61,16 @@ interface FieldValue {
 const isSelectQuestionType = (questionType: QuestionTypeEnum) =>
   questionType === 'single_select' || questionType === 'multi_select';
 
+// A confirmation is only ever asked whether it is ticked.
 const getConditionOptions = (questionType: QuestionTypeEnum) =>
-  getConditionOperatorOptions().filter(
-    (opt) =>
-      !questionType ||
-      opt.compatible === 'all' ||
-      opt.compatible.includes(questionType),
-  );
+  questionType === 'confirmation'
+    ? [{ label: translate('Is ticked'), value: 'equals' }]
+    : getConditionOperatorOptions().filter(
+        (opt) =>
+          !questionType ||
+          opt.compatible === 'all' ||
+          opt.compatible.includes(questionType),
+      );
 
 const questionGroupComponent: Record<
   Exclude<QuestionTypeEnum, 'file'>,
@@ -76,6 +79,8 @@ const questionGroupComponent: Record<
   text_input: CommaSeparatedListGroup,
   text_area: CommaSeparatedListGroup,
   boolean: BooleanGroup,
+  // Its condition's value is always true, so no field shows for it.
+  confirmation: BooleanGroup,
   number: NumberGroup,
   date: DateGroup,
   datetime: DateTimeGroup,
@@ -244,13 +249,20 @@ export const FieldsListGroup = ({
                             );
                             fields.update(i, {
                               depends_on_question: value,
-                              operator: undefined,
+                              operator:
+                                question.question_type === 'confirmation'
+                                  ? 'equals'
+                                  : undefined,
                               required_answer_value:
-                                question.question_type === 'boolean'
-                                  ? false
-                                  : isSelectQuestionType(question.question_type)
-                                    ? []
-                                    : undefined,
+                                question.question_type === 'confirmation'
+                                  ? true
+                                  : question.question_type === 'boolean'
+                                    ? false
+                                    : isSelectQuestionType(
+                                          question.question_type,
+                                        )
+                                      ? []
+                                      : undefined,
                             });
                           } else {
                             input.onChange(value);
@@ -275,7 +287,12 @@ export const FieldsListGroup = ({
                 label={translate('Condition')}
               />
               {(() => {
-                if (fields.value[i]?.operator === 'not_empty') return null;
+                if (
+                  fields.value[i]?.operator === 'not_empty' ||
+                  selectedQuestion?.question_type === 'confirmation'
+                ) {
+                  return null;
+                }
                 const DynamicGroupComponent =
                   questionGroupComponent[selectedQuestion?.question_type] ||
                   CommaSeparatedListGroup;

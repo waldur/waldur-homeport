@@ -74,6 +74,7 @@ export const REPEATING_GROUP_CHILD_TYPES: QuestionTypeEnum[] = [
   'country',
   'datetime',
   'rich_text',
+  'confirmation',
 ];
 
 // The types calls use as forms: only these may belong to an organization,
@@ -145,6 +146,7 @@ export const getQuestionTypeOptions = (): Array<{
     text_area: translate('Text area'),
     number: translate('Number'),
     boolean: translate('Boolean'),
+    confirmation: translate('Confirmation'),
     single_select: translate('Single select'),
     multi_select: translate('Multi select'),
     date: translate('Date'),
@@ -510,10 +512,12 @@ export const getSelectionCountError = (
  * to count as answered (min_selections, min_files_count). Fewer may be saved
  * in a draft, but the question stays unanswered, as the server counts it:
  * only the question's own options, each once. A question without a minimum
- * needs none.
+ * needs none. A confirmation is answered only by a ticked box, as on the
+ * server.
  */
 export const isAnswerCountMet = (question, value: unknown): boolean => {
   const type = question?.question_type;
+  if (type === 'confirmation') return value === true;
   if (type === 'multi_select') {
     const min = countLimit(question.min_selections);
     if (min === null) return true;
