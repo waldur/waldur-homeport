@@ -35,6 +35,7 @@ import { ProjectPosixGroupsWidget } from './dashboard/ProjectPosixGroupsWidget';
 import { ProjectCreditHealthBlock } from './policy-watch/ProjectCreditHealthBlock';
 import { ProjectDashboardCostLimits } from './ProjectDashboardCostLimits';
 import { ProjectDashboardCredit } from './ProjectDashboardCredit';
+import { ProjectResourceAlerts } from './ProjectResourceAlerts';
 import { getProjectTeamChart } from './utils';
 
 const EditFieldDialog = lazyComponent(() =>
@@ -188,6 +189,7 @@ export const ProjectDashboard: FunctionComponent<{}> = () => {
   }
   return (
     <>
+      {!isProjectRemoved && <ProjectResourceAlerts project={project} />}
       {(project.description || project.staff_notes) && (
         <div className="grid grid-cols-1 gap-x-4 md:grid-cols-2">
           {project.description && (

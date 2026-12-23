@@ -19,6 +19,7 @@ import {
   useCanFixCostPolicy,
   useCostPolicyDialogs,
 } from '@/customer/cost-policies/CostPolicyLinks';
+import { ATTRIBUTED_COST_POLICY_KEY } from '@/customer/cost-policies/queryKeys';
 import { translate } from '@/i18n';
 import { isAllTimeLimitReached } from '@/marketplace/common/spendingLimits';
 import { AnnouncementBar } from '@/navigation/header/announcements/AnnouncementBar';
@@ -26,6 +27,7 @@ import { AnnouncementBar } from '@/navigation/header/announcements/AnnouncementB
 import {
   getAttribution,
   getGracePeriodPauseReason,
+  isSetByStaff,
   PolicyAttribution,
   POLICY_LABELS,
 } from './ResourceFlags';
@@ -59,6 +61,8 @@ const formatBannerDescription = (attr: PolicyAttribution): string => {
 interface FlagConfig {
   field: 'paused' | 'downscaled' | 'restrict_member_access';
   label: string;
+  // Shown when nothing says what set the flag.
+  unknownLabel: string;
   recoveryMessage: string;
   icon: Icon;
   supportCheck?: string;
@@ -73,6 +77,7 @@ const FLAGS: FlagConfig[] = [
   {
     field: 'paused',
     label: translate('Resource paused by policy'),
+    unknownLabel: translate('Resource paused'),
     recoveryMessage: translate(
       'The resource will be unpaused automatically when costs drop below the threshold.',
     ),
@@ -86,6 +91,7 @@ const FLAGS: FlagConfig[] = [
   {
     field: 'downscaled',
     label: translate('Resource downscaled by policy'),
+    unknownLabel: translate('Resource downscaled'),
     recoveryMessage: translate(
       'The resource will be restored automatically when costs drop below the threshold.',
     ),
@@ -99,6 +105,7 @@ const FLAGS: FlagConfig[] = [
   {
     field: 'restrict_member_access',
     label: translate('Member access restricted by policy'),
+    unknownLabel: translate('Member access restricted'),
     recoveryMessage: translate(
       'Access will be restored automatically when costs drop below the threshold.',
     ),
@@ -117,13 +124,17 @@ const COST_POLICY_RETRIEVE = {
  *
  * Null while it loads, and when the user may not read it (an organization
  * policy is not visible to project roles): the bar then keeps its generic
- * recovery message and offers no details.
+ * recovery message and offers no details. With `refreshInterval`, a policy
+ * that could be read is read again that often.
  */
-const useAttributedCostPolicy = (attribution: PolicyAttribution) => {
+export const useAttributedCostPolicy = (
+  attribution: PolicyAttribution,
+  refreshInterval?: number,
+) => {
   const retrieve = COST_POLICY_RETRIEVE[attribution.policy_class];
   const { data } = useQuery({
     queryKey: [
-      'PolicyAttributionCostPolicy',
+      ATTRIBUTED_COST_POLICY_KEY,
       attribution.policy_class,
       attribution.policy_uuid,
     ],
@@ -134,6 +145,8 @@ const useAttributedCostPolicy = (attribution: PolicyAttribution) => {
     enabled: Boolean(retrieve && attribution.policy_uuid),
     retry: false,
     refetchOnWindowFocus: false,
+    refetchInterval: (query) =>
+      refreshInterval && query.state.data ? refreshInterval : false,
     // A policy that cannot be read is expected: it was deleted after it set
     // the flag, or it is an organization policy a project role may not see.
     // Both answer 404, which the global handler would otherwise turn into the
@@ -217,6 +230,7 @@ export const PolicyAttributionBanner: FC<{ resource: Resource }> = ({
         ({
           field,
           label,
+          unknownLabel,
           recoveryMessage,
           icon: Icon,
           supportCheck,
@@ -281,15 +295,24 @@ export const PolicyAttributionBanner: FC<{ resource: Resource }> = ({
             );
           }
 
+          const setByStaff = isSetByStaff(resource, field);
           return (
             <AnnouncementBar
               key={field}
               icon={Icon}
               variant="warning"
-              label={translate('Resource {field} manually', { field })}
-              description={translate(
-                'This was set manually by an administrator.',
-              )}
+              label={
+                setByStaff
+                  ? translate('Resource {field} manually', { field })
+                  : unknownLabel
+              }
+              description={
+                setByStaff
+                  ? translate('This was set manually by an administrator.')
+                  : translate(
+                      'The reason is not recorded or is not visible to you.',
+                    )
+              }
               colored
             />
           );

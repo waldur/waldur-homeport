@@ -14,7 +14,10 @@ import { Link } from '@/core/Link';
 import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
-import { ResourceStateField } from '@/marketplace/resources/list/ResourceStateField';
+import {
+  RESOURCE_STATE_FIELDS,
+  ResourceStateField,
+} from '@/marketplace/resources/list/ResourceStateField';
 import { NoResult } from '@/navigation/header/search/NoResult';
 import { createFetcher } from '@/table/api';
 import Table from '@/table/Table';
@@ -83,9 +86,8 @@ const ProviderResourcesTable: FC<{ providerUuid: string }> = ({
         'offering_name',
         'customer_name',
         'project_name',
-        'state',
         'created',
-        'backend_metadata',
+        ...RESOURCE_STATE_FIELDS,
       ],
     }),
     [providerUuid],

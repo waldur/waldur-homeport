@@ -160,12 +160,14 @@ describe('PolicyAttributionBanner on a resource paused by a cost policy', () => 
         action: 'reset_pausing',
         scope_name: 'Project A',
       },
+      'The reason is not recorded or is not visible to you.',
     ],
     [
       'an entry staff wrote',
       { source: 'staff', user_uuid: 'staff-user', timestamp: '2026-10-12' },
+      'This was set manually by an administrator.',
     ],
-  ])('names no policy for %s', (_, entry) => {
+  ])('names no policy for %s', (_, entry, description) => {
     renderWithProviders(
       <PolicyAttributionBanner
         resource={resource({
@@ -182,9 +184,32 @@ describe('PolicyAttributionBanner on a resource paused by a cost policy', () => 
     expect(
       screen.queryByText('Resource paused by policy'),
     ).not.toBeInTheDocument();
+    expect(screen.getByText(description)).toBeInTheDocument();
+  });
+
+  it.each([
+    ['is withheld from the reader', undefined],
+    ['was never recorded', {}],
+    [
+      'only tells of an earlier lift',
+      {
+        _policy_attribution: {
+          paused: {
+            policy_class: 'ProjectEstimatedCostPolicy',
+            policy_uuid: 'deleted-policy',
+            action: 'reset_pausing',
+          },
+        },
+      },
+    ],
+  ])('does not call a pause manual when its origin %s', (_, attributes) => {
+    renderBanner({ usage_limit_restriction: null, attributes });
+
+    expect(screen.getByText('Resource paused')).toBeInTheDocument();
     expect(
-      screen.getByText('This was set manually by an administrator.'),
+      screen.getByText('The reason is not recorded or is not visible to you.'),
     ).toBeInTheDocument();
+    expect(screen.queryByText(/manually/)).not.toBeInTheDocument();
   });
 
   it('says a pause the grace period holds is the grace period', () => {

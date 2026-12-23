@@ -8,7 +8,10 @@ import {
 import { formatDateTime } from '@/core/dateUtils';
 import { translate } from '@/i18n';
 import { ResourceNameField } from '@/marketplace/resources/list/ResourceNameField';
-import { ResourceStateField } from '@/marketplace/resources/list/ResourceStateField';
+import {
+  RESOURCE_STATE_FIELDS,
+  ResourceStateField,
+} from '@/marketplace/resources/list/ResourceStateField';
 import { createFetcher } from '@/table/api';
 import Table from '@/table/Table';
 import { useTable } from '@/table/useTable';
@@ -21,8 +24,7 @@ const mandatoryFields: MarketplaceResourcesListData['query']['field'] = [
   'offering_name',
   'project_name',
   'created',
-  'state',
-  'backend_metadata',
+  ...RESOURCE_STATE_FIELDS,
 ];
 
 interface OfferingResourcesTableProps {
@@ -42,7 +44,7 @@ export const OfferingResourcesTable: FC<OfferingResourcesTableProps> = memo(
       () => [
         {
           title: translate('Name'),
-          render: ResourceNameField,
+          render: ({ row }) => <ResourceNameField row={row} hasStateColumn />,
           orderField: 'name',
         },
         {

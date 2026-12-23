@@ -89,6 +89,7 @@ export const OfferingResourcesList: FunctionComponent<OwnProps> = ({
       title={translate('Resources')}
       columns={getResourceAllListColumns(true, true, {
         isOfferingScoped: true,
+        hasStateColumn: Boolean(tableProps.activeColumns?.state),
         providerUuid: inProviderWorkspace
           ? props.offering.customer_uuid
           : undefined,

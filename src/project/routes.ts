@@ -16,6 +16,7 @@ import { isReadOnlyProjectReader } from '@/permissions/isReadOnlyProjectReader';
 import { canViewProjectTeam } from '@/permissions/teamVisibility';
 import { getProject, getUser, isStaffOrSupport } from '@/workspace/selectors';
 
+import { canSeeProjectCostPolicies } from './projectCostPolicyAccess';
 import { loadProject } from './resolve';
 import { canManageProject } from './settingsAccess';
 
@@ -124,6 +125,26 @@ export const states: StateDeclaration[] = [
     data: {
       breadcrumb: () => translate('Resources'),
       priority: 110,
+    },
+  },
+
+  {
+    name: 'project.cost-policies',
+    url: 'cost-policies/',
+    component: lazyComponent(() =>
+      import('./ProjectCostPolicies').then((module) => ({
+        default: module.ProjectCostPolicies,
+      })),
+    ),
+    data: {
+      breadcrumb: () => translate('Cost policies'),
+      priority: 115,
+      permissions: [
+        (state) =>
+          !isFeatureVisible(MarketplaceFeatures.conceal_prices) &&
+          canSeeProjectCostPolicies(getUser(state), getProject(state)),
+        isNotReadOnlyReader,
+      ],
     },
   },
 

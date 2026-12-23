@@ -15,7 +15,10 @@ import { getProjectEndGraceNote } from '../details/utils';
 
 import { NON_TERMINATED_STATES } from './constants';
 import { ResourceNameField } from './ResourceNameField';
-import { ResourceStateField } from './ResourceStateField';
+import {
+  getResourceStateExport,
+  ResourceStateField,
+} from './ResourceStateField';
 import { getStates } from './ResourceStateFilter';
 import { ResourceTerminationDateField } from './ResourceTerminationDateField';
 
@@ -121,17 +124,26 @@ export const getResourceAllListColumns = (
   {
     isOfferingScoped = false,
     providerUuid,
-  }: { isOfferingScoped?: boolean; providerUuid?: string } = {},
+    hasStateColumn = true,
+  }: {
+    isOfferingScoped?: boolean;
+    providerUuid?: string;
+    /** False while the user has switched the State column off: the name then
+     * carries the Paused badge. */
+    hasStateColumn?: boolean;
+  } = {},
 ) =>
   (
     [
       {
         title: translate('Name'),
-        render: providerUuid
-          ? ({ row }) => (
-              <ResourceNameField row={row} providerUuid={providerUuid} />
-            )
-          : ResourceNameField,
+        render: ({ row }) => (
+          <ResourceNameField
+            row={row}
+            providerUuid={providerUuid}
+            hasStateColumn={hasStateColumn}
+          />
+        ),
         orderField: 'name',
         id: 'name',
         keys: ['name'],
@@ -151,11 +163,13 @@ export const getResourceAllListColumns = (
         inlineFilter: (row) =>
           getStates().filter((op) => op.value === row.state),
         id: 'state',
-        keys: ['state', 'backend_metadata'],
-        export: (row) =>
-          row.backend_metadata?.runtime_state ||
-          row.backend_metadata?.state ||
-          row.state,
+        keys: [
+          'state',
+          'backend_metadata',
+          'paused',
+          'offering_plugin_options',
+        ],
+        export: getResourceStateExport,
       },
       {
         title: translate('UUID'),

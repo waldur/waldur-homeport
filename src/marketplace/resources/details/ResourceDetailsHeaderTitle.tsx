@@ -4,7 +4,10 @@ import { Resource } from 'waldur-js-client';
 import { CopyToClipboardButton } from '@/core/CopyToClipboardButton';
 import { ResourceInfosystems } from '@/infosystem/ResourceInfosystems';
 
-import { ResourceStateField } from '../list/ResourceStateField';
+import {
+  isStateShownAsPaused,
+  ResourceStateField,
+} from '../list/ResourceStateField';
 
 import { ParentResourceLink } from './ParentResourceLink';
 import { ResourceFlags } from './ResourceFlags';
@@ -39,7 +42,10 @@ export const ResourceDetailsHeaderTitle: FunctionComponent<
           </div>
         </div>
 
-        <ResourceFlags resource={resource} />
+        <ResourceFlags
+          resource={resource}
+          hidePaused={isStateShownAsPaused(resource)}
+        />
       </div>
       {/* Where the resource belongs: its parent and its infosystems. */}
       <div className="mb-1.5 flex flex-wrap items-center gap-1.5 empty:hidden">

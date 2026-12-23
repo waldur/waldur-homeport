@@ -10,7 +10,10 @@ import { formatDate, formatDateTime } from '@/core/dateUtils';
 import { Link } from '@/core/Link';
 import { translate } from '@/i18n';
 import { NON_TERMINATED_STATES } from '@/marketplace/resources/list/constants';
-import { ResourceStateField } from '@/marketplace/resources/list/ResourceStateField';
+import {
+  RESOURCE_STATE_FIELDS,
+  ResourceStateField,
+} from '@/marketplace/resources/list/ResourceStateField';
 import { BooleanFilter } from '@/table';
 import { createFetcher } from '@/table/api';
 import {
@@ -197,7 +200,7 @@ export const OrganizationResourcesTable: FC<
         'options',
         'created',
         'backend_id',
-        'state',
+        ...RESOURCE_STATE_FIELDS,
         'project_end_date',
         'offering_name',
         'offering_uuid',

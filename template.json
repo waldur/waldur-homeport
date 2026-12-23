@@ -849,6 +849,21 @@
       "feature_area": "my-infrastructure"
     }
   },
+  "1 resource is downscaled": {
+    "context": {
+      "feature_area": "project"
+    }
+  },
+  "1 resource is past its end date": {
+    "context": {
+      "feature_area": "project"
+    }
+  },
+  "1 resource is paused": {
+    "context": {
+      "feature_area": "project"
+    }
+  },
   "1 rule": {},
   "1 scenario": {},
   "1 service": {
@@ -45748,7 +45763,11 @@
       "feature_area": "cost-policies"
     }
   },
-  "Manually set": {},
+  "Manually set": {
+    "context": {
+      "feature_area": "details"
+    }
+  },
   "Map Arrow Customers to Waldur": {
     "context": {
       "feature_area": "setup"
@@ -47010,6 +47029,21 @@
   "Member access restricted by policy": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Member access to 1 resource is restricted": {
+    "context": {
+      "feature_area": "project"
+    }
+  },
+  "Member access to {count} resources is restricted": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "project"
     }
   },
   "Member counts per organization": {
@@ -72113,6 +72147,7 @@
       "feature_area": "options"
     }
   },
+  "Resource downscaled": {},
   "Resource downscaled by policy": {
     "context": {
       "primary_ui_type": "label"
@@ -72318,6 +72353,7 @@
       "feature_area": "configuration"
     }
   },
+  "Resource paused": {},
   "Resource paused by policy": {
     "context": {
       "primary_ui_type": "label"
@@ -79657,6 +79693,16 @@
   "Set by Waldur": {
     "context": {
       "primary_ui_type": "title"
+    }
+  },
+  "Set by a policy: {policy}.": {
+    "context": {
+      "variables": {
+        "policy": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "project"
     }
   },
   "Set by deployment": {
@@ -90315,6 +90361,11 @@
     }
   },
   "The ranking was fixed when the round went to its decision.": {},
+  "The reason is not recorded or is not visible to you.": {
+    "context": {
+      "feature_area": "details"
+    }
+  },
   "The records are being deleted": {
     "context": {
       "feature_area": "debug"
@@ -108085,6 +108136,11 @@
       "feature_area": "expert-contracts"
     }
   },
+  "Waiting to be terminated. To keep a resource, extend its end date.": {
+    "context": {
+      "feature_area": "project"
+    }
+  },
   "Waiting {waited} of {timeout}": {
     "context": {
       "variables": {
@@ -112826,7 +112882,7 @@
           "type": "number"
         }
       },
-      "feature_area": "my-infrastructure"
+      "feature_area": "project"
     }
   },
   "another room": {
@@ -120182,6 +120238,16 @@
       "feature_area": "cost-policies"
     }
   },
+  "{count} resources are downscaled": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "project"
+    }
+  },
   "{count} resources are on plans with no price, so these figures count them as free.": {
     "context": {
       "variables": {
@@ -120190,6 +120256,26 @@
         }
       },
       "feature_area": "plan"
+    }
+  },
+  "{count} resources are past their end date": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "project"
+    }
+  },
+  "{count} resources are paused": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "project"
     }
   },
   "{count} resources could not be unlinked.": {

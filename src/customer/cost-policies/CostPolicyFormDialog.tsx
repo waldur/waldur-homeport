@@ -14,7 +14,8 @@ import { ModalDialog } from '@/modal/ModalDialog';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 
 import { CostPolicyForm } from './CostPolicyForm';
-import { CostPolicyFormData, CostPolicyType } from './types';
+import { COST_POLICY_EFFECT_QUERIES } from './queryKeys';
+import { CostPolicyFormData, CostPolicyProject, CostPolicyType } from './types';
 import { getCostPolicyActionOptions } from './utils';
 
 interface CostPolicyFormDialogProps {
@@ -23,15 +24,16 @@ interface CostPolicyFormDialogProps {
     refetch(): void;
     row?: any;
     isDuplicate?: boolean;
+    project?: CostPolicyProject;
   };
 }
 
 export const CostPolicyFormDialog: FC<CostPolicyFormDialogProps> = (props) => {
-  const { type, refetch, row, isDuplicate } = props.resolve;
+  const { type, refetch, row, isDuplicate, project } = props.resolve;
   const isEdit = Boolean(row) && !isDuplicate;
 
   const initialValues = useMemo<Partial<CostPolicyFormData>>(() => {
-    if (!row) return { scope: [], use_credit: true };
+    if (!row) return { scope: project ? [project] : [], use_credit: true };
     const resource =
       type === 'project' && row.resource
         ? { uuid: row.resource, name: row.resource_name }
@@ -62,7 +64,7 @@ export const CostPolicyFormDialog: FC<CostPolicyFormDialogProps> = (props) => {
       use_credit: type === 'project' ? row.use_credit : undefined,
       options: row.options,
     };
-  }, [row, type]);
+  }, [row, type, project]);
 
   const submitMutation = useManagedMutation<any, any, CostPolicyFormData>({
     mutationFn: (formData) => {
@@ -121,7 +123,10 @@ export const CostPolicyFormDialog: FC<CostPolicyFormDialogProps> = (props) => {
     errorMessage: isEdit
       ? translate('Unable to update policy.')
       : translate('Unable to create policy.'),
-    invalidateQueries: [{ queryKey: ['CostPolicyDetails'] }],
+    invalidateQueries: [
+      { queryKey: ['CostPolicyDetails'] },
+      ...COST_POLICY_EFFECT_QUERIES,
+    ],
     refetch,
   });
 

@@ -44,7 +44,11 @@ import { providerResourceFacets } from './facets';
 import { ProviderResourceActions } from './ProviderResourceActions';
 import { ProviderResourcesFilter } from './ProviderResourcesFilter';
 import { PublicResourcesLimits } from './PublicResourcesLimits';
-import { ResourceStateField } from './ResourceStateField';
+import {
+  getResourceStateExport,
+  isStateShownAsPaused,
+  ResourceStateField,
+} from './ResourceStateField';
 import { getStates } from './ResourceStateFilter';
 
 interface ResourceFilter {
@@ -66,7 +70,7 @@ const ResourceDetailsDialog = lazyComponent(() =>
   })),
 );
 
-const ResourceField = ({ row }) => {
+const ResourceField = ({ row, hasStateColumn }) => {
   const { openDialog } = useModal();
   const callback = () => {
     openDialog(ResourceDetailsDialog, {
@@ -87,7 +91,10 @@ const ResourceField = ({ row }) => {
         end_date={row.resource_effective_end_date}
         state={row.state}
       />
-      <ResourceFlags resource={row} />
+      <ResourceFlags
+        resource={row}
+        hidePaused={hasStateColumn && isStateShownAsPaused(row)}
+      />
     </div>
   );
 };
@@ -103,7 +110,12 @@ const TableComponent: FunctionComponent<any> = (props) => {
   const columns: Column<Resource>[] = [
     {
       title: translate('Name'),
-      render: ResourceField,
+      render: ({ row }) => (
+        <ResourceField
+          row={row}
+          hasStateColumn={Boolean(props.activeColumns?.state)}
+        />
+      ),
       copyField: (row) => row.name || row.offering_name,
       orderField: 'name',
       id: 'name',
@@ -271,11 +283,8 @@ const TableComponent: FunctionComponent<any> = (props) => {
       orderField: 'state',
       inlineFilter: (row) => getStates().filter((op) => op.value === row.state),
       id: 'state',
-      keys: ['state', 'backend_metadata'],
-      export: (row) =>
-        row.backend_metadata?.runtime_state ||
-        row.backend_metadata?.state ||
-        row.state,
+      keys: ['state', 'backend_metadata', 'paused', 'offering_plugin_options'],
+      export: getResourceStateExport,
     },
   ];
 

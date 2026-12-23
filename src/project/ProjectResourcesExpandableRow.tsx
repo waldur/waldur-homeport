@@ -203,7 +203,7 @@ const ProjectResourcesTable: FC<{ projectUuid: string }> = ({
     () => [
       {
         title: translate('Resource name'),
-        render: ResourceNameField,
+        render: ({ row }) => <ResourceNameField row={row} hasStateColumn />,
         id: 'name',
       },
       {

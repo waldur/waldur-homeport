@@ -8,7 +8,10 @@ import { LoadingErred } from '@/core/LoadingErred';
 import { LoadingSpinner } from '@/core/LoadingSpinner';
 import { translate } from '@/i18n';
 import { NON_TERMINATED_STATES } from '@/marketplace/resources/list/constants';
-import { ResourceStateField } from '@/marketplace/resources/list/ResourceStateField';
+import {
+  RESOURCE_STATE_FIELDS,
+  ResourceStateField,
+} from '@/marketplace/resources/list/ResourceStateField';
 import { NoResult } from '@/navigation/header/search/NoResult';
 import { ResourceLink } from '@/resource/ResourceLink';
 import { createFetcher } from '@/table/api';
@@ -113,14 +116,12 @@ const MappedResourcesList = ({
     mandatoryFields: [
       'uuid',
       'name',
-      'state',
       'backend_id',
-      'attributes',
       'customer_name',
       'customer_uuid',
       'project_name',
       'project_uuid',
-      'backend_metadata',
+      ...RESOURCE_STATE_FIELDS,
       'provider_uuid',
     ],
   });
