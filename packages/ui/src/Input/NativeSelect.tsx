@@ -52,7 +52,7 @@ export const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(
           aria-hidden
           size={16}
           weight="bold"
-          className="ml-[4px] shrink-0 text-tertiary"
+          className="ml-[4px] shrink-0 text-[var(--input-icon)]"
         />
       }
     >

@@ -22265,6 +22265,7 @@
   },
   "Current deadline": {
     "context": {
+      "primary_ui_type": "title",
       "feature_area": "assignments"
     }
   },
@@ -23695,6 +23696,16 @@
       "feature_area": "assignments"
     }
   },
+  "Deadlines are extended on at most {max} proposals at once. Select fewer, or filter the list first.": {
+    "context": {
+      "variables": {
+        "max": {
+          "type": "unknown"
+        }
+      },
+      "feature_area": "manage"
+    }
+  },
   "Deadlines count calendar days.": {
     "context": {
       "feature_area": "dry-run"
@@ -23730,14 +23741,9 @@
       "feature_area": "debug"
     }
   },
-  "Decide ({count})": {
+  "Decide": {
     "context": {
       "primary_ui_type": "submit_button",
-      "variables": {
-        "count": {
-          "type": "number"
-        }
-      },
       "feature_area": "manage",
       "action_type": "create"
     }
@@ -23745,15 +23751,6 @@
   "Decide a step": {
     "context": {
       "feature_area": "manage"
-    }
-  },
-  "Decide a step ({count} selected)": {
-    "context": {
-      "variables": {
-        "count": {
-          "type": "number"
-        }
-      }
     }
   },
   "Decide automatically": {
@@ -27222,6 +27219,18 @@
         }
       },
       "feature_area": "diagram"
+    }
+  },
+  "Due {date}, extended from {deadline}": {
+    "context": {
+      "variables": {
+        "date": {
+          "type": "date"
+        },
+        "deadline": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "Due {date}.": {
@@ -30958,7 +30967,7 @@
   "Evaluator": {
     "context": {
       "primary_ui_type": "title",
-      "feature_area": "evaluators"
+      "feature_area": "manage"
     }
   },
   "Evaluator must confirm absence of conflict of interest.": {
@@ -32217,6 +32226,11 @@
       "feature_area": "actions"
     }
   },
+  "Extend an evaluator’s deadline": {
+    "context": {
+      "feature_area": "manage"
+    }
+  },
   "Extend deadline": {
     "context": {
       "feature_area": "assignments"
@@ -32240,6 +32254,16 @@
   "Extended — adds tables, code blocks": {
     "context": {
       "primary_ui_type": "label"
+    }
+  },
+  "Extended: {count}": {
+    "context": {
+      "variables": {
+        "count": {
+          "type": "number"
+        }
+      },
+      "feature_area": "manage"
     }
   },
   "Extending": {},
@@ -36628,13 +36652,8 @@
       "feature_area": "provider-calls"
     }
   },
-  "Hand on selected slots ({count})": {
+  "Hand on selected slots": {
     "context": {
-      "variables": {
-        "count": {
-          "type": "number"
-        }
-      },
       "feature_area": "provider-calls"
     }
   },
@@ -49490,6 +49509,11 @@
       "feature_area": "assignments"
     }
   },
+  "New deadline must be later than the step deadline.": {
+    "context": {
+      "feature_area": "contributions"
+    }
+  },
   "New end": {
     "context": {
       "feature_area": "actions"
@@ -53449,6 +53473,11 @@
       "feature_area": "wizard"
     }
   },
+  "None of the selected proposals has an open contribution with a deadline.": {
+    "context": {
+      "feature_area": "manage"
+    }
+  },
   "None of the selected proposals is at a decision step that can be taken for several at once. The allocation decision, assessments and steps taken per round are decided on each proposal.": {
     "context": {
       "feature_area": "manage"
@@ -56518,6 +56547,11 @@
       "feature_area": "accounts"
     }
   },
+  "One evaluator gets more time on the selected proposals. Their other proposals and the other evaluators keep their deadlines.": {
+    "context": {
+      "feature_area": "manage"
+    }
+  },
   "One holder is marked as the lead, for example the rapporteur who writes the consolidated report.": {
     "context": {
       "feature_area": "roles"
@@ -57104,6 +57138,11 @@
   "Only they can reveal it.": {
     "context": {
       "feature_area": "ai-inference"
+    }
+  },
+  "Only this contribution gets more time. The others keep their deadlines.": {
+    "context": {
+      "feature_area": "contributions"
     }
   },
   "Only those who may change the call change its forms.": {
@@ -63661,18 +63700,6 @@
   "Preview (read-only).": {
     "context": {
       "feature_area": "blocks"
-    }
-  },
-  "Preview ({count})": {
-    "context": {
-      "primary_ui_type": "submit_button",
-      "variables": {
-        "count": {
-          "type": "number"
-        }
-      },
-      "feature_area": "manage",
-      "action_type": "create"
     }
   },
   "Preview Configuration": {
@@ -77696,6 +77723,11 @@
       "feature_area": "options"
     }
   },
+  "Select evaluator...": {
+    "context": {
+      "feature_area": "manage"
+    }
+  },
   "Select existing port": {
     "context": {
       "feature_area": "openstack-tenant"
@@ -82865,6 +82897,11 @@
   "Step completed": {
     "context": {
       "feature_area": "mail"
+    }
+  },
+  "Step deadline": {
+    "context": {
+      "feature_area": "contributions"
     }
   },
   "Step enabled": {
@@ -99922,6 +99959,11 @@
     }
   },
   "Unable to read which steps the selected proposals stand on.": {
+    "context": {
+      "feature_area": "manage"
+    }
+  },
+  "Unable to read who evaluates the selected proposals.": {
     "context": {
       "feature_area": "manage"
     }
@@ -122205,6 +122247,21 @@
       },
       "feature_area": "table",
       "action_type": "export"
+    }
+  },
+  "{name} has {count} contributions on the selected proposals; at most {max} are extended at once. Select fewer proposals.": {
+    "context": {
+      "variables": {
+        "name": {
+          "type": "string"
+        },
+        "count": {
+          "type": "number"
+        },
+        "max": {
+          "type": "unknown"
+        }
+      }
     }
   },
   "{name} in {project}: {resources}": {

@@ -75,7 +75,7 @@ const fillAndPreview = async () => {
   ).toBeInTheDocument();
   await user.click(screen.getByLabelText(/^Eligible/));
   await user.type(screen.getByLabelText(/Reason/), 'Complete.');
-  await user.click(screen.getByRole('button', { name: 'Preview (2)' }));
+  await user.click(screen.getByRole('button', { name: 'Preview' }));
   return user;
 };
 
@@ -131,7 +131,7 @@ describe('DecideProposalStepsDialog', () => {
       },
     });
 
-    await user.click(screen.getByRole('button', { name: 'Decide (1)' }));
+    await user.click(screen.getByRole('button', { name: 'Decide' }));
 
     expect(await screen.findByText('Decided: 1')).toBeInTheDocument();
     expect(screen.getByText('Refused: 1')).toBeInTheDocument();
@@ -177,7 +177,7 @@ describe('DecideProposalStepsDialog', () => {
     } as any);
     render();
     const user = await fillAndPreview();
-    await user.click(await screen.findByRole('button', { name: 'Decide (1)' }));
+    await user.click(await screen.findByRole('button', { name: 'Decide' }));
 
     expect(await screen.findByTestId('bulk-progress')).toHaveTextContent(
       /Deciding in the background: \d of 2/,
@@ -221,7 +221,7 @@ describe('DecideProposalStepsDialog', () => {
     await fillAndPreview();
 
     expect(
-      await screen.findByRole('button', { name: 'Decide (1)' }),
+      await screen.findByRole('button', { name: 'Decide' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Will be decided: 1')).toBeInTheDocument();
     expect(proposalBulkStepDecisionsRetrieve).toHaveBeenCalledWith({

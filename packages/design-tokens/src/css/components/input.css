@@ -5,6 +5,7 @@
  *   text                  --text-primary
  *   border                --border-primary
  *   placeholder           --text-quaternary
+ *   icon / hovered        --text-quinary / --text-quaternary
  *   hover border          --fg-brand-accent
  *   focus border / ring   --border-brand, 1px
  *   invalid border        --status-danger-border
@@ -24,6 +25,9 @@
   --input-text: var(--text-primary);
   --input-border: var(--border-primary);
   --input-placeholder: var(--text-quaternary);
+  /* Icons inside a field: caret, clear, calendar, search, show/hide. */
+  --input-icon: var(--text-quinary);
+  --input-icon-hover: var(--text-quaternary);
   --input-border-hover: var(--fg-brand-accent);
   --input-border-focus: var(--border-brand);
   --input-focus-ring: 0 0 0 1px var(--border-brand);

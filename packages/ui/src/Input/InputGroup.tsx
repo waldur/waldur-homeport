@@ -62,7 +62,7 @@ export const InputGroup = ({
         <div
           ref={startRef}
           data-adornment="start"
-          className="pointer-events-none absolute inset-y-0 left-[12px] z-[1] flex items-center text-quinary"
+          className="pointer-events-none absolute inset-y-0 left-[12px] z-[1] flex items-center text-[var(--input-icon)]"
         >
           {start}
         </div>

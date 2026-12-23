@@ -129,14 +129,14 @@ export const getSelectTailwindClassNames = <
 
     dropdownIndicator: ({ selectProps: { menuIsOpen } }) =>
       cn(
-        'text-quinary hover:text-quaternary transition-transform duration-200 p-[2px]',
+        'text-[var(--input-icon)] hover:text-[var(--input-icon-hover)] transition-transform duration-200 p-[2px]',
         menuIsOpen && 'rotate-180',
         isTableFilter && 'hidden',
       ),
 
     clearIndicator: () =>
       cn(
-        'text-quinary hover:text-danger cursor-pointer transition-colors',
+        'text-[var(--input-icon)] hover:text-danger cursor-pointer transition-colors',
         // Filter panels hide the dropdown arrow above, so the clear
         // button needs its own breathing room instead of sharing the
         // indicators gap.

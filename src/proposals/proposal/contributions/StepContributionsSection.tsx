@@ -1,6 +1,7 @@
 import {
   ArrowCounterClockwiseIcon,
   ArrowUUpLeftIcon,
+  CalendarPlusIcon,
   CheckIcon,
   PaperPlaneTiltIcon,
   PencilSimpleIcon,
@@ -44,7 +45,7 @@ import {
   PropertyList,
 } from 'waldur-ui';
 
-import { formatDate, formatRelative } from '@/core/dateUtils';
+import { formatDate, formatDateTime, formatRelative } from '@/core/dateUtils';
 import { formatUsageValue } from '@/core/formatNumber';
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
@@ -81,6 +82,7 @@ import { sectionOpenProps, useSectionOpenState } from '../sectionOpen';
 import { StepChecklistSection } from '../StepChecklistSection';
 
 import { actsAsOutsider, ContributionActLock } from './ContributionActLock';
+import { hasDeadlineToExtend } from './contributionDeadlines';
 import { ContributionOutcomeBadge } from './ContributionOutcomeBadge';
 import {
   proposalContributionsKey,
@@ -99,6 +101,12 @@ const SubmitContributionDialog = lazyComponent(() =>
 const DelegateContributionDialog = lazyComponent(() =>
   import('./DelegateContributionDialog').then((module) => ({
     default: module.DelegateContributionDialog,
+  })),
+);
+
+const ExtendContributionDialog = lazyComponent(() =>
+  import('./ExtendContributionDialog').then((module) => ({
+    default: module.ExtendContributionDialog,
   })),
 );
 
@@ -283,10 +291,25 @@ const ContributionGuidance: FC<{
   );
 };
 
+/** Whether the viewer oversees the proposal's contributions: staff, and the
+ *  call's managers and organisers, never from the applicant team. */
+const useOverseesContributions = (proposal: Proposal): boolean => {
+  const user = useUser();
+  if (user?.is_staff) return true;
+  if (isOnProposalTeam(user, proposal)) return false;
+  return Boolean(
+    hasPermission(user, {
+      permission: PermissionEnum.APPROVE_AND_REJECT_PROPOSALS,
+      scopeId: proposal.call_uuid,
+      callOrganizerId: proposal.call_managing_organisation_uuid,
+    }),
+  );
+};
+
 /**
- * Whether the viewer may reopen a submitted contribution: the call's managers
- * and organisers, never from the applicant team, while its step runs or the
- * proposal has not left its stage. The backend decides again.
+ * Whether the viewer may reopen a submitted contribution: whoever oversees
+ * it, while its step runs or the proposal has not left its stage. The backend
+ * decides again.
  */
 const useCanReopen = (
   proposal: Proposal,
@@ -294,7 +317,7 @@ const useCanReopen = (
   contribution: StepContribution,
   workflowStates: ProposalWorkflowStepInstance[] | undefined,
 ) => {
-  const user = useUser();
+  const oversees = useOverseesContributions(proposal);
   if (contribution.status !== 'submitted' || contribution.review_uuid) {
     return false;
   }
@@ -307,16 +330,7 @@ const useCanReopen = (
         !!proposal.awaiting_manual_advance,
         proposal.workflow_step,
       ));
-  if (!stepOpen || proposal.state !== 'in_review') return false;
-  if (user?.is_staff) return true;
-  if (isOnProposalTeam(user, proposal)) return false;
-  return Boolean(
-    hasPermission(user, {
-      permission: PermissionEnum.APPROVE_AND_REJECT_PROPOSALS,
-      scopeId: proposal.call_uuid,
-      callOrganizerId: proposal.call_managing_organisation_uuid,
-    }),
-  );
+  return stepOpen && proposal.state === 'in_review' && oversees;
 };
 
 /** Who submitted it, or when it was submitted or is due, as the viewer may
@@ -333,9 +347,14 @@ const submissionLine = (contribution: StepContribution): string | null =>
       ? translate('Submitted {time}', {
           time: formatRelative(contribution.submitted_at),
         })
-      : contribution.due_at
-        ? translate('Due {date}', { date: formatDate(contribution.due_at) })
-        : null;
+      : contribution.is_extended
+        ? translate('Due {date}, extended from {deadline}', {
+            date: formatDateTime(contribution.due_at),
+            deadline: formatDateTime(contribution.step_deadline),
+          })
+        : contribution.due_at
+          ? translate('Due {date}', { date: formatDate(contribution.due_at) })
+          : null;
 
 export const ContributionStatusBadge: FC<{
   contribution: StepContribution;
@@ -426,6 +445,7 @@ const useContributionActions = ({
   const archived = useArchivedCallReason(step);
   const { openDialog } = useModal();
   const canReopen = useCanReopen(proposal, step, contribution, workflowStates);
+  const oversees = useOverseesContributions(proposal);
   const reopen = useManagedMutation<any, any, { input: string }>({
     mutationFn: (variables) =>
       proposalProposalsReopenContribution({
@@ -472,6 +492,12 @@ const useContributionActions = ({
   const title = contributionTitle(contribution);
   const isOpen = OPEN_STATUSES.includes(contribution.status);
   const stepActive = step.status === 'active';
+  // An applicant's step is given more time as a whole, not per contribution.
+  const canExtend =
+    oversees &&
+    stepActive &&
+    step.kind !== 'applicant_action' &&
+    hasDeadlineToExtend(contribution);
   const fillable = contribution.can_fill && isOpen && stepActive && !locked;
   const hasForm = Boolean(step.checklist_status?.has_checklist);
   // Submitting closes the form: what was answered is shown read-only.
@@ -480,6 +506,7 @@ const useContributionActions = ({
     archived,
     openDialog,
     canReopen,
+    canExtend,
     reopen,
     editing,
     outsider,
@@ -678,6 +705,7 @@ const ContributionRowActions: FC<
     archived,
     openDialog,
     canReopen,
+    canExtend,
     reopen,
     canDelegate,
     accept,
@@ -735,6 +763,22 @@ const ContributionRowActions: FC<
         />,
       );
     }
+  }
+  if (canExtend) {
+    items.push(
+      <ActionItem
+        key="extend"
+        title={translate('Extend deadline')}
+        iconNode={<CalendarPlusIcon weight="bold" />}
+        action={() =>
+          openDialog(ExtendContributionDialog, {
+            resolve: { proposal, contribution, title, refetch },
+          })
+        }
+        disabled={disabled}
+        tooltip={tooltip}
+      />,
+    );
   }
   if (canReopen) {
     items.push(
@@ -831,10 +875,14 @@ const ContributionsTable: FC<{
     {
       title: translate('Submission'),
       render: ({ row }) => submissionLine(row) ?? DASH_ESCAPE_CODE,
+      // An extended deadline names two dates and times: it wraps rather than
+      // hide under the sticky actions column.
+      ellipsis: false,
+      className: 'whitespace-normal break-words py-2',
     },
   ].map((column, index) => ({
     ...column,
-    // Widths that add up to the card; each cell stays on one line.
+    // Widths that add up to the card; the other cells stay on one line.
     width: ['30%', '18%', '18%', '34%'][index],
   }));
   return (

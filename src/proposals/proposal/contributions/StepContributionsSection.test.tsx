@@ -8,7 +8,9 @@ import {
   proposalProposalsStepChecklistResponsesList,
 } from 'waldur-js-client';
 
+import { formatDateTime } from '@/core/dateUtils';
 import { renderWithProviders } from '@/test/harness';
+import { useUser } from '@/workspace/hooks';
 
 import { StepContributionsSection } from './StepContributionsSection';
 
@@ -91,6 +93,7 @@ const page = (data: any[]) => Promise.resolve({ data }) as any;
 
 describe('StepContributionsSection', () => {
   beforeEach(() => {
+    vi.mocked(useUser).mockReturnValue(undefined);
     vi.mocked(proposalProposalsStepChecklistResponsesList).mockImplementation(
       () => page([]),
     );
@@ -362,6 +365,92 @@ describe('StepContributionsSection', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('At most 512 nodes per job')).toBeInTheDocument();
     expect(screen.getByText('Submitted by Alice Manager')).toBeInTheDocument();
+  });
+
+  describe('extending one deadline', () => {
+    const open = slot({
+      uuid: 'c-hpc',
+      offering_name: 'HPC',
+      due_at: '2099-01-10T12:00:00Z',
+      step_deadline: '2099-01-10T12:00:00Z',
+    });
+    const renderAs = (user: any, contribution: any, onStep: any = step) => {
+      vi.mocked(useUser).mockReturnValue(user);
+      vi.mocked(proposalProposalsContributionsList).mockImplementation(() =>
+        page([contribution]),
+      );
+      renderWithProviders(
+        <StepContributionsSection
+          proposal={proposal}
+          workflowStates={[onStep]}
+        />,
+      );
+      return screen.findByTestId('step-contribution');
+    };
+    const action = (card: HTMLElement) =>
+      within(card).queryByRole('button', { name: 'Extend deadline' });
+    const staff = { uuid: 'staff', is_staff: true };
+
+    it('is offered to those overseeing an open contribution', async () => {
+      expect(action(await renderAs(staff, open))).toBeInTheDocument();
+    });
+
+    it.each([
+      ['an evaluator', { uuid: 'eve', permissions: [] }, open, step],
+      ['a submitted one', staff, { ...open, status: 'submitted' }, step],
+      [
+        'a step without deadline',
+        staff,
+        { ...open, step_deadline: null },
+        step,
+      ],
+      ['a finished step', staff, open, { ...step, status: 'completed' }],
+      [
+        "an applicant's step",
+        staff,
+        open,
+        // An acceptance step is listed here; the other applicant steps
+        // are shown with what they respond to.
+        { ...step, kind: 'applicant_action', outcome_set: 'acceptance' },
+      ],
+    ])('is not offered for %s', async (_, user, contribution, onStep) => {
+      expect(action(await renderAs(user, contribution, onStep))).toBeNull();
+    });
+
+    it('tells the own date of an extended contribution', async () => {
+      const card = await renderAs(staff, {
+        ...open,
+        due_at: '2099-01-20T12:00:00Z',
+        is_extended: true,
+      });
+      expect(card).toHaveTextContent(/Due .*20.*, extended from .*10/);
+    });
+
+    it('tells the times of a same-day extension', async () => {
+      const card = await renderAs(staff, {
+        ...open,
+        due_at: '2099-01-10T18:00:00Z',
+        is_extended: true,
+      });
+      expect(card).toHaveTextContent(
+        `Due ${formatDateTime('2099-01-10T18:00:00Z')}, extended from ${formatDateTime('2099-01-10T12:00:00Z')}`,
+      );
+    });
+
+    // The step's deadline moved earlier without it: nobody gave it more time.
+    it('does not take a date left behind by its step for an extension', async () => {
+      const card = await renderAs(staff, {
+        ...open,
+        due_at: '2099-01-20T12:00:00Z',
+        is_extended: false,
+      });
+      expect(card).not.toHaveTextContent('extended from');
+    });
+
+    it('tells only the due date of one not extended', async () => {
+      const card = await renderAs(staff, open);
+      expect(card).not.toHaveTextContent('extended from');
+    });
   });
 
   it('does not name a contributor the viewer may not know', async () => {
