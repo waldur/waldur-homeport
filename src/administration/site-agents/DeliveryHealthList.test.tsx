@@ -23,6 +23,16 @@ const row = {
   never_confirmed: 0,
   not_verifiable: 1,
   has_problems: true,
+  sync: {
+    status: 'behind',
+    total: 246,
+    synced: 40,
+    synced_last_hour: 9,
+    unconfirmed: 169,
+    due: 37,
+    last_requested_at: '2026-12-22T10:00:00Z',
+    last_synced_at: '2026-12-22T10:00:00Z',
+  },
   agents: [
     {
       uuid: 'agent-1',
@@ -73,5 +83,29 @@ describe('DeliveryHealthList', () => {
     renderList([{ ...row, agents: [] }]);
 
     expect(await screen.findByText('No agent registered')).toBeInTheDocument();
+  });
+
+  it('shows how far the sync has come', async () => {
+    renderList([row]);
+
+    expect(await screen.findByText('Behind')).toBeInTheDocument();
+    expect(screen.getByText('40 of 246')).toBeInTheDocument();
+    expect(
+      screen.getByRole('progressbar', { name: 'Resources in sync' }),
+    ).toHaveAttribute('aria-valuenow', '16');
+  });
+
+  it('shows the other columns when the backend sends no progress', async () => {
+    renderList([{ ...row, sync: undefined }]);
+
+    expect(await screen.findByText('HPC cluster')).toBeInTheDocument();
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+  });
+
+  it('shows no progress for an offering no agent serves', async () => {
+    renderList([{ ...row, sync: { ...row.sync, status: 'not_served' } }]);
+
+    expect(await screen.findByText('Not served')).toBeInTheDocument();
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 });
