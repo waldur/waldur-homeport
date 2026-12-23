@@ -1,10 +1,11 @@
+import type { AiAssistantEnabledRolesEnum } from 'waldur-js-client';
+
 import { ENV } from '@/core/config';
 import { isFeatureVisible } from '@/features/connect';
 import { SupportFeatures } from '@/FeaturesEnums';
 import { User } from '@/workspace/types';
 
-type LLMChatEnabledRoles =
-  'disabled' | 'staff' | 'staff_and_support' | 'all' | 'anonymous';
+type LLMChatEnabledRoles = AiAssistantEnabledRolesEnum;
 
 const DISCLOSURE_KEY = 'waldur/ai-assistant/disclosure-acknowledged';
 

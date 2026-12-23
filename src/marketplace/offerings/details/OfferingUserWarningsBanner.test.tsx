@@ -1,7 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import type { OfferingUserWarnings } from 'waldur-js-client';
+import type {
+  OfferingUserWarnings,
+  MissingOfferingUserKindEnum,
+} from 'waldur-js-client';
 
 import { OfferingUserWarningsBanner } from './OfferingUserWarningsBanner';
 
@@ -36,7 +39,7 @@ const renderBanner = (
     />,
   );
 
-const missingRow = (kind: 'missing' | 'waiting_for_consent') => ({
+const missingRow = (kind: MissingOfferingUserKindEnum) => ({
   kind,
   user_uuid: kind,
   projects: [],

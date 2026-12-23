@@ -11,6 +11,8 @@ import {
   proposalProtectedCallsStartApplicationForm,
   proposalProtectedCallsStepChecklistsList,
   proposalProtectedCallsWorkflowStepsStartForm,
+  StartApplicationFormSourceEnum,
+  StartStepFormSourceEnum,
 } from 'waldur-js-client';
 import { useNotify } from 'waldur-notifications';
 import { replacedFormMessage, replacedStepFormMessage } from 'waldur-proposals';
@@ -185,7 +187,7 @@ export const useStartForm = (call: EditableCall, onDone?: () => void) => {
       proposalProtectedCallsStartApplicationForm({
         path: { uuid: call.uuid },
         body: {
-          source: body.source as 'template' | 'call' | 'blank',
+          source: body.source as StartApplicationFormSourceEnum,
           checklist: body.checklist,
           call: body.call,
           name: body.name,
@@ -238,7 +240,7 @@ export const useStartStepForm = (
       proposalProtectedCallsWorkflowStepsStartForm({
         path: { uuid: call.uuid, obj_uuid: step.uuid },
         body: {
-          source: body.source as 'template' | 'step' | 'blank',
+          source: body.source as StartStepFormSourceEnum,
           checklist: body.checklist,
           step: body.step,
           name: body.name,

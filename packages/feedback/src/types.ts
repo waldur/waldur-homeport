@@ -1,10 +1,10 @@
 // waldur-js-client is deliberately absent from this package's package.json —
 // see the comment on the same import in packages/api-client/src/requestHelpers.ts.
-import type { FeedbackCollectorPublic } from 'waldur-js-client';
+import type { FeedbackCollectorPublic, SentimentEnum } from 'waldur-js-client';
 
 export type FeedbackCollector = FeedbackCollectorPublic;
 
-export type FeedbackSentiment = 'positive' | 'negative' | 'idea';
+export type FeedbackSentiment = SentimentEnum;
 
 export interface FeedbackElement {
   selector: string;

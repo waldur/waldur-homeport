@@ -17,16 +17,12 @@
 import {
   OfferingComponent,
   SpendingLimitBounds,
-  SpendingLimitStatus,
+  SpendingLimitPeriodEnum,
 } from 'waldur-js-client';
 
 import { translate } from '@/i18n';
 
-// Taken from the model rather than its generated enum, whose name depends on
-// how many serializers share the choices (SpendingLimitStatusPeriodEnum while
-// only the status has them, SpendingLimitPeriodEnum once API keys do too).
-// `total` is named as well while the published SDK predates it.
-export type SpendingLimitPeriod = SpendingLimitStatus['period'] | 'total';
+export type SpendingLimitPeriod = SpendingLimitPeriodEnum;
 
 /** Shortest first: a shorter period's amount may not exceed a longer one's. */
 export const SPENDING_LIMIT_PERIODS: SpendingLimitPeriod[] = [

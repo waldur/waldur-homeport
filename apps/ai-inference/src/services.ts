@@ -4,6 +4,7 @@ import {
   Resource,
   ResourceApiKeyState,
   ResourceApiKeyStatus,
+  SpendingLimitPeriodEnum,
   SpendingLimitUsage,
 } from 'waldur-js-client';
 
@@ -52,9 +53,9 @@ const LIMIT_PERIODS = [
   'quarter',
   'year',
   'total',
-] as const;
+] as const satisfies readonly SpendingLimitPeriodEnum[];
 
-export type LimitPeriod = (typeof LIMIT_PERIODS)[number];
+export type LimitPeriod = SpendingLimitPeriodEnum;
 
 /** The cost component a service's spend is limited on. */
 const COST_COMPONENT = 'token_cost';

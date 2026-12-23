@@ -1,19 +1,20 @@
 import { formatLocaleDecimal, formatLocalePercent } from 'waldur-i18n-runtime';
 import { translate } from 'waldur-i18n-runtime';
-import { Analysis } from 'waldur-js-client';
+import {
+  Analysis,
+  AvailabilityStatusEnum,
+  AvailabilityExclusionReasonEnum,
+  AvailabilityMethodEnum,
+  SinglePointOfFailureReasonEnum,
+} from 'waldur-js-client';
 
 /**
  * The availability of an infosystem as the analysis gives it, calculated
  * from the offerings' promises along the service path. Not in the SDK yet.
  */
-type AvailabilityStatus = 'known' | 'partial' | 'unknown';
+type AvailabilityStatus = AvailabilityStatusEnum;
 
-export type ExclusionReason =
-  | 'soft-dependency'
-  | 'not-critical'
-  | 'off-path'
-  | 'operator-access'
-  | 'hidden';
+export type ExclusionReason = AvailabilityExclusionReasonEnum;
 
 interface AvailabilityResource {
   name: string;
@@ -78,7 +79,7 @@ export interface AvailabilityAnalysis {
    */
   sites?: { site: string; value: number | null }[];
   /** "approximate" when too many sites to weigh every combination. */
-  method?: 'exact' | 'approximate';
+  method?: AvailabilityMethodEnum;
   limiting_site?: string | null;
 }
 
@@ -89,7 +90,7 @@ interface LegacyAvailability {
   missing_promises: string[];
 }
 
-export type SinglePointReason = 'single-copy' | 'single-site';
+export type SinglePointReason = SinglePointOfFailureReasonEnum;
 
 export interface SinglePoint {
   name: string;

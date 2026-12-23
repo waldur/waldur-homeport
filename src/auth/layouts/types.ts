@@ -1,37 +1,10 @@
+import type { LoginPageLayoutEnum } from 'waldur-js-client';
+
 import { translate } from '@/i18n';
 
 export type LandingPageLayout =
   // Original layouts
-  | 'split-screen'
-  | 'centered-card'
-  | 'minimal'
-  | 'full-hero'
-  | 'gradient'
-  | 'stacked'
-  // Visual/Background layouts
-  | 'right-split'
-  | 'glassmorphism'
-  | 'neumorphism'
-  | 'animated-gradient'
-  | 'video-background'
-  // Layout Structure layouts
-  | 'bottom-sheet'
-  | 'tabbed'
-  | 'wizard'
-  // Content-Rich layouts
-  | 'stats'
-  | 'news'
-  | 'carousel'
-  // Brand-Heavy layouts
-  | 'logo-watermark'
-  | 'brand-pattern'
-  | 'duotone'
-  | 'diagonal'
-  // Dynamic layouts
-  | 'time-based'
-  | 'seasonal'
-  | 'weather'
-  | 'christmas';
+  LoginPageLayoutEnum;
 
 export const LAYOUT_OPTIONS: Array<{
   value: LandingPageLayout;

@@ -1,3 +1,5 @@
+import type { ChatRequestModeEnum } from 'waldur-js-client';
+
 import { runBlockStream } from '@/ai-assistant/lib/streaming/runBlockStream';
 import { streamChat } from '@/ai-assistant/lib/streaming/streamChat';
 import { MessageHandlerDependencies, UIBlock } from '@/ai-assistant/lib/types';
@@ -12,7 +14,7 @@ interface ParseAssistantStreamParams extends Pick<
   signal: AbortSignal;
   onStreamComplete?: () => void;
   threadUuid?: string;
-  mode?: 'reload' | 'edit';
+  mode?: ChatRequestModeEnum;
   edit_message_uuid?: string;
   // The token of a VM order preview the user confirmed with its Create
   // button: the server then places the previewed order without the model.

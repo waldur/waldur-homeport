@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import {
   marketplaceMetricSeriesRetrieve,
   MetricSeriesResponse,
+  MetricSeriesResponseGranularityEnum,
+  MetricSeriesResponseAggregateEnum,
 } from 'waldur-js-client';
 
 import { emptyIfNotFound } from './emptyIfNotFound';
@@ -12,9 +14,9 @@ export const useMetricSeries = (query: {
   project_uuid?: string;
   resource_uuid?: string;
   start: string;
-  granularity?: 'auto' | 'raw' | 'hour' | 'day';
+  granularity?: MetricSeriesResponseGranularityEnum;
   group_by?: string;
-  aggregate?: 'mean' | 'last' | 'min' | 'max';
+  aggregate?: MetricSeriesResponseAggregateEnum;
 }) =>
   useQuery({
     queryKey: ['metric-series', query],

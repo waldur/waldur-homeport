@@ -3,6 +3,9 @@ import {
   RequestedOffering,
   ProviderOfferingDetails as Offering,
   ProviderPlanDetails as Plan,
+  CallStates,
+  ProposalStates,
+  RequestedOfferingStates,
 } from 'waldur-js-client';
 
 import { Limits } from '@/marketplace/details/types';
@@ -20,12 +23,11 @@ export type ProposalFieldConfig = CallProposalFieldConfig;
 
 export type { AllocationTime } from 'waldur-proposals';
 
-export type CallState = 'active' | 'draft' | 'archived';
+export type CallState = CallStates;
 
-export type ProposalState =
-  'draft' | 'submitted' | 'in_review' | 'accepted' | 'rejected' | 'canceled';
+export type ProposalState = ProposalStates;
 
-export type CallOfferingState = 'requested' | 'accepted' | 'canceled';
+export type CallOfferingState = RequestedOfferingStates;
 
 export interface CallOffering {
   url: string;

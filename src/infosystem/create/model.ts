@@ -7,6 +7,7 @@ import type {
   Discovery,
   HeldResource,
   Resource,
+  TemplateDependencyTypeEnum,
 } from 'waldur-js-client';
 
 import { translate } from '@/i18n';
@@ -70,7 +71,7 @@ export interface DraftComponent {
 }
 
 export type ConnectionStatus = 'pending' | 'confirmed' | 'dismissed';
-export type DependencyType = 'depends_on' | 'connects_to';
+export type DependencyType = TemplateDependencyTypeEnum;
 export type Criticality = 'hard' | 'soft';
 
 export interface DraftConnection {

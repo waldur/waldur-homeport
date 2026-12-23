@@ -1,3 +1,5 @@
+import type { GrowthPeriodEnum } from 'waldur-js-client';
+
 import type { TableGrowthStatsResponse } from './api';
 
 export const getGrowthClass = (
@@ -17,7 +19,7 @@ export const formatGrowthPercent = (value: number | null): string => {
 
 export interface TableAlert {
   table_name: string;
-  period: 'weekly' | 'monthly';
+  period: GrowthPeriodEnum;
   actual: number;
   threshold: number;
 }

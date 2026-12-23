@@ -1,4 +1,8 @@
-import { OptionField, OptionVisibleIf } from 'waldur-js-client';
+import {
+  OptionField,
+  OptionVisibleIf,
+  OptionVisibleIfOperatorEnum,
+} from 'waldur-js-client';
 
 import { translate } from '@/i18n';
 
@@ -17,7 +21,7 @@ type OptionsMap = Record<string, Partial<OptionField> | null | undefined>;
  * option when that one has one of the rule's values, `not_empty` when it has
  * any value.
  */
-type VisibleIfOperator = 'in' | 'not_empty';
+type VisibleIfOperator = OptionVisibleIfOperatorEnum;
 
 /**
  * A `visible_if` rule. The published SDK does not yet know the operator, and

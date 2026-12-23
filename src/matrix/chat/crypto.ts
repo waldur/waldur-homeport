@@ -6,6 +6,7 @@ import {
   matrixCryptoEscrow,
   matrixCryptoLease,
   matrixCryptoLeaseRelease,
+  MatrixCryptoLeaseRequestKindEnum,
 } from 'waldur-js-client';
 
 import { reportDehydrationFailure } from './dehydrationGuard';
@@ -120,7 +121,7 @@ export class WrongRecoveryKey extends Error {
   }
 }
 
-const takeLease = async (kind: 'bootstrap' | 'reset' | 'import') => {
+const takeLease = async (kind: MatrixCryptoLeaseRequestKindEnum) => {
   try {
     return (await matrixCryptoLease({ body: { kind } })).data;
   } catch (error) {

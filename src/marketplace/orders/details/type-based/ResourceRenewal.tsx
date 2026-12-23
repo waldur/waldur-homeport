@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import type { RenewalTermEnum } from 'waldur-js-client';
 
 import { HelpIcon, PropertyItem, PropertyList } from 'waldur-ui';
 
@@ -28,7 +29,7 @@ import {
 // One priced line of the renewal, as the backend quoted and will invoice it.
 interface RenewalCostLine {
   component_type: string;
-  term: 'current_term' | 'extension';
+  term: RenewalTermEnum;
   start: string;
   end: string;
   current_limit: string;

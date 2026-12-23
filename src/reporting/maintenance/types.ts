@@ -1,3 +1,5 @@
+import type { TimingBucketEnum } from 'waldur-js-client';
+
 export interface MaintenanceFilterState {
   startDate: string; // ISO date string YYYY-MM-DD
   endDate: string; // ISO date string YYYY-MM-DD
@@ -14,8 +16,7 @@ export type TimelineGrouping = 'provider' | 'offering';
 
 export type TimelineColoring = 'state' | 'impact' | 'timing';
 
-export type TimingBucket =
-  'on_time' | 'late_start' | 'overrun' | 'early' | 'pending';
+export type TimingBucket = TimingBucketEnum;
 
 export interface MaintenanceTimelineItem {
   id: string;

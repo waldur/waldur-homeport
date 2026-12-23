@@ -1,4 +1,4 @@
-import { OpenStackFlavor } from 'waldur-js-client';
+import { OpenStackFlavor, RancherNodeRoleEnum } from 'waldur-js-client';
 export {
   RancherTemplateQuestion as Question,
   RancherTemplateQuestionType as QuestionType,
@@ -25,7 +25,7 @@ export interface FieldProps {
   validate?: any;
 }
 
-export type NodeRole = 'agent' | 'server';
+export type NodeRole = RancherNodeRoleEnum;
 
 export interface DataVolume {
   size: number;

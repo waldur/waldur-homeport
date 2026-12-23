@@ -1,14 +1,17 @@
-import type { FeedbackReportStaff } from 'waldur-js-client';
+import type {
+  FeedbackReportStaff,
+  FeedbackReportStateEnum,
+  UserKindsEnum,
+} from 'waldur-js-client';
 
 import type { FeedbackContext } from 'waldur-feedback';
 
 // What the editor and the widget hold, where it is more specific than the
 // waldur-js-client types; the widget's own are in waldur-feedback.
 
-export type FeedbackReportState =
-  'new' | 'triaged' | 'planned' | 'done' | 'wont_fix' | 'duplicate';
+export type FeedbackReportState = FeedbackReportStateEnum;
 
-export type FeedbackUserKind = 'staff' | 'support' | 'regular';
+export type FeedbackUserKind = UserKindsEnum;
 
 interface NamedRef {
   uuid: string;

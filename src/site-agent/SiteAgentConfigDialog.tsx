@@ -4,6 +4,7 @@ import {
   marketplaceProviderOfferingsList,
   marketplaceServiceProvidersGenerateSiteAgentConfig,
   OfferingState,
+  ConfigurationSourceEnum,
 } from 'waldur-js-client';
 
 import {
@@ -33,7 +34,7 @@ import { SiteAgentConfigPreview } from './SiteAgentConfigPreview';
 // Where the agent takes each offering's configuration from: the whole of it
 // from this file, or only how to reach Waldur and the secrets, the rest read
 // from Waldur when the agent starts.
-type ConfigurationSource = 'local' | 'waldur';
+type ConfigurationSource = ConfigurationSourceEnum;
 
 const getSourceOptions = () => [
   {

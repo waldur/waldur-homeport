@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import type { RbacPolicyDirectionEnum } from 'waldur-js-client';
 
 import { validateNetworkOwnerAction } from './validators';
 
 const user = { is_staff: false, is_support: false, permissions: [] } as any;
 
-const policy = (direction: 'inbound' | 'outbound') => ({ direction }) as any;
+const policy = (direction: RbacPolicyDirectionEnum) => ({ direction }) as any;
 
 const check = (network) =>
   validateNetworkOwnerAction({ resource: network, user });

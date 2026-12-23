@@ -1,4 +1,5 @@
 import { isEmptyObject, isEqual } from 'es-toolkit';
+import type { DependencyLogicOperatorEnum } from 'waldur-js-client';
 
 export interface DependencyCondition {
   /**
@@ -13,7 +14,7 @@ export interface DependencyCondition {
 }
 
 export interface DependencyInfo {
-  logic: 'and' | 'or';
+  logic: DependencyLogicOperatorEnum;
   conditions: DependencyCondition[];
 }
 

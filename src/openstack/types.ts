@@ -1,3 +1,5 @@
+import type { EthertypeEnum } from 'waldur-js-client';
+
 export interface Quota {
   name: string;
   limit: number;
@@ -6,4 +8,4 @@ export interface Quota {
   required?: number;
 }
 
-export type EthernetType = 'IPv4' | 'IPv6';
+export type EthernetType = EthertypeEnum;

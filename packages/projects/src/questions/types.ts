@@ -5,6 +5,7 @@ import {
   QuestionAdmin,
   QuestionOptionsAdmin,
   QuestionTypeEnum,
+  RichTextToolbarLevelEnum,
 } from 'waldur-js-client';
 
 export type LikertScaleLength = 3 | 5 | 7;
@@ -98,4 +99,4 @@ export interface ChecklistQuestionForm {
   unique_columns?: string[];
 }
 
-export type RichTextToolbarLevel = 'minimal' | 'standard' | 'extended';
+export type RichTextToolbarLevel = RichTextToolbarLevelEnum;

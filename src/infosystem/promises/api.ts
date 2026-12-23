@@ -1,7 +1,8 @@
+import type { OfferingPromiseSourceEnum } from 'waldur-js-client';
 import { client } from 'waldur-js-client/client.gen';
 
 /** Where an offering's promise comes from. */
-export type PromiseSource = 'contract' | 'target' | 'measured';
+export type PromiseSource = OfferingPromiseSourceEnum;
 
 /**
  * An offering's availability promise, one per offering. Not in the SDK yet,

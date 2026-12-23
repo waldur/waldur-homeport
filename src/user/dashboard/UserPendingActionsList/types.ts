@@ -4,37 +4,9 @@ export interface OwnProps {
   user: User;
 }
 
-// Based on ACTION_CATEGORY_CONFIG keys
-export enum ActionCategory {
-  VIEW = 'view',
-  APPROVE = 'approve',
-  REJECT = 'reject',
-  EXTEND = 'extend',
-  BACKUP = 'backup',
-  TERMINATE = 'terminate',
-  CONFIGURE = 'configure',
-  REPAIR = 'repair',
-  CONTACT = 'contact',
-  MONITOR = 'monitor',
-  SILENCE = 'silence',
-}
-
 export enum UserPendingActionType {
   EXPIRING_RESOURCE = 'expiring_resource',
   PENDING_ORDER = 'pending_order',
-}
-
-export interface CorrectiveAction {
-  label: string;
-  category: ActionCategory | string;
-  severity: string;
-  method?: string;
-  api_endpoint?: boolean;
-  confirmation_required?: boolean;
-  permissions_required?: string[];
-  metadata?: Record<string, any>;
-  route_name?: string;
-  route_params?: Record<string, any>;
 }
 
 // Extended UserAction interface with new typed fields

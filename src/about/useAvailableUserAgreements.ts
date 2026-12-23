@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { userAgreementsList } from 'waldur-js-client';
+import { userAgreementsList, AgreementTypeEnum } from 'waldur-js-client';
 
 import { LanguageUtilsService } from '@/i18n/LanguageUtilsService';
 
@@ -32,7 +32,7 @@ export const useAvailableUserAgreements = () => {
   });
   // Until the list has loaded, or if it fails to, keep the links: hiding
   // them is only right once the backend has said there is nothing to show.
-  const hasContent = (type: 'PP' | 'TOS') =>
+  const hasContent = (type: AgreementTypeEnum) =>
     !data ||
     data.some(
       (agreement) =>

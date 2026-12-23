@@ -1,10 +1,11 @@
 import { ComponentType } from 'react';
+import type { MarketplaceLayoutModeEnum } from 'waldur-js-client';
 
 import { trackedLazy } from '@/navigation/pageLoading';
 
 import { MarketplaceLayoutProps } from './types';
 
-export type MarketplaceLayoutType = 'classic' | 'sidebar' | 'carousel';
+export type MarketplaceLayoutType = MarketplaceLayoutModeEnum;
 
 export const LAYOUTS: Record<
   MarketplaceLayoutType,

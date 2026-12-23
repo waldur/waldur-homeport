@@ -6,6 +6,7 @@ import {
   ResourceProject,
   marketplaceResourceProjectsCreate,
   marketplaceResourceProjectsPartialUpdate,
+  ResourceProjectsLimitPolicyEnum,
 } from 'waldur-js-client';
 
 import {
@@ -42,7 +43,7 @@ const isLimitEligible = (c: LimitComponent): boolean =>
   c.billing_type === 'limit' ||
   (c.billing_type === 'one' && c.is_prepaid === true);
 
-type LimitPolicy = 'none' | 'per_project' | 'aggregate';
+type LimitPolicy = ResourceProjectsLimitPolicyEnum;
 
 interface ResourceProjectFormProps {
   resolve: {

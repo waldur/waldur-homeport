@@ -12,6 +12,7 @@ import {
   onboardingQuestionMetadataCreate,
   onboardingQuestionMetadataList,
   ChecklistTypeEnum,
+  ChecklistResponseChecklistTypeEnum,
 } from 'waldur-js-client';
 
 import { Badge, BaseButton, GuidanceText } from 'waldur-ui';
@@ -34,7 +35,7 @@ import { PredefinedQuestion } from './predefinedQuestions';
 import { QuestionFormModal } from './QuestionFormModal';
 
 interface BaseQuestionsTableProps extends TableWithPortal {
-  checklistType: 'customer' | 'intent';
+  checklistType: ChecklistResponseChecklistTypeEnum;
   checklistTypeLabel: string;
   predefinedQuestions: PredefinedQuestion[];
   getMappingDisplay: (row: PredefinedQuestion) => JSX.Element;

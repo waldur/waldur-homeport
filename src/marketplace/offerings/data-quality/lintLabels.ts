@@ -1,10 +1,13 @@
-import type { OfferingLintFinding } from 'waldur-js-client';
+import type {
+  OfferingLintFinding,
+  FindingSeverityEnum,
+} from 'waldur-js-client';
 
 import type { BadgeVariant } from 'waldur-ui';
 
 import { translate } from '@/i18n';
 
-export type LintSeverity = 'error' | 'warning' | 'info';
+export type LintSeverity = FindingSeverityEnum;
 
 export type LintSection = 'pricing' | 'site';
 

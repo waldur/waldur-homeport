@@ -1,8 +1,8 @@
-import { User } from 'waldur-js-client';
+import { ProjectBillingVisibilityEnum, User } from 'waldur-js-client';
 
 import { RoleEnum } from './enums';
 
-export type ProjectBillingVisibility = 'none' | 'managers' | 'all';
+export type ProjectBillingVisibility = ProjectBillingVisibilityEnum;
 
 /** The project fields the visibility rule reads. */
 export const PROJECT_BILLING_FIELDS = [
