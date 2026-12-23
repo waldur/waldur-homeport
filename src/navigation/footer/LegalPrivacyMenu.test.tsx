@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 
+import { ENV } from '@/core/config';
 import { useModal } from '@/modal/actions';
 
 import { LegalPrivacyMenu } from './LegalPrivacyMenu';
@@ -43,6 +44,7 @@ describe('LegalPrivacyMenu', () => {
     vi.clearAllMocks();
     agreements.hasPrivacyPolicy = true;
     agreements.hasTermsOfService = true;
+    ENV.FEATURES = { deployment: { enable_cookie_notice: true } };
   });
 
   it('renders legal and privacy links', () => {
@@ -83,6 +85,27 @@ describe('LegalPrivacyMenu', () => {
     expect(
       screen.getByRole('link', { name: 'Terms of service' }),
     ).toBeInTheDocument();
+  });
+
+  it('hides cookie settings when the notice is off', () => {
+    ENV.FEATURES = { deployment: { enable_cookie_notice: false } };
+    render(<LegalPrivacyMenu />);
+
+    expect(screen.queryByText('Cookie settings')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Privacy policy' }),
+    ).toBeInTheDocument();
+  });
+
+  it('renders nothing when the notice is off and there are no agreements', () => {
+    ENV.FEATURES = { deployment: { enable_cookie_notice: false } };
+    agreements.hasPrivacyPolicy = false;
+    agreements.hasTermsOfService = false;
+    render(<LegalPrivacyMenu />);
+
+    expect(
+      screen.queryByTestId('legal-privacy-dropdown'),
+    ).not.toBeInTheDocument();
   });
 
   it('opens cookie settings dialog', async () => {

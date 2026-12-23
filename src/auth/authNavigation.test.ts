@@ -9,6 +9,7 @@ const {
   clearImpersonationDataMock,
   isUserValidMock,
   resetSessionStateMock,
+  forgetAnalyticsVisitMock,
   needsPasskeyEnrollmentMock,
   rememberBlockedNavigationMock,
   getUserMock,
@@ -17,6 +18,7 @@ const {
   clearImpersonationDataMock: vi.fn(),
   isUserValidMock: vi.fn(() => true),
   resetSessionStateMock: vi.fn(),
+  forgetAnalyticsVisitMock: vi.fn(),
   needsPasskeyEnrollmentMock: vi.fn(() => false),
   rememberBlockedNavigationMock: vi.fn(),
   getUserMock: vi.fn(() => undefined),
@@ -39,6 +41,10 @@ vi.mock('@/workspace/selectors', () => ({
 
 vi.mock('./sessionReset', () => ({
   resetSessionState: resetSessionStateMock,
+}));
+
+vi.mock('@/navigation/cookies/cookieConsent', () => ({
+  forgetAnalyticsVisit: forgetAnalyticsVisitMock,
 }));
 
 vi.mock('@/user/passkeys/enforcement', () => ({
@@ -348,6 +354,7 @@ describe('authNavigation', () => {
       // The authenticated layout may still be mounted on the session-expired
       // path; purging its queries would refetch them without a token.
       expect(resetSessionStateMock).toHaveBeenCalledWith({ queries: false });
+      expect(forgetAnalyticsVisitMock).toHaveBeenCalledTimes(1);
       expect(clearImpersonationDataMock).toHaveBeenCalled();
       expect(AuthTokenStorage.get()).toBeNull();
       expect(AuthMethodStorage.get()).toBeNull();
@@ -401,6 +408,7 @@ describe('authNavigation', () => {
       otherTab.postMessage({ userUuid: 'user-1' });
 
       expect(resetSessionStateMock).toHaveBeenCalledWith({ queries: false });
+      expect(forgetAnalyticsVisitMock).toHaveBeenCalledTimes(1);
       expect(initApiClientMock).toHaveBeenCalled();
       expect(router.stateService.go).toHaveBeenCalledWith('login');
       // Answering would make the two tabs end each other's session forever.
@@ -467,6 +475,7 @@ describe('authNavigation', () => {
       otherTab.postMessage({});
 
       expect(resetSessionStateMock).not.toHaveBeenCalled();
+      expect(forgetAnalyticsVisitMock).not.toHaveBeenCalled();
       expect(router.stateService.go).not.toHaveBeenCalled();
     });
 
@@ -474,6 +483,7 @@ describe('authNavigation', () => {
       otherTab.postMessage({ userUuid: 'user-1' });
 
       expect(resetSessionStateMock).not.toHaveBeenCalled();
+      expect(forgetAnalyticsVisitMock).not.toHaveBeenCalled();
       expect(router.stateService.go).not.toHaveBeenCalled();
     });
   });

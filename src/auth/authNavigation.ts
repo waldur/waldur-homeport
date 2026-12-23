@@ -6,6 +6,7 @@ import { initApiClient } from '@/core/api';
 import { ENV } from '@/core/config';
 import { createTabChannel } from '@/core/tabChannel';
 import { forgetDrawerSession } from '@/drawer/drawerSession';
+import { forgetAnalyticsVisit } from '@/navigation/cookies/cookieConsent';
 import { router } from '@/router';
 import store from '@/store/store';
 import { rememberBlockedNavigation } from '@/user/blockedNavigation';
@@ -217,6 +218,7 @@ function forgetSession() {
   // session that is ending.
   forgetDrawerSession();
   resetSessionState({ queries: false });
+  forgetAnalyticsVisit();
 }
 
 function dropStoredSession() {
