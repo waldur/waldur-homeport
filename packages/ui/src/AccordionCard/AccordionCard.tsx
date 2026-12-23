@@ -40,6 +40,11 @@ export interface AccordionCardProps extends PropsWithChildren {
    * the tab order), and the card is marked `data-state="locked"`.
    */
   disabled?: boolean;
+  /**
+   * On a phone, `actions` take a full-width row under the title, as a
+   * table's toolbar does, while the caret stays beside the title.
+   */
+  actionsBelowOnPhone?: boolean;
 }
 
 /**
@@ -96,13 +101,19 @@ export const AccordionCard: FC<AccordionCardProps> = (props) => {
             props.secondary &&
               'mx-[1.23rem] min-h-[42px] pt-[calc(0.923rem-1px)] pb-[calc(0.615rem-1px)]',
             props.size === 'sm' && 'mx-[1.23rem] min-h-[36px] p-0',
+            props.actionsBelowOnPhone && 'page-max-sm:flex-wrap',
           )}
         >
           {/* The title is the control, not the whole header: a header that
               is itself a button cannot legally contain the buttons `actions`
               place inside it. The title grows to fill the strip up to the
               toolbar, so the clickable area covers the header. */}
-          <CollapsibleTrigger className="grow border-0 bg-transparent p-0 text-start text-inherit">
+          <CollapsibleTrigger
+            className={cn(
+              'grow border-0 bg-transparent p-0 text-start text-inherit',
+              props.actionsBelowOnPhone && 'page-max-sm:flex-1',
+            )}
+          >
             <span
               className={cn(
                 'block text-base leading-[1.2] font-semibold text-[color:var(--card-title-text)]',
@@ -136,14 +147,30 @@ export const AccordionCard: FC<AccordionCardProps> = (props) => {
               </small>
             )}
           </CollapsibleTrigger>
-          <div className="my-[4px] ml-[0.5rem] flex items-center gap-[0.924rem] self-start">
+          <div
+            className={cn(
+              'my-[4px] ml-[0.5rem] flex items-center gap-[0.924rem] self-start',
+              props.actionsBelowOnPhone && 'page-max-sm:contents',
+            )}
+          >
             {Boolean(props.actions) && (
-              <div className="flex gap-[0.924rem]">{props.actions}</div>
+              <div
+                className={cn(
+                  'flex gap-[0.924rem]',
+                  props.actionsBelowOnPhone &&
+                    'page-max-sm:order-last page-max-sm:w-full page-max-sm:pt-3',
+                )}
+              >
+                {props.actions}
+              </div>
             )}
             {/* Bare on purpose: a tooltip on every caret in the app would be
                 noise. */}
             <CollapsibleTrigger
-              className="flex border-0 bg-transparent p-0 text-inherit"
+              className={cn(
+                'flex border-0 bg-transparent p-0 text-inherit',
+                props.actionsBelowOnPhone && 'page-max-sm:self-start',
+              )}
               aria-label={translate('Toggle')}
             >
               <ButtonCaret isOpen={open} />
