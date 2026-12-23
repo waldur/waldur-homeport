@@ -1,11 +1,14 @@
 import { translate } from 'waldur-i18n-runtime';
 import {
+  ApplicantVisibilityTimingEnum,
+  AutomaticDecisionGuardEnum,
   CallStepKindEnum,
   CallWorkflowStep,
   OnNegativeEnum,
   ResponsibleRoleEnum,
   StepKind,
   TransitionModeEnum,
+  AllocationTimeEnum,
 } from 'waldur-js-client';
 import { DASH_ESCAPE_CODE } from 'waldur-table';
 
@@ -24,7 +27,7 @@ export type { ResponsibleRoleEnum, TransitionModeEnum };
  * policy on that step, not per round. 'on_decision' provisions at once,
  * 'fixed_date' on the round's allocation date.
  */
-export type AllocationTime = 'on_decision' | 'fixed_date';
+export type AllocationTime = AllocationTimeEnum;
 
 export const getAllocationTimeOptions = () =>
   [
@@ -249,7 +252,7 @@ export const transitionModeLabel = (
 export const APPLICANT_VISIBILITY_TIMING_OPTIONS = [
   'on_completion',
   'at_results_publication',
-] as const;
+] as const satisfies readonly ApplicantVisibilityTimingEnum[];
 
 // Mirrors ApplicantVisibilityTimings.CHOICES in waldur-mastermind.
 export const applicantVisibilityTimingLabel = (
@@ -268,7 +271,7 @@ export const applicantVisibilityTimingLabel = (
 export const AUTOMATIC_DECISION_GUARD_OPTIONS = [
   'earlier_step',
   'provider_fulfilment',
-] as const;
+] as const satisfies readonly AutomaticDecisionGuardEnum[];
 
 // Mirrors AutomaticDecisionGuards.CHOICES in waldur-mastermind.
 export const automaticDecisionGuardLabel = (

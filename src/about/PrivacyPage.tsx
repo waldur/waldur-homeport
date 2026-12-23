@@ -9,7 +9,7 @@ export const PrivacyPage = () => {
   useTitle(translate('User agreements'));
   return (
     <UserAgreementComponent
-      agreement_type={USER_AGREEMENT_TYPES.privacy_policy as 'PP'}
+      agreement_type={USER_AGREEMENT_TYPES.privacy_policy}
       title={translate('Privacy Policy')}
     />
   );

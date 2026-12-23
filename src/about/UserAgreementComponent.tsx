@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { FunctionComponent } from 'react';
-import { userAgreementsList } from 'waldur-js-client';
+import { userAgreementsList, AgreementTypeEnum } from 'waldur-js-client';
 
 import { Card, CardContent } from 'waldur-ui';
 
@@ -11,7 +11,7 @@ import { LoadingSpinner } from '../core/LoadingSpinner';
 import { translate } from '../i18n';
 
 interface TemplateComponentProps {
-  agreement_type: 'PP' | 'TOS';
+  agreement_type: AgreementTypeEnum;
   title: string;
 }
 

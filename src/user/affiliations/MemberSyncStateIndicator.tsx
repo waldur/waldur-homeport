@@ -5,6 +5,7 @@ import {
   XCircleIcon,
 } from '@phosphor-icons/react';
 import { FunctionComponent } from 'react';
+import type { MemberSyncStatusEntryStateEnum } from 'waldur-js-client';
 
 import { Tooltip } from 'waldur-ui';
 
@@ -21,7 +22,7 @@ import { translate } from '@/i18n';
  */
 interface SyncedGrant {
   role_uuid?: string;
-  sync_state?: 'synced' | 'pending' | 'missing_in_idp' | 'error' | null;
+  sync_state?: MemberSyncStatusEntryStateEnum | null;
   sync_message?: string | null;
   sync_reported_at?: string | null;
 }

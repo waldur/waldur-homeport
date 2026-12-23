@@ -17,6 +17,7 @@ import type {
   NodeConfigurationModeEnum,
   OptionDefaultConfigs,
   TopologyModeEnum,
+  K8sSitesTopologyEnum,
 } from 'waldur-js-client';
 
 import { translate } from '@/i18n';
@@ -92,7 +93,7 @@ export interface DatacenterConfiguration {
   volume_offering?: { uuid: string; name: string } | null;
 }
 
-export type K8sClusterTopology = '1-datacenter' | '3-datacenter';
+export type K8sClusterTopology = K8sSitesTopologyEnum;
 
 export const isK8sConfigFieldType = (fieldType: string | undefined) =>
   fieldType === 'k8s_cluster_config';

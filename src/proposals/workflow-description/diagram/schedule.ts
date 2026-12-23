@@ -3,6 +3,7 @@ import {
   RoundSchedule,
   RoundScheduleStep,
   WorkflowDescription,
+  ProposalRunPhaseEnum,
 } from 'waldur-js-client';
 
 import { isRoundScoped } from './layout';
@@ -44,7 +45,7 @@ export interface RoundPlan {
   /** The round's name; null for a workflow without rounds. */
   name: string | null;
   /** A phase after the award: planned from the opening of its run. */
-  phase?: 'extension' | 'closing';
+  phase?: ProposalRunPhaseEnum;
   /** Days before the project's end the phase is timed from. */
   projectEndOffsetDays?: number | null;
   /** Day 0: the round's cut-off; null for an open-ended round or none. */
@@ -215,7 +216,7 @@ export const dayTicks = (span: number): number[] => {
 export const postAwardPlans = (description: WorkflowDescription): RoundPlan[] =>
   (description.schedule.post_award ?? []).map((phase) => ({
     name: null,
-    phase: phase.phase as 'extension' | 'closing',
+    phase: phase.phase as ProposalRunPhaseEnum,
     projectEndOffsetDays: phase.project_end_offset_days,
     cutoff: null,
     openEnded: false,

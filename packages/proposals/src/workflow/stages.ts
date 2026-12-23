@@ -1,4 +1,7 @@
-import { ProposalWorkflowStepInstance } from 'waldur-js-client';
+import {
+  ProposalWorkflowStepInstance,
+  WorkflowPhaseEnum,
+} from 'waldur-js-client';
 
 type StagedStep = Pick<ProposalWorkflowStepInstance, 'status'> &
   Partial<Pick<ProposalWorkflowStepInstance, 'stage' | 'order'>>;
@@ -126,7 +129,7 @@ export const parallelRunAt = <T>(
   return size > 1 ? size : 0;
 };
 
-export type WorkflowPhaseKey = 'evaluation' | 'extension' | 'closing';
+export type WorkflowPhaseKey = WorkflowPhaseEnum;
 
 const phaseOf = (row: { phase?: string | null }): WorkflowPhaseKey =>
   (row.phase as WorkflowPhaseKey) || 'evaluation';

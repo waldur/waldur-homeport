@@ -15,6 +15,7 @@ import {
   DrEvent,
   DrOperation,
   infosystemDrOperationsTimelineList,
+  DrEventSourceEnum,
 } from 'waldur-js-client';
 import {
   Column,
@@ -55,7 +56,7 @@ interface Failure {
 
 /** Who wrote an event: the DR service, or the portal for a user. Not in the SDK yet. */
 type SourcedEvent = DrEvent & {
-  source?: 'service' | 'waldur';
+  source?: DrEventSourceEnum;
   user_uuid?: string | null;
   user_name?: string | null;
 };

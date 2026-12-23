@@ -1,11 +1,12 @@
 import { ArrowBendDownRightIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
 import { translate } from 'waldur-i18n-runtime';
+import type { DependencyLogicOperatorEnum } from 'waldur-js-client';
 
 import { DependencyCondition } from './questionDependencies';
 
 interface QuestionDependencyInfo {
-  logic: 'and' | 'or';
+  logic: DependencyLogicOperatorEnum;
   conditions: DependencyCondition[];
 }
 

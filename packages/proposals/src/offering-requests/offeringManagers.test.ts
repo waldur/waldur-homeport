@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import type { RequestedOfferingStates } from 'waldur-js-client';
 
 import { needsOfferingManagers } from './offeringManagers';
 
 const row = (values: {
   offering_managers_count?: number;
   team_steps_count?: number;
-  state?: 'requested' | 'accepted' | 'canceled';
+  state?: RequestedOfferingStates;
 }) => ({
   offering_managers_count: 0,
   team_steps_count: 2,

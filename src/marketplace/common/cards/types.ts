@@ -1,6 +1,10 @@
-import { NestedTag, Offering } from 'waldur-js-client';
+import {
+  NestedTag,
+  Offering,
+  MarketplaceCardStyleEnum,
+} from 'waldur-js-client';
 
-export type CardStyleType = 'compact' | 'detailed' | 'list' | 'minimal';
+export type CardStyleType = MarketplaceCardStyleEnum;
 
 export interface OfferingCardVariantProps {
   offering: Offering;

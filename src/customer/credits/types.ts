@@ -1,10 +1,15 @@
-import { Customer, NestedProviderOffering, Project } from 'waldur-js-client';
+import {
+  Customer,
+  NestedProviderOffering,
+  Project,
+  MinimalConsumptionLogicEnum,
+} from 'waldur-js-client';
 
 export interface BaseCreditFormData {
   expected_consumption: string;
   value: string;
   end_date: string;
-  minimal_consumption_logic: 'fixed' | 'linear';
+  minimal_consumption_logic: MinimalConsumptionLogicEnum;
 }
 
 export interface CustomerCreditFormData extends BaseCreditFormData {

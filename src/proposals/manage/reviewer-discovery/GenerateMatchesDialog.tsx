@@ -8,6 +8,7 @@ import {
   proposalProposalsList,
   proposalProtectedCallsGenerateSuggestions,
   proposalProtectedCallsMatchingConfigurationRetrieve,
+  KeywordSearchModeEnum,
 } from 'waldur-js-client';
 
 import { RangeInput } from 'waldur-ui';
@@ -156,8 +157,8 @@ export const GenerateMatchesDialog: FC<GenerateMatchesDialogProps> = ({
             .map((k) => k.trim())
             .filter((k) => k.length > 0);
           body.keywords = keywordList;
-          body.keyword_search_mode = values.keyword_search_mode?.value as
-            'expertise_only' | 'full_text';
+          body.keyword_search_mode = values.keyword_search_mode
+            ?.value as KeywordSearchModeEnum;
         }
 
         // Sent as chosen, 0 included: a call's own minimum is what the

@@ -1,4 +1,8 @@
-import { chatStream, ChatResponse } from 'waldur-js-client';
+import {
+  chatStream,
+  ChatResponse,
+  ChatRequestModeEnum,
+} from 'waldur-js-client';
 
 import { readNdjsonStream } from '@/ai-assistant/lib/streaming/readNdjsonStream';
 import { translate } from '@/i18n';
@@ -7,7 +11,7 @@ export async function* streamChat(
   input: string,
   signal?: AbortSignal,
   thread_uuid?: string,
-  mode?: 'reload' | 'edit',
+  mode?: ChatRequestModeEnum,
   edit_message_uuid?: string,
   confirmation_token?: string,
 ): AsyncGenerator<ChatResponse> {

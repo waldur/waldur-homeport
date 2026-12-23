@@ -10,6 +10,7 @@ import {
   type BillingInvoiceChange,
   type BillingItemChange,
   type Resource,
+  BillingChangesRequestActionEnum,
 } from 'waldur-js-client';
 
 import {
@@ -45,8 +46,7 @@ import {
   useArrowSettings,
 } from '../api';
 
-export type BillingAction =
-  'sync_billing' | 'sync_consumption' | 'settle_month';
+export type BillingAction = BillingChangesRequestActionEnum;
 
 interface MonthChoice {
   label: string;

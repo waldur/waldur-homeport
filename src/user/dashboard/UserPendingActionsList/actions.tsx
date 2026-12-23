@@ -1,6 +1,10 @@
 import { ClipboardTextIcon } from '@phosphor-icons/react';
 import { useRouter } from '@uirouter/react';
-import { UserAction, userActionsExecuteAction } from 'waldur-js-client';
+import {
+  CorrectiveAction,
+  UserAction,
+  userActionsExecuteAction,
+} from 'waldur-js-client';
 
 import { lazyComponent } from '@/core/lazyComponent';
 import { translate } from '@/i18n';
@@ -9,11 +13,7 @@ import { ActionItem } from '@/resource/actions/ActionItem';
 import { useNotify } from '@/store/notify';
 
 import { SilenceAction } from './SilenceAction';
-import {
-  ActionCategory,
-  CorrectiveAction,
-  UserPendingActionType,
-} from './types';
+import { UserPendingActionType } from './types';
 import { UnsilenceAction } from './UnsilenceAction';
 import { ACTION_CATEGORY_CONFIG } from './utils';
 
@@ -40,8 +40,7 @@ const createActionHandler = (
   { showErrorResponse, showSuccess, openDialog, confirm },
 ) => {
   const needsConfirmation =
-    action.confirmation_required ||
-    action.category === ActionCategory.TERMINATE;
+    action.confirmation_required || action.category === 'terminate';
 
   return async () => {
     // Special handling for Renew Resource action - open dialog directly
@@ -66,7 +65,7 @@ const createActionHandler = (
             action: action.label,
           }),
           {
-            forDeletion: action.category === ActionCategory.TERMINATE,
+            forDeletion: action.category === 'terminate',
           },
         );
       } catch {
@@ -111,9 +110,7 @@ const createDynamicAction = (
   notify: any,
 ) => {
   const config =
-    ACTION_CATEGORY_CONFIG[
-      action.category as keyof typeof ACTION_CATEGORY_CONFIG
-    ] || ACTION_CATEGORY_CONFIG.view;
+    ACTION_CATEGORY_CONFIG[action.category] || ACTION_CATEGORY_CONFIG.view;
   const IconComponent = config.icon;
 
   return () => (
@@ -143,9 +140,7 @@ const findPrimaryAction = (
 
   // For expiring resources, prefer "extend" category (Renew Resource)
   if (actionType === UserPendingActionType.EXPIRING_RESOURCE) {
-    const extendAction = correctiveActions.find(
-      (a) => a.category === ActionCategory.EXTEND,
-    );
+    const extendAction = correctiveActions.find((a) => a.category === 'extend');
     if (extendAction) return extendAction;
   }
 
@@ -156,9 +151,7 @@ const findPrimaryAction = (
   }
 
   // Fallback: first non-view action, or first action
-  const nonViewAction = correctiveActions.find(
-    (a) => a.category !== ActionCategory.VIEW,
-  );
+  const nonViewAction = correctiveActions.find((a) => a.category !== 'view');
   return nonViewAction || correctiveActions[0];
 };
 
@@ -174,8 +167,7 @@ export const usePendingActionActions = (
   const { openDialog, confirm } = useModal();
   const { showErrorResponse, showSuccess } = useNotify();
 
-  const correctiveActions = (row.corrective_actions ||
-    []) as CorrectiveAction[];
+  const correctiveActions = row.corrective_actions || [];
   const extendedRow = row;
 
   // Build primary action info based on action type
@@ -207,9 +199,8 @@ export const usePendingActionActions = (
 
     if (usedCorrectiveAction) {
       const config =
-        ACTION_CATEGORY_CONFIG[
-          usedCorrectiveAction.category as keyof typeof ACTION_CATEGORY_CONFIG
-        ] || ACTION_CATEGORY_CONFIG.view;
+        ACTION_CATEGORY_CONFIG[usedCorrectiveAction.category] ||
+        ACTION_CATEGORY_CONFIG.view;
 
       primaryAction = {
         label: usedCorrectiveAction.label,

@@ -1,4 +1,5 @@
 import { FunctionComponent, useEffect } from 'react';
+import type { MemberSyncStatusEntryStateEnum } from 'waldur-js-client';
 
 import { formatDateTime } from '@/core/dateUtils';
 import { Link } from '@/core/Link';
@@ -26,7 +27,7 @@ interface ResourceProjectGrant {
   expiration_time: string | null;
   // Agent-reported propagation state; present only when the offering
   // opted into membership sync status reporting.
-  sync_state?: 'synced' | 'pending' | 'missing_in_idp' | 'error' | null;
+  sync_state?: MemberSyncStatusEntryStateEnum | null;
   sync_message?: string | null;
   sync_reported_at?: string | null;
 }

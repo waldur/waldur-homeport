@@ -5,6 +5,7 @@ import {
 } from '@phosphor-icons/react';
 import classNames from 'classnames';
 import React, { useState } from 'react';
+import type { K8sEgressRuleProtocolEnum } from 'waldur-js-client';
 
 import { AccordionCard } from 'waldur-ui';
 
@@ -30,7 +31,7 @@ interface K8sSecurityRule {
   uuid: string;
   id: string;
   name: string;
-  protocol: 'TCP' | 'UDP' | 'ICMP';
+  protocol: K8sEgressRuleProtocolEnum;
   port_range_min: number;
   port_range_max: number;
   cidr: string;

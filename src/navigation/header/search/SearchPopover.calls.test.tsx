@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import type { ServiceAccessModeEnum } from 'waldur-js-client';
 
 import { renderWithProviders } from '@/test/harness';
 
@@ -72,7 +73,7 @@ const calls = done({
   resultsCount: 1,
 });
 
-const render = (mode: 'calls' | 'both' | 'marketplace', activeTab = 'all') =>
+const render = (mode: ServiceAccessModeEnum, activeTab = 'all') =>
   renderWithProviders(
     <SearchPopover
       result={marketplace}

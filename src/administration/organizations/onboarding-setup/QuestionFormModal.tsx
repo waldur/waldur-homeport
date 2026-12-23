@@ -11,6 +11,7 @@ import {
   onboardingQuestionMetadataCreate,
   onboardingQuestionMetadataDestroy,
   onboardingQuestionMetadataUpdate,
+  ChecklistResponseChecklistTypeEnum,
 } from 'waldur-js-client';
 
 import { shouldRemoveOnboardingMetadata } from 'waldur-projects';
@@ -28,7 +29,7 @@ import { PredefinedQuestion } from './predefinedQuestions';
 interface QuestionFormModalProps {
   resolve: {
     question?: PredefinedQuestion;
-    checklistType: 'customer' | 'intent';
+    checklistType: ChecklistResponseChecklistTypeEnum;
     checklist?: Checklist;
     onSave: () => Promise<void>;
   };

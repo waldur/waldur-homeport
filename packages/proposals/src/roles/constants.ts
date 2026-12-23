@@ -1,14 +1,8 @@
 import { translate } from 'waldur-i18n-runtime';
+import type { EligibleFromEnum } from 'waldur-js-client';
 
 /** Who may hold an evaluator role, as the backend's `eligible_from`. */
-export type ProposalRoleEligibility =
-  | 'call_role:manager'
-  | 'call_role:reviewer'
-  | 'call_role:panel_member'
-  | 'proposal_reviewers'
-  | 'any_user'
-  | 'panel:chair'
-  | 'panel:member';
+export type ProposalRoleEligibility = EligibleFromEnum;
 
 export const PROPOSAL_ROLE_ELIGIBILITY_OPTIONS: ProposalRoleEligibility[] = [
   'call_role:panel_member',

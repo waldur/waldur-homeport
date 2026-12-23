@@ -1,4 +1,11 @@
-import { IdentityProvider } from 'waldur-js-client';
+import {
+  IdentityProvider,
+  OfferingVisibilityModeEnum,
+  ServiceAccessModeEnum,
+  MatrixExternalLoginMethodEnum,
+  AiAssistantEnabledRolesEnum,
+  SupportBackendTypeEnum,
+} from 'waldur-js-client';
 
 interface SAML2AuthConfiguration {
   ENABLE_SINGLE_LOGOUT: boolean;
@@ -36,16 +43,12 @@ interface LoginPageNewsItem {
   tag: string;
 }
 
-type OfferingVisibilityMode =
-  | 'show_all'
-  | 'show_restricted_disabled'
-  | 'hide_inaccessible'
-  | 'require_membership';
+type OfferingVisibilityMode = OfferingVisibilityModeEnum;
 
 /** How a user reaches services. Navigation only; the API serves the same data. */
-export type ServiceAccessMode = 'calls' | 'marketplace' | 'both';
+export type ServiceAccessMode = ServiceAccessModeEnum;
 
-export type MatrixExternalLoginMethod = 'none' | 'password' | 'oidc';
+export type MatrixExternalLoginMethod = MatrixExternalLoginMethodEnum;
 
 interface CoreConfiguration {
   /** Shown on the login-failed page for the `oidc_blocked` code. */
@@ -163,8 +166,7 @@ interface CoreConfiguration {
   ENABLED_REPORTING_SCREENS: string[];
   AI_ASSISTANT_NAME: string;
   AI_ASSISTANT_ENABLED: boolean;
-  AI_ASSISTANT_ENABLED_ROLES:
-    'disabled' | 'staff' | 'staff_and_support' | 'all' | 'anonymous';
+  AI_ASSISTANT_ENABLED_ROLES: AiAssistantEnabledRolesEnum;
   DOCS_SEARCH_ENABLED?: boolean;
   MATRIX_ENABLED: boolean;
   MATRIX_CHAT_NOTIFICATIONS_ENABLED?: boolean;
@@ -193,7 +195,7 @@ interface VMWareConfiguration {
 interface SupportConfiguration {
   ENABLED: boolean;
   DISPLAY_REQUEST_TYPE: boolean;
-  ACTIVE_BACKEND_TYPE: 'basic' | 'atlassian' | 'zammad' | 'smax';
+  ACTIVE_BACKEND_TYPE: SupportBackendTypeEnum;
   PROVIDER_ROUTING_ENABLED: boolean;
 }
 

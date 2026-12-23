@@ -1,8 +1,10 @@
+import type { QueryFileFormatEnum } from 'waldur-js-client';
+
 import { Call } from '../types';
 
 export type PanelExportAction = 'export-evaluations' | 'export-panel-sheet';
 
-export type ExportFileFormat = 'csv' | 'xlsx';
+export type ExportFileFormat = QueryFileFormatEnum;
 
 export interface PanelExportFilter {
   /** One panel's proposals. A panel's chair and members must name theirs. */

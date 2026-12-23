@@ -1,7 +1,10 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { proposalProposalsWorkflowStatesList } from 'waldur-js-client';
+import {
+  proposalProposalsWorkflowStatesList,
+  EvaluationStartEnum,
+} from 'waldur-js-client';
 
 import { showsWorkflowSteps } from '@/proposals/presentation';
 import { renderWithProviders } from '@/test/harness';
@@ -130,7 +133,7 @@ describe('WorkflowTimeline on a call that evaluates at the round cut-off', () =>
   ];
 
   const renderTimeline = (
-    evaluationStart: 'at_cutoff' | 'on_submission',
+    evaluationStart: EvaluationStartEnum,
     target = submitted,
     showDetails = false,
   ) => {

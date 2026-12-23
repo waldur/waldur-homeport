@@ -7,6 +7,7 @@ import {
   proposalProposalsResourcesDestroy,
   proposalProposalsResourcesList,
   proposalProposalsResourcesSet,
+  ResourceTemplateSelectionModeEnum,
 } from 'waldur-js-client';
 
 import { DrawerProvider } from '@/drawer/DrawerContext';
@@ -32,7 +33,7 @@ const template = (uuid: string, name: string) =>
 const basic = template('basic', 'Basic tier');
 const long = template('long', 'Long tier');
 
-const callWith = (mode: 'single' | 'multiple') =>
+const callWith = (mode: ResourceTemplateSelectionModeEnum) =>
   ({
     uuid: 'call-1',
     resource_templates: [basic, long],
@@ -47,7 +48,7 @@ const mockSavedRequests = (requests: any[]) =>
   } as any);
 
 const renderTemplates = (
-  mode: 'single' | 'multiple',
+  mode: ResourceTemplateSelectionModeEnum,
   roundTemplates?: any[],
 ) => {
   const store = createStore(combineReducers({ tables }));

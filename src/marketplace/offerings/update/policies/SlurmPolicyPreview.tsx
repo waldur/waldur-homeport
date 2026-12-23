@@ -4,6 +4,7 @@ import {
   LimitTypeEnum,
   Resource,
   marketplaceSlurmPeriodicUsagePoliciesPreviewImpact,
+  SlurmPolicyDateProjectionStatusEnum,
 } from 'waldur-js-client';
 
 import {
@@ -247,7 +248,7 @@ const CarryoverInfo: FC<CarryoverInfoProps> = ({
 interface DateProjection {
   days: number | null;
   date: string | null;
-  status: 'never' | 'exceeded' | 'projected';
+  status: SlurmPolicyDateProjectionStatusEnum;
 }
 
 interface DateProjectionsProps {

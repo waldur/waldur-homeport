@@ -1,23 +1,11 @@
-export type TopologyNodeType =
-  | 'tenant'
-  | 'router'
-  | 'network'
-  | 'subnet'
-  | 'port'
-  | 'instance'
-  | 'floating_ip'
-  | 'external_network'
-  | 'rbac_share';
+import type {
+  TopologyNodeTypeEnum,
+  TopologyEdgeKindEnum,
+} from 'waldur-js-client';
 
-export type TopologyEdgeKind =
-  | 'contains'
-  | 'has_subnet'
-  | 'has_port'
-  | 'has_interface'
-  | 'attached_to'
-  | 'gateway'
-  | 'floating_for'
-  | 'shared_with';
+export type TopologyNodeType = TopologyNodeTypeEnum;
+
+export type TopologyEdgeKind = TopologyEdgeKindEnum;
 
 export interface TopologyNode {
   id: string;

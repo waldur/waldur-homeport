@@ -1,5 +1,6 @@
 import {
-  BellSlashIcon,
+  type Icon,
+  ArrowsLeftRightIcon,
   CheckCircleIcon,
   EyeIcon,
   XCircleIcon,
@@ -8,15 +9,17 @@ import {
   TrashIcon,
   GearIcon,
   WrenchIcon,
+  WarningIcon,
   EnvelopeIcon,
   ChartBarIcon,
 } from '@phosphor-icons/react';
+import type { CorrectiveActionCategoryEnum } from 'waldur-js-client';
 
 import { translate } from '@/i18n';
 
 import { ExpiringResourceMessage } from './ExpiringResourceMessage';
 import { OrderPendingApprovalMessage } from './OrderPendingApprovalMessage';
-import { ActionCategory, UserPendingActionType } from './types';
+import { UserPendingActionType } from './types';
 
 export const getActionTypeLabel = (actionType: string): string => {
   switch (actionType) {
@@ -32,18 +35,22 @@ export const getActionTypeLabel = (actionType: string): string => {
 };
 
 export const ACTION_CATEGORY_CONFIG = {
-  [ActionCategory.VIEW]: { icon: EyeIcon, variant: 'text-primary' },
-  [ActionCategory.APPROVE]: { icon: CheckCircleIcon, variant: 'success' },
-  [ActionCategory.REJECT]: { icon: XCircleIcon, variant: 'danger' },
-  [ActionCategory.EXTEND]: { icon: CalendarPlusIcon, variant: 'warning' },
-  [ActionCategory.BACKUP]: { icon: ArchiveIcon, variant: 'text-secondary' },
-  [ActionCategory.TERMINATE]: { icon: TrashIcon, variant: 'danger' },
-  [ActionCategory.CONFIGURE]: { icon: GearIcon, variant: 'text-secondary' },
-  [ActionCategory.REPAIR]: { icon: WrenchIcon, variant: 'warning' },
-  [ActionCategory.CONTACT]: { icon: EnvelopeIcon, variant: 'text-secondary' },
-  [ActionCategory.MONITOR]: { icon: ChartBarIcon, variant: 'text-secondary' },
-  [ActionCategory.SILENCE]: { icon: BellSlashIcon, variant: 'text-secondary' }, // For our built-in silence action
-} as const;
+  view: { icon: EyeIcon, variant: 'text-primary' },
+  approve: { icon: CheckCircleIcon, variant: 'success' },
+  reject: { icon: XCircleIcon, variant: 'danger' },
+  extend: { icon: CalendarPlusIcon, variant: 'warning' },
+  backup: { icon: ArchiveIcon, variant: 'text-secondary' },
+  terminate: { icon: TrashIcon, variant: 'danger' },
+  configure: { icon: GearIcon, variant: 'text-secondary' },
+  repair: { icon: WrenchIcon, variant: 'warning' },
+  contact: { icon: EnvelopeIcon, variant: 'text-secondary' },
+  monitor: { icon: ChartBarIcon, variant: 'text-secondary' },
+  migrate: { icon: ArrowsLeftRightIcon, variant: 'text-secondary' },
+  escalate: { icon: WarningIcon, variant: 'warning' },
+} as const satisfies Record<
+  CorrectiveActionCategoryEnum,
+  { icon: Icon; variant: string }
+>;
 
 export const PENDING_ACTION_COMPONENTS = {
   [UserPendingActionType.EXPIRING_RESOURCE]: ExpiringResourceMessage,

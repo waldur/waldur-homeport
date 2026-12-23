@@ -16,6 +16,8 @@ import {
   infosystemEnvironmentsDrPlanRetrieve,
   infosystemEnvironmentsDrPolicyRetrieve,
   infosystemEnvironmentsDrRecoveryPlanRetrieve,
+  DrGateOperationEnum,
+  FindingSeverityEnum,
 } from 'waldur-js-client';
 
 import { ACTIVE_STATES, DR_QUERY_KEY } from './labels';
@@ -24,7 +26,7 @@ import { ACTIVE_STATES, DR_QUERY_KEY } from './labels';
 const ACTIVE_POLL_INTERVAL = 10000;
 
 /** The operations whose plan and gates are configured. */
-export type DrPlanOperation = 'recover' | 'validate' | 'failback';
+export type DrPlanOperation = DrGateOperationEnum;
 
 /**
  * A gate as the API gives it, with the fields the SDK does not have yet:
@@ -68,7 +70,7 @@ interface DrPlanSlot {
 
 export interface DrPlanFinding {
   code: string;
-  severity: 'error' | 'warning' | 'info';
+  severity: FindingSeverityEnum;
   message: string;
   gate: string | null;
 }

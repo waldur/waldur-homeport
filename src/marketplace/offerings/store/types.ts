@@ -5,6 +5,7 @@ import {
   ComponentSumConfig,
   OptionDefaultConfigs,
   ResourceReferenceConfig,
+  OptionVisibleIfOperatorEnum,
 } from 'waldur-js-client';
 
 import { OptionTransform } from '@/marketplace/common/optionTransform';
@@ -40,7 +41,7 @@ export interface OptionFormData {
   }>;
   visible_if?: {
     field?: string;
-    operator?: 'in' | 'not_empty';
+    operator?: OptionVisibleIfOperatorEnum;
     values?: Array<boolean | string>;
   };
   unique?: boolean;

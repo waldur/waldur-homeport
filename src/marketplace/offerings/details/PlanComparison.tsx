@@ -1,5 +1,5 @@
 import { FC, useMemo } from 'react';
-import { PublicOfferingDetails } from 'waldur-js-client';
+import { BillingTypeEnum, PublicOfferingDetails } from 'waldur-js-client';
 
 import { Tooltip } from 'waldur-ui';
 
@@ -21,7 +21,13 @@ const rate = (value: number) =>
   formatCurrency(value, ENV.plugins.WALDUR_CORE.CURRENCY_NAME, 4);
 
 /** Components are grouped by how they are charged, cheapest commitment first. */
-const BILLING_TYPE_ORDER = ['fixed', 'limit', 'usage', 'one', 'few'];
+const BILLING_TYPE_ORDER: string[] = [
+  'fixed',
+  'limit',
+  'usage',
+  'one',
+  'few',
+] satisfies BillingTypeEnum[];
 
 interface ComparisonRow {
   uuid: string;

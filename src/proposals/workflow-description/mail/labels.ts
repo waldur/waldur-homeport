@@ -1,3 +1,5 @@
+import type { RecipientEnum, TriggerEnum } from 'waldur-js-client';
+
 import { translate } from '@/i18n';
 import { getProposalStateOptions } from '@/proposals/utils';
 
@@ -12,7 +14,7 @@ export const RECIPIENTS = [
   'proposal_role',
   'proposal_role_lead',
   'offering_teams',
-] as const;
+] as const satisfies readonly RecipientEnum[];
 
 export const TRIGGERS = [
   'step_started',
@@ -25,7 +27,7 @@ export const TRIGGERS = [
   'contribution_reopened',
   'contribution_submitted',
   'contribution_declined',
-] as const;
+] as const satisfies readonly TriggerEnum[];
 
 export const recipientLabel = (recipient: string): string =>
   ({

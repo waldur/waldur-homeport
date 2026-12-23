@@ -1,6 +1,7 @@
 import type {
   ProposalFieldMetadata as SdkProposalFieldMetadata,
   ProposalFieldStateEnum,
+  ProposalConfigurableFieldEnum,
 } from 'waldur-js-client';
 
 /**
@@ -22,12 +23,7 @@ export type ProposalFieldState = ProposalFieldStateEnum;
  *
  * Narrower than the SDK's `field: string`, which OpenAPI cannot express: the
  * label maps in the UI are keyed on exactly these. */
-export type ProposalFieldName =
-  | 'project_summary'
-  | 'description'
-  | 'science_fields'
-  | 'supporting_documentation'
-  | 'contact_emails';
+export type ProposalFieldName = ProposalConfigurableFieldEnum;
 
 /** Consumers a field feeds, as reported by the backend. Labels are translated
  * in the UI rather than sent over the wire; likewise narrower than the SDK's

@@ -1,3 +1,5 @@
+import type { OptionTransformCase } from 'waldur-js-client';
+
 import { translate } from '@/i18n';
 
 /**
@@ -10,7 +12,7 @@ import { translate } from '@/i18n';
 export interface OptionTransform {
   prefix?: string;
   suffix?: string;
-  case?: 'lower' | 'upper';
+  case?: OptionTransformCase;
 }
 
 /** Option types that may have a transform; mirrors `TRANSFORM_FIELD_TYPES`. */

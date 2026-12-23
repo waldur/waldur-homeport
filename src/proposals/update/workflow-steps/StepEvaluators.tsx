@@ -4,6 +4,7 @@ import { FC, ReactNode, useCallback, useMemo } from 'react';
 import {
   CallWorkflowStep,
   WorkflowStepResponsibleUser,
+  TeamPartEnum,
 } from 'waldur-js-client';
 
 import { WorkflowStepsContextValue } from 'waldur-proposals';
@@ -58,7 +59,7 @@ type EvaluatorSource =
   | 'proposal_role'
   | 'applicant';
 
-type Part = 'completes' | 'contributes';
+type Part = TeamPartEnum;
 
 interface EvaluatorGroup {
   part: Part;

@@ -3,6 +3,7 @@ import {
   StepStatusLabels,
   WorkflowDescription,
   WorkflowDescriptionStep,
+  LabelKindEnum,
 } from 'waldur-js-client';
 
 import { outcomeLabel } from '../workflow/constants';
@@ -55,12 +56,7 @@ export interface SummaryStep {
   startNotifies: string[];
 }
 
-export type ApplicantLabelKind =
-  | 'configured'
-  | 'step_name'
-  | 'awaiting_response'
-  | 'decision'
-  | 'internal_check';
+export type ApplicantLabelKind = LabelKindEnum;
 
 /**
  * What the applicant's tracker calls a step while it is current: the label

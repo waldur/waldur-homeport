@@ -12,6 +12,7 @@ import {
   StepKind,
   StepStatusLabels,
   WorkflowCriterionRequest,
+  WorkflowPhaseEnum,
 } from 'waldur-js-client';
 
 import { FormUse } from '../callForms/formUse';
@@ -114,7 +115,7 @@ export interface StepFormValues {
   status_labels: StepStatusLabels;
 }
 
-export type WorkflowPhase = 'evaluation' | 'extension' | 'closing';
+export type WorkflowPhase = WorkflowPhaseEnum;
 
 type RunConditionKind = 'outcomes' | 'score_spread';
 
