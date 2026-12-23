@@ -90,7 +90,7 @@ describe('TerminateAction confirmation', () => {
 
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
     expect(
-      screen.getByText(/Are you sure you would like to terminate resource/),
+      screen.getByText(/The resource will stop working/),
     ).toBeInTheDocument();
   });
 });

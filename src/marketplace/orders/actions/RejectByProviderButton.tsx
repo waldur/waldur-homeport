@@ -1,4 +1,4 @@
-import { XCircleIcon } from '@phosphor-icons/react';
+import { WarningOctagonIcon, XCircleIcon } from '@phosphor-icons/react';
 import { FunctionComponent } from 'react';
 import {
   marketplaceOrdersRejectByProvider,
@@ -43,21 +43,28 @@ export const RejectByProviderButton: FunctionComponent<
       body: (
         <>
           <OrderSummaryRows order={props.row} />
-          <p className="mt-3 mb-0">
+          <p className="mt-5 mb-5 text-sm text-primary">
             {isSiteAgentOfferingType(props.row.offering_type)
               ? translate(
                   'Provider rejection is expected to be done by Waldur site agent. Doing it manually can lead to a broken state.',
                 )
-              : translate('Are you sure you want to reject this order?')}
+              : translate(
+                  "The order won't be provisioned. To get this resource, the customer will need to submit a new order.",
+                )}
           </p>
         </>
       ),
       options: {
+        type: 'danger',
+        iconNode: <WarningOctagonIcon weight="bold" />,
         showInput: true,
         inputLabel: translate('Rejection reason (optional)'),
         positiveButton: translate('Reject'),
         positiveButtonVariant: 'danger',
         negativeButton: translate('Cancel'),
+        // The order summary needs more room than a plain yes/no question;
+        // matches the Approve dialog.
+        size: 'md',
       },
     },
     refetch: props.refetch,

@@ -1,8 +1,11 @@
-import { XCircleIcon } from '@phosphor-icons/react';
+import { WarningOctagonIcon, XCircleIcon } from '@phosphor-icons/react';
 import { FC } from 'react';
 import { marketplaceResourcesTerminate } from 'waldur-js-client';
 
-import { formatJsxTemplate, translate } from '@/i18n';
+import { PropertyItem, PropertyList } from 'waldur-ui';
+
+import { translate } from '@/i18n';
+import { nameRepeatsProject } from '@/marketplace/orders/actions/OrderSummaryRows';
 import { checkOrderCanBeApproved } from '@/marketplace/orders/actions/selectors';
 import { useManagedMutation } from '@/modal/useManagedMutation';
 import { TenantDestroySubtitle } from '@/openstack/openstack-tenant/actions/TenantDestroySubtitle';
@@ -61,34 +64,48 @@ export const TerminateAction: FC<TerminateActionProps> = ({
     errorMessage: translate('Unable to submit resource termination request.'),
     refetch,
     confirmation: {
-      title: translate(
-        'Terminate resource {resourceName} from {projectName} ({customerName})',
-        {
-          resourceName: resource.name,
-          projectName: resource.project_name,
-          customerName: resource.customer_name,
-        },
-      ),
+      title: translate('Terminate resource'),
       body: (
         <>
-          {translate(
-            'Are you sure you would like to terminate resource {resourceName} from project {projectName} ({customerName})?',
-            {
-              resourceName: <strong>{resource.name}</strong>,
-              projectName: <strong>{resource.project_name}</strong>,
-              customerName: <strong>{resource.customer_name}</strong>,
-            },
-            formatJsxTemplate,
-          )}
+          <PropertyList hideActions detailsMode termWidth="md">
+            {nameRepeatsProject(resource.name, resource.project_name) ? (
+              <PropertyItem
+                label={translate('Resource / Project')}
+                value={resource.project_name}
+              />
+            ) : (
+              <>
+                <PropertyItem
+                  label={translate('Resource')}
+                  value={resource.name}
+                />
+                <PropertyItem
+                  label={translate('Project')}
+                  value={resource.project_name}
+                />
+              </>
+            )}
+            <PropertyItem
+              label={translate('Client organization')}
+              value={resource.customer_name}
+            />
+          </PropertyList>
+          <p className="mt-5 mb-0 text-sm text-primary">
+            {translate("The resource will stop working and can't be restored.")}
+          </p>
           {getTerminateSubtitle(resource.resource_type)}
         </>
       ),
       options: {
         type: 'danger',
+        iconNode: <WarningOctagonIcon weight="bold" />,
         positiveButton: orderCanBeApproved
-          ? translate('Submit')
+          ? translate('Terminate')
           : translate('Request for a termination'),
         positiveButtonVariant: 'danger',
+        // The title and body name the resource, project and organization,
+        // which wrap badly in the default narrow confirmation.
+        size: 'md',
       },
     },
   });
